@@ -33,6 +33,7 @@
 
 ## `game_cabinet`
 
+- Not chosen for a game's or app's recording: a recording plays full screen with `screen_recording`, never inside this cabinet or its phone (constitution rule 16).
 - One scene shows one game: `name` on the marquee, `desktop` always, `phone` when the game was also played on a phone. Give the film's start second in `clip_start` so the scene opens on the game, not on a blank page; the film plays only on a `play` and stands still on a `pause`, so put a `play` in the animation that says the game is shown.
 - Make a chip for each number the narration says (`Build 9 min`, `Fix rounds 1`, `Tests 24/24`) with an id of its own, and name it in a `show` in the animation whose words say the number: it pops up while the number is spoken. At most six chips; a label of 14 characters and a value of 10 are the most the chip's box holds. `tone` `good` colours a chip green and `bad` grey; leave it out for the friendly colours.
 - End the scene with a stamp, one per result: `mood` follows the result, never the words. A game that works and does what was asked is `good` (the face is delighted and surprised, stars burst); a game that is broken, empty or only half there is `bad` (the face is unsure and disappointed and accepts it). A scene may hold two stamps one after the other (the first build bad, then the repaired one good): the new stamp replaces the old.
@@ -92,6 +93,14 @@
 - Use `show` once, with every player, row and the banner as targets, in the animation that says the result; then `highlight` one row in each later animation that talks about it (in the menu skin the hand moves to that row, the way a player moves the cursor down a menu). Keep the row labels short (24 characters) and the values short (14 characters): the box shrinks the words of the whole screen until the longest fits, so one long label makes every word small.
 - Two to four players, up to five rows. Give every row one value for each player, in the players' order. Three or four players share the width, so their names wrap onto two lines and the values stay short (7 letters like `14 / 14` fit, 14 letters do not): in a wide video all of it reads well, in a tall video three players read well and four are tight (the words are about two thirds of the usual size). The BEST tag becomes a small flag over the cell's top edge.
 - The score screen takes the whole drawing area, in a wide and in a tall video. Do not put it beside a picture; it is the scene's one picture, for the end of a comparison.
+
+## `screen_recording`
+
+- A recording of a game or an app is always this tool, full screen (`layout` left out): it fills the whole video edge to edge, with no frame, cabinet, phone or browser window round it and no second film beside it. Words, a circle or an arrow may lie over it; the scene's title lies over it on a soft dark band.
+- A recording of another shape than the video is cut to the video's shape from its middle: give `crop` (the part to keep, as shares) so what the scene is about stays. A wide video shows the desktop recording and a Short the phone recording. The other screen's recording is shown only to show a fault seen on it: crop the app out of it and let it fill the video, and play it whole only when a zoom would cut the fault away.
+- Every component comes in at the word that names it, the scene's title and the words over the recording too: a `title` event brings the title in at its word (without one the full-screen scene has no title), and each of `texts` is off until a `text` event names it, with its `effect` (`pop`, `slide` or `type`). Words are short, on a dark plate, and `place` keeps two of them apart.
+- A montage is one scene with `clips`: `src` is the first recording and each clip follows it, full screen too. A `next` event at the word that names it slides the next clip in over the one showing from the clip's `from` side, and it plays from its `clip_start` on. `point`, `zoom` and the marks belong to the first recording: use them before the first `next`.
+- The camera follows the words: `zoom` onto the place the words name, `zoom` onto the next place as the words move on, `zoom` with no target when the words need the whole picture. The scene's last 2 seconds hold the whole recording still; when the last event left the view zoomed in, the scene zooms back out by itself before them.
 
 ## `transform_plane`
 

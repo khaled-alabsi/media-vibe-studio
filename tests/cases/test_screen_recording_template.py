@@ -38,7 +38,8 @@ def _build_job(data: dict,
                events: list[dict],
                seek: float,
                expression: str,
-               look: str = "dark") -> dict:
+               look: str = "dark",
+               resolution: tuple[int, int] = RESOLUTION) -> dict:
     animation_number_list = sorted({event["animation"] for event in events})
     animation_spec_list = [{"animation": number, "events": [{key: value for key, value in event.items() if key != "animation"}
                                                             for event in events if event["animation"] == number]}
@@ -49,7 +50,7 @@ def _build_job(data: dict,
                       for number in animation_number_list]
     timeline, report = timeline_compile_service.compile_timeline(
         VisualSpec.model_validate(spec), {"slug": "s01-screen-recording", "animations": animation_list,
-                                          "duration": ANIMATION_S * len(animation_list) + 0.5}, RESOLUTION, 15)
+                                          "duration": ANIMATION_S * len(animation_list) + 0.5}, resolution, 15)
     assert timeline is not None and report.ok, report.render_summary()
     timeline = event_timing.place_event_starts(timeline=timeline)
     theme.apply_style(look)
@@ -146,7 +147,8 @@ def test_a_zoom_onto_a_place_with_no_circle_fills_almost_the_frame_defect() -> N
     zoom_level = "() => new DOMMatrix(getComputedStyle(document.querySelector('.rec-view')).transform).a"
 
     (zoom,) = _probe([_build_job(data=data, events=[{"animation": 1, "action": "play"},
-                                                     {"animation": 1, "action": "zoom", "targets": ["form"]}],
+                                                     {"animation": 1, "action": "zoom", "targets": ["form"]},
+                                                     {"animation": 2, "action": "pause"}],
                                  seek=2.9, expression=zoom_level)])
 
     assert abs(zoom - 0.96 / 0.6) < 0.05, f"the form fills almost the frame's width, zoom {zoom}"
@@ -177,49 +179,178 @@ def test_the_recording_takes_its_own_shape_from_the_file_defect() -> None:
     shape = ("() => { const box = document.querySelector('.rec-frame').getBoundingClientRect(); "
              "return Math.round(box.width / box.height * 100) / 100; }")
 
-    own, given = _probe([_build_job(data=example["data"], events=[{"animation": 1, "action": "play"}], seek=1.0,
-                                    expression=shape),
-                         _build_job(data={**example["data"], "recording_width": 390, "recording_height": 844},
+    own, given = _probe([_build_job(data={**example["data"], "layout": "framed"}, events=[{"animation": 1, "action": "play"}],
+                                    seek=1.0, expression=shape),
+                         _build_job(data={**example["data"], "layout": "framed", "recording_width": 390, "recording_height": 844},
                                     events=[{"animation": 1, "action": "play"}], seek=1.0, expression=shape)])
 
     assert own == 1.6, f"the sample's own shape is 1440 to 900, not {own}"
     assert abs(given - 390 / 844) < 0.01, "a size the teacher gives is kept"
 
 
-def test_a_recording_filling_the_whole_video_has_no_frame_round_it_and_its_title_on_it() -> None:
-    # The owner: show the recording without the background frame. In a frame under the title it filled about half the
-    # video's width; filling the whole video, the 1440 x 900 sample reaches the video's bottom and, under the title's
-    # slim 64 px bar, its top.
+COVER = ("() => { const stage = document.getElementById('stage').getBoundingClientRect(); "
+         "const video = document.querySelector('video').getBoundingClientRect(); "
+         "const frame = document.querySelector('.rec-frame'); const frameBox = frame.getBoundingClientRect(); "
+         "const style = getComputedStyle(frame); "
+         "return {coversStage: video.left <= stage.left + 0.5 && video.top <= stage.top + 0.5 && video.right >= stage.right - 0.5 && video.bottom >= stage.bottom - 0.5, "
+         "frameIsStage: Math.abs(frameBox.width - stage.width) < 1 && Math.abs(frameBox.height - stage.height) < 1 && Math.abs(frameBox.left - stage.left) < 1 && Math.abs(frameBox.top - stage.top) < 1, "
+         "plain: style.boxShadow === 'none' && style.borderRadius === '0px', layout: document.body.dataset.layout, "
+         "zoom: new DOMMatrix(getComputedStyle(document.querySelector('.rec-view')).transform).a}; }")
+
+
+def test_a_recording_with_no_layout_given_fills_the_whole_wide_frame_edge_to_edge_defect() -> None:
+    # The defect: a recording whose `layout` was left out played in a rounded frame with a shadow, in the middle of the
+    # video under the title, with the look's paper round it. The fix makes the whole video the default: no frame, and the
+    # recording covers the video from edge to edge.
     example = _read_example()
-    reach = ("() => { const box = document.querySelector('.rec-frame').getBoundingClientRect(); "
-             "const stage = document.getElementById('stage').getBoundingClientRect(); "
-             "const header = document.querySelector('.d2v-header'); "
-             "return {top: Math.round(box.top - stage.top), bottom: Math.round(stage.bottom - box.bottom), "
-             "headerOnTop: Number(getComputedStyle(header).zIndex) > 0}; }")
+    data = {key: value for key, value in example["data"].items() if key != "layout"}
 
-    (answer,) = _probe([_build_job(data={**example["data"], "layout": "full"}, events=[{"animation": 1, "action": "play"}],
-                                   seek=1.0, expression=reach)])
+    answer, framed = _probe([_build_job(data=data, events=[{"animation": 1, "action": "play"}], seek=1.0, expression=COVER),
+                             _build_job(data={**data, "layout": "framed"}, events=[{"animation": 1, "action": "play"}],
+                                        seek=1.0, expression=COVER)])
 
-    assert answer == {"top": 64, "bottom": 0, "headerOnTop": True}, answer
+    assert answer == {"coversStage": True, "frameIsStage": True, "plain": True, "layout": "full", "zoom": 1}, answer
+    assert framed["frameIsStage"] is False and framed["plain"] is False, "the framed layout stays for a teacher who asks for it"
 
 
-def test_a_full_recording_stands_on_the_looks_paper_not_on_white_defect() -> None:
-    # The defect: with `layout: "full"` the space beside a tall recording and the bar behind the title were white
-    # whatever the look, while every other tool stands on the look's paper (beige in the whiteboard look). The fix lets
-    # the page, the stage and the title's bar take the look's background.
+def test_a_phone_recording_fills_a_tall_frame_edge_to_edge_defect() -> None:
+    # The defect: in a tall video (a Short) every recording played in the content area under the title, a phone recording
+    # in a frame with a zoom window under it. The fix lets a tall recording cover the whole 1080 x 1920 frame; a wide
+    # recording in a tall frame stays drawn whole on top with its zoom window, as before.
     example = _read_example()
-    paper = ("() => ({page: getComputedStyle(document.body).backgroundColor, stage: getComputedStyle(document.getElementById('stage')).backgroundColor, "
-             "bar: getComputedStyle(document.getElementById('stage'), '::before').backgroundColor, "
-             "title: getComputedStyle(document.querySelector('.d2v-header')).color})")
-    whiteboard, dark = _probe([_build_job(data={**example["data"], "layout": "full"}, events=[{"animation": 1, "action": "play"}],
-                                          seek=1.0, expression=paper, look=look) for look in ("whiteboard", "dark")])
+    phone = {key: value for key, value in example["data"].items() if key != "layout"}
+    phone.update({"recording_width": 390, "recording_height": 844})
+    events = [{"animation": 1, "action": "play"}]
 
-    for look, answer in (("whiteboard", whiteboard), ("dark", dark)):
-        background = theme.STYLES[look]["BACKGROUND"]
-        paper_colour = f"rgb({int(background[1:3], 16)}, {int(background[3:5], 16)}, {int(background[5:7], 16)})"
-        assert answer["page"] == paper_colour and answer["bar"] == paper_colour, f"{look}: the page and the bar are the look's {paper_colour}, not {answer}"
-        assert answer["stage"] in (paper_colour, "rgba(0, 0, 0, 0)"), f"{look}: the stage shows the look's paper through it, not {answer}"
-    assert whiteboard["title"] != dark["title"], "the title takes the look's text colour, dark on the beige and light on the dark look"
+    tall_phone, wide_in_tall = _probe([
+        _build_job(data=phone, events=events, seek=1.0, expression=COVER, resolution=(1080, 1920)),
+        _build_job(data={key: value for key, value in example["data"].items() if key != "layout"}, events=events, seek=1.0,
+                   expression=COVER, resolution=(1080, 1920))])
+
+    assert tall_phone == {"coversStage": True, "frameIsStage": True, "plain": True, "layout": "full", "zoom": 1}, tall_phone
+    assert wide_in_tall["layout"] == "framed" and wide_in_tall["frameIsStage"] is False, wide_in_tall
+
+
+def test_a_phone_film_with_a_crop_in_a_wide_frame_covers_it_and_its_marks_land_right_defect() -> None:
+    # The defect: a tall phone film shown in a wide video sat as a narrow strip in the middle of the video. The fix covers
+    # the whole frame with the cropped part of the film (the part cut away is the film's, never a letterbox), and a mark
+    # given as a share of that part is circled where that part shows, and zooms onto where it shows.
+    example = _read_example()
+    crop = {"x": 0.0, "y": 0.3, "width": 1.0, "height": 0.3}
+    mark = {"id": "middle", "x": 0.4, "y": 0.4, "width": 0.2, "height": 0.2, "label": "The middle"}
+    data = {"src": example["data"]["src"], "recording_width": 390, "recording_height": 844, "crop": crop, "marks": [mark]}
+    pen_centre = ("() => { const stage = document.getElementById('stage').getBoundingClientRect(); "
+                  "const pen = document.querySelector('.rec-pen').getBoundingClientRect(); "
+                  "return [Math.round((pen.left + pen.right) / 2 - stage.left), Math.round((pen.top + pen.bottom) / 2 - stage.top)]; }")
+
+    cover, pen, zoomed = _probe([
+        _build_job(data=data, events=[{"animation": 1, "action": "play"}], seek=1.0, expression=COVER),
+        _build_job(data=data, events=[{"animation": 1, "action": "point", "targets": ["middle"]}], seek=2.9, expression=pen_centre),
+        _build_job(data=data, events=[{"animation": 1, "action": "zoom", "targets": ["middle"]}, {"animation": 2, "action": "pause"}],
+                   seek=2.9, expression=COVER)])
+
+    assert cover["coversStage"] and cover["frameIsStage"] and cover["layout"] == "full", cover
+    assert abs(pen[0] - 960) < 60 and abs(pen[1] - 540) < 60, f"the circle sits round the middle of the video, not at {pen}"
+    assert zoomed["coversStage"] and zoomed["zoom"] > 1.5, f"the zoom moves in and the film still covers the video, not {zoomed}"
+
+
+def test_a_zoom_that_leaves_the_view_moved_in_ends_zoomed_out_on_the_whole_recording_defect() -> None:
+    # The defect: a scene whose last event zoomed in stayed zoomed in to its last frame. The fix zooms back out by itself
+    # and holds the whole recording still for the scene's last 2 seconds (the scene here is 6.5 s long).
+    example = _read_example()
+    events = [{"animation": 1, "action": "zoom", "targets": ["title-box"]}, {"animation": 2, "action": "pause"}]
+
+    zoomed_in, hold_start, at_end = _probe([_build_job(data=example["data"], events=events, seek=seek, expression=COVER)
+                                            for seek in (2.9, 4.6, 6.4)])
+
+    assert zoomed_in["zoom"] > 2, f"the view is moved in while the words are about the place, not {zoomed_in}"
+    assert hold_start["zoom"] == 1 and at_end["zoom"] == 1, f"the whole recording holds still for the last 2 seconds: {hold_start} {at_end}"
+    assert at_end["coversStage"], "the whole recording still fills the video edge to edge"
+
+
+TITLE_STATE = ("() => { const header = document.querySelector('.d2v-header'); const band = document.querySelector('.rec-title-band'); "
+               "return {title: parseFloat(getComputedStyle(header).opacity), band: band ? parseFloat(getComputedStyle(band).opacity) : null, "
+               "colour: getComputedStyle(header).color, shade: band ? getComputedStyle(band).backgroundImage : ''}; }")
+
+
+def test_the_scene_title_comes_in_at_its_title_event_and_lies_light_on_a_dark_band_defect() -> None:
+    # The defect: the scene's title stood on the recording from the first frame, before the voice named it, and in the
+    # whiteboard look its dark letters were unreadable over a dark film. The fix keeps the title and its band off until
+    # a `title` event, and shows it in light letters on a soft dark band in every look.
+    example = _read_example()
+    data = {key: value for key, value in example["data"].items() if key != "layout"}
+    events = [{"animation": 1, "action": "play"}, {"animation": 2, "action": "title"}]
+    no_title = [{"animation": 1, "action": "play"}, {"animation": 2, "action": "pause"}]
+
+    before, after_whiteboard, after_dark, never = _probe([
+        _build_job(data=data, events=events, seek=1.0, expression=TITLE_STATE),
+        _build_job(data=data, events=events, seek=5.0, expression=TITLE_STATE, look="whiteboard"),
+        _build_job(data=data, events=events, seek=5.0, expression=TITLE_STATE, look="dark"),
+        _build_job(data=data, events=no_title, seek=5.0, expression=TITLE_STATE)])
+
+    assert before["title"] == 0 and before["band"] == 0, f"nothing of the title shows before its word: {before}"
+    assert never["title"] == 0 and never["band"] == 0, f"a scene with no title event shows no title: {never}"
+    for look, shown in (("whiteboard", after_whiteboard), ("dark", after_dark)):
+        assert shown["title"] == 1 and shown["band"] == 1, f"{look}: the title and its band are in after the event: {shown}"
+        assert shown["colour"] == "rgb(255, 255, 255)" and "linear-gradient" in shown["shade"], f"{look}: light letters on the dark band: {shown}"
+
+
+WORDS_STATE = ("() => { const stage = document.getElementById('stage').getBoundingClientRect(); "
+               "return [...document.querySelectorAll('.rec-text')].map((element) => { const box = element.getBoundingClientRect(); "
+               "return {opacity: parseFloat(getComputedStyle(element).opacity), "
+               "letters: [...element.querySelectorAll('span')].map((letter) => parseFloat(getComputedStyle(letter).opacity)), "
+               "inside: box.left >= stage.left && box.right <= stage.right && box.top >= stage.top && box.bottom <= stage.bottom, "
+               "left: Math.round(box.left), top: Math.round(box.top)}; }); }")
+
+
+def test_words_over_the_recording_come_in_at_their_event_with_their_effect_and_go_on_clear_defect() -> None:
+    # The defect: the recording had no way to show words over it, so every sentence the voice said stayed unwritten. The
+    # fix adds `texts`, off until a `text` event brings each in with its effect (pop, slide or type) in its place, and
+    # `clear` with their ids takes them away.
+    example = _read_example()
+    text_list = [{"id": "first", "text": "No approval step", "place": "top_left", "effect": "pop"},
+                 {"id": "second", "text": "Score never moves", "place": "bottom_right", "effect": "slide"},
+                 {"id": "third", "text": "Typed in", "place": "middle", "effect": "type"}]
+    data = {**example["data"], "texts": text_list}
+    events = [{"animation": 1, "action": "play"}, {"animation": 2, "action": "text", "targets": ["first", "second", "third"]},
+              {"animation": 3, "action": "clear", "targets": ["first"]}]
+
+    before, after, cleared = _probe([_build_job(data=data, events=events, seek=seek, expression=WORDS_STATE)
+                                     for seek in (1.0, 5.9, 8.9)])
+
+    assert [words["opacity"] for words in before] == [0, 0, 0], f"no words before their event: {before}"
+    assert [words["opacity"] for words in after] == [1, 1, 1] and all(words["inside"] for words in after), after
+    assert after[2]["letters"] and set(after[2]["letters"]) == {1}, f"the typed words are typed out whole: {after[2]}"
+    assert after[0]["left"] < after[1]["left"] and after[0]["top"] < after[1]["top"], "top left lies above and left of bottom right"
+    assert [words["opacity"] for words in cleared] == [0, 1, 1], f"clear takes only the named words away: {cleared}"
+
+
+MONTAGE_STATE = ("() => { const stage = document.getElementById('stage').getBoundingClientRect(); "
+                 "return [...document.querySelectorAll('.rec-clip')].map((clip) => { const box = clip.getBoundingClientRect(); "
+                 "return {covers: box.left <= stage.left + 0.5 && box.top <= stage.top + 0.5 && box.right >= stage.right - 0.5 && box.bottom >= stage.bottom - 0.5, "
+                 "left: Math.round(box.left), top: Math.round(box.top), right: Math.round(box.right), bottom: Math.round(box.bottom), "
+                 "second: clip.querySelector('video').currentTime}; }); }")
+
+
+def test_a_montage_slides_each_clip_in_from_its_side_full_screen_at_its_next_event_defect() -> None:
+    # The defect: one scene could show only one recording, so a montage of several clips needed a scene each, with a cut
+    # between them. The fix adds `clips`: each fills the whole video, waits beyond its own side, slides in over the one
+    # before at a `next` event and plays from its start second on.
+    example = _read_example()
+    clip_list = [{"id": "second", "src": "sample:screen-recording.mp4", "clip_start": 2, "from": "left"},
+                 {"id": "third", "src": "sample:screen-recording.mp4", "clip_start": 1, "from": "down"}]
+    data = {**example["data"], "clips": clip_list}
+    events = [{"animation": 1, "action": "play"}, {"animation": 2, "action": "next", "targets": ["second"]},
+              {"animation": 3, "action": "next"}]
+
+    waiting, first_in, both_in = _probe([_build_job(data=data, events=events, seek=seek, expression=MONTAGE_STATE)
+                                         for seek in (1.0, 5.9, 8.9)])
+
+    assert waiting[0]["right"] <= 0 and waiting[1]["top"] >= 1080, f"each clip waits beyond its own side: {waiting}"
+    assert first_in[0]["covers"] and first_in[1]["top"] >= 1080, f"the first clip fills the video, the other still waits: {first_in}"
+    assert abs(first_in[0]["second"] - (2 + 2.9)) < 0.15, f"the clip plays from its start second since its event: {first_in[0]}"
+    assert both_in[0]["covers"] and both_in[1]["covers"], f"a `next` with no target brings in the next clip: {both_in}"
+    assert abs(both_in[1]["second"] - (1 + 2.9)) < 0.15, both_in[1]
 
 
 def test_a_place_the_recording_does_not_have_is_refused_by_name() -> None:

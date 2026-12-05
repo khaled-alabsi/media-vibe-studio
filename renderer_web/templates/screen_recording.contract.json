@@ -1,7 +1,7 @@
 {
   "template": "screen_recording",
   "hint": "A screen recording that plays, points at a place with a circle or an arrow, and zooms in",
-  "use_for": "a screen recording of an app or a website (a walk filmed with the mouse) played in the scene: it plays and stops on the narration, a place on the screen is pointed at like with a laser pen, a circle round it or an arrow to it (red for a fault, the accent colour for a strength), with a few words on the place saying what it is, and the view zooms onto a place so its words can be read; one recording a scene, a PC one wide or a phone one tall",
+  "use_for": "a screen recording of an app or a website (a walk filmed with the mouse) played in the scene: it plays and stops on the narration, a place on the screen is pointed at like with a laser pen, a circle round it or an arrow to it (red for a fault, the accent colour for a strength), with a few words on the place saying what it is, and the view zooms onto a place so its words can be read; one recording a scene, a PC one wide or a phone one tall. The only tool for a recording of a game or an app: full screen, edge to edge, never in a cabinet, a phone, a browser window or any frame, and no second film beside it; several recordings in one scene (a montage) follow each other full screen, each sliding in from its side; words and the scene's title may lie over it, each in at its word; the other screen's recording shows only a fault seen on it, cropped and zoomed to fill the video",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -15,9 +15,9 @@
                           "hint": "Left empty, the recording's own width"},
       "recording_height": {"title": "Recording height in pixels", "type": "integer", "minimum": 200, "maximum": 4000,
                            "hint": "Left empty, the recording's own height"},
-      "layout": {"title": "Where it plays", "enum": ["framed", "full"], "default": "framed",
+      "layout": {"title": "Where it plays", "enum": ["framed", "full"], "default": "full",
                  "enum_titles": {"framed": "In a frame under the title", "full": "Filling the whole video"},
-                 "hint": "Filling the video: the title in a slim bar above, covering none of it"},
+                 "hint": "Edge to edge, the usual way; the title lies over it on a soft dark band"},
       "clip_start": {"title": "Start second in the recording", "type": "number", "minimum": 0, "maximum": 3600, "default": 0,
                      "hint": "Skip the part of the walk before what the scene is about"},
       "speed": {"title": "Speed of play", "type": "number", "minimum": 0.25, "maximum": 4, "default": 1,
@@ -47,30 +47,80 @@
                             "label": {"title": "Words on the place", "type": "string", "maxLength": 60,
                                       "hint": "What is pointed at, in a few words: \"No approval step asked\""}
                           }}},
+      "clips": {"title": "Recordings that follow (a montage)", "type": "array", "maxItems": 6, "shown_text": "id",
+                "hint": "Each fills the video and slides in over the one before, at a Next event",
+                "items": {"type": "object", "additionalProperties": false, "required": ["id", "src"],
+                          "properties": {
+                            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+                            "src": {"title": "The recording", "type": "string", "minLength": 1, "media": "recording",
+                                    "prefix_choices": [{"value": "resource:", "title": "A recording you added"},
+                                                       {"value": "sample:", "title": "The sample recording"}],
+                                    "hint": "An .mp4 of the screen, added in the Picture part"},
+                            "from": {"title": "Slides in from", "enum": ["right", "left", "up", "down"], "default": "right",
+                                     "enum_titles": {"right": "The right", "left": "The left", "up": "The top", "down": "The bottom"}},
+                            "clip_start": {"title": "Start second in the recording", "type": "number", "minimum": 0, "maximum": 3600, "default": 0,
+                                           "hint": "It plays from here once it has slid in"},
+                            "speed": {"title": "Speed of play", "type": "number", "minimum": 0.25, "maximum": 4, "default": 1},
+                            "crop": {"title": "Cropped part", "type": "object", "additionalProperties": false, "required": ["x", "y", "width", "height"],
+                                     "properties": {"x": {"title": "Left edge", "type": "number", "minimum": 0, "maximum": 0.95},
+                                                    "y": {"title": "Top edge", "type": "number", "minimum": 0, "maximum": 0.95},
+                                                    "width": {"title": "Width", "type": "number", "minimum": 0.05, "maximum": 1},
+                                                    "height": {"title": "Height", "type": "number", "minimum": 0.05, "maximum": 1}},
+                                     "hint": "The part of this recording that stays; the video's shape cuts away the rest"}
+                          }}},
+      "texts": {"title": "Words over the recording", "type": "array", "maxItems": 8, "shown_text": "text",
+                "hint": "Hidden until a Words event names them; each comes in at its word",
+                "items": {"type": "object", "additionalProperties": false, "required": ["id", "text"],
+                          "properties": {
+                            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+                            "text": {"title": "The words", "type": "string", "minLength": 1, "maxLength": 60,
+                                     "hint": "What the scene says about the picture, in a few words: \"Score never moves\""},
+                            "place": {"title": "Where", "enum": ["bottom", "top", "middle", "top_left", "top_right", "bottom_left", "bottom_right"], "default": "bottom",
+                                      "enum_titles": {"bottom": "Bottom, in the middle", "top": "Top, in the middle", "middle": "The middle of the video",
+                                                      "top_left": "Top left", "top_right": "Top right", "bottom_left": "Bottom left", "bottom_right": "Bottom right"}},
+                            "effect": {"title": "How it comes in", "enum": ["pop", "slide", "type"], "default": "pop",
+                                       "enum_titles": {"pop": "Pops up", "slide": "Slides in from the side", "type": "Typed letter by letter"}}
+                          }}},
       "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal"}
     }
   },
-  "ids": {"mark": "marks[].id"},
+  "ids": {"mark": "marks[].id", "clip": "clips[].id", "text": "texts[].id"},
   "actions": {
     "play": {"targets": "none", "does": "the recording plays on from where it stands (the first play from the scene's start second) until a pause or the scene's end; at its end it stays on its last picture",
              "event_fields": {"jump_to": {"title": "Jump to second", "type": "number", "minimum": 0, "maximum": 3600}}},
     "pause": {"targets": "none", "does": "the recording stops on the picture it shows"},
     "point": {"targets": "mark ids", "target_ids": "mark", "does": "draws each named place's laser-pen circle or arrow, then its words on the place; the places pointed at before go",
               "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.7}}},
-    "zoom": {"targets": "one mark id, or none (back to the whole recording)", "target_ids": "mark", "does": "the view moves in until the named place fills most of the frame, so its words can be read; a place with no circle or arrow on it (the part of the screen a walk happens in) fills almost all of it; with no target it moves back out",
+    "zoom": {"targets": "one mark id, or none (back to the whole recording)", "target_ids": "mark", "does": "the view moves in until the named place fills most of the frame, so its words can be read; a place with no circle or arrow on it (the part of the screen a walk happens in) fills almost all of it; with no target it moves back out; a scene whose last zoom left the view moved in zooms back out to the whole recording by itself and holds it still for its last 2 seconds",
              "event_fields": {"seconds": {"title": "How long the zoom takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.9}}},
-    "clear": {"targets": "none", "does": "the circles, arrows and words go"}
+    "clear": {"targets": "none, or text ids", "target_ids": "text", "does": "with no target, the circles, arrows and their words go; with text ids, those words over the recording go"},
+    "title": {"targets": "none", "does": "the scene's title comes in over the recording, on a soft dark band, at the word that names it; in the full-screen layout the title is not there before this event, so a scene without it shows no title",
+              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.5}}},
+    "text": {"targets": "text ids", "target_ids": "text", "does": "each named words come in over the recording with their effect (pop, slide or type-on) at the word that names them, and stay",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.5}}},
+    "next": {"targets": "clip ids, or none (the next clip not shown yet)", "target_ids": "clip", "does": "the named recording slides in from its side over the one showing, full screen, and plays from its start second on",
+             "event_fields": {"seconds": {"title": "How long the slide takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.6}}}
   },
+  "design_notes": [
+    "A recording of a game or an app is always this tool, full screen (`layout` left out): it fills the whole video edge to edge, with no frame, cabinet, phone or browser window round it and no second film beside it. Words, a circle or an arrow may lie over it; the scene's title lies over it on a soft dark band.",
+    "A recording of another shape than the video is cut to the video's shape from its middle: give `crop` (the part to keep, as shares) so what the scene is about stays. A wide video shows the desktop recording and a Short the phone recording. The other screen's recording is shown only to show a fault seen on it: crop the app out of it and let it fill the video, and play it whole only when a zoom would cut the fault away.",
+    "Every component comes in at the word that names it, the scene's title and the words over the recording too: a `title` event brings the title in at its word (without one the full-screen scene has no title), and each of `texts` is off until a `text` event names it, with its `effect` (`pop`, `slide` or `type`). Words are short, on a dark plate, and `place` keeps two of them apart.",
+    "A montage is one scene with `clips`: `src` is the first recording and each clip follows it, full screen too. A `next` event at the word that names it slides the next clip in over the one showing from the clip's `from` side, and it plays from its `clip_start` on. `point`, `zoom` and the marks belong to the first recording: use them before the first `next`.",
+    "The camera follows the words: `zoom` onto the place the words name, `zoom` onto the next place as the words move on, `zoom` with no target when the words need the whole picture. The scene's last 2 seconds hold the whole recording still; when the last event left the view zoomed in, the scene zooms back out by itself before them."
+  ],
   "example": {
     "data": {"src": "sample:screen-recording.mp4", "clip_start": 0, "speed": 1,
              "marks": [{"id": "title-box", "x": 0.74, "y": 0.18, "width": 0.255, "height": 0.09, "shape": "circle", "kind": "strength",
                         "label": "The title counts its letters"},
                        {"id": "make", "x": 0.88, "y": 0.012, "width": 0.083, "height": 0.035, "shape": "arrow", "kind": "fault",
-                        "label": "Make sits far from the scenes"}]},
-    "events": [{"animation": 1, "action": "play"},
+                        "label": "Make sits far from the scenes"}],
+             "texts": [{"id": "verdict", "text": "Clear at first sight", "place": "bottom_left", "effect": "slide"}]},
+    "events": [{"animation": 1, "action": "title"},
+               {"animation": 1, "action": "play"},
                {"animation": 2, "action": "point", "targets": ["title-box"]},
                {"animation": 2, "action": "zoom", "targets": ["title-box"]},
                {"animation": 3, "action": "zoom"},
-               {"animation": 3, "action": "point", "targets": ["make"]}]
+               {"animation": 3, "action": "point", "targets": ["make"]},
+               {"animation": 3, "action": "text", "targets": ["verdict"]}]
   }
 }

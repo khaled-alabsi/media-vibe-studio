@@ -15,54 +15,59 @@
     background: #000;
     box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), 0 0 0 2px var(--edge);
   }
-  /* filling the whole video: no frame round the recording, and the scene's title a dark tag on it */
+  /* filling the whole video: no frame round the recording, edge to edge; the scene's title lies over it on a soft dark band */
   body[data-layout="full"] .rec-frame {
     border-radius: 0;
     box-shadow: none;
   }
-  /* the walkthrough page stands on the look's paper like every other tool (the space beside a tall recording is that paper,
-     beige in the whiteboard look), with the scene's title in a slim bar above the recording so it covers none of it */
-  body[data-layout="full"] {
-    background: var(--background);
-  }
-  body[data-layout="full"] #stage {
-    background: var(--background);
-  }
-  /* the bar itself is drawn by the stage, in the paper's colour with the accent line under it; the title is a box inside it, so
-     no text box touches the frame's edge */
-  body[data-layout="full"] #stage::before {
-    content: "";
+  .rec-title-band {
     position: absolute;
     left: 0;
     top: 0;
     width: 100%;
-    height: 64px;
-    box-sizing: border-box;
-    background: var(--background);
-    border-bottom: 3px solid var(--accent);
     z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgba(8, 10, 16, 0.86) 0%, rgba(8, 10, 16, 0.7) 55%, rgba(8, 10, 16, 0) 100%);
   }
+  /* the title is light on the band, whatever the look's own title colour is */
   body[data-layout="full"] .d2v-header {
     z-index: 3;
-    left: 14px;
-    top: 10px;
-    width: calc(100% - 28px);
-    height: 44px;
-    box-sizing: border-box;
-    padding: 0 8px;
-    font-size: 38px !important;     /* the kit sets the title's size inline, as a free title's */
-    line-height: 1.1;
-    white-space: nowrap;
-    color: var(--header);
-    background: transparent;
-    display: flex;
-    align-items: center;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
   }
-  body[data-layout="full"] .d2v-header * {
-    margin: 0;
-    color: var(--header);
-    font-size: 38px;
-    line-height: 1.1;
+  body[data-layout="full"] .d2v-header-line {
+    color: rgba(255, 255, 255, 0.85);
+  }
+  /* a following recording of a montage: as large as the frame, over the one before it, slides in from its side at its word */
+  .rec-clip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    z-index: 1;
+  }
+  .rec-clip video {
+    position: absolute;
+    display: block;
+  }
+  /* words laid over the recording: a dark plate so they read on the moving film, in at their word with their effect */
+  .rec-text {
+    position: absolute;
+    z-index: 4;
+    box-sizing: border-box;
+    padding: 14px 30px;
+    border-radius: 16px;
+    border-left: 12px solid var(--accent);
+    font-size: calc(58px * var(--text-scale, 1));
+    font-weight: 700;
+    line-height: 1.18;
+    color: #fff;
+    background: rgba(12, 14, 20, 0.86);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+    opacity: 0;
   }
   /* everything that zooms with the recording: the video and the circles and arrows drawn on it */
   .rec-view {
@@ -134,7 +139,21 @@
   // events: play plays on from where the recording stands (`jump_to`: that second first) until a pause; pause stops
   // it; point draws each named mark (its circle or arrow, then its words on the place), the marks pointed at before go;
   // clear takes them away; zoom moves in until the named mark fills most of the frame, with no target back out.
-  const FULL_BAR_PX = 64;                   // the title's slim bar above a full-screen recording; the recording fills the rest
+  // `layout` (left out: full): the recording fills the whole frame edge to edge, cut to the frame's shape when its own
+  // shape differs (give `crop` to choose the part kept), and the scene's title lies over it on a soft dark band. A wide
+  // recording in a tall frame is drawn whole on top with a zoom window under it, as with `framed`.
+  // `clips` (a montage): further recordings [{id, src, clip_start?, speed?, from?: left|right|up|down, crop?}], each filling the
+  // whole frame; `next` slides the named clip (none: the next one) in over the one showing, from its side, and it plays from
+  // its start second on. `texts`: words laid over the recording [{id, text, place?, effect?: pop|slide|type}], off until
+  // a `text` event brings them in with their effect; `clear` with text ids takes those words away. In `full` the scene's
+  // title is off until a `title` event brings it in.
+  const TEXT_AREA_SHARE = 0.9;               // the widest the words of a text are, as a share of the frame's width (corner places: half)
+  const TEXT_SLIDE_PX = 160;                  // how far a text slides in from
+  const TEXT_TYPE_SECONDS_PER_LETTER = 0.045;
+  const CLIP_SLIDE_SECONDS = 0.6;
+  const TITLE_BAND_PAD_PX = 40;            // the dark band reaches this far under the title
+  const END_HOLD_S = 2;                      // the scene's last seconds hold the whole recording still
+  const END_ZOOM_OUT_S = 0.9;                // the zoom back out to the whole recording at the scene's end
   const PEN_MARGIN_PX = 80;                // how far past the recording's edge a circle still shows
   const CIRCLE_PADDING_SHARE = 0.18;        // a circle runs this share of its place's size outside it
   const CIRCLE_POINT_COUNT = 64;
@@ -231,14 +250,8 @@
     const data = timeline.data;
     kit.applyTextScale(data.text_size ?? "normal");
     const stage = document.getElementById("stage");
-    // filling the whole video, the recording takes the frame from edge to edge; else the content area under the title
-    // a tall frame is laid out in its content area under the scene's title, never as a full-screen walkthrough
     const tallArea = kit.contentArea();
-    const isFull = (data.layout ?? "framed") === "full" && !tallArea.isTall;
-    document.body.dataset.layout = isFull ? "full" : "framed";
     const stageBox = {width: stage.offsetWidth, height: stage.offsetHeight};   // layout size: a preview shows the stage scaled down
-    const content = isFull ? {left: 0, top: FULL_BAR_PX, right: stageBox.width, bottom: stageBox.height}
-      : timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
     const markList = data.marks ?? [];
 
     const frame = document.createElement("div");
@@ -255,31 +268,62 @@
     stage.appendChild(frame);
     await waitForEvent(video, "loadeddata", LOAD_LIMIT_MS, `the recording ${data.src} did not load`);
 
-    // the recording in its own shape (read from the file, unless the teacher gave another), as large as the content area
-    // allows, centred
     // `crop`: the part of the recording that is shown (fractions of the whole one); marks are then fractions of that part
     const crop = {x: data.crop?.x ?? 0, y: data.crop?.y ?? 0, width: data.crop?.width ?? 1, height: data.crop?.height ?? 1};
-    const cropInset = (box) => `inset(${(crop.y + box.top * crop.height) * 100}% ${(1 - crop.x - box.right * crop.width) * 100}% ${(1 - crop.y - box.bottom * crop.height) * 100}% ${(crop.x + box.left * crop.width) * 100}%)`;
+    const buildCropInset = (cropPart, box) => `inset(${(cropPart.y + box.top * cropPart.height) * 100}% ${(1 - cropPart.x - box.right * cropPart.width) * 100}% ${(1 - cropPart.y - box.bottom * cropPart.height) * 100}% ${(cropPart.x + box.left * cropPart.width) * 100}%)`;
+    const cropInset = (box) => buildCropInset(crop, box);
     const recordingWidth = (data.recording_width ?? video.videoWidth) * crop.width;
     const recordingHeight = (data.recording_height ?? video.videoHeight) * crop.height;
     video.style.objectFit = "fill";
     video.style.objectViewBox = cropInset({left: 0, top: 0, right: 1, bottom: 1});
-    const isTallFull = Boolean(tallArea.isTall);
+    // filling the whole video (the default): the recording covers the frame edge to edge, centred, and what passes the
+    // frame's shape is cut off; a wide recording in a tall frame is not cut: it stays whole on top with a zoom window under
+    const isFull = (data.layout ?? "full") === "full" && (!tallArea.isTall || recordingHeight > recordingWidth);
+    const isTallFull = Boolean(tallArea.isTall) && !isFull;
+    document.body.dataset.layout = isFull ? "full" : "framed";
+    let content = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
     if (isTallFull) {
-      content.left = tallArea.left;
-      content.right = tallArea.left + tallArea.width;
-      content.top = tallArea.top;
-      content.bottom = content.top + (content.right - content.left) * recordingHeight / recordingWidth;
+      content = {left: tallArea.left, right: tallArea.left + tallArea.width, top: tallArea.top,
+                 bottom: tallArea.top + tallArea.width * recordingHeight / recordingWidth};
     }
-    const freeWidth = content.right - content.left;
-    const freeHeight = content.bottom - content.top;
-    const scale = Math.min(freeWidth / recordingWidth, freeHeight / recordingHeight);
-    const width = Math.round(recordingWidth * scale);
-    const height = Math.round(recordingHeight * scale);
-    const left = Math.round(content.left + (freeWidth - width) / 2);
-    const top = Math.round(content.top + (freeHeight - height) / 2);
-    Object.assign(frame.style, {left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`});
-    Object.assign(view.style, {width: `${width}px`, height: `${height}px`});
+    // the recording's box on the stage (`left` and `top` are negative when it passes the frame) and the box of the frame
+    // that shows it (the whole stage when filling the video, else the recording's own box)
+    let left;
+    let top;
+    let width;
+    let height;
+    if (isFull) {
+      kit.keepWholeFrame();
+      const coverScale = Math.max(stageBox.width / recordingWidth, stageBox.height / recordingHeight);
+      width = Math.round(recordingWidth * coverScale);
+      height = Math.round(recordingHeight * coverScale);
+      left = Math.round((stageBox.width - width) / 2);
+      top = Math.round((stageBox.height - height) / 2);
+    } else {
+      const freeWidth = content.right - content.left;
+      const freeHeight = content.bottom - content.top;
+      const scale = Math.min(freeWidth / recordingWidth, freeHeight / recordingHeight);
+      width = Math.round(recordingWidth * scale);
+      height = Math.round(recordingHeight * scale);
+      left = Math.round(content.left + (freeWidth - width) / 2);
+      top = Math.round(content.top + (freeHeight - height) / 2);
+    }
+    const frameBox = isFull ? {left: 0, top: 0, width: stageBox.width, height: stageBox.height} : {left, top, width, height};
+    Object.assign(frame.style, {left: `${frameBox.left}px`, top: `${frameBox.top}px`, width: `${frameBox.width}px`, height: `${frameBox.height}px`});
+    Object.assign(view.style, {left: `${left - frameBox.left}px`, top: `${top - frameBox.top}px`, width: `${width}px`, height: `${height}px`});
+    const viewOffset = {x: left - frameBox.left, y: top - frameBox.top};
+    // filling the video, the scene's title is off until a `title` event brings it in at its word, on a soft dark band
+    let titleLayers = [];
+    const header = stage.querySelector(".d2v-header");
+    if (isFull && header && header.textContent !== "") {
+      const band = document.createElement("div");
+      band.className = "rec-title-band";
+      band.style.height = `${header.offsetTop + header.offsetHeight + TITLE_BAND_PAD_PX}px`;
+      stage.appendChild(band);
+      masterTimeline.getTweensOf(header).forEach((tween) => tween.kill());      // the page kit's own entrance at the first frame
+      titleLayers = [header, band];
+      masterTimeline.set(titleLayers, {opacity: 0}, 0);
+    }
     const penMargin = isTallFull ? 0 : PEN_MARGIN_PX;     // a tall frame's fit measures the content: nothing may stick out of the recording
     const penWindow = document.createElement("div");
     penWindow.className = "rec-pen-window";
@@ -319,6 +363,99 @@
                                      boxShadow: "0 0 14px var(--accent)", opacity: 0, pointerEvents: "none"});
       stage.appendChild(placeBox);
     }
+
+    // a montage: each further recording fills the whole frame like the first, over it, waiting beyond its side until its `next`
+    const clipList = data.clips ?? [];
+    const textList = data.texts ?? [];
+    if (clipList.length > 0 || textList.length > 0) {
+      kit.keepWholeFrame();
+    }
+    const clipById = new Map();
+    for (const clipData of clipList) {
+      const clipFrame = document.createElement("div");
+      clipFrame.className = "rec-clip";
+      const clipVideo = document.createElement("video");
+      clipVideo.muted = true;
+      clipVideo.playsInline = true;
+      clipVideo.preload = "auto";
+      clipVideo.src = toVideoAddress(clipData.src);
+      clipFrame.appendChild(clipVideo);
+      stage.appendChild(clipFrame);
+      await waitForEvent(clipVideo, "loadeddata", LOAD_LIMIT_MS, `the recording ${clipData.src} did not load`);
+      const clipCrop = {x: clipData.crop?.x ?? 0, y: clipData.crop?.y ?? 0, width: clipData.crop?.width ?? 1, height: clipData.crop?.height ?? 1};
+      const clipShapeWidth = clipVideo.videoWidth * clipCrop.width;
+      const clipShapeHeight = clipVideo.videoHeight * clipCrop.height;
+      const clipScale = Math.max(stageBox.width / clipShapeWidth, stageBox.height / clipShapeHeight);
+      const clipWidth = Math.round(clipShapeWidth * clipScale);
+      const clipHeight = Math.round(clipShapeHeight * clipScale);
+      Object.assign(clipVideo.style, {left: `${Math.round((stageBox.width - clipWidth) / 2)}px`, top: `${Math.round((stageBox.height - clipHeight) / 2)}px`,
+                                      width: `${clipWidth}px`, height: `${clipHeight}px`, objectFit: "fill",
+                                      objectViewBox: buildCropInset(clipCrop, {left: 0, top: 0, right: 1, bottom: 1})});
+      const side = clipData.from ?? "right";
+      const offScreen = {left: {x: -stageBox.width, y: 0}, right: {x: stageBox.width, y: 0}, up: {x: 0, y: -stageBox.height}, down: {x: 0, y: stageBox.height}}[side];
+      gsap.set(clipFrame, offScreen);
+      masterTimeline.set(clipFrame, offScreen, 0);
+      clipById.set(clipData.id, {data: clipData, frame: clipFrame, video: clipVideo, offScreen});
+    }
+    const findClip = (id) => {
+      const found = clipById.get(id);
+      if (!found) {
+        throw new Error(`the recording has no clip ${id}; its clips are ${clipList.map((clipData) => clipData.id).join(", ") || "none"}`);
+      }
+      return found;
+    };
+    let nextClipIndex = 0;                      // `next` with no target brings in the first clip not shown yet
+
+    // words over the recording, off until their `text` event
+    const textArea = kit.contentArea();
+    const textById = new Map();
+    for (const textData of textList) {
+      const element = document.createElement("div");
+      element.className = "rec-text";
+      element.textContent = textData.text;
+      const place = textData.place ?? "bottom";
+      const isCorner = place.includes("_");
+      element.style.maxWidth = `${Math.round(stageBox.width * (isCorner ? 0.5 : TEXT_AREA_SHARE))}px`;
+      stage.appendChild(element);
+      const isLeft = place.endsWith("left") || place === "left";
+      const isRight = place.endsWith("right") || place === "right";
+      const isTop = place.startsWith("top");
+      const isBottom = place.startsWith("bottom");
+      const elementWidth = element.offsetWidth;
+      const elementHeight = element.offsetHeight;
+      const leftPx = isLeft ? textArea.left : isRight ? textArea.right - elementWidth : (stageBox.width - elementWidth) / 2;
+      const topPx = isTop ? textArea.top : isBottom ? textArea.bottom - elementHeight : (stageBox.height - elementHeight) / 2;
+      Object.assign(element.style, {left: `${Math.round(leftPx)}px`, top: `${Math.round(topPx)}px`});
+      kit.registerText(`text:${textData.id}`, element);
+      textById.set(textData.id, {data: textData, element, slide: {x: isRight ? TEXT_SLIDE_PX : -TEXT_SLIDE_PX, y: 0}});
+    }
+    const findText = (id) => {
+      const found = textById.get(id);
+      if (!found) {
+        throw new Error(`the recording has no words ${id}; its words are ${textList.map((textData) => textData.id).join(", ") || "none"}`);
+      }
+      return found;
+    };
+    const enterText = (found, start, seconds) => {
+      const effect = found.data.effect ?? "pop";
+      masterTimeline.set(found.element, {opacity: 0}, 0);
+      if (effect === "slide") {
+        masterTimeline.fromTo(found.element, {opacity: 0, ...found.slide}, {opacity: 1, x: 0, y: 0, duration: seconds, ease: "power3.out", immediateRender: false}, start);
+      } else if (effect === "type") {
+        // the plate comes in at once and the letters are typed into it one by one
+        const letterList = [...found.data.text].map((letter) => {
+          const span = document.createElement("span");
+          span.textContent = letter;
+          return span;
+        });
+        found.element.replaceChildren(...letterList);
+        masterTimeline.set(letterList, {opacity: 0}, 0);
+        masterTimeline.to(found.element, {opacity: 1, duration: 0.15}, start);
+        masterTimeline.to(letterList, {opacity: 1, duration: 0.01, stagger: TEXT_TYPE_SECONDS_PER_LETTER}, start + 0.1);
+      } else {
+        masterTimeline.fromTo(found.element, {opacity: 0, scale: 0.6}, {opacity: 1, scale: 1, duration: seconds, ease: "back.out(1.8)", immediateRender: false}, start);
+      }
+    };
 
     // tall: the zoom window is there from the first frame (on the first place the scene zooms onto), so the lower half of the screen is never empty
     const firstZoomTarget = isTallFull ? (timeline.events.find((event) => event.action === "zoom" && event.targets && event.targets.length)?.targets[0] ?? null) : null;
@@ -388,27 +525,30 @@
         const pointY = top + shiftY + found.anchor.y * zoom;
         const labelWidth = found.label.offsetWidth;
         const labelHeight = found.label.offsetHeight;
-        const isAbove = pointY + LABEL_GAP_PX + labelHeight > top + height;
-        found.label.style.left = `${Math.min(left + width - labelWidth - 12, Math.max(left + 12, pointX - labelWidth / 2))}px`;
+        const isAbove = pointY + LABEL_GAP_PX + labelHeight > frameBox.top + frameBox.height;
+        found.label.style.left = `${Math.min(frameBox.left + frameBox.width - labelWidth - 12, Math.max(frameBox.left + 12, pointX - labelWidth / 2))}px`;
         found.label.style.top = `${isAbove ? pointY - LABEL_GAP_PX - labelHeight : pointY + LABEL_GAP_PX}px`;
       }
     };
 
-    // the view's zoom: the place's centre to the frame's centre, never so far that the recording's edge shows
+    // the view's zoom: the place's centre to the frame's centre, never so far that the recording's edge shows in the frame
     // A place pointed at keeps room round it for its circle and words; one with no circle on it fills almost the frame: at
     // the same share, a zoom onto the half of a recording a form sits in moved the view in by only 1.2 times.
+    // The recording may pass the frame (filling the video with a recording of another shape): the place's size is then
+    // counted in the frame's pixels, and the view's shift keeps the frame covered.
     const zoomOnto = (mark, isPointed) => {
       const fillShare = isPointed ? ZOOM_FILL_SHARE : ZOOM_FILL_SHARE_BARE;
-      const zoom = Math.max(1, Math.min(MAX_ZOOM, fillShare / mark.width, fillShare / mark.height));
+      const zoom = Math.max(1, Math.min(MAX_ZOOM, fillShare * frameBox.width / (mark.width * width), fillShare * frameBox.height / (mark.height * height)));
       const centreX = (mark.x + mark.width / 2) * width;
       const centreY = (mark.y + mark.height / 2) * height;
-      const shiftX = Math.min(0, Math.max(width - width * zoom, width / 2 - centreX * zoom));
-      const shiftY = Math.min(0, Math.max(height - height * zoom, height / 2 - centreY * zoom));
+      const shiftX = Math.min(-viewOffset.x, Math.max(frameBox.width - width * zoom - viewOffset.x, frameBox.width / 2 - viewOffset.x - centreX * zoom));
+      const shiftY = Math.min(-viewOffset.y, Math.max(frameBox.height - height * zoom - viewOffset.y, frameBox.height / 2 - viewOffset.y - centreY * zoom));
       return {scale: zoom, x: shiftX, y: shiftY};
     };
     gsap.set(zoomLayers, {scale: 1, x: 0, y: 0});
 
     const playChangeList = [];
+    let lastZoom = {start: -1, end: 0, isZoomedIn: false};     // the zoom that stands at the scene's end
     let pointedList = [];
     const takeMarksAway = (start) => {
       pointedList.forEach((found) => {
@@ -443,7 +583,31 @@
           }
         });
       } else if (event.action === "clear") {
-        takeMarksAway(start);
+        if (targets.length === 0) {
+          takeMarksAway(start);
+        } else {
+          targets.map(findText).forEach((found) => masterTimeline.to(found.element, {opacity: 0, duration: 0.3}, start));
+        }
+      } else if (event.action === "title") {
+        const seconds = kit.readEventSeconds(event, 0.5);
+        if (titleLayers.length > 0) {
+          masterTimeline.fromTo(titleLayers, {opacity: 0}, {opacity: 1, duration: seconds, immediateRender: false}, start);
+          masterTimeline.fromTo(header, {y: -14}, {y: 0, duration: seconds, ease: "power2.out", immediateRender: false}, start);
+        }
+      } else if (event.action === "text") {
+        const seconds = kit.readEventSeconds(event, 0.5);
+        targets.map(findText).forEach((found) => enterText(found, start, seconds));
+      } else if (event.action === "next") {
+        const seconds = kit.readEventSeconds(event, CLIP_SLIDE_SECONDS);
+        if (targets.length === 0 && nextClipIndex >= clipList.length) {
+          throw new Error(`the recording has no clip left for \`next\`; its clips are ${clipList.map((clipData) => clipData.id).join(", ") || "none"}`);
+        }
+        const shownList = targets.length > 0 ? targets.map(findClip) : [findClip(clipList[nextClipIndex].id)];
+        shownList.forEach((found) => {
+          nextClipIndex = Math.max(nextClipIndex, clipList.indexOf(found.data) + 1);
+          found.startScene = start;
+          masterTimeline.fromTo(found.frame, {...found.offScreen}, {x: 0, y: 0, duration: seconds, ease: "power2.out", immediateRender: false}, start);
+        });
       } else if (event.action === "zoom") {
         const seconds = kit.readEventSeconds(event, 0.9);
         const zoomed = targets.length ? findMark(targets[0]) : null;
@@ -472,8 +636,21 @@
         }
         const goal = zoomed ? zoomOnto(zoomed.mark, pointedList.includes(zoomed)) : {scale: 1, x: 0, y: 0};
         masterTimeline.to(zoomLayers, {...goal, duration: seconds, ease: "power2.inOut"}, start);
+        if (start >= lastZoom.start) {
+          lastZoom = {start, end: start + seconds, isZoomedIn: Boolean(zoomed)};
+        }
       } else {
-        throw new Error(`the recording has no action ${event.action}; it knows play, pause, point, clear and zoom`);
+        throw new Error(`the recording has no action ${event.action}; it knows play, pause, point, clear, zoom, title, text and next`);
+      }
+    }
+
+    // a scene whose last zoom left the view moved in ends with the whole recording: the zoom goes back out and the whole
+    // recording holds still for the scene's last seconds
+    if (lastZoom.isZoomedIn && !isTallFull) {
+      const outStart = Math.max(lastZoom.end, timeline.duration - END_HOLD_S - END_ZOOM_OUT_S);
+      const outSeconds = Math.min(END_ZOOM_OUT_S, timeline.duration - outStart);
+      if (outSeconds >= 0.2) {
+        masterTimeline.to(zoomLayers, {scale: 1, x: 0, y: 0, duration: outSeconds, ease: "power2.inOut"}, outStart);
       }
     }
 
@@ -486,7 +663,7 @@
     kit.onSeek((sceneSecond) => {
       placeLabels();
       const goal = Math.min(lastSecond, Math.max(0, findRecordingSecond(sceneSecond)));
-      const seekTo = (element) => {
+      const seekTo = (element, goal) => {
         if (Math.abs(element.currentTime - goal) < 0.001) {
           return Promise.resolve();
         }
@@ -502,7 +679,13 @@
         element.currentTime = goal;
         return arrived;
       };
-      return Promise.all([seekTo(video), windowVideo ? seekTo(windowVideo) : Promise.resolve()]);
+      // a clip stands at its start second until its `next`, then plays at its own speed
+      const clipSeekList = [...clipById.values()].map((found) => {
+        const playedSeconds = found.startScene === undefined ? 0 : Math.max(0, sceneSecond - found.startScene);
+        const clipLastSecond = Math.max(0, found.video.duration - LAST_FRAME_MARGIN_S);
+        return seekTo(found.video, Math.min(clipLastSecond, (found.data.clip_start ?? 0) + playedSeconds * (found.data.speed ?? 1)));
+      });
+      return Promise.all([seekTo(video, goal), windowVideo ? seekTo(windowVideo, goal) : Promise.resolve(), ...clipSeekList]);
     });
   });
 </script>
