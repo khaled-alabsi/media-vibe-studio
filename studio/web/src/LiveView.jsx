@@ -238,13 +238,15 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       return;
     }
     const startedAt = performance.now();
+    let reportedIndex = animationIndex;                  // the animation this play last reported: the render's own index goes stale while it plays
     setIsPlaying(true);
     const step = () => {
       const second = (performance.now() - startedAt) / 1000;
       kitRef.current.seek(Math.min(second, timeline.duration));
       setPlayhead(Math.min(second, timeline.duration));
       const animationNow = timing.animations.findIndex((animation) => second <= animation.end + ANIMATION_GAP_SECONDS);
-      if (animationNow >= 0 && animationNow !== animationIndex) {
+      if (animationNow >= 0 && animationNow !== reportedIndex) {
+        reportedIndex = animationNow;
         onAnimationIndex(animationNow);
       }
       if (second < timeline.duration) {

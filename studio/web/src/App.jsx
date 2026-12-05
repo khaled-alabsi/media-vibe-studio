@@ -117,7 +117,15 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   if (savedRevisionRef.current.folder !== project.folder) {
     savedRevisionRef.current = {folder: project.folder, revision: project.revision ?? 0};
   }
-  const saveCounted = async (next) => {
+  const latestProjectRef = useRef(project);               // the newest project: a change and a save in one tick must see the same one
+  latestProjectRef.current = project;
+  const savePromiseRef = useRef(Promise.resolve());       // the saves queue up: the next one starts after the last one stored its revision
+  const saveCounted = (next) => {
+    const queued = savePromiseRef.current.catch(() => {}).then(() => saveOne(next));
+    savePromiseRef.current = queued;
+    return queued;
+  };
+  const saveOne = async (next) => {
     const saved = await api.saveProject({...next, baseRevision: savedRevisionRef.current.revision});
     savedRevisionRef.current = {folder: next.folder, revision: saved && typeof saved.revision === "number" ? saved.revision : savedRevisionRef.current.revision};
     setSaveProblem(saved && saved.changedElsewhere
@@ -133,6 +141,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     }
     markedUndo.current = "";
     setProject(next);
+    latestProjectRef.current = next;
     clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(async () => {
       try {
@@ -145,7 +154,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   // the ways to make the video read the saved project, so it is saved at once when one of them starts
   const saveNow = async () => {
     clearTimeout(saveTimer.current);
-    await saveCounted(project);
+    await saveCounted(latestProjectRef.current);
   };
   const changeScene = (next) => changeProject(model.replaceScene(project, selectedIndex, next));
   const reportPageProblem = (sceneId, message) => {
