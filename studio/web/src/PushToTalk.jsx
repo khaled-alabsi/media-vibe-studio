@@ -114,15 +114,27 @@ export function PushToTalk({targetName, language, onText}) {
       }
       return;
     }
-    const type = SOUND_TYPES.find((one) => MediaRecorder.isTypeSupported(one)) || "";
-    const chunkList = [];
-    const made = new MediaRecorder(stream.current, type ? {mimeType: type} : undefined);
-    made.ondataavailable = (answer) => answer.data.size > 0 && chunkList.push(answer.data);
-    made.onstop = () => finish(chunkList, made.mimeType || type || "audio/webm");
-    recorder.current = made;
-    startedAt.current = Date.now();
-    made.start();
-    setPhase("recording");
+    try {
+      const type = SOUND_TYPES.find((one) => MediaRecorder.isTypeSupported(one)) || "";
+      const chunkList = [];
+      const made = new MediaRecorder(stream.current, type ? {mimeType: type} : undefined);
+      made.ondataavailable = (answer) => answer.data.size > 0 && chunkList.push(answer.data);
+      made.onstop = () => finish(chunkList, made.mimeType || type || "audio/webm");
+      recorder.current = made;
+      startedAt.current = Date.now();
+      made.start();
+      setPhase("recording");
+    } catch (error) {
+      // the recorder could not start: give the microphone back, so its light goes out and the button works again
+      stream.current.getTracks().forEach((track) => track.stop());
+      stream.current = null;
+      recorder.current = null;
+      isHeld.current = false;
+      if (isCurrent.current) {
+        setProblem(sayProblem(error));
+        setPhase("idle");
+      }
+    }
   };
 
   const stop = () => {

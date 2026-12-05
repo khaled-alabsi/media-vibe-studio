@@ -116,7 +116,12 @@ export function PreviewDialog({project, onSaveNow, onClose, onWatch, entryList =
           <Text mt="xs" data-testid="preview-message">{job.message}</Text>
         </div>
       )}
-      {job && job.status === "failed" && <Text c="red" role="alert" data-testid="preview-failed">{job.message}</Text>}
+      {job && job.status === "failed" && (
+        <div className="make-dialog-body">
+          <Text c="red" role="alert" data-testid="preview-failed">{job.message}</Text>
+          <Button size="compact-md" onClick={() => start()}>Try again</Button>
+        </div>
+      )}
       {isDone && (
         <div className="make-dialog-body">
           <video className="preview-video" data-testid="preview-video" controls playsInline preload="auto"

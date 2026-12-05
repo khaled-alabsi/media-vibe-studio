@@ -18,7 +18,7 @@ export function ProjectName({name, onRename}) {
     const text = typedRef.current;
     type(null);
     setHasCursor(false);
-    if (text !== null && text !== name) { onRename(text); }
+    if (text !== null && text.trim() !== "" && text !== name) { onRename(text); }
   };
   const handleKey = (event) => {
     if (event.key === "Enter") { event.currentTarget.blur(); }

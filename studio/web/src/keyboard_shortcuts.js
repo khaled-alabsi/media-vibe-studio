@@ -45,7 +45,7 @@ export function readKeyPlace(target, isTypingIn) {
     isTyping: isTypingIn(target),
     isInOverlay: Boolean(target && target.closest && target.closest(OVERLAY_SELECTOR)),
     isOnSceneCard: Boolean(card),
-    sceneIndex: card ? Number(card.getAttribute("data-scene-index")) : -1,
+    sceneIndex: card && card.getAttribute("data-scene-index") !== null ? Number(card.getAttribute("data-scene-index")) : -1,
     removeButton: findItemRemoveButton(target),
   };
 }

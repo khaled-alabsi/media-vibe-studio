@@ -1,7 +1,7 @@
 // The first screen: a large card to make a new project (Short or Long, its name, and the tool of its first scene) at the top,
 // then a row of samples to start from (a picture of the finished video and its title), then the projects made before as cards with
 // a picture of their first scene, the one changed last first.
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {Button, Radio, Stack, Text, TextInput, Title, UnstyledButton} from "@mantine/core";
 import * as api from "./api_client.js";
 import {ColorSchemeMenu} from "./ColorSchemeMenu.jsx";
@@ -37,7 +37,12 @@ export function StartScreen({user, catalogue, onOpen, onLogOut}) {
 
   // `isDraft`: the project opens with the "Draft for me" dialog, the topic written in it and nothing drafted yet.
   // `entry`: the tool of the first scene (the catalogue's entry); with none the project opens on the title card the server makes.
+  const isCreating = useRef(false);   // a second press while the project is being made would make a second project
   const create = async (isDraft, entry = null) => {
+    if (isCreating.current) {
+      return;
+    }
+    isCreating.current = true;
     try {
       let made = await api.createProject(name.trim(), kind);
       if (entry || !hasPresenter) {
@@ -50,6 +55,8 @@ export function StartScreen({user, catalogue, onOpen, onLogOut}) {
       onOpen(made, topic.trim(), isDraft);
     } catch (error) {
       setProblem(error.message);
+    } finally {
+      isCreating.current = false;
     }
   };
   const chalkboardEntry = catalogue.templates.find((entry) => entry.name === CHALKBOARD_TOOL);
