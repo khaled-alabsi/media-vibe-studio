@@ -56,7 +56,9 @@ TEXT_ON_PICTURE_FIX = ("place the objects so every name stands clear of every ot
 OVERLAP_INSIDE_ANIMATION_FIX = ("a text that changes inside an animation takes the old one's place: hide the old one first, or "
                            "change the one text, never draw a new one on top of it; else shorten labels or show "
                            "fewer items at once")
-EFFECTS_OVERLAP_SHARE = 0.15                                  # two drawn effects sharing 15% of the smaller one's box overlap
+# two drawn effects sharing more than 10% of the smaller one's box overlap: at 15%, two badges over the top eighth of a
+# "LEVEL UP!" title passed and its letters were cut in the video; badges stacked edge to edge share 3 to 6% and look right
+EFFECTS_OVERLAP_SHARE = 0.10
 EFFECTS_OVERLAP_FIX = ("move one of them with its `x` and `y` (shares of the free area, 0 to 1) so no two effects stand on "
                        "each other: a badge's box keeps its size whatever its words, so at most two stand side by side in "
                        "a wide frame (x 0.2 and 0.8) and one in a tall one; put the rest on rows below with `y`. A `scale` "

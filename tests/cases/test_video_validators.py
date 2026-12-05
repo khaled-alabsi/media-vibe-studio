@@ -112,6 +112,15 @@ def test_two_drawn_effects_covering_each_other_are_reported_with_both_ids_defect
     harness.check("it never asks for a smaller scale", "lower the scene's `scale`" not in found[0].fix, found[0].fix)
     harness.check("it says how many badges stand side by side", "at most two" in found[0].fix, found[0].fix)
     harness.check("two toasts standing apart give no finding", check_effects([left, right_apart]) == [])
+    # Defect: two badges covering the top eighth of a "LEVEL UP!" title (12.5% of its box) passed and its letters were cut in
+    # the video; badges stacked edge to edge (3 to 6%) still pass.
+    title = {"id": "level", "box": [678, 372, 1242, 456]}
+    badge_over_title = {"id": "medal", "box": [228, 186, 1008, 390]}
+    harness.check("badges over the top of a title are reported",
+                  [finding.code for finding in check_effects([title, badge_over_title])] == ["EFFECTS_OVERLAP"])
+    stacked_top = {"id": "q2", "box": [280, 896, 800, 1032]}
+    stacked_next = {"id": "q3", "box": [280, 1028, 800, 1164]}
+    harness.check("badges stacked edge to edge give no finding", check_effects([stacked_top, stacked_next]) == [])
     harness.check("one effect alone gives no finding", check_effects([left]) == [])
 
 
