@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 import soundfile
 
+MING_TIMEOUT_S = 900                                          # a Ming run that takes longer has hung
 ERROR_LINES_SHOWN = 5                                         # the last lines of Ming's own output a failure shows
 
 
@@ -27,8 +28,11 @@ def speak_ming(ming_settings,
         command = [ming_settings.python, "infer.py", "--model_path", ming_settings.model, "--language_id", "English",
                    "--no_text_normalization", "--task", "VOICE_DESIGN", "--use_zero_spk_emb",
                    "--style", voice_description, "--text", text, "--output", str(spoken_path)]
-        completed_process = subprocess.run(args=command, cwd=ming_settings.repository_dir, capture_output=True,
-                                           text=True)
+        try:
+            completed_process = subprocess.run(args=command, cwd=ming_settings.repository_dir, capture_output=True,
+                                               text=True, timeout=MING_TIMEOUT_S)
+        except subprocess.TimeoutExpired as hung:
+            raise RuntimeError(f"Ming-3.0-tts did not finish within {MING_TIMEOUT_S} s") from hung
         if completed_process.returncode != 0:
             last_error_lines = "\n".join(completed_process.stderr.strip().splitlines()[-ERROR_LINES_SHOWN:])
             raise RuntimeError(f"Ming-3.0-tts stopped with exit code {completed_process.returncode}:\n"

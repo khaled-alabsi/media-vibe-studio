@@ -50,7 +50,7 @@ def list_personality_ids() -> list[str]:
 def is_personality(name: str) -> bool:
     """Is `name` a personality of the folder (not empty, and not `custom`)?"""
 
-    return name in list_personality_ids()
+    return bool(name) and name != CUSTOM_PERSONALITY and (PERSONALITY_DIR / f"{name}.json").is_file()
 
 
 def load_personality(name: str) -> VoicePersonalitySpec:

@@ -79,15 +79,23 @@ def install_pack(payload: bytes) -> int:
     return len(entries)
 
 
-@lru_cache(maxsize=1)
 def read_index() -> dict[str, dict]:
-    """Every installed icon by name; empty when the library is not installed."""
+    """Every installed icon by name; empty when the library is not installed. A library installed later is seen at once."""
 
     if not is_installed():
         return {}
+
+    return _load_index()
+
+
+@lru_cache(maxsize=1)
+def _load_index() -> dict[str, dict]:
     index = json.loads((ICON_ROOT / INDEX_FILE).read_text(encoding="utf-8"))
 
     return {entry["name"]: entry for entry in index["icons"]}
+
+
+read_index.cache_clear = _load_index.cache_clear        # callers and tests clear the index through `read_index`
 
 
 def is_icon_known(name: str) -> bool:

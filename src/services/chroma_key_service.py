@@ -9,6 +9,7 @@ screen.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import numpy as np
@@ -199,6 +200,8 @@ def build_key_cutout(picture_path: str,
     box = (max(0, int(columns.min()) - CROP_MARGIN_PX), max(0, int(rows.min()) - CROP_MARGIN_PX),
            min(cutout.width, int(columns.max()) + CROP_MARGIN_PX + 1),
            min(cutout.height, int(rows.max()) + CROP_MARGIN_PX + 1))
-    cutout.crop(box).save(target)
+    half_written = target.with_name(target.stem + ".part.png")
+    cutout.crop(box).save(half_written, format="PNG")
+    os.replace(half_written, target)        # a killed run never leaves a cut picture that looks finished
 
     return str(target)

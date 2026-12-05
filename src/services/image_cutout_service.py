@@ -8,6 +8,7 @@ carry it and no server is asked. The weights are a file of the base kit that `mv
 from __future__ import annotations
 
 import importlib
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -106,6 +107,8 @@ def build_cutout(photo_path: str) -> str | None:
         cutout = build_cutout_image(image=photo.convert("RGB"), is_cropped=True)
     if cutout is None:
         return None
-    cutout.save(target)
+    half_written = target.with_name(target.stem + ".part.png")
+    cutout.save(half_written, format="PNG")
+    os.replace(half_written, target)        # a killed run never leaves a cut picture that looks finished
 
     return str(target)
