@@ -40,16 +40,27 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
 
 ## Planner
 
+- Find the benchmark's goal before you plan, in its README and its request: the question it asks of the model (for a
+  game benchmark, "how far can the model be pushed in building a game, and where is its limit"). The video is built
+  around that question: the introduction asks it, every game's part answers a piece of it, the closing gives the
+  answer. **Why:** the owner, on a draft that opened with a lineup and the title: "very boring ... sometimes you're
+  missing the goal. When you create the video try to find the goal and use it for the introduction."
+- Keep the viewer moving: the goal in the first seconds, the setup in a few seconds, then a game on screen. The setup
+  never takes more than one short scene. **Why:** the owner: "when we show the setup of the test let's do that quickly
+  because people get boring very fast."
+- Show one game at a time. The introduction never lines every game up side by side; each game appears first in its own
+  part. **Why:** the owner: "we don't have to show them all at once."
 - Plan these parts in order.
-  0. The introduction: a `lineup` of every game's phone film playing side by side, the card title "Benchmarking" and
-     the line under it the model's name; one or two sentences say what the video is about.
-  1. The setup: one `process_path` scene (arcade look): a request per game, a plan prompt, a build prompt, a review that
-     films the game on a phone and a computer, at most one fix prompt with the faults the films showed, then the films
-     again.
+  0. The introduction: the goal as a question to the viewer, said over the hardest game's film playing full size (one
+     film, never a lineup of all the games), with the model's name on screen.
+  1. The setup, one short scene (`process_path`, arcade look, at most 8 seconds): the stages the benchmark really has
+     (for example "one prompt, then one follow-up"), each a card, said in one or two sentences.
   2. One part per game, in the order the benchmark ran them, each of the same shape:
-     - The game card: its name, the idea in one sentence, its phone film playing (`game_cabinet` or `lineup`).
-     - The play: the phone film, then the desktop film, each pointing at the good part and the bad part while the
-       words say it.
+     - The first impression: the game on screen at once, its film playing, and how it feels to play it in one or two
+       sentences (the good or the bad that strikes first), in the tone of the result.
+     - The game card: its name and the idea in one sentence (`game_cabinet`).
+     - The play in detail: the phone film, then the desktop film, each pointing at the good part and the bad part while
+       the words say it.
      - What was easy and what was hard for the model, from the decisions and the logs.
      - The fix round: each fault the review sent, the film second that shows it, and whether the fix round fixed it.
      - The numbers: the time of each stage and the tests passed.
@@ -63,11 +74,12 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
 - First person, the reviewer speaking: "I gave Claude Haiku three games to build."
 - Short spoken sentences, one fact and at most one number each, a pause after every sentence. No colons, no lists in a
   sentence.
-- A greeting and an introduction first, a goodbye last.
+- A greeting and an introduction first, a goodbye last. The introduction's second sentence asks the benchmark's goal
+  ("How far can Claude Haiku go in building a game? Where is its limit?"); the setup after it is one or two sentences.
 - Every good result is said with surprise and joy, every bad one with unsure, reluctant acceptance; the facts stay the
   facts. No joke, in either tone.
 - Moods for the voice: `happy` or `surprised` for a good result, `unsure` (hesitant, reluctantly accepting) or `sad` for a bad one, `calm` for the setup,
-  `curious` for what comes next. The draft voice says them all alike; the final voice acts them.
+  `curious` for what comes next. Every voice of this style acts them, drafts included.
 
 ## Fact critic
 
@@ -87,8 +99,10 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
 
 ## Voice
 
-- Drafts: the draft voice (Kokoro, at the pace of the final voice). The final voice: the owner's Chatterbox copy
-  (`chatterbox-copy`, speed 1.25, no effect), which acts the moods.
+- Every version, the drafts too, is spoken by a voice that acts the moods, with the personality `wren` (surprised and
+  happy for a good result, unsure and disappointed for a bad one): Qwen3-TTS or Chatterbox through the service
+  provider, never the flat draft voice. **Why:** the owner, on a draft in the flat voice: "this sound has no mood. I
+  thought we found a model that can do sound with mood and emotion and we choose character."
 
 ## Assembly
 
