@@ -5,7 +5,7 @@
 // moving with the card); a click on an animation, or an arrow key on one, jumps there.
 // The play line has a grab head on the ruler and hangs from it through the scene strip; dragging a scene never moves it.
 // The play line stands over both strips. The two strips scroll sideways together inside their box when the project is longer than the screen.
-import {useEffect, useRef, useState} from "react";
+import {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {Icon} from "./icons.jsx";
 import {usePlayhead} from "./playhead.js";
 import {isTypingIn} from "./project_model.js";
@@ -13,6 +13,10 @@ import {findDropLineFraction, findDropTarget, findPlaceAtSecond, listRulerMarks,
 
 const PIXELS_PER_SECOND = 18;     // the track is at least this wide for each second, so a short animation is still a target a finger hits
 const DRAGGING_CLASS = "is-dragging-timeline";   // on the page while a scene or the play line is dragged: no text is selected (app.css)
+
+// The sideways place of the strips, kept outside the component: choosing another scene builds the live view again, and
+// the strips must stay where they were, not jump back to the start.
+const rememberedScroll = {folder: null, left: 0};
 
 // `timeline` is buildTimeline's answer for the project.
 export function Timeline({project, timeline, selectedIndex, animationIndex, isPlaying, onSeek, onMoveScene = () => {}}) {
@@ -28,6 +32,12 @@ export function Timeline({project, timeline, selectedIndex, animationIndex, isPl
   const [lineFraction, setLineFraction] = useState(null);
   const lastPlaceRef = useRef("");
   const playheadFraction = lineFraction === null ? chosenFraction : lineFraction;
+
+  useLayoutEffect(() => {      // back to where the strips were before this scene's live view was built
+    if (scrollRef.current && rememberedScroll.folder === project.folder) {
+      scrollRef.current.scrollLeft = rememberedScroll.left;
+    }
+  }, [project.folder]);
 
   useEffect(() => {      // while it plays, the box scrolls to keep the play line in sight
     const box = scrollRef.current;
@@ -140,7 +150,8 @@ export function Timeline({project, timeline, selectedIndex, animationIndex, isPl
 
   return (
     <div className="timeline" role="group" aria-label="Timeline">
-      <div className="timeline-scroll" ref={scrollRef}>
+      <div className="timeline-scroll" ref={scrollRef}
+           onScroll={(event) => { rememberedScroll.folder = project.folder; rememberedScroll.left = event.currentTarget.scrollLeft; }}>
         <div className="timeline-track" ref={trackRef} style={{minWidth: `${Math.ceil(timeline.total * PIXELS_PER_SECOND)}px`}} onKeyDown={onKeyDown}>
           <div className="timeline-ruler" ref={rulerRef} role="slider" tabIndex={0} aria-label="Play position" aria-orientation="horizontal"
                aria-valuemin={0} aria-valuemax={Math.round(timeline.total)} aria-valuenow={Math.round(chosenSecond)}
