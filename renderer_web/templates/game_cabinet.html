@@ -378,6 +378,7 @@
   const PHONE_CHROME_HEIGHT_PX = 98;        // a wide phone's frame above and under its screen (padding and borders)
   const PHONE_HEIGHT_SHARE = 0.84;          // a wide phone is this share of the cabinet's height
   const MARQUEE_MIN_PX = 20;
+  const CHIP_VALUE_MIN_PX = 18;             // a chip's value shrinks no smaller than this to fit its chip
   const PEN_CIRCLE_PADDING_SHARE = 0.18;
   const PEN_POINT_COUNT = 64;
   const ARROW_LENGTH_PX = 150;
@@ -728,8 +729,21 @@
         marqueeText.style.fontSize = `${size}px`;
       }
     };
+    // a chip's value stays on one line: it shrinks until it fits inside its chip's border
+    const fitChipValue = (item) => {
+      const value = item.element.querySelector(".gc-chip-value");
+      value.style.fontSize = "";
+      const chipStyle = getComputedStyle(item.element);
+      const room = item.element.clientWidth - parseFloat(chipStyle.paddingLeft) - parseFloat(chipStyle.paddingRight);
+      let size = parseFloat(getComputedStyle(value).fontSize);
+      while (value.scrollWidth > room && size > CHIP_VALUE_MIN_PX) {
+        size -= 2;
+        value.style.fontSize = `${size}px`;
+      }
+    };
     const chipHeights = (width) => chipList.map((item) => {
       item.element.style.width = `${width}px`;
+      fitChipValue(item);
       return item.element.offsetHeight;
     });
     const sumColumn = (heightList) => heightList.reduce((sum, height) => sum + height, 0) + CHIP_GAP_PX * Math.max(0, heightList.length - 1);

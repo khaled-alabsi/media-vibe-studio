@@ -328,3 +328,27 @@ def test_the_cabinet_and_the_phone_fill_the_frame_in_a_wide_and_a_tall_video_def
         every = [found["cabinet"], found["phone"]] + found["chips"]
         harness.check(f"{name}: the larger cabinet, the phone and the chips stay inside the frame", all(_is_inside(box, found["width"], found["height"]) for box in every),
                       str(every))
+
+
+VALUE_SCRIPT = """
+const pairs = [...document.querySelectorAll(".gc-chip")].map((chip) => {
+  const box = chip.getBoundingClientRect();
+  const value = chip.querySelector(".gc-chip-value").getBoundingClientRect();
+  return {chipRight: box.right - 5, valueRight: value.right, valueLeft: value.left, chipLeft: box.left + 5};
+});
+return {pairs};
+"""
+LONG_CHIP_VALUE = "ON LETTUCE"                # a real value that ran out of its chip in a wide video
+
+
+def test_a_long_chip_value_stays_inside_its_chip_in_a_wide_video_defect():
+    # Defect: a wide video gives every chip a fixed 300 px and its value never wraps, so "ON LETTUCE" in pixel letters ran past the
+    # chip's right border onto the cabinet. Fix: the value shrinks until it fits inside the chip's border.
+    data = _make_data()
+    data["chips"][0]["value"] = LONG_CHIP_VALUE
+    case = page_probe.make_case("game_cabinet", data, [_event(1, "show")], VALUE_SCRIPT, time=4.0, resolution=FRAME_SIZE["wide"])
+    found = page_probe.probe([case])[0]
+    if not found:
+        return
+    first = found["pairs"][0]
+    harness.check(f"wide: the value {LONG_CHIP_VALUE!r} ends inside its chip's border", first["valueRight"] <= first["chipRight"] + EDGE_PX, str(first))
