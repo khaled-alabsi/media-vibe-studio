@@ -1,0 +1,618 @@
+{
+ "name": "Benchmarking tall",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "dark",
+ "scenes": [
+  {
+   "id": "scene-1",
+   "title": "Benchmarking",
+   "template": "versus",
+   "data": {
+    "sides": [
+     {
+      "id": "haiku",
+      "name": "Claude Haiku 5.5",
+      "note": "In the cloud",
+      "src": "resource:recording-41faf2a9bcb143a5.mp4",
+      "result": "13/14 requirements work",
+      "result_kind": "good",
+      "score_of": 14,
+      "score": 13
+     },
+     {
+      "id": "hotrod",
+      "name": "Qwen3.8-Flash-Next IQ3_S",
+      "note": "On HotRod, a fork of Strata, on my PC",
+      "src": "resource:recording-415ccf97a2d9a945.mp4",
+      "result": "12/14 requirements work",
+      "result_kind": "good",
+      "score_of": 14,
+      "score": 12
+     }
+    ],
+    "stake": "Build a purchase-request app",
+    "big_score": true,
+    "rank_medals": true,
+    "arcade": true
+   },
+   "animations": [
+    {
+     "words": "Claude Haiku 5.5 and Qwen 3.8 Flash Next, on my own PC, build the same purchase-request app.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show"
+      },
+      {
+       "action": "play",
+       "targets": [
+        "hotrod",
+        "haiku"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "The app has to meet 14 requirements, each checked in a browser, and faults get two repair calls. First build: Haiku met 13, Qwen 12.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "result"
+      }
+     ]
+    },
+    {
+     "words": "Haiku is slightly ahead, so where does Qwen fall short?",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "haiku"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "pictures": [
+    "recording-41faf2a9bcb143a5.mp4",
+    "recording-415ccf97a2d9a945.mp4"
+   ],
+   "style": "whiteboard",
+   "titleLine": "Claude Haiku 5.5 and Qwen3.8-Flash-Next IQ3_S"
+  },
+  {
+   "id": "scene-4",
+   "title": "The hardware",
+   "template": "hardware_stack",
+   "data": {
+    "arcade": true,
+    "unit_gb": 2,
+    "blocks": [
+     {
+      "id": "gpu",
+      "title": "Graphics card",
+      "icon": "🎮",
+      "gb": 16,
+      "note": "RTX 5060 Ti"
+     },
+     {
+      "id": "ram",
+      "title": "Main memory",
+      "icon": "🧩",
+      "gb": 16,
+      "note": "DDR4, XMP on, 3600 MHz"
+     },
+     {
+      "id": "ssd",
+      "title": "Disk (M.2 NVMe SSD)",
+      "icon": "💾",
+      "gb": 1000,
+      "bar": true,
+      "used_gb": 400,
+      "used_label": "System and programs",
+      "note": "1 TB"
+     }
+    ],
+    "file": {
+     "id": "model",
+     "title": "The model: about 84 GB",
+     "gb": 84
+    }
+   },
+   "animations": [
+    {
+     "words": "Qwen3.8-Flash-Next IQ3_S runs on a 16 gigabyte graphics card and 16 gigabytes of main memory.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gpu",
+        "ram"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "A one terabyte SSD, the slowest part.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ssd"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "The model is about 84 gigabytes: 16 on the card, 16 in memory, about 52 on the disk.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "fill",
+       "targets": [
+        "model"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "That is why it writes slower: at the longest prompt, 333 pages, it reads 1,093 tokens a second but writes only 28.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "ssd"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleLine": "Where Qwen3.8-Flash-Next IQ3_S (GSQ-RCO, HotRod build) runs",
+   "style": "whiteboard"
+  },
+  {
+   "id": "scene-6",
+   "title": "The results",
+   "template": "breakdown",
+   "data": {
+    "arcade": true,
+    "level_numbers": false,
+    "whole": {
+     "id": "check",
+     "title": "The same check",
+     "icon": "✅",
+     "note": "14 requirements for both apps"
+    },
+    "parts": [
+     {
+      "id": "haiku",
+      "title": "Claude Haiku 5.5",
+      "icon": "☁️",
+      "note": "In the cloud, 19 minutes",
+      "points": [
+       "First build: 13 of 14 worked",
+       "Repair 1: 4 of 6 fixed",
+       "Repair 2: 3 of 5 fixed"
+      ]
+     },
+     {
+      "id": "hotrod",
+      "title": "Qwen Flash Next",
+      "icon": "💻",
+      "note": "On my PC, 4 h 21 min",
+      "points": [
+       "First build: 12 of 14 worked",
+       "Repair 1: 10 fixed, 7 new",
+       "Repair 2: 6 of 7 fixed"
+      ]
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Haiku met 13 of 14 requirements first, fixed 7 of 11 faults, and took 19 minutes.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "check",
+        "haiku"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Qwen met 12 of 14 first. Repair one fixed all 10 faults but broke 7 other things, repair two fixed 6 of them; it took 4 hours 21 minutes.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hotrod"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Both end at 14 of 14.",
+     "mood": "calm",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleLine": "Both models, after the same checks",
+   "style": "whiteboard"
+  },
+  {
+   "title": "The final score",
+   "template": "score_screen",
+   "data": {
+    "players": [
+     {
+      "id": "haiku",
+      "name": "Claude Haiku 5.5",
+      "note": "In the cloud"
+     },
+     {
+      "id": "qwen",
+      "name": "Qwen3.8-Flash-Next",
+      "note": "IQ3_S on HotRod, my PC"
+     }
+    ],
+    "rows": [
+     {
+      "id": "first",
+      "label": "First build",
+      "values": [
+       {
+        "text": "13 / 14",
+        "fill": 0.93,
+        "best": true
+       },
+       {
+        "text": "12 / 14",
+        "fill": 0.86
+       }
+      ]
+     },
+     {
+      "id": "final",
+      "label": "After repairs",
+      "values": [
+       {
+        "text": "14 / 14",
+        "fill": 1,
+        "best": true
+       },
+       {
+        "text": "14 / 14",
+        "fill": 1,
+        "best": true
+       }
+      ]
+     },
+     {
+      "id": "fixed",
+      "label": "Faults fixed",
+      "values": [
+       {
+        "text": "7 of 11",
+        "fill": 0.64
+       },
+       {
+        "text": "16 of 17",
+        "fill": 0.94,
+        "best": true
+       }
+      ]
+     },
+     {
+      "id": "time",
+      "label": "Time",
+      "values": [
+       {
+        "text": "19 min",
+        "fill": 0.07,
+        "best": true
+       },
+       {
+        "text": "4 h 21 min",
+        "fill": 1
+       }
+      ]
+     }
+    ],
+    "banner": {
+     "id": "result",
+     "text": "Both reach 14 of 14. Haiku is far faster, Qwen fixes more."
+    }
+   },
+   "animations": [
+    {
+     "words": "The final score: Haiku met 13 of 14 requirements first and Qwen 12; after the repairs both meet 14 of 14.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "qwen",
+        "haiku",
+        "first",
+        "final"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Qwen fixed 16 of its 17 faults and Haiku 7 of 11; Haiku needed 19 minutes, Qwen 4 hours 21 minutes.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "fixed",
+        "time",
+        "result"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "style": "whiteboard",
+   "id": "scene-7"
+  },
+  {
+   "id": "scene-8",
+   "title": "The design: Claude Haiku 5.5",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-3fc953c392396809.mp4",
+    "layout": "full",
+    "clip_start": 1.5,
+    "speed": 0.854,
+    "recording_width": 1440,
+    "recording_height": 900,
+    "marks": [
+     {
+      "id": "m1",
+      "x": 0,
+      "y": 0.12,
+      "width": 0.5,
+      "height": 0.2,
+      "shape": "circle",
+      "kind": "fault",
+      "label": "The message pushes the board down"
+     },
+     {
+      "id": "m2",
+      "x": 0,
+      "y": 0.12,
+      "width": 0.6,
+      "height": 0.2,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "The refusal gives the reason"
+     },
+     {
+      "id": "m3",
+      "x": 0.3,
+      "y": 0.35,
+      "width": 0.4,
+      "height": 0.3,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Cancelling asks first"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Haiku's app: roomier and cleaner, with bigger type.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      }
+     ]
+    },
+    {
+     "words": "Hans moves Printer paper to Ordered. One fault: the message pushes the board down.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "jump_to": 10.8
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m1"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "A move that is not allowed goes back with the reason.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "m2"
+       ]
+      },
+      {
+       "action": "play",
+       "targets": [],
+       "jump_to": 21.3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "pictures": [
+    "recording-3fc953c392396809.mp4"
+   ],
+   "style": "whiteboard"
+  },
+  {
+   "id": "scene-9",
+   "title": "The design: Qwen 3.8 Flash Next",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-cc94923a0b72542c.mp4",
+    "layout": "full",
+    "clip_start": 1.5,
+    "speed": 0.854,
+    "recording_width": 1440,
+    "recording_height": 900,
+    "marks": [
+     {
+      "id": "m1",
+      "x": 0.65,
+      "y": 0.82,
+      "width": 0.34,
+      "height": 0.17,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Refused with the reason"
+     },
+     {
+      "id": "m2",
+      "x": 0.3,
+      "y": 0.15,
+      "width": 0.24,
+      "height": 0.5,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Submitted by the drop"
+     },
+     {
+      "id": "m3",
+      "x": 0,
+      "y": 0.1,
+      "width": 0.45,
+      "height": 0.12,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Shown out of all"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Qwen's app: denser, with all columns on one page.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      }
+     ]
+    },
+    {
+     "words": "A draft dropped on Paid is refused with the reason.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "jump_to": 7.5
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m1"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Dropped on Approving, it is submitted at once.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "m2"
+       ]
+      },
+      {
+       "action": "play",
+       "targets": [],
+       "jump_to": 15.8
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "pictures": [
+    "recording-3fc953c392396809.mp4",
+    "recording-cc94923a0b72542c.mp4"
+   ],
+   "style": "whiteboard"
+  }
+ ],
+ "pictures": [
+  {
+   "file": "recording-41faf2a9bcb143a5.mp4",
+   "prompt": "recording-d51f3b06a0e3631c.mp4"
+  },
+  {
+   "file": "recording-415ccf97a2d9a945.mp4",
+   "prompt": "recording-2bfe7824450737b2.mp4"
+  },
+  {
+   "file": "recording-3fc953c392396809.mp4",
+   "prompt": "recording-09b5b2d2f6b04070.mp4"
+  },
+  {
+   "file": "recording-cc94923a0b72542c.mp4",
+   "prompt": "recording-754a6ec8327d0e09.mp4"
+  }
+ ],
+ "styleColours": {
+  "accent": "#0d664a"
+ },
+ "voice": "am_puck",
+ "music": "cyberpunk-synthwave-loop",
+ "voiceEffect": "neon-radio"
+}

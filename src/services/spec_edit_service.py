@@ -13,7 +13,20 @@ from schemas.visual_spec import VisualSpec
 
 EDIT_REPORT_FILE = "edit-report.json"                         # in the scene's folder: edits refused, read by its check
 
+EDIT_OPS = ("replace_animation", "replace_source_line", "delete_source_line", "insert_source_line", "set_field")
+
 __all__ = ["apply_spec_edits", "EDIT_REPORT_FILE"]
+
+
+def _is_whole_number(written: object) -> bool:
+    """Whether the edit's `animation` or `line` can be read as one whole number (a digit-only text counts)."""
+
+    if isinstance(written, bool):
+        return False
+    if isinstance(written, int):
+        return True
+
+    return isinstance(written, str) and written.strip().isdigit()
 
 
 def _refuse(findings: list[dict],
@@ -32,6 +45,16 @@ def _check_targets(spec: dict,
     source_lines = spec["diagram_source"].split("\n") if spec.get("diagram_source") else []
     for position, edit in enumerate(edits, start=1):
         op = edit.get("op")
+        if op not in EDIT_OPS:
+            _refuse(findings, "EDIT_INVALID", f"edit {position} has the op {op!r}, which is not an edit",
+                    f"write `op` as one of {', '.join(EDIT_OPS)}")
+            continue
+        bad_number = next((key for key in ("animation", "line")
+                           if edit.get(key) is not None and not _is_whole_number(edit[key])), None)
+        if bad_number:
+            _refuse(findings, "EDIT_INVALID", f"edit {position} ({op}) writes `{bad_number}` as {edit[bad_number]!r}",
+                    f"write `{bad_number}` as a whole number")
+            continue
         if op == "replace_animation" and not 1 <= int(edit.get("animation") or 0) <= animation_count:
             _refuse(findings, "EDIT_TARGET_UNKNOWN", f"edit {position} replaces animation {edit.get('animation')}",
                     f"name an animation from 1 to {animation_count}")

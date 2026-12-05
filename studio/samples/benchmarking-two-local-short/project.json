@@ -1,0 +1,635 @@
+{
+ "name": "Benchmarking: two local, short",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "dark",
+ "scenes": [
+  {
+   "id": "scene-1",
+   "title": "Benchmarking",
+   "template": "versus",
+   "data": {
+    "sides": [
+     {
+      "id": "hotrod",
+      "name": "Qwen3.8-Flash-Next IQ3_S",
+      "note": "On HotRod, a fork of Strata, on my PC",
+      "src": "resource:recording-af4a948613757596.mp4",
+      "result": "12/14 requirements work",
+      "result_kind": "good",
+      "score_of": 14,
+      "score": 12
+     },
+     {
+      "id": "q27",
+      "name": "Qwen3.8-27B UD-Q4_K_XL",
+      "note": "On my PC, on two graphics cards",
+      "src": "resource:recording-282e82a450e10949.mp4",
+      "result": "7/14 requirements work",
+      "result_kind": "good",
+      "score_of": 14,
+      "score": 7,
+      "clip_start": 2.5
+     }
+    ],
+    "stake": "Build a purchase-request app",
+    "big_score": true,
+    "rank_medals": false,
+    "arcade": true
+   },
+   "animations": [
+    {
+     "words": "Two models on my own PC build the same purchase-request app: Qwen 3.8 Flash Next, IQ3_S, on HotRod, a fork of Strata, and Qwen 3.8 27B, U D Q four K X L.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show"
+      },
+      {
+       "action": "play",
+       "targets": [
+        "hotrod",
+        "q27"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "The app must meet 14 requirements. On the first build, Flash Next met 12 of them, and the 27B met 7.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "result"
+      }
+     ]
+    },
+    {
+     "words": "But after the repairs, who ends better? Let us see.",
+     "mood": "calm",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "pictures": [
+    "recording-af4a948613757596.mp4",
+    "recording-282e82a450e10949.mp4",
+    "recording-4d9e8372867e727c.mp4",
+    "recording-f1b8f5a4416e0f0d.mp4"
+   ],
+   "titleLine": "Qwen3.8-Flash-Next IQ3_S and Qwen3.8-27B UD-Q4_K_XL",
+   "style": "whiteboard"
+  },
+  {
+   "id": "scene-2",
+   "title": "The hardware",
+   "template": "hardware_stack",
+   "data": {
+    "arcade": true,
+    "unit_gb": 2,
+    "blocks": [
+     {
+      "id": "gpu",
+      "title": "Graphics card",
+      "icon": "🎮",
+      "gb": 16,
+      "note": "RTX 5060 Ti"
+     },
+     {
+      "id": "ram",
+      "title": "Main memory",
+      "icon": "🧩",
+      "gb": 16,
+      "note": "DDR4, XMP on, 3600 MHz"
+     },
+     {
+      "id": "ssd",
+      "title": "Disk (M.2 NVMe SSD)",
+      "icon": "💾",
+      "gb": 1000,
+      "bar": true,
+      "used_gb": 400,
+      "used_label": "System and programs",
+      "note": "1 TB"
+     }
+    ],
+    "file": {
+     "id": "model",
+     "title": "The model: about 84 GB",
+     "gb": 84
+    }
+   },
+   "animations": [
+    {
+     "words": "Qwen 3.8 Flash Next, on HotRod, runs on a 16 gigabyte graphics card, 16 gigabytes of main memory, and a one terabyte SSD, the slowest part.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gpu",
+        "ram",
+        "ssd"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "The model is a file of about 84 gigabytes: 16 on the card, 16 in memory, about 52 on the disk. So it writes only 25 to 30 tokens a second.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "fill",
+       "targets": [
+        "model"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleLine": "Where Qwen3.8-Flash-Next runs",
+   "style": "whiteboard"
+  },
+  {
+   "id": "scene-3",
+   "title": "The hardware, the 27B",
+   "template": "hardware_stack",
+   "data": {
+    "arcade": true,
+    "unit_gb": 2,
+    "blocks": [
+     {
+      "id": "gpu",
+      "title": "Graphics card 1",
+      "icon": "🎮",
+      "gb": 16,
+      "note": "RTX 5060 Ti"
+     },
+     {
+      "id": "gpu2",
+      "title": "Graphics card 2",
+      "icon": "🎮",
+      "gb": 8,
+      "note": "RTX 3070 Ti"
+     }
+    ],
+    "file": {
+     "id": "model",
+     "title": "The model: 17.66 GB",
+     "gb": 18
+    }
+   },
+   "animations": [
+    {
+     "words": "Qwen 3.8 27B, in its U D Q four K X L build, runs on the same PC, on both of its graphics cards: 16 gigabytes and 8 gigabytes.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gpu",
+        "gpu2"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Its file is 17.66 gigabytes and fits on the two cards alone, so nothing comes from memory or the disk.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "fill",
+       "targets": [
+        "model"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleLine": "Where Qwen3.8-27B runs",
+   "style": "whiteboard"
+  },
+  {
+   "id": "scene-5",
+   "title": "The results",
+   "template": "breakdown",
+   "data": {
+    "arcade": true,
+    "level_numbers": false,
+    "whole": {
+     "id": "check",
+     "title": "The same check",
+     "icon": "✅",
+     "note": "14 requirements for both apps"
+    },
+    "parts": [
+     {
+      "id": "hotrod",
+      "title": "Qwen3.8-Flash-Next",
+      "icon": "💻",
+      "note": "On my PC, 4 h 21 min",
+      "points": [
+       "First build: 12 of 14 worked",
+       "Repair 1: 10 fixed, 7 new",
+       "Repair 2: 6 fixed, 1 partly"
+      ]
+     },
+     {
+      "id": "q27",
+      "title": "Qwen3.8-27B",
+      "icon": "💻",
+      "note": "On my PC, 6 h 17 min",
+      "points": [
+       "First build: 7 of 14 worked",
+       "Repair 1: 7 fixed, 4 new",
+       "Repair 2: 7 of 7 fixed"
+      ]
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The same check for both: 14 requirements, each one works or does not. A fault is one thing the check found not working. Flash Next: 12 requirements worked first. Repair one fixed all 10 faults, but 7 new ones came up. In all, 4 hours 21 minutes.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "check",
+        "hotrod"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "The 27B: 7 requirements worked first. Repair one fixed 7 faults and 4 new ones came up, and repair two fixed all 7. In all, 6 hours 17 minutes. After the repairs, both end at 14 of 14.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "q27"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleLine": "Both models, after the same checks",
+   "style": "whiteboard"
+  },
+  {
+   "id": "scene-6",
+   "title": "The final score",
+   "template": "score_screen",
+   "data": {
+    "players": [
+     {
+      "id": "hotrod",
+      "name": "Qwen3.8-Flash-Next",
+      "note": "IQ3_S on HotRod, my PC"
+     },
+     {
+      "id": "q27",
+      "name": "Qwen3.8-27B",
+      "note": "UD-Q4_K_XL, my PC"
+     }
+    ],
+    "rows": [
+     {
+      "id": "first",
+      "label": "Requirements, 1st build",
+      "values": [
+       {
+        "text": "12 / 14",
+        "fill": 0.86,
+        "best": true
+       },
+       {
+        "text": "7 / 14",
+        "fill": 0.5
+       }
+      ]
+     },
+     {
+      "id": "final",
+      "label": "Requirements, final",
+      "values": [
+       {
+        "text": "14 / 14",
+        "fill": 1,
+        "best": true
+       },
+       {
+        "text": "14 / 14",
+        "fill": 1,
+        "best": true
+       }
+      ]
+     },
+     {
+      "id": "fixed",
+      "label": "Faults repaired",
+      "values": [
+       {
+        "text": "16 of 17",
+        "fill": 0.94
+       },
+       {
+        "text": "14 of 14",
+        "fill": 1,
+        "best": true
+       }
+      ]
+     },
+     {
+      "id": "time",
+      "label": "Working time",
+      "values": [
+       {
+        "text": "4 h 21 min",
+        "best": true
+       },
+       {
+        "text": "6 h 17 min"
+       }
+      ]
+     }
+    ],
+    "banner": {
+     "id": "result",
+     "text": "Both reach 14 of 14. Flash Next worked 1 h 56 min less; the 27B repaired all 14 faults."
+    }
+   },
+   "animations": [
+    {
+     "words": "The final score. On the first build, Flash Next met 12 of the 14 requirements, and the 27B 7. After the repairs, both reach 14 of 14. The 27B fixed all of its 14 faults, such as a card that stays in the wrong column, Flash Next 16 of its 17.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "result",
+        "hotrod",
+        "q27",
+        "first",
+        "final",
+        "fixed",
+        "time"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "style": "whiteboard"
+  },
+  {
+   "id": "scene-7",
+   "title": "The design: Qwen3.8-Flash-Next",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-4d9e8372867e727c.mp4",
+    "layout": "full",
+    "clip_start": 1.5,
+    "speed": 0.85,
+    "recording_width": 1440,
+    "recording_height": 900,
+    "marks": [
+     {
+      "id": "m1",
+      "x": 0.65,
+      "y": 0.82,
+      "width": 0.34,
+      "height": 0.17,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Refused with the reason"
+     },
+     {
+      "id": "m2",
+      "x": 0.3,
+      "y": 0.15,
+      "width": 0.24,
+      "height": 0.5,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Submitted by the drop"
+     },
+     {
+      "id": "m3",
+      "x": 0,
+      "y": 0.1,
+      "width": 0.45,
+      "height": 0.12,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Shown out of all"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The design of Qwen 3.8 Flash Next's app: denser and plainer, all twelve columns on one page.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      }
+     ]
+    },
+    {
+     "words": "Dragging a draft onto Paid is refused, and the message says why: a draft can only be submitted or cancelled.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "jump_to": 7.5
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m1"
+       ]
+      },
+      {
+       "action": "clear",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "Dropping it on Approving is allowed, and the request is submitted at once.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play",
+       "jump_to": 15.8
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m2"
+       ]
+      },
+      {
+       "action": "clear",
+       "targets": []
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "style": "whiteboard"
+  },
+  {
+   "id": "scene-8",
+   "title": "The design: Qwen3.8-27B",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-f1b8f5a4416e0f0d.mp4",
+    "layout": "full",
+    "clip_start": 1.5,
+    "speed": 1,
+    "recording_width": 1440,
+    "recording_height": 900,
+    "marks": [
+     {
+      "id": "m1",
+      "x": 0.68,
+      "y": 0.9,
+      "width": 0.31,
+      "height": 0.09,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Refusal says why"
+     },
+     {
+      "id": "m2",
+      "x": 0.82,
+      "y": 0.11,
+      "width": 0.18,
+      "height": 0.11,
+      "shape": "circle",
+      "kind": "fault",
+      "label": "Cancelled: 13th column, off screen"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The design of Qwen 3.8 27B's app: a plain board with thirteen columns, one per state, so the last ones run off the screen.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      }
+     ]
+    },
+    {
+     "words": "The drop is refused, and a red message says why: a draft can only be submitted or cancelled.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "jump_to": 9.5
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m1"
+       ]
+      },
+      {
+       "action": "clear",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "One fault is left: Cancelled, the thirteenth column, is off the screen at this width.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "jump_to": 20.9
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m2"
+       ]
+      },
+      {
+       "action": "clear",
+       "targets": []
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "style": "whiteboard"
+  }
+ ],
+ "pictures": [
+  {
+   "file": "recording-af4a948613757596.mp4",
+   "prompt": "recording-2bfe7824450737b2.mp4"
+  },
+  {
+   "file": "recording-282e82a450e10949.mp4",
+   "prompt": "recording-59e95faa2197443d.mp4"
+  },
+  {
+   "file": "recording-4d9e8372867e727c.mp4",
+   "prompt": "recording-754a6ec8327d0e09.mp4"
+  },
+  {
+   "file": "recording-f1b8f5a4416e0f0d.mp4",
+   "prompt": "recording-b48214e70ce5abdb.mp4"
+  }
+ ],
+ "styleColours": {
+  "accent": "#0d664a"
+ },
+ "music": "cyberpunk-synthwave-loop",
+ "voice": "am_puck",
+ "voiceEffect": ""
+}

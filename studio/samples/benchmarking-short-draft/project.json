@@ -1,0 +1,3562 @@
+{
+ "name": "Benchmarking short draft",
+ "kind": "long",
+ "resolution": [
+  1920,
+  1080
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "dark",
+ "scenes": [
+  {
+   "title": "Benchmarking",
+   "template": "versus",
+   "data": {
+    "sides": [
+     {
+      "id": "haiku",
+      "name": "Claude Haiku 5.5",
+      "note": "In the cloud",
+      "src": "resource:recording-d51f3b06a0e3631c.mp4",
+      "result": "13/14 requirements work",
+      "result_kind": "good",
+      "score_of": 14,
+      "score": 13
+     },
+     {
+      "id": "hotrod",
+      "name": "Qwen3.8-Flash-Next IQ3_S",
+      "note": "On HotRod, a fork of Strata, on my PC",
+      "src": "resource:recording-2bfe7824450737b2.mp4",
+      "result": "12/14 requirements work",
+      "result_kind": "good",
+      "score_of": 14,
+      "score": 12
+     }
+    ],
+    "stake": "Build a purchase-request app",
+    "big_score": true,
+    "rank_medals": true,
+    "arcade": true
+   },
+   "animations": [
+    {
+     "words": "Claude Haiku 5.5 against Qwen 3.8 Flash Next on HotRod, a fork of Strata, on my own PC. One task: build a purchase-request app.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show"
+      },
+      {
+       "action": "play",
+       "targets": [
+        "hotrod",
+        "haiku"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "On the first build, Haiku meets 13 of 14 requirements, Qwen 12.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "result"
+      }
+     ]
+    },
+    {
+     "words": "Haiku is slightly ahead. Where does HotRod fall short? Let's see.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "haiku"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "bottom-right",
+    "size": "small"
+   },
+   "pictures": [
+    "recording-d51f3b06a0e3631c.mp4",
+    "recording-63d52b009a00593c.mp4",
+    "recording-2bfe7824450737b2.mp4"
+   ],
+   "titleLine": "Claude Haiku 5.5 and Qwen3.8-Flash-Next IQ3_S",
+   "style": "whiteboard",
+   "id": "scene-2"
+  },
+  {
+   "title": "The setup",
+   "template": "process_path",
+   "data": {
+    "arcade": true,
+    "steps": [
+     {
+      "id": "task",
+      "title": "The task",
+      "icon": "📝",
+      "note": "the same for all"
+     },
+     {
+      "id": "build",
+      "title": "Build",
+      "icon": "🛠️",
+      "note": "the whole app"
+     },
+     {
+      "id": "check",
+      "title": "Check",
+      "icon": "🔍",
+      "note": "every requirement"
+     },
+     {
+      "id": "fix1",
+      "title": "Repair",
+      "icon": "🔧",
+      "note": "at most two follow-up calls"
+     },
+     {
+      "id": "score",
+      "title": "Score",
+      "icon": "🏁",
+      "note": "requirements that work"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The setup: every model gets the same task.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "task"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "It builds the whole app.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "build"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "I check every requirement.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "check"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Faults get follow-up calls, two at most, only to repair them.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "fix1"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Then the score: how many requirements work.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "score"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "bottom-right",
+    "size": "small"
+   },
+   "titleLine": "How every model is tested",
+   "style": "whiteboard",
+   "id": "scene-3"
+  },
+  {
+   "title": "The task",
+   "template": "breakdown",
+   "data": {
+    "whole": {
+     "id": "test",
+     "title": "The test",
+     "icon": "🎯",
+     "note": "build a purchase-request app"
+    },
+    "parts": [
+     {
+      "id": "process",
+      "title": "The process",
+      "icon": "🔀",
+      "note": "many requirements"
+     },
+     {
+      "id": "reason",
+      "title": "Reasoning",
+      "icon": "🧠",
+      "note": "understand the business"
+     },
+     {
+      "id": "api",
+      "title": "The API",
+      "icon": "🔌",
+      "note": "the backend"
+     },
+     {
+      "id": "ui",
+      "title": "The UI",
+      "icon": "🖥",
+      "note": "the pages people use"
+     }
+    ],
+    "arcade": true
+   },
+   "animations": [
+    {
+     "words": "The task: build a purchase-request app.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "test"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "It tests a process with many requirements,",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "process"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "and reasoning: the model must understand the business.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "reason"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "It designs the API, the backend,",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "api"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "and the UI people use.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ui"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "bottom-right",
+    "size": "small"
+   },
+   "titleLine": "What the test is for",
+   "style": "whiteboard",
+   "id": "scene-4"
+  },
+  {
+   "title": "The hardware",
+   "template": "hardware_stack",
+   "data": {
+    "arcade": true,
+    "unit_gb": 2,
+    "blocks": [
+     {
+      "id": "gpu",
+      "title": "Graphics card",
+      "icon": "🎮",
+      "gb": 16,
+      "note": "RTX 5060 Ti"
+     },
+     {
+      "id": "ram",
+      "title": "Main memory",
+      "icon": "🧩",
+      "gb": 16,
+      "note": "DDR4, XMP on, 3600 MHz"
+     },
+     {
+      "id": "ssd",
+      "title": "Disk (M.2 NVMe SSD)",
+      "icon": "💾",
+      "gb": 1000,
+      "bar": true,
+      "used_gb": 400,
+      "used_label": "System and programs",
+      "note": "1 TB"
+     }
+    ],
+    "file": {
+     "id": "model",
+     "title": "The model: about 84 GB",
+     "gb": 84
+    }
+   },
+   "animations": [
+    {
+     "words": "Qwen3.8-Flash-Next IQ3_S runs on my PC. First, the graphics card: an RTX 5060 T I with 16 gigabytes of fast memory.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gpu"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Second, 16 gigabytes of D D R four main memory, with the XMP profile on at 3600 megahertz.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ram"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Third, an M.2 NVMe SSD of one terabyte, about 40 percent full with the system and my programs. It is the slowest of the three.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ssd"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "The model file is about 84 gigabytes: 55 gigabytes of weights and a 29 gigabyte table. So 16 sit on the card, 16 in memory and about 52 on the disk.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "fill",
+       "targets": [
+        "model"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Reading those 52 gigabytes from the disk is why it writes slower.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "ssd"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "bottom-right",
+    "size": "small"
+   },
+   "style": "whiteboard",
+   "titleLine": "Where Qwen3.8-Flash-Next IQ3_S (GSQ-RCO, HotRod build) runs",
+   "id": "scene-5"
+  },
+  {
+   "title": "The speed",
+   "template": "bar_panels",
+   "data": {
+    "arcade": true,
+    "series": [
+     {
+      "id": "read",
+      "title": "Reading",
+      "unit": "tokens a second",
+      "colour": "success"
+     },
+     {
+      "id": "write",
+      "title": "Writing",
+      "unit": "tokens a second",
+      "colour": "warning"
+     }
+    ],
+    "cases": [
+     {
+      "id": "p3",
+      "title": "1 page",
+      "values": [
+       264,
+       30
+      ]
+     },
+     {
+      "id": "p11",
+      "title": "11 pages",
+      "values": [
+       889,
+       38
+      ]
+     },
+     {
+      "id": "p29",
+      "title": "32 pages",
+      "values": [
+       954,
+       34
+      ]
+     },
+     {
+      "id": "p176",
+      "title": "333 pages",
+      "values": [
+       1093,
+       28
+      ]
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Now the speed of Qwen 3.8 Flash Next on my PC, counted in tokens a second: reading is how fast it takes in text, writing how fast it answers. A short prompt, one page: it reads 264 tokens a second and writes 30.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "p3"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "At 11 pages it reads 889 tokens a second and writes 38. Why faster: every request pays a fixed start cost of about 3.7 seconds. A short prompt spends most of its time there, a long one hardly notices it.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "p11"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "At 32 pages it reads 954 tokens a second and writes 34.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "p29"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "At 333 pages, the longest tested, it reads 1,093 tokens a second and still writes 28.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "p176"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleLine": "How fast Qwen3.8-Flash-Next runs on HotRod",
+   "style": "whiteboard",
+   "id": "scene-9"
+  },
+  {
+   "title": "The results",
+   "template": "breakdown",
+   "data": {
+    "arcade": true,
+    "level_numbers": false,
+    "whole": {
+     "id": "check",
+     "title": "The same check",
+     "icon": "✅",
+     "note": "14 requirements for both apps"
+    },
+    "parts": [
+     {
+      "id": "haiku",
+      "title": "Claude Haiku 5.5",
+      "icon": "☁️",
+      "note": "In the cloud, 19 minutes",
+      "points": [
+       "First build: 13 of 14 worked",
+       "Repair 1: 4 of 6 fixed",
+       "Repair 2: 3 of 5 fixed"
+      ]
+     },
+     {
+      "id": "hotrod",
+      "title": "Qwen Flash Next",
+      "icon": "💻",
+      "note": "On my PC, 4 h 21 min",
+      "points": [
+       "First build: 12 of 14 worked",
+       "Repair 1: 10 fixed, 7 new",
+       "Repair 2: 6 of 7 fixed"
+      ]
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The task: a backend and a frontend for a purchase approval process, where someone asks to buy something and it goes through the approvers until it is approved, ordered and paid. It has 14 requirements, things the app must do, each checked in a browser: it works or it does not. A fault is one thing that did not work. A repair can fix faults and cause new ones, which go to the next repair. Claude Haiku 5.5: 13 of 14 worked first. Repair 1 got 6 faults and fixed 4, 2 only partly. For example, tables ran off the phone screen; repair 1 fixed most of that, but then a card dropped outside every column did nothing. Repair 2 got 5 faults, fixed 3, 2 partly. 19 minutes of work.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "check",
+        "haiku"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Qwen3.8-Flash-Next on my PC: 12 of 14 worked first. Repair 1 fixed all 10 faults, for example the second quote that could not be added, but 7 new ones came up, for example a step bar that painted unreached steps red. Repair 2 fixed 6 of those 7, 1 partly. 4 hours 21 minutes of work.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hotrod"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "After the repairs, both end at 14 of 14. Haiku is far faster; Qwen repairs more.",
+     "mood": "calm",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "bottom-right",
+    "size": "small"
+   },
+   "titleLine": "Both models, after the same checks",
+   "style": "whiteboard",
+   "id": "scene-6"
+  },
+  {
+   "title": "The final score",
+   "template": "score_screen",
+   "data": {
+    "players": [
+     {
+      "id": "haiku",
+      "name": "Claude Haiku 5.5",
+      "note": "In the cloud"
+     },
+     {
+      "id": "qwen",
+      "name": "Qwen3.8-Flash-Next",
+      "note": "IQ3_S on HotRod, my PC"
+     }
+    ],
+    "rows": [
+     {
+      "id": "first",
+      "label": "First build",
+      "values": [
+       {
+        "text": "13 / 14",
+        "fill": 0.93,
+        "best": true
+       },
+       {
+        "text": "12 / 14",
+        "fill": 0.86
+       }
+      ]
+     },
+     {
+      "id": "final",
+      "label": "After repairs",
+      "values": [
+       {
+        "text": "14 / 14",
+        "fill": 1,
+        "best": true
+       },
+       {
+        "text": "14 / 14",
+        "fill": 1,
+        "best": true
+       }
+      ]
+     },
+     {
+      "id": "fixed",
+      "label": "Faults fixed",
+      "values": [
+       {
+        "text": "7 of 11",
+        "fill": 0.64
+       },
+       {
+        "text": "16 of 17",
+        "fill": 0.94,
+        "best": true
+       }
+      ]
+     },
+     {
+      "id": "time",
+      "label": "Time",
+      "values": [
+       {
+        "text": "19 min",
+        "fill": 0.07,
+        "best": true
+       },
+       {
+        "text": "4 h 21 min",
+        "fill": 1
+       }
+      ]
+     }
+    ],
+    "banner": {
+     "id": "result",
+     "text": "Both reach 14 of 14. Haiku is far faster, Qwen fixes more."
+    }
+   },
+   "animations": [
+    {
+     "words": "The final score.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "qwen",
+        "haiku"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "First build: Claude Haiku 5.5 met 13 of 14, Qwen 3.8 Flash Next 12.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "first"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "After the repairs, both reach 14 of 14.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "final"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Qwen fixed 16 of its 17 faults, Haiku 7 of its 11.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "fixed"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Haiku needed 19 minutes, Qwen 4 hours 21 minutes on my PC.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "time"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Both finish: Haiku is far faster, Qwen repairs more.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "result"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "bottom-right",
+    "size": "small"
+   },
+   "style": "whiteboard",
+   "id": "scene-7"
+  },
+  {
+   "title": "The design: Claude Haiku 5.5",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-09b5b2d2f6b04070.mp4",
+    "layout": "full",
+    "clip_start": 1.5,
+    "speed": 0.85,
+    "recording_width": 1440,
+    "recording_height": 900,
+    "marks": [
+     {
+      "id": "m1",
+      "x": 0,
+      "y": 0.12,
+      "width": 0.5,
+      "height": 0.2,
+      "shape": "circle",
+      "kind": "fault",
+      "label": "The message pushes the board down"
+     },
+     {
+      "id": "m2",
+      "x": 0,
+      "y": 0.12,
+      "width": 0.6,
+      "height": 0.2,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "The refusal gives the reason"
+     },
+     {
+      "id": "m3",
+      "x": 0.3,
+      "y": 0.35,
+      "width": 0.4,
+      "height": 0.3,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Cancelling asks first"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The design of Claude Haiku 5.5's app: roomier and cleaner, with bigger type, colour-coded columns and one clear page per step.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      },
+      {
+       "at": 0.65,
+       "action": "pause",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "Hans from procurement drags Printer paper to Ordered and the card moves. One fault: the message pushes the whole board down.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 10.8,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m1"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "A move that is not allowed goes back, and the message gives the reason.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 21.3,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m2"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "pictures": [
+    "recording-37cf60f244f45638.mp4",
+    "recording-daa7bf7c20bf1f61.mp4",
+    "recording-a446f6ac4640965d.mp4",
+    "recording-09b5b2d2f6b04070.mp4",
+    "recording-35ac23fee636f614.mp4",
+    "recording-c2a4b783664d0b56.mp4",
+    "recording-c0fe04b4334df95e.mp4",
+    "recording-697b17e54608ac1b.mp4",
+    "recording-754a6ec8327d0e09.mp4",
+    "recording-803dbd2374e012dc.mp4"
+   ],
+   "style": "dark",
+   "id": "scene-10"
+  },
+  {
+   "title": "The design: Qwen 3.8 Flash Next",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-754a6ec8327d0e09.mp4",
+    "layout": "full",
+    "clip_start": 1.5,
+    "speed": 0.85,
+    "recording_width": 1440,
+    "recording_height": 900,
+    "marks": [
+     {
+      "id": "m1",
+      "x": 0.65,
+      "y": 0.82,
+      "width": 0.34,
+      "height": 0.17,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Refused with the reason"
+     },
+     {
+      "id": "m2",
+      "x": 0.3,
+      "y": 0.15,
+      "width": 0.24,
+      "height": 0.5,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Submitted by the drop"
+     },
+     {
+      "id": "m3",
+      "x": 0,
+      "y": 0.1,
+      "width": 0.45,
+      "height": 0.12,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Shown out of all"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The design of Qwen 3.8 Flash Next's app: denser and plainer, with smaller type, all twelve columns on one page, filters and a new-request button.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      },
+      {
+       "at": 0.45,
+       "action": "pause",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "Anna drags her draft onto Paid, which it cannot go to: the move is refused, the message says why, and the card goes back.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 7.5,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m1"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "Dropping it on Approving is allowed, and it is submitted at once.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 15.8,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m2"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "pictures": [
+    "recording-37cf60f244f45638.mp4",
+    "recording-daa7bf7c20bf1f61.mp4",
+    "recording-a446f6ac4640965d.mp4",
+    "recording-09b5b2d2f6b04070.mp4",
+    "recording-35ac23fee636f614.mp4",
+    "recording-c2a4b783664d0b56.mp4",
+    "recording-c0fe04b4334df95e.mp4",
+    "recording-697b17e54608ac1b.mp4",
+    "recording-754a6ec8327d0e09.mp4",
+    "recording-803dbd2374e012dc.mp4"
+   ],
+   "style": "dark",
+   "id": "scene-11"
+  },
+  {
+   "id": "scene-12",
+   "title": "The full walkthroughs",
+   "template": "chapter",
+   "data": {
+    "label": "Optional",
+    "title": "The full walkthroughs",
+    "subtitle": "both apps, screen by screen"
+   },
+   "animations": [
+    {
+     "words": "That was the short version.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "card"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Now the details. First, the business logic of the process, explained step by step. Then the full walkthrough of both apps.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "subtitle"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "style": "whiteboard"
+  },
+  {
+   "title": "Where a process like this is needed",
+   "template": "breakdown",
+   "data": {
+    "whole": {
+     "id": "test",
+     "title": "A process like this",
+     "icon": "🔀",
+     "note": "someone asks, someone approves"
+    },
+    "parts": [
+     {
+      "id": "process",
+      "title": "Company",
+      "icon": "🏢",
+      "note": "an employee asks for a laptop",
+      "points": [
+       "the manager approves"
+      ]
+     },
+     {
+      "id": "reason",
+      "title": "Hospital",
+      "icon": "🏥",
+      "note": "a nurse asks for a medicine",
+      "points": [
+       "a doctor approves"
+      ]
+     },
+     {
+      "id": "api",
+      "title": "University",
+      "icon": "🎓",
+      "note": "a student asks for an exam retake",
+      "points": [
+       "a professor decides"
+      ]
+     },
+     {
+      "id": "ui",
+      "title": "City office",
+      "icon": "🏛",
+      "note": "a citizen asks for a permit",
+      "points": [
+       "a clerk checks it"
+      ]
+     }
+    ],
+    "arcade": true,
+    "level_numbers": false
+   },
+   "animations": [
+    {
+     "words": "A process like this is not only for software. It lives wherever someone asks and someone else must approve.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "test"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "In a company, an employee asks for a laptop and the manager approves.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "process"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "In a hospital, a nurse asks for a medicine and a doctor approves.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "reason"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "At a university, a student asks for an exam retake and a professor decides.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "api"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "In a city office, a citizen asks for a permit and a clerk checks it.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ui"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleLine": "Who asks and who approves",
+   "style": "whiteboard",
+   "id": "scene-23"
+  },
+  {
+   "title": "A request from an employee",
+   "template": "retro_dialogue",
+   "data": {
+    "characters": [
+     {
+      "id": "mia",
+      "name": "Nyx",
+      "look": "hacker",
+      "shirt": "#d6139f"
+     },
+     {
+      "id": "sam",
+      "name": "Unit 7",
+      "look": "android",
+      "shirt": "#0aa5c2"
+     }
+    ],
+    "lines": [
+     {
+      "id": "q",
+      "by": "mia",
+      "text": "Unit 7, I need a new laptop. It costs 1,800 dollars."
+     },
+     {
+      "id": "a",
+      "by": "sam",
+      "text": "I cannot approve that alone. Above 1,000 dollars, finance decides."
+     },
+     {
+      "id": "l3",
+      "by": "mia",
+      "text": "So what happens to my request now?"
+     },
+     {
+      "id": "l4",
+      "by": "sam",
+      "text": "I send it to finance with your reason. They approve it or send it back."
+     },
+     {
+      "id": "l5",
+      "by": "mia",
+      "text": "And if they send it back?"
+     },
+     {
+      "id": "l6",
+      "by": "sam",
+      "text": "Then you change the request and I send it again. That loop is the process."
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Let us follow the company: Nyx, an employee, needs a laptop and asks the manager, Unit 7.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "enter",
+       "targets": [
+        "mia",
+        "sam"
+       ]
+      }
+     ],
+     "speaker": "narrator"
+    },
+    {
+     "words": "Unit 7, I need a new laptop. It costs 1,800 dollars.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "say",
+       "targets": [
+        "q"
+       ]
+      }
+     ],
+     "speaker": "woman"
+    },
+    {
+     "words": "I cannot approve that alone. Above 1,000 dollars, finance decides.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "say",
+       "targets": [
+        "a"
+       ]
+      }
+     ],
+     "speaker": "man"
+    },
+    {
+     "words": "So what happens to my request now?",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "say",
+       "targets": [
+        "l3"
+       ]
+      }
+     ],
+     "speaker": "woman"
+    },
+    {
+     "words": "I send it to finance with your reason. They approve it or send it back.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "say",
+       "targets": [
+        "l4"
+       ]
+      }
+     ],
+     "speaker": "man"
+    },
+    {
+     "words": "And if they send it back?",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "say",
+       "targets": [
+        "l5"
+       ]
+      }
+     ],
+     "speaker": "woman"
+    },
+    {
+     "words": "Then you change the request and I send it again. That loop is the process.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "say",
+       "targets": [
+        "l6"
+       ]
+      }
+     ],
+     "speaker": "man"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "style": "whiteboard",
+   "titleLine": "Example: a company",
+   "id": "scene-24"
+  },
+  {
+   "title": "The process",
+   "template": "process_path",
+   "data": {
+    "arcade": true,
+    "steps": [
+     {
+      "id": "ask",
+      "title": "Request",
+      "icon": "🛒",
+      "note": "a person asks"
+     },
+     {
+      "id": "check",
+      "title": "Amount",
+      "icon": "💶",
+      "note": "under 1,000?"
+     },
+     {
+      "id": "approve",
+      "title": "Approval",
+      "icon": "✅",
+      "note": "who must agree"
+     },
+     {
+      "id": "order",
+      "title": "Order",
+      "icon": "📦",
+      "note": "to the supplier"
+     },
+     {
+      "id": "deliver",
+      "title": "Delivery",
+      "icon": "🚚",
+      "note": "goods arrive"
+     },
+     {
+      "id": "pay",
+      "title": "Invoice",
+      "icon": "🧾",
+      "note": "paid"
+     }
+    ],
+    "branches": [
+     {
+      "id": "auto",
+      "from": "check",
+      "title": "Approved at once",
+      "icon": "⚡",
+      "label": "yes",
+      "kind": "good"
+     },
+     {
+      "id": "reject",
+      "from": "approve",
+      "title": "Rejected",
+      "icon": "❌",
+      "label": "reject",
+      "kind": "bad"
+     },
+     {
+      "id": "back",
+      "from": "approve",
+      "title": "Sent back",
+      "icon": "↩",
+      "label": "changes",
+      "kind": "warning"
+     },
+     {
+      "id": "partial",
+      "from": "deliver",
+      "title": "Partial delivery",
+      "icon": "📉",
+      "label": "part",
+      "kind": "warning"
+     },
+     {
+      "id": "dispute",
+      "from": "pay",
+      "title": "Invoice disputed",
+      "icon": "⚠",
+      "label": "dispute",
+      "kind": "warning"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "A person makes a request: they ask to buy something.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ask"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "First comes the amount. Under 1,000, the request is approved at once.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "check",
+        "auto"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Above that, it needs approval.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "approve"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Approval can reject the request, or send it back for changes.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "reject",
+        "back"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Once approved, the request is ordered from the supplier.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "order"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Then the goods are delivered, though a delivery can be partial.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "deliver",
+        "partial"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Last, the invoice is paid, unless it is disputed. Every side path is a requirement, and the app has 14 of them.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "pay",
+        "dispute"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleLine": "Every side path is a requirement",
+   "style": "whiteboard",
+   "id": "scene-25"
+  },
+  {
+   "title": "Claude Haiku 5.5: the happy path",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-37cf60f244f45638.mp4",
+    "layout": "full",
+    "clip_start": 1.5,
+    "speed": 0.85,
+    "recording_width": 1440,
+    "recording_height": 900,
+    "marks": [
+     {
+      "id": "m1",
+      "x": 0,
+      "y": 0.52,
+      "width": 0.35,
+      "height": 0.15,
+      "shape": "circle",
+      "kind": "fault",
+      "label": "Draft line left over"
+     },
+     {
+      "id": "m2",
+      "x": 0,
+      "y": 0.08,
+      "width": 0.35,
+      "height": 0.25,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Approved at once"
+     },
+     {
+      "id": "m3",
+      "x": 0.5,
+      "y": 0.12,
+      "width": 0.24,
+      "height": 0.4,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Card in Approved"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Now the app of Claude Haiku 5.5, walked through from the first click. It opens on the page where you choose who you are. We sign in as Anna Weber, a requester in Marketing.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      },
+      {
+       "at": 0.3,
+       "action": "pause",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "Anna opens New request. The form has five steps in a row of numbered buttons: Basics, Line items, Supplier, Quotes and Summary. The current step is filled in, so she always sees where she is.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 4.2,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0.45,
+       "action": "pause",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "Step one: a title, the department, the category and the date the goods are needed. Then Next.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 8.9,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "Step two, line items: printer paper, 100 pieces at 6 each. The total updates as she types: 600, below the 1,000 limit for automatic approval.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 20.2,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "Step three: she types the supplier's name and picks Büroland Hansen from the approved list.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 31,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "The summary repeats everything she typed, then shows the approval route. One fault: the line Draft saved as request 1 still sits under the Submit button, although the request is about to be sent.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 42.4,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m1"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "She submits. The request page says Approved at once, with 600 reserved, and the history lists created, submitted and approved automatically. On the board, the card sits in the Approved column and says who it waits for.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 51.3,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m2"
+       ]
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m3"
+       ]
+      },
+      {
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "pictures": [
+    "recording-37cf60f244f45638.mp4",
+    "recording-daa7bf7c20bf1f61.mp4",
+    "recording-a446f6ac4640965d.mp4",
+    "recording-09b5b2d2f6b04070.mp4",
+    "recording-35ac23fee636f614.mp4",
+    "recording-c2a4b783664d0b56.mp4",
+    "recording-c0fe04b4334df95e.mp4",
+    "recording-697b17e54608ac1b.mp4",
+    "recording-754a6ec8327d0e09.mp4",
+    "recording-803dbd2374e012dc.mp4"
+   ],
+   "style": "dark",
+   "id": "scene-13"
+  },
+  {
+   "title": "Claude Haiku 5.5: form errors",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-daa7bf7c20bf1f61.mp4",
+    "layout": "full",
+    "clip_start": 1.5,
+    "speed": 0.85,
+    "recording_width": 1440,
+    "recording_height": 900,
+    "marks": [
+     {
+      "id": "m1",
+      "x": 0,
+      "y": 0.2,
+      "width": 0.5,
+      "height": 0.5,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "One red line per field"
+     },
+     {
+      "id": "m2",
+      "x": 0.02,
+      "y": 0.2,
+      "width": 0.65,
+      "height": 0.25,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Both lines kept"
+     },
+     {
+      "id": "m3",
+      "x": 0,
+      "y": 0.4,
+      "width": 0.4,
+      "height": 0.2,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "The route before submit"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Now the form of Claude Haiku 5.5, with a request of 12,000 and its errors. Anna signs in and opens New request. First she presses Next with the Basics step still empty.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      },
+      {
+       "at": 0.72,
+       "action": "pause",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "Each empty field gets its own red line, so she sees exactly what is missing. She fills in the title, the department, the category and the date, and the lines disappear.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 7.3,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m1"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "Step two, line items: campaign design at 7,000 and a print run of 5 at 1,000. The total adds up as she types: 12,000.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 21.2,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m2"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0.7,
+       "jump_to": 32,
+       "action": "play",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "She picks the supplier from the approved list, then presses Back to check that nothing is lost. Both lines are still there, so she can move around the form without losing work.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 38.1,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "At the summary the page already shows the route: team lead first, then finance, because the total is 12,000.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 56.4,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m3"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "She does not submit yet. Save draft gives the draft a number, and on the board it sits in the Draft column with a link to open it.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 62.1,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0.55,
+       "jump_to": 67.8,
+       "action": "play",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "The draft page says honestly that the route is only set at submit, and it offers Edit request. The form reopens with both lines filled in, so the draft was kept as promised.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 76.1,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0.5,
+       "jump_to": 87,
+       "action": "play",
+       "targets": []
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "pictures": [
+    "recording-37cf60f244f45638.mp4",
+    "recording-daa7bf7c20bf1f61.mp4",
+    "recording-a446f6ac4640965d.mp4",
+    "recording-09b5b2d2f6b04070.mp4",
+    "recording-35ac23fee636f614.mp4",
+    "recording-c2a4b783664d0b56.mp4",
+    "recording-c0fe04b4334df95e.mp4",
+    "recording-697b17e54608ac1b.mp4",
+    "recording-754a6ec8327d0e09.mp4",
+    "recording-803dbd2374e012dc.mp4"
+   ],
+   "style": "dark",
+   "id": "scene-14"
+  },
+  {
+   "title": "Claude Haiku 5.5: three quotes",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-a446f6ac4640965d.mp4",
+    "layout": "full",
+    "clip_start": 1.5,
+    "speed": 0.85,
+    "recording_width": 1440,
+    "recording_height": 900,
+    "marks": [
+     {
+      "id": "m1",
+      "x": 0,
+      "y": 0.2,
+      "width": 0.5,
+      "height": 0.2,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Refused: you have 0"
+     },
+     {
+      "id": "m2",
+      "x": 0,
+      "y": 0.2,
+      "width": 0.5,
+      "height": 0.25,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Refused: you have 2"
+     },
+     {
+      "id": "m3",
+      "x": 0,
+      "y": 0.4,
+      "width": 0.55,
+      "height": 0.2,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "The whole route"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Now an order of 60,000, which needs at least three quotes. Ben, a requester in Engineering, fills in the title, the department, the category, one line for the licences, and the supplier.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      },
+      {
+       "at": 0.45,
+       "jump_to": 18,
+       "action": "play",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "At the Quotes step the page says orders of 50,000 or more need three quotes. He presses Next with none.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 30,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "The refusal says what is wrong and how far he is: at least three quotes, and he has 0. The form stays on the step.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 34.8,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m1"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0.7,
+       "action": "pause",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "He adds a first quote of 60,000 and a second of 58,500. With two quotes, Next is refused again, and the message now counts: you have 2.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 37.9,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m2"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0.45,
+       "jump_to": 51,
+       "action": "play",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "The third quote, 61,200, is added. All three are listed with a Remove button each, and Next is accepted.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 57.3,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "The summary shows the whole route before he submits: team lead, then finance and IT security together, then the director.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 69.8,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m3"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "On the request page the route is drawn as numbered steps with a person on each. David Koch, the team lead, approves. Then Eva from finance and Felix from IT security approve at the same time.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 78.1,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0.55,
+       "jump_to": 89,
+       "action": "play",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "Last, the director, Greta Hahn, approves. All four approvals are in, the request is Approved, and the route shows every step ticked.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 98.2,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "pictures": [
+    "recording-37cf60f244f45638.mp4",
+    "recording-daa7bf7c20bf1f61.mp4",
+    "recording-a446f6ac4640965d.mp4",
+    "recording-09b5b2d2f6b04070.mp4",
+    "recording-35ac23fee636f614.mp4",
+    "recording-c2a4b783664d0b56.mp4",
+    "recording-c0fe04b4334df95e.mp4",
+    "recording-697b17e54608ac1b.mp4",
+    "recording-754a6ec8327d0e09.mp4",
+    "recording-803dbd2374e012dc.mp4"
+   ],
+   "style": "dark",
+   "id": "scene-15"
+  },
+  {
+   "title": "Claude Haiku 5.5: the board",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-09b5b2d2f6b04070.mp4",
+    "layout": "full",
+    "clip_start": 1.5,
+    "speed": 0.85,
+    "recording_width": 1440,
+    "recording_height": 900,
+    "marks": [
+     {
+      "id": "m1",
+      "x": 0,
+      "y": 0.12,
+      "width": 0.5,
+      "height": 0.2,
+      "shape": "circle",
+      "kind": "fault",
+      "label": "The message pushes the board down"
+     },
+     {
+      "id": "m2",
+      "x": 0,
+      "y": 0.12,
+      "width": 0.6,
+      "height": 0.2,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "The refusal gives the reason"
+     },
+     {
+      "id": "m3",
+      "x": 0.3,
+      "y": 0.35,
+      "width": 0.4,
+      "height": 0.3,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Cancelling asks first"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Now the board in the app of Claude Haiku 5.5. Three requests exist already, and we sign in as Hans Becker from procurement. Each card shows its title, department, amount and who it waits for, with a link to open the request.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      },
+      {
+       "at": 0.65,
+       "action": "pause",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "Hans drags the Printer paper card to the Ordered column. A message says it is now Ordered and the card moves. One fault: the message is put in above the board and pushes every column down, so the whole board jumps after a drop.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 10.8,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m1"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "Then he tries a move that is not allowed, Desk lamps back to Changes requested. The card jumps back, and the message gives the reason and the way forward: from Approved it can only go to Ordered.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 21.3,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m2"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "Anna cancels her own request, Poster printing. Cancelling asks first: the dialog says the budget reservation is freed and that this cannot be undone. She confirms, and the request is Cancelled.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 31.6,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m3"
+       ]
+      },
+      {
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "pictures": [
+    "recording-37cf60f244f45638.mp4",
+    "recording-daa7bf7c20bf1f61.mp4",
+    "recording-a446f6ac4640965d.mp4",
+    "recording-09b5b2d2f6b04070.mp4",
+    "recording-35ac23fee636f614.mp4",
+    "recording-c2a4b783664d0b56.mp4",
+    "recording-c0fe04b4334df95e.mp4",
+    "recording-697b17e54608ac1b.mp4",
+    "recording-754a6ec8327d0e09.mp4",
+    "recording-803dbd2374e012dc.mp4"
+   ],
+   "style": "dark",
+   "id": "scene-16"
+  },
+  {
+   "title": "Claude Haiku 5.5: budgets, settings",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-35ac23fee636f614.mp4",
+    "layout": "full",
+    "clip_start": 1.5,
+    "speed": 0.85,
+    "recording_width": 1440,
+    "recording_height": 900,
+    "marks": [
+     {
+      "id": "m1",
+      "x": 0.55,
+      "y": 0.2,
+      "width": 0.43,
+      "height": 0.14,
+      "shape": "circle",
+      "kind": "fault",
+      "label": "02000 instead of 2000"
+     },
+     {
+      "id": "m2",
+      "x": 0,
+      "y": 0.09,
+      "width": 0.45,
+      "height": 0.14,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Only finance can change"
+     },
+     {
+      "id": "m3",
+      "x": 0,
+      "y": 0.08,
+      "width": 0.35,
+      "height": 0.25,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Approved at once"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Now budgets and settings in the app of Claude Haiku 5.5. Eva Braun from finance opens Budgets. Each department has budget, reserved, spent and available in one row, with a bar, and a line under the table explains what the dark and light parts mean.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      }
+     ]
+    },
+    {
+     "words": "In Settings, four settings sit in one table with a plain sentence each. Eva raises the limit for automatic approval from 1,000 to 2,000. One fault: clearing the field turns it to 0 and the new digits come after it, so it reads 02000 instead of 2000.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 13,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m1"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0.65,
+       "action": "pause",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "She saves, and a confirmation says the settings apply to requests submitted from now on.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 23.8,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "Clara Schmidt, a team lead, types a different limit and presses Save. The app refuses: only finance can change the approval settings. A second fault: the field looks editable for her, so she only finds out after pressing Save.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 29.6,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m2"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0.75,
+       "jump_to": 40.3,
+       "action": "play",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "Anna submits her draft of 1,500. Under the old limit it needed the team lead; now it is Approved at once. Back on Budgets, the Marketing row shows the 1,500 as reserved, and the available amount went down by the same.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 47,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m3"
+       ]
+      },
+      {
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0.45,
+       "jump_to": 62.6,
+       "action": "play",
+       "targets": []
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "pictures": [
+    "recording-37cf60f244f45638.mp4",
+    "recording-daa7bf7c20bf1f61.mp4",
+    "recording-a446f6ac4640965d.mp4",
+    "recording-09b5b2d2f6b04070.mp4",
+    "recording-35ac23fee636f614.mp4",
+    "recording-c2a4b783664d0b56.mp4",
+    "recording-c0fe04b4334df95e.mp4",
+    "recording-697b17e54608ac1b.mp4",
+    "recording-754a6ec8327d0e09.mp4",
+    "recording-803dbd2374e012dc.mp4"
+   ],
+   "style": "dark",
+   "id": "scene-17"
+  },
+  {
+   "title": "Qwen3.8-Flash-Next: the happy path",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-c2a4b783664d0b56.mp4",
+    "layout": "full",
+    "clip_start": 1.5,
+    "speed": 0.85,
+    "recording_width": 1440,
+    "recording_height": 900,
+    "marks": [
+     {
+      "id": "m1",
+      "x": 0,
+      "y": 0.05,
+      "width": 0.75,
+      "height": 0.18,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Five numbered steps"
+     },
+     {
+      "id": "m2",
+      "x": 0,
+      "y": 0.12,
+      "width": 0.4,
+      "height": 0.2,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "A title is required"
+     },
+     {
+      "id": "m3",
+      "x": 0,
+      "y": 0.3,
+      "width": 0.75,
+      "height": 0.2,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Approved as soon as you submit"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Now the app of Qwen 3.8 Flash Next. We start on the user choice and pick Anna Weber, a requester in Marketing, and she opens the new request form.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      },
+      {
+       "at": 0.75,
+       "action": "pause",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "The form has five steps shown as numbered pills, and the current one is blue. A line above says she can go back and forward without losing what she typed.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 5.9,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m1"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0.4,
+       "action": "pause",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "She presses Next on the empty first step. It is refused on the spot: the title box turns red and a message says a title is required.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 9.7,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m2"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "Step two takes the lines: six packs at 100 make 600, and the running total follows every line. Step three is the supplier, picked from the approved list.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 20.4,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0.55,
+       "jump_to": 31,
+       "action": "play",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "The summary asks the backend for the route before anything is sent. For 600 from a known supplier the answer is none: it will be approved at once.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 36.1,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m3"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "She submits. The request is Approved straight away, the budget card shows the 600 held as reserved, and the route card says plainly that there are no approval steps.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 41,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "pictures": [
+    "recording-37cf60f244f45638.mp4",
+    "recording-daa7bf7c20bf1f61.mp4",
+    "recording-a446f6ac4640965d.mp4",
+    "recording-09b5b2d2f6b04070.mp4",
+    "recording-35ac23fee636f614.mp4",
+    "recording-c2a4b783664d0b56.mp4",
+    "recording-c0fe04b4334df95e.mp4",
+    "recording-697b17e54608ac1b.mp4",
+    "recording-754a6ec8327d0e09.mp4",
+    "recording-803dbd2374e012dc.mp4"
+   ],
+   "style": "dark",
+   "id": "scene-18"
+  },
+  {
+   "title": "Qwen3.8-Flash-Next: form errors",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-c0fe04b4334df95e.mp4",
+    "layout": "full",
+    "clip_start": 1.5,
+    "speed": 0.85,
+    "recording_width": 1440,
+    "recording_height": 900,
+    "marks": [
+     {
+      "id": "m1",
+      "x": 0,
+      "y": 0.2,
+      "width": 0.7,
+      "height": 0.22,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Unfinished line refused"
+     },
+     {
+      "id": "m2",
+      "x": 0,
+      "y": 0.2,
+      "width": 0.7,
+      "height": 0.2,
+      "shape": "circle",
+      "kind": "fault",
+      "label": "The old error stays"
+     },
+     {
+      "id": "m3",
+      "x": 0,
+      "y": 0.3,
+      "width": 0.55,
+      "height": 0.28,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "The route before submit"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Now the five-step form again, with a request of 12,000. Anna signs in and fills in the title, the department and the category. Step two is the lines: a booth build for 9,000.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      },
+      {
+       "at": 0.67,
+       "jump_to": 16,
+       "action": "play",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "She adds a second line and leaves it empty, then presses Next. The form refuses and marks what is missing in the line itself, so nothing half-filled reaches the next step.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 17.6,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m1"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "She finishes the second line, printed material, three pieces at 1,000. The total is now 12,000. One fault: the red box and the message that a description is required stay on screen until she presses Next again.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 23.3,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m2"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "Step three, the supplier from the approved list. Step four, the quotes: it says whether quotes are required for this amount, and none are needed here.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 35.6,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "The summary shows the route the backend works out: team lead first, then finance, because the amount is 10,000 or more.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 45.3,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m3"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "She saves a draft instead of submitting. A second fault: the green line draft saved stays on screen after she moves to another step, where it is no longer true.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 52.5,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "The draft page offers a button to continue in the five-step form. It reopens with the title, department, category, lines and supplier all still filled in.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 59.4,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "pictures": [
+    "recording-37cf60f244f45638.mp4",
+    "recording-daa7bf7c20bf1f61.mp4",
+    "recording-a446f6ac4640965d.mp4",
+    "recording-09b5b2d2f6b04070.mp4",
+    "recording-35ac23fee636f614.mp4",
+    "recording-c2a4b783664d0b56.mp4",
+    "recording-c0fe04b4334df95e.mp4",
+    "recording-697b17e54608ac1b.mp4",
+    "recording-754a6ec8327d0e09.mp4",
+    "recording-803dbd2374e012dc.mp4"
+   ],
+   "style": "dark",
+   "id": "scene-19"
+  },
+  {
+   "title": "Qwen3.8-Flash-Next: three quotes",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-697b17e54608ac1b.mp4",
+    "layout": "full",
+    "clip_start": 1.5,
+    "speed": 0.85,
+    "recording_width": 1440,
+    "recording_height": 900,
+    "marks": [
+     {
+      "id": "m1",
+      "x": 0,
+      "y": 0.15,
+      "width": 0.7,
+      "height": 0.25,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Refused: found none"
+     },
+     {
+      "id": "m2",
+      "x": 0,
+      "y": 0.15,
+      "width": 0.7,
+      "height": 0.35,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Two quotes still refused"
+     },
+     {
+      "id": "m3",
+      "x": 0,
+      "y": 0.32,
+      "width": 0.6,
+      "height": 0.25,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Three-step route"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Now an order of 60,000, a data centre refit. Ben Fischer, a requester in Engineering, fills in the form. A request this large needs three quotes and the director's approval.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      },
+      {
+       "at": 0.5,
+       "jump_to": 20,
+       "action": "play",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "At step four, the quotes, he tries to go on with none. It is refused with a red message that gives the rule and the count: from 50,000 you need at least three quotes, found none. The step also says at the top that three are required.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 22.7,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m1"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0.55,
+       "action": "pause",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "He adds the first quote: supplier, amount and a quote file. The second quote needs its own file, because the file box is empty again.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 29.3,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "With two quotes he presses Next. Both are listed with supplier, amount and file, and two is still refused: the step wants three.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 46.2,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m2"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "He adds the third. Now the summary shows the three-step route for 60,000: team lead, finance, then director.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 50.6,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m3"
+       ]
+      },
+      {
+       "at": 0.2,
+       "jump_to": 62.5,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "at": 0.8,
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0.85,
+       "action": "pause",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "He submits. David Koch, the team lead, approves first. Then Eva Braun from finance. Last, the director, Greta Hahn.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 66,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0.5,
+       "jump_to": 76.5,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "at": 0.74,
+       "jump_to": 82.5,
+       "action": "play",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "All three steps are done, in order, each with the name of who approved, and the 60,000 request is Approved after the director's decision.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 86.5,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "pictures": [
+    "recording-37cf60f244f45638.mp4",
+    "recording-daa7bf7c20bf1f61.mp4",
+    "recording-a446f6ac4640965d.mp4",
+    "recording-09b5b2d2f6b04070.mp4",
+    "recording-35ac23fee636f614.mp4",
+    "recording-c2a4b783664d0b56.mp4",
+    "recording-c0fe04b4334df95e.mp4",
+    "recording-697b17e54608ac1b.mp4",
+    "recording-754a6ec8327d0e09.mp4",
+    "recording-803dbd2374e012dc.mp4"
+   ],
+   "style": "dark",
+   "id": "scene-20"
+  },
+  {
+   "title": "Qwen3.8-Flash-Next: the board",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-754a6ec8327d0e09.mp4",
+    "layout": "full",
+    "clip_start": 1.5,
+    "speed": 0.85,
+    "recording_width": 1440,
+    "recording_height": 900,
+    "marks": [
+     {
+      "id": "m1",
+      "x": 0.65,
+      "y": 0.82,
+      "width": 0.34,
+      "height": 0.17,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Refused with the reason"
+     },
+     {
+      "id": "m2",
+      "x": 0.3,
+      "y": 0.15,
+      "width": 0.24,
+      "height": 0.5,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Submitted by the drop"
+     },
+     {
+      "id": "m3",
+      "x": 0,
+      "y": 0.1,
+      "width": 0.45,
+      "height": 0.12,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Shown out of all"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Now the board in the app of Qwen 3.8 Flash Next. You change a request's state by dragging its card to another column. Anna's own draft, cloud storage for the design team, sits in the first column. A draft can only be submitted or cancelled.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      },
+      {
+       "at": 0.45,
+       "action": "pause",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "She drags it onto the Paid column, which it cannot go to. The move is refused and the message says why: a draft can only be submitted or cancelled. The card goes back.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 7.5,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m1"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "Then she drags it onto the Approving column, which is allowed, because dropping a draft there submits it. It works at once.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 15.8,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m2"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "She opens another request of hers that is waiting for approval and cancels it, and the state is now Cancelled. Last, Hans Becker from procurement sees the board count: requests shown out of all, so the numbers add up.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 23.6,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m3"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0.5,
+       "jump_to": 36.5,
+       "action": "play",
+       "targets": []
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "pictures": [
+    "recording-37cf60f244f45638.mp4",
+    "recording-daa7bf7c20bf1f61.mp4",
+    "recording-a446f6ac4640965d.mp4",
+    "recording-09b5b2d2f6b04070.mp4",
+    "recording-35ac23fee636f614.mp4",
+    "recording-c2a4b783664d0b56.mp4",
+    "recording-c0fe04b4334df95e.mp4",
+    "recording-697b17e54608ac1b.mp4",
+    "recording-754a6ec8327d0e09.mp4",
+    "recording-803dbd2374e012dc.mp4"
+   ],
+   "style": "dark",
+   "id": "scene-21"
+  },
+  {
+   "title": "Qwen3.8-Flash-Next: budgets, settings",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-803dbd2374e012dc.mp4",
+    "layout": "full",
+    "clip_start": 1.5,
+    "speed": 0.85,
+    "recording_width": 1440,
+    "recording_height": 900,
+    "marks": [
+     {
+      "id": "m1",
+      "x": 0,
+      "y": 0.12,
+      "width": 0.7,
+      "height": 0.25,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "One row per department"
+     },
+     {
+      "id": "m2",
+      "x": 0.4,
+      "y": 0.12,
+      "width": 0.4,
+      "height": 0.1,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "The limit"
+     },
+     {
+      "id": "m3",
+      "x": 0,
+      "y": 0.08,
+      "width": 0.7,
+      "height": 0.12,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Why nothing can be edited"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Now budgets and settings in the app of Qwen 3.8 Flash Next. We start as Eva Braun from finance and open the budgets page. One row for each department with budget, reserved, spent and left, plus a bar. A department with no budget says so instead of showing a misleading empty bar.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m1"
+       ]
+      },
+      {
+       "at": 0.55,
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0.6,
+       "action": "pause",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "On the settings page, the first limit says requests under this amount are approved at once, now 1,000, and a line says a change only affects requests submitted afterwards. Eva raises it to 2,000 and gets a confirmation.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 12.8,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m2"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0.3,
+       "action": "pause",
+       "targets": []
+      },
+      {
+       "at": 0.75,
+       "jump_to": 17.3,
+       "action": "play",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "Anna submits her draft of 1,500, which used to need the team lead. It is Approved at once: the new limit applied to the very next request.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 26.5,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "Last, Anna looks at the settings herself. A red line tells her why nothing can be edited: only finance and the director can change these settings, but she can look. The limits are greyed out and the save button is off.",
+     "mood": "calm",
+     "events": [
+      {
+       "at": 0,
+       "jump_to": 36.2,
+       "action": "play",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "m3"
+       ]
+      },
+      {
+       "at": 0,
+       "action": "zoom",
+       "targets": []
+      },
+      {
+       "action": "zoom",
+       "targets": []
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "pictures": [
+    "recording-37cf60f244f45638.mp4",
+    "recording-daa7bf7c20bf1f61.mp4",
+    "recording-a446f6ac4640965d.mp4",
+    "recording-09b5b2d2f6b04070.mp4",
+    "recording-35ac23fee636f614.mp4",
+    "recording-c2a4b783664d0b56.mp4",
+    "recording-c0fe04b4334df95e.mp4",
+    "recording-697b17e54608ac1b.mp4",
+    "recording-754a6ec8327d0e09.mp4",
+    "recording-803dbd2374e012dc.mp4"
+   ],
+   "style": "dark",
+   "id": "scene-22"
+  }
+ ],
+ "styleColours": {
+  "accent": "#0d664a"
+ },
+ "music": "cyberpunk-synthwave-loop",
+ "pictures": [
+  {
+   "file": "recording-d51f3b06a0e3631c.mp4",
+   "prompt": "haiku-01-start-02-board-anna-pc.mp4"
+  },
+  {
+   "file": "recording-63d52b009a00593c.mp4",
+   "prompt": "qwen36-xxs-01-start-02-board-empty-pc.mp4"
+  },
+  {
+   "file": "recording-2bfe7824450737b2.mp4",
+   "prompt": "hotrod-iq3s-01-start-02-board-pc.mp4"
+  },
+  {
+   "file": "recording-37cf60f244f45638.mp4",
+   "prompt": "haiku-02-small-auto.mp4"
+  },
+  {
+   "file": "recording-daa7bf7c20bf1f61.mp4",
+   "prompt": "haiku-03-form-steps.mp4"
+  },
+  {
+   "file": "recording-a446f6ac4640965d.mp4",
+   "prompt": "haiku-07-big-three-quotes.mp4"
+  },
+  {
+   "file": "recording-09b5b2d2f6b04070.mp4",
+   "prompt": "haiku-12-board-drag.mp4"
+  },
+  {
+   "file": "recording-35ac23fee636f614.mp4",
+   "prompt": "haiku-14-budgets-settings.mp4"
+  },
+  {
+   "file": "recording-c2a4b783664d0b56.mp4",
+   "prompt": "qwen-02-small-auto.mp4"
+  },
+  {
+   "file": "recording-c0fe04b4334df95e.mp4",
+   "prompt": "qwen-03-form-steps.mp4"
+  },
+  {
+   "file": "recording-697b17e54608ac1b.mp4",
+   "prompt": "qwen-07-big-three-quotes.mp4"
+  },
+  {
+   "file": "recording-754a6ec8327d0e09.mp4",
+   "prompt": "qwen-12-board-drag.mp4"
+  },
+  {
+   "file": "recording-803dbd2374e012dc.mp4",
+   "prompt": "qwen-14-budgets-settings.mp4"
+  }
+ ],
+ "voice": "am_puck",
+ "voiceEffect": "neon-radio"
+}

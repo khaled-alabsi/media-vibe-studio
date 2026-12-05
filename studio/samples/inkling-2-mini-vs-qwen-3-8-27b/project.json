@@ -1,0 +1,1283 @@
+{
+ "name": "Qwen3.8 27B against Inkling 2 Mini, after round 1",
+ "kind": "long",
+ "resolution": [
+  1920,
+  1080
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "scenes": [
+  {
+   "id": "scene-15",
+   "title": "",
+   "template": "face_off",
+   "data": {
+    "sides": [
+     {
+      "id": "big",
+      "name": "Qwen3.8 27B",
+      "note": "On my PC, two graphics cards",
+      "score_of": 14,
+      "score": 13,
+      "result": "requirements work"
+     },
+     {
+      "id": "small",
+      "name": "Inkling 2 Mini",
+      "note": "On my PC",
+      "score_of": 14,
+      "score": 6,
+      "result": "requirements work"
+     }
+    ],
+    "banner": "Round 1",
+    "stake": "Build a purchase-request app"
+   },
+   "animations": [
+    {
+     "words": "Qwen three point eight, twenty-seven B, against Inkling Two Mini, on my own PC. One task: build a purchase-request app.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "seconds": 0.1
+      }
+     ]
+    },
+    {
+     "words": "After the first round of fixes, the 27B meets 13 of the 14 requirements. Inkling meets 6 of the 14 requirements.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "result"
+      }
+     ]
+    },
+    {
+     "words": "So the 27B leads. But how did each one get there?",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "big"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-16",
+   "title": "",
+   "template": "board_path",
+   "data": {
+    "stops": [
+     {
+      "id": "build",
+      "label": "Build",
+      "note": "the whole app"
+     },
+     {
+      "id": "check",
+      "label": "Check",
+      "note": "14 requirements"
+     },
+     {
+      "id": "repair",
+      "label": "Repair",
+      "note": "only the faults"
+     },
+     {
+      "id": "score",
+      "label": "Score",
+      "note": "13 and 6 of 14"
+     }
+    ],
+    "pieces": [
+     {
+      "id": "big",
+      "name": "27B",
+      "colour": "#2563eb"
+     },
+     {
+      "id": "small",
+      "name": "Inkling",
+      "colour": "#ea580c"
+     }
+    ],
+    "text_size": "large"
+   },
+   "animations": [
+    {
+     "words": "The setup. Both models get the same task and build the whole app in one go.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show"
+      }
+     ]
+    },
+    {
+     "words": "Then I check the 14 requirements.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "move",
+       "targets": [
+        "big",
+        "check"
+       ]
+      },
+      {
+       "action": "move",
+       "targets": [
+        "small",
+        "check"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Every fault gets one round of repairs.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "move",
+       "targets": [
+        "big",
+        "repair"
+       ]
+      },
+      {
+       "action": "move",
+       "targets": [
+        "small",
+        "repair"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "And then the score is taken: 13 of 14 requirements work for the 27B, and 6 of 14 for Inkling.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "move",
+       "targets": [
+        "big",
+        "score"
+       ]
+      },
+      {
+       "action": "move",
+       "targets": [
+        "small",
+        "score"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-26",
+   "title": "The PC for Qwen3.8 27B and Inkling 2 Mini",
+   "template": "hardware_stack",
+   "data": {
+    "unit_gb": 2,
+    "blocks": [
+     {
+      "id": "gpu",
+      "title": "Graphics card 1",
+      "icon": "🎮",
+      "gb": 16,
+      "note": "RTX 5060 Ti"
+     },
+     {
+      "id": "gpu2",
+      "title": "Graphics card 2",
+      "icon": "🎮",
+      "gb": 8,
+      "note": "RTX 3070 Ti"
+     },
+     {
+      "id": "ram",
+      "title": "Main memory",
+      "icon": "🧩",
+      "gb": 16,
+      "note": "3600 MHz, XMP on"
+     }
+    ],
+    "parts": [
+     {
+      "id": "model",
+      "title": "Model",
+      "kind": "model",
+      "place": [
+       {
+        "block": "gpu",
+        "gb": 16
+       },
+       {
+        "block": "gpu2",
+        "gb": 1.7
+       }
+      ]
+     },
+     {
+      "id": "context",
+      "title": "Context",
+      "kind": "context",
+      "measured": false,
+      "place": [
+       {
+        "block": "gpu2"
+       }
+      ]
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The PC behind both runs has two graphics cards, one with sixteen gigabytes and one with eight, and sixteen gigabytes of main memory.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gpu",
+        "ram",
+        "gpu2"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Each model is a file of about seventeen point seven gigabytes: it fills the first card and a little of the second.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "fill",
+       "targets": [
+        "model"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "What is left on the cards is the context. How much memory it takes was not measured, so it shows hatched, without a number.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "fill",
+       "targets": [
+        "context"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "The twenty-seven B holds about one hundred forty-seven thousand tokens of context, Inkling one hundred seventy-two thousand. A longer context needs more memory.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "callout",
+       "targets": [
+        "gpu2"
+       ],
+       "text": "27B: 147,456 tokens Inkling: 172,032 tokens"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleLine": "One PC, two graphics cards"
+  },
+  {
+   "title": "Speed of Qwen3.8 27B",
+   "template": "bar_panels",
+   "data": {
+    "series": [
+     {
+      "id": "read",
+      "title": "Reading",
+      "unit": "tokens a second",
+      "colour": "primary"
+     },
+     {
+      "id": "write",
+      "title": "Writing",
+      "unit": "tokens a second",
+      "colour": "warning"
+     }
+    ],
+    "cases": [
+     {
+      "id": "p1",
+      "title": "1,000 tokens",
+      "values": [
+       715,
+       19.9
+      ]
+     },
+     {
+      "id": "p2",
+      "title": "37,000 tokens",
+      "values": [
+       1286,
+       17.7
+      ]
+     },
+     {
+      "id": "p3",
+      "title": "133,000 tokens",
+      "values": [
+       909,
+       13
+      ]
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The speed of Qwen three point eight, twenty-seven B, on this PC, at three prompt sizes: a short prompt, a long one, and one near its limit.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "p1",
+        "p2",
+        "p3"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "It reads best at the middle size, over twelve hundred tokens a second. It writes nearly twenty tokens a second on a short prompt, and thirteen on the longest.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "p2"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleLine": "Reading and writing speed on my PC",
+   "style": "whiteboard",
+   "id": "scene-29"
+  },
+  {
+   "title": "Speed of Inkling 2 Mini",
+   "template": "bar_panels",
+   "data": {
+    "series": [
+     {
+      "id": "read",
+      "title": "Reading",
+      "unit": "tokens a second",
+      "colour": "primary"
+     },
+     {
+      "id": "write",
+      "title": "Writing",
+      "unit": "tokens a second",
+      "colour": "warning"
+     }
+    ],
+    "cases": [
+     {
+      "id": "p1",
+      "title": "1,000 tokens",
+      "values": [
+       278,
+       18.9
+      ]
+     },
+     {
+      "id": "p2",
+      "title": "46,000 tokens",
+      "values": [
+       234,
+       15.8
+      ]
+     },
+     {
+      "id": "p3",
+      "title": "167,000 tokens",
+      "values": [
+       135,
+       12.3
+      ]
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The same test for Inkling Two Mini: a short prompt, a long one, and one near its limit.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "p1",
+        "p2",
+        "p3"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "It reads much slower: under three hundred tokens a second, and the longer the prompt, the slower it reads, down to one hundred thirty-five. It writes nearly nineteen tokens a second on a short prompt, and twelve on the longest.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "p3"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleLine": "Reading and writing speed on my PC",
+   "style": "whiteboard",
+   "id": "scene-30"
+  },
+  {
+   "id": "scene-21",
+   "title": "Which of the 14 requirements work",
+   "template": "venn",
+   "data": {
+    "sets": [
+     {
+      "id": "q27",
+      "name": "Works in 27B",
+      "style": "#2563eb"
+     },
+     {
+      "id": "ink",
+      "name": "Works in Inkling",
+      "style": "#ea580c"
+     }
+    ],
+    "items": [
+     {
+      "id": "both",
+      "text": "6 of 14, both",
+      "in": [
+       "q27",
+       "ink"
+      ]
+     },
+     {
+      "id": "onlyq",
+      "text": "7 only in 27B",
+      "in": [
+       "q27"
+      ],
+      "style": "#2563eb"
+     },
+     {
+      "id": "onlyi",
+      "text": "0 only Inkling",
+      "in": [
+       "ink"
+      ],
+      "style": "#ea580c"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Now, who works where. Two sets: what the twenty-seven B gets right, and what Inkling gets right.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "q27",
+        "ink"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Six requirements work in both, seven only in the twenty-seven B, and none only in Inkling.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "place",
+       "targets": [
+        "both",
+        "onlyq",
+        "onlyi"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "So everything Inkling gets right, the twenty-seven B gets right too.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "ink"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "style": "whiteboard"
+  },
+  {
+   "id": "scene-31",
+   "title": "Requirements that work",
+   "template": "gauge",
+   "data": {
+    "kind": "bars",
+    "text_size": "large",
+    "unit": "",
+    "caption": "Out of 14 requirements",
+    "min": 0,
+    "max": 14,
+    "bars": [
+     {
+      "id": "q1",
+      "label": "27B, first build",
+      "style": "#2563eb"
+     },
+     {
+      "id": "i1",
+      "label": "Inkling, first build",
+      "style": "#ea580c"
+     },
+     {
+      "id": "q2",
+      "label": "27B, after round 1",
+      "style": "#2563eb"
+     },
+     {
+      "id": "i2",
+      "label": "Inkling, after round 1",
+      "style": "#ea580c"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Requirements that work. After the first build, Qwen three point eight, twenty-seven B, had seven of fourteen working, and Inkling Two Mini none.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "q1",
+        "i1",
+        "q2",
+        "i2"
+       ]
+      },
+      {
+       "action": "set",
+       "targets": [
+        "q1",
+        7
+       ]
+      },
+      {
+       "action": "set",
+       "targets": [
+        "i1",
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "words": "After round one, Qwen three point eight, twenty-seven B, has thirteen, and Inkling Two Mini has six.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "set",
+       "targets": [
+        "q2",
+        13
+       ]
+      },
+      {
+       "action": "set",
+       "targets": [
+        "i2",
+        6
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-33",
+   "title": "Face off",
+   "template": "face_off",
+   "data": {
+    "sides": [
+     {
+      "id": "big",
+      "name": "Qwen3.8 27B",
+      "note": "3 more only partly fixed",
+      "score_of": 10,
+      "score": 7,
+      "result": "faults fixed"
+     },
+     {
+      "id": "small",
+      "name": "Inkling 2 Mini",
+      "note": "its one fault",
+      "score_of": 1,
+      "score": 1,
+      "result": "fault fixed"
+     }
+    ],
+    "banner": "Round 1 faults",
+    "stake": "Fixed in full"
+   },
+   "animations": [
+    {
+     "words": "The faults of round one.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show"
+      }
+     ]
+    },
+    {
+     "words": "The twenty-seven B was given ten faults and fixed seven in full, three only partly. Inkling was given one fault and fixed it.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "result"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "scene-32",
+   "title": "Working time",
+   "template": "bar_panels",
+   "data": {
+    "series": [
+     {
+      "id": "build",
+      "title": "Build",
+      "unit": "hours",
+      "colour": "primary"
+     },
+     {
+      "id": "round",
+      "title": "Round 1",
+      "unit": "hours",
+      "colour": "success"
+     },
+     {
+      "id": "total",
+      "title": "Total",
+      "unit": "hours",
+      "colour": "warning"
+     }
+    ],
+    "cases": [
+     {
+      "id": "q27",
+      "title": "Qwen3.8 27B",
+      "values": [
+       3.65,
+       1.93,
+       5.58
+      ]
+     },
+     {
+      "id": "ink",
+      "title": "Inkling 2 Mini",
+      "values": [
+       0.55,
+       6.22,
+       6.77
+      ]
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The working time of each model on this PC, in hours: the build, round one, and the total.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "q27",
+        "ink"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "The twenty-seven B built for three hours thirty-nine minutes, and in total worked five hours thirty-five. Inkling built for only thirty-three minutes, but needed six hours thirteen for round one, and six hours forty-six in all.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "ink"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleLine": "Hours each model worked on this PC"
+  },
+  {
+   "id": "scene-24",
+   "title": "",
+   "template": "face_off",
+   "data": {
+    "sides": [
+     {
+      "id": "big",
+      "name": "Qwen3.8 27B",
+      "note": "On my PC, two graphics cards",
+      "score_of": 14,
+      "score": 13,
+      "result": "requirements work"
+     },
+     {
+      "id": "small",
+      "name": "Inkling 2 Mini",
+      "note": "On my PC",
+      "score_of": 14,
+      "score": 6,
+      "result": "requirements work"
+     }
+    ],
+    "banner": "Round 1",
+    "stake": "Build a purchase-request app"
+   },
+   "animations": [
+    {
+     "words": "The final score after round one.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show"
+      }
+     ]
+    },
+    {
+     "words": "Qwen twenty-seven B: thirteen of fourteen requirements.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "result",
+       "targets": [
+        "big"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Inkling Two Mini: six of fourteen.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "result",
+       "targets": [
+        "small"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "The twenty-seven B wins.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "big"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-25",
+   "title": "",
+   "template": "split_title",
+   "data": {
+    "part": "Part 2",
+    "title": "The full detail",
+    "line": "What each model built and how its app behaves"
+   },
+   "animations": [
+    {
+     "words": "That was the short version. Now the full detail: what each model built, and how its app behaves.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "style": "whiteboard"
+  },
+  {
+   "id": "scene-34",
+   "title": "Qwen3.8-27B: the request form",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-b9ddc79c0e701d13.mp4",
+    "clip_start": 0,
+    "speed": 4,
+    "marks": [],
+    "layout": "full"
+   },
+   "animations": [
+    {
+     "words": "The request form of the twenty-seven B, sped up. A bar shows all five steps, and an empty row is refused with two clear red lines.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      }
+     ]
+    },
+    {
+     "words": "The lines clear once the fields are filled, the total of twelve thousand euros updates live, and dragging a row reorders it.",
+     "mood": "calm",
+     "events": []
+    },
+    {
+     "words": "Going back keeps what was typed, and the last step shows the approval route before the request is sent.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "zoom"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "pictures": [
+    "recording-b9ddc79c0e701d13.mp4",
+    "recording-ace785ff56ef3918.mp4",
+    "recording-c21b2b9d8d4740c8.mp4",
+    "recording-7ed9100ec9f793ec.mp4",
+    "recording-426dc2768adc53b4.mp4",
+    "recording-51ebde5a09454dd1.mp4"
+   ]
+  },
+  {
+   "id": "scene-35",
+   "title": "Inkling 2 Mini: the request form",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-ace785ff56ef3918.mp4",
+    "clip_start": 0,
+    "speed": 4,
+    "marks": [],
+    "layout": "full"
+   },
+   "animations": [
+    {
+     "words": "The same form in the app of Inkling Two Mini, sped up. The step bar and the message under each empty field work.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      }
+     ]
+    },
+    {
+     "words": "But the red message under a filled description stays, and dragging a row to reorder it jumps back: that does not work.",
+     "mood": "calm",
+     "events": []
+    },
+    {
+     "words": "Going back keeps what was typed and the route shows team lead, then finance, but a saved draft opens in a flat panel without the step bar.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "zoom"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "pictures": [
+    "recording-b9ddc79c0e701d13.mp4",
+    "recording-ace785ff56ef3918.mp4",
+    "recording-c21b2b9d8d4740c8.mp4",
+    "recording-7ed9100ec9f793ec.mp4",
+    "recording-426dc2768adc53b4.mp4",
+    "recording-51ebde5a09454dd1.mp4"
+   ]
+  },
+  {
+   "id": "scene-18",
+   "title": "Qwen3.8-27B: the board after round 1",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-fa2ef5d444769355.mp4",
+    "layout": "full",
+    "speed": 1,
+    "marks": []
+   },
+   "animations": [
+    {
+     "words": "The board of the Qwen 3.8 27B app after round 1. Here I drag a request card from one column to the next.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      }
+     ]
+    },
+    {
+     "words": "This is the one requirement that only partly works in the 27B app.",
+     "mood": "calm",
+     "events": []
+    },
+    {
+     "words": "Everything else on this board works.",
+     "mood": "calm",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-19",
+   "title": "Inkling 2 Mini: the board after round 1",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-9e8ac094799b9cc7.mp4",
+    "layout": "full",
+    "speed": 1,
+    "marks": []
+   },
+   "animations": [
+    {
+     "words": "The board of the Inkling 2 Mini app after round 1. Here I drag a request card from one column to the next.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      }
+     ]
+    },
+    {
+     "words": "In this app, that requirement works only partly as well.",
+     "mood": "calm",
+     "events": []
+    },
+    {
+     "words": "So the two boards look alike. The difference is in the other branches.",
+     "mood": "calm",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-36",
+   "title": "Qwen3.8-27B: escalation",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-c21b2b9d8d4740c8.mp4",
+    "clip_start": 0,
+    "speed": 2,
+    "marks": [],
+    "layout": "full"
+   },
+   "animations": [
+    {
+     "words": "Escalation in the app of the twenty-seven B. The request that waited too long is in the deputy's list, and the route marks the step as escalated.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      }
+     ]
+    },
+    {
+     "words": "The history says why it was escalated, with a line from the system.",
+     "mood": "calm",
+     "events": []
+    },
+    {
+     "words": "The deputy approves, and the request is approved. One problem: the clock shows the raw time.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "zoom"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-37",
+   "title": "Inkling 2 Mini: escalation",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-7ed9100ec9f793ec.mp4",
+    "clip_start": 0,
+    "speed": 1.5,
+    "marks": [],
+    "layout": "full"
+   },
+   "animations": [
+    {
+     "words": "Escalation in the app of Inkling Two Mini. The escalated request is in the deputy's list, and the timeline says escalated.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      }
+     ]
+    },
+    {
+     "words": "But the row still says it is for the team lead, and the card still waits for her.",
+     "mood": "calm",
+     "events": []
+    },
+    {
+     "words": "And the deputy has only a comment button: she cannot approve or reject, so the escalation is a dead end.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "zoom"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-38",
+   "title": "Qwen3.8-27B: budgets and settings",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-426dc2768adc53b4.mp4",
+    "clip_start": 0,
+    "speed": 3,
+    "marks": [],
+    "layout": "full"
+   },
+   "animations": [
+    {
+     "words": "Budgets and settings in the app of the twenty-seven B. Each department card shows its budget, spent, reserved and remaining, with a line that explains them.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      }
+     ]
+    },
+    {
+     "words": "The director can change the limits and a green message confirms it. The new limit applies to the very next request, and the reserved budget rises.",
+     "mood": "calm",
+     "events": []
+    },
+    {
+     "words": "One flaw: the department budgets on the settings page are typed in, not read.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "zoom"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-39",
+   "title": "Inkling 2 Mini: budgets and settings",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-51ebde5a09454dd1.mp4",
+    "clip_start": 0,
+    "speed": 2.5,
+    "marks": [],
+    "layout": "full"
+   },
+   "animations": [
+    {
+     "words": "Budgets and settings in the app of Inkling Two Mini. The limits are in one table the director can edit, and a green line confirms the change.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play"
+      }
+     ]
+    },
+    {
+     "words": "But a cleared number box keeps a leading zero, and the approved suppliers can only be listed, not changed.",
+     "mood": "calm",
+     "events": []
+    },
+    {
+     "words": "The new limit does apply to the next request, but the budget overview has no department names, so its numbers cannot be read.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "zoom"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "recording-9e8ac094799b9cc7.mp4",
+   "prompt": "inkling-board.mp4"
+  },
+  {
+   "file": "recording-fa2ef5d444769355.mp4",
+   "prompt": "q27-board.mp4"
+  },
+  {
+   "file": "recording-b9ddc79c0e701d13.mp4",
+   "prompt": "q-03-form-steps.mp4"
+  },
+  {
+   "file": "recording-ace785ff56ef3918.mp4",
+   "prompt": "i-03-form-steps.mp4"
+  },
+  {
+   "file": "recording-c21b2b9d8d4740c8.mp4",
+   "prompt": "q-09-escalation.mp4"
+  },
+  {
+   "file": "recording-7ed9100ec9f793ec.mp4",
+   "prompt": "i-09-escalation.mp4"
+  },
+  {
+   "file": "recording-426dc2768adc53b4.mp4",
+   "prompt": "q-14-budgets-settings.mp4"
+  },
+  {
+   "file": "recording-51ebde5a09454dd1.mp4",
+   "prompt": "i-14-budgets-settings.mp4"
+  }
+ ],
+ "styleColours": {
+  "accent": "#2563eb"
+ },
+ "voice": "bf_isabella",
+ "music": "arcade-8-bit-loop",
+ "voiceEffect": "megaphone"
+}

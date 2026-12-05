@@ -3,6 +3,7 @@ reads from them and copies into the run folder."""
 
 from __future__ import annotations
 
+import math
 import shutil
 from pathlib import Path
 
@@ -115,7 +116,7 @@ def _read_length(length_text: str,
     except ValueError:
         # carrying on with no length refuses the line below, naming what the owner wrote
         length_s = 0.0
-    if length_s <= 0:
+    if not math.isfinite(length_s) or length_s <= 0:
         raise BadTarget(f"{request_file}: \"{request_sections.LENGTH_LABEL}: {length_text}\" is no length; write a "
                         f"number of seconds, such as 90")
 
