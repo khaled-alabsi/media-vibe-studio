@@ -20,15 +20,16 @@
     border-radius: 0;
     box-shadow: none;
   }
-  /* the walkthrough page is white, with the scene's title in a slim bar above the recording so it covers none of it */
+  /* the walkthrough page stands on the look's paper like every other tool (the space beside a tall recording is that paper,
+     beige in the whiteboard look), with the scene's title in a slim bar above the recording so it covers none of it */
   body[data-layout="full"] {
-    background: #fff;
+    background: var(--background);
   }
   body[data-layout="full"] #stage {
-    background: #fff;
+    background: var(--background);
   }
-  /* the bar itself is drawn by the stage, white with the accent line under it; the title is a box inside it, so no text box
-     touches the frame's edge */
+  /* the bar itself is drawn by the stage, in the paper's colour with the accent line under it; the title is a box inside it, so
+     no text box touches the frame's edge */
   body[data-layout="full"] #stage::before {
     content: "";
     position: absolute;
@@ -37,7 +38,7 @@
     width: 100%;
     height: 64px;
     box-sizing: border-box;
-    background: #fff;
+    background: var(--background);
     border-bottom: 3px solid var(--accent);
     z-index: 2;
   }
@@ -52,14 +53,14 @@
     font-size: 38px !important;     /* the kit sets the title's size inline, as a free title's */
     line-height: 1.1;
     white-space: nowrap;
-    color: #111;
+    color: var(--header);
     background: transparent;
     display: flex;
     align-items: center;
   }
   body[data-layout="full"] .d2v-header * {
     margin: 0;
-    color: #111;
+    color: var(--header);
     font-size: 38px;
     line-height: 1.1;
   }

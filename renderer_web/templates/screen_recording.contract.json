@@ -17,7 +17,7 @@
                            "hint": "Left empty, the recording's own height"},
       "layout": {"title": "Where it plays", "enum": ["framed", "full"], "default": "framed",
                  "enum_titles": {"framed": "In a frame under the title", "full": "Filling the whole video"},
-                 "hint": "Filling the video on white: the title in a slim bar above, covering none of it"},
+                 "hint": "Filling the video: the title in a slim bar above, covering none of it"},
       "clip_start": {"title": "Start second in the recording", "type": "number", "minimum": 0, "maximum": 3600, "default": 0,
                      "hint": "Skip the part of the walk before what the scene is about"},
       "speed": {"title": "Speed of play", "type": "number", "minimum": 0.25, "maximum": 4, "default": 1,

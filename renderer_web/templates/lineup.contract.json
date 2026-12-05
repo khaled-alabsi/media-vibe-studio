@@ -28,7 +28,7 @@
                             "result": {"title": "Result words", "type": "string", "maxLength": 24,
                                         "hint": "A few words on the badge: 13 of 14 work"},
                             "result_kind": {"title": "Result", "enum": ["good", "bad"], "default": "good",
-                                             "hint": "Good draws a tick in the accent colour, bad a red cross"}
+                                             "hint": "Good: a green tick, a pop and sparkles. Bad: a red cross that droops"}
                           }}},
       "arcade": {"title": "Arcade look", "type": "boolean",
                  "hint": "8-bit letters, square boards and health bars, like a fighting game"},

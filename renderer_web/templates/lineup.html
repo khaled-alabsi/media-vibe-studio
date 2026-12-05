@@ -17,7 +17,7 @@
   }
   .ln-glow {
     position: absolute;
-    inset: -8% -12%;
+    inset: 0;                           /* inside the side's box: a glow reaching past it made a scene beside the presenter shrink to fit */
     border-radius: 50%;
     pointer-events: none;
     background: radial-gradient(ellipse at center, color-mix(in srgb, var(--side-colour) 16%, transparent) 0%, transparent 70%);
@@ -38,6 +38,12 @@
   #stage.ln-parade .ln-name { min-height: 0; font-size: calc(var(--ln-name-size, 48px) * 0.8); }
   #stage.ln-parade .ln-side { gap: calc(8px * var(--text-scale, 1)); }
   #stage.ln-parade .ln-note { display: none; }
+  /* a row with recordings gives each picture the room too: the name takes one small line with its note beside it, and the pips
+     and the badge lie on the picture's lower edge (the page places them there once the pictures have their size) */
+  #stage.ln-film-row .ln-name { flex: none; min-height: 0; font-size: calc(var(--ln-name-size, 48px) * 0.8); }
+  #stage.ln-film-row .ln-side { gap: calc(8px * var(--text-scale, 1)); }
+  #stage.ln-film-row .ln-note { display: none; }
+  #stage.ln-film-row .ln-pips { padding: 8px 14px; border-radius: 14px; background: rgba(12, 14, 20, 0.55); }
   /* fullscreen: the recording fills the whole frame over the title, the name sits small in the top left corner */
   #stage.ln-full .ln-side { z-index: 3; background: #000; }
   #stage.ln-full .ln-glow { display: none; }
@@ -184,6 +190,20 @@
     border-radius: 50%;
     background: var(--result-colour);
   }
+  /* the sparkles of a good result: little four-pointed stars that fly out of the stamp; the arcade look draws them square */
+  .ln-sparkle {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    background: #ffc928;                /* gold: it shows on the green stamp, on a card and on a recording alike */
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  #stage.ln-arcade .ln-sparkle { clip-path: none; width: 12px; height: 12px; margin: -6px 0 0 -6px; }
   /* the medal: a big number on the picture's corner, the first one in the accent colour */
   .ln-rank {
     position: absolute;
@@ -275,6 +295,9 @@
   const CHIP_ROOM_PX = 84;                 // the row of name chips under a parade
   const SLIDE_SECONDS = 0.8;
   const CHIP_DIMMED_OPACITY = 0.45;
+  const FILM_OVERLAY_INSET_PX = 18;        // how far above a picture's lower edge the pips and the badge of a row with recordings end
+  const SPARKLE_COUNT = 6;                 // the little stars of a good result
+  const SPARKLE_REACH_PX = 110;            // how far the first of them flies from the stamp's middle
   const SIZE_BY_COUNT = {2: {name: 56, note: 32, result: 32, pip: 30}, 3: {name: 48, note: 28, result: 28, pip: 26}, 4: {name: 40, note: 26, result: 24, pip: 22},
                          5: {name: 34, note: 24, result: 21, pip: 18}};
 
@@ -308,6 +331,38 @@
       }
       return piece.isPlaying ? piece.at + (sceneSecond - piece.from) * speed : piece.at;
     };
+  }
+
+  // A good result: the stamp pops in big and tilted, settles straight with a spring and hops once; a few sparkles fly out of it.
+  function playGoodStamp(timeline, item, at) {
+    const stamp = item.result;
+    timeline.fromTo(stamp, {opacity: 0, scale: 0.2, rotation: -14, y: 0}, {opacity: 1, scale: 1.25, rotation: 5, duration: 0.2, ease: "power3.out", immediateRender: false}, at);
+    timeline.fromTo(stamp, {scale: 1.25, rotation: 5}, {scale: 1, rotation: 0, duration: 0.5, ease: "elastic.out(1.1, 0.45)", immediateRender: false}, at + 0.2);
+    timeline.fromTo(stamp, {y: 0}, {y: -18, duration: 0.15, ease: "power2.out", immediateRender: false}, at + 0.8);
+    timeline.fromTo(stamp, {y: -18}, {y: 0, duration: 0.3, ease: "bounce.out", immediateRender: false}, at + 0.95);
+    item.sparkleList.forEach((sparkle, number) => {
+      const angle = (number / item.sparkleList.length) * Math.PI * 2 + 0.4;
+      const reach = SPARKLE_REACH_PX + (number % 3) * 25;
+      timeline.fromTo(sparkle, {x: 0, y: 0, scale: 0, rotation: 0, opacity: 1},
+                      {x: Math.cos(angle) * reach, y: Math.sin(angle) * reach * 0.7 - 10, scale: 0.8 + (number % 3) * 0.3, rotation: 90,
+                       duration: 0.55, ease: "power2.out", immediateRender: false}, at + 0.1);
+      timeline.fromTo(sparkle, {opacity: 1}, {opacity: 0, duration: 0.3, ease: "power1.in", immediateRender: false}, at + 0.4);
+    });
+  }
+
+  // A bad result: the stamp sinks in slowly from above, sways with less and less swing, and settles a little tilted and lower.
+  function playBadStamp(timeline, item, at) {
+    const stamp = item.result;
+    timeline.fromTo(stamp, {opacity: 0, y: -30, scale: 1, rotation: 0}, {opacity: 1, y: 0, rotation: -2, duration: 0.8, ease: "power1.out", immediateRender: false}, at);
+    const swayList = [[4, 0.45], [-3, 0.5], [2.5, 0.5], [4, 0.6]];
+    let swayAt = at + 0.8;
+    let rotationNow = -2;
+    swayList.forEach(([rotation, seconds]) => {
+      timeline.fromTo(stamp, {rotation: rotationNow}, {rotation, duration: seconds, ease: "sine.inOut", immediateRender: false}, swayAt);
+      rotationNow = rotation;
+      swayAt += seconds;
+    });
+    timeline.fromTo(stamp, {y: 0}, {y: 6, duration: 0.8, ease: "power2.inOut", immediateRender: false}, swayAt - 0.6);
   }
 
   // Move a video to its second; the answer comes once its picture of that second is there.
@@ -349,6 +404,10 @@
     }
     stage.classList.toggle("ln-parade", isParade);
     stage.classList.toggle("ln-slideshow", isSlideshow);
+    // a row whose sides play recordings: the pips and the badge lie on each picture, so the pictures take the height
+    const isFilmRow = !isParade && data.sides.some((side) => Boolean(side.src));
+    stage.classList.toggle("ln-film-row", isFilmRow);
+    const isOverlaid = isParade || isFilmRow;
     const sizes = isParade ? PARADE_SIZES : SIZE_BY_COUNT[count];
     stage.style.setProperty("--ln-name-size", `${sizes.name}px`);
     stage.style.setProperty("--ln-note-size", `${sizes.note}px`);
@@ -385,7 +444,9 @@
       element.style.setProperty("--side-colour", SIDE_COLOURS[index]);
       Object.assign(element.style, {left: `${isFull ? 0 : content.left + (isParade ? 0 : index * (columnWidth + gap))}px`, top: `${originTop}px`,
                                     width: `${columnWidth}px`, height: `${height}px`});
-      const resultColour = (side.result_kind ?? "good") === "good" ? "var(--accent)" : "var(--cross-out)";
+      // a good result is the look's green (the accent is the same red as the cross in some looks), a bad one its red
+      const isGood = (side.result_kind ?? "good") === "good";
+      const resultColour = isGood ? "var(--stroke-success, var(--accent))" : "var(--cross-out)";
       const glow = document.createElement("div");
       glow.className = "ln-glow";
       const name = document.createElement("div");
@@ -418,11 +479,11 @@
         panel.appendChild(rank);
       }
       element.append(glow, name, panel);
-      // in a parade the pips and the badge lie on the picture's lower edge, so the picture takes the room
-      const lowerBox = isParade ? document.createElement("div") : element;
-      if (isParade) {
+      // in a parade and in a row of recordings the pips and the badge lie on the picture's lower edge, so the picture takes the room
+      const lowerBox = isOverlaid ? document.createElement("div") : element;
+      if (isOverlaid) {
         lowerBox.className = "ln-overlay";
-        panel.appendChild(lowerBox);
+        (isParade ? panel : element).appendChild(lowerBox);
         if (side.note) {
           const inline = document.createElement("span");
           inline.className = "ln-name-note";
@@ -465,16 +526,25 @@
         lowerBox.appendChild(pips);
       }
       let result = null;
+      const sparkleList = [];
       {
         const wordsOfResult = side.result ?? "";
         const resultBox = document.createElement("div");
         resultBox.className = "ln-result";
         resultBox.style.setProperty("--result-colour", resultColour);
-        resultBox.innerHTML = `<span class="ln-result-sign">${(side.result_kind ?? "good") === "good" ? "&#10003;" : "&#10007;"}</span><span></span>`;
+        resultBox.innerHTML = `<span class="ln-result-sign">${isGood ? "&#10003;" : "&#10007;"}</span><span></span>`;
         resultBox.lastChild.textContent = wordsOfResult || "-";
-        lowerBox.insertBefore(resultBox, lowerBox.firstChild && isParade ? lowerBox.firstChild : null);
+        lowerBox.insertBefore(resultBox, lowerBox.firstChild && isOverlaid ? lowerBox.firstChild : null);
         if (side.result) {
           result = resultBox;
+          if (isGood) {
+            for (let number = 0; number < SPARKLE_COUNT; number += 1) {
+              const sparkle = document.createElement("span");
+              sparkle.className = "ln-sparkle";
+              resultBox.appendChild(sparkle);
+              sparkleList.push(sparkle);
+            }
+          }
         } else {
           resultBox.style.visibility = "hidden";
         }
@@ -495,7 +565,7 @@
       stage.appendChild(overviewLabel);
       gsap.set(overviewLabel, {opacity: 0});
 
-      return {side, index, element, panel, video, result, pipList, rank, scoreNumber, overviewLabel};
+      return {side, index, element, panel, video, result, isGood, sparkleList, pipList, rank, scoreNumber, overviewLabel};
     });
 
     if (stake) {
@@ -507,10 +577,11 @@
     const videoList = sideList.filter((item) => item.video);
     await Promise.all(videoList.map((item) => waitForEvent(item.video, "loadeddata", LOAD_LIMIT_MS,
                                                              `the recording ${item.side.src} did not load`)));
-    // A recording's panel takes the recording's own shape, as large as its column's room allows.
+    // A recording's panel takes the recording's own shape, as large as its column's room allows. The room is the panel's
+    // layout size, never its box on the screen: a preview shows the stage scaled down, and a scaled box made the picture small.
     for (const item of videoList) {
       const shape = item.video.videoWidth / item.video.videoHeight;
-      const room = item.panel.getBoundingClientRect();
+      const room = {width: item.panel.offsetWidth, height: item.panel.offsetHeight};
       const size = room.width / shape <= room.height
         ? {width: room.width, height: room.width / shape}
         : {width: room.height * shape, height: room.height};
@@ -518,10 +589,18 @@
     }
     // a card beside recordings takes the size of the smallest recording, so every column's picture, pips and badge line up
     if (videoList.length) {
-      const sizeList = videoList.map((item) => item.panel.getBoundingClientRect());
+      const sizeList = videoList.map((item) => ({width: item.panel.offsetWidth, height: item.panel.offsetHeight}));
       const smallest = sizeList.reduce((first, second) => (first.height <= second.height ? first : second));
       for (const item of sideList.filter((candidate) => !candidate.video)) {
         Object.assign(item.panel.style, {flex: "none", width: `${smallest.width}px`, height: `${smallest.height}px`});
+      }
+    }
+    // a row of recordings: the pips and the badge lie on the lower edge of each picture, as wide as the picture
+    if (isFilmRow) {
+      for (const item of sideList) {
+        const overlay = item.element.querySelector(".ln-overlay");
+        Object.assign(overlay.style, {left: `${item.panel.offsetLeft}px`, width: `${item.panel.offsetWidth}px`, bottom: "auto", top: "0px"});
+        overlay.style.top = `${item.panel.offsetTop + item.panel.offsetHeight - FILM_OVERLAY_INSET_PX - overlay.offsetHeight}px`;
       }
     }
 
@@ -633,8 +712,7 @@
           });
           if (item.result) {
             const after = begin + item.pipList.length * 0.1 + 0.2;
-            masterTimeline.to(item.result, {opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(2)",
-                                             startAt: {y: 24, scale: 0.7}}, after);
+            (item.isGood ? playGoodStamp : playBadStamp)(masterTimeline, item, after);
           }
         });
       } else if (event.action === "rank" && isParade && !isSlideshow) {

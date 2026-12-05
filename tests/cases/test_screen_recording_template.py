@@ -37,7 +37,8 @@ def _read_example() -> dict:
 def _build_job(data: dict,
                events: list[dict],
                seek: float,
-               expression: str) -> dict:
+               expression: str,
+               look: str = "dark") -> dict:
     animation_number_list = sorted({event["animation"] for event in events})
     animation_spec_list = [{"animation": number, "events": [{key: value for key, value in event.items() if key != "animation"}
                                                             for event in events if event["animation"] == number]}
@@ -51,9 +52,9 @@ def _build_job(data: dict,
                                           "duration": ANIMATION_S * len(animation_list) + 0.5}, RESOLUTION, 15)
     assert timeline is not None and report.ok, report.render_summary()
     timeline = event_timing.place_event_starts(timeline=timeline)
-    theme.apply_style("dark")
-    style = dict(theme.STYLES["dark"])
-    style["NAME"] = "dark"
+    theme.apply_style(look)
+    style = dict(theme.STYLES[look])
+    style["NAME"] = look
     style["HEADER"] = theme.find_header_colour()
 
     return {"templatesDir": str(config.WEB_TEMPLATES_DIR), "timeline": timeline, "style": style, "seek": seek,
@@ -187,7 +188,8 @@ def test_the_recording_takes_its_own_shape_from_the_file_defect() -> None:
 
 def test_a_recording_filling_the_whole_video_has_no_frame_round_it_and_its_title_on_it() -> None:
     # The owner: show the recording without the background frame. In a frame under the title it filled about half the
-    # video's width; filling the whole video, the 1440 x 900 sample reaches the video's top and bottom.
+    # video's width; filling the whole video, the 1440 x 900 sample reaches the video's bottom and, under the title's
+    # slim 64 px bar, its top.
     example = _read_example()
     reach = ("() => { const box = document.querySelector('.rec-frame').getBoundingClientRect(); "
              "const stage = document.getElementById('stage').getBoundingClientRect(); "
@@ -198,7 +200,26 @@ def test_a_recording_filling_the_whole_video_has_no_frame_round_it_and_its_title
     (answer,) = _probe([_build_job(data={**example["data"], "layout": "full"}, events=[{"animation": 1, "action": "play"}],
                                    seek=1.0, expression=reach)])
 
-    assert answer == {"top": 0, "bottom": 0, "headerOnTop": True}, answer
+    assert answer == {"top": 64, "bottom": 0, "headerOnTop": True}, answer
+
+
+def test_a_full_recording_stands_on_the_looks_paper_not_on_white_defect() -> None:
+    # The defect: with `layout: "full"` the space beside a tall recording and the bar behind the title were white
+    # whatever the look, while every other tool stands on the look's paper (beige in the whiteboard look). The fix lets
+    # the page, the stage and the title's bar take the look's background.
+    example = _read_example()
+    paper = ("() => ({page: getComputedStyle(document.body).backgroundColor, stage: getComputedStyle(document.getElementById('stage')).backgroundColor, "
+             "bar: getComputedStyle(document.getElementById('stage'), '::before').backgroundColor, "
+             "title: getComputedStyle(document.querySelector('.d2v-header')).color})")
+    whiteboard, dark = _probe([_build_job(data={**example["data"], "layout": "full"}, events=[{"animation": 1, "action": "play"}],
+                                          seek=1.0, expression=paper, look=look) for look in ("whiteboard", "dark")])
+
+    for look, answer in (("whiteboard", whiteboard), ("dark", dark)):
+        background = theme.STYLES[look]["BACKGROUND"]
+        paper_colour = f"rgb({int(background[1:3], 16)}, {int(background[3:5], 16)}, {int(background[5:7], 16)})"
+        assert answer["page"] == paper_colour and answer["bar"] == paper_colour, f"{look}: the page and the bar are the look's {paper_colour}, not {answer}"
+        assert answer["stage"] in (paper_colour, "rgba(0, 0, 0, 0)"), f"{look}: the stage shows the look's paper through it, not {answer}"
+    assert whiteboard["title"] != dark["title"], "the title takes the look's text colour, dark on the beige and light on the dark look"
 
 
 def test_a_place_the_recording_does_not_have_is_refused_by_name() -> None:
