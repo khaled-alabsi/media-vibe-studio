@@ -50,11 +50,14 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
 - Show one game at a time. The introduction never lines every game up side by side; each game appears first in its own
   part. **Why:** the owner: "we don't have to show them all at once."
 - Plan these parts in order.
-  0. The introduction: the goal as a question to the viewer, said over the games' own films, each full screen, one
-     after another, each sliding in from another side (left, right, up, down), never side by side; the model's name
-     and the question are laid over the films as words, each at the word that says it. **Why:** the owner: "the first
-     scene show a full screen recording for all video sliding left, right, up and down while the speaker are
-     introducing the video ... we can overlay text on it."
+  0. The introduction: the goal as a question to the viewer, on a big early-80s upright arcade machine drawn large
+     in the frame, the one place where a film plays inside a frame. Its screen shows a game-select menu that is part
+     of the machine; the menu selects the first game, its film plays on the screen, the menu comes back, the next game
+     is selected, and so on; at the end the screen shows who made the games (the model's name). No words laid over the
+     films. **Why:** the owner, on an introduction of full-screen films sliding in with words laid over them: "the
+     text layout ... very wrongly positioned ... let's make for this introduction an exception for adding a frame for
+     videos. The frame will be a machine ... this old retro machine ... you show a list ... it looks like a menu as if
+     it's part of this machine ... at the end of this scene you show who created the game."
   1. The setup, one short scene (`process_path`, arcade look, at most 8 seconds): the stages the benchmark really has
      (for example "one prompt, then one follow-up"), each a card, said in one or two sentences.
   2. One part per game, in the order the benchmark ran them, each of the same shape:
@@ -124,8 +127,10 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
 
 - Every version, the drafts too, is spoken by a voice that acts the moods, with the personality `blitz` (loud and excited
   for the greeting, the goal question and the goodbye like the opening of a game show; surprised and happy for a good
-  result, unsure and disappointed for a bad one; calm only for the short setup): Qwen3-TTS or Chatterbox through the
-  service provider, never the flat draft voice. **Why:** the owner, on a draft in the flat voice: "this sound has no
+  result, unsure and disappointed for a bad one; calm only for the short setup): ZONOS3-Mini with a man's announcer
+  voice (Thaddeus) through the service provider, never the flat draft voice and never the copied Chatterbox voice.
+  **Why:** the owner, on the copied Chatterbox voice: "let's not use this clown voice ... use this new model that we
+  used for the announcer ... some man's voice." **Why:** the owner, on a draft in the flat voice: "this sound has no
   mood. I thought we found a model that can do sound with mood and emotion and we choose character." And on the game
   world: "It should be very very alive character, like starting with very loud voices and excitement."
 
