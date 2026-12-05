@@ -548,7 +548,8 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
   /* the board stays pinned at the top of the view, its size kept, while the strip, the picked thing's settings and the
      controls under it scroll beneath it: a pick never moves the board under the finger, and no tap scrolls it away */
   .live-view > .frame-box { position: sticky; top: 0; z-index: 5; }
-  .words-strip { margin-bottom: 10px; padding-block: 8px; min-height: 64px; }   /* two lines of words fit whole, the timeline starts below them */
+  /* the view tab shows the board, Play and Play all, and the timeline: no words box, no scene arrows, no animation count */
+  .words-strip, .scene-nav, .animation-count { display: none; }
   .phone-strip { border-top: 1px solid var(--mantine-color-default-border); padding-top: 6px; }
   /* the scenes tab: two columns of pictures that fill the tab, the title under each */
   .scene-list ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
