@@ -34,13 +34,13 @@
   #stage.is-cramped .sb-block { padding-top: 14px; padding-bottom: 14px; gap: 24px; }
   #stage.is-cramped .sb-label { font-size: calc(46px * var(--text-scale, 1)); }
   #stage.is-cramped .sb-value { font-size: calc(104px * var(--text-scale, 1)); line-height: 1.05; }
-  #stage.is-cramped .sb-unit { font-size: calc(36px * var(--text-scale, 1)); margin-top: 0; }
+  #stage.is-cramped .sb-unit { font-size: calc(36px * var(--text-scale, 1)); margin-top: 8px; }   /* the scene check measures a line taller than its line box */
   #stage.is-cramped .sb-number.is-small .sb-value { font-size: calc(58px * var(--text-scale, 1)); }
   /* five blocks one above the other leave about 225 px each: the smallest words a phone reads (34 px and up) */
   #stage.is-packed .sb-block { padding-top: 8px; padding-bottom: 8px; gap: 24px; }
   #stage.is-packed .sb-label { font-size: calc(40px * var(--text-scale, 1)); }
   #stage.is-packed .sb-value { font-size: calc(80px * var(--text-scale, 1)); line-height: 1.05; }
-  #stage.is-packed .sb-unit { font-size: calc(34px * var(--text-scale, 1)); line-height: 1.05; }
+  #stage.is-packed .sb-unit { font-size: calc(34px * var(--text-scale, 1)); line-height: 1.05; margin-top: 8px; }
   #stage.is-packed .sb-number.is-small .sb-value { font-size: calc(52px * var(--text-scale, 1)); }
   /* a tall frame is shown under a Shorts player that covers its top 240 px, its bottom 420 px and 120 px of each side: the
      colours still run edge to edge, the heading and the numbers stay in the part the player leaves free */
@@ -68,6 +68,7 @@
   const SAFE_TOP_PX = 240;                // config.py shorts_safe_top_px and shorts_safe_bottom_px
   const SAFE_BOTTOM_PX = 420;
   const SHADES = [0, 0.14, 0.28, 0.4];
+  const TITLE_GAP_PX = 24;                // the clear space between the scene's title and the first block
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
     const css = getComputedStyle(document.documentElement);
@@ -87,14 +88,21 @@
       parent.appendChild(element);
       return element;
     };
-    // the band at the top holds the scene's heading, or, when it gives none, the scene's own title: the blocks cover the title
-    // the page kit draws, and a viewer must still read what the numbers are for
-    const bandText = data.heading || timeline.title || "";
-    const headingHeight = bandText ? (isTall && data.heading ? 200 : 130) : 0;
+    // The scene's title is the one the page kit draws at the top; the blocks start under it, so it stays readable and is written once.
+    // A heading the data gives is written in a band of its own instead, and then the kit's title is not drawn.
     const safeTop = isTall ? SAFE_TOP_PX : 0;                  // the player's top bar covers it: nothing is written there
     const safeBottom = isTall ? SAFE_BOTTOM_PX : 0;            // the player's channel and title cover it
+    const title = stage.querySelector(".d2v-header");
+    await document.fonts.ready;                                // the title's own weight loads when its words are first drawn
+    const hasHeading = Boolean(data.heading);
+    if (hasHeading && title) {
+      title.style.display = "none";
+    }
+    const titleBottom = title && !hasHeading && title.offsetHeight > 0 ? title.offsetTop + title.offsetHeight : 0;
+    const headingHeight = hasHeading ? (isTall ? 200 : 130)
+      : (titleBottom > 0 ? Math.max(130, Math.ceil(titleBottom + TITLE_GAP_PX) - safeTop) : 0);
     stage.style.setProperty("--sb-heading-h", `${headingHeight + safeTop}px`);
-    const heading = bandText ? make(stage, "div", "sb-heading", bandText) : null;
+    const heading = hasHeading ? make(stage, "div", "sb-heading", data.heading) : null;
     if (heading) {
       heading.style.paddingTop = `${safeTop}px`;
       heading.style.whiteSpace = "nowrap";
@@ -115,7 +123,7 @@
       element.style.background = block.colour ? kit.resolveColour(block.colour, colour) : colour;
       if (isTall) {
         // the first block without a heading and the last block reach the screen's edge: their colour runs under the player's bars
-        const isFirstEdge = index === 0 && !bandText;
+        const isFirstEdge = index === 0 && headingHeight === 0;
         const isLastEdge = index === count - 1;
         element.style.top = `${safeTop + headingHeight + index * size - (isFirstEdge ? safeTop : 0)}px`;
         element.style.height = `${size + (isFirstEdge ? safeTop : 0) + (isLastEdge ? safeBottom : 0)}px`;
@@ -227,7 +235,8 @@
           masterTimeline.fromTo(heading, {yPercent: -100}, {yPercent: 0, duration: 0.35, ease: "power3.out"}, at);
         }
         blocks.forEach((place, index) => {
-          const from = index % 2 === 0 ? -1 : 1;
+          // tall blocks slide in from the sides, one from each in turn; wide blocks all rise from below, so none passes over the title
+          const from = isTall && index % 2 === 0 ? -1 : 1;
           masterTimeline.fromTo(place.element, isTall ? {xPercent: from * 100, opacity: 0} : {yPercent: from * 100, opacity: 0},
                                 isTall ? {xPercent: 0, opacity: 1, duration: seconds, ease: "power3.out"} : {yPercent: 0, opacity: 1, duration: seconds, ease: "power3.out"},
                                 at + 0.12 * index);

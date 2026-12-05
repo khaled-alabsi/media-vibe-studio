@@ -176,7 +176,7 @@ Actions:
 
 ## `breakdown`
 
-Use for: one thing split into the parts it is made of: a task into what it tests, a product into its modules, a goal into its steps. The whole stands on top with an icon, a line runs down to each part, and each part is a card with its own icon, a name, a short note and up to three small points. Set `arcade` for the 8-bit look (pixel letters, square corners, hard shadows, a level number on each part), wide video only.
+Use for: one thing split into the parts it is made of: a task into what it tests, a product into its modules, a goal into its steps. The whole stands on top, a line runs down to each part, and each part is a card with a name, a short note and up to three small points. Leave the icons out: a video shows none. Set `arcade` for the 8-bit look (pixel letters, square corners, hard shadows, a level number on each part), wide video only.
 
 `web_data` shape:
 
@@ -193,7 +193,7 @@ Actions:
 - `highlight` (targets: part ids): rings the named parts; the ones ringed before go back Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
 
 ```json
-{"template":"breakdown","header":"Breakdown","web_data":{"whole":{"id":"app","title":"Build an app","icon":"🛒","note":"a purchase-request app"},"parts":[{"id":"process","title":"The process","icon":"🔀","note":"many branches","points":["amount","category"]},{"id":"api","title":"The API","icon":"🔌","note":"the back end"},{"id":"ui","title":"The UI","icon":"🖥","note":"the pages"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["app","process","api","ui"]}]},{"animation":2,"events":[{"action":"highlight","targets":["process"]}]}]}
+{"template":"breakdown","header":"Breakdown","web_data":{"whole":{"id":"app","title":"Build an app","note":"a purchase-request app"},"parts":[{"id":"process","title":"The process","note":"many branches","points":["amount","category"]},{"id":"api","title":"The API","note":"the back end"},{"id":"ui","title":"The UI","note":"the pages"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["app","process","api","ui"]}]},{"animation":2,"events":[{"action":"highlight","targets":["process"]}]}]}
 ```
 
 ## `chalkboard`
@@ -1167,7 +1167,7 @@ Actions:
 
 ## `process_path`
 
-Use for: a process with branches: the main path across the screen as big cards with an icon each, and under any step the side paths that leave it (a rejection, a request sent back, a dispute), each with a word on its arrow and a colour for good, warning or bad. For explaining a business process to a viewer, where a plain flowchart would look small and grey. Set `arcade` for the 8-bit look (pixel letters, square corners, hard shadows), wide video only.
+Use for: a process: the main path across the screen as big cards, and under any step the side paths that leave it (a rejection, a request sent back, a dispute), each with a word on its arrow and a colour for good, warning or bad. No icons: a video shows none. For explaining a business process to a viewer, where a plain flowchart would look small and grey. Set `arcade` for the 8-bit look (pixel letters, square corners, hard shadows), wide video only.
 
 `web_data` shape:
 
@@ -1184,7 +1184,7 @@ Actions:
 - `highlight` (targets: step ids and branch ids): rings the named parts; the ones ringed before go back Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
 
 ```json
-{"template":"process_path","header":"Process path","web_data":{"steps":[{"id":"ask","title":"Request","icon":"🛒","note":"a person asks to buy"},{"id":"approve","title":"Approval","icon":"✅","note":"by amount"},{"id":"order","title":"Order","icon":"📦"},{"id":"paid","title":"Paid","icon":"💶"}],"branches":[{"id":"reject","from":"approve","title":"Rejected","icon":"❌","label":"no","kind":"bad"},{"id":"back","from":"approve","title":"Sent back","icon":"↩","label":"changes","kind":"warning"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["ask","approve","order","paid"]}]},{"animation":2,"events":[{"action":"show","targets":["reject","back"]}]}]}
+{"template":"process_path","header":"Process path","web_data":{"steps":[{"id":"ask","title":"Request","note":"a person asks to buy"},{"id":"approve","title":"Approval","note":"by amount"},{"id":"order","title":"Order"},{"id":"paid","title":"Paid"}],"branches":[{"id":"reject","from":"approve","title":"Rejected","label":"no","kind":"bad"},{"id":"back","from":"approve","title":"Sent back","label":"changes","kind":"warning"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["ask","approve","order","paid"]}]},{"animation":2,"events":[{"action":"show","targets":["reject","back"]}]}]}
 ```
 
 ## `racing_bars`
@@ -1424,7 +1424,7 @@ Actions:
 
 ## `stat_blocks`
 
-Use for: measured values that must be read on a phone: a few colour blocks fill the whole screen one above the other (side by side in a wide frame), each with its label and one to three huge numbers that count up, the unit written under every number, a heading band on top and a BEST tag on the block that wins: the speed of one model at three prompt sizes, the working time of two models, any 2 to 5 groups of 1 to 3 numbers (a wide frame fits five blocks with one number each best). The scene's title stays readable in the heading band at the top, so the viewer knows what the numbers are for. Use it instead of a bar chart when the numbers matter more than the bars' lengths.
+Use for: measured values that must be read on a phone: a few colour blocks fill the whole screen one above the other (side by side in a wide frame), each with its label and one to three huge numbers that count up, the unit written under every number, the scene's title on top and a BEST tag on the block that wins: the speed of one model at three prompt sizes, the working time of two models, any 2 to 5 groups of 1 to 3 numbers (a wide frame fits five blocks with one number each best). The scene's title is written once at the top, with the blocks under it, so the viewer knows what the numbers are for; a heading in the data takes its place. Use it instead of a bar chart when the numbers matter more than the bars' lengths.
 
 `web_data` shape:
 
@@ -1436,7 +1436,7 @@ Ids:
 - block: blocks[].id
 
 Actions:
-- `show` (targets: none): the heading drops in and the blocks slide in one after another from alternate sides; a scene with no show has every part there from its first frame Event settings, optional: `seconds` (how long it takes, 0.5 s without it).
+- `show` (targets: none): a heading, when the data gives one, drops in, and the blocks slide in one after another (from alternate sides in a tall frame, from below in a wide one); a scene with no show has every part there from its first frame Event settings, optional: `seconds` (how long it takes, 0.5 s without it).
 - `count` (targets: block ids; none for all): the numbers of each named block count up from 0 to their value Event settings, optional: `seconds` (how long it takes, 1.2 s without it).
 - `focus` (targets: block ids): a white frame moves to the number being spoken about (or the block's whole row of numbers) and the other numbers dim
 - `highlight` (targets: block ids): the named block gets a BEST tag and the other blocks dim; a block lit before goes back

@@ -3,10 +3,23 @@ number being spoken has room round its words, no frame shows before its first ta
 blocks. These cases open pages in a browser, so the unit run stops them as integration cases: `--integration` runs them. Set
 `D2V_PAGES_UNDER_TEST` to a copy of the pages as they were to see each case fail on them."""
 
+import json
+import tempfile
+from pathlib import Path
+
 from support import harness
 from support.page_probe import LATE, TALL, WIDE, make_case, probe
 
+import config
+from schemas.visual_spec import VisualSpec
+from services import scene_render_service
+from services import timeline_compile_service
 from services import web_template_contract_service
+from validators import scene_validator
+
+FRAME_SIZE = {"wide": (1920, 1080), "tall": (1080, 1920)}
+FPS = 15
+SCENE_TITLE = "Sock Panic in numbers"      # a scene's title as the game video gives it: no heading in the data
 
 FRAME_STROKE_PX = 8                  # the white frame's border, drawn inside its box
 FRAME_ROOM_PX = 12                   # the least clear space between a frame's inner edge and the words it marks
@@ -62,13 +75,17 @@ FRAME_SCRIPT = """
           blocks: [...document.querySelectorAll(".sb-block")].map((block) => rectOf(block.getBoundingClientRect()))};
 """
 TITLE_SCRIPT = """
+  const shown = (element) => { const box = element.getBoundingClientRect(); return box.width > 0 && box.height > 0 && getComputedStyle(element).display !== "none"; };
+  const header = document.querySelector(".d2v-header");
   const band = document.querySelector(".sb-heading");
-  if (!band) { return {hasBand: false}; }
-  const box = band.getBoundingClientRect();
-  const topmost = document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2);
-  const textBox = (() => { const range = document.createRange(); range.selectNodeContents(band); return range.getBoundingClientRect(); })();
-  return {hasBand: true, text: band.textContent.trim(), isOnTop: band === topmost || band.contains(topmost), top: box.top, bottom: box.bottom,
-          textRight: textBox.right, width: innerWidth, fontSize: parseFloat(getComputedStyle(band).fontSize)};
+  const topmost = (element) => { const box = element.getBoundingClientRect(); return document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2); };
+  const titles = [header, band].filter((element) => element && shown(element)).map((element) => element.textContent.trim());
+  const blockTops = [...document.querySelectorAll(".sb-block")].map((block) => block.getBoundingClientRect().top);
+  const headerBox = header ? header.getBoundingClientRect() : null;
+  const bandBox = band ? band.getBoundingClientRect() : null;
+  return {titles, headerBottom: headerBox ? headerBox.bottom : null, bandBottom: bandBox ? bandBox.bottom : null,
+          firstBlockTop: Math.min(...blockTops), isHeaderOnTop: header ? (topmost(header) === header || header.contains(topmost(header))) : null,
+          bandText: band ? band.textContent.trim() : null, width: innerWidth, height: innerHeight};
 """
 
 
@@ -171,17 +188,64 @@ def test_no_frame_shows_before_its_first_target_and_it_does_not_slide_in_from_th
                       f"frame {frame}, block {fix_block}")
 
 
-def test_the_scenes_title_is_readable_over_the_number_blocks_defect():
-    # Defect: the blocks covered the scene's title, so a viewer could not tell which game the numbers were for. Fix: the title is
-    # written in the band at the top of the screen, above the blocks, when the scene gives no heading of its own.
-    with_title, with_heading = probe([make_case("stat_blocks", FOUR_BLOCKS, [SHOW], TITLE_SCRIPT, time=LATE, resolution=WIDE),
-                                      make_case("stat_blocks", {**FOUR_BLOCKS, "heading": "Sock Panic"}, [SHOW], TITLE_SCRIPT, time=LATE,
-                                                resolution=WIDE)])
-    tall_title, = probe([make_case("stat_blocks", FOUR_BLOCKS, [SHOW], TITLE_SCRIPT, time=LATE, resolution=TALL)])
-    if not (with_title and with_heading and tall_title):
+def test_the_scenes_title_shows_once_and_the_blocks_start_under_it_defect():
+    # Defect: the blocks covered the scene's title; a first fix wrote the title a second time in a band of the page's own, so the
+    # title stood twice on the screen and the band lay over the first block. Fix: the title the page kit draws is the only title,
+    # the blocks start under it, and a heading the scene gives replaces it instead of standing beside it.
+    wide, tall, heading = probe([make_case("stat_blocks", FIVE_BLOCKS, [SHOW], TITLE_SCRIPT, time=LATE, resolution=WIDE),
+                                 make_case("stat_blocks", FIVE_BLOCKS, [SHOW], TITLE_SCRIPT, time=LATE, resolution=TALL),
+                                 make_case("stat_blocks", {**FIVE_BLOCKS, "heading": "Sock Panic"}, [SHOW], TITLE_SCRIPT, time=LATE,
+                                           resolution=WIDE)])
+    if not (wide and tall and heading):
         return
-    for name, found in (("wide", with_title), ("tall", tall_title)):
-        harness.check(f"{name}: the scene's title (Round 19) is written in a band over the blocks", found["hasBand"] and found["text"] == "Round 19",
-                      str(found))
-        harness.check(f"{name}: the title's band is the top layer at its place, so nothing covers it", found.get("isOnTop") is True, str(found))
-    harness.check("a heading the scene gives is written instead of the title", with_heading["text"] == "Sock Panic", str(with_heading))
+    for name, found in (("wide", wide), ("tall", tall)):
+        harness.check(f"{name}: the scene's title (Round 19) is on the screen once", found["titles"] == ["Round 19"], str(found))
+        harness.check(f"{name}: the first block starts under the title", found["headerBottom"] is not None
+                      and found["firstBlockTop"] >= found["headerBottom"], str(found))
+        harness.check(f"{name}: nothing covers the title", found["isHeaderOnTop"] is True, str(found))
+    harness.check("a heading the scene gives is the only title on the screen", heading["titles"] == ["Sock Panic"], str(heading))
+
+
+def _render_scene(format_name: str, header: str, data: dict) -> Path:
+    """Render a number scene (show, then a mark on the first and the last block) through the program's own steps, with the keyframes
+    and the layout report and no film, and give me the scene's folder."""
+
+    spec = {"template": "stat_blocks", "header": header, "web_data": data,
+            "animations": [{"animation": 1, "events": [{"action": "show"}]},
+                           {"animation": 2, "events": [{"action": "focus", "targets": [data["blocks"][0]["id"]]}]},
+                           {"animation": 3, "events": [{"action": "focus", "targets": [data["blocks"][-1]["id"]]}]}]}
+    scene = {"slug": f"sb-{format_name}", "duration": 9.6, "animations": [{"index": number, "start": 3.0 * (number - 1), "end": 3.0 * number}
+                                                                      for number in (1, 2, 3)]}
+    timeline, report = timeline_compile_service.compile_timeline(spec=VisualSpec.model_validate(spec), scene=scene,
+                                                                 resolution=FRAME_SIZE[format_name], fps=FPS)
+    harness.check(f"{format_name}: the number scene compiles", report.ok, report.render_summary())
+    scene_dir = Path(tempfile.mkdtemp())
+    if not report.ok:
+        return scene_dir
+    timeline["layoutOnly"] = True
+    (scene_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
+    rendered = scene_render_service.render_scene(timeline_path=scene_dir / "timeline.json", scene_dir=scene_dir)
+    harness.check(f"{format_name}: the number scene renders", rendered["ok"], rendered["error"])
+
+    return scene_dir
+
+
+def test_the_studios_scene_check_finds_no_overlapping_words_in_a_five_block_scene_defect():
+    # Defect: a scene of five blocks with the title "Sock Panic in numbers" and no heading failed the Studio's scene check with
+    # "'Sock Panic in numbers' overlaps 'Sock Panic in numbers'" (the title written twice) and with the title overlapping the
+    # first block's words 0.055 s into the scene. Fix: one title, and the blocks start under it and slide in clear of it.
+    for format_name in ("wide", "tall"):
+        for name, header, data in (("title only", SCENE_TITLE, FIVE_BLOCKS), ("with a heading", SCENE_TITLE, {**FIVE_BLOCKS, "heading": "Sock Panic"}),
+                                   ("four blocks, title only", SCENE_TITLE, FOUR_BLOCKS)):
+            scene_dir = _render_scene(format_name=format_name, header=header, data=data)
+            if not (scene_dir / scene_validator.LAYOUT_REPORT_FILE).exists():
+                harness.check(f"{format_name}, {name}: the render left its layout report", False, str(scene_dir))
+                continue
+            layout_report = scene_validator.validate_layout_file(scene_dir, config.settings.render.min_text_px)
+            overlaps = [(finding.code, finding.detail) for finding in layout_report.findings]
+            harness.check(f"{format_name}, {name}: the scene check finds no fault in the layout", layout_report.ok, str(overlaps)[:800])
+            snapshots = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))["snapshots"]
+            title_count = max(sum(1 for text in snapshot["texts"] if text["text"] == SCENE_TITLE and text["box"][3] > text["box"][1])
+                              for snapshot in snapshots)
+            if "title only" in name:
+                harness.check(f"{format_name}, {name}: the title is written once in every picture checked", title_count == 1, str(title_count))
