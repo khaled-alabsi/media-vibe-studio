@@ -61,7 +61,8 @@ def fetch_repository_files(repository: str,
                            target_dir: Path,
                            folder_in_repository: str = "") -> None:
     """Fetch each file of `file_name_list` that `target_dir` does not hold yet from the Hugging Face repository `repository`
-    into it, at the path the file has in the repository without its first folder `folder_in_repository`."""
+    into it, at the path the file has in the repository without its leading folder `folder_in_repository`, written with its
+    slash (`gguf/`)."""
 
     header_argument_list = _build_header_argument_list()
     for file_name in file_name_list:
