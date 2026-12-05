@@ -58,3 +58,8 @@ These hold for every role, step and style, and nothing else you read overrides t
     a card with numbers comes before or after it, never beside it. The other screen's recording (the phone one in a wide
     video, the desktop one in a Short) is shown only to show a fault seen on that screen, and then zoomed in until it
     fills the video; only when a zoom would cut the fault away does it play whole.
+
+17. **Zoom in on the detail being spoken, and zoom out to the whole at the end.** In a recording, and in a diagram or
+    flow that is built step by step, the camera zooms in on the part the words name, moves with the words to the next
+    part, and zooms out when the words need the bigger picture. The last seconds of every such scene zoom out to the
+    whole picture and hold it still for about 2 seconds, so the viewer takes in all of it.
