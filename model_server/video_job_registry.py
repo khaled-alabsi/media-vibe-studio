@@ -88,9 +88,11 @@ class VideoJobRegistry:
                   job: VideoJobState) -> bytes:
         """Give me the clip of a completed job and free its files: a clip is fetched once."""
 
+        with self._dict_lock:
+            was_waiting = self._job_dict.pop(job.job_id, None) is not None
+        if not was_waiting:
+            raise KeyError(job.job_id)          # another request took this clip a moment ago
         content = job.clip_path.read_bytes()
         job.work_dir.cleanup()
-        with self._dict_lock:
-            self._job_dict.pop(job.job_id, None)
 
         return content

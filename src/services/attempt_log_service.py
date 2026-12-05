@@ -15,6 +15,7 @@ answerable a week later, and with `session/session.json` they are what makes the
 from __future__ import annotations
 
 import json
+import os
 import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -106,8 +107,10 @@ class AttemptLog:
         payload = {"schemaVersion": 1, "attempt": self.directory.name,
                    "wasPruned": was_pruned, "wasCompacted": was_compacted,
                    "messages": messages_to_dict(messages)}
-        (self.session_dir / SESSION_FILE).write_text(
-            json.dumps(payload, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+        session_file = self.session_dir / SESSION_FILE
+        half_written = session_file.with_name(f"{SESSION_FILE}.part")
+        half_written.write_text(json.dumps(payload, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+        os.replace(half_written, session_file)       # a killed run keeps the last whole copy
 
     def write_messages(self,
                        messages: list[BaseMessage]) -> None:

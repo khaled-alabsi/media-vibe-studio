@@ -27,6 +27,12 @@ VIDEOS_PREFIX = VIDEOS_PATH + "/"                             # a route whose ke
 RouteFunction = Callable[[RouteRequest], RouteReply]
 
 
+def _is_valid_length(header: str | None) -> bool:
+    """Say whether a Content-Length header is missing or a whole number of bytes, 0 or more."""
+
+    return header is None or header.strip() == "" or header.strip().isdigit()
+
+
 def _find_route(route_dict: dict[tuple[str, str], RouteFunction],
                 method: str,
                 path: str) -> RouteFunction | None:
@@ -52,6 +58,9 @@ class ModelRequestHandler(BaseHTTPRequestHandler):
         if route is None:
             reply = endpoint_replies.build_error_reply(status=404, error_type="not_found",
                                                        message=f"{method} {path} is not served: see GET {MODELS_PATH}")
+        elif not _is_valid_length(self.headers.get("Content-Length")):
+            reply = endpoint_replies.build_error_reply(status=400, error_type="invalid_request_error",
+                                                       message="Content-Length must be a whole number of bytes, 0 or more")
         else:
             length = int(self.headers.get("Content-Length") or 0)
             request = RouteRequest(path=path, query=query, content_type=self.headers.get("Content-Type") or "",

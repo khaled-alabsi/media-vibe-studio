@@ -42,7 +42,11 @@ _COLUMNS = ("phase", "status", "seconds", "items", "s an item", "calls", "prompt
 def _append_row(run_dir: Path,
                 row: dict[str, Any]) -> None:
     run_dir.mkdir(parents=True, exist_ok=True)
-    with (run_dir / PERFORMANCE_FILE).open("a", encoding="utf-8") as handle:
+    path = run_dir / PERFORMANCE_FILE
+    starts_new_line = not path.is_file() or path.stat().st_size == 0 or path.read_bytes().endswith(b"\n")
+    with path.open("a", encoding="utf-8") as handle:
+        if not starts_new_line:
+            handle.write("\n")          # a killed run left a half line: the new row starts on its own line
         handle.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
@@ -188,7 +192,7 @@ def read_rows(run_dir: Path) -> list[dict[str, Any]]:
     if not path.is_file():
         return []
     rows = []
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         try:
             rows.append(json.loads(line))
         except json.JSONDecodeError:

@@ -280,14 +280,16 @@ def _copy_server_output(server: _RunningServer,
                         log_path: Path) -> None:
     """Copy the server's output into `log_path` line by line, and settle the server's start at its ready line or its end."""
 
-    with log_path.open(mode="w", encoding="utf-8") as log_file:
-        for line in server.process.stdout:
-            log_file.write(line)
-            log_file.flush()
-            if server.ready_line in line:
-                server.is_ready = True
-                server.settled_event.set()
-    server.settled_event.set()
+    try:
+        with log_path.open(mode="w", encoding="utf-8") as log_file:
+            for line in server.process.stdout:
+                log_file.write(line)
+                log_file.flush()
+                if server.ready_line in line:
+                    server.is_ready = True
+                    server.settled_event.set()
+    finally:
+        server.settled_event.set()           # a log file that cannot be written must not leave the start waiting
 
 
 def stop_server() -> None:

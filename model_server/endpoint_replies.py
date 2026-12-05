@@ -235,7 +235,12 @@ def build_video_reply(request: RouteRequest,
             return build_error_reply(status=409, error_type="invalid_request_error",
                                      message=f"the video job {job_id!r} is {job.status}: it has no clip to fetch")
 
-        return RouteReply(status=200, content_type="video/mp4", body=registry.take_clip(job=job))
+        try:
+            clip = registry.take_clip(job=job)
+        except KeyError:
+            return build_error_reply(status=404, error_type="not_found", message=f"the clip of the video job {job_id!r} was already fetched")
+
+        return RouteReply(status=200, content_type="video/mp4", body=clip)
     if tail:
         return build_error_reply(status=404, error_type="not_found", message=f"{request.path} is not served")
     if "wait=1" in request.query.split("&"):
