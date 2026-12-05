@@ -185,8 +185,10 @@ def _apply_look(member: dict,
 def _decide_final_looks(entries: list[dict],
                         first_dict: dict[str, dict],
                         second_dict: dict[str, dict],
-                        failed_dict: dict[str, str]) -> list[dict]:
-    """Give me one row per judged member: the first decision, the second look's decision, and the look it keeps."""
+                        failed_dict: dict[str, str],
+                        is_second_answered: bool = True) -> list[dict]:
+    """Give me one row per judged member: the first decision, the second look's decision, and the look it keeps. When
+    the second look's call gave no answer, a recast whose new picture was made judges nothing: the member keeps its look."""
 
     rows = []
     for entry in entries:
@@ -205,6 +207,8 @@ def _decide_final_looks(entries: list[dict],
             elif new_look and entry["id"] in failed_dict:
                 row["second"] = {"decision": "unmade", "critique": failed_dict[entry["id"]]}
                 row["final_look"] = ""
+            elif new_look and not is_second_answered:
+                row["final_look"] = entry["look"]             # the second call gave no answer: the member goes on as it was
             else:
                 row["final_look"] = ""                        # recast with no new look: shown by its name alone
         rows.append(row)
@@ -248,12 +252,15 @@ def _choose_cast_looks(ctx: RunContext) -> dict | None:
     recast = [entry for entry in recast if entry["look"]]
     second_shown, failed_dict = _make_stills(entries=recast, still_dir=still_dir / "second", language=language)
     second_dict = {}
+    is_second_answered = True
     if second_shown:
         second_inputs = {**common, "entries": second_shown, "is_second_look": True}
-        second_dict = _call_casting_agent(ctx, second_inputs, "direct", None, 2) or {}
+        second_answer = _call_casting_agent(ctx, second_inputs, "direct", None, 2)
+        is_second_answered = second_answer is not None
+        second_dict = second_answer or {}
 
     # 4. the chosen looks written into the plan's cast, and the record beside it
-    rows = _decide_final_looks(shown, first_dict, second_dict, failed_dict)
+    rows = _decide_final_looks(shown, first_dict, second_dict, failed_dict, is_second_answered)
     row_dict = {row["id"]: row for row in rows}
     for member in direction["cast"]:
         if member["id"] in row_dict:

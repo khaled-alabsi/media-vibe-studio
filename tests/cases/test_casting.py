@@ -195,6 +195,14 @@ def test_a_recast_member_keeps_its_new_look_only_when_the_second_look_keeps_it()
                   member == {"id": "taken", "icon": "", "look": "photo:fishing boat"}, str(member))
 
 
+def test_a_recast_member_keeps_its_look_when_the_second_call_gives_no_answer():
+    entries = [{"id": "boat", "stands_for": "boat", "look": "icon:boat"}]
+    first = {"boat": {"decision": "recast", "critique": "c", "new_look": "photo:fishing boat"}}
+    rows = casting_service._decide_final_looks(entries, first, {}, {}, is_second_answered=False)
+    harness.check("a second call with no answer leaves the member its first look, not no picture",
+                  rows[0]["final_look"] == "icon:boat", str(rows))
+
+
 def test_a_plan_from_before_casting_validates_and_is_drawn_as_before():
     plan = {"template": "diagram", "shots": [{"animation": 1, "on_screen": ["oven"], "action": "the oven appears"}],
             "cast": [{"id": "oven", "label": "Oven", "style": "primary", "shape": "box", "stands_for": "the oven",
