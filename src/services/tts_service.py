@@ -395,9 +395,11 @@ def _speak_zonos3(text: str,
     # ZONOS3-Mini speaks its 27 stock voices or a saved sound's copy, in the emotion numbers of `narration.zonos3.moods` (or
     # of the voice personality's own, or the line's own `controls`, `seed` and `control_spans`)
     try:
-        return zonos3_speech_service.speak_zonos3(text=text, voice=voice, speed=speed, language=language, mood=mood,
-                                                  personality=personality, controls=controls, seed=seed,
-                                                  control_spans=control_spans)
+        request = SpeechRequest(engine=zonos3_speech_service.ZONOS3_ENGINE, voice=voice, text=text, speed=speed,
+                                language=language, mood=mood, personality=personality, controls=controls, seed=seed,
+                                control_spans=control_spans)
+
+        return zonos3_speech_service.speak_zonos3(request=request)
     except zonos3_speech_service.Zonos3Unavailable as unavailable:
         raise NarrationUnavailable(str(unavailable)) from unavailable
 

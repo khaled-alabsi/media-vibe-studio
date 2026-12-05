@@ -1,0 +1,24 @@
+# What ZONOS3-Mini needs to run on a computer with an NVIDIA card: `python scripts/setup_zonos3_cuda.py` makes a Python
+# environment of its own with these (the model server's one has other versions of torch and transformers, which ZONOS3's
+# code does not accept). The versions are the ones the model was run with on an RTX A2000 with 4 GB.
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.9.1+cu128
+torchaudio==2.9.1+cu128
+transformers==4.57.3
+huggingface_hub==0.36.2
+tokenizers==0.22.2
+safetensors==0.8.0
+accelerate==1.12.0
+numpy==2.5.5
+scipy==1.18.1
+soundfile==0.14.0
+librosa==1.0.1
+einops==0.8.2
+omegaconf==2.4.0
+PyYAML==6.0.4
+descript-audio-codec==1.0.0
+kernels>=0.12.1
+zyphra-textnorm==0.3.2
+lmdb==3.0.0
+fastapi==0.165.2
+pydantic==2.14.4
