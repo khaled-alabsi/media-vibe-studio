@@ -53,8 +53,12 @@ def read_credentials() -> Credentials:
 
 def read_description(text: str) -> str:
     path = Path(text)
+    if path.suffix != ".txt":
+        return text
+    if not path.exists():                                     # a mistyped file name is never sent to the channel as the description
+        raise FileNotFoundError(f"the description file {path} does not exist")
 
-    return path.read_text(encoding="utf-8") if path.suffix == ".txt" and path.exists() else text
+    return path.read_text(encoding="utf-8")
 
 
 def update(video_id: str, title: str, description: str) -> None:
@@ -87,11 +91,19 @@ def upload(video: Path, title: str, description: str, privacy: str) -> None:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        raise SystemExit("usage: youtube_upload.py login | upload | thumbnail | update")
     if sys.argv[1] == "login":
         login()
     elif sys.argv[1] == "thumbnail":
         set_thumbnail(sys.argv[2], Path(sys.argv[3]))
     elif sys.argv[1] == "update":
         update(sys.argv[2], sys.argv[3], sys.argv[4])
+    elif sys.argv[1] == "upload":
+        upload_privacy = sys.argv[5] if len(sys.argv) > 5 else "private"
+        if upload_privacy not in ("public", "unlisted", "private"):
+            raise SystemExit(f"privacy is public, unlisted or private, not {upload_privacy!r}")
+        upload(Path(sys.argv[2]), sys.argv[3], sys.argv[4], upload_privacy)
     else:
-        upload(Path(sys.argv[2]), sys.argv[3], sys.argv[4], sys.argv[5] if len(sys.argv) > 5 else "private")
+        raise SystemExit("usage: youtube_upload.py login | upload <video> <title> <description or .txt file> [privacy] | "
+                         "thumbnail <video id> <image> | update <video id> <title> <description or .txt file>")
