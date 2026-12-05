@@ -134,6 +134,6 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
 - Music: `arcade-8-bit-loop`, the library's 8-bit game loop (a square-wave tune, 150 beats a minute), under the whole
   video; the library lays it 18 dB under the voice and settles it 12 dB lower. Never the synthwave loop: it is dark
   and made for a cyberpunk video.
-- Sound effects: the `arcade` set ("Retro arcade bleeps", chosen in the Studio project's Sound effects menu): a scene
-  opens with `arcade-open`, a moving film or marker is `arcade-hop`, a highlight is `arcade-power-up`, a good stamp
-  sounds `arcade-power-up` and a bad stamp the falling `arcade-bit-drop` (the library has no lower effect).
+- Sound effects: the `game` set (the director's `sound_set`, and the same set in the Studio project's Sound effects
+  menu): a scene opens with `arcade-open`, a moving film or marker is `arcade-hop`, a good result sounds the level-up
+  fanfare `arcade-level-up` and a bad one the falling `arcade-bit-drop`.
