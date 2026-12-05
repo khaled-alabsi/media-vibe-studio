@@ -24,7 +24,7 @@ const row = (children) => (children.length === 1 ? children[0] : {tag: "mrow", c
 // Give me the formula with every slash between two whole numbers written as a fraction (`1/2` as `\frac{1}{2}`), as the
 // board draws it; a slash between letters (`km/h`) stays a slash. The board page holds the same rule.
 export function writeSlashFractions(latex) {
-  return latex.replace(/(?<![\w}.])(\d+)\s*\/\s*(\d+)(?![\w{.])/g, "\\frac{$1}{$2}");
+  return latex.replace(/(^|[^\w}.])(\d+)\s*\/\s*(\d+)(?![\w{.])/g, "$1\\frac{$2}{$3}");
 }
 
 export function readFormulaTree(latex) {

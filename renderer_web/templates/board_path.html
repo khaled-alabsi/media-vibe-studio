@@ -52,7 +52,7 @@
     const span = W * 0.8;
     const centreY = H * 0.5;
     const swing = H * 0.16;
-    const points = data.stops.map((stop, index) => ({x: left + span * index / (count - 1), y: centreY + (index % 2 === 0 ? swing : -swing)}));
+    const points = data.stops.map((stop, index) => ({x: count > 1 ? left + span * index / (count - 1) : W / 2, y: centreY + (index % 2 === 0 ? swing : -swing)}));
     let d = `M ${points[0].x} ${points[0].y}`;
     for (let index = 1; index < count; index += 1) {
       const a = points[index - 1];
@@ -99,7 +99,7 @@
     const pieces = data.pieces.map((piece, index) => {
       const element = document.createElement("div");
       element.className = "bp-piece";
-      element.style.background = piece.colour ? kit.resolveColour(piece.colour, fallback) : PIECE_COLOURS[index];
+      element.style.background = piece.colour ? kit.resolveColour(piece.colour, fallback) : PIECE_COLOURS[index % PIECE_COLOURS.length];
       element.textContent = piece.name;
       stage.appendChild(element);
       kit.registerText(`piece:${piece.id}`, element);

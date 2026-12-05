@@ -122,11 +122,11 @@
     if (data.kind === "dial") {
       // 1. The dial: coloured zones on a track, a needle, and the value written under the hub.
       const look = data.look || {};
-      const sweep = SWEEPS[look.sweep ?? "three_quarters"];
+      const sweep = SWEEPS[look.sweep ?? "three_quarters"] ?? SWEEPS.three_quarters;
       START_ANGLE = -sweep;
       END_ANGLE = sweep;
       const arcWidth = look.arc_width ?? 56;
-      const angleOf = (value) => START_ANGLE + (END_ANGLE - START_ANGLE) * (value - minimum) / (maximum - minimum);
+      const angleOf = (value) => START_ANGLE + (END_ANGLE - START_ANGLE) * (value - minimum) / ((maximum - minimum) || 1);
       const track = document.createElementNS("http://www.w3.org/2000/svg", "path");
       track.setAttribute("d", describeArc(DIAL_RADIUS, START_ANGLE, END_ANGLE));
       track.setAttribute("stroke", css.getPropertyValue("--node-fill").trim());

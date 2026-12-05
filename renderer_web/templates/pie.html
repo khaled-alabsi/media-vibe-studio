@@ -120,7 +120,7 @@
     const labelLook = data.labels || {};
     const PULL_PX = look.pull_distance ?? 36;          // how far a highlighted slice moves out from the centre
     const PULL_DRAG_PX = 12;                           // in the studio, a drag along a slice this long pulls it out or back
-    const total = d3.sum(data.slices, (slice) => slice.value);
+    const total = d3.sum(data.slices, (slice) => slice.value) || 1;     // all slices 0: every share is 0, never NaN
     // the first slice starts `start_angle` degrees clockwise from the top; "biggest first" orders the slices by size
     const startAngle = (look.start_angle ?? 0) * Math.PI / 180;
     const arcs = d3.pie().sort((look.order ?? "as_written") === "biggest_first" ? (first, second) => second.value - first.value : null)

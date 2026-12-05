@@ -371,7 +371,7 @@
     };
     // a slash between two whole numbers is a fraction, as a teacher types it: `1/2 + 1/4` is drawn as two fractions; a slash
     // between letters (`km/h`) stays a slash. The studio's preview of a formula holds the same rule (formula_mathml.js).
-    const writeSlashFractions = (source) => source.replace(/(?<![\w}.])(\d+)\s*\/\s*(\d+)(?![\w{.])/g, "\\frac{$1}{$2}");
+    const writeSlashFractions = (source) => source.replace(/(^|[^\w}.])(\d+)\s*\/\s*(\d+)(?![\w{.])/g, "$1\\frac{$2}{$3}");
     const mathParse = (source) => {
       const tokens = mathTokens(writeSlashFractions(source));
       let at = 0, delimDepth = 0;                          // how many `\left` wait for their `\right`

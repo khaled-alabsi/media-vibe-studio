@@ -29,3 +29,4 @@
 - round 22: 9 findings (0 high, 4 medium, 5 low); fixed F1 F5 F9; tests unchanged
 - round 23: 10 findings (0 high, 4 medium, 6 low); fixed F1 F2 F3 F4; tests unchanged
 - round 24: 7 findings (0 high, 3 medium, 4 low); fixed F1 F2 F4 F7; tests unchanged
+- round 25: 10 findings (1 high, 5 medium, 4 low); fixed F1 F2 F4 F5 F6 F7; tests unchanged

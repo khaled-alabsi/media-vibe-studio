@@ -124,7 +124,7 @@
       }
       // a band is as wide as its value against the first level's: a floor of a fifth made Cart (600) and Paid (200)
       // as wide as the Product page band's bottom at 6,000, and the big drop between them never showed
-      const share = (at) => (hasValues ? levels[at].value / levels[0].value : 1 - at * 0.8 / count);
+      const share = (at) => (hasValues ? levels[at].value / (levels[0].value || 1) : 1 - at * 0.8 / count);
       const below = index + 1 < count ? share(index + 1) : share(index) * 0.85;
       return [Math.max(MIN_BAND_PX, MAX_WIDTH * share(index)), Math.max(MIN_BAND_PX, MAX_WIDTH * below)];
     });
