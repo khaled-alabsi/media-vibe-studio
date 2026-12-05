@@ -2,15 +2,23 @@
 
 from __future__ import annotations
 
+import sys
+
+import repo_paths
+
 WORDS_PER_SECOND = 3.1          # the median pace of 7 finished English runs' 03_timing.json (2.35 to 3.57 words a second)
 ANIMATION_GAP_SECONDS = 0.63    # the mean pause between two animations in the same 7 runs
 EMPTY_ANIMATION_SECONDS = 2.0   # an animation with no words yet holds this long, so its actions can still be seen
 
 
 def count_words(text: str) -> int:
-    """Give me the number of words in an animation's text."""
+    """Give me the number of words in an animation's text that are heard: a mood tag (`[excited]`) is not spoken, so it is not
+    counted."""
 
-    return len(text.split())
+    sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
+    from utils import mood_tag_utils                          # the program's own reading of a mood tag
+
+    return len(mood_tag_utils.strip_mood_tags(text=text).split())
 
 
 def estimate_scene_timing(slug: str,

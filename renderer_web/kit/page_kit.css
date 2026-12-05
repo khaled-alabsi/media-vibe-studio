@@ -2,6 +2,7 @@
 @font-face { font-family: "Inter"; font-weight: 400; src: url("../../assets/downloaded/fonts/Inter-Regular.ttf"); }
 @font-face { font-family: "Inter"; font-weight: 600; src: url("../../assets/downloaded/fonts/Inter-SemiBold.ttf"); }
 @font-face { font-family: "Inter"; font-weight: 700; src: url("../../assets/downloaded/fonts/Inter-Bold.ttf"); }
+@font-face { font-family: "Press Start 2P"; src: url("../../assets/downloaded/fonts/PressStart2P-Regular.ttf"); }
 
 html, body {
   margin: 0;
@@ -26,6 +27,13 @@ body[data-style="neon"][data-grid="true"] {
   background-image:
     linear-gradient(to right, rgba(34, 227, 255, 0.07) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(34, 227, 255, 0.07) 1px, transparent 1px);
+}
+
+/* arcade's grid is the same paper in a faint violet, so a light page keeps the look of a game screen's tiles */
+body[data-style="arcade"][data-grid="true"] {
+  background-image:
+    linear-gradient(to right, rgba(91, 61, 245, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(91, 61, 245, 0.07) 1px, transparent 1px);
 }
 
 #stage {
@@ -83,4 +91,24 @@ body[data-hand-drawn="true"] #stage svg#backdrop {
   color: var(--text);
   padding-left: 24px;
   border-left: 14px solid var(--accent);
+}
+
+/* the arcade look's title: pixel letters in capitals, the arcade violet, a hard black shadow with no blur; the line under
+   it keeps the plain bold face, since the pixel font draws an 8 like an & (page_kit.js sets the size) */
+body[data-style="arcade"] .d2v-header {
+  font-family: "Press Start 2P", monospace;
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 1.35;
+  letter-spacing: 0;
+  color: var(--accent);
+  text-shadow: 3px 3px 0 #000;
+}
+
+body[data-style="arcade"] .d2v-header .d2v-header-line {
+  font-family: "Inter", sans-serif;
+  font-weight: 700;
+  text-transform: none;
+  text-shadow: none;
+  color: var(--text-muted);
 }

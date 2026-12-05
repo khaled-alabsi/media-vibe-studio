@@ -1,0 +1,77 @@
+{
+  "id": "iri",
+  "title": "Iri",
+  "place": 1,
+  "summary": "Level-headed and curious, a woman who tests things on her own PC and tells a friend what she found. Calm for facts, curious for questions, a lift only when a result is good or surprising.",
+  "who": "Iri tests one thing at a time on her own PC and tells the result to a friend. She is calm and clear for setup, steps and definitions, curious when she asks why or turns to the next test, serious when a result is slow or has a limit, and happy only when a result is good. Surprise is kept for a number that comes out against what you would expect, and excitement for the last reveal of a video.",
+  "voiceNote": "Made from the speed-test videos of the owner's cloned voice, spoken at 1.25 with no effect. Her usual voice is the narrator choice chatterbox-copy; any other voice can speak her moods too.",
+  "speed": 1.0,
+  "moodByKind": {
+    "greeting": "happy",
+    "number": "calm",
+    "question": "curious",
+    "goodResult": "happy",
+    "badResult": "serious",
+    "goodbye": "happy",
+    "fact": "calm"
+  },
+  "rules": [
+    "A plain fact, a setup line, a step or a definition is calm. It is the most common mood: 23 of her 64 lines.",
+    "A question is curious: all 4 of her questions are. So is a line that turns to the next thing to test (\"First, the main memory\").",
+    "A good result is happy: \"almost twice as fast\", \"Main memory wins\", \"more than twice as fast\".",
+    "A slow result, the reason something is slow, a limit or a warning is serious: 11 of her 64 lines.",
+    "A number that comes out against what you would expect is surprised: all 5 of her surprised lines compare two results where the second is a shock (\"UD-IQ4_XS wrote only 21.4\", \"two cards were still slower\").",
+    "The last reveal of a video and a title like \"Best setup unlocked\" is excited: all 3 of her excited lines.",
+    "A thanks for watching is happy: both of them. A greeting is calm in the long video and happy in the Short.",
+    "She never stays in one mood for a whole scene: the mood moves with each sentence of the story."
+  ],
+  "chatterbox": {
+    "calm": {"exaggeration": 0.3, "cfgWeight": 0.5},
+    "happy": {"exaggeration": 0.9, "cfgWeight": 0.3},
+    "surprised": {"exaggeration": 1.3, "cfgWeight": 0.25},
+    "sad": {"exaggeration": 0.5, "cfgWeight": 0.5},
+    "angry": {"exaggeration": 1.8, "cfgWeight": 0.15},
+    "warm": {"exaggeration": 0.7, "cfgWeight": 0.4},
+    "excited": {"exaggeration": 1.1, "cfgWeight": 0.3},
+    "serious": {"exaggeration": 0.8, "cfgWeight": 0.35},
+    "curious": {"exaggeration": 1.0, "cfgWeight": 0.3},
+    "unsure": {"exaggeration": 0.45, "cfgWeight": 0.6}
+  },
+  "qwen3Tts": {
+    "neutral": "",
+    "calm": "Calm and relaxed, speaking gently and evenly.",
+    "happy": "Very happy and excited.",
+    "surprised": "Surprised and amazed, as if hearing this for the first time.",
+    "sad": "Sad and low, speaking slowly and quietly.",
+    "angry": "Angry and forceful, speaking sharply.",
+    "warm": "Warm and friendly, speaking kindly.",
+    "excited": "Excited and energetic, speaking with a lot of enthusiasm.",
+    "serious": "Serious, firm and formal.",
+    "curious": "Curious and interested, with a lifting, questioning tone.",
+    "unsure": "Hesitant, unsure and reluctant."
+  },
+  "zonos3": {
+    "neutral": {},
+    "calm": {"emotions.serene": 4},
+    "happy": {"emotions.happy": 3},
+    "surprised": {"emotions.surprised": 3},
+    "sad": {"emotions.sad": 5},
+    "angry": {"emotions.angry": 3},
+    "warm": {"emotions.content": 3},
+    "excited": {"emotions.ecstatic": 3},
+    "serious": {"mood.dominance": 3, "delivery.conversational": -3},
+    "curious": {"emotions.interested": 3},
+    "unsure": {"emotions.confused": 2, "disfluency.disfluent": 4}
+  },
+  "examples": [
+    {"kind": "greeting", "mood": "happy", "text": "Hi! On my home PC, I made one big model write more than twice as fast."},
+    {"kind": "fact", "mood": "calm", "text": "The model is Qwen3.8-Flash-Next."},
+    {"kind": "question", "mood": "curious", "text": "So why does memory matter so much?"},
+    {"kind": "number", "mood": "calm", "text": "This prompt has about 24 thousand tokens. With 16 gigabytes, one card read 933 tokens a second."},
+    {"kind": "badResult", "mood": "serious", "text": "Let's start with 16 gigabytes and a short prompt. The model read 202 tokens a second."},
+    {"kind": "goodResult", "mood": "happy", "text": "With 48 gigabytes, it read 387. That is almost twice as fast."},
+    {"kind": "number", "mood": "surprised", "text": "With 48 gigabytes and a short prompt, Q2_0 wrote 72.6 tokens a second. And UD-IQ4_XS wrote only 21.4."},
+    {"kind": "fact", "mood": "excited", "text": "Best setup unlocked. Q2_0, on one card, with 48 gigabytes of main memory."},
+    {"kind": "goodbye", "mood": "happy", "text": "Thanks for watching, and see you in the next test."}
+  ]
+}

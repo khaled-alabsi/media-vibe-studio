@@ -1,5 +1,6 @@
 """The answer to each request the model server takes, in the known providers' shapes: a model list for `GET /v1/models`,
-a WAV file for `POST /v1/audio/speech`, `{"text"}` for `/v1/audio/transcriptions`, `{"data": [{"b64_json"}]}` for
+a WAV file for `POST /v1/audio/speech`, the stock voices and saved sounds for `GET /v1/voices` and the new voice
+`{"id"}` for `POST /v1/voices`, `{"text"}` for `/v1/audio/transcriptions`, `{"data": [{"b64_json"}]}` for
 `/v1/images/generations`, and a job for `/v1/videos`; a refusal is `{"error": {"message",
 "type"}}` with the HTTP status that fits."""
 
@@ -34,6 +35,7 @@ from models.speech_request_errors import SpeechRequestRefusedError
 from services import image_wire_service
 from services import presenter_wire_service
 from services import speech_wire_service
+from services.saved_voice_service import SavedVoiceError
 
 JSON_TYPE = "application/json"
 OWNER_NAME = "media-vibe-studio"                              # `owned_by` of every model this server lists
@@ -131,6 +133,28 @@ def _read_form(request: RouteRequest,
             raise MultipartFormRefusedError(f"the request has no file part {name!r}")
 
     return form
+
+
+def build_voices_reply(list_voices: Callable[[], list[dict]]) -> RouteReply:
+    """Give me the voices of `GET /v1/voices`: `{"object": "list", "data": [{"engine", "id", "label", "language", "kind"}]}`,
+    the stock voices of the engines that ship their own and the sounds saved to copy a voice from."""
+
+    return _build_json_reply({"object": "list", "data": list_voices()})
+
+
+def build_voice_save_reply(request: RouteRequest,
+                           save_voice: Callable[[str, str, bytes], str]) -> RouteReply:
+    """Give me the answer of `POST /v1/voices`: the sound of the form's `file` part saved under its `name` field, answered as
+    `{"id": "clone:<name>"}`; a form with no name or no file, or a sound that cannot be saved, is refused with its reason."""
+
+    try:
+        form = _read_form(request=request, file_name_list=["file"])
+        sound = form.file_dict["file"]
+        voice = save_voice(form.field_dict.get("name", ""), sound.file_name, sound.content)
+    except (MultipartFormRefusedError, SavedVoiceError) as refused:
+        return _build_bad_request_reply(message=str(refused))
+
+    return _build_json_reply({"id": voice})
 
 
 def build_transcription_reply(request: RouteRequest,

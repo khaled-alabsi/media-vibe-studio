@@ -17,8 +17,10 @@ import config
 from services import image_generation_service
 from services import presenter_service
 from services import presenter_wire_service
+from services import saved_voice_service
 from services import transcription_wire_service
 from services import tts_service
+from services import voice_catalogue_service
 
 # `model_server/` is the repository's folder beside `src/`, so a program started through the installed `mvs` finds it
 # only once the repository's folder is on the path; the studio's voice-to-text sits in `studio/server/`
@@ -61,7 +63,9 @@ def build_host_handles(device: HostDevice) -> HostHandles:
                        draw_picture=functools.partial(image_generation_service.synthesize_picture,
                                                       device=device.torch_device),
                        make_clip=presenter_service.make_clip_here,
-                       presenter_model_name=presenter_wire_service.PRESENTER_MODEL)
+                       presenter_model_name=presenter_wire_service.PRESENTER_MODEL,
+                       list_voices=voice_catalogue_service.list_voices,
+                       save_voice=saved_voice_service.save_voice)
 
 
 def build_models_server(args: argparse.Namespace,

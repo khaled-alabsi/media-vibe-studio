@@ -37,6 +37,8 @@ studio/web/dist/
 # the container's mounted folders (compose.yaml): model weights and the studio's saved projects
 /models/
 /projects/
+# the sounds uploaded to copy a voice from, kept on the computer that runs the voice server (`narration.savedVoicesDir` moves them)
+/voices/
 # this machine's own settings: its model hosts, keys and machines
 playbook.local.json
 playbook.*.local.json

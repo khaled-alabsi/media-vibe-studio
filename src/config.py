@@ -62,7 +62,7 @@ KNOWLEDGE_SUBDIR = "knowledge"
 # outline, narration, fact check and picture critique, picture plan, picture looks, scene visuals, picture descriptions,
 # frame review, and the book a project made step by step starts from
 ROLES = ("planner", "scriptwriter", "critic", "director", "casting", "storyboarder", "illustrator", "reviewer",
-         "author")
+         "author", "mood")
 
 # The templates a scene can be drawn with: the Manim ones (renderer/templates/), then the web ones.
 MANIM_TEMPLATE_NAMES = ("title", "bullets", "diagram", "sequence", "log", "equation", "plot", "picture", "number",
@@ -294,6 +294,42 @@ class PocketEnglishSettings(_Overlayable):
     clone_speed: float = 1.25
 
 
+class Qwen3TtsSettings(_Overlayable):
+    """Alibaba's Qwen3-TTS 1.7B CustomVoice in 4 bits (Apache-2.0), spoken in the voice server's own process through mlx-audio
+    on a Mac: where its files are, and the sentence each mood is asked for with."""
+
+    # the folder of the model's files; empty: `assets/downloaded/models/qwen3-tts` of this program, where the first line
+    # spoken fetches them (2.3 GB) from `repository`. On a machine short of disk, a path on another drive
+    model_dir: str = ""
+    repository: str = "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-4bit"    # the Hugging Face repository the files come from
+    # the English sentence the model is told to speak in, per mood (the voice test of the mood-speed POC); a mood missing
+    # here is refused by name. `neutral` asks for no mood at all
+    moods: dict[str, str] = Field(default_factory=dict)
+
+
+class Zonos3Settings(_Overlayable):
+    """Zyphra's ZONOS3-Mini (Apache-2.0): its own MLX server, started by the voice server as a child process the first time
+    a line is spoken with it: where its files are, how a voice is copied from a sound, and the emotion numbers each mood
+    is asked for with."""
+
+    # the folder of the model's GGUF files (`backbone-ptq`, `zac-keep2`, `spk-encoder`, `steer`); empty:
+    # `assets/downloaded/models/zonos3-mini/gguf`, where the first line spoken fetches them (1.2 GB) from `repository`
+    model_dir: str = ""
+    # Zyphra's server code and its 27 stock voices, a GitHub archive of one commit unpacked here; empty:
+    # `assets/downloaded/models/zonos3-mini/src`
+    source_dir: str = ""
+    repository: str = "Zyphra/ZONOS3-Mini"                   # the Hugging Face repository the GGUF files come from
+    source_url: str = ("https://github.com/Zyphra/ZONOS3-Mini/archive/"
+                       "aaa1a9887046592759f950d60931141ff759a5ed.tar.gz")
+    # how a voice is copied from a sound: `embedding` reads its speaker (the 45 MB `spk-encoder` file the model's own files
+    # hold), `reference` lets the model continue the sound itself and copies it more closely, but needs two more files
+    # (`zac-encoder` 4.0 GB and `ssl-teacher` 1.5 GB) that the first copy fetches
+    clone_mode: Literal["embedding", "reference"] = "embedding"
+    # the emotion numbers per mood, each a Zyphra control name and its dose (`{"emotions.sad": 5}`); a mood missing here is
+    # refused by name. `neutral` has none
+    moods: dict[str, dict[str, float]] = Field(default_factory=dict)
+
+
 class VoiceLineCheckSettings(_Overlayable):
     """The check that writes down each spoken line with the speech-to-text server (`providers.transcription.url`) and
     speaks the line again when its words were skipped, repeated or garbled; `run --no-voice-check` switches it off."""
@@ -346,6 +382,11 @@ class NarrationSettings(_Overlayable):
     chatterbox_moods: dict[str, ChatterboxDeliverySettings] = Field(default_factory=dict)
     ming: MingSettings = Field(default_factory=MingSettings)
     pocket_english: PocketEnglishSettings = Field(default_factory=PocketEnglishSettings)
+    qwen3_tts: Qwen3TtsSettings = Field(default_factory=Qwen3TtsSettings)
+    zonos3: Zonos3Settings = Field(default_factory=Zonos3Settings)
+    # the folder the sounds a person uploaded to copy a voice from are saved in, on the computer that runs the voice server
+    # (`mvs serve-models`); empty: `voices/` of this program, which git ignores. A saved sound is a person's voice
+    saved_voices_dir: str = ""
     voice_line_check: VoiceLineCheckSettings = Field(default_factory=VoiceLineCheckSettings)
     # the pauses: at 0.25 s between animations, 0.6 s between scenes and none before the first word, the owner could not
     # tell which part he was in, a question ran into its answer, and the video "started too quickly"

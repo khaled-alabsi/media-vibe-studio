@@ -2,8 +2,8 @@
 speaks it, so both sides keep the same fields.
 
 The fields are OpenAI's (`model` is the engine, `voice`, `input`, `speed`, `response_format`) and three of ours that a
-provider that does not know them ignores: `language`, `instructions` (the animation's mood) and, for Chatterbox,
-`exaggeration` and `cfg_weight`.
+provider that does not know them ignores: `language`, `instructions` (the animation's mood), `personality` (the voice
+personality whose settings speak that mood) and, for Chatterbox, `exaggeration` and `cfg_weight`.
 """
 
 from __future__ import annotations
@@ -59,6 +59,8 @@ def build_speech_request_body(request: SpeechRequest,
         body["exaggeration"] = request.exaggeration
     if request.cfg_weight is not None:
         body["cfg_weight"] = request.cfg_weight
+    if request.personality:
+        body["personality"] = request.personality
 
     return body
 
@@ -78,4 +80,5 @@ def read_speech_request_body(body: dict) -> SpeechRequest:
                          language=_read_text_field(body=body, field="language"),
                          mood=_read_optional_text_field(body=body, field="instructions"),
                          exaggeration=_read_number_field(body=body, field="exaggeration", default=None),
-                         cfg_weight=_read_number_field(body=body, field="cfg_weight", default=None))
+                         cfg_weight=_read_number_field(body=body, field="cfg_weight", default=None),
+                         personality=_read_optional_text_field(body=body, field="personality"))

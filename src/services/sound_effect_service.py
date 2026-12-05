@@ -30,11 +30,15 @@ ARCADE_ACTION_EFFECTS = {"mark": "arcade-select", "pin": "arcade-select", "route
 # the sets of sound effects a video may choose (the Studio's "Sound effects" menu): its name on the page, the effect of a
 # scene's arrival, the effect of each action, and the effects of a verdict (a good result sounds bright, a bad one low);
 # "standard" is the set every video had before there was a choice. The arcade library has no truly low effect: its
-# nearest to one is the falling "arcade-bit-drop".
+# nearest to one is the falling "arcade-bit-drop". "game" is the arcade set for a video about games: the same bleeps on
+# what moves, the level-up fanfare for a good result and the falling bit-drop for a bad one.
+ARCADE_SOUND_SET = {"title": "Retro arcade bleeps", "arrival": "arcade-open", "actions": ARCADE_ACTION_EFFECTS,
+                    "verdict": {"good": "arcade-power-up", "bad": "arcade-bit-drop"}}
 SOUND_SETS = {"standard": {"title": "Soft whooshes and dings", "arrival": SCENE_ARRIVAL_EFFECT, "actions": ACTION_EFFECTS,
                            "verdict": {"good": "confirm-chime", "bad": "impact-soft"}},
-              "arcade": {"title": "Retro arcade bleeps", "arrival": "arcade-open", "actions": ARCADE_ACTION_EFFECTS,
-                         "verdict": {"good": "arcade-power-up", "bad": "arcade-bit-drop"}}}
+              "arcade": ARCADE_SOUND_SET,
+              "game": {**ARCADE_SOUND_SET, "title": "Game sounds: level-up and drop",
+                       "verdict": {"good": "arcade-level-up", "bad": "arcade-bit-drop"}}}
 EFFECT_LEAD_SECONDS = 0.15                                    # an arrival or verdict effect starts this long before the word or stamp it marks, so the voice does not cover it
 VERDICT_GAP_SECONDS = 0.6                                     # between the bright and the low sound of one result that has good and bad sides
 VERDICT_TONE_DEFAULT = "good"                                 # a lineup side that never chose a result kind (its form's default)

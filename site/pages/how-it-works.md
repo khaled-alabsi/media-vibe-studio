@@ -35,7 +35,7 @@ run folder, which is the output path without its ending.
    this phase decides the timing of the whole video, and a second run speaks only the animations whose
    text changed.
 4. **Direct.** The director plans the pictures of the whole video before any scene is drawn.
-   It chooses the look (`dark`, `whiteboard`, `chalkboard`, or `blueprint`), the music, the parts that appear
+   It chooses the look (`dark`, `whiteboard`, `chalkboard`, `blueprint`, `neon`, or `arcade`), the sound effects, the music, the parts that appear
    in several scenes, the picture kind of each scene, and the presenter. A casting worker then checks how each part looks and
    replaces a picture a viewer could not name.
 5. **Visualize.** Each scene is designed, drawn, and checked in turn. When a check refuses a

@@ -1,4 +1,4 @@
 {
-  "_comment": "The settings `mvs build` runs with (a Media Vibe Studio project, no worker): English is spoken by Kokoro, the fast local voice, which needs no GPU; no role names a model, because no model is called. Kept in git.",
+  "_comment": "The settings `mvs build` runs with (a Media Vibe Studio project, no worker): English is spoken by Kokoro, the fast local voice, which needs no GPU; no role names a model, because no model is called, except that a project with a voice personality asks the mood director (the `mood` role, the default model) for each line's mood and keeps the mood of the line's kind when it gives none. Kept in git.",
   "narration": {"engines": {"en": "kokoro"}, "voices": {"en": "af_heart"}}
 }

@@ -1,7 +1,7 @@
 {
   "template": "breakdown",
-  "hint": "One whole split into its parts, each part a card with an icon",
-  "use_for": "one thing split into the parts it is made of: a task into what it tests, a product into its modules, a goal into its steps. The whole stands on top with an icon, a line runs down to each part, and each part is a card with its own icon, a name, a short note and up to three small points. Set `arcade` for the 8-bit look (pixel letters, square corners, hard shadows, a level number on each part), wide video only",
+  "hint": "One whole split into its parts, each part a card",
+  "use_for": "one thing split into the parts it is made of: a task into what it tests, a product into its modules, a goal into its steps. The whole stands on top, a line runs down to each part, and each part is a card with a name, a short note and up to three small points. Leave the icons out: a video shows none. Set `arcade` for the 8-bit look (pixel letters, square corners, hard shadows, a level number on each part), wide video only",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -13,7 +13,7 @@
         "properties": {
           "id": {"title": "Name to refer to it", "type": "string"},
           "title": {"title": "Name of the whole", "type": "string", "minLength": 1, "maxLength": 28},
-          "icon": {"title": "Icon", "type": "string", "maxLength": 4, "hint": "One emoji, such as a target or a gear"},
+          "icon": {"title": "Icon", "type": "string", "maxLength": 4, "hint": "Leave empty: videos are drawn without icons"},
           "note": {"title": "Line under the name", "type": "string", "maxLength": 60}
         }
       },
@@ -25,7 +25,7 @@
           "properties": {
             "id": {"title": "Name to refer to it", "type": "string"},
             "title": {"title": "Name of the part", "type": "string", "minLength": 1, "maxLength": 22},
-            "icon": {"title": "Icon", "type": "string", "maxLength": 4, "hint": "One emoji, such as a brain or a window"},
+            "icon": {"title": "Icon", "type": "string", "maxLength": 4, "hint": "Leave empty: videos are drawn without icons"},
             "note": {"title": "Line under the name", "type": "string", "maxLength": 48},
             "points": {"title": "Small points", "type": "array", "maxItems": 3,
                        "items": {"type": "string", "minLength": 1, "maxLength": 30}}
@@ -51,10 +51,10 @@
                   "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}}
   },
   "example": {
-    "data": {"whole": {"id": "app", "title": "Build an app", "icon": "🛒", "note": "a purchase-request app"},
-             "parts": [{"id": "process", "title": "The process", "icon": "🔀", "note": "many branches", "points": ["amount", "category"]},
-                       {"id": "api", "title": "The API", "icon": "🔌", "note": "the back end"},
-                       {"id": "ui", "title": "The UI", "icon": "🖥", "note": "the pages"}]},
+    "data": {"whole": {"id": "app", "title": "Build an app", "note": "a purchase-request app"},
+             "parts": [{"id": "process", "title": "The process", "note": "many branches", "points": ["amount", "category"]},
+                       {"id": "api", "title": "The API", "note": "the back end"},
+                       {"id": "ui", "title": "The UI", "note": "the pages"}]},
     "events": [{"animation": 1, "action": "show", "targets": ["app", "process", "api", "ui"]},
                {"animation": 2, "action": "highlight", "targets": ["process"]}]
   }

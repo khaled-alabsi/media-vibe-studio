@@ -11,6 +11,8 @@ def test_each_look_gives_the_colour_of_each_word_the_pages_draw_danger_and_accen
     assert colours["whiteboard"]["strokes"]["success"] == "#15803d"
     assert colours["neon"]["strokes"]["primary"] == "#22e3ff" and colours["neon"]["strokes"]["success"] == "#a3ff3f"
     assert colours["neon"]["accent"] == "#ff3fa4"
+    assert colours["arcade"]["accent"] == "#5b3df5" and colours["arcade"]["strokes"]["success"] == "#0d664a"
+    assert colours["arcade"]["background"] == "#f5f2ff"
     assert colours["dark"]["strokes"]["danger"] == colours["dark"]["strokes"]["danger"].lower()
     for look in colours.values():
         assert set(look["strokes"]) >= {"primary", "secondary", "success", "warning", "muted", "danger", "accent"}

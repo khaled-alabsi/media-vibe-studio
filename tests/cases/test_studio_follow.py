@@ -120,6 +120,14 @@ def test_the_projects_set_of_sound_effects_reaches_the_runs_direction():
                   str(direction.get("soundSet")))
 
 
+def test_the_projects_arcade_look_and_game_sounds_reach_the_runs_direction():
+    root, run_input = _start(_export_folder({**_make_project(), "style": "arcade", "soundSet": "game"}), [])
+    direction = _read_json(root / output_contract.DIRECTION_FILE)
+    harness.check("the arcade look chosen in the studio is the run's look", direction.get("style") == "arcade", str(direction.get("style")))
+    harness.check("the game sounds chosen in the studio are the run's sound effects", direction.get("soundSet") == "game",
+                  str(direction.get("soundSet")))
+
+
 def test_the_projects_old_screen_filter_and_a_scenes_own_choice_reach_the_runs_direction():
     project = {**_make_project(), "screenFilter": "old_screen"}
     project["scenes"][1] = {**project["scenes"][1], "screenFilter": "off"}

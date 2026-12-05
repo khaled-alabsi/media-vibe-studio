@@ -1,0 +1,73 @@
+{
+  "id": "wren",
+  "title": "Wren",
+  "place": 5,
+  "summary": "Very surprised and happy when a result is good, and unsure, disappointed and barely accepting it when something is not right. Calm for plain facts and numbers, warm to greet and to say goodbye.",
+  "who": "Wren reports what she found while testing, and her voice shows what she felt. A good result catches her off guard: she is very surprised, then happy. A bad result she hardly wants to accept: she goes quiet, unsure and disappointed, even reluctant. Plain facts and numbers are read calmly, and she opens and closes warm.",
+  "voiceNote": "Made for the game benchmark video, from its mood tags. Works with any voice. Her surprise is strong and her unsure is quiet, so the two ends are far apart on every engine.",
+  "speed": 1.0,
+  "moodByKind": {
+    "greeting": "warm",
+    "number": "calm",
+    "question": "curious",
+    "goodResult": "surprised",
+    "badResult": "unsure",
+    "goodbye": "warm",
+    "fact": "calm"
+  },
+  "rules": [
+    "A good result is said very surprised and happy: surprised when it is shown, happy for the sentence that follows it.",
+    "A bad result is unsure: disappointed, reluctant, hardly accepting it. When it is the end of a try, sad.",
+    "A plain fact and a number are calm. Of her 84 lines in the game video, 38 are calm.",
+    "A greeting and a goodbye are warm. A question is curious.",
+    "A serious line is kept for a lesson (\"Passing tests did not mean a working game\")."
+  ],
+  "chatterbox": {
+    "calm": {"exaggeration": 0.3, "cfgWeight": 0.5},
+    "happy": {"exaggeration": 1.0, "cfgWeight": 0.3},
+    "surprised": {"exaggeration": 1.5, "cfgWeight": 0.25},
+    "sad": {"exaggeration": 0.6, "cfgWeight": 0.5},
+    "angry": {"exaggeration": 1.6, "cfgWeight": 0.2},
+    "warm": {"exaggeration": 0.75, "cfgWeight": 0.4},
+    "excited": {"exaggeration": 1.1, "cfgWeight": 0.3},
+    "serious": {"exaggeration": 0.7, "cfgWeight": 0.4},
+    "curious": {"exaggeration": 0.9, "cfgWeight": 0.35},
+    "unsure": {"exaggeration": 0.6, "cfgWeight": 0.55}
+  },
+  "qwen3Tts": {
+    "neutral": "",
+    "calm": "Calm and relaxed, speaking gently and evenly.",
+    "happy": "Happy and pleased with the result, smiling.",
+    "surprised": "Very surprised and delighted, as if the result is better than she dared hope.",
+    "sad": "Disappointed and low, speaking slowly and quietly.",
+    "angry": "Frustrated and sharp, speaking firmly.",
+    "warm": "Warm and friendly, speaking kindly.",
+    "excited": "Excited and energetic, speaking with a lot of enthusiasm.",
+    "serious": "Serious and thoughtful, speaking firmly.",
+    "curious": "Curious and interested, with a lifting, questioning tone.",
+    "unsure": "Unsure, disappointed and reluctant, hardly accepting what she says."
+  },
+  "zonos3": {
+    "neutral": {},
+    "calm": {"emotions.serene": 4},
+    "happy": {"emotions.happy": 3},
+    "surprised": {"emotions.surprised": 5, "emotions.happy": 1},
+    "sad": {"emotions.sad": 4},
+    "angry": {"emotions.angry": 2},
+    "warm": {"emotions.content": 3},
+    "excited": {"emotions.ecstatic": 3},
+    "serious": {"mood.dominance": 2, "delivery.conversational": -2},
+    "curious": {"emotions.interested": 3},
+    "unsure": {"emotions.confused": 3, "emotions.sad": 1, "disfluency.disfluent": 3}
+  },
+  "examples": [
+    {"kind": "greeting", "mood": "warm", "text": "Hello, and welcome."},
+    {"kind": "fact", "mood": "calm", "text": "The first game is Sock Panic. Laundry pours down the screen."},
+    {"kind": "goodResult", "mood": "surprised", "text": "It plays from start to finish on both screens."},
+    {"kind": "goodResult", "mood": "happy", "text": "All ten unit tests passed."},
+    {"kind": "badResult", "mood": "unsure", "text": "Two of them work. The hardest one still fails at its main goal."},
+    {"kind": "badResult", "mood": "sad", "text": "Not one crate arrives."},
+    {"kind": "number", "mood": "calm", "text": "The build took thirteen minutes. The fix took under five minutes."},
+    {"kind": "goodbye", "mood": "warm", "text": "Thank you for watching. Goodbye."}
+  ]
+}

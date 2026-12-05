@@ -290,9 +290,13 @@ Pick one `style` for the whole video: `dark` (navy background, bright lines; for
 technical), `whiteboard` (cream paper, black marker lines, a red pen for what matters; for a story, a habit, an
 everyday idea or a light-hearted topic), `chalkboard` (green slate, chalk-white lines, yellow chalk; for a lesson:
 maths, science, history, how something works at school level), `blueprint` (deep blue grid paper, white lines; for
-engineering: machines, buildings, circuits, how a device is built) or `neon` (near-black blue, cyan and magenta lines
-on a faint grid; for retro gaming, cyberpunk, games, and hardware and speed tests; never for a calm lesson, a story for
-children, or a sad subject).
+engineering: machines, buildings, circuits, how a device is built), `neon` (near-black blue, cyan and magenta lines
+on a faint grid; for retro gaming, cyberpunk, and hardware and speed tests; never for a calm lesson, a story for
+children, or a sad subject) or `arcade` (a light candy arcade: a pale page with a faint violet grid, white cards with a
+black edge, violet for what matters, a deep green for a good result and a red for a bad one, titles in pixel letters;
+for a video about games: a benchmark of games, a review of a game, a game someone built; never for a calm lesson, a
+story for children, or a sad subject). Choose `arcade`, never `neon` or `dark`, when the request wants a light, bright
+game look.
 
 Pick `screen_filter` `old_screen` to draw every scene as an old tube television shows it: faint lines across the
 picture, colours that bleed a little, a fine grille and darker corners. Choose it for a retro, arcade or old-game video
@@ -300,6 +304,13 @@ picture, colours that bleed a little, a fine grille and darker corners. Choose i
 calm story or any scene whose small words the viewer must read, since the filter softens them. A single scene can take
 it with its own `screen_filter` (`old_screen`), or stay plain in a filtered video with `off`; leave a scene's own value
 out otherwise.
+
+# The sound effects
+
+Pick `sound_set` to say which sound effects d2v lays on what moves, or `""` to keep the standard set: `standard` (soft
+whooshes and dings), `arcade` (retro bleeps for a retro, arcade or old-game video) or `game` (the same bleeps, and a
+level-up fanfare when a result is good and a falling drop when it is bad; for a video about games, with the `arcade`
+look). Leave it `""` for every other video.
 
 # The music
 
@@ -314,7 +325,7 @@ code walk-through):
 
 # What to return
 
-`style`: `dark`, `whiteboard`, `chalkboard`, `blueprint` or `neon`. `screen_filter`: `old_screen` or `""`. `music`: a track id from the list above, or `""`. `cast`:
+`style`: `dark`, `whiteboard`, `chalkboard`, `blueprint`, `neon` or `arcade`. `screen_filter`: `old_screen` or `""`. `sound_set`: `standard`, `arcade`, `game` or `""`. `music`: a track id from the list above, or `""`. `cast`:
 every cast member once, each with `id`, `label`, `style`, `shape`, `stands_for` and `icon` (always `""`). `scenes`: one
 entry per outline scene, in outline order, each with its `id` copied unchanged, its `template` and its `shots`.
 

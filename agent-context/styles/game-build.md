@@ -5,7 +5,7 @@ played and learn what the model did well, what went wrong, what was hard and eas
 and how long each stage took, without opening any game. Not for a benchmark of one app built by several models
 (`large-language-model`), and not for a review of one game on its own (`app-review`).
 
-Concept: `benchmarking` (`agent-context/concepts/benchmarking.md`). Tastes: none yet.
+Concept: `game-benchmarking` (`agent-context/concepts/game-benchmarking.md`). Tastes: none yet.
 
 Follow the part written for you. Read the other parts to know what the rest of the team is doing, so your work fits
 theirs.
@@ -28,28 +28,41 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
   colour with a slow droop, a low sound. **Why:** the owner: "the tone between very surprised, happy with the result,
   when the result is good, and ... not sure, disappointed or hardly accepting the fact when something is not okay ...
   That is a rule in the design."
-- A game is shown only by its own films, playing: the phone film (played by touch) and the desktop film (played with a
-  mouse). Never a drawing of the game, never a still in place of a film.
-- Every claim comes from the benchmark's files: the request, the plan, the decisions, the turn log, the test logs, the
-  review notes and the films. A fault, a number or a cause the files do not give is never said.
+- A game is shown only by its own film, playing full screen: the desktop film (played with a mouse) in a wide video, the
+  phone film (played by touch) in a Short. Never a drawing of the game, never a still in place of a film.
+- Every claim, number and unit comes from the benchmark's files, as the concept says: a fault, a number or a cause the
+  files do not give is never said, and nothing "unknown" is said.
 - The same words from first scene to last: each game's name as its request writes it, "plan", "build" and "fix round"
   for the three prompts, "fault" for a thing the review found not working.
-- Every number says what it counts and has its unit: "the build took 13 minutes", "18 of 36 checklist items ticked",
-  "42 of 42 browser tests passed".
-- Nothing unknown is said: no "not measured", no "we do not know".
+- A number says what it counts: "the build took 13 minutes", "18 of 36 checklist items ticked", "42 of 42 browser
+  tests passed".
 
 ## Planner
 
+- Find the benchmark's goal before you plan, in its README and its request: the question it asks of the model (for a
+  game benchmark, "how far can the model be pushed in building a game, and where is its limit"). The video is built
+  around that question: the introduction asks it, every game's part answers a piece of it, the closing gives the
+  answer. **Why:** the owner, on a draft that opened with a lineup and the title: "very boring ... sometimes you're
+  missing the goal. When you create the video try to find the goal and use it for the introduction."
+- Keep the viewer moving: the goal in the first seconds, the setup in a few seconds, then a game on screen. The setup
+  never takes more than one short scene. **Why:** the owner: "when we show the setup of the test let's do that quickly
+  because people get boring very fast."
+- Show one game at a time. The introduction never lines every game up side by side; each game appears first in its own
+  part. **Why:** the owner: "we don't have to show them all at once."
 - Plan these parts in order.
-  0. The introduction: a `lineup` of every game's phone film playing side by side, the card title "Benchmarking" and
-     the line under it the model's name; one or two sentences say what the video is about.
-  1. The setup: one `process_path` scene (arcade look): a request per game, a plan prompt, a build prompt, a review that
-     films the game on a phone and a computer, at most one fix prompt with the faults the films showed, then the films
-     again.
+  0. The introduction: the goal as a question to the viewer, said over the games' own films, each full screen, one
+     after another, each sliding in from another side (left, right, up, down), never side by side; the model's name
+     and the question are laid over the films as words, each at the word that says it. **Why:** the owner: "the first
+     scene show a full screen recording for all video sliding left, right, up and down while the speaker are
+     introducing the video ... we can overlay text on it."
+  1. The setup, one short scene (`process_path`, arcade look, at most 8 seconds): the stages the benchmark really has
+     (for example "one prompt, then one follow-up"), each a card, said in one or two sentences.
   2. One part per game, in the order the benchmark ran them, each of the same shape:
-     - The game card: its name, the idea in one sentence, its phone film playing (`game_cabinet` or `lineup`).
-     - The play: the phone film, then the desktop film, each pointing at the good part and the bad part while the
-       words say it.
+     - The first impression: the game on screen at once, its film playing, and how it feels to play it in one or two
+       sentences (the good or the bad that strikes first), in the tone of the result.
+     - The game card: its name and the idea in one sentence, on its own card (no film inside it).
+     - The play in detail: the film full screen (the desktop film in a wide video, the phone film in a Short), pointing
+       at the good part and the bad part while the words say it.
      - What was easy and what was hard for the model, from the decisions and the logs.
      - The fix round: each fault the review sent, the film second that shows it, and whether the fix round fixed it.
      - The numbers: the time of each stage and the tests passed.
@@ -63,34 +76,64 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
 - First person, the reviewer speaking: "I gave Claude Haiku three games to build."
 - Short spoken sentences, one fact and at most one number each, a pause after every sentence. No colons, no lists in a
   sentence.
-- A greeting and an introduction first, a goodbye last.
-- Every good result is said with surprise and joy, every bad one with unsure, reluctant acceptance; the facts stay the
-  facts. No joke, in either tone.
-- Moods for the voice: `happy` or `surprised` for a good result, `unsure` (hesitant, reluctantly accepting) or `sad` for a bad one, `calm` for the setup,
-  `curious` for what comes next. The draft voice says them all alike; the final voice acts them.
+- A greeting and an introduction first, a goodbye last. The greeting is one short sentence that ends with an exclamation
+  mark. The introduction's second sentence asks the benchmark's goal ("How far can Claude Haiku go in building a game?
+  Where is its limit?"); the setup after it is one or two sentences.
+- A good result is said with surprise and joy, a bad one with unsure, reluctant acceptance; the facts stay the facts.
+- Moods for the voice: `excited` (loud, a game show opening) for the greeting, the goal question and the goodbye;
+  `surprised` or `happy` for a good result; `unsure` or `sad` for a bad one; `calm` only for the short setup; `happy`
+  for every other line. Every voice of this style acts them, drafts included.
 
 ## Fact critic
 
 - Every claim, number and fault against the benchmark's files; a claim the files do not give is `major`.
 - A joke, a pun or a funny remark in any word of the video is `major`.
 - A good result said flatly, or a bad one said cheerfully, is `minor`: the tone follows the result.
+- An opening that is not `excited` (the greeting, the goal question), or a line other than the setup marked `calm`, is
+  `minor`: the video is loud and alive from its first second.
 
 ## Director and casting
 
-- Wide video (1920 x 1080): the desktop film is wide.
-- The look is `whiteboard` (the light look) with the benchmarking accent `#0d664a`, arcade cards on.
-- A game's films are the `game_cabinet` tool (desktop screen and phone in one playful frame, stat chips, mood stamps)
-  or a `screen_recording` with `layout: "full"`.
-- A good result gets the accent colour and a `pixel_fx` achievement or a happy stamp; a bad result the look's red, a
-  droop stamp.
+- Every film plays full screen (constitution rule 16): a `screen_recording` with `layout: "full"`, never inside the
+  `game_cabinet` or any other frame. A wide video (1920 x 1080) plays the desktop film; a Short plays the phone film.
+  The game's numbers and stamps come on their own card before or after its film. **Why:** the owner, on films shown in a
+  cabinet: "Recording are always in full screen of the game ... no frame for recording."
+- The words say that every game was tested on a small screen and a big screen, since that is part of the benchmark. A
+  fault seen only on the other screen is said and shown: its recording zoomed in until it fills the video (a
+  `screen_recording` with a `crop` round the app), whole only when a zoom would cut the fault away. **Why:** the owner:
+  "we still need to mention that it also tested on small screen or big screen ... if there any issue, we need to
+  mention it. And show it ... use with zoom in to make it full screen, which I prefer."
+- The look is a game world of its own: `style` `arcade`, the program's light candy arcade look (the owner dislikes dark
+  looks and gold, so never `dark`, `neon` or a `gold` ramp). Its page is pale, its accent is the arcade violet
+  `#5b3df5` for titles, card edges and frames, and every tool that has arcade cards draws them by itself in this look:
+  8-bit letters (the pixel font "Press Start 2P"), square corners, a thick black edge and a hard offset shadow; the
+  scene titles are in pixel letters too. Model names and numbers stay in the plain bold face, since the pixel font draws
+  an 8 like an &.
+- The sound effects are the `game` set (`sound_set` `game`): the arcade bleeps on what moves, the level-up fanfare
+  (`arcade-level-up`) for a good result and the falling `arcade-bit-drop` for a bad one.
+- Each game has a candy colour of its own, in the order the benchmark ran them: `coral`, `sky`, `mint`, `tangerine`,
+  `pink` (the `colour` of a card tool that has one); a `pixel_fx` scene takes the `candy` ramp.
+- A good result is drawn in the deep green `#0d664a` (the `good` tone of chips and stamps) with a `pixel_fx`
+  `achievement` or `confetti` and a happy stamp; a bad result in the look's red or grey (the `bad` tone), a droop stamp
+  and no sparkles.
+- The setup scene takes `screen_filter` `old_screen` on its own, as an arcade screen; every scene with a film stays
+  plain, so the film is seen as it was recorded.
 - No face in any scene.
 
 ## Voice
 
-- Drafts: the draft voice (Kokoro, at the pace of the final voice). The final voice: the owner's Chatterbox copy
-  (`chatterbox-copy`, speed 1.25, no effect), which acts the moods.
+- Every version, the drafts too, is spoken by a voice that acts the moods, with the personality `blitz` (loud and excited
+  for the greeting, the goal question and the goodbye like the opening of a game show; surprised and happy for a good
+  result, unsure and disappointed for a bad one; calm only for the short setup): Qwen3-TTS or Chatterbox through the
+  service provider, never the flat draft voice. **Why:** the owner, on a draft in the flat voice: "this sound has no
+  mood. I thought we found a model that can do sound with mood and emotion and we choose character." And on the game
+  world: "It should be very very alive character, like starting with very loud voices and excitement."
 
 ## Assembly
 
-- Music: the arcade or synthwave loop, low under the voice. Sound effects: the retro arcade set, a bright one on a good
-  stamp and a low one on a bad stamp.
+- Music: `arcade-8-bit-loop`, the library's 8-bit game loop (a square-wave tune, 150 beats a minute), under the whole
+  video; the library lays it 18 dB under the voice and settles it 12 dB lower. Never the synthwave loop: it is dark
+  and made for a cyberpunk video.
+- Sound effects: the `game` set (the director's `sound_set`, and the same set in the Studio project's Sound effects
+  menu): a scene opens with `arcade-open`, a moving film or marker is `arcade-hop`, a good result sounds the level-up
+  fanfare `arcade-level-up` and a bad one the falling `arcade-bit-drop`.

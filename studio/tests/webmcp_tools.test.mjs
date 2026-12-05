@@ -22,7 +22,10 @@ function readEntry(name) {
 const CATALOGUE = {templates: [readEntry("text_card"), readEntry("pie")], moods: ["calm", "happy", "serious"], styles: ["clean", "sketch"],
                    faces: ["kenji", "maria"],
                    soundSets: [{id: "standard", title: "Soft whooshes and dings"}, {id: "arcade", title: "Retro arcade bleeps"}],
-                   voiceEffects: [{id: "megaphone", title: "Megaphone"}, {id: "broadcast", title: "Broadcast"}]};
+                   music: [{id: "calm-piano", title: "Calm piano", mood: "calm; soft"}, {id: "bright-pop", title: "Bright pop", mood: "happy; upbeat"}],
+                   voiceEffects: [{id: "megaphone", title: "Megaphone"}, {id: "broadcast", title: "Broadcast"}],
+                   personalities: [{id: "iri", title: "Iri", summary: "Level-headed and curious."},
+                                   {id: "sunny", title: "Sunny", summary: "Warm and happy."}]};
 const ME = {user: "ahmed", otherUsers: []};
 
 // A page: the project it holds, the undo steps the way the page keeps them (a labelled change keeps the project as it was), and the
@@ -229,6 +232,24 @@ test("a content field given as null is taken away, defect", async () => {
   assert.equal(page.project.scenes[1].data.donut, true);
   await call("set_scene_content", {scene: 2, content: {donut: null}});
   assert.equal("donut" in page.project.scenes[1].data, false);
+});
+
+test("add_scene and set_scene_content name the content fields that still hold the tool's example, defect", async () => {
+  // Defect: a scene added with add_scene starts with the tool's example; set_scene_content keeps every field left out, so
+  // example chips and marks with made-up numbers stayed in a scene and no answer said so. Fix: both answers list the fields
+  // still equal to the example in `example_left`, with a sentence saying how to set or take them away; nothing is refused.
+  const {page, call} = buildPage();
+  const added = await call("add_scene", {tool: "pie", title: "Traffic"});
+  assert.deepEqual(added.example_left, ["donut", "centre", "slices"]);
+  assert.match(added.note, /donut, centre and slices still hold the tool's example: set them, or give them as null to take them away\./);
+  const slices = [{id: "a", label: "A", value: 60}, {id: "b", label: "B", value: 40}];
+  const some = await call("set_scene_content", {scene: 3, content: {slices}});
+  assert.deepEqual(some.example_left, ["donut", "centre"]);
+  assert.match(some.note, /donut and centre still hold the tool's example.*Run check_scene/);
+  const rest = await call("set_scene_content", {scene: 3, content: {donut: null, centre: {value: "100", caption: "visits"}}});
+  assert.equal("example_left" in rest, false);
+  assert.doesNotMatch(rest.note, /example/);
+  assert.equal(page.project.scenes[2].data.slices[0].id, "a");
 });
 
 test("an agent sees and changes the line under a scene's title, defect", async () => {
@@ -483,6 +504,62 @@ test("an agent chooses the project's sound effects and one scene's own look, and
   await call("set_scene_look", {scene: 1, look: ""});
   assert.equal(page.project.scenes[0].style, undefined);
   assert.match((await call("set_scene_look", {scene: 1, look: "neon"})).problem, /clean, sketch/);
+});
+
+test("an agent chooses the project's background music from the tracks get_options lists, or none, never a missing choice defect", async () => {
+  // Defect: the page's Music menu under the voice had no agent tool, so an agent could not give a video background music.
+  // Fix: get_options lists the music tracks, and set_project_settings takes `music`, a track id or "" for none.
+  const {page, call} = buildPage();
+  const trackList = (await call("get_options")).music;
+  assert.deepEqual(trackList, CATALOGUE.music);
+  const set = await call("set_project_settings", {music: "calm-piano"});
+  assert.deepEqual([page.project.music, set.music], ["calm-piano", "calm-piano"]);
+  assert.match((await call("set_project_settings", {music: "polka"})).problem, /calm-piano, bright-pop/);
+  assert.equal(page.project.music, "calm-piano");
+  const cleared = await call("set_project_settings", {music: ""});
+  assert.deepEqual([page.project.music, cleared.music], ["", ""]);
+  const untouched = await call("set_project_settings", {name: "Heart 2"});
+  assert.equal(untouched.music, "");
+});
+
+test("an agent chooses the project's voice personality from the ones get_options lists, or Custom, and never one that is not there", async () => {
+  const {page, call} = buildPage();
+  const options = (await call("get_options")).personalities;
+  assert.deepEqual(options.map((choice) => choice.id), ["iri", "sunny", "custom"], "each personality, then Custom last");
+  assert.match(options[2].summary, /mood tags/, "Custom says the words carry the tags");
+  assert.equal((await call("get_project")).personality, "custom", "a project that never chose is Custom: its tags speak");
+  const set = await call("set_project_settings", {personality: "sunny"});
+  assert.deepEqual([page.project.personality, set.personality], ["sunny", "sunny"]);
+  assert.equal((await call("get_project")).personality, "sunny");
+  assert.match((await call("set_project_settings", {personality: "grumpy"})).problem, /iri, sunny, custom/);
+  assert.equal(page.project.personality, "sunny", "a refused choice changes nothing");
+  const custom = await call("set_project_settings", {personality: "custom"});
+  assert.deepEqual([page.project.personality, custom.personality], ["custom", "custom"]);
+  const untouched = await call("set_project_settings", {name: "Heart 2"});
+  assert.equal(untouched.personality, "custom");
+});
+
+test("a mood an agent gives an animation is set by hand and stays whatever the personality, and an empty mood hands it back", async () => {
+  const {page, call} = buildPage();
+  await call("set_project_settings", {personality: "iri"});
+  const given = await call("set_animation", {scene: 2, animation: 1, mood: "serious"});
+  assert.equal(given.moodByHand, true, "the answer says the mood is the agent's");
+  assert.equal(page.project.scenes[1].animations[0].moodByHand, true);
+  const handedBack = await call("set_animation", {scene: 2, animation: 1, mood: ""});
+  assert.ok(!("moodByHand" in handedBack), "the personality gives this animation's mood again");
+  assert.equal(page.project.scenes[1].animations[0].moodByHand, undefined);
+  const added = await call("add_animation", {scene: 2, words: "A third one.", mood: "happy"});
+  assert.equal(added.moodByHand, true);
+  const plain = await call("add_animation", {scene: 2, words: "A fourth one."});
+  assert.ok(!("moodByHand" in plain), "no mood given: the personality chooses");
+});
+
+test("an agent that writes a mood tag in the words has it counted as no word in the estimated length", async () => {
+  const {call} = buildPage();
+  await call("set_animation", {scene: 1, animation: 1, words: "[excited]Twelve of twelve! [calm]Here is how."});
+  const withTags = (await call("get_project")).estimatedSeconds;
+  await call("set_animation", {scene: 1, animation: 1, words: "Twelve of twelve! Here is how."});
+  assert.equal(withTags, (await call("get_project")).estimatedSeconds);
 });
 
 test("an agent turns the old screen filter on for the project, keeps one scene plain, and turns it off again", async () => {

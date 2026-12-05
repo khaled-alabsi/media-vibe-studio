@@ -29,6 +29,8 @@ from scratch for that reason.
 | FFmpeg with libx264 (GPL, the Homebrew build includes x264)        | Joining clips and audio, the H.264 encode, subtitles, and probing             |
 | Chatterbox (MIT)                                                   | The English voice, copying Kokoro's `bf_emma`                                 |
 | Pocket TTS Turkish (CC-BY-4.0, credit wite-tech)                   | The Turkish voice, with an emotion tag for each animation                     |
+| Qwen3-TTS 1.7B CustomVoice, through mlx-audio (Apache-2.0)         | A voice the Studio can choose on a Mac, with nine speakers and a mood told as a sentence |
+| ZONOS3-Mini (Apache-2.0), Zyphra's MLX server                      | A voice the Studio can choose on a Mac, with 27 voices, voice copying and a mood given as numbers |
 | faster-whisper (MIT)                                               | Voice-to-text, on a model server                                              |
 | Kokoro-82M through kokoro-onnx (Apache-2.0 weights, MIT code)      | The English voices that the settings can choose, like `af_heart`, on onnxruntime without PyTorch |
 | espeak-ng (GPL-3.0, inside kokoro-onnx and Piper)                  | Turning text into phonemes                                                    |

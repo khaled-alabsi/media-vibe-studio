@@ -4,7 +4,7 @@
 import {Button, Checkbox, ColorInput, NativeSelect, Text, UnstyledButton} from "@mantine/core";
 import {Thumb} from "./Thumb.jsx";
 
-const LOOK_NAMES = {dark: "Night", blueprint: "Blueprint", chalkboard: "Chalkboard", whiteboard: "Whiteboard", neon: "Neon arcade"};   // "dark" is a look of the video, not the page's colour scheme
+const LOOK_NAMES = {dark: "Night", blueprint: "Blueprint", chalkboard: "Chalkboard", whiteboard: "Whiteboard", neon: "Neon arcade", arcade: "Candy arcade"};   // "dark" is a look of the video, not the page's colour scheme
 const HEX_COLOUR = /^#[0-9a-fA-F]{6}$/;
 const OLD_SCREEN = "old_screen";               // a scene or the project drawn on an old tube television
 const SCREEN_FILTER_OFF = "off";               // a scene that keeps its picture plain whatever the project says

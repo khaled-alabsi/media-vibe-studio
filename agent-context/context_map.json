@@ -94,6 +94,18 @@
         {"field": "outputKind", "in": ["silent", "animation", "image"], "output": ["unvoiced-casting.md"]}
       ]
     },
+    "mood": {
+      "why": "gives each spoken line the mood a chosen voice personality says it in; the scriptwriter and the person who wrote the words know the lines, not the personality's rules",
+      "instruction": "mood.md",
+      "identity": {"number": "3", "label": "mood", "doing": "giving each spoken line of the video the mood a voice personality says it in"},
+      "base": [],
+      "contracts": [],
+      "templates": [],
+      "output": [],
+      "when": [
+        {"field": "outputKind", "in": ["silent", "animation", "image"], "output": ["unvoiced-mood.md"]}
+      ]
+    },
     "work": {
       "why": "designs one scene's picture; without the catalogue, a model names ids and actions the renderer lacks",
       "instruction": "visualize.md",

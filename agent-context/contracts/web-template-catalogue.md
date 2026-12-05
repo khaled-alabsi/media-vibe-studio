@@ -176,7 +176,7 @@ Actions:
 
 ## `breakdown`
 
-Use for: one thing split into the parts it is made of: a task into what it tests, a product into its modules, a goal into its steps. The whole stands on top with an icon, a line runs down to each part, and each part is a card with its own icon, a name, a short note and up to three small points. Set `arcade` for the 8-bit look (pixel letters, square corners, hard shadows, a level number on each part), wide video only.
+Use for: one thing split into the parts it is made of: a task into what it tests, a product into its modules, a goal into its steps. The whole stands on top, a line runs down to each part, and each part is a card with a name, a short note and up to three small points. Leave the icons out: a video shows none. Set `arcade` for the 8-bit look (pixel letters, square corners, hard shadows, a level number on each part), wide video only.
 
 `web_data` shape:
 
@@ -193,7 +193,7 @@ Actions:
 - `highlight` (targets: part ids): rings the named parts; the ones ringed before go back Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
 
 ```json
-{"template":"breakdown","header":"Breakdown","web_data":{"whole":{"id":"app","title":"Build an app","icon":"🛒","note":"a purchase-request app"},"parts":[{"id":"process","title":"The process","icon":"🔀","note":"many branches","points":["amount","category"]},{"id":"api","title":"The API","icon":"🔌","note":"the back end"},{"id":"ui","title":"The UI","icon":"🖥","note":"the pages"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["app","process","api","ui"]}]},{"animation":2,"events":[{"action":"highlight","targets":["process"]}]}]}
+{"template":"breakdown","header":"Breakdown","web_data":{"whole":{"id":"app","title":"Build an app","note":"a purchase-request app"},"parts":[{"id":"process","title":"The process","note":"many branches","points":["amount","category"]},{"id":"api","title":"The API","note":"the back end"},{"id":"ui","title":"The UI","note":"the pages"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["app","process","api","ui"]}]},{"animation":2,"events":[{"action":"highlight","targets":["process"]}]}]}
 ```
 
 ## `chalkboard`
@@ -511,7 +511,7 @@ Actions:
 
 ## `game_cabinet`
 
-Use for: showing a game (or any small browser app) that someone or an AI model built, in a playful way: an arcade cabinet with the game's name on its marquee and a screen recording of the game playing on its screen (`desktop`), and, beside it in a wide video or under it in a tall one, a phone with a second recording (`phone`); stat chips round the screen say the numbers of the build (`Build 9 min`, `Fix rounds 1`, `Tests 24/24`), each one popping up on the words that name it; a verdict stamp lands on the screen with a face that fits the result: a good result is a very surprised, happy face with a burst of stars, a bad one an unsure, disappointed face that wobbles, droops and accepts it; `point` circles a place on a recording with a few words. Choose it for a video about games a model built, one game per scene, when the result of each should feel like a score. For two contenders face to face use `versus`, for several models in a row `lineup`; for a plain recording with zoom use `screen_recording`. Wide and tall video.
+Use for: NOT CHOSEN for a recording of a game or an app: a recording plays full screen with `screen_recording`, never inside a cabinet, a phone or any frame, and this tool cannot be used without a recording. It draws a game on an arcade cabinet with its recording on the screen, a phone beside it, stat chips and a verdict stamp with a face. Wide and tall video.
 
 `web_data` shape:
 
@@ -1167,7 +1167,7 @@ Actions:
 
 ## `process_path`
 
-Use for: a process with branches: the main path across the screen as big cards with an icon each, and under any step the side paths that leave it (a rejection, a request sent back, a dispute), each with a word on its arrow and a colour for good, warning or bad. For explaining a business process to a viewer, where a plain flowchart would look small and grey. Set `arcade` for the 8-bit look (pixel letters, square corners, hard shadows), wide video only.
+Use for: a process: the main path across the screen as big cards, and under any step the side paths that leave it (a rejection, a request sent back, a dispute), each with a word on its arrow and a colour for good, warning or bad. No icons: a video shows none. For explaining a business process to a viewer, where a plain flowchart would look small and grey. Set `arcade` for the 8-bit look (pixel letters, square corners, hard shadows), wide video only.
 
 `web_data` shape:
 
@@ -1184,7 +1184,7 @@ Actions:
 - `highlight` (targets: step ids and branch ids): rings the named parts; the ones ringed before go back Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
 
 ```json
-{"template":"process_path","header":"Process path","web_data":{"steps":[{"id":"ask","title":"Request","icon":"🛒","note":"a person asks to buy"},{"id":"approve","title":"Approval","icon":"✅","note":"by amount"},{"id":"order","title":"Order","icon":"📦"},{"id":"paid","title":"Paid","icon":"💶"}],"branches":[{"id":"reject","from":"approve","title":"Rejected","icon":"❌","label":"no","kind":"bad"},{"id":"back","from":"approve","title":"Sent back","icon":"↩","label":"changes","kind":"warning"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["ask","approve","order","paid"]}]},{"animation":2,"events":[{"action":"show","targets":["reject","back"]}]}]}
+{"template":"process_path","header":"Process path","web_data":{"steps":[{"id":"ask","title":"Request","note":"a person asks to buy"},{"id":"approve","title":"Approval","note":"by amount"},{"id":"order","title":"Order"},{"id":"paid","title":"Paid"}],"branches":[{"id":"reject","from":"approve","title":"Rejected","label":"no","kind":"bad"},{"id":"back","from":"approve","title":"Sent back","label":"changes","kind":"warning"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["ask","approve","order","paid"]}]},{"animation":2,"events":[{"action":"show","targets":["reject","back"]}]}]}
 ```
 
 ## `racing_bars`
@@ -1358,12 +1358,12 @@ Actions:
 
 ## `score_screen`
 
-Use for: the end of a comparison: two contenders side by side with a few rows (the first build, after the repairs, the time, the faults fixed), each row giving each side its value, a small bar and a BEST tag on the better one, and a banner that types the one-line result under them. For a video's closing summary of two models, two products or two teams; wide and tall video. `skin` `arcade` (the default) draws it as an 8-bit arcade score board, for a speed test, a game or a duel; `skin` `rpg_menu` draws it as the menu of an old role-playing game (framed blue windows, status bars, a pointing hand on the ringed row, the banner as a dialogue box), for a quest, a character or party comparison, or any retro-game video where the arcade board does not fit; either skin goes well on the `neon` or `dark` look.
+Use for: the end of a comparison: two to four contenders side by side (three games, two models) with up to five rows (the build minutes, the fix round, the faults fixed, the checklist), each row giving each side its value, a small bar and a BEST tag on the better one, and a banner that types the one-line result under them. For a video's closing summary of two models, two products or two teams; wide and tall video. `skin` `arcade` (the default) draws it as an 8-bit arcade score board, for a speed test, a game or a duel; `skin` `rpg_menu` draws it as the menu of an old role-playing game (framed blue windows, status bars, a pointing hand on the ringed row, the banner as a dialogue box), for a quest, a character or party comparison, or any retro-game video where the arcade board does not fit; either skin goes well on the `neon` or `dark` look.
 
 `web_data` shape:
 
 ```json
-{"required":["players","rows"],"properties":{"skin":{"enum":["arcade","rpg_menu"]},"players":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","name"],"properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":26},"note":{"type":"string","maxLength":34}}}},"rows":{"type":"array","minItems":1,"maxItems":4,"items":{"required":["id","label","values"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":24},"values":{"type":"array","minItems":2,"maxItems":2,"items":{"anyOf":[{"required":["text"]},{"required":["range"]}],"properties":{"text":{"type":"string","minLength":1,"maxLength":14},"range":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0}},"fill_from":{"type":"number","minimum":0,"maximum":1},"fill":{"type":"number","minimum":0,"maximum":1},"best":{"type":"boolean"}}}}}}},"banner":{"required":["id","text"],"properties":{"id":{"type":"string"},"text":{"type":"string","maxLength":90}}}}}
+{"required":["players","rows"],"properties":{"skin":{"enum":["arcade","rpg_menu"]},"players":{"type":"array","minItems":2,"maxItems":4,"items":{"required":["id","name"],"properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":26},"note":{"type":"string","maxLength":34}}}},"rows":{"type":"array","minItems":1,"maxItems":5,"items":{"required":["id","label","values"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":24},"values":{"type":"array","minItems":2,"maxItems":4,"items":{"anyOf":[{"required":["text"]},{"required":["range"]}],"properties":{"text":{"type":"string","minLength":1,"maxLength":14},"range":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0}},"fill_from":{"type":"number","minimum":0,"maximum":1},"fill":{"type":"number","minimum":0,"maximum":1},"best":{"type":"boolean"}}}}}}},"banner":{"required":["id","text"],"properties":{"id":{"type":"string"},"text":{"type":"string","maxLength":90}}}}}
 ```
 
 Ids:
@@ -1372,7 +1372,7 @@ Ids:
 - banner: banner.id
 
 Actions:
-- `show` (targets: player ids, row ids and the banner's id): the players come in, then each row with its bars filling, then the banner types Event settings, optional: `seconds` (how long one row takes, 0.9 s without it), `step` (gap between the rows, 0.5 s without it).
+- `show` (targets: player ids, row ids and the banner's id): the players come in, then each row with its bars filling; the banner starts typing with the event and is typed within 1.5 s Event settings, optional: `seconds` (how long one row takes, 0.9 s without it), `step` (gap between the rows, 0.5 s without it).
 - `highlight` (targets: row ids): rings the named rows; the ones ringed before go back Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
 
 ```json
@@ -1381,26 +1381,35 @@ Actions:
 
 ## `screen_recording`
 
-Use for: a screen recording of an app or a website (a walk filmed with the mouse) played in the scene: it plays and stops on the narration, a place on the screen is pointed at like with a laser pen, a circle round it or an arrow to it (red for a fault, the accent colour for a strength), with a few words on the place saying what it is, and the view zooms onto a place so its words can be read; one recording a scene, a PC one wide or a phone one tall.
+Use for: a screen recording of an app or a website (a walk filmed with the mouse) played in the scene: it plays and stops on the narration, a place on the screen is pointed at like with a laser pen, a circle round it or an arrow to it (red for a fault, the accent colour for a strength), with a few words on the place saying what it is, and the view zooms onto a place so its words can be read; one recording a scene, a PC one wide or a phone one tall. The only tool for a recording of a game or an app: full screen, edge to edge, never in a cabinet, a phone, a browser window or any frame, and no second film beside it; several recordings in one scene (a montage) follow each other full screen, each sliding in from its side; words and the scene's title may lie over it, each in at its word; the other screen's recording shows only a fault seen on it, cropped and zoomed to fill the video.
 
 `web_data` shape:
 
 ```json
-{"required":["src"],"properties":{"src":{"type":"string","minLength":1},"recording_width":{"type":"integer","minimum":200,"maximum":4000},"recording_height":{"type":"integer","minimum":200,"maximum":4000},"layout":{"enum":["framed","full"]},"clip_start":{"type":"number","minimum":0,"maximum":3600},"speed":{"type":"number","minimum":0.25,"maximum":4},"crop":{"required":["x","y","width","height"],"properties":{"x":{"type":"number","minimum":0,"maximum":0.95},"y":{"type":"number","minimum":0,"maximum":0.95},"width":{"type":"number","minimum":0.05,"maximum":1},"height":{"type":"number","minimum":0.05,"maximum":1}}},"marks":{"type":"array","maxItems":6,"items":{"required":["id","x","y","width","height"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1},"width":{"type":"number","minimum":0.01,"maximum":1},"height":{"type":"number","minimum":0.01,"maximum":1},"shape":{"enum":["circle","arrow"]},"kind":{"enum":["fault","strength"]},"label":{"type":"string","maxLength":60}}}},"text_size":{"enum":["small","normal","large"]}}}
+{"required":["src"],"properties":{"src":{"type":"string","minLength":1},"recording_width":{"type":"integer","minimum":200,"maximum":4000},"recording_height":{"type":"integer","minimum":200,"maximum":4000},"layout":{"enum":["framed","full"]},"clip_start":{"type":"number","minimum":0,"maximum":3600},"speed":{"type":"number","minimum":0.25,"maximum":4},"crop":{"required":["x","y","width","height"],"properties":{"x":{"type":"number","minimum":0,"maximum":0.95},"y":{"type":"number","minimum":0,"maximum":0.95},"width":{"type":"number","minimum":0.05,"maximum":1},"height":{"type":"number","minimum":0.05,"maximum":1}}},"marks":{"type":"array","maxItems":6,"items":{"required":["id","x","y","width","height"],"properties":{"id":"<id>","x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1},"width":{"type":"number","minimum":0.01,"maximum":1},"height":{"type":"number","minimum":0.01,"maximum":1},"shape":{"enum":["circle","arrow"]},"kind":{"enum":["fault","strength"]},"label":{"type":"string","maxLength":60}}}},"clips":{"type":"array","maxItems":6,"items":{"required":["id","src"],"properties":{"id":"<id>","src":{"type":"string","minLength":1},"from":{"enum":["right","left","up","down"]},"clip_start":{"type":"number","minimum":0,"maximum":3600},"speed":{"type":"number","minimum":0.25,"maximum":4},"crop":{"required":["x","y","width","height"],"properties":{"x":{"type":"number","minimum":0,"maximum":0.95},"y":{"type":"number","minimum":0,"maximum":0.95},"width":{"type":"number","minimum":0.05,"maximum":1},"height":{"type":"number","minimum":0.05,"maximum":1}}}}}},"texts":{"type":"array","maxItems":8,"items":{"required":["id","text"],"properties":{"id":"<id>","text":{"type":"string","minLength":1,"maxLength":60},"place":{"enum":["bottom","top","middle","top_left","top_right","bottom_left","bottom_right"]},"effect":{"enum":["pop","slide","type"]}}}},"text_size":{"enum":["small","normal","large"]}}}
 ```
+
+Where the shape shows `"<name>"`, it stands for the part written here:
+
+- `<id>`: `{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24}`
 
 Ids:
 - mark: marks[].id
+- clip: clips[].id
+- text: texts[].id
 
 Actions:
 - `play` (targets: none): the recording plays on from where it stands (the first play from the scene's start second) until a pause or the scene's end; at its end it stays on its last picture
 - `pause` (targets: none): the recording stops on the picture it shows
 - `point` (targets: mark ids): draws each named place's laser-pen circle or arrow, then its words on the place; the places pointed at before go Event settings, optional: `seconds` (how long it takes, 0.7 s without it).
-- `zoom` (targets: one mark id, or none (back to the whole recording)): the view moves in until the named place fills most of the frame, so its words can be read; a place with no circle or arrow on it (the part of the screen a walk happens in) fills almost all of it; with no target it moves back out Event settings, optional: `seconds` (how long the zoom takes, 0.9 s without it).
-- `clear` (targets: none): the circles, arrows and words go
+- `zoom` (targets: one mark id, or none (back to the whole recording)): the view moves in until the named place fills most of the frame, so its words can be read; a place with no circle or arrow on it (the part of the screen a walk happens in) fills almost all of it; with no target it moves back out; a scene whose last zoom left the view moved in zooms back out to the whole recording by itself and holds it still for its last 2 seconds Event settings, optional: `seconds` (how long the zoom takes, 0.9 s without it).
+- `clear` (targets: none, or text ids): with no target, the circles, arrows and their words go; with text ids, those words over the recording go
+- `title` (targets: none): the scene's title comes in over the recording, on a soft dark band, at the word that names it; in the full-screen layout the title is not there before this event, so a scene without it shows no title Event settings, optional: `seconds` (how long it takes, 0.5 s without it).
+- `text` (targets: text ids): each named words come in over the recording with their effect (pop, slide or type-on) at the word that names them, and stay Event settings, optional: `seconds` (how long it takes, 0.5 s without it).
+- `next` (targets: clip ids, or none (the next clip not shown yet)): the named recording slides in from its side over the one showing, full screen, and plays from its start second on Event settings, optional: `seconds` (how long the slide takes, 0.6 s without it).
 
 ```json
-{"template":"screen_recording","header":"Screen recording","web_data":{"src":"sample:screen-recording.mp4","clip_start":0,"speed":1,"marks":[{"id":"title-box","x":0.74,"y":0.18,"width":0.255,"height":0.09,"shape":"circle","kind":"strength","label":"The title counts its letters"},{"id":"make","x":0.88,"y":0.012,"width":0.083,"height":0.035,"shape":"arrow","kind":"fault","label":"Make sits far from the scenes"}]},"animations":[{"animation":1,"events":[{"action":"play"}]},{"animation":2,"events":[{"action":"point","targets":["title-box"]},{"action":"zoom","targets":["title-box"]}]},{"animation":3,"events":[{"action":"zoom"},{"action":"point","targets":["make"]}]}]}
+{"template":"screen_recording","header":"Screen recording","web_data":{"src":"sample:screen-recording.mp4","clip_start":0,"speed":1,"marks":[{"id":"title-box","x":0.74,"y":0.18,"width":0.255,"height":0.09,"shape":"circle","kind":"strength","label":"The title counts its letters"},{"id":"make","x":0.88,"y":0.012,"width":0.083,"height":0.035,"shape":"arrow","kind":"fault","label":"Make sits far from the scenes"}],"texts":[{"id":"verdict","text":"Clear at first sight","place":"bottom_left","effect":"slide"}]},"animations":[{"animation":1,"events":[{"action":"title"},{"action":"play"}]},{"animation":2,"events":[{"action":"point","targets":["title-box"]},{"action":"zoom","targets":["title-box"]}]},{"animation":3,"events":[{"action":"zoom"},{"action":"point","targets":["make"]},{"action":"text","targets":["verdict"]}]}]}
 ```
 
 ## `split_title`
@@ -1424,19 +1433,19 @@ Actions:
 
 ## `stat_blocks`
 
-Use for: measured values that must be read on a phone: a few colour blocks fill the whole screen one above the other (side by side in a wide frame), each with its label and one to three huge numbers that count up, the unit written under every number, a heading band on top and a BEST tag on the block that wins: the speed of one model at three prompt sizes, the working time of two models, any 2 to 4 groups of 1 to 3 numbers. Use it instead of a bar chart when the numbers matter more than the bars' lengths.
+Use for: measured values that must be read on a phone: a few colour blocks fill the whole screen one above the other (side by side in a wide frame), each with its label and one to three huge numbers that count up, the unit written under every number, the scene's title on top and a BEST tag on the block that wins: the speed of one model at three prompt sizes, the working time of two models, any 2 to 5 groups of 1 to 3 numbers (a wide frame fits five blocks with one number each best). The scene's title is written once at the top, with the blocks under it, so the viewer knows what the numbers are for; a heading in the data takes its place. Use it instead of a bar chart when the numbers matter more than the bars' lengths.
 
 `web_data` shape:
 
 ```json
-{"required":["blocks"],"properties":{"heading":{"type":"string","maxLength":40},"colour":{"type":"string","maxLength":9},"blocks":{"type":"array","minItems":2,"maxItems":4,"items":{"required":["id","numbers"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"label":{"type":"string","maxLength":36},"colour":{"type":"string","maxLength":9},"numbers":{"type":"array","minItems":1,"maxItems":3,"items":{"required":["unit"],"properties":{"value":{"type":"number"},"decimals":{"type":"integer","minimum":0,"maximum":3},"text":{"type":"string","maxLength":14},"unit":{"type":"string","minLength":1,"maxLength":34}}}}}}},"text_size":{"enum":["small","normal","large"]}}}
+{"required":["blocks"],"properties":{"heading":{"type":"string","maxLength":40},"colour":{"type":"string","maxLength":9},"blocks":{"type":"array","minItems":2,"maxItems":5,"items":{"required":["id","numbers"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"label":{"type":"string","maxLength":36},"colour":{"type":"string","maxLength":9},"numbers":{"type":"array","minItems":1,"maxItems":3,"items":{"required":["unit"],"properties":{"value":{"type":"number"},"decimals":{"type":"integer","minimum":0,"maximum":3},"text":{"type":"string","maxLength":14},"unit":{"type":"string","minLength":1,"maxLength":34}}}}}}},"text_size":{"enum":["small","normal","large"]}}}
 ```
 
 Ids:
 - block: blocks[].id
 
 Actions:
-- `show` (targets: none): the heading drops in and the blocks slide in one after another from alternate sides; a scene with no show has every part there from its first frame Event settings, optional: `seconds` (how long it takes, 0.5 s without it).
+- `show` (targets: none): a heading, when the data gives one, drops in, and the blocks slide in one after another (from alternate sides in a tall frame, from below in a wide one); a scene with no show has every part there from its first frame Event settings, optional: `seconds` (how long it takes, 0.5 s without it).
 - `count` (targets: block ids; none for all): the numbers of each named block count up from 0 to their value Event settings, optional: `seconds` (how long it takes, 1.2 s without it).
 - `focus` (targets: block ids): a white frame moves to the number being spoken about (or the block's whole row of numbers) and the other numbers dim
 - `highlight` (targets: block ids): the named block gets a BEST tag and the other blocks dim; a block lit before goes back

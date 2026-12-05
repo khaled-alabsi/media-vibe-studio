@@ -42,6 +42,7 @@ import thumbnail_service
 import transcription_service
 import user_store
 import video_style_service
+import voice_library_service
 import voice_server_service
 from studio_errors import StudioAccessError, StudioHostError, StudioLoginError, StudioRequestError
 from services import music_bed_service  # noqa: E402  the voice treatments the Voice tab offers
@@ -50,6 +51,7 @@ from services import model_endpoint_client  # noqa: E402  the voice server the s
 import atexit  # noqa: E402
 import config  # noqa: E402  d2v's settings: the studio points its voices at the server it starts
 from services import studio_project_service  # noqa: E402  d2v's service for a studio project; the path to d2v's services is set by scene_preview_service above
+from services import voice_personality_service  # noqa: E402  the voice personalities the Voice tab's Personality menu offers
 
 DEFAULT_HOST = "0.0.0.0"                                  # every machine on the home network, the owner's phone too
 DEFAULT_PORT = 8790                                       # a port no other program on this Mac listens on (8765 is taken)
@@ -75,6 +77,14 @@ def load_mood_names() -> list[str]:
     playbook = json.loads(PLAYBOOK_FILE.read_text(encoding="utf-8"))
 
     return list(playbook["narration"]["chatterboxMoods"])
+
+
+def list_personalities() -> list[dict]:
+    """Give me the voice personalities the page's Personality menu offers, in the menu's order, each as {id, title, summary,
+    who}: its name, one sentence about it and who the speaker is."""
+
+    return [{"id": personality.id, "title": personality.title, "summary": personality.summary, "who": personality.who}
+            for personality in voice_personality_service.list_personalities()]
 
 
 def list_face_names() -> list[str]:
@@ -316,6 +326,17 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             self._send_json(status=HTTPStatus.OK, body=scene_template_service.use_scene_template(
                 projects_dir=self.projects_dir, project_folder=folder_name, template_folder=str(request.get("template") or ""),
                 scene_id=str(request.get("sceneId") or "")))
+            return
+
+        # 1c. The sounds saved to copy a voice from (kept by the voice server, never in git), and one more saved.
+        if method == "GET" and part_list == ["voices"]:
+            self._send_json(status=HTTPStatus.OK, body={"saved": voice_library_service.list_saved_voices()})
+            return
+        if method == "POST" and part_list == ["voices"]:
+            request = self._read_json()
+            self._send_json(status=HTTPStatus.OK, body=voice_library_service.save_sound(
+                name=str(request.get("name") or ""), file_name=str(request.get("fileName") or ""),
+                data_base64=str(request.get("data") or "")))
             return
 
         if method == "POST" and part_list == ["scene-templates", "save"]:
@@ -657,6 +678,9 @@ def build_catalogue() -> dict:
             "faceTitles": load_face_titles(),
             "music": list_music_tracks(),
             "voiceEffects": music_bed_service.list_voice_effects(),
+            "speechModels": voice_library_service.SPEECH_MODELS,       # the models the voice menu offers beside Kokoro
+            "stockVoices": voice_library_service.list_stock_voices(),  # their voices, by model
+            "personalities": list_personalities(),         # the voice personalities, for the Personality menu
             "soundSets": sound_effect_service.list_sound_sets(),
             "kinds": project_store.KIND_SETTINGS,
             "knownNames": known_names_service.load_known_names()}

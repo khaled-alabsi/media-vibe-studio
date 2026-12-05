@@ -32,6 +32,8 @@ with `__` between the parts, like `PB_PROVIDERS__IMAGE__URL`. This is how a cont
 | `providers.<kind>.url` | The model server of a kind, as shown below | Not set |
 | `narration.engines.en`, `narration.voices.en` | The English engine and voice | `chatterbox`, `bf_emma` |
 | `narration.voices.de` | The German voice | `de_DE-thorsten-medium` |
+| `narration.qwen3Tts.modelDir`, `narration.zonos3.modelDir`, `narration.zonos3.sourceDir` | Where Qwen3-TTS and ZONOS3-Mini keep their files on the model server's computer | Folders under `assets/downloaded/models/` |
+| `narration.savedVoicesDir` | The folder of the sounds uploaded to copy a voice from, on the model server's computer | `voices/` of the program |
 | `narration.speed` | Speaking speed, where 1.0 is the voice's own pace | 1.0 |
 | `render.isReviewOn` | Let a vision model look at each scene's still frames | `true` |
 | `render.allowedTemplates` | The picture templates the workers may choose from | All of them |

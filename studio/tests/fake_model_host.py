@@ -63,14 +63,39 @@ class FakeModelHost:
     def __init__(self) -> None:
         self.request_list: list[dict] = []
         self.speech_refusal = ""                                   # when set, every speech request is refused with this message
+        self.saved_voice_list: list[dict] = []                     # the sounds saved on this host, as `GET /v1/voices` lists them
         host = self
 
         class Handler(BaseHTTPRequestHandler):
             def log_message(self, format: str, *args) -> None:
                 return
 
+            def do_GET(self) -> None:
+                if not self.path.endswith("/voices"):
+                    self.send_response(404)
+                    self.end_headers()
+                    return
+                payload = json.dumps({"object": "list", "data": host.saved_voice_list}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+
             def do_POST(self) -> None:
                 raw = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                if self.path.endswith("/voices"):                  # a multipart sound saved to copy a voice from: answered with its voice
+                    name = re.search(rb'name="name"\r\n\r\n([^\r]*)', raw).group(1).decode("utf-8")
+                    host.request_list.append({"path": self.path, "name": name, "size": len(raw)})
+                    host.saved_voice_list.append({"engine_list": ["chatterbox", "zonos3"], "id": f"clone:{name}",
+                                                  "label": name, "kind": "saved"})
+                    payload = json.dumps({"id": f"clone:{name}"}).encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(payload)))
+                    self.end_headers()
+                    self.wfile.write(payload)
+                    return
                 if self.path.endswith("/audio/transcriptions"):    # a multipart recording: answered with the words the host "heard"
                     host.request_list.append({"path": self.path, "authorization": self.headers.get("Authorization"),
                                               "size": len(raw)})

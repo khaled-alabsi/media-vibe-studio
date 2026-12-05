@@ -114,7 +114,7 @@ same change that builds it, and each one names the test that covers it. The page
 - **What it does:** the top bar holds only the project's name, its kind as plain text, Share and the colour scheme
   menu. Each setting for all scenes sits in the menu of the part it belongs to: the voice's language (English, German,
   Turkish) in the Voice settings, the face for all scenes in the Avatar settings, the look for all scenes (dark,
-  whiteboard, chalkboard, blueprint) in the Scene settings, each beside the same setting for this scene alone.
+  whiteboard, chalkboard, blueprint, neon, candy arcade) in the Scene settings, each beside the same setting for this scene alone.
 - **Involved components:** `web/src/App.jsx` (the top bar, `onProjectChange`), `web/src/SceneDetails.jsx`
   (`WordsSettings`, `AvatarSettings`, `SceneSettings`), `server/studio_server.py` (`build_catalogue`).
 - **Tests:** `tests/test_studio_server.py`, `tests/studio_page.e2e.test.mjs` ("the language, the face and the look
@@ -782,7 +782,8 @@ same change that builds it, and each one names the test that covers it. The page
 
 ## Look per scene
 
-- **What it does:** a scene can take its own look (dark shown as "Night", whiteboard, chalkboard, blueprint) instead of
+- **What it does:** a scene can take its own look (dark shown as "Night", whiteboard, chalkboard, blueprint, neon arcade,
+  candy arcade) instead of
   the project's, chosen from cards that each show the scene in that look; "Same as the project" is the first card and
   "Use this look for all scenes" makes the project's look the scene's for every scene. The project has one accent
   colour (the colour of what matters in the drawing) to change: a colour box and "Back to the look's own accent". It

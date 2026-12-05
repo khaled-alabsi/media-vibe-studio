@@ -87,7 +87,13 @@ The server (`server/`, Python, standard library only, plus d2v's own packages):
   Kokoro speaks every animation (the language's own d2v voice for German and Turkish; a project whose narrator voice
   is an expensive one with a measured pace, such as the owner's copied voice `chatterbox-copy`, is drafted in its Kokoro
   stand-in at the speed that makes it last as long as the final voice, so the draft and the full video are the same length;
-  the paces are in `assets/voices/draft-paces.json`, written by the program after the first full video in a new voice),
+  the paces are in `assets/voices/draft-paces.json`, written by the program after the first full video in a new voice;
+  a project's `personality` (a file of `assets/voice-personalities/`, or `custom`, which a project that never chose also is)
+  decides the moods: with a personality the preview gives each animation without `moodByHand` the mood of its kind of line by
+  rule (`mood_director_service.choose_project_moods_by_rule`, no model call), speaks it with that personality's settings and
+  speed, and ignores mood tags in the words; with `custom` each tag starts a part spoken in its own mood. A tag is never read
+  out, never counted in an animation's seconds (`animation_timing_service.count_words`, `project_model.estimateAnimationSeconds`)
+  and never sent to `make_voice`),
   each animation's start and end are measured from the sound, d2v compiles each scene's timeline at the video's real size with those times
   (`scene_preview_service.compile_scene_timeline`), a Chromium lays the tool's page out at that size and screenshots it
   at half the width and height (device scale factor 0.5) and 15 frames a second, two scenes at a time, and FFmpeg joins
@@ -138,7 +144,11 @@ The page's one `package.json` is the repository's root one. The sources are in `
   circle small, any other tool comes with its example), save it and open it, so the server still makes every project with
   the title card; `ComponentBar.jsx` is the bar over the live view (`bar_tools.js` chooses its tools); `SchemaForm.jsx` builds a
   tool's content form from its JSON schema. Menus, dialogs, tabs, buttons and inputs are Mantine's own (`Modal`, `Menu`,
-  `Tabs`, `NativeSelect`, ...).
+  `Tabs`, `NativeSelect`, ...). The Voice tab's "Language and narrator" section holds the Personality menu (the server's
+  personalities, then "Custom: I write the mood tags", which is also what a project with no `personality` shows;
+  `personality_choices.js`). With a personality chosen each animation's mood menu starts at "Mood: by the personality" and a
+  mood picked by hand sets `moodByHand` on that animation; with Custom, a button per mood (`mood_tags.js`) under the words box
+  puts its tag in at the caret place.
 - The stage's parts: `LiveView.jsx` is the stage (the frame on a dark backdrop, two stacked frames so the old picture stays
   until the new one is drawn, the avatar's drag and size handle, the scene stepper and swipe of a phone, the words strip and
   the transport row) with `Timeline.jsx` under it (`timeline_model.js` lays the scenes end to end from the builds' timing or
@@ -391,7 +401,8 @@ font; the d2v template pages in the frame are not restyled.
 - `POST /api/login` with `{user, password}` sets the session cookie; `POST /api/logout` clears it; `GET /api/me` gives
   `{user, otherUsers}`. These three are the only calls answered without a login; every other one answers 401.
 - `GET /api/templates`: the tools (name, what each is for, data schema, ids, actions, example), the looks, the voice's
-  moods (from `narration.chatterboxMoods` in `playbook.default.json`), the avatar faces (the pictures in
+  moods (from `narration.chatterboxMoods` in `playbook.default.json`), the voice personalities (`personalities`: id,
+  title, one-sentence summary and who it is, from `assets/voice-personalities/`), the avatar faces (the pictures in
   `assets/presenters/`) and the two kinds.
 - `GET /api/projects` (the user's own and those shared with them, each with its `owner`), `POST /api/projects` with
   `{name, kind}`, `GET /api/projects/<folder>`, `PUT /api/projects/<folder>` with the whole project, and
@@ -569,6 +580,14 @@ Before a voice exists, an animation lasts its word count divided by 3.1 words a 
 an animation with no words; the median pace and the mean pause were measured on 7 finished English videos' `03_timing.json`.
 The server and `js/project_model.js` hold the same three numbers, and `tests/test_animation_timing.py` fails when they
 differ.
+
+An animation's actions start with its sentence's first words, never spread over the sentence: an action with no `at` starts
+at 0 of the sentence, the next one 4% of the sentence later, and so on in the order written (`list_animation_events` in
+`src/services/studio_project_service.py`, used by the video's build and by the live view and fast preview alike). An action
+with its own `at` keeps it, and the ones written before it never start after it. A caption has no `at` and names the whole
+sentence. The tools' pages bring the parts one action names in within 0.6 s of each other (`readEventStep` in
+`renderer_web/kit/page_kit.js`), and what the first sentence shows with its first word is on screen from the scene's first
+0.15 s, so the 2 s of silence before a video's first word never shows an empty page.
 
 ## Phone and desktop
 

@@ -13,7 +13,11 @@
 //   - `guideText`: the guide an agent reads before it drives the studio (studio/docs/agent-guide.md).
 import * as model from "./project_model.js";
 import * as experience from "./experience_model.js";
-import {OWN_VOICE, OWN_VOICE_EFFECT, VOICE_SPEEDS, hasVoiceSpeed, joinVoiceSpeed, listNarratorVoices, splitVoiceSpeed} from "./voice_choices.js";
+import {OWN_VOICE, OWN_VOICE_EFFECT, VOICE_SPEEDS, findVoiceModel, hasVoiceSpeed, joinVoiceSpeed, listModelVoices, listNarratorVoices, splitVoiceSpeed} from "./voice_choices.js";
+import {BY_HAND_KEY, BY_PERSONALITY_MOOD, CUSTOM_PERSONALITY, changeAnimationMood} from "./personality_choices.js";
+
+// What get_options says Custom is: the choice with no personality, where the words carry the mood tags.
+const CUSTOM_SUMMARY = "No personality: you write the mood tags, such as [excited], in the animation's words, and the voice speaks each part in that mood.";
 
 export const GUIDE_TOOL_NAME = "get_studio_guide";
 const LANGUAGE_LIST = ["en", "de", "tr"];                       // the languages d2v has voices for (SceneDetails.jsx)
@@ -84,9 +88,11 @@ function findEntry(catalogue, toolName) {
   return entry;
 }
 
-// Give me what one animation holds, in the words the page shows: its number, its words, its mood and its actions.
+// Give me what one animation holds, in the words the page shows: its number, its words, its mood and its actions; `moodByHand` only
+// when its mood was set by hand, so no personality changes it.
 function sayAnimation(animation, index) {
-  return {animation: index + 1, words: animation.words, mood: animation.mood, actions: animation.events || []};
+  return {animation: index + 1, words: animation.words, mood: animation.mood, ...(animation[BY_HAND_KEY] ? {moodByHand: true} : {}),
+          actions: animation.events || []};
 }
 
 function saySceneShort(scene, index) {
@@ -95,9 +101,22 @@ function saySceneShort(scene, index) {
           ...(scene.style ? {look: scene.style} : {})};
 }
 
+// Give me {fieldList, sentence} for the content fields of `scene` that still hold the tool's example, or null when none does.
+function sayExampleLeft(scene, entry, resolution) {
+  const fieldList = experience.listExampleFieldsLeft(scene, entry, resolution);
+  if (fieldList.length === 0) {
+    return null;
+  }
+  const isOne = fieldList.length === 1;
+  const names = isOne ? fieldList[0] : `${fieldList.slice(0, -1).join(", ")} and ${fieldList[fieldList.length - 1]}`;
+  const [verb, pronoun] = isOne ? ["holds", "it"] : ["hold", "them"];
+  return {fieldList, sentence: `${names} still ${verb} the tool's example: set ${pronoun}, or give ${pronoun} as null to take ${pronoun} away.`};
+}
+
 function sayProject(project) {
   return {folder: project.folder, name: project.name, kind: project.kind, owner: project.owner, frame: project.resolution,
-          language: project.language, voice: project.voice || "", voiceEffect: project.voiceEffect || "", face: project.face, look: project.style, estimatedSeconds: Math.round(model.estimateProjectSeconds(project)),
+          language: project.language, voice: project.voice || "", voiceEffect: project.voiceEffect || "",
+          personality: project.personality || CUSTOM_PERSONALITY, face: project.face, look: project.style, estimatedSeconds: Math.round(model.estimateProjectSeconds(project)),
           scenes: project.scenes.map(saySceneShort)};
 }
 
@@ -202,13 +221,21 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
                 example: entry.example};
       }, true),
     defineTool("get_options",
-      "List the choices the studio offers for moods, voice languages, looks and faces.",
+      "List the choices the studio offers for moods, voice personalities, voice languages, looks, faces, sound effects, voice effects and background music.",
       {}, [], () => {
         const {catalogue} = readApp(host);
         return {moods: catalogue.moods, languages: LANGUAGE_LIST, looks: catalogue.styles, faces: catalogue.faces,
+                // a personality gives every line its mood while the video is made, so no mood tag is written in the words;
+                // `custom` is no personality: the words carry the tags
+                personalities: [...(catalogue.personalities || []).map(({id, title, summary}) => ({id, title, summary})),
+                                {id: CUSTOM_PERSONALITY, title: "Custom", summary: CUSTOM_SUMMARY}],
                 voiceSpeeds: VOICE_SPEEDS.map(([speed, label]) => ({value: speed, label})),
                 voices: listNarratorVoices(host.getEditor() ? experience.isFaceInAnyScene(host.getEditor().project) : true),
-                soundEffects: catalogue.soundSets || [], voiceEffects: catalogue.voiceEffects || [],
+                // the voices of the other speech models, each written with its model in front (`zonos3:...`); a sound saved to copy
+                // a voice from is `<model>:clone:<name>`, for the models whose `copiesVoices` is true
+                speechModels: catalogue.speechModels || [],
+                modelVoices: Object.fromEntries((catalogue.speechModels || []).map((model) => [model.engine, listModelVoices(model.engine, catalogue.stockVoices, [])])),
+                soundEffects: catalogue.soundSets || [], voiceEffects: catalogue.voiceEffects || [], music: catalogue.music || [],
                 avatar: {shapes: AVATAR_SHAPE_LIST, corners: AVATAR_CORNER_LIST, sizes: AVATAR_SIZE_LIST}};
       }, true),
     defineTool("get_project", "Give the open project: its settings and every scene with its tool, animations, words and avatar (not the content; use get_scene).",
@@ -311,20 +338,26 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         return "The project is closed.";
       }),
     defineTool("set_project_settings",
-      "Change the project's name, the voice's language, the narrator's voice (English only), the face used in every scene, the look of every scene, or the sound effects laid on what moves. Leave out what stays.",
+      "Change the project's name, the voice's language, the narrator's voice (English only), the voice personality, the face used in every scene, the look of every scene, the sound effects laid on what moves, the voice's sound, or the music under the voice. Leave out what stays.",
       {name: {type: "string", minLength: 1}, language: {type: "string", enum: LANGUAGE_LIST},
+       personality: {type: "string", description: "The voice personality, an id from get_options `personalities`. With one chosen, every line is given its mood while the video is made and a mood tag in the words is not spoken; `custom` is none: the words carry the mood tags, such as [excited]."},
        voice: {type: "string", description: "The narrator's voice, a value from get_options `voices`: pocket-jean is Jean (Pocket TTS), pocket-copy is the owner's own voice (female-me), chatterbox-copy the owner's own voice copied by Chatterbox. An empty text gives back the face's own voice, or the usual narrator."},
        voice_speed: {type: "number", exclusiveMinimum: 0, description: "How fast a Pocket TTS voice or chatterbox-copy speaks, the pitch kept: 1 is normal, 1.15 a bit faster, 1.25 faster (the default of pocket-copy and chatterbox-copy)."},
        face: {type: "string", description: "A face from get_options."}, look: {type: "string", description: "A look from get_options."},
        sound_effects: {type: "string", description: "A set of sound effects from get_options, such as arcade."},
-       voice_effect: {type: "string", description: "The sound of the voice in every scene, an effect id from get_options `voiceEffects` (such as megaphone), or an empty text for the natural voice."}},
-      [], ({name, language, voice, voice_speed, face, look, sound_effects, voice_effect}) => {
+       voice_effect: {type: "string", description: "The sound of the voice in every scene, an effect id from get_options `voiceEffects` (such as megaphone), or an empty text for the natural voice."},
+       music: {type: "string", description: "The music under the voice in every scene, a track id from get_options `music`, or an empty text for no music."}},
+      [], ({name, language, personality, voice, voice_speed, face, look, sound_effects, voice_effect, music}) => {
         const {app, editor} = readEditor(host);
         if (language !== undefined && !LANGUAGE_LIST.includes(language)) {
           throw new Error(`The language is one of: ${LANGUAGE_LIST.join(", ")}.`);
         }
+        const personalityIdList = [...(app.catalogue.personalities || []).map((one) => one.id), CUSTOM_PERSONALITY];
+        if (personality !== undefined && !personalityIdList.includes(personality)) {
+          throw new Error(`The personality is one of: ${personalityIdList.join(", ")}.`);
+        }
         const voiceList = listNarratorVoices(true).map((choice) => choice.value);
-        if (voice !== undefined && !voiceList.includes(voice)) {
+        if (voice !== undefined && !voiceList.includes(voice) && !findVoiceModel(voice, app.catalogue.speechModels)) {
           throw new Error(`The voice is one of: ${voiceList.filter(Boolean).join(", ")}, or an empty text.`);
         }
         // the speed lives inside the voice (`pocket-copy@1.3`); a voice given without a speed starts at its own default
@@ -347,15 +380,19 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         if (voice_effect !== undefined && voice_effect !== "" && !voiceEffectIdList.includes(voice_effect)) {
           throw new Error(`The voice effect is one of: ${voiceEffectIdList.join(", ")}, or an empty text.`);
         }
+        const musicIdList = (app.catalogue.music || []).map((track) => track.id);
+        if (music !== undefined && music !== "" && !musicIdList.includes(music)) {
+          throw new Error(`The music is one of: ${musicIdList.join(", ")}, or an empty text.`);
+        }
         const next = {...editor.project, ...(name !== undefined ? {name: String(name)} : {}), ...(language !== undefined ? {language} : {}),
-                      ...(nextVoice !== undefined ? {voice: nextVoice} : {}),
+                      ...(personality !== undefined ? {personality} : {}), ...(nextVoice !== undefined ? {voice: nextVoice} : {}),
                       ...(voice === OWN_VOICE ? {voiceEffect: OWN_VOICE_EFFECT} : {}), ...(face !== undefined ? {face} : {}), ...(look !== undefined ? {style: look} : {}),
                       ...(sound_effects !== undefined ? {soundSet: sound_effects} : {}),
-                      ...(voice_effect !== undefined ? {voiceEffect: voice_effect} : {})};
+                      ...(voice_effect !== undefined ? {voiceEffect: voice_effect} : {}), ...(music !== undefined ? {music} : {})};
         editor.change("Project settings changed", next, editor.selectedIndex);
         // the settings alone: the whole project, scenes and words, is get_project's answer, and a one-word change needs none of it
         const saved = readEditor(host).editor.project;
-        return {name: saved.name, language: saved.language, voice: saved.voice || "", voiceSpeed: splitVoiceSpeed(saved.voice).speed, voiceEffect: saved.voiceEffect || "", face: saved.face, look: saved.style, soundEffects: saved.soundSet || ""};
+        return {name: saved.name, language: saved.language, personality: saved.personality || CUSTOM_PERSONALITY, voice: saved.voice || "", voiceSpeed: splitVoiceSpeed(saved.voice).speed, voiceEffect: saved.voiceEffect || "", face: saved.face, look: saved.style, soundEffects: saved.soundSet || "", music: saved.music || ""};
       }),
   ];
 
@@ -372,7 +409,10 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         const named = title === undefined ? added.project
           : model.replaceScene(added.project, added.index, experience.renameScene(added.project.scenes[added.index], String(title)));
         editor.change("Scene added", named, added.index);
-        return saySceneShort(readEditor(host).editor.project.scenes[added.index], added.index);
+        const saved = readEditor(host).editor.project.scenes[added.index];
+        const exampleLeft = sayExampleLeft(saved, entry, editor.project.resolution);
+        return exampleLeft ? {...saySceneShort(saved, added.index), example_left: exampleLeft.fieldList, note: exampleLeft.sentence}
+                           : saySceneShort(saved, added.index);
       }),
     defineTool("delete_scene", "Delete a scene. The last scene cannot be deleted. The person can undo it.",
       {scene: sceneNumber}, ["scene"], ({scene}) => {
@@ -436,7 +476,10 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         const entry = findEntry(app.catalogue, chosen.template);
         const merged = Object.fromEntries(Object.entries({...chosen.data, ...content}).filter(([, value]) => value !== null));
         changeScene(editor, index, model.changeSceneContent(entry, chosen, merged), "Content changed");
-        return {...saySceneShort(readEditor(host).editor.project.scenes[index], index), note: "Run check_scene to see what d2v refuses."};
+        const saved = readEditor(host).editor.project.scenes[index];
+        const exampleLeft = sayExampleLeft(saved, entry, editor.project.resolution);
+        return {...saySceneShort(saved, index), ...(exampleLeft ? {example_left: exampleLeft.fieldList} : {}),
+                note: `${exampleLeft ? `${exampleLeft.sentence} ` : ""}Run check_scene to see what d2v refuses.`};
       }),
     defineTool("set_scene_title",
       "Name a scene. The video prints the title in its top-left corner; a scene still named by the studio prints none. "
@@ -527,19 +570,21 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
   const animationTools = [
     defineTool("set_animation",
       "Set what one animation holds: the sentence the voice says, its mood, and the actions that play while it speaks (the picture changes when the next animation starts). Leave out what stays. `actions` replaces the animation's actions with the list you give; the action names and targets come from get_tool. " + GUIDE_WORDS,
-      {scene: sceneNumber, animation: animationNumber, words: {type: "string"}, mood: {type: "string", description: "A mood from get_options."},
+      {scene: sceneNumber, animation: animationNumber, words: {type: "string"},
+       mood: {type: "string", description: "A mood from get_options. It is set by hand: the project's personality never changes it. An empty text gives the animation's mood back to the personality."},
        actions: {type: "array", items: {type: "object", properties: {action: {type: "string"}, targets: {type: "array"}}, required: ["action"]}}},
       ["scene", "animation"], ({scene, animation, words, mood, actions}) => {
         const {app, editor} = readEditor(host);
         const index = readSceneIndex(editor.project, scene);
         const chosen = editor.project.scenes[index];
         const animationIndex = readAnimationIndex(chosen, animation);
-        if (mood !== undefined && !app.catalogue.moods.includes(mood)) {
-          throw new Error(`The mood is one of: ${app.catalogue.moods.join(", ")}.`);
+        if (mood !== undefined && mood !== "" && !app.catalogue.moods.includes(mood)) {
+          throw new Error(`The mood is one of: ${app.catalogue.moods.join(", ")}, or an empty text to give it back to the personality.`);
         }
         const old = chosen.animations[animationIndex];
         const events = actions === undefined ? old.events : buildEvents(findEntry(app.catalogue, chosen.template), chosen, actions);
-        const next = {...old, ...(words !== undefined ? {words: String(words)} : {}), ...(mood !== undefined ? {mood} : {}), events};
+        const written = {...old, ...(words !== undefined ? {words: String(words)} : {}), events};
+        const next = mood === undefined ? written : changeAnimationMood(written, mood === "" ? BY_PERSONALITY_MOOD : mood);
         changeScene(editor, index, model.replaceAnimation(chosen, animationIndex, next), "Animation changed");
         return sayAnimation(readEditor(host).editor.project.scenes[index].animations[animationIndex], animationIndex);
       }),
@@ -556,8 +601,9 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         const events = actions === undefined ? undefined : buildEvents(findEntry(app.catalogue, chosen.template), chosen, actions);
         const grown = model.addAnimation(chosen);
         const last = grown.animations.length - 1;
-        const filled = model.replaceAnimation(grown, last, {...grown.animations[last], ...(words !== undefined ? {words: String(words)} : {}),
-                                                       ...(mood !== undefined ? {mood} : {}), ...(events !== undefined ? {events} : {})});
+        const written = {...grown.animations[last], ...(words !== undefined ? {words: String(words)} : {}),
+                         ...(events !== undefined ? {events} : {})};
+        const filled = model.replaceAnimation(grown, last, mood === undefined ? written : changeAnimationMood(written, mood));
         changeScene(editor, index, filled, "Animation added");
         return sayAnimation(filled.animations[last], last);
       }),

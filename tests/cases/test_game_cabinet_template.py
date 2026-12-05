@@ -4,6 +4,7 @@ a render of the cabinet, wide and tall, keeps everything inside the frame with w
 
 import json
 import re
+import subprocess
 import tempfile
 from functools import lru_cache
 from pathlib import Path
@@ -276,3 +277,78 @@ def test_a_wide_render_keeps_everything_inside_the_frame_and_passes_the_layout_c
 
 def test_a_tall_render_keeps_everything_inside_the_frame_and_passes_the_layout_check():
     _check_the_render(format_name="tall")
+
+
+WIDE_SCREEN_MIN_SHARE = 0.45          # the cabinet's screen is at least this share of a wide frame's width
+TALL_SCREEN_MIN_SHARE = 0.60          # ... and of a tall frame's width (a tall frame holds the phone and the chips under the cabinet)
+TALL_PHONE_SCREEN_MIN_PX = 170        # the phone's screen in a tall frame is at least this wide, more when the frame has room left
+WIDE_CHIP_LABEL_MIN_PX = 28           # a chip's label in a wide frame
+SIZE_SCRIPT = """
+const rect = (selector) => { const box = document.querySelector(selector).getBoundingClientRect(); return {left: box.left, top: box.top, right: box.right, bottom: box.bottom, width: box.width, height: box.height}; };
+return {screen: rect(".gc-screen"), phone: rect(".gc-phone-screen"), cabinet: rect(".gc-cab"), width: innerWidth, height: innerHeight,
+        chipLabel: parseFloat(getComputedStyle(document.querySelector(".gc-chip-label")).fontSize),
+        chips: [...document.querySelectorAll(".gc-chip")].map((chip) => { const box = chip.getBoundingClientRect(); return {left: box.left, top: box.top, right: box.right, bottom: box.bottom}; })};
+"""
+
+
+@lru_cache(maxsize=1)
+def _make_phone_film() -> str:
+    """Give me the path of a 390 x 844 film, the shape of a phone recording."""
+
+    film_path = Path(tempfile.mkdtemp()) / "phone.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=390x844:rate=15:duration=2", "-pix_fmt", "yuv420p",
+                    str(film_path)], check=True, timeout=120)
+
+    return str(film_path)
+
+
+def _read_sizes(format_name: str) -> dict | None:
+    case = page_probe.make_case("game_cabinet", _make_data(), [_event(1, "show", ["cabinet", "phone"]), _event(2, "show", ["build", "rounds", "tests"])],
+                                SIZE_SCRIPT, time=8.7, resolution=FRAME_SIZE[format_name])
+    case["timeline"]["data"]["phone"]["src"] = _make_phone_film()
+
+    return page_probe.probe([case])[0]
+
+
+def test_the_cabinet_and_the_phone_fill_the_frame_in_a_wide_and_a_tall_video_defect():
+    # Defect: the cabinet's screen was about 715 px (37% of a wide frame) and the sides of the frame stood empty, because the cabinet's
+    # sign, bezel and control panel took 330 px of its height and the phone beside it was clamped to its own height. Fix: a slimmer
+    # cabinet frame, a wider chip column kept narrow, the screen as large as the free area allows, a larger phone in a tall frame.
+    wide, tall = _read_sizes("wide"), _read_sizes("tall")
+    if not (wide and tall):
+        return
+    harness.check(f"wide: the cabinet's screen is at least {WIDE_SCREEN_MIN_SHARE:.0%} of the frame's width", wide["screen"]["width"] >= WIDE_SCREEN_MIN_SHARE * wide["width"],
+                  f"{wide['screen']['width']:.0f} px of {wide['width']}")
+    harness.check(f"tall: the cabinet's screen is at least {TALL_SCREEN_MIN_SHARE:.0%} of the frame's width", tall["screen"]["width"] >= TALL_SCREEN_MIN_SHARE * tall["width"],
+                  f"{tall['screen']['width']:.0f} px of {tall['width']}")
+    harness.check(f"tall: the phone's screen is at least {TALL_PHONE_SCREEN_MIN_PX} px wide", tall["phone"]["width"] >= TALL_PHONE_SCREEN_MIN_PX,
+                  f"{tall['phone']['width']:.0f} px")
+    harness.check(f"wide: a chip's label is at least {WIDE_CHIP_LABEL_MIN_PX} px", wide["chipLabel"] >= WIDE_CHIP_LABEL_MIN_PX, str(wide["chipLabel"]))
+    for name, found in (("wide", wide), ("tall", tall)):
+        every = [found["cabinet"], found["phone"]] + found["chips"]
+        harness.check(f"{name}: the larger cabinet, the phone and the chips stay inside the frame", all(_is_inside(box, found["width"], found["height"]) for box in every),
+                      str(every))
+
+
+VALUE_SCRIPT = """
+const pairs = [...document.querySelectorAll(".gc-chip")].map((chip) => {
+  const box = chip.getBoundingClientRect();
+  const value = chip.querySelector(".gc-chip-value").getBoundingClientRect();
+  return {chipRight: box.right - 5, valueRight: value.right, valueLeft: value.left, chipLeft: box.left + 5};
+});
+return {pairs};
+"""
+LONG_CHIP_VALUE = "ON LETTUCE"                # a real value that ran out of its chip in a wide video
+
+
+def test_a_long_chip_value_stays_inside_its_chip_in_a_wide_video_defect():
+    # Defect: a wide video gives every chip a fixed 300 px and its value never wraps, so "ON LETTUCE" in pixel letters ran past the
+    # chip's right border onto the cabinet. Fix: the value shrinks until it fits inside the chip's border.
+    data = _make_data()
+    data["chips"][0]["value"] = LONG_CHIP_VALUE
+    case = page_probe.make_case("game_cabinet", data, [_event(1, "show")], VALUE_SCRIPT, time=4.0, resolution=FRAME_SIZE["wide"])
+    found = page_probe.probe([case])[0]
+    if not found:
+        return
+    first = found["pairs"][0]
+    harness.check(f"wide: the value {LONG_CHIP_VALUE!r} ends inside its chip's border", first["valueRight"] <= first["chipRight"] + EDGE_PX, str(first))

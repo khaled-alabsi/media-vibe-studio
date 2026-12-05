@@ -25,16 +25,23 @@
   .sb-star { position: absolute; right: 56px; top: 34px; padding: 8px 26px; background: #fff; font-size: 52px; font-weight: 800;
              letter-spacing: 2px; opacity: 0; }
   /* four blocks one above the other: smaller numbers and units, so a unit that wraps to two lines still fits its block */
-  #stage.is-tight .sb-block { padding: 18px 56px; gap: 14px; }
+  /* the gap between a label and its numbers is never under 24 px: the white frame round a number reaches 20 px above it */
+  #stage.is-tight .sb-block { padding: 18px 56px; gap: 28px; }
   #stage.is-tight .sb-value { font-size: calc(150px * var(--text-scale, 1)); }
   #stage.is-tight .sb-unit { font-size: calc(42px * var(--text-scale, 1)); margin-top: 4px; }
   #stage.is-tight .sb-number.is-small .sb-value { font-size: calc(72px * var(--text-scale, 1)); }
   /* four blocks inside the part the player leaves free are about 265 px high: smaller words, never under 34 px */
-  #stage.is-cramped .sb-block { padding-top: 14px; padding-bottom: 14px; gap: 8px; }
+  #stage.is-cramped .sb-block { padding-top: 14px; padding-bottom: 14px; gap: 24px; }
   #stage.is-cramped .sb-label { font-size: calc(46px * var(--text-scale, 1)); }
   #stage.is-cramped .sb-value { font-size: calc(104px * var(--text-scale, 1)); line-height: 1.05; }
-  #stage.is-cramped .sb-unit { font-size: calc(36px * var(--text-scale, 1)); margin-top: 0; }
+  #stage.is-cramped .sb-unit { font-size: calc(36px * var(--text-scale, 1)); margin-top: 8px; }   /* the scene check measures a line taller than its line box */
   #stage.is-cramped .sb-number.is-small .sb-value { font-size: calc(58px * var(--text-scale, 1)); }
+  /* five blocks one above the other leave about 225 px each: the smallest words a phone reads (34 px and up) */
+  #stage.is-packed .sb-block { padding-top: 8px; padding-bottom: 8px; gap: 24px; }
+  #stage.is-packed .sb-label { font-size: calc(40px * var(--text-scale, 1)); }
+  #stage.is-packed .sb-value { font-size: calc(80px * var(--text-scale, 1)); line-height: 1.05; }
+  #stage.is-packed .sb-unit { font-size: calc(34px * var(--text-scale, 1)); line-height: 1.05; margin-top: 8px; }
+  #stage.is-packed .sb-number.is-small .sb-value { font-size: calc(52px * var(--text-scale, 1)); }
   /* a tall frame is shown under a Shorts player that covers its top 240 px, its bottom 420 px and 120 px of each side: the
      colours still run edge to edge, the heading and the numbers stay in the part the player leaves free */
   #stage.is-tall .sb-heading { padding-left: 120px; padding-right: 120px; box-sizing: border-box; }
@@ -42,6 +49,8 @@
   #stage.is-tall .sb-star { right: 120px; }
   #stage:not(.is-tall) .sb-heading { padding: 0 80px; }
   #stage:not(.is-tall) .sb-block { padding: 28px 70px; }
+  /* five columns are 384 px wide: narrower sides, still wider than the frame round a number reaches */
+  #stage.has-five:not(.is-tall) .sb-block { padding: 28px 40px; }
 </style>
 </head>
 <body>
@@ -59,7 +68,8 @@
   const SAFE_TOP_PX = 240;                // config.py shorts_safe_top_px and shorts_safe_bottom_px
   const SAFE_BOTTOM_PX = 420;
   const SHADES = [0, 0.14, 0.28, 0.4];
-  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+  const TITLE_GAP_PX = 24;                // the clear space between the scene's title and the first block
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
     const css = getComputedStyle(document.documentElement);
     kit.applyTextScale(data.text_size ?? "normal");
@@ -78,13 +88,25 @@
       parent.appendChild(element);
       return element;
     };
-    const headingHeight = data.heading ? (isTall ? 200 : 130) : 0;
+    // The scene's title is the one the page kit draws at the top; the blocks start under it, so it stays readable and is written once.
+    // A heading the data gives is written in a band of its own instead, and then the kit's title is not drawn.
     const safeTop = isTall ? SAFE_TOP_PX : 0;                  // the player's top bar covers it: nothing is written there
     const safeBottom = isTall ? SAFE_BOTTOM_PX : 0;            // the player's channel and title cover it
+    const title = stage.querySelector(".d2v-header");
+    await document.fonts.ready;                                // the title's own weight loads when its words are first drawn
+    const hasHeading = Boolean(data.heading);
+    if (hasHeading && title) {
+      title.style.display = "none";
+    }
+    const titleBottom = title && !hasHeading && title.offsetHeight > 0 ? title.offsetTop + title.offsetHeight : 0;
+    const headingHeight = hasHeading ? (isTall ? 200 : 130)
+      : (titleBottom > 0 ? Math.max(130, Math.ceil(titleBottom + TITLE_GAP_PX) - safeTop) : 0);
     stage.style.setProperty("--sb-heading-h", `${headingHeight + safeTop}px`);
-    const heading = data.heading ? make(stage, "div", "sb-heading", data.heading) : null;
+    const heading = hasHeading ? make(stage, "div", "sb-heading", data.heading) : null;
     if (heading) {
       heading.style.paddingTop = `${safeTop}px`;
+      heading.style.whiteSpace = "nowrap";
+      heading.style.zIndex = "6";
       kit.registerText("heading", heading);
     }
     const colour = kit.resolveColour(data.colour, css.getPropertyValue("--accent").trim() || FALLBACK_COLOUR);
@@ -93,18 +115,21 @@
     const size = room / count;
     stage.classList.toggle("is-tight", isTall && size < 480);
     stage.classList.toggle("is-cramped", isTall && size < 330);
+    stage.classList.toggle("is-packed", isTall && size < 250);
+    stage.classList.toggle("has-five", count >= 5);
     const format = (value, decimals) => Number(value).toLocaleString("en-US", {minimumFractionDigits: decimals, maximumFractionDigits: decimals});
     const blocks = data.blocks.map((block, index) => {
       const element = make(stage, "div", "sb-block");
       element.style.background = block.colour ? kit.resolveColour(block.colour, colour) : colour;
       if (isTall) {
         // the first block without a heading and the last block reach the screen's edge: their colour runs under the player's bars
-        const isFirstEdge = index === 0 && !data.heading;
+        const isFirstEdge = index === 0 && headingHeight === 0;
         const isLastEdge = index === count - 1;
         element.style.top = `${safeTop + headingHeight + index * size - (isFirstEdge ? safeTop : 0)}px`;
         element.style.height = `${size + (isFirstEdge ? safeTop : 0) + (isLastEdge ? safeBottom : 0)}px`;
-        element.style.paddingTop = isFirstEdge ? `${safeTop + 34}px` : "";
-        element.style.paddingBottom = isLastEdge ? `${safeBottom + 34}px` : "";
+        const edgeRoom = stage.classList.contains("is-packed") ? 8 : 34;   // a packed block keeps only its small padding
+        element.style.paddingTop = isFirstEdge ? `${safeTop + edgeRoom}px` : "";
+        element.style.paddingBottom = isLastEdge ? `${safeBottom + edgeRoom}px` : "";
       } else {
         element.style.top = `${headingHeight}px`;
         element.style.height = `${frameH - headingHeight}px`;
@@ -134,6 +159,25 @@
       return {block, element, numbers, star};
     });
 
+    // the words are measured in their own font: the bold face loads only when a word first uses it, so wait for it here
+    void stage.offsetWidth;
+    await document.fonts.ready;
+    if (heading) {
+      // one line that fits between the band's sides: the type shrinks, it never runs off the screen
+      let bandSize = parseFloat(getComputedStyle(heading).fontSize);
+      const bandStyle = getComputedStyle(heading);
+      const bandRoom = heading.clientWidth - parseFloat(bandStyle.paddingLeft) - parseFloat(bandStyle.paddingRight);
+      const measureBandText = () => {
+        const range = document.createRange();
+        range.selectNodeContents(heading);
+        return range.getBoundingClientRect().width;
+      };
+      while (measureBandText() > bandRoom && bandSize > 34) {
+        bandSize -= 2;
+        heading.style.fontSize = `${bandSize}px`;
+      }
+    }
+
     // every number of a block takes the largest size at which its final text fits its column (a count that grows to
     // 1,286 must not run into the next number); measured with the final text, then the starting text goes back
     for (const place of blocks) {
@@ -152,6 +196,10 @@
     }
 
     const frame = make(stage, "div", "sb-focus");
+    // the frame stands this far outside the words it marks, its 8 px border included, so the words never touch it
+    const FRAME_SIDE_PX = 26;
+    const FRAME_TOP_PX = 22;
+    const FRAME_BOTTOM_PX = 26;
     const frameBox = (element) => {
       // the place of a part in the stage, by its offsets, so the slide-in of a block does not move the frame
       let left = 0;
@@ -160,8 +208,25 @@
         left += walker.offsetLeft;
         top += walker.offsetTop;
       }
-      return {left: left - 14, top: top - 10, width: element.offsetWidth + 28, height: element.offsetHeight + 20};
+      return {left: left - FRAME_SIDE_PX, top: top - FRAME_TOP_PX, width: element.offsetWidth + 2 * FRAME_SIDE_PX,
+              height: element.offsetHeight + FRAME_TOP_PX + FRAME_BOTTOM_PX};
     };
+    // the element a focus event marks, or null: one number of the named block, or the block's whole row of numbers
+    const findFocusTarget = (event) => {
+      const wanted = event.targets && event.targets.length ? event.targets : [];
+      const index = event.number ? Number(event.number) - 1 : null;
+      let target = null;
+      for (const place of blocks) {
+        if (!wanted.includes(place.block.id)) {
+          continue;
+        }
+        target = index === null ? place.numbers[0].value.parentElement.parentElement : (place.numbers[index] ? place.numbers[index].value.parentElement : target);
+      }
+      return target;
+    };
+    // the frame is drawn at the first number marked and fades in there: before that it is not visible, and it never slides in
+    const firstFrameAt = Math.min(...timeline.events.filter((event) => event.action === "focus" && findFocusTarget(event))
+                                        .map((event) => kit.findEventStart(timeline, event)));
     for (const event of timeline.events) {
       const at = event.action === "show" ? 0 : kit.findEventStart(timeline, event);
       if (event.action === "show") {
@@ -170,7 +235,8 @@
           masterTimeline.fromTo(heading, {yPercent: -100}, {yPercent: 0, duration: 0.35, ease: "power3.out"}, at);
         }
         blocks.forEach((place, index) => {
-          const from = index % 2 === 0 ? -1 : 1;
+          // tall blocks slide in from the sides, one from each in turn; wide blocks all rise from below, so none passes over the title
+          const from = isTall && index % 2 === 0 ? -1 : 1;
           masterTimeline.fromTo(place.element, isTall ? {xPercent: from * 100, opacity: 0} : {yPercent: from * 100, opacity: 0},
                                 isTall ? {xPercent: 0, opacity: 1, duration: seconds, ease: "power3.out"} : {yPercent: 0, opacity: 1, duration: seconds, ease: "power3.out"},
                                 at + 0.12 * index);
@@ -190,23 +256,22 @@
       } else if (event.action === "focus") {
         const wanted = event.targets && event.targets.length ? event.targets : [];
         const index = event.number ? Number(event.number) - 1 : null;
-        let target = null;
         for (const place of blocks) {
           const isWanted = wanted.includes(place.block.id);
           place.numbers.forEach((entry, numberIndex) => {
             const isFocused = isWanted && (index === null || index === numberIndex);
             masterTimeline.to(entry.value.parentElement, {opacity: isFocused ? 1 : 0.5, duration: 0.3}, at);
-            if (isFocused && index !== null) {
-              target = entry.value.parentElement;
-            }
           });
-          if (isWanted && index === null) {
-            target = place.numbers[0].value.parentElement.parentElement;
-          }
         }
+        const target = findFocusTarget(event);
         if (target) {
           const box = frameBox(target);
-          masterTimeline.to(frame, {left: box.left, top: box.top, width: box.width, height: box.height, opacity: 1, duration: 0.35, ease: "power2.out"}, at);
+          const place = {left: box.left, top: box.top, width: box.width, height: box.height};
+          if (at === firstFrameAt) {
+            masterTimeline.fromTo(frame, {...place, opacity: 0}, {...place, opacity: 1, duration: 0.3, ease: "power2.out"}, at);
+          } else {
+            masterTimeline.to(frame, {...place, opacity: 1, duration: 0.35, ease: "power2.out"}, at);
+          }
         }
       } else if (event.action === "highlight") {
         for (const place of blocks) {

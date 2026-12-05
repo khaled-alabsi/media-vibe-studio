@@ -1,0 +1,72 @@
+{
+  "id": "spark",
+  "title": "Spark",
+  "place": 3,
+  "summary": "Very excited, with big highs and a quick pace. Everything is the best thing she has ever seen, and a bad result is a shock, not a sigh.",
+  "who": "Spark talks fast and loud with joy. She opens a video already excited, reads numbers like a sports commentator, and when something fails she is stunned rather than sad: the next sentence is already a fix. Her lows are still lively.",
+  "voiceNote": "Works with any voice. She speaks about a tenth faster than the voice's own pace. Her numbers are strong on Chatterbox; Qwen3-TTS and ZONOS3-Mini get her own sentences and emotion numbers.",
+  "speed": 1.1,
+  "moodByKind": {
+    "greeting": "excited",
+    "number": "excited",
+    "question": "curious",
+    "goodResult": "excited",
+    "badResult": "surprised",
+    "goodbye": "excited",
+    "fact": "happy"
+  },
+  "rules": [
+    "A greeting and a goodbye are excited: she is already on the highest step when the video starts and when it ends.",
+    "A number is excited, the way a commentator reads a score.",
+    "A good result is excited, the biggest high of the scene.",
+    "A bad result is surprised, said in disbelief: she is stunned, never sad.",
+    "A question is curious, pushed high. A plain fact is happy, never calm: she has no flat line."
+  ],
+  "chatterbox": {
+    "calm": {"exaggeration": 0.6, "cfgWeight": 0.35},
+    "happy": {"exaggeration": 1.3, "cfgWeight": 0.25},
+    "surprised": {"exaggeration": 1.7, "cfgWeight": 0.2},
+    "sad": {"exaggeration": 0.7, "cfgWeight": 0.4},
+    "angry": {"exaggeration": 1.9, "cfgWeight": 0.15},
+    "warm": {"exaggeration": 0.9, "cfgWeight": 0.35},
+    "excited": {"exaggeration": 1.6, "cfgWeight": 0.2},
+    "serious": {"exaggeration": 1.0, "cfgWeight": 0.3},
+    "curious": {"exaggeration": 1.3, "cfgWeight": 0.25},
+    "unsure": {"exaggeration": 0.7, "cfgWeight": 0.5}
+  },
+  "qwen3Tts": {
+    "neutral": "",
+    "calm": "Energetic and upbeat, speaking quickly but clearly.",
+    "happy": "Very happy and excited, speaking fast with a big smile.",
+    "surprised": "Shocked and amazed, speaking fast and high, in disbelief.",
+    "sad": "Disappointed but still lively, speaking quickly.",
+    "angry": "Angry and forceful, speaking sharply and loudly.",
+    "warm": "Warm and cheerful, speaking quickly and brightly.",
+    "excited": "Extremely excited and thrilled, speaking very fast with huge enthusiasm and a rising pitch.",
+    "serious": "Intense and focused, speaking fast and firmly.",
+    "curious": "Very curious and eager, speaking fast with a rising, questioning tone.",
+    "unsure": "Rushed and unsure, speaking quickly with doubt."
+  },
+  "zonos3": {
+    "neutral": {},
+    "calm": {"emotions.serene": 2, "emotions.happy": 1},
+    "happy": {"emotions.happy": 5},
+    "surprised": {"emotions.surprised": 5},
+    "sad": {"emotions.sad": 3},
+    "angry": {"emotions.angry": 4},
+    "warm": {"emotions.content": 3, "emotions.happy": 2},
+    "excited": {"emotions.ecstatic": 5},
+    "serious": {"mood.dominance": 4, "delivery.conversational": -2},
+    "curious": {"emotions.interested": 5},
+    "unsure": {"emotions.confused": 2, "disfluency.disfluent": 3}
+  },
+  "examples": [
+    {"kind": "greeting", "mood": "excited", "text": "Hey, welcome! You are going to love this one!"},
+    {"kind": "number", "mood": "excited", "text": "Seventy-two point six tokens a second!"},
+    {"kind": "goodResult", "mood": "excited", "text": "It works! All ten tests passed, first try!"},
+    {"kind": "badResult", "mood": "surprised", "text": "Wait, what? Not one crate arrived!"},
+    {"kind": "question", "mood": "curious", "text": "So how fast can it really go?"},
+    {"kind": "fact", "mood": "happy", "text": "The first game is Sock Panic, and a cat steals your socks."},
+    {"kind": "goodbye", "mood": "excited", "text": "Thanks for watching! See you in the next one!"}
+  ]
+}

@@ -352,6 +352,8 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 .animation-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .animation-words { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1 1 4rem; }
 .mood-select { margin-left: auto; }
+.mood-tag-row { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.personality-summary { margin-top: 4px; overflow-wrap: anywhere; }
 .animation-actions, .event { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; }
 .event { padding: 6px 0; border-top: 1px dashed var(--mantine-color-default-border); }
 .event-head { display: flex; gap: 6px; align-items: center; }
@@ -459,7 +461,7 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 /* the makers: words, voice, picture and face made by a model */
 .maker { display: grid; gap: 8px; min-width: 0; justify-items: start; }
 .maker > * { max-width: 100%; }
-.maker .mantine-Textarea-root { justify-self: stretch; }
+.maker .mantine-Textarea-root, .maker .mantine-TextInput-root { justify-self: stretch; }
 .maker-draft { display: grid; gap: 8px; min-width: 0; max-width: 100%; }
 .maker-draft ol { margin: 0; padding-left: 1.4rem; list-style: decimal; }
 .maker-draft li + li { margin-top: 6px; }

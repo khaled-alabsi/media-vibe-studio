@@ -62,7 +62,8 @@ def write_run_input(output_root: Path,
                  "language": language, "outputKind": request.output_kind, "hasCaptions": request.has_captions,
                  "outputFile": str(output_file), "request": request.owner_request,
                  "videoFormat": request.video_format, "presenter": request.presenter,
-                 "isPresenterGiven": request.is_presenter_given, "presenterStage": request.presenter_stage}
+                 "isPresenterGiven": request.is_presenter_given, "presenterStage": request.presenter_stage,
+                 "personality": request.personality}
     json_store_utils.write_json(output_root / output_contract.INPUT_FILE, run_input)
 
     return run_input
@@ -101,6 +102,8 @@ def read_run_input(output_root: Path) -> dict:
     run_input.setdefault("studioAvatars", {})
     # a folder not made from a studio project is planned by workers, and every check of their plan applies to it
     run_input.setdefault("isStudioProject", False)
+    # a folder started before voice personalities spoke every mood with the default table
+    run_input.setdefault("personality", "")
 
     return run_input
 
@@ -172,14 +175,17 @@ def write_studio_build(output_root: Path,
                        avatar_look_dict: dict[str, dict],
                        profile_name: str,
                        voice: str,
-                       is_presenter_required: bool = False) -> dict:
+                       is_presenter_required: bool = False,
+                       personality: str = "") -> dict:
     """Give a run folder made by `build` from a studio project what that project chose and no worker could: each
     scene's avatar look by the scene's id, that the folder has no worker (so no final critic judges its cuts), the
     settings profile it runs with, the narrator's Kokoro voice the project chose ("" for the face's or the language's),
-    and whether a face that cannot be made stops the video; give me its input with them."""
+    the voice personality whose settings speak every mood ("" for the default table), and whether a face that cannot be
+    made stops the video; give me its input with them."""
 
     run_input = read_run_input(output_root)
     run_input["studioVoice"] = voice
+    run_input["personality"] = personality
     run_input["isPresenterRequired"] = is_presenter_required
     run_input["isWorkerFree"] = True
     run_input["studioAvatars"] = avatar_look_dict

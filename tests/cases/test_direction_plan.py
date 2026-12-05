@@ -244,6 +244,24 @@ def test_cast_members_a_director_lists_in_a_scene_that_draws_none_are_cleared_by
                       for shot in scene["shots"]))
 
 
+def test_the_screen_filter_the_director_chose_for_the_whole_video_is_written_into_the_plan_defect():
+    # Defect: the director answered `screen_filter: "old_screen"` for the whole video, and the plan the program wrote
+    # held no filter, so no scene was drawn on the old tube television (only a scene's own choice survived). Fix: a
+    # non-empty `screen_filter` of the answer is written into the plan beside the look and the music.
+    chosen, unchosen = _plan(), _plan()
+    chosen["screen_filter"] = "old_screen"
+    unchosen["screen_filter"] = ""
+    for name, plan in (("chosen", chosen), ("unchosen", unchosen)):
+        ctx = _load_run_context()
+        chain_dispatch_service.RECORD_WRITERS["direct"](attempt_request_builder.build_standalone_request(ctx, "direct"), plan)
+        written = json.loads(phase_file_service.build_phase_file_path(ctx.paths, DIRECT).read_text(encoding="utf-8"))
+        if name == "chosen":
+            harness.check("a filter the director chose is in the plan the scenes read", written.get("screen_filter") == "old_screen",
+                          str(sorted(written)))
+        else:
+            harness.check("an empty choice writes no filter", "screen_filter" not in written, str(sorted(written)))
+
+
 def test_a_shot_action_of_any_length_passes_and_an_empty_one_is_refused_defect():
     # Defect: the director's plan was refused for a shot's action of 16 words, though a longer description of what
     # changes breaks nothing. Fix: only an action with no words is refused.

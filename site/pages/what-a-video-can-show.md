@@ -14,6 +14,8 @@ Every scene of a video is drawn in one look, and the director picks it for the t
 - **`whiteboard`:** cream paper with marker lines.
 - **`chalkboard`:** a chalkboard.
 - **`blueprint`:** a blueprint.
+- **`neon`:** a retro arcade at night, with cyan and magenta lines on near-black blue.
+- **`arcade`:** a light candy arcade for a video about games, with a pale page, violet for what matters, deep green for a good result and pixel titles.
 
 A `motion` scene has its own look, which is `clean`, `sticker` (a white outline and a shadow), or
 `paper` (faded print colors and stop-motion steps).

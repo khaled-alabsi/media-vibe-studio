@@ -11,8 +11,11 @@
   const TALL_HEADER_MIN_PX = 40;          // the least a tall title shrinks to when its words are long
   const TALL_HEADER_SIZE_PX = 64;         // a tall frame's title, bold, readable on a phone
   const HEADER_SIZE_PX = 48;             // Inter at 48 px matches the Manim header's measured 27 px per letter
+  const PIXEL_LOOK = "arcade";            // the look whose titles are set in the pixel font (page_kit.css)
+  const PIXEL_HEADER_SIZE_PX = 30;        // the pixel font is as wide as it is high: 30 px letters are as wide as Inter's 48 px ones, in a wide or a tall frame
   const DEFAULT_EVENT_SECONDS = 0.8;      // one event's motion when the spec gives none (theme.py)
   const TAIL_FADE_SECONDS = 0.5;          // the scene's closing fade-out, inside the audio tail (theme.py)
+  const OPENING_PICTURE_SECONDS = 0.15;   // what the first sentence shows with its first word starts this early at the latest, when the voice starts later
 
   const CREDIT_SIZE_PX = 20;              // 20 px type is 24 px of line height, the smallest the text check allows
   const CREDIT_SIDE_PX = 40;              // the credits' distance from the frame's left and right edges
@@ -137,10 +140,11 @@
     const header = document.createElement("h1");
     header.className = "d2v-header";
     header.textContent = title;
-    header.style.fontSize = `${HEADER_SIZE_PX}px`;
+    const isPixelTitle = document.body.dataset.style === PIXEL_LOOK;
+    header.style.fontSize = `${isPixelTitle ? PIXEL_HEADER_SIZE_PX : HEADER_SIZE_PX}px`;
     if (frameWidth < frameHeight * TALL_RATIO) {          // a tall frame's title: bold, with an accent bar, like the blocks of the pictures
       header.classList.add("is-tall-title");
-      header.style.fontSize = `${TALL_HEADER_SIZE_PX}px`;
+      header.style.fontSize = `${isPixelTitle ? PIXEL_HEADER_SIZE_PX : TALL_HEADER_SIZE_PX}px`;
     }
     if (titleLine) {
       const line = document.createElement("span");
@@ -150,7 +154,7 @@
       header.appendChild(line);
     }
     document.getElementById("stage").appendChild(header);
-    if (header.classList.contains("is-tall-title")) {       // one line that fits between the frame's edges: the type shrinks, it never touches the right edge
+    if (header.classList.contains("is-tall-title") && !isPixelTitle) {       // one line that fits between the frame's edges: the type shrinks, it never touches the right edge; a pixel title wraps instead, its letters stay readable
       let size = TALL_HEADER_SIZE_PX;
       header.style.whiteSpace = "nowrap";
       while (size > TALL_HEADER_MIN_PX && header.scrollWidth > frameWidth - 40 - 40) {
@@ -238,9 +242,16 @@
   // animation's events spread across its speaking time in their order, or where an event's `at` puts it), the same way
   // Manim plays them. Each event used to start at its animation's start, so a step's picture came before its words.
   function findEventStart(timeline, event) {
-    findAnimation(timeline, event.animation);
+    const animation = findAnimation(timeline, event.animation);
     if (typeof event.start !== "number") {
       throw new Error(`an event of animation ${event.animation} has no start: render the timeline through render_entry.py`);
+    }
+    // the scene's opening picture: the voice may start late (the video's lead-in silence), and what the first sentence
+    // shows with its first word is on screen from the scene's first moments, never after seconds of an empty page
+    const isOpening = animation.index === Math.min(...timeline.animations.map((one) => one.index))
+                      && Math.abs(event.start - animation.start) < 0.001;
+    if (isOpening && animation.start > OPENING_PICTURE_SECONDS) {
+      return OPENING_PICTURE_SECONDS;
     }
 
     return event.start;
@@ -723,6 +734,12 @@
       }
     }
     applyStyle(style);
+    if (style.NAME === PIXEL_LOOK) {
+      await document.fonts.load(`${PIXEL_HEADER_SIZE_PX}px "Press Start 2P"`);     // the title's own font loads only once its words are on the page
+      if (timeline.data && timeline.data.arcade === undefined) {
+        timeline.data.arcade = true;     // a tool with an arcade skin (square corners, black edges, hard shadows) draws it in this look, unless its scene says `arcade: false`
+      }
+    }
     await document.fonts.ready;
     const header = buildHeader(timeline.title, timeline.titleLine || "");
     if (timeline.titleLine) {      // the content starts under the line, never against it
@@ -813,8 +830,21 @@
     return typeof event.seconds === "number" && event.seconds > 0 ? event.seconds : fallback;
   }
 
+  // An event that names several parts brings them in one after the other, and the last one is in at most
+  // ARRIVAL_WINDOW_SECONDS after the first: a sentence that names four cards shows all four while it is spoken, never the
+  // last one two seconds after its words. A `step` the teacher gave is kept as given.
+  const ARRIVAL_WINDOW_SECONDS = 0.6;
+
   function readEventStep(event, fallback) {
-    return typeof event.step === "number" && event.step >= 0 ? event.step : fallback;
+    if (typeof event.step === "number" && event.step >= 0) {
+      return event.step;
+    }
+    const partCount = Array.isArray(event.targets) ? event.targets.length : 0;
+    if (typeof fallback !== "number" || partCount < 2) {
+      return fallback;
+    }
+
+    return Math.min(fallback, ARRIVAL_WINDOW_SECONDS / (partCount - 1));
   }
 
   // A camera over a scene's picture: it zooms in on the step being shown, moves to each next block while staying
@@ -826,13 +856,19 @@
   const CAMERA_HOLD_SECONDS = 1.6;         // the whole picture stays this long after the zoom out, before the fade
   const CAMERA_MAX_FILL = 0.9;             // what is looked at fills at most this much of the area
 
-  function createCamera(masterTimeline, bounds, maxZoom) {
+  const WHOLE_BOX_PAD_PX = 40;             // a view that keeps its boxes whole leaves this much round the boxes it looks at (a glow, a lifted card, the arrow into a card)
+  const WHOLE_BOX_TOLERANCE_PX = 1;
+
+  // `options.clipToArea`: the view also ends at the content area's left and right sides, so a box beyond them is never
+  // seen in part at the frame's edge.
+  function createCamera(masterTimeline, bounds, maxZoom, options = {}) {
     const stage = document.getElementById("stage");
     const header = stage.querySelector(".d2v-header");
     const area = contentArea();
     const view = document.createElement("div");
     view.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;";
-    view.style.clipPath = `inset(${Math.max(0, area.top - 8)}px 0 0 0)`;
+    const clipSide = options.clipToArea ? area.left : 0;
+    view.style.clipPath = `inset(${Math.max(0, area.top - 8)}px ${clipSide}px 0 ${clipSide}px)`;
     view.dataset.clipTop = String(Math.max(0, area.top - 8));     // the layout measure leaves out what this clip hides
     const inner = document.createElement("div");
     inner.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;";
@@ -859,19 +895,56 @@
       lastAt = Math.max(lastAt, at + seconds);
     };
 
+    const unionOf = (boxList) => ({left: Math.min(...boxList.map((one) => one.left)), top: Math.min(...boxList.map((one) => one.top)),
+                                   right: Math.max(...boxList.map((one) => one.right)), bottom: Math.max(...boxList.map((one) => one.bottom))});
+    // the view that has `box` in the middle of the area and fills `fitWidth` x `fitHeight` of it as far as the zoom limit allows;
+    // it never goes past `limits`, and a `limits` box that fits inside the area stands in the middle of it
+    const viewOf = (box, fitWidth, fitHeight, limits) => {
+      const zoom = Math.max(1, Math.min(maxZoom, fitWidth / (box.right - box.left), fitHeight / (box.bottom - box.top)));
+      const centreX = (box.left + box.right) / 2;
+      const centreY = (box.top + box.bottom) / 2;
+
+      return {scale: zoom,
+              x: clampAxis(area.left + area.width / 2 - zoom * centreX, area.left, area.right, zoom, limits.left, limits.right),
+              y: clampAxis(area.top + area.height / 2 - zoom * centreY, area.top, area.bottom, zoom, limits.top, limits.bottom)};
+    };
+    // is `one` in the view's area in part: some of it shows and some does not
+    const isShownInPart = (one, shown) => {
+      const left = (area.left - shown.x) / shown.scale;
+      const right = (area.right - shown.x) / shown.scale;
+      const top = (area.top - shown.y) / shown.scale;
+      const bottom = (area.bottom - shown.y) / shown.scale;
+      const isTouching = one.right > left + WHOLE_BOX_TOLERANCE_PX && one.left < right - WHOLE_BOX_TOLERANCE_PX
+                         && one.bottom > top + WHOLE_BOX_TOLERANCE_PX && one.top < bottom - WHOLE_BOX_TOLERANCE_PX;
+      const isInside = one.left >= left - WHOLE_BOX_TOLERANCE_PX && one.right <= right + WHOLE_BOX_TOLERANCE_PX
+                       && one.top >= top - WHOLE_BOX_TOLERANCE_PX && one.bottom <= bottom + WHOLE_BOX_TOLERANCE_PX;
+
+      return isTouching && !isInside;
+    };
+
     return {
       layer: inner,                       // parts a template adds after the camera was made go in here, to move with it
-      // look at the boxes ({left, top, right, bottom}) from `at`: they fill the area as far as the zoom limit allows
-      focus(boxList, at, seconds = CAMERA_MOVE_SECONDS) {
-        const box = {left: Math.min(...boxList.map((one) => one.left)), top: Math.min(...boxList.map((one) => one.top)),
-                     right: Math.max(...boxList.map((one) => one.right)), bottom: Math.max(...boxList.map((one) => one.bottom))};
-        const zoom = Math.max(1, Math.min(maxZoom, CAMERA_MAX_FILL * area.width / (box.right - box.left),
-                                          CAMERA_MAX_FILL * area.height / (box.bottom - box.top)));
-        const centreX = (box.left + box.right) / 2;
-        const centreY = (box.top + box.bottom) / 2;
-        const next = {scale: zoom,
-                      x: clampAxis(area.left + area.width / 2 - zoom * centreX, area.left, area.right, zoom, bounds.left, bounds.right),
-                      y: clampAxis(area.top + area.height / 2 - zoom * centreY, area.top, area.bottom, zoom, bounds.top, bounds.bottom)};
+      // look at the boxes ({left, top, right, bottom}) from `at`: they fill the area as far as the zoom limit allows.
+      // `wholeBoxList` (every box of the picture) keeps the view from ever showing a box in part: a box the view would cut
+      // is looked at too, one after another, and the view zooms out as far as that needs.
+      // `limitBox` (the camera's own bounds when left out) is the box the view stays inside: a template whose parts come in one
+      // by one gives the box of the parts shown so far, so the view never opens onto the empty room of parts still to come.
+      focus(boxList, at, seconds = CAMERA_MOVE_SECONDS, wholeBoxList = [], limitBox = bounds) {
+        let box = unionOf(boxList);
+        let next;
+        if (wholeBoxList.length === 0) {
+          next = viewOf(box, CAMERA_MAX_FILL * area.width, CAMERA_MAX_FILL * area.height, limitBox);
+        } else {
+          next = viewOf(box, area.width - 2 * WHOLE_BOX_PAD_PX, area.height - 2 * WHOLE_BOX_PAD_PX, limitBox);
+          for (let round = 0; round < wholeBoxList.length; round += 1) {
+            const cut = wholeBoxList.find((one) => isShownInPart(one, next));
+            if (!cut) {
+              break;
+            }
+            box = unionOf([box, cut]);
+            next = viewOf(box, area.width - 2 * WHOLE_BOX_PAD_PX, area.height - 2 * WHOLE_BOX_PAD_PX, limitBox);
+          }
+        }
         moveTo(next, Math.max(at, lastAt), seconds);
       },
       // zoom out to the whole picture so that it is seen for CAMERA_HOLD_SECONDS before the scene's fade

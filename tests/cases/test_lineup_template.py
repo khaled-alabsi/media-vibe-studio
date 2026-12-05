@@ -36,7 +36,11 @@ READ_PAGE = ("() => { const box = (element) => { const rect = element.getBoundin
              "stake: box(document.querySelector('.ln-stake'))}; }")
 
 
-def _build_job(seek: float, data: dict = DATA, events: list | None = None, expression: str = READ_PAGE) -> dict:
+def _build_job(seek: float, data: dict = DATA, events: list | None = None, expression: str = READ_PAGE,
+               look: str = "dark", film_path: Path | None = None, presenter_box: dict | None = None) -> dict:
+    """Give me the page job of a lineup scene in `look`. With `film_path`, every side that has a recording plays that
+    file; with `presenter_box`, the scene is laid out beside the presenter as a video with one is."""
+
     event_list = events or [[{"action": "show"}], [{"action": "result"}], [{"action": "rank"}]]
     spec = {"template": "lineup", "header": "Benchmarking", "web_data": data,
             "animations": [{"animation": index + 1, "events": event_list[index]} for index in range(3)]}
@@ -46,13 +50,29 @@ def _build_job(seek: float, data: dict = DATA, events: list | None = None, expre
         (1920, 1080), 15)
     assert timeline is not None and report.ok, report.render_summary()
     timeline = event_timing.place_event_starts(timeline=timeline)
-    theme.apply_style("dark")
-    style = dict(theme.STYLES["dark"])
-    style["NAME"] = "dark"
+    if film_path is not None:
+        for side in timeline["data"]["sides"]:
+            if side.get("src"):
+                side["src"] = str(film_path)
+    if presenter_box is not None:
+        timeline["presenterBox"] = presenter_box
+    theme.apply_style(look)
+    style = dict(theme.STYLES[look])
+    style["NAME"] = look
     style["HEADER"] = theme.find_header_colour()
 
     return {"templatesDir": str(config.WEB_TEMPLATES_DIR), "timeline": timeline, "style": style, "seek": seek,
             "expression": expression}
+
+
+def _make_phone_film(folder: str) -> Path:
+    """A moving test pattern in a phone's tall shape, 390 by 844, like a recording of an app on a phone."""
+
+    path = Path(folder) / "phone.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=390x844:rate=30:duration=4",
+                    "-pix_fmt", "yuv420p", str(path)], check=True, timeout=120)
+
+    return path
 
 
 def _probe(job_list: list[dict]) -> list:
@@ -153,6 +173,91 @@ def test_a_card_beside_two_recordings_takes_the_recordings_size_defect() -> None
     height_list = [panel[3] - panel[1] for panel in page["panels"]]
     harness.check("the two recordings and the card have the same size, to a pixel of rounding",
                   max(width_list) - min(width_list) <= 1 and max(height_list) - min(height_list) <= 1, str(page["panels"]))
+
+
+def _read_colour(text: str) -> tuple[int, int, int]:
+    """Give me the red, green and blue of a browser's `rgb(r, g, b)` colour text."""
+
+    red, green, blue = (int(part) for part in text[text.index("(") + 1:text.index(")")].split(",")[:3])
+
+    return red, green, blue
+
+
+def test_a_good_and_a_bad_result_stamp_look_different_in_the_whiteboard_look_defect() -> None:
+    # The defect: in the whiteboard look the accent and the cross-out colour are the same red, so a good result and a
+    # bad one got the same red stamp and red pips, and only the tick and the cross told them apart. The fix draws a good
+    # result in the look's green and keeps red for a bad one, and puts a few sparkles on the good stamp only.
+    expression = ("() => [...document.querySelectorAll('.ln-side')].slice(0, 2).map((side) => { const badge = side.querySelector('.ln-result'); "
+                  "return {border: getComputedStyle(badge).borderTopColor, sign: getComputedStyle(side.querySelector('.ln-result-sign')).backgroundColor, "
+                  "pip: getComputedStyle(side.querySelector('.ln-pip.is-on') || side.querySelector('.ln-pip')).borderTopColor, "
+                  "sparkles: badge.querySelectorAll('.ln-sparkle').length}; })")
+    (good, bad) = _probe([_build_job(seek=11.9, expression=expression, look="whiteboard")])[0]
+    cross_hex = theme.STYLES["whiteboard"]["CROSS_OUT"]
+    cross_out = (int(cross_hex[1:3], 16), int(cross_hex[3:5], 16), int(cross_hex[5:7], 16))
+    red, green, blue = _read_colour(good["border"])
+    harness.check("a good result's stamp is green: its green is well above its red and blue", green > red + 40 and green > blue + 40, str(good))
+    harness.check("its tick disc and its lit pips are the same green", _read_colour(good["sign"]) == (red, green, blue)
+                  and _read_colour(good["pip"]) == (red, green, blue), str(good))
+    harness.check("a bad result's stamp stays in the look's red, the cross-out colour",
+                  _read_colour(bad["border"]) == cross_out and _read_colour(bad["sign"]) == cross_out, str(bad))
+    harness.check("the good stamp has a few sparkles and the bad one none", good["sparkles"] >= 4 and bad["sparkles"] == 0, str((good, bad)))
+
+
+def test_a_good_stamp_pops_big_and_a_bad_one_droops_and_settles_tilted_defect() -> None:
+    # The defect: both stamps came in with the same plain fade and scale, so a good result looked no happier than a bad
+    # one. The fix pops the good stamp big and tilted and lets it settle straight, and lets the bad stamp sink in, sway
+    # a few times with less and less swing, and settle a little tilted.
+    seconds_list = [5.6 + step * 0.05 for step in range(37)] + [11.9]
+    expression = ("async () => { const reads = []; for (const second of " + json.dumps(seconds_list) + ") { await window.D2V.seek(second); "
+                  "reads.push([...document.querySelectorAll('.ln-result')].slice(0, 2).map((badge) => { "
+                  "const matrix = new DOMMatrix(getComputedStyle(badge).transform); "
+                  "return {scale: Math.hypot(matrix.a, matrix.b), turn: Math.atan2(matrix.b, matrix.a) * 180 / Math.PI}; })); } return reads; }")
+    (read_list,) = _probe([_build_job(seek=3.9, expression=expression, look="whiteboard")])
+    good_scale_list = [read[0]["scale"] for read in read_list]
+    bad_scale_list = [read[1]["scale"] for read in read_list]
+    good_turn_list = [read[0]["turn"] for read in read_list[:-1]]
+    bad_turn_list = [read[1]["turn"] for read in read_list[:-1]]
+    harness.check("the good stamp pops to more than 1.15 times its size", max(good_scale_list) > 1.15, str(max(good_scale_list)))
+    harness.check("the bad stamp never pops past 1.06 times its size", max(bad_scale_list) < 1.06, str(max(bad_scale_list)))
+    harness.check("the good stamp tilts during its pop and ends straight",
+                  max(abs(turn) for turn in good_turn_list) > 3 and abs(read_list[-1][0]["turn"]) < 1.5,
+                  f"{max(abs(turn) for turn in good_turn_list)} {read_list[-1][0]['turn']}")
+    harness.check("the bad stamp sways both ways and ends tilted between 2 and 8 degrees",
+                  min(bad_turn_list) < -1 and max(bad_turn_list) > 2 and 2 < read_list[-1][1]["turn"] < 8,
+                  f"{min(bad_turn_list)} {max(bad_turn_list)} {read_list[-1][1]['turn']}")
+
+
+READ_FILMS = ("() => { const box = (element) => { const rect = element.getBoundingClientRect(); "
+              "return [Math.round(rect.left), Math.round(rect.top), Math.round(rect.right), Math.round(rect.bottom)]; }; "
+              "const sides = [...document.querySelectorAll('.ln-side')]; "
+              "return {panels: sides.map((side) => box(side.querySelector('.ln-panel'))), names: sides.map((side) => box(side.querySelector('.ln-name'))), "
+              "badges: sides.slice(0, 2).map((side) => box(side.querySelector('.ln-result')))}; }")
+
+
+def test_phone_films_in_a_row_are_tall_and_the_row_stands_in_the_middle_defect() -> None:
+    # The defect: a tall phone film in a row of two or three sides was drawn only about 200 px wide and 435 px high, as
+    # the pips, the badge and the note under it took the room. The fix lays the pips and the badge on the film's lower
+    # edge and gives the film the height the names leave, about 60% of the frame, and the row of films stands centred in
+    # the free part of the frame, also beside the presenter.
+    side_list = [{**side, "src": "sample:screen-recording.mp4"} for side in DATA["sides"]]
+    with tempfile.TemporaryDirectory() as folder:
+        film = _make_phone_film(folder)
+        three, two_beside_presenter = _probe([
+            _build_job(seek=7.2, data={**DATA, "sides": side_list}, expression=READ_FILMS, film_path=film),
+            _build_job(seek=7.2, data={**DATA, "sides": side_list[:2]}, expression=READ_FILMS, film_path=film,
+                       presenter_box={"left": 1426, "top": 428, "right": 1920, "bottom": 922})])
+    for name, page, free_left, free_right in (("three films", three, 99, 1821), ("two films beside the presenter", two_beside_presenter, 99, 1426)):
+        height_list = [panel[3] - panel[1] for panel in page["panels"]]
+        harness.check(f"{name}: each film is at least 55% of the 1080 px frame's height", min(height_list) >= 0.55 * 1080, str(page["panels"]))
+        harness.check(f"{name}: each film keeps the phone's shape, 390 to 844",
+                      all(abs((panel[2] - panel[0]) / (panel[3] - panel[1]) - 390 / 844) < 0.02 for panel in page["panels"]), str(page["panels"]))
+        left = min(box[0] for box in page["panels"])
+        right = max(box[2] for box in page["panels"])
+        harness.check(f"{name}: the row of films' left gap and right gap to the free part are the same to 3 px",
+                      abs((left - free_left) - (free_right - right)) <= 3, f"left {left}, right {right}, free {free_left} to {free_right}")
+    harness.check("the first film's badge lies on the film, above its lower edge",
+                  all(badge[1] >= panel[1] and badge[3] <= panel[3] for badge, panel in zip(three["badges"], three["panels"])),
+                  f"{three['badges']} {three['panels']}")
 
 
 def test_the_pips_light_up_to_each_score_and_the_medals_follow_the_scores() -> None:

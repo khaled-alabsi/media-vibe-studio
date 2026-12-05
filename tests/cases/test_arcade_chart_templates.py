@@ -538,3 +538,122 @@ def test_the_score_screen_shows_every_part_by_the_end_of_its_animation_without_a
     if not found:
         return
     harness.check("every box of the screen is fully shown just before the first animation ends", found["hidden"] == 0, str(found))
+
+
+LONG_BANNER = "Core goal reached on all three games, and the fix round paid off."
+BANNER_TEXT_SCRIPT = "return document.querySelector('.ss-banner span').textContent;"
+BANNER_TYPING_SECONDS = 1.5          # the closing line is typed out this long after its event starts, at the most
+BANNER_ROW_TARGETS = ["start", "best", "write", "read"]
+
+
+def test_the_score_screens_closing_line_is_typed_within_a_second_and_a_half_of_its_event_defect():
+    # Defect: the closing line began typing only after every player and row of its show had come in, and typed 0.04 s a letter, so a 65-
+    # letter line was still being typed 2.6 to 2.8 s after its sentence started. Fix: it starts with its event, and its letters come
+    # fast enough that the whole line stands within 1.5 s, however long it is.
+    data = {**SCORE_DATA, "banner": {"id": "msg", "text": LONG_BANNER}}
+    alone = [(1, {"action": "show", "targets": BANNER_ROW_TARGETS}), (2, {"action": "show", "targets": ["msg"]})]    # animation 2 starts at second 3
+    mixed = [(1, {"action": "show", "targets": BANNER_ROW_TARGETS + ["msg"]})]                                          # animation 1 starts at second 0
+    case_list = [make_case("score_screen", data, events, BANNER_TEXT_SCRIPT, time=event_start + after)
+                 for events, event_start in ((alone, 3.0), (mixed, 0.0)) for after in (0.3, BANNER_TYPING_SECONDS + 0.05)]
+    alone_early, alone_late, mixed_early, mixed_late = probe(case_list)
+    if None in (alone_early, alone_late, mixed_early, mixed_late):
+        return
+    for name, early, late in (("closing line in its own event", alone_early, alone_late), ("closing line in the show of the rows", mixed_early, mixed_late)):
+        harness.check(f"{name}: it has started typing 0.3 s after its event starts", len(early.rstrip("▌")) >= 3, repr(early))
+        harness.check(f"{name}: the whole line stands {BANNER_TYPING_SECONDS} s after its event starts", late == LONG_BANNER, repr(late))
+
+
+GAME_PLAYER_LIST = [{"id": "snake", "name": "Snake", "note": "Qwen 27B"}, {"id": "invaders", "name": "Space Invaders", "note": "GLM 4.7"},
+                    {"id": "tetris", "name": "Tetris", "note": "Qwen 35B"}, {"id": "breakout", "name": "Breakout", "note": "Kimi K2"}]
+GAME_ROW_LIST = [("minutes", "Build minutes", ["11 min", "9 min", "14 min", "7 min"], [0.6, 0.5, 0.8, 0.4]),
+                 ("round", "Fix round", ["R2", "R1", "R3", "R1"], [0.5, 0.3, 0.9, 0.3]),
+                 ("faults", "Faults fixed", ["6", "4", "9", "2"], [0.6, 0.4, 0.9, 0.2]),
+                 ("checklist", "Checklist", ["14 / 14", "12 / 14", "10 / 14", "13 / 14"], [1, 0.86, 0.71, 0.93]),
+                 ("write", "Tokens a second", ["24.8", "72.6", "31.2", "55.0"], [0.3, 1, 0.4, 0.7])]
+WIDE_MIN_TEXT_PX = 20                 # a wide 1920 x 1080 frame: every word of the screen is at least this high (the base sizes are 22 and up)
+COMPACT_TALL_MIN_LETTER_PX = {2: 26, 3: 26, 4: 21}   # a tall frame of five rows or of three or four players, which share 840 px: the smallest capital of
+                                                     # a word by player count (a 34 px capital needs 40 px of font, which fits no "14 / 14" in a column
+                                                     # of 270 px or less, and no row of five)
+BEST_FLAG_MIN_LETTER_PX = 14          # the small BEST flag of a crowded screen: a capital in a tall frame ...
+WIDE_MIN_FLAG_PX = 16                 # ... and its font size in a wide one
+MANY_SCRIPT = """
+  const rectOf = (element) => { const box = element.getBoundingClientRect(); return {left: box.left, right: box.right, top: box.top, bottom: box.bottom}; };
+  const area = D2V.contentArea();
+  const boxes = [...document.querySelectorAll(".ss-box, .ss-banner, .ss-best")].map(rectOf);
+  // a box that holds a value is judged by its value (the BEST tag stands over the box's edge on purpose); every other box by its own scroll size
+  const spilled = [...document.querySelectorAll(".ss-box, .ss-banner")].filter((box) => !box.querySelector(".ss-value"))
+    .filter((box) => box.scrollWidth > box.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1).map((box) => box.textContent.trim().slice(0, 30));
+  const touching = [...document.querySelectorAll(".ss-value")].filter((value) => {
+    const text = rectOf(value); const box = rectOf(value.parentElement); const bar = value.parentElement.querySelector(".ss-bar");
+    return text.left < box.left + 6 || text.right > box.right - 6 || text.top < box.top || text.bottom > (bar ? rectOf(bar).top : box.bottom) + 1; })
+    .map((value) => value.textContent.trim());
+  const cards = [...document.querySelectorAll(".ss-box")].filter((box) => box.querySelector(".ss-player-name")).map(rectOf);
+  const cellLefts = [...document.querySelectorAll(".ss-box")].filter((box) => box.querySelector(".ss-value")).map((box) => Math.round(rectOf(box).left));
+  const sizes = [...document.querySelectorAll(".ss-player-name, .ss-player-note, .ss-label, .ss-value, .ss-best, .ss-banner")]
+    .map((text) => [text.className, text.textContent.trim(), parseFloat(getComputedStyle(text).fontSize)]);
+  return {area: {top: area.top, bottom: area.bottom, left: area.left, right: area.right}, cards, cellLefts, spilled, touching, sizes,
+          top: Math.min(...boxes.map((box) => box.top)), bottom: Math.max(...boxes.map((box) => box.bottom)),
+          left: Math.min(...boxes.map((box) => box.left)), right: Math.max(...boxes.map((box) => box.right))};
+"""
+
+
+def build_many_player_data(player_count: int, row_count: int, skin: str) -> dict:
+    """Give me a score screen of `player_count` games with `row_count` rows, in `skin`; the first row's last value is the best one."""
+
+    row_list = [{"id": row_id, "label": label,
+                 "values": [{"text": text_list[index], "fill": fill_list[index], **({"best": True} if index == 1 else {})} for index in range(player_count)]}
+                for row_id, label, text_list, fill_list in GAME_ROW_LIST[:row_count]]
+
+    return {"skin": skin, "players": GAME_PLAYER_LIST[:player_count], "rows": row_list, "banner": {"id": "msg", "text": "Space Invaders wins on build time."}}
+
+
+def build_many_player_events(data: dict) -> list[tuple[int, dict]]:
+    """Give me the one `show` event that brings in every player, row and the banner of `data`."""
+
+    target_list = [player["id"] for player in data["players"]] + [row["id"] for row in data["rows"]] + [data["banner"]["id"]]
+
+    return [(1, {"action": "show", "targets": target_list, "step": 0.1, "seconds": 0.5})]
+
+
+def test_a_score_screen_of_three_and_four_players_with_five_rows_fits_a_wide_and_a_tall_frame_in_both_skins_defect():
+    # Defect: a video comparing three games could not have a final score screen: the contract allowed two players and two values a row
+    # (and four rows), so three columns were refused at compile. Fix: up to four players with four values a row and up to five rows,
+    # the columns share the width, and in both skins and both frames every box stays in the drawing area, no word spills out of its box,
+    # no word is under the readable size (20 px wide; tall, a capital of 26 px for two to three players and 21 for four, where the
+    # frame has three players or more or five rows), and each value stands in its player's column.
+    shape_list = [(2, 5), (3, 5), (4, 5), (4, 3)]
+    case_list = [(f"{player_count} players, {row_count} rows, {skin}, {frame_name}", build_many_player_data(player_count, row_count, skin), frame_name, resolution)
+                 for player_count, row_count in shape_list for skin in ("arcade", "rpg_menu") for frame_name, resolution in (("wide", WIDE), ("tall", TALL))]
+    measure_list = [make_case("score_screen", data, build_many_player_events(data), MANY_SCRIPT, resolution=resolution) for _, data, _, resolution in case_list]
+    letter_case_list = [case for case in case_list if case[2] == "tall"]
+    letter_list = [make_case("score_screen", data, build_many_player_events(data), SCORE_LETTERS_SCRIPT, resolution=resolution)
+                   for _, data, _, resolution in letter_case_list]
+    if not all(case["timeline"] for case in measure_list + letter_list):
+        return                                     # a scene that did not compile has already failed its check above
+    found_list = probe(measure_list)
+    letter_found_list = probe(letter_list)
+    if not (all(found_list) and all(letter_found_list)):
+        return
+    for (name, data, frame_name, _), found in zip(case_list, found_list):
+        area = found["area"]
+        lowest = TALL_LOWEST_PX if frame_name == "tall" else area["bottom"]
+        harness.check(f"{name}: every box is inside the drawing area", found["left"] >= area["left"] - 12 and found["right"] <= area["right"] + 12
+                      and found["top"] >= area["top"] - 1 and found["bottom"] <= lowest + 1,
+                      f"boxes {found['left']:.0f}..{found['right']:.0f} x {found['top']:.0f}..{found['bottom']:.0f} in {area}")
+        card_list = found["cards"]
+        harness.check(f"{name}: the player cards stand side by side without touching",
+                      len(card_list) == len(data["players"]) and all(first["right"] <= second["left"] for first, second in zip(card_list, card_list[1:])), str(card_list))
+        harness.check(f"{name}: every value stands in the column of its player", set(found["cellLefts"]) == {round(card["left"]) for card in card_list},
+                      f"cells {sorted(set(found['cellLefts']))}, cards {[round(card['left']) for card in card_list]}")
+        harness.check(f"{name}: no word spills out of its box", not found["spilled"] and not found["touching"], f"spilled {found['spilled']}, touching {found['touching']}")
+        if frame_name == "wide":
+            small = [entry for entry in found["sizes"] if "ss-best" not in entry[0] and entry[2] < WIDE_MIN_TEXT_PX - 0.01]
+            harness.check(f"{name}: every word is at least {WIDE_MIN_TEXT_PX} px", not small, str(small))
+            small_flags = [entry for entry in found["sizes"] if "ss-best" in entry[0] and entry[2] < WIDE_MIN_FLAG_PX - 0.01]
+            harness.check(f"{name}: the BEST flag is at least {WIDE_MIN_FLAG_PX} px", not small_flags, str(small_flags))
+    for (name, data, *_), found in zip(letter_case_list, letter_found_list):
+        word_min = COMPACT_TALL_MIN_LETTER_PX[len(data["players"])]
+        low = [(kind, text, round(height, 1)) for kind, text, height in found["letters"] if "ss-best" not in kind and height < word_min - 0.01]
+        harness.check(f"{name}: a capital of every word is at least {word_min} px high", bool(found["letters"]) and not low, str(low))
+        flag_low = [(text, round(height, 1)) for kind, text, height in found["letters"] if "ss-best" in kind and height < BEST_FLAG_MIN_LETTER_PX - 0.01]
+        harness.check(f"{name}: a capital of the BEST flag is at least {BEST_FLAG_MIN_LETTER_PX} px high", not flag_low, str(flag_low))

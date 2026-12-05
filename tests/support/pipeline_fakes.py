@@ -22,6 +22,7 @@ INSTRUCTION_MARKERS = {                                       # a sentence only 
     "You check the narration of a short educational video": "fact-check",
     "You plan the pictures of a whole narrated educational video": "direct",
     "You cast the pictures of a short educational video": "casting",
+    "You give the lines of a short video the moods their voice says them in": "mood",
     "You design the picture of ONE scene": "visualize",
     "You repair the picture of ONE scene": "enhance",
     "You check the pictures of one scene": "review",

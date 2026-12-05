@@ -130,6 +130,12 @@ def _add_target(parser: argparse.ArgumentParser) -> None:
                              "scene's length, made without any presenter model. On a finished draft, "
                              "`run --output ... --resume --presenter-final` makes her clips and assembles again; "
                              "nothing else is made again. On a new run it skips the draft")
+    parser.add_argument("--personality", dest="personality", default=None,
+                        help="a voice personality (a file of assets/voice-personalities/ by its name: iri, sunny, spark, anchor, "
+                             "wren, blitz): a mood director gives each spoken line the mood that personality says it in, and every mood "
+                             "is spoken with that personality's settings and pace. Left out, the narration is spoken with the "
+                             "default mood table and the moods the scriptwriter wrote; a request folder's studio project "
+                             "brings the personality it chose. `custom` is no personality")
     parser.add_argument("--no-captions", dest="has_captions", action="store_false",
                         help="a silent video shows no caption text on the picture")
     parser.add_argument("--language", dest="language", default=None,

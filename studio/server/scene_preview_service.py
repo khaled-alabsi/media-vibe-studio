@@ -36,7 +36,7 @@ MEDIA_DIR_NAME = "media"                                  # a project's kept pic
 
 
 def _build_visual_spec(scene: dict) -> VisualSpec:
-    animation_event_list = [{"animation": index, "events": animation.get("events", [])}
+    animation_event_list = [{"animation": index, "events": studio_project_service.list_animation_events(animation=animation)}
                        for index, animation in enumerate(scene["animations"], start=1)]
 
     header = studio_project_service.find_scene_header(scene=scene)
@@ -83,7 +83,7 @@ def _build_style(style_name: str,
 
 
 def list_style_names() -> list[str]:
-    """Give me the looks a scene can have: dark, whiteboard, chalkboard, blueprint, neon."""
+    """Give me the looks a scene can have: dark, whiteboard, chalkboard, blueprint, neon, arcade."""
 
     return sorted(theme.STYLES)
 

@@ -18,6 +18,7 @@ from model_server.video_job_registry import VideoJobRegistry
 
 MODELS_PATH = "/v1/models"
 SPEECH_PATH = "/v1/audio/speech"
+VOICES_PATH = "/v1/voices"                                    # the stock voices and the saved sounds: GET lists, POST saves one
 TRANSCRIPTION_PATH = "/v1/audio/transcriptions"
 IMAGES_PATH = "/v1/images/generations"
 VIDEOS_PATH = "/v1/videos"
@@ -108,6 +109,11 @@ def _build_route_dict(handles: HostHandles,
         route_dict[("POST", SPEECH_PATH)] = lambda request: endpoint_replies.build_speech_reply(
             request_body=request.body, speech_engine_name_list=handles.speech_engine_name_list, speak=handles.speak,
             model_lock=model_lock)
+    if handles.list_voices is not None:
+        route_dict[("GET", VOICES_PATH)] = lambda request: endpoint_replies.build_voices_reply(list_voices=handles.list_voices)
+    if handles.save_voice is not None:
+        route_dict[("POST", VOICES_PATH)] = functools.partial(endpoint_replies.build_voice_save_reply,
+                                                              save_voice=handles.save_voice)
     if handles.transcribe is not None:
         route_dict[("POST", TRANSCRIPTION_PATH)] = functools.partial(
             endpoint_replies.build_transcription_reply, transcribe=handles.transcribe, model_lock=model_lock)

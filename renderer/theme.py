@@ -81,6 +81,13 @@ STYLES = {
              "CROSS_OUT": "#ff5c5c", "GRID_SPACING": 0.5,
              "STYLE_STROKES": {"primary": "#22e3ff", "secondary": "#ff3fa4", "success": "#a3ff3f",
                                "warning": "#ffb020", "muted": "#4b5b77"}},
+    # a candy arcade by daylight, for a video about games: a pale lavender page with a faint violet grid, white cards with
+    # a black edge, arcade violet for what matters, deep green for a good result, red for a bad one; lines are clean
+    "arcade": {"BACKGROUND": "#f5f2ff", "TEXT": "#16122b", "TEXT_MUTED": "#4b4566", "NODE_FILL": "#ffffff",
+               "NODE_STROKE": "#111111", "GROUP_STROKE": "#8b84a8", "EDGE": "#16122b", "ACCENT": "#5b3df5",
+               "CROSS_OUT": "#d6283d", "GRID_SPACING": 0.5,
+               "STYLE_STROKES": {"primary": "#5b3df5", "secondary": "#d6267f", "success": "#0d664a",
+                                 "warning": "#c25a00", "muted": "#8b84a8"}},
 }
 
 

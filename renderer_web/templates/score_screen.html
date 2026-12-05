@@ -5,7 +5,7 @@
 <title>score_screen</title>
 <link rel="stylesheet" href="../kit/page_kit.css">
 <style>
-  /* The final-score screen of an arcade: two players, rows of scores with bars, a tag on the better value, a typed banner. */
+  /* The final-score screen of an arcade: two to four players, rows of scores with bars, a tag on the better value, a typed banner. */
   @font-face { font-family: "Press Start 2P"; src: url("../../assets/downloaded/fonts/PressStart2P-Regular.ttf"); }
   .ss-box {
     position: absolute; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -86,6 +86,14 @@
   #stage.ss-tall.ss-rpg .ss-best { right: 0; }
   #stage.ss-rpg .ss-ring { border-color: #fee761; z-index: 1; }
   #stage.ss-rpg .ss-banner { color: #ffffff; padding: 0 calc(var(--u) * 4 + 36px) 0 calc(var(--u) * 5); }
+  /* a crowded screen (three or four players) or a tall one of five rows: the BEST tag is a small flag standing on the cell's top edge, so it
+     does not cover the value of a narrow or low cell (in a tall frame the page sets its font, --ss-flag, and the gap above the cell fits it) */
+  #stage.ss-compact .ss-best { font-size: calc(18px * var(--ss-scale, 1)); line-height: 1; padding: 3px 8px; top: calc(-1em - 10px); }
+  #stage.ss-tall.ss-compact .ss-best { font-size: var(--ss-flag); top: calc(-1em - 6px); }
+  #stage.ss-tall.ss-compact .ss-label { line-height: 1.1; }   /* a label strip is one line high */
+  /* three or four players: a window's words keep less room at its sides (a label keeps the room of the hand) */
+  #stage.ss-rpg.ss-crowded .ss-box { padding: 0 calc(var(--u) * 2.5); }
+  #stage.ss-rpg.ss-crowded .ss-label { padding-left: 78px; }
   #stage.ss-rpg .ss-more { position: absolute; right: calc(var(--u) * 4); bottom: calc(var(--u) * 3); width: 24px; height: 18px; background: #ffffff;
                            clip-path: polygon(0 0, 100% 0, 50% 100%); visibility: hidden; text-shadow: none; }
 </style>
@@ -95,7 +103,7 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script>
-  // data: {players: [{id, name, note?}, {id, name, note?}], rows: [{id, label, values: [{text, range?: [min, max], fill?, fill_from?, best?}, x2]}], banner?: {id, text},
+  // data: {players: [{id, name, note?}, ... 2 to 4], rows: [{id, label, values: [{text, range?: [min, max], fill?, fill_from?, best?}, one for each player]}, ... 1 to 5], banner?: {id, text},
   //        (a value measured more than once gives `range` and reads "24.8–32.8", `text` after it as a unit; `fill_from` hatches the bar from there to `fill`)
   //        skin?: "arcade" (the 8-bit arcade look, the default) or "rpg_menu" (the windows, status bars, pointing hand and dialogue box of a pixel RPG's menu)}
   // events: show       targets: player ids, row ids and the banner's id; players pop in, each row pops in and its bar fills, the banner is typed;
@@ -107,13 +115,13 @@
   const MAX_LABEL_SHARE = 0.28;            // ... at most this share of the drawing area's width
   const COLUMN_GAP_PX = 30;
   const SECTION_GAP_PX = 36;
-  const HEADER_WEIGHT = 1.1;               // the share of the area's height each part takes: the two names, one row, the banner
+  const HEADER_WEIGHT = 1.1;               // the share of the area's height each part takes: the names, one row, the banner
   const ROW_WEIGHT = 1.3;
   const BANNER_WEIGHT = 0.7;
   const MAX_UNIT_PX = 300;                 // one weight is at most this high, so a screen of one row is not stretched over the frame
   const TALL_MAX_UNIT_PX = 440;            // ... in a tall frame, which has the room, this high
   const VALUE_SIDE_ROOM_PX = 18;           // a number keeps this much clear of its box's side, border included
-  const TALL_SECTION_GAP_PX = 30;          // tall: the two names sit side by side on top, each row is a label strip over two value cells
+  const TALL_SECTION_GAP_PX = 30;          // tall: the names sit side by side on top, each row is a label strip over the value cells
   const TALL_ROW_WEIGHT = 1.75;
   const TALL_BANNER_WEIGHT = 1.0;
   const TALL_LABEL_SHARE = 0.26;           // a row's label strip as a share of the row
@@ -132,12 +140,38 @@
   const SCALE_SHRINK_STEP = 0.92;
   const SEGMENT_COUNT = 10;
   const TYPE_SECONDS_PER_LETTER = 0.04;
+  const TYPE_MAX_SECONDS = 1.4;            // the whole closing line is typed within this long after its event starts, however long it is
   const DEFAULT_ROW_SECONDS = 0.9;         // how long one row takes, and the gap between two rows, when the animation has the time
   const DEFAULT_GAP_SECONDS = 0.5;
   const MIN_ROW_SECONDS = 0.3;             // ... and the least they are cut to when it has not
   const MIN_GAP_SECONDS = 0.05;
-  const PLAYER_COLOURS = ["success", "warning"];
-  const RPG_PLAYER_COLOURS = ["#63c74d", "#2ce8f5"];   // the menu skin's two fills: a status bar's lime and cyan
+  const PLAYER_COLOURS = ["success", "warning", "primary", "secondary"];
+  const RPG_PLAYER_COLOURS = ["#63c74d", "#2ce8f5", "#feae34", "#f6757a"];   // the menu skin's fills: a status bar's lime, cyan, amber and pink
+  // three or four players: the columns are narrow, so the screen packs tighter (a narrower label column, smaller gaps, a taller row of names
+  // for names that wrap onto two lines)
+  const CROWDED_FROM_PLAYERS = 3;
+  const CROWDED_LABEL_SHARE = 0.2;
+  const CROWDED_COLUMN_GAP_PX = 16;
+  const CROWDED_VALUE_SIDE_ROOM_PX = 8;
+  const CROWDED_HEADER_WEIGHT = 1.5;
+  const FIVE_ROWS_HEADER_WEIGHT = 1.4;     // five rows leave each row little height, and a name with its note needs more than the usual 1.1 of it
+  // a tall frame with three or four players, or with five rows, has little room for each row: its words are a little smaller (by how many
+  // players share the frame's 840 px: the arcade face is as wide as it is high, and "14 / 14" has 7 letters), the label strips and gaps are
+  // lower, the closing line gets room for two lines, and the BEST tag is a small flag standing on the cell's top edge, in the gap between
+  // the label strip and the cell, instead of a large one over the value. The capitals are 0.875 of the arcade font's size, 0.73 of the name's
+  const FIVE_ROWS = 5;
+  const COMPACT_TALL_MIN_TEXT_PX = {2: 30, 3: 30, 4: 24};
+  const COMPACT_TALL_MIN_NAME_PX = {2: 36, 3: 36, 4: 30};
+  const COMPACT_TALL_HEADER_WEIGHT = {2: 1.6, 3: 2.2, 4: 2.2};   // a tall frame's names wrap onto more lines the more players share it
+  const COMPACT_TALL_SECTION_GAP_PX = 16;
+  const COMPACT_TALL_BANNER_WEIGHT = 1.3;
+  const COMPACT_FLAG_SHARE_OF_WORD = 0.7;      // the flag's font size as a share of the smallest word's
+  const COMPACT_FLAG_FRAME_PX = 6;             // the flag's padding and its border above and below its letters, less the 8 px it overlaps its cell
+  const COMPACT_LABEL_LINE_HEIGHT = 1.1;
+  const BOX_BORDER_PX = 6;                     // an arcade box's border
+  const RPG_WINDOW_EDGE_PX = 12;               // a menu window's ink edge and white ring (--u = 6 px, two of them)
+  const RPG_LABEL_AIR_PX = 4;                  // a menu label strip keeps this much clear of its rings above and below its line
+  const TIGHT_SECTION_GAP_PX = 20;             // a wide frame with three or four players or five rows: the gap between two parts
   const RPG_HAND_ROWS = [".kk......", "kwwk.....", "kwwwkkkk.", "kwwwwwwwk", "kwwwwkkk.", "kwwwwk...", ".kkkk...."];   // the pointing hand, 9 x 7 pixels
   const RPG_HAND_COLOURS = {k: "#181425", w: "#ffffff"};
   const RANGE_DASH = "–";                         // "24.8–32.8"
@@ -172,28 +206,44 @@
     const colourOf = (index) => isRpg ? RPG_PLAYER_COLOURS[index] : css.getPropertyValue(`--stroke-${PLAYER_COLOURS[index]}`).trim() || accent;
     const isTall = Boolean(area.isTall);
     stage.classList.toggle("ss-tall", isTall);
-    stage.style.setProperty("--ss-min", `${isTall ? TALL_MIN_TEXT_PX : 0}px`);
-    stage.style.setProperty("--ss-min-name", `${isTall ? TALL_MIN_NAME_PX : 0}px`);
+    const isCrowded = players.length >= CROWDED_FROM_PLAYERS;
+    const hasFiveRows = rows.length >= FIVE_ROWS;
+    const hasTightRows = isCrowded || hasFiveRows;
+    const isCompactTall = isTall && hasTightRows;
+    const edgePx = isRpg ? RPG_WINDOW_EDGE_PX : BOX_BORDER_PX;     // what a box's frame takes of its inside
+    const minTextPx = isCompactTall ? COMPACT_TALL_MIN_TEXT_PX[players.length] : TALL_MIN_TEXT_PX;
+    const flagPx = Math.round(minTextPx * COMPACT_FLAG_SHARE_OF_WORD);
+    stage.style.setProperty("--ss-min", `${isTall ? minTextPx : 0}px`);
+    stage.style.setProperty("--ss-min-name", `${isTall ? (isCompactTall ? COMPACT_TALL_MIN_NAME_PX[players.length] : TALL_MIN_NAME_PX) : 0}px`);
+    stage.style.setProperty("--ss-flag", `${flagPx}px`);
     stage.classList.toggle("ss-rpg", isRpg);
-    const sectionGap = isTall ? TALL_SECTION_GAP_PX : SECTION_GAP_PX;
+    stage.classList.toggle("ss-crowded", isCrowded);
+    stage.classList.toggle("ss-compact", isCrowded || isCompactTall);
+    const sectionGap = isCompactTall ? COMPACT_TALL_SECTION_GAP_PX : isTall ? TALL_SECTION_GAP_PX : hasTightRows ? TIGHT_SECTION_GAP_PX : SECTION_GAP_PX;
     const rowWeight = isTall ? TALL_ROW_WEIGHT : ROW_WEIGHT;
-    const bannerWeight = isTall ? TALL_BANNER_WEIGHT : BANNER_WEIGHT;
+    const bannerWeight = isCompactTall ? COMPACT_TALL_BANNER_WEIGHT : isTall ? TALL_BANNER_WEIGHT : BANNER_WEIGHT;
+    const headerWeight = isCompactTall ? COMPACT_TALL_HEADER_WEIGHT[players.length]
+                         : isCrowded ? CROWDED_HEADER_WEIGHT : hasFiveRows ? FIVE_ROWS_HEADER_WEIGHT : HEADER_WEIGHT;
+    const columnGap = isCrowded ? CROWDED_COLUMN_GAP_PX : COLUMN_GAP_PX;
+    const valueSideRoom = isCrowded ? CROWDED_VALUE_SIDE_ROOM_PX : VALUE_SIDE_ROOM_PX;
     const partCount = 1 + rows.length + (banner ? 1 : 0);
-    const weightSum = HEADER_WEIGHT + rows.length * rowWeight + (banner ? bannerWeight : 0);
+    const weightSum = headerWeight + rows.length * rowWeight + (banner ? bannerWeight : 0);
     const unit = Math.min(isTall ? TALL_MAX_UNIT_PX : MAX_UNIT_PX, (area.height - sectionGap * (partCount - 1)) / weightSum);
     const startScale = Math.min(MAX_SCALE, Math.max(1, unit / UNIT_REFERENCE_PX));
-    const labelWidth = isTall ? 0 : Math.min(LABEL_WIDTH_PX * startScale, area.width * MAX_LABEL_SHARE);
-    const headerHeight = unit * HEADER_WEIGHT;
+    const labelWidth = isTall ? 0 : Math.min(LABEL_WIDTH_PX * startScale, area.width * (isCrowded ? CROWDED_LABEL_SHARE : MAX_LABEL_SHARE));
+    const headerHeight = unit * headerWeight;
     const bannerHeight = unit * bannerWeight;
-    const columnWidth = (area.width - labelWidth - (isTall ? 1 : 2) * COLUMN_GAP_PX) / 2;
+    // the label column and each player's column have a gap before them, except the first column of a tall frame, which has no label column
+    const columnWidth = (area.width - labelWidth - (isTall ? players.length - 1 : players.length) * columnGap) / players.length;
     // a tall row is a label strip over the two value cells; a wide row is one band beside its label
-    const tallLabelHeight = Math.max(TALL_LABEL_MIN_PX, unit * rowWeight * TALL_LABEL_SHARE);
-    const tallLabelGap = Math.max(TALL_LABEL_GAP_PX, Math.round(BEST_TAG_OVERHANG_PX * startScale));
+    const tallLabelHeight = isCompactTall ? Math.ceil(minTextPx * COMPACT_LABEL_LINE_HEIGHT) + 2 * (edgePx + (isRpg ? RPG_LABEL_AIR_PX : 0))
+                                          : Math.max(TALL_LABEL_MIN_PX, unit * rowWeight * TALL_LABEL_SHARE);
+    const tallLabelGap = isCompactTall ? flagPx + COMPACT_FLAG_FRAME_PX : Math.max(TALL_LABEL_GAP_PX, Math.round(BEST_TAG_OVERHANG_PX * startScale));
     const cellHeight = isTall ? unit * rowWeight - tallLabelHeight - tallLabelGap : 0;
     const rowHeight = unit * rowWeight;
     const stackHeight = headerHeight + sectionGap + rows.length * (rowHeight + sectionGap) + (banner ? bannerHeight : -sectionGap);
     const top = area.top + Math.max(0, (area.height - stackHeight) / 2);
-    const columnLeft = (index) => area.left + labelWidth + COLUMN_GAP_PX * (isTall ? 0 : 1) + index * (columnWidth + COLUMN_GAP_PX);
+    const columnLeft = (index) => area.left + labelWidth + columnGap * (isTall ? 0 : 1) + index * (columnWidth + columnGap);
 
     // a cell's words: its `text`, or its `range` [min, max] written "24.8–32.8" with the most decimals of the two (and `text` after it, as a unit)
     const writeCellText = (value) => {
@@ -231,6 +281,9 @@
     });
 
     rows.forEach((row, rowIndex) => {
+      if (row.values.length !== players.length) {
+        throw new Error(`row ${row.id} has ${row.values.length} values for ${players.length} players; give each player one value, in the players' order`);
+      }
       const y = top + headerHeight + sectionGap + rowIndex * (rowHeight + sectionGap);
       const label = document.createElement("div");
       label.className = "ss-box ss-label";
@@ -339,8 +392,19 @@
         const textBox = valueText.getBoundingClientRect();
         const boxRect = box.getBoundingClientRect();
 
-        return textBox.bottom > limit + 1 || textBox.top < boxRect.top
-               || textBox.left < boxRect.left + VALUE_SIDE_ROOM_PX || textBox.right > boxRect.right - VALUE_SIDE_ROOM_PX;
+        return textBox.bottom > limit + 1 || textBox.top < boxRect.top + (hasTightRows ? edgePx : 0)
+               || textBox.left < boxRect.left + valueSideRoom || textBox.right > boxRect.right - valueSideRoom;
+      }
+      // a crowded or five-row screen has little room in a box, and a box whose words are centred spills them over its top as well,
+      // which its scroll size never shows: its words must lie inside the box's frame (the border, or the menu window's rings)
+      if (hasTightRows) {
+        const range = document.createRange();
+        range.selectNodeContents(box);
+        const textRect = range.getBoundingClientRect();
+        const rect = box.getBoundingClientRect();
+
+        return textRect.top < rect.top + edgePx - 1 || textRect.bottom > rect.bottom - edgePx + 1
+               || textRect.left < rect.left + edgePx - 1 || textRect.right > rect.right - edgePx + 1;
       }
 
       return box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1;
@@ -354,9 +418,10 @@
       textScale *= SCALE_SHRINK_STEP;
     }
     let typedAt = null;
+    const secondsPerLetter = Math.min(TYPE_SECONDS_PER_LETTER, TYPE_MAX_SECONDS / Math.max(1, banner.length));   // a long line types faster
     if (bannerText) {
       kit.onSeek((time) => {
-        const letters = typedAt === null ? 0 : Math.max(0, Math.min(banner.length, Math.floor((time - typedAt) / TYPE_SECONDS_PER_LETTER)));
+        const letters = typedAt === null ? 0 : Math.max(0, Math.min(banner.length, Math.floor((time - typedAt) / secondsPerLetter)));
         bannerText.textContent = letters >= banner.length ? banner : `${banner.slice(0, letters)}▌`;
         if (moreMark) {
           const isTyped = typedAt !== null && letters >= banner.length;
@@ -381,8 +446,9 @@
           const entry = findEntry(id);
           const at = start + index * (rowSeconds * 0.5 + gapSeconds);
           if (entry.kind === "banner") {
-            masterTimeline.to(entry.elements, {opacity: 1, duration: 0.1}, at);
-            typedAt = at;
+            // the closing line starts typing with its event, never after the rows that share the event
+            masterTimeline.to(entry.elements, {opacity: 1, duration: 0.1}, start);
+            typedAt = start;
             return;
           }
           entry.elements.forEach((element, elementIndex) => {

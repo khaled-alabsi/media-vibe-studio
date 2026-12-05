@@ -64,6 +64,46 @@ export function listVoiceSpeeds(voice) {
   return speeds.map(([speed, label]) => ({value: String(speed), label}));
 }
 
+// The speech models beside Kokoro and Pocket TTS (the server's catalogue lists them as `speechModels`): a project names one in
+// front of its voice, `zonos3:<voice>`, `qwen3-tts:Ryan`, `chatterbox:clone:<name>`. A voice with no model in front of it is
+// spoken by the usual model of its kind (Kokoro, Pocket TTS, Chatterbox's copy of the owner's voice).
+export const USUAL_MODEL = "";
+const USUAL_MODEL_LABEL = "Kokoro and Pocket TTS (the usual voices)";
+const OWN_CHATTERBOX_LABEL = "Chatterbox's own voice";   // `chatterbox:` with no voice after it: no sound is copied
+
+// Give me the speech model a project's voice names (`zonos3` for `zonos3:default_...`), or "" for a voice of the usual models.
+export function findVoiceModel(voice, speechModels) {
+  const [model] = String(voice || "").split(":", 1);
+  return String(voice || "").includes(":") && (speechModels || []).some((one) => one.engine === model) ? model : USUAL_MODEL;
+}
+
+// Give me the choices of the speech model menu, as {value, label}: the usual models first, then each model the server lists.
+export function listSpeechModels(speechModels) {
+  return [{value: USUAL_MODEL, label: USUAL_MODEL_LABEL}, ...(speechModels || []).map((model) => ({value: model.engine, label: model.label}))];
+}
+
+// Give me whether `model` can copy a voice from a sound.
+export function canCopyVoices(model, speechModels) {
+  return (speechModels || []).some((one) => one.engine === model && one.copiesVoices);
+}
+
+// Give me the voices `model` offers, as {value, label}, each value written with the model in front: its own stock voices
+// (`stockVoices` by model), then each saved sound the model can copy (`savedVoices`: {id, label, engines}), labelled "Copy of
+// <name>". Chatterbox has no voices of its own: its own voice comes first, and sounds to copy after it.
+export function listModelVoices(model, stockVoices, savedVoices) {
+  const own = model === "chatterbox" ? [{value: `${model}:`, label: OWN_CHATTERBOX_LABEL}] : [];
+  const stock = ((stockVoices || {})[model] || []).map((voice) => ({value: `${model}:${voice.id}`, label: voice.label}));
+  const copies = (savedVoices || []).filter((voice) => voice.engines.includes(model))
+    .map((voice) => ({value: `${model}:${voice.id}`, label: `Copy of ${voice.label}`}));
+  return [...own, ...stock, ...copies];
+}
+
+// Give me the voice a project keeps when its speech model is changed to `model`: the model's first voice; for the usual
+// models the face's own voice ("").
+export function findFirstVoice(model, stockVoices, savedVoices) {
+  return model === USUAL_MODEL ? "" : listModelVoices(model, stockVoices, savedVoices)[0]?.value ?? "";
+}
+
 // Give me the voices a project can choose as its narrator, as {value, label}: with no face in any scene the face's own voice
 // is not one of them, the usual narrator's voice stands in its place.
 export function listNarratorVoices(hasFace) {

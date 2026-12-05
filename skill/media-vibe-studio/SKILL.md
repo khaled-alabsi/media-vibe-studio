@@ -33,6 +33,10 @@ the parent applies; where this file would contradict it, this file is wrong.
   casting request and one picture critic subagent every picture critic request; the fact critic and the final critic
   each get a new one. Without
   subagents, judge the stills yourself after opening every image file.
+- **The mood worker is answered by you, never by a subagent.** A run made with `--personality <name>` (a file of
+  `assets/voice-personalities/`) asks it once before the narration is spoken: for each spoken line, its kind and the mood
+  that personality says it in, by the rules the request quotes. A run with no personality, or with no voice, never asks it,
+  and a line you leave out, or give a mood the request does not list, gets the mood of its kind by the program's own rule.
 - **Give your run its own request folder, so it never waits for another agent's run.** Before you start a run or a
   `--draft` with the `harness` profile, run `pgrep -fl "profile harness"` (Windows PowerShell:
   `Get-CimInstance Win32_Process | Where-Object CommandLine -like "*profile harness*"`). Every skill-mode run reads and writes
@@ -197,6 +201,7 @@ clips today).
    | "You check the narration of a short educational video" | fact critic | wrong facts and unclear or missing steps (a major one sends the script back with the minor ones beside it; minor ones alone send nothing back) |
    | "You plan the pictures of a whole narrated educational video" | director | the cast, a template per scene, a shot per animation |
    | "You cast the pictures of a short educational video" | casting | per picture `keep` or `recast`, a one-line critique and, for a recast, a new look, by looking at each picture |
+   | "You give the lines of a short video the moods their voice says them in" | mood | per spoken line its `kind` (greeting, number, question, goodResult, badResult, goodbye, fact) and the `mood` the personality says it in |
    | "You design the picture of ONE scene" | scene designer | one scene's visual spec |
    | "You repair the picture of ONE scene" | enhancer | small edits to the refused spec, by animation and line number |
    | "You write what an image model is told to draw" | picture writer | one picture's full description, from the designer's few words and the scene's narration and shots |
@@ -208,12 +213,13 @@ clips today).
    TV news report, `language-lesson` for a lesson that teaches a piece of a foreign language, `software-explainer` for
    how a program, tool or skill works and how to start it, `chalkboard-lesson` for a maths or science idea worked step
    by step in chalk, `app-review` for a narrated review of an app from the reviewer's PC and phone screenshots and notes,
-   `large-language-model` for a benchmark that ranks language models which each built the same app;
+   `large-language-model` for a benchmark that ranks language models which each built the same app,
+   `game-build` for a benchmark of games a language model built, each played from its own films;
    `podcast`, two real people chatting at a table, is paused by
    the owner and never picked) is made from
    `agent-context/styles/<name>.md`: read it whole before the first answer, and play each worker by its part there
    as well as by its instruction. Styles sit in three levels (`agent-context/concepts/README.md`): a **concept**
-   is the general kind of video (`teaching`, `news-report`, `review`, `benchmarking`, `conversation`) and its file lists its styles; a **style** is the flow
+   is the general kind of video (`teaching`, `news-report`, `review`, `benchmarking`, `game-benchmarking`, `conversation`) and its file lists its styles; a **style** is the flow
    of the video and the guidelines for designing its scenes, and names its concept on its `Concept:` line; a **taste**
    (`agent-context/tastes/<style>/<taste>.md`) is a variant of the style with a new design (colours, theme, voice, music,
    and other tools for some scenes), keeps the style's flow and writes only what it changes. After a change to any of them, run
@@ -233,12 +239,16 @@ clips today).
    or never shown at all). Where that block differs from the rest of the instruction, play the worker as the block
    says.
 
-   The director picks one `style` for the whole video, `dark`, `whiteboard`, `chalkboard`, `blueprint` or `neon` (a
-   retro arcade look, near-black blue with cyan and magenta lines: for retro gaming, cyberpunk, games, and hardware
-   and speed tests; never for a calm lesson or a story for children), a `screen_filter` (`old_screen` draws every scene as an
+   The director picks one `style` for the whole video, `dark`, `whiteboard`, `chalkboard`, `blueprint`, `neon` (a
+   retro arcade look, near-black blue with cyan and magenta lines: for retro gaming, cyberpunk, and hardware
+   and speed tests; never for a calm lesson or a story for children) or `arcade` (a light candy arcade look: a pale page,
+   violet for what matters, a deep green for a good result, a red for a bad one, pixel titles; for a video about games,
+   such as a benchmark of games; never for a calm lesson or a story for children), a `screen_filter` (`old_screen` draws every scene as an
    old tube television shows it: faint lines, colour bleed, a fine grille, darker corners, laid over each scene's finished
    video; for a retro, arcade or old-game video, never for a lesson with small words; a scene's own `screen_filter` is
-   `old_screen` or `off`, and `""` follows the video), one `music`
+   `old_screen` or `off`, and `""` follows the video), a `sound_set` (`standard`, `arcade` for retro bleeps, or `game`: the
+   bleeps with a level-up fanfare for a good result and a falling drop for a bad one, for a video about games; `""` keeps
+   the standard set), one `music`
    track from the list in its instruction (d2v lays it quietly under the voice and adds sound effects on what moves), and gives every cast
    member `""` as its `icon`: the owner wants no icons in any video, told to every worker and refused by no check (a
    thing is a 3D object, a photo, a `make:` drawing or a template that draws it; a person is a 3D person picture

@@ -11,6 +11,7 @@ from schemas.visual_spec import NodeStyle
 
 CastShape = Literal["box", "round", "cylinder", "circle", "diamond"]  # the diagram shapes the parser draws
 ScreenFilter = Literal["", "old_screen", "off"]                        # what is laid over a scene's picture
+SoundSet = Literal["", "standard", "arcade", "game"]                   # the sets of sound_effect_service.SOUND_SETS, or none
 
 
 class CastMember(BaseModel):
@@ -52,11 +53,16 @@ class SceneDirection(BaseModel):
 class DirectionRecord(BaseModel):
     """The director's whole answer: the video's look, the cast, then one entry per outline scene, in outline order."""
 
-    style: Literal["dark", "whiteboard", "chalkboard", "blueprint", "neon"] = Field(
+    style: Literal["dark", "whiteboard", "chalkboard", "blueprint", "neon", "arcade"] = Field(
         default="dark", description="the look of the whole video: `dark` (navy, bright lines), `whiteboard` (cream "
                                     "paper, marker lines), `chalkboard` (green slate, chalk lines), `blueprint` "
-                                    "(deep blue grid paper, white lines) or `neon` (near-black blue, cyan and magenta "
-                                    "lines, a retro arcade)")
+                                    "(deep blue grid paper, white lines), `neon` (near-black blue, cyan and magenta "
+                                    "lines, a retro arcade) or `arcade` (a light candy arcade for a video about "
+                                    "games: pale page, violet, pixel titles)")
+    sound_set: SoundSet = Field(default="", description="the set of sound effects laid on what moves: `standard` (soft "
+                                                        "whooshes and dings), `arcade` (retro bleeps) or `game` (the "
+                                                        "bleeps, a level-up fanfare for a good result, a falling drop "
+                                                        "for a bad one); `` keeps the standard set")
     screen_filter: ScreenFilter = Field(default="", description="`old_screen` draws every scene on an old tube "
                                                                 "television (scanlines, colour bleed, a fine grille, "
                                                                 "darker corners); `` draws them as they are")

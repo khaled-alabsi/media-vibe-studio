@@ -25,7 +25,9 @@ from services import avatar_look_service
 from services import recording_trim_service
 from services import run_input_service
 from services import video_format_service
+from services import voice_personality_service
 from utils import json_store_utils
+from utils import mood_tag_utils
 
 KINDS_TO_FORMAT = {"short": video_format.SHORTS, "long": video_format.LANDSCAPE}   # the studio's two kinds
 SLUG_WORDS_CHARS = 36                                         # a scene's id keeps this many characters of its title
@@ -35,6 +37,9 @@ DEFAULT_MOOD = "calm"
 SPOKEN_ACTION_WORDS = 15                                      # a shot's action line, as the director's is
 OPENING_ROLE, BODY_ROLE, SUMMARY_ROLE = "intro", "body", "summary"
 STUDIO_PROJECT_FILE = "studio-project.json"                   # the whole project, beside request.md in an export
+CAPTION_ACTION = "caption"                                    # a caption without `at` starts with its animation
+OPENING_STEP_SHARE = 0.04                                     # the next action starts this share of the sentence after the one before it: 0.1 s in a 2.5 s sentence
+MAX_OPENING_SHARE = 0.9                                       # an action with no `at` never starts past this share, where an `at` must stay below 1
 
 
 def read_project(project_file: Path) -> dict:
@@ -74,12 +79,14 @@ def _check_scenes(project: dict) -> None:
         if not scene.get("animations"):
             raise BadTarget(f"{label} has no animation")
         for number, animation in enumerate(scene["animations"], start=1):
-            if not str(animation.get("words") or "").strip():
+            if not mood_tag_utils.strip_mood_tags(text=str(animation.get("words") or "")).strip():
                 raise BadTarget(f"{label}, animation {number} has no words: the voice has nothing to say there")
 
 
 def _list_animation_words(scene: dict) -> list[str]:
-    return [str(animation["words"]).strip() for animation in scene["animations"]]
+    """Give me what the voice says for each animation of `scene`: its words without the mood tags."""
+
+    return [mood_tag_utils.strip_mood_tags(text=str(animation["words"])).strip() for animation in scene["animations"]]
 
 
 def _build_cue(animation: dict) -> str:
@@ -135,14 +142,35 @@ def _build_outline(project: dict,
 SPEAKER_KINDS = {"woman": "female", "man": "male"}      # the people an animation may be given to, and their kind of voice
 
 
+def _build_script_animation(animation: dict,
+                            words: str,
+                            is_tag_written: bool) -> dict:
+    """Give me an animation of the script from the owner's animation and its words without tags. When the person writes the
+    mood tags (no personality chosen, or Custom) and the animation holds some, it also gets a part for each mood, and its own
+    mood is the first part's."""
+
+    mood = animation.get("mood") if animation.get("mood") in MOODS else DEFAULT_MOOD
+    script_animation = {"text": words, "cue": _build_cue(animation), "mood": mood, "speaker": _read_speaker(animation),
+                        "term": "", "repeat": 1, "hold": 0.0}
+    if animation.get("moodByHand"):
+        script_animation["moodByHand"] = True               # the person chose this mood: no personality changes it
+    written = str(animation["words"])
+    if is_tag_written and mood_tag_utils.has_mood_tags(text=written):
+        segment_list = mood_tag_utils.split_mood_segments(text=written, first_mood=mood)
+        script_animation["moodSegments"] = segment_list
+        script_animation["mood"] = segment_list[0]["mood"]
+
+    return script_animation
+
+
 def _build_script(project: dict,
                   slug_list: list[str]) -> dict:
+    personality = str(project.get("personality") or "")
+    is_tag_written = not voice_personality_service.is_personality(name=personality)     # none chosen, or Custom: the person's tags speak
     scene_list = []
     for slug, scene in zip(slug_list, project["scenes"]):
-        animation_list = [{"text": words, "cue": _build_cue(animation),
-                      "mood": animation.get("mood") if animation.get("mood") in MOODS else DEFAULT_MOOD,
-                      "speaker": _read_speaker(animation), "term": "", "repeat": 1, "hold": 0.0}
-                     for words, animation in zip(_list_animation_words(scene), scene["animations"])]
+        animation_list = [_build_script_animation(animation=animation, words=words, is_tag_written=is_tag_written)
+                          for words, animation in zip(_list_animation_words(scene), scene["animations"])]
         scene_list.append({"id": slug, "animations": animation_list})
     used = {animation["speaker"] for scene in scene_list for animation in scene["animations"]}
     character_list = [{"id": name, "name": name.capitalize(), "voice": kind, "language": "", "face": ""}
@@ -213,7 +241,7 @@ def _build_scene_spec(scene: dict) -> dict:
     """The scene in d2v's own shape (`VisualSpec`): the title is its header, the tool's data its `web_data`, and each
     animation's events its actions on that animation."""
 
-    animation_list = [{"animation": number, "events": animation.get("events") or []} for number, animation in enumerate(scene["animations"], start=1)]
+    animation_list = [{"animation": number, "events": list_animation_events(animation=animation)} for number, animation in enumerate(scene["animations"], start=1)]
     spec = VisualSpec(template=scene["template"], header=find_scene_header(scene=scene),
                       header_line=scene.get("titleLine") or "", web_data=scene.get("data") or {}, animations=animation_list)
 
@@ -297,7 +325,7 @@ def write_run_folder(project: dict,
         presenter=face_list[0] if face_list else "", is_presenter_given=True,
         presenter_stage=presenter_stage.FINAL if is_talking else presenter_stage.DRAFT))
     run_input_service.write_studio_build(output_root, avatar_look_dict, profile_name, project.get("voice") or "",
-                                         is_talking)
+                                         is_talking, project.get("personality") or "")
     _write_plan_files(project=project, output_root=output_root, slug_list=slug_list, face_list=face_list,
                       is_followed=False)
 
@@ -329,6 +357,36 @@ def find_scene_header(scene: dict) -> str:
     """Give me the headline a scene prints: its title, or none while the title is still the name the studio gave it."""
 
     return "" if scene.get("titleIsDefault") else scene["title"]
+
+
+def list_animation_events(animation: dict) -> list[dict]:
+    """Give me an animation's actions as they start with its sentence: each action the owner gave no `at` starts in the
+    sentence's first moments, in the order written, never spread over the whole sentence."""
+
+    event_list = []
+    is_opening_list = []
+    latest_at = 0.0
+    spread_count = 0
+    for event in animation.get("events") or []:
+        is_opening = event.get("at") is None and event.get("action") != CAPTION_ACTION    # a caption without `at` is started with the animation by the placing
+        if is_opening:
+            share = min(MAX_OPENING_SHARE, max(latest_at, spread_count * OPENING_STEP_SHARE))
+            event = {**event, "at": share}
+            spread_count += 1
+        if event.get("at") is not None:
+            latest_at = max(latest_at, float(event["at"]))
+        event_list.append(event)
+        is_opening_list.append(is_opening)
+
+    # an action the owner gave an `at` stays where it was put: the actions written before it never start after it
+    ceiling = 1.0
+    for index in reversed(range(len(event_list))):
+        if is_opening_list[index]:
+            event_list[index] = {**event_list[index], "at": min(event_list[index]["at"], ceiling)}
+        elif event_list[index].get("at") is not None:
+            ceiling = float(event_list[index]["at"])
+
+    return event_list
 
 
 def list_tools_for_kind(kind: str) -> list[str]:

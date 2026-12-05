@@ -940,7 +940,7 @@ def test_prefix_choices_name_the_kinds_of_picture_a_box_starts_with_and_frame_ra
                   "sides choose the kind of their picture",
                   sorted((template, name) for template, _, name, _ in prefix_list)
                   == [("game_cabinet", "src"), ("game_cabinet", "src"), ("lineup", "src"), ("motion", "src"), ("motion", "src"),
-                      ("screen_recording", "src"), ("unit_chart", "src"),
+                      ("screen_recording", "src"), ("screen_recording", "src"), ("unit_chart", "src"),
                       ("versus", "src")], str(prefix_list))
     wrong_list = []
     for template, _, name, field in prefix_list:

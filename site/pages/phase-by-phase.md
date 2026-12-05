@@ -70,7 +70,7 @@ The director plans the whole video in one call, from the outline and the words, 
 of every animation. It answers with the look, the cast, the template of each scene, and one shot per animation.
 A plan is refused when its scenes are not the outline's in order, or a scene lacks exactly one shot per
 animation. It is refused as well for a cast id used twice, a cast name over 28 characters, a template the
-run does not allow, a look other than `dark`, `whiteboard`, `chalkboard`, or `blueprint`, a shot that names a
+run does not allow, a look other than `dark`, `whiteboard`, `chalkboard`, `blueprint`, `neon`, or `arcade`, a shot that names a
 part the cast lacks, more cast on screen than the template holds, or a shot's action of more than 15 words. A shot puts no cast on screen in a `title`, `bullets`,
 `equation`, or `plot` scene.
 

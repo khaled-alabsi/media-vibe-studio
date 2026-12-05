@@ -33,7 +33,7 @@ export function listMadeFaceOptions(project) {
 
 // Give me what a run of a maker needs: whether it works, and its problem in words. `run(make)` gives the made result,
 // or null after saying why it failed.
-function useMaker() {
+export function useMaker() {
   const [isWorking, setIsWorking] = useState(false);
   const [problem, setProblem] = useState("");
   const run = async (make) => {
@@ -52,7 +52,7 @@ function useMaker() {
 }
 
 // Give me a file's bytes as base64, without the "data:...;base64," start a data address carries.
-function readFileAsBase64(file) {
+export function readFileAsBase64(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result).split(",", 2)[1] || "");
@@ -61,7 +61,7 @@ function readFileAsBase64(file) {
   });
 }
 
-function Problem({text}) {
+export function Problem({text}) {
   return text ? <Text size="sm" c="red" role="alert">{text}</Text> : null;
 }
 
