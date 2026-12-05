@@ -540,6 +540,29 @@ def test_the_score_screen_shows_every_part_by_the_end_of_its_animation_without_a
     harness.check("every box of the screen is fully shown just before the first animation ends", found["hidden"] == 0, str(found))
 
 
+LONG_BANNER = "Core goal reached on all three games, and the fix round paid off."
+BANNER_TEXT_SCRIPT = "return document.querySelector('.ss-banner span').textContent;"
+BANNER_TYPING_SECONDS = 1.5          # the closing line is typed out this long after its event starts, at the most
+BANNER_ROW_TARGETS = ["start", "best", "write", "read"]
+
+
+def test_the_score_screens_closing_line_is_typed_within_a_second_and_a_half_of_its_event_defect():
+    # Defect: the closing line began typing only after every player and row of its show had come in, and typed 0.04 s a letter, so a 65-
+    # letter line was still being typed 2.6 to 2.8 s after its sentence started. Fix: it starts with its event, and its letters come
+    # fast enough that the whole line stands within 1.5 s, however long it is.
+    data = {**SCORE_DATA, "banner": {"id": "msg", "text": LONG_BANNER}}
+    alone = [(1, {"action": "show", "targets": BANNER_ROW_TARGETS}), (2, {"action": "show", "targets": ["msg"]})]    # animation 2 starts at second 3
+    mixed = [(1, {"action": "show", "targets": BANNER_ROW_TARGETS + ["msg"]})]                                          # animation 1 starts at second 0
+    case_list = [make_case("score_screen", data, events, BANNER_TEXT_SCRIPT, time=event_start + after)
+                 for events, event_start in ((alone, 3.0), (mixed, 0.0)) for after in (0.3, BANNER_TYPING_SECONDS + 0.05)]
+    alone_early, alone_late, mixed_early, mixed_late = probe(case_list)
+    if None in (alone_early, alone_late, mixed_early, mixed_late):
+        return
+    for name, early, late in (("closing line in its own event", alone_early, alone_late), ("closing line in the show of the rows", mixed_early, mixed_late)):
+        harness.check(f"{name}: it has started typing 0.3 s after its event starts", len(early.rstrip("▌")) >= 3, repr(early))
+        harness.check(f"{name}: the whole line stands {BANNER_TYPING_SECONDS} s after its event starts", late == LONG_BANNER, repr(late))
+
+
 GAME_PLAYER_LIST = [{"id": "snake", "name": "Snake", "note": "Qwen 27B"}, {"id": "invaders", "name": "Space Invaders", "note": "GLM 4.7"},
                     {"id": "tetris", "name": "Tetris", "note": "Qwen 35B"}, {"id": "breakout", "name": "Breakout", "note": "Kimi K2"}]
 GAME_ROW_LIST = [("minutes", "Build minutes", ["11 min", "9 min", "14 min", "7 min"], [0.6, 0.5, 0.8, 0.4]),

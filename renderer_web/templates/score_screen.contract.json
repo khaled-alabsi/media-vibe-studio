@@ -165,7 +165,7 @@
   "actions": {
     "show": {
       "targets": "player ids, row ids and the banner's id",
-      "does": "the players come in, then each row with its bars filling, then the banner types",
+      "does": "the players come in, then each row with its bars filling; the banner starts typing with the event and is typed within 1.5 s",
       "event_fields": {
         "seconds": {
           "title": "How long one row takes",

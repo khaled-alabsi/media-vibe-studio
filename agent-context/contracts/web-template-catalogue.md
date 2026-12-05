@@ -1372,7 +1372,7 @@ Ids:
 - banner: banner.id
 
 Actions:
-- `show` (targets: player ids, row ids and the banner's id): the players come in, then each row with its bars filling, then the banner types Event settings, optional: `seconds` (how long one row takes, 0.9 s without it), `step` (gap between the rows, 0.5 s without it).
+- `show` (targets: player ids, row ids and the banner's id): the players come in, then each row with its bars filling; the banner starts typing with the event and is typed within 1.5 s Event settings, optional: `seconds` (how long one row takes, 0.9 s without it), `step` (gap between the rows, 0.5 s without it).
 - `highlight` (targets: row ids): rings the named rows; the ones ringed before go back Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
 
 ```json

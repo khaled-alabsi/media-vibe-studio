@@ -140,6 +140,7 @@
   const SCALE_SHRINK_STEP = 0.92;
   const SEGMENT_COUNT = 10;
   const TYPE_SECONDS_PER_LETTER = 0.04;
+  const TYPE_MAX_SECONDS = 1.4;            // the whole closing line is typed within this long after its event starts, however long it is
   const DEFAULT_ROW_SECONDS = 0.9;         // how long one row takes, and the gap between two rows, when the animation has the time
   const DEFAULT_GAP_SECONDS = 0.5;
   const MIN_ROW_SECONDS = 0.3;             // ... and the least they are cut to when it has not
@@ -417,9 +418,10 @@
       textScale *= SCALE_SHRINK_STEP;
     }
     let typedAt = null;
+    const secondsPerLetter = Math.min(TYPE_SECONDS_PER_LETTER, TYPE_MAX_SECONDS / Math.max(1, banner.length));   // a long line types faster
     if (bannerText) {
       kit.onSeek((time) => {
-        const letters = typedAt === null ? 0 : Math.max(0, Math.min(banner.length, Math.floor((time - typedAt) / TYPE_SECONDS_PER_LETTER)));
+        const letters = typedAt === null ? 0 : Math.max(0, Math.min(banner.length, Math.floor((time - typedAt) / secondsPerLetter)));
         bannerText.textContent = letters >= banner.length ? banner : `${banner.slice(0, letters)}▌`;
         if (moreMark) {
           const isTyped = typedAt !== null && letters >= banner.length;
@@ -444,8 +446,9 @@
           const entry = findEntry(id);
           const at = start + index * (rowSeconds * 0.5 + gapSeconds);
           if (entry.kind === "banner") {
-            masterTimeline.to(entry.elements, {opacity: 1, duration: 0.1}, at);
-            typedAt = at;
+            // the closing line starts typing with its event, never after the rows that share the event
+            masterTimeline.to(entry.elements, {opacity: 1, duration: 0.1}, start);
+            typedAt = start;
             return;
           }
           entry.elements.forEach((element, elementIndex) => {
