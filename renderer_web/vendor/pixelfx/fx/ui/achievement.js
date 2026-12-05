@@ -20,8 +20,17 @@ export const meta = {
   },
 };
 
-const PW = 130, PH = 34, PX = -PW / 2, PY = -PH / 2, IN = 0.2, MEDAL = 0.26, SHINE = 0.95, OUT = 1.92;
-const MX = PX + 17, MY = 2;
+// The toast is as wide as its longer line of words, from PW_MIN up to PW_MAX: words start TEXT_LEFT px in, after the medal,
+// are drawn 2 px per font pixel, and keep TEXT_RIGHT px clear of the right edge.
+const PW_MAX = 130, PW_MIN = 80, TEXT_LEFT = 34, TEXT_RIGHT = 8;
+const PH = 34, PY = -PH / 2, IN = 0.2, MEDAL = 0.26, SHINE = 0.95, OUT = 1.92;
+const MY = 2;
+
+/** The toast's width in drawn px for these two lines of words. */
+export function panelWidth(title, text) {
+  const words = Math.max(spell(title, "mini").w, spell(text, "mini").w) * 2;
+  return clamp(TEXT_LEFT + words + TEXT_RIGHT, PW_MIN, PW_MAX);
+}
 const INK = { outline: hex("#0d0a14"), rim: hex("#5a4f74"), top: hex("#2a2338"), body: hex("#211b2d"), low: hex("#15111c") };
 
 // the medal: ribbon straps behind it, a scalloped-free gold disc with a lit rim and a raised star
@@ -59,7 +68,8 @@ function medal(p, G, B, x, y, s, white, shine) {
 export function create(o) {
   const G = fit(o.palette, 8), B = fit(o.ribbon, 5), R = new Rng(o.seed);
   const ps = new Particles({ rng: R, sparks: [G[7], G[6], G[5], G[3]] }), lights = new Lights();
-  const title = spell(o.title, "mini"), sub = spell(o.text, "mini"), TX = PX + 34;
+  const PW = panelWidth(o.title, o.text), PX = -PW / 2, MX = PX + 17;
+  const title = spell(o.title, "mini"), sub = spell(o.text, "mini"), TX = PX + TEXT_LEFT;
   let t = 0, popped = false;
   const end = meta.duration - 0.05;
   // the toast slides in from the right, overshoots and settles; at the end it eases back and slides off
@@ -88,7 +98,7 @@ export function create(o) {
       if (moving)
         for (let i = 0; i < 8; i++) {
           const y = PY + 3 + rand(Math.floor(t * 30), i, 1) * (PH - 6), L = 10 + rand(Math.floor(t * 30), i, 2) * 26, x0 = x + PW / 2 + 2 + rand(i, 3) * 6;
-          p.line(x0, y, Math.min(106, x0 + L), y, (u) => (u < 0.3 ? WHITE : u < 0.6 ? G[6] : G[4]), (u) => a * (1.1 - u));
+          p.line(x0, y, Math.min(PW / 2 + 41, x0 + L), y, (u) => (u < 0.3 ? WHITE : u < 0.6 ? G[6] : G[4]), (u) => a * (1.1 - u));
         }
       // the plate and its gold edge; a shine sweeps the whole toast
       const sh = seg(t, SHINE, SHINE + 0.36), shine = sh > 0 && sh < 1 ? PX - 12 + (PW + 30) * ease.inOutSine(sh) : null;

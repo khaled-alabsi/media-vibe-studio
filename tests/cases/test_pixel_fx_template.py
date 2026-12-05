@@ -416,6 +416,34 @@ def _find_effects_overlap_details(effect_list: list[dict],
     return [finding.detail for finding in layout_report.findings if finding.code == "EFFECTS_OVERLAP"]
 
 
+def test_a_toast_is_as_wide_as_its_words_defect():
+    # Defect: every achievement toast was 130 drawn pixels wide (780 px in a wide frame) whatever its words, so three short
+    # badges could not stand side by side. Fix: a toast is as wide as its longer line of words, never wider than before.
+    effect_list = [{"id": "short", "effect": "achievement", "text": "BEST", "detail": "16 GB", "x": 0.25, "y": 0.3},
+                   {"id": "long", "effect": "achievement", "text": "FASTEST CARD", "detail": "UNLOCKED", "x": 0.5, "y": 0.7}]
+    spec = {"template": "pixel_fx", "header": "Pixel effects",
+            "web_data": {"effects": effect_list, "ramp": "neon", "backdrop": "night", "crt": False},
+            "animations": [{"animation": 1, "events": [{"action": "play", "targets": ["short", "long"]}]}]}
+    timeline, report = timeline_compile_service.compile_timeline(
+        spec=VisualSpec.model_validate(spec), scene={"slug": "px-toast-width", "animations": [{"index": 1, "start": 0.0, "end": 3.0}],
+                                                     "duration": 3.6},
+        resolution=FRAME_SIZE["wide"], fps=FPS)
+    harness.check("the toast scene compiles", report.ok, report.render_summary())
+    scene_dir = Path(tempfile.mkdtemp())
+    timeline["layoutOnly"] = True
+    (scene_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
+    rendered = scene_render_service.render_scene(timeline_path=scene_dir / "timeline.json", scene_dir=scene_dir)
+    harness.check("the toast scene renders", rendered["ok"], rendered["error"])
+    if not rendered["ok"]:
+        return
+    snapshot_list = json.loads((scene_dir / "layout-report.json").read_text(encoding="utf-8"))["snapshots"]
+    width_of = {box["id"]: box["box"][2] - box["box"][0] for box in snapshot_list[-1]["effectBoxes"]}
+    harness.check("a toast with the longest words allowed is at most the old full width of 780 px", 0 < width_of.get("long", 0) <= 780,
+                  str(width_of))
+    harness.check("the short toast is narrower than the long one and at most two thirds of 780 px",
+                  0 < width_of.get("short", 0) < width_of.get("long", 0) and width_of.get("short", 0) <= 520, str(width_of))
+
+
 OPENING_EFFECT_LIST = [{"id": "title", "effect": "level_up", "text": "QWEN FLASH", "ramp": "neon", "x": 0.5, "y": 0.3},
                        {"id": "win-a", "effect": "achievement", "text": "FASTEST", "detail": "UNLOCKED", "x": 0.27, "y": 0.66},
                        {"id": "win-b", "effect": "achievement", "text": "SMALLEST", "detail": "UNLOCKED", "x": 0.73, "y": 0.66},
