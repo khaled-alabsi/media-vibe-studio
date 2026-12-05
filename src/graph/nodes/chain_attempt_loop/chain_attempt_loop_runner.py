@@ -16,7 +16,7 @@ from graph.nodes.chain_attempt_loop import chain_attempt_loop_graph
 from models.job_retry_context import JobRetryContext, JobRetryOutcome
 from models import output_contract
 from models.run_context import RunContext
-from services import phase_file_service
+from services import phase_file_service, validation_service
 from utils import finding_text_utils
 
 # the phases whose one file is the whole answer of one job: the plan and the script (the direction's file is also read
@@ -29,10 +29,13 @@ __all__ = ["run_chain_attempt_loop"]
 def _decide_next_action(findings: list[dict],
                         attempt: int,
                         max_attempts: int) -> Literal["accept", "accept_soft", "retry", "exhausted"]:
-    """Acceptance first, then budget: the last attempt is accepted when all its findings are soft ones."""
+    """Acceptance first, then budget: the last attempt is accepted when all its findings are soft ones. A check that
+    crashed is a fault of the program, not of the answer: no further attempt (a paid model call) can fix it."""
 
     if not findings:
         return "accept"
+    if any(finding.get("code") == validation_service.CRASH_CODE for finding in findings):
+        return "exhausted"
     if attempt >= max_attempts:
         return "accept_soft" if all(finding.get("soft") for finding in findings) else "exhausted"
 

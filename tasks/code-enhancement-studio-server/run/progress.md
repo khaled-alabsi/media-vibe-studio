@@ -11,3 +11,4 @@
 - round 4: 20 findings (3 high, 12 medium, 5 low); fixed F1 F2; tests 27 failed (baseline subset)
 - round 5: 20 findings (3 high, 9 medium, 8 low); fixed F1 F2 F4; page builds and loads
 - round 6: 20 findings (3 high, 9 medium, 8 low); fixed F1 F3; tests 27 failed (baseline subset)
+- round 7: 20 findings (3 high, 10 medium, 7 low); fixed F3; tests 27 failed (baseline subset)
