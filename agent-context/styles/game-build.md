@@ -28,8 +28,8 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
   colour with a slow droop, a low sound. **Why:** the owner: "the tone between very surprised, happy with the result,
   when the result is good, and ... not sure, disappointed or hardly accepting the fact when something is not okay ...
   That is a rule in the design."
-- A game is shown only by its own films, playing: the phone film (played by touch) and the desktop film (played with a
-  mouse). Never a drawing of the game, never a still in place of a film.
+- A game is shown only by its own film, playing full screen: the desktop film (played with a mouse) in a wide video, the
+  phone film (played by touch) in a Short. Never a drawing of the game, never a still in place of a film.
 - Every claim comes from the benchmark's files: the request, the plan, the decisions, the turn log, the test logs, the
   review notes and the films. A fault, a number or a cause the files do not give is never said.
 - The same words from first scene to last: each game's name as its request writes it, "plan", "build" and "fix round"
@@ -58,9 +58,9 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
   2. One part per game, in the order the benchmark ran them, each of the same shape:
      - The first impression: the game on screen at once, its film playing, and how it feels to play it in one or two
        sentences (the good or the bad that strikes first), in the tone of the result.
-     - The game card: its name and the idea in one sentence (`game_cabinet`).
-     - The play in detail: the phone film, then the desktop film, each pointing at the good part and the bad part while
-       the words say it.
+     - The game card: its name and the idea in one sentence, on its own card (no film inside it).
+     - The play in detail: the film full screen (the desktop film in a wide video, the phone film in a Short), pointing
+       at the good part and the bad part while the words say it.
      - What was easy and what was hard for the model, from the decisions and the logs.
      - The fix round: each fault the review sent, the film second that shows it, and whether the fix round fixed it.
      - The numbers: the time of each stage and the tests passed.
@@ -89,10 +89,11 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
 
 ## Director and casting
 
-- Wide video (1920 x 1080): the desktop film is wide.
+- Every film plays full screen (constitution rule 16): a `screen_recording` with `layout: "full"`, never inside the
+  `game_cabinet` or any other frame. A wide video (1920 x 1080) plays the desktop film; a Short plays the phone film.
+  The game's numbers and stamps come on their own card before or after its film. **Why:** the owner, on films shown in a
+  cabinet: "Recording are always in full screen of the game ... no frame for recording."
 - The look is `whiteboard` (the light look) with the benchmarking accent `#0d664a`, arcade cards on.
-- A game's films are the `game_cabinet` tool (desktop screen and phone in one playful frame, stat chips, mood stamps)
-  or a `screen_recording` with `layout: "full"`.
 - A good result gets the accent colour and a `pixel_fx` achievement or a happy stamp; a bad result the look's red, a
   droop stamp.
 - No face in any scene.

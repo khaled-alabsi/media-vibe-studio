@@ -51,3 +51,8 @@ These hold for every role, step and style, and nothing else you read overrides t
 
 15. **The final version:** a mood per sentence that fits its words, the owner's recording copied by Chatterbox ("Your voice
    (Chatterbox)") with no effect, and the owner sees the video before any upload.
+
+16. **A recording of a game or an app plays full screen, never inside a frame.** It fills the whole video, edge to edge:
+    no cabinet, phone, browser window, device or border drawn round it, and no second film beside it. A wide video shows
+    the desktop recording; a Short shows the phone recording. Words, a pointer or a stamp may lie over the recording, and
+    a card with numbers comes before or after it, never beside it.
