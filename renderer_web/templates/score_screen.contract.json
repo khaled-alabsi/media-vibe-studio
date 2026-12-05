@@ -1,7 +1,7 @@
 {
   "template": "score_screen",
-  "hint": "A final-score screen, as an arcade score board or a pixel role-playing game's menu: two players, a row of scores each, a closing banner",
-  "use_for": "the end of a comparison: two contenders side by side with a few rows (the first build, after the repairs, the time, the faults fixed), each row giving each side its value, a small bar and a BEST tag on the better one, and a banner that types the one-line result under them. For a video's closing summary of two models, two products or two teams; wide and tall video. `skin` `arcade` (the default) draws it as an 8-bit arcade score board, for a speed test, a game or a duel; `skin` `rpg_menu` draws it as the menu of an old role-playing game (framed blue windows, status bars, a pointing hand on the ringed row, the banner as a dialogue box), for a quest, a character or party comparison, or any retro-game video where the arcade board does not fit; either skin goes well on the `neon` or `dark` look",
+  "hint": "A final-score screen, as an arcade score board or a pixel role-playing game's menu: two to four players, a row of scores each, a closing banner",
+  "use_for": "the end of a comparison: two to four contenders side by side (three games, two models) with up to five rows (the build minutes, the fix round, the faults fixed, the checklist), each row giving each side its value, a small bar and a BEST tag on the better one, and a banner that types the one-line result under them. For a video's closing summary of two models, two products or two teams; wide and tall video. `skin` `arcade` (the default) draws it as an 8-bit arcade score board, for a speed test, a game or a duel; `skin` `rpg_menu` draws it as the menu of an old role-playing game (framed blue windows, status bars, a pointing hand on the ringed row, the banner as a dialogue box), for a quest, a character or party comparison, or any retro-game video where the arcade board does not fit; either skin goes well on the `neon` or `dark` look",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -24,10 +24,10 @@
         "hint": "The menu look draws every box as a framed blue window, the bars as status bars, the ringed row with a pointing hand and the closing line as a dialogue box with a blinking arrow"
       },
       "players": {
-        "title": "The two contenders",
+        "title": "The contenders",
         "type": "array",
         "minItems": 2,
-        "maxItems": 2,
+        "maxItems": 4,
         "shown_text": "name",
         "items": {
           "type": "object",
@@ -59,7 +59,7 @@
         "title": "Rows of the score screen",
         "type": "array",
         "minItems": 1,
-        "maxItems": 4,
+        "maxItems": 5,
         "shown_text": "label",
         "items": {
           "type": "object",
@@ -81,10 +81,11 @@
               "maxLength": 24
             },
             "values": {
-              "title": "The value of each contender, in the players' order",
+              "title": "The value of each player",
+              "hint": "One value for each player, in the players' order",
               "type": "array",
               "minItems": 2,
-              "maxItems": 2,
+              "maxItems": 4,
               "items": {
                 "type": "object",
                 "additionalProperties": false,
@@ -123,7 +124,7 @@
                     "hint": "0 to 1; left out, no bar"
                   },
                   "best": {
-                    "title": "The better value of the row",
+                    "title": "The best of the row",
                     "type": "boolean",
                     "hint": "Marks the value with a BEST tag"
                   }
@@ -147,7 +148,7 @@
             "type": "string"
           },
           "text": {
-            "title": "The line typed under the rows",
+            "title": "Words of the line",
             "type": "string",
             "maxLength": 90
           }
@@ -199,6 +200,7 @@
   "design_notes": [
     "Choose the look with `skin`. `arcade` (the default) is a score board of thick black-edged boxes with segmented bars and a green typed line: for a speed test, a duel or a game. `rpg_menu` is the menu of an old role-playing game: framed blue windows, status bars in the player's colour (lime and cyan), a typed line in a dialogue box with a blinking arrow, and the row you `highlight` gets a yellow ring and a pointing hand: for a quest, a party or character comparison, or a retro-game video where a score board does not fit. The words are the same in both; only the drawing changes.",
     "Use `show` once, with every player, row and the banner as targets, in the animation that says the result; then `highlight` one row in each later animation that talks about it (in the menu skin the hand moves to that row, the way a player moves the cursor down a menu). Keep the row labels short (24 characters) and the values short (14 characters): the box shrinks the words of the whole screen until the longest fits, so one long label makes every word small.",
+    "Two to four players, up to five rows. Give every row one value for each player, in the players' order. Three or four players share the width, so their names wrap onto two lines and the values stay short (7 letters like `14 / 14` fit, 14 letters do not): in a wide video all of it reads well, in a tall video three players read well and four are tight (the words are about two thirds of the usual size). The BEST tag becomes a small flag over the cell's top edge.",
     "The score screen takes the whole drawing area, in a wide and in a tall video. Do not put it beside a picture; it is the scene's one picture, for the end of a comparison."
   ],
   "example": {
