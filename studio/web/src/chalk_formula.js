@@ -59,6 +59,9 @@ export function readMatrixGrid(formula, matrixIndex) {
     return null;
   }
   const rowList = match[1].split("\\\\").map((row) => row.trim()).filter((row) => row !== "").map((row) => row.split("&").map((entry) => entry.trim()));
+  if (rowList.length === 0) {
+    return [[""]];      // a matrix with nothing between its brackets still shows one box to type in
+  }
   const columnCount = Math.max(1, ...rowList.map((row) => row.length));
   return rowList.map((row) => [...row, ...Array(columnCount - row.length).fill("")]);
 }

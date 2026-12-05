@@ -644,6 +644,15 @@ function MapKeysField({label, schema, value, onChange}) {
 }
 
 // An object whose keys are the writer's own (a heading for each part, a place for each name): one row for each key.
+// The first `nameN` that no entry of the record has yet, so a new entry never replaces an existing one.
+function firstFreeName(record) {
+  let number = Object.keys(record).length + 1;
+  while (Object.prototype.hasOwnProperty.call(record, `name${number}`)) {
+    number += 1;
+  }
+  return `name${number}`;
+}
+
 function MapField({label, schema, value, onChange}) {
   const markUndo = useUndoMark();
   const record = value && typeof value === "object" && !Array.isArray(value) ? value : {};
@@ -677,7 +686,7 @@ function MapField({label, schema, value, onChange}) {
       ))}
       {canAdd && (
         <Button size="compact-md" variant="default" aria-label={`Add ${label}`}
-                onClick={() => { markUndo(`Added to ${label}`); onChange({...record, [`name${keyList.length + 1}`]: buildEmptyValue(valueSchema)}); }}>+ Add</Button>
+                onClick={() => { markUndo(`Added to ${label}`); onChange({...record, [firstFreeName(record)]: buildEmptyValue(valueSchema)}); }}>+ Add</Button>
       )}
     </fieldset>
   );

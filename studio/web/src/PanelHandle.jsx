@@ -34,6 +34,7 @@ export function PanelHandle({side, label, panelsRef, isHidden, onResize, onFold,
     event.currentTarget.releasePointerCapture(event.pointerId);
     onResizing(false);
   };
+  const onPointerEnd = () => onResizing(false);   // the browser took the drag over (a scroll, a menu): the panels are not resizing any more
   const onKeyDown = (event) => {
     const grow = (isLeft ? 1 : -1) * (event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0);
     if (grow) {
@@ -49,6 +50,6 @@ export function PanelHandle({side, label, panelsRef, isHidden, onResize, onFold,
     <div className={`resize-handle resize-${side}`} role="separator" aria-orientation="vertical" tabIndex={0} aria-label={label}
          aria-valuenow={width} aria-valuemin={0} aria-valuemax={MAX_PANEL_PX} data-testid={`handle-${side}`}
          title="Drag to resize. Enter folds the panel."
-         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onKeyDown={onKeyDown} onDoubleClick={onFold} />
+         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerEnd} onLostPointerCapture={onPointerEnd} onKeyDown={onKeyDown} onDoubleClick={onFold} />
   );
 }

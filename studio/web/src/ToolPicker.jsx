@@ -57,7 +57,7 @@ export function ToolPicker({catalogue, current, title, hint, look, readyScenes =
   const isPhone = useMediaQuery(PHONE_QUERY);
   const words = search.trim().toLowerCase();
   // a tool whose name holds the words comes before one whose description only mentions them (`tool_search.js`)
-  const rankOf = (entry) => rankToolMatch({name: sayToolName(entry.name), description: `${entry.hint} ${entry.useFor}`}, words);
+  const rankOf = (entry) => rankToolMatch({name: sayToolName(entry.name), description: `${entry.hint ?? ""} ${entry.useFor ?? ""}`}, words);
   const nameMatchList = catalogue.templates.filter((entry) => rankOf(entry) === 2);
   const textMatchList = catalogue.templates.filter((entry) => rankOf(entry) === 1);
   const matchList = words ? [...nameMatchList, ...textMatchList] : catalogue.templates;

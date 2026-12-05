@@ -22,3 +22,4 @@
 - round 15: 6 findings (1 high, 4 medium, 1 low); fixed F1 F2 F3; tests 27 failed (baseline subset)
 - round 16: 8 findings (1 high, 4 medium, 3 low); fixed F1 F2 F3 F7; 4 new test failures from pulled work (prompt ceiling, sound_effect_service)
 - round 17: 7 findings (0 high, 4 medium, 3 low); fixed F1 F3 F4 F6 F7; 14 new test failures from another session's voice work
+- round 18: 11 findings (1 high, 8 medium, 2 low); fixed F1 F6 F9 F11; tests unchanged at 41 failed
