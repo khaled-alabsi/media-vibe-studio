@@ -98,13 +98,18 @@ def build_request_body(text: str,
                        language: str,
                        voice: str,
                        mood: str,
-                       personality: str = "") -> dict:
+                       personality: str = "",
+                       controls: dict[str, float] | None = None,
+                       seed: int | None = None,
+                       control_spans: list[dict] | None = None) -> dict:
     """Give me the body of a `POST /v2/generate` to Zyphra's server for `text` in `voice` (a stock voice, or `clone:<name>`
-    for a saved sound) and `mood` of the voice personality `personality` (the default table for none)."""
+    for a saved sound) and `mood` of the voice personality `personality` (the default table for none). `controls`, when given,
+    are the line's own emotion numbers in place of the mood's; `seed` replaces the program's own; `control_spans` put numbers
+    on some words (each `{start, end, controls}` by character place)."""
 
     zonos_settings = config.settings.narration.zonos3
     body = {"text": text, "language": LANGUAGE_CODE_DICT.get(language, language), "stream": False, "format": "wav",
-            "seed": SEED}
+            "seed": SEED if seed is None else seed}
     if saved_voice_service.is_clone_voice(voice):
         try:
             sound_path = saved_voice_service.find_saved_voice_path(voice=voice)
@@ -118,9 +123,11 @@ def build_request_body(text: str,
             raise Zonos3Unavailable(f"ZONOS3-Mini has no voice {voice!r}: use a stock voice's id or first name, or "
                                     f"`clone:<name>` for a saved sound")
         body["speaker_embedding_id"] = voice_id
-    controls = find_controls(mood=mood, personality=personality)
-    if controls:
-        body["controls"] = controls
+    line_controls = controls if controls is not None else find_controls(mood=mood, personality=personality)
+    if line_controls:
+        body["controls"] = line_controls
+    if control_spans:
+        body["control_spans"] = control_spans
 
     return body
 
@@ -218,11 +225,16 @@ def speak_zonos3(text: str,
                  speed: float,
                  language: str,
                  mood: str,
-                 personality: str = "") -> tuple[np.ndarray, int]:
+                 personality: str = "",
+                 controls: dict[str, float] | None = None,
+                 seed: int | None = None,
+                 control_spans: list[dict] | None = None) -> tuple[np.ndarray, int]:
     """Give me the animation spoken by ZONOS3-Mini in `voice` and `mood` of the voice personality `personality` (the default
-    table for none) as mono samples and their rate; a speed other than 1.0 is applied afterwards, since the model has none."""
+    table for none) as mono samples and their rate; a speed other than 1.0 is applied afterwards, since the model has none.
+    `controls`, `seed` and `control_spans` are the line's own numbers, seed and word spans ("build_request_body")."""
 
-    body = build_request_body(text=text, language=language, voice=voice, mood=mood, personality=personality)
+    body = build_request_body(text=text, language=language, voice=voice, mood=mood, personality=personality,
+                              controls=controls, seed=seed, control_spans=control_spans)
     endpoint = ModelEndpointSpec(base_url=find_server_url(), api_key_env="", timeout_s=REQUEST_TIMEOUT_S)
     try:
         wav = model_endpoint_client.send_json_for_bytes(endpoint=endpoint, path="v2/generate", body=body)

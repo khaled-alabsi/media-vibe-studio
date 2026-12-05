@@ -1,0 +1,53 @@
+{
+  "id": "arena-model-showdown",
+  "title": "Arena: a title fight announcer",
+  "place": 1,
+  "summary": "A ring announcer: a hushed start in a dark hall, lines that climb, then each name shouted over a slam, a cymbal, a crowd that erupts and an entrance song.",
+  "who": "A deep, proud arena announcer (ZONOS3-Mini's stock voice Thaddeus) who starts in a whisper under a murmuring crowd, gets louder and angrier line by line, calls each corner, and shouts the names. Made from the model showdown draft: a model benchmark announced like a title fight.",
+  "voice": {"engine": "zonos3", "voice": "Thaddeus"},
+  "firstLineAtS": 1.8,
+  "tailAfterLastLineS": 3.2,
+  "loudnessLufs": -18.0,
+  "kinds": [
+    {"id": "hush", "title": "Hushed start", "useFor": "The first line: a whisper in a dark hall, before anything is loud.",
+     "controls": {"delivery.whisper": 1.5, "mood.dominance": 1.0}, "seed": 41,
+     "shape": {"gainDb": 2.0, "compress": {"thresholdDb": -30, "ratio": 3}, "reverbWet": 0.35},
+     "pauseAfterS": 0.5},
+    {"id": "rising", "title": "Rising line", "useFor": "A line that starts to build: firm, a little angry, still not loud.",
+     "controls": {"mood.dominance": 2.0, "emotions.angry": 1.0}, "seed": 42,
+     "shape": {"gainDb": -1.0, "compress": {"thresholdDb": -26, "ratio": 3}, "reverbWet": 0.3},
+     "pauseAfterS": 0.45},
+    {"id": "louder", "title": "Louder line", "useFor": "The question that sets up the fight: loud and angry, one step before the corner is called.",
+     "controls": {"delivery.loud": 2.0, "emotions.angry": 2.0, "mood.dominance": 3.0}, "seed": 73,
+     "shape": {"pitchSemitones": 0.5, "gainDb": 1.0, "compress": {"thresholdDb": -26, "ratio": 4}, "reverbWet": 0.3},
+     "pauseAfterS": 0.5},
+    {"id": "corner", "title": "Call into the corner", "useFor": "The line that calls a contender into the ring (\"In this corner, with thirty-five billion parameters!\"): booming, just before its name.",
+     "controls": {"delivery.loud": 3.0, "emotions.angry": 2.5, "mood.arousal": 3.0, "mood.dominance": 3.0}, "seed": 44,
+     "shape": {"pitchSemitones": 1.0, "tempo": 1.04, "gainDb": 2.0, "compress": {"thresholdDb": -26, "ratio": 4}, "reverbWet": 0.3},
+     "pauseAfterS": 0.6},
+    {"id": "name", "title": "The name, shouted", "useFor": "The line that ends on a contender's name, shouted as loud as it goes: the name is stressed and echoes.",
+     "controls": {"delivery.loud": 4.0, "emotions.angry": 3.0, "mood.arousal": 4.0, "mood.dominance": 3.0}, "seed": 52,
+     "spanControls": {"emphasis_nv_nodur.emphasis": 4.5, "mood.arousal": 1.0},
+     "shape": {"pitchSemitones": 0.8, "gainDb": 3.5, "compress": {"thresholdDb": -28, "ratio": 5}, "reverbWet": 0.42,
+               "echo": {"delayS": 0.21, "feedback": 0.47, "repeats": 3, "level": 0.47}},
+     "pauseAfterS": 0.5}
+  ],
+  "sounds": [
+    {"sound": "announcer-trailer-horn", "at": "start", "offsetS": 0.0, "gainDb": -11.0},
+    {"sound": "announcer-crowd-low-murmur", "at": "start", "offsetS": 0.3, "gainDb": -22.0, "fadeInS": 1.5, "fadeOutS": 1.0, "lengthS": 7.5},
+    {"sound": "announcer-ring-bell-one", "at": "corner#1.start", "offsetS": -0.6, "gainDb": -15.0},
+    {"sound": "announcer-rising-drone", "at": "name#1.start", "align": "end", "offsetS": 0.0, "gainDb": -14.0, "fadeInS": 1.5},
+    {"sound": "announcer-drum-roll-rising", "at": "name#1.start", "align": "end", "offsetS": 0.0, "gainDb": -13.0},
+    {"sound": "announcer-crowd-swell", "at": "name#1.start", "align": "end", "offsetS": 0.3, "gainDb": -17.0, "fadeInS": 1.5},
+    {"sound": "announcer-slam", "at": "name#1.start", "offsetS": 0.0, "gainDb": -3.0},
+    {"sound": "announcer-cymbal-crash", "at": "name#1.start", "offsetS": 0.0, "gainDb": -10.0},
+    {"sound": "announcer-crowd-eruption", "at": "name#1.start", "offsetS": 0.1, "gainDb": -12.0, "fadeOutS": 2.0},
+    {"sound": "announcer-slam-deep", "at": "name#2.start", "offsetS": 0.0, "gainDb": -4.0},
+    {"sound": "announcer-cymbal-crash", "at": "name#2.start", "offsetS": 0.0, "gainDb": -11.0},
+    {"sound": "announcer-crowd-eruption", "at": "name#2.start", "offsetS": 0.1, "gainDb": -13.0, "fadeOutS": 2.2},
+    {"sound": "announcer-ring-bell-three", "at": "end", "offsetS": 0.1, "gainDb": -15.0}
+  ],
+  "music": [
+    {"sound": "announcer-entrance-rock-96bpm", "at": "name#1.start", "offsetS": 0.0, "gainDb": -6.0, "fadeOutS": 2.8, "duckDb": -7.0}
+  ]
+}

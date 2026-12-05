@@ -61,8 +61,45 @@ def build_speech_request_body(request: SpeechRequest,
         body["cfg_weight"] = request.cfg_weight
     if request.personality:
         body["personality"] = request.personality
+    if request.controls is not None:
+        body["controls"] = request.controls
+    if request.seed is not None:
+        body["seed"] = request.seed
+    if request.control_spans is not None:
+        body["controlSpans"] = request.control_spans
 
     return body
+
+
+def _read_controls_field(body: dict,
+                         field: str) -> dict[str, float] | None:
+    value = body.get(field)
+    if value is None:
+        return None
+    if not isinstance(value, dict) or any(isinstance(number, bool) or not isinstance(number, (int, float))
+                                          for number in value.values()):
+        raise SpeechRequestRefusedError(f"{field!r} must be an object of voice numbers, not {value!r}")
+
+    return {name: float(number) for name, number in value.items()}
+
+
+def _read_span_list_field(body: dict) -> list[dict] | None:
+    value = body.get("controlSpans")
+    if value is None:
+        return None
+    is_span_list = isinstance(value, list) and all(
+        isinstance(span, dict) and isinstance(span.get("start"), int) and isinstance(span.get("end"), int)
+        and isinstance(span.get("controls"), dict) for span in value)
+    if not is_span_list:
+        raise SpeechRequestRefusedError(f"'controlSpans' must be a list of {{start, end, controls}}, not {value!r}")
+
+    return value
+
+
+def _read_seed_field(body: dict) -> int | None:
+    seed = _read_number_field(body=body, field="seed", default=None)
+
+    return None if seed is None else int(seed)
 
 
 def read_speech_request_body(body: dict) -> SpeechRequest:
@@ -81,4 +118,7 @@ def read_speech_request_body(body: dict) -> SpeechRequest:
                          mood=_read_optional_text_field(body=body, field="instructions"),
                          exaggeration=_read_number_field(body=body, field="exaggeration", default=None),
                          cfg_weight=_read_number_field(body=body, field="cfg_weight", default=None),
-                         personality=_read_optional_text_field(body=body, field="personality"))
+                         personality=_read_optional_text_field(body=body, field="personality"),
+                         controls=_read_controls_field(body=body, field="controls"),
+                         seed=_read_seed_field(body=body),
+                         control_spans=_read_span_list_field(body=body))

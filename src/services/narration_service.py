@@ -17,6 +17,7 @@ from models import voice_line_check_result
 from models.scene_speaker_spec import SceneSpeakerSpec
 from models.voice_line_check_result import VoiceCheckRunState
 from models.voice_line_check_result import VoiceLineCheckResult
+from services import announcer_opening_service
 from services import chatterbox_speech_service
 from services import tts_service
 from services import voice_line_check_service
@@ -226,6 +227,25 @@ def _find_speech_span(samples: np.ndarray,
     return positions[0] / rate, positions[-1] / rate
 
 
+def _narrate_announcer_scene(scene: dict,
+                             language: str,
+                             output_root: Path,
+                             speakers: SceneSpeakerSpec,
+                             scene_path: Path,
+                             lead_in_s: float,
+                             run_state: VoiceCheckRunState) -> dict:
+    """Give me the timing of a scene that names an announcer style: its animations are the lines of the opening, spoken in the
+    style's voice and mixed with its sounds. The scene is at the narrator's rate, as every scene is, so the video can join it
+    with the others."""
+
+    narrator_voice = speakers.voices.get("narrator")
+    rate = soundfile.info(tts_service.speak_animation(text=scene["animations"][0]["text"], language=language,
+                                                      voice=narrator_voice)).samplerate
+
+    return announcer_opening_service.narrate_opening(scene=scene, language=language, output_root=output_root,
+                                                     scene_path=scene_path, rate=rate, lead_in_s=lead_in_s, run_state=run_state)
+
+
 def _narrate_checked_scene(scene: dict,
                            language: str,
                            output_root: Path,
@@ -239,6 +259,9 @@ def _narrate_checked_scene(scene: dict,
     narration = config.settings.narration
     scene_dir = output_root / AUDIO_DIR_NAME / slug
     scene_dir.mkdir(parents=True, exist_ok=True)
+    if scene.get("announcer"):
+        return _narrate_announcer_scene(scene=scene, language=language, output_root=output_root, speakers=speakers,
+                                        scene_path=scene_dir / SCENE_AUDIO_FILE, lead_in_s=lead_in_s, run_state=run_state)
     pieces, timed_animations, cursor = [], [], lead_in_s
     # every scene is at the narrator's rate, whoever speaks first: a scene that opened on a character's line took that
     # voice's 16000 Hz, and the video could not be joined with the other scenes at 22050 Hz
