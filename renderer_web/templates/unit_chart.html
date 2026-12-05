@@ -204,7 +204,7 @@
     }
 
     // 2. Where the figures stand: their columns, their size and the grid's top left corner.
-    let columns = data.columns || Math.min(20, data.total);
+    let columns = Math.max(1, Math.min(data.columns || 20, data.total));     // never more columns than figures: five figures stand centred
     let size = 0;
     let placeHeight = 0;                  // a figure's height: its size, but in a tall room a place stands taller than wide
     let left = 0;

@@ -82,7 +82,7 @@
     if (from.length === 0 || !dropField) {
       return null;
     }
-    const tree = structuredClone(centre);
+    const tree = JSON.parse(JSON.stringify(centre));
     const itemAt = (place) => place.reduce((item, index) => item.children[index], tree);
     const moved = itemAt(from);
     const oldParent = itemAt(from.slice(0, -1));

@@ -90,7 +90,7 @@
       const name = make(column, "div", "fo-name", side.name);
       const note = side.note ? make(column, "div", "fo-note", side.note) : null;
       const scoreOf = side.score_of ?? 0;
-      const score = make(column, "div", "fo-score", scoreOf > 0 ? "0" : "");
+      const score = make(column, "div", "fo-score", scoreOf > 0 || side.score !== undefined ? "0" : "");
       if (scoreOf > 0) {
         make(score, "small", "", `of ${scoreOf}`);
       }
@@ -199,7 +199,7 @@
     if (!timeline.events.some((event) => event.action === "result")) {
       for (const place of sides) {
         const score = place.side.score ?? 0;
-        if (place.score.firstChild && (place.side.score_of ?? 0) > 0) {
+        if (place.score.firstChild) {
           place.score.firstChild.nodeValue = String(score);
         }
         place.segments.forEach((segment, index) => segment.classList.toggle("is-on", index < score));
