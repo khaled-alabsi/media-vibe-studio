@@ -1,0 +1,98 @@
+{
+  "template": "arcade_machine",
+  "hint": "A big arcade machine: a game menu, each game's recording on its screen, then who made the games",
+  "use_for": "THE ONE EXCEPTION to a game's recording playing full screen, for the opening of a video that shows several games built by models, and only when the request asks for the arcade machine: a big upright arcade machine of the early 80s fills the video, its sign lit with the video's own words and its screen a game menu with a blinking cursor; a select moves the cursor to a game, flashes, and that game's recording plays on the screen while the camera zooms in so the film is big; a back returns to the menu and the next game is selected; a last credits event shows on the screen who made the games. Every other recording of a game or an app uses `screen_recording`, full screen. Wide and tall video",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["marquee", "games"],
+    "properties": {
+      "marquee": {"title": "Words on the sign", "type": "string", "minLength": 1, "maxLength": 24,
+                  "hint": "The video's own words, lit on the sign at the top of the machine"},
+      "games": {"title": "Games on the menu", "type": "array", "minItems": 1, "maxItems": 6, "shown_text": "name",
+                "hint": "One line of the menu each, with the recording that plays when it is selected",
+                "items": {"type": "object", "additionalProperties": false, "required": ["id", "name", "src"],
+                          "properties": {
+                            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+                            "name": {"title": "Name of the game", "type": "string", "minLength": 1, "maxLength": 20,
+                                     "hint": "Written on the menu; 14 letters or fewer stay big in a tall video"},
+                            "src": {"title": "The recording", "type": "string", "minLength": 1, "media": "recording",
+                                    "prefix_choices": [{"value": "resource:", "title": "A recording you added"},
+                                                       {"value": "sample:", "title": "The sample recording"}],
+                                    "hint": "The game played on a computer; it plays on the machine's screen"},
+                            "clip_start": {"title": "Second the recording starts at", "type": "number", "minimum": 0, "maximum": 3600, "default": 0,
+                                           "hint": "Skip the part of the film before the game is on"},
+                            "speed": {"title": "Speed of the recording", "type": "number", "minimum": 0.25, "maximum": 4, "default": 1}
+                          }}},
+      "credit": {"title": "Credit screen", "type": "object", "additionalProperties": false, "required": ["lines"],
+                 "hint": "Left out: no credit screen, and no credits event",
+                 "properties": {
+                   "lines": {"title": "Lines of the credit", "type": "array", "minItems": 1, "maxItems": 3,
+                             "items": {"type": "string", "minLength": 1, "maxLength": 28},
+                             "hint": "Who made the games: Made by, then the model's name"},
+                   "effect": {"title": "How the lines come in", "enum": ["type", "pop", "slide"], "default": "type",
+                              "enum_titles": {"type": "Typed letter by letter", "pop": "Each pops up", "slide": "Each slides in from a side"}}
+                 }},
+      "colour": {"title": "Colour of the machine", "enum": ["orange", "cyan", "magenta", "green", "yellow"], "default": "orange",
+                 "enum_titles": {"orange": "Orange", "cyan": "Cyan", "magenta": "Magenta", "green": "Green", "yellow": "Yellow"},
+                 "hint": "The sign, the frame round the screen and the side stripes"},
+      "camera": {"title": "Camera", "enum": ["follow", "still"], "default": "follow",
+                 "enum_titles": {"follow": "Zooms onto the screen on a select", "still": "Stays on the whole machine"},
+                 "hint": "Still: the film plays small; a look event can still move the camera"},
+      "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal"}
+    }
+  },
+  "ids": {"game": "games[].id"},
+  "actions": {
+    "show": {"targets": "game ids, machine, marquee; none for the machine, the sign and every game's name in turn", "target_ids": "game",
+             "fixed_targets": ["machine", "marquee"],
+             "does": "brings the named parts in, one after another in the order named: the machine drops in with a bounce and its screen switches on, the sign flickers on with the video's words, a game's name is typed onto the menu letter by letter and the cursor appears with the first name; the machine and the sign no show names are there from the first frame, and in a scene with a show a game no show names stays off the menu, so a scene whose show names only games has the machine and its sign standing and the names coming on the words that say them",
+             "event_fields": {"seconds": {"title": "How long a part takes", "type": "number", "minimum": 0.1, "maximum": 3, "default": 0.5},
+                              "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 2, "default": 0.25}}},
+    "highlight": {"targets": "one game id", "target_ids": "game",
+                  "does": "the cursor hops down or up the menu to the named game and the line lights up; nothing is selected yet, so the menu stays",
+                  "event_fields": {"seconds": {"title": "How long the hop takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.5}}},
+    "select": {"targets": "one game id, or none (the next game on the menu)", "target_ids": "game",
+               "does": "the cursor hops to the game and its line blinks, then the screen flashes, the menu gives way and the game's recording plays on the screen from its start second until a back, a credits or the next select; the camera zooms in so the film fills the video (unless the camera is still); the machine's button is pressed",
+               "event_fields": {"seconds": {"title": "How long the select takes", "type": "number", "minimum": 0.6, "maximum": 3, "default": 1.2}}},
+    "back": {"targets": "none",
+             "does": "the recording stops on the picture it shows, the screen flashes and the menu is back with the cursor where it was; the camera zooms out to the whole machine",
+             "event_fields": {"seconds": {"title": "How long the zoom out takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.9}}},
+    "look": {"targets": "screen or machine", "fixed_targets": ["screen", "machine"],
+             "does": "the camera moves onto the screen (big words and film) or back out to the whole machine, with no change on the screen; with no target it moves onto the screen",
+             "event_fields": {"seconds": {"title": "How long the move takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.9}}},
+    "credits": {"targets": "none",
+                "does": "the screen flashes and shows the credit lines of the data, each coming in with the credit's effect, one after another, with a burst of pixels after the last; the film stops; the camera zooms onto the screen and the scene's last seconds zoom out to the whole machine",
+                "event_fields": {"seconds": {"title": "How long the switch takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.8},
+                                 "step": {"title": "Gap between the lines", "type": "number", "minimum": 0, "maximum": 2, "default": 0.4}}}
+  },
+  "design_notes": [
+    "This tool is the one exception to constitution rule 16: a game's recording plays inside a frame, the arcade machine's screen. Choose it only for the opening of a video that shows several games and only when the request asks for the arcade machine; every other game or app recording is `screen_recording`, full screen.",
+    "One scene is the whole opening: `marquee` is the sign's words (the video's own title or topic, 24 letters at most), `games` is the menu, one entry for each game with its recording in `src` and its start second in `clip_start` so the film opens on the game and not on a blank page, and `credit` holds the closing words (`lines`: Made by, then the model's name). Give every game an id of its own; a game's name is 14 letters or fewer when the video is tall, so a phone reads it big, and a menu of up to five games keeps its size.",
+    "Every word comes in at the word that names it: the machine and the sign are off until a `show` names them, and in a scene that has a `show` every game's name is off until a `show` names it (a scene with no `show` has the whole machine and menu from the first frame): one `show` with no target in animation 1 brings the machine, the sign and all the names in one after another, or name the machine and the sign in animation 1 and each game in the animation whose words say its name, so the menu is built as the narration lists the games. The credit lines are off until `credits`.",
+    "The run of the opening: `select` a game when the words introduce it (the cursor hops to it, its line blinks, the screen flashes and its recording plays on the big screen); `back` when the words move on (the film stops, the menu returns, the camera zooms out); `select` the next game; and so on. A `highlight` before the select moves the cursor to the game the words are about to name without selecting it, so the name is lit as it is said. After the last `back`, a `credits` shows who made the games on the screen.",
+    "The camera follows by itself: a `select` and a `credits` zoom onto the screen, a `back` zooms out to the whole machine, and the scene's last seconds zoom out to the whole machine, as every scene's end does. Put `camera` to still to keep the whole machine in view all the time, and use `look` (screen or machine) to move the camera by hand. A wide film fills about four fifths of a wide video's width on the screen; in a tall video the machine fills the width and the film about four fifths of it.",
+    "The words of the menu and of the credit come in with their own effects (typed letters on the menu, the credit's `effect` on the screen); never put other words on the machine, and keep the sign's words short: a long sign shrinks until it wraps on two lines.",
+    "`colour` is the sign's, the screen frame's and the side stripes' colour; the machine itself is black like the real ones, in a dark room. A video about several games can give each opening scene the same colour."
+  ],
+  "example": {
+    "data": {
+      "marquee": "Game night",
+      "games": [{"id": "snake", "name": "Snake Rush", "src": "sample:screen-recording.mp4", "clip_start": 0, "speed": 1},
+                {"id": "brick", "name": "Brick Smash", "src": "sample:screen-recording.mp4", "clip_start": 3, "speed": 1},
+                {"id": "moon", "name": "Moon Lander", "src": "sample:screen-recording.mp4", "clip_start": 6, "speed": 1}],
+      "credit": {"lines": ["Made by", "Claude Haiku 5.5"], "effect": "type"},
+      "colour": "orange"
+    },
+    "events": [
+      {"animation": 1, "action": "show"},
+      {"animation": 2, "action": "select", "targets": ["snake"]},
+      {"animation": 3, "action": "back"},
+      {"animation": 3, "action": "highlight", "targets": ["brick"]},
+      {"animation": 4, "action": "select", "targets": ["brick"]},
+      {"animation": 5, "action": "back"},
+      {"animation": 6, "action": "select", "targets": ["moon"]},
+      {"animation": 7, "action": "credits"}
+    ]
+  }
+}

@@ -308,13 +308,20 @@ class Qwen3TtsSettings(_Overlayable):
 
 
 class Zonos3Settings(_Overlayable):
-    """Zyphra's ZONOS3-Mini (Apache-2.0): its own MLX server, started by the voice server as a child process the first time
-    a line is spoken with it: where its files are, how a voice is copied from a sound, and the emotion numbers each mood
-    is asked for with."""
+    """Zyphra's ZONOS3-Mini (Apache-2.0): a server of its own, started by the voice server as a child process the first time
+    a line is spoken with it (Zyphra's MLX server on a Mac with Apple silicon, the program's `model_server/zonos3_cuda_server.py`
+    on a computer with an NVIDIA card): where its files are, how a voice is copied from a sound, and the emotion numbers each
+    mood is asked for with."""
 
-    # the folder of the model's GGUF files (`backbone-ptq`, `zac-keep2`, `spk-encoder`, `steer`); empty:
-    # `assets/downloaded/models/zonos3-mini/gguf`, where the first line spoken fetches them (1.2 GB) from `repository`
+    # the folder of the model's GGUF files (`backbone-ptq`, `zac-keep2`, `spk-encoder`, `steer`) that the Mac's server reads;
+    # empty: `assets/downloaded/models/zonos3-mini/gguf`, where the first line spoken fetches them (1.2 GB) from `repository`
     model_dir: str = ""
+    # an NVIDIA card's server reads the model's PyTorch files (10.3 GB) from a Hugging Face cache folder (its `HF_HOME`);
+    # empty: `assets/downloaded/models/zonos3-mini/hf`, where the first line spoken fetches them from `repository`
+    cuda_model_dir: str = ""
+    # the Python that holds ZONOS3's packages for an NVIDIA card (`scripts/setup_zonos3_cuda.py` makes one); empty: the one
+    # that script makes in `assets/downloaded/models/zonos3-mini/venv`
+    cuda_python: str = ""
     # Zyphra's server code and its 27 stock voices, a GitHub archive of one commit unpacked here; empty:
     # `assets/downloaded/models/zonos3-mini/src`
     source_dir: str = ""
@@ -455,7 +462,7 @@ class RenderSettings(_Overlayable):
         "hash_table", "heat_map", "isometric", "linked_list", "map", "matrix", "memory", "mind_map", "pie",
         "racing_bars", "request_response", "sankey", "scatter", "scene_3d", "tree", "unit_chart", "venn", "log",
         "picture", "hosts", "chalkboard", "custom", "function_plot", "number_line", "geometry",
-        "transform_plane", "versus", "results_table", "screen_recording", "process_path", "breakdown", "hardware_stack", "bar_panels", "score_screen", "pixel_fx", "face_off", "stat_blocks", "game_cabinet"])
+        "transform_plane", "versus", "results_table", "screen_recording", "process_path", "breakdown", "hardware_stack", "bar_panels", "score_screen", "pixel_fx", "face_off", "stat_blocks", "game_cabinet", "arcade_machine"])
 
 
 class ImageSettings(_Overlayable):

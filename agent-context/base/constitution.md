@@ -59,7 +59,10 @@ These hold for every role, step and style, and nothing else you read overrides t
     the desktop recording; a Short shows the phone recording. Words, a pointer or a stamp may lie over the recording, and
     a card with numbers comes before or after it, never beside it. The other screen's recording (the phone one in a wide
     video, the desktop one in a Short) is shown only to show a fault seen on that screen, and then zoomed in until it
-    fills the video; only when a zoom would cut the fault away does it play whole.
+    fills the video; only when a zoom would cut the fault away does it play whole. The one exception is the opening of a
+    video that shows several games, when the request asks for the arcade machine (`arcade_machine`): the games' recordings
+    play on the screen of a big arcade machine that fills the video, and the camera zooms in until each recording fills
+    the video.
 
 17. **Zoom in on the detail being spoken, and zoom out to the whole at the end.** In a recording, and in a diagram or
     flow that is built step by step, the camera zooms in on the part the words name, moves with the words to the next

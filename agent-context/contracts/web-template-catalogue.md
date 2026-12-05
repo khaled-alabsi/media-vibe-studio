@@ -56,6 +56,31 @@ Actions:
 {"template":"app_screen","header":"App screen","web_data":{"device":"browser","url":"shop.example/login","elements":[{"id":"h","kind":"heading","text":"Welcome back"},{"id":"email","kind":"input","placeholder":"Email","text":"sam@example.com"},{"id":"go","kind":"button","text":"Sign in"},{"id":"ok","kind":"notice","tone":"success","text":"Signed in"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["h","email","go"]}]},{"animation":2,"events":[{"action":"type","targets":["email"]}]},{"animation":3,"events":[{"action":"click","targets":["go"]},{"action":"show","targets":["ok"]}]}]}
 ```
 
+## `arcade_machine`
+
+Use for: THE ONE EXCEPTION to a game's recording playing full screen, for the opening of a video that shows several games built by models, and only when the request asks for the arcade machine: a big upright arcade machine of the early 80s fills the video, its sign lit with the video's own words and its screen a game menu with a blinking cursor; a select moves the cursor to a game, flashes, and that game's recording plays on the screen while the camera zooms in so the film is big; a back returns to the menu and the next game is selected; a last credits event shows on the screen who made the games. Every other recording of a game or an app uses `screen_recording`, full screen. Wide and tall video.
+
+`web_data` shape:
+
+```json
+{"required":["marquee","games"],"properties":{"marquee":{"type":"string","minLength":1,"maxLength":24},"games":{"type":"array","minItems":1,"maxItems":6,"items":{"required":["id","name","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":20},"src":{"type":"string","minLength":1},"clip_start":{"type":"number","minimum":0,"maximum":3600},"speed":{"type":"number","minimum":0.25,"maximum":4}}}},"credit":{"required":["lines"],"properties":{"lines":{"type":"array","minItems":1,"maxItems":3,"items":{"type":"string","minLength":1,"maxLength":28}},"effect":{"enum":["type","pop","slide"]}}},"colour":{"enum":["orange","cyan","magenta","green","yellow"]},"camera":{"enum":["follow","still"]},"text_size":{"enum":["small","normal","large"]}}}
+```
+
+Ids:
+- game: games[].id
+
+Actions:
+- `show` (targets: game ids, machine, marquee; none for the machine, the sign and every game's name in turn): brings the named parts in, one after another in the order named: the machine drops in with a bounce and its screen switches on, the sign flickers on with the video's words, a game's name is typed onto the menu letter by letter and the cursor appears with the first name; the machine and the sign no show names are there from the first frame, and in a scene with a show a game no show names stays off the menu, so a scene whose show names only games has the machine and its sign standing and the names coming on the words that say them Event settings, optional: `seconds` (how long a part takes, 0.5 s without it), `step` (gap between the parts, 0.25 s without it).
+- `highlight` (targets: one game id): the cursor hops down or up the menu to the named game and the line lights up; nothing is selected yet, so the menu stays Event settings, optional: `seconds` (how long the hop takes, 0.5 s without it).
+- `select` (targets: one game id, or none (the next game on the menu)): the cursor hops to the game and its line blinks, then the screen flashes, the menu gives way and the game's recording plays on the screen from its start second until a back, a credits or the next select; the camera zooms in so the film fills the video (unless the camera is still); the machine's button is pressed Event settings, optional: `seconds` (how long the select takes, 1.2 s without it).
+- `back` (targets: none): the recording stops on the picture it shows, the screen flashes and the menu is back with the cursor where it was; the camera zooms out to the whole machine Event settings, optional: `seconds` (how long the zoom out takes, 0.9 s without it).
+- `look` (targets: screen or machine): the camera moves onto the screen (big words and film) or back out to the whole machine, with no change on the screen; with no target it moves onto the screen Event settings, optional: `seconds` (how long the move takes, 0.9 s without it).
+- `credits` (targets: none): the screen flashes and shows the credit lines of the data, each coming in with the credit's effect, one after another, with a burst of pixels after the last; the film stops; the camera zooms onto the screen and the scene's last seconds zoom out to the whole machine Event settings, optional: `seconds` (how long the switch takes, 0.8 s without it), `step` (gap between the lines, 0.4 s without it).
+
+```json
+{"template":"arcade_machine","header":"Arcade machine","web_data":{"marquee":"Game night","games":[{"id":"snake","name":"Snake Rush","src":"sample:screen-recording.mp4","clip_start":0,"speed":1},{"id":"brick","name":"Brick Smash","src":"sample:screen-recording.mp4","clip_start":3,"speed":1},{"id":"moon","name":"Moon Lander","src":"sample:screen-recording.mp4","clip_start":6,"speed":1}],"credit":{"lines":["Made by","Claude Haiku 5.5"],"effect":"type"},"colour":"orange"},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"select","targets":["snake"]}]},{"animation":3,"events":[{"action":"back"},{"action":"highlight","targets":["brick"]}]},{"animation":4,"events":[{"action":"select","targets":["brick"]}]},{"animation":5,"events":[{"action":"back"}]},{"animation":6,"events":[{"action":"select","targets":["moon"]}]},{"animation":7,"events":[{"action":"credits"}]}]}
+```
+
 ## `atom`
 
 Use for: an atom in the shell model: the nucleus of protons and neutrons, electrons circling on shells, and how an atom gains or loses an electron to become an ion.

@@ -1,5 +1,15 @@
 # How to design a scene in this template
 
+## `arcade_machine`
+
+- This tool is the one exception to constitution rule 16: a game's recording plays inside a frame, the arcade machine's screen. Choose it only for the opening of a video that shows several games and only when the request asks for the arcade machine; every other game or app recording is `screen_recording`, full screen.
+- One scene is the whole opening: `marquee` is the sign's words (the video's own title or topic, 24 letters at most), `games` is the menu, one entry for each game with its recording in `src` and its start second in `clip_start` so the film opens on the game and not on a blank page, and `credit` holds the closing words (`lines`: Made by, then the model's name). Give every game an id of its own; a game's name is 14 letters or fewer when the video is tall, so a phone reads it big, and a menu of up to five games keeps its size.
+- Every word comes in at the word that names it: the machine and the sign are off until a `show` names them, and in a scene that has a `show` every game's name is off until a `show` names it (a scene with no `show` has the whole machine and menu from the first frame): one `show` with no target in animation 1 brings the machine, the sign and all the names in one after another, or name the machine and the sign in animation 1 and each game in the animation whose words say its name, so the menu is built as the narration lists the games. The credit lines are off until `credits`.
+- The run of the opening: `select` a game when the words introduce it (the cursor hops to it, its line blinks, the screen flashes and its recording plays on the big screen); `back` when the words move on (the film stops, the menu returns, the camera zooms out); `select` the next game; and so on. A `highlight` before the select moves the cursor to the game the words are about to name without selecting it, so the name is lit as it is said. After the last `back`, a `credits` shows who made the games on the screen.
+- The camera follows by itself: a `select` and a `credits` zoom onto the screen, a `back` zooms out to the whole machine, and the scene's last seconds zoom out to the whole machine, as every scene's end does. Put `camera` to still to keep the whole machine in view all the time, and use `look` (screen or machine) to move the camera by hand. A wide film fills about four fifths of a wide video's width on the screen; in a tall video the machine fills the width and the film about four fifths of it.
+- The words of the menu and of the credit come in with their own effects (typed letters on the menu, the credit's `effect` on the screen); never put other words on the machine, and keep the sign's words short: a long sign shrinks until it wraps on two lines.
+- `colour` is the sign's, the screen frame's and the side stripes' colour; the machine itself is black like the real ones, in a dark room. A video about several games can give each opening scene the same colour.
+
 ## `chalkboard`
 
 - `web_data` describes the whole board as it stands at the end of the scene, and the events say which parts the teacher writes live in this scene.
