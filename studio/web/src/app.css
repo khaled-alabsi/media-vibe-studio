@@ -542,10 +542,13 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
   .frame-box { touch-action: pan-y; }
   /* the stage keeps most of the screen, so a finger can tap and drag a word on the board; the stepper, the words and the
      timeline under it scroll */
-  .live-view { overflow-y: auto; grid-template-rows: minmax(60dvh, 1fr) auto auto auto auto auto; }
+  .live-view { overflow-y: auto; grid-template-rows: minmax(50dvh, 1fr) auto auto auto auto auto; }
+  /* Play and Play all stay pinned right under the board (the board is 50dvh high), whatever is scrolled */
+  .live-view > .animation-bar { position: sticky; top: 50dvh; z-index: 5; background: var(--mantine-color-body); }
   /* the board stays pinned at the top of the view, its size kept, while the strip, the picked thing's settings and the
      controls under it scroll beneath it: a pick never moves the board under the finger, and no tap scrolls it away */
   .live-view > .frame-box { position: sticky; top: 0; z-index: 5; }
+  .words-strip { margin-bottom: 10px; padding-block: 8px; min-height: 64px; }   /* two lines of words fit whole, the timeline starts below them */
   .phone-strip { border-top: 1px solid var(--mantine-color-default-border); padding-top: 6px; }
   /* the scenes tab: two columns of pictures that fill the tab, the title under each */
   .scene-list ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
