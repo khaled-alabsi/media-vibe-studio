@@ -101,11 +101,12 @@
 
   // The part of an effect the layout check measures, in drawn pixels from the effect's own middle point [left, top, right, bottom]
   // (vendor/pixelfx/fx/ui): a level_up's title letters stand from TY to BASE (level-up.js) and are 2 x the font's width wide, and an
-  // achievement's panel is PW x PH (achievement.js).
+  // achievement's panel is as wide as its words (achievement.js panelWidth) and PH high.
   const LEVEL_UP_TITLE_TOP = -68;
   const LEVEL_UP_TITLE_BOTTOM = -54;
-  const TOAST_PANEL_HALF_WIDTH = 65;
   const TOAST_PANEL_HALF_HEIGHT = 17;
+  const toastTitle = (entry) => (entry.text || "ACHIEVEMENT").toUpperCase();
+  const toastLine = (entry) => (entry.detail || "UNLOCKED").toUpperCase();
 
   // effect -> {module, kind, centre: where its middle goes as shares of the free area, options(entry, hexRamp), holdAt?(entry),
   //            hasHeldFireworks?: new bursts go on firing round the words while the effect is held,
@@ -126,8 +127,11 @@
             options: (entry, colours) => ({count: entry.number ?? 5, label: (entry.text || "COMBO").toUpperCase(),
                                            ...(colours ? {palette: colours} : {})})},
     achievement: {module: achievement, kind: "world", centre: [0.5, 0.2], holdAt: () => 1.6,
-                  coreBox: () => [-TOAST_PANEL_HALF_WIDTH, -TOAST_PANEL_HALF_HEIGHT, TOAST_PANEL_HALF_WIDTH, TOAST_PANEL_HALF_HEIGHT],
-                  options: (entry, colours) => ({title: (entry.text || "ACHIEVEMENT").toUpperCase(), text: (entry.detail || "UNLOCKED").toUpperCase(),
+                  coreBox: (entry) => {
+                    const half = achievement.panelWidth(toastTitle(entry), toastLine(entry)) / 2;
+                    return [-half, -TOAST_PANEL_HALF_HEIGHT, half, TOAST_PANEL_HALF_HEIGHT];
+                  },
+                  options: (entry, colours) => ({title: toastTitle(entry), text: toastLine(entry),
                                                  ...(colours ? {palette: colours, ribbon: colours} : {})})},
     coin_collect: {module: coinCollect, kind: "world", centre: [0.5, 0.5],
                    options: (entry, colours) => ({count: entry.number ?? 10, from: 0, ...(colours ? {palette: colours} : {})})},

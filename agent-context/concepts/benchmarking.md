@@ -24,3 +24,5 @@ Styles:
 
 - `large-language-model`: a benchmark of language models that were each given the same app to build, every model's
   app walked branch by branch in its PC and phone screen recordings, ranked in one table.
+- `game-build`: a benchmark of games a language model built from a request, each game played in its phone and desktop
+  films, with what was easy and hard, the fix rounds and the time of each stage, in a fun design with no jokes.
