@@ -9,6 +9,7 @@ A query asked again is read from the cache; a second run with the same words mak
 from __future__ import annotations
 
 import hashlib
+import http.client
 import io
 import json
 import math
@@ -273,7 +274,7 @@ def _keep_image(image_bytes: bytes,
 
     try:
         image = Image.open(io.BytesIO(image_bytes)).convert("RGB")
-    except OSError:
+    except (OSError, SyntaxError, Image.DecompressionBombError):   # a cut-off, corrupt or huge-pixel file is a result to skip
         return False
     if min(image.size) < MIN_SIDE_PX:
         return False
@@ -287,7 +288,12 @@ def _keep_image(image_bytes: bytes,
 def _load_cached_picture(key: str) -> PictureResult | None:
     record_path = CACHE_DIR / f"{key}.json"
     if record_path.is_file() and (CACHE_DIR / f"{key}.jpg").is_file():
-        return PictureResult(**json.loads(record_path.read_text(encoding="utf-8")))
+        try:
+            stored = json.loads(record_path.read_text(encoding="utf-8"))
+            # the stored path is where the picture was once kept: the cache folder may have moved since
+            return PictureResult(**{**stored, "path": str(CACHE_DIR / f"{key}.jpg")})
+        except (OSError, ValueError, TypeError):          # an unreadable record is a miss: the picture is fetched again
+            return None
 
     return None
 
@@ -318,7 +324,7 @@ def _keep_first_picture(query: str,
             continue
         try:
             image_bytes = _fetch_bytes(result["url"])
-        except OSError:
+        except (OSError, ValueError, http.client.HTTPException):   # a cut-off body or an odd address: try the next result
             continue
         if not _keep_image(image_bytes=image_bytes, target=CACHE_DIR / f"{key}.jpg"):
             continue
