@@ -412,18 +412,28 @@ def test_qwen3_tts_speaks_a_speaker_in_the_sentence_of_the_mood_and_joins_the_pi
                   rate == model_server_fakes.SAMPLE_RATE and len(samples) == rate // 2, str((rate, len(samples))))
 
 
+def _build_zonos3_request(text: str,
+                          language: str,
+                          voice: str,
+                          mood: str) -> SpeechRequest:
+    return SpeechRequest(engine="zonos3", voice=voice, text=text, speed=1.0, language=language, mood=mood)
+
+
 def test_zonos3_is_asked_for_a_stock_voice_by_its_first_name_with_the_mood_as_emotion_numbers():
-    body = zonos3_speech_service.build_request_body(text="Hello there.", language="en", voice="Wyatt", mood="sad")
+    body = zonos3_speech_service.build_request_body(request=_build_zonos3_request(text="Hello there.", language="en",
+                                                                                  voice="Wyatt", mood="sad"))
     harness.check("the body names the text, the English text normaliser, the stock voice's id, WAV and the sad number",
                   body == {"text": "Hello there.", "language": "en_us", "stream": False, "format": "wav", "seed": 7,
                            "speaker_embedding_id": "default_34370fd91e3484ef", "controls": {"emotions.sad": 5}}, str(body))
-    neutral = zonos3_speech_service.build_request_body(text="Hi.", language="de", voice="default_09d206a5b067ae71",
-                                                       mood="neutral")
+    neutral = zonos3_speech_service.build_request_body(request=_build_zonos3_request(text="Hi.", language="de",
+                                                                                     voice="default_09d206a5b067ae71",
+                                                                                     mood="neutral"))
     harness.check("neutral sends no controls, German goes on as `de`, and an id is taken as it is",
                   "controls" not in neutral and neutral["language"] == "de"
                   and neutral["speaker_embedding_id"] == "default_09d206a5b067ae71", str(neutral))
     try:
-        zonos3_speech_service.build_request_body(text="Hi.", language="en", voice="Nobody", mood="calm")
+        zonos3_speech_service.build_request_body(request=_build_zonos3_request(text="Hi.", language="en", voice="Nobody",
+                                                                               mood="calm"))
         harness.check("an unknown voice is refused", False, "it was served")
     except zonos3_speech_service.Zonos3Unavailable as refused:
         harness.check("an unknown voice is refused and the way to name one is said", "clone:<name>" in str(refused), str(refused))

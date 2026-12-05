@@ -87,6 +87,16 @@ Both fetch their files from Hugging Face the first time a line is asked for, wit
 
 Set `narration.qwen3Tts.modelDir`, `narration.zonos3.modelDir` and `narration.zonos3.sourceDir` in `playbook.local.json` to keep the files on another disk. They default to folders under `assets/downloaded/models/`.
 
+### ZONOS3-Mini on a computer with an NVIDIA card
+
+Zyphra's MLX server runs on Apple silicon only. On a computer with an NVIDIA card (CUDA), the voice server starts the program's own `model_server/zonos3_cuda_server.py` instead, as the same kind of second process, and sends it the same request. The mood handling, the line's own numbers, seed and word spans work the same. The stock voices speak from their reference codes; a copied sound is read by the model's speaker encoder.
+
+1. Run `python scripts/setup_zonos3_cuda.py` once, with Python 3.12. It makes `assets/downloaded/models/zonos3-mini/venv` and installs `requirements-zonos3-cuda.txt` into it (about 3 GB with torch for CUDA 12.8). ZONOS3's code asks for other versions of torch and transformers than the rest of the model server, so it gets its own environment. A Python made elsewhere is named in `narration.zonos3.cudaPython`.
+2. The first line spoken fetches the model's PyTorch files (10.3 GB, a stalled download resumes) into `narration.zonos3.cudaModelDir`, default `assets/downloaded/models/zonos3-mini/hf`, laid out as a Hugging Face cache, and Zyphra's server code and stock voices into `narration.zonos3.sourceDir`. Set `cudaModelDir` to a cache that already holds them and nothing is downloaded.
+3. A missing Python is said before anything is downloaded. The log is `.cache/zonos3-server.log`.
+
+On a 4 GB card (an RTX A2000) the server holds about 3.1 GB once it has spoken a line (the card's peak while speaking was 2.6 GB), so no second large voice model fits beside it on that card. The first line takes about 48 s (the model's parts load from disk the first time); after that a line takes 0.66 to 0.9 s of work for each second of speech.
+
 ### Ask for a line
 
 Name the engine in `model` and a voice in `voice`; `instructions` takes the mood's name, and the model's own table below turns it into what that model understands.

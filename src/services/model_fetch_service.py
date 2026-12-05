@@ -11,7 +11,7 @@ from pathlib import Path
 
 HF_TOKEN_ENV = "HF_TOKEN"                                     # the person's Hugging Face token; none: an anonymous download
 HF_API_URL = "https://huggingface.co/api/models/{repository}"
-HF_FILE_URL = "https://huggingface.co/{repository}/resolve/main/{file_name}"
+HF_FILE_URL = "https://huggingface.co/{repository}/resolve/{revision}/{file_name}"
 LIST_TIMEOUT_S = 60
 # a connection under 1 MB a second for 2 minutes is dropped and continued where it stopped, up to 20 times
 STALL_ARGUMENT_LIST = ["-C", "-", "--speed-limit", "1048576", "--speed-time", "120", "--retry", "20", "--retry-all-errors"]
@@ -59,17 +59,18 @@ def list_repository_file_names(repository: str) -> list[str]:
 def fetch_repository_files(repository: str,
                            file_name_list: list[str],
                            target_dir: Path,
-                           folder_in_repository: str = "") -> None:
+                           folder_in_repository: str = "",
+                           revision: str = "main") -> None:
     """Fetch each file of `file_name_list` that `target_dir` does not hold yet from the Hugging Face repository `repository`
-    into it, at the path the file has in the repository without its leading folder `folder_in_repository`, written with its
-    slash (`gguf/`)."""
+    (its `revision`, the newest by default) into it, at the path the file has in the repository without its leading folder
+    `folder_in_repository`, written with its slash (`gguf/`)."""
 
     header_argument_list = _build_header_argument_list()
     for file_name in file_name_list:
         target_path = target_dir / file_name.removeprefix(folder_in_repository)
         if target_path.is_file():
             continue
-        fetch_file(url=HF_FILE_URL.format(repository=repository, file_name=file_name),
+        fetch_file(url=HF_FILE_URL.format(repository=repository, revision=revision, file_name=file_name),
                    target_path=target_path,
                    header_argument_list=header_argument_list)
 

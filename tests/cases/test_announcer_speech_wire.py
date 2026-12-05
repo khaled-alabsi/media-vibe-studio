@@ -52,12 +52,16 @@ def test_a_body_with_numbers_that_are_not_numbers_is_refused_by_name():
 
 
 def test_zonos3_is_asked_for_the_numbers_the_line_names_in_place_of_its_mood_and_with_its_seed_and_spans():
-    body = zonos3_speech_service.build_request_body(text="Qwhen... three point six!", language="en", voice="Thaddeus", mood="",
-                                                    controls={"delivery.loud": 4.0}, seed=52, control_spans=SPAN_LIST)
+    body = zonos3_speech_service.build_request_body(request=SpeechRequest(engine="zonos3", voice="Thaddeus",
+                                                                          text="Qwhen... three point six!", speed=1.0,
+                                                                          language="en", mood="",
+                                                                          controls={"delivery.loud": 4.0}, seed=52,
+                                                                          control_spans=SPAN_LIST))
     harness.check("the body has the line's numbers, its seed and its spans, and Thaddeus's id",
                   body["controls"] == {"delivery.loud": 4.0} and body["seed"] == 52 and body["control_spans"] == SPAN_LIST
                   and body["speaker_embedding_id"] == "default_3c00e421e684f949", str(body))
-    plain = zonos3_speech_service.build_request_body(text="Hi.", language="en", voice="Thaddeus", mood="sad")
+    plain = zonos3_speech_service.build_request_body(request=SpeechRequest(engine="zonos3", voice="Thaddeus", text="Hi.",
+                                                                           speed=1.0, language="en", mood="sad"))
     harness.check("a mood with no numbers given still uses the mood table, with the program's seed",
                   plain["controls"] == {"emotions.sad": 5} and plain["seed"] == zonos3_speech_service.SEED
                   and "control_spans" not in plain, str(plain))
@@ -67,8 +71,8 @@ def test_the_voice_server_hands_a_controlled_request_to_zonos3_and_refuses_it_fo
     call_list: list[dict] = []
     saved_speaker = zonos3_speech_service.speak_zonos3
 
-    def stand_in(**keyword_dict):
-        call_list.append(keyword_dict)
+    def stand_in(request: SpeechRequest):
+        call_list.append({"controls": request.controls, "seed": request.seed, "control_spans": request.control_spans})
 
         return model_server_fakes.build_tone(seconds=0.2), model_server_fakes.SAMPLE_RATE
 
