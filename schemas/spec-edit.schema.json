@@ -231,6 +231,7 @@
             "run",
             "select",
             "set",
+            "setup",
             "shade",
             "shear",
             "shift",
