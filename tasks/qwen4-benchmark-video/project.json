@@ -41,7 +41,7 @@
             "ramp": "neon",
             "text": "QWEN4",
             "x": 0.5,
-            "y": 0.12
+            "y": 0.06
           },
           {
             "id": "title2",
@@ -49,28 +49,46 @@
             "ramp": "neon",
             "text": "35B-A3B",
             "x": 0.5,
-            "y": 0.45
+            "y": 0.3
+          },
+          {
+            "id": "a3b",
+            "effect": "achievement",
+            "ramp": "cyber",
+            "text": "A3B",
+            "detail": "3B ACTIVE",
+            "x": 0.2,
+            "y": 0.62
           },
           {
             "id": "quant",
             "effect": "achievement",
             "ramp": "cyber",
             "text": "UD-Q4_K_XL",
-            "detail": "ONE QUANT",
+            "detail": "QUANTIZATION",
+            "x": 0.8,
+            "y": 0.62
+          },
+          {
+            "id": "cards",
+            "effect": "achievement",
+            "ramp": "cyber",
+            "text": "RTX 5060 TI",
+            "detail": "+ 3070 TI",
             "x": 0.5,
-            "y": 0.9
+            "y": 0.95
           },
           {
             "id": "party",
             "effect": "confetti",
-            "x": 0.5,
-            "y": 0.3
+            "x": 0.85,
+            "y": 0.2
           }
         ],
         "ramp": "neon",
         "backdrop": "night",
         "crt": true,
-        "scale": 1.5
+        "scale": 1.0
       },
       "animations": [
         {
@@ -89,9 +107,16 @@
           ]
         },
         {
-          "words": "A3B means only 3 billion of its parameters are active for each token.",
+          "words": "35B means 35 billion parameters, and only 3 billion are active for each token.",
           "mood": "calm",
-          "events": []
+          "events": [
+            {
+              "action": "play",
+              "targets": [
+                "a3b"
+              ]
+            }
+          ]
         },
         {
           "words": "I use one quantization, UD-Q4_K_XL, the whole time.",
@@ -106,8 +131,20 @@
           ]
         },
         {
-          "words": "Then I change the hardware setup, one thing at a time.",
+          "words": "I run it on my RTX 5060 Ti and RTX 3070 Ti, one change at a time.",
           "mood": "curious",
+          "events": [
+            {
+              "action": "play",
+              "targets": [
+                "cards"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "At the end you will know which setup reads and writes fastest.",
+          "mood": "happy",
           "events": [
             {
               "action": "play",
@@ -204,10 +241,6 @@
               {
                 "block": "gpu2",
                 "gb": 1.0
-              },
-              {
-                "block": "ram",
-                "gb": 0.1
               }
             ]
           }
@@ -215,7 +248,7 @@
       },
       "animations": [
         {
-          "words": "My setup starts with card 1, an RTX 5060 Ti with 16 gigabytes.",
+          "words": "My setup starts with card 1, an RTX 5060 Ti with 16 gigabytes, 1.1 of them already used.",
           "mood": "calm",
           "events": [
             {
@@ -223,13 +256,7 @@
               "targets": [
                 "gpu1"
               ]
-            }
-          ]
-        },
-        {
-          "words": "Windows already uses 1.1 gigabytes of it.",
-          "mood": "calm",
-          "events": [
+            },
             {
               "action": "highlight",
               "targets": [
@@ -275,7 +302,7 @@
           ]
         },
         {
-          "words": "In this test, UD-Q4_K_XL runs on both cards, with room for a long prompt.",
+          "words": "In this test, UD-Q4_K_XL takes 11 gigabytes on card 1.",
           "mood": "serious",
           "events": [
             {
@@ -287,14 +314,25 @@
             {
               "action": "highlight",
               "targets": [
-                "gpu1",
+                "gpu1"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "It takes 3.1 gigabytes on card 2.",
+          "mood": "serious",
+          "events": [
+            {
+              "action": "highlight",
+              "targets": [
                 "gpu2"
               ]
             }
           ]
         },
         {
-          "words": "19.1 gigabytes of the model stay in main memory.",
+          "words": "And 19.1 gigabytes of the model stay in main memory.",
           "mood": "serious",
           "events": [
             {
@@ -332,7 +370,7 @@
           ]
         },
         {
-          "words": "Here it has room for 262 thousand tokens, on both cards.",
+          "words": "Here it has room for 262,144 tokens, on both cards.",
           "mood": "calm",
           "events": [
             {
@@ -340,7 +378,7 @@
               "targets": [
                 "gpu2"
               ],
-              "text": "Room for 262 thousand\ntokens, on both cards"
+              "text": "Room for 262,144\ntokens, on both cards"
             }
           ]
         },
