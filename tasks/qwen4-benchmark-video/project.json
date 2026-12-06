@@ -20,21 +20,45 @@
     {
       "id": "scene-1",
       "title": "",
-      "template": "kinetic_text",
+      "template": "terminal",
       "avatar": {
         "shape": "none",
         "corner": "bottom-right",
         "size": "large"
       },
       "data": {
-        "phrases": [
+        "title": "llama-server on my PC",
+        "prompt": ">",
+        "lines": [
           {
             "id": "name",
-            "text": "**Qwen4-35B-A3B** UD-Q4_K_XL"
+            "kind": "command",
+            "text": "llama-server -m Qwen4-35B-A3B-UD-Q4_K_XL.gguf"
           },
           {
-            "id": "goal",
-            "text": "In this video we will change **one setting at a time**"
+            "id": "moe",
+            "kind": "command",
+            "text": "  --n-cpu-moe N            # experts in main memory"
+          },
+          {
+            "id": "cards",
+            "kind": "command",
+            "text": "  CUDA_VISIBLE_DEVICES=0,1  # one card or two"
+          },
+          {
+            "id": "ctx",
+            "kind": "command",
+            "text": "  -c 262144                # prompt size"
+          },
+          {
+            "id": "mtp",
+            "kind": "command",
+            "text": "  --spec-type draft-mtp    # MTP"
+          },
+          {
+            "id": "pic",
+            "kind": "command",
+            "text": "  --mmproj mmproj-F16.gguf # picture reader"
           }
         ]
       },
@@ -44,22 +68,29 @@
           "mood": "calm",
           "events": [
             {
-              "action": "say",
+              "action": "type",
               "targets": [
                 "name"
-              ]
+              ],
+              "seconds": 2.0
             }
           ]
         },
         {
-          "words": "In this video we will change one setting at a time on my RTX 5060 Ti and RTX 3070 Ti, from main memory and the number of cards to the prompt size, MTP and the picture reader.",
+          "words": "In this video we will change, one at a time, the experts in main memory, one card or two, the prompt size, MTP and the picture reader.",
           "mood": "curious",
           "events": [
             {
-              "action": "say",
+              "action": "type",
               "targets": [
-                "goal"
-              ]
+                "moe",
+                "cards",
+                "ctx",
+                "mtp",
+                "pic"
+              ],
+              "seconds": 1.5,
+              "step": 0.4
             }
           ]
         }

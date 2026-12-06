@@ -22,6 +22,10 @@ turn he gives it, as how to do it right. He should never have to repeat himself.
 
 - The spoken words and the animation match. Every sentence of an animation is shown by that animation, and nothing the
   animation shows is missing from its words. A process the words walk through is walked through to its last step.
+- No scene of a new design is a text card: before a scene's tool is chosen, it is checked against the slide list in
+  `instructions/outline.md` ("Every scene is a moving picture, never a slide"), the opening first. A plain opening of
+  big words is a slide. **Why:** a new style's opening was big words on a plain light frame, and the owner: "the
+  introduction looks like a PowerPoint slide ... do not show the user such a design".
 - A scene that fills the whole frame with its own design prints no headline of its own and has no empty slide before its
   first picture.
 - A number says what it counts. A label never overlaps another or runs off the frame.
