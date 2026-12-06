@@ -50,6 +50,7 @@ KOKORO_VOICE_ENGINES = frozenset({"kokoro", "chatterbox"})
 CHATTERBOX_COPY_VOICE = "chatterbox-copy"                     # Chatterbox copying the owner's own recording (the page's choice)
 SILENCE_LEVEL = 0.01                                          # samples quieter than this at the ends are trimmed
 EDGE_PAD_S = 0.04                                             # sound kept before the first and after the last loud sample
+LINE_FADE_OUT_S = 0.07                                        # the end of every written line fades to silence over this long
 # Piper says a short line at its long-sentence pace, far faster than a person: "Tschüss!" lasted 0.27 s and "Du und
 # ich!" 0.58 s in a German lesson. A line of at most N words is stretched this much (1.6 is 60% of the pace)
 PIPER_SHORT_LINE_STRETCH = ((2, 1.6), (5, 1.3))
@@ -438,6 +439,24 @@ def _trim_silence(samples: np.ndarray,
     return samples[max(0, loud[0] - pad): min(len(samples), loud[-1] + pad + 1)]
 
 
+def _fade_out_end(samples: np.ndarray,
+                  sample_rate: int) -> np.ndarray:
+    """Give me the line with its last `LINE_FADE_OUT_S` fading to silence, then the quiet room (`EDGE_PAD_S`) a line whose
+    sound ran to its last sample lacks: a voice model stops a take at its end mark with no fade, which is heard as the sound
+    being cut off, and the next line would start on that tail."""
+
+    loud = np.flatnonzero(np.abs(samples) > SILENCE_LEVEL)
+    if loud.size == 0:
+        return samples
+    fade_length = min(len(samples), int(LINE_FADE_OUT_S * sample_rate))
+    fade_curve = 0.5 * (1.0 + np.cos(np.pi * np.arange(1, fade_length + 1) / fade_length))   # 1 falling to 0 at the last sample
+    faded = samples.copy()
+    faded[-fade_length:] = faded[-fade_length:] * fade_curve
+    missing_room = loud[-1] + int(EDGE_PAD_S * sample_rate) + 1 - len(samples)
+
+    return np.concatenate([faded, np.zeros(max(0, missing_room), dtype=samples.dtype)])
+
+
 def find_voice(language: str) -> tuple[str, str]:
     """Give me the (engine, voice) configured for a language, or say which setting is missing."""
 
@@ -548,11 +567,11 @@ def _find_single_word_recording(text: str,
 def _write_trimmed_animation(target: Path,
                         samples: np.ndarray,
                         sample_rate: int) -> None:
-    """Write `samples` to `target` without the silence at its ends; the file appears only once it is whole."""
+    """Write `samples` to `target` without the silence at its ends and with its end faded out; the file appears only once it is whole."""
 
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     partial = target.with_suffix(".partial.wav")
-    soundfile.write(partial, _trim_silence(samples, sample_rate), sample_rate, subtype="PCM_16")
+    soundfile.write(partial, _fade_out_end(_trim_silence(samples, sample_rate), sample_rate), sample_rate, subtype="PCM_16")
     partial.replace(target)
 
 

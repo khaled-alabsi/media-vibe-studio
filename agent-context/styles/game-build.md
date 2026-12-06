@@ -83,6 +83,12 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
   mark. The introduction's second sentence asks the benchmark's goal ("How far can Claude Haiku go in building a game?
   Where is its limit?"); the setup after it is one or two sentences.
 - A good result is said with surprise and joy, a bad one with unsure, reluctant acceptance; the facts stay the facts.
+- Never say what the picture does by itself: going back to a menu, opening a screen, a camera move. The words name the
+  game, the result and the model; the machine moves in silence between them. **Why:** the owner, on a line "Back to the
+  menu": "why the fuck should the speaker say back to the menu?"
+- Keep one even tone through a scene: neighbouring lines differ in mood only when the result they say differs, and
+  never jump from loud to calm and back. **Why:** the owner, on a scene whose lines each took their own mood: "the up
+  and down from the sound are not good enough ... it's not consistent."
 - Moods for the voice: `excited` (loud, a game show opening) for the greeting, the goal question and the goodbye;
   `surprised` or `happy` for a good result; `unsure` or `sad` for a bad one; `calm` only for the short setup; `happy`
   for every other line. Every voice of this style acts them, drafts included.
@@ -133,6 +139,9 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
   used for the announcer ... some man's voice." **Why:** the owner, on a draft in the flat voice: "this sound has no
   mood. I thought we found a model that can do sound with mood and emotion and we choose character." And on the game
   world: "It should be very very alive character, like starting with very loud voices and excitement."
+- The words of every new or changed scene go to the owner as text, each line beside what the screen shows then, and the
+  voice is made only after he agrees to them. **Why:** the owner, after a voiced draft with lines he did not want: "First
+  generate the text, what the speaker will say and send it back to me. I want to look at it before we generate sound."
 
 ## Assembly
 
