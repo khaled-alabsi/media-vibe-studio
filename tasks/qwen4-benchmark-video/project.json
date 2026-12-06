@@ -81,7 +81,7 @@
           {
             "id": "party",
             "effect": "confetti",
-            "x": 0.12,
+            "x": 0.85,
             "y": 0.12
           }
         ],
@@ -248,7 +248,7 @@
       },
       "animations": [
         {
-          "words": "My setup starts with card 1, an RTX 5060 Ti with 16 gigabytes.",
+          "words": "My setup starts with card 1, an RTX 5060 Ti with 16 gigabytes, 1.1 of them already in use.",
           "mood": "calm",
           "events": [
             {
@@ -256,13 +256,7 @@
               "targets": [
                 "gpu1"
               ]
-            }
-          ]
-        },
-        {
-          "words": "Windows already uses 1.1 gigabytes of it.",
-          "mood": "calm",
-          "events": [
+            },
             {
               "action": "highlight",
               "targets": [
@@ -272,7 +266,7 @@
           ]
         },
         {
-          "words": "Card 2 is an RTX 3070 Ti with 8 gigabytes.",
+          "words": "Card 2 is an RTX 3070 Ti with 8 gigabytes, and Windows already uses 1.1 of them.",
           "mood": "calm",
           "events": [
             {
@@ -280,13 +274,7 @@
               "targets": [
                 "gpu2"
               ]
-            }
-          ]
-        },
-        {
-          "words": "Windows already uses 1.1 gigabytes of it too.",
-          "mood": "calm",
-          "events": [
+            },
             {
               "action": "highlight",
               "targets": [
@@ -323,6 +311,13 @@
                 "gpu1",
                 "gpu2"
               ]
+            },
+            {
+              "action": "callout",
+              "targets": [
+                "gpu1"
+              ],
+              "text": "Room for a\n262,144-token prompt"
             }
           ]
         },
@@ -376,7 +371,7 @@
           ]
         },
         {
-          "words": "The prompt memory holds what the model reads.",
+          "words": "The prompt memory takes 1.7 gigabytes on each card.",
           "mood": "calm",
           "events": [
             {
@@ -391,19 +386,6 @@
                 "gpu1",
                 "gpu2"
               ]
-            }
-          ]
-        },
-        {
-          "words": "It takes 1.7 gigabytes on each card.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "callout",
-              "targets": [
-                "gpu2"
-              ],
-              "text": "Prompt memory:\n1.7 GB on each card"
             }
           ]
         },

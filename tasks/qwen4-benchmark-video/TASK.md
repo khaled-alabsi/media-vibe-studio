@@ -10,7 +10,7 @@ owner accepts the finished video.
 ## Sub-objectives
 
 1. Agenda and abstract sent to the owner: done, then corrected to one quantization
-2. Opening and My setup drafted and sent: doing, draft 4 after the owner's remarks
+2. Opening and My setup drafted and sent: draft 4 sent 17:05, waiting for the owner's word
 3. The levels, takeaways and findings: pending, after the owner's word on the first two scenes
 4. Final version in the copied voice: pending, after the owner has no more changes
 
@@ -63,5 +63,5 @@ is not usable: both cards with a 4-bit prompt memory wrote 5.60 tokens a second.
 
 1. [done 11:43] "create the experiment agenda and abstract and send it to telegram"
 2. [done] "Fix your content and start creating the video, send me the introduction and the scene after that; I already have a style for it" (voice message): agenda fixed; draft `output/qwen4-speed-lab-draft2.mp4` (131.9 s, Kokoro Isabella at 0.902) sent; waiting for the owner's changes
-3. [doing] Owner's remarks on draft 3: "one goal: one quantization with different hardware setups"; "we will not explain tokens a second or quantization"; "a constitution section named Unneeded details": rule 19 written, quantization and two-speeds scenes removed, draft 4 critic round 1 done and fixed (draft10 built 16:48); rounds 2 and 3 next, see HANDOFF.md
+3. [doing] Owner's remarks on draft 3: "one goal: one quantization with different hardware setups"; "we will not explain tokens a second or quantization"; "a constitution section named Unneeded details": rule 19 written, quantization and two-speeds scenes removed, three critic rounds done; draft 4 `output/qwen4-speed-lab-draft13.mp4` (84.6 s) sent 17:05; waiting for the owner's word
 4. [pending] The remaining parts, after the owner's word on the first two scenes
