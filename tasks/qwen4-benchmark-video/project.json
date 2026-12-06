@@ -416,18 +416,26 @@
         {
           "words": "First, the context size, on my RTX 5060 Ti alone, without MTP.",
           "mood": "calm",
-          "events": []
-        },
-        {
-          "words": "At 131 thousand tokens, 20 layers of experts sit in main memory.",
-          "mood": "calm",
           "events": [
             {
               "action": "show",
               "targets": [
                 "c131"
               ],
-              "at": 0.2
+              "at": 0.85
+            }
+          ]
+        },
+        {
+          "words": "At 131 thousand tokens, 20 layers of experts sit in main memory.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "highlight",
+              "targets": [
+                "c131"
+              ],
+              "at": 0.3
             }
           ]
         },
