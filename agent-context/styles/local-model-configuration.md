@@ -32,8 +32,8 @@ Plan these parts in order.
    1. The voice says the model's full name and quantization, nothing more ("Qwen4-35B-A3B, UD-Q4_K_XL"), while the
       board, the cartridge with that name, and the bodies of the cards and the memory sticks come in, with no name or
       size on them yet; the model flies into each part in the sentence that gives its size.
-   2. The voice says "In this video we will ...", naming each setting by its own name, while a tag in the voice's
-      words pops up on the part each setting changes, at its word ("Experts in main memory" on the main memory).
+   2. The voice says "In this video we will ...", naming each setting by its own name, while the part each setting
+      changes is lit at its word (the main memory at "experts in main memory"), with no tag.
    3. Then the measured sizes, one sentence each, each lighting its part.
 
    No greeting, no question, no badge, no explanation before My setup. **Why:** the owner, after an opening of five

@@ -28,7 +28,7 @@
 <script>
   // An open PC drawn as real parts filling the frame: the model as a cartridge on the left, each graphics card as a
   // card with spinning fans and a memory gauge, the main memory as its sticks. A part (the model, what was in use,
-  // its prompt memory, anything else) flows out of the cartridge as glowing blocks that land in each card and stick at
+  // its context, anything else) flows out of the cartridge as glowing blocks that land in each card and stick at
   // its measured gigabytes, so the viewer sees where the model lives.
   // data: {model: {id, title, note?}, blocks: [{id, title, kind: "card" or "ram", gb, sticks?, stick_gb?}],
   //        parts: [{id, title, kind: "model" or "context" or "other" or "used", place: [{block, gb}]}]}
@@ -268,7 +268,7 @@
           if (colour === KIND_COLOURS.used) {
             inside.style.color = "#1f2937";        // white on the grey stripes could not be read
           }
-          const rowHeight = rowHeightOf(holder.block);
+          const rowHeight = Number(widest.rect.getAttribute("height")) + 8;
           const segmentTop = Number(widest.rect.getAttribute("y")) - 4;
           inside.style.left = `${holder.scaleX(widest.x + widest.width / 2) - inside.offsetWidth / 2}px`;
           inside.style.top = `${holder.top + (segmentTop + (rowHeight - inside.offsetHeight) / 2) * holder.fit}px`;

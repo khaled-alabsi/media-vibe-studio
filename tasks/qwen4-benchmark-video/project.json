@@ -87,7 +87,7 @@
             ]
           },
           {
-            "id": "prompt",
+            "id": "context",
             "title": "Context",
             "kind": "context",
             "place": [
@@ -126,8 +126,7 @@
             {
               "action": "show",
               "seconds": 0.6,
-              "step": 0.3,
-              "at": 0.01
+              "step": 0.3
             }
           ]
         },
@@ -141,7 +140,14 @@
                 "gpu1",
                 "gpu2"
               ],
-              "at": 0.55
+              "at": 0.47
+            },
+            {
+              "action": "highlight",
+              "targets": [
+                "gpu1"
+              ],
+              "at": 0.56
             },
             {
               "action": "highlight",
@@ -295,7 +301,7 @@
           ]
         },
         {
-          "words": "A context of 262,144 tokens takes 1.7 gigabytes on each card.",
+          "words": "My context holds 262,144 tokens.",
           "mood": "calm",
           "events": [
             {
@@ -304,13 +310,18 @@
                 "gpu1",
                 "gpu2"
               ]
-            },
+            }
+          ]
+        },
+        {
+          "words": "It takes 1.7 gigabytes on each card.",
+          "mood": "calm",
+          "events": [
             {
               "action": "fill",
               "targets": [
-                "prompt"
-              ],
-              "at": 0.6
+                "context"
+              ]
             }
           ]
         },
@@ -322,6 +333,194 @@
               "action": "fill",
               "targets": [
                 "work"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "That is one setup: both cards, the server's own fit, and no MTP.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "highlight",
+              "targets": [
+                "gpu1",
+                "gpu2",
+                "ram"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scene-context",
+      "title": "",
+      "template": "bar_panels",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "series": [
+          {
+            "id": "read",
+            "title": "Reading",
+            "unit": "tokens a second",
+            "colour": "success"
+          },
+          {
+            "id": "write",
+            "title": "Writing",
+            "unit": "tokens a second",
+            "colour": "warning"
+          }
+        ],
+        "cases": [
+          {
+            "id": "c131",
+            "title": "131K",
+            "values": [
+              452.9,
+              31.1
+            ]
+          },
+          {
+            "id": "c262",
+            "title": "262K",
+            "values": [
+              362.4,
+              21.8
+            ]
+          },
+          {
+            "id": "c524",
+            "title": "524K",
+            "values": [
+              345.2,
+              13.5
+            ]
+          },
+          {
+            "id": "c1m",
+            "title": "1M",
+            "values": [
+              233.1,
+              5.6
+            ]
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "First, the context size, on my RTX 5060 Ti alone, without MTP.",
+          "mood": "calm",
+          "events": []
+        },
+        {
+          "words": "At 131 thousand tokens, 20 layers of experts sit in main memory.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "c131"
+              ],
+              "at": 0.2
+            }
+          ]
+        },
+        {
+          "words": "It writes 31.1 tokens a second.",
+          "mood": "happy",
+          "events": [
+            {
+              "action": "highlight",
+              "targets": [
+                "c131"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "At 262 thousand tokens, I needed 24 layers there.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "c262"
+              ],
+              "at": 0.2
+            }
+          ]
+        },
+        {
+          "words": "Writing fell to 21.8 tokens a second.",
+          "mood": "serious",
+          "events": [
+            {
+              "action": "highlight",
+              "targets": [
+                "c262"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "At 524 thousand tokens, 34 layers.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "c524"
+              ],
+              "at": 0.2
+            }
+          ]
+        },
+        {
+          "words": "Writing fell again, to 13.5 tokens a second.",
+          "mood": "serious",
+          "events": [
+            {
+              "action": "highlight",
+              "targets": [
+                "c524"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "At one million tokens, even both cards with the context stored in 4 bits wrote only 5.6 tokens a second.",
+          "mood": "serious",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "c1m"
+              ],
+              "at": 0.1
+            },
+            {
+              "action": "highlight",
+              "targets": [
+                "c1m"
+              ],
+              "at": 0.8
+            }
+          ]
+        },
+        {
+          "words": "So 524 thousand tokens is the largest context this PC can use.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "highlight",
+              "targets": [
+                "c524"
               ]
             }
           ]
