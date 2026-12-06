@@ -52,6 +52,8 @@ class SpecEvent(BaseModel):
                                               "plays on; left out, it plays on from where the recording stands")
     number: int | None = Field(default=None, ge=1, le=3,
                                description="stat_blocks `focus`: the number (1 to 3) the frame marks; left out, all")
+    part: Literal["title", "size"] | None = Field(default=None,
+                                                  description="pc_build `label`: the block's name or its size; left out, both")
     until: int | None = Field(default=None, ge=1,
                               description="chalkboard `mark`: the number of the animation at whose end the chalk wipes the "
                                           "ring or the second line off; left out, it stays until the scene ends "

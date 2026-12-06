@@ -64,6 +64,8 @@
   const FAN_RADIUS = 46;
   const FAN_TURNS_PER_SECOND = 0.6;
   const PACKETS_PER_PLACE = 6;
+  const FLIGHT_START_GAP = 30;            // a flight starts this far right of the cartridge, clear of its name
+  const CARD_LANE = 194;                  // from a card's top: the free lane under the fans and above the key
   const LEGEND_GAP = 30;                  // between two items of a block's key
   const LEGEND_FONT_PX = 30;              // the key's size in .legend
   const SEGMENT_TEXT_MIN_WIDTH = 120;     // a segment narrower than this keeps its size in the legend only
@@ -202,13 +204,15 @@
         gauge.rows.push({top: 92, height: GAUGE_HEIGHT, from: 0, to: block.gb,
                          right: gauge.left + (gauge.right - gauge.left) * block.gb / largestCardGb});
       } else {
-        // each stick is as long as its share of the largest stick, so a 8 GB stick is half a 16 GB one
+        // a stick is drawn at the cards' scale, a gigabyte as long as on a card, so 19.1 GB in main memory and 11 GB on
+        // a card compare at a glance; with no card, the largest stick fills the width
         const stickSizes = stickSizesOf(block);
-        const largest = Math.max(...stickSizes);
+        const pixelsPerGb = largestCardGb > 1 ? (BLOCK_RIGHT - GAUGE_RIGHT_PAD - BLOCK_LEFT - GAUGE_LEFT) / largestCardGb
+                                              : (gauge.right - gauge.left) / Math.max(...stickSizes);
         let held = 0;
         for (const [stick, stickGb] of stickSizes.entries()) {
           const rowTop = 70 + stick * (STICK_HEIGHT + STICK_GAP);
-          const rowRight = gauge.left + (gauge.right - gauge.left) * stickGb / largest;
+          const rowRight = Math.min(gauge.right, gauge.left + pixelsPerGb * stickGb);
           make("rect", {x: gauge.left - 10, y: rowTop - 5, width: rowRight - gauge.left + 20, height: STICK_HEIGHT + 10,
                         rx: 6, fill: "#2f6f5e", opacity: 0.18}, local);
           gauge.rows.push({top: rowTop, height: STICK_HEIGHT, from: held, to: held + stickGb, right: rowRight});
@@ -315,12 +319,13 @@
     const packetLayer = group();
     const flights = [];
     const growths = [];
-    // a flight runs level along the board at its gauge's height, from the cartridge's side into the gauge's left end,
-    // so it crosses only the fans, never a word
+    // a flight leaves the cartridge clear of its edge, runs along a card's free lane under its fans (a stick's own row
+    // for the main memory), and turns up into the gauge's left end, so it covers no word and no fan
     const rowMiddle = (holder) => holder.top + (holder.gauge.rows[0].top + holder.gauge.rows[0].height / 2) * holder.fit;
+    const laneOf = (holder) => (holder.block.kind === "card" ? holder.top + CARD_LANE * holder.fit : rowMiddle(holder));
     const blockTarget = (holder) => ({x: holder.scaleX(holder.gauge.left + 20), y: rowMiddle(holder)});
-    const flightStart = (holder) => ({x: cartOut.x,
-                                      y: Math.min(Math.max(rowMiddle(holder), CART.top + 40), CART.top + CART.height - 40)});
+    const flightStart = (holder) => ({x: cartOut.x + FLIGHT_START_GAP,
+                                      y: Math.min(Math.max(laneOf(holder), CART.top + 40), CART.top + CART.height - 40)});
 
     // 5. The events.
     let shownBoard = false;
@@ -372,7 +377,9 @@
           const at = start + order * seconds;
           for (const segment of segmentsOf[partId]) {
             const goal = blockTarget(segment.holder);
-            for (let packet = 0; packet < PACKETS_PER_PLACE; packet += 1) {
+            // what was already in use before the model never came out of the cartridge: it grows in place only
+            const packetCount = partById[partId].kind === "used" ? 0 : PACKETS_PER_PLACE;
+            for (let packet = 0; packet < packetCount; packet += 1) {
               const rect = make("rect", {x: -14, y: -14, width: 28, height: 28, rx: 6, fill: colourOf(partById[partId]),
                                          opacity: 0, filter: "url(#glow)"}, packetLayer);
               const leave = at + packet * seconds * 0.08;
@@ -449,7 +456,10 @@
           masterTimeline.to(veil, {opacity: moment.lit.has(id) ? 0 : VEIL_OPACITY, duration: VEIL_SECONDS}, moment.start);
         }
       }
-      const liftAt = Math.max(veilMoments[veilMoments.length - 1].start + 1, timeline.duration - VEIL_END_SECONDS);
+      // never while the last sentence is still spoken
+      const lastWordsEnd = Math.max(...timeline.animations.map((animation) => animation.end));
+      const liftAt = Math.max(veilMoments[veilMoments.length - 1].start + 1, lastWordsEnd,
+                              timeline.duration - VEIL_END_SECONDS);
       masterTimeline.to(veilList.map((one) => one.veil), {opacity: 0, duration: VEIL_SECONDS}, liftAt);
     }
 
@@ -467,8 +477,8 @@
         const t = Math.min(1, (time - flight.leave) / (flight.land - flight.leave));
         const eased = t * t * (3 - 2 * t);
         // the bend sits at the blocks' left edge: the flight turns there from the cartridge's side onto its row
-        const controlX = BLOCK_LEFT - 10;
-        const controlY = flight.to.y;
+        const controlX = flight.to.x - 10;
+        const controlY = flight.from.y;
         const x = (1 - eased) ** 2 * flight.from.x + 2 * (1 - eased) * eased * controlX + eased ** 2 * flight.to.x;
         const y = (1 - eased) ** 2 * flight.from.y + 2 * (1 - eased) * eased * controlY + eased ** 2 * flight.to.y;
         flight.rect.setAttribute("x", x - 14);

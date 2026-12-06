@@ -26,7 +26,8 @@ Plan these parts in order.
 0. The opening and "My setup" are one `pc_build` scene with no title: the owner's PC drawn open, the model as a
    cartridge on the left.
    1. The voice says the model's full name and quantization, nothing more ("Qwen4-35B-A3B, UD-Q4_K_XL"), while the
-      board, the cartridge with that name, the cards and the memory sticks come in and the model flies into them.
+      board, the cartridge with that name, and the bodies of the cards and the memory sticks come in, with no name or
+      size on them yet; the model flies into each part in the sentence that gives its size.
    2. The voice says "In this video we will ...", naming each setting by its own name, while a tag in the voice's
       words pops up on the part each setting changes, at its word ("Experts in main memory" on the main memory).
    3. Then the measured sizes, one sentence each, each lighting its part.

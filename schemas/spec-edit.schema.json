@@ -499,6 +499,23 @@
           "description": "stat_blocks `focus`: the number (1 to 3) the frame marks; left out, all",
           "title": "Number"
         },
+        "part": {
+          "anyOf": [
+            {
+              "enum": [
+                "title",
+                "size"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "pc_build `label`: the block's name or its size; left out, both",
+          "title": "Part"
+        },
         "until": {
           "anyOf": [
             {
