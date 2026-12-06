@@ -13,7 +13,7 @@
   "voiceEffect": "",
   "music": "cyberpunk-synthwave-loop",
   "styleColours": {
-    "accent": "#0d664a"
+    "accent": "#ff2bd6"
   },
   "pictures": [],
   "soundSet": "arcade",
@@ -22,6 +22,11 @@
       "id": "scene-1",
       "title": "",
       "template": "pixel_fx",
+      "avatar": {
+        "shape": "none",
+        "corner": "bottom-right",
+        "size": "large"
+      },
       "data": {
         "effects": [
           {
@@ -34,25 +39,25 @@
             "id": "title",
             "effect": "level_up",
             "ramp": "neon",
-            "text": "QWEN4",
+            "text": "QWEN4-35B",
             "x": 0.5,
-            "y": 0.13
+            "y": 0.1
           },
           {
-            "id": "name",
+            "id": "a3b",
             "effect": "achievement",
             "ramp": "gold",
-            "text": "35B-A3B",
+            "text": "A3B",
             "detail": "3B ACTIVE",
             "x": 0.5,
             "y": 0.46
           },
           {
-            "id": "quant",
+            "id": "total",
             "effect": "achievement",
             "ramp": "cyber",
-            "text": "UD-Q2 TO Q4",
-            "detail": "QUANTIZATION",
+            "text": "35B",
+            "detail": "IN ALL",
             "x": 0.5,
             "y": 0.9
           },
@@ -60,7 +65,7 @@
             "id": "party",
             "effect": "confetti",
             "x": 0.5,
-            "y": 0.5
+            "y": 0.1
           }
         ],
         "ramp": "neon",
@@ -70,50 +75,39 @@
       },
       "animations": [
         {
-          "words": "Hi! This is Qwen4-35B-A3B, run locally on my own PC.",
+          "words": "Hi! This is Qwen4-35B-A3B, run locally on my PC.",
           "mood": "warm",
           "events": [
             {
               "action": "play",
               "targets": [
                 "wipe",
-                "title"
+                "title",
+                "a3b"
               ],
-              "step": 0.5
+              "step": 0.4
             }
           ]
         },
         {
-          "words": "A3B means only 3 billion of its parameters work on each token.",
+          "words": "35B means 35 billion parameters in all.",
           "mood": "calm",
           "events": [
             {
               "action": "play",
               "targets": [
-                "name"
+                "total"
               ]
             }
           ]
         },
         {
-          "words": "I tested its quantizations, smaller copies stored with fewer bits, from UD-Q2_K_XL to UD-Q4_K_XL.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "play",
-              "targets": [
-                "quant"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "I changed one setting at a time, and timed how fast it reads and writes.",
+          "words": "A3B means only 3 billion of them work on each token.",
           "mood": "curious",
           "events": []
         },
         {
-          "words": "At the end, you will know which setup to pick for your own prompts.",
+          "words": "At the end, you will know which setup to pick.",
           "mood": "happy",
           "events": [
             {
@@ -124,37 +118,166 @@
             }
           ]
         }
-      ],
-      "avatar": {
-        "shape": "none",
-        "corner": "bottom-right",
-        "size": "large"
-      }
+      ]
     },
     {
       "id": "scene-2",
+      "title": "Quantizations",
+      "template": "pixel_fx",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "effects": [
+          {
+            "id": "bits",
+            "effect": "level_up",
+            "ramp": "neon",
+            "text": "FEWER BITS",
+            "x": 0.5,
+            "y": 0.08
+          },
+          {
+            "id": "q2",
+            "effect": "achievement",
+            "ramp": "cyber",
+            "text": "UD-Q2_K_XL",
+            "detail": "TESTED",
+            "x": 0.2,
+            "y": 0.4
+          },
+          {
+            "id": "iq3",
+            "effect": "achievement",
+            "ramp": "cyber",
+            "text": "UD-IQ3_XXS",
+            "detail": "TESTED",
+            "x": 0.8,
+            "y": 0.4
+          },
+          {
+            "id": "q3",
+            "effect": "achievement",
+            "ramp": "cyber",
+            "text": "UD-Q3_K_XL",
+            "detail": "TESTED",
+            "x": 0.2,
+            "y": 0.68
+          },
+          {
+            "id": "iq4",
+            "effect": "achievement",
+            "ramp": "cyber",
+            "text": "UD-IQ4_XS",
+            "detail": "TESTED",
+            "x": 0.8,
+            "y": 0.68
+          },
+          {
+            "id": "q4",
+            "effect": "achievement",
+            "ramp": "gold",
+            "text": "UD-Q4_K_XL",
+            "detail": "TESTED",
+            "x": 0.5,
+            "y": 0.96
+          }
+        ],
+        "ramp": "neon",
+        "backdrop": "night",
+        "crt": true,
+        "scale": 1.0
+      },
+      "animations": [
+        {
+          "words": "I tested its quantizations, smaller copies of it stored with fewer bits.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "play",
+              "targets": [
+                "bits"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "The smallest are UD-Q2_K_XL and UD-IQ3_XXS, each under 29 gigabytes.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "play",
+              "targets": [
+                "q2",
+                "iq3"
+              ],
+              "step": 0.5
+            }
+          ]
+        },
+        {
+          "words": "Then UD-Q3_K_XL and UD-IQ4_XS.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "play",
+              "targets": [
+                "q3",
+                "iq4"
+              ],
+              "step": 0.5
+            }
+          ]
+        },
+        {
+          "words": "And the largest, UD-Q4_K_XL, at 36.2 gigabytes.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "play",
+              "targets": [
+                "q4"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "I changed one setting at a time, and timed reading and writing.",
+          "mood": "curious",
+          "events": []
+        }
+      ]
+    },
+    {
+      "id": "scene-3",
       "title": "My setup",
       "template": "hardware_stack",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
       "data": {
         "arcade": true,
         "unit_gb": 4,
+        "camera_zoom": 1.8,
         "blocks": [
           {
             "id": "gpu1",
-            "title": "Graphics card 1",
-            "icon": "",
+            "title": "Card 1: RTX 5060 Ti",
+            "icon": "gpu",
             "gb": 16,
-            "note": "RTX 5060 Ti",
             "used_gb": 1.1,
             "used_label": "Already used",
             "used_kind": "already_used"
           },
           {
             "id": "gpu2",
-            "title": "Graphics card 2",
-            "icon": "",
+            "title": "Card 2: RTX 3070 Ti",
+            "icon": "gpu",
             "gb": 8,
-            "note": "RTX 3070 Ti",
             "used_gb": 1.1,
             "used_label": "Already used",
             "used_kind": "already_used"
@@ -162,14 +285,14 @@
           {
             "id": "ram",
             "title": "Main memory",
-            "icon": "",
+            "icon": "ram",
             "gb": 48
           }
         ],
         "parts": [
           {
             "id": "model",
-            "title": "Q4 model",
+            "title": "UD-Q4_K_XL",
             "kind": "model",
             "place": [
               {
@@ -224,7 +347,7 @@
       },
       "animations": [
         {
-          "words": "My setup starts with the first graphics card, an RTX 5060 Ti with 16 gigabytes.",
+          "words": "My setup starts with card 1, an RTX 5060 Ti with 16 gigabytes.",
           "mood": "calm",
           "events": [
             {
@@ -236,7 +359,7 @@
           ]
         },
         {
-          "words": "Beside it sits the second card, an RTX 3070 Ti with 8 gigabytes.",
+          "words": "Card 2 is an RTX 3070 Ti with 8 gigabytes.",
           "mood": "calm",
           "events": [
             {
@@ -248,7 +371,7 @@
           ]
         },
         {
-          "words": "Then the main memory, 48 gigabytes, slower for the model to reach than a card.",
+          "words": "Then the main memory, 48 gigabytes, slower for the model to reach.",
           "mood": "calm",
           "events": [
             {
@@ -260,7 +383,7 @@
           ]
         },
         {
-          "words": "The Q4 quantization does not fit on the cards, so it is split.",
+          "words": "The UD-Q4_K_XL quantization does not fit on the cards.",
           "mood": "serious",
           "events": [
             {
@@ -272,20 +395,19 @@
           ]
         },
         {
-          "words": "In this run, 19.1 gigabytes of the model wait in main memory.",
+          "words": "So 19.1 gigabytes of it wait in main memory.",
           "mood": "serious",
           "events": [
             {
-              "action": "callout",
+              "action": "highlight",
               "targets": [
                 "ram"
-              ],
-              "text": "19.1 GB\nin main memory"
+              ]
             }
           ]
         },
         {
-          "words": "The prompt memory holds what the model reads, and it grows with the prompt.",
+          "words": "The prompt memory holds what the model reads.",
           "mood": "calm",
           "events": [
             {
@@ -297,20 +419,20 @@
           ]
         },
         {
-          "words": "Here the prompt is up to 262 thousand tokens long.",
+          "words": "Here it has room for 262 thousand tokens.",
           "mood": "calm",
           "events": [
             {
-              "action": "callout",
+              "action": "highlight",
               "targets": [
+                "gpu1",
                 "gpu2"
-              ],
-              "text": "1.7 GB\non each card"
+              ]
             }
           ]
         },
         {
-          "words": "Each card also keeps some working memory for the part it is reading.",
+          "words": "Each card also keeps working memory, and main memory a little too.",
           "mood": "calm",
           "events": [
             {
@@ -320,17 +442,72 @@
               ]
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "scene-4",
+      "title": "Two speeds",
+      "template": "pixel_fx",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "effects": [
+          {
+            "id": "two",
+            "effect": "combo",
+            "ramp": "neon",
+            "number": 2,
+            "text": "SPEEDS",
+            "x": 0.5,
+            "y": 0.1
+          },
+          {
+            "id": "token",
+            "effect": "achievement",
+            "ramp": "gold",
+            "text": "1 TOKEN",
+            "detail": "3/4 WORD",
+            "x": 0.5,
+            "y": 0.45
+          },
+          {
+            "id": "read",
+            "effect": "achievement",
+            "ramp": "cyber",
+            "text": "READING",
+            "detail": "TOKENS/S IN",
+            "x": 0.2,
+            "y": 0.85
+          },
+          {
+            "id": "write",
+            "effect": "achievement",
+            "ramp": "cyber",
+            "text": "WRITING",
+            "detail": "TOKENS/S OUT",
+            "x": 0.8,
+            "y": 0.85
+          }
+        ],
+        "ramp": "neon",
+        "backdrop": "night",
+        "crt": true,
+        "scale": 1.0
+      },
+      "animations": [
         {
-          "words": "I measure two speeds, both in tokens a second.",
+          "words": "I measure two speeds, counted in tokens.",
           "mood": "calm",
           "events": [
             {
-              "action": "callout",
+              "action": "play",
               "targets": [
-                "gpu1"
-              ],
-              "text": "Two speeds,\nin tokens a second"
+                "two"
+              ]
             }
           ]
         },
@@ -339,46 +516,38 @@
           "mood": "calm",
           "events": [
             {
-              "action": "callout",
+              "action": "play",
               "targets": [
-                "gpu1"
-              ],
-              "text": "1 token: about\nthree quarters of a word"
+                "token"
+              ]
             }
           ]
         },
         {
-          "words": "Reading speed is how fast the model takes in the prompt.",
+          "words": "Reading speed is how many tokens a second it takes in.",
           "mood": "calm",
           "events": [
             {
-              "action": "callout",
+              "action": "play",
               "targets": [
-                "gpu1"
-              ],
-              "text": "Reading speed:\nhow fast it takes in the prompt"
+                "read"
+              ]
             }
           ]
         },
         {
-          "words": "Writing speed is how fast it writes its answer back.",
+          "words": "Writing speed is how many tokens a second it writes back.",
           "mood": "calm",
           "events": [
             {
-              "action": "callout",
+              "action": "play",
               "targets": [
-                "gpu1"
-              ],
-              "text": "Writing speed:\nhow fast it writes back"
+                "write"
+              ]
             }
           ]
         }
-      ],
-      "avatar": {
-        "shape": "none",
-        "corner": "top-right",
-        "size": "small"
-      }
+      ]
     }
   ]
 }

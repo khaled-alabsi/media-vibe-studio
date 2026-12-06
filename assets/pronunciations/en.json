@@ -55,6 +55,8 @@
     "qwen4-35b-a3b": "Kwen four, thirty-five B, A three B",
     "ud-q2_k_xl": "U D, Q two K X L",
     "ud-q4_k_xl": "U D, Q four K X L",
+    "ud-q3_k_xl": "U D, Q three K X L",
+    "ud-iq3_xxs": "U D, I Q three X X S",
     "q4": "Q four",
     "mtp": "M T P"
   }
