@@ -234,7 +234,8 @@
       words[1].style.left = `${scaleX(BLOCK_RIGHT - 28) - words[1].offsetWidth}px`;
       const legendTop = top + (height - 46) * fit;
       blockById[block.id] = {block, index, top, height, fit, local, ring, gauge, segmentLayer, words, scaleX,
-                             legendTop, legendLeft: scaleX(BLOCK_LEFT + 28), legendItems: [], fill: 0, tagLeft: null};
+                             legendTop, legendLeft: scaleX(BLOCK_LEFT + 28), legendItems: [], fill: 0, tagLeft: null,
+                             segments: []};
       gsap.set([holder, ...words], {opacity: 0});
     }
 
@@ -256,7 +257,8 @@
         const width = rowWidth * (end - start) / (row.to - row.from);
         const rect = make("rect", {x, y: row.top + 4, width: 0, height: row.height - 8, rx: 5, fill: colour},
                           segmentLayer);
-        rects.push({rect, x, width});
+        // keys: where the segment stands from each moment on; a `setup` event adds one
+        rects.push({rect, x, width, keys: [{t0: -1e9, t1: -1e9, x, width, gb}]});
       }
       // each part's name and size are written once: inside its segment when they fit there and the segment is on one
       // row (19.1 GB written inside one 16 GB stick read as if it fitted there), in the block's key otherwise
@@ -273,7 +275,9 @@
           inside.style.left = `${holder.scaleX(widest.x + widest.width / 2) - inside.offsetWidth / 2}px`;
           inside.style.top = `${holder.top + (segmentTop + (rowHeight - inside.offsetHeight) / 2) * holder.fit}px`;
           gsap.set(inside, {opacity: 0});
-          (segmentsOf[key] = segmentsOf[key] || []).push({holder, rects, inside, item: null});
+          const segment = {holder, rects, inside, item: null, label, gb, shownGb: gb};
+          (segmentsOf[key] = segmentsOf[key] || []).push(segment);
+          holder.segments.push({partId: key, segment});
           return to;
         }
         inside.remove();
@@ -291,9 +295,15 @@
       item.style.left = `${legendLeft}px`;
       item.style.top = `${holder.legendTop}px`;
       holder.legendItems.push(item);
-      (segmentsOf[key] = segmentsOf[key] || []).push({holder, rects, inside: null, item});
+      const segment = {holder, rects, inside: null, item, label, gb, shownGb: gb};
+      (segmentsOf[key] = segmentsOf[key] || []).push(segment);
+      holder.segments.push({partId: key, segment});
       return to;
     };
+    const setupById = {};
+    for (const setup of data.setups || []) {
+      setupById[setup.id] = setup;
+    }
     const partById = {};
     for (const part of data.parts || []) {
       partById[part.id] = part;
@@ -393,7 +403,7 @@
               flights.push({rect, leave, land: leave + seconds * 0.45, from: flightStart(segment.holder), to: goal});
             }
             for (const one of segment.rects) {
-              growths.push({rect: one.rect, width: one.width, start: at + seconds * 0.3, end: at + seconds});
+              growths.push({rect: one.rect, one, start: at + seconds * 0.3, end: at + seconds});
             }
             if (segment.inside) {
               masterTimeline.to(segment.inside, {opacity: 1, duration: 0.3}, at + seconds * 0.85);
@@ -440,8 +450,34 @@
         }
         masterTimeline.fromTo(tag, {opacity: 0, scale: 0.6}, {opacity: 1, scale: 1, duration: seconds,
                                                               ease: "back.out(2)"}, start);
+      } else if (event.action === "setup") {
+        // another measured setup: every part the setup names takes its new gigabytes in each block, the bars slide
+        // and resize together, and their sizes in words change halfway
+        const setup = setupById[targets[0]];
+        if (!setup) {
+          throw new Error(`pc_build: setup names ${targets[0]}, which is not a setup id`);
+        }
+        const seconds = kit.readEventSeconds(event, Math.min(1.6, span * 0.8));
+        for (const holder of Object.values(blockById)) {
+          let from = 0;
+          for (const {partId, segment} of holder.segments) {
+            const named = (setup.parts || []).find((place) => place.part === partId && place.block === holder.block.id);
+            if (named) {
+              segment.gb = named.gb;
+            }
+            if (segment.rects.length !== 1 || holder.gauge.rows.length !== 1) {
+              throw new Error(`pc_build: setup moves only parts in a block of one row; ${partId} in ${holder.block.id} is not`);
+            }
+            const row = holder.gauge.rows[0];
+            const perGb = (row.right - holder.gauge.left) / (row.to - row.from);
+            const one = segment.rects[0];
+            one.keys.push({t0: start, t1: start + seconds, x: holder.gauge.left + perGb * from, width: perGb * segment.gb,
+                           gb: segment.gb});
+            from += segment.gb;
+          }
+        }
       } else {
-        throw new Error(`pc_build has no action ${event.action}; it knows show, label, fill, highlight and mark`);
+        throw new Error(`pc_build has no action ${event.action}; it knows show, label, fill, highlight, mark and setup`);
       }
     }
 
@@ -472,6 +508,22 @@
       masterTimeline.to(veilList.map((one) => one.veil), {opacity: 0, duration: VEIL_SECONDS}, liftAt);
     }
 
+    // where a segment stands at a time: its last key reached, or on its way between two; its size in words switches
+    // halfway through the move
+    const placeAt = (keys, time) => {
+      let place = {...keys[0], shownGb: keys[0].gb};
+      for (const key of keys.slice(1)) {
+        if (time <= key.t0) {
+          break;
+        }
+        const share = time >= key.t1 ? 1 : (time - key.t0) / (key.t1 - key.t0);
+        const eased = share * share * (3 - 2 * share);
+        place = {x: place.x + (key.x - place.x) * eased, width: place.width + (key.width - place.width) * eased,
+                 shownGb: share >= 0.5 ? key.gb : place.shownGb};
+      }
+      return place;
+    };
+
     // 6. Every frame: the fans turn once their card is in, the packets fly, the segments grow.
     kit.onSeek((time) => {
       for (const fan of fans) {
@@ -496,7 +548,35 @@
       }
       for (const growth of growths) {
         const share = time <= growth.start ? 0 : time >= growth.end ? 1 : (time - growth.start) / (growth.end - growth.start);
-        growth.rect.setAttribute("width", growth.width * share);
+        const place = placeAt(growth.one.keys, time);
+        growth.rect.setAttribute("x", place.x);
+        growth.rect.setAttribute("width", place.width * share);
+      }
+      // a part moved by a setup: its size in words follows its bar, and shrinks to the size alone, or hides, when the
+      // bar grows too short to hold it
+      for (const segments of Object.values(segmentsOf)) {
+        for (const segment of segments) {
+          const one = segment.rects[0];
+          if (!one || one.keys.length < 2) {
+            continue;
+          }
+          const place = placeAt(one.keys, time);
+          const gb = place.shownGb;
+          if (segment.item && segment.shownGb !== gb) {
+            segment.item.lastChild.textContent = `${segment.label} ${sizeText(gb)}`;
+          }
+          segment.shownGb = gb;
+          if (segment.inside) {
+            const {holder, inside} = segment;
+            const room = place.width * holder.fit;
+            inside.textContent = `${segment.label} ${sizeText(gb)}`;
+            if (inside.offsetWidth + SEGMENT_TEXT_PAD > room) {
+              inside.textContent = sizeText(gb);
+            }
+            inside.style.visibility = inside.offsetWidth + SEGMENT_TEXT_PAD > room ? "hidden" : "visible";
+            inside.style.left = `${holder.scaleX(place.x + place.width / 2) - inside.offsetWidth / 2}px`;
+          }
+        }
       }
     });
   });

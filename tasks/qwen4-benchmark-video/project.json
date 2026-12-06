@@ -354,6 +354,227 @@
       ]
     },
     {
+      "id": "scene-context-pc",
+      "title": "",
+      "template": "pc_build",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "model": {
+          "title": "Qwen4-35B-A3B UD-Q4_K_XL",
+          "id": "cartridge"
+        },
+        "blocks": [
+          {
+            "id": "gpu1",
+            "title": "RTX 5060 Ti",
+            "kind": "card",
+            "gb": 15.9
+          },
+          {
+            "id": "ram",
+            "title": "Main memory",
+            "kind": "ram",
+            "gb": 48,
+            "sticks": 1
+          }
+        ],
+        "parts": [
+          {
+            "id": "model1",
+            "title": "Model",
+            "kind": "model",
+            "place": [
+              {
+                "block": "gpu1",
+                "gb": 11.1
+              }
+            ]
+          },
+          {
+            "id": "context",
+            "title": "Context",
+            "kind": "context",
+            "place": [
+              {
+                "block": "gpu1",
+                "gb": 3.3
+              }
+            ]
+          },
+          {
+            "id": "model3",
+            "title": "Model",
+            "kind": "model",
+            "place": [
+              {
+                "block": "ram",
+                "gb": 22.1
+              }
+            ]
+          }
+        ],
+        "setups": [
+          {
+            "id": "ctx524",
+            "parts": [
+              {
+                "part": "model1",
+                "block": "gpu1",
+                "gb": 7.8
+              },
+              {
+                "part": "context",
+                "block": "gpu1",
+                "gb": 6.6
+              },
+              {
+                "part": "model3",
+                "block": "ram",
+                "gb": 25.4
+              }
+            ]
+          },
+          {
+            "id": "ctx1m",
+            "parts": [
+              {
+                "part": "model1",
+                "block": "gpu1",
+                "gb": 2.3
+              },
+              {
+                "part": "context",
+                "block": "gpu1",
+                "gb": 13.3
+              },
+              {
+                "part": "model3",
+                "block": "ram",
+                "gb": 30.9
+              }
+            ]
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "First, the context size, on my RTX 5060 Ti alone, without MTP.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "show",
+              "seconds": 0.6,
+              "step": 0.3
+            },
+            {
+              "action": "label",
+              "targets": [
+                "gpu1"
+              ],
+              "at": 0.5
+            },
+            {
+              "action": "label",
+              "targets": [
+                "ram"
+              ],
+              "at": 0.5
+            }
+          ]
+        },
+        {
+          "words": "At 262 thousand tokens, 11.1 gigabytes of the model fit on the card.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "fill",
+              "targets": [
+                "model1"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "The other 22.1 gigabytes stay in main memory.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "fill",
+              "targets": [
+                "model3"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "The context takes 3.3 gigabytes.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "fill",
+              "targets": [
+                "context"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "At 524 thousand tokens, the context doubles to 6.6 gigabytes.",
+          "mood": "serious",
+          "events": [
+            {
+              "action": "setup",
+              "targets": [
+                "ctx524"
+              ],
+              "at": 0.5
+            }
+          ]
+        },
+        {
+          "words": "Only 7.8 gigabytes of the model still fit beside it.",
+          "mood": "serious",
+          "events": [
+            {
+              "action": "highlight",
+              "targets": [
+                "gpu1"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "At one million tokens, the context takes 13.3 gigabytes.",
+          "mood": "serious",
+          "events": [
+            {
+              "action": "setup",
+              "targets": [
+                "ctx1m"
+              ],
+              "at": 0.5
+            }
+          ]
+        },
+        {
+          "words": "Just 2.3 gigabytes of the model are left on the card.",
+          "mood": "serious",
+          "events": [
+            {
+              "action": "highlight",
+              "targets": [
+                "gpu1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "scene-context",
       "title": "",
       "template": "bar_panels",
@@ -414,7 +635,7 @@
       },
       "animations": [
         {
-          "words": "First, the context size, on my RTX 5060 Ti alone, without MTP.",
+          "words": "Here is what that costs in speed.",
           "mood": "calm",
           "events": [
             {
@@ -422,82 +643,60 @@
               "targets": [
                 "c131"
               ],
-              "at": 0.85
+              "at": 0.5
             }
           ]
         },
         {
-          "words": "At 131 thousand tokens, 20 layers of experts sit in main memory.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "highlight",
-              "targets": [
-                "c131"
-              ],
-              "at": 0.3
-            }
-          ]
-        },
-        {
-          "words": "It writes 31.1 tokens a second.",
+          "words": "At 131 thousand tokens, it writes 31.1 tokens a second.",
           "mood": "happy",
           "events": [
             {
               "action": "highlight",
               "targets": [
                 "c131"
-              ]
+              ],
+              "at": 0.5
             }
           ]
         },
         {
-          "words": "At 262 thousand tokens, I needed 24 layers there.",
-          "mood": "calm",
+          "words": "At 262 thousand, writing falls to 21.8.",
+          "mood": "serious",
           "events": [
             {
               "action": "show",
               "targets": [
                 "c262"
               ],
-              "at": 0.2
-            }
-          ]
-        },
-        {
-          "words": "Writing fell to 21.8 tokens a second.",
-          "mood": "serious",
-          "events": [
+              "at": 0.1
+            },
             {
               "action": "highlight",
               "targets": [
                 "c262"
-              ]
+              ],
+              "at": 0.6
             }
           ]
         },
         {
-          "words": "At 524 thousand tokens, 34 layers.",
-          "mood": "calm",
+          "words": "At 524 thousand, to 13.5.",
+          "mood": "serious",
           "events": [
             {
               "action": "show",
               "targets": [
                 "c524"
               ],
-              "at": 0.2
-            }
-          ]
-        },
-        {
-          "words": "Writing fell again, to 13.5 tokens a second.",
-          "mood": "serious",
-          "events": [
+              "at": 0.1
+            },
             {
               "action": "highlight",
               "targets": [
                 "c524"
-              ]
+              ],
+              "at": 0.6
             }
           ]
         },

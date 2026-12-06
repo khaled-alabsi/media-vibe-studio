@@ -85,7 +85,7 @@
 
 ## `pc_build`
 
-- Every gigabyte comes from a measurement of that machine (the model server's load lines), one decimal; the prompt memory is its own part.
+- Every gigabyte comes from a measurement of that machine (the model server's load lines), one decimal; the context is its own part.
 - The tags name the settings the voice names, one tag per block at a time, in the voice's words.
 
 ## `pixel_fx`
