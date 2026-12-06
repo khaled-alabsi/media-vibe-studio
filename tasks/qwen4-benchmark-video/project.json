@@ -39,36 +39,128 @@
             "id": "title",
             "effect": "level_up",
             "ramp": "neon",
-            "text": "QWEN4-35B",
+            "text": "QWEN4",
             "x": 0.5,
-            "y": 0.16
+            "y": 0.26
           },
           {
-            "id": "total",
+            "id": "title2",
+            "effect": "level_up",
+            "ramp": "neon",
+            "text": "35B-A3B",
+            "x": 0.5,
+            "y": 0.74
+          },
+          {
+            "id": "party",
+            "effect": "confetti",
+            "x": 0.5,
+            "y": 0.45
+          }
+        ],
+        "ramp": "neon",
+        "backdrop": "night",
+        "crt": true,
+        "scale": 2.0
+      },
+      "animations": [
+        {
+          "words": "Hi! This is Qwen4-35B-A3B, on my PC.",
+          "mood": "warm",
+          "events": [
+            {
+              "action": "play",
+              "targets": [
+                "wipe",
+                "title",
+                "title2"
+              ],
+              "step": 0.4
+            }
+          ]
+        },
+        {
+          "words": "35B means 35 billion parameters in all.",
+          "mood": "calm",
+          "events": []
+        },
+        {
+          "words": "A3B means only 3 billion of them are active for each token.",
+          "mood": "curious",
+          "events": [
+            {
+              "action": "play",
+              "targets": [
+                "party"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scene-2",
+      "title": "",
+      "template": "pixel_fx",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "effects": [
+          {
+            "id": "head",
+            "effect": "level_up",
+            "ramp": "neon",
+            "text": "QUANTIZATION",
+            "x": 0.5,
+            "y": 0.08
+          },
+          {
+            "id": "q2",
             "effect": "achievement",
             "ramp": "cyber",
-            "text": "35B",
-            "detail": "IN ALL",
+            "text": "UD-Q2_K_XL",
             "x": 0.2,
-            "y": 0.55
+            "y": 0.4,
+            "detail": "SMALLEST"
           },
           {
-            "id": "a3b",
+            "id": "iq3",
             "effect": "achievement",
             "ramp": "cyber",
-            "text": "A3B",
-            "detail": "3B ACTIVE",
+            "text": "UD-IQ3_XXS",
             "x": 0.8,
-            "y": 0.55
+            "y": 0.4,
+            "detail": "SMALLEST"
           },
           {
-            "id": "quant",
+            "id": "q3",
             "effect": "achievement",
             "ramp": "cyber",
-            "text": "UD-Q2 TO Q4",
-            "detail": "QUANTIZED",
+            "text": "UD-Q3_K_XL",
+            "x": 0.2,
+            "y": 0.68,
+            "detail": "LARGER"
+          },
+          {
+            "id": "iq4",
+            "effect": "achievement",
+            "ramp": "cyber",
+            "text": "UD-IQ4_XS",
+            "x": 0.8,
+            "y": 0.68,
+            "detail": "LARGER"
+          },
+          {
+            "id": "q4",
+            "effect": "achievement",
+            "ramp": "cyber",
+            "text": "UD-Q4_K_XL",
             "x": 0.5,
-            "y": 0.92
+            "y": 0.96,
+            "detail": "LARGEST"
           }
         ],
         "ramp": "neon",
@@ -78,52 +170,43 @@
       },
       "animations": [
         {
-          "words": "Hi! This is Qwen4-35B-A3B, run locally on my PC.",
-          "mood": "warm",
+          "words": "A quantization is a smaller copy of the model, with fewer bits per number.",
+          "mood": "calm",
           "events": [
             {
               "action": "play",
               "targets": [
-                "wipe",
-                "title"
+                "head"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "I tested UD-Q2_K_XL and UD-IQ3_XXS, the two smallest copies of the model.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "play",
+              "targets": [
+                "q2",
+                "iq3"
               ],
-              "step": 0.4
+              "step": 0.8
             }
           ]
         },
         {
-          "words": "35B means 35 billion parameters, the numbers the model learned.",
+          "words": "Then UD-Q3_K_XL and UD-IQ4_XS, and at last the largest copy of all, UD-Q4_K_XL.",
           "mood": "calm",
           "events": [
             {
               "action": "play",
               "targets": [
-                "total"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "A3B means only 3 billion of them work on each token.",
-          "mood": "curious",
-          "events": [
-            {
-              "action": "play",
-              "targets": [
-                "a3b"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "I tested its quantizations, from UD-Q2_K_XL up to UD-Q4_K_XL.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "play",
-              "targets": [
-                "quant"
-              ]
+                "q3",
+                "iq4",
+                "q4"
+              ],
+              "step": 0.8
             }
           ]
         },
@@ -145,7 +228,7 @@
       },
       "data": {
         "arcade": true,
-        "unit_gb": 4,
+        "unit_gb": 1,
         "blocks": [
           {
             "id": "gpu1",
@@ -242,7 +325,19 @@
           ]
         },
         {
-          "words": "Card 2 is an RTX 3070 Ti with 8 gigabytes.",
+          "words": "Windows already uses 1.1 gigabytes of it.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "highlight",
+              "targets": [
+                "gpu1"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "Card 2 is an RTX 3070 Ti with 8 gigabytes, 1.1 of them in use too.",
           "mood": "calm",
           "events": [
             {
@@ -250,17 +345,10 @@
               "targets": [
                 "gpu2"
               ]
-            }
-          ]
-        },
-        {
-          "words": "On each card, 1.1 gigabytes are already in use.",
-          "mood": "calm",
-          "events": [
+            },
             {
               "action": "highlight",
               "targets": [
-                "gpu1",
                 "gpu2"
               ]
             }
@@ -275,11 +363,17 @@
               "targets": [
                 "ram"
               ]
+            },
+            {
+              "action": "highlight",
+              "targets": [
+                "ram"
+              ]
             }
           ]
         },
         {
-          "words": "The UD-Q4_K_XL quantization fills both cards and spills into main memory.",
+          "words": "In this test, UD-Q4_K_XL runs on both cards, with room for a long prompt.",
           "mood": "serious",
           "events": [
             {
@@ -287,19 +381,32 @@
               "targets": [
                 "model"
               ]
+            },
+            {
+              "action": "highlight",
+              "targets": [
+                "gpu1",
+                "gpu2"
+              ]
             }
           ]
         },
         {
-          "words": "So 19.1 gigabytes of it wait in main memory.",
+          "words": "19.1 gigabytes of the model stay in main memory.",
           "mood": "serious",
           "events": [
+            {
+              "action": "highlight",
+              "targets": [
+                "ram"
+              ]
+            },
             {
               "action": "callout",
               "targets": [
                 "ram"
               ],
-              "text": "19.1 GB of the model\nwaits here"
+              "text": "19.1 GB of the model\nstays here"
             }
           ]
         },
@@ -312,6 +419,13 @@
               "targets": [
                 "prompt"
               ]
+            },
+            {
+              "action": "highlight",
+              "targets": [
+                "gpu1",
+                "gpu2"
+              ]
             }
           ]
         },
@@ -322,20 +436,27 @@
             {
               "action": "callout",
               "targets": [
-                "gpu1"
+                "gpu2"
               ],
-              "text": "Room for\n262,144 tokens"
+              "text": "Room for 262 thousand\ntokens, on both cards"
             }
           ]
         },
         {
-          "words": "Each card also keeps working memory, and main memory a little too.",
+          "words": "Each card also keeps 1 gigabyte of working memory, scratch space for reading the prompt.",
           "mood": "calm",
           "events": [
             {
               "action": "fill",
               "targets": [
                 "work"
+              ]
+            },
+            {
+              "action": "highlight",
+              "targets": [
+                "gpu1",
+                "gpu2"
               ]
             }
           ]
@@ -359,16 +480,16 @@
             "ramp": "neon",
             "text": "TWO SPEEDS",
             "x": 0.5,
-            "y": 0.12
+            "y": 0.1
           },
           {
             "id": "token",
             "effect": "achievement",
-            "ramp": "gold",
+            "ramp": "cyber",
             "text": "1 TOKEN",
             "detail": "3/4 WORD",
             "x": 0.2,
-            "y": 0.5
+            "y": 0.85
           },
           {
             "id": "read",
@@ -377,7 +498,7 @@
             "text": "READING",
             "detail": "TOKENS/S IN",
             "x": 0.2,
-            "y": 0.9
+            "y": 0.45
           },
           {
             "id": "write",
@@ -386,16 +507,16 @@
             "text": "WRITING",
             "detail": "TOKENS/S OUT",
             "x": 0.8,
-            "y": 0.9
+            "y": 0.45
           },
           {
             "id": "answer",
             "effect": "achievement",
-            "ramp": "gold",
+            "ramp": "cyber",
             "text": "600 TOKENS",
             "detail": "PER ANSWER",
             "x": 0.8,
-            "y": 0.5
+            "y": 0.85
           }
         ],
         "ramp": "neon",
