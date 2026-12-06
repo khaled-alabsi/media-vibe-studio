@@ -1134,21 +1134,22 @@ Use for: where a local model lives inside one PC, drawn as the real parts fillin
 `web_data` shape:
 
 ```json
-{"required":["model","blocks"],"properties":{"model":{"required":["title"],"properties":{"title":{"type":"string","minLength":1,"maxLength":32},"note":{"type":"string","maxLength":28}}},"blocks":{"type":"array","minItems":1,"maxItems":3,"items":{"required":["id","title","kind","gb"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":24},"kind":{"enum":["card","ram"]},"gb":{"type":"number","minimum":1,"maximum":2000},"used_gb":{"type":"number","minimum":0,"maximum":2000},"used_label":{"type":"string","maxLength":20},"sticks":{"type":"integer","minimum":1,"maximum":4},"stick_gb":{"type":"array","minItems":1,"maxItems":4,"items":{"type":"number","minimum":1,"maximum":512}}}}},"parts":{"type":"array","maxItems":4,"items":{"required":["id","title","kind","place"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":24},"kind":{"enum":["model","context","other"]},"place":{"type":"array","minItems":1,"maxItems":3,"items":{"required":["block","gb"],"properties":{"block":{"type":"string"},"gb":{"type":"number","minimum":0.1,"maximum":2000}}}}}}}}}
+{"required":["model","blocks"],"properties":{"model":{"required":["id","title"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":32},"note":{"type":"string","maxLength":28}}},"blocks":{"type":"array","minItems":1,"maxItems":3,"items":{"required":["id","title","kind","gb"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":24},"kind":{"enum":["card","ram"]},"gb":{"type":"number","minimum":1,"maximum":2000},"sticks":{"type":"integer","minimum":1,"maximum":4},"stick_gb":{"type":"array","minItems":1,"maxItems":4,"items":{"type":"number","minimum":1,"maximum":512}}}}},"parts":{"type":"array","maxItems":8,"items":{"required":["id","title","kind","place"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":24},"kind":{"enum":["model","context","other","used"]},"place":{"type":"array","minItems":1,"maxItems":3,"items":{"required":["block","gb"],"properties":{"block":{"type":"string"},"gb":{"type":"number","minimum":0.1,"maximum":2000}}}}}}}}}
 ```
 
 Ids:
+- model: model.id
 - block: blocks[].id
 - part: parts[].id
 
 Actions:
-- `show` (targets: block ids and "model", none for all): the board appears, then the named parts come in one after another: the cartridge drops in with the model's name, a block slides in with its fans turning and what is already used in it Event settings, optional: `seconds` (how long a part takes, 0.6 s without it), `step` (gap between the parts, 0.35 s without it).
+- `show` (targets: block ids and the model's id, none for all): the board appears, then the named parts come in one after another: the cartridge drops in with the model's name, a block slides in with its fans turning Event settings, optional: `seconds` (how long a part takes, 0.6 s without it), `step` (gap between the parts, 0.35 s without it).
 - `fill` (targets: part ids): glowing blocks fly from the cartridge to every block the part sits on, and its share grows there with its size inside and in the block's key; with several parts they fill one after the other Event settings, optional: `seconds` (how long a part takes, 2.5 s without it).
-- `highlight` (targets: block ids or "model"): rings the named parts with a glow; the ones ringed before go back Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
-- `mark` (targets: a block id or "model"): a tag with the given `text` pops up in the block's top line (above the cartridge for "model") and stays until that part's next tag Event settings, optional: `seconds` (how long it takes, 0.45 s without it).
+- `highlight` (targets: block ids or the model's id): rings the named parts with a glow; the ones ringed before go back Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+- `mark` (targets: a block id or the model's id): a tag with the given `text` pops up and stays to the scene's end: a block's tags line up in its top line, the model's stack under the cartridge Event settings, optional: `seconds` (how long it takes, 0.45 s without it).
 
 ```json
-{"template":"pc_build","header":"Pc build","web_data":{"model":{"title":"Qwen4-35B-A3B UD-Q4_K_XL","note":"36.2 GB"},"blocks":[{"id":"gpu1","title":"RTX 5060 Ti","kind":"card","gb":16,"used_gb":1.1},{"id":"ram","title":"Main memory","kind":"ram","gb":48}],"parts":[{"id":"model","title":"Model","kind":"model","place":[{"block":"gpu1","gb":11.0},{"block":"ram","gb":19.1}]}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"fill","targets":["model"]}]},{"animation":3,"events":[{"action":"mark","targets":["ram"],"text":"Experts in main memory"}]}]}
+{"template":"pc_build","header":"Pc build","web_data":{"model":{"title":"Qwen4-35B-A3B UD-Q4_K_XL","note":"36.2 GB","id":"qwen"},"blocks":[{"id":"gpu1","title":"RTX 5060 Ti","kind":"card","gb":16},{"id":"ram","title":"Main memory","kind":"ram","gb":48}],"parts":[{"id":"model","title":"Model","kind":"model","place":[{"block":"gpu1","gb":11.0},{"block":"ram","gb":19.1}]}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"fill","targets":["model"]}]},{"animation":3,"events":[{"action":"mark","targets":["ram"],"text":"Experts in main memory"}]}]}
 ```
 
 ## `physics`

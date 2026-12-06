@@ -28,22 +28,21 @@
       },
       "data": {
         "model": {
-          "title": "Qwen4-35B-A3B UD-Q4_K_XL"
+          "title": "Qwen4-35B-A3B UD-Q4_K_XL",
+          "id": "cartridge"
         },
         "blocks": [
           {
             "id": "gpu1",
             "title": "Card 1: RTX 5060 Ti",
             "kind": "card",
-            "gb": 16,
-            "used_gb": 1.1
+            "gb": 16
           },
           {
             "id": "gpu2",
             "title": "Card 2: RTX 3070 Ti",
             "kind": "card",
-            "gb": 8,
-            "used_gb": 1.1
+            "gb": 8
           },
           {
             "id": "ram",
@@ -60,18 +59,32 @@
         ],
         "parts": [
           {
-            "id": "model",
+            "id": "model1",
             "title": "Model",
             "kind": "model",
             "place": [
               {
                 "block": "gpu1",
                 "gb": 11.0
-              },
+              }
+            ]
+          },
+          {
+            "id": "model2",
+            "title": "Model",
+            "kind": "model",
+            "place": [
               {
                 "block": "gpu2",
                 "gb": 3.1
-              },
+              }
+            ]
+          },
+          {
+            "id": "model3",
+            "title": "Model",
+            "kind": "model",
+            "place": [
               {
                 "block": "ram",
                 "gb": 19.1
@@ -107,6 +120,21 @@
                 "gb": 1.0
               }
             ]
+          },
+          {
+            "id": "used",
+            "title": "Already in use",
+            "kind": "used",
+            "place": [
+              {
+                "block": "gpu1",
+                "gb": 1.1
+              },
+              {
+                "block": "gpu2",
+                "gb": 1.1
+              }
+            ]
           }
         ]
       },
@@ -117,16 +145,10 @@
           "events": [
             {
               "action": "show",
-              "seconds": 0.5,
-              "step": 0.2
-            },
-            {
-              "action": "fill",
               "targets": [
-                "model"
+                "cartridge"
               ],
-              "seconds": 2.2,
-              "at": 0.3
+              "seconds": 0.6
             }
           ]
         },
@@ -135,12 +157,30 @@
           "mood": "curious",
           "events": [
             {
+              "action": "show",
+              "targets": [
+                "ram"
+              ],
+              "at": 0.28,
+              "seconds": 0.5
+            },
+            {
               "action": "mark",
               "targets": [
                 "ram"
               ],
               "text": "Experts in main memory",
-              "at": 0.3
+              "at": 0.34
+            },
+            {
+              "action": "show",
+              "targets": [
+                "gpu1",
+                "gpu2"
+              ],
+              "at": 0.46,
+              "seconds": 0.5,
+              "step": 0.2
             },
             {
               "action": "mark",
@@ -148,7 +188,7 @@
                 "gpu2"
               ],
               "text": "One card or two",
-              "at": 0.52
+              "at": 0.54
             },
             {
               "action": "mark",
@@ -161,15 +201,31 @@
             {
               "action": "mark",
               "targets": [
-                "model"
+                "gpu2"
               ],
-              "text": "MTP · picture reader",
+              "text": "Prompt size",
+              "at": 0.7
+            },
+            {
+              "action": "mark",
+              "targets": [
+                "cartridge"
+              ],
+              "text": "MTP",
               "at": 0.8
+            },
+            {
+              "action": "mark",
+              "targets": [
+                "cartridge"
+              ],
+              "text": "Picture reader",
+              "at": 0.9
             }
           ]
         },
         {
-          "words": "Card 1, my RTX 5060 Ti, holds 11 gigabytes of the model.",
+          "words": "Card 1 is my RTX 5060 Ti, with 16 gigabytes.",
           "mood": "calm",
           "events": [
             {
@@ -181,7 +237,19 @@
           ]
         },
         {
-          "words": "Card 2, my RTX 3070 Ti, holds 3.1 gigabytes of it.",
+          "words": "It holds 11 gigabytes of the model.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "fill",
+              "targets": [
+                "model1"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "Card 2 is my RTX 3070 Ti, with 8 gigabytes.",
           "mood": "calm",
           "events": [
             {
@@ -193,7 +261,19 @@
           ]
         },
         {
-          "words": "The other 19.1 gigabytes stay in main memory.",
+          "words": "It holds 3.1 gigabytes of the model.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "fill",
+              "targets": [
+                "model2"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "My main memory has 48 gigabytes.",
           "mood": "calm",
           "events": [
             {
@@ -205,20 +285,32 @@
           ]
         },
         {
-          "words": "The prompt memory takes 1.7 gigabytes on each card.",
+          "words": "The other 19.1 gigabytes of the model stay there.",
           "mood": "calm",
           "events": [
             {
               "action": "fill",
               "targets": [
-                "prompt"
+                "model3"
               ]
-            },
+            }
+          ]
+        },
+        {
+          "words": "The prompt memory takes 1.7 gigabytes on each card.",
+          "mood": "calm",
+          "events": [
             {
               "action": "highlight",
               "targets": [
                 "gpu1",
                 "gpu2"
+              ]
+            },
+            {
+              "action": "fill",
+              "targets": [
+                "prompt"
               ]
             }
           ]
@@ -232,7 +324,14 @@
               "targets": [
                 "gpu1"
               ],
-              "text": "Room for 262,144 tokens"
+              "text": "262,144 tokens"
+            },
+            {
+              "action": "mark",
+              "targets": [
+                "gpu2"
+              ],
+              "text": "262,144 tokens"
             }
           ]
         },
@@ -245,13 +344,6 @@
               "targets": [
                 "work"
               ]
-            },
-            {
-              "action": "highlight",
-              "targets": [
-                "gpu1",
-                "gpu2"
-              ]
             }
           ]
         },
@@ -260,18 +352,10 @@
           "mood": "calm",
           "events": [
             {
-              "action": "highlight",
+              "action": "fill",
               "targets": [
-                "gpu1",
-                "gpu2"
+                "used"
               ]
-            },
-            {
-              "action": "mark",
-              "targets": [
-                "gpu2"
-              ],
-              "text": "1.1 GB already in use"
             }
           ]
         }

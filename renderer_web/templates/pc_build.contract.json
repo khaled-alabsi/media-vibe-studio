@@ -5,16 +5,36 @@
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["model", "blocks"],
+    "required": [
+      "model",
+      "blocks"
+    ],
     "properties": {
       "model": {
         "title": "The model's cartridge",
         "type": "object",
         "additionalProperties": false,
-        "required": ["title"],
+        "required": [
+          "id",
+          "title"
+        ],
         "properties": {
-          "title": {"title": "The model's name", "type": "string", "minLength": 1, "maxLength": 32, "hint": "Each word goes on its own line in the cartridge: Qwen4-35B-A3B UD-Q4_K_XL"},
-          "note": {"title": "Line under the cartridge", "type": "string", "maxLength": 28}
+          "id": {
+            "title": "Name to refer to it",
+            "type": "string"
+          },
+          "title": {
+            "title": "The model's name",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32,
+            "hint": "Each word goes on its own line in the cartridge: Qwen4-35B-A3B UD-Q4_K_XL"
+          },
+          "note": {
+            "title": "Line under the cartridge",
+            "type": "string",
+            "maxLength": 28
+          }
         }
       },
       "blocks": {
@@ -26,32 +46,93 @@
         "items": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["id", "title", "kind", "gb"],
+          "required": [
+            "id",
+            "title",
+            "kind",
+            "gb"
+          ],
           "properties": {
-            "id": {"title": "Name to refer to it", "type": "string"},
-            "title": {"title": "Name of the part", "type": "string", "minLength": 1, "maxLength": 24},
-            "kind": {"title": "Kind of part", "enum": ["card", "ram"]},
-            "gb": {"title": "Size in gigabytes", "type": "number", "minimum": 1, "maximum": 2000},
-            "used_gb": {"title": "Already used, in gigabytes", "type": "number", "minimum": 0, "maximum": 2000},
-            "used_label": {"title": "Words for what is already used", "type": "string", "maxLength": 20},
-            "sticks": {"title": "Memory sticks", "type": "integer", "minimum": 1, "maximum": 4, "hint": "For the main memory: how many sticks of one size it is drawn as, 4 when left out"},
-            "stick_gb": {"title": "Each stick's gigabytes", "type": "array", "minItems": 1, "maxItems": 4, "items": {"type": "number", "minimum": 1, "maximum": 512}, "hint": "For sticks of different sizes, in slot order, adding up to the block's size: [16, 8, 16, 8]"}
+            "id": {
+              "title": "Name to refer to it",
+              "type": "string"
+            },
+            "title": {
+              "title": "Name of the part",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24
+            },
+            "kind": {
+              "title": "Kind of part",
+              "enum": [
+                "card",
+                "ram"
+              ]
+            },
+            "gb": {
+              "title": "Size in gigabytes",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2000
+            },
+            "sticks": {
+              "title": "Memory sticks",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4,
+              "hint": "For the main memory: how many sticks of one size it is drawn as, 4 when left out"
+            },
+            "stick_gb": {
+              "title": "Each stick's gigabytes",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 512
+              },
+              "hint": "For sticks of different sizes, in slot order, adding up to the block's size: [16, 8, 16, 8]"
+            }
           }
         }
       },
       "parts": {
         "title": "What the machine holds",
         "type": "array",
-        "maxItems": 4,
+        "maxItems": 8,
         "shown_text": "title",
         "items": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["id", "title", "kind", "place"],
+          "required": [
+            "id",
+            "title",
+            "kind",
+            "place"
+          ],
           "properties": {
-            "id": {"title": "Name to refer to it", "type": "string"},
-            "title": {"title": "Name of the part", "type": "string", "minLength": 1, "maxLength": 24},
-            "kind": {"title": "Kind", "enum": ["model", "context", "other"], "hint": "model in the accent colour, context (the prompt memory) amber, other violet"},
+            "id": {
+              "title": "Name to refer to it",
+              "type": "string"
+            },
+            "title": {
+              "title": "Name of the part",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24
+            },
+            "kind": {
+              "title": "Kind",
+              "enum": [
+                "model",
+                "context",
+                "other",
+                "used"
+              ],
+              "hint": "model in the accent colour, context (the prompt memory) amber, other violet, used (what other programs already held) grey stripes"
+            },
             "place": {
               "title": "Where it sits",
               "type": "array",
@@ -60,10 +141,21 @@
               "items": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["block", "gb"],
+                "required": [
+                  "block",
+                  "gb"
+                ],
                 "properties": {
-                  "block": {"title": "Block id", "type": "string"},
-                  "gb": {"title": "Gigabytes there", "type": "number", "minimum": 0.1, "maximum": 2000}
+                  "block": {
+                    "title": "Block id",
+                    "type": "string"
+                  },
+                  "gb": {
+                    "title": "Gigabytes there",
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 2000
+                  }
                 }
               }
             }
@@ -72,29 +164,146 @@
       }
     }
   },
-  "ids": {"block": "blocks[].id", "part": "parts[].id"},
+  "ids": {
+    "model": "model.id",
+    "block": "blocks[].id",
+    "part": "parts[].id"
+  },
   "actions": {
-    "show": {"targets": "block ids and \"model\", none for all", "does": "the board appears, then the named parts come in one after another: the cartridge drops in with the model's name, a block slides in with its fans turning and what is already used in it",
-             "event_fields": {"seconds": {"title": "How long a part takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.6},
-                              "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 2, "default": 0.35}}},
-    "fill": {"targets": "part ids", "target_ids": ["part"], "max_targets": 4, "does": "glowing blocks fly from the cartridge to every block the part sits on, and its share grows there with its size inside and in the block's key; with several parts they fill one after the other",
-             "event_fields": {"seconds": {"title": "How long a part takes", "type": "number", "minimum": 0.2, "maximum": 8, "default": 2.5}}},
-    "highlight": {"targets": "block ids or \"model\"", "does": "rings the named parts with a glow; the ones ringed before go back",
-                  "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}},
-    "mark": {"targets": "a block id or \"model\"", "max_targets": 1, "hint": "A tag on a part naming what the video changes there", "does": "a tag with the given `text` pops up in the block's top line (above the cartridge for \"model\") and stays until that part's next tag",
-             "event_fields": {"text": {"title": "Words on the tag", "type": "string", "maxLength": 32},
-                              "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.45}}}
+    "show": {
+      "targets": "block ids and the model's id, none for all",
+      "does": "the board appears, then the named parts come in one after another: the cartridge drops in with the model's name, a block slides in with its fans turning",
+      "event_fields": {
+        "seconds": {
+          "title": "How long a part takes",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 5,
+          "default": 0.6
+        },
+        "step": {
+          "title": "Gap between the parts",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "default": 0.35
+        }
+      }
+    },
+    "fill": {
+      "targets": "part ids",
+      "target_ids": [
+        "part"
+      ],
+      "max_targets": 4,
+      "does": "glowing blocks fly from the cartridge to every block the part sits on, and its share grows there with its size inside and in the block's key; with several parts they fill one after the other",
+      "event_fields": {
+        "seconds": {
+          "title": "How long a part takes",
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 8,
+          "default": 2.5
+        }
+      }
+    },
+    "highlight": {
+      "targets": "block ids or the model's id",
+      "does": "rings the named parts with a glow; the ones ringed before go back",
+      "event_fields": {
+        "seconds": {
+          "title": "How long it takes",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 5,
+          "default": 0.4
+        }
+      }
+    },
+    "mark": {
+      "targets": "a block id or the model's id",
+      "max_targets": 1,
+      "hint": "A tag on a part naming what the video changes there",
+      "does": "a tag with the given `text` pops up and stays to the scene's end: a block's tags line up in its top line, the model's stack under the cartridge",
+      "event_fields": {
+        "text": {
+          "title": "Words on the tag",
+          "type": "string",
+          "maxLength": 32
+        },
+        "seconds": {
+          "title": "How long it takes",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 5,
+          "default": 0.45
+        }
+      }
+    }
   },
   "design_notes": [
     "Every gigabyte comes from a measurement of that machine (the model server's load lines), one decimal; the prompt memory is its own part.",
     "The tags name the settings the voice names, one tag per block at a time, in the voice's words."
   ],
   "example": {
-    "data": {"model": {"title": "Qwen4-35B-A3B UD-Q4_K_XL", "note": "36.2 GB"},
-             "blocks": [{"id": "gpu1", "title": "RTX 5060 Ti", "kind": "card", "gb": 16, "used_gb": 1.1},
-                        {"id": "ram", "title": "Main memory", "kind": "ram", "gb": 48}],
-             "parts": [{"id": "model", "title": "Model", "kind": "model", "place": [{"block": "gpu1", "gb": 11.0}, {"block": "ram", "gb": 19.1}]}]},
-    "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "fill", "targets": ["model"]},
-               {"animation": 3, "action": "mark", "targets": ["ram"], "text": "Experts in main memory"}]
+    "data": {
+      "model": {
+        "title": "Qwen4-35B-A3B UD-Q4_K_XL",
+        "note": "36.2 GB",
+        "id": "qwen"
+      },
+      "blocks": [
+        {
+          "id": "gpu1",
+          "title": "RTX 5060 Ti",
+          "kind": "card",
+          "gb": 16
+        },
+        {
+          "id": "ram",
+          "title": "Main memory",
+          "kind": "ram",
+          "gb": 48
+        }
+      ],
+      "parts": [
+        {
+          "id": "model",
+          "title": "Model",
+          "kind": "model",
+          "place": [
+            {
+              "block": "gpu1",
+              "gb": 11.0
+            },
+            {
+              "block": "ram",
+              "gb": 19.1
+            }
+          ]
+        }
+      ]
+    },
+    "events": [
+      {
+        "animation": 1,
+        "action": "show"
+      },
+      {
+        "animation": 2,
+        "action": "fill",
+        "targets": [
+          "model"
+        ]
+      },
+      {
+        "animation": 3,
+        "action": "mark",
+        "targets": [
+          "ram"
+        ],
+        "text": "Experts in main memory"
+      }
+    ]
   }
 }

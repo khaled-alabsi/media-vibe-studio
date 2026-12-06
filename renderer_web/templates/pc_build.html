@@ -25,21 +25,24 @@
 <script src="../kit/page_kit.js"></script>
 <script>
   // An open PC drawn as real parts filling the frame: the model as a cartridge on the left, each graphics card as a
-  // card with spinning fans and a memory gauge, the main memory as sticks beside a processor chip. A part (the model,
+  // card with spinning fans and a memory gauge, the main memory as its sticks. A part (the model, what was in use,
   // its prompt memory, anything else) flows out of the cartridge as glowing blocks that land in each card and stick at
   // its measured gigabytes, so the viewer sees where the model lives.
-  // data: {model: {title, note?}, blocks: [{id, title, kind: "card" or "ram", gb, used_gb?, used_label?, sticks?}],
-  //        parts: [{id, title, kind: "model" or "context" or "other", place: [{block, gb}]}]}
-  // events: show      targets: block ids and "model", none for all: the parts come in, the cartridge first
+  // data: {model: {id, title, note?}, blocks: [{id, title, kind: "card" or "ram", gb, sticks?, stick_gb?}],
+  //        parts: [{id, title, kind: "model" or "context" or "other" or "used", place: [{block, gb}]}]}
+  // events: show      targets: block ids and the model's id, none for all: the parts come in, the cartridge first
   //         fill      targets: part ids: each part's blocks fly from the cartridge and its share grows on every block
-  //         highlight targets: block ids or "model": rings them; the ones ringed before go back
-  //         mark      targets: [block id or "model"], text: a tag pops up on that part and stays until its next tag
+  //         highlight targets: block ids or the model's id: rings them; the ones ringed before go back
+  //         mark      targets: [block id or the model's id], text: a tag pops up on that part and stays
   // Sizes are for a 1920 x 1080 frame; the whole drawing scales with the frame.
   const SVG_NS = "http://www.w3.org/2000/svg";
-  const BOARD = {left: 99, top: 150, right: 1821, bottom: 965};
-  const CART = {left: 130, top: 190, width: 360, height: 380};
-  const BLOCK_LEFT = 560;
-  const BLOCK_RIGHT = 1790;
+  const BOARD = {left: 24, top: 24, right: 1896, bottom: 1056};   // a thin equal edge on every side
+  const CART = {left: 70, top: 70, width: 370, height: 420};
+  const MODEL_TAG_TOP = 560;              // the model's tags stack down the board under the cartridge
+  const MODEL_TAG_PITCH = 72;
+  const BLOCK_LEFT = 500;
+  const BLOCK_RIGHT = 1850;
+  const TAG_GAP = 16;                     // between two tags side by side in a block's top line
   const BLOCK_GAP = 22;
   const CARD_HEIGHT = 254;                // the key's line runs under the fans, from the card's left edge
   const GAUGE_LEFT = 270;                 // from a block's left edge to its gauge
@@ -53,7 +56,8 @@
   const LEGEND_GAP = 30;                  // between two items of a block's key
   const LEGEND_FONT_PX = 24;              // the key's size in .legend
   const SEGMENT_TEXT_MIN_WIDTH = 120;     // a segment narrower than this keeps its size in the legend only
-  const KIND_COLOURS = {model: null, context: "#d97706", other: "#7c3aed"};   // null: the theme's accent
+  // null: the theme's accent; what was already in use before the model is grey stripes
+  const KIND_COLOURS = {model: null, context: "#d97706", other: "#7c3aed", used: "url(#used-hatch)"};
   const USED_COLOUR = "#9aa3a0";
 
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
@@ -116,8 +120,6 @@
     // 1. The cartridge: the model's file, its name inside.
     const cart = group();
     make("rect", {x: CART.left, y: CART.top, width: CART.width, height: CART.height, rx: 26, fill: accent}, cart);
-    make("rect", {x: CART.left + 24, y: CART.top + CART.height - 70, width: CART.width - 48, height: 46, rx: 8,
-                  fill: "rgba(255,255,255,0.22)"}, cart);
     for (let pin = 0; pin < 9; pin += 1) {
       make("rect", {x: CART.left + 40 + pin * 34, y: CART.top + CART.height, width: 18, height: 26, rx: 3,
                     fill: "#b8c2bd"}, cart);
@@ -126,7 +128,7 @@
                                     rx: 32, fill: "none", stroke: accent, "stroke-width": 6, opacity: 0,
                                     filter: "url(#glow)"});
     const nameLines = String(data.model.title).split(" ");
-    const cartName = word("cart-name", nameLines.join("\n"), CART.left + 10, CART.top + 70, "model:title");
+    const cartName = word("cart-name", nameLines.join("\n"), CART.left + 15, CART.top + 150, "model:title");
     cartName.style.whiteSpace = "pre-line";
     const cartWords = [cartName];
     if (data.model.note) {
@@ -162,7 +164,8 @@
                     stroke: isCard ? nodeStroke : "#c2410c", "stroke-width": 3}, local);
       const ring = make("rect", {x: BLOCK_LEFT - 8, y: -8, width: width + 16, height: height + 16, rx: 28, fill: "none",
                                  stroke: accent, "stroke-width": 7, opacity: 0, filter: "url(#glow)"}, local);
-      const gauge = {left: BLOCK_LEFT + GAUGE_LEFT, right: BLOCK_RIGHT - GAUGE_RIGHT_PAD, rows: []};
+      // a card's gauge stands right of its fans; the main memory's sticks run the block's whole width
+      const gauge = {left: BLOCK_LEFT + (isCard ? GAUGE_LEFT : 40), right: BLOCK_RIGHT - GAUGE_RIGHT_PAD, rows: []};
       if (isCard) {
         // a bracket on the right end and the connector's fingers under the card, two fans on its left
         make("rect", {x: BLOCK_RIGHT - 6, y: 14, width: 18, height: height - 28, rx: 4, fill: "#b8c2bd"}, local);
@@ -185,10 +188,6 @@
         }
         gauge.rows.push({top: 92, height: GAUGE_HEIGHT, from: 0, to: block.gb});
       } else {
-        // a processor chip on the left, the sticks to its right; a stick holds an even share of the memory
-        make("rect", {x: BLOCK_LEFT + 60, y: 90, width: 150, height: 150, rx: 14, fill: "#cfd6d2", stroke: "#9aa6a1",
-                      "stroke-width": 3}, local);
-        make("rect", {x: BLOCK_LEFT + 90, y: 120, width: 90, height: 90, rx: 8, fill: "#b8c2bd"}, local);
         // each stick is as long as its share of the largest stick, so a 8 GB stick is half a 16 GB one
         const stickSizes = stickSizesOf(block);
         const largest = Math.max(...stickSizes);
@@ -215,13 +214,13 @@
       words[1].style.left = `${scaleX(BLOCK_RIGHT - 28) - words[1].offsetWidth}px`;
       const legendTop = top + (height - 46) * fit;
       blockById[block.id] = {block, index, top, height, fit, local, ring, gauge, segmentLayer, words, scaleX,
-                             legendTop, legendLeft: scaleX(BLOCK_LEFT + 28), legendItems: [], fill: 0, tag: null};
+                             legendTop, legendLeft: scaleX(BLOCK_LEFT + 28), legendItems: [], fill: 0, tagLeft: null};
       gsap.set([holder, ...words], {opacity: 0});
     }
 
-    // 3. The segments: what each block holds, in a fixed order (already used, then the parts in the data's order),
-    // each spread over the block's rows (a part larger than one stick runs on into the next).
-    const segmentsOf = {};     // part id or "used:" + block id -> [{block, rects, words, from, to}]
+    // 3. The segments: what each block holds, in the parts' order in the data, each spread over the block's rows (a
+    // part larger than one stick runs on into the next).
+    const segmentsOf = {};     // part id -> [{holder, rects, inside, item}]
     const addSegment = (key, holder, from, gb, colour, label, sizeLabel) => {
       const {gauge, segmentLayer} = holder;
       const to = from + gb;
@@ -244,6 +243,9 @@
       let inside = null;
       if (widest && widest.width * holder.fit >= SEGMENT_TEXT_MIN_WIDTH && sizeLabel) {
         inside = word("seg-size", sizeLabel, 0, 0, `segment:${key}:${holder.block.id}`);
+        if (colour === KIND_COLOURS.used) {
+          inside.style.color = "#1f2937";        // white on the grey stripes could not be read
+        }
         const rowHeight = holder.block.kind === "card" ? GAUGE_HEIGHT : STICK_HEIGHT;
         const segmentTop = Number(widest.rect.getAttribute("y")) - 4;
         inside.style.left = `${holder.scaleX(widest.x + widest.width / 2) - inside.offsetWidth / 2}px`;
@@ -266,13 +268,6 @@
       (segmentsOf[key] = segmentsOf[key] || []).push({holder, rects, inside, item});
       return to;
     };
-    for (const block of blocks) {
-      const holder = blockById[block.id];
-      if (block.used_gb) {
-        holder.fill = addSegment(`used:${block.id}`, holder, 0, block.used_gb, "url(#used-hatch)",
-                                 block.used_label || "Already used", null);
-      }
-    }
     const partById = {};
     for (const part of data.parts || []) {
       partById[part.id] = part;
@@ -315,14 +310,15 @@
     // 5. The events.
     let shownBoard = false;
     let ringed = [];
-    let modelTag = null;
-    const ringOf = (target) => (target === "model" ? cartFrame : blockById[target] && blockById[target].ring);
+    let modelTagCount = 0;
+    const modelId = data.model.id;
+    const ringOf = (target) => (target === modelId ? cartFrame : blockById[target] && blockById[target].ring);
     for (const event of timeline.events) {
       const start = kit.findEventStart(timeline, event);
       const span = kit.findEventSpan(timeline, event);
       const targets = event.targets || [];
       if (event.action === "show") {
-        const named = targets.length > 0 ? targets : ["model", ...blocks.map((block) => block.id)];
+        const named = targets.length > 0 ? targets : [modelId, ...blocks.map((block) => block.id)];
         const step = kit.readEventStep(event, 0.35);
         const seconds = kit.readEventSeconds(event, 0.6);
         if (!shownBoard) {
@@ -331,23 +327,18 @@
         }
         named.forEach((target, order) => {
           const at = start + order * step;
-          if (target === "model") {
+          if (target === modelId) {
             masterTimeline.fromTo(cart, {opacity: 0, y: -60}, {opacity: 1, y: 0, duration: seconds, ease: "back.out(1.6)"}, at);
             masterTimeline.to(cartWords, {opacity: 1, duration: seconds}, at + seconds * 0.5);
             return;
           }
           const holder = blockById[target];
           if (!holder) {
-            throw new Error(`pc_build: show names ${target}, which is neither "model" nor a block id`);
+            throw new Error(`pc_build: show names ${target}, which is neither the model's id nor a block id`);
           }
           masterTimeline.fromTo(blockGroups[holder.index], {opacity: 0, x: 80}, {opacity: 1, x: 0, duration: seconds,
                                                                                  ease: "power2.out"}, at);
           masterTimeline.to(holder.words, {opacity: 1, duration: seconds}, at + seconds * 0.4);
-          for (const segment of segmentsOf[`used:${target}`] || []) {
-            segment.rects.forEach((one) => masterTimeline.to(one.rect, {attr: {width: one.width}, duration: seconds},
-                                                               at + seconds * 0.6));
-            masterTimeline.to(segment.item, {opacity: 1, duration: 0.3}, at + seconds);
-          }
         });
       } else if (event.action === "fill") {
         const seconds = kit.readEventSeconds(event, Math.min(2.5, span * 0.8));
@@ -379,7 +370,7 @@
         ringed = targets.map((target) => {
           const ring = ringOf(target);
           if (!ring) {
-            throw new Error(`pc_build: highlight names ${target}, which is neither "model" nor a block id`);
+            throw new Error(`pc_build: highlight names ${target}, which is neither the model's id nor a block id`);
           }
           masterTimeline.to(ring, {opacity: 1, duration: seconds}, start);
           return ring;
@@ -390,26 +381,21 @@
         const seconds = kit.readEventSeconds(event, 0.45);
         const tag = word("tag", String(text), 0, 0, `tag:${target}:${start.toFixed(2)}`);
         gsap.set(tag, {opacity: 0});
-        let previous;
-        if (target === "model") {
+        // every tag stays: the model's stack down the board under the cartridge, a block's line up leftwards in its
+        // top line from its size
+        if (target === modelId) {
           tag.style.left = `${CART.left + CART.width / 2 - tag.offsetWidth / 2}px`;
-          tag.style.top = `${CART.top - 66}px`;
-          previous = modelTag;
-          modelTag = tag;
+          tag.style.top = `${MODEL_TAG_TOP + modelTagCount * MODEL_TAG_PITCH}px`;
+          modelTagCount += 1;
         } else {
           const holder = blockById[target];
           if (!holder) {
-            throw new Error(`pc_build: mark names ${target}, which is neither "model" nor a block id`);
+            throw new Error(`pc_build: mark names ${target}, which is neither the model's id nor a block id`);
           }
-          // the tag stands in the block's top line, between its title and its size
-          const sizeLeft = parseFloat(holder.words[1].style.left);
-          tag.style.left = `${sizeLeft - 30 - tag.offsetWidth}px`;
+          const rightEdge = holder.tagLeft ?? parseFloat(holder.words[1].style.left) - 30;
+          tag.style.left = `${rightEdge - tag.offsetWidth}px`;
           tag.style.top = `${holder.top + 12 * holder.fit}px`;
-          previous = holder.tag;
-          holder.tag = tag;
-        }
-        if (previous) {
-          masterTimeline.to(previous, {opacity: 0, duration: 0.25}, start);
+          holder.tagLeft = rightEdge - tag.offsetWidth - TAG_GAP;
         }
         masterTimeline.fromTo(tag, {opacity: 0, scale: 0.6}, {opacity: 1, scale: 1, duration: seconds,
                                                               ease: "back.out(2)"}, start);
