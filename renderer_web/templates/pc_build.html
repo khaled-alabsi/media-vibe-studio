@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>pc_build</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  #pc { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  #art { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+  .word { position: absolute; white-space: nowrap; color: var(--text); font-weight: 700; line-height: 1.1; }
+  .block-title { font-size: 34px; }
+  .block-size { font-size: 34px; color: var(--accent); text-align: right; }
+  .cart-name { font-size: 40px; color: #ffffff; text-align: center; width: 340px; white-space: normal; }
+  .cart-note { font-size: 26px; font-weight: 600; color: var(--text-muted); text-align: center; width: 360px; }
+  .seg-size { font-size: 24px; color: #ffffff; text-align: center; }
+  .legend { font-size: 24px; font-weight: 600; color: var(--text); display: flex; gap: 10px; align-items: center; }
+  .legend i { display: inline-block; width: 22px; height: 22px; border-radius: 5px; }
+  .tag { font-size: 26px; color: #ffffff; background: var(--accent); padding: 8px 18px; border-radius: 999px;
+         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
+</style>
+</head>
+<body>
+<div id="stage"><div id="pc"><svg id="art" viewBox="0 0 1920 1080"></svg></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // An open PC drawn as real parts filling the frame: the model as a cartridge on the left, each graphics card as a
+  // card with spinning fans and a memory gauge, the main memory as sticks beside a processor chip. A part (the model,
+  // its prompt memory, anything else) flows out of the cartridge as glowing blocks that land in each card and stick at
+  // its measured gigabytes, so the viewer sees where the model lives.
+  // data: {model: {title, note?}, blocks: [{id, title, kind: "card" or "ram", gb, used_gb?, used_label?, sticks?}],
+  //        parts: [{id, title, kind: "model" or "context" or "other", place: [{block, gb}]}]}
+  // events: show      targets: block ids and "model", none for all: the parts come in, the cartridge first
+  //         fill      targets: part ids: each part's blocks fly from the cartridge and its share grows on every block
+  //         highlight targets: block ids or "model": rings them; the ones ringed before go back
+  //         mark      targets: [block id or "model"], text: a tag pops up on that part and stays until its next tag
+  // Sizes are for a 1920 x 1080 frame; the whole drawing scales with the frame.
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const BOARD = {left: 99, top: 150, right: 1821, bottom: 965};
+  const CART = {left: 130, top: 190, width: 360, height: 380};
+  const BLOCK_LEFT = 560;
+  const BLOCK_RIGHT = 1790;
+  const BLOCK_GAP = 22;
+  const CARD_HEIGHT = 254;                // the key's line runs under the fans, from the card's left edge
+  const GAUGE_LEFT = 270;                 // from a block's left edge to its gauge
+  const GAUGE_RIGHT_PAD = 40;
+  const GAUGE_HEIGHT = 58;
+  const STICK_HEIGHT = 34;
+  const STICK_GAP = 12;
+  const FAN_RADIUS = 46;
+  const FAN_TURNS_PER_SECOND = 0.6;
+  const PACKETS_PER_PLACE = 6;
+  const LEGEND_GAP = 30;                  // between two items of a block's key
+  const LEGEND_FONT_PX = 24;              // the key's size in .legend
+  const SEGMENT_TEXT_MIN_WIDTH = 120;     // a segment narrower than this keeps its size in the legend only
+  const KIND_COLOURS = {model: null, context: "#d97706", other: "#7c3aed"};   // null: the theme's accent
+  const USED_COLOUR = "#9aa3a0";
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const pc = document.getElementById("pc");
+    const svg = document.getElementById("art");
+    const css = getComputedStyle(document.documentElement);
+    const accent = css.getPropertyValue("--accent").trim() || "#0f766e";
+    const nodeStroke = css.getPropertyValue("--node-stroke").trim() || "#334155";
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const scale = Math.min(FRAME_W / 1920, FRAME_H / 1080);
+    pc.style.transform = `translate(${(FRAME_W - 1920 * scale) / 2}px, ${(FRAME_H - 1080 * scale) / 2}px) scale(${scale})`;
+
+    const make = (name, attributes, parent = svg) => {
+      const element = document.createElementNS(SVG_NS, name);
+      for (const [key, value] of Object.entries(attributes)) {
+        element.setAttribute(key, value);
+      }
+      parent.appendChild(element);
+      return element;
+    };
+    const group = (parent = svg) => make("g", {}, parent);
+    const word = (className, text, left, top, textId) => {
+      const element = document.createElement("div");
+      element.className = `word ${className}`;
+      element.textContent = text;
+      element.style.left = `${left}px`;
+      element.style.top = `${top}px`;
+      pc.appendChild(element);
+      if (textId) {
+        kit.registerText(textId, element);
+      }
+      return element;
+    };
+    const sizeText = (gb) => `${Number(gb.toFixed(1))} GB`;
+    const colourOf = (part) => KIND_COLOURS[part.kind] || accent;
+
+    // 0. The board: a light panel with faint traces, the ground everything stands on.
+    const defs = make("defs", {});
+    const hatch = make("pattern", {id: "used-hatch", width: 12, height: 12, patternUnits: "userSpaceOnUse",
+                                   patternTransform: "rotate(45)"}, defs);
+    make("rect", {width: 12, height: 12, fill: USED_COLOUR}, hatch);
+    make("rect", {width: 5, height: 12, fill: "#c7cdca"}, hatch);
+    const glow = make("filter", {id: "glow", x: "-20%", y: "-20%", width: "140%", height: "140%"}, defs);
+    make("feGaussianBlur", {stdDeviation: 7, result: "blur"}, glow);
+    const merge = make("feMerge", {}, glow);
+    make("feMergeNode", {in: "blur"}, merge);
+    make("feMergeNode", {in: "SourceGraphic"}, merge);
+    const board = make("rect", {x: BOARD.left, y: BOARD.top, width: BOARD.right - BOARD.left,
+                                height: BOARD.bottom - BOARD.top, rx: 34, fill: "#e7ece9", stroke: "#cfd8d3",
+                                "stroke-width": 3});
+    const traces = group();
+    for (let index = 0; index < 9; index += 1) {
+      const y = BOARD.top + 70 + index * 88;
+      make("path", {d: `M ${BOARD.left + 30} ${y} H ${BOARD.left + 380 + (index % 3) * 60} l 40 40 H ${BOARD.right - 30}`,
+                    fill: "none", stroke: "#d5ddd8", "stroke-width": 3}, traces);
+    }
+    gsap.set([board, traces], {opacity: 0});
+
+    // 1. The cartridge: the model's file, its name inside.
+    const cart = group();
+    make("rect", {x: CART.left, y: CART.top, width: CART.width, height: CART.height, rx: 26, fill: accent}, cart);
+    make("rect", {x: CART.left + 24, y: CART.top + CART.height - 70, width: CART.width - 48, height: 46, rx: 8,
+                  fill: "rgba(255,255,255,0.22)"}, cart);
+    for (let pin = 0; pin < 9; pin += 1) {
+      make("rect", {x: CART.left + 40 + pin * 34, y: CART.top + CART.height, width: 18, height: 26, rx: 3,
+                    fill: "#b8c2bd"}, cart);
+    }
+    const cartFrame = make("rect", {x: CART.left - 10, y: CART.top - 10, width: CART.width + 20, height: CART.height + 46,
+                                    rx: 32, fill: "none", stroke: accent, "stroke-width": 6, opacity: 0,
+                                    filter: "url(#glow)"});
+    const nameLines = String(data.model.title).split(" ");
+    const cartName = word("cart-name", nameLines.join("\n"), CART.left + 10, CART.top + 70, "model:title");
+    cartName.style.whiteSpace = "pre-line";
+    const cartWords = [cartName];
+    if (data.model.note) {
+      cartWords.push(word("cart-note", data.model.note, CART.left, CART.top + CART.height + 50, "model:note"));
+    }
+    gsap.set([cart, ...cartWords], {opacity: 0});
+    const cartOut = {x: CART.left + CART.width, y: CART.top + CART.height / 2};
+
+    // 2. The blocks: each card and the main memory, from top to bottom.
+    const blocks = data.blocks;
+    const stickSizesOf = (block) => block.stick_gb || Array(block.sticks || 4).fill(block.gb / (block.sticks || 4));
+    const heights = blocks.map((block) => (block.kind === "card" ? CARD_HEIGHT
+                                           : 70 + stickSizesOf(block).length * (STICK_HEIGHT + STICK_GAP) + 60));
+    const totalHeight = heights.reduce((sum, height) => sum + height, 0) + BLOCK_GAP * (blocks.length - 1);
+    const fit = Math.min(1, (BOARD.bottom - BOARD.top - 40) / totalHeight);
+    let cursor = BOARD.top + 20 + Math.max(0, (BOARD.bottom - BOARD.top - 40 - totalHeight * fit) / 2);
+    const blockById = {};
+    const fans = [];
+    const blockGroups = [];
+    for (const [index, block] of blocks.entries()) {
+      const height = heights[index];
+      const top = cursor;
+      cursor += (height + BLOCK_GAP) * fit;
+      const holder = group();
+      holder.setAttribute("transform", `translate(0 ${top}) scale(1 1)`);
+      const local = group(holder);
+      if (fit < 1) {
+        local.setAttribute("transform", `translate(${BLOCK_LEFT} 0) scale(${fit}) translate(${-BLOCK_LEFT} 0)`);
+      }
+      const width = BLOCK_RIGHT - BLOCK_LEFT;
+      const isCard = block.kind === "card";
+      make("rect", {x: BLOCK_LEFT, y: 0, width, height, rx: 22, fill: isCard ? "#f6f8f7" : "#fbf4ea",
+                    stroke: isCard ? nodeStroke : "#c2410c", "stroke-width": 3}, local);
+      const ring = make("rect", {x: BLOCK_LEFT - 8, y: -8, width: width + 16, height: height + 16, rx: 28, fill: "none",
+                                 stroke: accent, "stroke-width": 7, opacity: 0, filter: "url(#glow)"}, local);
+      const gauge = {left: BLOCK_LEFT + GAUGE_LEFT, right: BLOCK_RIGHT - GAUGE_RIGHT_PAD, rows: []};
+      if (isCard) {
+        // a bracket on the right end and the connector's fingers under the card, two fans on its left
+        make("rect", {x: BLOCK_RIGHT - 6, y: 14, width: 18, height: height - 28, rx: 4, fill: "#b8c2bd"}, local);
+        for (let finger = 0; finger < 14; finger += 1) {
+          make("rect", {x: BLOCK_LEFT + 300 + finger * 26, y: height - 2, width: 16, height: 14, rx: 2,
+                        fill: "#b8c2bd"}, local);
+        }
+        for (const fanX of [BLOCK_LEFT + 80, BLOCK_LEFT + 190]) {
+          const fanY = 128;
+          make("circle", {cx: fanX, cy: fanY, r: FAN_RADIUS + 6, fill: "#dfe5e2", stroke: "#b8c2bd", "stroke-width": 3},
+               local);
+          const blades = group(local);
+          for (let blade = 0; blade < 7; blade += 1) {
+            const angle = blade * 360 / 7;
+            make("path", {d: `M ${fanX} ${fanY} q ${FAN_RADIUS * 0.9} -${FAN_RADIUS * 0.25} ${FAN_RADIUS * 0.85} ${FAN_RADIUS * 0.45} z`,
+                          fill: "#8f9b96", transform: `rotate(${angle} ${fanX} ${fanY})`}, blades);
+          }
+          make("circle", {cx: fanX, cy: fanY, r: 11, fill: accent}, local);
+          fans.push({blades, x: fanX, y: fanY, blockIndex: index});
+        }
+        gauge.rows.push({top: 92, height: GAUGE_HEIGHT, from: 0, to: block.gb});
+      } else {
+        // a processor chip on the left, the sticks to its right; a stick holds an even share of the memory
+        make("rect", {x: BLOCK_LEFT + 60, y: 90, width: 150, height: 150, rx: 14, fill: "#cfd6d2", stroke: "#9aa6a1",
+                      "stroke-width": 3}, local);
+        make("rect", {x: BLOCK_LEFT + 90, y: 120, width: 90, height: 90, rx: 8, fill: "#b8c2bd"}, local);
+        // each stick is as long as its share of the largest stick, so a 8 GB stick is half a 16 GB one
+        const stickSizes = stickSizesOf(block);
+        const largest = Math.max(...stickSizes);
+        let held = 0;
+        for (const [stick, stickGb] of stickSizes.entries()) {
+          const rowTop = 70 + stick * (STICK_HEIGHT + STICK_GAP);
+          const rowRight = gauge.left + (gauge.right - gauge.left) * stickGb / largest;
+          make("rect", {x: gauge.left - 10, y: rowTop - 5, width: rowRight - gauge.left + 20, height: STICK_HEIGHT + 10,
+                        rx: 6, fill: "#2f6f5e", opacity: 0.18}, local);
+          gauge.rows.push({top: rowTop, height: STICK_HEIGHT, from: held, to: held + stickGb, right: rowRight});
+          held += stickGb;
+        }
+      }
+      for (const row of gauge.rows) {
+        row.right = row.right || gauge.right;
+        make("rect", {x: gauge.left, y: row.top, width: row.right - gauge.left, height: row.height, rx: 8,
+                      fill: "#ffffff", stroke: "#c9d2cd", "stroke-width": 2}, local);
+      }
+      const segmentLayer = group(local);
+      blockGroups.push(holder);
+      const scaleX = (x) => BLOCK_LEFT + (x - BLOCK_LEFT) * fit;
+      const words = [word("block-title", block.title, scaleX(BLOCK_LEFT + 28), top + 18 * fit, `block:${block.id}:title`),
+                     word("block-size", sizeText(block.gb), 0, top + 18 * fit, `block:${block.id}:size`)];
+      words[1].style.left = `${scaleX(BLOCK_RIGHT - 28) - words[1].offsetWidth}px`;
+      const legendTop = top + (height - 46) * fit;
+      blockById[block.id] = {block, index, top, height, fit, local, ring, gauge, segmentLayer, words, scaleX,
+                             legendTop, legendLeft: scaleX(BLOCK_LEFT + 28), legendItems: [], fill: 0, tag: null};
+      gsap.set([holder, ...words], {opacity: 0});
+    }
+
+    // 3. The segments: what each block holds, in a fixed order (already used, then the parts in the data's order),
+    // each spread over the block's rows (a part larger than one stick runs on into the next).
+    const segmentsOf = {};     // part id or "used:" + block id -> [{block, rects, words, from, to}]
+    const addSegment = (key, holder, from, gb, colour, label, sizeLabel) => {
+      const {gauge, segmentLayer} = holder;
+      const to = from + gb;
+      const rects = [];
+      for (const row of gauge.rows) {
+        const start = Math.max(from, row.from);
+        const end = Math.min(to, row.to);
+        if (end <= start) {
+          continue;
+        }
+        const rowWidth = row.right - gauge.left;
+        const x = gauge.left + rowWidth * (start - row.from) / (row.to - row.from);
+        const width = rowWidth * (end - start) / (row.to - row.from);
+        const rect = make("rect", {x, y: row.top + 4, width: 0, height: row.height - 8, rx: 5, fill: colour},
+                          segmentLayer);
+        rects.push({rect, x, width});
+      }
+      // the size inside the segment when it is wide enough, in the legend otherwise
+      const widest = rects.reduce((best, one) => (one.width > (best ? best.width : 0) ? one : best), null);
+      let inside = null;
+      if (widest && widest.width * holder.fit >= SEGMENT_TEXT_MIN_WIDTH && sizeLabel) {
+        inside = word("seg-size", sizeLabel, 0, 0, `segment:${key}:${holder.block.id}`);
+        const rowHeight = holder.block.kind === "card" ? GAUGE_HEIGHT : STICK_HEIGHT;
+        const segmentTop = Number(widest.rect.getAttribute("y")) - 4;
+        inside.style.left = `${holder.scaleX(widest.x + widest.width / 2) - inside.offsetWidth / 2}px`;
+        inside.style.top = `${holder.top + (segmentTop + (rowHeight - inside.offsetHeight) / 2) * holder.fit}px`;
+        gsap.set(inside, {opacity: 0});
+      }
+      const item = document.createElement("div");
+      item.className = "word legend";
+      const swatch = document.createElement("i");
+      swatch.style.background = colour === "url(#used-hatch)" ? USED_COLOUR : colour;
+      item.appendChild(swatch);
+      item.appendChild(document.createTextNode(`${label} ${sizeText(gb)}`));
+      pc.appendChild(item);
+      kit.registerText(`legend:${key}:${holder.block.id}`, item);
+      gsap.set(item, {opacity: 0});
+      const legendLeft = holder.legendItems.reduce((left, one) => left + one.offsetWidth + LEGEND_GAP, holder.legendLeft);
+      item.style.left = `${legendLeft}px`;
+      item.style.top = `${holder.legendTop}px`;
+      holder.legendItems.push(item);
+      (segmentsOf[key] = segmentsOf[key] || []).push({holder, rects, inside, item});
+      return to;
+    };
+    for (const block of blocks) {
+      const holder = blockById[block.id];
+      if (block.used_gb) {
+        holder.fill = addSegment(`used:${block.id}`, holder, 0, block.used_gb, "url(#used-hatch)",
+                                 block.used_label || "Already used", null);
+      }
+    }
+    const partById = {};
+    for (const part of data.parts || []) {
+      partById[part.id] = part;
+      for (const place of part.place) {
+        const holder = blockById[place.block];
+        if (!holder) {
+          throw new Error(`pc_build: part ${part.id} names block ${place.block}, which the data does not hold`);
+        }
+        const start = holder.fill;
+        holder.fill = addSegment(part.id, holder, start, place.gb, colourOf(part), part.title, sizeText(place.gb));
+      }
+    }
+
+    // A key line wider than its block is set smaller, so it ends inside the block's right edge.
+    for (const holder of Object.values(blockById)) {
+      const room = holder.scaleX(BLOCK_RIGHT - 28) - holder.legendLeft;
+      const needed = holder.legendItems.reduce((sum, item) => sum + item.offsetWidth, 0) + LEGEND_GAP * (holder.legendItems.length - 1);
+      if (needed > room) {
+        const factor = room / needed;
+        let left = holder.legendLeft;
+        for (const item of holder.legendItems) {
+          item.style.fontSize = `${LEGEND_FONT_PX * factor}px`;
+          item.style.left = `${left}px`;
+          left += item.offsetWidth + LEGEND_GAP * factor;
+        }
+      }
+    }
+
+    // 4. The packets: small glowing blocks that fly from the cartridge to a place while its part fills.
+    const packetLayer = group();
+    const flights = [];
+    const growths = [];
+    // a flight runs level along the board at its gauge's height, from the cartridge's side into the gauge's left end,
+    // so it crosses only the fans, never a word
+    const rowMiddle = (holder) => holder.top + (holder.gauge.rows[0].top + holder.gauge.rows[0].height / 2) * holder.fit;
+    const blockTarget = (holder) => ({x: holder.scaleX(holder.gauge.left + 20), y: rowMiddle(holder)});
+    const flightStart = (holder) => ({x: cartOut.x,
+                                      y: Math.min(Math.max(rowMiddle(holder), CART.top + 40), CART.top + CART.height - 40)});
+
+    // 5. The events.
+    let shownBoard = false;
+    let ringed = [];
+    let modelTag = null;
+    const ringOf = (target) => (target === "model" ? cartFrame : blockById[target] && blockById[target].ring);
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const span = kit.findEventSpan(timeline, event);
+      const targets = event.targets || [];
+      if (event.action === "show") {
+        const named = targets.length > 0 ? targets : ["model", ...blocks.map((block) => block.id)];
+        const step = kit.readEventStep(event, 0.35);
+        const seconds = kit.readEventSeconds(event, 0.6);
+        if (!shownBoard) {
+          masterTimeline.to([board, traces], {opacity: 1, duration: 0.4}, start);
+          shownBoard = true;
+        }
+        named.forEach((target, order) => {
+          const at = start + order * step;
+          if (target === "model") {
+            masterTimeline.fromTo(cart, {opacity: 0, y: -60}, {opacity: 1, y: 0, duration: seconds, ease: "back.out(1.6)"}, at);
+            masterTimeline.to(cartWords, {opacity: 1, duration: seconds}, at + seconds * 0.5);
+            return;
+          }
+          const holder = blockById[target];
+          if (!holder) {
+            throw new Error(`pc_build: show names ${target}, which is neither "model" nor a block id`);
+          }
+          masterTimeline.fromTo(blockGroups[holder.index], {opacity: 0, x: 80}, {opacity: 1, x: 0, duration: seconds,
+                                                                                 ease: "power2.out"}, at);
+          masterTimeline.to(holder.words, {opacity: 1, duration: seconds}, at + seconds * 0.4);
+          for (const segment of segmentsOf[`used:${target}`] || []) {
+            segment.rects.forEach((one) => masterTimeline.to(one.rect, {attr: {width: one.width}, duration: seconds},
+                                                               at + seconds * 0.6));
+            masterTimeline.to(segment.item, {opacity: 1, duration: 0.3}, at + seconds);
+          }
+        });
+      } else if (event.action === "fill") {
+        const seconds = kit.readEventSeconds(event, Math.min(2.5, span * 0.8));
+        targets.forEach((partId, order) => {
+          if (!partById[partId]) {
+            throw new Error(`pc_build: fill names ${partId}, which is not a part id`);
+          }
+          const at = start + order * seconds;
+          for (const segment of segmentsOf[partId]) {
+            const goal = blockTarget(segment.holder);
+            for (let packet = 0; packet < PACKETS_PER_PLACE; packet += 1) {
+              const rect = make("rect", {x: -14, y: -14, width: 28, height: 28, rx: 6, fill: colourOf(partById[partId]),
+                                         opacity: 0, filter: "url(#glow)"}, packetLayer);
+              const leave = at + packet * seconds * 0.08;
+              flights.push({rect, leave, land: leave + seconds * 0.45, from: flightStart(segment.holder), to: goal});
+            }
+            for (const one of segment.rects) {
+              growths.push({rect: one.rect, width: one.width, start: at + seconds * 0.3, end: at + seconds});
+            }
+            if (segment.inside) {
+              masterTimeline.to(segment.inside, {opacity: 1, duration: 0.3}, at + seconds * 0.85);
+            }
+            masterTimeline.to(segment.item, {opacity: 1, duration: 0.3}, at + seconds * 0.85);
+          }
+        });
+      } else if (event.action === "highlight") {
+        const seconds = kit.readEventSeconds(event, 0.4);
+        ringed.forEach((ring) => masterTimeline.to(ring, {opacity: 0, duration: seconds}, start));
+        ringed = targets.map((target) => {
+          const ring = ringOf(target);
+          if (!ring) {
+            throw new Error(`pc_build: highlight names ${target}, which is neither "model" nor a block id`);
+          }
+          masterTimeline.to(ring, {opacity: 1, duration: seconds}, start);
+          return ring;
+        });
+      } else if (event.action === "mark") {
+        const target = targets[0];
+        const text = event.text;
+        const seconds = kit.readEventSeconds(event, 0.45);
+        const tag = word("tag", String(text), 0, 0, `tag:${target}:${start.toFixed(2)}`);
+        gsap.set(tag, {opacity: 0});
+        let previous;
+        if (target === "model") {
+          tag.style.left = `${CART.left + CART.width / 2 - tag.offsetWidth / 2}px`;
+          tag.style.top = `${CART.top - 66}px`;
+          previous = modelTag;
+          modelTag = tag;
+        } else {
+          const holder = blockById[target];
+          if (!holder) {
+            throw new Error(`pc_build: mark names ${target}, which is neither "model" nor a block id`);
+          }
+          // the tag stands in the block's top line, between its title and its size
+          const sizeLeft = parseFloat(holder.words[1].style.left);
+          tag.style.left = `${sizeLeft - 30 - tag.offsetWidth}px`;
+          tag.style.top = `${holder.top + 12 * holder.fit}px`;
+          previous = holder.tag;
+          holder.tag = tag;
+        }
+        if (previous) {
+          masterTimeline.to(previous, {opacity: 0, duration: 0.25}, start);
+        }
+        masterTimeline.fromTo(tag, {opacity: 0, scale: 0.6}, {opacity: 1, scale: 1, duration: seconds,
+                                                              ease: "back.out(2)"}, start);
+      } else {
+        throw new Error(`pc_build has no action ${event.action}; it knows show, fill, highlight and mark`);
+      }
+    }
+
+    // 6. Every frame: the fans turn once their card is in, the packets fly, the segments grow.
+    kit.onSeek((time) => {
+      for (const fan of fans) {
+        const angle = (time * FAN_TURNS_PER_SECOND * 360) % 360;
+        fan.blades.setAttribute("transform", `rotate(${angle} ${fan.x} ${fan.y})`);
+      }
+      for (const flight of flights) {
+        if (time < flight.leave || time > flight.land + 0.15) {
+          flight.rect.setAttribute("opacity", 0);
+          continue;
+        }
+        const t = Math.min(1, (time - flight.leave) / (flight.land - flight.leave));
+        const eased = t * t * (3 - 2 * t);
+        // the bend sits at the blocks' left edge: the flight turns there from the cartridge's side onto its row
+        const controlX = BLOCK_LEFT - 10;
+        const controlY = flight.to.y;
+        const x = (1 - eased) ** 2 * flight.from.x + 2 * (1 - eased) * eased * controlX + eased ** 2 * flight.to.x;
+        const y = (1 - eased) ** 2 * flight.from.y + 2 * (1 - eased) * eased * controlY + eased ** 2 * flight.to.y;
+        flight.rect.setAttribute("x", x - 14);
+        flight.rect.setAttribute("y", y - 14);
+        flight.rect.setAttribute("opacity", t >= 1 ? 0 : 0.95);
+      }
+      for (const growth of growths) {
+        const share = time <= growth.start ? 0 : time >= growth.end ? 1 : (time - growth.start) / (growth.end - growth.start);
+        growth.rect.setAttribute("width", growth.width * share);
+      }
+    });
+  });
+</script>
+</body>
+</html>

@@ -94,3 +94,7 @@ These hold for every role, step and style, and nothing else you read overrides t
     focus is text has failed, the opening included, and is never shown to the owner. **Why:** a new style's
     opening was the model's name as big words on a plain light frame, and the owner: "animated text on a very boring
     background is not design ... if your scene focus is text, that means you failed. This is forbidden."
+
+21. **If the tools don't have what you need, extend them or create your own tool.** The goal is to not limit your
+    creativity and design possibility with the tool. You are always allowed to create your own tool or extend the
+    current one (`renderer_web/templates/`, its contract and its line in `tool_groups.json`).

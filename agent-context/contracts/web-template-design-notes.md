@@ -83,6 +83,11 @@
 - A named point where a jump leaves or lands stands beside its dot, on the side the arc does not go to, so its name never sits on the arrow head; a point whose number the line does not write is named with it (`a = -3`).
 - In a tall frame the line stands upright and fills the frame; the arcs open to the left, the notes and the comparison arrow stand on the right. A line too crowded to stand upright is drawn across.
 
+## `pc_build`
+
+- Every gigabyte comes from a measurement of that machine (the model server's load lines), one decimal; the prompt memory is its own part.
+- The tags name the settings the voice names, one tag per block at a time, in the voice's words.
+
 ## `pixel_fx`
 
 - Give each effect an id of its own (`count`, `medal`) and play it with `play` in the animation whose words it underlines: the effect starts when the animation starts and runs its own length, so a short animation runs into the next one. Plan one effect per beat; two effects played at once stand on top of each other unless `x` and `y` put them in different places.
