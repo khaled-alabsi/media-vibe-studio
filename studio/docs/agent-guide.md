@@ -96,6 +96,9 @@ Rules that save you a round:
 - `set_animation` takes `actions` as a list of `{action, targets}`; the action names and what a target can be come from `get_tool`
   (`actions`, and `ids` for the names of items in the content). An action that names an item the content does not hold is
   refused by the check, so set the content first, then the actions.
+- An animation with no words is silent for 2 s. Give it `seconds` (0.5 to 15) in `set_animation` or `add_animation` to hold it that
+  long, for example a game film that plays between two spoken lines. `seconds` counts only while the animation has no words, and
+  `check_project` does not list an animation with no words that has its own `seconds`.
 - Run `check_scene` for each scene and `check_project` for the whole video before a preview.
 - A preview or a full video reads the saved project; the tools save it first. Poll the status tool, never in a tight loop:
   a preview takes a few minutes, a full video much longer.

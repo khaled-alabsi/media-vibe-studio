@@ -101,9 +101,7 @@ def list_style_colours() -> dict[str, dict]:
 def estimate_timing(scene: dict) -> dict:
     """Give me a scene's animations with their start and end seconds, from their words at the voice's pace."""
 
-    animation_text_list = [animation.get("words", "") for animation in scene["animations"]]
-
-    return animation_timing_service.estimate_scene_timing(slug=scene["id"], animation_text_list=animation_text_list)
+    return animation_timing_service.estimate_timing_for_scene(scene=scene)
 
 
 def find_face_place(scene: dict,

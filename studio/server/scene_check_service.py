@@ -14,10 +14,10 @@ import threading
 from collections import OrderedDict
 from pathlib import Path
 
+import animation_timing_service
 import preview_video_service
 import repo_paths
 import scene_preview_service
-from animation_timing_service import estimate_scene_timing
 
 sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
 
@@ -62,8 +62,7 @@ def check_scene(scene: dict,
         if cached_list is not None:
             CACHE.move_to_end(key)
             return cached_list
-    animation_text_list = [animation.get("words", "") for animation in scene["animations"]]
-    timing = estimate_scene_timing(slug=scene["id"], animation_text_list=animation_text_list)
+    timing = animation_timing_service.estimate_timing_for_scene(scene=scene)
     timeline, _ = scene_preview_service.compile_scene_timeline(scene=scene, timing=timing, resolution=resolution,
                                                                style_name=style_name, fps=CHECK_FPS)
     finding_list: list[dict] = []

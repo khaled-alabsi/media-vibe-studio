@@ -21,6 +21,7 @@ from models.controlled_line_spec import ControlledLineSpec
 from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint_errors import ModelEndpointError
 from models.speech_request import SpeechRequest
+from models.zonos3_steer_settings import Zonos3SteerSettings
 from services import chatterbox_speech_service
 from services import draft_voice_file_service
 from services import model_endpoint_client
@@ -392,13 +393,15 @@ def _speak_zonos3(text: str,
                   personality: str = "",
                   controls: dict[str, float] | None = None,
                   seed: int | None = None,
-                  control_spans: list[dict] | None = None) -> tuple[np.ndarray, int]:
+                  control_spans: list[dict] | None = None,
+                  steer: Zonos3SteerSettings | None = None) -> tuple[np.ndarray, int]:
     # ZONOS3-Mini speaks its 27 stock voices or a saved sound's copy, in the emotion numbers of `narration.zonos3.moods` (or
-    # of the voice personality's own, or the line's own `controls`, `seed` and `control_spans`)
+    # of the voice personality's own, or the line's own `controls`, `seed` and `control_spans`), released over the line as
+    # `steer` says
     try:
         request = SpeechRequest(engine=zonos3_speech_service.ZONOS3_ENGINE, voice=voice, text=text, speed=speed,
                                 language=language, mood=mood, personality=personality, controls=controls, seed=seed,
-                                control_spans=control_spans)
+                                control_spans=control_spans, steer=steer)
 
         return zonos3_speech_service.speak_zonos3(request=request)
     except zonos3_speech_service.Zonos3Unavailable as unavailable:
@@ -606,9 +609,14 @@ def _build_speech_request(engine: str,
         return SpeechRequest(engine=engine, voice=voice, text=text, speed=speed, language=language, mood=mood,
                              exaggeration=delivery.exaggeration, cfg_weight=delivery.cfg_weight)
 
+    steer = None
+    if engine == zonos3_speech_service.ZONOS3_ENGINE:
+        # the steer is sent with the request, so a changed steer is a new request and the sound cached for the old one is not reused
+        steer = voice_personality_service.find_zonos3_steer(personality=personality)
+
     return SpeechRequest(engine=engine, voice=voice, text=text, speed=speed, language=language,
                          mood=mood if engine in MOOD_ENGINES else "",
-                         personality=personality if engine in PERSONALITY_ENGINES else "")
+                         personality=personality if engine in PERSONALITY_ENGINES else "", steer=steer)
 
 
 def _speak_animation_through_server(endpoint: ModelEndpointSpec,
@@ -660,14 +668,16 @@ def synthesize_speech(request: SpeechRequest) -> tuple[np.ndarray, int]:
                                                           is_english_model=_should_use_english_model(
                                                               base_voice=base_voice, language=request.language))
 
-    if request.controls is not None or request.seed is not None or request.control_spans is not None:
+    is_line_numbered = (request.controls is not None or request.seed is not None or request.control_spans is not None
+                        or request.steer is not None)
+    if is_line_numbered:
         if request.engine != zonos3_speech_service.ZONOS3_ENGINE:
-            raise NarrationUnavailable(f"only ZONOS3-Mini takes a line's own voice numbers, seed and word spans, not "
+            raise NarrationUnavailable(f"only ZONOS3-Mini takes a line's own voice numbers, seed, word spans and steer, not "
                                        f"{request.engine!r}: set the voice to a ZONOS3-Mini voice")
 
         return _speak_zonos3(text=request.text, voice=request.voice, speed=request.speed, language=request.language,
                              mood=request.mood or "calm", personality=request.personality, controls=request.controls,
-                             seed=request.seed, control_spans=request.control_spans)
+                             seed=request.seed, control_spans=request.control_spans, steer=request.steer)
 
     if request.engine in PERSONALITY_ENGINES and request.personality:
         return ENGINES[request.engine](text=request.text, voice=request.voice, speed=request.speed,
@@ -722,8 +732,12 @@ def speak_controlled_line(text: str,
     if named_engine and named_engine != zonos3_speech_service.ZONOS3_ENGINE:
         raise NarrationUnavailable(f"only ZONOS3-Mini takes a line's own voice numbers, seed and word spans, not "
                                    f"{named_engine!r}: set the style's voice to a ZONOS3-Mini voice")
+    steer = numbers.steer
+    if steer is None:
+        steer = voice_personality_service.find_zonos3_steer(personality="")
     request = SpeechRequest(engine=zonos3_speech_service.ZONOS3_ENGINE, voice=voice, text=text, speed=1.0,
-                            language=language, mood="", controls=numbers.controls, seed=numbers.seed, control_spans=numbers.control_spans)
+                            language=language, mood="", controls=numbers.controls, seed=numbers.seed, control_spans=numbers.control_spans,
+                            steer=steer)
 
     return _speak_animation_through_server(endpoint=speech_endpoint_list[0], request=request)
 

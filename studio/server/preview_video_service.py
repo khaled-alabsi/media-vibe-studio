@@ -248,7 +248,7 @@ def speak_scene(scene: dict,
     sound. `gap_seconds` is the pause between animations, after a question, at the scene's end and between two sentences
     of one animation (`Speaker.read_gaps`). `read_check()` gives, right after a sentence was spoken, the voice-line check of it (a dict) or None; it is kept
     in the animation's timing as `voiceCheck`. `speak(text, mood)` gives the samples and rate of one sentence; an animation with no words is silent for the time
-    the live view gives it; `lead_in` seconds of silence come before the first animation (the video's first scene). The
+    the live view gives it (its own `seconds` when it has them); `lead_in` seconds of silence come before the first animation (the video's first scene). The
     track is at OUTPUT_SAMPLE_RATE. A mood tag in the words (`[excited]`) is read by `list_spoken_parts`: `is_tag_written` says
     whether it starts a part in its own mood (no personality, or Custom) or is dropped (a personality gives the moods)."""
 
@@ -282,7 +282,8 @@ def speak_scene(scene: dict,
                         check = sentence_check
             samples = np.concatenate(sentence_samples_list)
         else:
-            samples = np.zeros(int(round(animation_timing_service.EMPTY_ANIMATION_SECONDS * OUTPUT_SAMPLE_RATE)), dtype=np.float32)
+            silent_seconds = animation_timing_service.find_silent_seconds(animation=animation)
+            samples = np.zeros(int(round(silent_seconds * OUTPUT_SAMPLE_RATE)), dtype=np.float32)
         seconds = len(samples) / OUTPUT_SAMPLE_RATE
         # the animation's start and end are where the words are really heard: the quiet before the first word and after
         # the last one is left out, so what the picture does (a bubble, a camera move, a mouth) lands with the voice

@@ -589,9 +589,12 @@ for a colour of the person's own.
 ## Animation timing
 
 Before a voice exists, an animation lasts its word count divided by 3.1 words a second, with 0.63 s between animations and 2 s for
-an animation with no words; the median pace and the mean pause were measured on 7 finished English videos' `03_timing.json`.
-The server and `js/project_model.js` hold the same three numbers, and `tests/test_animation_timing.py` fails when they
-differ.
+an animation with no words, unless the animation carries its own `seconds` (0.5 to 15; used only while it has no words, with words
+the voice decides): the fast preview and the full build then lay that many seconds of silence there, and `check_project` does not
+list it as unfinished. The median pace and the mean pause were measured on 7 finished English videos' `03_timing.json`.
+The server and `js/project_model.js` hold the same five numbers (pace, pause, 2 s, 0.5 s, 15 s), and
+`tests/test_animation_timing.py` fails when they differ; the full build's own copy of the 0.5 and 15 is in
+`src/services/studio_project_service.py`, which writes the animation's `silentSeconds` into the script for the voice phase.
 
 An animation's actions start with its sentence's first words, never spread over the sentence: an action with no `at` starts
 at 0 of the sentence, the next one 4% of the sentence later, and so on in the order written (`list_animation_events` in

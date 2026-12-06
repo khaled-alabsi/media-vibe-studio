@@ -6,6 +6,8 @@ import {stripMoodTags} from "./mood_tags.js";
 export const WORDS_PER_SECOND = 3.1;     // copy of studio/server/animation_timing_service.py: the voice's median pace
 export const ANIMATION_GAP_SECONDS = 0.63;    // copy of the same file: the pause between two animations
 export const EMPTY_ANIMATION_SECONDS = 2.0;   // copy of the same file: an animation with no words yet
+export const MIN_SILENT_SECONDS = 0.5;        // copy of the same file: the shortest own length a silent animation can be given
+export const MAX_SILENT_SECONDS = 15.0;       // copy of the same file: the longest
 export const MAX_TITLE_CHARS = 48;       // d2v's MAX_HEADER_CHARS: a scene's title fits the top-left corner
 export const MAX_TITLE_LINE_CHARS = 60;  // d2v's MAX_HEADER_LINE_CHARS: the smaller line under the title
 
@@ -14,10 +16,24 @@ export function countWords(text) {
   return trimmed ? trimmed.split(/\s+/).length : 0;
 }
 
+// Give me whether an animation was given a length of its own in seconds.
+export function hasOwnSeconds(animation) {
+  return typeof animation.seconds === "number" && Number.isFinite(animation.seconds);
+}
+
+// Give me how long an animation with no words holds: its own `seconds` kept between 0.5 and 15, or 2 s when it has none.
+export function findSilentSeconds(animation) {
+  if (!hasOwnSeconds(animation)) {
+    return EMPTY_ANIMATION_SECONDS;
+  }
+  return Math.min(MAX_SILENT_SECONDS, Math.max(MIN_SILENT_SECONDS, animation.seconds));
+}
+
 // Give me an animation's spoken seconds, at the pace the voice speaks; a mood tag in its words is not spoken, so it is not counted.
+// An animation with no words lasts its own `seconds`, or 2 s.
 export function estimateAnimationSeconds(animation) {
   const wordCount = countWords(stripMoodTags(animation.words));
-  return wordCount ? wordCount / WORDS_PER_SECOND : EMPTY_ANIMATION_SECONDS;
+  return wordCount ? wordCount / WORDS_PER_SECOND : findSilentSeconds(animation);
 }
 
 // Give me a scene's length in seconds: its animations and the pause after each.

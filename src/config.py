@@ -26,6 +26,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from models.zonos3_steer_settings import Zonos3SteerSettings
+
 PLAYBOOK_NAME = "mvs"
 # `src/config.py` -> `src/` -> the playbook root. Two levels, because `src/` is FLAT: there is
 # no package directory between this file and the source root.
@@ -335,6 +337,11 @@ class Zonos3Settings(_Overlayable):
     # the emotion numbers per mood, each a Zyphra control name and its dose (`{"emotions.sad": 5}`); a mood missing here is
     # refused by name. `neutral` has none
     moods: dict[str, dict[str, float]] = Field(default_factory=dict)
+    # how the emotion numbers are released over a line (Zyphra's "steer then hold"): full strength for `onsetSeconds`, a ramp of
+    # `rampSeconds` down to `hold` times the numbers, then that. A strong mood pushed at full strength over a whole line climbs
+    # in pitch and loudness towards shouting. A voice personality's `zonos3Steer` and a controlled line's own replace it; empty:
+    # nothing is sent, and the model speaks the numbers at full strength all through the line
+    steer: Zonos3SteerSettings | None = None
 
 
 class VoiceLineCheckSettings(_Overlayable):

@@ -201,7 +201,7 @@ same change that builds it, and each one names the test that covers it. The page
 ## Animation timing from the words
 
 - **What it does:** each animation lasts as long as the voice takes to say its words, at 3.1 words a second with a 0.63 s
-  pause between animations (both measured on 7 finished videos); an animation with no words yet lasts 2 s. The scene list, the
+  pause between animations (both measured on 7 finished videos); an animation with no words yet lasts 2 s, or the `seconds` it was given (0.5 to 15). The scene list, the
   animation bar and the live view all use it.
 - **Involved components:** `server/animation_timing_service.py`, `web/src/project_model.js` (a copy of the same numbers).
 - **Tests:** `tests/test_animation_timing.py` (also checks the page's copy matches), `tests/project_model.test.mjs`.

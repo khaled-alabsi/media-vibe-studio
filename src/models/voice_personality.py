@@ -6,6 +6,8 @@ from __future__ import annotations
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
+from models.zonos3_steer_settings import Zonos3SteerSettings
+
 LINE_KINDS = ("greeting", "number", "question", "goodResult", "badResult", "goodbye", "fact")   # the kinds of line a personality sets a mood for
 
 
@@ -58,4 +60,5 @@ class VoicePersonalitySpec(_PersonalityFile):
     chatterbox: dict[str, PersonalityDeliverySettings]              # per mood
     qwen3_tts: dict[str, str]                                 # per mood, the English sentence Qwen3-TTS is told ("" for none)
     zonos3: dict[str, dict[str, float]]                       # per mood, ZONOS3-Mini's emotion numbers
+    zonos3_steer: Zonos3SteerSettings | None = None           # how ZONOS3-Mini's numbers are released over a line; None: the program's default
     examples: list[PersonalityExampleItem]

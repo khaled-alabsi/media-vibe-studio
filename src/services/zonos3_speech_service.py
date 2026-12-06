@@ -177,7 +177,9 @@ def build_request_body(request: SpeechRequest) -> dict:
     """Give me the body of a `POST /v2/generate` to the ZONOS3-Mini server for the request's text in its voice (a stock voice,
     or `clone:<name>` for a saved sound) and mood of its voice personality (the default table for none). The request's
     `controls`, when given, are the line's own emotion numbers in place of the mood's; its `seed` replaces the program's own;
-    its `control_spans` put numbers on some words (each `{start, end, controls}` by character place)."""
+    its `control_spans` put numbers on some words (each `{start, end, controls}` by character place). The request's `steer`, else
+    the voice personality's, else `narration.zonos3.steer`, sets how the numbers are released over the line (`steer_hold`,
+    `steer_onset_seconds`, `steer_ramp_seconds`); with none of them set, none is sent."""
 
     zonos_settings = config.settings.narration.zonos3
     body = {"text": request.text, "language": LANGUAGE_CODE_DICT.get(request.language, request.language), "stream": False,
@@ -203,6 +205,14 @@ def build_request_body(request: SpeechRequest) -> dict:
         body["controls"] = line_controls
     if request.control_spans:
         body["control_spans"] = request.control_spans
+    steer = request.steer if request.steer is not None else voice_personality_service.find_zonos3_steer(
+        personality=request.personality)
+    if steer is not None:
+        # Zyphra's "steer then hold": a number left out is the server's own default for it
+        for field, value in (("steer_hold", steer.hold), ("steer_onset_seconds", steer.onset_seconds),
+                             ("steer_ramp_seconds", steer.ramp_seconds)):
+            if value is not None:
+                body[field] = value
 
     return body
 

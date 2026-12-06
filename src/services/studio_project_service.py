@@ -35,6 +35,8 @@ from utils import mood_tag_utils
 KINDS_TO_FORMAT = {"short": video_format.SHORTS, "long": video_format.LANDSCAPE}   # the studio's two kinds
 SLUG_WORDS_CHARS = 36                                         # a scene's id keeps this many characters of its title
 WORDS_PER_SECOND = 3.1                                        # the pace the studio's animation timing uses before a voice exists
+MIN_SILENT_SECONDS = 0.5                                      # the shortest own length of an animation with no words (copy: studio/server/animation_timing_service.py)
+MAX_SILENT_SECONDS = 15.0                                     # the longest
 MOODS = get_args(AnimationMood)
 DEFAULT_MOOD = "calm"
 SPOKEN_ACTION_WORDS = 15                                      # a shot's action line, as the director's is
@@ -72,10 +74,21 @@ def _build_slug(position: int,
     return f"s{position:02d}-{words or 'scene'}"
 
 
+def find_silent_seconds(animation: dict) -> float | None:
+    """Give me how long an animation with no words lasts: its own `seconds` kept between 0.5 and 15; None when it has none."""
+
+    seconds = animation.get("seconds")
+    if isinstance(seconds, bool) or not isinstance(seconds, (int, float)):
+        return None
+
+    return min(MAX_SILENT_SECONDS, max(MIN_SILENT_SECONDS, float(seconds)))
+
+
 def _check_scenes(project: dict) -> None:
     """Refuse by name what no video can be made from: a scene with a tool d2v does not have, or an animation with nothing to
-    say. The words are the owner's, so none is written for him."""
+    say and no length of its own. The words are the owner's, so none is written for him."""
 
+    has_spoken_word = False
     for position, scene in enumerate(project["scenes"], start=1):
         label = f"scene {position} ({scene.get('title') or scene.get('id')})"
         if scene.get("template") not in config.TEMPLATE_NAMES:
@@ -83,10 +96,15 @@ def _check_scenes(project: dict) -> None:
         if not scene.get("animations"):
             raise BadTarget(f"{label} has no animation")
         for number, animation in enumerate(scene["animations"], start=1):
-            if not mood_tag_utils.strip_mood_tags(text=str(animation.get("words") or "")).strip():
-                raise BadTarget(f"{label}, animation {number} has no words: the voice has nothing to say there")
+            if mood_tag_utils.strip_mood_tags(text=str(animation.get("words") or "")).strip():
+                has_spoken_word = True
+            elif find_silent_seconds(animation=animation) is None:
+                raise BadTarget(f"{label}, animation {number} has no words: the voice has nothing to say there, and it has no "
+                                f"`seconds` to stay silent for")
         if scene.get("announcer"):
             _check_announcer_scene(scene=scene, label=label)
+    if not has_spoken_word:
+        raise BadTarget("the project has no word anywhere: the voice has nothing to say, so the video has no sound to measure")
 
 
 def _check_announcer_scene(scene: dict,
@@ -133,7 +151,15 @@ def _choose_role(position: int,
 
 
 def _estimate_seconds(scene: dict) -> float:
-    return round(sum(len(words.split()) for words in _list_animation_words(scene)) / WORDS_PER_SECOND, 1)
+    """Give me the scene's length before a voice exists: its words at the voice's pace, and the own seconds of each animation
+    with no words."""
+
+    words_list = _list_animation_words(scene)
+    spoken_seconds = sum(len(words.split()) for words in words_list) / WORDS_PER_SECOND
+    silent_seconds = sum(find_silent_seconds(animation=animation) or 0.0 for animation, words
+                         in zip(scene["animations"], words_list) if not words)
+
+    return round(spoken_seconds + silent_seconds, 1)
 
 
 def _choose_followed_role(template: str) -> str:
@@ -174,7 +200,9 @@ def _build_script_animation(animation: dict,
     if animation.get("moodByHand"):
         script_animation["moodByHand"] = True               # the person chose this mood: no personality changes it
     written = str(animation["words"])
-    if is_tag_written and mood_tag_utils.has_mood_tags(text=written):
+    if not words:                                           # an animation with no words is silent for its own seconds
+        script_animation["silentSeconds"] = find_silent_seconds(animation=animation)
+    elif is_tag_written and mood_tag_utils.has_mood_tags(text=written):
         segment_list = mood_tag_utils.split_mood_segments(text=written, first_mood=mood)
         script_animation["moodSegments"] = segment_list
         script_animation["mood"] = segment_list[0]["mood"]

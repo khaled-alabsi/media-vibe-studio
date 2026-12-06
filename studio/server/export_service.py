@@ -70,8 +70,7 @@ def _say_avatar(avatar: dict | None) -> str:
 
 
 def _build_scene_seconds(scene: dict) -> float:
-    timing = animation_timing_service.estimate_scene_timing(slug=scene["id"],
-                                                       animation_text_list=[animation.get("words", "") for animation in scene["animations"]])
+    timing = animation_timing_service.estimate_timing_for_scene(scene=scene)
 
     return timing["duration"]
 

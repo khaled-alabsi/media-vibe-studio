@@ -13,6 +13,7 @@ from pathlib import Path
 import config
 from models.voice_personality import LINE_KINDS, VoicePersonalitySpec
 from models.voice_personality_errors import VoicePersonalityUnknown
+from models.zonos3_steer_settings import Zonos3SteerSettings
 
 PERSONALITY_DIR = config.PLAYBOOK_ROOT / "assets" / "voice-personalities"
 CUSTOM_PERSONALITY = "custom"                                 # the menu's choice for "I write the mood tags myself"
@@ -20,7 +21,7 @@ KIND_WORDS = {"greeting": "a greeting", "number": "a number", "question": "a que
               "badResult": "a bad result", "goodbye": "a goodbye", "fact": "a plain fact"}   # a kind of line as the workers' text says it
 
 __all__ = ["CUSTOM_PERSONALITY", "VoicePersonalityUnknown", "list_personality_ids", "load_personality", "list_personalities",
-           "find_chatterbox_moods", "find_qwen3_moods", "find_zonos3_moods", "find_speed", "find_mood_for_kind",
+           "find_chatterbox_moods", "find_qwen3_moods", "find_zonos3_moods", "find_zonos3_steer", "find_speed", "find_mood_for_kind",
            "build_worker_text", "is_personality"]
 
 
@@ -106,6 +107,17 @@ def find_zonos3_moods(personality: str) -> dict[str, dict[str, float]]:
         moods.update(active.zonos3)
 
     return moods
+
+
+def find_zonos3_steer(personality: str) -> Zonos3SteerSettings | None:
+    """Give me how ZONOS3-Mini's emotion numbers are released over a line: the personality's own `zonos3Steer`, else
+    `narration.zonos3.steer`, else None (no release: the numbers keep full strength all through the line)."""
+
+    active = _find_active_personality(name=personality)
+    if active is not None and active.zonos3_steer is not None:
+        return active.zonos3_steer
+
+    return config.settings.narration.zonos3.steer
 
 
 def find_speed(personality: str) -> float:
