@@ -41,7 +41,7 @@
             "ramp": "neon",
             "text": "QWEN4",
             "x": 0.5,
-            "y": 0.06
+            "y": 0.14
           },
           {
             "id": "title2",
@@ -49,7 +49,7 @@
             "ramp": "neon",
             "text": "35B-A3B",
             "x": 0.5,
-            "y": 0.3
+            "y": 0.38
           },
           {
             "id": "a3b",
@@ -58,7 +58,7 @@
             "text": "A3B",
             "detail": "3B ACTIVE",
             "x": 0.2,
-            "y": 0.62
+            "y": 0.66
           },
           {
             "id": "quant",
@@ -67,7 +67,7 @@
             "text": "UD-Q4_K_XL",
             "detail": "QUANTIZATION",
             "x": 0.8,
-            "y": 0.62
+            "y": 0.66
           },
           {
             "id": "cards",
@@ -81,8 +81,8 @@
           {
             "id": "party",
             "effect": "confetti",
-            "x": 0.85,
-            "y": 0.2
+            "x": 0.12,
+            "y": 0.12
           }
         ],
         "ramp": "neon",
@@ -92,7 +92,7 @@
       },
       "animations": [
         {
-          "words": "Hi! This is Qwen4-35B-A3B, run locally on my PC.",
+          "words": "Hi! This is Qwen4-35B-A3B, on my PC.",
           "mood": "warm",
           "events": [
             {
@@ -107,7 +107,7 @@
           ]
         },
         {
-          "words": "35B means 35 billion parameters, and only 3 billion are active for each token.",
+          "words": "Of its 35 billion parameters, 3 billion are active per token.",
           "mood": "calm",
           "events": [
             {
@@ -119,7 +119,7 @@
           ]
         },
         {
-          "words": "I use one quantization, UD-Q4_K_XL, the whole time.",
+          "words": "I use one quantization, UD-Q4_K_XL.",
           "mood": "calm",
           "events": [
             {
@@ -131,7 +131,7 @@
           ]
         },
         {
-          "words": "I run it on my RTX 5060 Ti and RTX 3070 Ti, one change at a time.",
+          "words": "I change one hardware setting at a time on my RTX 5060 Ti and RTX 3070 Ti.",
           "mood": "curious",
           "events": [
             {
@@ -143,7 +143,7 @@
           ]
         },
         {
-          "words": "At the end you will know which setup reads and writes fastest.",
+          "words": "At the end, you will know the fastest setup.",
           "mood": "happy",
           "events": [
             {
@@ -167,7 +167,7 @@
       },
       "data": {
         "arcade": true,
-        "unit_gb": 1,
+        "unit_gb": 4,
         "blocks": [
           {
             "id": "gpu1",
@@ -248,7 +248,7 @@
       },
       "animations": [
         {
-          "words": "My setup starts with card 1, an RTX 5060 Ti with 16 gigabytes, 1.1 of them already used.",
+          "words": "My setup starts with card 1, an RTX 5060 Ti with 16 gigabytes.",
           "mood": "calm",
           "events": [
             {
@@ -256,7 +256,13 @@
               "targets": [
                 "gpu1"
               ]
-            },
+            }
+          ]
+        },
+        {
+          "words": "Windows already uses 1.1 gigabytes of it.",
+          "mood": "calm",
+          "events": [
             {
               "action": "highlight",
               "targets": [
@@ -266,7 +272,7 @@
           ]
         },
         {
-          "words": "Card 2 is an RTX 3070 Ti with 8 gigabytes, 1.1 of them in use too.",
+          "words": "Card 2 is an RTX 3070 Ti with 8 gigabytes.",
           "mood": "calm",
           "events": [
             {
@@ -274,7 +280,13 @@
               "targets": [
                 "gpu2"
               ]
-            },
+            }
+          ]
+        },
+        {
+          "words": "Windows already uses 1.1 gigabytes of it too.",
+          "mood": "calm",
+          "events": [
             {
               "action": "highlight",
               "targets": [
@@ -302,7 +314,20 @@
           ]
         },
         {
-          "words": "In this test, UD-Q4_K_XL takes 11 gigabytes on card 1.",
+          "words": "In this test both cards share the model, with room for a 262,144-token prompt.",
+          "mood": "serious",
+          "events": [
+            {
+              "action": "highlight",
+              "targets": [
+                "gpu1",
+                "gpu2"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "UD-Q4_K_XL takes 11 gigabytes on card 1.",
           "mood": "serious",
           "events": [
             {
@@ -370,7 +395,7 @@
           ]
         },
         {
-          "words": "Here it has room for 262,144 tokens, on both cards.",
+          "words": "It takes 1.7 gigabytes on each card.",
           "mood": "calm",
           "events": [
             {
@@ -378,7 +403,7 @@
               "targets": [
                 "gpu2"
               ],
-              "text": "Room for 262,144\ntokens, on both cards"
+              "text": "Prompt memory:\n1.7 GB on each card"
             }
           ]
         },
