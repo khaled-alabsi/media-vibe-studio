@@ -68,7 +68,8 @@ def test_two_sentences_are_spoken_apart_and_joined_with_the_sentence_pause_defec
             longest = max(longest, run)
         gap_s = config.settings.narration.sentence_gap_s
         harness.check("the two sentences are joined with the sentence pause",
-                      abs(longest / rate - gap_s) < 0.02, f"{longest / rate:.3f} s against {gap_s} s")
+                      abs(longest / rate - (gap_s + tts_service.EDGE_PAD_S)) < 0.02,
+                      f"{longest / rate:.3f} s against {gap_s} s and the quiet room after the first sentence's fade")
         harness.check("the same animation again is the same file", tts_service.speak_animation(
             text="The page stays on the review step. It says nothing.", language="en") == path)
     finally:
@@ -100,9 +101,10 @@ def test_a_scenes_animation_with_three_sentences_is_heard_with_half_a_second_bet
                   tone_voice.text_list == ["The page stays on step one.", "It says nothing!", "Why is that?",
                                            "Next comes step two."], str(tone_voice.text_list))
     harness.check("the sentence pause is half a second and a bit", narration.sentence_gap_s == 0.55, str(narration.sentence_gap_s))
-    # three one-second sentences with two pauses between them, then the hold
+    # three one-second sentences, each faded out and followed by its quiet room, with two pauses between them, then the hold
     harness.check("the first animation lasts its three sentences, two sentence pauses and its hold",
-                  abs(first["seconds"] - (3 + 2 * narration.sentence_gap_s + 1.0)) < 0.02, str(first["seconds"]))
+                  abs(first["seconds"] - (3 + 3 * tts_service.EDGE_PAD_S + 2 * narration.sentence_gap_s + 1.0)) < 0.02,
+                  str(first["seconds"]))
     # a question closes the first animation's text, so the longer question pause comes before the second
     harness.check("the second animation starts after the first one's end and the pause the last sentence earns",
                   abs(second["start"] - (first["end"] + narration.question_gap_s)) < 0.02, f"{first['end']} {second['start']}")
