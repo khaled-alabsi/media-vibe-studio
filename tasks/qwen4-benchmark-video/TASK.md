@@ -12,10 +12,17 @@ owner's PC at different context sizes and hardware setups. Reached when the owne
 3. Visuals (charts from the report, screenshots of the server's speed lines): pending
 4. Video made and sent: pending
 
+Style: `hardware-speed-research`, taste `neon-arcade`. The video's project is `project.json` beside this file, built
+with `mvs build --project tasks/qwen4-benchmark-video/project.json --output output/<name>.mp4`.
+
+## Title
+
+Qwen4-35B-A3B, run locally on my PC with an RTX 5060 Ti and an RTX 3070 Ti: how fast it reads and writes in its
+UD-Q2_K_XL, UD-IQ3_XXS, UD-Q3_K_XL, UD-IQ4_XS and UD-Q4_K_XL quantizations, with prompts up to one million tokens.
+
 ## Abstract
 
-Can one home PC run a 35-billion-parameter model with a context of half a million tokens or more, fast enough to use?
-We ran Qwen4-35B-A3B, released the day before, on the owner's Windows desktop: an Intel Core i7-12700KF, 48 GB of main
+Qwen4-35B-A3B, run locally on my PC, the day after its release. The PC has an Intel Core i7-12700KF, 48 GB of main
 memory, an RTX 5060 Ti with 16 GB and an RTX 3070 Ti with 8 GB. The model's 4-bit build is 36.2 GB, more than twice
 the larger card, so part of it has to live in main memory.
 
@@ -36,23 +43,27 @@ about 1.1 GB of the card and changed writing by -5.1% to +0.5%. Every measured s
 
 ## Agenda
 
-1. The question: how far can one home PC push a 35B model?
-2. The machine: two graphics cards, 48 GB of main memory
-3. The model, and why it does not fit on one card: 36.2 GB against 16 GB, the experts, the 11 GB "engram" table
-4. How we measured: the hidden fact in the essays, reading speed against writing speed, "usable" means over 10 tokens
-   a second
-5. The settings we turned: cards, expert layers in main memory, MTP, picture reader, the model's build
-6. The context steps: 131K, 262K, 524K, 1 million
-7. One card against two cards: faster reading, slower writing
-8. MTP: why guessing two tokens ahead wins
-9. The five builds side by side: fastest writing per context size
-10. Where the memory went: card, main memory, and the spill
-11. What failed: one million tokens, settings that would not load
-12. The best setting for each need, and what to try next
+In the style's order: the opening, my setup, one part per setting (a card, the speeds, why they moved), the takeaways,
+the findings.
+
+0. Opening: Qwen4-35B-A3B as the big title, and a badge for each setting tested
+1. My setup: both graphics cards and the main memory, with the model, the prompt memory and the working memory at
+   their measured sizes; the two speeds
+2. Level 1, the quantization: UD-Q2_K_XL, UD-IQ3_XXS, UD-Q3_K_XL, UD-IQ4_XS and UD-Q4_K_XL, fastest writing at each
+   prompt size, and why
+3. Level 2, main memory: how many layers' experts wait in main memory, and why fewer read slower
+4. Level 3, one card or two: two cards read long prompts faster but write slower, and why
+5. Level 4, the prompt size: 131K, 262K, 524K and one million tokens, and where it stops being usable
+6. Level 5, MTP: guessing one, two or three tokens ahead, and why two wins most often
+7. Level 6, the picture reader: on and off
+8. Takeaways: each setting ranked by how much it changed the writing speed, then the rules of thumb
+9. Findings: the best setup for each need, and goodbye
 
 ## Anti-patterns
 
-None yet.
+- The first agenda and abstract were sent before the style was read: the abstract opened with a question, said "a home
+  PC" and put the parts in another order. Read the style and `agent-context/instructions/outline.md` before any words
+  of the video go to the owner.
 
 ## Trace
 
@@ -61,4 +72,5 @@ None yet.
 ## Todo
 
 1. [done 11:43] "create the experiment agenda and abstract and send it to telegram"
-2. [pending] Script, visuals and video, after the owner's remarks
+2. [doing] "Fix your content and start creating the video, send me the introduction and the scene after that; I already have a style for it" (voice message): agenda fixed, opening and My setup being built
+3. [pending] The remaining parts, after the owner's word on the first two scenes

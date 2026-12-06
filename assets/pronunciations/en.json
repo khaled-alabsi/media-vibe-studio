@@ -51,6 +51,11 @@
     "5060": "fifty sixty",
     "qwen3.8": "Kwen three point eight",
     "iq3_s": "I Q three S",
-    "ud-iq4_xs": "U D, I Q four X S"
+    "ud-iq4_xs": "U D, I Q four X S",
+    "qwen4-35b-a3b": "Kwen four, thirty-five B, A three B",
+    "ud-q2_k_xl": "U D, Q two K X L",
+    "ud-q4_k_xl": "U D, Q four K X L",
+    "q4": "Q four",
+    "mtp": "M T P"
   }
 }
