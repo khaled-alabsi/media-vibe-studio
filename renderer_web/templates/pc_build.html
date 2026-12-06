@@ -68,7 +68,8 @@
   const CARD_LANE = 194;                  // from a card's top: the free lane under the fans and above the key
   const LEGEND_GAP = 30;                  // between two items of a block's key
   const LEGEND_FONT_PX = 30;              // the key's size in .legend
-  const SEGMENT_TEXT_MIN_WIDTH = 120;     // a segment narrower than this keeps its size in the legend only
+  const SEGMENT_TEXT_MIN_WIDTH = 120;     // a segment narrower than this keeps its name and size in the key
+  const SEGMENT_TEXT_PAD = 24;            // room kept round the words inside a segment
   // null: the theme's accent; what was already in use before the model is grey stripes
   const KIND_COLOURS = {model: null, context: "#d97706", other: "#7c3aed", used: "url(#used-hatch)"};
   const USED_COLOUR = "#9aa3a0";
@@ -152,9 +153,11 @@
 
     // 2. The blocks: each card and the main memory, from top to bottom.
     const blocks = data.blocks;
+    // main memory as one bar (`sticks: 1`) is as thick as a card's bar; drawn as several sticks, each is thinner
+    const rowHeightOf = (block) => (stickSizesOf(block).length === 1 ? GAUGE_HEIGHT : STICK_HEIGHT);
     const stickSizesOf = (block) => block.stick_gb || Array(block.sticks || 4).fill(block.gb / (block.sticks || 4));
     const heights = blocks.map((block) => (block.kind === "card" ? CARD_HEIGHT
-                                           : 70 + stickSizesOf(block).length * (STICK_HEIGHT + STICK_GAP) + 60));
+                                           : 70 + stickSizesOf(block).length * (rowHeightOf(block) + STICK_GAP) + 60));
     const totalHeight = heights.reduce((sum, height) => sum + height, 0) + BLOCK_GAP * (blocks.length - 1);
     const fit = Math.min(1, (BOARD.bottom - BOARD.top - 40) / totalHeight);
     let cursor = BOARD.top + 20 + Math.max(0, (BOARD.bottom - BOARD.top - 40 - totalHeight * fit) / 2);
@@ -211,11 +214,11 @@
                                               : (gauge.right - gauge.left) / Math.max(...stickSizes);
         let held = 0;
         for (const [stick, stickGb] of stickSizes.entries()) {
-          const rowTop = 70 + stick * (STICK_HEIGHT + STICK_GAP);
+          const rowTop = 70 + stick * (rowHeightOf(block) + STICK_GAP);
           const rowRight = Math.min(gauge.right, gauge.left + pixelsPerGb * stickGb);
-          make("rect", {x: gauge.left - 10, y: rowTop - 5, width: rowRight - gauge.left + 20, height: STICK_HEIGHT + 10,
+          make("rect", {x: gauge.left - 10, y: rowTop - 5, width: rowRight - gauge.left + 20, height: rowHeightOf(block) + 10,
                         rx: 6, fill: "#2f6f5e", opacity: 0.18}, local);
-          gauge.rows.push({top: rowTop, height: STICK_HEIGHT, from: held, to: held + stickGb, right: rowRight});
+          gauge.rows.push({top: rowTop, height: rowHeightOf(block), from: held, to: held + stickGb, right: rowRight});
           held += stickGb;
         }
       }
@@ -239,7 +242,7 @@
     // 3. The segments: what each block holds, in the parts' order in the data, each spread over the block's rows (a
     // part larger than one stick runs on into the next).
     const segmentsOf = {};     // part id -> [{holder, rects, inside, item}]
-    const addSegment = (key, holder, from, gb, colour, label, sizeLabel) => {
+    const addSegment = (key, holder, from, gb, colour, label) => {
       const {gauge, segmentLayer} = holder;
       const to = from + gb;
       const rects = [];
@@ -256,27 +259,32 @@
                           segmentLayer);
         rects.push({rect, x, width});
       }
-      // the size inside the segment when it is wide enough and on one row, in the legend otherwise: 19.1 GB written
-      // inside one 16 GB stick read as if it fitted there
+      // each part's name and size are written once: inside its segment when they fit there and the segment is on one
+      // row (19.1 GB written inside one 16 GB stick read as if it fitted there), in the block's key otherwise
       const widest = rects.reduce((best, one) => (one.width > (best ? best.width : 0) ? one : best), null);
-      let inside = null;
-      if (rects.length === 1 && widest.width * holder.fit >= SEGMENT_TEXT_MIN_WIDTH && sizeLabel) {
-        inside = word("seg-size", sizeLabel, 0, 0, `segment:${key}:${holder.block.id}`);
-        if (colour === KIND_COLOURS.used) {
-          inside.style.color = "#1f2937";        // white on the grey stripes could not be read
+      const words = `${label} ${sizeText(gb)}`;
+      if (rects.length === 1 && widest.width * holder.fit >= SEGMENT_TEXT_MIN_WIDTH) {
+        const inside = word("seg-size", words, 0, 0, `segment:${key}:${holder.block.id}`);
+        if (inside.offsetWidth + SEGMENT_TEXT_PAD <= widest.width * holder.fit) {
+          if (colour === KIND_COLOURS.used) {
+            inside.style.color = "#1f2937";        // white on the grey stripes could not be read
+          }
+          const rowHeight = rowHeightOf(holder.block);
+          const segmentTop = Number(widest.rect.getAttribute("y")) - 4;
+          inside.style.left = `${holder.scaleX(widest.x + widest.width / 2) - inside.offsetWidth / 2}px`;
+          inside.style.top = `${holder.top + (segmentTop + (rowHeight - inside.offsetHeight) / 2) * holder.fit}px`;
+          gsap.set(inside, {opacity: 0});
+          (segmentsOf[key] = segmentsOf[key] || []).push({holder, rects, inside, item: null});
+          return to;
         }
-        const rowHeight = holder.block.kind === "card" ? GAUGE_HEIGHT : STICK_HEIGHT;
-        const segmentTop = Number(widest.rect.getAttribute("y")) - 4;
-        inside.style.left = `${holder.scaleX(widest.x + widest.width / 2) - inside.offsetWidth / 2}px`;
-        inside.style.top = `${holder.top + (segmentTop + (rowHeight - inside.offsetHeight) / 2) * holder.fit}px`;
-        gsap.set(inside, {opacity: 0});
+        inside.remove();
       }
       const item = document.createElement("div");
       item.className = "word legend";
       const swatch = document.createElement("i");
       swatch.style.background = colour === "url(#used-hatch)" ? USED_COLOUR : colour;
       item.appendChild(swatch);
-      item.appendChild(document.createTextNode(`${label} ${sizeText(gb)}`));
+      item.appendChild(document.createTextNode(words));
       pc.appendChild(item);
       kit.registerText(`legend:${key}:${holder.block.id}`, item);
       gsap.set(item, {opacity: 0});
@@ -284,7 +292,7 @@
       item.style.left = `${legendLeft}px`;
       item.style.top = `${holder.legendTop}px`;
       holder.legendItems.push(item);
-      (segmentsOf[key] = segmentsOf[key] || []).push({holder, rects, inside, item});
+      (segmentsOf[key] = segmentsOf[key] || []).push({holder, rects, inside: null, item});
       return to;
     };
     const partById = {};
@@ -296,7 +304,7 @@
           throw new Error(`pc_build: part ${part.id} names block ${place.block}, which the data does not hold`);
         }
         const start = holder.fill;
-        holder.fill = addSegment(part.id, holder, start, place.gb, colourOf(part), part.title, sizeText(place.gb));
+        holder.fill = addSegment(part.id, holder, start, place.gb, colourOf(part), part.title);
       }
     }
 
@@ -391,7 +399,9 @@
             if (segment.inside) {
               masterTimeline.to(segment.inside, {opacity: 1, duration: 0.3}, at + seconds * 0.85);
             }
-            masterTimeline.to(segment.item, {opacity: 1, duration: 0.3}, at + seconds * 0.85);
+            if (segment.item) {
+              masterTimeline.to(segment.item, {opacity: 1, duration: 0.3}, at + seconds * 0.85);
+            }
           }
         });
       } else if (event.action === "highlight") {

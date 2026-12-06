@@ -4,6 +4,10 @@ Fits: a video that shows how one local model was set up on one machine: each set
 server was tried, and the viewer leaves with the setup to copy and what each setting gives. Not for an experiment that
 explains why numbers move (`experiment`), not for ranking several models (`benchmarking`).
 
+What we are doing here, we are exploring. That is the main key: exploring the best configuration, the best trade-off
+(one card and main memory, two cards and main memory, and the other settings), over the grid of setups the research
+explored.
+
 Every video of this concept:
 
 - Gets to the point at once. The first line is the model's full name and the one quantization, the second line is

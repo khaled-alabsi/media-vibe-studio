@@ -38,16 +38,19 @@ is not usable: both cards with a 4-bit prompt memory wrote 5.60 tokens a second.
 
 ## Agenda
 
-0. Opening: "Qwen4-35B-A3B, UD-Q4_K_XL", then "In this video we will ..." with the cards and the settings changed
-1. My setup: both graphics cards and the main memory, with the model, the prompt memory and the working memory at
-   their measured sizes
-2. Level 1, main memory: how many layers' experts wait in main memory, and the speeds that follow
-3. Level 2, one card or two: two cards read long prompts faster but write slower, and why
-4. Level 3, the prompt size: 131K, 262K, 524K and one million tokens, and where it stops being usable
-5. Level 4, MTP: guessing one, two or three tokens ahead, and the gain at each prompt size
-6. Level 5, the picture reader: on and off
-7. Takeaways: each setting ranked by how much it changed the writing speed
-8. Findings: the best setup for each need, and goodbye
+The owner: "what we are doing here, we are exploring ... the best configuration, the best trade-off ... define which
+grid of solutions we explored". The grid (REPORT §4.7.5, §4.1, §4.6): context size 131K, 262K, 524K (1M tried) x
+cards (RTX 5060 Ti alone, both, RTX 3070 Ti alone) x experts in main memory (18 to 40 layers, or the server's fit) x MTP
+(off, 1, 2, 3); picture reader on or off at 131K on one card. Sent to the owner before 18:55.
+
+0. Opening on the open PC: "Qwen4-35B-A3B, UD-Q4_K_XL", then "In this video we will explore the best configuration
+   ..." naming the five settings; the model's measured place in the cards and main memory (S14)
+1. Context size: 131K, 262K, 524K, 1M; what each needs and where it stops (1M: no setup usable)
+2. One card or two: both cards read fastest (746.8, 530.1, 354.0), one card writes faster; both cards load only with fit
+3. Experts in main memory: the layer count that fits each context, and what one more or fewer does
+4. MTP: off, 1, 2, 3 at each context size; MTP 2 or 3 writes fastest
+5. The picture reader: on and off at 131K
+6. The best configuration per context size, and goodbye
 
 ## Anti-patterns
 

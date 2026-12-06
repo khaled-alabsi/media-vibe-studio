@@ -14,6 +14,10 @@ against it before it is sent.
 - The viewer knows what a quantization, a token, tokens a second, a graphics card, layers and experts are: none is
   explained, not even the parts of a model's name (A3B, 35B).
 - One goal: the one model in its one quantization on the owner's machine. No scene of another quantization or model.
+- There is nothing called prompt memory. It's context size. Use the correct wording.
+- No "already in use" memory: what Windows or other programs hold on a card is not shown or said.
+- Little text: no pop-up tags naming the settings; a part is lit when the voice names it, and a size is written once.
+- Main memory is one bar, never a row per stick.
 - Every number comes from the request's research write-up, with its unit; a number the write-up does not give is never
   said.
 - The narrator speaks as the one who set it up ("I moved the experts to main memory"); no face on the screen.

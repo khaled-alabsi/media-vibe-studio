@@ -49,12 +49,7 @@
             "title": "Main memory",
             "kind": "ram",
             "gb": 48,
-            "stick_gb": [
-              16,
-              8,
-              16,
-              8
-            ]
+            "sticks": 1
           }
         ],
         "parts": [
@@ -93,7 +88,7 @@
           },
           {
             "id": "prompt",
-            "title": "Prompt memory",
+            "title": "Context",
             "kind": "context",
             "place": [
               {
@@ -120,21 +115,6 @@
                 "gb": 1.0
               }
             ]
-          },
-          {
-            "id": "used",
-            "title": "Already in use",
-            "kind": "used",
-            "place": [
-              {
-                "block": "gpu1",
-                "gb": 1.1
-              },
-              {
-                "block": "gpu2",
-                "gb": 1.1
-              }
-            ]
           }
         ]
       },
@@ -152,55 +132,44 @@
           ]
         },
         {
-          "words": "In this video we will change, one at a time, the experts in main memory, one card or two, the prompt size, MTP and the picture reader.",
+          "words": "In this video we will explore the best configuration for it, trading off the context size, one card or two, the experts in main memory, MTP and the picture reader.",
           "mood": "curious",
           "events": [
             {
-              "action": "mark",
+              "action": "highlight",
+              "targets": [
+                "gpu1",
+                "gpu2"
+              ],
+              "at": 0.55
+            },
+            {
+              "action": "highlight",
+              "targets": [
+                "gpu1",
+                "gpu2"
+              ],
+              "at": 0.62
+            },
+            {
+              "action": "highlight",
               "targets": [
                 "ram"
               ],
-              "text": "Experts in main memory",
-              "at": 0.46
-            },
-            {
-              "action": "mark",
-              "targets": [
-                "gpu2"
-              ],
-              "text": "One card or two",
-              "at": 0.57
-            },
-            {
-              "action": "mark",
-              "targets": [
-                "gpu1"
-              ],
-              "text": "Prompt size",
               "at": 0.72
             },
             {
-              "action": "mark",
-              "targets": [
-                "gpu2"
-              ],
-              "text": "Prompt size",
-              "at": 0.73
-            },
-            {
-              "action": "mark",
+              "action": "highlight",
               "targets": [
                 "cartridge"
               ],
-              "text": "MTP",
               "at": 0.82
             },
             {
-              "action": "mark",
+              "action": "highlight",
               "targets": [
                 "gpu1"
               ],
-              "text": "Picture reader",
               "at": 0.92
             }
           ]
@@ -326,7 +295,7 @@
           ]
         },
         {
-          "words": "The prompt memory takes 1.7 gigabytes on each card.",
+          "words": "A context of 262,144 tokens takes 1.7 gigabytes on each card.",
           "mood": "calm",
           "events": [
             {
@@ -340,29 +309,8 @@
               "action": "fill",
               "targets": [
                 "prompt"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "That leaves room for a prompt of 262,144 tokens.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "mark",
-              "targets": [
-                "gpu1"
               ],
-              "text": "262,144 tokens",
-              "at": 0.3
-            },
-            {
-              "action": "mark",
-              "targets": [
-                "gpu2"
-              ],
-              "text": "262,144 tokens",
-              "at": 0.32
+              "at": 0.6
             }
           ]
         },
@@ -374,18 +322,6 @@
               "action": "fill",
               "targets": [
                 "work"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "About 1.1 gigabytes of each card were already in use.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "fill",
-              "targets": [
-                "used"
               ]
             }
           ]
