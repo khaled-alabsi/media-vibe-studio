@@ -72,5 +72,5 @@ the findings.
 ## Todo
 
 1. [done 11:43] "create the experiment agenda and abstract and send it to telegram"
-2. [doing] "Fix your content and start creating the video, send me the introduction and the scene after that; I already have a style for it" (voice message): agenda fixed, opening and My setup being built
+2. [done] "Fix your content and start creating the video, send me the introduction and the scene after that; I already have a style for it" (voice message): agenda fixed; draft `output/qwen4-speed-lab-draft2.mp4` (131.9 s, Kokoro Isabella at 0.902) sent; waiting for the owner's changes
 3. [pending] The remaining parts, after the owner's word on the first two scenes
