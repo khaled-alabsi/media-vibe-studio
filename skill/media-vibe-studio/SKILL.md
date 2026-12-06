@@ -34,6 +34,10 @@ the parent applies; where this file would contradict it, this file is wrong.
   register and a rule where it is read, in the turn it is given: the title names the model, the machine as "my PC" and each thing tested, never a question; the parts follow the
   style's order. **Why:** an agenda and abstract for a speed-test video were sent with a question as the opening and
   "a home PC" before the style was read, and the owner: "did you read the rule?"
+- **A `mvs build` asks no reviewer, so you run constitution rule 9 yourself.** Before any version of a built project
+  goes to the owner, a fresh critic subagent judges it (frames every 4 seconds, the script's words, the constitution,
+  the concept, the style, the taste and the style's feedback register), you fix every fault it names, and this runs
+  three rounds. **Why:** two drafts built with `mvs build` went to the owner with no critic, and both came back "Bad".
 - **A draft never speaks the expensive final voice.** Every draft, a `mvs build` of a project included, speaks
   Kokoro at the final voice's measured pace (`docs/voice-models.md`, "A draft speaks Kokoro at the final voice's
   pace": the owner's copied voice is drafted in `bf_isabella` at 1 / 1.109). The copied or cloned voice is made only for
