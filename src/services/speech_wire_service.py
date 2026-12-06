@@ -3,13 +3,17 @@ speaks it, so both sides keep the same fields.
 
 The fields are OpenAI's (`model` is the engine, `voice`, `input`, `speed`, `response_format`) and three of ours that a
 provider that does not know them ignores: `language`, `instructions` (the animation's mood), `personality` (the voice
-personality whose settings speak that mood) and, for Chatterbox, `exaggeration` and `cfg_weight`.
+personality whose settings speak that mood) and, for Chatterbox, `exaggeration` and `cfg_weight`. ZONOS3-Mini's `controls`, `seed`, `controlSpans` and `steer` (`{hold, onsetSeconds,
+rampSeconds}`, how its numbers are released over the line) are optional too.
 """
 
 from __future__ import annotations
 
+from pydantic import ValidationError
+
 from models.speech_request import SpeechRequest
 from models.speech_request_errors import SpeechRequestRefusedError
+from models.zonos3_steer_settings import Zonos3SteerSettings
 
 RESPONSE_FORMAT = "wav"                                       # the one format every engine's samples are sent as
 
@@ -67,6 +71,8 @@ def build_speech_request_body(request: SpeechRequest,
         body["seed"] = request.seed
     if request.control_spans is not None:
         body["controlSpans"] = request.control_spans
+    if request.steer is not None:
+        body["steer"] = request.steer.model_dump(by_alias=True, exclude_none=True)
 
     return body
 
@@ -102,6 +108,17 @@ def _read_seed_field(body: dict) -> int | None:
     return None if seed is None else int(seed)
 
 
+def _read_steer_field(body: dict) -> Zonos3SteerSettings | None:
+    value = body.get("steer")
+    if value is None:
+        return None
+    try:
+        return Zonos3SteerSettings.model_validate(value)
+    except ValidationError as wrong:
+        raise SpeechRequestRefusedError(f"'steer' must be an object of {{hold (0 to 1), onsetSeconds, rampSeconds (0 to 600)}}, "
+                                        f"not {value!r}: {wrong.errors()[0]['msg']}") from wrong
+
+
 def read_speech_request_body(body: dict) -> SpeechRequest:
     """Give me the animation of speech a request body asks for; a missing or wrong field is refused by its name."""
 
@@ -121,4 +138,5 @@ def read_speech_request_body(body: dict) -> SpeechRequest:
                          personality=_read_optional_text_field(body=body, field="personality"),
                          controls=_read_controls_field(body=body, field="controls"),
                          seed=_read_seed_field(body=body),
-                         control_spans=_read_span_list_field(body=body))
+                         control_spans=_read_span_list_field(body=body),
+                         steer=_read_steer_field(body=body))

@@ -130,6 +130,18 @@ Eleven moods are offered: neutral, calm, happy, surprised, sad, angry, warm, exc
 | curious | Curious and interested, with a lifting, questioning tone. | `emotions.interested` 3 |
 | unsure | Hesitant, unsure and reluctant. | `emotions.confused` 2, `disfluency.disfluent` 4 |
 
+### Letting a strong ZONOS3-Mini mood relax over a line
+
+ZONOS3-Mini copies the style of the speech it has already spoken, so a strong mood pushed at full strength over a whole line can climb in pitch and loudness towards shouting. Zyphra's "steer then hold" sets the mood's numbers to full strength for the first `onsetSeconds` of speech, ramps them down over `rampSeconds` to `hold` times their strength, and keeps them there. Measured on the development PC, `emotions.happy` 2 with `hold` 0.35, `onsetSeconds` 0.5 and `rampSeconds` 0.7 kept the second half of a line within 0.3 to 0.7 dB of its first half; `emotions.happy` 5 with no steer rose up to 4.6 dB.
+
+By default nothing is sent and every line sounds as before. Three places can set it, and the nearest one wins:
+
+1. A line that carries its own (`steer` of the announcer's line numbers).
+2. A voice personality's file: `"zonos3Steer": {"hold": 0.35, "onsetSeconds": 0.5, "rampSeconds": 0.7}`.
+3. The program's default, `narration.zonos3.steer` in `playbook.local.json` (same three numbers; `null` sends nothing).
+
+`hold` is 0 to 1 (1 is no release), the two seconds are 0 to 600. A number left out is Zyphra's own default for it (onset 4 s, ramp 1 s, hold 0.35). A request to `/v1/audio/speech` can carry the same as `"steer": {"hold": 0.35, "onsetSeconds": 0.5, "rampSeconds": 0.7}`. The voice server turns it into Zyphra's request fields `steer_hold`, `steer_onset_seconds` and `steer_ramp_seconds`.
+
 ### Voices and sounds to copy
 
 `GET /v1/voices` lists the stock voices of both models (`kind` is `stock`) and every saved sound (`kind` is `saved`, with `engine_list` naming the models that can copy it). `POST /v1/voices` saves a sound: a form with a `name` field and a `file` part answers `{"id": "clone:<name>"}`, and a name that is used again replaces the sound.

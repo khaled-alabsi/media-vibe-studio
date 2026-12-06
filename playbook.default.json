@@ -54,7 +54,8 @@
       }
     },
     "zonos3": {
-      "_comment": "ZONOS3-Mini (engine zonos3) is given each mood as emotion numbers of Zyphra's steering controls. calm, happy, sad use Zyphra's own recommended doses; surprised, serious, curious, unsure were first guesses of the mood-speed voice test (internal POC tts-mood-speed-poc); angry (Zyphra's dose 2 to 3), warm and excited are written the same way. neutral has none.",
+      "_comment": "ZONOS3-Mini (engine zonos3) is given each mood as emotion numbers of Zyphra's steering controls. calm, happy, sad use Zyphra's own recommended doses; surprised, serious, curious, unsure were first guesses of the mood-speed voice test (internal POC tts-mood-speed-poc); angry (Zyphra's dose 2 to 3), warm and excited are written the same way. neutral has none. steer (null: none sent) is how the numbers are released over a line, {\"hold\": 0 to 1, \"onsetSeconds\": 0 to 600, \"rampSeconds\": 0 to 600}: full strength for onsetSeconds, a ramp down to hold times the numbers over rampSeconds, then that; a strong mood at full strength over a whole line climbs in pitch and loudness towards shouting. A voice personality's zonos3Steer replaces it.",
+      "steer": null,
       "moods": {
         "neutral": {},
         "calm": {"emotions.serene": 4},

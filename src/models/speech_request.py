@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from models.zonos3_steer_settings import Zonos3SteerSettings
+
 
 @dataclass(frozen=True)
 class SpeechRequest:
@@ -19,3 +21,4 @@ class SpeechRequest:
     controls: dict[str, float] | None = None                  # ZONOS3-Mini's numbers for this line, in place of its mood's; None: the mood's
     seed: int | None = None                                   # ZONOS3-Mini's seed for this line; None: the program's own
     control_spans: list[dict] | None = None                   # ZONOS3-Mini's numbers on some words: [{start, end, controls}] by character place
+    steer: Zonos3SteerSettings | None = None                  # ZONOS3-Mini's release of its numbers over the line; None: none sent
