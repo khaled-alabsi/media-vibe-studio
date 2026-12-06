@@ -68,3 +68,14 @@ These hold for every role, step and style, and nothing else you read overrides t
     flow that is built step by step, the camera zooms in on the part the words name, moves with the words to the next
     part, and zooms out when the words need the bigger picture. The last seconds of every such scene zoom out to the
     whole picture and hold it still for about 2 seconds, so the viewer takes in all of it.
+
+18. **Anti-patterns: never in any video.**
+    - One picture held unchanged for more than about 10 seconds while the voice goes on: each sentence brings
+      something new on screen, or the scene ends and the next begins.
+    - A badge, label or setting the voice names that flashes and is gone before the scene ends: it stays on screen,
+      laid out beside the others, so the scene fills up as the voice names them.
+    - A medal, icon or picture drawn empty (a plain white circle, a blank box): it shows its thing, or it is left out.
+    - A drawing that takes a small part of the frame, with tiny words and an empty side (rule 4).
+    - A model named without every part of its name: the title and the first sentence give the full name
+      (`Qwen4-35B-A3B`, never `Qwen4 35B`), say what each part means (A3B: 3 billion of its parameters are active for
+      each token), and name the quantization or quantizations tested.

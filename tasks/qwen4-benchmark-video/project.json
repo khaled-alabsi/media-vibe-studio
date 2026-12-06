@@ -34,75 +34,39 @@
             "id": "title",
             "effect": "level_up",
             "ramp": "neon",
-            "text": "QWEN4 35B",
+            "text": "QWEN4",
             "x": 0.5,
-            "y": 0.38
+            "y": 0.13
+          },
+          {
+            "id": "name",
+            "effect": "achievement",
+            "ramp": "gold",
+            "text": "35B-A3B",
+            "detail": "3B ACTIVE",
+            "x": 0.5,
+            "y": 0.46
           },
           {
             "id": "quant",
             "effect": "achievement",
             "ramp": "cyber",
-            "text": "QUANTIZATION",
-            "detail": "Q2 TO Q4",
-            "hold": false,
+            "text": "UD-Q2 TO Q4",
+            "detail": "QUANTIZATION",
             "x": 0.5,
-            "y": 0.8
+            "y": 0.9
           },
           {
-            "id": "memory",
-            "effect": "achievement",
-            "ramp": "cyber",
-            "text": "MAIN MEMORY",
-            "detail": "LAYERS 0-40",
-            "hold": false,
+            "id": "party",
+            "effect": "confetti",
             "x": 0.5,
-            "y": 0.8
-          },
-          {
-            "id": "cards",
-            "effect": "achievement",
-            "ramp": "cyber",
-            "text": "SECOND CARD",
-            "detail": "RTX 3070 TI",
-            "hold": false,
-            "x": 0.5,
-            "y": 0.8
-          },
-          {
-            "id": "prompt",
-            "effect": "achievement",
-            "ramp": "cyber",
-            "text": "PROMPT SIZE",
-            "detail": "UP TO 1M",
-            "hold": false,
-            "x": 0.5,
-            "y": 0.8
-          },
-          {
-            "id": "mtp",
-            "effect": "achievement",
-            "ramp": "cyber",
-            "text": "MTP",
-            "detail": "GUESS AHEAD",
-            "hold": false,
-            "x": 0.5,
-            "y": 0.8
-          },
-          {
-            "id": "pictures",
-            "effect": "achievement",
-            "ramp": "cyber",
-            "text": "PICTURES",
-            "detail": "ON AND OFF",
-            "hold": false,
-            "x": 0.5,
-            "y": 0.8
+            "y": 0.5
           }
         ],
         "ramp": "neon",
         "backdrop": "night",
         "crt": true,
-        "scale": 1.8
+        "scale": 1.5
       },
       "animations": [
         {
@@ -120,23 +84,20 @@
           ]
         },
         {
-          "words": "My PC has two graphics cards, an RTX 5060 Ti and an RTX 3070 Ti.",
+          "words": "A3B means only 3 billion of its parameters work on each token.",
           "mood": "calm",
-          "events": []
+          "events": [
+            {
+              "action": "play",
+              "targets": [
+                "name"
+              ]
+            }
+          ]
         },
         {
-          "words": "I timed how fast the model reads a prompt, and how fast it writes back.",
+          "words": "I tested its quantizations, smaller copies stored with fewer bits, from UD-Q2_K_XL to UD-Q4_K_XL.",
           "mood": "calm",
-          "events": []
-        },
-        {
-          "words": "I changed one thing at a time, and these numbers are for this model only.",
-          "mood": "calm",
-          "events": []
-        },
-        {
-          "words": "First, the quantization, a smaller copy of the model stored with fewer bits.",
-          "mood": "curious",
           "events": [
             {
               "action": "play",
@@ -147,74 +108,21 @@
           ]
         },
         {
-          "words": "They go from UD-Q2_K_XL, the smallest, up to UD-Q4_K_XL, the largest.",
-          "mood": "calm",
+          "words": "I changed one setting at a time, and timed how fast it reads and writes.",
+          "mood": "curious",
           "events": []
-        },
-        {
-          "words": "Next, how many of the model's layers wait in main memory instead of on a card.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "play",
-              "targets": [
-                "memory"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "Then a second graphics card, the RTX 3070 Ti, beside the first one.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "play",
-              "targets": [
-                "cards"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "Then the length of the prompt, up to one million tokens.",
-          "mood": "curious",
-          "events": [
-            {
-              "action": "play",
-              "targets": [
-                "prompt"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "Then MTP, where the model guesses its next words before it writes them.",
-          "mood": "curious",
-          "events": [
-            {
-              "action": "play",
-              "targets": [
-                "mtp"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "And last, the picture reader, switched on and then off.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "play",
-              "targets": [
-                "pictures"
-              ]
-            }
-          ]
         },
         {
           "words": "At the end, you will know which setup to pick for your own prompts.",
           "mood": "happy",
-          "events": []
+          "events": [
+            {
+              "action": "play",
+              "targets": [
+                "party"
+              ]
+            }
+          ]
         }
       ],
       "avatar": {
@@ -372,7 +280,7 @@
               "targets": [
                 "ram"
               ],
-              "text": "19.1 GB of the model\nwaits in main memory"
+              "text": "19.1 GB\nin main memory"
             }
           ]
         },
@@ -395,9 +303,9 @@
             {
               "action": "callout",
               "targets": [
-                "gpu1"
+                "gpu2"
               ],
-              "text": "Prompt memory: 1.7 GB\non each card"
+              "text": "1.7 GB\non each card"
             }
           ]
         },
@@ -418,28 +326,52 @@
           "mood": "calm",
           "events": [
             {
-              "action": "highlight",
+              "action": "callout",
               "targets": [
-                "gpu1",
-                "gpu2"
-              ]
+                "gpu1"
+              ],
+              "text": "Two speeds,\nin tokens a second"
             }
           ]
         },
         {
           "words": "A token is about three quarters of a word.",
           "mood": "calm",
-          "events": []
+          "events": [
+            {
+              "action": "callout",
+              "targets": [
+                "gpu1"
+              ],
+              "text": "1 token: about\nthree quarters of a word"
+            }
+          ]
         },
         {
           "words": "Reading speed is how fast the model takes in the prompt.",
           "mood": "calm",
-          "events": []
+          "events": [
+            {
+              "action": "callout",
+              "targets": [
+                "gpu1"
+              ],
+              "text": "Reading speed:\nhow fast it takes in the prompt"
+            }
+          ]
         },
         {
           "words": "Writing speed is how fast it writes its answer back.",
           "mood": "calm",
-          "events": []
+          "events": [
+            {
+              "action": "callout",
+              "targets": [
+                "gpu1"
+              ],
+              "text": "Writing speed:\nhow fast it writes back"
+            }
+          ]
         }
       ],
       "avatar": {

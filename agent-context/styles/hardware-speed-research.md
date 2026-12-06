@@ -47,10 +47,12 @@ Follow the part written for you. Read the other parts to know what the rest of t
   0. The opening: the model's name as a big title that fills the frame, then what was tested on it (the `pixel_fx`
      tool: a `glitch_wipe`, a `level_up` title in the taste's neon, an `achievement` badge naming the settings tested).
      Never a small line of text on an empty dark frame. The opening scene's own title is left empty, so no small
-     title line sits above the big one, and its fireworks keep moving until the scene ends. Each setting the
-     narration names ("the main memory", "the quantization", "a second graphics card", "the length of the prompt")
-     gets its own badge on screen, played in the animation whose words name it: one animation per setting, never one
-     badge for a list of four. The first words name the one model and its quantizations, never a
+     title line sits above the big one, and its fireworks keep moving until the scene ends. The opening lasts about
+     20 seconds, five sentences: the model's full name, what each part of the name means (A3B: 3 billion active
+     parameters per token), its quantizations, that one setting was changed at a time, and what the viewer will know.
+     Its badges are the full name and the quantizations, each staying on screen; each setting gets its badge in its
+     own level card (part 2), never a badge per setting in the opening. **Why:** an opening with a badge per setting
+     ran over a minute, and the owner: "Introduction too long". The first words name the one model and its quantizations, never a
      question at all. Bad: "Which setting makes a huge language model run fastest on a home PC?", and "How fast does
      Qwen3.8-Flash-Next run locally?". Good: "Qwen3.8-Flash-Next, run locally on my PC with an RTX 5060 Ti: how fast it reads and
      writes in its Q2_0, IQ3_S and UD-IQ4_XS quantizations." Name the card, each quantization and every other thing
