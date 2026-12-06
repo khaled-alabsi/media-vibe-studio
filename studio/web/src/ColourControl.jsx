@@ -60,7 +60,7 @@ export function ColourControl({label, ariaLabel, value, optionList, onChange, hi
             })}
             <ColorSwatch component="button" type="button" role="radio" aria-checked={isOwn} aria-label={OWN_COLOUR_LABEL} title={OWN_COLOUR_LABEL}
                          color={isOwn ? text : typed} radius="xl" classNames={SWATCH_PARTS} className="swatch swatch-own" data-chosen={isOwn}
-                         onClick={() => change(typed)}>
+                         onClick={() => change(OWN_COLOUR_PATTERN.test(typed) ? typed : START_OWN_COLOUR)}>
               <Icon name="plus" size={14} />
             </ColorSwatch>
           </div>
@@ -84,7 +84,7 @@ export function ColourControl({label, ariaLabel, value, optionList, onChange, hi
                     data={[...optionList, {value: OWN_COLOUR_CHOICE, label: OWN_COLOUR_LABEL}]}
                     onChange={(event) => {
                       const picked = event.currentTarget.value;
-                      change(picked === OWN_COLOUR_CHOICE ? typed : picked);
+                      change(picked === OWN_COLOUR_CHOICE ? (OWN_COLOUR_PATTERN.test(typed) ? typed : START_OWN_COLOUR) : picked);
                     }} />
       {hint}
       {isOwn && (
