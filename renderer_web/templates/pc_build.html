@@ -161,7 +161,11 @@
     const totalHeight = heights.reduce((sum, height) => sum + height, 0) + BLOCK_GAP * (blocks.length - 1);
     const fit = Math.min(1, (BOARD.bottom - BOARD.top - 40) / totalHeight);
     let cursor = BOARD.top + 20 + Math.max(0, (BOARD.bottom - BOARD.top - 40 - totalHeight * fit) / 2);
+    // the cards share one scale, so an 8 GB card's bar is half a 16 GB card's; main memory fills its own bar, every
+    // bar carrying its gigabytes in words: on one scale with 48 GB of main memory the cards' bars shrank to a third of
+    // each card and left the cards looking empty
     const largestCardGb = Math.max(1, ...blocks.filter((block) => block.kind === "card").map((block) => block.gb));
+    const cardPixelsPerGb = (BLOCK_RIGHT - GAUGE_RIGHT_PAD - BLOCK_LEFT - GAUGE_LEFT) / largestCardGb;
     const blockById = {};
     const fans = [];
     const blockGroups = [];
@@ -203,15 +207,10 @@
           make("circle", {cx: fanX, cy: fanY, r: 11, fill: accent}, local);
           fans.push({blades, x: fanX, y: fanY, blockIndex: index});
         }
-        // the cards' bars share one scale: an 8 GB card's bar is half a 16 GB card's
-        gauge.rows.push({top: 92, height: GAUGE_HEIGHT, from: 0, to: block.gb,
-                         right: gauge.left + (gauge.right - gauge.left) * block.gb / largestCardGb});
+        gauge.rows.push({top: 92, height: GAUGE_HEIGHT, from: 0, to: block.gb, right: gauge.left + cardPixelsPerGb * block.gb});
       } else {
-        // a stick is drawn at the cards' scale, a gigabyte as long as on a card, so 19.1 GB in main memory and 11 GB on
-        // a card compare at a glance; with no card, the largest stick fills the width
         const stickSizes = stickSizesOf(block);
-        const pixelsPerGb = largestCardGb > 1 ? (BLOCK_RIGHT - GAUGE_RIGHT_PAD - BLOCK_LEFT - GAUGE_LEFT) / largestCardGb
-                                              : (gauge.right - gauge.left) / Math.max(...stickSizes);
+        const pixelsPerGb = (gauge.right - gauge.left) / Math.max(...stickSizes);
         let held = 0;
         for (const [stick, stickGb] of stickSizes.entries()) {
           const rowTop = 70 + stick * (rowHeightOf(block) + STICK_GAP);
