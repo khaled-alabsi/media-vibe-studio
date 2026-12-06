@@ -11,6 +11,10 @@ Example: the owner's approved draft, its studio project and a picture of each ki
 `agent-context/styles/examples/hardware-speed-research/` (`README.md` lists them). Start a new video of this style from
 its `blueprint.json`.
 
+The owner's feedback on videos in this style, each item with its rule and check, is
+`agent-context/audits/hardware-speed-research-feedback.md`: read it whole with this file, and check every draft against
+it before it is sent.
+
 Follow the part written for you. Read the other parts to know what the rest of the team is doing.
 
 ## For every worker

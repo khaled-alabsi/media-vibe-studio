@@ -28,8 +28,10 @@ the parent applies; where this file would contradict it, this file is wrong.
   every file from your answer, and its checks read only what it wrote.
 - **Every word of a video you show the owner outside a run follows the style and the outline instructions too.** An
   agenda, an abstract, a title or a script draft sent in chat or on Telegram is written only after reading the style's
-  file, its concept and `agent-context/instructions/outline.md`, and each line is checked against them before it is
-  sent: the title names the model, the machine as "my PC" and each thing tested, never a question; the parts follow the
+  file, its concept, its taste, its feedback register (`agent-context/audits/<style>-feedback.md`),
+  `docs/voice-models.md` and `agent-context/instructions/outline.md`, all before the first action on the video, and each
+  line is checked against them before it is sent. Every correction the owner gives becomes an item of the style's
+  register and a rule where it is read, in the turn it is given: the title names the model, the machine as "my PC" and each thing tested, never a question; the parts follow the
   style's order. **Why:** an agenda and abstract for a speed-test video were sent with a question as the opening and
   "a home PC" before the style was read, and the owner: "did you read the rule?"
 - **A draft never speaks the expensive final voice.** Every draft, a `mvs build` of a project included, speaks
