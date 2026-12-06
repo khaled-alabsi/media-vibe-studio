@@ -19,12 +19,16 @@ Follow the part written for you. Read the other parts to know what the rest of t
 
 ## For every worker
 
-- The viewer runs models at home and knows what a graphics card is, but not what a quantisation or a context is: each
-  of these words is explained in everyday words the first time it is said ("a quantisation is a smaller copy of the
-  model, its numbers stored with fewer bits").
+- The viewer runs models at home and knows what a graphics card, a quantization, a token and tokens a second are:
+  none of these is explained. **Why:** a draft spent scenes explaining a quantization and the two speeds, and the owner:
+  "we are not explaining what token a second means, we are not explaining what the quantization means".
+- A video has one goal, the one the request names, and every scene serves it: a video of one quantization on several
+  hardware setups shows that quantization only, never the other quantizations a research write-up also holds.
+  **Why:** a draft added a scene of five quantizations from the write-up's other table, and the owner: "we are only
+  focusing on one quantization, with different hardware setups. Did you forget the task?"
 - The two speeds are always named the same way: reading speed (prompt processing: how many tokens a second the model
   reads of what it is given) and writing speed (token generation: how many tokens a second it writes back), both in
-  tokens a second. A token is explained once as about three quarters of a word.
+  tokens a second.
 - Every number comes from the research write-up the request gives, with its unit. A number the write-up does not give
   is never said. Others' published numbers are said as others' numbers, never as the owner's.
 - The narrator speaks in the first person as the one who ran the tests ("I ran the same prompt on one card, then on

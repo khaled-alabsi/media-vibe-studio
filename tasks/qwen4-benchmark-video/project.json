@@ -41,7 +41,7 @@
             "ramp": "neon",
             "text": "QWEN4",
             "x": 0.5,
-            "y": 0.26
+            "y": 0.12
           },
           {
             "id": "title2",
@@ -49,23 +49,32 @@
             "ramp": "neon",
             "text": "35B-A3B",
             "x": 0.5,
-            "y": 0.74
+            "y": 0.45
+          },
+          {
+            "id": "quant",
+            "effect": "achievement",
+            "ramp": "cyber",
+            "text": "UD-Q4_K_XL",
+            "detail": "ONE QUANT",
+            "x": 0.5,
+            "y": 0.9
           },
           {
             "id": "party",
             "effect": "confetti",
             "x": 0.5,
-            "y": 0.45
+            "y": 0.3
           }
         ],
         "ramp": "neon",
         "backdrop": "night",
         "crt": true,
-        "scale": 2.0
+        "scale": 1.5
       },
       "animations": [
         {
-          "words": "Hi! This is Qwen4-35B-A3B, on my PC.",
+          "words": "Hi! This is Qwen4-35B-A3B, run locally on my PC.",
           "mood": "warm",
           "events": [
             {
@@ -80,12 +89,24 @@
           ]
         },
         {
-          "words": "35B means 35 billion parameters in all.",
+          "words": "A3B means only 3 billion of its parameters are active for each token.",
           "mood": "calm",
           "events": []
         },
         {
-          "words": "A3B means only 3 billion of them are active for each token.",
+          "words": "I use one quantization, UD-Q4_K_XL, the whole time.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "play",
+              "targets": [
+                "quant"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "Then I change the hardware setup, one thing at a time.",
           "mood": "curious",
           "events": [
             {
@@ -95,125 +116,6 @@
               ]
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "scene-2",
-      "title": "",
-      "template": "pixel_fx",
-      "avatar": {
-        "shape": "none",
-        "corner": "top-right",
-        "size": "small"
-      },
-      "data": {
-        "effects": [
-          {
-            "id": "head",
-            "effect": "level_up",
-            "ramp": "neon",
-            "text": "QUANTIZATION",
-            "x": 0.5,
-            "y": 0.08
-          },
-          {
-            "id": "q2",
-            "effect": "achievement",
-            "ramp": "cyber",
-            "text": "UD-Q2_K_XL",
-            "x": 0.2,
-            "y": 0.4,
-            "detail": "SMALLEST"
-          },
-          {
-            "id": "iq3",
-            "effect": "achievement",
-            "ramp": "cyber",
-            "text": "UD-IQ3_XXS",
-            "x": 0.8,
-            "y": 0.4,
-            "detail": "SMALLEST"
-          },
-          {
-            "id": "q3",
-            "effect": "achievement",
-            "ramp": "cyber",
-            "text": "UD-Q3_K_XL",
-            "x": 0.2,
-            "y": 0.68,
-            "detail": "LARGER"
-          },
-          {
-            "id": "iq4",
-            "effect": "achievement",
-            "ramp": "cyber",
-            "text": "UD-IQ4_XS",
-            "x": 0.8,
-            "y": 0.68,
-            "detail": "LARGER"
-          },
-          {
-            "id": "q4",
-            "effect": "achievement",
-            "ramp": "cyber",
-            "text": "UD-Q4_K_XL",
-            "x": 0.5,
-            "y": 0.96,
-            "detail": "LARGEST"
-          }
-        ],
-        "ramp": "neon",
-        "backdrop": "night",
-        "crt": true,
-        "scale": 1.0
-      },
-      "animations": [
-        {
-          "words": "A quantization is a smaller copy of the model, with fewer bits per number.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "play",
-              "targets": [
-                "head"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "I tested UD-Q2_K_XL and UD-IQ3_XXS, the two smallest copies of the model.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "play",
-              "targets": [
-                "q2",
-                "iq3"
-              ],
-              "step": 0.8
-            }
-          ]
-        },
-        {
-          "words": "Then UD-Q3_K_XL and UD-IQ4_XS, and at last the largest copy of all, UD-Q4_K_XL.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "play",
-              "targets": [
-                "q3",
-                "iq4",
-                "q4"
-              ],
-              "step": 0.8
-            }
-          ]
-        },
-        {
-          "words": "I changed one setting at a time, to find the fastest setup.",
-          "mood": "happy",
-          "events": []
         }
       ]
     },
@@ -457,130 +359,6 @@
               "targets": [
                 "gpu1",
                 "gpu2"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "scene-4",
-      "title": "",
-      "template": "pixel_fx",
-      "avatar": {
-        "shape": "none",
-        "corner": "top-right",
-        "size": "small"
-      },
-      "data": {
-        "effects": [
-          {
-            "id": "two",
-            "effect": "level_up",
-            "ramp": "neon",
-            "text": "TWO SPEEDS",
-            "x": 0.5,
-            "y": 0.1
-          },
-          {
-            "id": "token",
-            "effect": "achievement",
-            "ramp": "cyber",
-            "text": "1 TOKEN",
-            "detail": "3/4 WORD",
-            "x": 0.2,
-            "y": 0.85
-          },
-          {
-            "id": "read",
-            "effect": "achievement",
-            "ramp": "cyber",
-            "text": "READING",
-            "detail": "TOKENS/S IN",
-            "x": 0.2,
-            "y": 0.45
-          },
-          {
-            "id": "write",
-            "effect": "achievement",
-            "ramp": "cyber",
-            "text": "WRITING",
-            "detail": "TOKENS/S OUT",
-            "x": 0.8,
-            "y": 0.45
-          },
-          {
-            "id": "answer",
-            "effect": "achievement",
-            "ramp": "cyber",
-            "text": "600 TOKENS",
-            "detail": "PER ANSWER",
-            "x": 0.8,
-            "y": 0.85
-          }
-        ],
-        "ramp": "neon",
-        "backdrop": "night",
-        "crt": true,
-        "scale": 1.0
-      },
-      "animations": [
-        {
-          "words": "I measure two speeds, counted in tokens.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "play",
-              "targets": [
-                "two"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "A token is about three quarters of a word.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "play",
-              "targets": [
-                "token"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "Reading speed is how many tokens a second it takes in.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "play",
-              "targets": [
-                "read"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "Writing speed is how many tokens a second it writes back.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "play",
-              "targets": [
-                "write"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "Each test asks the model to write an answer of 600 tokens.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "play",
-              "targets": [
-                "answer"
               ]
             }
           ]

@@ -79,3 +79,10 @@ These hold for every role, step and style, and nothing else you read overrides t
     - A model named without every part of its name: the title and the first sentence give the full name
       (`Qwen4-35B-A3B`, never `Qwen4 35B`), say what each part means (A3B: 3 billion of its parameters are active for
       each token), and name the quantization or quantizations tested.
+
+19. **Unneeded details: never explained or shown.** The viewer already knows these, so no sentence, label or scene
+    explains them:
+    - what tokens a second mean (a speed is said with its unit, never defined);
+    - what a quantization is (named, never defined);
+    - anything outside the video's one goal: a table or result of the source that the request does not ask for (a
+      video of one quantization never shows the other quantizations).
