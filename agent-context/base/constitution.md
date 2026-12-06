@@ -87,3 +87,10 @@ These hold for every role, step and style, and nothing else you read overrides t
     - what a quantization is (named, never defined);
     - anything outside the video's one goal: a table or result of the source that the request does not ask for (a
       video of one quantization never shows the other quantizations).
+
+20. **A scene's focus is never text.** Animated text on a plain or dull background is not a design: big words that type,
+    fly in or pop, a terminal of lines, a card of sentences. The focus of every scene is visual design: shapes,
+    drawings, motion, colour and space carry the scene, and words only support them as short labels. A scene whose
+    focus is text has failed, the opening included, and is never shown to the owner. **Why:** a new style's
+    opening was the model's name as big words on a plain light frame, and the owner: "animated text on a very boring
+    background is not design ... if your scene focus is text, that means you failed. This is forbidden."
