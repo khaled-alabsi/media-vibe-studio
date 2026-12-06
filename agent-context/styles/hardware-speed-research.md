@@ -104,9 +104,13 @@ Follow the part written for you. Read the other parts to know what the rest of t
 
 ## Voice
 
-- The narrator is the owner's own voice copied by Chatterbox (`voice: "chatterbox-copy"`), at 1.25 speed, with no
-  voice effect, each sentence spoken in its own mood; the owner chose this sound for the style. A taste changes it
-  only when the owner names another voice.
+- The narrator of the final version is the owner's own voice copied by Chatterbox (`voice: "chatterbox-copy"`), at
+  1.25 speed, with no voice effect, each sentence spoken in its own mood; the owner chose this sound for the style. A
+  taste changes it only when the owner names another voice.
+- Every draft speaks Kokoro Isabella (`bf_isabella`) at the copied voice's measured pace (1 / 1.109,
+  `docs/voice-models.md`), so its timing matches the final video; the copied voice is made only once the owner has
+  no more changes. **Why:** a draft was started in the copied voice, which took an hour for 13 lines on a 4 GB card,
+  and the owner: "there is a rule to draft with a cheap voice".
 
 ## Assembly
 

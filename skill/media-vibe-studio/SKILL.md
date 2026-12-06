@@ -32,6 +32,11 @@ the parent applies; where this file would contradict it, this file is wrong.
   sent: the title names the model, the machine as "my PC" and each thing tested, never a question; the parts follow the
   style's order. **Why:** an agenda and abstract for a speed-test video were sent with a question as the opening and
   "a home PC" before the style was read, and the owner: "did you read the rule?"
+- **A draft never speaks the expensive final voice.** Every draft, a `mvs build` of a project included, speaks
+  Kokoro at the final voice's measured pace (`docs/voice-models.md`, "A draft speaks Kokoro at the final voice's
+  pace": the owner's copied voice is drafted in `bf_isabella` at 1 / 1.109). The copied or cloned voice is made only for
+  the final version, after the owner's changes. **Why:** a draft was built in the copied voice, an hour for 13 lines,
+  and the owner: "there is a rule to draft with a cheap voice ... why are you not reading instructions?"
 - **One JSON object per answer**, matching the JSON Schema at the end of the request, with nothing before or after it.
 - **The reviewer, the fact critic, the picture critic, the final critic and the casting worker are each played by a
   fresh subagent when your harness has subagents.** A critic that did not write the work judges it with fresh eyes.
