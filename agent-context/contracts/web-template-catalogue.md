@@ -1143,13 +1143,14 @@ Ids:
 - part: parts[].id
 
 Actions:
-- `show` (targets: block ids and the model's id, none for all): the board appears, then the named parts come in one after another: the cartridge drops in with the model's name, a block slides in with its fans turning Event settings, optional: `seconds` (how long a part takes, 0.6 s without it), `step` (gap between the parts, 0.35 s without it).
+- `show` (targets: block ids and the model's id, none for all): the board appears, then the named parts' bodies come in one after another: the cartridge drops in and its name comes in with the voice; a block slides in with its fans turning, its name and size waiting for `label` Event settings, optional: `seconds` (how long a part takes, 0.6 s without it), `step` (gap between the parts, 0.35 s without it).
+- `label` (targets: a block id): the block's name, its size, or both come in Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
 - `fill` (targets: part ids): glowing blocks fly from the cartridge to every block the part sits on, and its share grows there with its size inside and in the block's key; with several parts they fill one after the other Event settings, optional: `seconds` (how long a part takes, 2.5 s without it).
-- `highlight` (targets: block ids or the model's id): rings the named parts with a glow; the ones ringed before go back Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+- `highlight` (targets: block ids or the model's id): rings the named parts and veils the rest in the board's colour, still readable; the ones ringed before go back; every veil lifts for the scene's last 3 seconds Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
 - `mark` (targets: a block id or the model's id): a tag with the given `text` pops up and stays to the scene's end: a block's tags line up in its top line, the model's stack under the cartridge Event settings, optional: `seconds` (how long it takes, 0.45 s without it).
 
 ```json
-{"template":"pc_build","header":"Pc build","web_data":{"model":{"title":"Qwen4-35B-A3B UD-Q4_K_XL","note":"36.2 GB","id":"qwen"},"blocks":[{"id":"gpu1","title":"RTX 5060 Ti","kind":"card","gb":16},{"id":"ram","title":"Main memory","kind":"ram","gb":48}],"parts":[{"id":"model","title":"Model","kind":"model","place":[{"block":"gpu1","gb":11.0},{"block":"ram","gb":19.1}]}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"fill","targets":["model"]}]},{"animation":3,"events":[{"action":"mark","targets":["ram"],"text":"Experts in main memory"}]}]}
+{"template":"pc_build","header":"Pc build","web_data":{"model":{"title":"Qwen4-35B-A3B UD-Q4_K_XL","note":"36.2 GB","id":"qwen"},"blocks":[{"id":"gpu1","title":"RTX 5060 Ti","kind":"card","gb":16},{"id":"ram","title":"Main memory","kind":"ram","gb":48}],"parts":[{"id":"model","title":"Model","kind":"model","place":[{"block":"gpu1","gb":11.0},{"block":"ram","gb":19.1}]}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"label","targets":["gpu1"]}]},{"animation":3,"events":[{"action":"fill","targets":["model"]}]},{"animation":4,"events":[{"action":"mark","targets":["ram"],"text":"Experts in main memory"}]}]}
 ```
 
 ## `physics`

@@ -172,7 +172,7 @@
   "actions": {
     "show": {
       "targets": "block ids and the model's id, none for all",
-      "does": "the board appears, then the named parts come in one after another: the cartridge drops in with the model's name, a block slides in with its fans turning",
+      "does": "the board appears, then the named parts' bodies come in one after another: the cartridge drops in and its name comes in with the voice; a block slides in with its fans turning, its name and size waiting for `label`",
       "event_fields": {
         "seconds": {
           "title": "How long a part takes",
@@ -187,6 +187,29 @@
           "minimum": 0,
           "maximum": 2,
           "default": 0.35
+        }
+      }
+    },
+    "label": {
+      "targets": "a block id",
+      "max_targets": 1,
+      "hint": "The block's name or size, at the word that says it",
+      "does": "the block's name, its size, or both come in",
+      "event_fields": {
+        "part": {
+          "title": "Which words",
+          "enum": [
+            "title",
+            "size"
+          ],
+          "hint": "title for the name, size for the gigabytes; both when left out"
+        },
+        "seconds": {
+          "title": "How long it takes",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 5,
+          "default": 0.4
         }
       }
     },
@@ -209,7 +232,7 @@
     },
     "highlight": {
       "targets": "block ids or the model's id",
-      "does": "rings the named parts with a glow; the ones ringed before go back",
+      "does": "rings the named parts and veils the rest in the board's colour, still readable; the ones ringed before go back; every veil lifts for the scene's last 3 seconds",
       "event_fields": {
         "seconds": {
           "title": "How long it takes",
@@ -291,13 +314,20 @@
       },
       {
         "animation": 2,
+        "action": "label",
+        "targets": [
+          "gpu1"
+        ]
+      },
+      {
+        "animation": 3,
         "action": "fill",
         "targets": [
           "model"
         ]
       },
       {
-        "animation": 3,
+        "animation": 4,
         "action": "mark",
         "targets": [
           "ram"

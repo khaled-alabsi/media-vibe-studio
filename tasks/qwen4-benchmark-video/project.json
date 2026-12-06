@@ -34,13 +34,13 @@
         "blocks": [
           {
             "id": "gpu1",
-            "title": "Card 1: RTX 5060 Ti",
+            "title": "RTX 5060 Ti",
             "kind": "card",
             "gb": 16
           },
           {
             "id": "gpu2",
-            "title": "Card 2: RTX 3070 Ti",
+            "title": "RTX 3070 Ti",
             "kind": "card",
             "gb": 8
           },
@@ -145,10 +145,8 @@
           "events": [
             {
               "action": "show",
-              "targets": [
-                "cartridge"
-              ],
-              "seconds": 0.6
+              "seconds": 0.6,
+              "step": 0.3
             }
           ]
         },
@@ -157,30 +155,12 @@
           "mood": "curious",
           "events": [
             {
-              "action": "show",
-              "targets": [
-                "ram"
-              ],
-              "at": 0.28,
-              "seconds": 0.5
-            },
-            {
               "action": "mark",
               "targets": [
                 "ram"
               ],
               "text": "Experts in main memory",
-              "at": 0.34
-            },
-            {
-              "action": "show",
-              "targets": [
-                "gpu1",
-                "gpu2"
-              ],
-              "at": 0.46,
-              "seconds": 0.5,
-              "step": 0.2
+              "at": 0.46
             },
             {
               "action": "mark",
@@ -188,7 +168,7 @@
                 "gpu2"
               ],
               "text": "One card or two",
-              "at": 0.54
+              "at": 0.57
             },
             {
               "action": "mark",
@@ -196,15 +176,7 @@
                 "gpu1"
               ],
               "text": "Prompt size",
-              "at": 0.68
-            },
-            {
-              "action": "mark",
-              "targets": [
-                "gpu2"
-              ],
-              "text": "Prompt size",
-              "at": 0.7
+              "at": 0.72
             },
             {
               "action": "mark",
@@ -212,20 +184,20 @@
                 "cartridge"
               ],
               "text": "MTP",
-              "at": 0.8
+              "at": 0.82
             },
             {
               "action": "mark",
               "targets": [
-                "cartridge"
+                "gpu1"
               ],
               "text": "Picture reader",
-              "at": 0.9
+              "at": 0.92
             }
           ]
         },
         {
-          "words": "Card 1 is my RTX 5060 Ti, with 16 gigabytes.",
+          "words": "My RTX 5060 Ti has 16 gigabytes.",
           "mood": "calm",
           "events": [
             {
@@ -233,6 +205,22 @@
               "targets": [
                 "gpu1"
               ]
+            },
+            {
+              "action": "label",
+              "targets": [
+                "gpu1"
+              ],
+              "part": "title",
+              "at": 0.05
+            },
+            {
+              "action": "label",
+              "targets": [
+                "gpu1"
+              ],
+              "part": "size",
+              "at": 0.7
             }
           ]
         },
@@ -249,7 +237,7 @@
           ]
         },
         {
-          "words": "Card 2 is my RTX 3070 Ti, with 8 gigabytes.",
+          "words": "My RTX 3070 Ti has 8 gigabytes.",
           "mood": "calm",
           "events": [
             {
@@ -257,6 +245,22 @@
               "targets": [
                 "gpu2"
               ]
+            },
+            {
+              "action": "label",
+              "targets": [
+                "gpu2"
+              ],
+              "part": "title",
+              "at": 0.05
+            },
+            {
+              "action": "label",
+              "targets": [
+                "gpu2"
+              ],
+              "part": "size",
+              "at": 0.7
             }
           ]
         },
@@ -281,6 +285,22 @@
               "targets": [
                 "ram"
               ]
+            },
+            {
+              "action": "label",
+              "targets": [
+                "ram"
+              ],
+              "part": "title",
+              "at": 0.1
+            },
+            {
+              "action": "label",
+              "targets": [
+                "ram"
+              ],
+              "part": "size",
+              "at": 0.7
             }
           ]
         },
@@ -323,13 +343,6 @@
               "action": "mark",
               "targets": [
                 "gpu1"
-              ],
-              "text": "262,144 tokens"
-            },
-            {
-              "action": "mark",
-              "targets": [
-                "gpu2"
               ],
               "text": "262,144 tokens"
             }

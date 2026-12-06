@@ -5,6 +5,7 @@
 <title>pc_build</title>
 <link rel="stylesheet" href="../kit/page_kit.css">
 <style>
+  .veil { position: absolute; border-radius: 26px; pointer-events: none; }
   #pc { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
   #art { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
   .word { position: absolute; white-space: nowrap; color: var(--text); font-weight: 700; line-height: 1.1; }
@@ -12,11 +13,12 @@
   .block-size { font-size: 34px; color: var(--accent); text-align: right; }
   .cart-name { font-size: 40px; color: #ffffff; text-align: center; width: 340px; white-space: normal; }
   .cart-note { font-size: 26px; font-weight: 600; color: var(--text-muted); text-align: center; width: 360px; }
-  .seg-size { font-size: 24px; color: #ffffff; text-align: center; }
-  .legend { font-size: 24px; font-weight: 600; color: var(--text); display: flex; gap: 10px; align-items: center; }
+  .seg-size { font-size: 30px; color: #ffffff; text-align: center; }
+  .legend { font-size: 30px; font-weight: 600; color: var(--text); display: flex; gap: 10px; align-items: center; }
   .legend i { display: inline-block; width: 22px; height: 22px; border-radius: 5px; }
-  .tag { font-size: 26px; color: #ffffff; background: var(--accent); padding: 8px 18px; border-radius: 999px;
+  .tag { font-size: 30px; color: #ffffff; background: var(--accent); padding: 8px 18px; border-radius: 999px;
          box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
+  .tag.on-cart { background: #ffffff; color: var(--accent); }
 </style>
 </head>
 <body>
@@ -30,16 +32,25 @@
   // its measured gigabytes, so the viewer sees where the model lives.
   // data: {model: {id, title, note?}, blocks: [{id, title, kind: "card" or "ram", gb, sticks?, stick_gb?}],
   //        parts: [{id, title, kind: "model" or "context" or "other" or "used", place: [{block, gb}]}]}
-  // events: show      targets: block ids and the model's id, none for all: the parts come in, the cartridge first
+  // events: show      targets: block ids and the model's id, none for all: the parts' bodies come in, the cartridge
+  //                   first; a cartridge's name comes in with the voice, a block's name and size only with `label`
+  //         label     targets: [block id], part: "title" or "size" (both when left out): the block's name or size
   //         fill      targets: part ids: each part's blocks fly from the cartridge and its share grows on every block
-  //         highlight targets: block ids or the model's id: rings them; the ones ringed before go back
+  //         highlight targets: block ids or the model's id: rings them and veils the rest; the veils lift for the
+  //                   scene's last seconds, so the whole PC is seen
   //         mark      targets: [block id or the model's id], text: a tag pops up on that part and stays
   // Sizes are for a 1920 x 1080 frame; the whole drawing scales with the frame.
   const SVG_NS = "http://www.w3.org/2000/svg";
   const BOARD = {left: 24, top: 24, right: 1896, bottom: 1056};   // a thin equal edge on every side
-  const CART = {left: 70, top: 70, width: 370, height: 420};
-  const MODEL_TAG_TOP = 560;              // the model's tags stack down the board under the cartridge
-  const MODEL_TAG_PITCH = 72;
+  const CART = {left: 70, top: 70, width: 370, height: 900};     // the cartridge fills the board's left column
+  const MODEL_TAG_TOP = 640;              // the model's tags stack in the cartridge's lower half
+  const MODEL_TAG_PITCH = 76;
+  // the parts not spoken of are veiled in the board's colour, still readable; no camera moves: the PC fills the frame
+  // with words at every edge, so any zoom would cut one of them at the frame's edge
+  const VEIL_OPACITY = 0.5;
+  const VEIL_COLOUR = "#e7ece9";
+  const VEIL_SECONDS = 0.4;
+  const VEIL_END_SECONDS = 3.0;           // the veils lift this long before the scene ends, so the whole PC is seen
   const BLOCK_LEFT = 500;
   const BLOCK_RIGHT = 1850;
   const TAG_GAP = 16;                     // between two tags side by side in a block's top line
@@ -54,7 +65,7 @@
   const FAN_TURNS_PER_SECOND = 0.6;
   const PACKETS_PER_PLACE = 6;
   const LEGEND_GAP = 30;                  // between two items of a block's key
-  const LEGEND_FONT_PX = 24;              // the key's size in .legend
+  const LEGEND_FONT_PX = 30;              // the key's size in .legend
   const SEGMENT_TEXT_MIN_WIDTH = 120;     // a segment narrower than this keeps its size in the legend only
   // null: the theme's accent; what was already in use before the model is grey stripes
   const KIND_COLOURS = {model: null, context: "#d97706", other: "#7c3aed", used: "url(#used-hatch)"};
@@ -145,6 +156,7 @@
     const totalHeight = heights.reduce((sum, height) => sum + height, 0) + BLOCK_GAP * (blocks.length - 1);
     const fit = Math.min(1, (BOARD.bottom - BOARD.top - 40) / totalHeight);
     let cursor = BOARD.top + 20 + Math.max(0, (BOARD.bottom - BOARD.top - 40 - totalHeight * fit) / 2);
+    const largestCardGb = Math.max(1, ...blocks.filter((block) => block.kind === "card").map((block) => block.gb));
     const blockById = {};
     const fans = [];
     const blockGroups = [];
@@ -186,7 +198,9 @@
           make("circle", {cx: fanX, cy: fanY, r: 11, fill: accent}, local);
           fans.push({blades, x: fanX, y: fanY, blockIndex: index});
         }
-        gauge.rows.push({top: 92, height: GAUGE_HEIGHT, from: 0, to: block.gb});
+        // the cards' bars share one scale: an 8 GB card's bar is half a 16 GB card's
+        gauge.rows.push({top: 92, height: GAUGE_HEIGHT, from: 0, to: block.gb,
+                         right: gauge.left + (gauge.right - gauge.left) * block.gb / largestCardGb});
       } else {
         // each stick is as long as its share of the largest stick, so a 8 GB stick is half a 16 GB one
         const stickSizes = stickSizesOf(block);
@@ -238,10 +252,11 @@
                           segmentLayer);
         rects.push({rect, x, width});
       }
-      // the size inside the segment when it is wide enough, in the legend otherwise
+      // the size inside the segment when it is wide enough and on one row, in the legend otherwise: 19.1 GB written
+      // inside one 16 GB stick read as if it fitted there
       const widest = rects.reduce((best, one) => (one.width > (best ? best.width : 0) ? one : best), null);
       let inside = null;
-      if (widest && widest.width * holder.fit >= SEGMENT_TEXT_MIN_WIDTH && sizeLabel) {
+      if (rects.length === 1 && widest.width * holder.fit >= SEGMENT_TEXT_MIN_WIDTH && sizeLabel) {
         inside = word("seg-size", sizeLabel, 0, 0, `segment:${key}:${holder.block.id}`);
         if (colour === KIND_COLOURS.used) {
           inside.style.color = "#1f2937";        // white on the grey stripes could not be read
@@ -311,6 +326,7 @@
     let shownBoard = false;
     let ringed = [];
     let modelTagCount = 0;
+    const veilMoments = [];
     const modelId = data.model.id;
     const ringOf = (target) => (target === modelId ? cartFrame : blockById[target] && blockById[target].ring);
     for (const event of timeline.events) {
@@ -329,7 +345,8 @@
           const at = start + order * step;
           if (target === modelId) {
             masterTimeline.fromTo(cart, {opacity: 0, y: -60}, {opacity: 1, y: 0, duration: seconds, ease: "back.out(1.6)"}, at);
-            masterTimeline.to(cartWords, {opacity: 1, duration: seconds}, at + seconds * 0.5);
+            // the name comes in with the voice, not at the opening picture's early start the kit gives the body
+            masterTimeline.to(cartWords, {opacity: 1, duration: seconds}, Math.max(at, event.start));
             return;
           }
           const holder = blockById[target];
@@ -338,8 +355,14 @@
           }
           masterTimeline.fromTo(blockGroups[holder.index], {opacity: 0, x: 80}, {opacity: 1, x: 0, duration: seconds,
                                                                                  ease: "power2.out"}, at);
-          masterTimeline.to(holder.words, {opacity: 1, duration: seconds}, at + seconds * 0.4);
         });
+      } else if (event.action === "label") {
+        const holder = blockById[targets[0]];
+        if (!holder) {
+          throw new Error(`pc_build: label names ${targets[0]}, which is not a block id`);
+        }
+        const shown = event.part === "title" ? [holder.words[0]] : event.part === "size" ? [holder.words[1]] : holder.words;
+        masterTimeline.fromTo(shown, {opacity: 0, y: 12}, {opacity: 1, y: 0, duration: kit.readEventSeconds(event, 0.4)}, start);
       } else if (event.action === "fill") {
         const seconds = kit.readEventSeconds(event, Math.min(2.5, span * 0.8));
         targets.forEach((partId, order) => {
@@ -375,6 +398,7 @@
           masterTimeline.to(ring, {opacity: 1, duration: seconds}, start);
           return ring;
         });
+        veilMoments.push({start, lit: new Set(targets)});
       } else if (event.action === "mark") {
         const target = targets[0];
         const text = event.text;
@@ -384,6 +408,7 @@
         // every tag stays: the model's stack down the board under the cartridge, a block's line up leftwards in its
         // top line from its size
         if (target === modelId) {
+          tag.classList.add("on-cart");
           tag.style.left = `${CART.left + CART.width / 2 - tag.offsetWidth / 2}px`;
           tag.style.top = `${MODEL_TAG_TOP + modelTagCount * MODEL_TAG_PITCH}px`;
           modelTagCount += 1;
@@ -400,8 +425,32 @@
         masterTimeline.fromTo(tag, {opacity: 0, scale: 0.6}, {opacity: 1, scale: 1, duration: seconds,
                                                               ease: "back.out(2)"}, start);
       } else {
-        throw new Error(`pc_build has no action ${event.action}; it knows show, fill, highlight and mark`);
+        throw new Error(`pc_build has no action ${event.action}; it knows show, label, fill, highlight and mark`);
       }
+    }
+
+    // The veils: one over the cartridge and one over each block, laid over everything drawn so far, so a part not
+    // spoken of fades back while the lit one stays clear; all lift before the scene ends.
+    if (veilMoments.length > 0) {
+      const veilOver = (left, top, width, height) => {
+        const veil = document.createElement("div");
+        veil.className = "veil";
+        Object.assign(veil.style, {left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`,
+                                   background: VEIL_COLOUR, opacity: 0});
+        pc.appendChild(veil);
+        return veil;
+      };
+      const veilList = [{id: modelId, veil: veilOver(CART.left - 14, CART.top - 14, CART.width + 28, CART.height + 56)},
+                        ...Object.values(blockById).map((holder) => ({id: holder.block.id,
+                          veil: veilOver(BLOCK_LEFT - 14, holder.top - 14, (BLOCK_RIGHT - BLOCK_LEFT + 28) * holder.fit + 14,
+                                         holder.height * holder.fit + 28)}))];
+      for (const moment of veilMoments) {
+        for (const {id, veil} of veilList) {
+          masterTimeline.to(veil, {opacity: moment.lit.has(id) ? 0 : VEIL_OPACITY, duration: VEIL_SECONDS}, moment.start);
+        }
+      }
+      const liftAt = Math.max(veilMoments[veilMoments.length - 1].start + 1, timeline.duration - VEIL_END_SECONDS);
+      masterTimeline.to(veilList.map((one) => one.veil), {opacity: 0, duration: VEIL_SECONDS}, liftAt);
     }
 
     // 6. Every frame: the fans turn once their card is in, the packets fly, the segments grow.
