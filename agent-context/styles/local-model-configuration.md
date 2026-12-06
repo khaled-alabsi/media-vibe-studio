@@ -23,23 +23,22 @@ against it before it is sent.
 
 Plan these parts in order.
 
-0. The opening, two animations in one `terminal` scene with no title, the server being started on the owner's PC:
+0. The opening and "My setup" are one `pc_build` scene with no title: the owner's PC drawn open, the model as a
+   cartridge on the left.
    1. The voice says the model's full name and quantization, nothing more ("Qwen4-35B-A3B, UD-Q4_K_XL"), while the
-      start command with the model's file name types in (`llama-server -m Qwen4-35B-A3B-UD-Q4_K_XL.gguf`).
-   2. The voice says "In this video we will ...", naming each setting by its own name, while one line per setting
-      types in, in the same order, each with a comment in the voice's words (`--n-cpu-moe N  # experts in main
-      memory`). Every flag is one the research write-up used.
+      board, the cartridge with that name, the cards and the memory sticks come in and the model flies into them.
+   2. The voice says "In this video we will ...", naming each setting by its own name, while a tag in the voice's
+      words pops up on the part each setting changes, at its word ("Experts in main memory" on the main memory).
+   3. Then the measured sizes, one sentence each, each lighting its part.
 
    No greeting, no question, no badge, no explanation before My setup. **Why:** the owner, after an opening of five
    sentences explaining the name: "You just write the model ... it's just one line. It doesn't need that brainstorming.
    Then we say what is the goal of this video, in this format: in this video we will ...". Never a text card
    (`kinetic_text`, `title`, `headline`, `chapter`): **Why:** the opening drawn as big words on a plain frame, and the
    owner: "the introduction looks like a PowerPoint slide".
-1. "My setup": the machine as measured (`hardware_stack`, without its arcade form): each graphics card, main memory,
-   the model's share on each, the prompt memory and the working memory, and what was already in use.
-2. One part per setting, in the agenda's order: a `terminal` line changing that setting's flag, a
+1. One part per setting, in the agenda's order: the `pc_build` picture with that setting's part changed, a
    `bar_panels` chart of the reading and writing speeds for each value tried, and one sentence giving the value to use.
-3. The setup to copy: a `score_screen` with each setting and its winning value, then one goodbye sentence.
+2. The setup to copy: a `score_screen` with each setting and its winning value, then one goodbye sentence.
 
 One idea per scene; every sentence that names a part of the picture is its own animation and lights that part.
 
@@ -55,8 +54,8 @@ One idea per scene; every sentence that names a part of the picture is its own a
 
 - The light look: the `whiteboard` style, the accent a deep teal (`#0f766e`), never dark and never gold
   (`agent-context/design-brief.md`).
-- Charts are `bar_panels`, the machine `hardware_stack`, the server's settings `terminal`, the end `score_screen`; none
-  of them in their arcade form. No scene is a text card (`outline.md`, "Every scene is a moving picture, never a
+- The machine is `pc_build`, charts are `bar_panels`, the end `score_screen`; none of them in their arcade form. A tool
+  that cannot draw what a scene needs is extended, or a new one is made (constitution rule 21). No scene is a text card (`outline.md`, "Every scene is a moving picture, never a
   slide").
 - Every word on screen is a word the voice says; one thing has one name in the whole video.
 
