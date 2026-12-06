@@ -14,7 +14,7 @@ owner accepts the finished video.
 3. The levels, takeaways and findings: pending, after the owner's word on the first two scenes
 4. Final version in the copied voice: pending, after the owner has no more changes
 
-Style: `hardware-speed-research`, taste `neon-arcade`. The video's project is `project.json` beside this file, built
+Style: `local-model-configuration` (concept `configuration`), no taste. The video's project is `project.json` beside this file, built
 with `mvs build --project tasks/qwen4-benchmark-video/project.json --output output/<name>.mp4`, with the speech server
 started as `temp/qwen4-video/local-settings.json` says (Kokoro Isabella at 0.902 for drafts).
 
@@ -38,7 +38,7 @@ is not usable: both cards with a 4-bit prompt memory wrote 5.60 tokens a second.
 
 ## Agenda
 
-0. Opening: Qwen4-35B-A3B, what A3B means, the one quantization UD-Q4_K_XL, and that the hardware setup changes
+0. Opening: "Qwen4-35B-A3B, UD-Q4_K_XL", then "In this video we will ..." with the cards and the settings changed
 1. My setup: both graphics cards and the main memory, with the model, the prompt memory and the working memory at
    their measured sizes
 2. Level 1, main memory: how many layers' experts wait in main memory, and the speeds that follow

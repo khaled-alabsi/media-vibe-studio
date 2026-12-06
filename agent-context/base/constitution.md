@@ -78,7 +78,8 @@ These hold for every role, step and style, and nothing else you read overrides t
     - A drawing that takes a small part of the frame, with tiny words and an empty side (rule 4).
     - A model named without every part of its name: the title and the first sentence give the full name
       (`Qwen4-35B-A3B`, never `Qwen4 35B`), say what each part means (A3B: 3 billion of its parameters are active for
-      each token), and name the quantization or quantizations tested.
+      each token), and name the quantization or quantizations tested. A style whose opening is the name line alone
+      (`local-model-configuration`) shows and says the full name and leaves the meaning out.
 
 19. **Unneeded details: never explained or shown.** The viewer already knows these, so no sentence, label or scene
     explains them:
