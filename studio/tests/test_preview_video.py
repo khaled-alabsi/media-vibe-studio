@@ -57,6 +57,18 @@ def test_each_animations_time_comes_from_its_sound_with_the_pauses_between():
     assert timing["duration"] == 12.25 and len(track) == 12.25 * RATE        # the empty animation holds 2 s, then the tail
 
 
+def test_a_silent_animation_with_its_own_seconds_is_silent_that_long_in_the_preview_defect():
+    # Defect: an animation with no words was silent for 2 s in the preview whatever it held, so a game film of 4 s between two
+    # spoken lines was cut short. Fix: the animation's own `seconds` is how long the preview stays silent there.
+    scene = {"id": "s", "animations": [{"words": "One two three."}, {"words": "", "seconds": 4}, {"words": "Four."}]}
+
+    track, timing = preview_video_service.speak_scene(scene=scene, speak=_fake_speak, gap_seconds=GAPS)
+
+    assert [(animation["start"], animation["end"]) for animation in timing["animations"]] == [(0.0, 3.0), (3.5, 7.5), (8.0, 9.0)]
+    assert not track[int(3.5 * RATE):int(7.5 * RATE)].any(), "the 4 s are silent"
+    assert timing["duration"] == 9.25 and len(track) == 9.25 * RATE
+
+
 def test_the_first_scene_starts_with_the_lead_in_silence_defect():
     # Defect: the preview's first word came at its first frame, and the owner heard the video "as if cut from a longer
     # video"; the full video already waited `narration.lead_in_s`. Fix: the preview's first scene waits it too.

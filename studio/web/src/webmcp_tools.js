@@ -28,6 +28,8 @@ const AVATAR_SHAPE_LIST = ["none", "circle"];
 const AVATAR_CORNER_LIST = ["top-right", "top-left", "bottom-right", "bottom-left"];
 const AVATAR_SIZE_LIST = ["small", "large"];
 const GUIDE_WORDS = `Read ${GUIDE_TOOL_NAME} first if you have not.`;
+const SILENT_SECONDS_PROPERTY = {type: "number", minimum: model.MIN_SILENT_SECONDS, maximum: model.MAX_SILENT_SECONDS,
+                                 description: `The length in seconds (${model.MIN_SILENT_SECONDS} to ${model.MAX_SILENT_SECONDS}) of an animation with no words: a silent stretch, such as a game film playing between two spoken lines. Used only while the animation has no words; with words the voice decides the length. Left out: ${model.EMPTY_ANIMATION_SECONDS} s.`};
 
 // Give me a tool's answer as the WebMCP result: the value as indented JSON text.
 function sayResult(value) {
@@ -89,10 +91,19 @@ function findEntry(catalogue, toolName) {
   return entry;
 }
 
+// Give me the length an agent gave a silent animation, as a number from 0.5 to 15; the call is refused by name for any other value.
+function readSilentSeconds(seconds) {
+  if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds < model.MIN_SILENT_SECONDS || seconds > model.MAX_SILENT_SECONDS) {
+    throw new Error(`The seconds are a number from ${model.MIN_SILENT_SECONDS} to ${model.MAX_SILENT_SECONDS}, the length of an animation with no words; you gave ${JSON.stringify(seconds)}.`);
+  }
+  return seconds;
+}
+
 // Give me what one animation holds, in the words the page shows: its number, its words, its mood and its actions; `moodByHand` only
-// when its mood was set by hand, so no personality changes it.
+// when its mood was set by hand, so no personality changes it; `seconds` only when it was given a length of its own.
 function sayAnimation(animation, index) {
   return {animation: index + 1, words: animation.words, mood: animation.mood, ...(animation[BY_HAND_KEY] ? {moodByHand: true} : {}),
+          ...(model.hasOwnSeconds(animation) ? {seconds: animation.seconds} : {}),
           ...(animation.announcerKind ? {announcerKind: animation.announcerKind} : {}),
           ...(animation.announcerName ? {announcerName: animation.announcerName} : {}),
           ...(animation.announcerSpelling ? {announcerSpelling: animation.announcerSpelling} : {}),
@@ -261,7 +272,7 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         return {...saySceneShort(editor.project.scenes[index], index), content: editor.project.scenes[index].data};
       }, true),
     defineTool("check_project",
-      "List what stops the video or looks unfinished in it: a scene d2v cannot draw yet (a text over its tool's limit, a list too long), a scene still showing the tool's example, still named by the studio, or with animations that have no words.",
+      "List what stops the video or looks unfinished in it: a scene d2v cannot draw yet (a text over its tool's limit, a list too long), a scene still showing the tool's example, still named by the studio, or with animations that have no words (an animation with no words that was given its own `seconds` is a silent stretch set on purpose and is not listed).",
       {}, [], async () => {
         const {app, editor} = readEditor(host);
         const project = editor.project;
@@ -472,7 +483,7 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         changeScene(editor, index, changed, "Tool changed");
         // the new tool's example can need more animations than the scene had words for: say so, or the video runs silent there
         const added = changed.animations.length - oldCount;
-        const silentList = changed.animations.map((animation, at) => (animation.words.trim() ? 0 : at + 1)).filter(Boolean);
+        const silentList = changed.animations.map((animation, at) => (animation.words.trim() || model.hasOwnSeconds(animation) ? 0 : at + 1)).filter(Boolean);
         const said = saySceneShort(readEditor(host).editor.project.scenes[index], index);
         return silentList.length === 0 ? said
           : {...said, note: `${silentList.length === 1 ? `Animation ${silentList[0]} has` : `Animations ${silentList.join(", ")} have`} no words`
@@ -583,11 +594,12 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
 
   const animationTools = [
     defineTool("set_animation",
-      "Set what one animation holds: the sentence the voice says, its mood, and the actions that play while it speaks (the picture changes when the next animation starts). Leave out what stays. `actions` replaces the animation's actions with the list you give; the action names and targets come from get_tool. " + GUIDE_WORDS,
+      "Set what one animation holds: the sentence the voice says (leave it empty for a silent animation and give `seconds` for how long it lasts), its mood, and the actions that play while it speaks (the picture changes when the next animation starts). Leave out what stays. `actions` replaces the animation's actions with the list you give; the action names and targets come from get_tool. " + GUIDE_WORDS,
       {scene: sceneNumber, animation: animationNumber, words: {type: "string"},
        mood: {type: "string", description: "A mood from get_options. It is set by hand: the project's personality never changes it. An empty text gives the animation's mood back to the personality."},
+       seconds: SILENT_SECONDS_PROPERTY,
        actions: {type: "array", items: {type: "object", properties: {action: {type: "string"}, targets: {type: "array"}}, required: ["action"]}}},
-      ["scene", "animation"], ({scene, animation, words, mood, actions}) => {
+      ["scene", "animation"], ({scene, animation, words, mood, seconds, actions}) => {
         const {app, editor} = readEditor(host);
         const index = readSceneIndex(editor.project, scene);
         const chosen = editor.project.scenes[index];
@@ -597,15 +609,16 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         }
         const old = chosen.animations[animationIndex];
         const events = actions === undefined ? old.events : buildEvents(findEntry(app.catalogue, chosen.template), chosen, actions);
-        const written = {...old, ...(words !== undefined ? {words: String(words)} : {}), events};
+        const written = {...old, ...(words !== undefined ? {words: String(words)} : {}),
+                         ...(seconds !== undefined ? {seconds: readSilentSeconds(seconds)} : {}), events};
         const next = mood === undefined ? written : changeAnimationMood(written, mood === "" ? BY_PERSONALITY_MOOD : mood);
         changeScene(editor, index, model.replaceAnimation(chosen, animationIndex, next), "Animation changed");
         return sayAnimation(readEditor(host).editor.project.scenes[index].animations[animationIndex], animationIndex);
       }),
-    defineTool("add_animation", "Add an animation at the end of a scene, with its words, mood and actions when given.",
-      {scene: sceneNumber, words: {type: "string"}, mood: {type: "string"},
+    defineTool("add_animation", "Add an animation at the end of a scene, with its words, mood, length in seconds (when it has no words) and actions when given.",
+      {scene: sceneNumber, words: {type: "string"}, mood: {type: "string"}, seconds: SILENT_SECONDS_PROPERTY,
        actions: {type: "array", items: {type: "object", properties: {action: {type: "string"}, targets: {type: "array"}}, required: ["action"]}}},
-      ["scene"], ({scene, words, mood, actions}) => {
+      ["scene"], ({scene, words, mood, seconds, actions}) => {
         const {app, editor} = readEditor(host);
         const index = readSceneIndex(editor.project, scene);
         if (mood !== undefined && !app.catalogue.moods.includes(mood)) {
@@ -616,6 +629,7 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         const grown = model.addAnimation(chosen);
         const last = grown.animations.length - 1;
         const written = {...grown.animations[last], ...(words !== undefined ? {words: String(words)} : {}),
+                         ...(seconds !== undefined ? {seconds: readSilentSeconds(seconds)} : {}),
                          ...(events !== undefined ? {events} : {})};
         const filled = model.replaceAnimation(grown, last, mood === undefined ? written : changeAnimationMood(written, mood));
         changeScene(editor, index, filled, "Animation added");

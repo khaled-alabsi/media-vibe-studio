@@ -4,7 +4,7 @@
 // was given, like project_model.js.
 import {
   EMPTY_ANIMATION_SECONDS, MAX_TITLE_CHARS, buildSceneFromTemplate, carryAvatar, completeEvent, copyExampleData, groupExampleEvents,
-  listOfferedActions, makeDefaultSceneTitle, makeSceneId,
+  hasOwnSeconds, listOfferedActions, makeDefaultSceneTitle, makeSceneId,
 } from "./project_model.js";
 import {listExampleThingsLeft} from "./chalkboard_model.js";
 
@@ -50,7 +50,8 @@ export function listUnfinishedScenes(project, entryList) {
     if (entry && isExampleContent(scene, entry, project.resolution)) {
       add("example", `${name} still shows the tool's example, not your own content.`);
     }
-    const silentCount = scene.animations.filter((animation) => (animation.words || "").trim() === "").length;
+    // an animation with no words that was given its own seconds is a silent stretch set on purpose, so it is not listed
+    const silentCount = scene.animations.filter((animation) => (animation.words || "").trim() === "" && !hasOwnSeconds(animation)).length;
     if (silentCount > 0) {
       add("words", `${name} has ${silentCount} of its ${scene.animations.length} animations with no words: the voice is silent for ${EMPTY_ANIMATION_SECONDS} s in each.`);
     }

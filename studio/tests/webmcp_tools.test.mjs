@@ -654,3 +654,25 @@ test("set_announcer refuses a style, a kind, a line or a name the studio or the 
   assert.match((await call("set_announcer", {scene: 9, style: ""})).problem, /Scene 9 does not exist/);
   assert.equal(page.project, before, "every refusal left the project as it was");
 });
+
+test("set_animation and add_animation give a silent animation its own length, and the answer shows it defect", async () => {
+  // Defect: a silent animation always lasted 2 s and the tools took no length, so a scene could not hold a 4 s film with no voice.
+  // Fix: both tools take `seconds` (0.5 to 15) for an animation with no words, sayAnimation shows it, and check_project no longer lists it.
+  const {page, call} = buildPage();
+  await call("set_animation", {scene: 2, animation: 1, words: "Here is the film."});
+  const set = await call("set_animation", {scene: 2, animation: 2, words: "", seconds: 4});
+  assert.equal(set.seconds, 4);
+  assert.equal(page.project.scenes[1].animations[1].seconds, 4);
+  const added = await call("add_animation", {scene: 2, seconds: 6.5});
+  assert.deepEqual([added.animation, added.words, added.seconds], [3, "", 6.5]);
+  assert.equal(page.project.scenes[1].animations[2].seconds, 6.5);
+  assert.ok(!("seconds" in (await call("set_animation", {scene: 2, animation: 1, mood: "calm"}))), "an animation with no length of its own shows none");
+  assert.match((await call("set_animation", {scene: 2, animation: 2, seconds: 0.2})).problem, /seconds.*0\.5 to 15/);
+  assert.match((await call("add_animation", {scene: 2, seconds: 30})).problem, /seconds.*0\.5 to 15/);
+  assert.match((await call("set_animation", {scene: 2, animation: 2, seconds: "long"})).problem, /seconds.*0\.5 to 15/);
+  const lineList = (await call("check_project")).filter((line) => line.scene === 2 && /no words/.test(line.problem));
+  assert.deepEqual(lineList, [], "a silent animation that has its own seconds was set on purpose");
+  await call("add_animation", {scene: 2});
+  const unsetList = (await call("check_project")).filter((line) => line.scene === 2 && /no words/.test(line.problem));
+  assert.equal(unsetList.length, 1, "a silent animation with no seconds of its own is still listed");
+});
