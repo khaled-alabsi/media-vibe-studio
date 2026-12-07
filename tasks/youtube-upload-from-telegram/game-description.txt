@@ -1,0 +1,14 @@
+How far can a small model go at building games? Claude Haiku 5.5 planned, built and fixed four browser games that play by touch on a phone and by mouse on a computer. We play each one and say what works and what does not.
+
+The four games, with the time Haiku took (plan, build and fix together), the tokens it used and what that cost on the API:
+
+Sock Panic: 21 min 13 s, 13,055,547 tokens, $1.33
+Snail Sprint: 22 min, 25,262,282 tokens, $1.95
+Tether Tug: 30 min, 21,581,833 tokens, $2.03
+Skyline Strike: 52 min 5 s, 43,662,639 tokens, $3.69
+
+Every picture and every sound in the games is made in code, with nothing from the internet. Tether Tug and Skyline Strike are real 3D with no game engine.
+
+Costs use Anthropic's Haiku 5.5 prices, with each call priced on its own (a prompt over 100,000 tokens costs more).
+
+The video was made with media-vibe-studio.
