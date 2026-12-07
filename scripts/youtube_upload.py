@@ -6,6 +6,7 @@ First run (once): .venv/Scripts/python scripts/youtube_upload.py login
 Upload: .venv/Scripts/python scripts/youtube_upload.py upload <video.mp4> "<title>" <description text or a .txt file> [public|unlisted|private]
 Thumbnail: .venv/Scripts/python scripts/youtube_upload.py thumbnail <video id> <image.png or .jpg>
 Edit:   .venv/Scripts/python scripts/youtube_upload.py update <video id> "<title>" <description text or a .txt file>
+Privacy: .venv/Scripts/python scripts/youtube_upload.py privacy <video id> public|unlisted|private
 Both take the search words from scripts/youtube_description.py (TAGS) and set them as the video's tags.
 The description file comes from scripts/youtube_description.py. A video goes up private until the owner says public.
 
@@ -72,6 +73,16 @@ def update(video_id: str, title: str, description: str) -> None:
     print(f"updated https://www.youtube.com/watch?v={video_id}")
 
 
+def set_privacy(video_id: str, privacy: str) -> None:
+    """Make a video public, unlisted or private; its other status fields are kept."""
+
+    youtube = build("youtube", "v3", credentials=read_credentials())
+    status = youtube.videos().list(part="status", id=video_id).execute()["items"][0]["status"]
+    status["privacyStatus"] = privacy
+    youtube.videos().update(part="status", body={"id": video_id, "status": status}).execute()
+    print(f"{privacy}: https://www.youtube.com/watch?v={video_id}")
+
+
 def set_thumbnail(video_id: str, image: Path) -> None:
     """The picture that stands for the video in lists (the thumbnail): a JPG or PNG under 2 MB; the channel must be verified."""
 
@@ -102,6 +113,10 @@ if __name__ == "__main__":
         set_thumbnail(sys.argv[2], Path(sys.argv[3]))
     elif sys.argv[1] == "update":
         update(sys.argv[2], sys.argv[3], sys.argv[4])
+    elif sys.argv[1] == "privacy":
+        if sys.argv[3] not in ("public", "unlisted", "private"):
+            raise SystemExit(f"privacy is public, unlisted or private, not {sys.argv[3]!r}")
+        set_privacy(sys.argv[2], sys.argv[3])
     elif sys.argv[1] == "upload":
         upload_privacy = sys.argv[5] if len(sys.argv) > 5 else "private"
         if upload_privacy not in ("public", "unlisted", "private"):
