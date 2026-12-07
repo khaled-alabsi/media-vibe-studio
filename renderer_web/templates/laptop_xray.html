@@ -62,7 +62,7 @@
   //        parts: [{id, title, tint?, placed?, place: [{block, gb}]}],
   //        spills: [{id, part, from, to, gb, speed?: {value}}],
   //        screens: [{id, title?, kind?: "text" | "haystack" | "app" | "phone_game", lines?, number?: {value, unit, decimals?},
-  //                   haystack?: {needle, found?, found_words?, missing_words?}, app?: {backend, frontend, steps: [title]},
+  //                   haystack?: {needle, found?, pending?, found_words?, missing_words?}, app?: {backend, frontend, steps: [title]},
   //                   phone_game?: {score_label?}}], stamps: [{id, text, tone}],
   //        dials: [{id, title, start?, positions: [{id, label, speed?: {value}}]}]}
   // `start: "filled"`: the laptop is open at time 0, its deck see-through, its words in and its parts at their sizes, with no wipe and
@@ -633,6 +633,7 @@
         }
       }
       const isFound = hay.found !== false;
+      const isPending = hay.pending === true;   // no result yet: nothing is marked and no result words are shown
       const resultBox = makePanel(layer, {x: area.x, y: panelBox.y + panelBox.h + 10, w: area.w, h: PICTURE.resultHeight},
                                   {display: "flex", justifyContent: "center", alignItems: "center"});
       const result = document.createElement("div");
@@ -640,8 +641,10 @@
       result.textContent = isFound ? hay.found_words || "Found it" : hay.missing_words || "Not found";
       Object.assign(result.style, {position: "relative", height: `${PICTURE.resultHeight}px`, padding: "0 40px", fontSize: `${PICTURE.result}px`,
                                    background: isFound ? accent : TONES.fail});
-      resultBox.appendChild(result);
-      kit.registerText(`screen:${screen.id}:result`, result);
+      if (!isPending) {
+        resultBox.appendChild(result);
+        kit.registerText(`screen:${screen.id}:result`, result);
+      }
       const centre = (panelBox.h - pitch) / 2;
       const travel = HAY_NEEDLE_INDEX * pitch - centre;
 
@@ -655,7 +658,7 @@
           // the needle's line counts as text only while it is inside the panel: out of it, it has no place in the frame
           const needleTop = HAY_NEEDLE_INDEX * pitch - travelled;
           needleEl.style.visibility = needleTop > -pitch && needleTop < panelBox.h ? "visible" : "hidden";
-          const marked = isFound ? clamp((seconds - stopAt) / 0.35, 0, 1) : 0;
+          const marked = isFound && !isPending ? clamp((seconds - stopAt) / 0.35, 0, 1) : 0;
           marker.style.opacity = 0.16 * marked;
           marker.style.transform = `scaleX(${ease(marked)})`;
           needleEl.classList.toggle("found", marked > 0);

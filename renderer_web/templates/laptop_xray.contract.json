@@ -317,6 +317,12 @@
          "default": true,
          "hint": "On: the line is marked and the result is the found words. Off: the line stays grey and the result is the missing words"
         },
+        "pending": {
+         "title": "No result yet",
+         "type": "boolean",
+         "default": false,
+         "hint": "On: nothing is marked and no result is written, for a trial not measured yet (put a stamp on it)"
+        },
         "found_words": {
          "title": "Words when found",
          "type": "string",

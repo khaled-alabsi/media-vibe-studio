@@ -423,6 +423,11 @@ def test_a_haystack_screen_scrolls_many_lines_and_marks_the_needle_when_it_is_fo
     if missed:
         harness.check("a needle that was not found stays grey and the missing words are said", not missed["needle"]["isFound"] and missed["pills"][0]["text"] == "Missed it"
                       and missed["pills"][0]["shown"] > 0.95, f"{missed['needle']} {missed['pills']}")
+    pending_data = _change_screen(_make_data(placed=True), "search", "haystack", {"needle": "The secret code is 4172", "pending": True})
+    pending = _read_page(event_list=event_list, time=8.7, data=pending_data)
+    if pending:
+        harness.check("a trial with no result yet marks nothing and writes no result words", not pending["needle"]["isFound"] and not pending["pills"],
+                      f"{pending['needle']} {pending['pills']}")
 
 
 def test_an_app_screen_lights_its_steps_one_after_another():
