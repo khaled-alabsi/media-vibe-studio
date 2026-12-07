@@ -7,6 +7,10 @@ Upload: .venv/Scripts/python scripts/youtube_upload.py upload <video.mp4> "<titl
 Thumbnail: .venv/Scripts/python scripts/youtube_upload.py thumbnail <video id> <image.png or .jpg>
 Edit:   .venv/Scripts/python scripts/youtube_upload.py update <video id> "<title>" <description text or a .txt file>
 Privacy: .venv/Scripts/python scripts/youtube_upload.py privacy <video id> public|unlisted|private
+Archive: .venv/Scripts/python scripts/youtube_upload.py archive <video id> <video.mp4>
+  Every upload also copies the video, with a metadata.json (id, link, title, description, tags, privacy, publish
+  time), into the owner's Nextcloud: media archive/youtube/<date>-<title words>/. The login is
+  ~/.agents/skills/_secrets/nextcloud-agents.env; `archive` does the same for a video already on YouTube.
 Both take the search words from scripts/youtube_description.py (TAGS) and set them as the video's tags.
 The description file comes from scripts/youtube_description.py. A video goes up private until the owner says public.
 
@@ -83,6 +87,55 @@ def update(video_id: str, title: str, description: str) -> None:
     print(f"updated https://www.youtube.com/watch?v={video_id}")
 
 
+NEXTCLOUD_ENV = Path.home() / ".agents" / "skills" / "_secrets" / "nextcloud-agents.env"
+NEXTCLOUD_FOLDER = "media archive/youtube"
+
+
+def read_nextcloud_login() -> dict[str, str]:
+    login = {}
+    for line in NEXTCLOUD_ENV.read_text(encoding="utf-8").splitlines():
+        if "=" in line and not line.lstrip().startswith("#"):
+            key, value = line.split("=", 1)
+            login[key.strip()] = value.strip().strip('"').strip("'")
+
+    return login
+
+
+def archive(video_id: str, video: Path) -> None:
+    """Copy the video and its metadata (read back from YouTube) into the owner's Nextcloud, one folder per video."""
+
+    import json
+    import re
+    import subprocess
+    import tempfile
+    from urllib.parse import quote
+
+    youtube = build("youtube", "v3", credentials=read_credentials())
+    item = youtube.videos().list(part="snippet,status", id=video_id).execute()["items"][0]
+    snippet, status = item["snippet"], item["status"]
+    words = re.sub(r"[^a-z0-9]+", "-", snippet["title"].lower()).strip("-")[:60]
+    folder = f"{NEXTCLOUD_FOLDER}/{snippet['publishedAt'][:10]}-{words}"
+    metadata = {"youtube_id": video_id, "link": f"https://www.youtube.com/watch?v={video_id}",
+                "title": snippet["title"], "description": snippet["description"], "tags": snippet.get("tags", []),
+                "privacy": status["privacyStatus"], "publish_at": status.get("publishAt"),
+                "uploaded_at": snippet["publishedAt"], "video_file": video.name}
+    login = read_nextcloud_login()
+    auth = f"{login['NEXTCLOUD_USER']}:{login['NEXTCLOUD_TOKEN']}"
+    base = f"{login['NEXTCLOUD_URL']}/remote.php/dav/files/{login['NEXTCLOUD_USER']}"
+    # each level of the folder is made in turn; an existing one answers 405, which is fine
+    path = ""
+    for part in folder.split("/"):
+        path = f"{path}/{quote(part)}"
+        subprocess.run(["curl", "-sS", "-m", "30", "-o", "/dev/null", "-u", auth, "-X", "MKCOL", f"{base}{path}"], check=True)
+    with tempfile.TemporaryDirectory() as scratch:
+        metadata_file = Path(scratch) / "metadata.json"
+        metadata_file.write_text(json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8")
+        for local, name in ((video, video.name), (metadata_file, "metadata.json")):
+            subprocess.run(["curl", "-fsS", "-m", "900", "-o", "/dev/null", "-u", auth, "-T", str(local),
+                            f"{base}{path}/{quote(name)}"], check=True)
+    print(f"archived to Nextcloud: {folder}/ ({video.name}, metadata.json)")
+
+
 def set_privacy(video_id: str, privacy: str) -> None:
     """Make a video public, unlisted or private; its other status fields are kept."""
 
@@ -116,6 +169,7 @@ def upload(video: Path, title: str, description: str, privacy: str, publish_at: 
         if status:
             print(f"uploaded {int(status.progress() * 100)} %")
     print(f"https://www.youtube.com/watch?v={response['id']}")
+    archive(response["id"], video)                                  # the owner's rule: every uploaded video is kept in Nextcloud too
 
 
 if __name__ == "__main__":
@@ -127,6 +181,8 @@ if __name__ == "__main__":
         set_thumbnail(sys.argv[2], Path(sys.argv[3]))
     elif sys.argv[1] == "update":
         update(sys.argv[2], sys.argv[3], sys.argv[4])
+    elif sys.argv[1] == "archive":
+        archive(sys.argv[2], Path(sys.argv[3]))
     elif sys.argv[1] == "privacy":
         if sys.argv[3] not in ("public", "unlisted", "private"):
             raise SystemExit(f"privacy is public, unlisted or private, not {sys.argv[3]!r}")

@@ -502,6 +502,13 @@ whole video.
 - The description has a fixed part every video shares (credits and disclaimer: `agent-context/youtube/fixed-description.txt`, edit it there) and a changing part the script builds per video.
 - The title names the local runner (HotRod, a fork of Strata) and the two models; the tags (search words) include HotRod, Strata and the model names. Both live in `scripts/youtube_description.py` (`TITLE`, `TAGS`) and the upload script sets them.
 - Upload and edit with `scripts/youtube_upload.py` (`upload`, `update`); the token and the client file live in `temp/youtube/`, which git ignores; never push them.
+- Every video uploaded to YouTube is also kept in the owner's Nextcloud: the same video file and a `metadata.json`
+  (YouTube id, link, title, description, tags, privacy, publish time) in one folder per video,
+  `media archive/youtube/<upload date>-<title words>/`. `youtube_upload.py upload` does it by itself after the
+  upload; `youtube_upload.py archive <video id> <video file>` does it for a video uploaded another way. The login
+  is `~/.agents/skills/_secrets/nextcloud-agents.env` (user `agents`, home network only).
+- Every description carries a disclaimer: the benchmark videos the fixed part above, every other video
+  `agent-context/youtube/shorts-disclaimer.txt`, which `youtube_upload.py` adds to a description that has none.
 
 ## Hardware and results scenes (from the owner's feedback)
 
