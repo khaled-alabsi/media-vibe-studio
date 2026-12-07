@@ -214,7 +214,31 @@ def test_a_drawing_that_is_no_svg_or_is_missing_is_an_svg_not_made_and_a_good_on
     harness.check("no drawing written is an SVG not made saying so",
                   isinstance(outcome_list[1], SvgNotMadeError) and "wrote no drawing" in str(outcome_list[1]),
                   str(outcome_list[1]))
+    harness.check("a drawing not made after every attempt says how many times it was tried",
+                  "tried 2 times" in str(outcome_list[0]), str(outcome_list[0]))
     harness.check("a whole drawing comes back as its text", outcome_list[2] == good_svg, str(outcome_list[2]))
+
+
+def test_an_unfinished_drawing_is_drawn_again_and_the_second_whole_one_comes_back():
+    good_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><g id="jaw"/></svg>'
+    text_list = ["<svg><g>", good_svg]
+    run_list = []
+
+    def run(picture_path, svg_path) -> None:
+        run_list.append(svg_path.name)
+        svg_path.write_text(text_list[len(run_list) - 1], encoding="utf-8")
+
+    photo = io.BytesIO()
+    Image.new("RGB", (8, 8)).save(photo, format="PNG")
+    real_run = svg_drawing_service._run_drawing_script
+    svg_drawing_service._run_drawing_script = run
+    try:
+        drawing = svg_drawing_service.draw_svg(picture_bytes=photo.getvalue())
+    finally:
+        svg_drawing_service._run_drawing_script = real_run
+    harness.check("the model ran twice, each time into its own file", run_list == ["drawing-1.svg", "drawing-2.svg"],
+                  str(run_list))
+    harness.check("the second, whole drawing comes back", drawing == good_svg, drawing)
 
 
 def test_molmo3_answer_becomes_one_point_per_coordinate_with_its_label():

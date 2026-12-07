@@ -14,9 +14,8 @@ from __future__ import annotations
 import importlib
 from pathlib import Path
 
-import config  # first: it points the Hugging Face cache at the repository's models folder
 from models.server_model_spec import ServerModelSpec
-from services import background_removal_service
+from services import background_removal_service  # imports config, which points the Hugging Face cache at the models folder
 
 __all__ = ["MOLMO3_MODEL", "find_points", "read_points"]
 
