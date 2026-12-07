@@ -45,4 +45,6 @@ Progress: 1/2, last moved 2026-12-07 09:53.
    - 10:05: "Two identical magnets drop at the same time" (45 s, 30.7 MB, AirDropped by the owner, description from
      Ahmed) uploaded private, https://www.youtube.com/watch?v=V3thVO6mwi4, link sent (10108); public on his word.
    - 10:41: "Can a feather keep up with a coin?" (47 s, 6.3 MB, through Telegram) uploaded private,
-     https://www.youtube.com/watch?v=5c8PHlXh6gE, link sent (10143).
+     https://www.youtube.com/watch?v=5c8PHlXh6gE, link sent (10143); public on his word.
+   - 10:43: "Why does a falling chain leap above the rim of its jar?" (46 s, 22.9 MB, AirDropped) uploaded public,
+     https://www.youtube.com/watch?v=x2nY7n-2tNI, link sent (10150).
