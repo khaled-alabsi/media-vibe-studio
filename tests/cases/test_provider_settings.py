@@ -15,7 +15,7 @@ from models.model_endpoint import MultipartFileSpec
 from models.model_endpoint_errors import ModelEndpointError
 from services import model_endpoint_client
 
-KIND_LIST = ["chat", "vision", "speech", "transcription", "image", "presenter"]
+KIND_LIST = ["chat", "vision", "speech", "transcription", "image", "background_removal", "presenter"]
 
 
 def _build_endpoint(url: str,
@@ -25,7 +25,7 @@ def _build_endpoint(url: str,
 
 def test_every_kind_of_model_has_a_provider_that_is_empty_until_the_owner_sets_it():
     providers = config.Settings().providers
-    harness.check("the kinds are the six the program calls", sorted(type(providers).model_fields) == sorted(KIND_LIST),
+    harness.check("the kinds are the seven the program calls", sorted(type(providers).model_fields) == sorted(KIND_LIST),
                   str(sorted(type(providers).model_fields)))
     for kind in KIND_LIST[:-1]:
         provider = getattr(providers, kind)

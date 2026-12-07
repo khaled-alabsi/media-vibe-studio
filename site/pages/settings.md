@@ -108,9 +108,12 @@ The models fall into three groups, and each group has its own place.
    server that speaks the requests of the known hosted providers, which lets you swap one provider for another by
    changing a URL. `mvs serve-models` is one such server, for the computer that holds the models; a hosted provider or
    another local server is another.
-2. **The cut-out of a photo, inside the program.** A small model (U^2-Net `silueta`, about 4 MB) that lifts a photo's subject off its
-   background. It runs on the processor inside the program and inside the container image, with no setting. Its weights come
-   with `mvs fetch-assets` (the base kit). With no weights, a photo stays framed.
+2. **The cut-out of a photo: the model server's BEN3 first, then a small model inside the program.** Every cut-out the
+   program makes asks the server `providers.backgroundRemoval.url` names first, which keeps hair and fine edges. With no URL,
+   or when the server does not answer or gives no picture (one `warning:` line says why), a small model (U^2-Net `silueta`,
+   about 4 MB) lifts the photo's subject off its background. It runs on the processor inside the program and inside the
+   container image. Its weights come with `mvs fetch-assets` (the base kit). With no weights and no answering server, a
+   photo stays framed.
 3. **The presenter, a video model, one optional URL list.** "Portrait and speech in, a video of the face speaking out",
    as a job: create it, ask until it is done, fetch the clip. `mvs serve-models` answers it on a computer with a
    graphics card, and `providers.presenter.style = "fal"` sends it to fal.ai instead. With no URL, the video has no
@@ -118,7 +121,9 @@ The models fall into three groups, and each group has its own place.
 
 The keys of the kinds in groups 1 and 3:
 
-- `providers.speech.url`, `providers.transcription.url` and `providers.image.url`, each as `http://<address>:8791/v1`.
+- `providers.speech.url`, `providers.transcription.url`, `providers.image.url` and `providers.backgroundRemoval.url`
+  (`PB_PROVIDERS__BACKGROUND_REMOVAL__URL` in a container), each as `http://<address>:8791/v1`. The last one is
+  optional: with none, the small model inside the program cuts the photo out.
 - `providers.presenter.urls`, a list of such addresses, tried in order, and `providers.presenter.style`: `"openai"` (the
   default, the job above) or `"fal"` (fal.ai's queue, each URL being `https://queue.fal.run/<model-id>`).
 - `model`, the provider's own name for the model, where it differs from the program's name.

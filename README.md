@@ -123,8 +123,9 @@ The models come in three groups:
   (install their packages there with `.venv/bin/pip install -e ".[host]"`, and choose its models with
   `mvs setup-model-server`), or from any provider that answers the same request. They are large, so the container
   image never has them.
-- **Inside the program.** The cut-out of a photo is a 4 MB model that runs on the processor, in the program and in the
-  image. Its weights come with `mvs fetch-assets`.
+- **The cut-out of a photo.** It asks `mvs serve-models`' BEN3 first (`providers.background_removal.url`), and uses a
+  4 MB model that runs on the processor, in the program and in the image, when no server is set or it does not answer.
+  The small model's weights come with `mvs fetch-assets`.
 - **The presenter, optional.** A video model that turns a portrait and the narration into a talking clip. It needs a
   graphics card: `mvs serve-models` answers it on such a computer, or `providers.presenter.style = "fal"` sends it to
   fal.ai.

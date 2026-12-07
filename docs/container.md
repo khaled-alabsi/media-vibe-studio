@@ -121,8 +121,8 @@ The models other than the language model fall into three groups, each with its o
 
 | Group | Models | Where it runs | What you set |
 | --- | --- | --- | --- |
-| Replaceable models | voices, voice-to-text, pictures | A server named by URL: `mvs serve-models` on your machine, or any hosted or local provider that answers the same request. They need a graphics card or a large download, so they stay out of the image. | `providers.speech.url`, `providers.transcription.url`, `providers.image.url` |
-| Cut-out of a photo | U^2-Net `silueta`, about 4 MB | Inside the container, on the processor, with `onnxruntime` from `requirements.txt`. It is small and needs no card, so a second server would only be one more thing to start. | Nothing. Its weights are in the base kit (`mvs fetch-assets`), in the `/app/assets/downloaded` volume. Without them a photo stays framed. |
+| Replaceable models | voices, voice-to-text, pictures | A server named by URL: `mvs serve-models` on your machine, or any hosted or local provider that answers the same request. They need a graphics card or a large download, so they stay out of the image. | `providers.speech.url`, `providers.transcription.url`, `providers.image.url` (and `providers.background_removal.url`, see the next row) |
+| Cut-out of a photo | BEN3 on the model server, asked first; U^2-Net `silueta`, about 4 MB, when no server is set or it does not answer | BEN3 on the server of `providers.background_removal.url`. `silueta` inside the container, on the processor, with `onnxruntime` from `requirements.txt`: it is small and needs no card, so the container always has a way to cut a photo out. | `providers.background_removal.url` for BEN3's cleaner edges; with none the container uses `silueta`, whose weights are in the base kit (`mvs fetch-assets`), in the `/app/assets/downloaded` volume. Without them and without a server a photo stays framed. |
 | Presenter | a talking-face video model | A video server on a computer with a graphics card, or fal.ai. The image cannot hold it, and it is optional: with no URL the video has no presenter clips. | `providers.presenter.urls`, and `providers.presenter.style` for fal.ai |
 
 `mvs serve-models` runs on your machine and serves the voices, voice-to-text, pictures, background removal, pointing
@@ -136,6 +136,7 @@ mvs serve-models --host 0.0.0.0 --port 8791
 docker run -e PB_PROVIDERS__SPEECH__URL=http://host.docker.internal:8791/v1 \
            -e PB_PROVIDERS__TRANSCRIPTION__URL=http://host.docker.internal:8791/v1 \
            -e PB_PROVIDERS__IMAGE__URL=http://host.docker.internal:8791/v1 \
+           -e PB_PROVIDERS__BACKGROUND_REMOVAL__URL=http://host.docker.internal:8791/v1 \
            -e 'PB_PROVIDERS__PRESENTER__URLS=["http://host.docker.internal:8791/v1"]' ...
 ```
 
@@ -150,6 +151,10 @@ with the same picture as a PNG whose background is see-through in `data[0].b64_j
 ```bash
 curl -F image=@portrait.jpg http://127.0.0.1:8791/v1/images/background-removal
 ```
+
+Every cut-out of a photo the program makes sends the photo there first, when `providers.background_removal.url` names
+the server. With no URL, or when the server does not answer, answers HTTP 503 (BEN3 not installed) or gives no picture,
+the program prints one `warning:` line saying why and `silueta` cuts the photo out.
 
 Pointing takes a picture as `image` and a sentence as `prompt`, and answers with every point the sentence names, in the
 picture's own pixels, each under the words Molmo 3 gave it. It runs on Apple's MLX, so only a server on a Mac offers it:

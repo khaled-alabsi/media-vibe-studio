@@ -519,6 +519,9 @@ class ProvidersSettings(_Overlayable):
     speech: ProviderSettings = Field(default_factory=ProviderSettings)
     transcription: ProviderSettings = Field(default_factory=ProviderSettings)
     image: ProviderSettings = Field(default_factory=ProviderSettings)
+    # A photo's cut-out (`POST /v1/images/background-removal`, BEN3 on `mvs serve-models`). Empty: the program's own small
+    # model (silueta) cuts the photo out; a server named here that does not answer leaves the cut-out to silueta too.
+    background_removal: ProviderSettings = Field(default_factory=ProviderSettings)
     presenter: PresenterProviderSettings = Field(default_factory=PresenterProviderSettings)
 
 

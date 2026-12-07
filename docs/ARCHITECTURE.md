@@ -105,11 +105,15 @@ OpenRouter, and `harness`. The other models are not in this list. They fall into
    large download or a graphics card, and many providers answer the same request, so each is a server named by URL.
    `mvs serve-models` is one such server; a hosted provider or another local server can take its place. It serves
    only the models its machine has installed (`mvs setup-model-server` chooses and downloads them), and it also
-   offers BEN3's background removal at `/v1/images/background-removal` and, on a Mac, Molmo 3's pointing at
-   `/v1/images/points`, which no step of the program calls yet.
-2. **The cut-out of a photo, inside the program.** U^2-Net `silueta` is about 4 MB and runs on the processor through
-   `onnxruntime`, so it sits in the program and in the container image and has no setting. Its weights are part of
-   the base kit (`mvs fetch-assets`); without them a photo stays framed.
+   offers BEN3's background removal at `/v1/images/background-removal` (the cut-out of a photo asks it first, see
+   group 2) and, on a Mac, Molmo 3's pointing at `/v1/images/points`, which no step of the program calls yet.
+2. **The cut-out of a photo: the model server's BEN3 first, then a small model inside the program.** Every cut-out the
+   program makes through `image_cutout_service.build_cutout` (the `picture` template's, a `photo:` object's and a made
+   object's drawn on white) first asks the server
+   `providers.background_removal.url` names, which keeps hair and fine edges. With no URL set, or when the server does
+   not answer or gives no picture (one warning line says why), U^2-Net `silueta` cuts it out: about 4 MB, on the
+   processor through `onnxruntime`, so it sits in the program and in the container image. Its weights are part of
+   the base kit (`mvs fetch-assets`); without them and without an answering server a photo stays framed.
 3. **The presenter, a video model (`providers.presenter`).** It is a video job, "portrait and speech in, a video of
    the face speaking out", in the shape of OpenAI's `/v1/videos` request. It stays a server because it needs a
    graphics card, and it is optional. `mvs serve-models` answers it on such a computer, and

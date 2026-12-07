@@ -349,8 +349,10 @@ def _build_picture(spec: VisualSpec,
     # a cut-out the model cannot make (not installed, no subject found) leaves the framed photo: still a right picture
     cutout = image_cutout_service.build_cutout(picture.path) if spec.picture.is_cut_out else None
     if spec.picture.is_cut_out and cutout is None:
-        reason = ("the cut-out model is not installed (`mvs fetch-assets` puts it in assets/downloaded/cutout)"
-                  if not image_cutout_service.is_available() else "its subject covers too little of the photo")
+        reason = ("the cut-out model is not installed (`mvs fetch-assets` puts it in assets/downloaded/cutout) and "
+                  "`providers.background_removal.url` names no server"
+                  if not image_cutout_service.is_available() and not image_cutout_service.is_server_named()
+                  else "its subject covers too little of the photo")
         print(f"note: the photo for `{spec.picture.query}` is shown framed, not cut out: {reason}", file=sys.stderr)
     data = {"image": cutout or picture.path, "is_cutout": cutout is not None,
             "credit": image_search_service.build_credit(picture), "points": [item.model_dump() for item in points]}

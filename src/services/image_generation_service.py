@@ -300,7 +300,7 @@ def _list_screens(spec: ImageModelSpec) -> tuple[str, ...]:
     """The backgrounds this model draws a thing on, in the order tried: white (cut out by the cut-out model) for a
     model that paints the thing in a screen's colour, else green, then magenta (cut out by a colour key)."""
 
-    if spec.name in WHITE_BACKGROUND_MODELS and image_cutout_service.is_available():
+    if spec.name in WHITE_BACKGROUND_MODELS and (image_cutout_service.is_available() or image_cutout_service.is_server_named()):
         return (WHITE_SCREEN,)
 
     return tuple(chroma_key_service.KEY_COLOUR_LIST)

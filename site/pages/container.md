@@ -122,7 +122,7 @@ The other models come in three groups.
 | Group | Where it runs | What you set |
 | --- | --- | --- |
 | Voices, voice-to-text, and pictures | A model server named by URL, like `mvs serve-models` on your machine | `providers.speech.url`, `providers.transcription.url`, `providers.image.url` |
-| The cut-out of a photo, about 4 MB | Inside the container, on the processor | Nothing |
+| The cut-out of a photo | BEN3 on the model server when `providers.backgroundRemoval.url` names one, else a 4 MB model inside the container, on the processor | Nothing, or `providers.backgroundRemoval.url` for cleaner edges |
 | The presenter | A video server on a computer with a graphics card, or fal.ai | `providers.presenter.urls` |
 
 Start `mvs serve-models` on your machine, then give the container one URL for each kind.
@@ -134,6 +134,7 @@ mvs serve-models --host 0.0.0.0 --port 8791
 docker run -e PB_PROVIDERS__SPEECH__URL=http://host.docker.internal:8791/v1 \
            -e PB_PROVIDERS__TRANSCRIPTION__URL=http://host.docker.internal:8791/v1 \
            -e PB_PROVIDERS__IMAGE__URL=http://host.docker.internal:8791/v1 \
+           -e PB_PROVIDERS__BACKGROUND_REMOVAL__URL=http://host.docker.internal:8791/v1 \
            -e 'PB_PROVIDERS__PRESENTER__URLS=["http://host.docker.internal:8791/v1"]' ...
 ```
 
