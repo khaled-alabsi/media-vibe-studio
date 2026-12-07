@@ -55,10 +55,14 @@ def decode_film_samples(film_file: Path,
                         start_s: float,
                         seconds: float,
                         rate: int) -> np.ndarray:
-    """Give me `seconds` of the recording's sound from `start_s`, as one channel at `rate`; shorter when the recording ends first."""
+    """Give me `seconds` of the recording's sound from `start_s`, as one channel at `rate`; shorter when the recording ends first.
+
+    A game film records sound only while the game makes one, so its sound track has gaps; `aresample=async=1` fills
+    each gap with silence by the sound's own timestamps, so every sound stays at its own second.
+    """
 
     completed = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-ss", f"{start_s:.3f}", "-i", str(film_file), "-t",
-                                f"{seconds:.3f}", "-vn", "-ac", "1", "-ar", str(rate), "-f", "f32le", "-"],
+                                f"{seconds:.3f}", "-vn", "-af", "aresample=async=1:first_pts=0", "-ac", "1", "-ar", str(rate), "-f", "f32le", "-"],
                                capture_output=True, timeout=DECODE_TIMEOUT_S)
     if completed.returncode != 0:
         raise RuntimeError(f"ffmpeg could not read the sound of {film_file}: "

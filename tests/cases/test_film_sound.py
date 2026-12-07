@@ -350,6 +350,23 @@ def test_the_decoder_reads_the_second_a_segment_starts_at_and_a_film_with_no_sou
     harness.check("a film with none says so", film_sound_service.has_audio_track(film_file=silent) is False)
 
 
+def test_a_film_whose_sound_has_gaps_keeps_each_sound_at_its_own_second_defect():
+    # Defect: a game film records sound only while the game makes one, so its sound track has gaps; the reader joined
+    # the pieces end to end, and the video's game sound fell silent a second into every play stretch.
+    # Fix: the reader fills each gap with silence by the sound's own timestamps, so a stretch is as long as asked.
+    folder = Path(tempfile.mkdtemp())
+    film = folder / "gaps.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=64x64:d=6:r=10", "-f", "lavfi",
+                    "-i", "sine=frequency=1000:duration=6:sample_rate=44100", "-af", "aselect='not(between(t,1,4))'",
+                    "-c:v", "libx264", "-c:a", "aac", str(film)], check=True, timeout=120)
+    samples = film_sound_service.decode_film_samples(film_file=film, start_s=0.5, seconds=5.0, rate=RATE)
+    harness.check("5 s of sound, the gap included", abs(len(samples) - 5.0 * RATE) < 0.05 * RATE, str(len(samples)))
+    gap_rms = _rms(samples[int(1.5 * RATE):int(3.0 * RATE)])
+    harness.check("the film's silent seconds 2 to 3.5 stay silent", gap_rms < 0.01, f"{gap_rms:.4f}")
+    tone_rms = _rms(samples[int(4.0 * RATE):int(4.8 * RATE)])
+    harness.check("the tone after the gap sounds at film seconds 4.5 to 5.3", tone_rms > 0.05, f"{tone_rms:.4f}")
+
+
 def test_the_music_fades_out_round_the_window_and_the_film_sound_is_laid_in_a_real_mix():
     folder = Path(tempfile.mkdtemp())
     seconds = 30                                              # the music's own 8 s fade out starts at second 22, after every reading below
