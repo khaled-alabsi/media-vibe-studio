@@ -131,6 +131,10 @@ how badly, and which scene should change. The first major issue sends its scene 
 once per run, and a refused repair puts the accepted scene back. A minor issue is only recorded in
 `06_final_review.json`.
 
+The clips are joined with a plain cut. Each web scene fades out over its last half second, into the look's page. A
+scene that is a full-screen film (a screen recording that fills the video) fades to black instead, so a cut
+between two dark game films never flashes a light look's page between them.
+
 Each scene's clip is joined with its audio. A blocked scene gets a plain text card of its narration,
 and one warning line names it. The subtitles are at most two lines of 42 characters per cue, built from
 the measured animation times, and added as a soft track. With `video.burnSubtitles` they are drawn into the

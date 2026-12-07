@@ -303,6 +303,7 @@
     let height;
     if (isFull) {
       kit.keepWholeFrame();
+      kit.fadeToBlack();               // the film fills the frame, so its closing fade goes to black and not to the look's page
       const coverScale = Math.max(stageBox.width / recordingWidth, stageBox.height / recordingHeight);
       width = Math.round(recordingWidth * coverScale);
       height = Math.round(recordingHeight * coverScale);

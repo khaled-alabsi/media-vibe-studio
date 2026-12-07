@@ -69,6 +69,13 @@
     keepsWholeFrame = true;
   }
 
+  // a template that is a full-screen film asks for its closing fade to go to black: the fade shows what is behind the
+  // stage, and for a film that is the look's page (pale in a light look), which flashed between two dark scenes
+  let fadesToBlack = false;
+  function fadeToBlack() {
+    fadesToBlack = true;
+  }
+
   const textRegistry = new Map();         // text id -> its element, for the layout report
   const textColumnRegistry = new Map();   // text id -> the element whose box its words must stay inside (registerText's `column`)
   // moving object id -> {element, ownTextIds, shownShares}, for the crossing check and the pictures in the layout
@@ -768,6 +775,9 @@
     }
     buildCredits(timeline.data && timeline.data.credits);
     sceneDuration = timeline.duration;
+    if (fadesToBlack) {
+      masterTimeline.set("body", {backgroundColor: "#000", backgroundImage: "none"}, sceneDuration - TAIL_FADE_SECONDS);
+    }
     masterTimeline.to("#stage", {opacity: 0, duration: TAIL_FADE_SECONDS}, sceneDuration - TAIL_FADE_SECONDS);
     masterTimeline.seek(0, false);
 
@@ -1009,6 +1019,7 @@
     frame() { return {width: frameWidth, height: frameHeight}; },
     contentArea,
     keepWholeFrame,
+    fadeToBlack,
     listFreeAreas,
     findLargestFreeArea,
     // what the runner reads after the first pass: whether the template laid itself out on the whole area, the zoom the
