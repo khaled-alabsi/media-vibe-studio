@@ -115,6 +115,11 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
   When the other screen shows no fault, its film is not shown at all: say that the game works on both screens over
   the desktop film, with the words "Phone and computer" laid over it. A phone film zoomed to fill a wide video is a
   blurry, mostly empty picture (a 390-pixel-wide film grown five times).
+- Each game's film plays with its own sound (constitution rule 22): its `screen_recording` scene sets `film_sound` to
+  true, so the game is heard while it plays and the arcade music is off for that scene. Few words go over the play, a
+  short line now and then, since the viewer is there to see the game played and enjoyed. A film with no sound of its
+  own keeps the music. **Why:** the owner: "we need to show we playing the game more and as we enjoy it ... we don't
+  have to talk a lot, just play it and we turn off the background music and turn on the game music."
 - A circle round a number on a film hugs only that number: give the mark the box of the number's own words, since the
   circle runs about a fifth of the box's size outside it, and a box round several lines draws the ring through the
   lines above and below.
@@ -165,7 +170,8 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
 
 - Music: `arcade-8-bit-loop`, the library's 8-bit game loop (a square-wave tune, 150 beats a minute), under the whole
   video; the library lays it 18 dB under the voice and settles it 12 dB lower. Never the synthwave loop: it is dark
-  and made for a cyberpunk video.
+  and made for a cyberpunk video. In a scene whose `screen_recording` sets `film_sound`, the music is off while the
+  film plays, and fades back in after it.
 - Sound effects: the `game` set (the director's `sound_set`, and the same set in the Studio project's Sound effects
   menu): a scene opens with `arcade-open`, a moving film or marker is `arcade-hop`, a good result sounds the level-up
   fanfare `arcade-level-up` and a bad one the falling `arcade-bit-drop`.

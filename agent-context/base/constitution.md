@@ -106,6 +106,11 @@ How a recording of a game or an app is shown, and how the camera moves.
     part, and zooms out when the words need the bigger picture. The last seconds of every such scene zoom out to the
     whole picture and hold it still for about 2 seconds, so the viewer takes in all of it.
 
+22. **A game's play is shown with its own sound, no background music and few words.** The scene that plays the
+    recording of a game sets `film_sound` to true: the game's own sound is heard while it plays, the background music
+    fades out for the scene and comes back after it, and the voice stays on top. Say little over the play, a short line
+    now and then, so the viewer sees the game being played and enjoyed.
+
 ## Shorts
 
 8. **A Short** lasts at most 180 s, says its result in its first 3 s, and keeps every word at least 34 px tall inside

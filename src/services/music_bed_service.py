@@ -22,6 +22,7 @@ SETTLE_AFTER_S = 6                                             # a settling trac
 SETTLE_FADE_S = 8                                              # then fades down over this many seconds
 FADE_IN_S = 2.0
 FADE_OUT_S = 8.0
+QUIET_FADE_S = 0.5                                             # the music fades out this long before a quiet window and back in this long after it
 FFMPEG_TIMEOUT_S = 600
 
 
@@ -186,6 +187,32 @@ def build_bar_loop_graph(bar_loop: BarLoopSpec,
     return ";".join(steps)
 
 
+def _format_second(second: float) -> str:
+    """Give me `second` as the shortest decimal FFmpeg's expressions read (9.5, 20), to the millisecond."""
+
+    return f"{second:.3f}".rstrip("0").rstrip(".")
+
+
+def _build_offset_text(second: float) -> str:
+    """Give me `t` minus `second` as the expression `(t-9.5)`; a negative second is written `(t+0.5)`."""
+
+    return f"(t+{_format_second(-second)})" if second < 0 else f"(t-{_format_second(second)})"
+
+
+def build_quiet_filter(window_list: tuple[tuple[float, float], ...]) -> str:
+    """Give me the FFmpeg filter that turns the music off in each window: it fades out over QUIET_FADE_S ending where the
+    window starts, is silent inside it, and fades back in over QUIET_FADE_S from where the window ends. It ends in a
+    comma so it sits in the music's chain; no window gives an empty text."""
+
+    if not window_list:
+        return ""
+    fade = _format_second(QUIET_FADE_S)
+    factor_list = [f"(1-clip({_build_offset_text(start - QUIET_FADE_S)}/{fade},0,1)*(1-clip({_build_offset_text(end)}/{fade},0,1)))"
+                   for start, end in window_list]
+
+    return f"volume='{'*'.join(factor_list)}':eval=frame,"
+
+
 def build_music_mix_command(request: MusicMixRequest) -> list[str]:
     """Give me the FFmpeg command that lays the track under the narration for the request's seconds; see
     `build_music_bed`. A `bar_loop` that the video is long enough to need makes the track repeat on its bar lines
@@ -207,7 +234,7 @@ def build_music_mix_command(request: MusicMixRequest) -> list[str]:
     loop_options = [] if is_repeating_on_bars else ["-stream_loop", "-1"]
     graph = (f"[0:a]aformat=sample_fmts=fltp:channel_layouts=mono,{voice_filters}asplit=2[voice][key];"
              f"{music_source}atrim=0:{seconds:.3f},asetpts=N/SR/TB,"
-             f"volume={level_db}dB,{settle_filter}afade=t=in:d={FADE_IN_S},"
+             f"volume={level_db}dB,{settle_filter}{build_quiet_filter(window_list=request.quiet_window_list)}afade=t=in:d={FADE_IN_S},"
              f"afade=t=out:st={fade_out_start:.3f}:d={FADE_OUT_S}[music];"
              f"[music][key]sidechaincompress=threshold={DUCK_THRESHOLD}:ratio={DUCK_RATIO}:attack=20:release=400[ducked];"
              f"[voice][ducked]amix=inputs=2:duration=first:normalize=0[out]")

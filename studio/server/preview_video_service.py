@@ -376,10 +376,13 @@ def _join(clip_list: list[Path],
           video_path: Path,
           work_dir: Path,
           music: str = "",
-          voice_effect: str = "") -> None:
+          voice_effect: str = "",
+          film_sound_plan=None,
+          voice_samples: np.ndarray | None = None) -> None:
     """Join the clips end to end and put the voice under them, without drawing anything again; `music` is the id of a
     sound-library track laid quietly under the voice, or empty for none; `voice_effect` is the id of a treatment the
-    voice gets, or empty for none."""
+    voice gets, or empty for none; `film_sound_plan` (d2v's `FilmSoundPlanSpec`) turns the music off in its windows and
+    lays its recordings' own sound into the mix, ducked under `voice_samples`, the narration alone; None changes nothing."""
 
     work_dir.mkdir(parents=True, exist_ok=True)               # no scene was drawn when every clip came from the cache
     list_file = work_dir / "clips.txt"
@@ -399,12 +402,18 @@ def _join(clip_list: list[Path],
                                       settle_db=music_bed_service.find_music_settle(music),
                                       settle_seconds=music_bed_service.find_music_settle_seconds(music),
                                       voice_effect=voice_effect,
-                                      bar_loop=music_bed_service.find_music_bar_loop(music))
+                                      bar_loop=music_bed_service.find_music_bar_loop(music),
+                                      quiet_window_list=film_sound_plan.quiet_window_list if film_sound_plan else ())
         voice_path = music_bed_service.build_music_bed(request=mix_request)
     elif voice_effect:
         from services import music_bed_service
         voice_path = music_bed_service.apply_voice_effect(narration_file=voice_path, effect_id=voice_effect,
                                                           output_file=work_dir / "voice-effect.wav")
+    if film_sound_plan is not None:
+        from services import film_sound_service
+        voice_path = film_sound_service.add_film_sound(mix_file=voice_path, output_file=work_dir / "voice-film.wav",
+                                                       plan=film_sound_plan, voice_samples=voice_samples,
+                                                       voice_rate=OUTPUT_SAMPLE_RATE)
     partial = video_path.with_suffix(".partial.mp4")
     # no input for FFmpeg: started from a terminal it read the terminal for its keys and waited there for ever
     completed = subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i",
@@ -428,6 +437,17 @@ def add_sound_effects(scene_list: list[dict],
                                                      sound_set=sound_set or sound_effect_service.DEFAULT_SOUND_SET)
 
     return sound_effect_service.add_effects(narration=track, rate=OUTPUT_SAMPLE_RATE, planned=planned)
+
+
+def build_film_sound_plan(scene_list: list[dict]):
+    """Give me d2v's plan of the recording sound: where each scene that plays its recording's own sound lays it and where
+    the music is off; None when no scene does. `scene_list` holds each scene's `start` and `seconds` in the video and its
+    timeline with every event placed."""
+
+    sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
+    from services import film_sound_service                   # imported when the first preview starts, not at server start
+
+    return film_sound_service.build_film_sound_plan(scene_list=scene_list)
 
 
 def make_preview(project: dict,
@@ -505,17 +525,21 @@ def make_preview(project: dict,
     # 3. The sound effects on what moves, in the project's set, laid the way the full video lays them.
     scene_start = 0.0
     effect_scene_list = []
+    film_scene_list = []
     for track, (timeline, style, fingerprint) in zip(track_list, timeline_list):
         effect_scene_list.append({"start": scene_start, "timeline": timeline})
+        film_scene_list.append({"start": scene_start, "seconds": len(track) / OUTPUT_SAMPLE_RATE, "timeline": timeline})
         scene_start += len(track) / OUTPUT_SAMPLE_RATE
-    sound_track = add_sound_effects(scene_list=effect_scene_list, track=np.concatenate(track_list),
+    voice_track = np.concatenate(track_list)
+    sound_track = add_sound_effects(scene_list=effect_scene_list, track=voice_track,
                                     sound_set=str(project.get("soundSet") or ""))
 
-    # 4. The clips and the voice joined into the one video.
+    # 4. The clips and the voice joined into the one video; a scene that plays its recording's own sound has the music off.
     report("join", 0, 1, "Joining the video")
     video_path = preview_dir / video_name
     _join(clip_list=clip_path_list, track=sound_track, video_path=video_path, work_dir=work_dir,
-          music=str(project.get("music") or ""), voice_effect=str(project.get("voiceEffect") or ""))
+          music=str(project.get("music") or ""), voice_effect=str(project.get("voiceEffect") or ""),
+          film_sound_plan=build_film_sound_plan(scene_list=film_scene_list), voice_samples=voice_track)
     shutil.rmtree(work_dir, ignore_errors=True)
     video_seconds = round(sum(len(track) for track in track_list) / OUTPUT_SAMPLE_RATE, 2)
     work_seconds = round(time.monotonic() - started, 2)

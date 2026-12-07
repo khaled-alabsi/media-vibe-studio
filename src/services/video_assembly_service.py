@@ -19,6 +19,7 @@ from models import video_format
 from models.assembly_settings import AssemblySettings
 from models.loudness_target_spec import LoudnessTargetSpec
 from models.music_mix_request import MusicMixRequest
+from services import film_sound_service
 from services import live_compositor_service
 from services import live_layout_service
 from services import loudness_service
@@ -309,6 +310,7 @@ def assemble_video(scene_clips: list[dict],
     if is_voiced:
         narration_file = work_dir / "narration.wav"
         voice_track = np.concatenate(narration)
+        voice_only_track = voice_track                            # the narration alone: a recording's own sound ducks under it
         # the director's choices for this video: its music, its voice's treatment and its set of sound effects
         direction_file = output_root / output_contract.DIRECTION_FILE
         direction = json_store_utils.read_json(direction_file) if direction_file.is_file() else {}
@@ -332,6 +334,9 @@ def assemble_video(scene_clips: list[dict],
         # a plan made before the director chose music falls back to the setting
         music_track = direction["music"] if "music" in direction else video.music_track
         voice_effect = str(direction.get("voiceEffect") or "")       # a treatment on the voice, set in the Studio's Voice tab
+        # the scenes that play their recording's own sound (`film_sound`): the music is off round them, their sound is laid in below
+        film_sound_plan = film_sound_service.build_film_sound_plan(
+            scene_list=film_sound_service.read_scene_list(scene_clips=scene_clips, placed=placed))
         if music_track:
             track_file = music_bed_service.find_music_track(music_track)
             mix_request = MusicMixRequest(narration_file=narration_file, track_file=track_file, seconds=offset,
@@ -340,11 +345,15 @@ def assemble_video(scene_clips: list[dict],
                                           settle_db=music_bed_service.find_music_settle(music_track),
                                           settle_seconds=music_bed_service.find_music_settle_seconds(music_track),
                                           voice_effect=voice_effect,
-                                          bar_loop=music_bed_service.find_music_bar_loop(music_track))
+                                          bar_loop=music_bed_service.find_music_bar_loop(music_track),
+                                          quiet_window_list=film_sound_plan.quiet_window_list if film_sound_plan else ())
             narration_file = music_bed_service.build_music_bed(request=mix_request)
         elif voice_effect:
             narration_file = music_bed_service.apply_voice_effect(narration_file=narration_file, effect_id=voice_effect,
                                                                   output_file=work_dir / "narration-effect.wav")
+        if film_sound_plan is not None:
+            narration_file = film_sound_service.add_film_sound(mix_file=narration_file, output_file=work_dir / "narration-film.wav",
+                                                               plan=film_sound_plan, voice_samples=voice_only_track, voice_rate=rate)
         # one loudness for the whole sound, measured over the voice with its music and effects and set in a second pass;
         # a voice effect's own levelling (the -16 LUFS in its filters) shapes the voice before the music goes under it
         if video.normalise_loudness:
