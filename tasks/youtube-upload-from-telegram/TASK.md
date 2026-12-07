@@ -66,3 +66,6 @@ Progress: 1/2, last moved 2026-12-07 09:53.
    - Euler's disk "Why does Euler's disk sound faster just before it stops?" (42 s, 33.1 MB, from Ahmed's link)
      scheduled for 2026-12-09 17:00 UTC, https://www.youtube.com/watch?v=qfpap2h-JSU, with the disclaimer, archived
      to Nextcloud, link sent in the group and to the owner.
+   - Brass pipe "Why does the same brass pipe play almost an octave lower when you cap one end?" (31.4 MB, from
+     Ahmed's link) scheduled for 2026-12-10 17:00 UTC, https://www.youtube.com/watch?v=w9OM3tOVuGA, with the
+     disclaimer, archived to Nextcloud, link sent in the group and to the owner.
