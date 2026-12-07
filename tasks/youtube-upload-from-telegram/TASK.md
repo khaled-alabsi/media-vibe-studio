@@ -40,4 +40,7 @@ Progress: 1/2, last moved 2026-12-07 09:53.
 
 1. Done 09:53: "How can a brass roller roll uphill?" (49.8 MB, by AirDrop) uploaded private,
    https://www.youtube.com/watch?v=UMUc2BHMArA, link sent on Telegram (10094).
+   Made public 09:58 on the owner's word (`youtube_upload.py privacy <id> public`).
 2. Duty: each next video the owner sends.
+   - 10:05: "Two identical magnets drop at the same time" (45 s, 30.7 MB, AirDropped by the owner, description from
+     Ahmed) uploaded private, https://www.youtube.com/watch?v=V3thVO6mwi4, link sent (10108).
