@@ -73,6 +73,15 @@
 - Set `unit_gb` so a block has between 8 and 48 cells (1 for a card of 8 to 16 GB, 2 to 4 for a main memory of 48 to 64 GB); a part smaller than one cell is drawn as a partly filled cell and its exact number stands under the block, so say the numbers, never the cells.
 - Order of the animations: `show` the blocks (what is already used comes with them), then one `fill` for the model, one for the context, so the viewer sees them take memory in turn; a `callout` on a block says what its number means. Use `parts` for every measured machine and `file` only for a plain file-fills-memory lesson.
 
+## `laptop_xray`
+
+- Every gigabyte comes from a measurement of that machine, one decimal. One part can stand for the model and its context and working memory together ("On the card 2.6 GB"); never invent a split nobody measured, leave the part out.
+- The opening: `show` the blocks, `show` `model` (it arrives from outside and its bar carries the card's size, so the file is seen to be too big), `label` each block and the model at the words that name them, then `fill` the parts one by one. The laptop and its screen are on from the first frame, so the scene never starts empty.
+- Every word comes in at the word that says it: block names and sizes with `label`, the key of a part with its `fill`. A scene about something else (a trial on the screen) shows the blocks with parts marked `placed` and no `label`, so no unspoken words stand on the laptop.
+- The screen is for what the laptop shows: `screen` a list of lines for a build or a test, a number for a speed. Give each stamp the colour of its meaning (`pending` for a result not in yet or a placeholder). Keep a screen with a stamp to 3 lines.
+- A speed that changes (a spill, the dial) moves the one big number: give it in `spills[].speed` or in the dial position's `speed`; the screen with the number is shown by itself when it is not up.
+- Tall: the file sits on top, the laptop under it, the stack of blocks inside the deck and the dial under that, all inside the area a phone's player leaves free.
+
 ## `number_line`
 
 - One scene is one picture that the voice builds up: `show` first, then one event per sentence. Everything a later event draws is laid out when the scene loads, so nothing moves when it arrives.

@@ -162,6 +162,7 @@
             "delay",
             "dequeue",
             "determinant",
+            "dial",
             "done",
             "down",
             "drag",
@@ -229,6 +230,7 @@
             "rotate",
             "route",
             "run",
+            "screen",
             "select",
             "set",
             "setup",
@@ -237,6 +239,7 @@
             "shift",
             "show_grid",
             "slide",
+            "spill",
             "spin",
             "split",
             "squeeze",
@@ -514,7 +517,7 @@
             }
           ],
           "default": null,
-          "description": "pc_build `label`: the block's name or its size; left out, both",
+          "description": "pc_build and laptop_xray `label`: the block's name or its size; left out, both",
           "title": "Part"
         },
         "until": {

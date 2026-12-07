@@ -1,0 +1,369 @@
+"""The `laptop_xray` web template: its contract and example hold together, every tool list knows it, every action of the contract
+has a branch in the page, the words of a block wait for their label, a fill puts each part's gigabytes on its gauge, a spill grows
+the main memory by the spilled gigabytes and moves the speed down, a screen types its lines, a stamp lands on its event and the
+dial turns to the position an event names. A render of the example, wide and tall, keeps every word inside the frame (and, tall,
+inside the area a phone's player leaves free) without one word on another, and draws the opening, the filled laptop and the
+spill with the trial as three different pictures."""
+
+import json
+import re
+import tempfile
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from support import harness
+from support import page_probe
+
+import config
+from schemas.visual_spec import VisualSpec
+from services import presenter_place_service
+from services import scene_render_service
+from services import timeline_compile_service
+from services import tool_index_service
+from services import web_template_contract_service
+from validators import scene_validator
+
+PAGE = config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "laptop_xray.html"
+FRAME_SIZE = {"wide": (1920, 1080), "tall": (1080, 1920)}
+FPS = 15
+TALL_MIN_WORD_PX = 28                                         # the least a tall laptop's words may be: they sit on a deck, so below a full-frame tool's 44; the program's own check wants 24
+TALL_SAFE_AREA = (120, 240, 960, 1500)                        # left, top, right, bottom of the area a phone's player leaves free in a tall frame
+EDGE_PX = 2                                                   # a box may stand this far outside the frame (anti-aliasing)
+OVERLAP_PX = 4                                                # two words may share this much of a side (anti-aliasing and a rotated stamp's corner)
+GB_TOLERANCE = 0.06                                           # a gauge's segment is read back to this many gigabytes
+SPEED_TOLERANCE = 0.06
+READ_SCRIPT = """
+const shown = (element) => { let value = 1; for (let node = element; node && node !== document.body; node = node.parentElement) { value *= parseFloat(getComputedStyle(node).opacity); } return value; };
+const rect = (element) => { const box = element.getBoundingClientRect(); return {left: box.left, top: box.top, right: box.right, bottom: box.bottom}; };
+const wordList = [...document.querySelectorAll(".lx-word, .lx-stamp, .lx-number, .lx-unit, .lx-screen-title, .lx-line")]
+  .filter((element) => element.textContent.trim() && shown(element) > 0.5).map((element) => ({text: element.textContent.trim(), box: rect(element)}));
+const gaugeList = [...document.querySelectorAll(".lx-segments")].map((group) => {
+  const perGb = parseFloat(group.getAttribute("data-gauge-width")) / parseFloat(group.getAttribute("data-gauge-gb"));
+  return {block: group.getAttribute("data-block"), gbList: [...group.querySelectorAll("rect")].map((one) => { const width = parseFloat(one.getAttribute("width")); return width > 0 ? (width + 4) / perGb : 0; })};
+});
+return {words: wordList, gauges: gaugeList,
+        legends: [...document.querySelectorAll(".lx-legend")].map((element) => ({text: element.textContent.trim(), shown: shown(element)})),
+        numbers: [...document.querySelectorAll(".lx-number")].map((element) => ({text: element.textContent.trim(), shown: shown(element)})),
+        lines: [...document.querySelectorAll(".lx-line")].map((element) => ({text: element.textContent.trim(), shown: shown(element)})),
+        stamps: [...document.querySelectorAll(".lx-stamp")].map((element) => ({text: element.textContent.trim(), shown: shown(element)})),
+        chips: [...document.querySelectorAll(".lx-chip")].map((element) => ({text: element.textContent.trim(), on: element.classList.contains("on"), shown: shown(element)})),
+        width: innerWidth, height: innerHeight};
+"""
+
+
+def _read_contract() -> object:
+    return web_template_contract_service.load_web_template_contracts()["laptop_xray"]
+
+
+def _make_data(placed: bool = False) -> dict:
+    """Give me the contract example's data; with `placed` every part already stands in its block."""
+
+    data = json.loads(json.dumps(_read_contract().example["data"]))
+    if placed:
+        for part in data["parts"]:
+            part["placed"] = True
+
+    return data
+
+
+def _event(animation: int,
+           action: str,
+           targets: list[str] | None = None,
+           **more: object) -> tuple[int, dict]:
+    return animation, {"action": action, **({"targets": targets} if targets is not None else {}), **more}
+
+
+def _read_page(event_list: list[tuple[int, dict]],
+               time: float,
+               format_name: str = "wide",
+               data: dict | None = None) -> dict | None:
+    """Open the page on a scene of `event_list` (animation, event), seek to `time` and give me what it drew."""
+
+    case = page_probe.make_case("laptop_xray", data or _make_data(), event_list, READ_SCRIPT, time=time, resolution=FRAME_SIZE[format_name])
+
+    return page_probe.probe([case])[0]
+
+
+def _gauge(result: dict,
+           block: str) -> list[float]:
+    """Give me the gigabytes of each segment on a block's gauge, in the order they stand."""
+
+    return next((gauge["gbList"] for gauge in result["gauges"] if gauge["block"] == block), [])
+
+
+def _is_close(values: list[float],
+              wanted: list[float],
+              tolerance: float = GB_TOLERANCE) -> bool:
+    return len(values) == len(wanted) and all(abs(value - target) <= tolerance for value, target in zip(values, wanted))
+
+
+def _is_inside(box: dict,
+               left: float,
+               top: float,
+               right: float,
+               bottom: float) -> bool:
+    return box["left"] >= left - EDGE_PX and box["top"] >= top - EDGE_PX and box["right"] <= right + EDGE_PX and box["bottom"] <= bottom + EDGE_PX
+
+
+def _find_overlaps(word_list: list[dict]) -> list[str]:
+    found = []
+    for index, first in enumerate(word_list):
+        for second in word_list[index + 1:]:
+            across = min(first["box"]["right"], second["box"]["right"]) - max(first["box"]["left"], second["box"]["left"])
+            down = min(first["box"]["bottom"], second["box"]["bottom"]) - max(first["box"]["top"], second["box"]["top"])
+            if across > OVERLAP_PX and down > OVERLAP_PX:
+                found.append(f"{first['text']} / {second['text']}")
+
+    return found
+
+
+def test_the_contract_is_registered_and_its_example_compiles():
+    contract = _read_contract()
+    harness.check("laptop_xray is a web template of the program", "laptop_xray" in config.WEB_TEMPLATE_NAMES)
+    harness.check("laptop_xray is offered in a tall video", "laptop_xray" in config.settings.render.tall_templates)
+    example = contract.example
+    block_id_list = [block["id"] for block in example["data"]["blocks"]]
+    harness.check("the example gives every block an id of its own", len(set(block_id_list)) == len(block_id_list), str(block_id_list))
+    harness.check("the example uses every action of the contract but the dial and the highlight",
+                  {event["action"] for event in example["events"]} >= set(contract.actions) - {"dial", "highlight"},
+                  str(sorted({event["action"] for event in example["events"]})))
+    harness.check("the example's file is bigger than its card, so the opening shows a model that does not fit",
+                  example["data"]["model"]["gb"] > example["data"]["blocks"][0]["gb"], str(example["data"]["model"]))
+    number_list = sorted({event["animation"] for event in example["events"]})
+    spec = {"template": "laptop_xray", "header": "My laptop", "web_data": example["data"],
+            "animations": [{"animation": number, "events": [{key: value for key, value in event.items() if key != "animation"}
+                                                            for event in example["events"] if event["animation"] == number]}
+                           for number in number_list]}
+    scene = {"slug": "lx-example", "duration": 4.0 * len(number_list) + 0.6,
+             "animations": [{"index": number, "start": 4.0 * index, "end": 4.0 * index + 3.4} for index, number in enumerate(number_list)]}
+    _, report = timeline_compile_service.compile_timeline(spec=VisualSpec.model_validate(spec), scene=scene,
+                                                          resolution=FRAME_SIZE["wide"], fps=FPS)
+    harness.check("the contract's example compiles into a timeline", report.ok, report.render_summary())
+
+
+def test_an_event_that_names_a_target_the_data_does_not_hold_is_refused():
+    example = _read_contract().example
+    spec = {"template": "laptop_xray", "header": "My laptop", "web_data": example["data"],
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["gpu", "tower"]}]}]}
+    scene = {"slug": "lx-unknown", "duration": 4.0, "animations": [{"index": 1, "start": 0.0, "end": 3.4}]}
+    _, report = timeline_compile_service.compile_timeline(spec=VisualSpec.model_validate(spec), scene=scene, resolution=FRAME_SIZE["wide"], fps=FPS)
+    harness.check("a show that names a block the data does not hold fails the compile", not report.ok, report.render_summary())
+    harness.check("the finding names the unknown target", "tower" in str([finding.as_dict() for finding in report.findings]),
+                  str([finding.as_dict() for finding in report.findings]))
+
+
+def test_every_action_of_the_contract_has_a_branch_in_the_page():
+    page_text = PAGE.read_text(encoding="utf-8")
+    missing = [action for action in _read_contract().actions if not re.search(rf'event\.action === "{action}"', page_text)]
+    harness.check("every action a scene can name is handled by the page", not missing, str(missing))
+
+
+def test_the_tool_is_the_home_of_a_use_case_and_the_index_links_it():
+    use_case_list = tool_index_service.load_use_cases()
+    homes = [use_case.use_case_id for use_case in use_case_list if "laptop_xray" in [tool.tool for tool in use_case.tool_list]]
+    harness.check("laptop_xray is the home of exactly one use case", len(homes) == 1, str(homes))
+    index_text = (config.PLAYBOOK_ROOT / "agent-context" / "base" / "tool-index.md").read_text(encoding="utf-8")
+    harness.check("the written tool index lists laptop_xray with its link", "- `laptop_xray`:" in index_text)
+
+
+def test_the_words_of_a_block_wait_for_the_label_that_names_them():
+    # a show brings the blocks in with no words; each label brings the words of one block (the file's own words come with `model`)
+    show = _event(1, "show", ["gpu", "cpu", "ram", "model"])
+    bare = _read_page(event_list=[show], time=8.7)
+    labelled = _read_page(event_list=[show, _event(2, "label", ["gpu"])], time=8.7)
+    if not (bare and labelled):
+        return
+    bare_text = {word["text"] for word in bare["words"]}
+    labelled_text = {word["text"] for word in labelled["words"]}
+    harness.check("after a show alone no block name and no file name is on the laptop",
+                  not ({"RTX A2000", "Main memory", "Core i7", "Qwen3.6 35B A3B"} & bare_text), str(sorted(bare_text)))
+    harness.check("after a label of the card its name and size are on the laptop and the memory's name still is not",
+                  {"RTX A2000", "4 GB"} <= labelled_text and "Main memory" not in labelled_text, str(sorted(labelled_text)))
+
+
+def test_a_fill_puts_each_parts_gigabytes_on_its_gauge_and_the_card_stays_inside_its_size():
+    event_list = [_event(1, "show", ["gpu", "cpu", "ram", "model"]), _event(2, "fill", ["oncard", "inram"])]
+    before = _read_page(event_list=event_list, time=2.9)
+    after = _read_page(event_list=event_list, time=8.7)
+    if not (before and after):
+        return
+    harness.check("before the fill the card's gauge and the memory's bar hold nothing", sum(_gauge(before, "gpu")) < GB_TOLERANCE
+                  and sum(_gauge(before, "ram")) < GB_TOLERANCE, f"{_gauge(before, 'gpu')} {_gauge(before, 'ram')}")
+    harness.check("after the fill the card's gauge holds the part's 2.6 GB", _is_close(_gauge(after, "gpu"), [2.6]), str(_gauge(after, "gpu")))
+    harness.check("after the fill the memory's bar holds the part's 9.1 GB", _is_close(_gauge(after, "ram"), [9.1, 0.0]), str(_gauge(after, "ram")))
+    legend_text = [legend["text"] for legend in after["legends"] if legend["shown"] > 0.95]
+    harness.check("the keys of the two parts name their sizes", "On the card 2.6 GB" in legend_text and "In main memory 9.1 GB" in legend_text, str(legend_text))
+    harness.check("the card's gauge is no wider than its 4 GB", sum(_gauge(after, "gpu")) <= 4.0 + GB_TOLERANCE, str(_gauge(after, "gpu")))
+
+
+def test_a_spill_grows_the_memory_by_the_spilled_gigabytes_and_the_speed_counts_down():
+    event_list = [_event(1, "show", ["gpu", "cpu", "ram"]), _event(1, "screen", ["speed"]), _event(2, "spill", ["longer"])]
+    data = _make_data(placed=True)
+    before = _read_page(event_list=event_list, time=2.9, data=data)
+    middle = _read_page(event_list=event_list, time=4.3, data=data)
+    after = _read_page(event_list=event_list, time=8.7, data=data)
+    if not (before and middle and after):
+        return
+    speed = lambda result: float(next(number["text"] for number in result["numbers"] if number["shown"] > 0.5).replace(",", ""))
+    harness.check("before the spill the memory holds only the part that stood there: 9.1 GB", _is_close(_gauge(before, "ram"), [9.1, 0.0]), str(_gauge(before, "ram")))
+    harness.check("after the spill the memory holds the 9.1 GB and the 1.4 GB that fell in", _is_close(_gauge(after, "ram"), [9.1, 1.4]), str(_gauge(after, "ram")))
+    harness.check("the part's own share on the card is not touched by the spill", _is_close(_gauge(after, "gpu"), [2.6]), str(_gauge(after, "gpu")))
+    harness.check("the fallen pieces carry the spill's own name and size in the memory's key",
+                  "Fell over 1.4 GB" in [legend["text"] for legend in after["legends"]], str([legend["text"] for legend in after["legends"]]))
+    harness.check("the speed on the screen is 36.2 before the spill, between the two while it falls, and 12.1 after",
+                  abs(speed(before) - 36.2) < SPEED_TOLERANCE and 12.1 < speed(middle) < 36.2 and abs(speed(after) - 12.1) < SPEED_TOLERANCE,
+                  f"{speed(before)} {speed(middle)} {speed(after)}")
+
+
+def test_a_screen_types_its_lines_one_after_another_and_a_stamp_lands_on_its_event():
+    event_list = [_event(1, "show", ["gpu", "cpu", "ram"]), _event(1, "screen", ["trial"]), _event(2, "stamp", ["pending"])]
+    data = _make_data(placed=True)
+    before = _read_page(event_list=event_list, time=2.9, data=data)
+    after = _read_page(event_list=event_list, time=8.7, data=data)
+    if not (before and after):
+        return
+    wanted = _read_contract().example["data"]["screens"][1]["lines"]
+    harness.check("the trial screen's three lines are typed out in full by the end", [line["text"] for line in after["lines"] if line["shown"] > 0.5] == wanted,
+                  str([line["text"] for line in after["lines"]]))
+    harness.check("before the stamp's event the stamp is not on the glass", all(stamp["shown"] < 0.05 for stamp in before["stamps"]), str(before["stamps"]))
+    harness.check("after the event the stamp is on the glass, with its words",
+                  any(stamp["shown"] > 0.95 and stamp["text"].lower() == "result pending" for stamp in after["stamps"]), str(after["stamps"]))
+    harness.check("the stamp does not stand on a line of the screen", not [pair for pair in _find_overlaps(after["words"]) if "Result pending" in pair],
+                  str(_find_overlaps(after["words"])))
+
+
+def test_a_dial_event_turns_the_knob_lights_its_chip_and_moves_the_speed():
+    event_list = [_event(1, "show"), _event(2, "dial", ["best"])]
+    data = _make_data(placed=True)
+    before = _read_page(event_list=event_list, time=2.9, data=data)
+    after = _read_page(event_list=event_list, time=8.7, data=data)
+    if not (before and after):
+        return
+    lit = lambda result: [chip["text"] for chip in result["chips"] if chip["on"]]
+    harness.check("the dial starts on its start position", lit(before) == ["Power saving"], str(before["chips"]))
+    harness.check("after the event the chip of the position it names is the lit one", lit(after) == ["Best performance"], str(after["chips"]))
+    harness.check("the position's speed is on the screen's big number", any(abs(float(number["text"]) - 36.2) < SPEED_TOLERANCE for number in after["numbers"] if number["shown"] > 0.5),
+                  str(after["numbers"]))
+
+
+def _check_every_word_is_inside_and_apart(format_name: str) -> None:
+    # the filled laptop with its number on the screen, and the one with a trial and its stamp: both with every part of the example on view
+    scene = [_event(1, "show", ["gpu", "cpu", "ram", "power", "model"]), _event(1, "label", ["gpu"]), _event(1, "label", ["ram"]), _event(1, "label", ["model"]),
+             _event(2, "fill", ["oncard", "inram"]), _event(2, "screen", ["speed"])]
+    trial = [_event(1, "show", ["gpu", "cpu", "ram", "power"]), _event(1, "screen", ["trial"]), _event(2, "stamp", ["pending"])]
+    width, height = FRAME_SIZE[format_name]
+    for name, event_list, data in (("the filled laptop", scene, _make_data()), ("the trial with its stamp", trial, _make_data(placed=True))):
+        result = _read_page(event_list=event_list, time=8.7, format_name=format_name, data=data)
+        if not result:
+            continue
+        outside = [word["text"] for word in result["words"] if not _is_inside(word["box"], 0, 0, width, height)]
+        harness.check(f"{format_name}: {name}: no word stands outside the frame", not outside, str(outside))
+        harness.check(f"{format_name}: {name}: words are on the screen", len(result["words"]) >= 5, str(len(result["words"])))
+        harness.check(f"{format_name}: {name}: no word stands on another word", not _find_overlaps(result["words"]), str(_find_overlaps(result["words"])))
+        if format_name == "tall":
+            safe = [word["text"] for word in result["words"] if not _is_inside(word["box"], *TALL_SAFE_AREA)]
+            harness.check(f"tall: {name}: every word stands inside the area the phone's player leaves free", not safe, str(safe))
+
+
+def test_in_a_wide_video_every_word_stands_inside_the_frame_and_apart_from_the_others():
+    _check_every_word_is_inside_and_apart(format_name="wide")
+
+
+def test_in_a_tall_video_every_word_stands_inside_the_safe_area_and_apart_from_the_others():
+    _check_every_word_is_inside_and_apart(format_name="tall")
+
+
+@lru_cache(maxsize=2)
+def _render_example(format_name: str) -> Path:
+    """Render the contract's example through the program's own steps, with the keyframes and the layout report and no film, and give
+    me the scene's folder."""
+
+    example = _read_contract().example
+    number_list = sorted({event["animation"] for event in example["events"]})
+    spec = {"template": "laptop_xray", "header": "", "web_data": example["data"],
+            "animations": [{"animation": number, "events": [{key: value for key, value in event.items() if key != "animation"}
+                                                            for event in example["events"] if event["animation"] == number]}
+                           for number in number_list]}
+    scene = {"slug": f"lx-{format_name}", "duration": 5.0 * len(number_list) + 0.6,
+             "animations": [{"index": number, "start": 5.0 * index, "end": 5.0 * (index + 1)} for index, number in enumerate(number_list)]}
+    timeline, report = timeline_compile_service.compile_timeline(spec=VisualSpec.model_validate(spec), scene=scene,
+                                                                 resolution=FRAME_SIZE[format_name], fps=FPS)
+    harness.check(f"the {format_name} laptop scene compiles", report.ok, report.render_summary())
+    scene_dir = Path(tempfile.mkdtemp())
+    if not report.ok:
+        return scene_dir
+    if format_name == "tall":
+        timeline["presenterFace"] = presenter_place_service.find_scene_presenter_face(
+            presenter="young-woman", format_name="shorts", kind_name="video", template="agenda")
+    timeline["layoutOnly"] = True
+    (scene_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
+    rendered = scene_render_service.render_scene(timeline_path=scene_dir / "timeline.json", scene_dir=scene_dir)
+    harness.check(f"the {format_name} laptop scene renders", rendered["ok"], rendered["error"])
+
+    return scene_dir
+
+
+def _check_the_render(format_name: str) -> None:
+    scene_dir = _render_example(format_name=format_name)
+    keyframe_list = sorted((scene_dir / "keyframes").glob("t*.png"))
+    if not keyframe_list:
+        harness.check(f"the {format_name} laptop render left its keyframes", False, str(scene_dir))
+        return
+    animation_count = len({event["animation"] for event in _read_contract().example["events"]})
+    harness.check(f"{format_name}: the render keeps one picture per animation", len(keyframe_list) == animation_count,
+                  f"{len(keyframe_list)} of {animation_count}")
+    last = np.asarray(Image.open(keyframe_list[-1]).convert("RGB")).astype(int)
+    harness.check(f"{format_name}: the last picture is drawn, not an empty frame", float(last.std()) > 20.0, f"spread {last.std():.1f}")
+    harness.check(f"{format_name}: the laptop is a light picture, never a dark one", float(last.mean()) > 150.0, f"mean {last.mean():.0f}")
+    layout_report = scene_validator.validate_layout_file(scene_dir, config.settings.render.min_text_px)
+    harness.check(f"{format_name}: the scene check finds no fault in the laptop's layout", layout_report.ok,
+                  str([(finding.code, finding.detail) for finding in layout_report.findings])[:800])
+    text_list = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))["snapshots"][-1]["texts"]
+    width, height = FRAME_SIZE[format_name]
+    drawn = [text for text in text_list if text["text"] and text["box"][3] > text["box"][1]]
+    off_frame = [text["id"] for text in drawn if text["box"][0] < -EDGE_PX or text["box"][1] < -EDGE_PX or text["box"][2] > width + EDGE_PX or text["box"][3] > height + EDGE_PX]
+    harness.check(f"{format_name}: no word stands outside the frame", not off_frame, str(off_frame))
+    if format_name == "tall":
+        small_list = [f"{text['id']} {text['screenLineHeightPx'] / 1.2:.0f} px" for text in drawn
+                      if text["id"] not in ("header", "credits") and text["screenLineHeightPx"] / 1.2 < TALL_MIN_WORD_PX - 0.5]
+        harness.check("tall: every word of the laptop is at least 28 px", not small_list, str(small_list))
+
+
+def test_a_wide_render_keeps_everything_inside_the_frame_and_passes_the_layout_check():
+    _check_the_render(format_name="wide")
+
+
+def test_a_tall_render_keeps_everything_inside_the_frame_and_passes_the_layout_check():
+    _check_the_render(format_name="tall")
+
+
+def _check_the_stills(format_name: str) -> None:
+    # the example's animations: 1 opens the laptop and brings the file in, 2 fills the card and main memory, 3 spills and shows the trial with its stamp
+    scene_dir = _render_example(format_name=format_name)
+    keyframe_list = sorted((scene_dir / "keyframes").glob("t*.png"))
+    if len(keyframe_list) < 3:
+        harness.check(f"{format_name}: the render left a picture for each animation of the example", False, str(len(keyframe_list)))
+        return
+    picture_list = [np.asarray(Image.open(path).convert("RGB")).astype(float) for path in keyframe_list]
+    width, height = FRAME_SIZE[format_name]
+    middle = (slice(height // 5, height * 4 // 5), slice(width // 5, width * 4 // 5))
+    distance = lambda first, second: float(np.abs(first[middle] - second[middle]).mean())
+    opening, filled, trial = picture_list[0], picture_list[1], picture_list[2]
+    harness.check(f"{format_name}: the opening, the filled laptop and the trial are three different pictures",
+                  distance(opening, filled) > 4 and distance(opening, trial) > 4 and distance(filled, trial) > 4,
+                  f"{distance(opening, filled):.1f} {distance(opening, trial):.1f} {distance(filled, trial):.1f}")
+    snapshot_list = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))["snapshots"]
+    id_list = [{text["id"] for text in snapshot["texts"] if text["text"]} for snapshot in snapshot_list]
+    harness.check(f"{format_name}: the filled laptop's snapshot lists the keys of both parts", {"legend:oncard:gpu", "legend:inram:ram"} <= id_list[1], str(sorted(id_list[1])))
+    harness.check(f"{format_name}: the last snapshot lists the spill's key and the stamp", {"legend:longer:ram", "stamp:pending"} <= id_list[2], str(sorted(id_list[2])))
+
+
+def test_a_wide_render_draws_the_opening_the_filled_laptop_and_the_spill_with_the_trial():
+    _check_the_stills(format_name="wide")
+
+
+def test_a_tall_render_draws_the_opening_the_filled_laptop_and_the_spill_with_the_trial():
+    _check_the_stills(format_name="tall")

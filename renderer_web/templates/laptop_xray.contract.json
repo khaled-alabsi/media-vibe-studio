@@ -1,0 +1,761 @@
+{
+ "template": "laptop_xray",
+ "hint": "An open laptop whose keyboard turns see-through: the model's file splits into the graphics card and main memory, and the laptop's own screen shows the results",
+ "use_for": "a scene about one laptop running a model: an open laptop seen from the front, its screen above and its keyboard below; the keys turn see-through and show the graphics card (its memory as a gauge), the main memory as one bar and optionally the processor. The model arrives from outside as a file block, is shown too big for the card, and splits: its pieces fly into the card and into main memory at their measured gigabytes. A `spill` shows a card overfilling, its pieces falling into main memory and the speed dropping. The laptop's own screen shows a list of lines typed in, a big number with its unit (a speed), or a stamp (a result, a placeholder), so trials can play on it; a dial on the laptop's side turns between settings and the speed on the screen follows. Wide and tall video. Use it for the opening of a video about a laptop and for each trial run on it; for a desktop PC with several cards use `pc_build`. Take every number from a measurement of that machine, one decimal",
+ "data_schema": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "model",
+   "blocks"
+  ],
+  "properties": {
+   "model": {
+    "title": "The model's file",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "title",
+     "gb"
+    ],
+    "hint": "In the events the model is always called `model`",
+    "properties": {
+     "title": {
+      "title": "The model's name",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "hint": "Spelled so the narrator says it right: Qwen3.6 35B A3B"
+     },
+     "gb": {
+      "title": "The file's size in gigabytes",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 2000,
+      "hint": "Written on the file; the card's size is marked on the file's own scale, so a file bigger than the card shows it is too big"
+     },
+     "note": {
+      "title": "Line under the name",
+      "type": "string",
+      "maxLength": 32,
+      "hint": "For example the quantization: ByteShape 2.69 bits"
+     }
+    }
+   },
+   "blocks": {
+    "title": "What is inside the laptop",
+    "type": "array",
+    "minItems": 1,
+    "maxItems": 3,
+    "shown_text": "title",
+    "hint": "A graphics card, the main memory (one bar, never a row per stick) and optionally the processor, in the order they stand: side by side in a wide video, one under the other in a tall one",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "title",
+      "kind"
+     ],
+     "properties": {
+      "id": {
+       "title": "Name to refer to it",
+       "type": "string"
+      },
+      "title": {
+       "title": "Name of the part",
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 24
+      },
+      "kind": {
+       "title": "Kind of part",
+       "enum": [
+        "card",
+        "ram",
+        "cpu"
+       ],
+       "enum_titles": {
+        "card": "Graphics card",
+        "ram": "Main memory",
+        "cpu": "Processor"
+       }
+      },
+      "gb": {
+       "title": "Memory in gigabytes",
+       "type": "number",
+       "minimum": 0.5,
+       "maximum": 2000,
+       "hint": "Needed for a graphics card and the main memory; the processor has none"
+      }
+     }
+    }
+   },
+   "parts": {
+    "title": "What the model's file becomes",
+    "type": "array",
+    "maxItems": 6,
+    "shown_text": "title",
+    "hint": "Each part is a share of the file that lands in the memory: `place` says where and how many gigabytes. The shares are cut from the file's bar in the order of this list",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "title",
+      "place"
+     ],
+     "properties": {
+      "id": {
+       "title": "Name to refer to it",
+       "type": "string"
+      },
+      "title": {
+       "title": "Name of the part",
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 24,
+       "hint": "Written with its size in the block's key: On the card"
+      },
+      "tint": {
+       "title": "Colour",
+       "enum": [
+        "teal",
+        "blue",
+        "orange",
+        "violet",
+        "rose",
+        "slate"
+       ],
+       "enum_titles": {
+        "teal": "Teal",
+        "blue": "Blue",
+        "orange": "Orange",
+        "violet": "Violet",
+        "rose": "Rose",
+        "slate": "Slate"
+       },
+       "hint": "Left out: the video's accent colour, then blue, orange, violet in the order of the list"
+      },
+      "placed": {
+       "title": "Already in place",
+       "type": "boolean",
+       "default": false,
+       "hint": "Switch on for a scene about something else (a trial on the screen): the share stands in its block from the start, with no flight and no words"
+      },
+      "place": {
+       "title": "Where it sits",
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 3,
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "block",
+         "gb"
+        ],
+        "properties": {
+         "block": {
+          "title": "Block id",
+          "type": "string"
+         },
+         "gb": {
+          "title": "Gigabytes there",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 2000
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "spills": {
+    "title": "Spills: a card that overfills",
+    "type": "array",
+    "maxItems": 3,
+    "shown_text": "id",
+    "hint": "Each spill moves gigabytes of a part that did not fit the card into another block, the way a longer prompt does; a `spill` event plays it",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "part",
+      "from",
+      "to",
+      "gb"
+     ],
+     "properties": {
+      "id": {
+       "title": "Name to refer to it",
+       "type": "string"
+      },
+      "part": {
+       "title": "Part id",
+       "type": "string",
+       "hint": "The part whose gigabytes fall out"
+      },
+      "from": {
+       "title": "The card that overfills",
+       "type": "string"
+      },
+      "to": {
+       "title": "Where the pieces fall",
+       "type": "string",
+       "hint": "The main memory's block id"
+      },
+      "gb": {
+       "title": "Gigabytes that fall",
+       "type": "number",
+       "minimum": 0.1,
+       "maximum": 2000
+      },
+      "title": {
+       "title": "Name of the pieces that fall",
+       "type": "string",
+       "maxLength": 24,
+       "hint": "Written with its size in the key of the block they land in, in red; left out: Spilled. Say it in the voice"
+      },
+      "speed": {
+       "title": "The speed after the spill",
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "value"
+       ],
+       "hint": "The big number on the screen counts down to this value; the screen with a number is shown if it is not up",
+       "properties": {
+        "value": {
+         "title": "Value",
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      }
+     }
+    }
+   },
+   "screens": {
+    "title": "What the laptop's screen can show",
+    "type": "array",
+    "maxItems": 4,
+    "shown_text": "id",
+    "hint": "A screen shows lines typed in one after another, or a big number with its unit, under an optional title; a `screen` event switches to it",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id"
+     ],
+     "properties": {
+      "id": {
+       "title": "Name to refer to it",
+       "type": "string"
+      },
+      "title": {
+       "title": "Title on the screen",
+       "type": "string",
+       "maxLength": 32
+      },
+      "lines": {
+       "title": "Lines",
+       "type": "array",
+       "maxItems": 6,
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+       },
+       "hint": "Up to 6 lines typed in one after another; with a stamp on the same screen keep to 3, so the stamp lands on empty glass"
+      },
+      "number": {
+       "title": "A big number",
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "value",
+        "unit"
+       ],
+       "properties": {
+        "value": {
+         "title": "Value",
+         "type": "number",
+         "minimum": 0
+        },
+        "unit": {
+         "title": "What it counts",
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 32,
+         "hint": "Under the number: tokens a second"
+        },
+        "decimals": {
+         "title": "Digits after the point",
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 3,
+         "hint": "Left out: as many as the value is written with"
+        }
+       }
+      }
+     }
+    }
+   },
+   "stamps": {
+    "title": "Stamps for the screen",
+    "type": "array",
+    "maxItems": 3,
+    "shown_text": "text",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "text",
+      "tone"
+     ],
+     "properties": {
+      "id": {
+       "title": "Name to refer to it",
+       "type": "string"
+      },
+      "text": {
+       "title": "Words on the stamp",
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 20,
+       "hint": "Shown in capitals: Result pending"
+      },
+      "tone": {
+       "title": "Colour",
+       "enum": [
+        "pending",
+        "pass",
+        "fail"
+       ],
+       "enum_titles": {
+        "pending": "Amber, not decided",
+        "pass": "Green, passed",
+        "fail": "Red, failed"
+       }
+      }
+     }
+    }
+   },
+   "dials": {
+    "title": "The dial on the laptop's side",
+    "type": "array",
+    "maxItems": 1,
+    "shown_text": "title",
+    "hint": "One dial at most, for a setting such as the best performance mode",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "title",
+      "positions"
+     ],
+     "properties": {
+      "id": {
+       "title": "Name to refer to it",
+       "type": "string"
+      },
+      "title": {
+       "title": "Name of the setting",
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 24
+      },
+      "start": {
+       "title": "Position it starts on",
+       "type": "string",
+       "hint": "A position id; left out, the first"
+      },
+      "positions": {
+       "title": "Positions",
+       "type": "array",
+       "minItems": 2,
+       "maxItems": 3,
+       "shown_text": "label",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "label"
+        ],
+        "properties": {
+         "id": {
+          "title": "Name to refer to it",
+          "type": "string"
+         },
+         "label": {
+          "title": "Words on the position",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+         },
+         "speed": {
+          "title": "The speed at this position",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "value"
+          ],
+          "hint": "When the dial turns here, the big number on the screen moves to this value",
+          "properties": {
+           "value": {
+            "title": "Value",
+            "type": "number",
+            "minimum": 0
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "ids": {
+  "block": "blocks[].id",
+  "part": "parts[].id",
+  "spill": "spills[].id",
+  "screen": "screens[].id",
+  "stamp": "stamps[].id",
+  "dial": "dials[].id",
+  "position": "dials[].positions[].id"
+ },
+ "actions": {
+  "show": {
+   "targets": "block ids, `model`, the dial's id; none for all",
+   "target_ids": [
+    "block",
+    "dial"
+   ],
+   "fixed_targets": [
+    "model"
+   ],
+   "does": "the first block named makes the keys see-through: a scan line sweeps across the deck and the board opens under it; each block slides in, its words waiting for `label`. `model` brings the file in from outside the frame with the card's size marked on its bar. The dial slides in from the side with its positions",
+   "event_fields": {
+    "seconds": {
+     "title": "How long a part takes",
+     "type": "number",
+     "minimum": 0.1,
+     "maximum": 5,
+     "default": 0.6
+    },
+    "step": {
+     "title": "Gap between the parts",
+     "type": "number",
+     "minimum": 0,
+     "maximum": 2,
+     "default": 0.35
+    }
+   }
+  },
+  "label": {
+   "targets": "a block id or `model`",
+   "target_ids": [
+    "block"
+   ],
+   "fixed_targets": [
+    "model"
+   ],
+   "max_targets": 1,
+   "hint": "The words of a block or of the file, at the word that says them",
+   "does": "the name, the size, or both come in; for `model` the size also brings the card's size over the file's bar",
+   "event_fields": {
+    "part": {
+     "title": "Which words",
+     "enum": [
+      "title",
+      "size"
+     ],
+     "hint": "title for the name (and the line under it), size for the gigabytes; both when left out"
+    },
+    "seconds": {
+     "title": "How long it takes",
+     "type": "number",
+     "minimum": 0.1,
+     "maximum": 5,
+     "default": 0.4
+    }
+   }
+  },
+  "fill": {
+   "targets": "part ids",
+   "target_ids": [
+    "part"
+   ],
+   "max_targets": 4,
+   "does": "the part's share of the file's bar turns to its colour and drains away while pieces fly from it into each block it sits on, and its share grows there with its size in the block's key; with several parts they fill one after the other",
+   "event_fields": {
+    "seconds": {
+     "title": "How long a part takes",
+     "type": "number",
+     "minimum": 0.2,
+     "maximum": 8,
+     "default": 2.2
+    }
+   }
+  },
+  "spill": {
+   "targets": "one spill id",
+   "target_ids": [
+    "spill"
+   ],
+   "max_targets": 1,
+   "does": "the card's rim turns red and a heap of pieces rises over the end of its gauge; the pieces fall into the other block and its share grows there; if the spill names a speed, the big number on the screen counts down to it",
+   "event_fields": {
+    "seconds": {
+     "title": "How long the spill takes",
+     "type": "number",
+     "minimum": 0.5,
+     "maximum": 8,
+     "default": 2.6
+    }
+   }
+  },
+  "screen": {
+   "targets": "one screen id",
+   "target_ids": [
+    "screen"
+   ],
+   "max_targets": 1,
+   "does": "the laptop's screen fades to that screen: its title, then its lines typed one after another across the animation's time, or its big number counting up",
+   "event_fields": {
+    "step": {
+     "title": "Gap between the lines",
+     "type": "number",
+     "minimum": 0,
+     "maximum": 2,
+     "hint": "Left out: the lines are spread over the animation's time"
+    }
+   }
+  },
+  "stamp": {
+   "targets": "one stamp id",
+   "target_ids": [
+    "stamp"
+   ],
+   "max_targets": 1,
+   "does": "the stamp lands on the screen showing now and stays until the screen changes; a `screen` event must come before it",
+   "event_fields": {}
+  },
+  "dial": {
+   "targets": "one position id",
+   "target_ids": [
+    "position"
+   ],
+   "max_targets": 1,
+   "does": "the knob turns to the position and its chip lights; when the position has a speed, the big number on the screen moves to it (the screen with a number is shown if it is not up)",
+   "event_fields": {}
+  },
+  "highlight": {
+   "targets": "block ids, `model`, the dial's id or `screen`; none to lift it",
+   "target_ids": [
+    "block",
+    "dial"
+   ],
+   "fixed_targets": [
+    "model",
+    "screen"
+   ],
+   "does": "rings the named parts and dims the rest, which stay readable; the ones ringed before go back; with no target everything is clear again; the dimming lifts for the scene's last 3 seconds",
+   "event_fields": {
+    "seconds": {
+     "title": "How long it takes",
+     "type": "number",
+     "minimum": 0.1,
+     "maximum": 5,
+     "default": 0.4
+    }
+   }
+  }
+ },
+ "design_notes": [
+  "Every gigabyte comes from a measurement of that machine, one decimal. One part can stand for the model and its context and working memory together (\"On the card 2.6 GB\"); never invent a split nobody measured, leave the part out.",
+  "The opening: `show` the blocks, `show` `model` (it arrives from outside and its bar carries the card's size, so the file is seen to be too big), `label` each block and the model at the words that name them, then `fill` the parts one by one. The laptop and its screen are on from the first frame, so the scene never starts empty.",
+  "Every word comes in at the word that says it: block names and sizes with `label`, the key of a part with its `fill`. A scene about something else (a trial on the screen) shows the blocks with parts marked `placed` and no `label`, so no unspoken words stand on the laptop.",
+  "The screen is for what the laptop shows: `screen` a list of lines for a build or a test, a number for a speed. Give each stamp the colour of its meaning (`pending` for a result not in yet or a placeholder). Keep a screen with a stamp to 3 lines.",
+  "A speed that changes (a spill, the dial) moves the one big number: give it in `spills[].speed` or in the dial position's `speed`; the screen with the number is shown by itself when it is not up.",
+  "Tall: the file sits on top, the laptop under it, the stack of blocks inside the deck and the dial under that, all inside the area a phone's player leaves free."
+ ],
+ "example": {
+  "data": {
+   "model": {
+    "title": "Qwen3.6 35B A3B",
+    "gb": 11.7,
+    "note": "ByteShape 2.69 bits"
+   },
+   "blocks": [
+    {
+     "id": "gpu",
+     "title": "RTX A2000",
+     "kind": "card",
+     "gb": 4
+    },
+    {
+     "id": "cpu",
+     "title": "Core i7",
+     "kind": "cpu"
+    },
+    {
+     "id": "ram",
+     "title": "Main memory",
+     "kind": "ram",
+     "gb": 32
+    }
+   ],
+   "parts": [
+    {
+     "id": "oncard",
+     "title": "On the card",
+     "place": [
+      {
+       "block": "gpu",
+       "gb": 2.6
+      }
+     ]
+    },
+    {
+     "id": "inram",
+     "title": "In main memory",
+     "place": [
+      {
+       "block": "ram",
+       "gb": 9.1
+      }
+     ]
+    }
+   ],
+   "spills": [
+    {
+     "id": "longer",
+     "part": "oncard",
+     "from": "gpu",
+     "to": "ram",
+     "gb": 1.4,
+     "title": "Fell over",
+     "speed": {
+      "value": 12.1
+     }
+    }
+   ],
+   "screens": [
+    {
+     "id": "speed",
+     "number": {
+      "value": 36.2,
+      "unit": "tokens a second"
+     }
+    },
+    {
+     "id": "trial",
+     "title": "Needle in a haystack",
+     "lines": [
+      "Read 40,000 words",
+      "Find the hidden fact",
+      "Answer in one line"
+     ]
+    }
+   ],
+   "stamps": [
+    {
+     "id": "pending",
+     "text": "Result pending",
+     "tone": "pending"
+    }
+   ],
+   "dials": [
+    {
+     "id": "power",
+     "title": "Power mode",
+     "start": "saving",
+     "positions": [
+      {
+       "id": "saving",
+       "label": "Power saving"
+      },
+      {
+       "id": "best",
+       "label": "Best performance",
+       "speed": {
+        "value": 36.2
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "events": [
+   {
+    "animation": 1,
+    "action": "show",
+    "targets": [
+     "gpu",
+     "cpu",
+     "ram",
+     "model"
+    ]
+   },
+   {
+    "animation": 1,
+    "action": "label",
+    "targets": [
+     "gpu"
+    ]
+   },
+   {
+    "animation": 1,
+    "action": "label",
+    "targets": [
+     "model"
+    ]
+   },
+   {
+    "animation": 2,
+    "action": "fill",
+    "targets": [
+     "oncard",
+     "inram"
+    ]
+   },
+   {
+    "animation": 2,
+    "action": "screen",
+    "targets": [
+     "speed"
+    ]
+   },
+   {
+    "animation": 3,
+    "action": "spill",
+    "targets": [
+     "longer"
+    ]
+   },
+   {
+    "animation": 3,
+    "action": "screen",
+    "targets": [
+     "trial"
+    ]
+   },
+   {
+    "animation": 3,
+    "action": "stamp",
+    "targets": [
+     "pending"
+    ]
+   }
+  ]
+ }
+}

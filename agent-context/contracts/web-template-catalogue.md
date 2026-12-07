@@ -882,6 +882,45 @@ Actions:
 {"template":"kinetic_text","header":"Kinetic text","web_data":{"phrases":[{"id":"p1","text":"Every record is **copied** to *three* brokers"},{"id":"p2","text":"One broker fails, **nothing is lost**"}]},"animations":[{"animation":1,"events":[{"action":"say","targets":["p1"]}]},{"animation":2,"events":[{"action":"say","targets":["p2"]}]}]}
 ```
 
+## `laptop_xray`
+
+Use for: a scene about one laptop running a model: an open laptop seen from the front, its screen above and its keyboard below; the keys turn see-through and show the graphics card (its memory as a gauge), the main memory as one bar and optionally the processor. The model arrives from outside as a file block, is shown too big for the card, and splits: its pieces fly into the card and into main memory at their measured gigabytes. A `spill` shows a card overfilling, its pieces falling into main memory and the speed dropping. The laptop's own screen shows a list of lines typed in, a big number with its unit (a speed), or a stamp (a result, a placeholder), so trials can play on it; a dial on the laptop's side turns between settings and the speed on the screen follows. Wide and tall video. Use it for the opening of a video about a laptop and for each trial run on it; for a desktop PC with several cards use `pc_build`. Take every number from a measurement of that machine, one decimal.
+
+`web_data` shape:
+
+```json
+{"required":["model","blocks"],"properties":{"model":{"required":["title","gb"],"properties":{"title":{"type":"string","minLength":1,"maxLength":32},"gb":"<gb>","note":{"type":"string","maxLength":32}}},"blocks":{"type":"array","minItems":1,"maxItems":3,"items":{"required":["id","title","kind"],"properties":{"id":{"type":"string"},"title":"<title>","kind":{"enum":["card","ram","cpu"]},"gb":{"type":"number","minimum":0.5,"maximum":2000}}}},"parts":{"type":"array","maxItems":6,"items":{"required":["id","title","place"],"properties":{"id":{"type":"string"},"title":"<title>","tint":{"enum":["teal","blue","orange","violet","rose","slate"]},"placed":{"type":"boolean"},"place":{"type":"array","minItems":1,"maxItems":3,"items":{"required":["block","gb"],"properties":{"block":{"type":"string"},"gb":"<gb>"}}}}}},"spills":{"type":"array","maxItems":3,"items":{"required":["id","part","from","to","gb"],"properties":{"id":{"type":"string"},"part":{"type":"string"},"from":{"type":"string"},"to":{"type":"string"},"gb":"<gb>","title":{"type":"string","maxLength":24},"speed":{"required":["value"],"properties":{"value":"<value>"}}}}},"screens":{"type":"array","maxItems":4,"items":{"required":["id"],"properties":{"id":{"type":"string"},"title":{"type":"string","maxLength":32},"lines":{"type":"array","maxItems":6,"items":{"type":"string","minLength":1,"maxLength":40}},"number":{"required":["value","unit"],"properties":{"value":"<value>","unit":{"type":"string","minLength":1,"maxLength":32},"decimals":{"type":"integer","minimum":0,"maximum":3}}}}}},"stamps":{"type":"array","maxItems":3,"items":{"required":["id","text","tone"],"properties":{"id":{"type":"string"},"text":{"type":"string","minLength":1,"maxLength":20},"tone":{"enum":["pending","pass","fail"]}}}},"dials":{"type":"array","maxItems":1,"items":{"required":["id","title","positions"],"properties":{"id":{"type":"string"},"title":"<title>","start":{"type":"string"},"positions":{"type":"array","minItems":2,"maxItems":3,"items":{"required":["id","label"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":24},"speed":{"required":["value"],"properties":{"value":"<value>"}}}}}}}}}}
+```
+
+Where the shape shows `"<name>"`, it stands for the part written here:
+
+- `<gb>`: `{"type":"number","minimum":0.1,"maximum":2000}`
+- `<title>`: `{"type":"string","minLength":1,"maxLength":24}`
+- `<value>`: `{"type":"number","minimum":0}`
+
+Ids:
+- block: blocks[].id
+- part: parts[].id
+- spill: spills[].id
+- screen: screens[].id
+- stamp: stamps[].id
+- dial: dials[].id
+- position: dials[].positions[].id
+
+Actions:
+- `show` (targets: block ids, `model`, the dial's id; none for all): the first block named makes the keys see-through: a scan line sweeps across the deck and the board opens under it; each block slides in, its words waiting for `label`. `model` brings the file in from outside the frame with the card's size marked on its bar. The dial slides in from the side with its positions Event settings, optional: `seconds` (how long a part takes, 0.6 s without it), `step` (gap between the parts, 0.35 s without it).
+- `label` (targets: a block id or `model`): the name, the size, or both come in; for `model` the size also brings the card's size over the file's bar Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+- `fill` (targets: part ids): the part's share of the file's bar turns to its colour and drains away while pieces fly from it into each block it sits on, and its share grows there with its size in the block's key; with several parts they fill one after the other Event settings, optional: `seconds` (how long a part takes, 2.2 s without it).
+- `spill` (targets: one spill id): the card's rim turns red and a heap of pieces rises over the end of its gauge; the pieces fall into the other block and its share grows there; if the spill names a speed, the big number on the screen counts down to it Event settings, optional: `seconds` (how long the spill takes, 2.6 s without it).
+- `screen` (targets: one screen id): the laptop's screen fades to that screen: its title, then its lines typed one after another across the animation's time, or its big number counting up
+- `stamp` (targets: one stamp id): the stamp lands on the screen showing now and stays until the screen changes; a `screen` event must come before it
+- `dial` (targets: one position id): the knob turns to the position and its chip lights; when the position has a speed, the big number on the screen moves to it (the screen with a number is shown if it is not up)
+- `highlight` (targets: block ids, `model`, the dial's id or `screen`; none to lift it): rings the named parts and dims the rest, which stay readable; the ones ringed before go back; with no target everything is clear again; the dimming lifts for the scene's last 3 seconds Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+
+```json
+{"template":"laptop_xray","header":"Laptop xray","web_data":{"model":{"title":"Qwen3.6 35B A3B","gb":11.7,"note":"ByteShape 2.69 bits"},"blocks":[{"id":"gpu","title":"RTX A2000","kind":"card","gb":4},{"id":"cpu","title":"Core i7","kind":"cpu"},{"id":"ram","title":"Main memory","kind":"ram","gb":32}],"parts":[{"id":"oncard","title":"On the card","place":[{"block":"gpu","gb":2.6}]},{"id":"inram","title":"In main memory","place":[{"block":"ram","gb":9.1}]}],"spills":[{"id":"longer","part":"oncard","from":"gpu","to":"ram","gb":1.4,"title":"Fell over","speed":{"value":12.1}}],"screens":[{"id":"speed","number":{"value":36.2,"unit":"tokens a second"}},{"id":"trial","title":"Needle in a haystack","lines":["Read 40,000 words","Find the hidden fact","Answer in one line"]}],"stamps":[{"id":"pending","text":"Result pending","tone":"pending"}],"dials":[{"id":"power","title":"Power mode","start":"saving","positions":[{"id":"saving","label":"Power saving"},{"id":"best","label":"Best performance","speed":{"value":36.2}}]}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["gpu","cpu","ram","model"]},{"action":"label","targets":["gpu"]},{"action":"label","targets":["model"]}]},{"animation":2,"events":[{"action":"fill","targets":["oncard","inram"]},{"action":"screen","targets":["speed"]}]},{"animation":3,"events":[{"action":"spill","targets":["longer"]},{"action":"screen","targets":["trial"]},{"action":"stamp","targets":["pending"]}]}]}
+```
+
 ## `layer_stack`
 
 Use for: layers stacked on one another (the OSI or TCP/IP model, a software stack, the layers of the Earth) and a packet passing through them: going down it gains one header per layer, going up it loses them; two stacks joined by a wire show a sender and a receiver.

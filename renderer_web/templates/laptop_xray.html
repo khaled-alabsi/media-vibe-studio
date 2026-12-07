@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>laptop_xray</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  #lx { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #lx .lx-layer { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  #lx .lx-part { position: absolute; }
+  #lx .lx-dim { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  #lx .lx-svg { position: absolute; left: 0; top: 0; overflow: visible; }
+  .lx-word { position: absolute; white-space: nowrap; color: #1e2b37; font-weight: 700; line-height: 1.1; }
+  .lx-size { color: var(--lx-accent); }
+  .lx-note { color: #5a6b7b; font-weight: 600; }
+  .lx-legend { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .lx-legend i { display: inline-block; width: 22px; height: 22px; border-radius: 6px; flex: none; }
+  .lx-chip { border-radius: 999px; border: 3px solid #b9c7d2; background: #f4f8fb; color: #5a6b7b; font-weight: 700;
+             text-align: center; box-sizing: border-box; }
+  .lx-chip.on { background: var(--lx-accent); border-color: var(--lx-accent); color: #ffffff; }
+  .lx-screen { position: absolute; overflow: hidden; border-radius: 10px; }
+  .lx-line { position: absolute; white-space: nowrap; color: #1e2b37; font-weight: 600; line-height: 1.15; }
+  .lx-line::before { content: ""; display: inline-block; width: 0.28em; height: 0.28em; border-radius: 3px; background: var(--lx-accent);
+                     margin-right: 0.5em; vertical-align: middle; }
+  .lx-line.empty::before { visibility: hidden; }
+  .lx-screen-title { position: absolute; white-space: nowrap; color: #5a6b7b; font-weight: 700; line-height: 1.1;
+                     border-left: 8px solid var(--lx-accent); padding-left: 16px; }
+  .lx-number { position: absolute; left: 0; width: 100%; text-align: center; white-space: nowrap; color: #1e2b37; font-weight: 800;
+               line-height: 1; letter-spacing: -2px; }
+  .lx-unit { position: absolute; left: 0; width: 100%; text-align: center; white-space: nowrap; color: var(--lx-accent);
+             font-weight: 700; line-height: 1.1; }
+  .lx-stamp { position: absolute; white-space: nowrap; font-weight: 800; text-transform: uppercase; letter-spacing: 4px;
+              border: 10px solid currentColor; border-radius: 18px; padding: 6px 28px; background: rgba(255, 255, 255, 0.88);
+              line-height: 1.1; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="lx"></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // An open laptop, seen from the front: the lid with its screen above, the keyboard deck below. The keys turn
+  // see-through and show what sits inside: the graphics card with its memory as a gauge, the main memory as one bar,
+  // and optionally the processor. The model arrives as a file block from outside the laptop, is shown too big for the
+  // card, and splits: its pieces fly into the card and into main memory at their measured gigabytes. A card can
+  // overfill (`spill`) so pieces fall into main memory and the speed drops. The laptop's own screen shows a list of
+  // lines, a big number or a stamp, and a dial on the laptop's side turns between its positions.
+  // data: {model: {title, gb, note?}, blocks: [{id, title, kind: "card" | "ram" | "cpu", gb?}],
+  //        parts: [{id, title, tint?, placed?, place: [{block, gb}]}],
+  //        spills: [{id, part, from, to, gb, speed?: {value}}],
+  //        screens: [{id, title?, lines?, number?: {value, unit, decimals?}}], stamps: [{id, text, tone}],
+  //        dials: [{id, title, start?, positions: [{id, label, speed?: {value}}]}]}
+  // The model is always called "model" in the events.
+  // events: show      targets: block ids, "model", the dial's id; none for all (blocks, model, dial in turn)
+  //         label     targets: [block id or "model"], part: "title" | "size" (both when left out)
+  //         fill      targets: part ids: pieces fly from the file to each place and its share grows there
+  //         spill     targets: [spill id]: the card overfills, pieces fall into main memory, the speed drops
+  //         screen    targets: [screen id]: the laptop's screen switches to it
+  //         stamp     targets: [stamp id]: the stamp lands on the screen showing now
+  //         dial      targets: [position id]: the dial turns to it; its speed shows on the number screen
+  //         highlight targets: block ids, "model", the dial's id or "screen": rings them and dims the rest; none lifts it
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const INK = "#1e2b37";
+  const MUTED = "#5a6b7b";
+  const SLATE = "#52667a";
+  const TRACK_EDGE = "#b9c7d2";
+  const RED = "#dc2626";
+  const SPILL_COLOUR = "#f87171";
+  const COLOURS = {teal: "#0f766e", blue: "#2563eb", orange: "#ea580c", violet: "#7c3aed", rose: "#be185d", slate: "#475569"};
+  const COLOUR_ORDER = ["accent", "blue", "orange", "violet", "rose", "slate"];
+  const TONES = {pending: "#b45309", pass: "#15803d", fail: "#b91c1c"};
+  const BLOCK_LOOK = {card: {fill: "#f3f9ff", stroke: "#3b82c4"}, ram: {fill: "#f7f4ff", stroke: "#7c5cc4"},
+                      cpu: {fill: "#f2faf5", stroke: "#2f855a"}};
+  const REVEAL_SECONDS = 0.9;
+  const PACKETS_PER_PLACE = 7;
+  const SPILL_PIECES = 6;
+  const FAN_TURNS_PER_SECOND = 0.5;
+  const VEIL_OPACITY = 0.4;
+  const VEIL_SECONDS = 0.4;
+  const VEIL_END_SECONDS = 3.0;           // the dimming lifts this long before the scene ends
+  const SCREEN_FADE_IN = 0.3;
+  const SCREEN_FADE_OUT = 0.25;
+  const NUMBER_SECONDS = 1.0;             // the big number counts up to its value in this time
+  const NUMBER_CHANGE_SECONDS = 1.1;      // and moves to a new value (a spill, the dial) in this time
+  const DIAL_TURN_SECONDS = 0.7;
+  const CAPACITY_BRACKET = "#2563eb";
+
+  // Both layouts are in the frame's own pixels: 1920 x 1080, and 1080 x 1920 kept inside the area a phone's player
+  // leaves free (120 px each side, 240 px at the top, 420 px at the bottom).
+  const WIDE = {
+    width: 1920, height: 1080, isTall: false,
+    file: {x: 40, y: 50, w: 440, h: 430}, fileBar: {x: 32, y: 296, w: 376, h: 50},
+    fileWords: {title: {x: 28, y: 30, w: 340}, note: {x: 28, y: 132}, size: {x: 28, y: 190, right: false}, bracket: 362},
+    lid: {x: 540, y: 40, w: 1280, h: 560}, screen: {x: 576, y: 76, w: 1208, h: 488},
+    deck: {top: 618, bottom: 1040, topLeft: 590, topRight: 1770, bottomLeft: 520, bottomRight: 1840},
+    xray: {x: 636, y: 650, w: 1088, h: 352}, inner: {x: 654, y: 668, w: 1052, h: 316}, gap: 24, cpu: {w: 130, h: 150},
+    dial: {x: 40, y: 530, w: 440, h: 500},
+    font: {title: 36, legend: 30, fileTitle: 42, fileNote: 30, fileSize: 60, bracket: 30, screenTitle: 40, line: 44, number: 210,
+           unit: 56, stamp: 84, chip: 32, dialTitle: 36, cpu: 28},
+    lineStep: 62, gauge: {y: 100, h: 78}, legendPitch: 36, fan: {r: 54, fromRight: 86, fromBottom: 62},
+    chips: {cols: 2, rows: 3, w: 58, h: 24, gap: 10},
+    keys: {rows: 5, cols: 14, w: 68, gap: 9, h: 44, pitch: 56},
+  };
+  const TALL = {
+    width: 1080, height: 1920, isTall: true,
+    file: {x: 120, y: 240, w: 840, h: 230}, fileBar: {x: 30, y: 116, w: 780, h: 42},
+    fileWords: {title: {x: 24, y: 12, w: 560}, note: {x: 24, y: 64}, size: {x: 24, y: 12, right: true}, bracket: 172},
+    lid: {x: 120, y: 490, w: 840, h: 410}, screen: {x: 150, y: 520, w: 780, h: 350},
+    deck: {top: 912, bottom: 1388, topLeft: 150, topRight: 930, bottomLeft: 120, bottomRight: 960},
+    xray: {x: 166, y: 932, w: 748, h: 444}, inner: {x: 178, y: 944, w: 724, h: 420}, gap: 12, cpu: {w: 140, h: 190},
+    dial: {x: 120, y: 1400, w: 840, h: 100},
+    font: {title: 40, legend: 34, fileTitle: 40, fileNote: 34, fileSize: 52, bracket: 34, screenTitle: 36, line: 34, number: 150,
+           unit: 40, stamp: 50, chip: 34, dialTitle: 34, cpu: 34},
+    lineStep: 42, gauge: {y: 60, h: 42}, legendPitch: 42, fan: {r: 40, fromRight: 70, fromBottom: 55},
+    chips: {cols: 3, rows: 1, w: 40, h: 28, gap: 8},
+    keys: {rows: 4, cols: 11, w: 56, gap: 8, h: 42, pitch: 50},
+  };
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const stage = document.getElementById("lx");
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const L = FRAME_W < FRAME_H * 1.3 ? TALL : WIDE;
+    const scale = Math.min(FRAME_W / L.width, FRAME_H / L.height);
+    stage.style.width = `${L.width}px`;
+    stage.style.height = `${L.height}px`;
+    stage.style.transform = `translate(${(FRAME_W - L.width * scale) / 2}px, ${(FRAME_H - L.height * scale) / 2}px) scale(${scale})`;
+    const css = getComputedStyle(document.documentElement);
+    const accent = css.getPropertyValue("--accent").trim() || COLOURS.teal;
+    document.documentElement.style.setProperty("--lx-accent", accent);
+
+    const make = (name, attributes, parent) => {
+      const element = document.createElementNS(SVG_NS, name);
+      for (const [key, value] of Object.entries(attributes)) {
+        element.setAttribute(key, value);
+      }
+      parent.appendChild(element);
+      return element;
+    };
+    const makeLayer = () => {
+      const layer = document.createElement("div");
+      layer.className = "lx-layer";
+      layer.style.width = `${L.width}px`;
+      layer.style.height = `${L.height}px`;
+      stage.appendChild(layer);
+      return layer;
+    };
+    const makeSvg = (parent, width, height) => make("svg", {width, height, viewBox: `0 0 ${width} ${height}`, class: "lx-svg"}, parent);
+    const word = (className, text, left, top, parent, size, textId) => {
+      const element = document.createElement("div");
+      element.className = `lx-word ${className}`;
+      element.textContent = text;
+      element.style.left = `${left}px`;
+      element.style.top = `${top}px`;
+      element.style.fontSize = `${size}px`;
+      parent.appendChild(element);
+      if (textId) {
+        kit.registerText(textId, element);
+      }
+      return element;
+    };
+    // a box of its own: an outer div for the part's coming in, an inner one for dimming, an svg and the words inside
+    const makePart = (box, layer) => {
+      const outer = document.createElement("div");
+      outer.className = "lx-part";
+      Object.assign(outer.style, {left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px`});
+      const dim = document.createElement("div");
+      dim.className = "lx-dim";
+      outer.appendChild(dim);
+      layer.appendChild(outer);
+      return {outer, dim, svg: makeSvg(dim, box.w, box.h), box};
+    };
+    const ease = (share) => {
+      const clamped = Math.min(1, Math.max(0, share));
+
+      return clamped * clamped * (3 - 2 * clamped);
+    };
+    const sizeText = (gb) => `${Number(gb.toFixed(1))} GB`;
+    const decimalsOf = (value) => (String(value).split(".")[1] || "").length;
+    const fitWidth = (element, maxWidth, minSize) => {
+      let size = parseFloat(element.style.fontSize);
+      while (element.offsetWidth > maxWidth && size > minSize) {
+        size -= 1;
+        element.style.fontSize = `${size}px`;
+      }
+    };
+    // where a value stands at a time: each key moves it from where it was to `to`, from `t0` to `t1`
+    const valueAt = (keys, time) => {
+      let value = 0;
+      for (const key of keys) {
+        if (time <= key.t0) {
+          break;
+        }
+        value += (key.to - value) * ease((time - key.t0) / (key.t1 - key.t0));
+      }
+
+      return value;
+    };
+
+    // 0. The ground: a pale floor with soft light, wide stripes and the laptop's shadow.
+    const art = makeLayer();
+    const artSvg = makeSvg(art, L.width, L.height);
+    const defs = make("defs", {}, artSvg);
+    const glow = make("filter", {id: "lx-glow", x: "-30%", y: "-30%", width: "160%", height: "160%"}, defs);
+    make("feGaussianBlur", {stdDeviation: 6, result: "blur"}, glow);
+    const merge = make("feMerge", {}, glow);
+    make("feMergeNode", {in: "blur"}, merge);
+    make("feMergeNode", {in: "SourceGraphic"}, merge);
+    const floorGradient = make("radialGradient", {id: "lx-floor", cx: "55%", cy: "35%", r: "80%"}, defs);
+    make("stop", {offset: "0%", "stop-color": "#f7fafc"}, floorGradient);
+    make("stop", {offset: "100%", "stop-color": "#dfe8ee"}, floorGradient);
+    const lidGradient = make("linearGradient", {id: "lx-lid", x1: 0, y1: 0, x2: 0, y2: 1}, defs);
+    make("stop", {offset: "0%", "stop-color": "#e9eef2"}, lidGradient);
+    make("stop", {offset: "100%", "stop-color": "#cdd6dd"}, lidGradient);
+    const deckGradient = make("linearGradient", {id: "lx-deck", x1: 0, y1: 0, x2: 0, y2: 1}, defs);
+    make("stop", {offset: "0%", "stop-color": "#e8edf1"}, deckGradient);
+    make("stop", {offset: "100%", "stop-color": "#cfd8df"}, deckGradient);
+    make("rect", {x: 0, y: 0, width: L.width, height: L.height, fill: "url(#lx-floor)"}, artSvg);
+    for (let stripe = 0; stripe < 6; stripe += 1) {
+      const left = -L.height + stripe * (L.width + L.height) / 5;
+      make("path", {d: `M ${left} ${L.height} L ${left + 260} ${L.height} L ${left + 260 + L.height} 0 L ${left + L.height} 0 z`,
+                    fill: "#ffffff", opacity: 0.35}, artSvg);
+    }
+    const deck = L.deck;
+    make("ellipse", {cx: (deck.bottomLeft + deck.bottomRight) / 2, cy: deck.bottom + (L.isTall ? 16 : 12),
+                     rx: (deck.bottomRight - deck.bottomLeft) / 2 + 20, ry: 16, fill: "#8fa3b3", opacity: 0.35}, artSvg);
+
+    // 1. The laptop: the lid with its screen, the hinge and the deck with its keys.
+    const lidGroup = make("g", {}, artSvg);
+    make("rect", {x: L.lid.x, y: L.lid.y, width: L.lid.w, height: L.lid.h, rx: 30, fill: "url(#lx-lid)", stroke: "#a9b6c1",
+                  "stroke-width": 4}, lidGroup);
+    make("rect", {x: L.screen.x - 14, y: L.screen.y - 14, width: L.screen.w + 28, height: L.screen.h + 28, rx: 16, fill: "#33414f"},
+         lidGroup);
+    make("rect", {x: L.screen.x, y: L.screen.y, width: L.screen.w, height: L.screen.h, rx: 8, fill: "#f6f9fb"}, lidGroup);
+    make("path", {d: `M ${L.screen.x} ${L.screen.y + L.screen.h} L ${L.screen.x} ${L.screen.y + L.screen.h * 0.55} L ${L.screen.x + L.screen.w * 0.45} ${L.screen.y}
+                      L ${L.screen.x + L.screen.w * 0.6} ${L.screen.y} L ${L.screen.x} ${L.screen.y + L.screen.h} z`, fill: "#ffffff", opacity: 0.0}, lidGroup);
+    make("circle", {cx: L.lid.x + L.lid.w / 2, cy: L.lid.y + 14, r: 4, fill: "#6b7c8c"}, lidGroup);
+    const lidRing = make("rect", {x: L.lid.x - 10, y: L.lid.y - 10, width: L.lid.w + 20, height: L.lid.h + 20, rx: 36, fill: "none",
+                                  stroke: accent, "stroke-width": 8, opacity: 0, filter: "url(#lx-glow)"}, artSvg);
+    make("rect", {x: L.lid.x - 20, y: deck.top - 6, width: L.lid.w + 40, height: 18, rx: 9, fill: "#b4c0ca"}, artSvg);
+    make("path", {d: `M ${deck.topLeft} ${deck.top} L ${deck.topRight} ${deck.top} L ${deck.bottomRight} ${deck.bottom}
+                      L ${deck.bottomLeft} ${deck.bottom} z`, fill: "url(#lx-deck)", stroke: "#a9b6c1", "stroke-width": 4,
+                  "stroke-linejoin": "round"}, artSvg);
+    const keyGroup = make("g", {}, artSvg);
+    const keySpec = L.keys;
+    const keysWidth = keySpec.cols * keySpec.w + (keySpec.cols - 1) * keySpec.gap;
+    const keysLeft = L.xray.x + (L.xray.w - keysWidth) / 2;
+    for (let row = 0; row < keySpec.rows; row += 1) {
+      for (let column = 0; column < keySpec.cols; column += 1) {
+        make("rect", {x: keysLeft + column * (keySpec.w + keySpec.gap), y: L.xray.y + 14 + row * keySpec.pitch, width: keySpec.w,
+                      height: keySpec.h, rx: 8, fill: "#f8fafb", stroke: "#bfcad3", "stroke-width": 2}, keyGroup);
+      }
+    }
+    const padWidth = L.xray.w * 0.34;
+    make("rect", {x: L.xray.x + (L.xray.w - padWidth) / 2, y: L.xray.y + 14 + keySpec.rows * keySpec.pitch + 6, width: padWidth,
+                  height: L.xray.y + L.xray.h - (L.xray.y + 14 + keySpec.rows * keySpec.pitch + 6) - 10, rx: 14, fill: "#eef3f6",
+                  stroke: "#bfcad3", "stroke-width": 2}, keyGroup);
+
+    // 2. The x-ray window: a clear panel over the deck that opens left to right, holding the board and the blocks.
+    const xrayLayer = makeLayer();
+    const boardSvg = makeSvg(xrayLayer, L.width, L.height);
+    const X = L.xray;
+    make("rect", {x: X.x, y: X.y, width: X.w, height: X.h, rx: 18, fill: "#eef7fa", "fill-opacity": 0.78, stroke: "#7fb3c4", "stroke-width": 4}, boardSvg);
+    for (let gridX = X.x + 32; gridX < X.x + X.w; gridX += 32) {
+      make("line", {x1: gridX, y1: X.y + 6, x2: gridX, y2: X.y + X.h - 6, stroke: "#d3e6ec", "stroke-width": 1}, boardSvg);
+    }
+    for (let gridY = X.y + 32; gridY < X.y + X.h; gridY += 32) {
+      make("line", {x1: X.x + 6, y1: gridY, x2: X.x + X.w - 6, y2: gridY, stroke: "#d3e6ec", "stroke-width": 1}, boardSvg);
+    }
+    xrayLayer.style.clipPath = `inset(${X.y - 4}px ${L.width}px ${L.height - X.y - X.h - 4}px ${X.x - 4}px)`;
+
+    // 3. The blocks: each part inside the laptop in the data's order, side by side (wide) or one under the other (tall).
+    const blocks = data.blocks;
+    const cpuCount = blocks.filter((block) => block.kind === "cpu").length;
+    const stackCount = blocks.length - cpuCount;
+    const inner = L.inner;
+    const cpuColumn = cpuCount * (L.cpu.w + L.gap);
+    const stackBlocks = blocks.filter((block) => block.kind !== "cpu");
+    const blockById = {};
+    const flatBoxes = [];
+    if (!L.isTall) {
+      const unit = (inner.w - cpuColumn - L.gap * (stackCount - 1)) / Math.max(1, stackCount);
+      let left = inner.x;
+      for (const block of blocks) {
+        const isCpu = block.kind === "cpu";
+        const width = isCpu ? L.cpu.w : unit;
+        flatBoxes.push({block, box: {x: left, y: isCpu ? inner.y + (inner.h - L.cpu.h) / 2 : inner.y, w: width, h: isCpu ? L.cpu.h : inner.h}});
+        left += width + L.gap;
+      }
+    } else {
+      const stackWidth = inner.w - cpuColumn;
+      const heights = stackBlocks.map((block) => (block.kind === "card" ? 220 : 176));
+      let top = inner.y;
+      let cpuLeft = inner.x + stackWidth + L.gap;
+      for (const block of blocks) {
+        if (block.kind === "cpu") {
+          flatBoxes.push({block, box: {x: cpuLeft, y: inner.y + (inner.h - L.cpu.h) / 2, w: L.cpu.w, h: L.cpu.h}});
+          cpuLeft += L.cpu.w + L.gap;
+        } else {
+          const height = heights[stackBlocks.indexOf(block)];
+          flatBoxes.push({block, box: {x: inner.x, y: top, w: stackWidth - (cpuCount > 0 ? L.gap : 0), h: height}});
+          top += height + L.gap;
+        }
+      }
+    }
+    const blockOrder = [];
+    const fans = [];
+    for (const {block, box} of flatBoxes) {
+      const part = makePart(box, xrayLayer);
+      const look = BLOCK_LOOK[block.kind];
+      const isCpu = block.kind === "cpu";
+      if (!isCpu && typeof block.gb !== "number") {
+        throw new Error(`laptop_xray: block ${block.id} is a ${block.kind}, which needs its size in \`gb\``);
+      }
+      make("rect", {x: 1.5, y: 1.5, width: box.w - 3, height: box.h - 3, rx: 20, fill: look.fill, stroke: look.stroke,
+                    "stroke-width": 3}, part.svg);
+      const ring = make("rect", {x: -7, y: -7, width: box.w + 14, height: box.h + 14, rx: 26, fill: "none", stroke: accent,
+                                 "stroke-width": 7, opacity: 0, filter: "url(#lx-glow)"}, part.svg);
+      const holder = {block, box, part, ring, segments: [], legendLines: 0, isCpu};
+      blockById[block.id] = holder;
+      blockOrder.push(holder);
+      if (isCpu) {
+        const chip = Math.min(box.w - 28, 100);
+        const chipLeft = (box.w - chip) / 2;
+        for (let pin = 0; pin < 5; pin += 1) {
+          const offset = chipLeft + 12 + pin * (chip - 24) / 4;
+          make("rect", {x: offset - 3, y: 8, width: 6, height: 14, fill: "#8fa3b3"}, part.svg);
+          make("rect", {x: chipLeft - 12, y: 8 + 12 + pin * (chip - 24) / 4 - 3, width: 14, height: 6, fill: "#8fa3b3"}, part.svg);
+          make("rect", {x: chipLeft + chip - 2, y: 8 + 12 + pin * (chip - 24) / 4 - 3, width: 14, height: 6, fill: "#8fa3b3"}, part.svg);
+        }
+        make("rect", {x: chipLeft, y: 20, width: chip, height: chip, rx: 14, fill: "#d9efe2", stroke: look.stroke, "stroke-width": 3}, part.svg);
+        make("rect", {x: chipLeft + 24, y: 44, width: chip - 48, height: chip - 48, rx: 6, fill: look.stroke, opacity: 0.55}, part.svg);
+        const title = word("", block.title, 0, 20 + chip + 12, part.dim, L.font.cpu, `block:${block.id}:title`);
+        title.style.whiteSpace = "normal";
+        title.style.width = `${box.w}px`;
+        title.style.textAlign = "center";
+        holder.words = {title, size: null};
+        gsap.set(part.dim.querySelectorAll(".lx-word"), {opacity: 0});
+        gsap.set(part.outer, {opacity: 0});
+        continue;
+      }
+      const gauge = {x: 24, y: L.gauge.y, w: box.w - 48, h: L.gauge.h};
+      holder.gauge = gauge;
+      holder.pxPerGb = gauge.w / block.gb;
+      // the name and the size stand in one row, so the gap between them holds whatever width the font gives the name
+      const titleRow = document.createElement("div");
+      Object.assign(titleRow.style, {position: "absolute", left: "24px", top: "14px", display: "flex", gap: "22px", alignItems: "baseline"});
+      part.dim.appendChild(titleRow);
+      const titleWord = word("", block.title, 0, 0, titleRow, L.font.title, `block:${block.id}:title`);
+      const sizeWord = word("lx-size", sizeText(block.gb), 0, 0, titleRow, L.font.title, `block:${block.id}:size`);
+      titleWord.style.position = "static";
+      sizeWord.style.position = "static";
+      holder.words = {title: titleWord, size: sizeWord};
+      holder.track = make("rect", {x: gauge.x, y: gauge.y, width: gauge.w, height: gauge.h, rx: 10, fill: "#ffffff", stroke: TRACK_EDGE,
+                                   "stroke-width": 3}, part.svg);
+      const tickStep = block.gb <= 8 ? 1 : block.gb <= 32 ? 4 : block.gb <= 128 ? 16 : 64;
+      for (let tick = tickStep; tick < block.gb; tick += tickStep) {
+        make("line", {x1: gauge.x + tick * holder.pxPerGb, y1: gauge.y + gauge.h, x2: gauge.x + tick * holder.pxPerGb, y2: gauge.y + gauge.h + 10,
+                      stroke: "#8fa3b3", "stroke-width": 2}, part.svg);
+      }
+      holder.segmentLayer = make("g", {class: "lx-segments", "data-block": block.id, "data-gauge-width": gauge.w, "data-gauge-gb": block.gb}, part.svg);
+      if (block.kind === "card") {
+        const fan = {x: box.w - L.fan.fromRight, y: box.h - L.fan.fromBottom, r: L.fan.r};
+        make("circle", {cx: fan.x, cy: fan.y, r: fan.r + 6, fill: "#e4edf3", stroke: "#a9bccb", "stroke-width": 3}, part.svg);
+        const blades = make("g", {}, part.svg);
+        for (let blade = 0; blade < 7; blade += 1) {
+          make("ellipse", {cx: fan.x + fan.r * 0.52, cy: fan.y, rx: fan.r * 0.46, ry: fan.r * 0.2, fill: "#b4c6d4", stroke: "#8ea6b8",
+                           "stroke-width": 2, transform: `rotate(${blade * 360 / 7} ${fan.x} ${fan.y})`}, blades);
+        }
+        make("circle", {cx: fan.x, cy: fan.y, r: fan.r * 0.2, fill: accent}, part.svg);
+        fans.push({blades, x: fan.x, y: fan.y});
+        holder.bulgeBase = {x: gauge.x + gauge.w, y: gauge.y};
+        holder.legendReserve = 2 * L.fan.r + 30;
+      } else {
+        for (let pin = 0; pin < 16; pin += 1) {
+          make("rect", {x: 30 + pin * ((box.w - 80) / 15), y: box.h - 10, width: 12, height: 8, fill: "#aab6c0"}, part.svg);
+        }
+        // the memory chips on the module, at the right of the key
+        const grid = L.chips;
+        for (let chipRow = 0; chipRow < grid.rows; chipRow += 1) {
+          for (let chipColumn = 0; chipColumn < grid.cols; chipColumn += 1) {
+            make("rect", {x: box.w - 24 - grid.cols * (grid.w + grid.gap) + grid.gap + chipColumn * (grid.w + grid.gap),
+                          y: gauge.y + gauge.h + 26 + chipRow * (grid.h + grid.gap), width: grid.w, height: grid.h, rx: 5, fill: "#e4dcf7",
+                          stroke: look.stroke, "stroke-width": 2}, part.svg);
+          }
+        }
+        holder.legendReserve = grid.cols * (grid.w + grid.gap) + 20;
+      }
+      gsap.set(part.dim.querySelectorAll(".lx-word"), {opacity: 0});
+      gsap.set(part.outer, {opacity: 0});
+    }
+    const gaugeAbs = (holder) => ({x: holder.box.x + holder.gauge.x, y: holder.box.y + holder.gauge.y, w: holder.gauge.w, h: holder.gauge.h});
+
+    // 4. The model's file: a block with a folded corner, its size as a bar of gigabytes; it arrives from outside the frame.
+    const model = data.model;
+    const dial = (data.dials || [])[0] || null;
+    // with no dial under it, the file stands in the middle of the left column
+    const F = {...L.file, y: dial || L.isTall ? L.file.y : (L.height - L.file.h) / 2};
+    const filePart = makePart(F, stage);
+    const foldSize = 56;
+    make("path", {d: `M 3 3 L ${F.w - foldSize} 3 L ${F.w - 3} ${foldSize} L ${F.w - 3} ${F.h - 3} L 3 ${F.h - 3} z`, fill: "#ffffff", stroke: SLATE,
+                  "stroke-width": 4, "stroke-linejoin": "round"}, filePart.svg);
+    make("path", {d: `M ${F.w - foldSize} 3 L ${F.w - foldSize} ${foldSize} L ${F.w - 3} ${foldSize} z`, fill: "#dbe4eb", stroke: SLATE,
+                  "stroke-width": 4, "stroke-linejoin": "round"}, filePart.svg);
+    const fileRing = make("rect", {x: -7, y: -7, width: F.w + 14, height: F.h + 14, rx: 14, fill: "none", stroke: accent, "stroke-width": 7,
+                                   opacity: 0, filter: "url(#lx-glow)"}, filePart.svg);
+    const fw = L.fileWords;
+    const fileTitle = word("", model.title, fw.title.x, fw.title.y, filePart.dim, L.font.fileTitle, "model:title");
+    fileTitle.style.whiteSpace = "normal";
+    fileTitle.style.width = `${fw.title.w}px`;
+    const fileWordList = [fileTitle];
+    if (model.note) {
+      fileWordList.push(word("lx-note", model.note, fw.note.x, fw.note.y, filePart.dim, L.font.fileNote, "model:note"));
+    }
+    const fileSize = word("lx-size", sizeText(model.gb), fw.size.x, fw.size.y, filePart.dim, L.font.fileSize, "model:size");
+    if (fw.size.right) {
+      fileSize.style.left = "auto";
+      fileSize.style.right = `${foldSize + 12}px`;
+    }
+    const FB = L.fileBar;
+    const partList = data.parts || [];
+    const partById = {};
+    const placeTotal = partList.filter((part) => !part.placed).reduce((sum, part) => sum + part.place.reduce((one, place) => one + place.gb, 0), 0);
+    const barScale = FB.w / Math.max(model.gb, placeTotal);
+    make("rect", {x: FB.x, y: FB.y, width: FB.w, height: FB.h, rx: 10, fill: "#eef2f5", stroke: TRACK_EDGE, "stroke-width": 3}, filePart.svg);
+    const spanLayer = make("g", {}, filePart.svg);
+    // what no part takes stays on the bar as slate to the end
+    if (model.gb > placeTotal) {
+      make("rect", {x: FB.x + placeTotal * barScale, y: FB.y, width: (model.gb - placeTotal) * barScale, height: FB.h, rx: 6, fill: SLATE}, spanLayer);
+    }
+    for (let tick = 1; tick < model.gb; tick += 1) {
+      make("line", {x1: FB.x + tick * barScale, y1: FB.y + FB.h, x2: FB.x + tick * barScale, y2: FB.y + FB.h + 9, stroke: "#8fa3b3",
+                    "stroke-width": 2}, filePart.svg);
+    }
+    // the card's size marked on the file's own scale: only this much of the file would fit on the card
+    const firstCard = blocks.find((block) => block.kind === "card");
+    const bracketWords = [];
+    const bracketLines = make("g", {opacity: 0}, filePart.svg);
+    if (firstCard && firstCard.gb < model.gb) {
+      const bracketWidth = firstCard.gb * barScale;
+      const bracketY = FB.y + FB.h + 22;
+      make("path", {d: `M ${FB.x} ${bracketY - 8} V ${bracketY} H ${FB.x + bracketWidth} V ${bracketY - 8}`, fill: "none", stroke: CAPACITY_BRACKET,
+                    "stroke-width": 5, "stroke-linecap": "round", "stroke-linejoin": "round"}, bracketLines);
+      const bracketText = word("", sizeText(firstCard.gb), FB.x + bracketWidth / 2 - 60, bracketY + 8, filePart.dim, L.font.bracket, "model:card-size");
+      bracketText.style.color = CAPACITY_BRACKET;
+      bracketText.style.width = "120px";
+      bracketText.style.textAlign = "center";
+      bracketWords.push(bracketText);
+    }
+    gsap.set([...fileWordList, fileSize, ...bracketWords], {opacity: 0});
+    gsap.set(filePart.outer, {opacity: 0});
+    const fileAbs = {x: F.x + FB.x, y: F.y + FB.y, h: FB.h};
+
+    // 5. The parts: each place makes a segment in its block and, unless the part is already in place, a span of the file's bar.
+    const palette = COLOUR_ORDER.map((name) => (name === "accent" ? accent : COLOURS[name]));
+    let spanLeft = 0;
+    for (const [index, part] of partList.entries()) {
+      partById[part.id] = part;
+      part.colourValue = part.tint ? COLOURS[part.tint] : palette[index % palette.length];
+      part.spans = [];
+      part.segments = [];
+      for (const place of part.place) {
+        const holder = blockById[place.block];
+        if (!holder || holder.isCpu) {
+          throw new Error(`laptop_xray: part ${part.id} names block ${place.block}, which is not a card or main memory of the data`);
+        }
+        const segment = addSegment(holder, part, place.gb);
+        part.segments.push(segment);
+        if (part.placed) {
+          segment.keys.push({t0: -1e9, t1: -1e9 + 1, to: place.gb});
+        } else {
+          const span = {x: FB.x + spanLeft * barScale, width: place.gb * barScale, gb: place.gb, from: null, rect: null, segment};
+          span.rect = make("rect", {x: span.x, y: FB.y, width: span.width, height: FB.h, rx: 6, fill: SLATE}, spanLayer);
+          part.spans.push(span);
+          spanLeft += place.gb;
+        }
+      }
+    }
+    // a segment for the place a spill moves a part to, so its bar and its key line wait there at zero
+    for (const spill of data.spills || []) {
+      const part = partById[spill.part];
+      const toHolder = blockById[spill.to];
+      const fromHolder = blockById[spill.from];
+      if (!part || !toHolder || !fromHolder || toHolder.isCpu || fromHolder.isCpu || !fromHolder.bulgeBase) {
+        throw new Error(`laptop_xray: spill ${spill.id} needs a part, a card to spill from and a block to spill to, from the data`);
+      }
+      // the pieces that fall are their own share of the block they land in, in red, named by the spill's title
+      spill.segment = addSegment(toHolder, {id: spill.id, title: spill.title || "Spilled", colourValue: SPILL_COLOUR}, 0);
+    }
+    function addSegment(holder, part, gb) {
+      const rect = make("rect", {x: 0, y: holder.gauge.y + 4, width: 0, height: holder.gauge.h - 8, rx: 6, fill: part.colourValue},
+                        holder.segmentLayer);
+      const item = document.createElement("div");
+      item.className = "lx-word lx-legend";
+      item.style.fontSize = `${L.font.legend}px`;
+      const swatch = document.createElement("i");
+      swatch.style.background = part.colourValue;
+      item.appendChild(swatch);
+      const text = document.createTextNode(`${part.title} ${sizeText(gb)}`);
+      item.appendChild(text);
+      holder.part.dim.appendChild(item);
+      const lineTop = holder.gauge.y + holder.gauge.h + 26 + holder.legendLines * L.legendPitch;
+      item.style.left = "24px";
+      item.style.top = `${lineTop}px`;
+      holder.legendLines += 1;
+      kit.registerText(`legend:${part.id}:${holder.block.id}`, item);
+      fitWidth(item, holder.box.w - 48 - holder.legendReserve, 18);
+      gsap.set(item, {opacity: 0});
+      const segment = {holder, part, rect, item, text, keys: [], gb, finalGb: gb};
+      holder.segments.push(segment);
+
+      return segment;
+    }
+
+    // 6. The screen: a layer for each screen of the data, on the lid.
+    const screenWrap = makeLayer();
+    const screenBox = document.createElement("div");
+    screenBox.className = "lx-screen";
+    Object.assign(screenBox.style, {left: `${L.screen.x}px`, top: `${L.screen.y}px`, width: `${L.screen.w}px`, height: `${L.screen.h}px`});
+    screenWrap.appendChild(screenBox);
+    const screenById = {};
+    const screenPadding = L.isTall ? 28 : 44;
+    for (const screen of data.screens || []) {
+      const layer = document.createElement("div");
+      Object.assign(layer.style, {position: "absolute", left: 0, top: 0, width: "100%", height: "100%", opacity: 0});
+      screenBox.appendChild(layer);
+      const state = {screen, layer, lineEls: [], periods: [], numberKeys: [], numberEl: null, unitEl: null, decimals: 0, starts: []};
+      if (screen.title) {
+        const titleEl = document.createElement("div");
+        titleEl.className = "lx-screen-title";
+        titleEl.textContent = screen.title;
+        Object.assign(titleEl.style, {left: `${screenPadding}px`, top: `${screenPadding - 6}px`, fontSize: `${L.font.screenTitle}px`});
+        layer.appendChild(titleEl);
+        kit.registerText(`screen:${screen.id}:title`, titleEl);
+      }
+      const bodyTop = screenPadding + L.font.screenTitle + (L.isTall ? 26 : 34);
+      for (const [index, line] of (screen.lines || []).entries()) {
+        const lineEl = document.createElement("div");
+        lineEl.className = "lx-line empty";
+        lineEl.textContent = line;
+        Object.assign(lineEl.style, {left: `${screenPadding}px`, top: `${bodyTop + index * L.lineStep}px`, fontSize: `${L.font.line}px`});
+        layer.appendChild(lineEl);
+        kit.registerText(`screen:${screen.id}:line:${index}`, lineEl);
+        state.lineEls.push({el: lineEl, text: line});
+      }
+      if (screen.number) {
+        state.decimals = typeof screen.number.decimals === "number" ? screen.number.decimals : decimalsOf(screen.number.value);
+        const numberTop = bodyTop - 6 + (L.screen.h - bodyTop - L.font.number - L.font.unit - 40) / 2;
+        state.numberEl = document.createElement("div");
+        state.numberEl.className = "lx-number";
+        Object.assign(state.numberEl.style, {top: `${numberTop}px`, fontSize: `${L.font.number}px`});
+        layer.appendChild(state.numberEl);
+        kit.registerText(`screen:${screen.id}:number`, state.numberEl);
+        state.unitEl = document.createElement("div");
+        state.unitEl.className = "lx-unit";
+        state.unitEl.textContent = screen.number.unit;
+        Object.assign(state.unitEl.style, {top: `${numberTop + L.font.number + 24}px`, fontSize: `${L.font.unit}px`});
+        layer.appendChild(state.unitEl);
+        kit.registerText(`screen:${screen.id}:unit`, state.unitEl);
+      }
+      screenById[screen.id] = state;
+    }
+    const stampById = {};
+    for (const stamp of data.stamps || []) {
+      stampById[stamp.id] = stamp;
+    }
+
+    // 7. The dial on the laptop's side: a knob that turns, its positions as chips.
+    let dialState = null;
+    if (dial) {
+      const D = L.dial;
+      const dialPart = makePart(D, stage);
+      make("rect", {x: 3, y: 3, width: D.w - 6, height: D.h - 6, rx: 26, fill: "#eef3f6", stroke: "#a9b6c1", "stroke-width": 4}, dialPart.svg);
+      const ringBox = make("rect", {x: -7, y: -7, width: D.w + 14, height: D.h + 14, rx: 32, fill: "none", stroke: accent, "stroke-width": 7,
+                                    opacity: 0, filter: "url(#lx-glow)"}, dialPart.svg);
+      const knob = L.isTall ? {x: 62, y: 50, r: 36} : {x: D.w / 2, y: 190, r: 92};
+      const angles = dial.positions.length === 2 ? [-50, 50] : [-70, 0, 70];
+      for (const angle of angles) {
+        const radians = (angle - 90) * Math.PI / 180;
+        make("line", {x1: knob.x + Math.cos(radians) * (knob.r + 10), y1: knob.y + Math.sin(radians) * (knob.r + 10),
+                      x2: knob.x + Math.cos(radians) * (knob.r + (L.isTall ? 18 : 24)), y2: knob.y + Math.sin(radians) * (knob.r + (L.isTall ? 18 : 24)),
+                      stroke: "#8fa3b3", "stroke-width": 5, "stroke-linecap": "round"}, dialPart.svg);
+      }
+      make("circle", {cx: knob.x, cy: knob.y, r: knob.r, fill: "#dfe7ed", stroke: "#8fa3b3", "stroke-width": 4}, dialPart.svg);
+      make("circle", {cx: knob.x, cy: knob.y, r: knob.r - 14, fill: "#f6f9fb", stroke: "#b9c7d2", "stroke-width": 3}, dialPart.svg);
+      const pointer = make("g", {}, dialPart.svg);
+      make("line", {x1: knob.x, y1: knob.y - 6, x2: knob.x, y2: knob.y - knob.r + 10, stroke: accent, "stroke-width": 9, "stroke-linecap": "round"}, pointer);
+      make("circle", {cx: knob.x, cy: knob.y, r: 9, fill: accent}, pointer);
+      const titleWord = word("", dial.title, L.isTall ? 130 : 0, L.isTall ? 4 : 6, dialPart.dim, L.font.dialTitle, `dial:${dial.id}:title`);
+      if (!L.isTall) {
+        titleWord.style.left = "0px";
+        titleWord.style.width = `${D.w}px`;
+        titleWord.style.textAlign = "center";
+      }
+      const chips = [];
+      let chipLeft = 130;
+      for (const [index, position] of dial.positions.entries()) {
+        const chip = word("lx-chip", position.label, 0, 0, dialPart.dim, L.font.chip, `dial:${position.id}`);
+        chip.style.padding = "0 20px";
+        chip.style.lineHeight = L.isTall ? "44px" : "52px";
+        chip.style.height = L.isTall ? "50px" : "58px";
+        if (L.isTall) {
+          chip.style.left = `${chipLeft}px`;
+          chip.style.top = "48px";
+          chipLeft += chip.offsetWidth + 14;
+        } else {
+          chip.style.left = "20px";
+          chip.style.width = `${D.w - 40}px`;
+          chip.style.top = `${310 + index * 62}px`;
+        }
+        chips.push({position, chip, angle: angles[index]});
+      }
+      gsap.set([titleWord, ...chips.map((one) => one.chip)], {opacity: 0});
+      gsap.set(dialPart.outer, {opacity: 0});
+      const startPosition = dial.start || dial.positions[0].id;
+      dialState = {dial, part: dialPart, pointer, knob, chips, ring: ringBox, titleWord,
+                   keys: [{t: -1e9, id: startPosition}]};
+      // a cable from the knob's plate to the laptop's side
+      if (!L.isTall) {
+        const cable = make("path", {d: `M ${D.x + D.w} ${D.y + 190} C ${D.x + D.w + 40} ${D.y + 190} ${D.x + D.w + 20} ${D.y + 190} ${deck.bottomLeft + 36} ${D.y + 190}`,
+                                    fill: "none", stroke: "#8fa3b3", "stroke-width": 8, "stroke-linecap": "round", opacity: 0}, artSvg);
+        dialState.cable = cable;
+      }
+    }
+
+    // 8. The flights and the glow over everything.
+    const fxLayer = makeLayer();
+    const fxSvg = makeSvg(fxLayer, L.width, L.height);
+    const flights = [];
+    const scanLine = make("rect", {x: X.x, y: X.y - 6, width: 6, height: X.h + 12, rx: 3, fill: accent, opacity: 0, filter: "url(#lx-glow)"},
+                          fxSvg);
+    const makePacket = (colour, stroke) => make("rect", {x: -14, y: -14, width: 28, height: 28, rx: 7, fill: colour, stroke: stroke || "none",
+                                                          "stroke-width": 3, opacity: 0, filter: "url(#lx-glow)"}, fxSvg);
+    // where the pieces land: the middle of the segment once its part is in, from the data's gigabytes of the parts before it
+    const segmentEndAbs = (segment, gb) => {
+      const g = gaugeAbs(segment.holder);
+      const before = segment.holder.segments.slice(0, segment.holder.segments.indexOf(segment)).reduce((sum, one) => sum + one.finalGb, 0);
+
+      return {x: g.x + Math.min(g.w, (before + gb / 2) * segment.holder.pxPerGb), y: g.y + g.h / 2};
+    };
+
+    // 9. The events, in the order of their moments.
+    const ordered = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event), span: kit.findEventSpan(timeline, event)}))
+      .sort((one, other) => one.start - other.start);
+    const modelId = "model";
+    const dialId = dial ? dial.id : null;
+    const switches = [];
+    const stamps = [];
+    const bulges = [];
+    const numberScreen = Object.values(screenById).find((state) => state.screen.number) || null;
+    let revealStart = null;
+    let ringed = [];
+    const veilMoments = [];
+    const dimOf = (id) => {
+      if (id === modelId) {
+        return [filePart.dim];
+      }
+      if (blockById[id]) {
+        return [blockById[id].part.dim];
+      }
+      if (id === dialId) {
+        return [dialState.part.dim];
+      }
+      if (id === "screen") {
+        return [screenWrap, lidGroup];
+      }
+
+      return null;
+    };
+    const ringOf = (id) => (id === modelId ? fileRing : blockById[id] ? blockById[id].ring : id === dialId ? dialState.ring : id === "screen" ? lidRing : null);
+    const allDimIds = [modelId, ...blocks.map((block) => block.id), ...(dialId ? [dialId] : []), "screen"];
+    const ensureNumberScreen = (time, step) => {
+      if (!numberScreen) {
+        throw new Error("laptop_xray: a speed change needs a screen with a `number` in the data");
+      }
+      const current = switches.length ? switches[switches.length - 1] : null;
+      if (!current || current.id !== numberScreen.screen.id) {
+        pushSwitch(time, numberScreen.screen.id, step);
+      }
+    };
+    const pushSwitch = (time, id, step) => {
+      const state = screenById[id];
+      if (!state) {
+        throw new Error(`laptop_xray: screen names ${id}, which is not a screen id`);
+      }
+      switches.push({t: time, id, step});
+      if (state.screen.number && state.numberKeys.length === 0) {
+        state.numberKeys.push({t0: time + 0.25, t1: time + 0.25 + NUMBER_SECONDS, to: state.screen.number.value});
+      }
+    };
+    const pushNumber = (time, speed, seconds) => {
+      numberScreen.numberKeys.push({t0: time, t1: time + seconds, to: speed.value});
+    };
+    for (const {event, start, span} of ordered) {
+      const targets = event.targets || [];
+      if (event.action === "show") {
+        const named = targets.length > 0 ? targets
+          : [...blocks.map((block) => block.id), modelId, ...(dialId ? [dialId] : [])];
+        const step = kit.readEventStep(event, 0.35);
+        const seconds = kit.readEventSeconds(event, 0.6);
+        named.forEach((target, order) => {
+          const at = start + order * step;
+          if (blockById[target]) {
+            revealStart = revealStart === null ? at : Math.min(revealStart, at);
+            masterTimeline.fromTo(blockById[target].part.outer, {opacity: 0, y: 26}, {opacity: 1, y: 0, duration: seconds, ease: "power2.out"}, at);
+          } else if (target === modelId) {
+            const fromSide = L.isTall ? {opacity: 0, y: -(F.y + F.h + 40)} : {opacity: 0, x: -(F.x + F.w + 40)};
+            masterTimeline.fromTo(filePart.outer, fromSide, {opacity: 1, x: 0, y: 0, duration: seconds + 0.4, ease: "power3.out"}, at);
+            masterTimeline.to(bracketLines, {opacity: 1, duration: 0.4}, at + seconds + 0.2);
+          } else if (target === dialId) {
+            masterTimeline.fromTo(dialState.part.outer, {opacity: 0, x: -60}, {opacity: 1, x: 0, duration: seconds, ease: "power2.out"}, at);
+            masterTimeline.to([dialState.titleWord, ...dialState.chips.map((one) => one.chip)], {opacity: 1, duration: 0.4}, at + seconds * 0.6);
+            if (dialState.cable) {
+              masterTimeline.to(dialState.cable, {opacity: 1, duration: 0.4}, at + seconds * 0.6);
+            }
+          } else {
+            throw new Error(`laptop_xray: show names ${target}, which is neither a block id, the model's id nor the dial's id`);
+          }
+        });
+      } else if (event.action === "label") {
+        const target = targets[0];
+        const seconds = kit.readEventSeconds(event, 0.4);
+        let shown = null;
+        if (target === modelId) {
+          shown = event.part === "title" ? fileWordList : event.part === "size" ? [fileSize, ...bracketWords] : [...fileWordList, fileSize, ...bracketWords];
+        } else if (blockById[target]) {
+          const words = blockById[target].words;
+          shown = event.part === "title" ? [words.title] : event.part === "size" ? [words.size].filter(Boolean) : [words.title, words.size].filter(Boolean);
+        } else {
+          throw new Error(`laptop_xray: label names ${target}, which is neither a block id nor the model's id`);
+        }
+        masterTimeline.fromTo(shown, {opacity: 0, y: 10}, {opacity: 1, y: 0, duration: seconds}, start);
+      } else if (event.action === "fill") {
+        const seconds = kit.readEventSeconds(event, Math.min(2.2, span * 0.8));
+        targets.forEach((partId, order) => {
+          const part = partById[partId];
+          if (!part) {
+            throw new Error(`laptop_xray: fill names ${partId}, which is not a part id`);
+          }
+          const at = start + order * seconds;
+          for (const segment of part.segments) {
+            const place = part.place.find((one) => blockById[one.block] === segment.holder);
+            if (!place) {
+              continue;
+            }
+            segment.keys.push({t0: at + 0.3 * seconds, t1: at + seconds, to: place.gb});
+            masterTimeline.to(segment.item, {opacity: 1, duration: 0.3}, at + 0.85 * seconds);
+            const span = part.spans.find((one) => one.segment === segment);
+            if (span) {
+              span.from = at;
+              span.drainStart = at + 0.1 * seconds;
+              span.drainEnd = at + 0.8 * seconds;
+              const goal = segmentEndAbs(segment, place.gb);
+              for (let packet = 0; packet < PACKETS_PER_PLACE; packet += 1) {
+                const leave = at + packet * seconds * 0.07;
+                flights.push({rect: makePacket(part.colourValue), leave, land: leave + seconds * 0.45,
+                              from: {x: F.x + span.x + span.width * (packet + 0.5) / PACKETS_PER_PLACE, y: fileAbs.y + fileAbs.h / 2},
+                              to: goal, arc: L.isTall ? 0 : 120, fall: L.isTall});
+              }
+            }
+          }
+        });
+      } else if (event.action === "spill") {
+        const spill = (data.spills || []).find((one) => one.id === targets[0]);
+        if (!spill) {
+          throw new Error(`laptop_xray: spill names ${targets[0]}, which is not a spill id`);
+        }
+        const seconds = kit.readEventSeconds(event, Math.min(2.6, span * 0.9));
+        const part = partById[spill.part];
+        const fromHolder = blockById[spill.from];
+        const toSegment = spill.segment;
+        const bulgeGroup = make("g", {opacity: 0}, fromHolder.part.svg);
+        const bulgeWidth = Math.min(fromHolder.gauge.w * 0.45, 170);
+        make("rect", {x: -bulgeWidth, y: -34, width: bulgeWidth, height: 34, rx: 10, fill: "#fecaca", stroke: RED, "stroke-width": 4}, bulgeGroup);
+        for (let piece = 0; piece < 4; piece += 1) {
+          make("rect", {x: -bulgeWidth + 12 + piece * (bulgeWidth - 24) / 4, y: -26, width: (bulgeWidth - 24) / 4 - 6, height: 18, rx: 4, fill: RED,
+                        opacity: 0.75}, bulgeGroup);
+        }
+        const base = fromHolder.bulgeBase;
+        bulges.push({group: bulgeGroup, base, t0: start, t1: start + seconds, track: fromHolder.track});
+        const finalGb = toSegment.finalGb + spill.gb;
+        toSegment.finalGb = finalGb;
+        toSegment.keys.push({t0: start + 0.45 * seconds, t1: start + 0.95 * seconds, to: finalGb});
+        masterTimeline.to(toSegment.item, {opacity: 1, duration: 0.3}, start + 0.4 * seconds);
+        toSegment.legendFrom = start + 0.4 * seconds;
+        const goal = segmentEndAbs(toSegment, finalGb);
+        for (let piece = 0; piece < SPILL_PIECES; piece += 1) {
+          const leave = start + 0.3 * seconds + piece * seconds * 0.08;
+          flights.push({rect: makePacket("#ef4444", "#ffffff"), leave, land: leave + seconds * 0.4,
+                        from: {x: fromHolder.box.x + base.x - 20 - piece * 14, y: fromHolder.box.y + base.y - 16}, to: goal, arc: L.isTall ? 0 : 150,
+                        fall: L.isTall});
+        }
+        if (spill.speed) {
+          ensureNumberScreen(start, 0.5);
+          pushNumber(start + 0.3 * seconds, spill.speed, NUMBER_CHANGE_SECONDS);
+        }
+      } else if (event.action === "screen") {
+        pushSwitch(start, targets[0], kit.readEventStep(event, null));
+        switches[switches.length - 1].span = span;
+      } else if (event.action === "stamp") {
+        const stamp = stampById[targets[0]];
+        if (!stamp) {
+          throw new Error(`laptop_xray: stamp names ${targets[0]}, which is not a stamp id`);
+        }
+        const current = switches.length ? switches[switches.length - 1] : null;
+        if (!current) {
+          throw new Error(`laptop_xray: stamp ${stamp.id} lands on the screen, and no \`screen\` event came before it`);
+        }
+        const element = document.createElement("div");
+        element.className = "lx-stamp";
+        element.textContent = stamp.text;
+        element.style.color = TONES[stamp.tone] || TONES.pending;
+        element.style.fontSize = `${L.font.stamp}px`;
+        // a row across the screen's foot keeps the stamp in the middle whatever width the font gives its words
+        const foot = document.createElement("div");
+        Object.assign(foot.style, {position: "absolute", left: 0, width: "100%", bottom: `${L.isTall ? 24 : 32}px`, display: "flex", justifyContent: "center"});
+        foot.appendChild(element);
+        element.style.position = "relative";
+        screenById[current.id].layer.appendChild(foot);
+        kit.registerText(`stamp:${stamp.id}`, element);
+        stamps.push({element, t: start});
+      } else if (event.action === "dial") {
+        if (!dialState) {
+          throw new Error("laptop_xray: dial needs a dial in the data");
+        }
+        const position = dial.positions.find((one) => one.id === targets[0]);
+        if (!position) {
+          throw new Error(`laptop_xray: dial names ${targets[0]}, which is not a dial position id`);
+        }
+        dialState.keys.push({t: start, id: position.id});
+        if (position.speed) {
+          ensureNumberScreen(start, 0.5);
+          pushNumber(start + 0.5, position.speed, NUMBER_CHANGE_SECONDS);
+        }
+      } else if (event.action === "highlight") {
+        const seconds = kit.readEventSeconds(event, 0.4);
+        ringed.forEach((ring) => masterTimeline.to(ring, {opacity: 0, duration: seconds}, start));
+        ringed = targets.map((target) => {
+          const ring = ringOf(target);
+          if (!ring) {
+            throw new Error(`laptop_xray: highlight names ${target}, which is neither a block id, the model's id, the dial's id nor "screen"`);
+          }
+          masterTimeline.to(ring, {opacity: 1, duration: seconds}, start);
+          return ring;
+        });
+        veilMoments.push({start, lit: new Set(targets)});
+      } else {
+        throw new Error(`laptop_xray has no action ${event.action}; it knows show, label, fill, spill, screen, stamp, dial and highlight`);
+      }
+    }
+    // the dimming: what is not named goes back, the rest stays clear; all lifts before the scene ends
+    if (veilMoments.length > 0) {
+      for (const moment of veilMoments) {
+        for (const id of allDimIds) {
+          const targetsOf = dimOf(id);
+          masterTimeline.to(targetsOf, {opacity: moment.lit.size === 0 || moment.lit.has(id) ? 1 : VEIL_OPACITY, duration: VEIL_SECONDS}, moment.start);
+        }
+      }
+      const lastWordsEnd = Math.max(...timeline.animations.map((animation) => animation.end));
+      const liftAt = Math.max(veilMoments[veilMoments.length - 1].start + 1, lastWordsEnd, timeline.duration - VEIL_END_SECONDS);
+      masterTimeline.to(allDimIds.flatMap((id) => dimOf(id)), {opacity: 1, duration: VEIL_SECONDS}, liftAt);
+    }
+    // each screen's periods on the lid: from its switch until the next one
+    switches.forEach((entry, index) => {
+      const state = screenById[entry.id];
+      const end = index + 1 < switches.length ? switches[index + 1].t : Infinity;
+      state.periods.push({start: entry.t, end, step: entry.step, span: entry.span});
+    });
+
+    // 10. Every frame: the reveal, the fans, the file draining, the flights, the segments, the screen and the dial.
+    kit.onSeek((time) => {
+      // the x-ray: the window opens left to right under a scan line, and the keys under it fade to a ghost
+      const reveal = revealStart === null ? 0 : ease((time - revealStart) / REVEAL_SECONDS);
+      const edge = X.x - 4 + (X.w + 8) * reveal;
+      xrayLayer.style.clipPath = `inset(${X.y - 4}px ${L.width - edge}px ${L.height - X.y - X.h - 4}px ${X.x - 4}px)`;
+      keyGroup.setAttribute("opacity", 1 - 0.45 * reveal);
+      scanLine.setAttribute("x", X.x + X.w * reveal - 3);
+      scanLine.setAttribute("opacity", reveal > 0 && reveal < 1 ? 0.9 : 0);
+      for (const fan of fans) {
+        fan.blades.setAttribute("transform", `rotate(${(time * FAN_TURNS_PER_SECOND * 360) % 360} ${fan.x} ${fan.y})`);
+      }
+      // the file's bar: each span turns to its part's colour and drains away as its pieces leave
+      for (const part of partList) {
+        for (const span of part.spans) {
+          if (span.from === null || time < span.from) {
+            continue;
+          }
+          const drained = ease((time - span.drainStart) / (span.drainEnd - span.drainStart));
+          span.rect.setAttribute("fill", part.colourValue);
+          span.rect.setAttribute("width", span.width * (1 - drained));
+        }
+      }
+      for (const flight of flights) {
+        if (time < flight.leave || time > flight.land + 0.15) {
+          flight.rect.setAttribute("opacity", 0);
+          continue;
+        }
+        const share = Math.min(1, (time - flight.leave) / (flight.land - flight.leave));
+        const eased = ease(share);
+        const controlX = flight.fall ? flight.from.x : (flight.from.x + flight.to.x) / 2;
+        const controlY = Math.max(flight.from.y, flight.to.y) + flight.arc;
+        const x = (1 - eased) ** 2 * flight.from.x + 2 * (1 - eased) * eased * controlX + eased ** 2 * flight.to.x;
+        const y = (1 - eased) ** 2 * flight.from.y + 2 * (1 - eased) * eased * (flight.fall ? (flight.from.y + flight.to.y) / 2 : controlY) + eased ** 2 * flight.to.y;
+        flight.rect.setAttribute("x", x - 14);
+        flight.rect.setAttribute("y", y - 14);
+        flight.rect.setAttribute("opacity", share >= 1 ? 0 : 0.95);
+      }
+      // the segments: each block's parts side by side from the gauge's left end
+      for (const holder of blockOrder) {
+        if (holder.isCpu) {
+          continue;
+        }
+        let left = holder.gauge.x;
+        for (const segment of holder.segments) {
+          const gb = valueAt(segment.keys, time);
+          const width = Math.max(0, Math.min(gb * holder.pxPerGb, holder.gauge.x + holder.gauge.w - left));
+          segment.rect.setAttribute("x", left + 2);
+          segment.rect.setAttribute("width", Math.max(0, width - 4));
+          left += gb * holder.pxPerGb;
+          segment.text.textContent = `${segment.part.title} ${sizeText(gb)}`;
+        }
+      }
+      // a card overfilling: its rim turns red and a heap of pieces rises over the end of the gauge, then empties
+      for (const bulge of bulges) {
+        const grow = ease((time - bulge.t0) / ((bulge.t1 - bulge.t0) * 0.3));
+        const shrink = ease((time - (bulge.t0 + 0.3 * (bulge.t1 - bulge.t0))) / ((bulge.t1 - bulge.t0) * 0.55));
+        const height = grow * (1 - shrink);
+        bulge.group.setAttribute("transform", `translate(${bulge.base.x} ${bulge.base.y}) scale(1 ${Math.max(0.001, height)})`);
+        bulge.group.setAttribute("opacity", height > 0.01 ? 1 : 0);
+        const hot = time > bulge.t0 && time < bulge.t1 + 0.3;
+        bulge.track.setAttribute("stroke", hot ? RED : TRACK_EDGE);
+      }
+      // the screen
+      for (const state of Object.values(screenById)) {
+        let opacity = 0;
+        let latest = null;
+        for (const period of state.periods) {
+          const fadeIn = Math.min(1, Math.max(0, (time - period.start) / SCREEN_FADE_IN));
+          const fadeOut = period.end === Infinity ? 0 : Math.min(1, Math.max(0, (time - period.end) / SCREEN_FADE_OUT));
+          opacity = Math.max(opacity, fadeIn * (1 - fadeOut));
+          if (time >= period.start) {
+            latest = period;
+          }
+        }
+        state.layer.style.opacity = opacity;
+        const lineCount = state.lineEls.length;
+        state.lineEls.forEach((line, index) => {
+          if (!latest) {
+            return;
+          }
+          const step = latest.step !== null && typeof latest.step === "number" ? latest.step
+            : Math.min(0.55, Math.max(0.2, ((latest.span || 4) - 0.8) / Math.max(1, lineCount)));
+          const lineStart = latest.start + 0.35 + index * step;
+          const characters = Math.ceil(line.text.length * Math.min(1, Math.max(0, (time - lineStart) / Math.max(0.25, step * 0.8))));
+          line.el.textContent = line.text.slice(0, characters);
+          line.el.classList.toggle("empty", characters === 0);
+        });
+        if (state.numberEl) {
+          const value = valueAt(state.numberKeys, time);
+          state.numberEl.textContent = value.toLocaleString("en-US", {minimumFractionDigits: state.decimals, maximumFractionDigits: state.decimals});
+        }
+      }
+      for (const stamp of stamps) {
+        const share = Math.min(1, Math.max(0, (time - stamp.t) / 0.28));
+        const settle = 1 + 1.3 * (1 - ease(share));
+        stamp.element.style.opacity = share === 0 ? 0 : 1;
+        stamp.element.style.transform = `rotate(-4deg) scale(${settle})`;
+      }
+      // the dial: the knob turns to the latest position, its chip lights once the turn is under way
+      if (dialState) {
+        let activeId = dialState.keys[0].id;
+        const angleOf = (id) => dialState.chips.find((one) => one.position.id === id).angle;
+        let previous = angleOf(dialState.keys[0].id);
+        let angle = previous;
+        for (const key of dialState.keys.slice(1)) {
+          if (time <= key.t) {
+            break;
+          }
+          const share = ease((time - key.t) / DIAL_TURN_SECONDS);
+          angle = previous + (angleOf(key.id) - previous) * share;
+          previous = angleOf(key.id);
+          if (time >= key.t + DIAL_TURN_SECONDS * 0.5) {
+            activeId = key.id;
+          }
+        }
+        dialState.pointer.setAttribute("transform", `rotate(${angle} ${dialState.knob.x} ${dialState.knob.y})`);
+        for (const one of dialState.chips) {
+          one.chip.classList.toggle("on", one.position.id === activeId);
+        }
+      }
+    });
+  });
+</script>
+</body>
+</html>
