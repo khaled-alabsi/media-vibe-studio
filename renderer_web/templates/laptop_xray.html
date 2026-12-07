@@ -261,11 +261,11 @@
     make("stop", {offset: "0%", "stop-color": "#f7fafc"}, floorGradient);
     make("stop", {offset: "100%", "stop-color": "#dfe8ee"}, floorGradient);
     const lidGradient = make("linearGradient", {id: "lx-lid", x1: 0, y1: 0, x2: 0, y2: 1}, defs);
-    make("stop", {offset: "0%", "stop-color": "#e9eef2"}, lidGradient);
-    make("stop", {offset: "100%", "stop-color": "#cdd6dd"}, lidGradient);
+    make("stop", {offset: "0%", "stop-color": "#646f7b"}, lidGradient);    // the body is graphite metal, apart from the pale floor
+    make("stop", {offset: "100%", "stop-color": "#454e59"}, lidGradient);
     const deckGradient = make("linearGradient", {id: "lx-deck", x1: 0, y1: 0, x2: 0, y2: 1}, defs);
-    make("stop", {offset: "0%", "stop-color": "#e8edf1"}, deckGradient);
-    make("stop", {offset: "100%", "stop-color": "#cfd8df"}, deckGradient);
+    make("stop", {offset: "0%", "stop-color": "#5a6571"}, deckGradient);
+    make("stop", {offset: "100%", "stop-color": "#434c57"}, deckGradient);
     make("rect", {x: 0, y: 0, width: L.width, height: L.height, fill: "url(#lx-floor)"}, artSvg);
     for (let stripe = 0; stripe < 6; stripe += 1) {
       const left = -L.height + stripe * (L.width + L.height) / 5;
@@ -281,7 +281,7 @@
     //    wider at the front, with a front edge and the notch to open it.
     const lidGroup = make("g", {}, artSvg);
     const lidRim = L.isTall ? 7 : 9;
-    make("rect", {x: L.lid.x, y: L.lid.y, width: L.lid.w, height: L.lid.h, rx: 28, fill: "url(#lx-lid)", stroke: "#97a6b3",
+    make("rect", {x: L.lid.x, y: L.lid.y, width: L.lid.w, height: L.lid.h, rx: 28, fill: "url(#lx-lid)", stroke: "#2c343d",
                   "stroke-width": 3}, lidGroup);
     make("rect", {x: L.lid.x + lidRim, y: L.lid.y + lidRim, width: L.lid.w - 2 * lidRim, height: L.lid.h - 2 * lidRim, rx: 22,
                   fill: "#1f2933"}, lidGroup);
@@ -292,17 +292,17 @@
                                   stroke: accent, "stroke-width": 8, opacity: 0, filter: "url(#lx-glow)"}, artSvg);
     const hingeInset = L.lid.w * 0.06;
     make("rect", {x: L.lid.x + hingeInset, y: L.lid.y + L.lid.h - 2, width: L.lid.w - 2 * hingeInset, height: deck.top - (L.lid.y + L.lid.h) + 6,
-                  rx: 6, fill: "#5d6b78"}, artSvg);
+                  rx: 6, fill: "#2c343d"}, artSvg);
     const frontEdge = L.isTall ? 14 : 18;
     make("path", {d: `M ${deck.bottomLeft} ${deck.bottom} L ${deck.bottomRight} ${deck.bottom} L ${deck.bottomRight - 10} ${deck.bottom + frontEdge}
-                      L ${deck.bottomLeft + 10} ${deck.bottom + frontEdge} z`, fill: "#aab7c2", stroke: "#97a6b3", "stroke-width": 3,
+                      L ${deck.bottomLeft + 10} ${deck.bottom + frontEdge} z`, fill: "#323a44", stroke: "#2c343d", "stroke-width": 3,
                   "stroke-linejoin": "round"}, artSvg);
     make("path", {d: `M ${deck.topLeft} ${deck.top} L ${deck.topRight} ${deck.top} L ${deck.bottomRight} ${deck.bottom}
-                      L ${deck.bottomLeft} ${deck.bottom} z`, fill: "url(#lx-deck)", stroke: "#97a6b3", "stroke-width": 3,
+                      L ${deck.bottomLeft} ${deck.bottom} z`, fill: "url(#lx-deck)", stroke: "#2c343d", "stroke-width": 3,
                   "stroke-linejoin": "round"}, artSvg);
     const notchWidth = (deck.bottomRight - deck.bottomLeft) * 0.12;
     make("path", {d: `M ${(deck.bottomLeft + deck.bottomRight - notchWidth) / 2} ${deck.bottom} q ${notchWidth / 2} ${frontEdge * 0.9} ${notchWidth} 0`,
-                  fill: "none", stroke: "#8c9cab", "stroke-width": 3}, artSvg);
+                  fill: "none", stroke: "#262d35", "stroke-width": 3}, artSvg);
     // the parts of the deck the x-ray window leaves in view: a row of keys above it, a speaker grille each side, the trackpad's
     // top below it and a power light, so the deck reads as a keyboard deck and not as a stand
     const deckLeftAt = (y) => deck.topLeft + (deck.bottomLeft - deck.topLeft) * (y - deck.top) / (deck.bottom - deck.top);
@@ -315,7 +315,7 @@
       const keyWidth = (L.xray.w - (keyCount - 1) * keyGap) / keyCount;
       for (let index = 0; index < keyCount; index += 1) {
         make("rect", {x: L.xray.x + index * (keyWidth + keyGap), y: deck.top + (topRoom - keyHeight) / 2 + 2, width: keyWidth, height: keyHeight,
-                      rx: 4, fill: "#f8fafb", stroke: "#b3c0ca", "stroke-width": 2}, artSvg);
+                      rx: 4, fill: "#2e363f", stroke: "#7a8693", "stroke-width": 2}, artSvg);
       }
       make("circle", {cx: deckRightAt(deck.top + topRoom / 2) - 34, cy: deck.top + topRoom / 2 + 2, r: 4, fill: accent}, artSvg);
     }
@@ -328,7 +328,7 @@
         const from = Math.min(outer, inner);
         const to = Math.max(outer, inner);
         for (let x = from + 4; x <= to - 4; x += 14) {
-          make("circle", {cx: x, cy: y, r: 2.6, fill: "#a7b4bf"}, artSvg);
+          make("circle", {cx: x, cy: y, r: 2.6, fill: "#2e363f"}, artSvg);
         }
       }
     }
@@ -340,7 +340,7 @@
                         L ${(deck.bottomLeft + deck.bottomRight + padWide) / 2 - 8} ${L.xray.y + L.xray.h + 4}
                         Q ${(deck.bottomLeft + deck.bottomRight + padWide) / 2} ${L.xray.y + L.xray.h + 4} ${(deck.bottomLeft + deck.bottomRight + padWide) / 2} ${L.xray.y + L.xray.h + 10}
                         L ${(deck.bottomLeft + deck.bottomRight + padWide) / 2} ${deck.bottom - 3}`,
-                    fill: "#eef3f6", stroke: "#b3c0ca", "stroke-width": 2}, artSvg);
+                    fill: "#4e5965", stroke: "#7a8693", "stroke-width": 2}, artSvg);
     }
     const keyGroup = make("g", {}, artSvg);
     const keySpec = L.keys;
