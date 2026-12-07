@@ -120,13 +120,17 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
   `game_cabinet` or any other frame. A wide video (1920 x 1080) plays the desktop film; a Short plays the phone film.
   The game's numbers and stamps come on their own card before or after its film. **Why:** the owner, on films shown in a
   cabinet: "Recording are always in full screen of the game ... no frame for recording."
-- The words say that every game was tested on a small screen and a big screen, since that is part of the benchmark. A
-  fault seen only on the other screen is said and shown: its recording zoomed in until it fills the video (a
+- That every game must play on a small screen and a big screen is said once, in the setup scene, with the plan and build
+  prompts ("each game gets the same two prompts, a plan and then the build, for a game that plays on a phone and on a
+  computer"). A game's own part never repeats it, in words or in a label. **Why:** the owner: "We don't need to do that
+  for all games ... when we talk about the plan step, we say we ask Haiku to create the game and they should be
+  playable on small screen and big screen. And that's enough." A fault seen only on the other screen is said and
+  shown: its recording zoomed in until it fills the video (a
   `screen_recording` with a `crop` round the app), whole only when a zoom would cut the fault away. **Why:** the owner:
   "we still need to mention that it also tested on small screen or big screen ... if there any issue, we need to
   mention it. And show it ... use with zoom in to make it full screen, which I prefer."
-  When the other screen shows no fault, its film is not shown at all: say that the game works on both screens over
-  the desktop film, with the words "Phone and computer" laid over it. A phone film zoomed to fill a wide video is a
+  When the other screen shows no fault, its film is not shown at all, and nothing about the two screens is said in
+  that game's part. A phone film zoomed to fill a wide video is a
   blurry, mostly empty picture (a 390-pixel-wide film grown five times).
 - Each game's film plays with its own sound (constitution rule 22): its `screen_recording` scene sets `film_sound` to
   true, so the game is heard while it plays and the arcade music is off for that scene. Few words go over the play, a
