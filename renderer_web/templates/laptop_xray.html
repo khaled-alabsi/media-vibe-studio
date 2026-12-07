@@ -106,20 +106,6 @@
   const PICTURE_STAMP_CLEARANCE = 12;     // a picture ends where the stamp's room starts, so the stamp needs only a little air above it
   const PAGE_FLOOR_COLOUR = "#e9f0f4";    // the page behind the laptop: the cool light of its floor, which the closing fade ends in
   const STAMP_TILT_DEGREES = 4;
-  const HAY_SENTENCES = [
-    "The harbour authority published its yearly budget.", "A new bus line opens between the two valleys.",
-    "Rain is expected over the hills on Thursday night.", "The museum extended its hours for the summer season.",
-    "Farmers reported a late start to the apple harvest.", "The council voted to repaint the old railway bridge.",
-    "Volunteers cleaned the river bank near the market.", "Engineers finished the tests on the new tram line.",
-    "The library added three hundred books to its shelves.", "A small bakery on the square won a regional prize.",
-    "The ferry timetable changes at the start of the month.", "Students built a weather station on the school roof.",
-    "Traffic was light on the northern road this morning.", "The orchestra rehearses every Tuesday in the old hall.",
-    "Local shops agreed to close early on the holiday.", "The mayor opened the winter fair with a short speech.",
-    "A cold front moved slowly across the coast.", "Builders lifted the last beam onto the sports hall.",
-    "The fishing fleet returned early because of the wind.", "Residents asked for more benches along the canal.",
-    "The post office moved to a larger building downtown.", "Heavy snow closed two mountain passes overnight.",
-    "A choir from the next town visited the cathedral.", "Prices at the weekly market stayed close to last year.",
-  ];
   const HAY_LINE_COUNT = 40;
   const HAY_NEEDLE_INDEX = 27;
   const CAPACITY_BRACKET = "#2563eb";
@@ -139,7 +125,7 @@
     lineStep: 62, gauge: {y: 100, h: 78}, legendPitch: 36, fan: {r: 54, fromRight: 86, fromBottom: 62},
     chips: {cols: 2, rows: 2, w: 40, h: 24, gap: 8},
     keys: {rows: 5, cols: 14, w: 68, gap: 9, h: 44, pitch: 56},
-    picture: {hayFont: 24, hayNeedle: 32, hayPitch: 38, result: 34, resultHeight: 52, boxFont: 34, stepFont: 30, scoreFont: 36, stampRoom: 140},
+    picture: {hayNeedle: 32, hayPitch: 38, result: 34, resultHeight: 52, boxFont: 34, stepFont: 30, scoreFont: 36, stampRoom: 140},
   };
   const TALL = {
     width: 1080, height: 1920, isTall: true,
@@ -154,7 +140,7 @@
     lineStep: 42, gauge: {y: 60, h: 36}, legendPitch: 35, fan: {r: 32, fromRight: 60, fromBottom: 46},
     chips: {cols: 0, rows: 0, w: 40, h: 28, gap: 8},                // no memory chips in a tall frame: the keys use the module's whole width
     keys: {rows: 4, cols: 11, w: 56, gap: 8, h: 42, pitch: 50},
-    picture: {hayFont: 22, hayNeedle: 28, hayPitch: 33, result: 28, resultHeight: 44, boxFont: 28, stepFont: 28, scoreFont: 28, stampRoom: 96},
+    picture: {hayNeedle: 28, hayPitch: 33, result: 28, resultHeight: 44, boxFont: 28, stepFont: 28, scoreFont: 28, stampRoom: 96},
   };
 
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
@@ -681,9 +667,16 @@
         const isNeedle = index === HAY_NEEDLE_INDEX;
         const element = document.createElement("div");
         element.className = isNeedle ? "lx-needle" : "lx-hay-line";
-        element.textContent = isNeedle ? hay.needle : HAY_SENTENCES[(index * 7 + Math.floor(index / HAY_SENTENCES.length) * 5) % HAY_SENTENCES.length];
-        Object.assign(element.style, {left: "22px", top: `${index * pitch}px`, height: `${pitch}px`, lineHeight: `${pitch}px`,
-                                      fontSize: `${isNeedle ? PICTURE.hayNeedle : PICTURE.hayFont}px`});
+        if (isNeedle) {
+          element.textContent = hay.needle;
+          Object.assign(element.style, {left: "22px", top: `${index * pitch}px`, height: `${pitch}px`, lineHeight: `${pitch}px`,
+                                        fontSize: `${PICTURE.hayNeedle}px`});
+        } else {
+          // the haystack's other lines are grey bars of a line's shape, not words: only the needle is read and spoken
+          const widthShare = 0.45 + 0.45 * (((index * 37) % 11) / 10);
+          Object.assign(element.style, {left: "22px", top: `${index * pitch + pitch * 0.3}px`, height: `${pitch * 0.4}px`,
+                                        width: `${(panelBox.w - 60) * widthShare}px`, background: "#d5dee6", borderRadius: `${pitch * 0.2}px`});
+        }
         track.appendChild(element);
         if (isNeedle) {
           needleEl = element;
