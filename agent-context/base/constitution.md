@@ -94,7 +94,11 @@ These hold for every role, step and style, and nothing else you read overrides t
     - what tokens a second mean (a speed is said with its unit, never defined);
     - what a quantization is (named, never defined);
     - anything outside the video's one goal: a table or result of the source that the request does not ask for (a
-      video of one quantization never shows the other quantizations).
+      video of one quantization never shows the other quantizations);
+    - how we ran the test behind the scenes: who filmed or reviewed it, how the films were made, which files or tools
+      we used. Say only what the viewer needs to follow the result ("each game got a plan, a build and one fix
+      prompt"), never "a reviewer plays it and films it". **Why:** the owner, on a setup line about filming the games:
+      "This is not relevant for the viewer. Our internal process ... not important to the viewer."
 
 20. **A scene's focus is never text.** Animated text on a plain or dull background is not a design: big words that type,
     fly in or pop, a terminal of lines, a card of sentences. The focus of every scene is visual design: shapes,
