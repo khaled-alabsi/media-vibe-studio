@@ -13,7 +13,8 @@ lmdb==3.0.0
 pocket-tts-turkish==0.1.0
 # Kyutai's English Pocket TTS (voice `pocket-jean`, engine `pocket_en`): a small English voice on the CPU that also copies a
 # voice from a recording, once the Hugging Face token may read the gated cloning weights of kyutai/pocket-tts
-pocket-tts==3.3.0
+# 4.0.1, not 3.3.0: VelvetVoice's bundle (below) is built on 4.x's settings; the English Pocket voice speaks with both
+pocket-tts==4.0.1
 # an extra English voice for the doodle characters (`--profile tiny-voca`): tiny-voca (Apache-2.0) and its phonemizer
 # dizione, not on PyPI, so each is a GitHub archive of one commit; the model's revision in tiny_voca_speech_service.py
 # must match this code. tiny-voca's own dependencies (torch, numpy, soundfile) are pinned beside it
