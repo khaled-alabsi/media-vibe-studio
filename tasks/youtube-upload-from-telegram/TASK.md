@@ -63,3 +63,6 @@ Progress: 1/2, last moved 2026-12-07 09:53.
    - 12:23: "Why does water last longer on the hotter pan?" (38 s, 29.5 MB, from Ahmed's link) scheduled for
      2026-12-08 17:00 UTC, the next free day at the same hour, https://www.youtube.com/watch?v=hDiYqjUBR2Q,
      link sent (10254). A scheduled video takes the next day that has none at 17:00 UTC.
+   - Euler's disk "Why does Euler's disk sound faster just before it stops?" (42 s, 33.1 MB, from Ahmed's link)
+     scheduled for 2026-12-09 17:00 UTC, https://www.youtube.com/watch?v=qfpap2h-JSU, with the disclaimer, archived
+     to Nextcloud, link sent in the group and to the owner.
