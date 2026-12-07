@@ -1,0 +1,22 @@
+{
+  "_comment": "playbook.local.json for a run started outside the container on this PC: the speech server on this machine. The draft speaks Kokoro Isabella at 1 / 1.109, the measured pace of chatterbox-copy (docs/voice-models.md).",
+  "providers": {
+    "speech": {
+      "url": "http://127.0.0.1:8791/v1"
+    },
+    "transcription": {
+      "url": "http://127.0.0.1:8791/v1"
+    }
+  },
+  "narration": {
+    "engines": {
+      "en": "kokoro"
+    },
+    "voices": {
+      "en": "bf_emma"
+    },
+    "languageSpeeds": {
+      "en": 0.902
+    }
+  }
+}
