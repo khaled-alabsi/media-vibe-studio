@@ -48,6 +48,8 @@ return {lines: lineList.map(shown), lineText: lineList.map((line) => line.textCo
         menu: shown(document.querySelector(".am-menu")), credits: shown(document.querySelector(".am-credits")),
         creditLines: [...document.querySelectorAll(".am-credit-line")].map(shown),
         creditText: [...document.querySelectorAll(".am-credit-line")].map((line) => line.textContent),
+        inks: lineList.map((line) => getComputedStyle(line).color),
+        marks: lineList.map((line) => { const mark = line.querySelector(".am-mark"); return mark ? {shown: shown(mark), verdict: mark.getAttribute("data-verdict"), shapes: mark.querySelectorAll("rect").length} : null; }),
         films: [...document.querySelectorAll(".am-film")].map(shown), videos: [...document.querySelectorAll("video")].map((video) => video.currentTime),
         glass: rect(document.querySelector(".am-glass")), machineBox: rect(document.querySelector(".am-machine")),
         width: innerWidth, height: innerHeight};
@@ -163,6 +165,88 @@ def test_a_highlight_moves_the_cursor_to_the_named_game_and_leaves_the_menu_in_p
     harness.check("after the highlight the cursor stands on the second game", after["cursorLine"] == 1, str(after["cursorLine"]))
     harness.check("the menu is still on the screen and no film is", after["menu"] > 0.95 and all(value < 0.05 for value in after["films"]),
                   f"{after['menu']} {after['films']}")
+
+
+def _make_judged_data() -> dict:
+    """Give me the example's data with the first game good, the second bad and the third without a result."""
+
+    data = _make_data()
+    for game, result in zip(data["games"], ["good", "bad", None]):
+        game.pop("result", None)
+        if result:
+            game["result"] = result
+
+    return data
+
+
+def _read_colour(text: str) -> tuple[int, int, int]:
+    """Give me the red, green and blue of a computed `rgb(...)` colour."""
+
+    red, green, blue = (int(float(part)) for part in re.findall(r"[\d.]+", text)[:3])
+
+    return red, green, blue
+
+
+def test_the_contract_declares_the_result_of_a_game_and_the_judge_action():
+    contract = _read_contract()
+    result = contract.data_schema["properties"]["games"]["items"]["properties"].get("result", {})
+    harness.check("a game can carry a result of good or bad", result.get("enum") == ["good", "bad"], str(result))
+    harness.check("the contract declares a judge action that names games", "judge" in contract.actions
+                  and contract.actions["judge"].get("target_ids") == "game", str(contract.actions.get("judge")))
+    harness.check("the example gives a game a result and judges it", any("result" in game for game in contract.example["data"]["games"])
+                  and any(event["action"] == "judge" for event in contract.example["events"]),
+                  str(contract.example["events"]))
+
+
+def test_a_judge_lights_each_named_game_green_or_amber_with_a_mark_and_leaves_a_game_without_a_result_alone():
+    # animation 2 moves the cursor to the third game (no result), animation 3 judges all three
+    data = _make_judged_data()
+    base = [_event(1, "show"), _event(2, "highlight", ["moon"])]
+    before = _read_page(event_list=base + [_event(3, "judge", ["snake", "brick", "moon"])], time=5.8, data=data)
+    after = _read_page(event_list=base + [_event(3, "judge", ["snake", "brick", "moon"])], time=8.7, data=data)
+    plain = _read_page(event_list=base + [_event(3, "highlight", ["moon"])], time=8.7, data=_make_data())
+    if not (before and after and plain):
+        return
+    good, bad = _read_colour(after["inks"][0]), _read_colour(after["inks"][1])
+    harness.check("before the judge no game has a mark on the menu", all(mark is None or mark["shown"] < 0.05 for mark in before["marks"]), str(before["marks"]))
+    harness.check("after the judge the good game's name is green", good[1] > 190 and good[1] > good[0] + 40 and good[1] > good[2] + 20, str(after["inks"][0]))
+    harness.check("after the judge the bad game's name is amber", bad[0] > 220 and bad[1] > 140 and bad[2] < 130 and bad[0] > bad[1] + 30, str(after["inks"][1]))
+    harness.check("the good game has a check mark and the bad game a cross, both shown and drawn as shapes",
+                  after["marks"][0]["verdict"] == "good" and after["marks"][0]["shown"] > 0.95 and after["marks"][0]["shapes"] > 4
+                  and after["marks"][1]["verdict"] == "bad" and after["marks"][1]["shown"] > 0.95 and after["marks"][1]["shapes"] > 4, str(after["marks"]))
+    harness.check("the game without a result is not lit and has no mark", after["inks"][2] == plain["inks"][2]
+                  and (after["marks"][2] is None or (after["marks"][2]["verdict"] is None and after["marks"][2]["shown"] < 0.05)), f"{after['inks'][2]} {plain['inks'][2]} {after['marks'][2]}")
+    harness.check("the judge changes no name's text and no other part of the menu", after["lineText"] == plain["lineText"] and after["menu"] > 0.95
+                  and after["cursorLine"] == 2, f"{after['lineText']} {after['menu']} {after['cursorLine']}")
+
+
+def test_a_judged_game_stays_lit_for_the_rest_of_the_scene_and_is_dark_on_the_bar_while_the_cursor_stands_on_it():
+    # animation 2 moves the cursor to the second game (bad) and judges it, animation 3 moves the cursor away to the third game
+    data = _make_judged_data()
+    event_list = [_event(1, "show"), _event(2, "highlight", ["brick"]), _event(2, "judge", ["brick"]), _event(3, "highlight", ["moon"])]
+    on_bar = _read_page(event_list=event_list, time=5.9, data=data)
+    left = _read_page(event_list=event_list, time=8.7, data=data)
+    last = _read_page(event_list=event_list, time=9.4, data=data)
+    if not (on_bar and left and last):
+        return
+    dark, lit, still = _read_colour(on_bar["inks"][1]), _read_colour(left["inks"][1]), _read_colour(last["inks"][1])
+    harness.check("on the bar the judged name is drawn dark so it reads on the yellow bar, with its mark", sum(dark) < 330 and on_bar["marks"][1]["shown"] > 0.95,
+                  f"{on_bar['inks'][1]} {on_bar['marks'][1]}")
+    harness.check("when the cursor moves on the judged name is amber", lit[0] > 220 and lit[1] > 140 and lit[2] < 130, str(left["inks"][1]))
+    harness.check("the judged name is still amber until the scene's last moment (the whole menu then fades with the scene) and its mark is still there",
+                  still == lit and left["marks"][1]["shown"] > 0.95 and last["marks"][1]["shown"] > 0.1, f"{last['inks'][1]} {last['marks'][1]}")
+
+
+def test_a_scene_without_results_or_judge_draws_no_marks_and_keeps_the_menu_colours():
+    data = _make_data()
+    for game in data["games"]:
+        game.pop("result", None)
+    result = _read_page(event_list=[_event(1, "show"), _event(2, "highlight", ["brick"])], time=5.8, data=data)
+    if not result:
+        return
+    harness.check("no game has a mark when no game has a result", all(mark is None for mark in result["marks"]), str(result["marks"]))
+    harness.check("the lines keep the menu's two inks: the bar's dark and the cyan",
+                  [_read_colour(ink) for ink in result["inks"]] == [(143, 243, 255), (27, 15, 46), (143, 243, 255)], str(result["inks"]))
 
 
 def _check_select_and_back(format_name: str) -> None:

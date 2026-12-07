@@ -1,7 +1,7 @@
 {
   "template": "arcade_machine",
   "hint": "A big arcade machine: a game menu, each game's recording on its screen, then who made the games",
-  "use_for": "THE ONE EXCEPTION to a game's recording playing full screen, for the opening of a video that shows several games built by models, and only when the request asks for the arcade machine: a big upright arcade machine of the early 80s fills the video, its sign lit with the video's own words and its screen a game menu with a blinking cursor; a select moves the cursor to a game, flashes, and that game's recording plays on the screen while the camera zooms in so the film is big; a back returns to the menu and the next game is selected; a last credits event shows on the screen who made the games. Every other recording of a game or an app uses `screen_recording`, full screen. Wide and tall video",
+  "use_for": "THE ONE EXCEPTION to a game's recording playing full screen, for the opening of a video that shows several games built by models, and only when the request asks for the arcade machine: a big upright arcade machine of the early 80s fills the video, its sign lit with the video's own words and its screen a game menu with a blinking cursor; a select moves the cursor to a game, flashes, and that game's recording plays on the screen while the camera zooms in so the film is big; a back returns to the menu and the next game is selected; a judge event lights a game's name on the menu green with a check mark (good) or amber with a cross (bad); a last credits event shows on the screen who made the games. Every other recording of a game or an app uses `screen_recording`, full screen. Wide and tall video",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -22,7 +22,10 @@
                                     "hint": "The game played on a computer; it plays on the machine's screen"},
                             "clip_start": {"title": "Second the recording starts at", "type": "number", "minimum": 0, "maximum": 3600, "default": 0,
                                            "hint": "Skip the part of the film before the game is on"},
-                            "speed": {"title": "Speed of the recording", "type": "number", "minimum": 0.25, "maximum": 4, "default": 1}
+                            "speed": {"title": "Speed of the recording", "type": "number", "minimum": 0.25, "maximum": 4, "default": 1},
+                            "result": {"title": "How the game turned out", "enum": ["good", "bad"],
+                                       "enum_titles": {"good": "Good: green with a check", "bad": "Bad: amber with a cross"},
+                                       "hint": "Left out: the game is never lit. Shown on the menu only once a judge names it"}
                           }}},
       "credit": {"title": "Credit screen", "type": "object", "additionalProperties": false, "required": ["lines"],
                  "hint": "Left out: no credit screen, and no credits event",
@@ -58,6 +61,11 @@
     "back": {"targets": "none",
              "does": "the recording stops on the picture it shows, the screen flashes and the menu is back with the cursor where it was; the camera zooms out to the whole machine",
              "event_fields": {"seconds": {"title": "How long the zoom out takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.9}}},
+    "judge": {"targets": "game ids; none for every game that has a result", "target_ids": "game",
+              "hint": "Lights each named game's name on the menu green with a check mark or amber with a cross, as its result says",
+              "does": "each named game's name on the menu lights up for good (calm green, a check mark before the name) or bad (amber, a cross before the name), one after another in the order named, as its `result` in the data says, and stays lit for the rest of the scene; a game with no result is never lit, even when named; the line the cursor stands on shows the name dark on the yellow bar and takes its colour when the cursor moves on; the screen, the film and the camera do not change, so it is shown when the menu is on the screen",
+              "event_fields": {"seconds": {"title": "How long a name takes to light", "type": "number", "minimum": 0.1, "maximum": 3, "default": 0.4},
+                               "step": {"title": "Gap between the games", "type": "number", "minimum": 0, "maximum": 2, "default": 0.25}}},
     "look": {"targets": "screen or machine", "fixed_targets": ["screen", "machine"],
              "does": "the camera moves onto the screen (big words and film) or back out to the whole machine, with no change on the screen; with no target it moves onto the screen",
              "event_fields": {"seconds": {"title": "How long the move takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.9}}},
@@ -73,13 +81,14 @@
     "The run of the opening: `select` a game when the words introduce it (the cursor hops to it, its line blinks, the screen flashes and its recording plays on the big screen); `back` when the words move on (the film stops, the menu returns, the camera zooms out); `select` the next game; and so on. A `highlight` before the select moves the cursor to the game the words are about to name without selecting it, so the name is lit as it is said. After the last `back`, a `credits` shows who made the games on the screen.",
     "The camera follows by itself: a `select` and a `credits` zoom onto the screen, a `back` zooms out to the whole machine, and the scene's last seconds zoom out to the whole machine, as every scene's end does. Put `camera` to still to keep the whole machine in view all the time, and use `look` (screen or machine) to move the camera by hand. A wide film fills about four fifths of a wide video's width on the screen; in a tall video the machine fills the width and the film about four fifths of it.",
     "The words of the menu and of the credit come in with their own effects (typed letters on the menu, the credit's `effect` on the screen); never put other words on the machine, and keep the sign's words short: a long sign shrinks until it wraps on two lines.",
+    "To show how each game turned out, give the game a `result` (`good` or `bad`) and name it in a `judge` event when the words give the verdict, with the menu on the screen (after a `back`): its name lights green with a check mark or amber with a cross and stays lit to the end of the scene, so the menu ends as a list of verdicts. A game with no `result` is never lit. A `judge` with no target lights every game that has a result, one after another.",
     "`colour` is the sign's, the screen frame's and the side stripes' colour; the machine itself is black like the real ones, in a dark room. A video about several games can give each opening scene the same colour."
   ],
   "example": {
     "data": {
       "marquee": "Game night",
-      "games": [{"id": "snake", "name": "Snake Rush", "src": "sample:screen-recording.mp4", "clip_start": 0, "speed": 1},
-                {"id": "brick", "name": "Brick Smash", "src": "sample:screen-recording.mp4", "clip_start": 3, "speed": 1},
+      "games": [{"id": "snake", "name": "Snake Rush", "src": "sample:screen-recording.mp4", "clip_start": 0, "speed": 1, "result": "good"},
+                {"id": "brick", "name": "Brick Smash", "src": "sample:screen-recording.mp4", "clip_start": 3, "speed": 1, "result": "bad"},
                 {"id": "moon", "name": "Moon Lander", "src": "sample:screen-recording.mp4", "clip_start": 6, "speed": 1}],
       "credit": {"lines": ["Made by", "Claude Haiku 5.5"], "effect": "type"},
       "colour": "orange"
@@ -88,9 +97,11 @@
       {"animation": 1, "action": "show"},
       {"animation": 2, "action": "select", "targets": ["snake"]},
       {"animation": 3, "action": "back"},
+      {"animation": 3, "action": "judge", "targets": ["snake"]},
       {"animation": 3, "action": "highlight", "targets": ["brick"]},
       {"animation": 4, "action": "select", "targets": ["brick"]},
       {"animation": 5, "action": "back"},
+      {"animation": 5, "action": "judge", "targets": ["brick"]},
       {"animation": 6, "action": "select", "targets": ["moon"]},
       {"animation": 7, "action": "credits"}
     ]

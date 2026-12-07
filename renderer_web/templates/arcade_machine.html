@@ -89,6 +89,7 @@
   .am-line { position: relative; z-index: 2; display: flex; align-items: center; gap: calc(18 * var(--u)); height: calc(var(--row) * var(--u));
              padding-left: calc(44 * var(--u)); color: #8ff3ff; font-size: calc(var(--menu-font) * var(--u)); line-height: 1; white-space: nowrap; }
   .am-icon { flex: none; width: calc(var(--menu-font) * var(--u)); height: calc(var(--menu-font) * var(--u)); fill: currentColor; shape-rendering: crispEdges; }
+  .am-mark { flex: none; width: calc(var(--menu-font) * var(--u)); height: calc(var(--menu-font) * var(--u)); fill: currentColor; shape-rendering: crispEdges; opacity: 0; }
   .am-name { text-shadow: 0 0 calc(10 * var(--u)) currentColor; }
   .am-rest { color: transparent; text-shadow: none; }
 
@@ -142,10 +143,11 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script>
-  // data: {marquee, games: [{id, name, src, clip_start?, speed?}], credit?: {lines, effect?}, colour?, camera?, text_size?}
+  // data: {marquee, games: [{id, name, src, clip_start?, speed?, result?}], credit?: {lines, effect?}, colour?, camera?, text_size?}
   // events: show brings the named parts in (machine, marquee, game ids; none: all of them in turn); highlight hops the cursor to a
   // game; select hops to a game, flashes, plays its recording on the glass and zooms the camera onto it; back stops the recording
-  // and shows the menu again; look moves the camera onto the screen or out to the machine; credits shows the credit lines.
+  // and shows the menu again; judge lights the named games' names green (result good) or amber (bad) with a check or cross
+  // before the name; look moves the camera onto the screen or out to the machine; credits shows the credit lines.
   const SEEK_LIMIT_MS = 4000;
   const SEEK_STALL_MS = 600;                // a first seek Chromium leaves stalled is asked again after this (see screen_recording)
   const LOAD_LIMIT_MS = 20000;
@@ -166,7 +168,8 @@
   const MENU_MIN_FONT_U = 22;
   const MENU_ROW_SHARE = 1.9;               // a menu row is this many font sizes high
   const MENU_PADDING_U = 24;
-  const MENU_SIDE_ROOM_U = 2 * 26 + 44 + 18;      // the glass's own side padding, the row's left padding and the gap after the picture
+  const MENU_GAP_U = 18;                    // the gap between the parts of a menu row
+  const MENU_SIDE_ROOM_U = 2 * 26 + 44 + MENU_GAP_U;      // the glass's own side padding, the row's left padding and the gap after the picture
   const CREDIT_FONT_U = 48;
   const CREDIT_MIN_FONT_U = 22;
   const SPARK_COUNT = 20;
@@ -187,6 +190,10 @@
   const LINE_INK = "#8ff3ff";
   const BAR_COLOUR = "#ffe14d";
   const BAR_INK = "#1b0f2e";
+  const VERDICTS = {                         // what a judge draws for each result: the name's light, its dark twin on the yellow bar, the mark
+    good: {ink: "#6fe3a0", barInk: "#0b5b34", mark: ["00000000", "00000011", "00000110", "10001100", "11011000", "01110000", "00100000", "00000000"]},
+    bad: {ink: "#ffb44d", barInk: "#6b3500", mark: ["11000011", "11100111", "01111110", "00111100", "00111100", "01111110", "11100111", "11000011"]},
+  };
   const PALETTES = {
     orange: {main: "#ff8a1f", light: "#ffc88a", deep: "#9a4300", glow: "rgba(255, 138, 31, 0.5)"},
     cyan: {main: "#27d7ff", light: "#b4f3ff", deep: "#00708f", glow: "rgba(39, 215, 255, 0.5)"},
@@ -272,9 +279,9 @@
   };
 
   // An 8 x 8 picture as an svg of squares, drawn in the colour of the words beside it.
-  function buildSprite(rowList) {
+  function buildSprite(rowList, className = "am-icon") {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("class", "am-icon");
+    svg.setAttribute("class", className);
     svg.setAttribute("viewBox", "0 0 8 8");
     rowList.forEach((row, rowIndex) => {
       [...row].forEach((filled, columnIndex) => {
@@ -328,6 +335,7 @@
     const isCameraStill = (data.camera ?? "follow") === "still";
     const gameList = data.games;
     const effectName = data.credit?.effect ?? "type";
+    const hasResult = gameList.some((game) => game.result);
 
     // 1. The parts of the machine, with no place yet.
     const camera = buildElement("div", "am-camera", stage);
@@ -381,12 +389,21 @@
     const lineList = gameList.map((game, index) => {
       const line = buildElement("div", "am-line", list);
       line.appendChild(buildSprite(SPRITES[index % SPRITES.length]));
+      // a scene that gives a result to any game keeps a slot before every name for its mark, so the names stand in one column
+      let mark = null;
+      if (hasResult) {
+        mark = game.result ? buildSprite(VERDICTS[game.result].mark, "am-mark") : buildElement("div", "am-mark");
+        if (game.result) {
+          mark.setAttribute("data-verdict", game.result);
+        }
+        line.appendChild(mark);
+      }
       const name = buildElement("span", "am-name", line);
       const typer = buildTypedText(name, game.name);
       typerList.push(typer);
       kit.registerText(`game:${game.id}`, name);
       kit.markField(line, `games.${index}`, `games.${index}.name`);
-      return {line, name, typer};
+      return {line, name, typer, mark};
     });
     const credits = buildElement("div", "am-credits", crt);
     const creditLineList = (data.credit?.lines ?? []).map((words, index, all) => {
@@ -471,8 +488,10 @@
     const longestName = Math.max(...gameList.map((game) => game.name.length));
     const menuRoomWidthU = GLASS_WIDTH_U - MENU_SIDE_ROOM_U;
     const menuRoomHeightU = glassHeightU - 2 * MENU_PADDING_U - 2 * 32 - 22;
-    // the picture is as wide as a letter and a name stands beside it: the room holds the name's letters and one more
-    const menuFont = Math.max(MENU_MIN_FONT_U, Math.min(MENU_FONT_U * textScale, menuRoomWidthU / (longestName + 1),
+    // the picture is as wide as a letter and a name stands beside it: the room holds the name's letters and one more;
+    // a scene with results also holds the mark's width, one letter, and the gap after it
+    const menuFont = Math.max(MENU_MIN_FONT_U, Math.min(MENU_FONT_U * textScale,
+                                                         hasResult ? (menuRoomWidthU - MENU_GAP_U) / (longestName + 2) : menuRoomWidthU / (longestName + 1),
                                                          menuRoomHeightU / gameList.length / MENU_ROW_SHARE));
     const rowU = Math.min(menuFont * MENU_ROW_SHARE, menuRoomHeightU / gameList.length);
     machine.style.setProperty("--menu-font", String(menuFont));
@@ -636,14 +655,24 @@
       masterTimeline.fromTo(lineList[index].line, {color: inkList[index]}, {color: ink, duration: seconds, immediateRender: false}, at);
       inkList[index] = ink;
     };
+    // the ink of a line: a judged game keeps its verdict's light (dark on the bar), any other line the menu's two inks
+    const judgedList = gameList.map(() => null);
+    const inkOf = (index) => {
+      const verdict = judgedList[index] ? VERDICTS[judgedList[index]] : null;
+      if (index === cursor) {
+        return verdict ? verdict.barInk : BAR_INK;
+      }
+      return verdict ? verdict.ink : LINE_INK;
+    };
     const hopCursor = (at, index, seconds) => {
       if (index === cursor) {
         return;
       }
       masterTimeline.fromTo(bar, {y: rowTopList[cursor]}, {y: rowTopList[index], duration: seconds, ease: "back.out(1.5)", immediateRender: false}, at);
-      setInk(cursor, at + seconds * 0.3, LINE_INK);
-      setInk(index, at + seconds * 0.3, BAR_INK);
+      const left = cursor;
       cursor = index;
+      setInk(left, at + seconds * 0.3, inkOf(left));
+      setInk(index, at + seconds * 0.3, inkOf(index));
     };
     const pressButton = (at) => {
       const button = buttonList[buttonCount % buttonList.length];
@@ -728,6 +757,16 @@
         if (!isCameraStill) {
           moveCamera(start, "whole", seconds);
         }
+      } else if (event.action === "judge") {
+        const seconds = eventSeconds(event, 0.4);
+        const step = kit.readEventStep(event, 0.25);
+        const indexList = targets.length ? targets.map((name) => findGame(name)) : gameList.map((game, index) => index).filter((index) => gameList[index].result);
+        indexList.filter((index) => gameList[index].result).forEach((index, order) => {
+          const at = start + order * step;
+          judgedList[index] = gameList[index].result;
+          setInk(index, at, inkOf(index), seconds);
+          masterTimeline.fromTo(lineList[index].mark, {opacity: 0}, {opacity: 1, duration: seconds, immediateRender: false}, at);
+        });
       } else if (event.action === "look") {
         const seconds = eventSeconds(event, 0.9);
         const goal = targets[0] ?? "screen";
@@ -774,7 +813,7 @@
                                  duration: 0.9, ease: "power2.out", immediateRender: false}, burstAt + random() * 0.1);
         });
       } else {
-        throw new Error(`arcade_machine has no action ${event.action}; it knows show, highlight, select, back, look and credits`);
+        throw new Error(`arcade_machine has no action ${event.action}; it knows show, highlight, select, back, judge, look and credits`);
       }
     }
 

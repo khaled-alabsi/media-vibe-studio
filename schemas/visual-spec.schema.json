@@ -580,6 +580,7 @@
             "hologram_move",
             "hologram_off",
             "insert",
+            "judge",
             "jump",
             "label",
             "light",
