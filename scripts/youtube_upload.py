@@ -55,20 +55,30 @@ def read_credentials() -> Credentials:
     return credentials
 
 
-def read_description(text: str) -> str:
-    path = Path(text)
-    if path.suffix != ".txt":
-        return text
-    if not path.exists():                                     # a mistyped file name is never sent to the channel as the description
-        raise FileNotFoundError(f"the description file {path} does not exist")
+SHORTS_DISCLAIMER = Path(__file__).resolve().parent.parent / "agent-context" / "youtube" / "shorts-disclaimer.txt"
 
-    return path.read_text(encoding="utf-8")
+
+def read_description(text: str) -> str:
+    """The description to send. Every video carries a disclaimer (the owner's rule): one that has none yet gets the
+    shorts disclaimer added at its end; the benchmark videos' descriptions already end with their own."""
+
+    path = Path(text)
+    if path.suffix == ".txt":
+        if not path.exists():                                 # a mistyped file name is never sent to the channel as the description
+            raise FileNotFoundError(f"the description file {path} does not exist")
+        text = path.read_text(encoding="utf-8")
+    if "DISCLAIMER" not in text:
+        text = f"{text.rstrip()}\n\n{SHORTS_DISCLAIMER.read_text(encoding='utf-8').strip()}"
+
+    return text
 
 
 def update(video_id: str, title: str, description: str) -> None:
     youtube = build("youtube", "v3", credentials=read_credentials())
     current = youtube.videos().list(part="snippet", id=video_id).execute()["items"][0]["snippet"]
-    snippet = {"title": title, "description": read_description(description), "categoryId": current["categoryId"], "tags": TAGS}
+    # the video's own tags are kept unless YT_TAGS names new ones: the default list belongs to an older video
+    tags = TAGS if os.environ.get("YT_TAGS") else current.get("tags", [])
+    snippet = {"title": title, "description": read_description(description), "categoryId": current["categoryId"], "tags": tags}
     youtube.videos().update(part="snippet", body={"id": video_id, "snippet": snippet}).execute()
     print(f"updated https://www.youtube.com/watch?v={video_id}")
 

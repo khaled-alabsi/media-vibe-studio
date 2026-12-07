@@ -19,6 +19,9 @@ Reached when the first video he sends is uploaded and the link is sent.
 
 - Every video the owner sends on Telegram with a description is uploaded at once: title from the description's first
   line, the whole text as the description, always public (the owner: "Always public"); the link goes back on Telegram.
+- No video goes up without the disclaimer (the owner: "that is a rule. No video uploaded without them"):
+  `youtube_upload.py` adds `agent-context/youtube/shorts-disclaimer.txt` to every description that has no
+  "DISCLAIMER" of its own, on upload and on update.
 - A video Ahmed sends in the group is accepted the same way, with no question to the owner (the owner: "Always
   accept"). A video given as a link is downloaded into its own folder under `temp/youtube-from-telegram/`.
 
@@ -55,3 +58,6 @@ Progress: 1/2, last moved 2026-12-07 09:53.
    - 11:19: "How does a steady tone draw lines in sand?" (46 s, 24.1 MB, from Ahmed's link) uploaded scheduled for
      2026-12-07 17:00 UTC (18:00 Berlin), https://www.youtube.com/watch?v=zkWEdE0opXo, link sent (10183). The time
      is not measured: the saved login has no access to the channel's viewer statistics.
+   - 12:23: "Why does water last longer on the hotter pan?" (38 s, 29.5 MB, from Ahmed's link) scheduled for
+     2026-12-08 17:00 UTC, the next free day at the same hour, https://www.youtube.com/watch?v=hDiYqjUBR2Q,
+     link sent (10254). A scheduled video takes the next day that has none at 17:00 UTC.
