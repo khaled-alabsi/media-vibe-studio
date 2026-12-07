@@ -5,7 +5,9 @@ loads a model: the disk check, the installed pictures and the repository's file 
 from __future__ import annotations
 
 import io
+import tempfile
 import types
+from pathlib import Path
 
 import huggingface_hub
 from PIL import Image
@@ -13,6 +15,7 @@ import httpx2
 
 from support import harness
 
+import config
 from cli import serve_models_command
 from model_server.host_device import HostDevice
 from models.server_model_errors import ModelInstallFailedError
@@ -129,6 +132,65 @@ def test_a_download_that_cannot_connect_is_a_failed_install_naming_the_model():
         asset_fetch_service.fetch_model = real_fetch
     harness.check("the failure names the model and the cause",
                   str(failure) == "ben3 was not installed: no route to host", str(failure))
+
+
+def test_velvetvoice_setup_fetches_the_helper_models_a_described_voice_loads_defect():
+    # Defect: a voice made from a description downloaded three helper models at its first request, and failed on WavLM.
+    # Fix: `mvs setup-model-server` fetches them with VelvetVoice, and VelvetVoice counts as missing without them.
+    real_fetch_model, real_fetch_file = asset_fetch_service.fetch_model, asset_fetch_service.fetch_file
+    fetched_repository_list, fetched_file_list = [], []
+    asset_fetch_service.fetch_model = lambda repository, file_patterns: fetched_repository_list.append(repository)
+    asset_fetch_service.fetch_file = lambda address, path: fetched_file_list.append((address, path))
+    real_models_dir = config.MODELS_DIR
+    try:
+        with tempfile.TemporaryDirectory() as empty_folder:
+            config.MODELS_DIR = Path(empty_folder)
+            server_model_service.install_model(model=velvet_speech_service.VELVETVOICE_MODEL)
+            expected_path = Path(empty_folder) / "torch" / "checkpoints" / "wavlm_base_plus.pth"
+    finally:
+        asset_fetch_service.fetch_model, asset_fetch_service.fetch_file = real_fetch_model, real_fetch_file
+        config.MODELS_DIR = real_models_dir
+    harness.check("VelvetVoice, the sentence reader and the sound coder come from Hugging Face",
+                  fetched_repository_list == ["YatharthS/VelvetVoice", "ibm-granite/granite-embedding-small-english-r2",
+                                              "Aratako/MioCodec-25Hz-24kHz"], str(fetched_repository_list))
+    harness.check("WavLM comes from PyTorch's address into the models folder, where the voice maker looks for it",
+                  fetched_file_list == [("https://download.pytorch.org/torchaudio/models/wavlm_base_plus.pth",
+                                         expected_path)], str(fetched_file_list))
+
+    real_is_on_disk = asset_fetch_service.is_model_on_disk
+    asset_fetch_service.is_model_on_disk = lambda repository, file_patterns: True
+    try:
+        with tempfile.TemporaryDirectory() as empty_folder:
+            config.MODELS_DIR = Path(empty_folder)
+            is_held_without_wavlm = server_model_service._is_model_on_disk(model=velvet_speech_service.VELVETVOICE_MODEL)
+            wavlm_path = Path(empty_folder) / "torch" / "checkpoints" / "wavlm_base_plus.pth"
+            wavlm_path.parent.mkdir(parents=True)
+            wavlm_path.write_bytes(b"weights")
+            is_held_with_wavlm = server_model_service._is_model_on_disk(model=velvet_speech_service.VELVETVOICE_MODEL)
+    finally:
+        asset_fetch_service.is_model_on_disk, config.MODELS_DIR = real_is_on_disk, real_models_dir
+    harness.check("without WavLM in the models folder VelvetVoice is missing", is_held_without_wavlm is False,
+                  str(is_held_without_wavlm))
+    harness.check("with every file there it is installed", is_held_with_wavlm is True, str(is_held_with_wavlm))
+
+
+def test_the_download_size_counts_the_helper_models_too():
+    sibling_list = [types.SimpleNamespace(rfilename="tts_backbone/velvet_small.pt", size=600),
+                    types.SimpleNamespace(rfilename="model.safetensors", size=50),
+                    types.SimpleNamespace(rfilename="config.yaml", size=4)]
+    real_api, real_find_size = huggingface_hub.HfApi, asset_fetch_service.find_file_size_bytes
+    huggingface_hub.HfApi = _StandInHfApi(sibling_list=sibling_list)
+    asset_fetch_service.find_file_size_bytes = lambda address: 7000
+    try:
+        size = server_model_service.find_download_size_bytes(model=velvet_speech_service.VELVETVOICE_MODEL)
+        asset_fetch_service.find_file_size_bytes = lambda address: None
+        unknown = server_model_service.find_download_size_bytes(model=velvet_speech_service.VELVETVOICE_MODEL)
+    finally:
+        huggingface_hub.HfApi, asset_fetch_service.find_file_size_bytes = real_api, real_find_size
+    # each of the three repositories answers the same stand-in list: VelvetVoice counts its bundle (600), the sentence
+    # reader its weights (50), the sound coder its weights and settings (54), and WavLM's file is 7000
+    harness.check("the size adds VelvetVoice, its helper repositories and WavLM", size == 600 + 50 + 54 + 7000, str(size))
+    harness.check("a helper file whose size cannot be read makes the whole size unknown", unknown is None, str(unknown))
 
 
 def test_the_server_warns_at_its_start_for_each_missing_model_and_does_not_list_it():

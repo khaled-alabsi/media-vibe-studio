@@ -163,6 +163,34 @@ def fetch_model(repository: str,
     return huggingface_hub.snapshot_download(repository, allow_patterns=list(file_patterns))
 
 
+def fetch_file(address: str,
+               path: Path) -> None:
+    """Download the file at `address` to `path`, through a `.part` file, so a stopped download never looks finished."""
+
+    context = ssl.create_default_context(cafile=certifi.where())     # see _fetch_bytes: certifi's certificates
+    part_path = path.with_name(path.name + ".part")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with urllib.request.urlopen(address, timeout=DOWNLOAD_TIMEOUT_S, context=context) as response, \
+            part_path.open("wb") as part_file:
+        while chunk := response.read(1024 * 1024):
+            part_file.write(chunk)
+    part_path.replace(path)
+
+
+def find_file_size_bytes(address: str) -> int | None:
+    """Give me how many bytes the file at `address` holds, or None when the server cannot be reached or does not say."""
+
+    context = ssl.create_default_context(cafile=certifi.where())
+    request = urllib.request.Request(address, method="HEAD")
+    try:
+        with urllib.request.urlopen(request, timeout=DOWNLOAD_TIMEOUT_S, context=context) as response:
+            length_text = response.headers.get("Content-Length")
+    except OSError:                                                   # urllib's URLError is an OSError: offline
+        return None
+
+    return int(length_text) if length_text else None
+
+
 def _fetch_models(report,
                   image_model_names: list[str] | None) -> int:
     """Download every Hugging Face model the program needs that the models folder lacks; give me how many."""

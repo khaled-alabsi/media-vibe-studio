@@ -14,6 +14,10 @@ class ServerModelSpec:
     repository: str                                           # its Hugging Face repository
     file_patterns: tuple[str, ...]                            # the files it loads, fetched by `mvs setup-model-server`
     does: str                                                 # one line on what it does, shown when the setup asks what to install
+    # other models it loads, fetched with it: (Hugging Face repository, its files), and (address of a file outside Hugging
+    # Face, where it goes under the models folder)
+    helper_repository_list: tuple[tuple[str, tuple[str, ...]], ...] = ()
+    helper_file_list: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True)

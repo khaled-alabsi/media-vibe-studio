@@ -15,6 +15,7 @@ import importlib.util
 import sys
 from collections.abc import Callable
 
+import config
 from models.image_model_spec import ImageModelSpec
 from models.server_model_errors import ModelInstallFailedError
 from models.server_model_spec import ServerModelSetupHandles
@@ -58,8 +59,11 @@ def list_server_models(platform_name: str = sys.platform) -> list[ServerModelSpe
 def _is_model_on_disk(model: ServerModelSpec) -> bool:
     if importlib.util.find_spec("huggingface_hub") is None:  # a machine set up with no model package holds no model
         return False
+    repository_list = [(model.repository, model.file_patterns), *model.helper_repository_list]
+    is_every_repository_held = all(asset_fetch_service.is_model_on_disk(repository=repository, file_patterns=patterns)
+                                   for repository, patterns in repository_list)
 
-    return asset_fetch_service.is_model_on_disk(repository=model.repository, file_patterns=model.file_patterns)
+    return is_every_repository_held and all((config.MODELS_DIR / path).is_file() for _, path in model.helper_file_list)
 
 
 def list_missing_models(model_list: list[ServerModelSpec],
@@ -76,25 +80,33 @@ def list_missing_models(model_list: list[ServerModelSpec],
 
 
 def find_download_size_bytes(model: ServerModelSpec) -> int | None:
-    """Give me how many bytes installing `model` downloads, read from its Hugging Face repository, or None when the
-    repository cannot be reached or this machine has no huggingface_hub to ask it with."""
+    """Give me how many bytes installing `model` downloads, read from its Hugging Face repositories and its helper files'
+    servers, or None when one cannot be reached or this machine has no huggingface_hub to ask it with."""
 
     if importlib.util.find_spec("huggingface_hub") is None:
         return None
     huggingface_hub = importlib.import_module("huggingface_hub")
     transport_error = importlib.import_module("httpx2").HTTPError     # huggingface_hub's HTTP library: no connection
-    try:
-        info = huggingface_hub.HfApi().model_info(model.repository, files_metadata=True)
-    except (transport_error, huggingface_hub.errors.HfHubHTTPError):  # offline, or the repository refused: size unknown
-        return None
-    size_list = [sibling.size or 0 for sibling in info.siblings
-                 if any(fnmatch.fnmatch(sibling.rfilename, pattern) for pattern in model.file_patterns)]
+    size_list = []
+    for repository, patterns in [(model.repository, model.file_patterns), *model.helper_repository_list]:
+        try:
+            info = huggingface_hub.HfApi().model_info(repository, files_metadata=True)
+        except (transport_error, huggingface_hub.errors.HfHubHTTPError):  # offline, or the repository refused: unknown
+            return None
+        size_list.extend(sibling.size or 0 for sibling in info.siblings
+                         if any(fnmatch.fnmatch(sibling.rfilename, pattern) for pattern in patterns))
+    for address, _ in model.helper_file_list:
+        file_size = asset_fetch_service.find_file_size_bytes(address=address)
+        if file_size is None:
+            return None
+        size_list.append(file_size)
 
     return sum(size_list)
 
 
 def install_model(model: ServerModelSpec) -> None:
-    """Download the files of `model` into the models folder; a file already there is not fetched again.
+    """Download the files of `model` and of its helper models into the models folder; a Hugging Face file already there
+    is not fetched again.
     ModelInstallFailedError saying why, when the download fails."""
 
     if importlib.util.find_spec("huggingface_hub") is None:
@@ -103,8 +115,13 @@ def install_model(model: ServerModelSpec) -> None:
     huggingface_hub = importlib.import_module("huggingface_hub")
     transport_error = importlib.import_module("httpx2").HTTPError     # huggingface_hub's HTTP library: no connection
     try:
-        asset_fetch_service.fetch_model(repository=model.repository, file_patterns=model.file_patterns)
-    except (transport_error, huggingface_hub.errors.HfHubHTTPError, OSError) as failure:  # OSError: a full disk
+        for repository, patterns in [(model.repository, model.file_patterns), *model.helper_repository_list]:
+            asset_fetch_service.fetch_model(repository=repository, file_patterns=patterns)
+        missing_file_list = [(address, config.MODELS_DIR / path) for address, path in model.helper_file_list
+                             if not (config.MODELS_DIR / path).is_file()]
+        for address, path in missing_file_list:
+            asset_fetch_service.fetch_file(address=address, path=path)
+    except (transport_error, huggingface_hub.errors.HfHubHTTPError, OSError) as failure:  # OSError: a full disk, offline
         raise ModelInstallFailedError(f"{model.name} was not installed: {failure}") from failure
 
 

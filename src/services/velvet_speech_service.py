@@ -2,9 +2,9 @@
 it in its credits): an English voice that runs on the processor, in one of its 27 preset voices or copying a saved sound,
 and that makes a new voice from a sentence describing it ("a calm older man, slow, warm").
 
-Its files (650 MB) are installed into the models folder by `mvs setup-model-server`, like the model server's other
-models; nothing is downloaded when a line is spoken. Making a voice from a description loads two small helper models the
-first time (a sentence reader and a sound coder), which Hugging Face fetches into the same folder then.
+Its files, and the three helper models a described voice loads, are installed into the models folder by
+`mvs setup-model-server`, like the model server's other models; nothing is downloaded when a line is spoken or a voice
+is made.
 
 Host side: torch and velvet_tts are imported when the first line is spoken, so the program starts without them."""
 
@@ -17,6 +17,7 @@ import threading
 import numpy as np
 import soundfile
 
+import config
 from models.server_model_spec import ServerModelSpec
 from services import saved_voice_service
 from services import stock_voice_service
@@ -29,11 +30,19 @@ BUNDLE_FILE = "tts_backbone/velvet_small.pt"                  # the voice model,
 NORMALIZER_FILE = "text_normalizer/text_normalizer.gguf"      # writes numbers and signs as words before they are spoken
 REFERENCES_FILE = "voice_generator/references.pt"             # what a described voice is made from
 TRANSFORMS_FILE = "voice_generator/transforms.pt"
+# a described voice loads three helper models: a sentence reader (Apache 2.0) picks voices near the description, a sound
+# coder (MIT) mixes them, and the coder reads sound with WavLM (MIT), which torch keeps under `checkpoints/` of its folder
+SENTENCE_READER = ("ibm-granite/granite-embedding-small-english-r2", ("*.json", "model.safetensors"))
+SOUND_CODER = ("Aratako/MioCodec-25Hz-24kHz", ("config.yaml", "model.safetensors"))
+TORCH_FOLDER = "torch"                                        # under the models folder
+WAVLM_FILE = ("https://download.pytorch.org/torchaudio/models/wavlm_base_plus.pth",
+              f"{TORCH_FOLDER}/checkpoints/wavlm_base_plus.pth")
 VELVETVOICE_MODEL = ServerModelSpec(
     kind="speech", name="velvetvoice", repository="YatharthS/VelvetVoice",
     file_patterns=(BUNDLE_FILE, NORMALIZER_FILE, REFERENCES_FILE, TRANSFORMS_FILE),
     does="Speaks English in 27 voices, or in a voice made from a sentence describing it; on the processor, about 0.18 s "
-         "of work a second of speech on the owner's Mac")
+         "of work a second of speech on the owner's Mac",
+    helper_repository_list=(SENTENCE_READER, SOUND_CODER), helper_file_list=(WAVLM_FILE,))
 CREDIT_LINE = "Voice: VelvetVoice by Yatharth Sharma, CC-BY 4.0"
 SEED = 101                                                    # the same line comes out the same, so the cache holds
 
@@ -118,7 +127,13 @@ def make_voice_from_description(description: str) -> bytes:
     torch = importlib.import_module("torch")
     voice_maker = _load_voice_maker()
     with _lock, torch.no_grad():
-        result = voice_maker.generate(description)
+        # the sound coder is loaded at the first voice, and finds WavLM through torch's folder: the models folder's
+        own_torch_folder = torch.hub.get_dir()
+        torch.hub.set_dir(str(config.MODELS_DIR / TORCH_FOLDER))
+        try:
+            result = voice_maker.generate(description)
+        finally:
+            torch.hub.set_dir(own_torch_folder)
     buffer = io.BytesIO()
     soundfile.write(buffer, result.audio.detach().numpy().reshape(-1), result.sample_rate, format="WAV")
 
