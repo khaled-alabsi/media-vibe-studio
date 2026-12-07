@@ -13,8 +13,9 @@
   .lx-word { position: absolute; white-space: nowrap; color: #1e2b37; font-weight: 700; line-height: 1.1; }
   .lx-size { color: var(--lx-accent); }
   .lx-note { color: #5a6b7b; font-weight: 600; }
-  .lx-legend { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .lx-legend { display: flex; align-items: center; gap: 10px; font-weight: 600; white-space: normal; line-height: 1.1; }
   .lx-legend i { display: inline-block; width: 22px; height: 22px; border-radius: 6px; flex: none; }
+  .lx-legend-size { white-space: nowrap; }
   .lx-chip { border-radius: 999px; border: 3px solid #b9c7d2; background: #f4f8fb; color: #5a6b7b; font-weight: 700;
              text-align: center; box-sizing: border-box; }
   .lx-chip.on { background: var(--lx-accent); border-color: var(--lx-accent); color: #ffffff; }
@@ -32,6 +33,17 @@
   .lx-stamp { position: absolute; white-space: nowrap; font-weight: 800; text-transform: uppercase; letter-spacing: 4px;
               border: 10px solid currentColor; border-radius: 18px; padding: 6px 28px; background: rgba(255, 255, 255, 0.88);
               line-height: 1.1; opacity: 0; }
+  /* the screen kinds that play a picture: a haystack of scrolling lines, a drawn app, a phone game */
+  .lx-s-text { position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-align: center;
+               color: #1e2b37; font-weight: 700; line-height: 1.1; }
+  .lx-hay-panel { position: absolute; overflow: hidden; box-sizing: border-box; background: #ffffff; border: 3px solid #dbe4eb; border-radius: 14px;
+                  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
+                  mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%); }
+  .lx-hay-line { position: absolute; left: 0; white-space: nowrap; color: #8a99a8; font-weight: 500; line-height: 1.2; }
+  .lx-needle { position: absolute; left: 0; white-space: nowrap; color: #8a99a8; font-weight: 500; line-height: 1.2; }
+  .lx-needle.found { color: var(--lx-accent); font-weight: 800; }
+  .lx-pill { position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: #ffffff; font-weight: 800;
+             border-radius: 999px; white-space: nowrap; line-height: 1.1; opacity: 0; }
 </style>
 </head>
 <body>
@@ -44,21 +56,27 @@
   // and optionally the processor. The model arrives as a file block from outside the laptop, is shown too big for the
   // card, and splits: its pieces fly into the card and into main memory at their measured gigabytes. A card can
   // overfill (`spill`) so pieces fall into main memory and the speed drops. The laptop's own screen shows a list of
-  // lines, a big number or a stamp, and a dial on the laptop's side turns between its positions.
-  // data: {model: {title, gb, note?}, blocks: [{id, title, kind: "card" | "ram" | "cpu", gb?}],
+  // lines, a big number or a stamp, or plays a picture (a haystack of scrolling lines with one line found, a small drawn app being
+  // built, a phone game), and a dial on the laptop's side turns between its positions.
+  // data: {start?: "opening" | "filled", model: {title, gb, note?}, blocks: [{id, title, kind: "card" | "ram" | "cpu", gb?}],
   //        parts: [{id, title, tint?, placed?, place: [{block, gb}]}],
   //        spills: [{id, part, from, to, gb, speed?: {value}}],
-  //        screens: [{id, title?, lines?, number?: {value, unit, decimals?}}], stamps: [{id, text, tone}],
+  //        screens: [{id, title?, kind?: "text" | "haystack" | "app" | "phone_game", lines?, number?: {value, unit, decimals?},
+  //                   haystack?: {needle, found?, found_words?, missing_words?}, app?: {backend, frontend, steps: [title]},
+  //                   phone_game?: {score_label?}}], stamps: [{id, text, tone}],
   //        dials: [{id, title, start?, positions: [{id, label, speed?: {value}}]}]}
+  // `start: "filled"`: the laptop is open at time 0, its deck see-through, its words in and its parts at their sizes, with no wipe and
+  // no flying pieces; `show`, `label` and `fill` events then have nothing left to play and are skipped.
   // The model is always called "model" in the events.
   // events: show      targets: block ids, "model", the dial's id; none for all (blocks, model, dial in turn)
   //         label     targets: [block id or "model"], part: "title" | "size" (both when left out)
   //         fill      targets: part ids: pieces fly from the file to each place and its share grows there
   //         spill     targets: [spill id]: the card overfills, pieces fall into main memory, the speed drops
-  //         screen    targets: [screen id]: the laptop's screen switches to it
+  //         screen    targets: [screen id]: the laptop's screen switches to it, once the screen before it has left
   //         stamp     targets: [stamp id]: the stamp lands on the screen showing now
   //         dial      targets: [position id]: the dial turns to it; its speed shows on the number screen
-  //         highlight targets: block ids, "model", the dial's id or "screen": rings them and dims the rest; none lifts it
+  //         highlight targets: block ids, "model", the dial's id or "screen": rings them and dims the rest a little, until the next event
+  //                    of the scene starts; none lifts it
   const SVG_NS = "http://www.w3.org/2000/svg";
   const INK = "#1e2b37";
   const MUTED = "#5a6b7b";
@@ -68,21 +86,40 @@
   const SPILL_COLOUR = "#f87171";
   const COLOURS = {teal: "#0f766e", blue: "#2563eb", orange: "#ea580c", violet: "#7c3aed", rose: "#be185d", slate: "#475569"};
   const COLOUR_ORDER = ["accent", "blue", "orange", "violet", "rose", "slate"];
-  const TONES = {pending: "#b45309", pass: "#15803d", fail: "#b91c1c"};
+  const TONES = {pass: "#15803d", fail: "#b91c1c"};              // a stamp that is not decided yet wears the theme's accent
   const BLOCK_LOOK = {card: {fill: "#f3f9ff", stroke: "#3b82c4"}, ram: {fill: "#f7f4ff", stroke: "#7c5cc4"},
                       cpu: {fill: "#f2faf5", stroke: "#2f855a"}};
   const REVEAL_SECONDS = 0.9;
   const PACKETS_PER_PLACE = 7;
   const SPILL_PIECES = 6;
   const FAN_TURNS_PER_SECOND = 0.5;
-  const VEIL_OPACITY = 0.4;
+  const VEIL_OPACITY = 0.7;               // what is not highlighted stays this clear
   const VEIL_SECONDS = 0.4;
-  const VEIL_END_SECONDS = 3.0;           // the dimming lifts this long before the scene ends
+  const VEIL_END_SECONDS = 3.0;           // a highlight with no event after it lifts this long before the scene ends
   const SCREEN_FADE_IN = 0.3;
-  const SCREEN_FADE_OUT = 0.25;
-  const NUMBER_SECONDS = 1.0;             // the big number counts up to its value in this time
-  const NUMBER_CHANGE_SECONDS = 1.1;      // and moves to a new value (a spill, the dial) in this time
+  const SCREEN_FADE_OUT = 0.25;           // the old screen has left before the new one comes
+  const NUMBER_FADE_SECONDS = 0.4;        // the big number shows its value at once and fades in; it never counts
+  const NUMBER_FIRST_DELAY = 0.25;        // the number follows its screen by this long
   const DIAL_TURN_SECONDS = 0.7;
+  const STAMP_CLEARANCE = 40;             // the least a stamp stands from any text on its screen
+  const STAMP_MIN_SIZE = {wide: 40, tall: 28};
+  const STAMP_TILT_DEGREES = 4;
+  const HAY_SENTENCES = [
+    "The harbour authority published its yearly budget.", "A new bus line opens between the two valleys.",
+    "Rain is expected over the hills on Thursday night.", "The museum extended its hours for the summer season.",
+    "Farmers reported a late start to the apple harvest.", "The council voted to repaint the old railway bridge.",
+    "Volunteers cleaned the river bank near the market.", "Engineers finished the tests on the new tram line.",
+    "The library added three hundred books to its shelves.", "A small bakery on the square won a regional prize.",
+    "The ferry timetable changes at the start of the month.", "Students built a weather station on the school roof.",
+    "Traffic was light on the northern road this morning.", "The orchestra rehearses every Tuesday in the old hall.",
+    "Local shops agreed to close early on the holiday.", "The mayor opened the winter fair with a short speech.",
+    "A cold front moved slowly across the coast.", "Builders lifted the last beam onto the sports hall.",
+    "The fishing fleet returned early because of the wind.", "Residents asked for more benches along the canal.",
+    "The post office moved to a larger building downtown.", "Heavy snow closed two mountain passes overnight.",
+    "A choir from the next town visited the cathedral.", "Prices at the weekly market stayed close to last year.",
+  ];
+  const HAY_LINE_COUNT = 40;
+  const HAY_NEEDLE_INDEX = 27;
   const CAPACITY_BRACKET = "#2563eb";
 
   // Both layouts are in the frame's own pixels: 1920 x 1080, and 1080 x 1920 kept inside the area a phone's player
@@ -98,8 +135,9 @@
     font: {title: 36, legend: 30, fileTitle: 42, fileNote: 30, fileSize: 60, bracket: 30, screenTitle: 40, line: 44, number: 210,
            unit: 56, stamp: 84, chip: 32, dialTitle: 36, cpu: 28},
     lineStep: 62, gauge: {y: 100, h: 78}, legendPitch: 36, fan: {r: 54, fromRight: 86, fromBottom: 62},
-    chips: {cols: 2, rows: 3, w: 58, h: 24, gap: 10},
+    chips: {cols: 2, rows: 2, w: 40, h: 24, gap: 8},
     keys: {rows: 5, cols: 14, w: 68, gap: 9, h: 44, pitch: 56},
+    picture: {hayFont: 24, hayNeedle: 32, hayPitch: 38, result: 34, resultHeight: 52, boxFont: 34, stepFont: 30, scoreFont: 36},
   };
   const TALL = {
     width: 1080, height: 1920, isTall: true,
@@ -109,11 +147,12 @@
     deck: {top: 912, bottom: 1388, topLeft: 150, topRight: 930, bottomLeft: 120, bottomRight: 960},
     xray: {x: 166, y: 932, w: 748, h: 444}, inner: {x: 178, y: 944, w: 724, h: 420}, gap: 12, cpu: {w: 140, h: 190},
     dial: {x: 120, y: 1400, w: 840, h: 100},
-    font: {title: 40, legend: 34, fileTitle: 40, fileNote: 34, fileSize: 52, bracket: 34, screenTitle: 36, line: 34, number: 150,
+    font: {title: 40, legend: 30, fileTitle: 40, fileNote: 34, fileSize: 52, bracket: 34, screenTitle: 36, line: 34, number: 150,
            unit: 40, stamp: 50, chip: 34, dialTitle: 34, cpu: 34},
-    lineStep: 42, gauge: {y: 60, h: 42}, legendPitch: 42, fan: {r: 40, fromRight: 70, fromBottom: 55},
-    chips: {cols: 3, rows: 1, w: 40, h: 28, gap: 8},
+    lineStep: 42, gauge: {y: 60, h: 36}, legendPitch: 35, fan: {r: 32, fromRight: 60, fromBottom: 46},
+    chips: {cols: 0, rows: 0, w: 40, h: 28, gap: 8},                // no memory chips in a tall frame: the keys use the module's whole width
     keys: {rows: 4, cols: 11, w: 56, gap: 8, h: 42, pitch: 50},
+    picture: {hayFont: 22, hayNeedle: 28, hayPitch: 33, result: 28, resultHeight: 44, boxFont: 28, stepFont: 28, scoreFont: 28},
   };
 
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
@@ -127,6 +166,8 @@
     stage.style.transform = `translate(${(FRAME_W - L.width * scale) / 2}px, ${(FRAME_H - L.height * scale) / 2}px) scale(${scale})`;
     const css = getComputedStyle(document.documentElement);
     const accent = css.getPropertyValue("--accent").trim() || COLOURS.teal;
+    // a scene can start with the laptop open and everything in place, so a trial scene does not replay the opening
+    const isFilled = data.start === "filled";
     document.documentElement.style.setProperty("--lx-accent", accent);
 
     const make = (name, attributes, parent) => {
@@ -177,12 +218,16 @@
     };
     const sizeText = (gb) => `${Number(gb.toFixed(1))} GB`;
     const decimalsOf = (value) => (String(value).split(".")[1] || "").length;
-    const fitWidth = (element, maxWidth, minSize) => {
-      let size = parseFloat(element.style.fontSize);
-      while (element.offsetWidth > maxWidth && size > minSize) {
-        size -= 1;
-        element.style.fontSize = `${size}px`;
+    // the last key that has started by a time, or null before the first
+    const latestKey = (keys, time) => {
+      let found = null;
+      for (const key of keys) {
+        if (key.t0 <= time) {
+          found = key;
+        }
       }
+
+      return found;
     };
     // where a value stands at a time: each key moves it from where it was to `to`, from `t0` to `t1`
     const valueAt = (keys, time) => {
@@ -289,7 +334,7 @@
       }
     } else {
       const stackWidth = inner.w - cpuColumn;
-      const heights = stackBlocks.map((block) => (block.kind === "card" ? 220 : 176));
+      const heights = stackBlocks.map((block) => (block.kind === "card" ? 190 : 218));
       let top = inner.y;
       let cpuLeft = inner.x + stackWidth + L.gap;
       for (const block of blocks) {
@@ -316,7 +361,7 @@
                     "stroke-width": 3}, part.svg);
       const ring = make("rect", {x: -7, y: -7, width: box.w + 14, height: box.h + 14, rx: 26, fill: "none", stroke: accent,
                                  "stroke-width": 7, opacity: 0, filter: "url(#lx-glow)"}, part.svg);
-      const holder = {block, box, part, ring, segments: [], legendLines: 0, isCpu};
+      const holder = {block, box, part, ring, segments: [], isCpu};
       blockById[block.id] = holder;
       blockOrder.push(holder);
       if (isCpu) {
@@ -371,6 +416,7 @@
         fans.push({blades, x: fan.x, y: fan.y});
         holder.bulgeBase = {x: gauge.x + gauge.w, y: gauge.y};
         holder.legendReserve = 2 * L.fan.r + 30;
+        holder.legendReserveUntil = Infinity;               // the fan stands beside every line of the card's keys
       } else {
         for (let pin = 0; pin < 16; pin += 1) {
           make("rect", {x: 30 + pin * ((box.w - 80) / 15), y: box.h - 10, width: 12, height: 8, fill: "#aab6c0"}, part.svg);
@@ -384,7 +430,8 @@
                           stroke: look.stroke, "stroke-width": 2}, part.svg);
           }
         }
-        holder.legendReserve = grid.cols * (grid.w + grid.gap) + 20;
+        holder.legendReserve = grid.cols > 0 ? grid.cols * (grid.w + grid.gap) + 20 : 0;
+        holder.legendReserveUntil = gauge.y + gauge.h + 26 + grid.rows * (grid.h + grid.gap) - grid.gap;   // below the chips a key has the full width
       }
       gsap.set(part.dim.querySelectorAll(".lx-word"), {opacity: 0});
       gsap.set(part.outer, {opacity: 0});
@@ -420,7 +467,9 @@
     const FB = L.fileBar;
     const partList = data.parts || [];
     const partById = {};
-    const placeTotal = partList.filter((part) => !part.placed).reduce((sum, part) => sum + part.place.reduce((one, place) => one + place.gb, 0), 0);
+    // a part already in place (a trial's scene) has no flight; a scene that starts filled has them all in place, the file's bar drained
+    const isPlacedPart = (part) => part.placed && !isFilled;
+    const placeTotal = partList.filter((part) => !isPlacedPart(part)).reduce((sum, part) => sum + part.place.reduce((one, place) => one + place.gb, 0), 0);
     const barScale = FB.w / Math.max(model.gb, placeTotal);
     make("rect", {x: FB.x, y: FB.y, width: FB.w, height: FB.h, rx: 10, fill: "#eef2f5", stroke: TRACK_EDGE, "stroke-width": 3}, filePart.svg);
     const spanLayer = make("g", {}, filePart.svg);
@@ -466,13 +515,20 @@
         }
         const segment = addSegment(holder, part, place.gb);
         part.segments.push(segment);
-        if (part.placed) {
+        if (isPlacedPart(part)) {
           segment.keys.push({t0: -1e9, t1: -1e9 + 1, to: place.gb});
         } else {
           const span = {x: FB.x + spanLeft * barScale, width: place.gb * barScale, gb: place.gb, from: null, rect: null, segment};
           span.rect = make("rect", {x: span.x, y: FB.y, width: span.width, height: FB.h, rx: 6, fill: SLATE}, spanLayer);
           part.spans.push(span);
           spanLeft += place.gb;
+          if (isFilled) {
+            segment.keys.push({t0: -1e9, t1: -1e9 + 1, to: place.gb});
+            Object.assign(span, {from: -2, drainStart: -2, drainEnd: -1});
+          }
+        }
+        if (isFilled) {
+          gsap.set(segment.item, {opacity: 1});
         }
       }
     }
@@ -490,26 +546,259 @@
     function addSegment(holder, part, gb) {
       const rect = make("rect", {x: 0, y: holder.gauge.y + 4, width: 0, height: holder.gauge.h - 8, rx: 6, fill: part.colourValue},
                         holder.segmentLayer);
+      // every key is as large as every other: a long one wraps onto a second line, its size staying whole on one line
       const item = document.createElement("div");
       item.className = "lx-word lx-legend";
       item.style.fontSize = `${L.font.legend}px`;
       const swatch = document.createElement("i");
       swatch.style.background = part.colourValue;
       item.appendChild(swatch);
-      const text = document.createTextNode(`${part.title} ${sizeText(gb)}`);
-      item.appendChild(text);
+      const textBox = document.createElement("span");
+      textBox.appendChild(document.createTextNode(`${part.title} `));
+      const sizeBox = document.createElement("span");
+      sizeBox.className = "lx-legend-size";
+      textBox.appendChild(sizeBox);
+      item.appendChild(textBox);
       holder.part.dim.appendChild(item);
-      const lineTop = holder.gauge.y + holder.gauge.h + 26 + holder.legendLines * L.legendPitch;
       item.style.left = "24px";
-      item.style.top = `${lineTop}px`;
-      holder.legendLines += 1;
       kit.registerText(`legend:${part.id}:${holder.block.id}`, item);
-      fitWidth(item, holder.box.w - 48 - holder.legendReserve, 18);
       gsap.set(item, {opacity: 0});
-      const segment = {holder, part, rect, item, text, keys: [], gb, finalGb: gb};
+      const segment = {holder, part, rect, item, sizeBox, keys: [], gb, finalGb: gb};
       holder.segments.push(segment);
 
       return segment;
+    }
+    // where each key stands, once every event has said its final size: the size is written whole, never counted up
+    function layoutLegends() {
+      for (const holder of blockOrder) {
+        if (holder.isCpu) {
+          continue;
+        }
+        let top = holder.gauge.y + holder.gauge.h + 18;
+        for (const segment of holder.segments) {
+          segment.sizeBox.textContent = sizeText(segment.finalGb);
+          segment.item.style.maxWidth = `${holder.box.w - 48 - (top < holder.legendReserveUntil ? holder.legendReserve : 0)}px`;
+          segment.item.style.top = `${top}px`;
+          top += Math.max(L.legendPitch, segment.item.offsetHeight + 2);
+        }
+      }
+    }
+
+    // 5b. The screen kinds that play a picture. Each builder draws its picture into the screen's layer, inside `area` (the screen's
+    // own pixels), and gives back `update(seconds, span)`, which draws the picture `seconds` after the screen came up (`span` is
+    // the animation's time), and `textBottom`, the foot of the picture, which a stamp keeps away from.
+    const PICTURE = L.picture;
+    let pictureCount = 0;
+    const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+    const makePanel = (parent, box, extra) => {
+      const element = document.createElement("div");
+      Object.assign(element.style, {position: "absolute", left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px`}, extra || {});
+      parent.appendChild(element);
+
+      return element;
+    };
+    const makeTextBox = (parent, text, box, size, textId, className) => {
+      const element = document.createElement("div");
+      element.className = className || "lx-s-text";
+      element.textContent = text;
+      Object.assign(element.style, {left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px`, fontSize: `${size}px`});
+      parent.appendChild(element);
+      kit.registerText(textId, element);
+
+      return element;
+    };
+
+    // Many lines of grey text scroll up; one line, the needle, is found and marked in the accent, and the result is said.
+    function buildHaystack(screen, layer, area) {
+      const hay = screen.haystack;
+      const pitch = PICTURE.hayPitch;
+      const panelBox = {x: area.x, y: area.y, w: area.w, h: area.h - PICTURE.resultHeight - 10};
+      const panel = makePanel(layer, panelBox);
+      panel.className = "lx-hay-panel";
+      const track = makePanel(panel, {x: 0, y: 0, w: panelBox.w, h: panelBox.h});
+      const marker = makePanel(track, {x: 10, y: HAY_NEEDLE_INDEX * pitch, w: panelBox.w - 26, h: pitch},
+                               {background: accent, borderRadius: "8px", opacity: 0, transformOrigin: "0 50%"});
+      let needleEl = null;
+      for (let index = 0; index < HAY_LINE_COUNT; index += 1) {
+        const isNeedle = index === HAY_NEEDLE_INDEX;
+        const element = document.createElement("div");
+        element.className = isNeedle ? "lx-needle" : "lx-hay-line";
+        element.textContent = isNeedle ? hay.needle : HAY_SENTENCES[(index * 7 + Math.floor(index / HAY_SENTENCES.length) * 5) % HAY_SENTENCES.length];
+        Object.assign(element.style, {left: "22px", top: `${index * pitch}px`, height: `${pitch}px`, lineHeight: `${pitch}px`,
+                                      fontSize: `${isNeedle ? PICTURE.hayNeedle : PICTURE.hayFont}px`});
+        track.appendChild(element);
+        if (isNeedle) {
+          needleEl = element;
+          kit.registerText(`screen:${screen.id}:needle`, element);
+        }
+      }
+      const isFound = hay.found !== false;
+      const resultBox = makePanel(layer, {x: area.x, y: panelBox.y + panelBox.h + 10, w: area.w, h: PICTURE.resultHeight},
+                                  {display: "flex", justifyContent: "center", alignItems: "center"});
+      const result = document.createElement("div");
+      result.className = "lx-pill";
+      result.textContent = isFound ? hay.found_words || "Found it" : hay.missing_words || "Not found";
+      Object.assign(result.style, {position: "relative", height: `${PICTURE.resultHeight}px`, padding: "0 40px", fontSize: `${PICTURE.result}px`,
+                                   background: isFound ? accent : TONES.fail});
+      resultBox.appendChild(result);
+      kit.registerText(`screen:${screen.id}:result`, result);
+      const centre = (panelBox.h - pitch) / 2;
+      const travel = HAY_NEEDLE_INDEX * pitch - centre;
+
+      return {
+        textBottom: area.y + area.h,
+        update: (seconds, span) => {
+          const stopAt = clamp(span * 0.45, 1.2, 2.8);
+          const share = clamp(seconds / stopAt, 0, 1);
+          const travelled = travel * (1 - (1 - share) ** 2);
+          track.style.transform = `translateY(${-travelled}px)`;
+          // the needle's line counts as text only while it is inside the panel: out of it, it has no place in the frame
+          const needleTop = HAY_NEEDLE_INDEX * pitch - travelled;
+          needleEl.style.visibility = needleTop > -pitch && needleTop < panelBox.h ? "visible" : "hidden";
+          const marked = isFound ? clamp((seconds - stopAt) / 0.35, 0, 1) : 0;
+          marker.style.opacity = 0.16 * marked;
+          marker.style.transform = `scaleX(${ease(marked)})`;
+          needleEl.classList.toggle("found", marked > 0);
+          result.style.opacity = ease((seconds - stopAt - 0.35) / 0.3);
+        },
+      };
+    }
+
+    // A small app window: a back end and a front end joined by a link, then its steps lighting up one after another.
+    function buildApp(screen, layer, area) {
+      const app = screen.app;
+      const holder = makePanel(layer, area, {boxSizing: "border-box", background: "#ffffff", border: "3px solid #b9c7d2", borderRadius: "16px", overflow: "hidden"});
+      const innerWidth = area.w - 6;
+      const innerHeight = area.h - 6;
+      const barHeight = L.isTall ? 28 : 38;
+      const bar = makePanel(holder, {x: 0, y: 0, w: innerWidth, h: barHeight}, {background: "#e6edf2"});
+      for (let dot = 0; dot < 3; dot += 1) {
+        makePanel(bar, {x: 14 + dot * 20, y: barHeight / 2 - 6, w: 12, h: 12}, {borderRadius: "50%", background: "#b9c7d2"});
+      }
+      const side = L.isTall ? 20 : 36;
+      const boxWidth = Math.round(innerWidth * (L.isTall ? 0.38 : 0.32));
+      const boxHeight = L.isTall ? 70 : 96;
+      const boxTop = barHeight + (L.isTall ? 12 : 22);
+      const backend = makeTextBox(holder, app.backend, {x: side, y: boxTop, w: boxWidth, h: boxHeight}, PICTURE.boxFont, `screen:${screen.id}:backend`);
+      const frontend = makeTextBox(holder, app.frontend, {x: innerWidth - side - boxWidth, y: boxTop, w: boxWidth, h: boxHeight}, PICTURE.boxFont, `screen:${screen.id}:frontend`);
+      for (const box of [backend, frontend]) {
+        Object.assign(box.style, {border: "4px solid #b9c7d2", borderRadius: "14px", background: "#f8fafb", padding: "4px 10px"});
+      }
+      const linkSvg = makeSvg(holder, innerWidth, innerHeight);
+      linkSvg.style.pointerEvents = "none";
+      const linkY = boxTop + boxHeight / 2;
+      const linkFrom = side + boxWidth;
+      const linkTo = innerWidth - side - boxWidth;
+      const link = make("line", {x1: linkFrom + 6, y1: linkY, x2: linkTo - 6, y2: linkY, stroke: accent, "stroke-width": 6, "stroke-linecap": "round",
+                                 "stroke-dasharray": "14 12", opacity: 0}, linkSvg);
+      const packet = make("circle", {cx: linkFrom, cy: linkY, r: 11, fill: accent, opacity: 0}, linkSvg);
+      const stepList = app.steps;
+      const stepGap = L.isTall ? 12 : 20;
+      const stepTop = boxTop + boxHeight + (L.isTall ? 14 : 30);
+      const stepHeight = Math.min(L.isTall ? 96 : 100, innerHeight - stepTop - (L.isTall ? 10 : 18));
+      const stepWidth = (innerWidth - 2 * side - (stepList.length - 1) * stepGap) / stepList.length;
+      const stepBoxList = stepList.map((title, index) => {
+        const box = makeTextBox(holder, title, {x: side + index * (stepWidth + stepGap), y: stepTop, w: stepWidth, h: stepHeight}, PICTURE.stepFont,
+                                `screen:${screen.id}:step:${index}`);
+        Object.assign(box.style, {border: "4px solid #b9c7d2", borderRadius: "12px", background: "#ffffff", padding: "4px 10px", color: "#5a6b7b"});
+        return box;
+      });
+      const lit = (box, isLit, pop) => {
+        Object.assign(box.style, {borderColor: isLit ? accent : "#b9c7d2", background: isLit ? `color-mix(in srgb, ${accent} 14%, white)` : "#f8fafb",
+                                  color: isLit ? INK : MUTED, transform: `scale(${1 + 0.06 * pop})`});
+      };
+
+      return {
+        textBottom: area.y + area.h,
+        update: (seconds, span) => {
+          lit(backend, seconds >= 0.3, ease(1 - (seconds - 0.3) / 0.3));
+          lit(frontend, seconds >= 1.0, ease(1 - (seconds - 1.0) / 0.3));
+          const linkShare = ease((seconds - 0.6) / 0.4);
+          link.setAttribute("opacity", linkShare);
+          link.setAttribute("stroke-dashoffset", -seconds * 40);
+          const phase = ((seconds - 1.0) / 1.4) % 1;
+          packet.setAttribute("cx", linkFrom + (linkTo - linkFrom) * (phase < 0 ? 0 : phase));
+          packet.setAttribute("opacity", seconds > 1.0 ? 0.95 : 0);
+          const gap = clamp((span - 1.8) / stepList.length, 0.35, 1.0);
+          stepBoxList.forEach((box, index) => {
+            const startAt = 1.5 + index * gap;
+            lit(box, seconds >= startAt, seconds >= startAt ? ease(1 - (seconds - startAt) / 0.3) : 0);
+          });
+        },
+      };
+    }
+
+    // A phone with a small drawn game: a square player hops over blocks and spikes that slide by, and the score counts them.
+    function buildPhoneGame(screen, layer, area) {
+      const game = screen.phone_game;
+      pictureCount += 1;
+      const phoneHeight = Math.min(area.h, area.w / 2.1);
+      const phone = {x: area.x + (area.w - phoneHeight * 2.1) / 2, y: area.y + (area.h - phoneHeight) / 2, w: phoneHeight * 2.1, h: phoneHeight};
+      const holder = makePanel(layer, phone);
+      const svg = makeSvg(holder, phone.w, phone.h);
+      const bezel = L.isTall ? 12 : 16;
+      const worldWidth = phone.w - 2 * bezel;
+      const worldHeight = phone.h - 2 * bezel;
+      make("rect", {x: 1.5, y: 1.5, width: phone.w - 3, height: phone.h - 3, rx: 34, fill: "#33414f", stroke: "#1f2a35", "stroke-width": 3}, svg);
+      make("circle", {cx: bezel / 2 + 1, cy: phone.h / 2, r: 4, fill: "#6b7c8c"}, svg);
+      const clip = make("clipPath", {id: `lx-game-clip-${pictureCount}`}, make("defs", {}, svg));
+      make("rect", {x: 0, y: 0, width: worldWidth, height: worldHeight, rx: 18}, clip);
+      const world = make("g", {transform: `translate(${bezel} ${bezel})`, "clip-path": `url(#lx-game-clip-${pictureCount})`}, svg);
+      make("rect", {x: 0, y: 0, width: worldWidth, height: worldHeight, fill: "#e8f5f3"}, world);
+      const groundY = worldHeight * 0.8;
+      make("rect", {x: 0, y: groundY, width: worldWidth, height: worldHeight - groundY, fill: "#cfe3df"}, world);
+      make("line", {x1: 0, y1: groundY, x2: worldWidth, y2: groundY, stroke: "#9fc4bd", "stroke-width": 3}, world);
+      const size = worldHeight * 0.18;
+      const playerLeft = worldWidth * 0.2;
+      const speed = (worldWidth - playerLeft) / 1.7;
+      const cloudList = [0, 1, 2].map((index) => make("ellipse", {cx: 0, cy: worldHeight * (0.34 + 0.1 * (index % 2)), rx: size * 1.1, ry: size * 0.3,
+                                                                  fill: "#ffffff", opacity: 0.9}, world));
+      const tickList = [0, 1, 2, 3, 4, 5].map(() => make("rect", {x: 0, y: groundY + worldHeight * 0.08, width: size * 0.5, height: 5, rx: 2, fill: "#b4d3cd"}, world));
+      const obstacleList = [];
+      for (let index = 0; index < 16; index += 1) {
+        const type = index % 3;
+        const group = make("g", {}, world);
+        const height = [0.9, 1.5, 0.9][type] * size;
+        const width = [0.8, 0.7, 1.0][type] * size;
+        if (type === 2) {
+          make("path", {d: `M 0 0 L ${width / 2} ${-height} L ${width} 0 z`, fill: COLOURS.violet, "stroke-linejoin": "round", stroke: COLOURS.violet, "stroke-width": 4}, group);
+        } else {
+          make("rect", {x: 0, y: -height, width, height, rx: 6, fill: type === 0 ? COLOURS.rose : COLOURS.orange}, group);
+        }
+        obstacleList.push({group, width, height, arrival: 1.0 + index * 1.25});
+      }
+      const shadow = make("ellipse", {cx: playerLeft + size / 2, cy: groundY + 4, rx: size * 0.5, ry: 5, fill: "#9fc4bd"}, world);
+      const player = make("g", {}, world);
+      make("rect", {x: 0, y: -size, width: size, height: size, rx: size * 0.22, fill: accent}, player);
+      make("circle", {cx: size * 0.68, cy: -size * 0.64, r: size * 0.16, fill: "#ffffff"}, player);
+      make("circle", {cx: size * 0.72, cy: -size * 0.64, r: size * 0.08, fill: INK}, player);
+      const scoreEl = makeTextBox(layer, "", {x: phone.x + bezel + worldWidth - 24 - 280, y: phone.y + bezel + 10, w: 280, h: PICTURE.scoreFont * 1.3},
+                                  PICTURE.scoreFont, `screen:${screen.id}:score`);
+      Object.assign(scoreEl.style, {justifyContent: "flex-end", fontWeight: 800});
+      const scoreLabel = game.score_label || "Score";
+
+      return {
+        textBottom: phone.y + phone.h,
+        update: (seconds) => {
+          let jump = 0;
+          let score = 0;
+          for (const obstacle of obstacleList) {
+            const away = seconds - obstacle.arrival;
+            obstacle.group.setAttribute("transform", `translate(${playerLeft + (obstacle.arrival - seconds) * speed} ${groundY})`);
+            if (Math.abs(away) < 0.42) {
+              jump = Math.max(jump, (obstacle.height + 0.55 * size) * (1 - (away / 0.42) ** 2));
+            }
+            if (away > 0.2) {
+              score += 1;
+            }
+          }
+          player.setAttribute("transform", `translate(${playerLeft} ${groundY - jump})`);
+          shadow.setAttribute("rx", size * 0.5 * (1 - 0.4 * jump / (size * 2)));
+          cloudList.forEach((cloud, index) => cloud.setAttribute("cx", ((((index * 0.37 * worldWidth) - seconds * 26) % (worldWidth + 200)) + worldWidth + 200) % (worldWidth + 200) - 100));
+          tickList.forEach((tick, index) => tick.setAttribute("x", ((((index * worldWidth / 6) - seconds * speed) % worldWidth) + worldWidth) % worldWidth));
+          scoreEl.textContent = `${scoreLabel} ${score}`;
+        },
+      };
     }
 
     // 6. The screen: a layer for each screen of the data, on the lid.
@@ -524,7 +813,8 @@
       const layer = document.createElement("div");
       Object.assign(layer.style, {position: "absolute", left: 0, top: 0, width: "100%", height: "100%", opacity: 0});
       screenBox.appendChild(layer);
-      const state = {screen, layer, lineEls: [], periods: [], numberKeys: [], numberEl: null, unitEl: null, decimals: 0, starts: []};
+      const state = {screen, layer, lineEls: [], periods: [], numberKeys: [], numberEl: null, unitEl: null, decimals: 0, starts: [],
+                     update: null, textBottom: 0};
       if (screen.title) {
         const titleEl = document.createElement("div");
         titleEl.className = "lx-screen-title";
@@ -534,7 +824,21 @@
         kit.registerText(`screen:${screen.id}:title`, titleEl);
       }
       const bodyTop = screenPadding + L.font.screenTitle + (L.isTall ? 26 : 34);
-      for (const [index, line] of (screen.lines || []).entries()) {
+      const kind = screen.kind || "text";
+      if (kind !== "text") {
+        // a picture of its own: it fills the screen under the title
+        const top = screen.title ? bodyTop - 4 : screenPadding;
+        const area = {x: screenPadding, y: top, w: L.screen.w - 2 * screenPadding, h: L.screen.h - top - screenPadding};
+        const builders = {haystack: buildHaystack, app: buildApp, phone_game: buildPhoneGame};
+        if (!builders[kind]) {
+          throw new Error(`laptop_xray: screen ${screen.id} has the kind ${kind}, which is none of text, haystack, app and phone_game`);
+        }
+        if (!screen[kind]) {
+          throw new Error(`laptop_xray: screen ${screen.id} is a ${kind} screen, which needs its \`${kind}\` in the data`);
+        }
+        Object.assign(state, builders[kind](screen, layer, area));
+      }
+      for (const [index, line] of (kind === "text" ? screen.lines || [] : []).entries()) {
         const lineEl = document.createElement("div");
         lineEl.className = "lx-line empty";
         lineEl.textContent = line;
@@ -542,8 +846,9 @@
         layer.appendChild(lineEl);
         kit.registerText(`screen:${screen.id}:line:${index}`, lineEl);
         state.lineEls.push({el: lineEl, text: line});
+        state.textBottom = Math.max(state.textBottom, bodyTop + index * L.lineStep + L.font.line * 1.15);
       }
-      if (screen.number) {
+      if (kind === "text" && screen.number) {
         state.decimals = typeof screen.number.decimals === "number" ? screen.number.decimals : decimalsOf(screen.number.value);
         const numberTop = bodyTop - 6 + (L.screen.h - bodyTop - L.font.number - L.font.unit - 40) / 2;
         state.numberEl = document.createElement("div");
@@ -555,6 +860,7 @@
         state.unitEl.className = "lx-unit";
         state.unitEl.textContent = screen.number.unit;
         Object.assign(state.unitEl.style, {top: `${numberTop + L.font.number + 24}px`, fontSize: `${L.font.unit}px`});
+        state.textBottom = Math.max(state.textBottom, numberTop + L.font.number + 24 + L.font.unit * 1.1);
         layer.appendChild(state.unitEl);
         kit.registerText(`screen:${screen.id}:unit`, state.unitEl);
       }
@@ -622,6 +928,15 @@
         dialState.cable = cable;
       }
     }
+    // a scene that starts filled has the file, the blocks with their words and the dial on from its first frame
+    if (isFilled) {
+      const shownList = [filePart.outer, ...fileWordList, fileSize, ...bracketWords, bracketLines, ...blockOrder.map((holder) => holder.part.outer),
+                         ...blockOrder.flatMap((holder) => [holder.words.title, holder.words.size].filter(Boolean))];
+      if (dialState) {
+        shownList.push(dialState.part.outer, dialState.titleWord, ...dialState.chips.map((one) => one.chip), ...(dialState.cable ? [dialState.cable] : []));
+      }
+      gsap.set(shownList, {opacity: 1});
+    }
 
     // 8. The flights and the glow over everything.
     const fxLayer = makeLayer();
@@ -647,8 +962,8 @@
     const switches = [];
     const stamps = [];
     const bulges = [];
-    const numberScreen = Object.values(screenById).find((state) => state.screen.number) || null;
-    let revealStart = null;
+    const numberScreen = Object.values(screenById).find((state) => state.screen.number && (state.screen.kind || "text") === "text") || null;
+    let revealStart = isFilled ? -1e9 : null;                    // a filled scene's x-ray window is open from the start
     let ringed = [];
     const veilMoments = [];
     const dimOf = (id) => {
@@ -669,30 +984,43 @@
     };
     const ringOf = (id) => (id === modelId ? fileRing : blockById[id] ? blockById[id].ring : id === dialId ? dialState.ring : id === "screen" ? lidRing : null);
     const allDimIds = [modelId, ...blocks.map((block) => block.id), ...(dialId ? [dialId] : []), "screen"];
-    const ensureNumberScreen = (time, step) => {
+    // a speed change shows the number screen when it is not up, with the new value in it from the start; it says whether it did
+    const ensureNumberScreen = (time, step, speed) => {
       if (!numberScreen) {
         throw new Error("laptop_xray: a speed change needs a screen with a `number` in the data");
       }
       const current = switches.length ? switches[switches.length - 1] : null;
       if (!current || current.id !== numberScreen.screen.id) {
-        pushSwitch(time, numberScreen.screen.id, step);
+        pushSwitch(time, numberScreen.screen.id, step, speed.value);
+
+        return true;
       }
+
+      return false;
     };
-    const pushSwitch = (time, id, step) => {
+    // a screen comes in after the one before it has left: the two are never on the glass together
+    const pushSwitch = (time, id, step, firstValue) => {
       const state = screenById[id];
       if (!state) {
         throw new Error(`laptop_xray: screen names ${id}, which is not a screen id`);
       }
-      switches.push({t: time, id, step});
-      if (state.screen.number && state.numberKeys.length === 0) {
-        state.numberKeys.push({t0: time + 0.25, t1: time + 0.25 + NUMBER_SECONDS, to: state.screen.number.value});
+      const before = switches.length ? switches[switches.length - 1] : null;
+      const shownAt = before && before.id !== id ? time + SCREEN_FADE_OUT : time;
+      switches.push({t: time, shownAt, id, step});
+      if (state === numberScreen && state.numberKeys.length === 0) {
+        state.numberKeys.push({t0: shownAt + NUMBER_FIRST_DELAY, to: typeof firstValue === "number" ? firstValue : state.screen.number.value});
       }
     };
-    const pushNumber = (time, speed, seconds) => {
-      numberScreen.numberKeys.push({t0: time, t1: time + seconds, to: speed.value});
+    // the big number shows the value the voice says and nothing between: a new value takes the old one's place and fades in
+    const pushNumber = (time, speed) => {
+      numberScreen.numberKeys.push({t0: time, to: speed.value});
     };
-    for (const {event, start, span} of ordered) {
+    for (const [position, {event, start, span}] of ordered.entries()) {
       const targets = event.targets || [];
+      // a scene that starts filled has its opening done: showing, labelling and filling have nothing left to play
+      if (isFilled && ["show", "label", "fill"].includes(event.action)) {
+        continue;
+      }
       if (event.action === "show") {
         const named = targets.length > 0 ? targets
           : [...blocks.map((block) => block.id), modelId, ...(dialId ? [dialId] : [])];
@@ -791,8 +1119,9 @@
                         fall: L.isTall});
         }
         if (spill.speed) {
-          ensureNumberScreen(start, 0.5);
-          pushNumber(start + 0.3 * seconds, spill.speed, NUMBER_CHANGE_SECONDS);
+          if (!ensureNumberScreen(start, 0.5, spill.speed)) {
+            pushNumber(start + 0.3 * seconds, spill.speed);
+          }
         }
       } else if (event.action === "screen") {
         pushSwitch(start, targets[0], kit.readEventStep(event, null));
@@ -809,14 +1138,30 @@
         const element = document.createElement("div");
         element.className = "lx-stamp";
         element.textContent = stamp.text;
-        element.style.color = TONES[stamp.tone] || TONES.pending;
-        element.style.fontSize = `${L.font.stamp}px`;
+        element.style.color = stamp.tone === "pending" ? accent : TONES[stamp.tone];
         // a row across the screen's foot keeps the stamp in the middle whatever width the font gives its words
+        const footGap = L.isTall ? 20 : 24;
         const foot = document.createElement("div");
-        Object.assign(foot.style, {position: "absolute", left: 0, width: "100%", bottom: `${L.isTall ? 24 : 32}px`, display: "flex", justifyContent: "center"});
+        Object.assign(foot.style, {position: "absolute", left: 0, width: "100%", bottom: `${footGap}px`, display: "flex", justifyContent: "center"});
         foot.appendChild(element);
         element.style.position = "relative";
-        screenById[current.id].layer.appendChild(foot);
+        const stampScreen = screenById[current.id];
+        stampScreen.layer.appendChild(foot);
+        // the stamp is as large as it can be while it keeps its distance from the text above it, its tilt counted in
+        // the tilt lifts one end of the stamp and drops the other: the lowest corner stands footGap above the screen's foot
+        const tiltRise = () => (element.offsetWidth / 2) * Math.sin(STAMP_TILT_DEGREES * Math.PI / 180);
+        const setStampSize = (size) => {
+          Object.assign(element.style, {fontSize: `${size}px`, borderWidth: `${Math.round(size * 0.12)}px`, borderRadius: `${Math.round(size * 0.21)}px`,
+                                        padding: `${Math.round(size * 0.07)}px ${Math.round(size * 0.33)}px`, letterSpacing: `${Math.round(size * 0.05)}px`});
+          foot.style.bottom = `${footGap + tiltRise()}px`;
+        };
+        const stampTop = () => L.screen.h - footGap - 2 * tiltRise() - element.offsetHeight;
+        let stampSize = L.font.stamp;
+        setStampSize(stampSize);
+        while (stampTop() - stampScreen.textBottom < STAMP_CLEARANCE && stampSize > (L.isTall ? STAMP_MIN_SIZE.tall : STAMP_MIN_SIZE.wide)) {
+          stampSize -= 2;
+          setStampSize(stampSize);
+        }
         kit.registerText(`stamp:${stamp.id}`, element);
         stamps.push({element, t: start});
       } else if (event.action === "dial") {
@@ -829,8 +1174,9 @@
         }
         dialState.keys.push({t: start, id: position.id});
         if (position.speed) {
-          ensureNumberScreen(start, 0.5);
-          pushNumber(start + 0.5, position.speed, NUMBER_CHANGE_SECONDS);
+          if (!ensureNumberScreen(start, 0.5, position.speed)) {
+            pushNumber(start + 0.5, position.speed);
+          }
         }
       } else if (event.action === "highlight") {
         const seconds = kit.readEventSeconds(event, 0.4);
@@ -843,28 +1189,41 @@
           masterTimeline.to(ring, {opacity: 1, duration: seconds}, start);
           return ring;
         });
-        veilMoments.push({start, lit: new Set(targets)});
+        // the highlight ends when the next event of the scene starts (a later highlight sets its own); with none after it, the scene's end lifts it
+        const next = ordered.slice(position + 1).find((later) => later.start > start + 0.001) || null;
+        if (next && next.event.action !== "highlight") {
+          ringed.forEach((ring) => masterTimeline.to(ring, {opacity: 0, duration: seconds}, next.start));
+        }
+        veilMoments.push({start, end: next && next.event.action !== "highlight" ? next.start : null, isLast: next === null, lit: new Set(targets)});
       } else {
         throw new Error(`laptop_xray has no action ${event.action}; it knows show, label, fill, spill, screen, stamp, dial and highlight`);
       }
     }
-    // the dimming: what is not named goes back, the rest stays clear; all lifts before the scene ends
+    layoutLegends();
+    // the dimming: what is not named goes back a little, the rest stays clear, until the next event of the scene starts
     if (veilMoments.length > 0) {
       for (const moment of veilMoments) {
         for (const id of allDimIds) {
           const targetsOf = dimOf(id);
           masterTimeline.to(targetsOf, {opacity: moment.lit.size === 0 || moment.lit.has(id) ? 1 : VEIL_OPACITY, duration: VEIL_SECONDS}, moment.start);
         }
+        if (moment.end !== null) {
+          masterTimeline.to(allDimIds.flatMap((id) => dimOf(id)), {opacity: 1, duration: VEIL_SECONDS}, moment.end);
+        }
       }
-      const lastWordsEnd = Math.max(...timeline.animations.map((animation) => animation.end));
-      const liftAt = Math.max(veilMoments[veilMoments.length - 1].start + 1, lastWordsEnd, timeline.duration - VEIL_END_SECONDS);
-      masterTimeline.to(allDimIds.flatMap((id) => dimOf(id)), {opacity: 1, duration: VEIL_SECONDS}, liftAt);
+      // a highlight with no event after it lifts before the scene ends
+      const lastMoment = veilMoments[veilMoments.length - 1];
+      if (lastMoment.isLast) {
+        const lastWordsEnd = Math.max(...timeline.animations.map((animation) => animation.end));
+        const liftAt = Math.max(lastMoment.start + 1, lastWordsEnd, timeline.duration - VEIL_END_SECONDS);
+        masterTimeline.to(allDimIds.flatMap((id) => dimOf(id)), {opacity: 1, duration: VEIL_SECONDS}, liftAt);
+      }
     }
-    // each screen's periods on the lid: from its switch until the next one
+    // each screen's periods on the lid: it comes in once the screen before it has left, and stays until the next switch
     switches.forEach((entry, index) => {
       const state = screenById[entry.id];
       const end = index + 1 < switches.length ? switches[index + 1].t : Infinity;
-      state.periods.push({start: entry.t, end, step: entry.step, span: entry.span});
+      state.periods.push({start: entry.shownAt, end, step: entry.step, span: entry.span});
     });
 
     // 10. Every frame: the reveal, the fans, the file draining, the flights, the segments, the screen and the dial.
@@ -917,7 +1276,6 @@
           segment.rect.setAttribute("x", left + 2);
           segment.rect.setAttribute("width", Math.max(0, width - 4));
           left += gb * holder.pxPerGb;
-          segment.text.textContent = `${segment.part.title} ${sizeText(gb)}`;
         }
       }
       // a card overfilling: its rim turns red and a heap of pieces rises over the end of the gauge, then empties
@@ -956,8 +1314,15 @@
           line.el.classList.toggle("empty", characters === 0);
         });
         if (state.numberEl) {
-          const value = valueAt(state.numberKeys, time);
-          state.numberEl.textContent = value.toLocaleString("en-US", {minimumFractionDigits: state.decimals, maximumFractionDigits: state.decimals});
+          // the value the voice says, whole from its moment: a first value fades in, a new one takes the old one's place and fades in
+          const key = latestKey(state.numberKeys, time);
+          const fade = key ? ease((time - key.t0) / NUMBER_FADE_SECONDS) : 0;
+          state.numberEl.textContent = key ? key.to.toLocaleString("en-US", {minimumFractionDigits: state.decimals, maximumFractionDigits: state.decimals}) : "";
+          state.numberEl.style.opacity = fade;
+          state.unitEl.style.opacity = fade;
+        }
+        if (state.update) {
+          state.update(latest ? time - latest.start : 0, latest && latest.span ? latest.span : 4);
         }
       }
       for (const stamp of stamps) {
