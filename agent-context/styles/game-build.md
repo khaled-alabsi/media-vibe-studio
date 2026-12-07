@@ -112,6 +112,12 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
   `screen_recording` with a `crop` round the app), whole only when a zoom would cut the fault away. **Why:** the owner:
   "we still need to mention that it also tested on small screen or big screen ... if there any issue, we need to
   mention it. And show it ... use with zoom in to make it full screen, which I prefer."
+  When the other screen shows no fault, its film is not shown at all: say that the game works on both screens over
+  the desktop film, with the words "Phone and computer" laid over it. A phone film zoomed to fill a wide video is a
+  blurry, mostly empty picture (a 390-pixel-wide film grown five times).
+- A circle round a number on a film hugs only that number: give the mark the box of the number's own words, since the
+  circle runs about a fifth of the box's size outside it, and a box round several lines draws the ring through the
+  lines above and below.
 - The look is a game world of its own: `style` `arcade`, the program's light candy arcade look (the owner dislikes dark
   looks and gold, so never `dark`, `neon` or a `gold` ramp). Its page is pale, its accent is the arcade violet
   `#5b3df5` for titles, card edges and frames, and every tool that has arcade cards draws them by itself in this look:
