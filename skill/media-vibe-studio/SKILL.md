@@ -1,10 +1,10 @@
 ---
-name: vibe2video
-description: The vibe2video skill (formerly the d2v skill). Makes a narrated educational MP4 with animated diagrams from a topic or a Markdown document using this repository's d2v program, or on request one still PNG picture, a video without a voice, one scene's animation as an MP4 or a looping GIF, or a storyboard (every shot of the
-  planned video drawn as one picture in seconds, with no model, before anything costly is made), with the agent running this skill (a harness such as Claude Code) answering every worker call that d2v's built-in model would answer - the planner, scriptwriter, fact critic, director, casting, scene designer, enhancer, picture writer, picture critic, reviewer and final critic - while d2v still speaks the narration with its local voices, renders, checks every answer and assembles the video. Use when the user asks to make a vibe2video or d2v video (diagram to video) through the skill or the harness, to make a storyboard or a design draft of one, to make one step by step together or continue a project draft, to play the d2v workers yourself, or to run d2v without a local or remote model.
+name: media-vibe-studio
+description: The media-vibe-studio skill (formerly the vibe2video and d2v skill). Makes a narrated educational MP4 with animated diagrams from a topic or a Markdown document using this repository's d2v program, or on request one still PNG picture, a video without a voice, one scene's animation as an MP4 or a looping GIF, or a storyboard (every shot of the
+  planned video drawn as one picture in seconds, with no model, before anything costly is made), with the agent running this skill (a harness such as Claude Code) answering every worker call that d2v's built-in model would answer - the planner, scriptwriter, fact critic, director, casting, scene designer, enhancer, picture writer, picture critic, reviewer and final critic - while d2v still speaks the narration with its local voices, renders, checks every answer and assembles the video. Use when the user asks to make a Media Vibe Studio or d2v video (diagram to video) through the skill or the harness, to make a storyboard or a design draft of one, to make one step by step together or continue a project draft, to play the d2v workers yourself, or to run d2v without a local or remote model.
 ---
 
-# vibe2video: d2v through a harness
+# media-vibe-studio: d2v through a harness
 
 You make a d2v video by answering, one request at a time, every question d2v would otherwise send to a language
 model. d2v writes each request to a file, waits for your answer, checks it exactly as it checks a model's, and asks

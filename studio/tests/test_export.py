@@ -1,4 +1,4 @@
-"""Feature: way A, export for the agent: the project becomes the request folder d2v and the vibe2video skill read."""
+"""Feature: way A, export for the agent: the project becomes the request folder d2v and the media-vibe-studio skill read."""
 
 import json
 import zipfile

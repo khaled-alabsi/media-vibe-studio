@@ -10,7 +10,7 @@ the Scene designer section as `resource:<file name>`, such as `resource:logo.png
 
 Make the video, from the repository root:
 
-    mvs run --request examples/vibe2video-skill --output output/vibe2video-skill.mp4
+    mvs run --request examples/media-vibe-studio-skill --output output/media-vibe-studio-skill.mp4
 
 The program drafted every section below from the idea, without drawing anything: it planned the scenes, wrote the
 words and chose each scene's template and the cast. Change what you want and leave the rest; a section you empty is
@@ -21,8 +21,8 @@ your own picture under the same name, or name another one in the Director sectio
 
 <!-- What the video is about. Only the idea is needed; the length and the language here are used when the command line does not give them (the language is en, de or tr). -->
 
-Idea: how the vibe2video skill makes a video: an agent such as Claude Code plays every worker of the d2v program, while d2v still speaks, draws, checks every answer and assembles the video; what it uses, and how to start it
-Audience: developers who use an agent such as Claude Code and have not used the vibe2video skill
+Idea: how the Media Vibe Studio skill makes a video: an agent such as Claude Code plays every worker of the d2v program, while d2v still speaks, draws, checks every answer and assembles the video; what it uses, and how to start it
+Audience: developers who use an agent such as Claude Code and have not used the Media Vibe Studio skill
 Length in seconds: 120
 Language: en
 
@@ -30,19 +30,19 @@ Language: en
 
 <!-- The scenes in the order you want them, each with what it must show or teach. Leave it empty and the planner chooses the scenes. -->
 
-Title: How the vibe2video skill makes a video
+Title: How the Media Vibe Studio skill makes a video
 
 The viewer takes away:
-- Say in one sentence what the vibe2video skill is: the agent plays every worker of d2v
+- Say in one sentence what the Media Vibe Studio skill is: the agent plays every worker of d2v
 - Explain one round: d2v writes a request, the agent answers, d2v checks the answer
 - Name what d2v still does itself: the voice, the drawing, the presenter, the checks and the assembly
 - Start a first run with the setup wizard and one command
 - Choose how a video looks: a concept, one of its styles, and a taste of that style
 
 The scenes, in this order:
-1. Introduction, "A video, written by your agent" (about 18 s): The viewer knows the video is about d2v's vibe2video skill and why they would want it.
+1. Introduction, "A video, written by your agent" (about 18 s): The viewer knows the video is about d2v's Media Vibe Studio skill and why they would want it.
    It asks: "Want a narrated video, but have no language model of your own?" The viewer's situation: You have a topic and an agent like Claude Code open beside you. It promises: Let's follow one video through the skill, from the first request to the file. It opens on: A developer at a desk with a laptop, a finished video playing on a second screen beside a code editor.
-   New terms: d2v, vibe2video skill
+   New terms: d2v, Media Vibe Studio skill
 2. Agenda, "Where we are going" (about 11 s): The viewer sees the four stops: two ways to run, one round, what d2v keeps, the first run.
    Its stops: Two ways to run d2v (scene 3); One round of work (scene 4, 5); What d2v still does (scene 6, 7); Your first run (scene 8)
 3. "Two ways to run d2v" (about 14 s): The viewer sees that the same workers are played either by a model on a machine (the command line) or by the agent they already talk to (the skill), and why the skill needs no model of its own.
@@ -69,7 +69,7 @@ The words of every scene, one numbered line per animation; after `screen:`, what
 
 1. Want a narrated video, but no language model of your own? [said curious] (screen: a laptop with a code editor and a blank video player beside it)
 2. Well, you have a topic, and an agent like Claude Code open beside you. [said warm] (screen: the title card appears over the laptop)
-3. The program d2v makes videos, and its vibe2video skill lets your agent do the writing. (screen: the words d2v and vibe2video skill appear under the title)
+3. The program d2v makes videos, and its Media Vibe Studio skill lets your agent do the writing. (screen: the words d2v and Media Vibe Studio skill appear under the title)
 4. Let's follow one video through the skill, from the first request to the file. (screen: the title stays, the laptop dims behind it)
 5. By the end, you can start your own first run. [said happy] (screen: the title is lit)
 

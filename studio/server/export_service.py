@@ -1,4 +1,4 @@
-"""Way A, export for the agent: the project written as the request folder the vibe2video skill (and `mvs run
+"""Way A, export for the agent: the project written as the request folder the media-vibe-studio skill (and `mvs run
 --request`) makes a video from, so the agent follows the owner's scenes, tools, words, moods, actions and avatar."""
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ RESOURCE_PREFIX = "resource:"                             # how a request names 
 OPENING = ("# Video request\n\n"
            "Made by Media Vibe Studio from the scenes the owner built. Every choice below is the owner's: keep the scenes\n"
            "in this order, with these tools, these words and these actions, and fill in only what is left empty.\n\n"
-           "Make the video, from the repository's root folder, with the agent playing the workers (the vibe2video skill), or with a\n"
+           "Make the video, from the repository's root folder, with the agent playing the workers (the media-vibe-studio skill), or with a\n"
            "model:\n\n"
            "    mvs run --request <this folder> --output output/{folder}.mp4\n\n")
 STYLE_NAMES_NOTE = "dark, whiteboard, chalkboard, blueprint, neon or arcade"

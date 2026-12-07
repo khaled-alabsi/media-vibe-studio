@@ -21,7 +21,7 @@ agent goes on. The commands for that are in [Step by step](~/step-by-step/).
 
 Ask the agent to make a video with the skill, like "make a video about how a TCP connection opens".
 The skill is the folder `skill/media-vibe-studio/` in the repository, with `SKILL.md` in it,
-and it calls itself `vibe2video` inside. Add the folder to your agent's skills, or point the agent at `SKILL.md`.
+and it calls itself `media-vibe-studio` inside. Add the folder to your agent's skills, or point the agent at `SKILL.md`.
 
 The agent starts the run with the `harness` profile, which sends every worker's request to the
 agent. Every command runs from the repository root.

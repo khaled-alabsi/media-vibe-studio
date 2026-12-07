@@ -12,7 +12,7 @@ or imported: the agent changes the project you see, you watch each change appear
 - write each animation's words, mood and actions; set a scene's avatar; set the project's name, language, face and look;
 - check a scene and list what still looks unfinished;
 - start the Fast preview and the Full video, read their progress, stop the Full video, show a finished video on the stage;
-- export the project for the vibe2video skill;
+- export the project for the media-vibe-studio skill;
 - give the agent its own guide (`studio/docs/agent-guide.md`), through the tool `get_studio_guide`.
 
 ## What it cannot do

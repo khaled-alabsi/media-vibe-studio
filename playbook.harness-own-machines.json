@@ -1,5 +1,5 @@
 {
-  "_comment": "Skill mode (the vibe2video skill) for an agent that may use only the model servers it was given: every role answered by the agent, as in playbook.harness.json; the picture, voice and presenter servers are the ones named in `providers.*` of playbook.local.json. `mvs run --profile harness-own-machines ...`. Kept in git.",
+  "_comment": "Skill mode (the media-vibe-studio skill) for an agent that may use only the model servers it was given: every role answered by the agent, as in playbook.harness.json; the picture, voice and presenter servers are the ones named in `providers.*` of playbook.local.json. `mvs run --profile harness-own-machines ...`. Kept in git.",
   "models": {
     "default": {"spec": "harness:agent", "requestTimeoutS": 3600, "structuredMethod": "prompted"},
     "reviewer": {"spec": "harness:agent", "requestTimeoutS": 3600, "structuredMethod": "prompted"},

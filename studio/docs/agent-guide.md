@@ -34,7 +34,7 @@ you see their projects and nothing else.
 7. **Fast preview.** A small video with the quick voice and no faces, in a few minutes. Watch it and fix what is wrong.
 8. **Full video.** The whole video at full size with the talking face. It takes minutes to hours; only start it when the preview
    is right. It can be stopped, and the next start goes on from what was done.
-9. **Export for the agent.** Saves the project as a request folder that the vibe2video skill turns into a video on a machine
+9. **Export for the agent.** Saves the project as a request folder that the media-vibe-studio skill turns into a video on a machine
    with the program installed. Use it when the server cannot make the full video, or the person wants an assistant to finish it.
 
 Every change is saved by the page itself after a short pause. **Undo** puts back the last delete, tool change, removal, added

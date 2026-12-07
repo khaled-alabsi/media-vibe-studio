@@ -1,5 +1,5 @@
 // The top bar's "Make" menu: the ways to turn the project into a video. Export for the agent writes the request folder
-// the vibe2video skill reads; Fast preview makes a small MP4 with the quick voice and no avatar; Full video makes the
+// the media-vibe-studio skill reads; Fast preview makes a small MP4 with the quick voice and no avatar; Full video makes the
 // whole video on the server, with the presenter's face talking. A finished video can be watched on the stage.
 import {useState} from "react";
 import {Button, Menu} from "@mantine/core";

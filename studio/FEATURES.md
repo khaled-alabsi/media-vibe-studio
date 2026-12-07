@@ -976,7 +976,7 @@ same change that builds it, and each one names the test that covers it. The page
 ## Export for the agent (way A)
 
 - **What it does:** Make, then Export for the agent, saves the project and writes it as a request folder, the form
-  `mvs run --request` and the vibe2video skill read: `request.md` with a section per worker (The video, Planner,
+  `mvs run --request` and the media-vibe-studio skill read: `request.md` with a section per worker (The video, Planner,
   Scriptwriter, Director, Scene designer, Notes) and `studio-project.json`, the whole project (not `project.json`, which
   d2v reads as a step-by-step project), plus `resources/` with the owner's pictures named `resource:<file>` in a scene's
   content. Every scene's tool, content (as JSON), words with their mood, actions per animation, look and avatar are in it, and

@@ -1,6 +1,6 @@
 {
   "_comment": [
-    "The models skill mode needs and the setups `mvs setup-skill-mode` offers, kept in git. Skill mode is d2v run through the vibe2video skill: an agent plays every worker, so no language model is downloaded.",
+    "The models skill mode needs and the setups `mvs setup-skill-mode` offers, kept in git. Skill mode is d2v run through the media-vibe-studio skill: an agent plays every worker, so no language model is downloaded.",
     "Every size is in bytes, read on 2026-11-23 from https://huggingface.co/api/models/<repository>?blobs=true (the `size` of each file the patterns match) or, for the base kit, from each download link's content-length header. 1 GB is 1,000,000,000 bytes.",
     "gpuMemoryGb: the graphics memory a part takes, measured (see each part's gpuMemorySource). The parts run one after another in a video, so a card needs the largest, never the sum.",
     "A picture part names an image model of image-models.json (`imageModel`); its repository and files are read from there, so there is one list of them."

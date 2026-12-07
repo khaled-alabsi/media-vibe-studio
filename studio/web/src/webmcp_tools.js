@@ -750,7 +750,7 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         return `The ${which} video plays on the stage.`;
       }),
     defineTool("export_project",
-      "Export for the agent (way A): save the project as the request folder the vibe2video skill makes a video from. Gives the folder on the studio's machine, the command that makes the video there, and the zip's address.",
+      "Export for the agent (way A): save the project as the request folder the media-vibe-studio skill makes a video from. Gives the folder on the studio's machine, the command that makes the video there, and the zip's address.",
       {}, [], async () => {
         const {editor} = readEditor(host);
         await editor.saveNow();

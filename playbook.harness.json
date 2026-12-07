@@ -1,5 +1,5 @@
 {
-  "_comment": "Every role answered by an agent outside d2v (the vibe2video skill): `mvs run --profile harness ...`. Each request waits up to requestTimeoutS for `mvs answer --file <answer.json>`. Kept in git.",
+  "_comment": "Every role answered by an agent outside d2v (the media-vibe-studio skill): `mvs run --profile harness ...`. Each request waits up to requestTimeoutS for `mvs answer --file <answer.json>`. Kept in git.",
   "models": {
     "default": {"spec": "harness:agent", "requestTimeoutS": 3600, "structuredMethod": "prompted"},
     "reviewer": {"spec": "harness:agent", "requestTimeoutS": 3600, "structuredMethod": "prompted"},

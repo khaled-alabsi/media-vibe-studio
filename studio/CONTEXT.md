@@ -79,7 +79,7 @@ The server (`server/`, Python, standard library only, plus d2v's own packages):
   `MVS_PICTURE_URL`, `MVS_PICTURE_MODEL`, `MVS_PICTURE_API_KEY` and `MVS_HOST_TIMEOUT_S`; a host that is not set or does
   not answer is a `StudioHostError`, shown to the owner as a plain line. The studio calls no model on its own: only a
   button press does.
-- `export_service.py` (way A) writes a project as the request folder `mvs run --request` and the vibe2video skill
+- `export_service.py` (way A) writes a project as the request folder `mvs run --request` and the media-vibe-studio skill
   read, under `<project>/request/`: `request.md` (a section per worker, the owner's words, moods, tools, content,
   actions, looks and avatars in them), `studio-project.json` (the whole project; `project.json` is the name d2v reads as
   a step-by-step project) and `resources/`; it also builds the zip.

@@ -8,12 +8,12 @@ and `-->` are for you; no worker reads them.
 Made in the style `software-explainer` (`agent-context/styles/software-explainer.md`); each section below carries
 that style's part for its worker. Draft the plan, from the repository root:
 
-    mvs new-request examples/vibe2video-skill --draft --about-duration 120 --profile harness
+    mvs new-request examples/media-vibe-studio-skill --draft --about-duration 120 --profile harness
 
 ## The video
 
-Idea: how the vibe2video skill makes a video: an agent such as Claude Code plays every worker of the d2v program, while d2v still speaks, draws, checks every answer and assembles the video; what it uses, and how to start it
-Audience: developers who use an agent such as Claude Code and have not used the vibe2video skill yet
+Idea: how the Media Vibe Studio skill makes a video: an agent such as Claude Code plays every worker of the d2v program, while d2v still speaks, draws, checks every answer and assembles the video; what it uses, and how to start it
+Audience: developers who use an agent such as Claude Code and have not used the Media Vibe Studio skill yet
 Length in seconds: 120
 Language: en
 
@@ -21,7 +21,7 @@ Language: en
 
 The parts to cover, in this order. Add the hook, the introduction and the closing summary; join small parts if needed.
 1. The hook: you have a topic and want a narrated video, but no local language model to write it.
-2. What the vibe2video skill is: the second way to run d2v. The first way, the command line, uses a model on a machine
+2. What the Media Vibe Studio skill is: the second way to run d2v. The first way, the command line, uses a model on a machine
    to play every worker; with the skill, the agent you already talk to plays every worker instead.
 3. The big picture: d2v writes each question it would ask a model into a request file, waits, reads the agent's
    answer, and checks it exactly as it checks a model's.
@@ -40,7 +40,7 @@ The parts to cover, in this order. Add the hook, the introduction and the closin
 
 ## Scriptwriter
 
-Facts to use, and no others: the skill is called vibe2video; it was called the d2v skill before. Skill mode needs no
+Facts to use, and no others: the skill is called Media Vibe Studio; it was called the vibe2video skill and the d2v skill before. Skill mode needs no
 language model, but it still needs a voice model, a picture model and a presenter model on the machine; the wizard
 fetches the ones the chosen setup includes. The agent answers
 only through `mvs answer`, never by writing into the run folder. Each answer is one JSON object that matches the
@@ -70,4 +70,4 @@ file names exactly: `mvs run --profile harness`, `mvs answer`, `mvs setup-skill-
 
 ## Notes
 
-Everything above is how the vibe2video skill works today. Do not invent features, speeds or numbers.
+Everything above is how the Media Vibe Studio skill works today. Do not invent features, speeds or numbers.

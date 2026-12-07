@@ -1,4 +1,4 @@
-// Way A: the project written as the request folder the vibe2video skill makes a video from. The dialog says where the
+// Way A: the project written as the request folder the media-vibe-studio skill makes a video from. The dialog says where the
 // folder is and the command that makes the video from it; the zip is for an agent on another machine.
 import {useEffect, useState} from "react";
 import {Anchor, Button, Code, Modal, Text} from "@mantine/core";
