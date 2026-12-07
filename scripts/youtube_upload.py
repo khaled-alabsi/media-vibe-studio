@@ -3,7 +3,7 @@
 First run (once): .venv/Scripts/python scripts/youtube_upload.py login
   Opens Google's own page in the browser; the owner signs in and allows the upload. The refresh token is saved
   in temp/youtube/youtube-token.json, which git ignores, so it is never pushed.
-Upload: .venv/Scripts/python scripts/youtube_upload.py upload <video.mp4> "<title>" <description text or a .txt file> [public|unlisted|private]
+Upload: .venv/Scripts/python scripts/youtube_upload.py upload <video.mp4> "<title>" <description text or a .txt file> [public|unlisted|private] [publish time, UTC, 2026-12-07T17:00:00Z]
 Thumbnail: .venv/Scripts/python scripts/youtube_upload.py thumbnail <video id> <image.png or .jpg>
 Edit:   .venv/Scripts/python scripts/youtube_upload.py update <video id> "<title>" <description text or a .txt file>
 Privacy: .venv/Scripts/python scripts/youtube_upload.py privacy <video id> public|unlisted|private
@@ -91,10 +91,14 @@ def set_thumbnail(video_id: str, image: Path) -> None:
     print(f"thumbnail set on https://www.youtube.com/watch?v={video_id}")
 
 
-def upload(video: Path, title: str, description: str, privacy: str) -> None:
+def upload(video: Path, title: str, description: str, privacy: str, publish_at: str = "") -> None:
+    """With `publish_at` (an ISO time in UTC, "2026-12-07T17:00:00Z") the video stays private and YouTube makes it
+    public at that time by itself."""
+
     description = read_description(description)
     youtube = build("youtube", "v3", credentials=read_credentials())
-    body = {"snippet": {"title": title, "description": description, "tags": TAGS}, "status": {"privacyStatus": privacy}}
+    status = {"privacyStatus": "private", "publishAt": publish_at} if publish_at else {"privacyStatus": privacy}
+    body = {"snippet": {"title": title, "description": description, "tags": TAGS}, "status": status}
     request = youtube.videos().insert(part="snippet,status", body=body, media_body=MediaFileUpload(str(video), resumable=True))
     response = None
     while response is None:
@@ -121,7 +125,7 @@ if __name__ == "__main__":
         upload_privacy = sys.argv[5] if len(sys.argv) > 5 else "private"
         if upload_privacy not in ("public", "unlisted", "private"):
             raise SystemExit(f"privacy is public, unlisted or private, not {upload_privacy!r}")
-        upload(Path(sys.argv[2]), sys.argv[3], sys.argv[4], upload_privacy)
+        upload(Path(sys.argv[2]), sys.argv[3], sys.argv[4], upload_privacy, sys.argv[6] if len(sys.argv) > 6 else "")
     else:
         raise SystemExit("usage: youtube_upload.py login | upload <video> <title> <description or .txt file> [privacy] | "
                          "thumbnail <video id> <image> | update <video id> <title> <description or .txt file>")

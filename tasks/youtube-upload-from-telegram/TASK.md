@@ -19,6 +19,8 @@ Reached when the first video he sends is uploaded and the link is sent.
 
 - Every video the owner sends on Telegram with a description is uploaded at once: title from the description's first
   line, the whole text as the description, always public (the owner: "Always public"); the link goes back on Telegram.
+- A video Ahmed sends in the group is accepted the same way, with no question to the owner (the owner: "Always
+  accept"). A video given as a link is downloaded into its own folder under `temp/youtube-from-telegram/`.
 
 ## Notes
 
@@ -50,3 +52,6 @@ Progress: 1/2, last moved 2026-12-07 09:53.
      https://www.youtube.com/watch?v=x2nY7n-2tNI, link sent (10150).
    - 11:00: "Can a tennis ball bounce higher than where it started?" (46 s, 12.2 MB, through Telegram) uploaded
      public, https://www.youtube.com/watch?v=6hJfBKzUDOs, link sent (10173).
+   - 11:19: "How does a steady tone draw lines in sand?" (46 s, 24.1 MB, from Ahmed's link) uploaded scheduled for
+     2026-12-07 17:00 UTC (18:00 Berlin), https://www.youtube.com/watch?v=zkWEdE0opXo, link sent (10183). The time
+     is not measured: the saved login has no access to the channel's viewer statistics.
