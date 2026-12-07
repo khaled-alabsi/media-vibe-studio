@@ -60,6 +60,13 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
      it's part of this machine ... at the end of this scene you show who created the game."
   1. The setup, one short scene (`process_path`, arcade look, at most 8 seconds): the stages the benchmark really has
      (for example "one prompt, then one follow-up"), each a card, said in one or two sentences.
+     Before you write it, read the prompts and each game's request, and pick out what makes the job hard or easy:
+     what the model was given, what it was not allowed (no game library, its own 3D code, nothing from the internet,
+     no picture files), and the few demanding numbers a viewer can see in the game (six missiles, a stall past sixteen
+     degrees). A rule every game shares goes in the setup in one sentence; what one game's request adds goes in one
+     sentence when that game first plays. Only what is interesting, never the request read out. **Why:** the owner:
+     "summarize the prompt about each game ... for some games the model was not allowed to use library ... which makes
+     much more challenging ... what is given, what's not ... only interesting stuff."
   2. One part per game, in the order the benchmark ran them, each of the same shape:
      - The first impression: the game on screen at once, its film playing, and how it feels to play it in one or two
        sentences (the good or the bad that strikes first), in the tone of the result.
