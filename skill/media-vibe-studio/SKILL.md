@@ -601,7 +601,7 @@ clips today).
    Every video is made for YouTube Shorts, TikTok or Reels (1080 x 1920) unless the run says `--format landscape`; its length is still a wish
    of about 90 s unless `--about-duration` or `--duration` gives another. Every scene is drawn on the whole 1080 x 1920
    screen, never a wide scene shrunk: the route strip (three stops or more) lies over its top, rows 12 to 146, and the
-   captions (44 px, 36 characters a line, burned in a tall video only when `video.shortsBurnCaptions` is true, which the default settings leave false; `--no-captions` leaves them out always) over its rows from 1640, so the title stands at rows 220 to 280 and every word and picture between rows 300
+   captions (40 px, 42 characters a line, each spoken line burned in while it is spoken, as a Short is watched with the sound off: `video.shortsBurnCaptions` is true in the default settings; `--no-captions` leaves them out always) over its rows from 1690, so the title stands at rows 220 to 280 and every word and picture between rows 300
    and 1650; every template lays itself out for it (`picture` puts the photo across the top and its points under it;
    `compare` stacks its panels). The scene request says the frame: a `motion` scene's pixel numbers for its frame and to use its whole height, and
    a `custom` scene's x range in units (not the catalogue's -6.5 to 6.5); things stand down the frame, at most two

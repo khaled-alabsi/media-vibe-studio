@@ -9,9 +9,9 @@
     "maxAttempts 6: with 4, a moving scene spent its tries on quick layout refusals (a name overlapped, a path over a label) and had none left after the reviewer's one refusal; three scenes of two videos ended blocked that way.",
     "video.defaultFormat shorts and presenter.defaultFace young-woman: the owner's standing choices, so every new video is tall with the talking presenter unless its run line says --format landscape or --presenter none. An image stays wide; a silent video, an animation and an image take no presenter.",
     "presenter.defaultStage draft: the owner's standing choice, so a new video with a presenter is first made with her still portrait (no presenter model, no GPU), and `run --output ... --resume --presenter-final` animates her once the owner has no more changes.",
-    "video.shortsBurnCaptions false: the owner's standing choice for tall videos, the presenter big at the start and small in the corner after, each scene filling the screen, and no captions written on the picture."
+    "video.shortsBurnCaptions true: a tall video is watched with the sound off, so each spoken line is written on the picture in the bottom band while it is spoken, over a dark backing, clear of the middle of the scene. `run --no-captions` leaves them out of one run; \"shortsBurnCaptions\": false in playbook.local.json leaves them out of every tall video of that machine. A wide video is unchanged (video.burnSubtitles)."
   ],
-  "video": {"defaultFormat": "shorts", "shortsBurnCaptions": false},
+  "video": {"defaultFormat": "shorts", "shortsBurnCaptions": true},
   "presenter": {"defaultFace": "young-woman", "defaultStage": "draft"},
   "narration": {
     "_comment": [

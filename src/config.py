@@ -206,8 +206,8 @@ class VideoSettings(_Overlayable):
     shorts_scene_height: int = 1920
     shorts_route_band_px: int = 0
     shorts_caption_top_px: int = 1690                        # a caption's top row over the scene, above the feeds' buttons
-    # a tall video's narration written on the picture; playbook.default.json sets the owner's standing choice, none
-    # (the owner: "no need for the captions"); `--no-captions` leaves them out of a run either way
+    # a tall video's narration written on the picture, line by line while it is spoken (a Short is watched with the
+    # sound off); on by default; `--no-captions` leaves them out of a run either way
     shorts_burn_captions: bool = True
 
 

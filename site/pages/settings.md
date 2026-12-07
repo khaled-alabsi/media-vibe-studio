@@ -25,7 +25,7 @@ with `__` between the parts, like `PB_PROVIDERS__IMAGE__URL`. This is how a cont
 | `lmstudioBaseUrl`, `llamacppBaseUrl` | Where each local host listens | `localhost`, ports 1234, 8080 |
 | `video.defaultFormat` | The shape of a new video, `shorts` for tall or `landscape` for wide | `shorts` |
 | `video.burnSubtitles` | Draw the subtitles into the picture as well as the soft track | `false` |
-| `video.shortsBurnCaptions` | Write the narration on the picture of a tall video | `false` |
+| `video.shortsBurnCaptions` | Write the narration on the picture of a tall video, line by line while it is spoken (`run --no-captions` leaves it out of one run) | `true` |
 | `presenter.defaultFace` | The face of a new narrated video | `young-woman` |
 | `presenter.defaultStage` | `draft` shows her as a still portrait, and `final` animates her | `draft` |
 | `presenter.flashheadDir`, `presenter.flashheadPython` | The presenter's code folder and its Python, on a computer with an NVIDIA card | Not set |

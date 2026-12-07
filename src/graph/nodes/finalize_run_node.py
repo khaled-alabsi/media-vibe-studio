@@ -306,6 +306,22 @@ def _draw_chalkboard_scenes_again(ctx: RunContext) -> None:
         scene_build_service.draw_chalkboard_scene_again(ctx, slug, lesson)
 
 
+def should_burn_captions(run_input: dict,
+                         kind: str,
+                         video_settings: app_config.VideoSettings,
+                         video_format_name: str) -> bool:
+    """Say whether each spoken line is written on the picture. A tall video (a Short, watched with the sound off) burns
+    its lines as `video.shortsBurnCaptions` says, never with `--no-captions`; a wide narrated video burns them as
+    `video.burnSubtitles` says; a wide silent video shows its captions unless `--no-captions` asks for none."""
+
+    if video_format_name == video_format.SHORTS:
+        return run_input["hasCaptions"] and video_settings.shorts_burn_captions
+    if kind == output_kind.VIDEO:
+        return video_settings.burn_subtitles
+
+    return run_input["hasCaptions"]
+
+
 def _assemble_video(ctx: RunContext,
                     timing: dict,
                     run_input: dict) -> dict:
@@ -335,15 +351,10 @@ def _assemble_video(ctx: RunContext,
                                                      work_dir=ctx.paths.output_root
                                                      / video_assembly_service.WORK_DIR_NAME,
                                                      log=ctx.log)
-    # a narrated video burns its subtitles as the settings say; a silent one shows its captions unless asked not to
-    is_burning_captions = run_input["hasCaptions"]
-    if kind == output_kind.VIDEO:
-        is_burning_captions = app_config.settings.video.burn_subtitles
     video_format_name = video_format_service.read_format(run_input)
-    # a tall video's words are on the picture as the settings say (the owner's standing choice is none), and never
-    # with `--no-captions`
-    if video_format_name == video_format.SHORTS:
-        is_burning_captions = run_input["hasCaptions"] and app_config.settings.video.shorts_burn_captions
+    is_burning_captions = should_burn_captions(run_input=run_input, kind=kind,
+                                               video_settings=app_config.settings.video,
+                                               video_format_name=video_format_name)
     presenter_clips, presenter_reason = {}, ""
     if kind == output_kind.VIDEO:
         presenter_clips, presenter_reason = _build_presenter_clips(ctx, clips, timing, run_input)
