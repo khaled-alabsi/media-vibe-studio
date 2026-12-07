@@ -99,6 +99,10 @@ Rules that save you a round:
 - An animation with no words is silent for 2 s. Give it `seconds` (0.5 to 15) in `set_animation` or `add_animation` to hold it that
   long, for example a game film that plays between two spoken lines. `seconds` counts only while the animation has no words, and
   `check_project` does not list an animation with no words that has its own `seconds`.
+- A line spoken by a ZONOS3-Mini voice can be spoken again in another voice take: give `take` (a whole number from 1 to 999) in
+  `set_animation` or `add_animation`, and `take: null` gives the usual take back. A line that rises in loudness at one take may not
+  at another. The Full video speaks the line in that take; other voices and the Fast preview ignore it. The answer shows `take`
+  only when the animation has one.
 - Run `check_scene` for each scene and `check_project` for the whole video before a preview.
 - A preview or a full video reads the saved project; the tools save it first. Poll the status tool, never in a tight loop:
   a preview takes a few minutes, a full video much longer.

@@ -62,13 +62,15 @@ def _speak_piece(text: str,
                  voice: str | None,
                  sample_rate: int,
                  speed_factor: float,
-                 personality: str = "") -> np.ndarray:
-    """Give me the samples of one piece of an animation spoken at `sample_rate`; none for an empty piece."""
+                 personality: str = "",
+                 seed: int | None = None) -> np.ndarray:
+    """Give me the samples of one piece of an animation spoken at `sample_rate`, in the line's voice take `seed`; none for an
+    empty piece."""
 
     if not text:
         return np.zeros(0, dtype=np.float32)
     samples, piece_rate = _read_wav(tts_service.speak_animation(text=text, language=language, mood=mood, voice=voice,
-                                                                speed_factor=speed_factor, personality=personality))
+                                                                speed_factor=speed_factor, personality=personality, seed=seed))
 
     return _to_rate(samples=samples, from_rate=piece_rate, to_rate=sample_rate)
 
@@ -78,15 +80,17 @@ def _write_mood_segments(segment_list: list[dict],
                          voice: str | None,
                          animation_path: Path,
                          speed_factor: float,
-                         personality: str) -> None:
+                         personality: str,
+                         seed: int | None = None) -> None:
     """Write the animation's WAV from its mood segments (`{"text", "mood"}` each, the words between two mood tags), each
-    spoken in its own mood and the next one after a short pause, at the first segment's rate."""
+    spoken in its own mood and the line's voice take `seed`, the next one after a short pause, at the first segment's rate."""
 
     piece_list, rate = [], None
     for segment in segment_list:
         samples, piece_rate = _read_wav(tts_service.speak_animation(text=segment["text"], language=language,
                                                                     mood=segment["mood"], voice=voice,
-                                                                    speed_factor=speed_factor, personality=personality))
+                                                                    speed_factor=speed_factor, personality=personality,
+                                                                    seed=seed))
         rate = rate or piece_rate
         if piece_list:
             piece_list.append(np.zeros(int(round(MOOD_SEGMENT_GAP_S * rate)), dtype=np.float32))
@@ -103,17 +107,19 @@ def _write_animation_audio(animation: dict,
     """Write the animation's WAV: its text spoken in one piece, or in the moods of its mood tags, one segment after the
     other, or, when it marks a `term`, the words before the term, a pause, the term with its effect and the words after it,
     joined end to end. `speed_factor` times the voice's pace speaks every piece again at another pace; `personality` is the
-    voice personality whose settings speak each mood."""
+    voice personality whose settings speak each mood. The animation's `take` is the voice take every piece in its own voice
+    is spoken in (the term, said through its effect, is not)."""
 
     mood = animation.get("mood") or "calm"
+    seed = animation.get("take")
     pieces = spoken_term_utils.split_at_term(text=animation["text"], term=str(animation.get("term") or ""))
     if pieces is None and animation.get("moodSegments"):
         _write_mood_segments(segment_list=animation["moodSegments"], language=language, voice=voice,
-                             animation_path=animation_path, speed_factor=speed_factor, personality=personality)
+                             animation_path=animation_path, speed_factor=speed_factor, personality=personality, seed=seed)
         return
     if pieces is None:
         cached = tts_service.speak_animation(text=animation["text"], language=language, mood=mood, voice=voice,
-                                             speed_factor=speed_factor, personality=personality)
+                                             speed_factor=speed_factor, personality=personality, seed=seed)
         shutil.copyfile(cached, animation_path)
         return
 
@@ -126,7 +132,7 @@ def _write_animation_audio(animation: dict,
                                                                personality=personality))
     rate = (soundfile.info(tts_service.speak_animation(text=pieces.lead_in or pieces.rest, language=language, mood=mood,
                                                   voice=voice, speed_factor=speed_factor,
-                                                  personality=personality)).samplerate
+                                                  personality=personality, seed=seed)).samplerate
             if pieces.lead_in or pieces.rest else term_rate)
     term_samples = _to_rate(samples=term_samples, from_rate=term_rate, to_rate=rate)
     lead_in_samples = np.zeros(0, dtype=np.float32)
@@ -134,10 +140,10 @@ def _write_animation_audio(animation: dict,
         lead_in_samples, lead_in_rate = _read_wav(tts_service.speak_lead_in(text=pieces.lead_in, language=language,
                                                                             mood=mood, voice=voice,
                                                                             speed_factor=speed_factor,
-                                                                            personality=personality))
+                                                                            personality=personality, seed=seed))
         lead_in_samples = _to_rate(samples=lead_in_samples, from_rate=lead_in_rate, to_rate=rate)
     rest_samples = _speak_piece(text=pieces.rest, language=language, mood=mood, voice=voice, sample_rate=rate,
-                                speed_factor=speed_factor, personality=personality)
+                                speed_factor=speed_factor, personality=personality, seed=seed)
 
     # 2. the pieces end to end, the pause only after words, so the animation lasts exactly their joined length
     pause_length = int(round(TERM_PAUSE_S * rate)) if pieces.lead_in else 0

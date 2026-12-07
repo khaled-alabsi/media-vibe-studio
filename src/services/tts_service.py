@@ -614,10 +614,12 @@ def _build_speech_request(engine: str,
                           language: str,
                           mood: str,
                           text: str,
-                          personality: str = "") -> SpeechRequest:
+                          personality: str = "",
+                          seed: int | None = None) -> SpeechRequest:
     """Give me the animation as a server is asked for it: the mood only for an engine that acts it, and Chatterbox's delivery
     from the settings of that mood (the voice personality's own when `personality` names one), so a server far from this
-    machine's settings speaks it the same way; Qwen3-TTS and ZONOS3-Mini are sent the personality's name. A Nano voice
+    machine's settings speaks it the same way; Qwen3-TTS and ZONOS3-Mini are sent the personality's name. ZONOS3-Mini is also
+    sent the line's own `seed` (its voice take) when there is one; every other engine is sent none. A Nano voice
     (`owner-nano`) is spoken by the Nano engine, and a Pocket TTS voice (`pocket-jean`) by English Pocket TTS, whatever engine
     the language has. A voice that names its engine (`zonos3:...`) is spoken by that engine, sent without the name."""
 
@@ -646,7 +648,8 @@ def _build_speech_request(engine: str,
 
     return SpeechRequest(engine=engine, voice=voice, text=text, speed=speed, language=language,
                          mood=mood if engine in MOOD_ENGINES else "",
-                         personality=personality if engine in PERSONALITY_ENGINES else "", steer=steer)
+                         personality=personality if engine in PERSONALITY_ENGINES else "", steer=steer,
+                         seed=seed if engine == zonos3_speech_service.ZONOS3_ENGINE else None)
 
 
 def _speak_animation_through_server(endpoint: ModelEndpointSpec,
@@ -723,9 +726,11 @@ def speak_animation(text: str,
                mood: str = "calm",
                voice: str | None = None,
                speed_factor: float = 1.0,
-               personality: str = "") -> Path:
+               personality: str = "",
+               seed: int | None = None) -> Path:
     """Give me the WAV of one animation spoken in `language` and `mood`, in `voice` (the narrator's when None), trimmed of
-    edge silence; made once per distinct input. The model server of `providers.speech.url` speaks it; NarrationUnavailable
+    edge silence; made once per distinct input. `seed` is the line's own voice take: a ZONOS3-Mini voice speaks the line with
+    it, another take is another sound, and any other engine ignores it. The model server of `providers.speech.url` speaks it; NarrationUnavailable
     naming that setting when none is set. `speed_factor` times the language's pace makes a line that was misspoken sound
     again, since a voice that answers the same request with the same sound would give the same mistake. With a voice
     personality, each mood is spoken with its settings and its speed times the voice's pace."""
@@ -744,7 +749,7 @@ def speak_animation(text: str,
     # the caller keeps `text` as written for the subtitles, and the animation is cached under what the voice was given
     spoken_text = pronunciation_service.build_voice_text(text=text, language=language)
     return _speak_through_speech_server(engine=engine, voice=voice, speed=speed, language=language, mood=mood,
-                                        text=spoken_text, personality=personality)
+                                        text=spoken_text, personality=personality, seed=seed)
 
 
 def speak_controlled_line(text: str,
@@ -778,14 +783,15 @@ def _speak_through_speech_server(engine: str,
                                  language: str,
                                  mood: str,
                                  text: str,
-                                 personality: str = "") -> Path:
+                                 personality: str = "",
+                                 seed: int | None = None) -> Path:
     speech_endpoint_list = model_endpoint_client.find_endpoints(kind="speech")
     if not speech_endpoint_list:
         raise NarrationUnavailable(model_endpoint_client.describe_missing_url(kind="speech"))
     sentence_list = split_sentences(text)
     path_list = [_speak_animation_through_server(endpoint=speech_endpoint_list[0], request=_build_speech_request(
         engine=engine, voice=voice, speed=speed, language=language, mood=mood, text=sentence,
-        personality=personality)) for sentence in sentence_list]
+        personality=personality, seed=seed)) for sentence in sentence_list]
 
     return path_list[0] if len(path_list) == 1 else _join_sentences(path_list=path_list)
 
@@ -865,12 +871,13 @@ def speak_lead_in(text: str,
                   mood: str = "calm",
                   voice: str | None = None,
                   speed_factor: float = 1.0,
-                  personality: str = "") -> Path:
+                  personality: str = "",
+                  seed: int | None = None) -> Path:
     """Give me the WAV of the words leading to a new term, their last second or so slowed down with the pitch kept;
-    made once per distinct input."""
+    made once per distinct input. `seed` is the line's voice take, as `speak_animation` takes it."""
 
     spoken = speak_animation(text=text, language=language, mood=mood, voice=voice, speed_factor=speed_factor,
-                             personality=personality)
+                             personality=personality, seed=seed)
     info = soundfile.info(spoken)
     cut = max(0.0, info.duration - min(LEAD_IN_SLOW_S, info.duration * LEAD_IN_SLOW_SHARE))
     graph = (f"[0]atrim=0:{cut:.3f},asetpts=N/SR/TB[a];[0]atrim={cut:.3f},asetpts=N/SR/TB,atempo={LEAD_IN_TEMPO}[b];"

@@ -37,6 +37,8 @@ SLUG_WORDS_CHARS = 36                                         # a scene's id kee
 WORDS_PER_SECOND = 3.1                                        # the pace the studio's animation timing uses before a voice exists
 MIN_SILENT_SECONDS = 0.5                                      # the shortest own length of an animation with no words (copy: studio/server/animation_timing_service.py)
 MAX_SILENT_SECONDS = 15.0                                     # the longest
+MIN_TAKE = 1                                                  # an animation's voice take is a whole number from this ... (copy: studio/web/src/project_model.js)
+MAX_TAKE = 999                                                # ... to this
 MOODS = get_args(AnimationMood)
 DEFAULT_MOOD = "calm"
 SPOKEN_ACTION_WORDS = 15                                      # a shot's action line, as the director's is
@@ -82,6 +84,16 @@ def find_silent_seconds(animation: dict) -> float | None:
         return None
 
     return min(MAX_SILENT_SECONDS, max(MIN_SILENT_SECONDS, float(seconds)))
+
+
+def find_take(animation: dict) -> int | None:
+    """Give me an animation's own voice take, a whole number from 1 to 999; None when it has none or holds anything else."""
+
+    take = animation.get("take")
+    if isinstance(take, bool) or not isinstance(take, int) or not MIN_TAKE <= take <= MAX_TAKE:
+        return None
+
+    return take
 
 
 def _check_scenes(project: dict) -> None:
@@ -199,6 +211,9 @@ def _build_script_animation(animation: dict,
                         "term": "", "repeat": 1, "hold": 0.0}
     if animation.get("moodByHand"):
         script_animation["moodByHand"] = True               # the person chose this mood: no personality changes it
+    take = find_take(animation=animation)
+    if take is not None:
+        script_animation["take"] = take                     # a ZONOS3-Mini voice speaks the line in this take (its seed)
     written = str(animation["words"])
     if not words:                                           # an animation with no words is silent for its own seconds
         script_animation["silentSeconds"] = find_silent_seconds(animation=animation)

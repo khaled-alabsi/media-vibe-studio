@@ -686,6 +686,20 @@ same change that builds it, and each one names the test that covers it. The page
 - **Not done:** no event ends in the timeline, so the live view's glide of the laser cannot be shown ending at an animation
   (the timeline carries only an event's start).
 
+## A voice take for one animation
+
+- **What it does:** an animation has an optional "Voice take" box under its words in the Voice settings (a whole number from 1
+  to 999, empty by default). A voice of the ZONOS3-Mini family speaks the line again in another way for another take, which
+  helps a line that rises in loudness at the usual one. The Full video speaks the animation in its take; every other voice and
+  the Fast preview ignore it. A new take is a new sound, so only that line is spoken again. An (i) button by the label says
+  what the box does. An agent sets it with `take` in `set_animation` and `add_animation`, and `take: null` gives the usual
+  take back.
+- **Involved components:** `web/src/SceneDetails.jsx` (the box), `web/src/project_model.js` (`changeAnimationTake`),
+  `web/src/webmcp_tools.js`, `src/services/studio_project_service.py` (writes `take` into the script),
+  `src/services/narration_service.py` and `src/services/tts_service.py` (the take is the request's `seed`).
+- **Tests:** `tests/animation_take.test.mjs`, `tests/animation_take.e2e.test.mjs`, `tests/webmcp_tools.test.mjs` ("... its own
+  voice take ... defect"), and `tests/cases/test_animation_take.py` in the program's own suite.
+
 ## Live view
 
 - **What it does:** the middle is a stage: the scene as the video will be, the tool's real page at the video's size

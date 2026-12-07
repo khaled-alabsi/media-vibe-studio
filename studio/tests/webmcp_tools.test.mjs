@@ -676,3 +676,28 @@ test("set_animation and add_animation give a silent animation its own length, an
   const unsetList = (await call("check_project")).filter((line) => line.scene === 2 && /no words/.test(line.problem));
   assert.equal(unsetList.length, 1, "a silent animation with no seconds of its own is still listed");
 });
+
+test("set_animation and add_animation give an animation its own voice take, and the answer shows it defect", async () => {
+  // Defect: every ZONOS3-Mini line was spoken in the program's one take, so a line that climbs in loudness could not be spoken again
+  // from the page. Fix: both tools take `take` (a whole number from 1 to 999), the animation keeps it, sayAnimation shows it, and
+  // null gives the usual take back.
+  const {page, call} = buildPage();
+  const set = await call("set_animation", {scene: 2, animation: 1, words: "Here comes Sock Panic!", take: 13});
+  assert.equal(set.take, 13);
+  assert.equal(page.project.scenes[1].animations[0].take, 13);
+  const kept = await call("set_animation", {scene: 2, animation: 1, mood: "happy"});
+  assert.equal(kept.take, 13, "a call that leaves the take out keeps it");
+  const added = await call("add_animation", {scene: 2, words: "Another line.", take: 999});
+  assert.deepEqual([added.animation, added.take], [3, 999]);
+  assert.equal(page.project.scenes[1].animations[2].take, 999);
+  const plain = await call("add_animation", {scene: 2, words: "A line with the usual take."});
+  assert.ok(!("take" in plain), "an animation with no take of its own shows none");
+  assert.ok(!("take" in page.project.scenes[1].animations[3]), "and keeps none");
+  const given = await call("set_animation", {scene: 2, animation: 1, take: null});
+  assert.ok(!("take" in given), "null gives the usual take back");
+  assert.ok(!("take" in page.project.scenes[1].animations[0]), "and the animation holds none");
+  for (const bad of [0, 1000, 5.5, "13", true, -2]) {
+    assert.match((await call("set_animation", {scene: 2, animation: 2, take: bad})).problem, /take.*whole number from 1 to 999/, `a take of ${JSON.stringify(bad)} is refused`);
+    assert.match((await call("add_animation", {scene: 2, take: bad})).problem, /take.*whole number from 1 to 999/);
+  }
+});

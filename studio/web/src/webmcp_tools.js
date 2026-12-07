@@ -30,6 +30,8 @@ const AVATAR_SIZE_LIST = ["small", "large"];
 const GUIDE_WORDS = `Read ${GUIDE_TOOL_NAME} first if you have not.`;
 const SILENT_SECONDS_PROPERTY = {type: "number", minimum: model.MIN_SILENT_SECONDS, maximum: model.MAX_SILENT_SECONDS,
                                  description: `The length in seconds (${model.MIN_SILENT_SECONDS} to ${model.MAX_SILENT_SECONDS}) of an animation with no words: a silent stretch, such as a game film playing between two spoken lines. Used only while the animation has no words; with words the voice decides the length. Left out: ${model.EMPTY_ANIMATION_SECONDS} s.`};
+const TAKE_PROPERTY = {type: ["integer", "null"], minimum: model.MIN_TAKE, maximum: model.MAX_TAKE,
+                       description: `The voice take of the line, a whole number from ${model.MIN_TAKE} to ${model.MAX_TAKE}: another number makes a voice of the ZONOS3-Mini family speak the same words again in another way (a line that rises in loudness at one take may not at another). Left out: the usual take stays as it is. null gives the usual take back. Other voices ignore it.`};
 
 // Give me a tool's answer as the WebMCP result: the value as indented JSON text.
 function sayResult(value) {
@@ -99,11 +101,29 @@ function readSilentSeconds(seconds) {
   return seconds;
 }
 
+// Give me the voice take an agent gave an animation, a whole number from 1 to 999; the call is refused by name for any other value.
+function readTake(take) {
+  if (!model.isTake(take)) {
+    throw new Error(`The take is a whole number from ${model.MIN_TAKE} to ${model.MAX_TAKE}, or null to give the usual take back; you gave ${JSON.stringify(take)}.`);
+  }
+  return take;
+}
+
+// Give me the animation with the take an agent sent: left alone when none was sent, taken away for null, else set.
+function writeTake(animation, take) {
+  if (take === undefined) {
+    return animation;
+  }
+  return model.changeAnimationTake(animation, take === null ? "" : readTake(take));
+}
+
 // Give me what one animation holds, in the words the page shows: its number, its words, its mood and its actions; `moodByHand` only
-// when its mood was set by hand, so no personality changes it; `seconds` only when it was given a length of its own.
+// when its mood was set by hand, so no personality changes it; `seconds` only when it was given a length of its own; `take` only when
+// it was given a voice take of its own.
 function sayAnimation(animation, index) {
   return {animation: index + 1, words: animation.words, mood: animation.mood, ...(animation[BY_HAND_KEY] ? {moodByHand: true} : {}),
           ...(model.hasOwnSeconds(animation) ? {seconds: animation.seconds} : {}),
+          ...(model.hasOwnTake(animation) ? {take: animation.take} : {}),
           ...(animation.announcerKind ? {announcerKind: animation.announcerKind} : {}),
           ...(animation.announcerName ? {announcerName: animation.announcerName} : {}),
           ...(animation.announcerSpelling ? {announcerSpelling: animation.announcerSpelling} : {}),
@@ -594,12 +614,12 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
 
   const animationTools = [
     defineTool("set_animation",
-      "Set what one animation holds: the sentence the voice says (leave it empty for a silent animation and give `seconds` for how long it lasts), its mood, and the actions that play while it speaks (the picture changes when the next animation starts). Leave out what stays. `actions` replaces the animation's actions with the list you give; the action names and targets come from get_tool. " + GUIDE_WORDS,
+      "Set what one animation holds: the sentence the voice says (leave it empty for a silent animation and give `seconds` for how long it lasts), its mood, its voice take (`take`, to speak the line again in another way), and the actions that play while it speaks (the picture changes when the next animation starts). Leave out what stays. `actions` replaces the animation's actions with the list you give; the action names and targets come from get_tool. " + GUIDE_WORDS,
       {scene: sceneNumber, animation: animationNumber, words: {type: "string"},
        mood: {type: "string", description: "A mood from get_options. It is set by hand: the project's personality never changes it. An empty text gives the animation's mood back to the personality."},
-       seconds: SILENT_SECONDS_PROPERTY,
+       seconds: SILENT_SECONDS_PROPERTY, take: TAKE_PROPERTY,
        actions: {type: "array", items: {type: "object", properties: {action: {type: "string"}, targets: {type: "array"}}, required: ["action"]}}},
-      ["scene", "animation"], ({scene, animation, words, mood, seconds, actions}) => {
+      ["scene", "animation"], ({scene, animation, words, mood, seconds, take, actions}) => {
         const {app, editor} = readEditor(host);
         const index = readSceneIndex(editor.project, scene);
         const chosen = editor.project.scenes[index];
@@ -609,16 +629,16 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         }
         const old = chosen.animations[animationIndex];
         const events = actions === undefined ? old.events : buildEvents(findEntry(app.catalogue, chosen.template), chosen, actions);
-        const written = {...old, ...(words !== undefined ? {words: String(words)} : {}),
-                         ...(seconds !== undefined ? {seconds: readSilentSeconds(seconds)} : {}), events};
+        const written = writeTake({...old, ...(words !== undefined ? {words: String(words)} : {}),
+                                   ...(seconds !== undefined ? {seconds: readSilentSeconds(seconds)} : {}), events}, take);
         const next = mood === undefined ? written : changeAnimationMood(written, mood === "" ? BY_PERSONALITY_MOOD : mood);
         changeScene(editor, index, model.replaceAnimation(chosen, animationIndex, next), "Animation changed");
         return sayAnimation(readEditor(host).editor.project.scenes[index].animations[animationIndex], animationIndex);
       }),
-    defineTool("add_animation", "Add an animation at the end of a scene, with its words, mood, length in seconds (when it has no words) and actions when given.",
-      {scene: sceneNumber, words: {type: "string"}, mood: {type: "string"}, seconds: SILENT_SECONDS_PROPERTY,
+    defineTool("add_animation", "Add an animation at the end of a scene, with its words, mood, length in seconds (when it has no words), voice take and actions when given.",
+      {scene: sceneNumber, words: {type: "string"}, mood: {type: "string"}, seconds: SILENT_SECONDS_PROPERTY, take: TAKE_PROPERTY,
        actions: {type: "array", items: {type: "object", properties: {action: {type: "string"}, targets: {type: "array"}}, required: ["action"]}}},
-      ["scene"], ({scene, words, mood, seconds, actions}) => {
+      ["scene"], ({scene, words, mood, seconds, take, actions}) => {
         const {app, editor} = readEditor(host);
         const index = readSceneIndex(editor.project, scene);
         if (mood !== undefined && !app.catalogue.moods.includes(mood)) {
@@ -628,9 +648,9 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         const events = actions === undefined ? undefined : buildEvents(findEntry(app.catalogue, chosen.template), chosen, actions);
         const grown = model.addAnimation(chosen);
         const last = grown.animations.length - 1;
-        const written = {...grown.animations[last], ...(words !== undefined ? {words: String(words)} : {}),
-                         ...(seconds !== undefined ? {seconds: readSilentSeconds(seconds)} : {}),
-                         ...(events !== undefined ? {events} : {})};
+        const written = writeTake({...grown.animations[last], ...(words !== undefined ? {words: String(words)} : {}),
+                                   ...(seconds !== undefined ? {seconds: readSilentSeconds(seconds)} : {}),
+                                   ...(events !== undefined ? {events} : {})}, take);
         const filled = model.replaceAnimation(grown, last, mood === undefined ? written : changeAnimationMood(written, mood));
         changeScene(editor, index, filled, "Animation added");
         return sayAnimation(filled.animations[last], last);

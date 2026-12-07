@@ -8,6 +8,8 @@ export const ANIMATION_GAP_SECONDS = 0.63;    // copy of the same file: the paus
 export const EMPTY_ANIMATION_SECONDS = 2.0;   // copy of the same file: an animation with no words yet
 export const MIN_SILENT_SECONDS = 0.5;        // copy of the same file: the shortest own length a silent animation can be given
 export const MAX_SILENT_SECONDS = 15.0;       // copy of the same file: the longest
+export const MIN_TAKE = 1;                    // copy of src/services/studio_project_service.py: an animation's voice take is a whole number from this ...
+export const MAX_TAKE = 999;                  // ... to this
 export const MAX_TITLE_CHARS = 48;       // d2v's MAX_HEADER_CHARS: a scene's title fits the top-left corner
 export const MAX_TITLE_LINE_CHARS = 60;  // d2v's MAX_HEADER_LINE_CHARS: the smaller line under the title
 
@@ -19,6 +21,27 @@ export function countWords(text) {
 // Give me whether an animation was given a length of its own in seconds.
 export function hasOwnSeconds(animation) {
   return typeof animation.seconds === "number" && Number.isFinite(animation.seconds);
+}
+
+// Give me whether `take` is a voice take: a whole number from 1 to 999.
+export function isTake(take) {
+  return Number.isInteger(take) && take >= MIN_TAKE && take <= MAX_TAKE;
+}
+
+// Give me whether an animation was given a voice take of its own.
+export function hasOwnTake(animation) {
+  return isTake(animation.take);
+}
+
+// Give me the animation with the voice take the take box now holds: a whole number from 1 to 999 (a number, or the text of one), or an
+// empty box, which gives the usual take back. Text that is no take yet (half typed, or too large) changes nothing.
+export function changeAnimationTake(animation, value) {
+  if (value === "" || value === null || value === undefined) {
+    const {take: ignored, ...rest} = animation;
+    return rest;
+  }
+  const take = typeof value === "string" && /^\d+$/.test(value.trim()) ? Number(value) : value;
+  return isTake(take) ? {...animation, take} : animation;
 }
 
 // Give me how long an animation with no words holds: its own `seconds` kept between 0.5 and 15, or 2 s when it has none.

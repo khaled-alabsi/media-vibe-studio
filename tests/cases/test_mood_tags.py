@@ -124,7 +124,7 @@ def test_the_narration_says_each_part_in_its_mood_one_after_the_other():
     original = narration_service.tts_service.speak_animation
     folder = Path(tempfile.mkdtemp())
 
-    def fake_speak(text, language, mood="calm", voice=None, speed_factor=1.0, personality=""):
+    def fake_speak(text, language, mood="calm", voice=None, speed_factor=1.0, personality="", seed=None):
         asked.append((text, mood, personality))
         target = folder / f"said-{len(asked)}.wav"
         tts_service.soundfile.write(target, tts_service.np.zeros(2400, dtype=tts_service.np.float32), 24000)

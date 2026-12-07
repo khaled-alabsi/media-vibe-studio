@@ -2,7 +2,7 @@
 // content and the actions on each animation), the words (what the voice says in each animation, and its mood), the avatar, or
 // the scene itself (its look and the problems d2v's checks found).
 import {Fragment, createContext, useContext, useLayoutEffect, useRef, useState} from "react";
-import {Button, NativeSelect, Tabs, Text, Textarea, TextInput} from "@mantine/core";
+import {Button, NativeSelect, NumberInput, Tabs, Text, Textarea, TextInput} from "@mantine/core";
 import {ContentContext, ContentForm, SchemaField} from "./SchemaForm.jsx";
 import {makeFieldLabel} from "./form_problem.js";
 import {ChalkboardForm} from "./ChalkboardForm.jsx";
@@ -26,8 +26,8 @@ import {isSectionOpen, writeSectionState} from "./section_memory.js";
 import {sayTargetChange} from "./undo_words.js";
 import {FaceMaker, PictureMaker, VoiceMaker, WordsMaker, findFaceUrl, listMadeFaceOptions, sayFace} from "./MakerParts.jsx";
 import {
-  MAX_TITLE_CHARS, MAX_TITLE_LINE_CHARS, addAnimation, buildNewAction, changeEventAction, changeSceneContent, changeSlotTarget, collectTargetChoices,
-  completeEvent, describeTargetRule, estimateAnimationSeconds, findTargetNumberRule, formatTargetText, listActionTargetIds,
+  MAX_TAKE, MAX_TITLE_CHARS, MAX_TITLE_LINE_CHARS, MIN_TAKE, addAnimation, buildNewAction, changeEventAction, changeSceneContent, changeSlotTarget, collectTargetChoices,
+  changeAnimationTake, completeEvent, describeTargetRule, estimateAnimationSeconds, findTargetNumberRule, formatTargetText, hasOwnTake, listActionTargetIds,
   listBrokenPathSteps, listEventFields, listIdWordByList, listOfferedActions, moveEvent, listSlotPositionLists, listTargetCells, listTargetGroups, listTargetSlots,
   parseTargetText, readCellTarget, readSlotKind, removeBackticks, removeAnimation, replaceAnimation, sayFileName, sayToolName, splitShortText,
 } from "./project_model.js";
@@ -43,7 +43,8 @@ const PERSONALITY_HELP = "A personality gives every line the mood it is said in,
 const ANNOUNCER_HELP = "An announcer style speaks this scene as an opening: each animation is one line of the announcer, in the style's own "
   + "voice, with its sounds and music under it. Choose a kind for each line, and write a name to shout in the words, such as a model's "
   + "name. The finished sound is made when you make the Full video; the Fast preview speaks the draft voice.";
-export const COMPONENT_TABS = [["tool", "Tool"], ["words", "Voice"], ["picture", "Picture"], ["avatar", "Avatar"],
+const TAKE_HELP = "Another number speaks the line again in another way; leave empty for the usual one.";
+export const COMPONENT_TABS =[["tool", "Tool"], ["words", "Voice"], ["picture", "Picture"], ["avatar", "Avatar"],
                                ["scene", "Scene"]];
 
 const toOptions = (pairList) => pairList.map(([value, label]) => ({value, label}));
@@ -540,6 +541,15 @@ function AnimationWords({project, scene, animation, animationIndex, animationCou
       <Textarea ref={wordsRef} autosize minRows={2} maxRows={6} placeholder="What the voice says in this animation, one sentence" value={animation.words}
                 aria-label={`What the voice says in animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-words`}
                 onChange={(event) => onChange({...animation, words: event.currentTarget.value})} />
+      {!isAnnouncer && (
+        <div className="take-row">
+          <NumberInput label={<span>Voice take <InfoButton name="Voice take">{TAKE_HELP}</InfoButton></span>} placeholder="The usual one"
+                       aria-label={`Voice take of animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-take`}
+                       min={MIN_TAKE} max={MAX_TAKE} clampBehavior="strict" allowDecimal={false} allowNegative={false} hideControls
+                       value={hasOwnTake(animation) ? animation.take : ""}
+                       onChange={(value) => onChange(changeAnimationTake(animation, value))} />
+        </div>
+      )}
       {isAnnouncer && (
         <div className="announcer-line-row">
           <TextInput label="Name to shout" placeholder="A name written in the words" value={line.name} aria-label={`Name to shout in animation ${animationIndex + 1}`}

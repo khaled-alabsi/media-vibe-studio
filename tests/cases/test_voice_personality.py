@@ -122,7 +122,7 @@ def test_a_personalitys_speed_times_the_languages_pace():
     asked: list[float] = []
     original = tts_service._speak_through_speech_server
 
-    def fake_server(engine, voice, speed, language, mood, text, personality=""):
+    def fake_server(engine, voice, speed, language, mood, text, personality="", seed=None):
         asked.append(round(speed, 3))
         return Path("ignored.wav")
 
@@ -157,7 +157,7 @@ def test_the_narration_hands_the_personality_to_every_animation_it_speaks():
     original = narration_service.tts_service.speak_animation
     folder = Path(tempfile.mkdtemp())
 
-    def fake_speak(text, language, mood="calm", voice=None, speed_factor=1.0, personality=""):
+    def fake_speak(text, language, mood="calm", voice=None, speed_factor=1.0, personality="", seed=None):
         asked.append(personality)
         target = folder / f"said-{len(asked)}.wav"
         tts_service.soundfile.write(target, tts_service.np.zeros(2400, dtype=tts_service.np.float32), 24000)
