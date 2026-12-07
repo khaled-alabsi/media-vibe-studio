@@ -48,3 +48,5 @@ Progress: 1/2, last moved 2026-12-07 09:53.
      https://www.youtube.com/watch?v=5c8PHlXh6gE, link sent (10143); public on his word.
    - 10:43: "Why does a falling chain leap above the rim of its jar?" (46 s, 22.9 MB, AirDropped) uploaded public,
      https://www.youtube.com/watch?v=x2nY7n-2tNI, link sent (10150).
+   - 11:00: "Can a tennis ball bounce higher than where it started?" (46 s, 12.2 MB, through Telegram) uploaded
+     public, https://www.youtube.com/watch?v=6hJfBKzUDOs, link sent (10173).
