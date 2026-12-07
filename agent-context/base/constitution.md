@@ -111,6 +111,13 @@ How a recording of a game or an app is shown, and how the camera moves.
     fades out for the scene and comes back after it, and the voice stays on top. Say little over the play, a short line
     now and then, so the viewer sees the game being played and enjoyed.
 
+26. **A recording shows every kind of thing the player can do and every kind of thing that can happen.** Before you pick
+    the clips, list the game's or app's actions and outcomes from its controls, its rules and the recording itself (in a
+    fighter game: firing, a hit on an enemy, an enemy going down, being hit, being shot down, a win and a loss), then
+    find each one's second in the recordings and show it while the words name it. An action no recording holds is left
+    out of the words. **Why:** the owner, on a fighter game shown only flying: "I didn't see where you shoot other plane
+    or you got shot ... try to show all possibility and actions."
+
 ## Shorts
 
 8. **A Short** lasts at most 180 s, says its result in its first 3 s, and keeps every word at least 34 px tall inside

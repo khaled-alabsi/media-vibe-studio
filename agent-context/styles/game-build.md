@@ -66,6 +66,12 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
      - The game card: its name and the idea in one sentence, on its own card (no film inside it).
      - The play in detail: the film full screen (the desktop film in a wide video, the phone film in a Short), pointing
        at the good part and the bad part while the words say it.
+          - Whether the game can be won and whether it can be lost, checked in its film: a game where nothing ever
+       threatens the player (the danger comes too slowly, a miss costs nothing) is said to be one you never lose, and a
+       game nobody can finish is said to be one you never win. **Why:** the owner, on a sock game whose film never
+       came close to a loss: "it seems like you will never lose. It's super slow. So you should have detected that
+       yourself."
+     - Your opinion as a player before the next game: one or two lines, in the scriptwriter's player voice.
      - What was easy and what was hard for the model, from the decisions and the logs.
      - The fix round: each fault the review sent, the film second that shows it, and whether the fix round fixed it.
      - The numbers: the time of each stage and the tests passed.
@@ -77,6 +83,13 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
 ## Scriptwriter
 
 - First person, the reviewer speaking: "I gave Claude Haiku three games to build."
+- The reviewer is a gamer in their twenties who plays a lot. Each game's part ends with their own verdict before the
+  next game starts, said the way a player says it to a friend: "Hmm, I like it. I'd play this on the bus.", "Honestly,
+  I would not play it again.", "I'd give this to a ten-year-old, but a teenager would be bored in a minute." The
+  verdict follows from what the film showed (too slow, never lost, fun to chase a combo) and is never a joke. **Why:**
+  the owner: "you should say your opinion to the game before you go to the next one ... I like it ... or I don't like
+  it or I might not play it or I will recommend it to some kids but not teenager ... some feedback from you as a gaming
+  expert ... around 20, 25 years old."
 - Short spoken sentences, one fact and at most one number each, a pause after every sentence. No colons, no lists in a
   sentence.
 - A greeting and an introduction first, a goodbye last. The greeting is one short sentence that ends with an exclamation
