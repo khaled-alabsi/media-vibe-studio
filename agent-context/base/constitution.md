@@ -18,8 +18,21 @@ What the narration says and what facts appear.
    "against", then its scope. A scene whose picture already says what it shows has no title. A title that stays is heavy
    type with a bar in the accent colour on its left, on one line that fits between the frame's edges, as big as the picture allows. A title is dynamic design, never static text: size, place and weight are chosen per scene so it fits that scene visually. One thing has one name in every title, label and spoken word.
 
-5. **Talk like a person.** Short sentences, at most one number each, a pause after each; no colons or packed lists. A
-   greeting and introduction open the video, a goodbye closes it. A trade word is explained the first time it is said.
+5. **Talk like a person.** Whole sentences that run on the way one person explains something to another, at most one
+   number each, a pause after each. The consequence is the main clause; a colon or ", so" never joins two clauses; no
+   fragments such as "Five cities, all in 3D."; no packed lists (the "Flow" part of `site/writing-docs.md` holds the
+   same rules with examples). A greeting and introduction open the video, a goodbye closes it. A trade word is
+   explained the first time it is said.
+
+23. **Each part says what the thing does, what works and what breaks, as the viewer sees it.** A game is what you do in
+    it, what plays well and what goes wrong on screen; a product is what it does for the viewer. **Why:** a benchmark
+    video spoke about prompts, tests and checklists instead of the games, and the owner called it bad content.
+
+24. **Never read numbers out like a table.** Keep only a number the viewer can feel, like a time or a count they see;
+    leave out stage-by-stage numbers, pixel sizes, percentages of a window and test counts. **Why:** four screens read
+    every stage time and test count aloud, one after another.
+
+25. **Say a fact only while the screen shows it.** A fact with no picture in the video is left out, however true.
 
 6. **Every number is the source's, with its unit.** Never rounded or from memory; a share or sum is computed from it; a
    value measured several times is a range. A comparison names its conditions, and a result is said only over its picture.
