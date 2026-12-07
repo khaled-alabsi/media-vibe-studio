@@ -227,7 +227,7 @@
        "maximum": 2000
       },
       "title": {
-       "title": "Name of the pieces that fall",
+       "title": "Name of the falling pieces",
        "type": "string",
        "maxLength": 24,
        "hint": "Written with its size in the key of the block they land in, in red; left out: Spilled. Say it in the voice"
@@ -252,7 +252,7 @@
     }
    },
    "screens": {
-    "title": "What the laptop's screen can show",
+    "title": "The laptop's screens",
     "type": "array",
     "maxItems": 6,
     "shown_text": "id",
@@ -483,7 +483,7 @@
     }
    },
    "dials": {
-    "title": "The dial on the laptop's side",
+    "title": "The side dial",
     "type": "array",
     "maxItems": 1,
     "shown_text": "title",
