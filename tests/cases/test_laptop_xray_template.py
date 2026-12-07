@@ -63,7 +63,13 @@ return {words: wordList, gauges: gaugeList,
         chips: [...document.querySelectorAll(".lx-chip")].map((element) => ({text: element.textContent.trim(), on: element.classList.contains("on"), shown: shown(element), fits: element.scrollWidth <= element.clientWidth + 1})),
         layerOpacity: layerOpacity, dimOpacity: dimOpacity, clipList: clipList,
         hayLineCount: document.querySelectorAll(".lx-hay-line").length,
-        needle: needle ? {text: needle.textContent.trim(), isFound: needle.classList.contains("found"), colour: colourOf(needle), isHidden: getComputedStyle(needle).visibility === "hidden"} : null,
+        needle: needle ? {text: needle.textContent.trim(), isFound: needle.classList.contains("found"), colour: colourOf(needle), isHidden: getComputedStyle(needle).visibility === "hidden",
+                          weight: parseInt(getComputedStyle(needle).fontWeight), size: parseFloat(getComputedStyle(needle).fontSize)} : null,
+        bandOpacity: document.querySelector(".lx-band") ? parseFloat(document.querySelector(".lx-band").style.opacity) : null,
+        pictureBoxes: [...document.querySelectorAll(".lx-app, .lx-phone, .lx-hay-panel")].filter((element) => shown(element) > 0.5).map((element) => rect(element)),
+        bracket: document.querySelector(".lx-bracket") ? {text: document.querySelector(".lx-bracket").textContent.trim(), shown: shown(document.querySelector(".lx-bracket")),
+                                                          isHidden: getComputedStyle(document.querySelector(".lx-bracket")).visibility === "hidden"} : null,
+        background: getComputedStyle(document.body).backgroundColor, rootBackground: getComputedStyle(document.documentElement).backgroundColor,
         pills: [...document.querySelectorAll(".lx-pill")].map((element) => ({text: element.textContent.trim(), shown: shown(element)})),
         boxes: [...document.querySelectorAll(".lx-s-text")].map((element) => ({text: element.textContent.trim(), border: getComputedStyle(element).borderTopColor, shown: shown(element)})),
         width: innerWidth, height: innerHeight};
@@ -97,10 +103,11 @@ def _event(animation: int,
 def _read_page(event_list: list[tuple[int, dict]],
                time: float,
                format_name: str = "wide",
-               data: dict | None = None) -> dict | None:
-    """Open the page on a scene of `event_list` (animation, event), seek to `time` and give me what it drew."""
+               data: dict | None = None,
+               style: dict | None = None) -> dict | None:
+    """Open the page on a scene of `event_list` (animation, event), seek to `time` and give me what it drew; `style` changes the video's look."""
 
-    case = page_probe.make_case("laptop_xray", data or _make_data(), event_list, READ_SCRIPT, time=time, resolution=FRAME_SIZE[format_name])
+    case = page_probe.make_case("laptop_xray", data or _make_data(), event_list, READ_SCRIPT, time=time, resolution=FRAME_SIZE[format_name], style=style)
 
     return page_probe.probe([case])[0]
 
@@ -602,3 +609,102 @@ def test_a_wide_render_draws_the_opening_the_filled_laptop_and_the_spill_with_th
 
 def test_a_tall_render_draws_the_opening_the_filled_laptop_and_the_spill_with_the_trial():
     _check_the_stills(format_name="tall")
+
+
+def test_a_second_number_screen_replaces_the_first_and_shows_its_own_value_to_the_scenes_end_defect():
+    # Defect: after a screen "222 tokens a second reading", an event that showed a second number screen left the glass blank for seconds and its "36.2" never came.
+    # Fix: every screen with a number gets its own first value when it is first shown, not only the first number screen of the data.
+    data = _make_data(placed=True)
+    data["screens"].insert(0, {"id": "reading", "number": {"value": 222, "unit": "tokens a second reading"}})
+    event_list = [_event(1, "screen", ["reading"]), _event(2, "screen", ["speed"])]
+    series = _read_series(event_list=event_list, second_list=[2.5, 5.5, 8.7], data=data)
+    if not series:
+        return
+    shown_texts = [[number["text"] for number in read["numbers"] if number["shown"] > 0.5] for read in series]
+    harness.check("the first number screen shows 222, then the second shows 36.2 and keeps it to the scene's end", shown_texts == [["222"], ["36.2"], ["36.2"]], str(shown_texts))
+
+
+def test_a_phone_game_with_its_score_switched_off_shows_no_score_text_and_the_default_still_shows_it():
+    event_list = [_event(1, "screen", ["game"])]
+    score_words = lambda result: [box["text"] for box in result["boxes"] if box["text"].startswith("Score") and box["shown"] > 0.05]
+    off = _read_page(event_list=event_list, time=8.7, data=_change_screen(_make_data(placed=True), "game", "phone_game", {"show_score": False}))
+    plain = _read_page(event_list=event_list, time=8.7, data=_change_screen(_make_data(placed=True), "game", "phone_game", {}))
+    if not (off and plain):
+        return
+    harness.check("with show_score off the phone game draws no score text", not score_words(off) and not [word for word in off["words"] if "Score" in word["text"]], str(off["boxes"]))
+    harness.check("with show_score left out the score still counts on the phone", len(score_words(plain)) == 1, str(plain["boxes"]))
+    field = _read_contract().data_schema["properties"]["screens"]["items"]["properties"]["phone_game"]["properties"]["show_score"]
+    harness.check("the contract offers show_score as a switch that is on by default", field["type"] == "boolean" and field["default"] is True, str(field))
+
+
+def test_the_page_behind_the_laptop_is_the_floors_cool_light_colour_whatever_tint_the_videos_look_has_defect():
+    # Defect: the scene's closing fade went through the video look's warm cream, a washed tint the laptop's cool floor does not have.
+    # Fix: the laptop's page sets its own cool light background, which the fade ends in (the fade itself is the shared page kit's: `#stage` goes clear).
+    result = _read_page(event_list=[_event(1, "show", ["gpu", "cpu", "ram"])], time=8.7, style={"BACKGROUND": "#f7f3e8"})
+    if not result:
+        return
+    for name in ("background", "rootBackground"):
+        red, green, blue = [int(value) for value in re.findall(r"\d+", result[name])[:3]]
+        harness.check(f"the {name} is light and not warm: blue is at least red", min(red, green, blue) >= 220 and blue >= red, result[name])
+
+
+def _check_a_stamp_stands_below_the_picture(format_name: str) -> None:
+    pending_data = _change_screen(_make_data(placed=True), "search", "haystack", {"needle": "The secret code is 4172", "pending": True})
+    for name, screen_id, data in (("the app being built", "build", _make_data(placed=True)), ("the phone game", "game", _make_data(placed=True)),
+                                  ("the haystack", "search", _make_data(placed=True)), ("the haystack with no result yet", "search", pending_data)):
+        event_list = [_event(1, "screen", [screen_id]), _event(2, "stamp", ["pending"])]
+        result = _read_page(event_list=event_list, time=8.7, format_name=format_name, data=data)
+        if not result:
+            continue
+        stamp = next((one for one in result["stamps"] if one["shown"] > 0.95), None)
+        harness.check(f"{format_name}: {name}: the stamp is on the glass and the picture is drawn", stamp is not None and len(result["pictureBoxes"]) == 1, str(result["stamps"]))
+        if stamp is None or not result["pictureBoxes"]:
+            continue
+        picture = result["pictureBoxes"][0]
+        harness.check(f"{format_name}: {name}: the stamp stands below the picture, not over it", stamp["box"]["top"] >= picture["bottom"] - 1,
+                      f"stamp top {stamp['box']['top']:.0f}, picture bottom {picture['bottom']:.0f}")
+        covered = [pair for pair in _find_overlaps(result["words"]) if "Result pending" in pair]
+        harness.check(f"{format_name}: {name}: the stamp stands on none of the picture's words or boxes", not covered, str(covered))
+
+
+def test_a_wide_stamp_on_a_picture_screen_stands_below_the_picture_defect():
+    # Defect: the "RESULT PENDING" stamp lay across the bottom of the app screen's boxes and the phone's bottom.
+    # Fix: a picture a stamp lands on ends above a room of its own, and the stamp is sized to stand in that room.
+    _check_a_stamp_stands_below_the_picture(format_name="wide")
+
+
+def test_a_tall_stamp_on_a_picture_screen_stands_below_the_picture_defect():
+    # Defect: the "RESULT PENDING" stamp lay across the bottom of the app screen's boxes and the phone's bottom.
+    # Fix: a picture a stamp lands on ends above a room of its own, and the stamp is sized to stand in that room.
+    _check_a_stamp_stands_below_the_picture(format_name="tall")
+
+
+def test_a_needle_with_no_result_yet_stands_out_without_being_marked_found_defect():
+    # Defect: a needle line with no result yet was barely larger than the grey filler lines around it.
+    # Fix: it gets the accent colour, bold letters and a light band, but never the found mark or the result words.
+    pending_data = _change_screen(_make_data(placed=True), "search", "haystack", {"needle": "The secret code is 4172", "pending": True})
+    result = _read_page(event_list=[_event(1, "screen", ["search"])], time=8.7, data=pending_data)
+    if not result:
+        return
+    needle = result["needle"]
+    harness.check("the pending needle is in the accent colour and bold", needle["colour"] == page_probe.rgb(page_probe.ACCENT) and needle["weight"] >= 700, str(needle))
+    harness.check("the pending needle has a light band behind it", result["bandOpacity"] > 0.1, str(result["bandOpacity"]))
+    harness.check("the pending needle is still not marked as found and no result words are said", not needle["isFound"] and not result["pills"], str(result["pills"]))
+
+
+def test_the_card_bracket_under_the_file_goes_once_the_parts_are_placed_defect():
+    # Defect: a "4 GB" bracket stayed under the model file's card for the whole video, unexplained, after the parts were placed.
+    # Fix: the bracket is hidden from the moment the last fill ends, and from the start when every part is already placed.
+    event_list = [_event(1, "show", ["gpu", "cpu", "ram", "model"]), _event(1, "label", ["model"]), _event(2, "fill", ["oncard", "inram"])]
+    series = _read_series(event_list=event_list, second_list=[2.5, 5.0, 8.7])
+    if not series:
+        return
+    visible = [bool(read["bracket"]) and not read["bracket"]["isHidden"] and read["bracket"]["shown"] > 0.5 for read in series]
+    harness.check("the bracket shows while the file is bigger than the card and the parts are not all in, and is gone once they are", visible == [True, True, False], str(visible))
+    filled_data = _make_data()
+    filled_data["start"] = "filled"
+    filled = _read_page(event_list=event_list, time=0.0, data=filled_data)
+    placed = _read_page(event_list=event_list, time=2.5, data=_make_data(placed=True))
+    if filled and placed:
+        harness.check("a scene that starts filled, or has every part placed, shows no bracket", filled["bracket"]["isHidden"] and placed["bracket"]["isHidden"],
+                      f"{filled['bracket']} {placed['bracket']}")

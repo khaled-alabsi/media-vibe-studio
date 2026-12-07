@@ -400,6 +400,12 @@
          "type": "string",
          "maxLength": 12,
          "hint": "Left out: Score"
+        },
+        "show_score": {
+         "title": "Show the score",
+         "type": "boolean",
+         "default": true,
+         "hint": "On: the score counts up. Off: no score text, so it is not read as a result"
         }
        }
       },

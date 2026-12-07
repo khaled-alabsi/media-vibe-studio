@@ -41,7 +41,7 @@
                   mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%); }
   .lx-hay-line { position: absolute; left: 0; white-space: nowrap; color: #8a99a8; font-weight: 500; line-height: 1.2; }
   .lx-needle { position: absolute; left: 0; white-space: nowrap; color: #8a99a8; font-weight: 500; line-height: 1.2; }
-  .lx-needle.found { color: var(--lx-accent); font-weight: 800; }
+  .lx-needle.found, .lx-needle.stand { color: var(--lx-accent); font-weight: 800; }
   .lx-pill { position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: #ffffff; font-weight: 800;
              border-radius: 999px; white-space: nowrap; line-height: 1.1; opacity: 0; }
 </style>
@@ -63,7 +63,7 @@
   //        spills: [{id, part, from, to, gb, speed?: {value}}],
   //        screens: [{id, title?, kind?: "text" | "haystack" | "app" | "phone_game", lines?, number?: {value, unit, decimals?},
   //                   haystack?: {needle, found?, pending?, found_words?, missing_words?}, app?: {backend, frontend, steps: [title]},
-  //                   phone_game?: {score_label?}}], stamps: [{id, text, tone}],
+  //                   phone_game?: {score_label?, show_score?}}], stamps: [{id, text, tone}],
   //        dials: [{id, title, start?, positions: [{id, label, speed?: {value}}]}]}
   // `start: "filled"`: the laptop is open at time 0, its deck see-through, its words in and its parts at their sizes, with no wipe and
   // no flying pieces; `show`, `label` and `fill` events then have nothing left to play and are skipped.
@@ -103,6 +103,8 @@
   const DIAL_TURN_SECONDS = 0.7;
   const STAMP_CLEARANCE = 40;             // the least a stamp stands from any text on its screen
   const STAMP_MIN_SIZE = {wide: 40, tall: 28};
+  const PICTURE_STAMP_CLEARANCE = 12;     // a picture ends where the stamp's room starts, so the stamp needs only a little air above it
+  const PAGE_FLOOR_COLOUR = "#e9f0f4";    // the page behind the laptop: the cool light of its floor, which the closing fade ends in
   const STAMP_TILT_DEGREES = 4;
   const HAY_SENTENCES = [
     "The harbour authority published its yearly budget.", "A new bus line opens between the two valleys.",
@@ -137,7 +139,7 @@
     lineStep: 62, gauge: {y: 100, h: 78}, legendPitch: 36, fan: {r: 54, fromRight: 86, fromBottom: 62},
     chips: {cols: 2, rows: 2, w: 40, h: 24, gap: 8},
     keys: {rows: 5, cols: 14, w: 68, gap: 9, h: 44, pitch: 56},
-    picture: {hayFont: 24, hayNeedle: 32, hayPitch: 38, result: 34, resultHeight: 52, boxFont: 34, stepFont: 30, scoreFont: 36},
+    picture: {hayFont: 24, hayNeedle: 32, hayPitch: 38, result: 34, resultHeight: 52, boxFont: 34, stepFont: 30, scoreFont: 36, stampRoom: 140},
   };
   const TALL = {
     width: 1080, height: 1920, isTall: true,
@@ -152,7 +154,7 @@
     lineStep: 42, gauge: {y: 60, h: 36}, legendPitch: 35, fan: {r: 32, fromRight: 60, fromBottom: 46},
     chips: {cols: 0, rows: 0, w: 40, h: 28, gap: 8},                // no memory chips in a tall frame: the keys use the module's whole width
     keys: {rows: 4, cols: 11, w: 56, gap: 8, h: 42, pitch: 50},
-    picture: {hayFont: 22, hayNeedle: 28, hayPitch: 33, result: 28, resultHeight: 44, boxFont: 28, stepFont: 28, scoreFont: 28},
+    picture: {hayFont: 22, hayNeedle: 28, hayPitch: 33, result: 28, resultHeight: 44, boxFont: 28, stepFont: 28, scoreFont: 28, stampRoom: 96},
   };
 
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
@@ -169,6 +171,10 @@
     // a scene can start with the laptop open and everything in place, so a trial scene does not replay the opening
     const isFilled = data.start === "filled";
     document.documentElement.style.setProperty("--lx-accent", accent);
+    // the scene's closing fade lets the whole stage go clear over the page's own background; the video's theme may give that a warm
+    // tint, so the page behind the laptop is the cool light of the floor and the fade ends in that
+    document.documentElement.style.background = PAGE_FLOOR_COLOUR;
+    document.body.style.background = PAGE_FLOOR_COLOUR;
 
     const make = (name, attributes, parent) => {
       const element = document.createElementNS(SVG_NS, name);
@@ -490,7 +496,7 @@
       const bracketY = FB.y + FB.h + 22;
       make("path", {d: `M ${FB.x} ${bracketY - 8} V ${bracketY} H ${FB.x + bracketWidth} V ${bracketY - 8}`, fill: "none", stroke: CAPACITY_BRACKET,
                     "stroke-width": 5, "stroke-linecap": "round", "stroke-linejoin": "round"}, bracketLines);
-      const bracketText = word("", sizeText(firstCard.gb), FB.x + bracketWidth / 2 - 60, bracketY + 8, filePart.dim, L.font.bracket, "model:card-size");
+      const bracketText = word("lx-bracket", sizeText(firstCard.gb), FB.x + bracketWidth / 2 - 60, bracketY + 8, filePart.dim, L.font.bracket, "model:card-size");
       bracketText.style.color = CAPACITY_BRACKET;
       bracketText.style.width = "120px";
       bracketText.style.textAlign = "center";
@@ -612,12 +618,14 @@
     function buildHaystack(screen, layer, area) {
       const hay = screen.haystack;
       const pitch = PICTURE.hayPitch;
-      const panelBox = {x: area.x, y: area.y, w: area.w, h: area.h - PICTURE.resultHeight - 10};
+      const isPending = hay.pending === true;   // no result yet: nothing is marked as found and no result words are shown, so the panel takes their room
+      const panelBox = {x: area.x, y: area.y, w: area.w, h: area.h - (isPending ? 0 : PICTURE.resultHeight + 10)};
       const panel = makePanel(layer, panelBox);
       panel.className = "lx-hay-panel";
       const track = makePanel(panel, {x: 0, y: 0, w: panelBox.w, h: panelBox.h});
       const marker = makePanel(track, {x: 10, y: HAY_NEEDLE_INDEX * pitch, w: panelBox.w - 26, h: pitch},
                                {background: accent, borderRadius: "8px", opacity: 0, transformOrigin: "0 50%"});
+      marker.className = "lx-band";
       let needleEl = null;
       for (let index = 0; index < HAY_LINE_COUNT; index += 1) {
         const isNeedle = index === HAY_NEEDLE_INDEX;
@@ -633,7 +641,6 @@
         }
       }
       const isFound = hay.found !== false;
-      const isPending = hay.pending === true;   // no result yet: nothing is marked and no result words are shown
       const resultBox = makePanel(layer, {x: area.x, y: panelBox.y + panelBox.h + 10, w: area.w, h: PICTURE.resultHeight},
                                   {display: "flex", justifyContent: "center", alignItems: "center"});
       const result = document.createElement("div");
@@ -658,10 +665,13 @@
           // the needle's line counts as text only while it is inside the panel: out of it, it has no place in the frame
           const needleTop = HAY_NEEDLE_INDEX * pitch - travelled;
           needleEl.style.visibility = needleTop > -pitch && needleTop < panelBox.h ? "visible" : "hidden";
+          // a found needle is marked; a needle with no result yet stands out the same way (accent, bold, a light band) but is not marked found
           const marked = isFound && !isPending ? clamp((seconds - stopAt) / 0.35, 0, 1) : 0;
-          marker.style.opacity = 0.16 * marked;
-          marker.style.transform = `scaleX(${ease(marked)})`;
+          const standsOut = isPending ? clamp((seconds - stopAt) / 0.35, 0, 1) : marked;
+          marker.style.opacity = 0.16 * standsOut;
+          marker.style.transform = `scaleX(${ease(standsOut)})`;
           needleEl.classList.toggle("found", marked > 0);
+          needleEl.classList.toggle("stand", isPending && standsOut > 0);
           result.style.opacity = ease((seconds - stopAt - 0.35) / 0.3);
         },
       };
@@ -671,17 +681,21 @@
     function buildApp(screen, layer, area) {
       const app = screen.app;
       const holder = makePanel(layer, area, {boxSizing: "border-box", background: "#ffffff", border: "3px solid #b9c7d2", borderRadius: "16px", overflow: "hidden"});
+      holder.className = "lx-app";
       const innerWidth = area.w - 6;
       const innerHeight = area.h - 6;
-      const barHeight = L.isTall ? 28 : 38;
+      // a window with less height than its full layout (a stamp has its room below it) keeps every row, each one lower by the same share
+      const fit = Math.min(1, innerHeight / (L.isTall ? 230 : 304));
+      const shrink = (pixels) => Math.round(pixels * fit);
+      const barHeight = shrink(L.isTall ? 28 : 38);
       const bar = makePanel(holder, {x: 0, y: 0, w: innerWidth, h: barHeight}, {background: "#e6edf2"});
       for (let dot = 0; dot < 3; dot += 1) {
         makePanel(bar, {x: 14 + dot * 20, y: barHeight / 2 - 6, w: 12, h: 12}, {borderRadius: "50%", background: "#b9c7d2"});
       }
       const side = L.isTall ? 20 : 36;
       const boxWidth = Math.round(innerWidth * (L.isTall ? 0.38 : 0.32));
-      const boxHeight = L.isTall ? 70 : 96;
-      const boxTop = barHeight + (L.isTall ? 12 : 22);
+      const boxHeight = shrink(L.isTall ? 70 : 96);
+      const boxTop = barHeight + shrink(L.isTall ? 12 : 22);
       const backend = makeTextBox(holder, app.backend, {x: side, y: boxTop, w: boxWidth, h: boxHeight}, PICTURE.boxFont, `screen:${screen.id}:backend`);
       const frontend = makeTextBox(holder, app.frontend, {x: innerWidth - side - boxWidth, y: boxTop, w: boxWidth, h: boxHeight}, PICTURE.boxFont, `screen:${screen.id}:frontend`);
       for (const box of [backend, frontend]) {
@@ -697,11 +711,12 @@
       const packet = make("circle", {cx: linkFrom, cy: linkY, r: 11, fill: accent, opacity: 0}, linkSvg);
       const stepList = app.steps;
       const stepGap = L.isTall ? 12 : 20;
-      const stepTop = boxTop + boxHeight + (L.isTall ? 14 : 30);
-      const stepHeight = Math.min(L.isTall ? 96 : 100, innerHeight - stepTop - (L.isTall ? 10 : 18));
+      const stepTop = boxTop + boxHeight + shrink(L.isTall ? 14 : 30);
+      const stepHeight = Math.min(shrink(L.isTall ? 96 : 100), innerHeight - stepTop - shrink(L.isTall ? 10 : 18));
       const stepWidth = (innerWidth - 2 * side - (stepList.length - 1) * stepGap) / stepList.length;
+      const stepFont = fit < 1 ? Math.max(24, Math.round(PICTURE.stepFont * 0.85)) : PICTURE.stepFont;
       const stepBoxList = stepList.map((title, index) => {
-        const box = makeTextBox(holder, title, {x: side + index * (stepWidth + stepGap), y: stepTop, w: stepWidth, h: stepHeight}, PICTURE.stepFont,
+        const box = makeTextBox(holder, title, {x: side + index * (stepWidth + stepGap), y: stepTop, w: stepWidth, h: stepHeight}, stepFont,
                                 `screen:${screen.id}:step:${index}`);
         Object.assign(box.style, {border: "4px solid #b9c7d2", borderRadius: "12px", background: "#ffffff", padding: "4px 10px", color: "#5a6b7b"});
         return box;
@@ -738,6 +753,7 @@
       const phoneHeight = Math.min(area.h, area.w / 2.1);
       const phone = {x: area.x + (area.w - phoneHeight * 2.1) / 2, y: area.y + (area.h - phoneHeight) / 2, w: phoneHeight * 2.1, h: phoneHeight};
       const holder = makePanel(layer, phone);
+      holder.className = "lx-phone";
       const svg = makeSvg(holder, phone.w, phone.h);
       const bezel = L.isTall ? 12 : 16;
       const worldWidth = phone.w - 2 * bezel;
@@ -775,9 +791,13 @@
       make("rect", {x: 0, y: -size, width: size, height: size, rx: size * 0.22, fill: accent}, player);
       make("circle", {cx: size * 0.68, cy: -size * 0.64, r: size * 0.16, fill: "#ffffff"}, player);
       make("circle", {cx: size * 0.72, cy: -size * 0.64, r: size * 0.08, fill: INK}, player);
-      const scoreEl = makeTextBox(layer, "", {x: phone.x + bezel + worldWidth - 24 - 280, y: phone.y + bezel + 10, w: 280, h: PICTURE.scoreFont * 1.3},
-                                  PICTURE.scoreFont, `screen:${screen.id}:score`);
-      Object.assign(scoreEl.style, {justifyContent: "flex-end", fontWeight: 800});
+      // the score counts the obstacles cleared, which a viewer can read as a measured result: `show_score: false` draws no score text
+      const scoreEl = game.show_score === false ? null
+        : makeTextBox(layer, "", {x: phone.x + bezel + worldWidth - 24 - 280, y: phone.y + bezel + 10, w: 280, h: PICTURE.scoreFont * 1.3},
+                      PICTURE.scoreFont, `screen:${screen.id}:score`);
+      if (scoreEl) {
+        Object.assign(scoreEl.style, {justifyContent: "flex-end", fontWeight: 800});
+      }
       const scoreLabel = game.score_label || "Score";
 
       return {
@@ -799,10 +819,36 @@
           shadow.setAttribute("rx", size * 0.5 * (1 - 0.4 * jump / (size * 2)));
           cloudList.forEach((cloud, index) => cloud.setAttribute("cx", ((((index * 0.37 * worldWidth) - seconds * 26) % (worldWidth + 200)) + worldWidth + 200) % (worldWidth + 200) - 100));
           tickList.forEach((tick, index) => tick.setAttribute("x", ((((index * worldWidth / 6) - seconds * speed) % worldWidth) + worldWidth) % worldWidth));
-          scoreEl.textContent = `${scoreLabel} ${score}`;
+          if (scoreEl) {
+            scoreEl.textContent = `${scoreLabel} ${score}`;
+          }
         },
       };
     }
+
+    // 5c. The events in the order of their moments, and the screens a stamp lands on: a picture gives its stamp a room of its own below it.
+    const ordered = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event), span: kit.findEventSpan(timeline, event)}))
+      .sort((one, other) => one.start - other.start);
+    const findStampedScreenIds = () => {
+      const numberScreenId = ((data.screens || []).find((one) => one.number && (one.kind || "text") === "text") || {}).id;
+      const found = new Set();
+      let shownId = null;
+      for (const {event} of ordered) {
+        const target = (event.targets || [])[0];
+        const spill = event.action === "spill" ? (data.spills || []).find((one) => one.id === target) : null;
+        const position = event.action === "dial" && dial ? dial.positions.find((one) => one.id === target) : null;
+        if (event.action === "screen") {
+          shownId = target;
+        } else if ((spill && spill.speed) || (position && position.speed)) {
+          shownId = numberScreenId;
+        } else if (event.action === "stamp" && shownId !== null) {
+          found.add(shownId);
+        }
+      }
+
+      return found;
+    };
+    const stampedScreenIdSet = findStampedScreenIds();
 
     // 6. The screen: a layer for each screen of the data, on the lid.
     const screenWrap = makeLayer();
@@ -831,7 +877,9 @@
       if (kind !== "text") {
         // a picture of its own: it fills the screen under the title
         const top = screen.title ? bodyTop - 4 : screenPadding;
-        const area = {x: screenPadding, y: top, w: L.screen.w - 2 * screenPadding, h: L.screen.h - top - screenPadding};
+        // a picture a stamp lands on ends above the stamp's room: the stamp stands on empty glass, never on the picture
+        const bottomRoom = stampedScreenIdSet.has(screen.id) ? PICTURE.stampRoom : screenPadding;
+        const area = {x: screenPadding, y: top, w: L.screen.w - 2 * screenPadding, h: L.screen.h - top - bottomRoom};
         const builders = {haystack: buildHaystack, app: buildApp, phone_game: buildPhoneGame};
         if (!builders[kind]) {
           throw new Error(`laptop_xray: screen ${screen.id} has the kind ${kind}, which is none of text, haystack, app and phone_game`);
@@ -970,14 +1018,15 @@
       return {x: g.x + Math.min(g.w, (before + gb / 2) * segment.holder.pxPerGb), y: g.y + g.h / 2};
     };
 
-    // 9. The events, in the order of their moments.
-    const ordered = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event), span: kit.findEventSpan(timeline, event)}))
-      .sort((one, other) => one.start - other.start);
+    // 9. The events, in the order of their moments (`ordered`, found before the screens).
     const modelId = "model";
     const dialId = dial ? dial.id : null;
     const switches = [];
     const stamps = [];
     const bulges = [];
+    // the card's bracket under the file says why the file does not fit; once the parts are placed it has nothing left to say and goes
+    let bracketHideAt = partList.length > 0 && (isFilled || partList.every((part) => part.placed)) ? -Infinity : Infinity;
+    let lastFillEnd = null;
     const numberScreen = Object.values(screenById).find((state) => state.screen.number && (state.screen.kind || "text") === "text") || null;
     let revealStart = isFilled ? -1e9 : null;                    // a filled scene's x-ray window is open from the start
     let ringed = [];
@@ -1023,8 +1072,10 @@
       const before = switches.length ? switches[switches.length - 1] : null;
       const shownAt = before && before.id !== id ? time + SCREEN_FADE_OUT : time;
       switches.push({t: time, shownAt, id, step});
-      if (state === numberScreen && state.numberKeys.length === 0) {
-        state.numberKeys.push({t0: shownAt + NUMBER_FIRST_DELAY, to: typeof firstValue === "number" ? firstValue : state.screen.number.value});
+      // every screen with a big number shows its own value from its first moment; a speed change's value is for the first such screen only
+      if (state.numberEl && state.numberKeys.length === 0) {
+        state.numberKeys.push({t0: shownAt + NUMBER_FIRST_DELAY,
+                               to: state === numberScreen && typeof firstValue === "number" ? firstValue : state.screen.number.value});
       }
     };
     // the big number shows the value the voice says and nothing between: a new value takes the old one's place and fades in
@@ -1076,6 +1127,7 @@
         masterTimeline.fromTo(shown, {opacity: 0, y: 10}, {opacity: 1, y: 0, duration: seconds}, start);
       } else if (event.action === "fill") {
         const seconds = kit.readEventSeconds(event, Math.min(2.2, span * 0.8));
+        lastFillEnd = Math.max(lastFillEnd === null ? -Infinity : lastFillEnd, start + targets.length * seconds);
         targets.forEach((partId, order) => {
           const part = partById[partId];
           if (!part) {
@@ -1174,7 +1226,8 @@
         const stampTop = () => L.screen.h - footGap - 2 * tiltRise() - element.offsetHeight;
         let stampSize = L.font.stamp;
         setStampSize(stampSize);
-        while (stampTop() - stampScreen.textBottom < STAMP_CLEARANCE && stampSize > (L.isTall ? STAMP_MIN_SIZE.tall : STAMP_MIN_SIZE.wide)) {
+        const clearance = (stampScreen.screen.kind || "text") === "text" ? STAMP_CLEARANCE : PICTURE_STAMP_CLEARANCE;
+        while (stampTop() - stampScreen.textBottom < clearance && stampSize > (L.isTall ? STAMP_MIN_SIZE.tall : STAMP_MIN_SIZE.wide)) {
           stampSize -= 2;
           setStampSize(stampSize);
         }
@@ -1216,6 +1269,9 @@
       }
     }
     layoutLegends();
+    if (bracketHideAt === Infinity && lastFillEnd !== null) {
+      bracketHideAt = lastFillEnd;
+    }
     // the dimming: what is not named goes back a little, the rest stays clear, until the next event of the scene starts
     if (veilMoments.length > 0) {
       for (const moment of veilMoments) {
@@ -1253,6 +1309,11 @@
       scanLine.setAttribute("opacity", reveal > 0 && reveal < 1 ? 0.9 : 0);
       for (const fan of fans) {
         fan.blades.setAttribute("transform", `rotate(${(time * FAN_TURNS_PER_SECOND * 360) % 360} ${fan.x} ${fan.y})`);
+      }
+      const bracketVisibility = time >= bracketHideAt ? "hidden" : "visible";
+      bracketLines.style.visibility = bracketVisibility;
+      for (const bracketWord of bracketWords) {
+        bracketWord.style.visibility = bracketVisibility;
       }
       // the file's bar: each span turns to its part's colour and drains away as its pieces leave
       for (const part of partList) {
