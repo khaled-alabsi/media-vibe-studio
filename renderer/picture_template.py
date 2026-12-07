@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import numpy as np
-from manim import DOWN, LEFT, RIGHT, UP, Dot, Group, ImageMobject, RoundedRectangle, VGroup
+from manim import (DOWN, LEFT, RIGHT, UP, Animation, Arrow, BackgroundRectangle, Circle, Dot, Group, ImageMobject,
+                   RoundedRectangle, Square, VGroup)
 from PIL import Image
 
 import text_factory
@@ -23,23 +24,62 @@ TALL_POINT_SIZE_SHARE = 0.85                                  # a tall frame: th
 TALL_POINTS_GAP = 0.45                                        # a tall frame: between the credit and the first point
 CREDIT_HEIGHT = 0.35                                          # the credit line's height, in units
 TALL_MIN_KEPT_WIDTH = 0.6                                  # a tall frame crops a wide photo's sides to at most this
+MARK_RADIUS_SHARE = 0.08                                      # a mark's ring, of the photo's shorter side as shown
+MARK_ARROW_LENGTH = 1.1                                       # an arrow's length to its point, in units
+MARK_STROKE_WIDTH = 6
+MARK_FOCUS_SHARE = 0.5                                        # a zoom to a mark frames this share of the photo's shorter side round its point
+MARK_LABEL_BAND_OPACITY = 0.8                                # the dark band under a mark's label, so it reads on any photo
+
+
+def _find_kept_columns(width: int, height: int, box_aspect: float) -> tuple[int, int]:
+    """Give me the first column and the count of columns a tall frame keeps of a photo `width` by `height`: cut from its
+    middle toward the box's shape (width over height), keeping at least `TALL_MIN_KEPT_WIDTH` of its width."""
+
+    kept_width = max(round(width * TALL_MIN_KEPT_WIDTH), min(width, round(height * box_aspect)))
+
+    return (width - kept_width) // 2, kept_width
 
 
 def _crop_toward(image_path: str, box_aspect: float) -> np.ndarray:
-    """Give me the photo's pixels cut from its middle toward the box's shape (width over height), keeping at least
-    `TALL_MIN_KEPT_WIDTH` of its width: a 16:9 photo across a tall frame was a strip filling a quarter of the screen."""
+    """Give me the photo's pixels cut from its middle toward the box's shape: a 16:9 photo across a tall frame was a strip
+    filling a quarter of the screen."""
 
     picture = Image.open(image_path).convert("RGBA")
     width, height = picture.size
-    kept_width = max(round(width * TALL_MIN_KEPT_WIDTH), min(width, round(height * box_aspect)))
-    left = (width - kept_width) // 2
+    left, kept_width = _find_kept_columns(width=width, height=height, box_aspect=box_aspect)
 
     return np.asarray(picture.crop((left, 0, left + kept_width, height)))
 
 
+def _build_mark(mark: dict, point: np.ndarray, photo_centre: np.ndarray, radius: float) -> VGroup:
+    """A mark on the photo: a ring round `point`, or an arrow to it from the side of the photo's middle, with its label
+    on a dark band beside it."""
+
+    if mark.get("shape") == "arrow":
+        toward_middle = photo_centre - point
+        length = float(np.linalg.norm(toward_middle[:2]))
+        direction = toward_middle / length if length > 0.01 else np.array([-0.7, 0.7, 0.0])
+        start = point + direction * MARK_ARROW_LENGTH
+        shape = Arrow(start=start, end=point, buff=0, color=theme.ACCENT, stroke_width=MARK_STROKE_WIDTH,
+                      max_tip_length_to_length_ratio=0.3)
+        label_anchor, label_side = start, (UP if direction[1] >= 0 else DOWN)
+    else:
+        shape = Circle(radius=radius, color=theme.ACCENT, stroke_width=MARK_STROKE_WIDTH).move_to(point)
+        label_anchor, label_side = shape, (DOWN if point[1] > photo_centre[1] else UP)
+    group = VGroup(shape)
+    if mark.get("label"):
+        label = text_factory.build_text(mark["label"], f"mark:{mark['id']}", theme.SMALL_SIZE, theme.ACCENT)
+        label.next_to(label_anchor, label_side, buff=0.12)
+        band = BackgroundRectangle(label, color=theme.BACKGROUND, fill_opacity=MARK_LABEL_BAND_OPACITY, buff=0.08)
+        group.add(band, label)
+
+    return group
+
+
 class PictureScene(TimelineScene):
-    """Objects: `photo` (the image, its frame and its credit) and one per point id. A tall frame stacks them: the photo
-    across the content's width at the top, the points under it."""
+    """Objects: `photo` (the image, its frame and its credit), one per point id and one per mark id (a ring or an arrow on
+    the photo, with its label). A tall frame stacks them: the photo across the content's width at the top, the points
+    under it."""
 
     def build_objects(self, data: dict) -> None:
         is_tall = theme.is_tall_frame()
@@ -95,7 +135,29 @@ class PictureScene(TimelineScene):
         photo.d2v_outline = frame
         self.objects["photo"] = photo
 
-        # 3. the points: under the credit in a tall frame, beside the photo in a wide one
+        # 3. the marks, each where the pointing model found its words: `show` draws one, `focus` zooms to it
+        with Image.open(data["image"]) as source:
+            source_width, source_height = source.size
+        kept_left, kept_width = 0, source_width
+        if is_tall and not data.get("is_cutout"):
+            kept_left, kept_width = _find_kept_columns(width=source_width, height=source_height,
+                                                       box_aspect=photo_max_width / photo_max_height)
+        radius = MARK_RADIUS_SHARE * min(image.width, image.height)
+        self.mark_focus_dict: dict[str, Square] = {}
+        self.mark_label_dict: dict[str, VGroup] = {}
+        for mark in data.get("marks", []):
+            # a point the tall frame's crop cut away is drawn at the photo's edge, nearest to where it was
+            shown_x = min(max((mark["x"] * source_width - kept_left) / kept_width, 0.0), 1.0)
+            point = image.get_corner(UP + LEFT) + np.array([shown_x * image.width, -mark["y"] * image.height, 0.0])
+            mark_group = _build_mark(mark=mark, point=point, photo_centre=image.get_center(), radius=radius)
+            self.objects[mark["id"]] = mark_group
+            # a zoom to the mark frames the photo round its point, never the label, which would fill the screen
+            self.mark_focus_dict[mark["id"]] = Square(side_length=MARK_FOCUS_SHARE * min(image.width, image.height),
+                                                      stroke_opacity=0, fill_opacity=0).move_to(point)
+            if len(mark_group) > 1:
+                self.mark_label_dict[mark["id"]] = VGroup(*mark_group[1:])
+
+        # 4. the points: under the credit in a tall frame, beside the photo in a wide one
         if len(points) and is_tall:
             points.next_to(credit, DOWN, buff=TALL_POINTS_GAP)
             points.align_to([-theme.CONTENT_HALF_WIDTH + 0.1, 0, 0], LEFT)
@@ -106,3 +168,19 @@ class PictureScene(TimelineScene):
                 points.align_to([-theme.CONTENT_HALF_WIDTH + 0.1, 0, 0], LEFT)
         elif len(points):
             points.move_to([0, middle_y, 0]).align_to([POINTS_LEFT_X, 0, 0], LEFT)
+
+    def on_focus(self, event: dict) -> list[Animation]:
+        """A zoom to marks frames the photo round their points; the marks' labels shrink as the view closes in, so they
+        keep the size they had on screen. A zoom to anything else is the common one."""
+
+        if not event["targets"] or not all(target in self.mark_focus_dict for target in event["targets"]):
+            return super().on_focus(event)
+        center, width = self.find_focus_view(region=VGroup(*[self.mark_focus_dict[target] for target in event["targets"]]))
+        ratio = width / self.camera.frame.width
+        animations = [self.camera.frame.animate.move_to(center).set(width=width)]
+        for target in event["targets"]:
+            label = self.mark_label_dict.get(target)
+            if label is not None:
+                animations.append(label.animate.scale(ratio, about_point=label.get_center()))
+
+        return animations

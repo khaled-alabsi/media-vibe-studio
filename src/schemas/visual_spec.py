@@ -162,11 +162,23 @@ class PlotSpec(BaseModel):
     tangents: list[PlotTangent] = Field(default_factory=list)
 
 
+class PictureMark(BaseModel):
+    id: str
+    find: str = Field(description="a few plain words naming one thing the photo shows, e.g. `the left engine`; the "
+                                  "pointing model finds it when the scene is built, and a thing it cannot find refuses "
+                                  "the scene")
+    shape: Literal["circle", "arrow"] = Field(default="circle", description="a ring round the thing, or an arrow to it")
+    label: str = Field(default="", description="optional: a few words beside the mark, at most 24 characters")
+
+
 class PictureSpec(BaseModel):
     query: str = Field(description="2-4 plain English words naming what the photo shows, e.g. `espresso machine`")
     points: list[BulletItem] = Field(default_factory=list, description="at most 3 short points shown beside it")
     is_cut_out: bool = Field(default=False, description="true to show only the photo's subject, cut out of its "
                                                      "background, with no frame: one object, not a scene")
+    marks: list[PictureMark] = Field(default_factory=list, description="at most 4 places on the photo named in words: "
+                                                                       "`show` with a mark's id draws it, `focus` zooms "
+                                                                       "to it")
 
 
 class BigNumberSpec(BaseModel):

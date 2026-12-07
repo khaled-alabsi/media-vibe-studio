@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
 from models.diagram_graph import DiagramGraphSpec
 from models.image_generation_errors import PictureNotMadeError, PictureRefusedError
@@ -14,6 +15,7 @@ from services import icon_library_service
 from services import image_generation_service
 from services import image_cutout_service
 from services import image_search_service
+from services import mark_pointing_service
 from services import screen_look_service
 from utils import custom_code_check_utils
 from utils import expression_utils
@@ -52,6 +54,8 @@ MAX_TABLE_CELL_CHARS = 24                                     # one line in a qu
 MAX_CODE_LINES = 12                                           # inside the content area at a readable size
 MAX_CODE_LINE_CHARS = 60                                      # one line across the panel
 MAX_PICTURE_POINTS = 3                                      # points beside a photo in the right half
+MAX_PICTURE_MARKS = 4                                       # rings or arrows on one photo
+MAX_MARK_LABEL_CHARS = 24                                   # a mark's label beside its ring, on the photo
 MAX_STEPS = 5                                                # equation steps one scene can walk through
 
 
@@ -334,6 +338,13 @@ def _build_picture(spec: VisualSpec,
         if len(item.text) > MAX_BULLET_CHARS:
             report.add("LABEL_TOO_LONG", f"point `{item.id}` has {len(item.text)} characters",
                        fix=f"keep each point under {MAX_BULLET_CHARS} characters")
+    marks = spec.picture.marks
+    if len(marks) > MAX_PICTURE_MARKS:
+        report.add("TOO_MANY_ITEMS", f"{len(marks)} marks on the picture", fix=f"keep {MAX_PICTURE_MARKS} or fewer")
+    for mark in marks:
+        if len(mark.label) > MAX_MARK_LABEL_CHARS:
+            report.add("LABEL_TOO_LONG", f"mark `{mark.id}` has a label of {len(mark.label)} characters",
+                       fix=f"keep each mark's label under {MAX_MARK_LABEL_CHARS} characters, or leave it empty")
     if not report.ok:
         return None
     try:
@@ -355,9 +366,22 @@ def _build_picture(spec: VisualSpec,
                   else "its subject covers too little of the photo")
         print(f"note: the photo for `{spec.picture.query}` is shown framed, not cut out: {reason}", file=sys.stderr)
     data = {"image": cutout or picture.path, "is_cutout": cutout is not None,
-            "credit": image_search_service.build_credit(picture), "points": [item.model_dump() for item in points]}
+            "credit": image_search_service.build_credit(picture), "points": [item.model_dump() for item in points],
+            "marks": []}
+    if marks:
+        # each mark's words become a point on the photo the scene shows, found by the pointing model; never guessed
+        placed_list = mark_pointing_service.find_picture_marks(picture_path=Path(data["image"]),
+                                                               mark_list=[mark.model_dump() for mark in marks],
+                                                               report=report)
+        if placed_list is None:
+            return None
+        data["marks"] = placed_list
 
-    return data, {"picture": {"photo"}, "item": {item.id for item in points}}
+    id_dict = {"picture": {"photo"}, "item": {item.id for item in points}}
+    if marks:
+        id_dict["mark"] = {mark.id for mark in marks}
+
+    return data, id_dict
 
 
 def _build_number(spec: VisualSpec,

@@ -5,6 +5,9 @@ second, the first picture when it gives none), cropped to the scene's `crop` whe
 height that a mark's x, y, width and height are. A mark that already gives its four numbers is left as it is. When no server
 is named, the server fails or finds nothing, or no picture can be cut, the scene is refused with a finding per mark: the
 program never guesses a place.
+
+A `picture` scene's marks always name their place in words ("the left engine"): `find_picture_marks` asks the same
+server about the scene's photo and gives each mark the point as shares of the photo.
 """
 
 from __future__ import annotations
@@ -26,7 +29,7 @@ from services import media_probe_service
 from services import model_endpoint_client
 from services import picture_source_service
 
-__all__ = ["BOX_SIDE_SHARE", "MAX_FIND_CHARS", "TEMPLATE", "fill_marks_named_in_words"]
+__all__ = ["BOX_SIDE_SHARE", "MAX_FIND_CHARS", "TEMPLATE", "fill_marks_named_in_words", "find_picture_marks"]
 
 TEMPLATE = "screen_recording"                                  # the template whose marks can name their place in words
 POINTING_KIND = "pointing"                                     # the kind of `providers.pointing`
@@ -36,6 +39,8 @@ PLACE_KEY_LIST = ("x", "y", "width", "height")                 # what a mark giv
 MAX_FIND_CHARS = 80                                            # the contract's limit on `find`: a longer one is left to the contract to refuse
 BOX_SIDE_SHARE = 0.12                                          # a mark's box is a square this share of the picture's shorter side
 MIN_BOX_SHARE = 0.01                                           # the contract's smallest width and height of a mark
+PICTURE_TEMPLATE = "picture"                                   # the drawn photo scene, whose marks always name their place in words
+PICTURE_OTHER_WAY = "name a thing the photo plainly shows, in fewer words, or leave the mark out"
 
 
 def _is_number(candidate: object) -> bool:
@@ -55,12 +60,15 @@ def _is_named_in_words(mark: object) -> bool:
 
 def _add_finding(report: ValidationReport,
                  mark: dict,
-                 cause: str) -> None:
+                 cause: str,
+                 template: str = TEMPLATE) -> None:
+    other_way = (PICTURE_OTHER_WAY if template == PICTURE_TEMPLATE
+                 else "give the mark's x, y, width and height as shares of the recording")
     report.add("MARK_PLACE_NOT_FOUND",
-               f"{TEMPLATE}: mark `{mark.get('id', '(no id)')}` says to point at \"{mark['find']}\", and no place was found for "
+               f"{template}: mark `{mark.get('id', '(no id)')}` says to point at \"{mark['find']}\", and no place was found for "
                f"it: {cause}",
-               fix="give the mark's x, y, width and height as shares of the recording, or set `providers.pointing.url` to a "
-                   "model server that has molmo3 (`mvs setup-model-server` installs it)")
+               fix=f"{other_way}, or set `providers.pointing.url` to a model server that has molmo3 (`mvs "
+                   f"setup-model-server` installs it)")
 
 
 def _find_recording(source: str,
@@ -144,7 +152,7 @@ def _find_point(endpoint: ModelEndpointSpec,
     answer = model_endpoint_client.send_multipart(endpoint=endpoint, path=POINTING_PATH, field_dict=field_dict,
                                                   file_dict=file_dict)
     if answer.get("data") == []:
-        raise MarkPointingError(cause=f"{endpoint.base_url} found nothing for it in the recording's picture")
+        raise MarkPointingError(cause=f"{endpoint.base_url} found nothing for it in the picture it was sent")
     item = model_endpoint_client.read_first_data_item(endpoint=endpoint, path=POINTING_PATH, answer=answer)
     if not (_is_number(item.get("x")) and _is_number(item.get("y"))):
         raise MarkPointingError(cause=f"the first point {endpoint.base_url} answered has no x and y numbers: {str(item)[:120]}")
@@ -203,3 +211,34 @@ def fill_marks_named_in_words(template: str,
         mark.update(_build_place(point_x=point_x, point_y=point_y, size=frame.size))
 
     return filled if is_every_place_found else None
+
+
+def find_picture_marks(picture_path: Path,
+                       mark_list: list[dict],
+                       report: ValidationReport) -> list[dict] | None:
+    """Give me a `picture` scene's marks, each with `x` and `y`: the point the pointing model found for its `find` words, as
+    shares of the photo's width and height. None, with a finding per mark in `report`, when a point cannot be found."""
+
+    endpoint_list = model_endpoint_client.find_endpoints(kind=POINTING_KIND)
+    if not endpoint_list:
+        for mark in mark_list:
+            _add_finding(report=report, mark=mark, cause=model_endpoint_client.describe_missing_url(kind=POINTING_KIND),
+                         template=PICTURE_TEMPLATE)
+        return None
+    with Image.open(picture_path) as picture:
+        photo = picture.convert("RGB")
+    buffer = io.BytesIO()
+    photo.save(buffer, format="PNG")
+
+    placed_list = []
+    for mark in mark_list:
+        try:
+            point_x, point_y = _find_point(endpoint=endpoint_list[0], picture_bytes=buffer.getvalue(), find=mark["find"])
+        except (ModelEndpointError, MarkPointingError) as failed:
+            # the server did not answer, refused, or gave no place: the finding says why, and the other marks are still asked
+            _add_finding(report=report, mark=mark, cause=str(failed), template=PICTURE_TEMPLATE)
+            continue
+        placed_list.append({**mark, "x": round(min(max(point_x / photo.width, 0.0), 1.0), 4),
+                            "y": round(min(max(point_y / photo.height, 0.0), 1.0), 4)})
+
+    return placed_list if len(placed_list) == len(mark_list) else None

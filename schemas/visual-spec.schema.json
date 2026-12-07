@@ -340,6 +340,41 @@
       "title": "MilestoneSpec",
       "type": "object"
     },
+    "PictureMark": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "find": {
+          "description": "a few plain words naming one thing the photo shows, e.g. `the left engine`; the pointing model finds it when the scene is built, and a thing it cannot find refuses the scene",
+          "title": "Find",
+          "type": "string"
+        },
+        "shape": {
+          "default": "circle",
+          "description": "a ring round the thing, or an arrow to it",
+          "enum": [
+            "circle",
+            "arrow"
+          ],
+          "title": "Shape",
+          "type": "string"
+        },
+        "label": {
+          "default": "",
+          "description": "optional: a few words beside the mark, at most 24 characters",
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "find"
+      ],
+      "title": "PictureMark",
+      "type": "object"
+    },
     "PictureSpec": {
       "properties": {
         "query": {
@@ -360,6 +395,14 @@
           "description": "true to show only the photo's subject, cut out of its background, with no frame: one object, not a scene",
           "title": "Is Cut Out",
           "type": "boolean"
+        },
+        "marks": {
+          "description": "at most 4 places on the photo named in words: `show` with a mark's id draws it, `focus` zooms to it",
+          "items": {
+            "$ref": "#/$defs/PictureMark"
+          },
+          "title": "Marks",
+          "type": "array"
         }
       },
       "required": [

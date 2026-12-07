@@ -5,6 +5,7 @@ from __future__ import annotations
 from manim import (DOWN, LEFT, ORIGIN, RIGHT, UP, Animation, Create, DrawBorderThenFill, FadeIn, FadeOut, Group, Line,
                    Mobject, MovingCameraScene, VGroup, VMobject)
 from manim import Wait
+import numpy as np
 
 import layout_probe
 import play_times
@@ -274,7 +275,13 @@ class TimelineScene(MovingCameraScene):
     def on_focus(self, event: dict) -> list[Animation]:
         """Zoom so the targets fill the content area under the header, never the strip the header is pinned to."""
 
-        region = VGroup(*self.find_objects(event["targets"]))
+        center, width = self.find_focus_view(region=VGroup(*self.find_objects(event["targets"])))
+
+        return [self.camera.frame.animate.move_to(center).set(width=width)]
+
+    def find_focus_view(self, region: Mobject) -> tuple[np.ndarray, float]:
+        """Give me the camera's centre and width that make `region` fill the content area under the header."""
+
         # with a presenter, the targets fill the free part beside her that shows them largest
         area_left, area_right, area_top, area_bottom = _choose_area(width=region.width,
                                                                     height=region.height,
@@ -289,7 +296,7 @@ class TimelineScene(MovingCameraScene):
         content_center_y = (area_top + area_bottom) / 2
         center = region.get_center() - [content_center_x * ratio, content_center_y * ratio, 0]
 
-        return [self.camera.frame.animate.move_to(center).set(width=width)]
+        return center, width
 
     def on_reset_view(self, event: dict) -> list[Animation]:
         center, width = self.base_view
