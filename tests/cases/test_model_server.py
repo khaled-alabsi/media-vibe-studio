@@ -324,7 +324,7 @@ def test_serve_models_is_a_command_that_serves_the_engines_it_knows_on_the_port_
     default_args = cli.build_parser().parse_args(["serve-models"])
     harness.check("the default port is 8791 and the default host is this machine only",
                   (default_args.port, default_args.host) == (8791, "127.0.0.1"), str((default_args.port, default_args.host)))
-    server = serve_models_command.build_models_server(args=args, device=HostDevice("cpu", "cpu"))
+    server = serve_models_command.build_models_server(args=args, device=HostDevice("cpu", "cpu"), missing_model_list=[])
     server.log = lambda line: None
     with model_server_fakes.serving(server):
         endpoint = ModelEndpointSpec(base_url=f"http://127.0.0.1:{server.server_address[1]}/v1", api_key_env="", timeout_s=10)

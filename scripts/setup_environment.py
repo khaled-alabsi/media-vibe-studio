@@ -9,7 +9,8 @@ quick the second time:
 It makes the one `.venv/` at the repository root, installs the program and its `mvs` command, the Node libraries, the
 browsers the renderer and the browser tests drive, and the base kit `mvs fetch-assets` downloads (fonts, voices, the
 speech model, icons, the photo cut-out); the image models are left to `mvs fetch-assets` or `mvs setup-skill-mode`, since
-each machine chooses its own. System tools it cannot install (FFmpeg, Graphviz, Node.js, ...) are named at the start
+each machine chooses its own. On a first setup run from a terminal it then asks, through `mvs setup-model-server`, which
+models the model server (`mvs serve-models`) should have here, and installs the ones you name. System tools it cannot install (FFmpeg, Graphviz, Node.js, ...) are named at the start
 with the line that installs them, and the setup goes on: the README's "Requirements" says which part needs which.
 """
 
@@ -92,7 +93,8 @@ def main() -> int:
                  "python3.12 scripts/setup_environment.py")
     missing = name_missing_tools()
     npm = shutil.which("npm")
-    if not VENV_PYTHON.exists():
+    is_first_setup = not VENV_PYTHON.exists()
+    if is_first_setup:
         run_step("make the one virtual environment at the repository root", [sys.executable, "-m", "venv", str(VENV_DIR)])
     run_step("install the program and its mvs command", [str(VENV_PYTHON), "-m", "pip", "install", "-e", "."])
     if npm:
@@ -109,6 +111,10 @@ def main() -> int:
         if not has_google_chrome():
             run_step("install Google Chrome for the studio's preview test", [npx, "playwright", "install", "chrome"], is_needed=False)
     run_step("download the fonts, voices, speech model, icons and photo cut-out", [str(VENV_MVS), "fetch-assets", "--image-models", "none"])
+    if is_first_setup and sys.stdin.isatty():
+        # the one question of the setup, asked only when someone can answer it; later setups leave the models alone
+        run_step("choose the models the model server has on this machine", [str(VENV_MVS), "setup-model-server"],
+                 is_needed=False)
     if missing:
         print(f"\nset up, except the system tools named above: {', '.join(missing)}")
         return 1

@@ -1,5 +1,6 @@
 """What this machine can do for the server: one function per kind of model, set only for a kind the server serves. A kind
-left out has no route, and `GET /v1/models` does not list it."""
+left out has no route, and `GET /v1/models` does not list it. A model in `missing_model_name_list` is one the server
+serves but this machine has not installed: it is not listed, and a request naming it is answered HTTP 503."""
 
 from __future__ import annotations
 
@@ -26,3 +27,6 @@ class HostHandles:
     presenter_model_name: str = ""                                             # what `GET /v1/models` calls the presenter
     list_voices: Callable[[], list[dict]] | None = None                        # the stock voices and the saved sounds
     save_voice: Callable[[str, str, bytes], str] | None = None                 # name, file name and sound; gives `clone:<name>`
+    background_removal_model_name: str = ""                                    # what `GET /v1/models` calls the background remover
+    remove_background: Callable[[bytes], Image.Image] | None = None           # a picture's bytes to its cut-out, background clear
+    missing_model_name_list: list[str] = field(default_factory=list)          # models it serves that this machine lacks

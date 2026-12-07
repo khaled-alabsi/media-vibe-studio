@@ -1,9 +1,12 @@
 """`mvs serve-models --port 8791`: run the model server on this machine, so the program in a container calls the host's
 models by URL (`providers.speech.url` and the others of `playbook.default.json`).
 
-It serves the voices, pictures and presenter clips of this machine and the studio's voice-to-text, through the
-known providers' REST requests. Its own settings must name no URL for these kinds: a server whose `providers.*.url` points
-at itself would ask itself.
+It serves the voices, pictures, background removal and presenter clips of this machine and the studio's voice-to-text,
+through the known providers' REST requests. Its own settings must name no URL for these kinds: a server whose
+`providers.*.url` points at itself would ask itself.
+
+It starts with the models this machine holds: a model `mvs setup-model-server` can install but has not is named in one
+warning line at the start, and a request for it answers HTTP 503 naming the setup command.
 """
 
 from __future__ import annotations
@@ -14,10 +17,13 @@ import importlib
 import sys
 
 import config
+from models.server_model_spec import ServerModelSpec
+from services import background_removal_service
 from services import image_generation_service
 from services import presenter_service
 from services import presenter_wire_service
 from services import saved_voice_service
+from services import server_model_service
 from services import transcription_wire_service
 from services import tts_service
 from services import voice_catalogue_service
@@ -44,46 +50,66 @@ def add_serve_models_arguments(parser: argparse.ArgumentParser) -> None:
                         help="the port to listen on (default 8791); 0 takes a free one")
 
 
-def build_host_handles(device: HostDevice) -> HostHandles:
-    """Give me what this machine serves: every voice engine of the program, the image models it holds, the
-    presenter's clip and Whisper, each run on this machine and on `device`."""
+def build_host_handles(device: HostDevice,
+                       missing_model_list: list[ServerModelSpec]) -> HostHandles:
+    """Give me what this machine serves: every voice engine of the program, the image models it holds, BEN3's
+    background removal, the presenter's clip and Whisper, each run on this machine and on `device`. The models of
+    `missing_model_list` are not here: their requests answer that they are not installed."""
 
     # imported by name here: the voice-to-text module loads av and faster-whisper, which no other command needs, and it is
     # found only once its folder is on the path
     transcription_service = importlib.import_module("transcription_service")
-    installed_name_set = image_generation_service.list_installed_model_names()
+    missing_name_list = [model.name for model in missing_model_list]
+    picture_model_name_list = [model.name for model in server_model_service.list_server_models()
+                               if model.kind == "image" and model.name not in missing_name_list]
 
     return HostHandles(speech_engine_name_list=sorted(tts_service.ENGINES),
                        speak=tts_service.synthesize_speech,
                        transcribe=lambda audio_bytes, language: transcription_service.transcribe_audio_here(
                            audio_bytes=audio_bytes, language=language),
                        transcription_model_name=transcription_wire_service.TRANSCRIPTION_MODEL,
-                       picture_model_name_list=[spec.name for spec in image_generation_service.MODEL_LIST
-                                                if spec.name in installed_name_set],
+                       picture_model_name_list=picture_model_name_list,
                        draw_picture=functools.partial(image_generation_service.synthesize_picture,
                                                       device=device.torch_device),
+                       background_removal_model_name=background_removal_service.BEN3_MODEL.name,
+                       remove_background=functools.partial(background_removal_service.remove_background,
+                                                           device=device.torch_device),
                        make_clip=presenter_service.make_clip_here,
                        presenter_model_name=presenter_wire_service.PRESENTER_MODEL,
                        list_voices=voice_catalogue_service.list_voices,
-                       save_voice=saved_voice_service.save_voice)
+                       save_voice=saved_voice_service.save_voice,
+                       missing_model_name_list=missing_name_list)
 
 
 def build_models_server(args: argparse.Namespace,
-                        device: HostDevice) -> http_server.ModelServer:
+                        device: HostDevice,
+                        missing_model_list: list[ServerModelSpec]) -> http_server.ModelServer:
     """Give me the model server bound to the command line's host and port, with this machine's models, not yet taking
     requests."""
 
     return http_server.build_model_server(host=args.host,
                                           port=args.port,
-                                          handles=build_host_handles(device=device),
+                                          handles=build_host_handles(device=device,
+                                                                     missing_model_list=missing_model_list),
                                           device=device)
 
 
+def build_missing_model_warning(model: ServerModelSpec) -> str:
+    """Give me the line the server prints at its start for a model this machine has not installed."""
+
+    return (f"warning: the {model.kind} model {model.name!r} is not installed on this machine; its requests answer "
+            f"HTTP 503 until `mvs setup-model-server` installs it")
+
+
 def cmd_serve_models(args: argparse.Namespace) -> int:
-    """Serve until stopped with Ctrl-C; print the address to put in the container's settings."""
+    """Serve until stopped with Ctrl-C; print the address to put in the container's settings, and one warning line per
+    model this machine has not installed."""
 
     device = device_service.detect_device()
-    server = build_models_server(args=args, device=device)
+    missing_model_list = server_model_service.list_missing_models(model_list=server_model_service.list_server_models())
+    for model in missing_model_list:
+        print(build_missing_model_warning(model=model), flush=True)
+    server = build_models_server(args=args, device=device, missing_model_list=missing_model_list)
     host, port = server.server_address[:2]
     print(f"model server on http://{host}:{port}/v1 (models run on {device.backend}); Ctrl-C stops it", flush=True)
     try:

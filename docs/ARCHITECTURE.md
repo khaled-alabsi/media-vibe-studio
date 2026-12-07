@@ -103,7 +103,9 @@ OpenRouter, and `harness`. The other models are not in this list. They fall into
 
 1. **Replaceable models, one URL each (`providers.speech`, `providers.transcription`, `providers.image`).** They need a
    large download or a graphics card, and many providers answer the same request, so each is a server named by URL.
-   `mvs serve-models` is one such server; a hosted provider or another local server can take its place.
+   `mvs serve-models` is one such server; a hosted provider or another local server can take its place. It serves
+   only the models its machine has installed (`mvs setup-model-server` chooses and downloads them), and it also
+   offers BEN3's background removal at `/v1/images/background-removal`, which no step of the program calls yet.
 2. **The cut-out of a photo, inside the program.** U^2-Net `silueta` is about 4 MB and runs on the processor through
    `onnxruntime`, so it sits in the program and in the container image and has no setting. Its weights are part of
    the base kit (`mvs fetch-assets`); without them a photo stays framed.

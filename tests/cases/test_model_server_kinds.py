@@ -38,6 +38,7 @@ from models.picture_request import PictureRequest
 from models.picture_request_errors import PictureRequestRefusedError
 from services import image_cutout_service
 from services import image_generation_service
+from services import server_model_service
 from services import image_wire_service
 from services import model_endpoint_client
 from services import presenter_service
@@ -550,6 +551,101 @@ def test_the_program_has_no_cutout_provider_and_the_server_has_no_edits_route():
     harness.check("the server answers HTTP 404 to /v1/images/edits", no_edits is not None and no_edits.status == 404, str(no_edits))
 
 
+# ---------------------------------------------------------------- background removal and models the machine lacks
+
+
+class _StandInRemover:
+    """Clears the picture's left half, as a background remover would its background; keeps the bytes it was sent."""
+
+    def __init__(self) -> None:
+        self.picture_list: list[bytes] = []
+
+    def __call__(self,
+                 picture_bytes: bytes) -> Image.Image:
+        self.picture_list.append(picture_bytes)
+        try:
+            picture = Image.open(io.BytesIO(picture_bytes)).convert("RGBA")
+        except OSError as unreadable:
+            raise ValueError(f"the file is not a picture: {unreadable}") from unreadable
+        ImageDraw.Draw(picture).rectangle((0, 0, picture.width // 2 - 1, picture.height - 1), fill=(0, 0, 0, 0))
+
+        return picture
+
+
+def _send_picture(endpoint: ModelEndpointSpec,
+                  field_dict: dict[str, str],
+                  picture_bytes: bytes | None) -> dict:
+    file_dict = {} if picture_bytes is None else {
+        "image": MultipartFileSpec(file_name="photo.png", content=picture_bytes, media_type="image/png")}
+
+    return model_endpoint_client.send_multipart(endpoint=endpoint, path="images/background-removal", field_dict=field_dict,
+                                                file_dict=file_dict)
+
+
+def test_a_picture_sent_to_the_background_removal_route_comes_back_as_a_png_with_its_background_clear():
+    remover = _StandInRemover()
+    photo = _build_png(Image.new("RGB", (40, 20), (200, 120, 40)))
+    server = _build_server(HostHandles(background_removal_model_name="ben3", remove_background=remover))
+    with model_server_fakes.serving(server):
+        endpoint = _build_endpoint(server)
+        listed = model_endpoint_client.get_json(endpoint=endpoint, path="models")
+        answer = _send_picture(endpoint=endpoint, field_dict={"model": "ben3"}, picture_bytes=photo)
+        answer_named_by_nothing = _send_picture(endpoint=endpoint, field_dict={}, picture_bytes=photo)
+    cutout = Image.open(io.BytesIO(base64.b64decode(answer["data"][0]["b64_json"])))
+    harness.check("`GET /v1/models` lists ben3 as a background remover",
+                  {"id": "ben3", "kind": "background-removal"} in [{"id": m["id"], "kind": m["kind"]} for m in listed["data"]],
+                  str(listed))
+    harness.check("the answer is a PNG of the picture's size, its left corner clear and its right corner kept",
+                  cutout.format == "PNG" and cutout.size == (40, 20) and cutout.getpixel((0, 0))[3] == 0
+                  and cutout.getpixel((39, 0))[3] == 255, str((cutout.format, cutout.size)))
+    harness.check("the remover got the picture's exact bytes, and a request naming no model is served by ben3 too",
+                  remover.picture_list == [photo, photo] and "b64_json" in answer_named_by_nothing["data"][0],
+                  str(len(remover.picture_list)))
+
+
+def test_the_background_removal_route_refuses_a_form_with_no_picture_a_file_that_is_no_picture_and_an_unknown_model():
+    server = _build_server(HostHandles(background_removal_model_name="ben3", remove_background=_StandInRemover()))
+    photo = _build_png(Image.new("RGB", (8, 8), (0, 0, 0)))
+    with model_server_fakes.serving(server):
+        endpoint = _build_endpoint(server)
+        for name, field_dict, picture_bytes, status, wanted in (
+                ("a form with no picture", {"model": "ben3"}, None, 400, "'image'"),
+                ("a file that is no picture", {"model": "ben3"}, b"not a picture", 400, "not a picture"),
+                ("a model the server does not know", {"model": "rembg"}, photo, 404, "'rembg'")):
+            refused = _find_refusal(lambda: _send_picture(endpoint=endpoint, field_dict=field_dict, picture_bytes=picture_bytes))
+            harness.check(f"{name} is HTTP {status} naming {wanted!r}", refused is not None and refused.status == status
+                          and wanted in str(refused), str(refused))
+
+
+def test_a_model_the_machine_lacks_is_not_listed_and_its_request_is_http_503_naming_the_setup_command():
+    remover, painter = _StandInRemover(), _StandInPainter()
+    server = _build_server(HostHandles(background_removal_model_name="ben3", remove_background=remover,
+                                       picture_model_name_list=["klein"], draw_picture=painter,
+                                       missing_model_name_list=["ben3", "sdxs"]))
+    photo = _build_png(Image.new("RGB", (8, 8), (0, 0, 0)))
+    with model_server_fakes.serving(server):
+        endpoint = _build_endpoint(server)
+        listed = model_endpoint_client.get_json(endpoint=endpoint, path="models")
+        no_ben3 = _find_refusal(lambda: _send_picture(endpoint=endpoint, field_dict={"model": "ben3"}, picture_bytes=photo))
+        no_sdxs = _find_refusal(lambda: model_endpoint_client.send_json(
+            endpoint=endpoint, path="images/generations",
+            body={"model": "sdxs", "prompt": "a ball", "n": 1, "response_format": "b64_json"}))
+        drawn = model_endpoint_client.send_json(endpoint=endpoint, path="images/generations",
+                                                body={"model": "klein", "prompt": "a ball", "n": 1,
+                                                      "response_format": "b64_json"})
+    listed_name_list = [model["id"] for model in listed["data"]]
+    harness.check("the models the machine lacks are not listed, the one it holds is",
+                  "ben3" not in listed_name_list and "sdxs" not in listed_name_list and "klein" in listed_name_list,
+                  str(listed_name_list))
+    for name, refused, model in (("background removal", no_ben3, "ben3"), ("a picture", no_sdxs, "sdxs")):
+        harness.check(f"{name} with a model the machine lacks is HTTP 503 naming {model!r} and `mvs setup-model-server`",
+                      refused is not None and refused.status == 503 and f"'{model}'" in str(refused)
+                      and "mvs setup-model-server" in str(refused), str(refused))
+    harness.check("no model ran for a missing model, and the model it holds still draws",
+                  remover.picture_list == [] and [request.model for request in painter.request_list] == ["klein"]
+                  and "b64_json" in drawn["data"][0], str(painter.request_list))
+
+
 # ---------------------------------------------------------------- step 8: presenter
 
 
@@ -708,10 +804,12 @@ def test_the_server_serves_and_lists_only_the_kinds_it_has_a_function_for():
 
 
 def test_every_kind_the_serve_models_command_serves_is_listed_with_its_model():
-    handles = serve_models_command.build_host_handles(device=CPU)
-    harness.check("the command serves voices, voice-to-text, pictures and clips",
+    handles = serve_models_command.build_host_handles(device=CPU, missing_model_list=[])
+    harness.check("the command serves voices, voice-to-text, pictures, background removal and clips",
                   handles.speak is not None and handles.transcribe is not None and handles.draw_picture is not None
-                  and handles.make_clip is not None, str(handles)[:200])
+                  and handles.remove_background is not None and handles.make_clip is not None, str(handles)[:200])
+    harness.check("its background removal is BEN3", handles.background_removal_model_name == "ben3",
+                  handles.background_removal_model_name)
     harness.check("the clip is the program's function that runs on this machine",
                   handles.make_clip is presenter_service.make_clip_here, str(handles.make_clip))
     harness.check("the picture models it lists are image models of the program",
@@ -726,7 +824,8 @@ def test_a_server_without_huggingface_hub_lists_no_picture_model_and_still_start
     sys.modules["huggingface_hub"] = None                     # makes `import huggingface_hub` raise ModuleNotFoundError
     try:
         names = image_generation_service.list_installed_model_names()
-        handles = serve_models_command.build_host_handles(device=CPU)
+        missing_model_list = server_model_service.list_missing_models(model_list=server_model_service.list_server_models())
+        handles = serve_models_command.build_host_handles(device=CPU, missing_model_list=missing_model_list)
     finally:
         if hidden is None:
             del sys.modules["huggingface_hub"]

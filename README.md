@@ -120,8 +120,9 @@ The models come in three groups:
 
 - **Replaceable, one URL each.** The language model comes from LM Studio, llama.cpp, Ollama's OpenAI-style URL or a
   hosted API. Voices, pictures and voice-to-text come from `mvs serve-models` on the computer that holds those models
-  (install their packages there with `.venv/bin/pip install -e ".[host]"`), or from any provider that answers the same
-  request. They are large, so the container image never has them.
+  (install their packages there with `.venv/bin/pip install -e ".[host]"`, and choose its models with
+  `mvs setup-model-server`), or from any provider that answers the same request. They are large, so the container
+  image never has them.
 - **Inside the program.** The cut-out of a photo is a 4 MB model that runs on the processor, in the program and in the
   image. Its weights come with `mvs fetch-assets`.
 - **The presenter, optional.** A video model that turns a portrait and the narration into a talking clip. It needs a

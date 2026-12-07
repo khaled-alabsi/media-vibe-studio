@@ -1,8 +1,9 @@
 """The answer to each request the model server takes, in the known providers' shapes: a model list for `GET /v1/models`,
 a WAV file for `POST /v1/audio/speech`, the stock voices and saved sounds for `GET /v1/voices` and the new voice
 `{"id"}` for `POST /v1/voices`, `{"text"}` for `/v1/audio/transcriptions`, `{"data": [{"b64_json"}]}` for
-`/v1/images/generations`, and a job for `/v1/videos`; a refusal is `{"error": {"message",
-"type"}}` with the HTTP status that fits."""
+`/v1/images/generations` and `/v1/images/background-removal`, and a job for `/v1/videos`; a refusal is `{"error":
+{"message", "type"}}` with the HTTP status that fits: 404 for a model the server does not know, 503 for one it serves
+but this machine has not installed."""
 
 from __future__ import annotations
 
@@ -40,6 +41,7 @@ from services.saved_voice_service import SavedVoiceError
 JSON_TYPE = "application/json"
 OWNER_NAME = "media-vibe-studio"                              # `owned_by` of every model this server lists
 VIDEOS_PREFIX = "/v1/videos/"                                 # the path of one job: `/v1/videos/<id>`, `/v1/videos/<id>/content`
+SETUP_COMMAND = "mvs setup-model-server"                      # the command that installs a model this machine lacks
 
 
 def build_error_reply(status: int,
@@ -50,6 +52,16 @@ def build_error_reply(status: int,
     body = json.dumps({"error": {"message": message, "type": error_type}}).encode("utf-8")
 
     return RouteReply(status=status, content_type=JSON_TYPE, body=body)
+
+
+def build_missing_model_reply(kind: str,
+                              model: str) -> RouteReply:
+    """Give me the refusal of a request for a model the server serves but this machine has not installed: HTTP 503
+    naming the model and the command that installs it."""
+
+    return build_error_reply(status=503, error_type="model_not_installed",
+                             message=f"the {kind} model {model!r} is not installed on this machine: install it with "
+                                     f"`{SETUP_COMMAND}`")
 
 
 def _build_json_reply(body: dict) -> RouteReply:
@@ -86,7 +98,7 @@ def _build_picture_item_reply(picture: Image.Image) -> RouteReply:
 def build_models_reply(handles: HostHandles,
                        device: HostDevice) -> RouteReply:
     """Give me the list of the models this server serves, as `GET /v1/models` answers it: every voice engine, every
-    image model, and the transcription and presenter models when they are served."""
+    image model, and the transcription, presenter and background removal models when they are served and installed."""
 
     kind_by_name_list = [(engine, "speech") for engine in handles.speech_engine_name_list]
     if handles.transcribe is not None:
@@ -94,6 +106,8 @@ def build_models_reply(handles: HostHandles,
     kind_by_name_list.extend((model, "image") for model in handles.picture_model_name_list)
     if handles.make_clip is not None:
         kind_by_name_list.append((handles.presenter_model_name, "presenter"))
+    if handles.remove_background is not None and handles.background_removal_model_name not in handles.missing_model_name_list:
+        kind_by_name_list.append((handles.background_removal_model_name, "background-removal"))
     model_list = [{"id": name, "object": "model", "owned_by": OWNER_NAME, "kind": kind, "device": device.backend}
                   for name, kind in kind_by_name_list]
 
@@ -181,6 +195,7 @@ def build_transcription_reply(request: RouteRequest,
 
 def build_images_reply(request_body: bytes,
                        picture_model_name_list: list[str],
+                       missing_model_name_list: list[str],
                        draw_picture: Callable[[PictureRequest], Image.Image],
                        model_lock: threading.Lock) -> RouteReply:
     """Give me the picture a `POST /v1/images/generations` body asks for, drawn by `draw_picture` while no other request
@@ -190,6 +205,8 @@ def build_images_reply(request_body: bytes,
         request = image_wire_service.read_picture_request_body(body=_parse_json_object(request_body=request_body))
     except (ValueError, PictureRequestRefusedError) as refused:
         return _build_bad_request_reply(message=str(refused))
+    if request.model in missing_model_name_list:
+        return build_missing_model_reply(kind="image", model=request.model)
     if request.model not in picture_model_name_list:
         return build_error_reply(status=404, error_type="model_not_found",
                                  message=f"no model {request.model!r}: the image models are {picture_model_name_list}")
@@ -197,6 +214,35 @@ def build_images_reply(request_body: bytes,
         picture = draw_picture(request)
 
     return _build_picture_item_reply(picture=picture)
+
+
+def build_background_removal_reply(request: RouteRequest,
+                                   model_name: str,
+                                   missing_model_name_list: list[str],
+                                   remove_background: Callable[[bytes], Image.Image],
+                                   model_lock: threading.Lock) -> RouteReply:
+    """Give me the cut-out of the picture a `POST /v1/images/background-removal` request carries as its `image`, made by
+    `remove_background` while no other request holds a model, as a PNG with its background clear; the form's `model`
+    field may name the model, and a form with no picture or a file that is no picture is refused with its reason."""
+
+    try:
+        form = _read_form(request=request, file_name_list=["image"])
+    except MultipartFormRefusedError as refused:
+        return _build_bad_request_reply(message=str(refused))
+    model = form.field_dict.get("model") or model_name
+    if model in missing_model_name_list:
+        return build_missing_model_reply(kind="background-removal", model=model)
+    if model != model_name:
+        return build_error_reply(status=404, error_type="model_not_found",
+                                 message=f"no model {model!r}: the background removal model is {model_name!r}")
+    try:
+        with model_lock:
+            cutout = remove_background(form.file_dict["image"].content)
+    except ValueError as unreadable:
+        # the remover refuses a file it cannot open as a picture with a ValueError whose message says so
+        return _build_bad_request_reply(message=str(unreadable))
+
+    return _build_picture_item_reply(picture=cutout)
 
 
 def _build_job_reply(job: VideoJobState) -> RouteReply:

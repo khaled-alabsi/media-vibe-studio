@@ -26,6 +26,7 @@ import config
 from cli import answer_command
 from cli import assets_command
 from cli import build_command
+from cli import model_server_setup_command
 from cli import render_scene_command
 from cli import request_command
 from cli import reset_command
@@ -55,6 +56,7 @@ HANDLERS = {
     "setup-skill-mode": skill_mode_setup_command.cmd_setup_skill_mode,  # choose a setup and fetch its models
     "build": build_command.cmd_build,         # the video of a studio project: voice, scenes, assembly, no worker
     "serve-models": serve_models_command.cmd_serve_models,  # the host's models served by URL for the container
+    "setup-model-server": model_server_setup_command.cmd_setup_model_server,  # choose and install serve-models' models
     "serve-nano": serve_nano_command.cmd_serve_nano,  # the MOSS-TTS Nano voice (the owner's) on port 8793
 }
 """Command name -> handler. Each handler is given the parsed arguments and returns an exit code."""
@@ -236,6 +238,12 @@ def build_parser() -> argparse.ArgumentParser:
                                               "providers' REST endpoints (`/v1/models`, `/v1/audio/speech`), put as a "
                                               "URL in the container's settings (`providers.speech.url`)")
     serve_models_command.add_serve_models_arguments(serve_models)
+    model_server_setup = subparsers.add_parser("setup-model-server", parents=[COMMON],
+                                               help="choose the models `serve-models` has on this machine (the image "
+                                                    "models and BEN3's background removal): see what each does, its "
+                                                    "download size and whether it is installed, and install the ones "
+                                                    "you name")
+    model_server_setup_command.add_model_server_setup_arguments(model_server_setup)
     serve_nano = subparsers.add_parser("serve-nano", parents=[COMMON],
                                        help="serve the MOSS-TTS Nano voice that copies the owner's voice on port 8793, "
                                             "in the Nano environment's Python; `serve-models` asks it for the voice "
@@ -250,6 +258,8 @@ def _configure_logging(is_verbose: bool) -> logging.Logger:
 
     logging.basicConfig(level=logging.DEBUG if is_verbose else logging.INFO,
                         format="%(message)s", stream=sys.stdout)
+    # huggingface_hub's HTTP library logs every request it sends at INFO; a size lookup is not news to the reader
+    logging.getLogger("httpx2").setLevel(logging.WARNING)
 
     return logging.getLogger(config.PLAYBOOK_NAME)
 

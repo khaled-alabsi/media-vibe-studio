@@ -1,0 +1,149 @@
+"""The models `mvs serve-models` can install: which ones a system can run, which ones this machine lacks, how large each
+download is, and the warning the server prints at its start for a missing one. No test here reaches Hugging Face or
+loads a model: the disk check, the installed pictures and the repository's file list are stand-ins."""
+
+from __future__ import annotations
+
+import types
+
+import huggingface_hub
+import httpx2
+
+from support import harness
+
+from cli import serve_models_command
+from model_server.host_device import HostDevice
+from models.server_model_errors import ModelInstallFailedError
+from models.server_model_spec import ServerModelSpec
+from services import asset_fetch_service
+from services import background_removal_service
+from services import image_generation_service
+from services import server_model_service
+
+MFLUX_NAME_LIST = [spec.name for spec in image_generation_service.MODEL_LIST if spec.runner == "mflux"]
+IMAGE_NAME_LIST = [spec.name for spec in image_generation_service.MODEL_LIST]
+
+
+class _StandInHfApi:
+    """Stands in for `huggingface_hub.HfApi`: answers a repository's file list, or fails as an offline machine does."""
+
+    def __init__(self,
+                 sibling_list: list | None = None,
+                 failure: Exception | None = None) -> None:
+        self.sibling_list = sibling_list or []
+        self.failure = failure
+
+    def __call__(self):
+        return self
+
+    def model_info(self, repository, files_metadata):
+        if self.failure is not None:
+            raise self.failure
+
+        return types.SimpleNamespace(siblings=self.sibling_list)
+
+
+def _fail_to_connect(repository: str,
+                     file_patterns: tuple[str, ...]) -> str:
+    raise httpx2.ConnectError("no route to host")
+
+
+def _find_size_with(stand_in: _StandInHfApi) -> int | None:
+    real_api = huggingface_hub.HfApi
+    huggingface_hub.HfApi = stand_in
+    try:
+        return server_model_service.find_download_size_bytes(model=background_removal_service.BEN3_MODEL)
+    finally:
+        huggingface_hub.HfApi = real_api
+
+
+def test_the_server_offers_every_image_model_and_ben3_and_an_mflux_model_only_on_macos():
+    mac_name_list = [model.name for model in server_model_service.list_server_models(platform_name="darwin")]
+    linux_name_list = [model.name for model in server_model_service.list_server_models(platform_name="linux")]
+    harness.check("on macOS it offers every image model of the program and BEN3", mac_name_list == [*IMAGE_NAME_LIST, "ben3"],
+                  str(mac_name_list))
+    harness.check("there is an mflux model to leave out", MFLUX_NAME_LIST != [], str(MFLUX_NAME_LIST))
+    harness.check("on Linux it leaves out the mflux models, which run on Apple's MLX only",
+                  linux_name_list == [name for name in [*IMAGE_NAME_LIST, "ben3"] if name not in MFLUX_NAME_LIST],
+                  str(linux_name_list))
+    does_list = [model.does for model in server_model_service.list_server_models(platform_name="darwin")]
+    harness.check("each model says in one line what it does", all(does_list), str(does_list))
+
+
+def test_a_model_counts_as_missing_only_when_this_machine_does_not_hold_it():
+    model_list = server_model_service.list_server_models(platform_name="darwin")
+    all_missing = server_model_service.list_missing_models(model_list=model_list,
+                                                           is_model_on_disk=lambda model: False,
+                                                           list_installed_image_names=lambda: frozenset())
+    harness.check("on an empty machine every model is missing", [model.name for model in all_missing]
+                  == [model.name for model in model_list], str([model.name for model in all_missing]))
+    some_held = server_model_service.list_missing_models(model_list=model_list,
+                                                         is_model_on_disk=lambda model: model.name == "ben3",
+                                                         list_installed_image_names=lambda: frozenset({"klein"}))
+    harness.check("an image model the picture side holds and BEN3 on disk are not missing",
+                  [model.name for model in some_held] == [name for name in IMAGE_NAME_LIST if name != "klein"],
+                  str([model.name for model in some_held]))
+    asked_name_list = []
+    server_model_service.list_missing_models(model_list=model_list,
+                                             is_model_on_disk=lambda model: asked_name_list.append(model.name) or True,
+                                             list_installed_image_names=lambda: frozenset())
+    harness.check("an image model is never looked for on disk by its files: an mflux one also needs its command",
+                  asked_name_list == ["ben3"], str(asked_name_list))
+
+
+def test_the_download_size_is_the_sum_of_the_files_the_model_loads_and_unknown_when_offline():
+    sibling_list = [types.SimpleNamespace(rfilename="ben3.py", size=12_000),
+                    types.SimpleNamespace(rfilename="ben3.pth", size=486_000_000),
+                    types.SimpleNamespace(rfilename="README.md", size=9_999),
+                    types.SimpleNamespace(rfilename="examples/hair.png", size=5_000_000)]
+    size = _find_size_with(stand_in=_StandInHfApi(sibling_list=sibling_list))
+    harness.check("only the files the model loads are counted", size == 486_012_000, str(size))
+    offline = _find_size_with(stand_in=_StandInHfApi(failure=httpx2.ConnectError("no route to host")))
+    harness.check("with no connection the size is unknown, and the setup goes on", offline is None, str(offline))
+    refusal_response = httpx2.Response(status_code=401, request=httpx2.Request(method="GET", url="https://huggingface.co"))
+    refusal = huggingface_hub.errors.HfHubHTTPError("401 refused", response=refusal_response)
+    refused = _find_size_with(stand_in=_StandInHfApi(failure=refusal))
+    harness.check("a repository that refuses gives an unknown size too", refused is None, str(refused))
+
+
+def test_a_download_that_cannot_connect_is_a_failed_install_naming_the_model():
+    real_fetch = asset_fetch_service.fetch_model
+    asset_fetch_service.fetch_model = _fail_to_connect
+    try:
+        server_model_service.install_model(model=background_removal_service.BEN3_MODEL)
+        failure = None
+    except ModelInstallFailedError as raised:
+        failure = raised
+    finally:
+        asset_fetch_service.fetch_model = real_fetch
+    harness.check("the failure names the model and the cause",
+                  str(failure) == "ben3 was not installed: no route to host", str(failure))
+
+
+def test_the_server_warns_at_its_start_for_each_missing_model_and_does_not_list_it():
+    warning = serve_models_command.build_missing_model_warning(model=background_removal_service.BEN3_MODEL)
+    harness.check("the warning names the model, its kind, the HTTP 503 and the setup command",
+                  warning == "warning: the background-removal model 'ben3' is not installed on this machine; its "
+                             "requests answer HTTP 503 until `mvs setup-model-server` installs it", warning)
+    missing_model_list = [background_removal_service.BEN3_MODEL,
+                          ServerModelSpec(kind="image", name="klein", repository="r", file_patterns=("*",), does="d")]
+    handles = serve_models_command.build_host_handles(device=HostDevice("cpu", "cpu"),
+                                                      missing_model_list=missing_model_list)
+    harness.check("the missing models are handed to the server by name",
+                  handles.missing_model_name_list == ["ben3", "klein"], str(handles.missing_model_name_list))
+    harness.check("a missing image model is not among the pictures it serves", "klein" not in handles.picture_model_name_list,
+                  str(handles.picture_model_name_list))
+    harness.check("the background removal route is still there, to answer that BEN3 is missing",
+                  handles.remove_background is not None, str(handles.remove_background))
+
+
+def test_bytes_that_are_no_picture_are_refused_before_ben3_is_loaded():
+    try:
+        background_removal_service.remove_background(picture_bytes=b"plain text, no picture", device="cpu")
+        refusal = None
+    except ValueError as raised:
+        refusal = raised
+    harness.check("the refusal says the file is not a picture", refusal is not None and "not a picture" in str(refusal),
+                  str(refusal))
+    harness.check("no model was loaded for it", background_removal_service._loaded == {},
+                  str(background_removal_service._loaded))

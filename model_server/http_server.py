@@ -21,6 +21,7 @@ SPEECH_PATH = "/v1/audio/speech"
 VOICES_PATH = "/v1/voices"                                    # the stock voices and the saved sounds: GET lists, POST saves one
 TRANSCRIPTION_PATH = "/v1/audio/transcriptions"
 IMAGES_PATH = "/v1/images/generations"
+BACKGROUND_REMOVAL_PATH = "/v1/images/background-removal"     # a picture in, its cut-out with the background clear out
 VIDEOS_PATH = "/v1/videos"
 VIDEOS_PREFIX = VIDEOS_PATH + "/"                             # a route whose key ends in `/` takes every path under it
 
@@ -129,7 +130,13 @@ def _build_route_dict(handles: HostHandles,
     if handles.draw_picture is not None:
         route_dict[("POST", IMAGES_PATH)] = lambda request: endpoint_replies.build_images_reply(
             request_body=request.body, picture_model_name_list=handles.picture_model_name_list,
-            draw_picture=handles.draw_picture, model_lock=model_lock)
+            missing_model_name_list=handles.missing_model_name_list, draw_picture=handles.draw_picture,
+            model_lock=model_lock)
+    if handles.remove_background is not None:
+        route_dict[("POST", BACKGROUND_REMOVAL_PATH)] = functools.partial(
+            endpoint_replies.build_background_removal_reply, model_name=handles.background_removal_model_name,
+            missing_model_name_list=handles.missing_model_name_list, remove_background=handles.remove_background,
+            model_lock=model_lock)
     if registry is not None:
         route_dict[("POST", VIDEOS_PATH)] = functools.partial(endpoint_replies.build_video_create_reply, registry=registry)
         route_dict[("GET", VIDEOS_PREFIX)] = functools.partial(endpoint_replies.build_video_reply, registry=registry)

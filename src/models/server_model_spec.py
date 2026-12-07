@@ -1,0 +1,23 @@
+"""One model `mvs serve-models` can install on this machine: the kind it serves, where it comes from and what it does;
+and the functions `mvs setup-model-server` checks, sizes and installs models with."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class ServerModelSpec:
+    kind: str                                                 # the kind `GET /v1/models` lists it as: `image`, `background-removal`
+    name: str                                                 # its name in a request's `model` field
+    repository: str                                           # its Hugging Face repository
+    file_patterns: tuple[str, ...]                            # the files it loads, fetched by `mvs setup-model-server`
+    does: str                                                 # one line on what it does, shown when the setup asks what to install
+
+
+@dataclass(frozen=True)
+class ServerModelSetupHandles:
+    list_missing_models: Callable[[list[ServerModelSpec]], list[ServerModelSpec]]  # the ones this machine lacks
+    find_download_size_bytes: Callable[[ServerModelSpec], int | None]              # None: the size is unknown
+    install_model: Callable[[ServerModelSpec], None]                               # ModelInstallFailedError when it fails
