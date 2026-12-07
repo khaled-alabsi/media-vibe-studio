@@ -10,6 +10,7 @@ from models.scene_plan_request import ScenePlanRequest
 from models.validation_report import ValidationReport
 from schemas.visual_spec import SpecEvent, VisualSpec
 from services import host_voice_service
+from services import mark_pointing_service
 from services import picture_source_service
 from services import template_data_service
 from services import web_template_contract_service
@@ -364,6 +365,13 @@ def _compile_web_timeline(spec: VisualSpec,
         scene_data, events = _adapt_motion_events(scene_data, events)
     if spec.template == config.AGENDA_TEMPLATE and agenda_stop_list:
         scene_data = {**spec.web_data, "stops": [{"label": label} for label in agenda_stop_list]}
+    if report.ok:
+        # a `screen_recording` mark that names its place in words gets its x, y, width and height from the pointing model
+        # first; a scene already refused for another reason does not ask the model
+        scene_data = mark_pointing_service.fill_marks_named_in_words(template=spec.template, scene_data=scene_data,
+                                                                     resource_dir=resource_dir, report=report)
+        if scene_data is None:
+            return None, report
     web_template_contract_service.check_scene(template=spec.template, scene_data=scene_data, events=events,
                                               report=report)
     if report.ok and spec.template == config.AGENDA_TEMPLATE:

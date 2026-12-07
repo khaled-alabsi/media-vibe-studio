@@ -135,6 +135,7 @@ docker run -e PB_PROVIDERS__SPEECH__URL=http://host.docker.internal:8791/v1 \
            -e PB_PROVIDERS__TRANSCRIPTION__URL=http://host.docker.internal:8791/v1 \
            -e PB_PROVIDERS__IMAGE__URL=http://host.docker.internal:8791/v1 \
            -e PB_PROVIDERS__BACKGROUND_REMOVAL__URL=http://host.docker.internal:8791/v1 \
+           -e PB_PROVIDERS__POINTING__URL=http://host.docker.internal:8791/v1 \
            -e 'PB_PROVIDERS__PRESENTER__URLS=["http://host.docker.internal:8791/v1"]' ...
 ```
 

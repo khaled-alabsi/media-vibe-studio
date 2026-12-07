@@ -522,6 +522,10 @@ class ProvidersSettings(_Overlayable):
     # A photo's cut-out (`POST /v1/images/background-removal`, BEN3 on `mvs serve-models`). Empty: the program's own small
     # model (silueta) cuts the photo out; a server named here that does not answer leaves the cut-out to silueta too.
     background_removal: ProviderSettings = Field(default_factory=ProviderSettings)
+    # Where a place on a screen recording is found from words (`POST /v1/images/points`, Molmo 3 on `mvs serve-models`): a
+    # `screen_recording` mark that gives `find` ("the Save button") instead of x, y, width and height. Empty: such a mark is
+    # refused by this setting's name, and the program never guesses a place.
+    pointing: ProviderSettings = Field(default_factory=ProviderSettings)
     presenter: PresenterProviderSettings = Field(default_factory=PresenterProviderSettings)
 
 

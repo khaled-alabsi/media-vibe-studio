@@ -15,7 +15,7 @@ from models.model_endpoint import MultipartFileSpec
 from models.model_endpoint_errors import ModelEndpointError
 from services import model_endpoint_client
 
-KIND_LIST = ["chat", "vision", "speech", "transcription", "image", "background_removal", "presenter"]
+KIND_LIST = ["chat", "vision", "speech", "transcription", "image", "background_removal", "pointing", "presenter"]
 
 
 def _build_endpoint(url: str,
@@ -25,7 +25,7 @@ def _build_endpoint(url: str,
 
 def test_every_kind_of_model_has_a_provider_that_is_empty_until_the_owner_sets_it():
     providers = config.Settings().providers
-    harness.check("the kinds are the seven the program calls", sorted(type(providers).model_fields) == sorted(KIND_LIST),
+    harness.check("the kinds are the eight the program calls", sorted(type(providers).model_fields) == sorted(KIND_LIST),
                   str(sorted(type(providers).model_fields)))
     for kind in KIND_LIST[:-1]:
         provider = getattr(providers, kind)
@@ -57,6 +57,20 @@ def test_a_provider_is_set_from_the_json_files_and_from_the_environment():
         harness.check("a misspelled kind is refused", False, "it was accepted")
     except ValueError as refused:
         harness.check("a misspelled kind is refused by its name", "speach" in str(refused), str(refused)[:200])
+
+
+def test_the_pointing_provider_is_set_from_the_json_file_and_from_the_environment():
+    from_file = config.Settings(**{"providers": {"pointing": {"url": "http://host:8791/v1", "model": "molmo3"}}})
+    os.environ["PB_PROVIDERS__POINTING__URL"] = "http://env:9/v1"
+    try:
+        from_environment = config.Settings()
+    finally:
+        del os.environ["PB_PROVIDERS__POINTING__URL"]
+    harness.check("providers.pointing holds the file's url and model",
+                  (from_file.providers.pointing.url, from_file.providers.pointing.model) == ("http://host:8791/v1", "molmo3"),
+                  str(from_file.providers.pointing))
+    harness.check("PB_PROVIDERS__POINTING__URL sets it", from_environment.providers.pointing.url == "http://env:9/v1",
+                  from_environment.providers.pointing.url)
 
 
 def test_the_endpoints_of_a_kind_come_from_its_provider_in_order():

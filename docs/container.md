@@ -121,7 +121,7 @@ The models other than the language model fall into three groups, each with its o
 
 | Group | Models | Where it runs | What you set |
 | --- | --- | --- | --- |
-| Replaceable models | voices, voice-to-text, pictures | A server named by URL: `mvs serve-models` on your machine, or any hosted or local provider that answers the same request. They need a graphics card or a large download, so they stay out of the image. | `providers.speech.url`, `providers.transcription.url`, `providers.image.url` (and `providers.background_removal.url`, see the next row) |
+| Replaceable models | voices, voice-to-text, pictures | A server named by URL: `mvs serve-models` on your machine, or any hosted or local provider that answers the same request. They need a graphics card or a large download, so they stay out of the image. | `providers.speech.url`, `providers.transcription.url`, `providers.image.url` (and `providers.background_removal.url`, see the next row; `providers.pointing.url` for a screen recording's marks named in words, see below) |
 | Cut-out of a photo | BEN3 on the model server, asked first; U^2-Net `silueta`, about 4 MB, when no server is set or it does not answer | BEN3 on the server of `providers.background_removal.url`. `silueta` inside the container, on the processor, with `onnxruntime` from `requirements.txt`: it is small and needs no card, so the container always has a way to cut a photo out. | `providers.background_removal.url` for BEN3's cleaner edges; with none the container uses `silueta`, whose weights are in the base kit (`mvs fetch-assets`), in the `/app/assets/downloaded` volume. Without them and without a server a photo stays framed. |
 | Presenter | a talking-face video model | A video server on a computer with a graphics card, or fal.ai. The image cannot hold it, and it is optional: with no URL the video has no presenter clips. | `providers.presenter.urls`, and `providers.presenter.style` for fal.ai |
 
@@ -137,6 +137,7 @@ docker run -e PB_PROVIDERS__SPEECH__URL=http://host.docker.internal:8791/v1 \
            -e PB_PROVIDERS__TRANSCRIPTION__URL=http://host.docker.internal:8791/v1 \
            -e PB_PROVIDERS__IMAGE__URL=http://host.docker.internal:8791/v1 \
            -e PB_PROVIDERS__BACKGROUND_REMOVAL__URL=http://host.docker.internal:8791/v1 \
+           -e PB_PROVIDERS__POINTING__URL=http://host.docker.internal:8791/v1 \
            -e 'PB_PROVIDERS__PRESENTER__URLS=["http://host.docker.internal:8791/v1"]' ...
 ```
 
@@ -163,6 +164,14 @@ picture's own pixels, each under the words Molmo 3 gave it. It runs on Apple's M
 curl -F image=@plane.jpg -F "prompt=Point to each engine." http://127.0.0.1:8791/v1/images/points
 # {"created": 1796650000, "model": "molmo3", "data": [{"label": "engine.", "x": 376.6, "y": 291.3}, ...]}
 ```
+
+A `screen_recording` scene uses it for its marks: a mark that gives `find` ("the Save button") in place of x, y, width and
+height is located when the scene is compiled. The program cuts one picture of the recording (at the scene's `clip_start`
+second, the first picture when it gives none; cropped to the scene's `crop` when it has one), sends it with the sentence
+"Point to the Save button." to the server `providers.pointing.url` names, and puts a square box centred on the first point
+as the mark's place (12 % of the picture's shorter side, kept inside the recording). With no URL set, when the server
+fails or finds nothing, or when no picture can be cut, the scene is refused, naming the mark, its words and the cause;
+the program never guesses a place. The server must have Molmo 3 installed (`mvs setup-model-server`).
 
 A hosted provider takes the same place. fal.ai makes the presenter's clip from the portrait and the narration, with the
 key in an environment variable of the container, never in a file:

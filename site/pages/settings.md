@@ -124,6 +124,11 @@ The keys of the kinds in groups 1 and 3:
 - `providers.speech.url`, `providers.transcription.url`, `providers.image.url` and `providers.backgroundRemoval.url`
   (`PB_PROVIDERS__BACKGROUND_REMOVAL__URL` in a container), each as `http://<address>:8791/v1`. The last one is
   optional: with none, the small model inside the program cuts the photo out.
+- `providers.pointing.url` (`PB_PROVIDERS__POINTING__URL` in a container), a model server with Molmo 3 (`mvs serve-models`
+  on a Mac). A `screen_recording` scene uses it for a mark that names its place in words (`find`: "the Save button")
+  instead of x, y, width and height: the program points at the words on one picture of the recording and puts a box
+  round the first point. With no URL, or when the server fails or finds nothing, the scene is refused by the mark's name,
+  never guessed.
 - `providers.presenter.urls`, a list of such addresses, tried in order, and `providers.presenter.style`: `"openai"` (the
   default, the job above) or `"fal"` (fal.ai's queue, each URL being `https://queue.fal.run/<model-id>`).
 - `model`, the provider's own name for the model, where it differs from the program's name.
