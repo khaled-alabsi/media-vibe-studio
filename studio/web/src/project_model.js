@@ -949,10 +949,13 @@ function followAddedIds(entry, scene, oldData) {
       // an action that picks out items already on the screen (a highlight, a dim, a laser pen's point, a zoom) never takes a
       // new item: it shows nothing new, and a point added for a new place took the place of the one the words were about
       const isLightOnly = (action) => /^(highlight|dim|unhighlight|focus|point|zoom)$/.test(action);
+      // `next` plays its clips one after another, each replacing the one before (the catalogue marks no such action by a field),
+      // so a new clip is no sibling of the line's clips: the person gives it its line themselves
+      const isOneAfterAnother = (action) => action === "next";
       const spotList = animationList.flatMap((animation, animationPlace) => (animation.events || []).map((event, eventPlace) => ({event, animationPlace, eventPlace})))
         .filter(({event}) => {
           const maxTargets = entry.actions?.[event.action]?.max_targets;
-          return Array.isArray(event.targets) && !isLightOnly(event.action) && !addedList.some((id) => event.targets.map(String).includes(id))
+          return Array.isArray(event.targets) && !isLightOnly(event.action) && !isOneAfterAnother(event.action) && !addedList.some((id) => event.targets.map(String).includes(id))
             && !(typeof maxTargets === "number" && event.targets.length + addedList.length > maxTargets);
         });
       const namesAll = ({event}) => siblingList.every((id) => event.targets.map(String).includes(id));
@@ -967,7 +970,7 @@ function followAddedIds(entry, scene, oldData) {
       // an action that names one item at a time and names every sibling so (a dialogue's say, one per line): each new item
       // gets an event of its own right after the last one
       const soloList = animationList.flatMap((animation, animationPlace) => (animation.events || []).map((event, eventPlace) => ({event, animationPlace, eventPlace})))
-        .filter(({event}) => Array.isArray(event.targets) && event.targets.length === 1 && !isLightOnly(event.action)
+        .filter(({event}) => Array.isArray(event.targets) && event.targets.length === 1 && !isLightOnly(event.action) && !isOneAfterAnother(event.action)
                              && siblingList.includes(String(event.targets[0])));
       const soloAction = [...new Set(soloList.map(({event}) => event.action))]
         .find((action) => siblingList.every((id) => soloList.some(({event}) => event.action === action && String(event.targets[0]) === id)));

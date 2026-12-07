@@ -257,6 +257,22 @@ test("renaming a list item's id renames it in every animation's action, and a mo
                    [[undefined], [["web"]]], "another tool's list follows too");
 });
 
+test("adding a clip to a screen recording puts it into no line of the words that plays a clip defect", () => {
+  // Adding a clip turned a line's "next [fixed]" into "next [fixed, later]", so the line that said "five cities" played the new clip too.
+  // A Next line shows its clips one after another, each replacing the one before, so a new clip is added to no line.
+  const recording = readEntry("screen_recording");
+  const scene = {...model.buildSceneFromTemplate(recording, "scene-1", "Montage"),
+    data: {src: "sample:screen-recording.mp4", clips: [{id: "fixed", src: "sample:screen-recording.mp4"}]},
+    animations: [{words: "Five cities.", events: [{action: "next", targets: ["fixed"]}]}]};
+  const clip = {id: "later", src: "sample:screen-recording.mp4"};
+  const changed = model.changeSceneContent(recording, scene, {...scene.data, clips: [...scene.data.clips, clip]});
+  assert.deepEqual(changed.animations[0].events, [{action: "next", targets: ["fixed"]}]);
+  const two = {...scene, data: {...scene.data, clips: [{id: "cities", src: "sample:screen-recording.mp4"}, {id: "city", src: "sample:screen-recording.mp4"}]},
+    animations: [{words: "Five cities.", events: [{action: "next", targets: ["cities"]}]}, {words: "One city.", events: [{action: "next", targets: ["city"]}]}]};
+  const twoChanged = model.changeSceneContent(recording, two, {...two.data, clips: [...two.data.clips, clip]});
+  assert.deepEqual(twoChanged.animations.map((animation) => animation.events), [[{action: "next", targets: ["cities"]}], [{action: "next", targets: ["city"]}]]);
+});
+
 test("a new list item gets an id no item has, in the contract's word for what the list holds", () => {
   assert.equal(model.makeFreeId(["phrase"], "phrase"), "phrase2");
   assert.equal(model.makeFreeId([], "phrase"), "phrase");
