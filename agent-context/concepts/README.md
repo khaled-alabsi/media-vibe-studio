@@ -65,7 +65,8 @@ designs so far; it is read first and kept up to date.
 - `experiment`: one thing run again and again while one setting at a time changes, reporting how much each setting
   moved the result and why; style `hardware-speed-research`.
 - `configuration`: one local model set up on one machine setting by setting, getting to the point at once and ending
-  on the setup to copy; style `local-model-configuration`.
+  on the setup to copy; styles `local-model-configuration` (a desktop PC) and `laptop-card-trials` (one laptop
+  graphics card, with trials of real work on the laptop's screen).
 - `live`: a very active video carried by talking avatars, the screen changing around who speaks; no style yet.
 - `conversation`: real people talking with each other in one real place; style `podcast`, paused by the owner (its
   avatars failed).

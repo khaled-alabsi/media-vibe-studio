@@ -24,3 +24,5 @@ Styles:
 
 - `local-model-configuration`: one model in one quantization on the owner's PC, tuned setting by setting (layers in
   main memory, one card or two, the prompt size, MTP, the picture reader).
+- `laptop-card-trials`: one model on one laptop graphics card, drawn as the laptop opened see-through, with trials of
+  real work (a needle in a haystack, an app build, a game build) played on the laptop's own screen.
