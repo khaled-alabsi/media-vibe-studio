@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
+import os
 import shutil
 from pathlib import Path
 
@@ -48,6 +50,11 @@ ATTEMPT_FILES = ("timeline.json", "custom_scene.py", "video.mp4", "render.log", 
 KEYFRAME_DIR = "keyframes"                                    # one still per animation, what the reviewer is shown
 KEYFRAME_LEAD_S = 0.15                                        # an animation's still is cut this long before the animation ends
 EDITS_DIR_NAME = "_edits"                                    # under 05_scenes/: each scene's render before a re-render
+BUILD_SEED_FIELD = "videoSeed"                               # the timeline's field that holds the video's name
+CUSTOM_TEMPLATE = "custom"                                   # a scene drawn by its own code, which can read any field
+MADE_IN_FILE = "made-in.txt"                                 # in a cache entry: the build that drew the clip
+UNKNOWN_BUILD_NAME = "an earlier build"                      # what an entry made before it kept its build's name says
+MAX_FILE_PATH_LENGTH = 1024                                  # a longer text in a timeline is words, never a file's path
 
 
 def build_scene_dir(ctx: RunContext,
@@ -71,20 +78,83 @@ def _compute_renderer_hash(template_name: str = "") -> str:
     return digest.hexdigest()[:16]
 
 
+@functools.lru_cache(maxsize=None)
+def _calculate_file_hash(path: str,
+                         size: int,
+                         modified_ns: int) -> str:
+    """Give me the hash of a file's bytes; the size and the change time are only what keeps a file read once."""
+
+    digest = hashlib.sha256()
+    with open(path, "rb") as file:
+        for block in iter(lambda: file.read(1 << 20), b""):
+            digest.update(block)
+
+    return digest.hexdigest()[:24]
+
+
+def _replace_files_by_contents(timeline_part):
+    """Give me the timeline (or a part of it) with every text that is the full path of a file on this machine (a
+    recording, a picture) replaced by the hash of that file's bytes: the same file in another build's folder is the same
+    drawing input, and a file with other bytes under the same name is not."""
+
+    if isinstance(timeline_part, dict):
+        return {name: _replace_files_by_contents(part) for name, part in timeline_part.items()}
+    if isinstance(timeline_part, list):
+        return [_replace_files_by_contents(part) for part in timeline_part]
+    if isinstance(timeline_part, str) and len(timeline_part) < MAX_FILE_PATH_LENGTH and "\n" not in timeline_part \
+            and os.path.isabs(timeline_part) and os.path.isfile(timeline_part):
+        found = os.stat(timeline_part)
+
+        return "file:" + _calculate_file_hash(path=timeline_part, size=found.st_size, modified_ns=found.st_mtime_ns)
+
+    return timeline_part
+
+
+def _is_build_seed_read(template_name: str) -> bool:
+    """Say whether the scene's drawing can depend on the name of the video it is drawn in: its page reads the seed, or it
+    is a custom scene or has no template named. A web page is the only reader there is, which a test pins."""
+
+    if not template_name or template_name == CUSTOM_TEMPLATE:
+        return True
+    page = WEB_RENDERER_DIR / WEB_TEMPLATES_DIR_NAME / f"{template_name}.html"
+
+    return page.is_file() and BUILD_SEED_FIELD in page.read_text(encoding="utf-8")
+
+
+def _build_cache_key(timeline: dict,
+                     custom_code: str | None) -> str:
+    """Give me the name of the cache entry of a scene's drawing: everything the drawing depends on and nothing that only
+    names the build. The timeline holds the scene's spec, timing, look and size; the recordings and pictures it shows
+    count by their bytes, not by the path in the build's folder; the video's name counts only for a page that draws from
+    it (the chalkboard's surface); the template's page and the renderer's code count by their files."""
+
+    template_name = timeline.get("template", "")
+    keyed = {name: value for name, value in timeline.items()
+             if name != BUILD_SEED_FIELD or _is_build_seed_read(template_name)}
+    key_source = json.dumps(_replace_files_by_contents(keyed), sort_keys=True) + (custom_code or "") \
+        + _compute_renderer_hash(template_name)
+
+    return hashlib.sha256(key_source.encode("utf-8")).hexdigest()[:24]
+
+
 def _render_with_cache(scene_dir: Path,
                        timeline: dict,
                        custom_code: str | None) -> dict:
-    """Render the timeline, or copy the clip an identical timeline already produced."""
+    """Render the timeline, or copy the clip an identical drawing already produced in this build or an earlier one, and say
+    in `reusedFrom` which build drew it."""
 
-    key_source = json.dumps(timeline, sort_keys=True) + (custom_code or "") + _compute_renderer_hash(timeline.get("template", ""))
-    cached = RENDER_CACHE_DIR / hashlib.sha256(key_source.encode("utf-8")).hexdigest()[:24]
+    cached = RENDER_CACHE_DIR / _build_cache_key(timeline=timeline, custom_code=custom_code)
     times_name = animation_cue_check_service.TIMES_FILE
     if (cached / "video.mp4").is_file() and (cached / scene_validator.LAYOUT_REPORT_FILE).is_file():
         shutil.copyfile(cached / "video.mp4", scene_dir / "video.mp4")
         shutil.copyfile(cached / scene_validator.LAYOUT_REPORT_FILE, scene_dir / scene_validator.LAYOUT_REPORT_FILE)
         if (cached / times_name).is_file():                   # a web scene has none
             shutil.copyfile(cached / times_name, scene_dir / times_name)
-        return {"ok": True, "exitCode": 0, "seconds": 0.0, "error": "", "fromCache": True}
+        made_in_path = cached / MADE_IN_FILE
+        made_in = made_in_path.read_text(encoding="utf-8").strip() if made_in_path.is_file() else ""
+
+        return {"ok": True, "exitCode": 0, "seconds": 0.0, "error": "", "fromCache": True,
+                "reusedFrom": made_in or UNKNOWN_BUILD_NAME}
     code_path = None
     if custom_code is not None:
         code_path = scene_dir / "custom_scene.py"
@@ -96,6 +166,7 @@ def _render_with_cache(scene_dir: Path,
         shutil.copyfile(scene_dir / scene_validator.LAYOUT_REPORT_FILE, cached / scene_validator.LAYOUT_REPORT_FILE)
         if (scene_dir / times_name).is_file():
             shutil.copyfile(scene_dir / times_name, cached / times_name)
+        (cached / MADE_IN_FILE).write_text(scene_dir.parent.parent.name, encoding="utf-8")   # the run folder: `<build>/05_scenes/<scene>`
 
     return {**outcome, "fromCache": False}
 
@@ -289,7 +360,7 @@ def _render_scene_from_record(ctx: RunContext,
     timeline["language"] = language                                # how a web template writes numbers ("12,5" in tr)
     # the video's own name: a template that draws a surface (the chalkboard's real photo) varies it by this, so every
     # scene of one video shows the same surface and another video another one
-    timeline["videoSeed"] = ctx.paths.output_root.name
+    timeline[BUILD_SEED_FIELD] = ctx.paths.output_root.name
     # a lesson's chalkboard scenes share one board: this scene is laid out from all of it and carries the earlier marks
     chalkboard_lesson_service.attach_lesson_board(ctx, slug, timeline)
     # the renderers draw the scene's content clear of the part of the picture the presenter stands over

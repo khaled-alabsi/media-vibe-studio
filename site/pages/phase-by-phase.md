@@ -98,8 +98,10 @@ Phase 5 is the only loop, and each scene goes through these steps in turn:
    also shows each of its pictures to the casting worker, and a recast refuses the attempt with the
    new `src` named.
 4. **Render.** Manim draws the timeline in its own process, with the events of an animation spread across its
-   measured time, and the clip is exactly as long as the scene's audio. An identical timeline is copied
-   from the render cache and never drawn twice.
+   measured time, and the clip is exactly as long as the scene's audio. A scene drawn from the same
+   timeline, the same recording and picture files (by their bytes), the same template page and the same
+   renderer code is copied from the render cache, also from an earlier build of the project, and never
+   drawn twice; the build's log says `scene N reused from video-M`.
 5. **Look.** One still is cut at the end of each animation, and the reviewer names what a viewer would
    find unclear. A major problem refuses the attempt once, and on the next attempt it is only recorded.
 6. **Check.** The scene check refuses text cut by the frame edge, text first shown outside the picture,

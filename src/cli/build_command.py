@@ -110,15 +110,19 @@ def _open_store(paths: RunPaths,
 
 
 def _render_scene(ctx: RunContext,
-                  slug: str) -> bool:
+                  slug: str,
+                  position: int) -> bool:
     """Render the scene from its spec, with no model, and judge it with the scene step's own checks; say what was found
-    under its name. Give me whether the checks accept it."""
+    under its name. A scene whose drawing is the same as one an earlier build made is copied from it and the log says
+    which build. Give me whether the checks accept it."""
 
     started = time.monotonic()
     inputs = work_one_node.build_scene_job(ctx, slug).inputs
     request = AttemptRequest(job_kind=work_one_node.WORK_KIND, attempt=0, repository=ctx.repository, module=ctx.module,
                              paths=ctx.paths, ignore=ctx.ignore, inputs=inputs)
-    scene_build_service.render_scene_from_record(ctx, request, is_object_check_on=False)
+    outcome = scene_build_service.render_scene_from_record(ctx, request, is_object_check_on=False)
+    if outcome and outcome.get("reusedFrom"):
+        ctx.log.info(f"      scene {position} reused from {outcome['reusedFrom']}")
     report = validation_service.validate_rerendered_scene(ctx, request)
     findings = [{"code": finding.code, "detail": finding.detail, "fix": finding.fix} for finding in report.findings]
     if report.is_acceptable:
@@ -145,7 +149,7 @@ def _render_every_scene(ctx: RunContext,
     refused_list = []
     for position, slug in enumerate(slug_list, start=1):
         ctx.log.info(f"  scene {position} of {len(slug_list)}: {slug}")
-        if not _render_scene(ctx, slug):
+        if not _render_scene(ctx, slug, position):
             refused_list.append(slug)
     work_one_node.rebuild_phase_file(ctx)
 
