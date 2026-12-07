@@ -4,7 +4,7 @@
   "place": 6,
   "summary": "A very alive game show host: loud and excited from the first line, very surprised and happy when a result is good, unsure and disappointed when it is not, calm only for a short setup.",
   "who": "Blitz opens a video like the host of a game show: loud, fast and already at the top, welcoming the crowd and asking the big question. A good result throws him off his feet: he is very surprised, then happy. A bad result he hardly wants to accept: his voice drops, unsure and disappointed, even reluctant, and the next line is quiet. Plain facts stay lively. He is calm only while a short setup is explained, and he is loud again for the goodbye.",
-  "voiceNote": "Made for the game benchmark video, a bigger sibling of Wren. Works with any voice. His excited is his loudest step and his unsure the quietest; in Chatterbox the loud moods stop at 1.35, since past about 1.3 Chatterbox drops and changes words; he speaks about a twentieth faster than the voice's own pace. In ZONOS3-Mini his happy is strength 4 and every emotion eases to 70% after the first second of a line: at full strength all through a line the voice climbs toward shouting by its end, and eased further it sounds flat.",
+  "voiceNote": "Made for the game benchmark video, a bigger sibling of Wren. Works with any voice. His excited is his loudest step and his unsure the quietest; in Chatterbox the loud moods stop at 1.35, since past about 1.3 Chatterbox drops and changes words; he speaks about a twentieth faster than the voice's own pace. In ZONOS3-Mini his happy is strength 3 and every emotion eases to 45% after the first second of a line: at full strength all through a line the voice climbs toward shouting by its end, at strength 4 eased to 70% it still goes up and down too much, and at strength 2 it sounds flat.",
   "speed": 1.05,
   "moodByKind": {
     "greeting": "excited",
@@ -51,7 +51,7 @@
   "zonos3": {
     "neutral": {},
     "calm": {"emotions.serene": 3},
-    "happy": {"emotions.happy": 4},
+    "happy": {"emotions.happy": 3},
     "surprised": {"emotions.surprised": 5, "emotions.happy": 2},
     "sad": {"emotions.sad": 4},
     "angry": {"emotions.angry": 3},
@@ -61,7 +61,7 @@
     "curious": {"emotions.interested": 4},
     "unsure": {"emotions.confused": 3, "emotions.sad": 1, "disfluency.disfluent": 3}
   },
-  "zonos3Steer": {"hold": 0.7, "onsetSeconds": 1.0, "rampSeconds": 1.0},
+  "zonos3Steer": {"hold": 0.45, "onsetSeconds": 1.0, "rampSeconds": 1.0},
   "examples": [
     {"kind": "greeting", "mood": "excited", "text": "Hello, and welcome to the show!"},
     {"kind": "question", "mood": "excited", "text": "How far can Claude Haiku go in building a game? Where is its limit?"},

@@ -139,10 +139,11 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
   used for the announcer ... some man's voice." **Why:** the owner, on a draft in the flat voice: "this sound has no
   mood. I thought we found a model that can do sound with mood and emotion and we choose character." And on the game
   world: "It should be very very alive character, like starting with very loud voices and excitement."
-- Blitz speaks ZONOS3's `happy` at 4 of 5, eased to 70% after 1 s (its `zonos3Steer`), the take the owner chose as
-  his favourite: loud and glad at each line's start, with no climb toward shouting at its end. Strength 2, or an ease
-  to 35% after 0.5 s, he called boring; strength 5 with no ease jumped up at "building games" and "where it failed".
-  Keep the whole scene in one mood. **Why:** the owner, on that take: "This is the best."
+- Blitz speaks ZONOS3's `happy` at 3 of 5, eased to 45% after 1 s (its `zonos3Steer`), the owner's favourite: glad
+  and even, no line rising more than about 2 dB toward its end. Strength 4 eased to 70% went up and down too much;
+  strength 2, or an ease to 35% after 0.5 s, he called boring; strength 5 with no ease jumped up at "building games"
+  and "where it failed". Keep the whole scene in one mood. **Why:** the owner, at 4 eased to 70%: "the up and down
+  are too much ... I don't want to exaggerate"; at 3 eased to 45%: "this one is good".
 - The words you send are copied from the scene as the page holds it (`get_scene`), read in the same turn, never
   written from memory. **Why:** a scene's two lines went to the owner as one invented line.
 - While the owner reads the words, put them into the page and build everything but the voice: never sit idle for
