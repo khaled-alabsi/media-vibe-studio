@@ -26,8 +26,11 @@ import os  # noqa: E402
 
 from youtube_description import SPEED_TAGS, TAGS as OLD_TAGS, TWO_TAGS  # noqa: E402
 
-# YT_TAGS=two: the two-local-models video's search words; YT_TAGS=speed: the speed research video's
-TAGS = {"two": TWO_TAGS, "speed": SPEED_TAGS}.get(os.environ.get("YT_TAGS", ""), OLD_TAGS)
+# YT_TAGS=two: the two-local-models video's search words; YT_TAGS=speed: the speed research video's;
+# YT_TAGS="word, word": the video's own search words, for a video of another subject
+_CHOSEN = os.environ.get("YT_TAGS", "")
+TAGS = ({"two": TWO_TAGS, "speed": SPEED_TAGS}.get(_CHOSEN)
+        or ([word.strip() for word in _CHOSEN.split(",") if word.strip()] if "," in _CHOSEN else OLD_TAGS))
 
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube"]  # the second one lets a video's title and description be edited
 CLIENT_FILE = Path(__file__).resolve().parent.parent / "temp" / "youtube" / "client_secret.json"

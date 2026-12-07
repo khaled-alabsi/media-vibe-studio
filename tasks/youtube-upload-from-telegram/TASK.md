@@ -26,12 +26,18 @@ Reached when the first video he sends is uploaded and the link is sent.
 - `youtube_upload.py` sets the search words (tags) of an older video by default (`TAGS` from
   `youtube_description.py`, chosen by `YT_TAGS`); a video of another subject needs its own words or none.
 
+- A video over 20 MB comes by AirDrop into `~/Downloads`; a waiter that compares the folder's file list with the
+  list at its start finds it (AirDrop can keep the file's original date, so a "newer than" test misses it).
+- `YT_TAGS="word, word"` gives a video its own search words.
+
 ## Anti-patterns
 
 None yet.
 
 ## Todo
 
-Progress: 0/2, last moved 2026-12-07 09:47.
+Progress: 1/2, last moved 2026-12-07 09:53.
 
-1. Waiting since 09:47 for the first video from the owner.
+1. Done 09:53: "How can a brass roller roll uphill?" (49.8 MB, by AirDrop) uploaded private,
+   https://www.youtube.com/watch?v=UMUc2BHMArA, link sent on Telegram (10094).
+2. Duty: each next video the owner sends.
