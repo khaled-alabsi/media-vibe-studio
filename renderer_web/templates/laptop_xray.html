@@ -916,6 +916,19 @@
           chip.style.left = "20px";
           chip.style.width = `${D.w - 40}px`;
           chip.style.top = `${310 + index * 62}px`;
+          chip.style.padding = "0 10px";
+          chip.style.whiteSpace = "nowrap";
+          // a long label shrinks to fit its chip, never cut off; measured on a canvas, since the chip is not on the page yet
+          const measure = document.createElement("canvas").getContext("2d");
+          const family = getComputedStyle(document.body).fontFamily;
+          const room = D.w - 40 - 20 - 6 - 4;   // the chip's width less its padding, its border and a little air
+          let chipFont = L.font.chip;
+          measure.font = `700 ${chipFont}px ${family}`;
+          while (measure.measureText(position.label).width > room && chipFont > 18) {
+            chipFont -= 1;
+            measure.font = `700 ${chipFont}px ${family}`;
+          }
+          chip.style.fontSize = `${chipFont}px`;
         }
         chips.push({position, chip, angle: angles[index]});
       }

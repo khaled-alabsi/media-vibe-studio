@@ -60,7 +60,7 @@ return {words: wordList, gauges: gaugeList,
         numbers: [...document.querySelectorAll(".lx-number")].map((element) => ({text: element.textContent.trim(), shown: shown(element)})),
         lines: [...document.querySelectorAll(".lx-line")].map((element) => ({text: element.textContent.trim(), shown: shown(element), box: rect(element)})),
         stamps: [...document.querySelectorAll(".lx-stamp")].map((element) => ({text: element.textContent.trim(), shown: shown(element), colour: colourOf(element), box: rect(element)})),
-        chips: [...document.querySelectorAll(".lx-chip")].map((element) => ({text: element.textContent.trim(), on: element.classList.contains("on"), shown: shown(element)})),
+        chips: [...document.querySelectorAll(".lx-chip")].map((element) => ({text: element.textContent.trim(), on: element.classList.contains("on"), shown: shown(element), fits: element.scrollWidth <= element.clientWidth + 1})),
         layerOpacity: layerOpacity, dimOpacity: dimOpacity, clipList: clipList,
         hayLineCount: document.querySelectorAll(".lx-hay-line").length,
         needle: needle ? {text: needle.textContent.trim(), isFound: needle.classList.contains("found"), colour: colourOf(needle), isHidden: getComputedStyle(needle).visibility === "hidden"} : null,
@@ -286,6 +286,16 @@ def test_a_dial_event_turns_the_knob_lights_its_chip_and_moves_the_speed():
     harness.check("after the event the chip of the position it names is the lit one", lit(after) == ["Best performance"], str(after["chips"]))
     harness.check("the position's speed is on the screen's big number", any(abs(float(number["text"]) - 36.2) < SPEED_TOLERANCE for number in after["numbers"] if number["shown"] > 0.5),
                   str(after["numbers"]))
+
+
+def test_a_dial_label_of_the_longest_allowed_length_is_shown_whole():
+    data = _make_data(placed=True)
+    for dial in data["dials"]:
+        for position in dial["positions"]:
+            position["label"] = "Windows best performance"[:24]
+    page = _read_page(event_list=[_event(1, "show"), _event(2, "dial", ["best"])], time=8.7, data=data)
+    if page:
+        harness.check("every chip holds its whole 24-character label", page["chips"] and all(chip["fits"] for chip in page["chips"]), str(page["chips"]))
 
 
 def test_the_big_number_shows_the_value_the_voice_says_at_once_and_never_counts_through_values_between():
