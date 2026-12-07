@@ -53,6 +53,12 @@ These hold for every role, step and style, and nothing else you read overrides t
 
 15. **The final version:** a mood per sentence that fits its words, the owner's recording copied by Chatterbox ("Your voice
    (Chatterbox)") with no effect, and the owner sees the video before any upload.
+   A mood stays even from a line's first word to its last: a voice model that pushes a mood at full strength over a
+   whole line climbs toward shouting by its end, so ease the mood down after about a second (ZONOS3: `zonos3Steer`
+   hold 0.7, onset 1.0 s, ramp 1.0 s), and measure each line's second half against its first before you send it. Ease
+   it too far, or speak it too weakly, and the owner hears no excitement at all. Keep one mood for a whole scene, and
+   fade every line out over its last 0.07 s. **Why:** the owner, on lines that jumped up at their end: "the emotional
+   switching are just too constructed"; on the eased-down take: "there is no excitement at all ... it's very boring".
 
 16. **A recording of a game or an app plays full screen, never inside a frame.** It fills the whole video, edge to edge:
     no cabinet, phone, browser window, device or border drawn round it, and no second film beside it. A wide video shows

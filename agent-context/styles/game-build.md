@@ -139,6 +139,10 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
   used for the announcer ... some man's voice." **Why:** the owner, on a draft in the flat voice: "this sound has no
   mood. I thought we found a model that can do sound with mood and emotion and we choose character." And on the game
   world: "It should be very very alive character, like starting with very loud voices and excitement."
+- Blitz speaks ZONOS3's `happy` at 4 of 5, eased to 70% after 1 s (its `zonos3Steer`), the take the owner chose as
+  his favourite: loud and glad at each line's start, with no climb toward shouting at its end. Strength 2, or an ease
+  to 35% after 0.5 s, he called boring; strength 5 with no ease jumped up at "building games" and "where it failed".
+  Keep the whole scene in one mood. **Why:** the owner, on that take: "This is the best."
 - The words of every new or changed scene go to the owner as text, each line beside what the screen shows then, and the
   voice is made only after he agrees to them. **Why:** the owner, after a voiced draft with lines he did not want: "First
   generate the text, what the speaker will say and send it back to me. I want to look at it before we generate sound."
