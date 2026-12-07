@@ -8,7 +8,8 @@
   /* A screen recording of an app, played in the scene: a PC recording wide, a phone recording tall, each in its own
      shape. A place on it is pointed at like with a laser pen (a circle round it or an arrow to it, with its words on
      the place), and the view can zoom onto that place. */
-  .rec-frame {
+  .rec-frame,
+  .rec-clip-framed {
     position: absolute;
     overflow: hidden;
     border-radius: 14px;
@@ -38,7 +39,8 @@
   body[data-layout="full"] .d2v-header-line {
     color: rgba(255, 255, 255, 0.85);
   }
-  /* a following recording of a montage: as large as the frame, over the one before it, slides in from its side at its word */
+  /* a following recording of a montage: as large as the video (in the framed layout: in a frame of its own shape like the
+     first recording's, `rec-clip-framed`), over the one before it, slides in from its side at its word */
   .rec-clip {
     position: absolute;
     left: 0;
@@ -143,14 +145,16 @@
   // shape differs (give `crop` to choose the part kept), and the scene's title lies over it on a soft dark band. A wide
   // recording in a tall frame is drawn whole on top with a zoom window under it, as with `framed`.
   // `clips` (a montage): further recordings [{id, src, clip_start?, speed?, from?: left|right|up|down, crop?}], each filling the
-  // whole frame; `next` slides the named clip (none: the next one) in over the one showing, from its side, and it plays from
-  // its start second on. `texts`: words laid over the recording [{id, text, place?, effect?: pop|slide|type}], off until
+  // whole video (with `layout` framed: drawn whole in a frame of its own shape inside the free area, as the recording is);
+  // `next` slides the named clip (none: the next one) in over the one showing, from its side, and it plays from its start
+  // second on. `texts`: words laid over the recording [{id, text, place?, effect?: pop|slide|type}], off until
   // a `text` event brings them in with their effect; `clear` with text ids takes those words away. In `full` the scene's
   // title is off until a `title` event brings it in.
   const TEXT_AREA_SHARE = 0.9;               // the widest the words of a text are, as a share of the frame's width (corner places: half)
   const TEXT_SLIDE_PX = 160;                  // how far a text slides in from
   const TEXT_TYPE_SECONDS_PER_LETTER = 0.045;
   const CLIP_SLIDE_SECONDS = 0.6;
+  const CLIP_SHADOW_BLEED_PX = 90;          // a framed clip waits this far past the video's side, so its shadow is off the screen too
   const TITLE_BAND_PAD_PX = 40;            // the dark band reaches this far under the title
   const END_HOLD_S = 2;                      // the scene's last seconds hold the whole recording still
   const END_ZOOM_OUT_S = 0.9;                // the zoom back out to the whole recording at the scene's end
@@ -286,6 +290,7 @@
     const isTallFull = Boolean(tallArea.isTall) && !isFull;
     document.body.dataset.layout = isFull ? "full" : "framed";
     let content = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
+    const freeArea = content;                // the part of the video a framed clip is fitted into, as the framed recording is
     if (isTallFull) {
       content = {left: tallArea.left, right: tallArea.left + tallArea.width, top: tallArea.top,
                  bottom: tallArea.top + tallArea.width * recordingHeight / recordingWidth};
@@ -368,12 +373,13 @@
       stage.appendChild(placeBox);
     }
 
-    // a montage: each further recording fills the whole frame like the first, over it, waiting beyond its side until its `next`
+    // a montage: each further recording is drawn like the first (the whole video, or in its frame when framed), over it, waiting beyond its side until its `next`
     const clipList = data.clips ?? [];
     const textList = data.texts ?? [];
     if (clipList.length > 0 || textList.length > 0) {
       kit.keepWholeFrame();
     }
+    const isFramedLayout = data.layout === "framed";
     const clipById = new Map();
     for (const clipData of clipList) {
       const clipFrame = document.createElement("div");
@@ -389,14 +395,32 @@
       const clipCrop = {x: clipData.crop?.x ?? 0, y: clipData.crop?.y ?? 0, width: clipData.crop?.width ?? 1, height: clipData.crop?.height ?? 1};
       const clipShapeWidth = clipVideo.videoWidth * clipCrop.width;
       const clipShapeHeight = clipVideo.videoHeight * clipCrop.height;
-      const clipScale = Math.max(stageBox.width / clipShapeWidth, stageBox.height / clipShapeHeight);
+      // full layout: the clip covers the whole video, cut to its shape; framed layout: it is drawn whole in a frame of its own
+      // shape inside the free area, as the framed recording is, so a tall phone film is never blown up to the video's width
+      let clipFrameBox = {left: 0, top: 0, width: stageBox.width, height: stageBox.height};
+      let clipScale = Math.max(stageBox.width / clipShapeWidth, stageBox.height / clipShapeHeight);
+      if (isFramedLayout) {
+        const freeWidth = freeArea.right - freeArea.left;
+        const freeHeight = freeArea.bottom - freeArea.top;
+        clipScale = Math.min(freeWidth / clipShapeWidth, freeHeight / clipShapeHeight);
+        const framedWidth = Math.round(clipShapeWidth * clipScale);
+        const framedHeight = Math.round(clipShapeHeight * clipScale);
+        clipFrameBox = {left: Math.round(freeArea.left + (freeWidth - framedWidth) / 2), top: Math.round(freeArea.top + (freeHeight - framedHeight) / 2),
+                        width: framedWidth, height: framedHeight};
+        clipFrame.classList.add("rec-clip-framed");
+        Object.assign(clipFrame.style, {left: `${clipFrameBox.left}px`, top: `${clipFrameBox.top}px`,
+                                        width: `${clipFrameBox.width}px`, height: `${clipFrameBox.height}px`});
+      }
       const clipWidth = Math.round(clipShapeWidth * clipScale);
       const clipHeight = Math.round(clipShapeHeight * clipScale);
-      Object.assign(clipVideo.style, {left: `${Math.round((stageBox.width - clipWidth) / 2)}px`, top: `${Math.round((stageBox.height - clipHeight) / 2)}px`,
+      Object.assign(clipVideo.style, {left: `${Math.round((clipFrameBox.width - clipWidth) / 2)}px`, top: `${Math.round((clipFrameBox.height - clipHeight) / 2)}px`,
                                       width: `${clipWidth}px`, height: `${clipHeight}px`, objectFit: "fill",
                                       objectViewBox: buildCropInset(clipCrop, {left: 0, top: 0, right: 1, bottom: 1})});
       const side = clipData.from ?? "right";
-      const offScreen = {left: {x: -stageBox.width, y: 0}, right: {x: stageBox.width, y: 0}, up: {x: 0, y: -stageBox.height}, down: {x: 0, y: stageBox.height}}[side];
+      // it waits wholly past its side of the video (a framed clip's shadow too)
+      const bleed = isFramedLayout ? CLIP_SHADOW_BLEED_PX : 0;
+      const offScreen = {left: {x: -(clipFrameBox.left + clipFrameBox.width + bleed), y: 0}, right: {x: stageBox.width - clipFrameBox.left + bleed, y: 0},
+                         up: {x: 0, y: -(clipFrameBox.top + clipFrameBox.height + bleed)}, down: {x: 0, y: stageBox.height - clipFrameBox.top + bleed}}[side];
       gsap.set(clipFrame, offScreen);
       masterTimeline.set(clipFrame, offScreen, 0);
       clipById.set(clipData.id, {data: clipData, frame: clipFrame, video: clipVideo, offScreen});

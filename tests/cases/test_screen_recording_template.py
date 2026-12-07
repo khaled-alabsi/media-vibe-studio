@@ -353,6 +353,54 @@ def test_a_montage_slides_each_clip_in_from_its_side_full_screen_at_its_next_eve
     assert abs(both_in[1]["second"] - (1 + 2.9)) < 0.15, both_in[1]
 
 
+FRAMED_CLIP_STATE = ("() => { const box = (element) => { const rect = element.getBoundingClientRect(); "
+                     "return {left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height}; }; "
+                     "const main = document.querySelector('.rec-frame'); const clip = document.querySelector('.rec-clip'); "
+                     "return {layout: document.body.dataset.layout, stage: box(document.getElementById('stage')), main: box(main), "
+                     "clip: box(clip), clipVideo: box(clip.querySelector('video')), "
+                     "mainLook: [getComputedStyle(main).borderRadius, getComputedStyle(main).boxShadow], "
+                     "clipLook: [getComputedStyle(clip).borderRadius, getComputedStyle(clip).boxShadow]}; }")
+MONTAGE_EVENTS = [{"animation": 1, "action": "play"}, {"animation": 2, "action": "next", "targets": ["second"]}]
+PHONE_CROP = {"x": 0.375, "y": 0.0, "width": 0.25, "height": 1.0}     # a tall part of the wide sample: 360 x 900, 0.4 as wide as high
+
+
+def test_a_clip_of_a_framed_scene_is_drawn_in_the_frame_at_its_own_shape_not_stretched_over_the_video_defect() -> None:
+    # The defect: in a scene with `layout: framed` every clip of its montage filled the whole video, so a tall phone film
+    # (390 x 844) was blown up about five times and blurred. The fix draws a clip in a frame like the scene's own recording
+    # (rounded, with the shadow, inside the free area under the title) at the clip's own shape; the full layout still fills
+    # the video, and a clip's `crop` still chooses the part that shows.
+    example = _read_example()
+    tall_clip = {"id": "second", "src": "sample:screen-recording.mp4", "clip_start": 1, "from": "left", "crop": PHONE_CROP}
+    wide_clip = {"id": "second", "src": "sample:screen-recording.mp4", "clip_start": 1, "from": "left"}
+    framed = {**example["data"], "layout": "framed"}
+
+    tall, wide, full, tall_frame = _probe([
+        _build_job(data={**framed, "clips": [tall_clip]}, events=MONTAGE_EVENTS, seek=5.9, expression=FRAMED_CLIP_STATE),
+        _build_job(data={**framed, "clips": [wide_clip]}, events=MONTAGE_EVENTS, seek=5.9, expression=FRAMED_CLIP_STATE),
+        _build_job(data={**example["data"], "layout": "full", "clips": [tall_clip]}, events=MONTAGE_EVENTS, seek=5.9,
+                   expression=FRAMED_CLIP_STATE),
+        _build_job(data={**framed, "clips": [tall_clip]}, events=MONTAGE_EVENTS, seek=5.9, expression=FRAMED_CLIP_STATE,
+                   resolution=(1080, 1920))])
+
+    clip = tall["clip"]
+    assert tall["layout"] == "framed", tall
+    assert abs(clip["width"] / clip["height"] - 0.4) < 0.02, f"the clip keeps the cropped part's own shape, 0.4, not {clip}"
+    assert clip["width"] < tall["stage"]["width"] / 2 and clip["height"] < tall["stage"]["height"], f"the clip does not fill the video: {clip}"
+    assert abs(clip["height"] - tall["main"]["height"]) <= 2 and abs(clip["top"] - tall["main"]["top"]) <= 2, \
+        f"the clip stands in the same free area as the scene's own recording: {clip} against {tall['main']}"
+    assert tall["clipLook"] == tall["mainLook"] and tall["clipLook"][1] != "none", f"the clip has the recording's rounded frame and shadow: {tall}"
+    video = tall["clipVideo"]
+    assert video["left"] >= clip["left"] - 1 and video["right"] <= clip["right"] + 1 and video["top"] >= clip["top"] - 1 and video["bottom"] <= clip["bottom"] + 1, \
+        f"the film stays inside its frame: {video} in {clip}"
+    assert all(abs(wide["clip"][side] - wide["main"][side]) <= 2 for side in ("left", "top", "right", "bottom")), \
+        f"a clip of the recording's own shape fills the very box the recording does: {wide}"
+    assert full["layout"] == "full" and full["clip"]["left"] <= full["stage"]["left"] + 0.5 and full["clip"]["right"] >= full["stage"]["right"] - 0.5 \
+        and full["clip"]["top"] <= full["stage"]["top"] + 0.5 and full["clip"]["bottom"] >= full["stage"]["bottom"] - 0.5, f"the full layout is as it was: {full}"
+    inside = tall_frame["clip"]
+    assert inside["left"] >= 0 and inside["right"] <= tall_frame["stage"]["width"] and inside["top"] >= 0 and inside["bottom"] <= tall_frame["stage"]["height"] \
+        and abs(inside["width"] / inside["height"] - 0.4) < 0.02, f"in a tall video too the clip stands whole at its own shape: {tall_frame}"
+
+
 def test_a_place_the_recording_does_not_have_is_refused_by_name() -> None:
     animation_spec_list = [{"animation": 1, "events": [{"action": "point", "targets": ["nowhere"]}]}]
     spec = {"template": "screen_recording", "header": "A walk", "web_data": _read_example()["data"],

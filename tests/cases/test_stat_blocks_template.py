@@ -206,6 +206,64 @@ def test_the_scenes_title_shows_once_and_the_blocks_start_under_it_defect():
     harness.check("a heading the scene gives is the only title on the screen", heading["titles"] == ["Sock Panic"], str(heading))
 
 
+COLUMN_SCRIPT = """
+  const rectOf = (box) => ({left: box.left, top: box.top, right: box.right, bottom: box.bottom});
+  const textRect = (element) => { const range = document.createRange(); range.selectNodeContents(element); return rectOf(range.getBoundingClientRect()); };
+  return [...document.querySelectorAll(".sb-number")].map((holder) => ({column: rectOf(holder.getBoundingClientRect()),
+    parts: [...holder.querySelectorAll(".sb-value, .sb-unit")].map((part) => ({text: part.textContent, box: textRect(part),
+                                                                              size: parseFloat(getComputedStyle(part).fontSize)}))}));
+"""
+LAYOUT_ONLY_SCRIPT = "return window.D2V.measureLayout();"
+TESTS_AND_CHECKLIST = {"id": "tests", "label": "Unit tests",
+                       "numbers": [{"value": 28, "unit": "of 28 unit tests passed"}, {"value": 27, "unit": "of 27 checklist items"}]}
+TWO_NUMBERS_IN_FIVE_BLOCKS = {"blocks": [*FIVE_BLOCKS["blocks"][:3], TESTS_AND_CHECKLIST, FIVE_BLOCKS["blocks"][4]]}
+LONG_WORD_UNIT = "Supercalifragilisticexpialidocious"       # 34 letters, one word: no size makes it fit half of a block's width
+ONE_WORD_TOO_LONG = {"blocks": [*FIVE_BLOCKS["blocks"][:3],
+                                {**TESTS_AND_CHECKLIST, "numbers": [TESTS_AND_CHECKLIST["numbers"][0], {"value": 27, "unit": LONG_WORD_UNIT}]},
+                                FIVE_BLOCKS["blocks"][4]]}
+UNIT_LEAST_PX = 28                    # a unit shrinks to fit its column, never below this
+
+
+def _read_overflow_findings(layout: dict) -> list:
+    """Give me the scene check's findings of words running past their column for the layout a page measured."""
+
+    scene_dir = Path(tempfile.mkdtemp())
+    (scene_dir / scene_validator.LAYOUT_REPORT_FILE).write_text(json.dumps({"snapshots": [{"animation": 1, **layout}]}), encoding="utf-8")
+
+    return [finding for finding in scene_validator.validate_layout_file(scene_dir, 24).findings if finding.code == "TEXT_OVERFLOW"]
+
+
+def test_a_unit_of_a_block_with_two_numbers_stays_inside_its_own_column_in_a_five_block_row_defect():
+    # Defect: in a row of five blocks at 1920 x 1080 a block with two numbers let a unit's words run past its half of the block
+    # into the next number: "of 27 checklist items" was cut to "checkli" and "passed" ran into the next number. Fix: the words wrap
+    # inside the number's column, and a unit whose longest word is still wider shrinks until it fits.
+    (columns,) = probe([make_case("stat_blocks", TWO_NUMBERS_IN_FIVE_BLOCKS, [SHOW], COLUMN_SCRIPT, time=LATE, resolution=WIDE)])
+    if not columns:
+        return
+    for column in columns:
+        for part in column["parts"]:
+            harness.check(f"{part['text']!r} stands inside its own column", part["box"]["left"] >= column["column"]["left"] - 1
+                          and part["box"]["right"] <= column["column"]["right"] + 1, f"{part['box']} in {column['column']}")
+    units = [part for column in columns for part in column["parts"] if part["text"].startswith("of 2")]
+    harness.check("the two long units shrink but stay readable", len(units) == 2 and all(part["size"] >= UNIT_LEAST_PX - 0.5 for part in units),
+                  str([(part["text"], part["size"]) for part in units]))
+
+
+def test_the_scene_check_reports_words_that_still_run_past_their_column_defect():
+    # Defect: the scene check never saw words running out of their column into the next number (the block cut them off at its
+    # edge, a place the check does not know). Fix: the page tells the check each number's column, and words wider than it are
+    # reported as TEXT_OVERFLOW, naming the words; a unit that fits is not reported.
+    fits, too_long = probe([make_case("stat_blocks", TWO_NUMBERS_IN_FIVE_BLOCKS, [SHOW], LAYOUT_ONLY_SCRIPT, time=LATE, resolution=WIDE),
+                            make_case("stat_blocks", ONE_WORD_TOO_LONG, [SHOW], LAYOUT_ONLY_SCRIPT, time=LATE, resolution=WIDE)])
+    if not (fits and too_long):
+        return
+    harness.check("units that fit their columns give no finding", _read_overflow_findings(fits) == [],
+                  str([finding.detail for finding in _read_overflow_findings(fits)]))
+    found = _read_overflow_findings(too_long)
+    harness.check("a one-word unit wider than its column is reported, naming it",
+                  len(found) == 1 and LONG_WORD_UNIT in found[0].detail, str([finding.detail for finding in found]))
+
+
 def _render_scene(format_name: str, header: str, data: dict) -> Path:
     """Render a number scene (show, then a mark on the first and the last block) through the program's own steps, with the keyframes
     and the layout report and no film, and give me the scene's folder."""

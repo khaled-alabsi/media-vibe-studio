@@ -70,6 +70,7 @@
   }
 
   const textRegistry = new Map();         // text id -> its element, for the layout report
+  const textColumnRegistry = new Map();   // text id -> the element whose box its words must stay inside (registerText's `column`)
   // moving object id -> {element, ownTextIds, shownShares}, for the crossing check and the pictures in the layout
   const moverRegistry = new Map();
   // moments inside an animation where a template's things stand still (a packet before it moves off, where a move ends), at
@@ -195,8 +196,13 @@
     registerText("credits", line);
   }
 
-  function registerText(textId, element) {
+  // `column` (optional): the element whose box the words must stay inside (a number's own column in a row of numbers); the
+  // layout report gives its box beside the words', and the scene check reports words that reach past it.
+  function registerText(textId, element, column = null) {
     textRegistry.set(textId, element);
+    if (column) {
+      textColumnRegistry.set(textId, column);
+    }
   }
 
   // Mark a drawn element with the place of its item in the scene's data (`nodes.2`), so a tap on it in the studio's live view
@@ -300,11 +306,17 @@
     const textList = [];
     for (const shown of listTextsOnScreen()) {
       const lineHeightPx = measureSmallestFontSize(shown.element) * 1.2;
-      textList.push({id: shown.id,
+      const entry = {id: shown.id,
                      text: shown.element.textContent.trim(),
                      box: [round1(shown.box.left), round1(shown.top), round1(shown.box.right), round1(shown.box.bottom)],
                      lineHeightPx: round1(lineHeightPx),
-                     screenLineHeightPx: round1(lineHeightPx * measureScreenScale(shown.element))});
+                     screenLineHeightPx: round1(lineHeightPx * measureScreenScale(shown.element))};
+      const columnElement = textColumnRegistry.get(shown.id);
+      if (columnElement) {
+        const columnBox = columnElement.getBoundingClientRect();
+        entry.column = [round1(columnBox.left), round1(columnBox.top), round1(columnBox.right), round1(columnBox.bottom)];
+      }
+      textList.push(entry);
     }
 
     return {frame: {width: frameWidth, height: frameHeight}, texts: textList, pictures: measurePictures(),

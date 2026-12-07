@@ -69,6 +69,8 @@
   const SAFE_BOTTOM_PX = 420;
   const SHADES = [0, 0.14, 0.28, 0.4];
   const TITLE_GAP_PX = 24;                // the clear space between the scene's title and the first block
+  const UNIT_LEAST_WIDE_PX = 28;          // a unit shrinks to fit its column, never under this in a wide frame
+  const UNIT_LEAST_TALL_PX = 34;          // ... or this in a tall one (the least a phone reads, as the packed size)
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
     const css = getComputedStyle(document.documentElement);
@@ -150,8 +152,9 @@
         const decimals = number.decimals ?? 0;
         const value = make(holder, "div", "sb-value", number.text !== undefined ? number.text : format(number.value ?? 0, decimals));
         const unit = make(holder, "div", "sb-unit", number.unit);
-        kit.registerText(`value:${block.id}:${numberIndex}`, value);
-        kit.registerText(`unit:${block.id}:${numberIndex}`, unit);
+        // a number's words stay inside its own column: the scene check reports them when they still run past it
+        kit.registerText(`value:${block.id}:${numberIndex}`, value, holder);
+        kit.registerText(`unit:${block.id}:${numberIndex}`, unit, holder);
         return {number, value, unit, decimals, shown: {value: number.value ?? 0}};
       });
       const star = make(element, "div", "sb-star", "BEST");
@@ -193,6 +196,19 @@
         place.numbers.forEach((entry) => { entry.value.style.fontSize = `${size}px`; });
       }
       place.numbers.forEach((entry, index) => { entry.value.textContent = saved[index]; });
+    }
+
+    // every unit's words wrap inside its number's column: one whose longest word is still wider than the column shrinks until
+    // it fits, never under the least a viewer reads (a Shorts viewer's phone needs more than a wide screen)
+    const unitLeastPx = isTall ? UNIT_LEAST_TALL_PX : UNIT_LEAST_WIDE_PX;
+    for (const place of blocks) {
+      for (const entry of place.numbers) {
+        let unitSize = parseFloat(getComputedStyle(entry.unit).fontSize);
+        while (entry.unit.scrollWidth > entry.unit.clientWidth && unitSize > unitLeastPx) {
+          unitSize = Math.max(unitLeastPx, unitSize - 2);
+          entry.unit.style.fontSize = `${unitSize}px`;
+        }
+      }
     }
 
     const frame = make(stage, "div", "sb-focus");

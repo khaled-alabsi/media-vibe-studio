@@ -53,6 +53,7 @@
         "DURATION_MISMATCH",
         "TEXT_OFF_FRAME",
         "TEXT_OVERLAP",
+        "TEXT_OVERFLOW",
         "TEXT_TOO_SMALL",
         "EFFECTS_OVERLAP",
         "MOTION_CROSSES_TEXT",

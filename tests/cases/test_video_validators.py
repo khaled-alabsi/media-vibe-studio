@@ -87,6 +87,25 @@ def test_each_layout_fault_has_its_code():
     harness.check("off frame, too small, overlap", {"TEXT_OFF_FRAME", "TEXT_TOO_SMALL", "TEXT_OVERLAP"} <= codes, str(codes))
 
 
+def test_words_wider_than_the_column_the_page_gave_them_are_reported_as_text_overflow_defect():
+    # Defect: words that ran out of the column they belong in (a unit past its half of a block, into the next number) were not
+    # reported, since the block cut them off at an edge the check does not know. Fix: a text may carry its `column` (the box it must
+    # stay in) and words reaching past it are reported as TEXT_OVERFLOW, naming the words; words inside it are not.
+    inside = {"id": "unit:a:0", "text": "of 28 unit tests", "box": [100, 300, 220, 340], "lineHeightPx": 40, "column": [100, 290, 230, 400]}
+    past_right = {"id": "unit:a:1", "text": "of 27 checklist items", "box": [300, 300, 450, 340], "lineHeightPx": 40, "column": [300, 290, 430, 400]}
+    past_left = {"id": "unit:a:2", "text": "left overrun", "box": [590, 500, 700, 540], "lineHeightPx": 40, "column": [600, 490, 720, 600]}
+    no_column = {"id": "label:a", "text": "free words", "box": [900, 300, 1400, 340], "lineHeightPx": 40}
+
+    found = [finding for finding in _check(_build_scene_folder([inside, past_right, past_left, no_column])).findings
+             if finding.code == "TEXT_OVERFLOW"]
+
+    harness.check("the two overrunning texts are reported, each by its words",
+                  len(found) == 2 and "of 27 checklist items" in found[0].detail and "left overrun" in found[1].detail,
+                  str([finding.detail for finding in found]))
+    harness.check("a text inside its column and a text with no column are not reported",
+                  all("of 28 unit tests" not in finding.detail and "free words" not in finding.detail for finding in found))
+
+
 def test_two_drawn_effects_covering_each_other_are_reported_with_both_ids_defect():
     # Defect: two toasts a canvas page drew over each other passed the scene check with no finding, since the check read only
     # texts and pictures. Fix: the layout carries each shown effect's box (`effectBoxes`) and two that cover each other are

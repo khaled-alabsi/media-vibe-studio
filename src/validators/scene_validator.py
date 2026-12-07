@@ -46,6 +46,9 @@ READING_TEXT_FIX = ("keep the words on the screen longer (show them earlier in t
                     "ends) or shorten them: a text needs 1.5 s plus 1 s for every 15 characters")
 OVERLAP_SHARE = 0.15                                          # two texts sharing 15% of the smaller box overlap
 OVERLAP_FIX = "shorten labels or show fewer items at once"
+OVERFLOW_TOLERANCE_PX = 1.5                                   # words this much past their column's edge are its rounding, not an overrun
+OVERFLOW_FIX = ("shorten the words so each word fits the column it stands in, or give the numbers more room: fewer numbers "
+                "in a block, or fewer blocks in the row")
 # a text with this share of its box on a picture that is not its own runs into it: "SYN-ACK 5000/1001" stood with 12%
 # of its box on the server's picture, and its last digits were drawn over the rack
 TEXT_ON_PICTURE_SHARE = 0.10
@@ -186,6 +189,28 @@ def _add_overlaps(report: ValidationReport,
                 report.add("TEXT_OVERLAP", f"{where}: {first['text'][:30]!r} overlaps {second['text'][:30]!r}", fix=fix)
 
 
+def _add_text_overflows(report: ValidationReport,
+                        texts: list[dict],
+                        seen: set,
+                        where: str) -> None:
+    """Add a finding for each text whose words reach past the column the page says they belong in (a unit past its half of a
+    block, into the next number), each text once."""
+
+    for text in texts:
+        if "column" not in text or ("overflow", text["id"]) in seen:
+            continue
+        x0, _, x1, _ = text["box"]
+        column_x0, _, column_x1, _ = text["column"]
+        past_left = column_x0 - x0
+        past_right = x1 - column_x1
+        if max(past_left, past_right) > OVERFLOW_TOLERANCE_PX:
+            seen.add(("overflow", text["id"]))
+            side, past_px = ("right", past_right) if past_right >= past_left else ("left", past_left)
+            report.add("TEXT_OVERFLOW", f"{where}: {text['text'][:40]!r} runs {round(past_px)} px past its column's {side} edge "
+                                        f"(the words stand at x {round(x0)} to {round(x1)}, the column at x {round(column_x0)} to "
+                                        f"{round(column_x1)})", fix=OVERFLOW_FIX)
+
+
 def _add_texts_on_pictures(report: ValidationReport,
                            snapshot: dict,
                            seen: set,
@@ -296,7 +321,7 @@ def _check_layout(report: ValidationReport,
                   layout: dict,
                   min_text_px: float,
                   template: str) -> None:
-    for code in ("TEXT_OFF_FRAME", "TEXT_OVERLAP", "TEXT_TOO_SMALL", "EFFECTS_OVERLAP"):
+    for code in ("TEXT_OFF_FRAME", "TEXT_OVERLAP", "TEXT_OVERFLOW", "TEXT_TOO_SMALL", "EFFECTS_OVERLAP"):
         report.mark_ran(code)
     seen = set()
     last_boxes = {}                                           # text id -> its box in the previous animation's snapshot
@@ -326,6 +351,7 @@ def _check_layout(report: ValidationReport,
                       seen=seen,
                       where=f"animation {snapshot['animation']}",
                       fix=OVERLAP_FIX)
+        _add_text_overflows(report=report, texts=texts, seen=seen, where=f"animation {snapshot['animation']}")
         _add_texts_on_pictures(report=report, snapshot=snapshot, seen=seen, where=f"animation {snapshot['animation']}")
         _add_effects_overlaps(report=report, effect_box_list=snapshot.get("effectBoxes", []), seen=seen,
                               where=f"animation {snapshot['animation']}")
