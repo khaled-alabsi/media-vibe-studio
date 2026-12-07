@@ -133,10 +133,11 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
 
 - Every version, the drafts too, is spoken by a voice that acts the moods, with the personality `blitz` (loud and excited
   for the greeting, the goal question and the goodbye like the opening of a game show; surprised and happy for a good
-  result, unsure and disappointed for a bad one; calm only for the short setup): ZONOS3-Mini with a man's announcer
-  voice (Thaddeus) through the service provider, never the flat draft voice and never the copied Chatterbox voice.
-  **Why:** the owner, on the copied Chatterbox voice: "let's not use this clown voice ... use this new model that we
-  used for the announcer ... some man's voice." **Why:** the owner, on a draft in the flat voice: "this sound has no
+  result, unsure and disappointed for a bad one; calm only for the short setup): ZONOS3-Mini with the American woman's
+  voice Savannah through the service provider, never the flat draft voice, never the copied Chatterbox voice, and
+  never the announcer Thaddeus, whose voice the public knows. **Why:** the owner, on the copied Chatterbox voice:
+  "let's not use this clown voice"; on Thaddeus: "this voice is very known to the public"; on Savannah, chosen from
+  six other ZONOS3 voices in the same mood: "Use this". **Why:** the owner, on a draft in the flat voice: "this sound has no
   mood. I thought we found a model that can do sound with mood and emotion and we choose character." And on the game
   world: "It should be very very alive character, like starting with very loud voices and excitement."
 - Blitz speaks ZONOS3's `happy` at 3 of 5, eased to 45% after 1 s (its `zonos3Steer`), the owner's favourite: glad
