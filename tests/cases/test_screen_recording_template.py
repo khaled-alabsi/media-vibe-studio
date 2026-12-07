@@ -295,6 +295,29 @@ def test_the_scene_title_comes_in_at_its_title_event_and_lies_light_on_a_dark_ba
         assert shown["colour"] == "rgb(255, 255, 255)" and "linear-gradient" in shown["shade"], f"{look}: light letters on the dark band: {shown}"
 
 
+def test_a_tall_full_screen_title_shows_on_a_solid_backing_for_a_few_seconds_then_leaves_the_game_bar_clear_defect() -> None:
+    # The defect: in a tall video a phone film fills the whole frame and the scene's title, drawn from its word to the
+    # scene's end on a backing that faded to nothing, lay over the game's own top bar (score, timer), so neither could be
+    # read. The fix gives the title in a tall full-screen recording a solid dark backing and takes it away 3 seconds
+    # after it came in; a wide video keeps its title to the scene's end.
+    example = _read_example()
+    phone = {key: value for key, value in example["data"].items() if key != "layout"}
+    phone.update({"recording_width": 390, "recording_height": 844})
+    events = [{"animation": 1, "action": "play"}, {"animation": 2, "action": "title"}, {"animation": 3, "action": "pause"}]
+
+    shown, gone, wide_late = _probe([
+        _build_job(data=phone, events=events, seek=4.5, expression=TITLE_STATE, resolution=(1080, 1920)),
+        _build_job(data=phone, events=events, seek=8.5, expression=TITLE_STATE, resolution=(1080, 1920)),
+        _build_job(data={key: value for key, value in example["data"].items() if key != "layout"}, events=events, seek=8.5,
+                   expression=TITLE_STATE)])
+
+    assert shown["title"] == 1 and shown["band"] == 1, f"the title is in just after its word: {shown}"
+    assert "rgba(8, 10, 16, 0.92) 0%" in shown["shade"] and "rgba(8, 10, 16, 0.92) 8" in shown["shade"], \
+        f"the backing is solid behind the title, so the game's bar under it does not show through: {shown}"
+    assert gone["title"] == 0 and gone["band"] == 0, f"the title and its backing are gone 5 seconds after its word: {gone}"
+    assert wide_late["title"] == 1 and wide_late["band"] == 1, f"a wide video keeps its title to the scene's end: {wide_late}"
+
+
 WORDS_STATE = ("() => { const stage = document.getElementById('stage').getBoundingClientRect(); "
                "return [...document.querySelectorAll('.rec-text')].map((element) => { const box = element.getBoundingClientRect(); "
                "return {opacity: parseFloat(getComputedStyle(element).opacity), "

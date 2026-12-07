@@ -30,6 +30,11 @@
     pointer-events: none;
     background: linear-gradient(to bottom, rgba(8, 10, 16, 0.86) 0%, rgba(8, 10, 16, 0.7) 55%, rgba(8, 10, 16, 0) 100%);
   }
+  /* a tall video: the film's own top bar (score, timer) lies under the title, so the backing is solid behind the title,
+     and the title goes after a few seconds (the title event's tween) to leave that bar clear */
+  body[data-tall-title="1"] .rec-title-band {
+    background: linear-gradient(to bottom, rgba(8, 10, 16, 0.92) 0%, rgba(8, 10, 16, 0.92) 85%, rgba(8, 10, 16, 0) 100%);
+  }
   /* the title is light on the band, whatever the look's own title colour is */
   body[data-layout="full"] .d2v-header {
     z-index: 3;
@@ -149,13 +154,16 @@
   // `next` slides the named clip (none: the next one) in over the one showing, from its side, and it plays from its start
   // second on. `texts`: words laid over the recording [{id, text, place?, effect?: pop|slide|type}], off until
   // a `text` event brings them in with their effect; `clear` with text ids takes those words away. In `full` the scene's
-  // title is off until a `title` event brings it in.
+  // title is off until a `title` event brings it in; in a tall video it lies on a solid dark backing and goes again 3 seconds after
+  // it is in, so the film's own top bar is clear.
   const TEXT_AREA_SHARE = 0.9;               // the widest the words of a text are, as a share of the frame's width (corner places: half)
   const TEXT_SLIDE_PX = 160;                  // how far a text slides in from
   const TEXT_TYPE_SECONDS_PER_LETTER = 0.045;
   const CLIP_SLIDE_SECONDS = 0.6;
   const CLIP_SHADOW_BLEED_PX = 90;          // a framed clip waits this far past the video's side, so its shadow is off the screen too
   const TITLE_BAND_PAD_PX = 40;            // the dark band reaches this far under the title
+  const TALL_TITLE_SHOWN_S = 3;             // a tall video's title stays this long after it came in, then leaves the film's top bar clear
+  const TALL_TITLE_FADE_S = 0.5;
   const END_HOLD_S = 2;                      // the scene's last seconds hold the whole recording still
   const END_ZOOM_OUT_S = 0.9;                // the zoom back out to the whole recording at the scene's end
   const PEN_MARGIN_PX = 80;                // how far past the recording's edge a circle still shows
@@ -330,6 +338,7 @@
       band.className = "rec-title-band";
       band.style.height = `${header.offsetTop + header.offsetHeight + TITLE_BAND_PAD_PX}px`;
       stage.appendChild(band);
+      document.body.dataset.tallTitle = tallArea.isTall ? "1" : "0";
       masterTimeline.getTweensOf(header).forEach((tween) => tween.kill());      // the page kit's own entrance at the first frame
       titleLayers = [header, band];
       masterTimeline.set(titleLayers, {opacity: 0}, 0);
@@ -622,6 +631,9 @@
         if (titleLayers.length > 0) {
           masterTimeline.fromTo(titleLayers, {opacity: 0}, {opacity: 1, duration: seconds, immediateRender: false}, start);
           masterTimeline.fromTo(header, {y: -14}, {y: 0, duration: seconds, ease: "power2.out", immediateRender: false}, start);
+          if (tallArea.isTall) {
+            masterTimeline.to(titleLayers, {opacity: 0, duration: TALL_TITLE_FADE_S}, start + seconds + TALL_TITLE_SHOWN_S);
+          }
         }
       } else if (event.action === "text") {
         const seconds = kit.readEventSeconds(event, 0.5);
