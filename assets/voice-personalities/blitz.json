@@ -52,7 +52,7 @@
     "neutral": {},
     "calm": {"emotions.serene": 3},
     "happy": {"emotions.happy": 3},
-    "surprised": {"emotions.surprised": 5, "emotions.happy": 2},
+    "surprised": {"emotions.surprised": 2, "emotions.happy": 3},
     "sad": {"emotions.sad": 4},
     "angry": {"emotions.angry": 3},
     "warm": {"emotions.content": 3, "emotions.happy": 2},

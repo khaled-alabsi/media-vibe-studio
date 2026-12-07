@@ -143,7 +143,8 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
 - Blitz speaks ZONOS3's `happy` at 3 of 5, eased to 45% after 1 s (its `zonos3Steer`), the owner's favourite: glad
   and even, no line rising more than about 2 dB toward its end. Strength 4 eased to 70% went up and down too much;
   strength 2, or an ease to 35% after 0.5 s, he called boring; strength 5 with no ease jumped up at "building games"
-  and "where it failed". Keep the whole scene in one mood. **Why:** the owner, at 4 eased to 70%: "the up and down
+  and "where it failed". His surprised is surprised 2 with happy 3: surprised 5 rose about 5 dB toward a line's end
+  ("The round ends with seven hundred points."), surprised 2 under 1 dB. Keep the whole scene in one mood. **Why:** the owner, at 4 eased to 70%: "the up and down
   are too much ... I don't want to exaggerate"; at 3 eased to 45%: "this one is good".
 - The words you send are copied from the scene as the page holds it (`get_scene`), read in the same turn, never
   written from memory. **Why:** a scene's two lines went to the owner as one invented line.
