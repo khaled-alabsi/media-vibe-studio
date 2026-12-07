@@ -18,7 +18,7 @@ Reached when the first video he sends is uploaded and the link is sent.
 ## Duties
 
 - Every video the owner sends on Telegram with a description is uploaded at once: title from the description's first
-  line, the whole text as the description, private unless he says public or unlisted; the link goes back on Telegram.
+  line, the whole text as the description, always public (the owner: "Always public"); the link goes back on Telegram.
 
 ## Notes
 
