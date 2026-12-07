@@ -131,7 +131,7 @@
     file: {x: 40, y: 50, w: 440, h: 430}, fileBar: {x: 32, y: 296, w: 376, h: 50},
     fileWords: {title: {x: 28, y: 30, w: 340}, note: {x: 28, y: 132}, size: {x: 28, y: 190, right: false}, bracket: 362},
     lid: {x: 540, y: 40, w: 1280, h: 560}, screen: {x: 576, y: 76, w: 1208, h: 488},
-    deck: {top: 618, bottom: 1040, topLeft: 590, topRight: 1770, bottomLeft: 520, bottomRight: 1840},
+    deck: {top: 618, bottom: 1036, topLeft: 540, topRight: 1820, bottomLeft: 500, bottomRight: 1860},
     xray: {x: 636, y: 650, w: 1088, h: 352}, inner: {x: 654, y: 668, w: 1052, h: 316}, gap: 24, cpu: {w: 130, h: 150},
     dial: {x: 40, y: 530, w: 440, h: 500},
     font: {title: 36, legend: 30, fileTitle: 42, fileNote: 30, fileSize: 60, bracket: 30, screenTitle: 40, line: 44, number: 210,
@@ -146,7 +146,7 @@
     file: {x: 120, y: 240, w: 840, h: 230}, fileBar: {x: 30, y: 116, w: 780, h: 42},
     fileWords: {title: {x: 24, y: 12, w: 560}, note: {x: 24, y: 64}, size: {x: 24, y: 12, right: true}, bracket: 172},
     lid: {x: 120, y: 490, w: 840, h: 410}, screen: {x: 150, y: 520, w: 780, h: 350},
-    deck: {top: 912, bottom: 1388, topLeft: 150, topRight: 930, bottomLeft: 120, bottomRight: 960},
+    deck: {top: 912, bottom: 1384, topLeft: 120, topRight: 960, bottomLeft: 100, bottomRight: 980},
     xray: {x: 166, y: 932, w: 748, h: 444}, inner: {x: 178, y: 944, w: 724, h: 420}, gap: 12, cpu: {w: 140, h: 190},
     dial: {x: 120, y: 1400, w: 840, h: 100},
     font: {title: 40, legend: 30, fileTitle: 40, fileNote: 34, fileSize: 52, bracket: 34, screenTitle: 36, line: 34, number: 150,
@@ -276,22 +276,33 @@
     make("ellipse", {cx: (deck.bottomLeft + deck.bottomRight) / 2, cy: deck.bottom + (L.isTall ? 16 : 12),
                      rx: (deck.bottomRight - deck.bottomLeft) / 2 + 20, ry: 16, fill: "#8fa3b3", opacity: 0.35}, artSvg);
 
-    // 1. The laptop: the lid with its screen, the hinge and the deck with its keys.
+    // 1. The laptop, drawn the way people know one: a lid whose whole face is the dark glass bezel with the screen set in it and a
+    //    camera at its top, a thin metal rim around it, a hinge joining it to the deck, and a deck as wide as the lid at the back,
+    //    wider at the front, with a front edge and the notch to open it.
     const lidGroup = make("g", {}, artSvg);
-    make("rect", {x: L.lid.x, y: L.lid.y, width: L.lid.w, height: L.lid.h, rx: 30, fill: "url(#lx-lid)", stroke: "#a9b6c1",
-                  "stroke-width": 4}, lidGroup);
-    make("rect", {x: L.screen.x - 14, y: L.screen.y - 14, width: L.screen.w + 28, height: L.screen.h + 28, rx: 16, fill: "#33414f"},
-         lidGroup);
-    make("rect", {x: L.screen.x, y: L.screen.y, width: L.screen.w, height: L.screen.h, rx: 8, fill: "#f6f9fb"}, lidGroup);
-    make("path", {d: `M ${L.screen.x} ${L.screen.y + L.screen.h} L ${L.screen.x} ${L.screen.y + L.screen.h * 0.55} L ${L.screen.x + L.screen.w * 0.45} ${L.screen.y}
-                      L ${L.screen.x + L.screen.w * 0.6} ${L.screen.y} L ${L.screen.x} ${L.screen.y + L.screen.h} z`, fill: "#ffffff", opacity: 0.0}, lidGroup);
-    make("circle", {cx: L.lid.x + L.lid.w / 2, cy: L.lid.y + 14, r: 4, fill: "#6b7c8c"}, lidGroup);
+    const lidRim = L.isTall ? 7 : 9;
+    make("rect", {x: L.lid.x, y: L.lid.y, width: L.lid.w, height: L.lid.h, rx: 28, fill: "url(#lx-lid)", stroke: "#97a6b3",
+                  "stroke-width": 3}, lidGroup);
+    make("rect", {x: L.lid.x + lidRim, y: L.lid.y + lidRim, width: L.lid.w - 2 * lidRim, height: L.lid.h - 2 * lidRim, rx: 22,
+                  fill: "#1f2933"}, lidGroup);
+    make("rect", {x: L.screen.x, y: L.screen.y, width: L.screen.w, height: L.screen.h, rx: 6, fill: "#f6f9fb"}, lidGroup);
+    make("circle", {cx: L.lid.x + L.lid.w / 2, cy: (L.lid.y + lidRim + L.screen.y) / 2, r: 5, fill: "#4b5866"}, lidGroup);
+    make("circle", {cx: L.lid.x + L.lid.w / 2, cy: (L.lid.y + lidRim + L.screen.y) / 2, r: 2, fill: "#8aa0b4"}, lidGroup);
     const lidRing = make("rect", {x: L.lid.x - 10, y: L.lid.y - 10, width: L.lid.w + 20, height: L.lid.h + 20, rx: 36, fill: "none",
                                   stroke: accent, "stroke-width": 8, opacity: 0, filter: "url(#lx-glow)"}, artSvg);
-    make("rect", {x: L.lid.x - 20, y: deck.top - 6, width: L.lid.w + 40, height: 18, rx: 9, fill: "#b4c0ca"}, artSvg);
-    make("path", {d: `M ${deck.topLeft} ${deck.top} L ${deck.topRight} ${deck.top} L ${deck.bottomRight} ${deck.bottom}
-                      L ${deck.bottomLeft} ${deck.bottom} z`, fill: "url(#lx-deck)", stroke: "#a9b6c1", "stroke-width": 4,
+    const hingeInset = L.lid.w * 0.06;
+    make("rect", {x: L.lid.x + hingeInset, y: L.lid.y + L.lid.h - 2, width: L.lid.w - 2 * hingeInset, height: deck.top - (L.lid.y + L.lid.h) + 6,
+                  rx: 6, fill: "#5d6b78"}, artSvg);
+    const frontEdge = L.isTall ? 14 : 18;
+    make("path", {d: `M ${deck.bottomLeft} ${deck.bottom} L ${deck.bottomRight} ${deck.bottom} L ${deck.bottomRight - 10} ${deck.bottom + frontEdge}
+                      L ${deck.bottomLeft + 10} ${deck.bottom + frontEdge} z`, fill: "#aab7c2", stroke: "#97a6b3", "stroke-width": 3,
                   "stroke-linejoin": "round"}, artSvg);
+    make("path", {d: `M ${deck.topLeft} ${deck.top} L ${deck.topRight} ${deck.top} L ${deck.bottomRight} ${deck.bottom}
+                      L ${deck.bottomLeft} ${deck.bottom} z`, fill: "url(#lx-deck)", stroke: "#97a6b3", "stroke-width": 3,
+                  "stroke-linejoin": "round"}, artSvg);
+    const notchWidth = (deck.bottomRight - deck.bottomLeft) * 0.12;
+    make("path", {d: `M ${(deck.bottomLeft + deck.bottomRight - notchWidth) / 2} ${deck.bottom} q ${notchWidth / 2} ${frontEdge * 0.9} ${notchWidth} 0`,
+                  fill: "none", stroke: "#8c9cab", "stroke-width": 3}, artSvg);
     const keyGroup = make("g", {}, artSvg);
     const keySpec = L.keys;
     const keysWidth = keySpec.cols * keySpec.w + (keySpec.cols - 1) * keySpec.gap;
