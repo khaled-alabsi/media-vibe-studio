@@ -11,6 +11,7 @@
     "image": {"url": "http://localhost:8791/v1"},
     "backgroundRemoval": {"url": "http://localhost:8791/v1"},
     "pointing": {"url": "http://localhost:8791/v1"},
+    "svgDrawing": {"url": "http://localhost:8791/v1"},
     "presenter": {"urls": ["http://localhost:8791/v1"]}
   }
 }
