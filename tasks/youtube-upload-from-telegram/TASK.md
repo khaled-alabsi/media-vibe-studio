@@ -69,3 +69,6 @@ Progress: 1/2, last moved 2026-12-07 09:53.
    - Brass pipe "Why does the same brass pipe play almost an octave lower when you cap one end?" (31.4 MB, from
      Ahmed's link) scheduled for 2026-12-10 17:00 UTC, https://www.youtube.com/watch?v=w9OM3tOVuGA, with the
      disclaimer, archived to Nextcloud, link sent in the group and to the owner.
+   - Drops "What happens in the instant two drops touch?" (27 s, 25.9 MB, from Ahmed's link) scheduled for
+     2026-12-11 17:00 UTC, https://www.youtube.com/watch?v=ILwIhj44OMg, with the disclaimer, archived to Nextcloud,
+     link sent in the group and to the owner.
