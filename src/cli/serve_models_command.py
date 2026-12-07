@@ -1,7 +1,8 @@
 """`mvs serve-models --port 8791`: run the model server on this machine, so the program in a container calls the host's
 models by URL (`providers.speech.url` and the others of `playbook.default.json`).
 
-It serves the voices, pictures, background removal, pointing (on a Mac) and presenter clips of this machine and the
+It serves the voices, pictures, background removal, pointing and SVG drawings (both on a Mac) and presenter clips of
+this machine and the
 studio's voice-to-text,
 through the known providers' REST requests. Its own settings must name no URL for these kinds: a server whose
 `providers.*.url` points at itself would ask itself.
@@ -26,6 +27,7 @@ from services import presenter_service
 from services import presenter_wire_service
 from services import saved_voice_service
 from services import server_model_service
+from services import svg_drawing_service
 from services import transcription_wire_service
 from services import tts_service
 from services import voice_catalogue_service
@@ -79,6 +81,9 @@ def build_host_handles(device: HostDevice,
                        # Molmo 3 runs on Apple's MLX, which exists on macOS only: elsewhere there is no points route
                        pointing_model_name=pointing_service.MOLMO3_MODEL.name if sys.platform == "darwin" else "",
                        find_points=pointing_service.find_points if sys.platform == "darwin" else None,
+                       # Unlimited SVG runs on MLX too
+                       svg_drawing_model_name=svg_drawing_service.UNLIMITED_SVG_MODEL.name if sys.platform == "darwin" else "",
+                       draw_svg=svg_drawing_service.draw_svg if sys.platform == "darwin" else None,
                        make_clip=presenter_service.make_clip_here,
                        presenter_model_name=presenter_wire_service.PRESENTER_MODEL,
                        list_voices=voice_catalogue_service.list_voices,

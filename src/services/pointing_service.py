@@ -47,9 +47,10 @@ def _load_molmo3() -> tuple[object, object]:
 
 def read_points(decoded: dict) -> list[dict]:
     """Give me one `{"label", "x", "y"}` per point of Molmo 3's decoded answer: each coordinate of each `points` entry,
-    in the picture's pixels, under the words the entry names. An answer that points at nothing gives no point."""
+    in the picture's pixels, under the words the entry names (Molmo 3 ends them with a full stop, "engine.", which is
+    left out). An answer that points at nothing gives no point."""
 
-    return [{"label": entry.get("label", ""), "x": float(coordinate["x"]), "y": float(coordinate["y"])}
+    return [{"label": entry.get("label", "").strip().rstrip("."), "x": float(coordinate["x"]), "y": float(coordinate["y"])}
             for entry in decoded.get("multi_modal") or [] if entry.get("type") == "points"
             for coordinate in entry.get("coordinates", [])]
 

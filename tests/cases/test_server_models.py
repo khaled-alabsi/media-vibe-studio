@@ -4,9 +4,11 @@ loads a model: the disk check, the installed pictures and the repository's file 
 
 from __future__ import annotations
 
+import io
 import types
 
 import huggingface_hub
+from PIL import Image
 import httpx2
 
 from support import harness
@@ -14,12 +16,14 @@ from support import harness
 from cli import serve_models_command
 from model_server.host_device import HostDevice
 from models.server_model_errors import ModelInstallFailedError
+from models.server_model_errors import SvgNotMadeError
 from models.server_model_spec import ServerModelSpec
 from services import asset_fetch_service
 from services import background_removal_service
 from services import image_generation_service
 from services import pointing_service
 from services import server_model_service
+from services import svg_drawing_service
 
 MFLUX_NAME_LIST = [spec.name for spec in image_generation_service.MODEL_LIST if spec.runner == "mflux"]
 IMAGE_NAME_LIST = [spec.name for spec in image_generation_service.MODEL_LIST]
@@ -61,10 +65,10 @@ def _find_size_with(stand_in: _StandInHfApi) -> int | None:
 def test_the_server_offers_every_image_model_and_ben3_and_mflux_models_and_molmo3_only_on_macos():
     mac_name_list = [model.name for model in server_model_service.list_server_models(platform_name="darwin")]
     linux_name_list = [model.name for model in server_model_service.list_server_models(platform_name="linux")]
-    harness.check("on macOS it offers every image model of the program, BEN3 and Molmo 3",
-                  mac_name_list == [*IMAGE_NAME_LIST, "ben3", "molmo3"], str(mac_name_list))
+    harness.check("on macOS it offers every image model of the program, BEN3, Molmo 3 and Unlimited SVG",
+                  mac_name_list == [*IMAGE_NAME_LIST, "ben3", "molmo3", "unlimited-svg"], str(mac_name_list))
     harness.check("there is an mflux model to leave out", MFLUX_NAME_LIST != [], str(MFLUX_NAME_LIST))
-    harness.check("on Linux it leaves out the mflux models and Molmo 3, which run on Apple's MLX only",
+    harness.check("on Linux it leaves out the mflux models, Molmo 3 and Unlimited SVG, which run on Apple's MLX only",
                   linux_name_list == [name for name in [*IMAGE_NAME_LIST, "ben3"] if name not in MFLUX_NAME_LIST],
                   str(linux_name_list))
     does_list = [model.does for model in server_model_service.list_server_models(platform_name="darwin")]
@@ -82,14 +86,15 @@ def test_a_model_counts_as_missing_only_when_this_machine_does_not_hold_it():
                                                          is_model_on_disk=lambda model: model.name == "ben3",
                                                          list_installed_image_names=lambda: frozenset({"klein"}))
     harness.check("an image model the picture side holds and BEN3 on disk are not missing",
-                  [model.name for model in some_held] == [*[name for name in IMAGE_NAME_LIST if name != "klein"], "molmo3"],
+                  [model.name for model in some_held]
+                  == [*[name for name in IMAGE_NAME_LIST if name != "klein"], "molmo3", "unlimited-svg"],
                   str([model.name for model in some_held]))
     asked_name_list = []
     server_model_service.list_missing_models(model_list=model_list,
                                              is_model_on_disk=lambda model: asked_name_list.append(model.name) or True,
                                              list_installed_image_names=lambda: frozenset())
     harness.check("an image model is never looked for on disk by its files: an mflux one also needs its command",
-                  asked_name_list == ["ben3", "molmo3"], str(asked_name_list))
+                  asked_name_list == ["ben3", "molmo3", "unlimited-svg"], str(asked_name_list))
 
 
 def test_the_download_size_is_the_sum_of_the_files_the_model_loads_and_unknown_when_offline():
@@ -161,14 +166,61 @@ def test_bytes_that_are_no_picture_are_refused_before_molmo3_is_loaded():
     harness.check("no model was loaded for it", pointing_service._loaded == {}, str(pointing_service._loaded))
 
 
+def test_bytes_that_are_no_picture_are_refused_before_unlimited_svg_runs():
+    run_list = []
+    real_run = svg_drawing_service._run_drawing_script
+    svg_drawing_service._run_drawing_script = lambda picture_path, svg_path: run_list.append(picture_path)
+    try:
+        svg_drawing_service.draw_svg(picture_bytes=b"plain text, no picture")
+        refusal = None
+    except ValueError as raised:
+        refusal = raised
+    finally:
+        svg_drawing_service._run_drawing_script = real_run
+    harness.check("the refusal says the file is not a picture", refusal is not None and "not a picture" in str(refusal),
+                  str(refusal))
+    harness.check("the model did not run for it", run_list == [], str(run_list))
+
+
+def test_a_drawing_that_is_no_svg_or_is_missing_is_an_svg_not_made_and_a_good_one_comes_back_whole():
+    def write_with(text: str | None):
+        def run(picture_path, svg_path) -> None:
+            if text is not None:
+                svg_path.write_text(text, encoding="utf-8")
+        return run
+
+    good_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><g id="tail"/></svg>'
+    photo = io.BytesIO()
+    Image.new("RGB", (8, 8)).save(photo, format="PNG")
+    real_run = svg_drawing_service._run_drawing_script
+    outcome_list = []
+    try:
+        for text in ("<svg><g>", None, good_svg):
+            svg_drawing_service._run_drawing_script = write_with(text)
+            try:
+                outcome_list.append(svg_drawing_service.draw_svg(picture_bytes=photo.getvalue()))
+            except SvgNotMadeError as failure:
+                outcome_list.append(failure)
+    finally:
+        svg_drawing_service._run_drawing_script = real_run
+    harness.check("a drawing cut off before its end is an SVG not made saying it does not parse",
+                  isinstance(outcome_list[0], SvgNotMadeError) and "not a whole SVG" in str(outcome_list[0]),
+                  str(outcome_list[0]))
+    harness.check("no drawing written is an SVG not made saying so",
+                  isinstance(outcome_list[1], SvgNotMadeError) and "wrote no drawing" in str(outcome_list[1]),
+                  str(outcome_list[1]))
+    harness.check("a whole drawing comes back as its text", outcome_list[2] == good_svg, str(outcome_list[2]))
+
+
 def test_molmo3_answer_becomes_one_point_per_coordinate_with_its_label():
     decoded = {"text": '<points id="1">engine.</points>', "type": "text", "multi_modal": [
         {"type": "points", "label": "engine.", "coordinates": [{"mm_ix": 0, "x": 376.5, "y": 291.25, "x_norm": 0.27},
                                                                {"mm_ix": 0, "x": 1296.0, "y": 319.5, "x_norm": 0.92}]},
         {"type": "box", "label": "a box, not a point", "coordinates": [{"x": 1.0, "y": 2.0}]}]}
     point_list = pointing_service.read_points(decoded=decoded)
-    harness.check("each coordinate of a points entry is one point with its label; other entries are left out",
-                  point_list == [{"label": "engine.", "x": 376.5, "y": 291.25}, {"label": "engine.", "x": 1296.0, "y": 319.5}],
+    harness.check("each coordinate of a points entry is one point with its label, its closing full stop left out; other "
+                  "entries are left out",
+                  point_list == [{"label": "engine", "x": 376.5, "y": 291.25}, {"label": "engine", "x": 1296.0, "y": 319.5}],
                   str(point_list))
     harness.check("an answer with nothing to point at gives no point",
                   pointing_service.read_points(decoded={"text": "There is none.", "type": "text"}) == [], "")

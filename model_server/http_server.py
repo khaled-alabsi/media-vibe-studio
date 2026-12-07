@@ -23,6 +23,7 @@ TRANSCRIPTION_PATH = "/v1/audio/transcriptions"
 IMAGES_PATH = "/v1/images/generations"
 BACKGROUND_REMOVAL_PATH = "/v1/images/background-removal"     # a picture in, its cut-out with the background clear out
 POINTS_PATH = "/v1/images/points"                             # a picture and a sentence in, the points it names out
+SVG_PATH = "/v1/images/svg"                                   # a picture in, its SVG drawing in named parts out
 VIDEOS_PATH = "/v1/videos"
 VIDEOS_PREFIX = VIDEOS_PATH + "/"                             # a route whose key ends in `/` takes every path under it
 
@@ -143,6 +144,10 @@ def _build_route_dict(handles: HostHandles,
             endpoint_replies.build_points_reply, model_name=handles.pointing_model_name,
             missing_model_name_list=handles.missing_model_name_list, find_points=handles.find_points,
             model_lock=model_lock)
+    if handles.draw_svg is not None:
+        route_dict[("POST", SVG_PATH)] = functools.partial(
+            endpoint_replies.build_svg_reply, model_name=handles.svg_drawing_model_name,
+            missing_model_name_list=handles.missing_model_name_list, draw_svg=handles.draw_svg, model_lock=model_lock)
     if registry is not None:
         route_dict[("POST", VIDEOS_PATH)] = functools.partial(endpoint_replies.build_video_create_reply, registry=registry)
         route_dict[("GET", VIDEOS_PREFIX)] = functools.partial(endpoint_replies.build_video_reply, registry=registry)

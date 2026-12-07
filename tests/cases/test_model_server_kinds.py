@@ -737,6 +737,84 @@ def test_molmo3_missing_is_not_listed_and_its_points_request_is_http_503():
                   str(refused))
 
 
+# ---------------------------------------------------------------- a picture redrawn as an SVG drawing
+
+
+class _StandInDrawer:
+    """Redraws the picture as one rectangle of its size; keeps the bytes it was sent."""
+
+    def __init__(self) -> None:
+        self.picture_list: list[bytes] = []
+
+    def __call__(self,
+                 picture_bytes: bytes) -> str:
+        self.picture_list.append(picture_bytes)
+        try:
+            picture = Image.open(io.BytesIO(picture_bytes))
+        except OSError as unreadable:
+            raise ValueError(f"the file is not a picture: {unreadable}") from unreadable
+
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{picture.width}" height="{picture.height}">'
+                f'<rect id="body" width="{picture.width}" height="{picture.height}"/></svg>')
+
+
+def _send_svg(endpoint: ModelEndpointSpec,
+              field_dict: dict[str, str],
+              picture_bytes: bytes | None) -> dict:
+    file_dict = {} if picture_bytes is None else {
+        "image": MultipartFileSpec(file_name="photo.png", content=picture_bytes, media_type="image/png")}
+
+    return model_endpoint_client.send_multipart(endpoint=endpoint, path="images/svg", field_dict=field_dict,
+                                                file_dict=file_dict)
+
+
+def test_a_picture_sent_to_the_svg_route_comes_back_as_the_drawing_the_drawer_made():
+    drawer = _StandInDrawer()
+    photo = _build_png(Image.new("RGB", (40, 20), (200, 120, 40)))
+    server = _build_server(HostHandles(svg_drawing_model_name="unlimited-svg", draw_svg=drawer))
+    with model_server_fakes.serving(server):
+        endpoint = _build_endpoint(server)
+        listed = model_endpoint_client.get_json(endpoint=endpoint, path="models")
+        answer = _send_svg(endpoint=endpoint, field_dict={"model": "unlimited-svg"}, picture_bytes=photo)
+        answer_named_by_nothing = _send_svg(endpoint=endpoint, field_dict={}, picture_bytes=photo)
+    harness.check("`GET /v1/models` lists unlimited-svg as an SVG drawer",
+                  {"id": "unlimited-svg", "kind": "svg-drawing"}
+                  in [{"id": m["id"], "kind": m["kind"]} for m in listed["data"]], str(listed))
+    harness.check("the answer names the model and holds the drawing as text",
+                  answer["model"] == "unlimited-svg" and answer["data"][0]["svg"].startswith("<svg")
+                  and 'width="40"' in answer["data"][0]["svg"], str(answer)[:200])
+    harness.check("the drawer got the picture's exact bytes, and a request naming no model is served too",
+                  drawer.picture_list == [photo, photo] and "svg" in answer_named_by_nothing["data"][0],
+                  str(len(drawer.picture_list)))
+
+
+def test_the_svg_route_refuses_a_form_with_no_picture_a_file_that_is_no_picture_an_unknown_and_a_missing_model():
+    server = _build_server(HostHandles(svg_drawing_model_name="unlimited-svg", draw_svg=_StandInDrawer(),
+                                       missing_model_name_list=["unlimited-svg"]))
+    photo = _build_png(Image.new("RGB", (8, 8), (0, 0, 0)))
+    with model_server_fakes.serving(server):
+        endpoint = _build_endpoint(server)
+        listed = model_endpoint_client.get_json(endpoint=endpoint, path="models")
+        cases = [("a form with no picture", {"model": "unlimited-svg"}, None, 400, "'image'"),
+                 ("a model the server does not know", {"model": "starvector"}, photo, 404, "'starvector'"),
+                 ("the model the machine lacks", {}, photo, 503, "mvs setup-model-server")]
+        refusal_list = [(name, status, wanted, _find_refusal(
+            lambda field_dict=field_dict, picture_bytes=picture_bytes: _send_svg(
+                endpoint=endpoint, field_dict=field_dict, picture_bytes=picture_bytes)))
+            for name, field_dict, picture_bytes, status, wanted in cases]
+    for name, status, wanted, refused in refusal_list:
+        harness.check(f"{name} is HTTP {status} naming {wanted!r}", refused is not None and refused.status == status
+                      and wanted in str(refused), str(refused))
+    harness.check("the missing drawer is not listed", "unlimited-svg" not in [m["id"] for m in listed["data"]],
+                  str(listed))
+    installed = _build_server(HostHandles(svg_drawing_model_name="unlimited-svg", draw_svg=_StandInDrawer()))
+    with model_server_fakes.serving(installed):
+        no_picture = _find_refusal(lambda: _send_svg(endpoint=_build_endpoint(installed), field_dict={},
+                                                     picture_bytes=b"not a picture"))
+    harness.check("a file that is no picture is HTTP 400 saying so", no_picture is not None and no_picture.status == 400
+                  and "not a picture" in str(no_picture), str(no_picture))
+
+
 # ---------------------------------------------------------------- step 8: presenter
 
 
@@ -904,6 +982,9 @@ def test_every_kind_the_serve_models_command_serves_is_listed_with_its_model():
     harness.check("on macOS it points with Molmo 3; elsewhere, where MLX does not run, it has no points route",
                   (handles.find_points is not None and handles.pointing_model_name == "molmo3")
                   if sys.platform == "darwin" else handles.find_points is None, handles.pointing_model_name)
+    harness.check("on macOS it draws SVGs with Unlimited SVG; elsewhere it has no SVG route",
+                  (handles.draw_svg is not None and handles.svg_drawing_model_name == "unlimited-svg")
+                  if sys.platform == "darwin" else handles.draw_svg is None, handles.svg_drawing_model_name)
     harness.check("the clip is the program's function that runs on this machine",
                   handles.make_clip is presenter_service.make_clip_here, str(handles.make_clip))
     harness.check("the picture models it lists are image models of the program",
