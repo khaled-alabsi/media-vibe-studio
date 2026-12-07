@@ -303,6 +303,45 @@
     const notchWidth = (deck.bottomRight - deck.bottomLeft) * 0.12;
     make("path", {d: `M ${(deck.bottomLeft + deck.bottomRight - notchWidth) / 2} ${deck.bottom} q ${notchWidth / 2} ${frontEdge * 0.9} ${notchWidth} 0`,
                   fill: "none", stroke: "#8c9cab", "stroke-width": 3}, artSvg);
+    // the parts of the deck the x-ray window leaves in view: a row of keys above it, a speaker grille each side, the trackpad's
+    // top below it and a power light, so the deck reads as a keyboard deck and not as a stand
+    const deckLeftAt = (y) => deck.topLeft + (deck.bottomLeft - deck.topLeft) * (y - deck.top) / (deck.bottom - deck.top);
+    const deckRightAt = (y) => deck.topRight + (deck.bottomRight - deck.topRight) * (y - deck.top) / (deck.bottom - deck.top);
+    const topRoom = L.xray.y - deck.top;
+    if (topRoom >= 18) {
+      const keyHeight = Math.min(16, topRoom - 10);
+      const keyCount = L.isTall ? 12 : 16;
+      const keyGap = 8;
+      const keyWidth = (L.xray.w - (keyCount - 1) * keyGap) / keyCount;
+      for (let index = 0; index < keyCount; index += 1) {
+        make("rect", {x: L.xray.x + index * (keyWidth + keyGap), y: deck.top + (topRoom - keyHeight) / 2 + 2, width: keyWidth, height: keyHeight,
+                      rx: 4, fill: "#f8fafb", stroke: "#b3c0ca", "stroke-width": 2}, artSvg);
+      }
+      make("circle", {cx: deckRightAt(deck.top + topRoom / 2) - 34, cy: deck.top + topRoom / 2 + 2, r: 4, fill: accent}, artSvg);
+    }
+    const grilleTop = L.xray.y + 36;
+    const grilleBottom = L.xray.y + L.xray.h - 36;
+    for (const side of ["left", "right"]) {
+      for (let y = grilleTop; y <= grilleBottom; y += 14) {
+        const outer = side === "left" ? deckLeftAt(y) + 22 : deckRightAt(y) - 22;
+        const inner = side === "left" ? L.xray.x - 16 : L.xray.x + L.xray.w + 16;
+        const from = Math.min(outer, inner);
+        const to = Math.max(outer, inner);
+        for (let x = from + 4; x <= to - 4; x += 14) {
+          make("circle", {cx: x, cy: y, r: 2.6, fill: "#a7b4bf"}, artSvg);
+        }
+      }
+    }
+    const bottomRoom = deck.bottom - (L.xray.y + L.xray.h);
+    if (bottomRoom >= 20) {
+      const padWide = L.xray.w * 0.3;
+      make("path", {d: `M ${(deck.bottomLeft + deck.bottomRight - padWide) / 2} ${deck.bottom - 3} L ${(deck.bottomLeft + deck.bottomRight - padWide) / 2} ${L.xray.y + L.xray.h + 10}
+                        Q ${(deck.bottomLeft + deck.bottomRight - padWide) / 2} ${L.xray.y + L.xray.h + 4} ${(deck.bottomLeft + deck.bottomRight - padWide) / 2 + 8} ${L.xray.y + L.xray.h + 4}
+                        L ${(deck.bottomLeft + deck.bottomRight + padWide) / 2 - 8} ${L.xray.y + L.xray.h + 4}
+                        Q ${(deck.bottomLeft + deck.bottomRight + padWide) / 2} ${L.xray.y + L.xray.h + 4} ${(deck.bottomLeft + deck.bottomRight + padWide) / 2} ${L.xray.y + L.xray.h + 10}
+                        L ${(deck.bottomLeft + deck.bottomRight + padWide) / 2} ${deck.bottom - 3}`,
+                    fill: "#eef3f6", stroke: "#b3c0ca", "stroke-width": 2}, artSvg);
+    }
     const keyGroup = make("g", {}, artSvg);
     const keySpec = L.keys;
     const keysWidth = keySpec.cols * keySpec.w + (keySpec.cols - 1) * keySpec.gap;
