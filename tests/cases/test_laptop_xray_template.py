@@ -391,6 +391,19 @@ def _check_the_pending_stamp(format_name: str) -> None:
     harness.check(f"{format_name}: the stamp stands at least 40 px under the last line of its screen", gap >= 39, f"{gap:.1f} px")
 
 
+def test_a_stamp_stays_inside_the_laptop_screen_while_it_lands_defect():
+    event_list = [_event(1, "show", ["gpu", "cpu", "ram"]), _event(1, "screen", ["trial"]), _event(2, "stamp", ["pending"])]
+    series = _read_series(event_list=event_list, second_list=[round(0.05 * step, 2) for step in range(40, 180)], data=_make_data(placed=True))
+    if not series:
+        return
+    screen = {"left": 576, "top": 76, "right": 576 + 1208, "bottom": 76 + 488}   # the wide layout's screen glass
+    outside = [(read_index, stamp["box"]) for read_index, read in enumerate(series) for stamp in read["stamps"]
+               if stamp["shown"] > 0.05 and not (stamp["box"]["left"] >= screen["left"] and stamp["box"]["right"] <= screen["right"]
+                                                 and stamp["box"]["top"] >= screen["top"] and stamp["box"]["bottom"] <= screen["bottom"])]
+    harness.check("at every moment of its landing the stamp stands inside the laptop's screen", not outside, str(outside[:3]))
+    harness.check("the stamp did land in the seconds read", any(stamp["shown"] > 0.95 for read in series for stamp in read["stamps"]), "")
+
+
 def test_a_wide_pending_stamp_wears_the_accent_and_keeps_40_px_from_the_text():
     _check_the_pending_stamp(format_name="wide")
 
