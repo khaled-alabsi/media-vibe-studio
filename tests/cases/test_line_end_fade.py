@@ -3,6 +3,9 @@ listener never hears the sound cut off and the next line never starts on its tai
 
 from __future__ import annotations
 
+import hashlib
+import io
+import json
 import tempfile
 from pathlib import Path
 
@@ -11,6 +14,10 @@ import soundfile
 
 from support import harness
 
+from models.model_endpoint import ModelEndpointSpec
+from models.speech_request import SpeechRequest
+from services import model_endpoint_client
+from services import speech_wire_service
 from services import tts_service
 
 RATE = 24000
@@ -115,6 +122,32 @@ def test_a_peaky_quiet_line_is_held_under_the_peak_limit_defect():
     written = _write_line(samples)
     harness.check("the click stays under the limit", float(np.max(np.abs(written))) <= tts_service.LINE_PEAK_LIMIT + 1e-3,
                   f"peak {float(np.max(np.abs(written))):.3f}")
+
+
+def test_a_line_cached_before_the_levelling_is_spoken_again_defect():
+    # Defect: a line written by the code before the levelling stayed in the sound cache under the same key, so a video made
+    # after the change still played it at its old, uneven loudness. Fix: the cache key carries `LINE_FORMAT`, so a line
+    # written in an older format is not found and is spoken and written again once.
+    endpoint = ModelEndpointSpec(base_url="http://speech.test/v1", api_key_env="", timeout_s=5)
+    request = SpeechRequest(engine="kokoro", voice="af_heart", text="Hello there.", speed=1.0, language="en", mood="")
+    body = speech_wire_service.build_speech_request_body(request=request, model=request.engine)
+    old_key = hashlib.sha256(f"{endpoint.base_url}|{json.dumps(body, sort_keys=True)}".encode("utf-8")).hexdigest()[:24]
+    quiet_take = _make_spoken_line(0.03)
+    take_bytes = io.BytesIO()
+    soundfile.write(take_bytes, quiet_take, RATE, format="WAV", subtype="PCM_16")
+    asked_list: list[str] = []
+    saved_cache_dir, saved_sender = tts_service.CACHE_DIR, model_endpoint_client.send_json_for_bytes
+    tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
+    model_endpoint_client.send_json_for_bytes = lambda endpoint, path, body: asked_list.append(path) or take_bytes.getvalue()
+    try:
+        soundfile.write(tts_service.CACHE_DIR / f"{old_key}.wav", quiet_take, RATE, subtype="PCM_16")   # the old code's line
+        target = tts_service._speak_animation_through_server(endpoint=endpoint, request=request)
+        written, rate = soundfile.read(target, dtype="float32")
+    finally:
+        tts_service.CACHE_DIR, model_endpoint_client.send_json_for_bytes = saved_cache_dir, saved_sender
+    harness.check("the old line is not reused: the server is asked again", len(asked_list) == 1, str(asked_list))
+    harness.check("the new line is levelled", abs(_measure_voiced_db(written) - tts_service.LINE_TARGET_DB) < 0.5,
+                  f"{_measure_voiced_db(written):.2f}")
 
 
 def test_a_line_of_silence_is_written_without_a_gain():

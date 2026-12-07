@@ -51,7 +51,8 @@ KOKORO_VOICE_ENGINES = frozenset({"kokoro", "chatterbox"})
 CHATTERBOX_COPY_VOICE = "chatterbox-copy"                     # Chatterbox copying the owner's own recording (the page's choice)
 SILENCE_LEVEL = 0.01                                          # samples quieter than this at the ends are trimmed
 EDGE_PAD_S = 0.04                                             # sound kept before the first and after the last loud sample
-LINE_FADE_OUT_S = 0.07                                        # the end of every written line fades to silence over this long
+LINE_FORMAT = 2                                               # how a written line is made (trim, level, fade); raise it when that changes, so cached lines are made again
+LINE_FADE_OUT_S = 0.07                                       # the end of every written line fades to silence over this long
 LINE_TARGET_DB = -18.0                                        # every written line's voiced part is brought to this RMS level
 LINE_PEAK_LIMIT = 0.95                                        # the gain never lifts a line's peak above this (full scale is 1.0)
 LINE_PIECE_S = 0.02                                           # a line's loudness is read in pieces this long
@@ -650,11 +651,11 @@ def _build_speech_request(engine: str,
 
 def _speak_animation_through_server(endpoint: ModelEndpointSpec,
                                request: SpeechRequest) -> Path:
-    """Give me the WAV of the animation a model server speaks, cached under the server's URL and the whole request body: a new
-    URL, or a changed request, is a new sound."""
+    """Give me the WAV of the animation a model server speaks, cached under `LINE_FORMAT`, the server's URL and the whole
+    request body: a new format, a new URL, or a changed request, is a new sound."""
 
     body = speech_wire_service.build_speech_request_body(request=request, model=request.engine)
-    key = hashlib.sha256(f"{endpoint.base_url}|{json.dumps(body, sort_keys=True)}".encode("utf-8")).hexdigest()[:24]
+    key = hashlib.sha256(f"{LINE_FORMAT}|{endpoint.base_url}|{json.dumps(body, sort_keys=True)}".encode("utf-8")).hexdigest()[:24]
     target = CACHE_DIR / f"{key}.wav"
     if target.is_file():
         return target
