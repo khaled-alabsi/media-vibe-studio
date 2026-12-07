@@ -44,8 +44,9 @@ def test_a_line_that_ends_loud_is_written_faded_out_with_quiet_room_defect():
     harness.check("the last 0.05 s no longer peaks loud", float(np.max(np.abs(last_tail))) < 0.1,
                   f"peak {float(np.max(np.abs(last_tail))):.3f}")
     harness.check("the very last sample is silent", abs(float(written[-1])) < tts_service.SILENCE_LEVEL, str(written[-1]))
-    harness.check("the sound before the fade is untouched",
-                  np.allclose(written[:int(0.5 * RATE)], _make_tone(1.0)[:int(0.5 * RATE)], atol=1e-3))
+    half = int(0.5 * RATE)
+    shape_match = float(np.corrcoef(written[:half], _make_tone(1.0)[:half])[0, 1])
+    harness.check("the sound before the fade keeps its shape, only its level changes", shape_match > 0.9999, f"{shape_match:.6f}")
     quiet_room = int(tts_service.EDGE_PAD_S * RATE)
     harness.check("quiet room follows the fade",
                   float(np.max(np.abs(written[-quiet_room:]))) < tts_service.SILENCE_LEVEL,
@@ -66,3 +67,56 @@ def test_a_line_that_already_ends_in_silence_keeps_its_length_defect():
 def test_a_line_shorter_than_the_fade_is_faded_whole_without_an_error():
     written = _write_line(_make_tone(0.02))
     harness.check("a 0.02 s line ends silent", abs(float(written[-1])) < tts_service.SILENCE_LEVEL, str(written[-1]))
+
+
+def _make_spoken_line(amplitude: float) -> np.ndarray:
+    """Give me a line of two voiced seconds with a pause in the middle and a very quiet breath after it, at `amplitude`."""
+
+    tone = amplitude * np.sin(2 * np.pi * 220 * np.arange(RATE) / RATE)
+    pause = np.zeros(RATE // 2)
+    breath = 0.02 * amplitude * np.sin(2 * np.pi * 150 * np.arange(RATE // 2) / RATE)
+
+    return np.concatenate([tone, pause, tone, breath]).astype(np.float32)
+
+
+def _measure_voiced_db(samples: np.ndarray) -> float:
+    """Give me the loudness, in dB RMS, of the 20 ms pieces of `samples` above 10% of the loudest piece's RMS."""
+
+    piece_length = int(0.02 * RATE)
+    piece_count = len(samples) // piece_length
+    piece_array = samples[:piece_count * piece_length].reshape(piece_count, piece_length)
+    piece_rms_array = np.sqrt((piece_array ** 2).mean(axis=1))
+    voiced_rms_array = piece_rms_array[piece_rms_array > 0.1 * piece_rms_array.max()]
+
+    return float(20 * np.log10(np.sqrt((voiced_rms_array ** 2).mean())))
+
+
+def test_lines_spoken_at_different_loudness_are_written_at_one_loudness_defect():
+    # Defect: seven lines of one scene, spoken by one voice, came out from -20.7 dB to -30.8 dB, so the voice faded line by
+    # line and the listener turned the volume up and down. Fix: every written line has its voiced part levelled to
+    # `LINE_TARGET_DB` before it is faded, held under a peak limit so nothing clips.
+    loudness_list = []
+    for amplitude in (0.03, 0.1, 0.3, 0.8):
+        written = _write_line(_make_spoken_line(amplitude))
+        loudness_list.append(_measure_voiced_db(written))
+        harness.check(f"a line spoken at {amplitude} peaks under the limit", float(np.max(np.abs(written))) <= tts_service.LINE_PEAK_LIMIT + 1e-3,
+                      f"peak {float(np.max(np.abs(written))):.3f}")
+    harness.check("the quietest and the loudest line are within 0.5 dB", max(loudness_list) - min(loudness_list) < 0.5,
+                  ", ".join(f"{value:.2f}" for value in loudness_list))
+    harness.check("they sit at the target level", abs(loudness_list[1] - tts_service.LINE_TARGET_DB) < 0.5,
+                  f"{loudness_list[1]:.2f} against {tts_service.LINE_TARGET_DB}")
+
+
+def test_a_peaky_quiet_line_is_held_under_the_peak_limit_defect():
+    # Defect: bringing a quiet line up to the target must never push a sharp peak past full scale, which would clip.
+    # Fix: the gain is the smaller of the one that reaches the target and the one that puts the line's peak at the limit.
+    samples = _make_spoken_line(0.03)
+    samples[RATE // 4] = 0.2                                   # one click, 8 dB above the line's own peak
+    written = _write_line(samples)
+    harness.check("the click stays under the limit", float(np.max(np.abs(written))) <= tts_service.LINE_PEAK_LIMIT + 1e-3,
+                  f"peak {float(np.max(np.abs(written))):.3f}")
+
+
+def test_a_line_of_silence_is_written_without_a_gain():
+    written = _write_line(np.zeros(RATE, dtype=np.float32))
+    harness.check("a silent line stays silent", float(np.max(np.abs(written))) == 0.0, f"peak {float(np.max(np.abs(written))):.4f}")

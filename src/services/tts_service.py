@@ -52,6 +52,10 @@ CHATTERBOX_COPY_VOICE = "chatterbox-copy"                     # Chatterbox copyi
 SILENCE_LEVEL = 0.01                                          # samples quieter than this at the ends are trimmed
 EDGE_PAD_S = 0.04                                             # sound kept before the first and after the last loud sample
 LINE_FADE_OUT_S = 0.07                                        # the end of every written line fades to silence over this long
+LINE_TARGET_DB = -18.0                                        # every written line's voiced part is brought to this RMS level
+LINE_PEAK_LIMIT = 0.95                                        # the gain never lifts a line's peak above this (full scale is 1.0)
+LINE_PIECE_S = 0.02                                           # a line's loudness is read in pieces this long
+LINE_VOICED_SHARE = 0.1                                       # a piece is voiced when its RMS is above this share of the loudest piece's
 # Piper says a short line at its long-sentence pace, far faster than a person: "Tschüss!" lasted 0.27 s and "Du und
 # ich!" 0.58 s in a German lesson. A line of at most N words is stretched this much (1.6 is 60% of the pace)
 PIPER_SHORT_LINE_STRETCH = ((2, 1.6), (5, 1.3))
@@ -460,6 +464,29 @@ def _fade_out_end(samples: np.ndarray,
     return np.concatenate([faded, np.zeros(max(0, missing_room), dtype=samples.dtype)])
 
 
+def _level_line(samples: np.ndarray,
+                sample_rate: int) -> np.ndarray:
+    """Give me the line brought to `LINE_TARGET_DB` over its voiced part (the pieces above `LINE_VOICED_SHARE` of the loudest
+    piece), so neighbouring lines of one voice sound equally loud; the gain stops where the line's peak reaches
+    `LINE_PEAK_LIMIT`, and a line with no sound is left as it is."""
+
+    peak = float(np.max(np.abs(samples))) if len(samples) else 0.0
+    if peak <= SILENCE_LEVEL:
+        return samples
+    piece_length = max(1, int(LINE_PIECE_S * sample_rate))
+    piece_count = max(1, len(samples) // piece_length)
+    piece_array = samples[:piece_count * piece_length].reshape(piece_count, -1).astype(np.float64)
+    piece_rms_array = np.sqrt((piece_array ** 2).mean(axis=1))
+    voiced_rms_array = piece_rms_array[piece_rms_array > LINE_VOICED_SHARE * piece_rms_array.max()]
+    voiced_rms = float(np.sqrt((voiced_rms_array ** 2).mean()))        # the voiced part's RMS
+    target_rms = 10 ** (LINE_TARGET_DB / 20)
+    target_gain = target_rms / voiced_rms
+    peak_gain = LINE_PEAK_LIMIT / peak
+    gain = min(target_gain, peak_gain)
+
+    return (samples * gain).astype(samples.dtype)
+
+
 def find_voice(language: str) -> tuple[str, str]:
     """Give me the (engine, voice) configured for a language, or say which setting is missing."""
 
@@ -570,11 +597,13 @@ def _find_single_word_recording(text: str,
 def _write_trimmed_animation(target: Path,
                         samples: np.ndarray,
                         sample_rate: int) -> None:
-    """Write `samples` to `target` without the silence at its ends and with its end faded out; the file appears only once it is whole."""
+    """Write `samples` to `target` without the silence at its ends, at the loudness every line has, and with its end faded out;
+    the file appears only once it is whole."""
 
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     partial = target.with_suffix(".partial.wav")
-    soundfile.write(partial, _fade_out_end(_trim_silence(samples, sample_rate), sample_rate), sample_rate, subtype="PCM_16")
+    trimmed = _trim_silence(samples, sample_rate)
+    soundfile.write(partial, _fade_out_end(_level_line(trimmed, sample_rate), sample_rate), sample_rate, subtype="PCM_16")
     partial.replace(target)
 
 
