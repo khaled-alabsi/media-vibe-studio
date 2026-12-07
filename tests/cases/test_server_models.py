@@ -23,7 +23,9 @@ from services import background_removal_service
 from services import image_generation_service
 from services import pointing_service
 from services import server_model_service
+from services import stock_voice_service
 from services import svg_drawing_service
+from services import velvet_speech_service
 
 MFLUX_NAME_LIST = [spec.name for spec in image_generation_service.MODEL_LIST if spec.runner == "mflux"]
 IMAGE_NAME_LIST = [spec.name for spec in image_generation_service.MODEL_LIST]
@@ -65,11 +67,14 @@ def _find_size_with(stand_in: _StandInHfApi) -> int | None:
 def test_the_server_offers_every_image_model_and_ben3_and_mflux_models_and_molmo3_only_on_macos():
     mac_name_list = [model.name for model in server_model_service.list_server_models(platform_name="darwin")]
     linux_name_list = [model.name for model in server_model_service.list_server_models(platform_name="linux")]
-    harness.check("on macOS it offers every image model of the program, BEN3, Molmo 3 and Unlimited SVG",
-                  mac_name_list == [*IMAGE_NAME_LIST, "ben3", "molmo3", "unlimited-svg"], str(mac_name_list))
+    harness.check("on macOS it offers every image model of the program, BEN3, Molmo 3, Unlimited SVG and VelvetVoice",
+                  mac_name_list == [*IMAGE_NAME_LIST, "ben3", "molmo3", "unlimited-svg", "velvetvoice"],
+                  str(mac_name_list))
     harness.check("there is an mflux model to leave out", MFLUX_NAME_LIST != [], str(MFLUX_NAME_LIST))
-    harness.check("on Linux it leaves out the mflux models, Molmo 3 and Unlimited SVG, which run on Apple's MLX only",
-                  linux_name_list == [name for name in [*IMAGE_NAME_LIST, "ben3"] if name not in MFLUX_NAME_LIST],
+    harness.check("on Linux it leaves out the mflux models, Molmo 3 and Unlimited SVG, which run on Apple's MLX only, and "
+                  "keeps VelvetVoice, which runs on the processor",
+                  linux_name_list == [name for name in [*IMAGE_NAME_LIST, "ben3", "velvetvoice"]
+                                      if name not in MFLUX_NAME_LIST],
                   str(linux_name_list))
     does_list = [model.does for model in server_model_service.list_server_models(platform_name="darwin")]
     harness.check("each model says in one line what it does", all(does_list), str(does_list))
@@ -87,14 +92,14 @@ def test_a_model_counts_as_missing_only_when_this_machine_does_not_hold_it():
                                                          list_installed_image_names=lambda: frozenset({"klein"}))
     harness.check("an image model the picture side holds and BEN3 on disk are not missing",
                   [model.name for model in some_held]
-                  == [*[name for name in IMAGE_NAME_LIST if name != "klein"], "molmo3", "unlimited-svg"],
+                  == [*[name for name in IMAGE_NAME_LIST if name != "klein"], "molmo3", "unlimited-svg", "velvetvoice"],
                   str([model.name for model in some_held]))
     asked_name_list = []
     server_model_service.list_missing_models(model_list=model_list,
                                              is_model_on_disk=lambda model: asked_name_list.append(model.name) or True,
                                              list_installed_image_names=lambda: frozenset())
     harness.check("an image model is never looked for on disk by its files: an mflux one also needs its command",
-                  asked_name_list == ["ben3", "molmo3", "unlimited-svg"], str(asked_name_list))
+                  asked_name_list == ["ben3", "molmo3", "unlimited-svg", "velvetvoice"], str(asked_name_list))
 
 
 def test_the_download_size_is_the_sum_of_the_files_the_model_loads_and_unknown_when_offline():
@@ -224,3 +229,39 @@ def test_molmo3_answer_becomes_one_point_per_coordinate_with_its_label():
                   str(point_list))
     harness.check("an answer with nothing to point at gives no point",
                   pointing_service.read_points(decoded={"text": "There is none.", "type": "text"}) == [], "")
+
+
+def _find_velvet_refusal(speak) -> str:
+    try:
+        speak()
+    except velvet_speech_service.VelvetUnavailable as refused:
+        return str(refused)
+
+    return ""
+
+
+def test_velvetvoice_speaks_its_27_voices_and_a_saved_sound_and_refuses_another_voice_or_language():
+    harness.check("a preset voice is given to VelvetVoice by its name",
+                  velvet_speech_service.find_voice_source(voice="alba") == "alba", "")
+    unknown = _find_velvet_refusal(lambda: velvet_speech_service.find_voice_source(voice="bf_emma"))
+    harness.check("a voice it does not have is refused naming its voices and the saved sounds",
+                  "'bf_emma'" in unknown and "stuart_bell" in unknown and "clone:<name>" in unknown, unknown)
+    voice_id_list = [voice["id"] for voice in stock_voice_service.list_stock_voices(engine="velvet")]
+    harness.check("the stock voice list holds its 27 voices", len(voice_id_list) == 27, str(voice_id_list))
+    german = _find_velvet_refusal(lambda: velvet_speech_service.speak_velvet(text="Hallo", voice="alba", language="de"))
+    harness.check("a line in another language is refused before the model loads", "only English" in german, german)
+
+
+def test_velvetvoice_not_installed_names_the_setup_command():
+    original = huggingface_hub.hf_hub_download
+
+    def find_nothing(*args, **kwargs):
+        raise huggingface_hub.errors.LocalEntryNotFoundError("not in the models folder")
+
+    huggingface_hub.hf_hub_download = find_nothing
+    try:
+        missing = _find_velvet_refusal(lambda: velvet_speech_service._find_file(velvet_speech_service.BUNDLE_FILE))
+    finally:
+        huggingface_hub.hf_hub_download = original
+    harness.check("a missing file says VelvetVoice is not installed and names `mvs setup-model-server`",
+                  "not installed" in missing and "mvs setup-model-server" in missing, missing)

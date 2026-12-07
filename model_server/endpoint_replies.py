@@ -163,15 +163,36 @@ def build_voices_reply(list_voices: Callable[[], list[dict]]) -> RouteReply:
 
 
 def build_voice_save_reply(request: RouteRequest,
-                           save_voice: Callable[[str, str, bytes], str]) -> RouteReply:
-    """Give me the answer of `POST /v1/voices`: the sound of the form's `file` part saved under its `name` field, answered as
-    `{"id": "clone:<name>"}`; a form with no name or no file, or a sound that cannot be saved, is refused with its reason."""
+                           save_voice: Callable[[str, str, bytes], str],
+                           describe_voice: Callable[[str], bytes] | None = None,
+                           describing_model_name: str = "",
+                           missing_model_name_list: list[str] | None = None,
+                           model_lock: threading.Lock | None = None) -> RouteReply:
+    """Give me the answer of `POST /v1/voices`: a sound saved under the form's `name` field, answered as
+    `{"id": "clone:<name>"}`. The sound is the form's `file` part, or, with no file, a voice `describe_voice` makes from the
+    form's `description` field ("a calm older man, slow, warm"), while no other request holds a model. A form with no name,
+    no file and no description, a sound that cannot be saved or a description that makes no voice is refused with its
+    reason; a description where the describing model is not installed is HTTP 503."""
 
     try:
-        form = _read_form(request=request, file_name_list=["file"])
-        sound = form.file_dict["file"]
-        voice = save_voice(form.field_dict.get("name", ""), sound.file_name, sound.content)
-    except (MultipartFormRefusedError, SavedVoiceError) as refused:
+        form = _read_form(request=request, file_name_list=[])
+        description = form.field_dict.get("description", "").strip()
+        if "file" in form.file_dict:
+            sound = form.file_dict["file"]
+            file_name, content = sound.file_name, sound.content
+        elif not description:
+            raise MultipartFormRefusedError("the request has no file part 'file' and no 'description' field")
+        elif describe_voice is None:
+            return _build_bad_request_reply(message="this server makes no voice from a description: send a 'file'")
+        elif describing_model_name in (missing_model_name_list or []):
+            return build_missing_model_reply(kind="speech", model=describing_model_name)
+        elif not form.field_dict.get("name", "").strip():
+            raise MultipartFormRefusedError("a voice made from a description needs a 'name' to be saved under")
+        else:
+            with model_lock or threading.Lock():
+                file_name, content = "voice.wav", describe_voice(description)
+        voice = save_voice(form.field_dict.get("name", ""), file_name, content)
+    except (MultipartFormRefusedError, SavedVoiceError, ValueError) as refused:
         return _build_bad_request_reply(message=str(refused))
 
     return _build_json_reply({"id": voice})

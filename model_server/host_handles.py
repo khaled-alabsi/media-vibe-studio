@@ -27,6 +27,8 @@ class HostHandles:
     presenter_model_name: str = ""                                             # what `GET /v1/models` calls the presenter
     list_voices: Callable[[], list[dict]] | None = None                        # the stock voices and the saved sounds
     save_voice: Callable[[str, str, bytes], str] | None = None                 # name, file name and sound; gives `clone:<name>`
+    voice_describing_model_name: str = ""                                      # the model that makes a voice from a description
+    describe_voice: Callable[[str], bytes] | None = None                       # a description to a WAV of the voice it describes
     background_removal_model_name: str = ""                                    # what `GET /v1/models` calls the background remover
     remove_background: Callable[[bytes], Image.Image] | None = None           # a picture's bytes to its cut-out, background clear
     pointing_model_name: str = ""                                              # what `GET /v1/models` calls the pointer

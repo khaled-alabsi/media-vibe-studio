@@ -1,5 +1,5 @@
 {
-  "_comment": "The stock voices of the two speech models that ship their own: the nine speakers of Qwen3-TTS CustomVoice (model card, huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) and the 27 default voices of ZONOS3-Mini (assets/default_voices/README.md of Zyphra's source). id is what a request's voice names (the Studio keeps it as `qwen3-tts:Ryan` or `zonos3:default_34370fd91e3484ef`); language is the language the voice speaks natively, as a two-letter code.",
+  "_comment": "The stock voices of the three speech models that ship their own: the nine speakers of Qwen3-TTS CustomVoice (model card, huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice), the 27 default voices of ZONOS3-Mini (assets/default_voices/README.md of Zyphra's source) and the 27 voices inside VelvetVoice's tts_backbone/velvet_small.pt (its `voices` table, read with torch.load). id is what a request's voice names (the Studio keeps it as `qwen3-tts:Ryan` or `zonos3:default_34370fd91e3484ef`); language is the language the voice speaks natively, as a two-letter code.",
   "qwen3-tts": [
     {"id": "Ryan", "label": "Ryan, dynamic man (English)", "language": "en"},
     {"id": "Aiden", "label": "Aiden, sunny American man (English)", "language": "en"},
@@ -39,5 +39,34 @@
     {"id": "default_43e790fc116fd62a", "label": "Ximena, Spanish woman", "language": "es"},
     {"id": "default_26fb443b7759bce0", "label": "Chaitanya, Telugu man", "language": "te"},
     {"id": "default_c3bb44b62cf13a5c", "label": "Sravya, Telugu woman", "language": "te"}
+  ],
+  "velvet": [
+    {"id": "alba", "label": "Alba (English)", "language": "en"},
+    {"id": "anna", "label": "Anna (English)", "language": "en"},
+    {"id": "azelma", "label": "Azelma (English)", "language": "en"},
+    {"id": "bill_boerst", "label": "Bill Boerst (English)", "language": "en"},
+    {"id": "caro_davy", "label": "Caro Davy (English)", "language": "en"},
+    {"id": "charles", "label": "Charles (English)", "language": "en"},
+    {"id": "cosette", "label": "Cosette (English)", "language": "en"},
+    {"id": "daan", "label": "Daan (English)", "language": "en"},
+    {"id": "eponine", "label": "Eponine (English)", "language": "en"},
+    {"id": "estelle", "label": "Estelle (English)", "language": "en"},
+    {"id": "eve", "label": "Eve (English)", "language": "en"},
+    {"id": "fantine", "label": "Fantine (English)", "language": "en"},
+    {"id": "george", "label": "George (English)", "language": "en"},
+    {"id": "giovanni", "label": "Giovanni (English)", "language": "en"},
+    {"id": "jane", "label": "Jane (English)", "language": "en"},
+    {"id": "javert", "label": "Javert (English)", "language": "en"},
+    {"id": "jean", "label": "Jean (English)", "language": "en"},
+    {"id": "juergen", "label": "Juergen (English)", "language": "en"},
+    {"id": "lola", "label": "Lola (English)", "language": "en"},
+    {"id": "marius", "label": "Marius (English)", "language": "en"},
+    {"id": "mary", "label": "Mary (English)", "language": "en"},
+    {"id": "michael", "label": "Michael (English)", "language": "en"},
+    {"id": "paul", "label": "Paul (English)", "language": "en"},
+    {"id": "peter_yearsley", "label": "Peter Yearsley (English)", "language": "en"},
+    {"id": "rafael", "label": "Rafael (English)", "language": "en"},
+    {"id": "stuart_bell", "label": "Stuart Bell (English)", "language": "en"},
+    {"id": "vera", "label": "Vera (English)", "language": "en"}
   ]
 }

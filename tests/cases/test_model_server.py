@@ -522,13 +522,71 @@ def test_a_sound_is_saved_through_the_server_listed_with_the_stock_voices_and_a_
             harness.check("a form with no usable name is refused with HTTP 400 and the reason",
                           refused.status == 400 and "needs a name" in str(refused), str(refused))
     saved_list = [voice for voice in after["data"] if voice["kind"] == "saved"]
-    harness.check("before the upload the list holds the 36 stock voices and no saved sound",
-                  len(before["data"]) == 36 and not [voice for voice in before["data"] if voice["kind"] == "saved"],
+    harness.check("before the upload the list holds the 63 stock voices (Qwen3-TTS 9, ZONOS3-Mini 27, VelvetVoice 27) "
+                  "and no saved sound",
+                  len(before["data"]) == 63 and not [voice for voice in before["data"] if voice["kind"] == "saved"],
                   str(len(before["data"])))
-    harness.check("the upload answers the voice clone:mum and the list then holds it, for chatterbox and zonos3",
+    harness.check("the upload answers the voice clone:mum and the list then holds it, for chatterbox, velvet and zonos3",
                   saved == {"id": "clone:mum"} and [(voice["id"], voice["engine_list"]) for voice in saved_list]
-                  == [("clone:mum", ["chatterbox", "zonos3"])], str((saved, saved_list)))
+                  == [("clone:mum", ["chatterbox", "velvet", "zonos3"])], str((saved, saved_list)))
     harness.check("the sound sits in the folder the settings name", (saved_dir / "mum.wav").read_bytes() == b"abc")
+
+
+def _send_description(endpoint: ModelEndpointSpec,
+                      field_dict: dict[str, str]) -> dict | ModelEndpointError:
+    try:
+        return model_endpoint_client.send_multipart(endpoint=endpoint, path="voices", field_dict=field_dict, file_dict={})
+    except ModelEndpointError as refused:
+        return refused
+
+
+def test_a_voice_made_from_a_description_is_saved_and_a_form_with_no_name_or_no_describer_is_refused():
+    saved_dir = Path(tempfile.mkdtemp())
+    description_list: list[str] = []
+
+    def describe_voice(description: str) -> bytes:
+        description_list.append(description)
+        if description == "a voice of stone":
+            raise ValueError("no voice fits a voice of stone")
+
+        return b"RIFF-voice"
+
+    def serve(**handle_dict) -> http_server.ModelServer:
+        server = http_server.build_model_server(host="127.0.0.1", port=0, device=HostDevice("cpu", "cpu"),
+                                                handles=HostHandles(save_voice=saved_voice_service.save_voice,
+                                                                    voice_describing_model_name="velvetvoice",
+                                                                    **handle_dict))
+        server.log = lambda line: None
+        return server
+
+    def endpoint_of(server: http_server.ModelServer) -> ModelEndpointSpec:
+        return ModelEndpointSpec(base_url=f"http://127.0.0.1:{server.server_address[1]}/v1", api_key_env="", timeout_s=10)
+
+    installed, missing, no_describer = (serve(describe_voice=describe_voice),
+                                        serve(describe_voice=describe_voice, missing_model_name_list=["velvetvoice"]),
+                                        serve())
+    with (_narration_with(saved_voices_dir=str(saved_dir)), model_server_fakes.serving(installed),
+          model_server_fakes.serving(missing), model_server_fakes.serving(no_describer)):
+        made = _send_description(endpoint_of(installed), {"name": "detective", "description": "a tired detective"})
+        unnamed = _send_description(endpoint_of(installed), {"description": "a tired detective"})
+        unfit = _send_description(endpoint_of(installed), {"name": "rock", "description": "a voice of stone"})
+        empty = _send_description(endpoint_of(installed), {"name": "nothing"})
+        not_installed = _send_description(endpoint_of(missing), {"name": "x", "description": "a tired detective"})
+        not_offered = _send_description(endpoint_of(no_describer), {"name": "x", "description": "a tired detective"})
+    harness.check("the description's voice is saved and answered as clone:detective",
+                  made == {"id": "clone:detective"} and (saved_dir / "detective.wav").read_bytes() == b"RIFF-voice",
+                  str(made))
+    for name, refused, status, wanted in [("a description with no name", unnamed, 400, "needs a 'name'"),
+                                          ("a description no voice fits", unfit, 400, "no voice fits"),
+                                          ("a form with no file and no description", empty, 400, "'description'"),
+                                          ("a describer that is not installed", not_installed, 503,
+                                           "mvs setup-model-server"),
+                                          ("a server that makes no voice from a description", not_offered, 400,
+                                           "send a 'file'")]:
+        harness.check(f"{name} is HTTP {status} saying so", isinstance(refused, ModelEndpointError)
+                      and refused.status == status and wanted in str(refused), str(refused))
+    harness.check("the describer was asked only for a named voice on the server that has it",
+                  description_list == ["a tired detective", "a voice of stone"], str(description_list))
 
 
 def test_the_models_of_qwen3_tts_and_zonos3_are_fetched_on_first_use_and_never_again_once_they_are_there():

@@ -34,6 +34,7 @@ from services import qwen3_speech_service
 from services import saved_voice_service
 from services import speech_wire_service
 from services import tiny_voca_speech_service
+from services import velvet_speech_service
 from services import voice_personality_service
 from services import word_recording_service
 from services import zonos3_speech_service
@@ -413,14 +414,33 @@ def _speak_zonos3(text: str,
         raise NarrationUnavailable(str(unavailable)) from unavailable
 
 
+def _speak_velvet(text: str,
+                  voice: str,
+                  speed: float,
+                  language: str,
+                  mood: str) -> tuple[np.ndarray, int]:
+    # VelvetVoice has no mood control: `mood` is taken only so every engine is called the same way. It speaks at its own
+    # pace, so a speed other than 1.0 is applied afterwards
+    try:
+        samples, sample_rate = velvet_speech_service.speak_velvet(text=text, voice=voice, language=language)
+    except velvet_speech_service.VelvetUnavailable as unavailable:
+        raise NarrationUnavailable(str(unavailable)) from unavailable
+    if speed != 1.0:
+        samples = chatterbox_speech_service.apply_speech_speed(samples=samples, sample_rate=sample_rate, speed=speed)
+
+    return samples, sample_rate
+
+
 ENGINES = {"kokoro": _speak_kokoro, "piper": _speak_piper,    # engine name -> the function that speaks with it
            "chatterbox": _speak_chatterbox, "pocket": _speak_pocket,
            "tiny-voca": _speak_tiny_voca, "ming": _speak_ming, "nano": _speak_nano,
            pocket_english_speech_service.POCKET_ENGLISH_ENGINE: _speak_pocket_english,
-           qwen3_speech_service.QWEN3_ENGINE: _speak_qwen3, zonos3_speech_service.ZONOS3_ENGINE: _speak_zonos3}
+           qwen3_speech_service.QWEN3_ENGINE: _speak_qwen3, zonos3_speech_service.ZONOS3_ENGINE: _speak_zonos3,
+           velvet_speech_service.VELVET_ENGINE: _speak_velvet}
 # the engines whose sound changes with an animation's mood
 MOOD_ENGINES = {"chatterbox", "pocket", qwen3_speech_service.QWEN3_ENGINE, zonos3_speech_service.ZONOS3_ENGINE}
-CLONE_ENGINES = frozenset({"chatterbox", zonos3_speech_service.ZONOS3_ENGINE})   # the engines that copy a saved sound's voice
+# the engines that copy a saved sound's voice
+CLONE_ENGINES = frozenset({"chatterbox", zonos3_speech_service.ZONOS3_ENGINE, velvet_speech_service.VELVET_ENGINE})
 # the engines a voice personality sets the moods of, besides Chatterbox (whose request carries the personality's numbers itself)
 PERSONALITY_ENGINES = frozenset({qwen3_speech_service.QWEN3_ENGINE, zonos3_speech_service.ZONOS3_ENGINE})
 

@@ -91,3 +91,8 @@ miniaudio==1.73
 sounddevice==0.5.6
 fastapi==0.162.5
 uvicorn==0.54.0
+
+# VelvetVoice (weights CC-BY 4.0, credit line in the video): an English voice on the processor, with voices made from a
+# description; not on PyPI, so its source at the commit that was tested. It brings llama-cpp-python, sentence-transformers,
+# vocos, miocodec, wetext and pedalboard, and changes no package above
+velvet_tts @ https://github.com/ysharma3501/VelvetVoice/archive/5207936520146cd2501cfb238fc994652a57f8fc.tar.gz

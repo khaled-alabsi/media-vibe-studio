@@ -1,0 +1,125 @@
+"""Speak an animation with VelvetVoice (the `velvet_tts` package; its weights are CC-BY 4.0, so a video that uses it names
+it in its credits): an English voice that runs on the processor, in one of its 27 preset voices or copying a saved sound,
+and that makes a new voice from a sentence describing it ("a calm older man, slow, warm").
+
+Its files (650 MB) are installed into the models folder by `mvs setup-model-server`, like the model server's other
+models; nothing is downloaded when a line is spoken. Making a voice from a description loads two small helper models the
+first time (a sentence reader and a sound coder), which Hugging Face fetches into the same folder then.
+
+Host side: torch and velvet_tts are imported when the first line is spoken, so the program starts without them."""
+
+from __future__ import annotations
+
+import importlib
+import io
+import threading
+
+import numpy as np
+import soundfile
+
+from models.server_model_spec import ServerModelSpec
+from services import saved_voice_service
+from services import stock_voice_service
+
+__all__ = ["CREDIT_LINE", "VELVET_ENGINE", "VELVETVOICE_MODEL", "VelvetUnavailable", "find_voice_source",
+           "make_voice_from_description", "speak_velvet"]
+
+VELVET_ENGINE = "velvet"                                      # the engine name its voices are spoken under: `velvet:alba`
+BUNDLE_FILE = "tts_backbone/velvet_small.pt"                  # the voice model, its 27 voices and its sound enhancer
+NORMALIZER_FILE = "text_normalizer/text_normalizer.gguf"      # writes numbers and signs as words before they are spoken
+REFERENCES_FILE = "voice_generator/references.pt"             # what a described voice is made from
+TRANSFORMS_FILE = "voice_generator/transforms.pt"
+VELVETVOICE_MODEL = ServerModelSpec(
+    kind="speech", name="velvetvoice", repository="YatharthS/VelvetVoice",
+    file_patterns=(BUNDLE_FILE, NORMALIZER_FILE, REFERENCES_FILE, TRANSFORMS_FILE),
+    does="Speaks English in 27 voices, or in a voice made from a sentence describing it; on the processor, about 0.18 s "
+         "of work a second of speech on the owner's Mac")
+CREDIT_LINE = "Voice: VelvetVoice by Yatharth Sharma, CC-BY 4.0"
+SEED = 101                                                    # the same line comes out the same, so the cache holds
+
+_loaded: dict[str, object] = {}
+_lock = threading.Lock()                                      # one line at a time: the model holds one voice
+
+
+class VelvetUnavailable(RuntimeError):
+    """VelvetVoice cannot speak this line or make this voice: the message says why in plain words."""
+
+
+def _find_file(file_name: str) -> str:
+    huggingface_hub = importlib.import_module("huggingface_hub")
+    try:
+        return huggingface_hub.hf_hub_download(VELVETVOICE_MODEL.repository, file_name, local_files_only=True)
+    except huggingface_hub.errors.LocalEntryNotFoundError as missing:
+        raise VelvetUnavailable(f"VelvetVoice is not installed on this machine ({file_name} is missing): "
+                                f"`mvs setup-model-server` installs it") from missing
+
+
+def _load_speaker():
+    """Give me VelvetVoice's speaker with its number reader, loaded from the models folder once."""
+
+    if "speaker" not in _loaded:
+        velvet_tts = importlib.import_module("velvet_tts")
+        normalizer_module = importlib.import_module("velvet_tts.text_normalizer.model_cpp")
+        bundle_path = _find_file(BUNDLE_FILE)
+        normalizer_path = _find_file(NORMALIZER_FILE)
+        speaker = velvet_tts.VelvetTTS(bundle=bundle_path, device="cpu", codec="48k")
+        _loaded["speaker"] = (speaker, normalizer_module.SpeechTextNormalizer(normalizer_path))
+
+    return _loaded["speaker"]
+
+
+def _load_voice_maker():
+    """Give me VelvetVoice's maker of voices from a description, loaded once."""
+
+    if "voice_maker" not in _loaded:
+        controls = importlib.import_module("velvet_tts.controls")
+        _loaded["voice_maker"] = controls.VoiceLibrary(device="cpu", index_path=_find_file(REFERENCES_FILE),
+                                                       models_path=_find_file(TRANSFORMS_FILE))
+
+    return _loaded["voice_maker"]
+
+
+def find_voice_source(voice: str) -> str:
+    """Give me what VelvetVoice is given for `voice`: a preset voice's name (`alba`), or the path of the saved sound a
+    `clone:<name>` voice copies. VelvetUnavailable naming the preset voices for any other name."""
+
+    if saved_voice_service.is_clone_voice(voice):
+        return str(saved_voice_service.find_saved_voice_path(voice))
+    voice_id_list = [stock_voice["id"] for stock_voice in stock_voice_service.list_stock_voices(engine=VELVET_ENGINE)]
+    if voice not in voice_id_list:
+        raise VelvetUnavailable(f"VelvetVoice has no voice {voice!r}: its voices are {', '.join(voice_id_list)}, or "
+                                f"{saved_voice_service.CLONE_PREFIX}<name> for a saved sound")
+
+    return voice
+
+
+def speak_velvet(text: str,
+                 voice: str,
+                 language: str) -> tuple[np.ndarray, int]:
+    """Give me the samples and their rate of `text` spoken by VelvetVoice in `voice`, its numbers read as words."""
+
+    if language != "en":
+        raise VelvetUnavailable(f"VelvetVoice speaks only English, not {language!r}: set another engine for it")
+    source = find_voice_source(voice=voice)
+    speaker, normalizer = _load_speaker()
+    with _lock:
+        speaker.use_voice(source)
+        result = speaker.generate([normalizer.normalize(text)], seed=SEED)
+
+    return result.waveforms[0].detach().numpy().astype(np.float32), int(result.sample_rate)
+
+
+def make_voice_from_description(description: str) -> bytes:
+    """Give me a short WAV recording of a new voice that `description` describes ("a calm, warm male narrator"), to be
+    saved as a sound and copied by `clone:<name>`. Takes about 2 minutes on the processor."""
+
+    if not description.strip():
+        raise VelvetUnavailable("a voice is made from a sentence describing it: the description is empty")
+    torch = importlib.import_module("torch")
+    voice_maker = _load_voice_maker()
+    with _lock, torch.no_grad():
+        result = voice_maker.generate(description)
+    buffer = io.BytesIO()
+    soundfile.write(buffer, result.audio.detach().numpy().reshape(-1), result.sample_rate, format="WAV")
+
+    return buffer.getvalue()

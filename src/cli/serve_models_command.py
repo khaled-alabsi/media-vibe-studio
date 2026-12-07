@@ -30,6 +30,7 @@ from services import server_model_service
 from services import svg_drawing_service
 from services import transcription_wire_service
 from services import tts_service
+from services import velvet_speech_service
 from services import voice_catalogue_service
 
 # `model_server/` is the repository's folder beside `src/`, so a program started through the installed `mvs` finds it
@@ -52,6 +53,14 @@ def add_serve_models_arguments(parser: argparse.ArgumentParser) -> None:
                              "reach it, such as a container on Linux)")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT,
                         help="the port to listen on (default 8791); 0 takes a free one")
+
+
+def _describe_voice(description: str) -> bytes:
+    # the route answers a ValueError as HTTP 400 with its reason
+    try:
+        return velvet_speech_service.make_voice_from_description(description=description)
+    except velvet_speech_service.VelvetUnavailable as refused:
+        raise ValueError(str(refused)) from refused
 
 
 def build_host_handles(device: HostDevice,
@@ -88,6 +97,8 @@ def build_host_handles(device: HostDevice,
                        presenter_model_name=presenter_wire_service.PRESENTER_MODEL,
                        list_voices=voice_catalogue_service.list_voices,
                        save_voice=saved_voice_service.save_voice,
+                       voice_describing_model_name=velvet_speech_service.VELVETVOICE_MODEL.name,
+                       describe_voice=_describe_voice,
                        missing_model_name_list=missing_name_list)
 
 

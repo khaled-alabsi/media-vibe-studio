@@ -124,8 +124,10 @@ def _build_route_dict(handles: HostHandles,
     if handles.list_voices is not None:
         route_dict[("GET", VOICES_PATH)] = lambda request: endpoint_replies.build_voices_reply(list_voices=handles.list_voices)
     if handles.save_voice is not None:
-        route_dict[("POST", VOICES_PATH)] = functools.partial(endpoint_replies.build_voice_save_reply,
-                                                              save_voice=handles.save_voice)
+        route_dict[("POST", VOICES_PATH)] = functools.partial(
+            endpoint_replies.build_voice_save_reply, save_voice=handles.save_voice, describe_voice=handles.describe_voice,
+            describing_model_name=handles.voice_describing_model_name,
+            missing_model_name_list=handles.missing_model_name_list, model_lock=model_lock)
     if handles.transcribe is not None:
         route_dict[("POST", TRANSCRIPTION_PATH)] = functools.partial(
             endpoint_replies.build_transcription_reply, transcribe=handles.transcribe, model_lock=model_lock)
