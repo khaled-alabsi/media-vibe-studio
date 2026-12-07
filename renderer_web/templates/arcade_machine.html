@@ -54,7 +54,7 @@
 
   /* the bezel round the glass, and the glass: a curved CRT with a vignette, scanlines and a glare */
   .am-bezel {
-    position: absolute; left: calc(60 * var(--u)); top: calc(214 * var(--u)); width: calc(880 * var(--u)); height: calc(var(--bezel-h) * var(--u));
+    position: absolute; z-index: 1; left: calc(60 * var(--u)); top: calc(214 * var(--u)); width: calc(880 * var(--u)); height: calc(var(--bezel-h) * var(--u));
     box-sizing: border-box; background: linear-gradient(180deg, var(--am-main) 0, var(--am-deep) 100%); border-radius: calc(46 * var(--u));
     box-shadow: 0 0 calc(70 * var(--u)) var(--am-glow), inset 0 calc(6 * var(--u)) 0 rgba(255, 255, 255, 0.28), inset 0 calc(-10 * var(--u)) 0 rgba(0, 0, 0, 0.35);
   }
@@ -106,7 +106,7 @@
 
   /* the control panel: a joystick, buttons, a coin door under it */
   .am-deck {
-    position: absolute; left: calc(-24 * var(--u)); top: calc(var(--deck-top) * var(--u)); width: calc(1048 * var(--u)); height: calc(170 * var(--u));
+    position: absolute; z-index: 2; left: calc(-24 * var(--u)); top: calc(var(--deck-top) * var(--u)); width: calc(1048 * var(--u)); height: calc(170 * var(--u));
     background: linear-gradient(180deg, #34343f 0, #17171d 22%, #0f0f14 100%); clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%);
     box-shadow: inset 0 calc(8 * var(--u)) 0 var(--am-main);
   }
@@ -121,7 +121,7 @@
                box-sizing: border-box; box-shadow: 0 calc(8 * var(--u)) 0 #050507; }
   .am-start { position: absolute; left: 47%; top: 52%; width: calc(34 * var(--u)); height: calc(34 * var(--u)); border-radius: 50%; background: var(--am-main);
               border: calc(4 * var(--u)) solid #050507; box-sizing: border-box; box-shadow: calc(54 * var(--u)) 0 0 -2px var(--am-light); }
-  .am-lower { position: absolute; left: calc(70 * var(--u)); right: calc(70 * var(--u)); top: calc(var(--lower-top) * var(--u)); bottom: calc(30 * var(--u));
+  .am-lower { position: absolute; z-index: 2; left: calc(70 * var(--u)); right: calc(70 * var(--u)); top: calc(var(--lower-top) * var(--u)); bottom: calc(30 * var(--u));
               background: linear-gradient(180deg, #14141b 0, #0b0b10 100%); border-radius: calc(8 * var(--u)); box-shadow: inset 0 0 calc(30 * var(--u)) rgba(0, 0, 0, 0.8); }
   .am-coin { position: absolute; left: 50%; top: calc(46 * var(--u)); width: calc(250 * var(--u)); height: calc(210 * var(--u)); margin-left: calc(-125 * var(--u));
              background: #1e1e27; border: calc(6 * var(--u)) solid #050507; border-radius: calc(12 * var(--u)); box-sizing: border-box; }
@@ -148,6 +148,9 @@
   // game; select hops to a game, flashes, plays its recording on the glass and zooms the camera onto it; back stops the recording
   // and shows the menu again; judge lights the named games' names green (result good) or amber (bad) with a check or cross
   // before the name; look moves the camera onto the screen or out to the machine; credits shows the credit lines.
+  // A phone's recording (taller than wide) in a tall frame is not played in the wide glass: on a select the glass grows, with the
+  // camera on it, to a tall screen as wide as the frame and as high as the free area, and the recording fills it; a back, the
+  // credits or a camera back out to the machine shrink it to the menu's glass again. Every other recording plays in the glass as it is.
   const SEEK_LIMIT_MS = 4000;
   const SEEK_STALL_MS = 600;                // a first seek Chromium leaves stalled is asked again after this (see screen_recording)
   const LOAD_LIMIT_MS = 20000;
@@ -179,6 +182,11 @@
   const CAMERA_FILL_HEIGHT = 0.96;
   const MACHINE_FRAME_SHARE = 0.98;         // the machine is at most this share of the frame's height
   const TALL_WIDTH_SHARE = 0.93;            // and of a tall frame's width
+  const PHONE_GROW_SECONDS = 0.5;           // a phone's recording in a tall frame: the screen grows to the view's size in this time, and shrinks back in the next
+  const PHONE_SHRINK_SECONDS = 0.4;
+  const PHONE_CORNER_PX = 44;               // the big screen's rounded corners, as the frame shows them
+  const PHONE_Z_ABOVE = 3;                  // the screen stands over the machine's panel and coin door while it is big
+  const PHONE_Z_BASE = 1;
   const PULL_BACK_SECONDS = 0.8;
   const PULL_BACK_END_BEFORE_FADE_S = 0.8;
   const SCAN_PERIOD_PX = 5;
@@ -560,9 +568,37 @@
                         top: poseDict.screen.y + zoom * signBox.top, bottom: poseDict.screen.y + zoom * signBox.bottom};
     const isSignInViewOnScreen = signZoomed.left >= SIGN_VIEW_MARGIN_PX && signZoomed.right <= frameWidth - SIGN_VIEW_MARGIN_PX
                                  && signZoomed.top >= SIGN_VIEW_MARGIN_PX && signZoomed.bottom <= frameHeight - SIGN_VIEW_MARGIN_PX;
+    // A phone's recording in a tall frame plays on a tall screen: the glass grows, with the camera on the screen (its pose is the same as
+    // for any film), until it fills the whole frame edge to edge (the free area under the presenter, when there is one), and the
+    // recording covers it. The bezel is drawn over the machine's panel while the glass is big, and the menu's and the credits' glass is
+    // the small one again.
+    const isPhoneList = gameList.map((game, index) => isTall && videoList[index].video.videoHeight > videoList[index].video.videoWidth);
+    const bigView = timeline.presenterBox ? view : {left: 0, right: frameWidth, top: 0, bottom: frameHeight};
+    const glassSmall = {left: BEZEL_PADDING_U * unit, top: BEZEL_PADDING_U * unit, width: GLASS_WIDTH_U * unit, height: glassHeightU * unit,
+                        borderRadius: `${58 * unit}px / ${50 * unit}px`};
+    // the big glass in the bezel's own pixels: the screen's rectangle at the screen pose, taken back to the machine at scale 1
+    const glassBig = {left: glassSmall.left + (bigView.left - poseDict.screen.x) / zoom - glassBox.left,
+                      top: glassSmall.top + (bigView.top - poseDict.screen.y) / zoom - glassBox.top,
+                      width: (bigView.right - bigView.left) / zoom, height: (bigView.bottom - bigView.top) / zoom,
+                      borderRadius: `${PHONE_CORNER_PX / zoom}px / ${PHONE_CORNER_PX / zoom}px`};
+    const glassPoseDict = {small: glassSmall, big: glassBig};
+    let glassMode = "small";
+    const moveGlass = (at, mode, seconds) => {
+      if (glassMode === mode) {
+        return;
+      }
+      masterTimeline.fromTo(glass, glassPoseDict[glassMode], {...glassPoseDict[mode], duration: seconds, ease: "power2.inOut", immediateRender: false}, at);
+      const isGrowing = mode === "big";
+      masterTimeline.fromTo(bezel, {zIndex: isGrowing ? PHONE_Z_BASE : PHONE_Z_ABOVE}, {zIndex: isGrowing ? PHONE_Z_ABOVE : PHONE_Z_BASE, duration: 0.01, immediateRender: false},
+                            isGrowing ? at : at + seconds);
+      glassMode = mode;
+    };
     const moveCamera = (at, mode, seconds) => {
       if (cameraMode === mode) {
         return;
+      }
+      if (mode === "whole") {
+        moveGlass(at, "small", seconds);       // the camera backs out of a big screen: it shrinks as the machine comes into view
       }
       const from = poseDict[cameraMode];
       const to = poseDict[mode];
@@ -742,6 +778,9 @@
         }
         const changeAt = start + seconds * 0.62;
         const swapAt = changeChannel(changeAt, `film:${index}`);
+        if (!isCameraStill) {
+          moveGlass(swapAt, isPhoneList[index] ? "big" : "small", PHONE_GROW_SECONDS);
+        }
         changeList[index].push({start: swapAt, action: "play"});
         playing = index;
         lastChosen = index;
@@ -752,7 +791,10 @@
       } else if (event.action === "back") {
         const seconds = eventSeconds(event, 0.9);
         stopFilm(start);
-        changeChannel(start + 0.05, "menu");
+        // a big screen shrinks with the film still on it, and the menu comes on the small glass
+        const shrinkSeconds = glassMode === "big" ? PHONE_SHRINK_SECONDS : 0;
+        moveGlass(start, "small", PHONE_SHRINK_SECONDS);
+        changeChannel(start + 0.05 + shrinkSeconds, "menu");
         pressButton(start);
         if (!isCameraStill) {
           moveCamera(start, "whole", seconds);
@@ -781,12 +823,14 @@
         const seconds = eventSeconds(event, 0.8);
         const step = kit.readEventStep(event, 0.4);
         stopFilm(start);
-        changeChannel(start + 0.05, "credits");
+        const shrinkSeconds = glassMode === "big" ? PHONE_SHRINK_SECONDS : 0;
+        moveGlass(start, "small", PHONE_SHRINK_SECONDS);
+        changeChannel(start + 0.05 + shrinkSeconds, "credits");
         pressButton(start);
         if (!isCameraStill) {
           moveCamera(start, "screen", Math.max(0.6, seconds));
         }
-        let lineAt = start + 0.05 + 0.1 + Math.min(seconds, 0.3);
+        let lineAt = start + shrinkSeconds + 0.05 + 0.1 + Math.min(seconds, 0.3);
         creditLineList.forEach((item, index) => {
           let length = 0.35;
           if (effectName === "type") {

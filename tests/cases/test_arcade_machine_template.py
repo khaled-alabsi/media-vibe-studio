@@ -6,6 +6,7 @@ screen as three different pictures."""
 
 import json
 import re
+import subprocess
 import tempfile
 from functools import lru_cache
 from pathlib import Path
@@ -32,14 +33,22 @@ TALL_MIN_WORD_PX = 44                                         # the least a phon
 TOLERANCE_S = 0.4                                             # how far a recording's second may be from the second its events give
 EDGE_PX = 2                                                   # a box may stand this far outside the frame (anti-aliasing)
 ZOOMED_SCREEN_MIN_SHARE = 0.80                                # the screen fills at least this share of the frame's width once the camera is on it
-MACHINE_MIN_SHARE = 0.90                                      # the whole machine fills at least this share of a wide frame's height or a tall frame's width
+PHONE_FILM_MIN_WIDTH_SHARE = 0.98                             # a phone's recording on the zoomed screen of a tall video is at least this share of the frame wide
+PHONE_FILM_MIN_HEIGHT_SHARE = 0.70                            # and at least this share of its height
+MACHINE_MIN_SHARE = 0.90                                     # the whole machine fills at least this share of a wide frame's height or a tall frame's width
 HIGHLIGHT_RGB = (255, 225, 77)                                # the colour of the chosen menu line (#ffe14d)
 COLOUR_DISTANCE = 60
 READ_SCRIPT = """
 const shown = (element) => { let value = 1; for (let node = element; node && node !== document.body; node = node.parentElement) { value *= parseFloat(getComputedStyle(node).opacity); } return value; };
 const rect = (element) => { const box = element.getBoundingClientRect(); return {left: box.left, top: box.top, right: box.right, bottom: box.bottom, width: box.width, height: box.height}; };
+// how many of nine points inside the glass (its corners, edge middles and centre, each 40 px in) show the glass and nothing of the cabinet over it
+const glassHits = () => {
+  const box = document.querySelector(".am-glass").getBoundingClientRect();
+  const pointList = [0, 0.5, 1].flatMap((across) => [0, 0.5, 1].map((down) => [box.left + 40 + across * (box.width - 80), box.top + 40 + down * (box.height - 80)]));
+  return pointList.filter(([x, y]) => { const hit = document.elementFromPoint(x, y); return Boolean(hit && hit.closest(".am-glass")); }).length;
+};
 const lineList = [...document.querySelectorAll(".am-line")];
-const bar = document.querySelector(".am-bar").getBoundingClientRect();
+const bar =document.querySelector(".am-bar").getBoundingClientRect();
 const barMiddle = (bar.top + bar.bottom) / 2;
 const middles = lineList.map((line) => { const box = line.getBoundingClientRect(); return (box.top + box.bottom) / 2; });
 const nearest = middles.map((middle) => Math.abs(middle - barMiddle)).reduce((best, gap, index, list) => (gap < list[best] ? index : best), 0);
@@ -52,7 +61,7 @@ return {lines: lineList.map(shown), lineText: lineList.map((line) => line.textCo
         marks: lineList.map((line) => { const mark = line.querySelector(".am-mark"); return mark ? {shown: shown(mark), verdict: mark.getAttribute("data-verdict"), shapes: mark.querySelectorAll("rect").length} : null; }),
         films: [...document.querySelectorAll(".am-film")].map(shown), videos: [...document.querySelectorAll("video")].map((video) => video.currentTime),
         glass: rect(document.querySelector(".am-glass")), machineBox: rect(document.querySelector(".am-machine")),
-        width: innerWidth, height: innerHeight};
+        glassHits: glassHits(), width: innerWidth, height: innerHeight};
 """
 
 
@@ -285,6 +294,66 @@ def test_a_select_plays_the_game_on_the_zoomed_screen_and_a_back_returns_to_the_
 
 def test_a_select_plays_the_game_on_the_zoomed_screen_and_a_back_returns_to_the_menu_in_a_tall_video():
     _check_select_and_back(format_name="tall")
+
+
+@lru_cache(maxsize=1)
+def _make_phone_film() -> str:
+    """Make a moving test pattern in a phone's tall shape, 390 by 844, like a recording of a game on a phone, and give me its path."""
+
+    path = Path(tempfile.mkdtemp()) / "phone.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=390x844:rate=15:duration=10",
+                    "-pix_fmt", "yuv420p", str(path)], check=True, timeout=120)
+
+    return str(path)
+
+
+def _make_phone_data() -> dict:
+    """Give me the example's data with every game's recording a phone's."""
+
+    data = _make_data()
+    for game in data["games"]:
+        game["src"] = _make_phone_film()
+
+    return data
+
+
+def test_a_phone_recording_fills_the_tall_frame_on_the_screen_and_the_menu_returns_on_a_back_defect():
+    # The defect: in a tall video a game recorded on a phone (390 by 844) played in the machine's wide screen, which the camera
+    # shows about 1000 px wide of the frame's 1080, so the phone's picture was a small crop of its middle and its words could not be read.
+    # The fix: the screen grows, with the camera on it, to a tall screen as wide as the frame; a back shrinks it to the menu's screen again.
+    data = _make_phone_data()
+    event_list = [_event(1, "show"), _event(2, "select", ["snake"]), _event(3, "back")]
+    menu = _read_page(event_list=event_list, time=2.9, format_name="tall", data=data)
+    playing = _read_page(event_list=event_list, time=5.6, format_name="tall", data=data)
+    back = _read_page(event_list=event_list, time=8.7, format_name="tall", data=data)
+    if not (menu and playing and back):
+        return
+    width, height = playing["width"], playing["height"]
+    glass = playing["glass"]
+    harness.check(f"the phone's recording is on the screen and fills at least {PHONE_FILM_MIN_WIDTH_SHARE:.0%} of the tall frame's width",
+                  playing["films"][0] > 0.95 and glass["width"] >= PHONE_FILM_MIN_WIDTH_SHARE * width, f"{glass['width']:.0f} px of {width}")
+    harness.check(f"and at least {PHONE_FILM_MIN_HEIGHT_SHARE:.0%} of its height, inside the frame",
+                  glass["height"] >= PHONE_FILM_MIN_HEIGHT_SHARE * height and _is_inside(glass, width, height), f"{glass}")
+    harness.check("the screen is taller than wide, as the phone's recording is", glass["height"] > glass["width"], str(glass))
+    harness.check("the machine's cabinet is not drawn over the big screen: every point inside it shows the screen", playing["glassHits"] == 9,
+                  f"{playing['glassHits']} of 9")
+    harness.check("on the menu the screen is the machine's own wide one, as before", menu["glass"]["width"] > menu["glass"]["height"]
+                  and menu["glass"]["width"] < 0.85 * width, str(menu["glass"]))
+    harness.check("a back brings the machine's own screen and the menu again", back["menu"] > 0.95 and all(value < 0.05 for value in back["films"])
+                  and abs(back["glass"]["width"] - menu["glass"]["width"]) < 4 and abs(back["glass"]["height"] - menu["glass"]["height"]) < 4,
+                  f"{back['menu']} {back['films']} {back['glass']} then {menu['glass']}")
+
+
+def test_a_phone_recording_in_a_wide_video_and_a_wide_recording_in_a_tall_video_leave_the_screen_as_it_was():
+    phone_in_wide = _read_page(event_list=[_event(1, "show"), _event(2, "select", ["snake"])], time=5.6, format_name="wide", data=_make_phone_data())
+    wide_in_tall = _read_page(event_list=[_event(1, "show"), _event(2, "select", ["snake"])], time=5.6, format_name="tall")
+    if not (phone_in_wide and wide_in_tall):
+        return
+    harness.check("a phone's recording in a wide video plays on the wide screen: it is wider than tall",
+                  phone_in_wide["films"][0] > 0.95 and phone_in_wide["glass"]["width"] > phone_in_wide["glass"]["height"], str(phone_in_wide["glass"]))
+    harness.check("a wide recording in a tall video plays on the wide screen: it is wider than tall, and the camera is on it",
+                  wide_in_tall["films"][0] > 0.95 and wide_in_tall["glass"]["width"] > wide_in_tall["glass"]["height"]
+                  and wide_in_tall["glass"]["width"] >= ZOOMED_SCREEN_MIN_SHARE * wide_in_tall["width"], str(wide_in_tall["glass"]))
 
 
 def test_with_the_camera_set_to_still_a_select_leaves_the_machine_whole():
