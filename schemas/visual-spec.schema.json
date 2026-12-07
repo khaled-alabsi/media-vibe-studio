@@ -538,6 +538,7 @@
             "badge",
             "banner",
             "branch",
+            "build",
             "callout",
             "camera",
             "clear",
@@ -939,6 +940,57 @@
           "default": null,
           "description": "chalkboard `point`: how the laser's dot marks its target: `underline` sweeps it to and fro along a line under the target, `circle` takes it all the way round the target; left out, the board underlines a line of text and circles anything else, and the dot never rests on the target",
           "title": "Trace"
+        },
+        "style": {
+          "anyOf": [
+            {
+              "enum": [
+                "draw",
+                "pop"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "svg_drawing `build`: `draw` draws each part's outline on, then fills it; `pop` pops each part in; left out, draw",
+          "title": "Style"
+        },
+        "motion": {
+          "anyOf": [
+            {
+              "enum": [
+                "wiggle",
+                "bounce",
+                "pulse",
+                "open"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "svg_drawing `move`: wiggle rocks the part, bounce lifts it, pulse grows it, open turns it on its top left corner (a mouth that bites); left out, wiggle",
+          "title": "Motion"
+        },
+        "times": {
+          "anyOf": [
+            {
+              "maximum": 8,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "svg_drawing `move`: how often the part moves; left out, twice",
+          "title": "Times"
         }
       },
       "required": [
@@ -1127,6 +1179,7 @@
         "split_title",
         "stat_blocks",
         "state_machine",
+        "svg_drawing",
         "terminal",
         "text_card",
         "transform_plane",

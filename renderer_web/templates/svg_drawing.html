@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>svg_drawing</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .sd-drawing { position: absolute; }
+  .sd-drawing > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A drawing that builds itself: a picture redrawn by the model server as an SVG drawing in named parts, each part
+  // appearing in turn (drawn on line by line, or popping in), and a part moving on a later action (the mouth bites).
+  // data: {src, parts?: [{id, name, group}], svg, part_order, keep_background?}
+  //       the program adds `svg` (the drawing), `part_order` (its parts in painting order) and each part's `group`
+  // events: build  targets: part ids, or none for every part of the drawing in painting order
+  //         move   targets: part ids; `motion` wiggle, bounce, pulse or open, `times` how often
+  //         hide   targets: part ids; they fade out
+  const DRAW_LINE_WIDTH = 3;
+  const MOTION_DICT = {
+    wiggle: {from: {rotation: 0}, to: {rotation: 8}},
+    bounce: {from: {y: 0}, to: {y: -40}},
+    pulse: {from: {scale: 1}, to: {scale: 1.12}},
+    open: {from: {rotation: 0}, to: {rotation: 14}, origin: "0% 0%"},
+  };
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const stage = document.getElementById("stage");
+    const area = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
+    const holder = document.createElement("div");
+    holder.className = "sd-drawing";
+    Object.assign(holder.style, {left: `${area.left}px`, top: `${area.top}px`, width: `${area.width}px`,
+                                 height: `${area.height}px`});
+    // the drawing is the model server's text, made by the program: paths and named groups
+    holder.innerHTML = data.svg;
+    stage.appendChild(holder);
+    kit.markField(holder, "src");
+    const drawing = holder.querySelector("svg");
+    drawing.removeAttribute("width");
+    drawing.removeAttribute("height");
+    drawing.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    const background = drawing.querySelector(":scope > g#background");
+    if (background && !data.keep_background) {
+      background.style.display = "none";      // the white sheet the model draws first: the look's own background shows
+    }
+
+    const groupByName = new Map(data.part_order.map((name) => [name, drawing.querySelector(`:scope > g[id="${CSS.escape(name)}"]`)]));
+    const groupById = new Map((data.parts || []).map((part) => [part.id, groupByName.get(part.group)]));
+    const findGroup = (target) => {
+      const group = groupById.get(target);
+      if (!group) {
+        throw new Error(`event names ${target}, which is no part of the drawing's parts list`);
+      }
+      return group;
+    };
+    const listTargets = (event) => (event.targets && event.targets.length ? event.targets.map(findGroup)
+                                                                          : data.part_order.map((name) => groupByName.get(name)));
+
+    // a drawing with a build action starts empty, and each part shows when an action builds it
+    const isBuilt = timeline.events.some((event) => event.action === "build");
+    if (isBuilt) {
+      groupByName.forEach((group) => gsap.set(group, {opacity: 0}));
+    }
+
+    const addDrawOn = (group, at, seconds) => {
+      // each shape's outline is drawn along its length in its own colour, then its colour fills in
+      masterTimeline.set(group, {opacity: 1}, at);
+      for (const shape of group.querySelectorAll("path, circle, ellipse, rect, polygon, polyline, line")) {
+        const length = shape.getTotalLength ? shape.getTotalLength() : 0;
+        const colour = shape.getAttribute("fill") || shape.getAttribute("stroke") || "currentColor";
+        masterTimeline.fromTo(shape, {attr: {stroke: colour, "stroke-width": DRAW_LINE_WIDTH}, strokeDasharray: length,
+                                      strokeDashoffset: length, fillOpacity: 0},
+                              {strokeDashoffset: 0, duration: seconds * 0.7, ease: "power1.inOut"}, at);
+        masterTimeline.to(shape, {fillOpacity: 1, attr: {"stroke-width": 0}, duration: seconds * 0.3}, at + seconds * 0.7);
+      }
+    };
+    const addPopIn = (group, at, seconds) => {
+      masterTimeline.fromTo(group, {opacity: 0, scale: 0.6, transformOrigin: "50% 50%"},
+                            {opacity: 1, scale: 1, duration: seconds, ease: "back.out(1.8)"}, at);
+    };
+
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      if (event.action === "build") {
+        const groupList = listTargets(event);
+        const seconds = kit.readEventSeconds(event, kit.DEFAULT_EVENT_SECONDS);
+        const step = kit.readEventStep(event, Math.min(seconds, 4 / Math.max(groupList.length, 1)));
+        groupList.forEach((group, index) => {
+          (event.style === "pop" ? addPopIn : addDrawOn)(group, start + index * step, seconds);
+        });
+      } else if (event.action === "move") {
+        const motion = MOTION_DICT[event.motion || "wiggle"];
+        const times = event.times || 2;
+        const seconds = kit.readEventSeconds(event, 0.4);
+        for (const group of listTargets(event)) {
+          masterTimeline.fromTo(group, {...motion.from, transformOrigin: motion.origin || "50% 50%"},
+                                {...motion.to, duration: seconds, yoyo: true, repeat: times * 2 - 1, ease: "sine.inOut"}, start);
+        }
+      } else if (event.action === "hide") {
+        for (const group of listTargets(event)) {
+          masterTimeline.to(group, {opacity: 0, duration: kit.readEventSeconds(event, 0.5)}, start);
+        }
+      } else {
+        throw new Error(`the drawing has no action ${event.action}; it knows build, move and hide`);
+      }
+    }
+  });
+</script>
+</body>
+</html>

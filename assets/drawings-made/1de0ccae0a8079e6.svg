@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="head-shading" x1="68" y1="284" x2="480" y2="256" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4cba8b"/>
+      <stop offset=".28" stop-color="#35d47b"/>
+      <stop offset=".7" stop-color="#36e780"/>
+      <stop offset="1" stop-color="#3aef85"/>
+    </linearGradient>
+    <radialGradient id="head-glow" cx="332" cy="180" r="248" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#48f18b" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#48f18b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tail-shading" x1="700" y1="416" x2="768" y2="772" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3ce87e"/>
+      <stop offset=".48" stop-color="#3bdd8c"/>
+      <stop offset=".8" stop-color="#3ac6a0"/>
+      <stop offset="1" stop-color="#6c9bd0"/>
+    </linearGradient>
+    <linearGradient id="tail-tip" x1="892" y1="344" x2="944" y2="600" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3eea7a"/>
+      <stop offset="1" stop-color="#3bdd8c" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="far-leg-shading" x1="332" y1="724" x2="440" y2="948" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4bbd9a"/>
+      <stop offset=".48" stop-color="#4b9dab"/>
+      <stop offset="1" stop-color="#6c8acb"/>
+    </linearGradient>
+    <linearGradient id="far-leg-edge" x1="332" y1="860" x2="432" y2="948" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6bd6a0" stop-opacity="0"/>
+      <stop offset="1" stop-color="#8a8bd0"/>
+    </linearGradient>
+    <linearGradient id="body-shading" x1="324" y1="356" x2="488" y2="768" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#36d97b"/>
+      <stop offset=".4" stop-color="#3bdd8b"/>
+      <stop offset=".72" stop-color="#3bbca6"/>
+      <stop offset="1" stop-color="#6b9dcc"/>
+    </linearGradient>
+    <radialGradient id="body-light" cx="580" cy="512" r="320" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#43f58a" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#43f58a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="front-leg-shading" x1="492" y1="692" x2="672" y2="696" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3bbba2"/>
+      <stop offset=".45" stop-color="#3bdd8c"/>
+      <stop offset="1" stop-color="#3cf18a"/>
+    </linearGradient>
+    <linearGradient id="front-leg-edge" x1="540" y1="692" x2="668" y2="692" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2acb88" stop-opacity="0"/>
+      <stop offset="1" stop-color="#2acb88" stop-opacity=".48"/>
+    </linearGradient>
+    <linearGradient id="foreleg-shading" x1="492" y1="680" x2="604" y2="688" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2caf8e" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#3bdd8c" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="small-hind-shading" x1="128" y1="528" x2="212" y2="556" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4a9c80"/>
+      <stop offset="1" stop-color="#3b8b9c"/>
+    </linearGradient>
+    <linearGradient id="ear-shading" x1="292" y1="540" x2="408" y2="512" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3b9e9b"/>
+      <stop offset="1" stop-color="#3bdd8b"/>
+    </linearGradient>
+    <linearGradient id="eye-shading" x1="272" y1="180" x2="308" y2="212" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6c6b68"/>
+      <stop offset="1" stop-color="#4d4f58"/>
+    </linearGradient>
+  </defs>
+  <g id="background">
+    <path fill="#fff" d="M0 0H1024V1024H0Z"/>
+  </g>
+  <g id="far-foreleg">
+    <path fill="url(#far-leg-shading)" d="M308 700C320 764 360 808 428 824L428 840 328 928C312 944 320 960 344 960H444C468 960 480 948 480 924V748Z"/>
+    <path fill="url(#far-leg-edge)" d="M328 924 428 840V756L480 760V924C480 948 468 960 444 960H344C320 960 312 944 328 924Z"/>
+  </g>
+  <g id="far-ear">
+    <path fill="url(#small-hind-shading)" d="M204 480H160C136 480 128 492 128 516V580C128 604 140 612 160 600L212 556Z"/>
+  </g>
+  <g id="curled-tail">
+    <path fill="url(#tail-shading)" d="M644 580C748 580 820 552 860 480 888 432 900 380 892 340 888 324 900 332 908 344 944 392 960 452 956 512 952 604 904 680 832 724 784 756 724 768 660 768Z"/>
+    <path fill="url(#tail-tip)" d="M844 504C884 448 904 392 892 340 888 324 900 332 908 344 944 392 960 452 956 512 956 556 944 592 928 624L836 608Z"/>
+  </g>
+  <g id="head-neck-and-body">
+    <path fill="url(#head-shading)" d="M188 128H352C424 128 480 184 480 256V416C576 420 644 468 668 548 680 588 676 644 672 696L668 768H456C372 768 304 740 256 680 220 636 204 588 204 532V352H116C84 352 68 340 68 308V252C68 180 120 128 188 128Z"/>
+    <path fill="url(#head-glow)" d="M188 128H352C424 128 480 184 480 256V416C576 420 644 468 668 548 680 588 676 644 672 696L668 768H456C372 768 304 740 256 680 220 636 204 588 204 532V352H116C84 352 68 340 68 308V252C68 180 120 128 188 128Z"/>
+  </g>
+  <g id="small-hind-leg">
+    <path fill="url(#far-leg-shading)" d="M316 720C356 744 412 760 480 764V924C480 948 468 960 444 960H344C320 960 312 944 332 928L428 836V820C368 808 332 772 316 720Z"/>
+  </g>
+  <g id="torso">
+    <path fill="url(#body-shading)" d="M480 416C568 420 636 468 664 544 680 588 676 640 672 692L668 768H456C372 768 304 740 256 680 220 636 204 588 204 532V352H320C376 352 432 344 480 332Z"/>
+    <path fill="url(#body-light)" d="M480 416C568 420 636 468 664 544 680 588 676 640 672 692L668 768H456C372 768 304 740 256 680 220 636 204 588 204 532V352H320C376 352 432 344 480 332Z"/>
+  </g>
+  <g id="near-foreleg">
+    <path fill="url(#front-leg-shading)" d="M576 584C608 576 644 580 672 592V916C672 944 660 960 632 960H532C512 960 504 948 520 932L616 828C568 816 532 792 512 752 488 708 492 656 516 620 532 600 552 588 576 584Z"/>
+    <path fill="url(#foreleg-edge)" d="M576 584C608 576 644 580 672 592V916C672 944 660 960 632 960H532C512 960 504 948 520 932L616 828C568 816 532 792 512 752 488 708 492 656 516 620 532 600 552 588 576 584Z"/>
+  </g>
+  <g id="folded-ear">
+    <path fill="url(#ear-shading)" d="M320 484H388C412 484 424 496 408 516L324 600C308 616 292 608 292 588V512C292 492 300 484 320 484Z"/>
+  </g>
+  <g id="eye">
+    <path fill="#35b77e" opacity=".35" d="M260 200 288 168C296 160 308 164 316 172 324 180 320 192 312 200L284 228C272 236 256 220 260 200Z"/>
+    <path fill="url(#eye-shading)" d="M264 196 288 172C296 164 308 168 312 176 320 184 312 192 308 196L284 220C276 228 264 220 260 212 260 208 260 200 264 196Z"/>
+  </g>
+</svg>

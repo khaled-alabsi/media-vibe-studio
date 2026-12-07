@@ -1,0 +1,48 @@
+{
+  "template": "svg_drawing",
+  "hint": "A picture redrawn as a drawing that builds itself part by part, and whose parts move",
+  "use_for": "one simple picture (a sticker, a cartoon animal, an icon, a logo) redrawn as a sharp drawing in named parts: the parts are drawn on one by one while the narrator introduces the thing, and a part moves when the words name it (the mouth bites, the tail wiggles, the eye pulses). The model server's Unlimited SVG makes the drawing, about two minutes the first time; it is kept, so the same picture is drawn once. Never a photo, a busy scene or a page of text: the drawing would be wrong or misspelled",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src"],
+    "properties": {
+      "src": {"title": "The picture to redraw", "type": "string", "minLength": 1,
+              "hint": "A simple picture: object:t-rex, make:salt shaker or one of your own",
+              "description": "the picture the drawing is made from, named like any picture: `object:<1 or 2 everyday words>` (the 3D library: `object:t-rex`), `make:<1 to 4 plain words>` (an image model draws it), or `resource:<file name>` (the owner's own picture); one simple thing on a plain background, never a photo of a place"},
+      "parts": {"title": "Parts that move", "type": "array", "maxItems": 8, "shown_text": "name",
+                "hint": "Name the parts the actions build or move; the drawing names its own parts",
+                "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"],
+                          "properties": {
+                            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+                            "name": {"title": "Part of the drawing", "type": "string", "minLength": 1, "maxLength": 30,
+                                     "hint": "mouth, tail, eye: a word the drawing's part names hold",
+                                     "description": "the part of the drawing: its own name or a word only that name holds (`tail` for `body-and-tail`); a word no part holds is refused with the drawing's list of parts, so name one of them then"}}}},
+      "keep_background": {"title": "Keep the white sheet", "type": "boolean",
+                          "hint": "The drawing's white sheet behind it; left off, the look's background shows",
+                          "description": "true keeps the white sheet the drawing is made on; left out, the drawing stands on the look's background"}
+    }
+  },
+  "ids": {"part": "parts[].id"},
+  "actions": {
+    "build": {"menu_title": "Build the drawing", "targets": "part ids, or none for every part of the drawing in the order it is painted", "target_ids": "part", "ordered_targets": true,
+              "does": "each part is drawn on (its outline along its length, then its colour) or pops in, one after another; a drawing with a build action starts empty",
+              "event_fields": {"style": {"title": "How each part comes", "type": "string", "enum": ["draw", "pop"], "default": "draw",
+                                         "enum_titles": {"draw": "Drawn on line by line", "pop": "Pops in"}},
+                               "seconds": {"title": "How long one part takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.8},
+                               "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 3}}},
+    "move": {"menu_title": "Move a part", "targets": "part ids", "target_ids": "part",
+             "does": "the named parts move together: wiggle rocks, bounce lifts, pulse grows, open turns on the top left corner like a mouth that bites",
+             "event_fields": {"motion": {"title": "How it moves", "type": "string", "enum": ["wiggle", "bounce", "pulse", "open"], "default": "wiggle",
+                                         "enum_titles": {"wiggle": "Rocks", "bounce": "Lifts", "pulse": "Grows", "open": "Opens like a mouth"}},
+                              "times": {"title": "How often", "type": "integer", "minimum": 1, "maximum": 8, "default": 2},
+                              "seconds": {"title": "How long one move takes", "type": "number", "minimum": 0.1, "maximum": 3, "default": 0.4}}},
+    "hide": {"menu_title": "Hide parts", "targets": "part ids", "target_ids": "part", "does": "the named parts fade out"}
+  },
+  "example": {
+    "data": {"src": "object:t-rex", "parts": [{"id": "tail", "name": "tail"}, {"id": "eye", "name": "eye"}]},
+    "events": [{"animation": 1, "action": "build"},
+               {"animation": 2, "action": "move", "targets": ["tail"], "motion": "wiggle", "times": 3},
+               {"animation": 3, "action": "move", "targets": ["eye"], "motion": "pulse"}]
+  }
+}

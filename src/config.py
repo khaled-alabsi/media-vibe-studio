@@ -526,6 +526,10 @@ class ProvidersSettings(_Overlayable):
     # `screen_recording` mark that gives `find` ("the Save button") instead of x, y, width and height. Empty: such a mark is
     # refused by this setting's name, and the program never guesses a place.
     pointing: ProviderSettings = Field(default_factory=ProviderSettings)
+    # Where a picture is redrawn as a drawing in named parts (`POST /v1/images/svg`, Unlimited SVG on `mvs serve-models`):
+    # an `svg_drawing` scene's picture. A drawing once made is kept in `assets/drawings-made/`, so a kept one needs no
+    # server. Empty: a picture with no kept drawing is refused by this setting's name.
+    svg_drawing: ProviderSettings = Field(default_factory=ProviderSettings)
     presenter: PresenterProviderSettings = Field(default_factory=PresenterProviderSettings)
 
 

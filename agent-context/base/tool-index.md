@@ -169,6 +169,7 @@ When a video needs it: The video tells what people do or say: a small story, a c
 - `scene_3d`: Up to six 3D people doing everyday things (walking, running, jumping, waving, sitting) in a street, a park or a beach, with cars passing. Never for a feeling or a conversation. Actions: show, highlight. [entry](../contracts/web-template-catalogue.md#scene_3d)
 - `dialogue`: One or two flat figures talking in speech or thought bubbles, waving, pointing, nodding: a conversation example. Actions: enter, say, wave, point, nod. [entry](../contracts/web-template-catalogue.md#dialogue)
 - `hosts`: Two hosts, Ada and Milo, talking to each other and to the viewer in a studio, a hologram showing the point. Only when the request asks for hosts. Actions: show, hologram, hologram_move, hologram_off. [entry](../contracts/web-template-catalogue.md#hosts)
+- `svg_drawing`: One simple picture (a cartoon animal, a sticker, an icon) redrawn as a sharp drawing that draws itself part by part, then a named part moves: the tail wiggles, the eye pulses. Never a photo or a busy scene. Actions: build, move, hide. [entry](../contracts/web-template-catalogue.md#svg_drawing)
 - `text_card`: A quote with its author, or a myth stamped and corrected.
 - `picture`: A real photo of a person's place or thing.
 

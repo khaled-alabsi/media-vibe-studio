@@ -66,6 +66,14 @@ class SpecEvent(BaseModel):
                                                                      "board underlines a line of text and circles "
                                                                      "anything else, and the dot never rests on the "
                                                                      "target")
+    style: Literal["draw", "pop"] | None = Field(default=None,
+                                                 description="svg_drawing `build`: `draw` draws each part's outline on, "
+                                                             "then fills it; `pop` pops each part in; left out, draw")
+    motion: Literal["wiggle", "bounce", "pulse", "open"] | None = Field(
+        default=None, description="svg_drawing `move`: wiggle rocks the part, bounce lifts it, pulse grows it, open "
+                                  "turns it on its top left corner (a mouth that bites); left out, wiggle")
+    times: int | None = Field(default=None, ge=1, le=8, description="svg_drawing `move`: how often the part moves; "
+                                                                    "left out, twice")
 
 
 class AnimationEvents(BaseModel):

@@ -190,6 +190,7 @@
             "split_title",
             "stat_blocks",
             "state_machine",
+            "svg_drawing",
             "terminal",
             "text_card",
             "transform_plane",

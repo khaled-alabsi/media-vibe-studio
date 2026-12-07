@@ -12,6 +12,7 @@ from schemas.visual_spec import SpecEvent, VisualSpec
 from services import host_voice_service
 from services import mark_pointing_service
 from services import picture_source_service
+from services import svg_drawing_client_service
 from services import template_data_service
 from services import web_template_contract_service
 
@@ -396,6 +397,11 @@ def _compile_web_timeline(spec: VisualSpec,
                                                                    resource_dir=resource_dir, language=language)
     if template_data is None:
         return None, report
+    if spec.template == svg_drawing_client_service.TEMPLATE:
+        # the picture becomes its drawing in named parts here, made by the model server once and kept
+        template_data = svg_drawing_client_service.build_drawing_data(template_data=template_data, report=report)
+        if template_data is None:
+            return None, report
     if spec.template == "hosts":
         # the speaking host's mouth follows the voice: its loudness is measured here, once, so every seek reads it
         voice_list = host_voice_service.build_voice_list(scene=scene,

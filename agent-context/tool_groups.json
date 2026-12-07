@@ -211,7 +211,8 @@
         {"tool": "motion", "line": "Pictures, drawn pieces and cut-out people standing on a place, walking, travelling, saying or thinking in a bubble: a story told by things moving. The first choice for who goes where."},
         {"tool": "scene_3d", "line": "Up to six 3D people doing everyday things (walking, running, jumping, waving, sitting) in a street, a park or a beach, with cars passing. Never for a feeling or a conversation."},
         {"tool": "dialogue", "line": "One or two flat figures talking in speech or thought bubbles, waving, pointing, nodding: a conversation example."},
-        {"tool": "hosts", "line": "Two hosts, Ada and Milo, talking to each other and to the viewer in a studio, a hologram showing the point. Only when the request asks for hosts."}
+        {"tool": "hosts", "line": "Two hosts, Ada and Milo, talking to each other and to the viewer in a studio, a hologram showing the point. Only when the request asks for hosts."},
+        {"tool": "svg_drawing", "line": "One simple picture (a cartoon animal, a sticker, an icon) redrawn as a sharp drawing that draws itself part by part, then a named part moves: the tail wiggles, the eye pulses. Never a photo or a busy scene."}
       ],
       "also": [
         {"tool": "text_card", "line": "A quote with its author, or a myth stamped and corrected."},
