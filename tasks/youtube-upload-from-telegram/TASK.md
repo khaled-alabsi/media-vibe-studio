@@ -22,6 +22,8 @@ Reached when the first video he sends is uploaded and the link is sent.
 - No video goes up without the disclaimer (the owner: "that is a rule. No video uploaded without them"):
   `youtube_upload.py` adds `agent-context/youtube/shorts-disclaimer.txt` to every description that has no
   "DISCLAIMER" of its own, on upload and on update.
+- Every uploaded video is also kept in the owner's Nextcloud with a metadata.json, in
+  `media archive/youtube/<date>-<title words>/` (the owner's request; `youtube_upload.py` does it after each upload).
 - A video Ahmed sends in the group is accepted the same way, with no question to the owner (the owner: "Always
   accept"). A video given as a link is downloaded into its own folder under `temp/youtube-from-telegram/`.
 
