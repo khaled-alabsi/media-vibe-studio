@@ -40,7 +40,8 @@ const videos = [...document.querySelectorAll("video")].map((video) => video.curr
 return {chips: boxes(".gc-chip"), stamps: boxes(".gc-stamp"), cabinet: boxes(".gc-cab"), phone: boxes(".gc-phone"),
         screen: boxes(".gc-screen"), videos, width: innerWidth, height: innerHeight,
         stars: [...document.querySelectorAll(".gc-stamp")].map((stamp) => stamp.querySelectorAll(".gc-star").length),
-        questionMarks: [...document.querySelectorAll(".gc-stamp")].map((stamp) => stamp.querySelectorAll(".gc-qmark").length)};
+        drawings: [...document.querySelectorAll(".gc-stamp")].map((stamp) => stamp.querySelectorAll(".gc-stamp-card svg, .gc-stamp-card img, .gc-face, .gc-qmark").length),
+        stampTexts: [...document.querySelectorAll(".gc-stamp-card")].map((card) => card.innerText.trim())};
 """
 
 
@@ -196,13 +197,15 @@ def test_chips_and_stamps_appear_on_their_events_inside_a_tall_frame():
     _check_parts_appear_on_their_events(format_name="tall")
 
 
-def test_a_bad_stamp_shows_its_question_mark_and_a_good_one_does_not():
+def test_a_stamp_is_text_only_and_the_bad_one_is_the_one_on_the_screen():
     bad = _read_page(event_list=[_event(1, "show", ["cabinet"]), _event(2, "stamp", ["hmm"])], time=8.7, data=_make_data(with_phone=False))
     good = _read_page(event_list=[_event(1, "show", ["cabinet"]), _event(2, "stamp", ["wow"])], time=8.7, data=_make_data(with_phone=False))
     if not (bad and good):
         return
-    harness.check("the bad stamp (the second of the example) has a question mark and the good one (the first) has none",
-                  bad["questionMarks"] == [0, 1] and good["questionMarks"] == [0, 1], f"{bad['questionMarks']}, {good['questionMarks']}")
+    harness.check("no stamp, good or bad, draws a face, an icon or a question mark: its card holds only its words",
+                  bad["drawings"] == [0, 0] and good["drawings"] == [0, 0], f"{bad['drawings']}, {good['drawings']}")
+    harness.check("each stamp's card shows the words it was given",
+                  all(text for text in bad["stampTexts"] + good["stampTexts"]), f"{bad['stampTexts']}, {good['stampTexts']}")
     harness.check("the bad stamp is the one on the screen", bad["stamps"][1]["opacity"] > 0.95 and bad["stamps"][0]["opacity"] < 0.05,
                   str([stamp["opacity"] for stamp in bad["stamps"]]))
     harness.check("a scene with no phone has one recording", len(bad["videos"]) == 1 and not bad["phone"], str(bad["videos"]))

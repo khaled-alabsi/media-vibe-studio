@@ -1,7 +1,7 @@
 {
   "template": "game_cabinet",
   "hint": "Not for recordings, which play full screen: a game on an arcade cabinet with chips and a stamp",
-  "use_for": "NOT CHOSEN for a recording of a game or an app: a recording plays full screen with `screen_recording`, never inside a cabinet, a phone or any frame, and this tool cannot be used without a recording. It draws a game on an arcade cabinet with its recording on the screen, a phone beside it, stat chips and a verdict stamp with a face. Wide and tall video",
+  "use_for": "NOT CHOSEN for a recording of a game or an app: a recording plays full screen with `screen_recording`, never inside a cabinet, a phone or any frame, and this tool cannot be used without a recording. It draws a game on an arcade cabinet with its recording on the screen, a phone beside it, stat chips and a verdict stamp. Wide and tall video",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -47,8 +47,8 @@
                              "text": {"title": "Words on the stamp", "type": "string", "minLength": 1, "maxLength": 28,
                                       "hint": "The verdict in a few words: Works first time"},
                              "mood": {"title": "How the result feels", "enum": ["good", "bad"],
-                                      "enum_titles": {"good": "Good: a happy face, a burst of stars",
-                                                      "bad": "Bad: an unsure face that wobbles"},
+                                      "enum_titles": {"good": "Good: bright, with a burst of stars",
+                                                      "bad": "Bad: grey, wobbles and sighs"},
                                       "hint": "Pick it by the result, not by the words"}
                            }}},
       "marks": {"title": "Places to point at", "type": "array", "maxItems": 8, "shown_text": "label",
@@ -99,13 +99,13 @@
               "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.7}}},
     "clear": {"targets": "none", "does": "the circles, arrows and words go"},
     "stamp": {"targets": "stamp ids", "target_ids": "stamp",
-              "does": "slaps each named verdict stamp on the cabinet's screen with its face: a good one pops in big and bright with a very surprised, happy face, hops twice and bursts into stars; a bad one sinks in slowly with an unsure, disappointed face, wobbles, sighs and settles tilted with a question mark; a stamp from before leaves and so do the pointed places; several named stamps come one after another"}
+              "does": "slaps each named verdict stamp on the cabinet's screen, words only: a good one pops in big and bright, hops twice and bursts into stars; a bad one sinks in slowly, wobbles, sighs and settles tilted; a stamp from before leaves and so do the pointed places; several named stamps come one after another"}
   },
   "design_notes": [
     "Not chosen for a game's or app's recording: a recording plays full screen with `screen_recording`, never inside this cabinet or its phone (constitution rule 16).",
     "One scene shows one game: `name` on the marquee, `desktop` always, `phone` when the game was also played on a phone. Give the film's start second in `clip_start` so the scene opens on the game, not on a blank page; the film plays only on a `play` and stands still on a `pause`, so put a `play` in the animation that says the game is shown.",
     "Make a chip for each number the narration says (`Build 9 min`, `Fix rounds 1`, `Tests 24/24`) with an id of its own, and name it in a `show` in the animation whose words say the number: it pops up while the number is spoken. At most six chips; a label of 14 characters and a value of 10 are the most the chip's box holds. `tone` `good` colours a chip green and `bad` grey; leave it out for the friendly colours.",
-    "End the scene with a stamp, one per result: `mood` follows the result, never the words. A game that works and does what was asked is `good` (the face is delighted and surprised, stars burst); a game that is broken, empty or only half there is `bad` (the face is unsure and disappointed and accepts it). A scene may hold two stamps one after the other (the first build bad, then the repaired one good): the new stamp replaces the old.",
+    "End the scene with a stamp, one per result: `mood` follows the result, never the words. A game that works and does what was asked is `good` (the stamp pops in bright and stars burst); a game that is broken, empty or only half there is `bad` (the stamp sinks in grey and settles tilted). A scene may hold two stamps one after the other (the first build bad, then the repaired one good): the new stamp replaces the old.",
     "`point` circles a place on a recording for a fault (red) or a strength (green) and writes its words beside it; `marks` give the place as shares of the recording's width and height. Name only one or two places in a scene; a `stamp` or a `clear` takes them away. In a tall video the phone is small, so a place on the phone shows its circle and no words.",
     "`look` `light` (the default) draws a pale page with a candy-coloured cabinet whatever the video's look is, and `colour` picks the cabinet's colour: give each game of a video its own. `look` `video` takes the page and the colours from the video's look, for the neon look's glowing arcade.",
     "In a wide video the cabinet stands in the middle with the chips in a column beside it (round it when there is no phone) and the phone on the right; in a tall video the cabinet is on top and the phone with the chips under it."
