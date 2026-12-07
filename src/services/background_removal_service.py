@@ -19,7 +19,7 @@ from PIL import Image
 import config  # first: it points the Hugging Face cache at the repository's models folder
 from models.server_model_spec import ServerModelSpec
 
-__all__ = ["BEN3_MODEL", "RENAMED_CHECKPOINT_PATH", "remove_background"]
+__all__ = ["BEN3_MODEL", "RENAMED_CHECKPOINT_PATH", "read_picture", "remove_background"]
 
 BEN3_MODEL = ServerModelSpec(kind="background-removal", name="ben3", repository="PramaLLC/BEN3",
                              file_patterns=("ben3.py", "ben3.pth"),
@@ -82,9 +82,9 @@ def _load_ben3(device: str):
     return _loaded[device]
 
 
-def _read_picture(picture_bytes: bytes) -> Image.Image:
+def read_picture(picture_bytes: bytes) -> Image.Image:
     """Give me the picture the bytes hold, its own see-through parts laid on white as a frame would show them;
-    ValueError saying so when the bytes are no picture."""
+    ValueError saying so when the bytes are no picture. The pointer reads its pictures the same way."""
 
     try:
         picture = Image.open(io.BytesIO(picture_bytes))
@@ -103,7 +103,7 @@ def remove_background(picture_bytes: bytes,
                       device: str) -> Image.Image:
     """Give me the picture with its background see-through: BEN3 keeps the person or thing in front, on `device`."""
 
-    picture = _read_picture(picture_bytes=picture_bytes)
+    picture = read_picture(picture_bytes=picture_bytes)
     model = _load_ben3(device=device)
     cutout, _mask = model.inference(picture)
 

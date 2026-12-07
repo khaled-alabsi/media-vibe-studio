@@ -1,7 +1,8 @@
 """`mvs serve-models --port 8791`: run the model server on this machine, so the program in a container calls the host's
 models by URL (`providers.speech.url` and the others of `playbook.default.json`).
 
-It serves the voices, pictures, background removal and presenter clips of this machine and the studio's voice-to-text,
+It serves the voices, pictures, background removal, pointing (on a Mac) and presenter clips of this machine and the
+studio's voice-to-text,
 through the known providers' REST requests. Its own settings must name no URL for these kinds: a server whose
 `providers.*.url` points at itself would ask itself.
 
@@ -20,6 +21,7 @@ import config
 from models.server_model_spec import ServerModelSpec
 from services import background_removal_service
 from services import image_generation_service
+from services import pointing_service
 from services import presenter_service
 from services import presenter_wire_service
 from services import saved_voice_service
@@ -74,6 +76,9 @@ def build_host_handles(device: HostDevice,
                        background_removal_model_name=background_removal_service.BEN3_MODEL.name,
                        remove_background=functools.partial(background_removal_service.remove_background,
                                                            device=device.torch_device),
+                       # Molmo 3 runs on Apple's MLX, which exists on macOS only: elsewhere there is no points route
+                       pointing_model_name=pointing_service.MOLMO3_MODEL.name if sys.platform == "darwin" else "",
+                       find_points=pointing_service.find_points if sys.platform == "darwin" else None,
                        make_clip=presenter_service.make_clip_here,
                        presenter_model_name=presenter_wire_service.PRESENTER_MODEL,
                        list_voices=voice_catalogue_service.list_voices,

@@ -646,6 +646,97 @@ def test_a_model_the_machine_lacks_is_not_listed_and_its_request_is_http_503_nam
                   and "b64_json" in drawn["data"][0], str(painter.request_list))
 
 
+# ---------------------------------------------------------------- pointing at what a sentence names
+
+
+class _StandInPointer:
+    """Points at the picture's centre and one corner under the sentence's own words; keeps what it was asked."""
+
+    def __init__(self) -> None:
+        self.request_list: list[tuple[bytes, str]] = []
+
+    def __call__(self,
+                 picture_bytes: bytes,
+                 prompt: str) -> list[dict]:
+        self.request_list.append((picture_bytes, prompt))
+        try:
+            picture = Image.open(io.BytesIO(picture_bytes))
+        except OSError as unreadable:
+            raise ValueError(f"the file is not a picture: {unreadable}") from unreadable
+
+        return [{"label": prompt, "x": picture.width / 2, "y": picture.height / 2}, {"label": prompt, "x": 0.0, "y": 0.0}]
+
+
+def _send_pointing(endpoint: ModelEndpointSpec,
+                   field_dict: dict[str, str],
+                   picture_bytes: bytes | None) -> dict:
+    file_dict = {} if picture_bytes is None else {
+        "image": MultipartFileSpec(file_name="photo.png", content=picture_bytes, media_type="image/png")}
+
+    return model_endpoint_client.send_multipart(endpoint=endpoint, path="images/points", field_dict=field_dict,
+                                                file_dict=file_dict)
+
+
+def test_a_picture_and_a_sentence_sent_to_the_points_route_come_back_as_the_points_the_pointer_named():
+    pointer = _StandInPointer()
+    photo = _build_png(Image.new("RGB", (40, 20), (200, 120, 40)))
+    server = _build_server(HostHandles(pointing_model_name="molmo3", find_points=pointer))
+    with model_server_fakes.serving(server):
+        endpoint = _build_endpoint(server)
+        listed = model_endpoint_client.get_json(endpoint=endpoint, path="models")
+        answer = _send_pointing(endpoint=endpoint, field_dict={"model": "molmo3", "prompt": "Point to each engine."},
+                                picture_bytes=photo)
+        answer_named_by_nothing = _send_pointing(endpoint=endpoint, field_dict={"prompt": "Point to the tail."},
+                                                 picture_bytes=photo)
+    harness.check("`GET /v1/models` lists molmo3 as a pointer",
+                  {"id": "molmo3", "kind": "pointing"} in [{"id": m["id"], "kind": m["kind"]} for m in listed["data"]],
+                  str(listed))
+    harness.check("the answer names the model and holds every point with its label, in the picture's pixels",
+                  answer["model"] == "molmo3" and answer["data"] == [
+                      {"label": "Point to each engine.", "x": 20.0, "y": 10.0},
+                      {"label": "Point to each engine.", "x": 0.0, "y": 0.0}], str(answer))
+    harness.check("the pointer got the picture's exact bytes and the sentence, and a request naming no model is served",
+                  pointer.request_list == [(photo, "Point to each engine."), (photo, "Point to the tail.")]
+                  and len(answer_named_by_nothing["data"]) == 2, str(pointer.request_list)[:200])
+
+
+def test_the_points_route_refuses_a_form_with_no_picture_no_sentence_a_file_that_is_no_picture_and_an_unknown_model():
+    pointer = _StandInPointer()
+    server = _build_server(HostHandles(pointing_model_name="molmo3", find_points=pointer,
+                                       missing_model_name_list=["molmo3-missing"]))
+    photo = _build_png(Image.new("RGB", (8, 8), (0, 0, 0)))
+    asked = {"prompt": "Point to the dot."}
+    with model_server_fakes.serving(server):
+        endpoint = _build_endpoint(server)
+        for name, field_dict, picture_bytes, status, wanted in (
+                ("a form with no picture", asked, None, 400, "'image'"),
+                ("a form with no sentence", {"model": "molmo3"}, photo, 400, "'prompt'"),
+                ("a file that is no picture", asked, b"not a picture", 400, "not a picture"),
+                ("a model the server does not know", {**asked, "model": "florence"}, photo, 404, "'florence'"),
+                ("a model the machine lacks", {**asked, "model": "molmo3-missing"}, photo, 503, "mvs setup-model-server")):
+            refused = _find_refusal(lambda: _send_pointing(endpoint=endpoint, field_dict=field_dict,
+                                                           picture_bytes=picture_bytes))
+            harness.check(f"{name} is HTTP {status} naming {wanted!r}", refused is not None and refused.status == status
+                          and wanted in str(refused), str(refused))
+    harness.check("the pointer ran only for the file that is no picture", [prompt for _, prompt in pointer.request_list]
+                  == ["Point to the dot."], str(pointer.request_list)[:200])
+
+
+def test_molmo3_missing_is_not_listed_and_its_points_request_is_http_503():
+    server = _build_server(HostHandles(pointing_model_name="molmo3", find_points=_StandInPointer(),
+                                       missing_model_name_list=["molmo3"]))
+    photo = _build_png(Image.new("RGB", (8, 8), (0, 0, 0)))
+    with model_server_fakes.serving(server):
+        endpoint = _build_endpoint(server)
+        listed = model_endpoint_client.get_json(endpoint=endpoint, path="models")
+        refused = _find_refusal(lambda: _send_pointing(endpoint=endpoint, field_dict={"prompt": "Point to the dot."},
+                                                       picture_bytes=photo))
+    harness.check("molmo3 is not listed", "molmo3" not in [model["id"] for model in listed["data"]], str(listed))
+    harness.check("its request is HTTP 503 naming 'molmo3' and the setup command", refused is not None
+                  and refused.status == 503 and "'molmo3'" in str(refused) and "mvs setup-model-server" in str(refused),
+                  str(refused))
+
+
 # ---------------------------------------------------------------- step 8: presenter
 
 
@@ -810,6 +901,9 @@ def test_every_kind_the_serve_models_command_serves_is_listed_with_its_model():
                   and handles.remove_background is not None and handles.make_clip is not None, str(handles)[:200])
     harness.check("its background removal is BEN3", handles.background_removal_model_name == "ben3",
                   handles.background_removal_model_name)
+    harness.check("on macOS it points with Molmo 3; elsewhere, where MLX does not run, it has no points route",
+                  (handles.find_points is not None and handles.pointing_model_name == "molmo3")
+                  if sys.platform == "darwin" else handles.find_points is None, handles.pointing_model_name)
     harness.check("the clip is the program's function that runs on this machine",
                   handles.make_clip is presenter_service.make_clip_here, str(handles.make_clip))
     harness.check("the picture models it lists are image models of the program",

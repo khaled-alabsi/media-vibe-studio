@@ -1,5 +1,5 @@
 """The models `mvs serve-models` can install on this machine: every image model of `image-models.json` this system can
-run, and BEN3 for background removal. It says which of them are here, how large each download is, and installs the ones
+run, BEN3 for background removal and, on a Mac, Molmo 3 for pointing. It says which of them are here, how large each download is, and installs the ones
 asked for into the models folder. The server starts with the ones it finds and warns about the others; nothing is
 downloaded until `mvs setup-model-server` is asked to.
 
@@ -21,6 +21,7 @@ from models.server_model_spec import ServerModelSpec
 from services import asset_fetch_service
 from services import background_removal_service
 from services import image_generation_service
+from services import pointing_service
 
 __all__ = ["REAL_HANDLES", "find_download_size_bytes", "install_model", "list_missing_models", "list_server_models"]
 
@@ -37,15 +38,16 @@ def _describe_image_model(spec: ImageModelSpec) -> str:
 
 def list_server_models(platform_name: str = sys.platform) -> list[ServerModelSpec]:
     """Give me every model the model server can install on this system: the allowed image models (an mflux one only on
-    macOS, where Apple's MLX runs) and BEN3."""
+    macOS, where Apple's MLX runs), BEN3, and on macOS Molmo 3, which runs on MLX too."""
 
-    image_spec_list = [spec for spec in image_generation_service.MODEL_LIST
-                       if spec.runner != "mflux" or platform_name == "darwin"]
+    is_mac = platform_name == "darwin"
+    image_spec_list = [spec for spec in image_generation_service.MODEL_LIST if spec.runner != "mflux" or is_mac]
     image_model_list = [ServerModelSpec(kind="image", name=spec.name, repository=spec.repository,
                                         file_patterns=spec.file_patterns, does=_describe_image_model(spec=spec))
                         for spec in image_spec_list]
+    mlx_model_list = [pointing_service.MOLMO3_MODEL] if is_mac else []
 
-    return [*image_model_list, background_removal_service.BEN3_MODEL]
+    return [*image_model_list, background_removal_service.BEN3_MODEL, *mlx_model_list]
 
 
 def _is_model_on_disk(model: ServerModelSpec) -> bool:

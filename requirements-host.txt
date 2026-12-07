@@ -66,6 +66,9 @@ kornia==0.9.0
 # MLX runs on Apple's GPU only: mlx-metal has no Windows or Linux wheel, so both are installed on macOS alone
 mlx==0.32.4; sys_platform == "darwin"
 mlx-metal==0.32.4; sys_platform == "darwin"
+# Molmo 3 (Apache 2.0) points at what a sentence names in a picture (`POST /v1/images/points`); mlx-vlm runs its 4-bit
+# MLX copy, so the model server offers it on macOS alone
+mlx-vlm==0.8.3; sys_platform == "darwin"
 piexif==1.1.3
 toml==0.10.2
 hf-transfer==0.1.9

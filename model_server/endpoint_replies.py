@@ -1,7 +1,8 @@
 """The answer to each request the model server takes, in the known providers' shapes: a model list for `GET /v1/models`,
 a WAV file for `POST /v1/audio/speech`, the stock voices and saved sounds for `GET /v1/voices` and the new voice
 `{"id"}` for `POST /v1/voices`, `{"text"}` for `/v1/audio/transcriptions`, `{"data": [{"b64_json"}]}` for
-`/v1/images/generations` and `/v1/images/background-removal`, and a job for `/v1/videos`; a refusal is `{"error":
+`/v1/images/generations` and `/v1/images/background-removal`, `{"data": [{"label", "x", "y"}]}` for
+`/v1/images/points`, and a job for `/v1/videos`; a refusal is `{"error":
 {"message", "type"}}` with the HTTP status that fits: 404 for a model the server does not know, 503 for one it serves
 but this machine has not installed."""
 
@@ -98,7 +99,8 @@ def _build_picture_item_reply(picture: Image.Image) -> RouteReply:
 def build_models_reply(handles: HostHandles,
                        device: HostDevice) -> RouteReply:
     """Give me the list of the models this server serves, as `GET /v1/models` answers it: every voice engine, every
-    image model, and the transcription, presenter and background removal models when they are served and installed."""
+    image model, and the transcription, presenter, background removal and pointing models when they are served and
+    installed."""
 
     kind_by_name_list = [(engine, "speech") for engine in handles.speech_engine_name_list]
     if handles.transcribe is not None:
@@ -108,6 +110,8 @@ def build_models_reply(handles: HostHandles,
         kind_by_name_list.append((handles.presenter_model_name, "presenter"))
     if handles.remove_background is not None and handles.background_removal_model_name not in handles.missing_model_name_list:
         kind_by_name_list.append((handles.background_removal_model_name, "background-removal"))
+    if handles.find_points is not None and handles.pointing_model_name not in handles.missing_model_name_list:
+        kind_by_name_list.append((handles.pointing_model_name, "pointing"))
     model_list = [{"id": name, "object": "model", "owned_by": OWNER_NAME, "kind": kind, "device": device.backend}
                   for name, kind in kind_by_name_list]
 
@@ -243,6 +247,40 @@ def build_background_removal_reply(request: RouteRequest,
         return _build_bad_request_reply(message=str(unreadable))
 
     return _build_picture_item_reply(picture=cutout)
+
+
+def build_points_reply(request: RouteRequest,
+                       model_name: str,
+                       missing_model_name_list: list[str],
+                       find_points: Callable[[bytes, str], list[dict]],
+                       model_lock: threading.Lock) -> RouteReply:
+    """Give me the points of the picture a `POST /v1/images/points` request carries as its `image` that its `prompt`
+    names ("Point to each engine."), found by `find_points` while no other request holds a model, as `{"created",
+    "model", "data": [{"label", "x", "y"}]}` in the picture's pixels; the form's `model` field may name the model, and a
+    form with no picture, no sentence or a file that is no picture is refused with its reason."""
+
+    try:
+        form = _read_form(request=request, file_name_list=["image"])
+    except MultipartFormRefusedError as refused:
+        return _build_bad_request_reply(message=str(refused))
+    prompt = form.field_dict.get("prompt", "").strip()
+    if not prompt:
+        return _build_bad_request_reply(message="the form has no 'prompt': the sentence naming what to point at, "
+                                                "such as \"Point to each engine.\"")
+    model = form.field_dict.get("model") or model_name
+    if model in missing_model_name_list:
+        return build_missing_model_reply(kind="pointing", model=model)
+    if model != model_name:
+        return build_error_reply(status=404, error_type="model_not_found",
+                                 message=f"no model {model!r}: the pointing model is {model_name!r}")
+    try:
+        with model_lock:
+            point_list = find_points(form.file_dict["image"].content, prompt)
+    except ValueError as unreadable:
+        # the pointer refuses a file it cannot open as a picture with a ValueError whose message says so
+        return _build_bad_request_reply(message=str(unreadable))
+
+    return _build_json_reply({"created": int(time.time()), "model": model, "data": point_list})
 
 
 def _build_job_reply(job: VideoJobState) -> RouteReply:

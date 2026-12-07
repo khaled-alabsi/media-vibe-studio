@@ -125,9 +125,10 @@ The models other than the language model fall into three groups, each with its o
 | Cut-out of a photo | U^2-Net `silueta`, about 4 MB | Inside the container, on the processor, with `onnxruntime` from `requirements.txt`. It is small and needs no card, so a second server would only be one more thing to start. | Nothing. Its weights are in the base kit (`mvs fetch-assets`), in the `/app/assets/downloaded` volume. Without them a photo stays framed. |
 | Presenter | a talking-face video model | A video server on a computer with a graphics card, or fal.ai. The image cannot hold it, and it is optional: with no URL the video has no presenter clips. | `providers.presenter.urls`, and `providers.presenter.style` for fal.ai |
 
-`mvs serve-models` runs on your machine and serves the voices, voice-to-text, pictures, background removal and the
-presenter, through the same kind of requests a hosted provider takes (`/v1/audio/speech`, `/v1/audio/transcriptions`,
-`/v1/images/generations`, `/v1/images/background-removal`, `/v1/videos`; `GET /v1/models` lists what it serves). The
+`mvs serve-models` runs on your machine and serves the voices, voice-to-text, pictures, background removal, pointing
+(on a Mac) and the presenter, through the same kind of requests a hosted provider takes (`/v1/audio/speech`,
+`/v1/audio/transcriptions`, `/v1/images/generations`, `/v1/images/background-removal`, `/v1/images/points`,
+`/v1/videos`; `GET /v1/models` lists what it serves). The
 container's settings then name it, one URL per kind:
 
 ```bash
@@ -138,8 +139,8 @@ docker run -e PB_PROVIDERS__SPEECH__URL=http://host.docker.internal:8791/v1 \
            -e 'PB_PROVIDERS__PRESENTER__URLS=["http://host.docker.internal:8791/v1"]' ...
 ```
 
-Choose the server's models once with `mvs setup-model-server` on the machine that runs it. It lists the image models
-and BEN3's background removal with what each does, its download size and whether it is installed, and downloads only
+Choose the server's models once with `mvs setup-model-server` on the machine that runs it. It lists the image models,
+BEN3's background removal and, on a Mac, Molmo 3's pointing with what each does, its download size and whether it is installed, and downloads only
 the ones you name (`--list` shows them and downloads nothing). The server starts with whatever is installed, names each
 missing model in a warning line, and answers a request for one with HTTP 503 and the command that installs it.
 
@@ -148,6 +149,14 @@ with the same picture as a PNG whose background is see-through in `data[0].b64_j
 
 ```bash
 curl -F image=@portrait.jpg http://127.0.0.1:8791/v1/images/background-removal
+```
+
+Pointing takes a picture as `image` and a sentence as `prompt`, and answers with every point the sentence names, in the
+picture's own pixels, each under the words Molmo 3 gave it. It runs on Apple's MLX, so only a server on a Mac offers it:
+
+```bash
+curl -F image=@plane.jpg -F "prompt=Point to each engine." http://127.0.0.1:8791/v1/images/points
+# {"created": 1796650000, "model": "molmo3", "data": [{"label": "engine.", "x": 376.6, "y": 291.3}, ...]}
 ```
 
 A hosted provider takes the same place. fal.ai makes the presenter's clip from the portrait and the narration, with the

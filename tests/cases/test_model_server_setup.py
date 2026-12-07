@@ -109,7 +109,8 @@ def test_the_list_shows_every_model_with_what_it_does_its_size_and_whether_it_is
                   first_line == f"1. {MODEL_LIST[0].name} ({MODEL_LIST[0].kind}), 1.00 GB, not installed"
                   and line_list[2] == f"   {MODEL_LIST[0].does}", "\n".join(line_list[:3]))
     ben3_line = [line for line in line_list if line.split(" ")[1:2] == ["ben3"]]
-    harness.check("BEN3, on disk, reads installed", ben3_line == [f"{len(MODEL_LIST)}. ben3 (background-removal), "
+    ben3_number = [model.name for model in MODEL_LIST].index("ben3") + 1
+    harness.check("BEN3, on disk, reads installed", ben3_line == [f"{ben3_number}. ben3 (background-removal), "
                                                                   f"1.00 GB, installed"], str(ben3_line))
     harness.check("nothing was installed", installer.installed_name_list == [], str(installer.installed_name_list))
 

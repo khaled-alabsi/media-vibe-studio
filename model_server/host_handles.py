@@ -29,4 +29,6 @@ class HostHandles:
     save_voice: Callable[[str, str, bytes], str] | None = None                 # name, file name and sound; gives `clone:<name>`
     background_removal_model_name: str = ""                                    # what `GET /v1/models` calls the background remover
     remove_background: Callable[[bytes], Image.Image] | None = None           # a picture's bytes to its cut-out, background clear
+    pointing_model_name: str = ""                                              # what `GET /v1/models` calls the pointer
+    find_points: Callable[[bytes, str], list[dict]] | None = None             # a picture and a sentence to `{"label", "x", "y"}` points
     missing_model_name_list: list[str] = field(default_factory=list)          # models it serves that this machine lacks
