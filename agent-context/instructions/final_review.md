@@ -34,7 +34,8 @@ outline.
 can miss what a viewer sees at once. Report, as `other` at the cut of that still with its scene as `scene_to_redo`:
 a picture that stays the same for more than about 10 seconds, the opening included (`major`); a video about a person
 whose face is not on screen in its first scene (`major`); the same photo or picture shown in two scenes (`major`,
-the later scene to redo);
+the later scene to redo); any text that runs past the frame's edge or is cut by it (`major`); a title or a line that
+ranks a person's worth, such as "Why he matters" (`major`: every person matters);
 a still that stays blank or nearly blank after its scene's first second (an opening with no picture is `major`,
 except under an animation a face fills, below, and except a chalkboard lesson's grid page: a dark blue-violet page with a
 faint grid, 3D axes turning under the title and the presenter in a large round window at the top right is that
