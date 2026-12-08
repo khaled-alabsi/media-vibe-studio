@@ -507,8 +507,12 @@ whole video.
   `media archive/youtube/<upload date>-<title words>/`. `youtube_upload.py upload` does it by itself after the
   upload; `youtube_upload.py archive <video id> <video file>` does it for a video uploaded another way. The login
   is `~/.agents/skills/_secrets/nextcloud-agents.env` (user `agents`, home network only).
-- Every description carries a disclaimer: the benchmark videos the fixed part above, every other video
-  `agent-context/youtube/shorts-disclaimer.txt`, which `youtube_upload.py` adds to a description that has none.
+- Every description carries a CREDITS part and a disclaimer that fit this video. CREDITS names what the video
+  really used, read from its project (`project.json`: `voice`, `music`, the style's fonts) and the licence of each
+  from its own source (`assets/sound/index.json` for music, the model's licence for a voice). The disclaimer is the
+  fixed part above for a test or benchmark; any other video gets `agent-context/youtube/default-disclaimer.txt`,
+  which `youtube_upload.py` adds to a description that has none. `blender-animation-disclaimer.txt` is only for a
+  Blender animation (set `YT_DISCLAIMER` to it).
 
 ## Hardware and results scenes (from the owner's feedback)
 

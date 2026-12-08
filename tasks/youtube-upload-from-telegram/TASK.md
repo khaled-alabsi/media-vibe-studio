@@ -20,8 +20,9 @@ Reached when the first video he sends is uploaded and the link is sent.
 - Every video the owner sends on Telegram with a description is uploaded at once: title from the description's first
   line, the whole text as the description, always public (the owner: "Always public"); the link goes back on Telegram.
 - No video goes up without the disclaimer (the owner: "that is a rule. No video uploaded without them"):
-  `youtube_upload.py` adds `agent-context/youtube/shorts-disclaimer.txt` to every description that has no
-  "DISCLAIMER" of its own, on upload and on update.
+  `youtube_upload.py` adds a disclaimer to every description that has no "DISCLAIMER" of its own, on upload and on
+  update. For a Blender animation set `YT_DISCLAIMER=agent-context/youtube/blender-animation-disclaimer.txt`; any
+  other video gets `agent-context/youtube/default-disclaimer.txt`.
 - Every uploaded video is also kept in the owner's Nextcloud with a metadata.json, in
   `media archive/youtube/<date>-<title words>/` (the owner's request; `youtube_upload.py` does it after each upload).
 - A video Ahmed sends in the group is accepted the same way, with no question to the owner (the owner: "Always

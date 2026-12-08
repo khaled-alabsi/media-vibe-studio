@@ -60,12 +60,15 @@ def read_credentials() -> Credentials:
     return credentials
 
 
-SHORTS_DISCLAIMER = Path(__file__).resolve().parent.parent / "agent-context" / "youtube" / "shorts-disclaimer.txt"
+# the disclaimer a description with none of its own gets: one that fits every video, or the file YT_DISCLAIMER names
+# (`agent-context/youtube/blender-animation-disclaimer.txt` for a Blender animation sent on Telegram)
+DEFAULT_DISCLAIMER = Path(__file__).resolve().parent.parent / "agent-context" / "youtube" / "default-disclaimer.txt"
 
 
 def read_description(text: str) -> str:
     """The description to send. Every video carries a disclaimer (the owner's rule): one that has none yet gets the
-    shorts disclaimer added at its end; the benchmark videos' descriptions already end with their own."""
+    file YT_DISCLAIMER names, or the default one, added at its end; the benchmark videos' descriptions end with their
+    own."""
 
     path = Path(text)
     if path.suffix == ".txt":
@@ -73,7 +76,8 @@ def read_description(text: str) -> str:
             raise FileNotFoundError(f"the description file {path} does not exist")
         text = path.read_text(encoding="utf-8")
     if "DISCLAIMER" not in text:
-        text = f"{text.rstrip()}\n\n{SHORTS_DISCLAIMER.read_text(encoding='utf-8').strip()}"
+        disclaimer = Path(os.environ.get("YT_DISCLAIMER", DEFAULT_DISCLAIMER))
+        text = f"{text.rstrip()}\n\n{disclaimer.read_text(encoding='utf-8').strip()}"
 
     return text
 
