@@ -36,6 +36,10 @@ mistakes.
   person who says it. The owner: "when a quote is quoted from someone or from the character itself, you should show
   it in a quote textual design with the face of the person who says it ... There is standard design for quoting more
   or less." The scene is a `text_card` of kind `quote`: the exact words, who said them, and their face photo.
+- On a photo of a group of people, zoom in on the faces and move the camera to show each person, with a name tag and
+  an arrow on each, and zoom only as far as the photo stays sharp. The owner: "if you zoomed in on the faces and move
+  the camera to show all people would be nice and maybe you show some name tag with arrow and of course if the
+  picture is not pixelated if it will be pixelated we do not zoom too much or we don't zoom at all".
 
 ## Assembly
 
