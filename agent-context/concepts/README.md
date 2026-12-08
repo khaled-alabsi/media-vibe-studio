@@ -70,5 +70,7 @@ designs so far; it is read first and kept up to date.
   on the setup to copy; styles `local-model-configuration` (a desktop PC) and `laptop-card-trials` (one laptop
   graphics card, with trials of real work on the laptop's screen).
 - `live`: a very active video carried by talking avatars, the screen changing around who speaks; no style yet.
+- `recording`: the owner's own game or app recording, his words made clearer and spoken by his cloned voice and
+  his avatar in a small circle over the game film; no style yet.
 - `conversation`: real people talking with each other in one real place; style `podcast`, paused by the owner (its
   avatars failed).
