@@ -26,7 +26,10 @@ PAGE = config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "face_tour.html"
 MAX_PIXEL_SIZE = 1.25                                         # the most screen pixels one photo pixel may be drawn over
 SCALE_TOLERANCE = 0.002                                       # a drawn scale is read back from a matrix to this much
 EDGE_PX = 2                                                   # a box may stand this far outside the area (anti-aliasing)
-VISIBLE = 0.02                                                # a card whose opacity is above this can be seen
+HEAD_GROW_DOWN = 0.35                                         # a head reaches this share of the face box's height below the box (the chin and the neck)
+HEAD_GROW_SIDE = 0.15                                         # and this share of its width to each side (the hair and the ears)
+HEAD_GAP_PX = 32                                              # a card keeps at least this far from every whole head
+VISIBLE = 0.02                                               # a card whose opacity is above this can be seen
 NAME_PX_RANGE = (40, 48)                                      # the name on a card, in a tall frame
 ROLE_PX_MAX = 32                                              # the role under the name is smaller than the name
 FACE_LIST = [{"id": "left", "name": "Anna Mayer", "role": "Alfred", "x": 0.15, "y": 0.2, "w": 0.1, "h": 0.2},
@@ -124,6 +127,28 @@ def _screen_face_box(face: dict,
 
     return {"left": result["x"] + scale * face["x"] * photo_size[0], "top": result["y"] + scale * face["y"] * photo_size[1],
             "right": result["x"] + scale * (face["x"] + face["w"]) * photo_size[0], "bottom": result["y"] + scale * (face["y"] + face["h"]) * photo_size[1]}
+
+
+def _screen_head_box(face: dict,
+                     photo_size: tuple[int, int],
+                     result: dict) -> dict:
+    """Give me where `face`'s whole head stands on the screen: its box grown down by the chin and neck and to each side by the least a head needs."""
+
+    box = _screen_face_box(face=face, photo_size=photo_size, result=result)
+    width = box["right"] - box["left"]
+    height = box["bottom"] - box["top"]
+
+    return {"left": box["left"] - HEAD_GROW_SIDE * width, "top": box["top"], "right": box["right"] + HEAD_GROW_SIDE * width, "bottom": box["bottom"] + HEAD_GROW_DOWN * height}
+
+
+def _gap_between(first: dict,
+                 second: dict) -> float:
+    """Give me the distance in pixels between two boxes, 0 when they touch or overlap."""
+
+    across = max(second["left"] - first["right"], first["left"] - second["right"], 0)
+    down = max(second["top"] - first["bottom"], first["top"] - second["bottom"], 0)
+
+    return (across ** 2 + down ** 2) ** 0.5
 
 
 def _is_apart(first: dict,
@@ -248,6 +273,26 @@ def test_one_card_shows_at_a_time_it_fades_in_on_a_resting_camera_and_fades_out_
                   == ["Anna Mayer", "Ben Okafor", "Cora Lindqvist"], str(sorted({card["name"] for result in result_list for card in _seen_cards(result)})))
 
 
+def test_on_a_row_of_four_people_no_card_touches_a_chin_a_neck_or_a_neighbours_head():
+    row_list = [{"id": "caine", "name": "Michael Caine", "role": "Alfred", "x": 0.115, "y": 0.065, "w": 0.09, "h": 0.15},
+                {"id": "eckhart", "name": "Aaron Eckhart", "x": 0.365, "y": 0.105, "w": 0.082, "h": 0.19},
+                {"id": "gyllenhaal", "name": "Maggie Gyllenhaal", "x": 0.556, "y": 0.11, "w": 0.112, "h": 0.18},
+                {"id": "bale", "name": "Christian Bale", "x": 0.7925, "y": 0.097, "w": 0.08, "h": 0.19}]
+    photo_size = (1600, 950)
+    time_list = [2.9, 5.9, 8.9, 11.9]
+    result_list = _read_pages(photo_size=photo_size, event_list=[_visit(face["id"]) for face in row_list] + [{"action": "overview", "targets": []}],
+                              time_list=time_list, face_list=row_list)
+    for face, time, result in zip(row_list, time_list, result_list):
+        card_list = _seen_cards(result)
+        harness.check(f"{face['name']} at {time} s: one card shows, with this person's name", [card["name"] for card in card_list] == [face["name"]], str(result["cards"]))
+        for card in card_list:
+            for other in row_list:
+                head_box = _screen_head_box(other, photo_size, result)
+                gap = _gap_between(card["box"], head_box)
+                harness.check(f"{face['name']}'s card stays {HEAD_GAP_PX} px off the whole head of {other['name']}", gap >= HEAD_GAP_PX - EDGE_PX,
+                              f"gap {gap:.1f} px, card {card['box']}, head {head_box}")
+
+
 def test_a_card_is_small_stands_inside_the_content_area_and_covers_no_face():
     for photo_size, time_list, face_list in (((3000, 1500), [2.9, 5.9], SMALL_FACE_LIST), ((600, 400), [2.9, 5.9], None), ((1200, 800), [2.9, 5.9], None)):
         used_face_list = face_list or FACE_LIST
@@ -268,8 +313,9 @@ def test_a_card_is_small_stands_inside_the_content_area_and_covers_no_face():
                               and box["top"] >= area["top"] - EDGE_PX and box["bottom"] <= area["bottom"] + EDGE_PX, f"{box} {area}")
                 harness.check(f"{label}: the card is less than a third of the frame's height", box["bottom"] - box["top"] < result["height"] / 3, str(box))
                 for face in used_face_list:
-                    harness.check(f"{label}: the card of {card['name']} covers not the face {face['id']}",
-                                  _is_apart(box, _screen_face_box(face, photo_size, result)), f"{box} {_screen_face_box(face, photo_size, result)}")
+                    head_box = _screen_head_box(face, photo_size, result)
+                    harness.check(f"{label}: the card of {card['name']} stays {HEAD_GAP_PX} px off the whole head of {face['id']} (chin, neck and ears)",
+                                  _gap_between(box, head_box) >= HEAD_GAP_PX - EDGE_PX, f"gap {_gap_between(box, head_box):.1f} px, card {box}, head {head_box}")
         first_card = _seen_cards(result_list[0])[0]
         harness.check(f"{photo_size[0]} px photo: the first card has the role under the name", first_card["role"] == "Alfred", str(first_card))
         second_card = _seen_cards(result_list[1])[0]

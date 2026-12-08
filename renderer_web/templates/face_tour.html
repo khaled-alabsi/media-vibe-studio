@@ -41,8 +41,12 @@
   const CARD_IN_SECONDS = 0.35;
   const CARD_OUT_SECONDS = 0.25;       // the card of the face before fades out this long, and only then does the camera move
   const CARD_WAIT_SECONDS = 0.1;       // the camera rests this long on a face before its card fades in
-  const CARD_GAP_PX = 28;              // between the card and the face's box
-  const CARD_FACE_PAD_PX = 10;         // a card keeps this far from every face's box, the ones off the visit too
+  // a face's box is read round the eyes, nose and mouth; the head a card must keep off is that box grown to the hair, the chin and the neck
+  const HEAD_GROW_UP = 0.1;            // shares of the box's height and width
+  const HEAD_GROW_DOWN = 0.4;
+  const HEAD_GROW_SIDE = 0.18;
+  const CARD_GAP_PX = 32;              // between the card and the grown head of its face
+  const CARD_FACE_PAD_PX = 32;       // a card keeps this far from every grown head, the ones off the visit too
   const CARD_ROOM_PX = 24;             // a card keeps this far from the content area's edge
   const CARD_SLIDE_STEP_PX = 20;       // a card slides along its side of the face in steps of this, when its first place is taken
   const CARD_SLIDE_MAX_PX = 520;
@@ -123,9 +127,12 @@
     const cardLayer = document.getElementById("cards");
     const isBoxHit = (first, second, pad) => first.left < second.right + pad && first.right > second.left - pad
                                              && first.top < second.bottom + pad && first.bottom > second.top - pad;
+    // the whole head of a face on the screen: its box grown up, down (chin and neck) and to each side
     const screenBoxOf = (face, camera) => ({
-      left: camera.x + camera.scale * face.x * PHOTO_W, top: camera.y + camera.scale * face.y * PHOTO_H,
-      right: camera.x + camera.scale * (face.x + face.w) * PHOTO_W, bottom: camera.y + camera.scale * (face.y + face.h) * PHOTO_H});
+      left: camera.x + camera.scale * (face.x - HEAD_GROW_SIDE * face.w) * PHOTO_W,
+      top: camera.y + camera.scale * (face.y - HEAD_GROW_UP * face.h) * PHOTO_H,
+      right: camera.x + camera.scale * (face.x + (1 + HEAD_GROW_SIDE) * face.w) * PHOTO_W,
+      bottom: camera.y + camera.scale * (face.y + (1 + HEAD_GROW_DOWN) * face.h) * PHOTO_H});
     const buildCard = (face, camera) => {
       const card = document.createElement("div");
       card.className = "ft-card";
