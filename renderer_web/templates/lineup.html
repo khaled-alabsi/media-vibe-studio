@@ -52,6 +52,8 @@
   #stage.ln-full .ln-name { position: absolute; left: 36px; top: 30px; z-index: 4; min-height: 0; padding: 10px 26px; border-radius: 14px;
                             font-size: calc(40px * var(--text-scale, 1)); color: #fff; background: rgba(12, 14, 20, 0.72); }
   #stage.ln-full .ln-panel video { object-fit: cover; }
+  /* a tall film in a tall frame of another shape is shown whole, on a blurred copy of itself (page_kit.js `buildFilmBackdrop`) */
+  #stage.ln-full .ln-panel.is-whole > video { object-fit: contain; position: relative; }
   #stage.ln-full .ln-chips { display: none; }
   #stage.ln-full .ln-over-label { z-index: 5; }
   /* the arcade look: 8-bit letters, square boards with hard shadows, health bars and faint scanlines */
@@ -581,6 +583,25 @@
     const videoList = sideList.filter((item) => item.video);
     await Promise.all(videoList.map((item) => waitForEvent(item.video, "loadeddata", LOAD_LIMIT_MS,
                                                              `the recording ${item.side.src} did not load`)));
+    // fullscreen: a tall film of another shape than a tall frame is shown whole on a blurred copy of itself, never cut to cover the
+    // frame; every film is told to the layout check with the size it is drawn at (a cover scale cuts, a fit shows it whole)
+    const isTallFrame = Boolean(kit.contentArea().isTall);
+    for (const item of videoList) {
+      const shape = {width: item.video.videoWidth, height: item.video.videoHeight};
+      const isWhole = isFull && isTallFrame && shape.height > shape.width && kit.isFilmShapeOff(shape, {width: frameWidth, height: frameHeight});
+      if (isWhole) {
+        item.panel.classList.add("is-whole");
+        item.backdropVideo = kit.buildFilmBackdrop(item.panel, toVideoAddress(item.side.src), "inset(0% 0% 0% 0%)");
+        await waitForEvent(item.backdropVideo, "loadeddata", LOAD_LIMIT_MS, `the recording ${item.side.src} did not load`);
+      }
+      kit.registerFilm(`side:${item.side.id}`, item.video, false, () => {
+        const widthScale = item.video.offsetWidth / shape.width;
+        const heightScale = item.video.offsetHeight / shape.height;
+        const scale = isFull && !isWhole ? Math.max(widthScale, heightScale) : Math.min(widthScale, heightScale);
+
+        return {width: shape.width * scale, height: shape.height * scale};
+      });
+    }
     // A recording's panel takes the recording's own shape, as large as its column's room allows. The room is the panel's
     // layout size, never its box on the screen: a preview shows the stage scaled down, and a scaled box made the picture small.
     for (const item of videoList) {
@@ -775,7 +796,12 @@
       const changeList = changeDict[item.side.id].sort((first, second) => first.start - second.start);
       const findSecond = buildRecordingClock(changeList, item.side.clip_start ?? 0, item.side.speed ?? 1);
       const lastSecond = Math.max(0, item.video.duration - LAST_FRAME_MARGIN_S);
-      return (sceneSecond) => seekVideo(item.video, Math.min(lastSecond, Math.max(0, findSecond(sceneSecond))));
+      return (sceneSecond) => {
+        const goal = Math.min(lastSecond, Math.max(0, findSecond(sceneSecond)));
+        const arrivedList = [seekVideo(item.video, goal), item.backdropVideo ? seekVideo(item.backdropVideo, goal) : undefined].filter(Boolean);
+
+        return arrivedList.length ? Promise.all(arrivedList) : undefined;
+      };
     });
     kit.onSeek((sceneSecond) => {
       const lit = highlightList.filter((highlight) => highlight.start <= sceneSecond).slice(-1)[0];

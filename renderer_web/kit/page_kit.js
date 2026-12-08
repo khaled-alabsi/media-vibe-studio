@@ -28,7 +28,9 @@
   // a tall scene's content is scaled to fill its content area (the same rule as base_scene.py's fitted view): a
   // template laid out at its own size left small content in the middle of the tall screen, which a phone showed as
   // a band, not a tall picture
-  const TALL_RATIO = 1.3;                 // a frame narrower than 1.3 : 1 is tall
+  const FILM_SHAPE_MATCH_SHARE = 0.05;   // a film within this share of a frame's shape covers it; the owner: "within a few percent"
+  const FILM_BACKDROP_OVERSIZE = 1.15;   // the blurred copy behind a whole film is drawn this much larger than the frame needs
+  const TALL_RATIO = 1.3;                // a frame narrower than 1.3 : 1 is tall
   const TALL_FIT_MAX_ZOOM = 2.0;
   const TALL_FIT_MIN_ZOOM = 1.05;         // content that nearly fills its area is left as it is
   const TALL_FIT_PADDING = 1.05;
@@ -86,6 +88,9 @@
   // a template that draws its effects on a canvas (pixel_fx) has no text or picture element to measure: it gives the layout a
   // function that says, for the current moment, the pixel box each shown effect fills
   let effectBoxProvider = null;
+  // film id -> {element, isCropped}: each recording a template plays (its video element), for the layout check that reports a
+  // recording shown cut
+  const filmRegistry = new Map();
   let masterTimeline = null;
   let sceneDuration = 0;
   let scenePresenterBox = null;           // the timeline's `presenterBox`, set when the scene loads
@@ -327,7 +332,89 @@
     }
 
     return {frame: {width: frameWidth, height: frameHeight}, texts: textList, pictures: measurePictures(),
-            effectBoxes: effectBoxProvider ? effectBoxProvider() : []};
+            effectBoxes: effectBoxProvider ? effectBoxProvider() : [], films: measureFilms()};
+  }
+
+  // Whether a film's shape (width over height) differs from a frame's by more than FILM_SHAPE_MATCH_SHARE, so covering the frame
+  // with it would cut it: the template then shows it whole (a film within the share covers the frame).
+  function isFilmShapeOff(shape, frameSize) {
+    return Math.abs((shape.width / shape.height) / (frameSize.width / frameSize.height) - 1) > FILM_SHAPE_MATCH_SHARE;
+  }
+
+  // A blurred, darkened copy of a film, first in `parent` (behind what is drawn there), covering all of `parent` and a little past
+  // it, so the blur's soft edge lies outside. It is a second video of the same file: the template seeks it to the same second as
+  // the film. `viewBox` is the film's `object-view-box` (its crop); `address` the video's address.
+  function buildFilmBackdrop(parent, address, viewBox) {
+    const backdrop = document.createElement("div");
+    backdrop.className = "d2v-film-backdrop";
+    const video = document.createElement("video");
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "auto";
+    video.src = address;
+    Object.assign(video.style, {left: "0", top: "0", width: "100%", height: "100%", objectFit: "cover", objectViewBox: viewBox,
+                                transform: `scale(${FILM_BACKDROP_OVERSIZE})`});
+    backdrop.appendChild(video);
+    parent.insertBefore(backdrop, parent.firstChild);
+
+    return video;
+  }
+
+  // Tell the layout check about a recording a template plays. `element` is its video. The film's own size is the element's box,
+  // unless `measureDrawnSize()` is given: it returns {width, height}, the size the whole film is drawn at in layout pixels now
+  // (a video that fits its box with `object-fit` draws the film larger or smaller than its box; what shows is then the box). `isCropped` is true when the
+  // maker's `crop` chose the part shown, which a template may then cut to the frame's shape.
+  function registerFilm(id, element, isCropped, measureDrawnSize = null) {
+    filmRegistry.set(id, {element, isCropped: Boolean(isCropped), measureDrawnSize});
+  }
+
+  // The part of an element's own layout box (before any zoom or slide, which move a recording on purpose) that lies on the stage
+  // and inside every ancestor that clips it, as [left, top, right, bottom] in frame pixels.
+  function measureShownLayoutBox(element) {
+    const stage = document.getElementById("stage");
+    // an element's layout box in the stage's pixels, from the offsets of the positioned elements it stands in
+    const findLayoutBox = (target) => {
+      let left = 0;
+      let top = 0;
+      for (let node = target; node && node !== stage; node = node.offsetParent) {
+        left += node.offsetLeft;
+        top += node.offsetTop;
+      }
+
+      return [left, top, left + target.offsetWidth, top + target.offsetHeight];
+    };
+    let box = findLayoutBox(element);
+    box = [Math.max(box[0], 0), Math.max(box[1], 0), Math.min(box[2], frameWidth), Math.min(box[3], frameHeight)];
+    for (let node = element.parentElement; node && node !== stage; node = node.parentElement) {
+      if (getComputedStyle(node).overflow === "visible") {
+        continue;
+      }
+      const clip = findLayoutBox(node);
+      box = [Math.max(box[0], clip[0]), Math.max(box[1], clip[1]), Math.min(box[2], clip[2]), Math.min(box[3], clip[3])];
+    }
+
+    return box;
+  }
+
+  // Every recording on the screen now, with its own size in the frame and the part of it that shows: a recording shown smaller
+  // than itself was cut off by the frame (a phone film covering a tall frame lost its top and bottom).
+  function measureFilms() {
+    const stageBox = document.getElementById("stage").getBoundingClientRect();
+    const filmList = [];
+    for (const [filmId, film] of filmRegistry) {
+      const rect = film.element.getBoundingClientRect();
+      const isOnStage = rect.right > stageBox.left && rect.left < stageBox.right && rect.bottom > stageBox.top && rect.top < stageBox.bottom;
+      if (!isOnStage || !isVisible(film.element)) {
+        continue;
+      }
+      // a video that fits its own box (the template gave `measureDrawnSize`) shows what its box shows; a video drawn at the film's
+      // size shows what the stage and the clipping frames around it leave
+      const shown = film.measureDrawnSize ? [0, 0, film.element.offsetWidth, film.element.offsetHeight] : measureShownLayoutBox(film.element);
+      const drawn = film.measureDrawnSize ? film.measureDrawnSize() : {width: film.element.offsetWidth, height: film.element.offsetHeight};
+      filmList.push({id: filmId, recording: [round1(drawn.width), round1(drawn.height)], box: shown.map(round1), isCropped: film.isCropped});
+    }
+
+    return filmList;
   }
 
   // `provider()` gives, for the moment the page is at, one {id, box: [left, top, right, bottom]} in frame pixels for each
@@ -1035,6 +1122,9 @@
     registerMover,
     setShownShares,
     setEffectBoxProvider,
+    registerFilm,
+    isFilmShapeOff,
+    buildFilmBackdrop,
     addLayoutMoment,
     listLayoutMoments,
     findCrossings,

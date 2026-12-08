@@ -66,6 +66,11 @@ EFFECTS_OVERLAP_FIX = ("move one of them with its `x` and `y` (shares of the fre
                        "each other: a badge's box keeps its size whatever its words, so at most two stand side by side in "
                        "a wide frame (x 0.2 and 0.8) and one in a tall one; put the rest on rows below with `y`. A `scale` "
                        "above 1 makes every effect bigger; it never goes below 1")
+# a recording shown smaller than itself by more than 5% on either axis is cut (the owner's "a few percent"): a phone film
+# covering a tall frame lost 9% of its height at the top and the bottom, and the game's own bar and controls with it
+FILM_CUT_SHARE = 0.05
+FILM_CUT_FIX = ("show the whole recording: give it the shape of the frame (a tall frame shows a phone film whole by itself), "
+                "or choose the part to show with the recording's `crop`, so the cut is the maker's choice")
 OFF_FRAME_WORDS = {                                           # frame fault -> (what is wrong, the fix the model is shown)
     "cut": ("is cut by the frame edge", "shorten it, or zoom less with focus, so it stays inside the picture"),
     "outside": ("is shown outside the picture, where nobody sees it",
@@ -235,6 +240,29 @@ def _add_texts_on_pictures(report: ValidationReport,
                            fix=TEXT_ON_PICTURE_FIX)
 
 
+def _add_cut_films(report: ValidationReport,
+                   film_list: list[dict],
+                   seen: set,
+                   where: str) -> None:
+    """Add a finding for each recording shown smaller than itself on either axis by more than FILM_CUT_SHARE, unless the
+    maker's `crop` chose the part shown, each recording once."""
+
+    for film in film_list:
+        if film["isCropped"] or ("film cut", film["id"]) in seen:
+            continue
+        recording_width, recording_height = film["recording"]
+        x0, y0, x1, y1 = film["box"]
+        shown_width, shown_height = x1 - x0, y1 - y0
+        cut_width_share = 1 - shown_width / recording_width if recording_width > 0 else 0.0
+        cut_height_share = 1 - shown_height / recording_height if recording_height > 0 else 0.0
+        if max(cut_width_share, cut_height_share) > FILM_CUT_SHARE:
+            seen.add(("film cut", film["id"]))
+            report.add("FILM_CUT", f"{where}: the recording {film['id']!r} is drawn {round(recording_width)} x {round(recording_height)} px "
+                                   f"and only {round(shown_width)} x {round(shown_height)} px of it shows "
+                                   f"({cut_width_share:.0%} of its width and {cut_height_share:.0%} of its height are cut off)",
+                       fix=FILM_CUT_FIX)
+
+
 def _add_effects_overlaps(report: ValidationReport,
                           effect_box_list: list[dict],
                           seen: set,
@@ -321,7 +349,7 @@ def _check_layout(report: ValidationReport,
                   layout: dict,
                   min_text_px: float,
                   template: str) -> None:
-    for code in ("TEXT_OFF_FRAME", "TEXT_OVERLAP", "TEXT_OVERFLOW", "TEXT_TOO_SMALL", "EFFECTS_OVERLAP"):
+    for code in ("TEXT_OFF_FRAME", "TEXT_OVERLAP", "TEXT_OVERFLOW", "TEXT_TOO_SMALL", "EFFECTS_OVERLAP", "FILM_CUT"):
         report.mark_ran(code)
     seen = set()
     last_boxes = {}                                           # text id -> its box in the previous animation's snapshot
@@ -355,6 +383,7 @@ def _check_layout(report: ValidationReport,
         _add_texts_on_pictures(report=report, snapshot=snapshot, seen=seen, where=f"animation {snapshot['animation']}")
         _add_effects_overlaps(report=report, effect_box_list=snapshot.get("effectBoxes", []), seen=seen,
                               where=f"animation {snapshot['animation']}")
+        _add_cut_films(report=report, film_list=snapshot.get("films", []), seen=seen, where=f"animation {snapshot['animation']}")
         boxes_now = {text["id"]: text["box"] for text in texts}
         last_boxes.update(boxes_now)
     # the texts as each event inside an animation ended: two counters drawn over each other for 4 s inside an animation passed,
@@ -369,6 +398,8 @@ def _check_layout(report: ValidationReport,
                                where=f"animation {snapshot['animation']} at {snapshot['time']} s, inside the animation")
         _add_effects_overlaps(report=report, effect_box_list=snapshot.get("effectBoxes", []), seen=seen,
                               where=f"animation {snapshot['animation']} at {snapshot['time']} s, inside the animation")
+        _add_cut_films(report=report, film_list=snapshot.get("films", []), seen=seen,
+                       where=f"animation {snapshot['animation']} at {snapshot['time']} s, inside the animation")
     # a moving object (a web template's picture) that passes over a text hides its words while it passes
     report.mark_ran("MOTION_CROSSES_TEXT")
     for crossing in layout.get("crossings", []):

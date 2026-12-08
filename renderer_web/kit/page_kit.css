@@ -112,3 +112,18 @@ body[data-style="arcade"] .d2v-header .d2v-header-line {
   text-shadow: none;
   color: var(--text-muted);
 }
+
+/* a film shown whole in a frame of another shape: a blurred, darkened copy of the same film playing in sync fills the strips
+   beside it (the usual vertical-video look); page_kit.js `buildFilmBackdrop` draws it */
+.d2v-film-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.d2v-film-backdrop video {
+  position: absolute;
+  display: block;
+  filter: blur(40px) brightness(0.45);
+}

@@ -344,6 +344,31 @@ def test_a_phone_recording_fills_the_tall_frame_on_the_screen_and_the_menu_retur
                   f"{back['menu']} {back['films']} {back['glass']} then {menu['glass']}")
 
 
+WHOLE_FILM_SCRIPT = ("const film = [...document.querySelectorAll('.am-film')].find((one) => Number(getComputedStyle(one).opacity) > 0.9); "
+                     "if (!film) { return null; } const backdrop = film.querySelector('.d2v-film-backdrop video'); const video = film.querySelector(':scope > video'); "
+                     "return {isWhole: film.classList.contains('is-whole'), fit: getComputedStyle(video).objectFit, "
+                     "backdrop: backdrop ? {filter: getComputedStyle(backdrop).filter, second: backdrop.currentTime} : null, second: video.currentTime, "
+                     "films: window.D2V.measureLayout().films};")
+
+
+def test_a_phone_recording_on_the_big_screen_of_a_tall_video_is_shown_whole_on_a_blurred_copy_of_itself_defect():
+    # The defect: a phone's film (390 x 844) on the big screen of a Short covered the 1080 x 1920 glass (object-fit: cover), so 9% of its
+    # height was cut off at the top and bottom. The fix fits the whole film into the glass with a blurred, darkened copy of it playing in
+    # sync behind it, and tells the layout check the size the film is drawn at, so a film shown cut would be reported.
+    event_list = [_event(1, "show"), _event(2, "select", ["snake"])]
+    case = page_probe.make_case("arcade_machine", _make_phone_data(), event_list, WHOLE_FILM_SCRIPT, time=5.6, resolution=FRAME_SIZE["tall"])
+    playing = page_probe.probe([case])[0]
+    if not playing:
+        return
+    harness.check("the film is fitted into the glass whole", playing["isWhole"] and playing["fit"] == "contain", str(playing))
+    harness.check("a blurred, darkened copy plays in sync behind it",
+                  playing["backdrop"] is not None and "blur" in playing["backdrop"]["filter"] and abs(playing["backdrop"]["second"] - playing["second"]) < 0.05,
+                  str(playing))
+    film = playing["films"][0]
+    harness.check("the layout check is told the film is drawn 887 high-fitted, wholly inside the box that shows it",
+                  film["recording"][0] <= film["box"][2] - film["box"][0] + 1 and film["recording"][1] <= film["box"][3] - film["box"][1] + 1, str(playing["films"]))
+
+
 def test_a_phone_recording_in_a_wide_video_and_a_wide_recording_in_a_tall_video_leave_the_screen_as_it_was():
     phone_in_wide = _read_page(event_list=[_event(1, "show"), _event(2, "select", ["snake"])], time=5.6, format_name="wide", data=_make_phone_data())
     wide_in_tall = _read_page(event_list=[_event(1, "show"), _event(2, "select", ["snake"])], time=5.6, format_name="tall")

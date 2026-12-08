@@ -146,8 +146,10 @@
   // events: play plays on from where the recording stands (`jump_to`: that second first) until a pause; pause stops
   // it; point draws each named mark (its circle or arrow, then its words on the place), the marks pointed at before go;
   // clear takes them away; zoom moves in until the named mark fills most of the frame, with no target back out.
-  // `layout` (left out: full): the recording fills the whole frame edge to edge, cut to the frame's shape when its own
-  // shape differs (give `crop` to choose the part kept), and the scene's title lies over it on a soft dark band. A wide
+  // `layout` (left out: full): the recording fills the whole frame edge to edge, and the scene's title lies over it on a soft
+  // dark band. A tall recording in a tall frame whose shape differs from the frame's by more than 5% is drawn whole, in the
+  // middle, with a blurred, darkened copy of the same film playing in sync in the strips beside it; one within 5% of the frame's
+  // shape covers the frame. In a wide frame a recording is cut to the frame's shape (give `crop` to choose the part kept). A wide
   // recording in a tall frame is drawn whole on top with a zoom window under it, as with `framed`.
   // `clips` (a montage): further recordings [{id, src, clip_start?, speed?, from?: left|right|up|down, crop?}], each filling the
   // whole video (with `layout` framed: drawn whole in a frame of its own shape inside the free area, as the recording is);
@@ -156,7 +158,7 @@
   // a `text` event brings them in with their effect; `clear` with text ids takes those words away. In `full` the scene's
   // title is off until a `title` event brings it in; in a tall video it lies on a solid dark backing and goes again 3 seconds after
   // it is in, so the film's own top bar is clear.
-  const TEXT_AREA_SHARE = 0.9;               // the widest the words of a text are, as a share of the frame's width (corner places: half)
+  const TEXT_AREA_SHARE = 0.9;              // the widest the words of a text are, as a share of the frame's width (corner places: half)
   const TEXT_SLIDE_PX = 160;                  // how far a text slides in from
   const TEXT_TYPE_SECONDS_PER_LETTER = 0.045;
   const CLIP_SLIDE_SECONDS = 0.6;
@@ -198,6 +200,23 @@
       element.play().then(() => element.pause()).catch(() => {});
     }
   });
+
+  // Whether a tall film is shown whole in a tall frame: the frame is tall, the film is tall, and its shape differs from the frame's
+  // by more than the kit's share. A wide film, or a wide frame, is never shown whole this way.
+  function isShownWhole(isTallFrame, shape, frameSize) {
+    return isTallFrame && shape.height > shape.width && window.D2V.isFilmShapeOff(shape, frameSize);
+  }
+
+  // The view's shift along one axis that puts the wanted point in the frame's middle, never so far that the recording's edge
+  // shows in the frame; a recording smaller than the frame (shown whole) stays in the frame's middle.
+  function clampViewShift(wantedShift, viewSize, zoom, frameSize, viewOffset) {
+    const zoomedSize = viewSize * zoom;
+    if (zoomedSize < frameSize) {
+      return (frameSize - zoomedSize) / 2 - viewOffset;
+    }
+
+    return Math.min(-viewOffset, Math.max(frameSize - zoomedSize - viewOffset, wantedShift));
+  }
 
   // The second of the recording at each second of the scene, from the plays and pauses: the recording stands at its
   // start second until the first play, runs at `speed` while it plays, and stands while it is paused.
@@ -269,6 +288,7 @@
     const tallArea = kit.contentArea();
     const stageBox = {width: stage.offsetWidth, height: stage.offsetHeight};   // layout size: a preview shows the stage scaled down
     const markList = data.marks ?? [];
+    const backdropVideoList = [];           // the blurred copies of the film, seeked to the film's second with it
 
     const frame = document.createElement("div");
     frame.className = "rec-frame";
@@ -296,6 +316,8 @@
     // frame's shape is cut off; a wide recording in a tall frame is not cut: it stays whole on top with a zoom window under
     const isFull = (data.layout ?? "full") === "full" && (!tallArea.isTall || recordingHeight > recordingWidth);
     const isTallFull = Boolean(tallArea.isTall) && !isFull;
+    // a tall film in a tall frame of another shape stays whole (its scale fits the frame's height or width, the rest is the blurred copy)
+    const isWhole = isFull && isShownWhole(Boolean(tallArea.isTall), {width: recordingWidth, height: recordingHeight}, stageBox);
     document.body.dataset.layout = isFull ? "full" : "framed";
     let content = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
     const freeArea = content;                // the part of the video a framed clip is fitted into, as the framed recording is
@@ -312,9 +334,11 @@
     if (isFull) {
       kit.keepWholeFrame();
       kit.fadeToBlack();               // the film fills the frame, so its closing fade goes to black and not to the look's page
-      const coverScale = Math.max(stageBox.width / recordingWidth, stageBox.height / recordingHeight);
-      width = Math.round(recordingWidth * coverScale);
-      height = Math.round(recordingHeight * coverScale);
+      const widthScale = stageBox.width / recordingWidth;
+      const heightScale = stageBox.height / recordingHeight;
+      const fillScale = isWhole ? Math.min(widthScale, heightScale) : Math.max(widthScale, heightScale);
+      width = Math.round(recordingWidth * fillScale);
+      height = Math.round(recordingHeight * fillScale);
       left = Math.round((stageBox.width - width) / 2);
       top = Math.round((stageBox.height - height) / 2);
     } else {
@@ -330,6 +354,12 @@
     Object.assign(frame.style, {left: `${frameBox.left}px`, top: `${frameBox.top}px`, width: `${frameBox.width}px`, height: `${frameBox.height}px`});
     Object.assign(view.style, {left: `${left - frameBox.left}px`, top: `${top - frameBox.top}px`, width: `${width}px`, height: `${height}px`});
     const viewOffset = {x: left - frameBox.left, y: top - frameBox.top};
+    kit.registerFilm("recording", video, Boolean(data.crop));
+    if (isWhole) {
+      const backdropVideo = kit.buildFilmBackdrop(frame, toVideoAddress(data.src), cropInset({left: 0, top: 0, right: 1, bottom: 1}));
+      await waitForEvent(backdropVideo, "loadeddata", LOAD_LIMIT_MS, `the recording ${data.src} did not load`);
+      backdropVideoList.push(backdropVideo);
+    }
     // filling the video, the scene's title is off until a `title` event brings it in at its word, on a soft dark band
     let titleLayers = [];
     const header = stage.querySelector(".d2v-header");
@@ -344,13 +374,14 @@
       masterTimeline.set(titleLayers, {opacity: 0}, 0);
     }
     const penMargin = isTallFull ? 0 : PEN_MARGIN_PX;     // a tall frame's fit measures the content: nothing may stick out of the recording
+    // the pen's window is the whole frame when the film is shown whole (zoomed in, the film passes its own box); else the film's box and a margin
+    const penBox = isWhole ? frameBox : {left: left - penMargin, top: top - penMargin, width: width + 2 * penMargin, height: height + 2 * penMargin};
     const penWindow = document.createElement("div");
     penWindow.className = "rec-pen-window";
-    Object.assign(penWindow.style, {left: `${left - penMargin}px`, top: `${top - penMargin}px`,
-                                    width: `${width + 2 * penMargin}px`, height: `${height + 2 * penMargin}px`});
+    Object.assign(penWindow.style, {left: `${penBox.left}px`, top: `${penBox.top}px`, width: `${penBox.width}px`, height: `${penBox.height}px`});
     const penView = document.createElement("div");
     penView.className = "rec-pen-view";
-    Object.assign(penView.style, {left: `${penMargin}px`, top: `${penMargin}px`, width: `${width}px`, height: `${height}px`});
+    Object.assign(penView.style, {left: `${left - penBox.left}px`, top: `${top - penBox.top}px`, width: `${width}px`, height: `${height}px`});
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "rec-marks");
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
@@ -407,8 +438,12 @@
       const clipShapeHeight = clipVideo.videoHeight * clipCrop.height;
       // full layout: the clip covers the whole video, cut to its shape; framed layout: it is drawn whole in a frame of its own
       // shape inside the free area, as the framed recording is, so a tall phone film is never blown up to the video's width
+      // a tall clip in a tall frame of another shape is shown whole on a blurred copy of itself, as the first recording is
+      const isClipWhole = !isFramedLayout && isShownWhole(Boolean(tallArea.isTall), {width: clipShapeWidth, height: clipShapeHeight}, stageBox);
       let clipFrameBox = {left: 0, top: 0, width: stageBox.width, height: stageBox.height};
-      let clipScale = Math.max(stageBox.width / clipShapeWidth, stageBox.height / clipShapeHeight);
+      const clipWidthScale = stageBox.width / clipShapeWidth;
+      const clipHeightScale = stageBox.height / clipShapeHeight;
+      let clipScale = isClipWhole ? Math.min(clipWidthScale, clipHeightScale) : Math.max(clipWidthScale, clipHeightScale);
       if (isFramedLayout) {
         const freeWidth = freeArea.right - freeArea.left;
         const freeHeight = freeArea.bottom - freeArea.top;
@@ -426,6 +461,12 @@
       Object.assign(clipVideo.style, {left: `${Math.round((clipFrameBox.width - clipWidth) / 2)}px`, top: `${Math.round((clipFrameBox.height - clipHeight) / 2)}px`,
                                       width: `${clipWidth}px`, height: `${clipHeight}px`, objectFit: "fill",
                                       objectViewBox: buildCropInset(clipCrop, {left: 0, top: 0, right: 1, bottom: 1})});
+      kit.registerFilm(`clip:${clipData.id}`, clipVideo, Boolean(clipData.crop));
+      let clipBackdropVideo = null;
+      if (isClipWhole) {
+        clipBackdropVideo = kit.buildFilmBackdrop(clipFrame, toVideoAddress(clipData.src), buildCropInset(clipCrop, {left: 0, top: 0, right: 1, bottom: 1}));
+        await waitForEvent(clipBackdropVideo, "loadeddata", LOAD_LIMIT_MS, `the recording ${clipData.src} did not load`);
+      }
       const side = clipData.from ?? "right";
       // it waits wholly past its side of the video (a framed clip's shadow too)
       const bleed = isFramedLayout ? CLIP_SHADOW_BLEED_PX : 0;
@@ -433,7 +474,7 @@
                          up: {x: 0, y: -(clipFrameBox.top + clipFrameBox.height + bleed)}, down: {x: 0, y: stageBox.height - clipFrameBox.top + bleed}}[side];
       gsap.set(clipFrame, offScreen);
       masterTimeline.set(clipFrame, offScreen, 0);
-      clipById.set(clipData.id, {data: clipData, frame: clipFrame, video: clipVideo, offScreen});
+      clipById.set(clipData.id, {data: clipData, frame: clipFrame, video: clipVideo, backdropVideo: clipBackdropVideo, offScreen});
     }
     const findClip = (id) => {
       const found = clipById.get(id);
@@ -579,8 +620,8 @@
       const zoom = Math.max(1, Math.min(MAX_ZOOM, fillShare * frameBox.width / (mark.width * width), fillShare * frameBox.height / (mark.height * height)));
       const centreX = (mark.x + mark.width / 2) * width;
       const centreY = (mark.y + mark.height / 2) * height;
-      const shiftX = Math.min(-viewOffset.x, Math.max(frameBox.width - width * zoom - viewOffset.x, frameBox.width / 2 - viewOffset.x - centreX * zoom));
-      const shiftY = Math.min(-viewOffset.y, Math.max(frameBox.height - height * zoom - viewOffset.y, frameBox.height / 2 - viewOffset.y - centreY * zoom));
+      const shiftX = clampViewShift(frameBox.width / 2 - viewOffset.x - centreX * zoom, width, zoom, frameBox.width, viewOffset.x);
+      const shiftY = clampViewShift(frameBox.height / 2 - viewOffset.y - centreY * zoom, height, zoom, frameBox.height, viewOffset.y);
       return {scale: zoom, x: shiftX, y: shiftY};
     };
     gsap.set(zoomLayers, {scale: 1, x: 0, y: 0});
@@ -724,9 +765,12 @@
       const clipSeekList = [...clipById.values()].map((found) => {
         const playedSeconds = found.startScene === undefined ? 0 : Math.max(0, sceneSecond - found.startScene);
         const clipLastSecond = Math.max(0, found.video.duration - LAST_FRAME_MARGIN_S);
-        return seekTo(found.video, Math.min(clipLastSecond, (found.data.clip_start ?? 0) + playedSeconds * (found.data.speed ?? 1)));
+        const clipGoal = Math.min(clipLastSecond, (found.data.clip_start ?? 0) + playedSeconds * (found.data.speed ?? 1));
+
+        return Promise.all([seekTo(found.video, clipGoal), found.backdropVideo ? seekTo(found.backdropVideo, clipGoal) : Promise.resolve()]);
       });
-      return Promise.all([seekTo(video, goal), windowVideo ? seekTo(windowVideo, goal) : Promise.resolve(), ...clipSeekList]);
+      const backdropSeekList = backdropVideoList.map((backdropVideo) => seekTo(backdropVideo, goal));
+      return Promise.all([seekTo(video, goal), windowVideo ? seekTo(windowVideo, goal) : Promise.resolve(), ...backdropSeekList, ...clipSeekList]);
     });
   });
 </script>

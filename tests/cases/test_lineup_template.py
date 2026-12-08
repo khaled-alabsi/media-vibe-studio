@@ -37,7 +37,8 @@ READ_PAGE = ("() => { const box = (element) => { const rect = element.getBoundin
 
 
 def _build_job(seek: float, data: dict = DATA, events: list | None = None, expression: str = READ_PAGE,
-               look: str = "dark", film_path: Path | None = None, presenter_box: dict | None = None) -> dict:
+               look: str = "dark", film_path: Path | None = None, presenter_box: dict | None = None,
+               resolution: tuple[int, int] = (1920, 1080)) -> dict:
     """Give me the page job of a lineup scene in `look`. With `film_path`, every side that has a recording plays that
     file; with `presenter_box`, the scene is laid out beside the presenter as a video with one is."""
 
@@ -47,7 +48,7 @@ def _build_job(seek: float, data: dict = DATA, events: list | None = None, expre
     animation_list = [{"index": index, "start": (index - 1) * ANIMATION_S, "end": index * ANIMATION_S} for index in (1, 2, 3)]
     timeline, report = timeline_compile_service.compile_timeline(
         VisualSpec.model_validate(spec), {"slug": "s01-lineup", "animations": animation_list, "duration": 3 * ANIMATION_S + 0.5},
-        (1920, 1080), 15)
+        resolution, 15)
     assert timeline is not None and report.ok, report.render_summary()
     timeline = event_timing.place_event_starts(timeline=timeline)
     if film_path is not None:
@@ -139,6 +140,32 @@ def test_a_fullscreen_recording_fills_the_whole_frame() -> None:
     (page,) = _probe([_build_job(seek=3.9, data=data, expression=expression)])
     left, top, right, bottom = page["panel"]
     harness.check("the first recording covers the whole 1920 by 1080 frame", (left, top, right, bottom) == (0, 0, 1920, 1080), str(page))
+
+
+def test_a_phone_film_in_a_fullscreen_lineup_of_a_short_is_shown_whole_on_a_blurred_copy_of_itself_defect() -> None:
+    # The defect: a fullscreen lineup covered a Short's 1080 x 1920 frame with a phone film of 390 x 844 (object-fit: cover), so 9% of
+    # the film's height was cut off at its top and bottom. The fix shows the whole film with a blurred, darkened copy of it playing in
+    # sync behind it, and tells the layout check the size the film is drawn at, so a film shown cut would be reported.
+    side_list = [{**side, "src": "sample:screen-recording.mp4"} for side in DATA["sides"]]
+    data = {**DATA, "sides": side_list, "layout": "fullscreen"}
+    expression = ("() => { const panel = document.querySelector('.ln-side .ln-panel'); const film = panel.querySelector(':scope > video'); "
+                  "const backdrop = panel.querySelector('.d2v-film-backdrop video'); "
+                  "return {isWhole: panel.classList.contains('is-whole'), fit: getComputedStyle(film).objectFit, "
+                  "backdrop: backdrop ? {filter: getComputedStyle(backdrop).filter, second: backdrop.currentTime} : null, second: film.currentTime, "
+                  "films: window.D2V.measureLayout().films}; }")
+    with tempfile.TemporaryDirectory() as folder:
+        film_path = _make_phone_film(folder)
+        (tall,) = _probe([_build_job(seek=3.9, data=data, expression=expression, film_path=film_path, resolution=(1080, 1920))])
+        (wide,) = _probe([_build_job(seek=3.9, data=data, expression=expression, film_path=film_path)])
+
+    harness.check("a phone film in a Short is shown whole, fitted into the frame", tall["isWhole"] and tall["fit"] == "contain", str(tall))
+    harness.check("a blurred, darkened copy plays in sync behind it",
+                  tall["backdrop"] is not None and "blur" in tall["backdrop"]["filter"] and abs(tall["backdrop"]["second"] - tall["second"]) < 0.05, str(tall))
+    harness.check("the layout check is told the film is drawn 887 x 1920 and the whole of it shows",
+                  [film["recording"] for film in tall["films"]] == [[887.2, 1920]] and tall["films"][0]["box"] == [0, 0, 1080, 1920], str(tall["films"]))
+    harness.check("a wide frame is as it was: the film covers it, with no copy", not wide["isWhole"] and wide["backdrop"] is None and wide["fit"] == "cover", str(wide))
+    harness.check("the layout check is told that cover cuts the film: drawn 1920 x 4153, 1080 high shows",
+                  wide["films"][0]["recording"][1] > 4000 and wide["films"][0]["box"] == [0, 0, 1920, 1080], str(wide["films"]))
 
 
 def test_the_overview_puts_every_side_of_a_slideshow_in_a_small_square_of_one_screen() -> None:
