@@ -32,6 +32,10 @@ mistakes.
 - The actor's world is film: the life is a reel of film, drawn by the `film_reel` tool, his photos as whole frames
   of a strip that rolls under a projector's light, each with its year, and a theatre sign of bulbs for a title, a new
   name or an honour.
+- When a quote is quoted from someone, or from the person himself, show it in a quote design with the face of the
+  person who says it. The owner: "when a quote is quoted from someone or from the character itself, you should show
+  it in a quote textual design with the face of the person who says it ... There is standard design for quoting more
+  or less." The scene is a `text_card` of kind `quote`: the exact words, who said them, and their face photo.
 
 ## Assembly
 
