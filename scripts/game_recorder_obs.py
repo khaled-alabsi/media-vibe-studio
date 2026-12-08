@@ -17,11 +17,11 @@ import sys
 import uuid
 from pathlib import Path
 
-from websockets.sync.client import connect
+from websockets.sync.client import ClientConnection, connect
 
 OBS_ADDRESS = "ws://127.0.0.1:4455"
 GAME_SCENE = "Game recording"
-FACE_SCENE = "Face camera"
+FACE_SCENE = "Face only"           # OBS refuses a scene and a source with the same name
 SCREEN_INPUT = "Game screen"
 GAME_SOUND_INPUT = "Game sound"
 VOICE_INPUT = "My voice"
@@ -35,14 +35,16 @@ GAME_SOUND_TRACKS = {"1": True, "2": True, "3": False, "4": False, "5": False, "
 VOICE_TRACKS = {"1": True, "2": False, "3": True, "4": False, "5": False, "6": False}
 NO_TRACKS = {"1": False, "2": False, "3": False, "4": False, "5": False, "6": False}
 SOURCE_RECORD_WHEN_RECORDING = 3  # OUTPUT_MODE_RECORDING in the Source Record plugin
+# The Mac's hardware H.264 encoder: the face recorder with x264 crashed OBS 33 on an M1 Pro the moment it started.
+MAC_VIDEO_ENCODER = "com.apple.videotoolbox.videoencoder.ave.avc"
 SCK_SOUND_OF_ONE_APP = 1          # the macOS audio capture's "application" mode
 
 
 class ObsConnection:
     """One open connection to OBS's remote control (obs-websocket, protocol version 5)."""
 
-    def __init__(self, address: str):
-        self.socket = connect(address)
+    def __init__(self, socket: ClientConnection):
+        self.socket = socket
         hello = json.loads(self.socket.recv())
         if hello["d"].get("authentication"):
             raise SystemExit("OBS asks for a password: turn it off in OBS, Tools, WebSocket Server Settings")
@@ -153,11 +155,13 @@ def _set_recording_output(obs: ObsConnection,
                           ("AdvOut", "RecType", "Standard"),
                           ("AdvOut", "RecFormat2", "mkv"),
                           ("AdvOut", "RecTracks", "7"),
+                          ("AdvOut", "RecEncoder", MAC_VIDEO_ENCODER),
                           ("AdvOut", "RecFilePath", str(recording_folder))]
     for category, name, value in profile_value_list:
         obs.call(request_type="SetProfileParameter",
                  request_data={"parameterCategory": category, "parameterName": name, "parameterValue": value})
     obs.call(request_type="SetRecordDirectory", request_data={"recordDirectory": str(recording_folder)})
+    print("output settings saved: they apply after OBS is quit and opened again")
 
 
 def _add_face_recorder(obs: ObsConnection,
@@ -166,6 +170,7 @@ def _add_face_recorder(obs: ObsConnection,
     filter_settings = {"record_mode": SOURCE_RECORD_WHEN_RECORDING,
                        "path": str(recording_folder),
                        "rec_format": "mkv",
+                       "encoder": MAC_VIDEO_ENCODER,
                        "filename_formatting": FACE_FILE_FORMAT}
     filter_list = obs.call(request_type="GetSourceFilterList", request_data={"sourceName": CAMERA_INPUT})["filters"]
     if any(one_filter["filterName"] == FACE_FILTER for one_filter in filter_list):
@@ -202,12 +207,10 @@ def _list_streams(recording: Path) -> list[dict]:
     return json.loads(result.stdout)["streams"]
 
 
-def set_up_obs(game_app: str,
-               camera_name: str | None,
-               recording_folder: Path) -> None:
-    """Build the OBS scenes so game, game sound, face and voice are recorded as separate synced tracks."""
-    recording_folder.mkdir(parents=True, exist_ok=True)
-    obs = ObsConnection(address=OBS_ADDRESS)
+def _build_scenes(obs: ObsConnection,
+                  game_app: str,
+                  camera_name: str | None,
+                  recording_folder: Path) -> None:
 
     # 1. The game: the whole screen, and the sound of the game's app only (track 2).
     _make_scene(obs=obs, scene_name=GAME_SCENE)
@@ -250,6 +253,19 @@ def set_up_obs(game_app: str,
     _set_recording_output(obs=obs, recording_folder=recording_folder)
     obs.call(request_type="SetCurrentProgramScene", request_data={"sceneName": GAME_SCENE})
     _print_setup(obs=obs, recording_folder=recording_folder)
+
+
+def set_up_obs(game_app: str,
+               camera_name: str | None,
+               recording_folder: Path) -> None:
+    """Build the OBS scenes so game, game sound, face and voice are recorded as separate synced tracks."""
+    recording_folder.mkdir(parents=True, exist_ok=True)
+    with connect(OBS_ADDRESS) as socket:
+        obs = ObsConnection(socket=socket)
+        _build_scenes(obs=obs,
+                      game_app=game_app,
+                      camera_name=camera_name,
+                      recording_folder=recording_folder)
 
 
 def split_recording(recording: Path) -> None:
