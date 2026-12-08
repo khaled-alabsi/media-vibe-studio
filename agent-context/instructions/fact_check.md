@@ -94,6 +94,12 @@ tickets").
   whose link the two sentences do not have is an `unclear_step`, `major` in the opening: "but" where nothing is
   contrasted leaves the viewer asking what it goes against. A word or phrase with two readings in that place is the
   same fault. The `fix` gives the sentence with one reading.
+- **Check that each scene's first animation tells the viewer what the scene is about.** A scene that opens on a person,
+  place or prize the video has not named yet, with no lead-in, is an `unclear_step` and `major`: "General John W. Handy
+  of the Air Force presented him the Veteran of the Year award" as the first words of a scene about honours leaves the
+  viewer asking who that is and why now. The `fix` opens on the video's subject and the scene's point first ("Late in
+  life, the honours came: in 2003 the Air Force named him Veteran of the Year."). **Why:** the owner, of that scene:
+  "The honor scene starts with none sence or no introduction".
 - **A wrong idea is said only to be corrected.** An animation may state a common wrong belief when the same or the next animation
   says why it is wrong; left uncorrected, it is a `wrong_fact` and `major`, since a viewer leaves more sure of it.
 - **In a language lesson, check every taught word and the native's sentences.** A character with its own `language`
