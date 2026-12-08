@@ -36,6 +36,8 @@ studio/web/dist/
 .DS_Store
 # downloaded voices, models and fonts: `mvs fetch-assets` fetches them again
 /assets/downloaded
+# the faces of this machine's owner (pictures of a real person, with their own credits.json): never pushed
+/assets/presenters/local/
 # the container's mounted folders (compose.yaml): model weights and the studio's saved projects
 /models/
 /projects/

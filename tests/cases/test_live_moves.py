@@ -518,7 +518,10 @@ def test_every_face_of_the_library_has_a_listening_clip_and_its_record_in_the_cr
     # Fix: each library face keeps `<face>-listening.mp4` beside its picture, and its entry in `credits.json` records how
     # the clip was made.
     credits = json.loads((presenter_service.FACES_DIR / "credits.json").read_text(encoding="utf-8"))
-    missing_clip = [name for name in presenter_service.list_face_names()
+    # the faces of the library's own folder: the owner's `local/` faces are not pushed and make their listening clip when used
+    library_name_list = sorted(path.stem for path in presenter_service.FACES_DIR.iterdir()
+                               if path.suffix.lower() in presenter_service.FACE_SUFFIXES)
+    missing_clip = [name for name in library_name_list
                     if not (presenter_service.FACES_DIR / f"{name}{listening_clip_service.LISTENING_SUFFIX}").is_file()]
     harness.check("every face has its listening clip", missing_clip == [], str(missing_clip))
     missing_record = [file_name for file_name, entry in credits.items() if "listening" not in entry]

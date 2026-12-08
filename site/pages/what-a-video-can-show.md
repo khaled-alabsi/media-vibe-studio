@@ -172,6 +172,14 @@ or leave her out with `--presenter none`. A silent video, an animation, or an im
 The faces that come with the program are `young-woman`, `older-woman`, `man`, `cartoon-woman`, `anime-man`,
 `anime-woman`, `donkey`, and eight young people with a name each. A face in `assets/presenters/` works by its file name.
 
+A face whose picture shows more than the head (head and shoulders in a room) talks sharper when it has a crop box: its
+entry in `credits.json` carries `crop`, the square of the picture where the head fills about 60% of the width (`left`,
+`top`, `side`) and an ellipse round the head (`head_center_x`, `head_center_y`, `head_radius_x`, `head_radius_y`), all in
+pixels of the picture. The presenter model is given that square, and each talking frame is pasted back into the whole
+picture through the ellipse, so the clip is as big as the picture and everything outside the head stays as sharp as the
+picture itself. A face with no `crop` is given to the model whole. Pictures of a real person stay on your computer: put
+them in `assets/presenters/local/` with a `credits.json` of their own, a folder git ignores, and they work by file name too.
+
 A new video shows her as a still portrait, and `--resume --presenter-final` animates her through a presenter model
 server, which makes the last phase much slower. Without a server, the final run says why it came out without her.
 To add, change, or remove her on a finished video, run it again with `--phase 6` and the new `--presenter`,
