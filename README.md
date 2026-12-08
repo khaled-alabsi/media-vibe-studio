@@ -126,6 +126,10 @@ The models come in three groups:
 - **The cut-out of a photo.** It asks `mvs serve-models`' BEN3 first (`providers.background_removal.url`), and uses a
   4 MB model that runs on the processor, in the program and in the image, when no server is set or it does not answer.
   The small model's weights come with `mvs fetch-assets`.
+- **Places named in words, and drawings made from a picture, on a Mac.** A mark that names its place in words ("the
+  left engine") is placed by Molmo 3 (`providers.pointing.url`), and an `svg_drawing` scene gets its drawing from
+  Unlimited SVG (`providers.svg_drawing.url`). Both run on `mvs serve-models` on a Mac, and a scene that needs one is
+  refused while its URL is not set.
 - **The presenter, optional.** A video model that turns a portrait and the narration into a talking clip. It needs a
   graphics card: `mvs serve-models` answers it on such a computer, or `providers.presenter.style = "fal"` sends it to
   fal.ai.

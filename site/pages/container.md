@@ -117,12 +117,13 @@ or every picture request fails with "image input is not supported".
 Start LM Studio's server with `lms server start --bind 0.0.0.0` to make it listen on your network,
 and load the model with the context window you want before a run.
 
-The other models come in three groups.
+The other models come in four groups.
 
 | Group | Where it runs | What you set |
 | --- | --- | --- |
 | Voices, voice-to-text, and pictures | A model server named by URL, like `mvs serve-models` on your machine | `providers.speech.url`, `providers.transcription.url`, `providers.image.url` |
 | The cut-out of a photo | BEN3 on the model server when `providers.backgroundRemoval.url` names one, else a 4 MB model inside the container, on the processor | Nothing, or `providers.backgroundRemoval.url` for cleaner edges |
+| Places named in words, and drawings made from a picture | Molmo 3 and Unlimited SVG on `mvs serve-models` on a Mac | `providers.pointing.url`, `providers.svgDrawing.url` |
 | The presenter | A video server on a computer with a graphics card, or fal.ai | `providers.presenter.urls` |
 
 Start `mvs serve-models` on your machine, then give the container one URL for each kind.
@@ -136,6 +137,7 @@ docker run -e PB_PROVIDERS__SPEECH__URL=http://host.docker.internal:8791/v1 \
            -e PB_PROVIDERS__IMAGE__URL=http://host.docker.internal:8791/v1 \
            -e PB_PROVIDERS__BACKGROUND_REMOVAL__URL=http://host.docker.internal:8791/v1 \
            -e PB_PROVIDERS__POINTING__URL=http://host.docker.internal:8791/v1 \
+           -e PB_PROVIDERS__SVG_DRAWING__URL=http://host.docker.internal:8791/v1 \
            -e 'PB_PROVIDERS__PRESENTER__URLS=["http://host.docker.internal:8791/v1"]' ...
 ```
 
