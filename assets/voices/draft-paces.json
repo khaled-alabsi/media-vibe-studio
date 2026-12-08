@@ -9,6 +9,15 @@
       "measuredSpeed": 1.25,
       "lineCount": 40,
       "sourceRun": "output/studio-projects/qwen-flash-speed-lab/full/video-2"
+    },
+    {
+      "voice": "Ryan",
+      "engine": "qwen3-tts",
+      "kokoroVoice": "bf_isabella",
+      "pace": 1.364,
+      "measuredSpeed": 1.0,
+      "lineCount": 30,
+      "sourceRun": "output/who-is-michael-caine-draft"
     }
   ]
 }
