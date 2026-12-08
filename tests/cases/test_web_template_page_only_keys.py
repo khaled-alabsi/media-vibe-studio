@@ -939,7 +939,7 @@ def test_prefix_choices_name_the_kinds_of_picture_a_box_starts_with_and_frame_ra
     harness.check("the motion's objects and its thought clouds, the film reel's frames, the unit chart's things, the screen "
                   "recording and the versus sides choose the kind of their picture",
                   sorted((template, name) for template, _, name, _ in prefix_list)
-                  == [("arcade_machine", "src"), ("film_reel", "src"), ("game_cabinet", "src"), ("game_cabinet", "src"), ("lineup", "src"), ("motion", "src"), ("motion", "src"),
+                  == [("arcade_machine", "src"), ("face_tour", "src"), ("film_reel", "src"), ("game_cabinet", "src"), ("game_cabinet", "src"), ("lineup", "src"), ("motion", "src"), ("motion", "src"),
                       ("screen_recording", "src"), ("screen_recording", "src"), ("unit_chart", "src"),
                       ("versus", "src")], str(prefix_list))
     wrong_list = []

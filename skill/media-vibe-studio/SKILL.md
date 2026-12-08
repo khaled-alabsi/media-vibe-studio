@@ -459,7 +459,14 @@ clips today).
    that entry's actions (no `hide`, `focus`, `caption` or `cross_out` unless the entry lists it, as `data_structure`
    lists `cross_out` for the cells a search drops and `count` for a counter of looks, with up to 20 cells), and
    `targets` may hold numbers or `null` where
-   the entry says so. Its shots leave `on_screen` empty. `chalkboard` is the web template for a lesson that
+   the entry says so. Its shots leave `on_screen` empty. `face_tour` is the web template for one photo of several people
+   (a cast on a stage, a team, a family) toured face by face: at the word that names a person the camera zooms in on that
+   face and a name tag with an arrow points at it, and an `overview` pulls back to the whole group. The program has no
+   face detector, so the scene designer (you, playing it) opens the photo file and reads each face's box off it as
+   shares of the photo (`x`, `y`, `w`, `h`), one box for each person the narration names; the final look at the
+   keyframes checks that every ring holds the named face. The camera never draws the photo over 1.25 screen pixels
+   per photo pixel, so a small photo zooms little or not at all and its tags point at the faces on the whole photo.
+   `chalkboard` is the web template for a lesson that
    teaches words: words, sentences and arrows hand-written on a real school-board photo (tall, wide or square),
    stroke by stroke. The board carries over: a scene's `web_data` repeats every earlier word, arrow and sentence of the
    lesson (same id, text, stage, frame, colour), its events (`write`, `arrow`, `mark`) name only what this scene writes

@@ -381,6 +381,8 @@ def _compile_web_timeline(spec: VisualSpec,
         web_template_contract_service.check_motion_frame(scene_data=spec.web_data, report=report, frame=resolution)
     if report.ok and spec.template == "layer_stack":
         web_template_contract_service.check_layer_stack_steps(scene_data=spec.web_data, events=events, report=report)
+    if report.ok and spec.template == "face_tour":
+        web_template_contract_service.check_face_tour(scene_data=spec.web_data, events=events, report=report)
     if report.ok and spec.template == "scene_3d":
         web_template_contract_service.check_scene_3d_steps(scene_data=spec.web_data, report=report)
     if report.ok and spec.template == "hosts":

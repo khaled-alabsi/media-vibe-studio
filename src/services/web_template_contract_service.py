@@ -32,7 +32,9 @@ _TREE_PATH = re.compile(r"^(\w+)\.\.(\w+)$")
 _NESTED_LIST_FIELD_PATH = re.compile(r"^(\w+)\[\]\.(\w+)\[\]\.(\w+)$")  # a list inside a list: "frames[].slots[].id"
 _LIST_SUFFIX_PATH = re.compile(r"^(\w+)\[\]\.(\w+)\.([\w|]+)$")
 _LIST_STEP_PATH = re.compile(r"^(\w+)\[\]\.(\w+):([\w|]+)$")  # the later steps of a drawing: "cells[].id:plot|chart"
-MAX_DRAWING_STEPS = 12                                         # a ready-made diagram's steps run from 2 to its count
+FACE_BOX_EDGE_TOLERANCE = 0.01                                 # a face box may end this far past the photo's edge: a head at the very edge
+FACE_BOX_SAME_FACE_SHARE = 0.5                                 # two face boxes that share more than this of the smaller one's area are one face
+MAX_DRAWING_STEPS = 12                                        # a ready-made diagram's steps run from 2 to its count
 _OBJECT_KEY_PATH = re.compile(r"^(\w+)\{\}$")                # the keys of an object: "quadrants{}"
 _NAME_LIST_PATH = re.compile(r"^(\w+)\[\]$")                 # a list of plain names: "branches[]"
 _NAMES_IDS = re.compile(r"\bids?\b")                       # an action's targets text that names ids, not values
@@ -263,6 +265,34 @@ def check_agenda_stops(scene_data: dict,
     if step is not None and step > stop_count:
         report.add("SPEC_SCHEMA", f"agenda: step {step} is past the last of {stop_count} stops",
                    fix="leave `step` out: the program sets it for the short returns")
+
+
+def check_face_tour(scene_data: dict,
+                    events: list[dict],
+                    report: ValidationReport) -> None:
+    """Add to `report` every `face_tour` face box that leaves the photo or sits on another face, and every visit that does not name exactly one face."""
+
+    face_list = scene_data["faces"]
+    for face in face_list:
+        right = face["x"] + face["w"]
+        bottom = face["y"] + face["h"]
+        if right > 1 + FACE_BOX_EDGE_TOLERANCE or bottom > 1 + FACE_BOX_EDGE_TOLERANCE:
+            report.add("FACE_BOX_OUTSIDE", f"face_tour: the box of {face['id']} reaches {right:.2f} across and {bottom:.2f} down "
+                                           "the photo, past its edge (1.0)",
+                       fix="give the box as shares of the whole photo: `x` + `w` and `y` + `h` stay at 1 or less")
+    for first_index, first in enumerate(face_list):
+        for second in face_list[first_index + 1:]:
+            overlap_width = min(first["x"] + first["w"], second["x"] + second["w"]) - max(first["x"], second["x"])
+            overlap_height = min(first["y"] + first["h"], second["y"] + second["h"]) - max(first["y"], second["y"])
+            smaller_area = min(first["w"] * first["h"], second["w"] * second["h"])
+            if overlap_width > 0 and overlap_height > 0 and overlap_width * overlap_height > FACE_BOX_SAME_FACE_SHARE * smaller_area:
+                report.add("FACE_BOX_SAME_FACE", f"face_tour: the boxes of {first['id']} and {second['id']} cover the same part of the photo",
+                           fix="give each person their own box, read off the photo, or leave one of the two out")
+    for event in events:
+        if event.get("action") == "visit" and len(event.get("targets") or []) != 1:
+            report.add("EVENT_TARGET_UNKNOWN", f"face_tour: animation {event.get('animation')}: `visit` names "
+                                               f"{len(event.get('targets') or [])} faces",
+                       fix="name exactly one face id in each `visit`, and write one `visit` for each person the words name")
 
 
 @lru_cache(maxsize=1)
