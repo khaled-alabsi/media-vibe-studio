@@ -103,6 +103,11 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     opening was the model's name as big words on a plain light frame, and the owner: "animated text on a very boring
     background is not design ... if your scene focus is text, that means you failed. This is forbidden."
 
+27. **Show what the video is about from its first second.** A video about a person shows that person's face in its
+    opening, filling the frame; a video about a place or a thing shows it. The viewer sees who or what it is before the
+    words explain it. **Why:** a video about an actor opened on a title card with no photo of him for 20 seconds, and
+    the owner: "We are speaking about someone that we didn't show his face in the introduction. That is very bad."
+
 ## Camera
 
 How the camera moves.
@@ -120,8 +125,10 @@ How the camera moves.
 ## Anti-patterns
 
 18. **Anti-patterns: never in any video.**
-    - One picture held unchanged for more than about 10 seconds while the voice goes on: each sentence brings
-      something new on screen, or the scene ends and the next begins.
+    - One picture held unchanged for more than about 10 seconds while the voice goes on, the opening included: each
+      sentence brings something new on screen, or the scene ends and the next begins.
+    - An opening that is a plain title card (a name and a line of words over a backdrop): it is a slide, and only the
+      owner asks for one.
     - A badge, label or setting the voice names that flashes and is gone before the scene ends: it stays on screen,
       laid out beside the others, so the scene fills up as the voice names them.
     - A medal, icon or picture drawn empty (a plain white circle, a blank box): it shows its thing, or it is left out.

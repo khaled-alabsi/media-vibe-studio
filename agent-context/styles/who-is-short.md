@@ -24,6 +24,15 @@ mistakes.
   about a real person.
 - Every picture of the person or of a real place is a photo, its source and licence kept for the description
   (never credited on the video). Images only, no video clips.
+- No icons and no library pictures (the 3D objects): every picture is a photo of the person, a place or a thing of
+  their story. **Why:** the owner, of a draft with library objects: "the icons that are used are very ugly. We will not
+  use them in this style."
+- A year line runs across the top of the whole video, from the oldest year to the newest. Its marker moves on to the
+  year of each scene as the story goes, so the viewer always sees where in the life they are.
+- The opening shows the person's face, filling the frame, from its first second, and moves in every animation (the
+  constitution's rules 18 and 27). Never a title card. **Why:** the owner, of a draft that opened on a title card with
+  no photo of the actor for 20 seconds: "the most boring PowerPoint slide ... We are speaking about someone that we
+  didn't show his face in the introduction."
 - The seven parts, in this order:
   1. **Hook** (the first 3 seconds): the most surprising true fact, over the best photo of the person, then "Who is
      XXX?".
@@ -41,6 +50,10 @@ mistakes.
   ending about 15 seconds.
 - Name the year and the place of every scene from part 3 on, so the life is told in time order.
 - No agenda scene: the hook leads straight into part 2.
+- Give the outline an `agenda` whose `stops` are the years of the life, oldest first (3 to 5 stops, each a year such as
+  "1933" and the scenes it covers). The program draws them as the year line at the top, and its marker moves on with
+  the scenes.
+- The hook's `opening_image` is the best photo of the person's face, from the request's resources.
 
 ## Scriptwriter
 
@@ -59,16 +72,21 @@ mistakes.
 ## Director and casting
 
 - No presenter: every scene is pictures, maps and words under the narration.
-- The person: the `motion` template, a photo of the person (`photo:<name> <one word on the moment>`) on a photo of the
-  place of that moment (`scenery:<the real place>`), with a slow push in.
+- The person: the `motion` template, a photo of the person (`photo:<name> <one word on the moment>`, or a
+  `resource:` file of the request) on a photo of the place of that moment (`scenery:<the real place>`), with a slow
+  push in.
+- The hook is a `motion` scene on the person's face: the camera moves in every animation, and the name and the year
+  come in as short labels.
 - Where something happened: `map` (places and routes) or `globe` (a move between countries).
-- A quote or a surprising fact: `text_card`; the hook's key words: `kinetic_text`.
+- A quote or a surprising fact is said over the photo of its moment, with a few key words as a label on the photo;
+  never a card of words (`text_card`, `kinetic_text`).
 - A number (money, followers, records): `stat_blocks`.
+- Never `object:` pictures of the library.
 
 ## Voice
 
-- One narrator voice that acts the moods: curious for the hook and the question, calm for the facts, warm for the
-  ending.
+- One narrator voice in its own plain reading, with no moods. **Why:** the owner, of a draft whose narrator acted
+  moods: "very bad sound mood. Don't use sound mode for now."
 
 ## Assembly
 

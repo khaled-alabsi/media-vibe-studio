@@ -184,7 +184,14 @@ def test_the_designer_is_given_the_opening_picture_for_the_intro_only():
     # an English video's opening picture could not be drawn (another program held the GPU) and its intro opened on a
     # blank page: the designer is asked for a photo of the same moment, which the title shows in its place
     harness.check("the brief asks for a backup photo", "Give `picture_query` too" in text, text[-500:])
-    harness.check("another template's brief does not", "opening picture" not in build("motion", "a flooded kitchen floor"))
+    # Defect: an intro that was not a title card got no word of the opening picture, and a video about an actor opened
+    # with no photo of him. Fix: a moving intro is given the picture, from its first animation, the face, and a change
+    # in every animation
+    moving = build("motion", "a flooded kitchen floor")
+    harness.check("a moving intro's brief gives the picture from the first animation and asks for change",
+                  "a flooded kitchen floor" in moving and "from the first animation" in moving
+                  and "face is on screen" in moving and "never let the picture stand still" in moving
+                  and "Give `picture_query` too" not in moving, moving[-600:])
     harness.check("no planned picture, no block", "opening picture" not in build("title", ""))
     # a chalkboard video opened with its title written on the board; the owner: "the board is for work, not for
     # introductions". Then a lesson opened on a photo of a laptop, where the owner had accepted the grid page with its
@@ -240,6 +247,26 @@ def test_the_reviewer_is_told_beside_an_intros_stills_what_they_show_defect():
     harness.check("an intro's animation repeats the note beside its words",
                   review_messages.INTRO_ANIMATION_NOTE in build_review_text("intro")
                   and review_messages.INTRO_ANIMATION_NOTE not in build_review_text("body"))
+
+
+def test_a_moving_intro_is_never_excused_for_a_picture_that_holds_defect():
+    # Defect: an intro held one card with no photo of the actor for 20 seconds and passed review, because the reviewer was
+    # told every intro's picture holds. Fix: only a title intro gets that note; any other intro is judged for change
+    still = Path(tempfile.mkdtemp()) / "still.png"
+    Image.new("RGB", (8, 8), "#203040").save(still)
+
+    def build_review_text(template: str) -> str:
+        request = type("R", (), {})()
+        request.inputs = {"slug": "s01-intro", "role": "intro", "template": template, "output_kind": "video",
+                          "frames": [str(still)], "animations": [{"index": 1, "text": "He was a porter."}], "shots": []}
+        human = review_messages.build_review_messages(request)[1]
+        return " ".join(part["text"] for part in human.content if part["type"] == "text")
+
+    moving = build_review_text("motion")
+    harness.check("a motion intro is told to change and to show its subject, with no excuse",
+                  review_messages.MOVING_INTRO_NOTE in moving and review_messages.INTRO_NOTE not in moving
+                  and review_messages.INTRO_ANIMATION_NOTE not in moving, moving)
+    harness.check("a title intro keeps its note", review_messages.INTRO_NOTE in build_review_text("title"))
 
 
 def test_the_reviewer_sees_each_animation_halfway_as_well_as_at_its_end_defect():

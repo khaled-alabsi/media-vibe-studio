@@ -126,10 +126,12 @@ her, a drawing may stand there), a
 speech bubble faint or fading (it shows only while its animation is spoken, and the still is taken as the animation ends), a
 token or message sent along an arrow that is not in the end still (it travels during the animation and has arrived when
 that still is taken; look for it in the halfway still, and judge the boxes and the arrow it travels). In an intro
-that opens on a drawn picture, the first animations show that one picture and nothing changes between them, and the
-title card comes later: judge that picture only on whether it stands for the topic the narration opens on, never on
-the director's planned shot or on a still that equals the last. The intro's last animation says what the viewer will take
-away while the title card stays on screen: a title card under it is right, never a mismatch. In an
+that is a title card (only the owner asks for one), the first animations show the opening picture and nothing changes
+between them, and the title card comes later: judge that picture only on whether it stands for the topic the narration
+opens on, never on the director's planned shot or on a still that equals the last. The title intro's last animation
+says what the viewer will take away while the title card stays on screen: a title card under it is right, never a
+mismatch. Any other intro must open on what the video is about and change in every animation: two stills of it in a row
+that look the same are `major`, and so is an intro about a person whose face is not on screen. In an
 agenda scene (a route of stops), the stop the narration names lit with its label is the whole picture: the route never
 has to show what the stop contains. The route itself is drawn as its look: a road trip shows a road, a climb a
 mountain, a metro a line with its stations, a puzzle its pieces. A look drawn as a thin line or a few dots in a

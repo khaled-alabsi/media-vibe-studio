@@ -242,11 +242,20 @@ def _render_previous(previous_spec: dict | None) -> str:
 
 
 def _render_opening_image(request: AttemptRequest) -> str:
-    """The planner's opening picture for a title scene that opens the video; nothing for any other scene."""
+    """The planner's opening picture for the scene that opens the video, a title card or a moving scene; nothing for any
+    other scene."""
 
     image = str(request.inputs.get("opening_image") or "").strip()
-    if not image or request.inputs["plan"]["template"] != TITLE_TEMPLATE:
+    if not image:
         return ""
+    if request.inputs["plan"]["template"] != TITLE_TEMPLATE:
+        # the owner, of an intro that held one card with no face for 20 seconds: "We are speaking about someone that we
+        # didn't show his face in the introduction ... the introduction was too long without any animation"
+        return (f"\nThe video opens on a picture, never on a slide. The planner's opening picture: {image}\n"
+                f"Show it from the first animation, filling the frame (in `motion` as the scenery, from the request's "
+                f"resources when one shows it, else `scenery:` with its words). When the video is about a person, their "
+                f"face is on screen from the first animation. Change something in every animation: move the camera, "
+                f"bring in a name, a year or a second photo; never let the picture stand still.\n")
     animation_count = len(request.inputs["timing"]["animations"])
     topic_animation = 3 if animation_count >= 3 else animation_count
     if request.inputs.get("style") == CHALKBOARD_STYLE:

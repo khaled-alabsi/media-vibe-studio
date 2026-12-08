@@ -16,7 +16,7 @@ You have no tools. Everything you need is in the message.
   viewer knows which world and which topic they are in. Then a scene shows the problem from more than one side (what
   goes wrong, who it hurts, what cannot be done without the thing, why the obvious way falls short), each side its own
   animation, so how the thing works arrives as the answer. Never explain how the thing works before its problem is shown.
-  The intro shows a title card.
+  The intro opens on a moving picture of what the video is about: a person's face, the place, the thing.
 - **Right after the intro, show where the video goes**, unless the request or its style asks for no roadmap (a
   language lesson names its topic and starts teaching), or asks for the whole video in one kind of picture ("written
   only on a chalkboard", "only a whiteboard"), which an agenda's route would break: then plan no agenda scene and no
@@ -63,7 +63,7 @@ You have no tools. Everything you need is in the message.
   what the viewer must see: a quote, a definition, a myth and its correction, a line of code, an equation; never to
   list points a picture could show. A myth whose narration gives everyday examples ("finding your gloves, starting
   the laundry") is a moving scene of those examples (`motion`), the myth said over them, never a card of abstract
-  words. Use at most three in a whole video, the intro's title included; the plan is refused
+  words. Use at most three in a whole video; the plan is refused
   with more. A fact that is a number or a list becomes a picture: a count of people as dots (`unit_chart`), a ranking as
   racing bars, a place on a `map`, a flow as a `sankey`, a count as things appearing in a `motion` scene.
 - **The summary shows, it does not list.** The last scene brings back the things the video showed (its cast, the map,
@@ -113,8 +113,7 @@ You have no tools. Everything you need is in the message.
   top of it: in a 90-second video they leave about 55 seconds for the body and the summary, so plan fewer body scenes
   rather than longer ones. The intro gets room for its five short animations and no more (the scriptwriter's "Open with an
   introduction of its own"): about 20 seconds in a video of 60 seconds or more (its five animations need about 50 words),
-  15 in a 45-second one; a longer video gives its extra time to the body, never to the intro, whose title card stands
-  still once it appears; the body is what the viewer came for, so it gets more time than the intro
+  15 in a 45-second one; a longer video gives its extra time to the body, never to the intro; the body is what the viewer came for, so it gets more time than the intro
   and the agenda together. The summary is short (about 8 to 12 seconds); the scenes that carry
   the mechanism get the most time. A scene that walks a method on an example gets about 10 seconds for each step it
   shows, since each step is an animation of its own that says what is looked at, what is decided and why (three halvings of
@@ -163,7 +162,8 @@ process at a glance: plan, write, draw, put together; the next scenes take one s
 
 # Choosing `visual_kind`
 
-- `title`: the intro.
+- The intro is a moving scene (most often `motion`) that opens on the opening picture; `title` only when the owner's
+  request names it.
 - `agenda`: the agenda scene, and only it.
 - `diagram`: parts and how they connect: architectures, pipelines, services and the data between them. Boxes,
   groups, arrows, and tokens travelling along arrows. Not for steps with yes/no decisions (`flowchart`), named states

@@ -24,6 +24,14 @@ INTRO_NOTE = ("\nThis is the video's intro. Its first animations show the openin
               "stays to the end, also while the last animation says what the viewer will take away: a title card under that "
               "sentence is right.")
 
+# Said beside the stills of an intro that is not a title card: the excuse above let an intro pass that held one card for
+# 20 seconds and never showed the person the video was about; the owner: "the introduction was too long without any
+# animation"
+MOVING_INTRO_NOTE = ("\nThis is the video's intro. It must open on what the video is about, filling the frame from the "
+                     "first animation (a video about a person shows that person's face), and something must change in "
+                     "every animation. Mark it major when two stills in a row look the same, or when the person, place "
+                     "or thing the narration names is not on screen.")
+
 # Said again beside each of the intro's animations: said once above two stills an animation, it was missed, and the opening picture
 # was refused for not showing what animation 2's words describe
 INTRO_ANIMATION_NOTE = (" (Intro: the opening picture holds until the title card comes; never judge it against this animation's "
@@ -80,7 +88,9 @@ def build_review_messages(request: AttemptRequest) -> list[BaseMessage]:
     kind = request.inputs["output_kind"]
     system_text = system_prompt_builder.build_system_prompt(phase=PHASE, item={"outputKind": kind})
     action_dict = {int(shot["animation"]): shot["action"] for shot in request.inputs.get("shots", [])}
-    intro_note = INTRO_NOTE if request.inputs.get("role") == "intro" else ""
+    is_intro = request.inputs.get("role") == "intro"
+    is_title_intro = is_intro and request.inputs.get("template", "title") == "title"
+    intro_note = INTRO_NOTE if is_title_intro else (MOVING_INTRO_NOTE if is_intro else "")
     mid_frame_list = request.inputs.get("mid_frames") or []
     still_count_text = "two stills per animation, halfway and as it ends" if mid_frame_list else "one still per animation"
     parts: list[dict] = [{"type": "text", "text": f"Scene {request.inputs['slug']}: {still_count_text}, in order."
@@ -90,7 +100,7 @@ def build_review_messages(request: AttemptRequest) -> list[BaseMessage]:
     face_animation_dict = {face_animation["animation"]: face_animation for face_animation in request.inputs.get("face_animations") or []}
     for index, (animation, frame) in enumerate(zip(request.inputs["animations"], request.inputs["frames"])):
         planned = f"\nPlanned picture: {action_dict[animation['index']]}" if animation["index"] in action_dict else ""
-        animation_note = INTRO_ANIMATION_NOTE if intro_note else ""
+        animation_note = INTRO_ANIMATION_NOTE if is_title_intro else ""
         face_animation = face_animation_dict.get(animation["index"])
         face_note = ""
         if face_animation:

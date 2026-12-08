@@ -83,7 +83,7 @@ You have no tools. Everything you need is in the message.
 - `number`: one number in large type. `compare`: two things side by side, up to 3 points each.
 - `table`: facts in rows and columns. `code`: a short piece of code, line by line. `headline`: a few words said big,
   one phrase per animation. `bars`: a bar chart of 2-6 values. `timeline`: 2-6 dated events along a line.
-- `bullets`: points with no picture to draw. `title`: the opening card.
+- `bullets`: points with no picture to draw. `title`: a plain card, only when the owner's request names it.
 - `agenda`: the planner's agenda scene, and only it; its shots put nobody on screen.
 - `custom`: only when no template can show the idea; it costs more and fails more often.
 - A web template (`linked_list`, `map`, `atom` and the rest in the index below): one kind of picture each, drawn better
@@ -130,12 +130,14 @@ again, now changed, never a new one beside it. A scene that opens up one part of
 part, with its name and colour, and its first shot puts the new name beside the old one ("Planning, also called
 foresight"), so the viewer sees they are one thing.
 
-**The intro scene (role `intro`) is a `title` scene**, whatever the outline suggested: the video opens on the planner's
-picture and the title comes after it, which only the `title` template does. Its shots name no cast and follow the
-opening: while the first animations are spoken, the shot is "the opening picture holds" (nothing appears or changes), and
-the shot of the animation that names the topic is "the title and subtitle appear". A shot that draws things in the opening
-(a blank timeline, a bubble appearing) is a shot the picture cannot make. Every intro animation gets `layout: "small"`,
-like every other shot: the presenter's face stays in its round window at the top right.
+**The intro scene (role `intro`) is a moving scene that opens on what the video is about**, never a plain title card
+(`title` is offered only when the owner's request names it). Choose the template that shows the opening picture in
+motion, most often `motion` with the planner's opening picture as its scenery. When the video is about a person, a
+place or a thing the viewer can see, its photo fills the frame from the first animation, so the viewer sees who or
+what the video is about before a word is read. Something changes in every animation of the intro: the camera moves, a
+name or a year appears, a second photo comes in. An intro shot that reads "the picture holds" is refused, because a
+picture held still for long is the dullest thing a video can show. Every intro animation gets `layout: "small"`, like
+every other shot: the presenter's face stays in its round window at the top right.
 
 **A scene about software ideas is not a `motion` scene.** A worker, a file, a check, a phase or a folder has no
 picture of its own: in `motion` it becomes a lone symbol, and the reviewer refuses it because the viewer sees symbols

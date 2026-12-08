@@ -24,7 +24,8 @@ Every video of this concept is made in these five steps, in this order:
 
 Every video of this concept:
 
-- Opens on the most surprising true fact about the person, then asks "Who is XXX?".
+- Opens on the person's face, moving from the first second, with the most surprising true fact about them, then asks
+  "Who is XXX?".
 - Tells the life in time order after the opening, each part saying its year and place.
 - Is told by one narrator voice over photos; no host on screen.
 - Is in English.
