@@ -1,0 +1,779 @@
+{
+ "language": "en",
+ "face": "young-woman",
+ "style": "arcade",
+ "scenes": [
+  {
+   "id": "scene-1",
+   "title": "Claude Haiku 5.5 builds games",
+   "template": "arcade_machine",
+   "data": {
+    "marquee": "GAME BENCHMARK",
+    "games": [
+     {
+      "id": "sock",
+      "name": "Sock Panic",
+      "src": "resource:recording-27c48c1a5a130703.mp4",
+      "clip_start": 44,
+      "speed": 1
+     },
+     {
+      "id": "snail",
+      "name": "Snail Sprint",
+      "src": "resource:recording-42523a741700abbe.mp4",
+      "clip_start": 12,
+      "speed": 1
+     },
+     {
+      "id": "tether",
+      "name": "Tether Tug",
+      "src": "resource:recording-7fbe77e761047dde.mp4",
+      "clip_start": 8,
+      "speed": 1
+     },
+     {
+      "id": "skyline",
+      "name": "Skyline Strike",
+      "src": "resource:recording-04cfa5a4eb7c2a5c.mp4",
+      "clip_start": 10,
+      "speed": 1
+     }
+    ],
+    "credit": {
+     "lines": [
+      "Made by",
+      "Claude Haiku 5.5"
+     ],
+     "effect": "type"
+    },
+    "colour": "orange",
+    "camera": "follow",
+    "text_size": "normal"
+   },
+   "animations": [
+    {
+     "words": "Hello, everyone!",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "show"
+      }
+     ],
+     "moodByHand": true
+    },
+    {
+     "words": "Let's see how good Haiku is at building games.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "sock"
+       ]
+      }
+     ],
+     "moodByHand": true
+    },
+    {
+     "words": "First, Sock Panic. Laundry pours down, and you pair the socks before a cat steals them.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "select",
+       "targets": [
+        "sock"
+       ]
+      }
+     ],
+     "moodByHand": true
+    },
+    {
+     "words": "Then Snail Sprint. Tap fast, and your snail races for the lettuce.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "back"
+      },
+      {
+       "action": "select",
+       "targets": [
+        "snail"
+       ]
+      }
+     ],
+     "moodByHand": true,
+     "seconds": 4.5
+    },
+    {
+     "words": "Tether Tug. A space tug catches crates and tows them to a turning station.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "back"
+      },
+      {
+       "action": "select",
+       "targets": [
+        "tether"
+       ]
+      }
+     ],
+     "seconds": 4.5,
+     "moodByHand": true
+    },
+    {
+     "words": "And Skyline Strike. A fighter jet flies low over a city full of enemy jets.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "back"
+      },
+      {
+       "action": "select",
+       "targets": [
+        "skyline"
+       ]
+      }
+     ],
+     "seconds": 5,
+     "moodByHand": true
+    },
+    {
+     "words": "Let's see how well Haiku did, and where it failed.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "credits"
+      }
+     ],
+     "moodByHand": true
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "bottom-right",
+    "size": "small"
+   },
+   "pictures": [
+    "recording-c2cbe53f708088dc.mp4",
+    "recording-535c9c276284c64c.mp4",
+    "recording-7d1aa87abe15d457.mp4",
+    "recording-9cf9a123a36af251.mp4"
+   ]
+  },
+  {
+   "id": "scene-3",
+   "title": "Sock Panic: the play",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-27c48c1a5a130703.mp4",
+    "clip_start": 8,
+    "speed": 1,
+    "marks": [
+     {
+      "id": "combo",
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 0.07,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "Combo x5"
+     }
+    ],
+    "layout": "full",
+    "film_sound": true,
+    "clips": [
+     {
+      "id": "result",
+      "src": "resource:recording-535c9c276284c64c.mp4",
+      "from": "up",
+      "clip_start": 70.5,
+      "speed": 1,
+      "crop": {
+       "x": 0.33,
+       "y": 0.17,
+       "width": 0.34,
+       "height": 0.66
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Here comes Sock Panic! The request asks for a game that makes you smile twice in one minute.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "play"
+      },
+      {
+       "action": "title"
+      }
+     ],
+     "moodByHand": true,
+     "take": 13
+    },
+    {
+     "words": "Laundry pours down, and you drag each sock onto its twin.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "play",
+       "jump_to": 40
+      }
+     ],
+     "moodByHand": true
+    },
+    {
+     "words": "Pairs fly to the basket, and the combo climbs to five!",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "play",
+       "jump_to": 45
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "combo"
+       ]
+      }
+     ],
+     "moodByHand": true
+    },
+    {
+     "words": "",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "clear"
+      },
+      {
+       "action": "zoom",
+       "seconds": 0.6
+      }
+     ],
+     "moodByHand": true,
+     "take": 13,
+     "seconds": 8
+    },
+    {
+     "words": "The round ends with seven hundred points.",
+     "mood": "surprised",
+     "events": [
+      {
+       "action": "clear"
+      },
+      {
+       "action": "zoom",
+       "seconds": 0.2
+      },
+      {
+       "action": "next",
+       "targets": [
+        "result"
+       ]
+      }
+     ],
+     "take": 13,
+     "moodByHand": true
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-8",
+   "title": "Snail Sprint: the race",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-42523a741700abbe.mp4",
+    "clip_start": 10,
+    "speed": 1,
+    "marks": [
+     {
+      "id": "lettuce",
+      "x": 0.58,
+      "y": 0.475,
+      "width": 0.12,
+      "height": 0.065,
+      "shape": "circle",
+      "kind": "strength",
+      "label": "lettuce"
+     },
+     {
+      "id": "salt",
+      "x": 0.2,
+      "y": 0.475,
+      "width": 0.16,
+      "height": 0.065,
+      "shape": "circle",
+      "kind": "fault",
+      "label": "salt"
+     }
+    ],
+    "texts": [],
+    "layout": "full",
+    "clips": [
+     {
+      "id": "pigeon",
+      "src": "resource:recording-42523a741700abbe.mp4",
+      "from": "right",
+      "clip_start": 37.5,
+      "speed": 1
+     },
+     {
+      "id": "win",
+      "src": "resource:recording-42523a741700abbe.mp4",
+      "from": "up",
+      "clip_start": 87,
+      "speed": 1
+     }
+    ],
+    "film_sound": true
+   },
+   "animations": [
+    {
+     "words": "Next up is Snail Sprint, where you tap fast to make your snail race.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "play"
+      },
+      {
+       "action": "title"
+      }
+     ],
+     "moodByHand": true
+    },
+    {
+     "words": "Lettuce speeds it up and salt slows it down,",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "point",
+       "targets": [
+        "lettuce",
+        "salt"
+       ]
+      }
+     ],
+     "moodByHand": true
+    },
+    {
+     "words": "while a pigeon hunts whoever leads.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "clear"
+      },
+      {
+       "action": "next",
+       "targets": [
+        "pigeon"
+       ]
+      }
+     ],
+     "moodByHand": true
+    },
+    {
+     "words": "",
+     "mood": "happy",
+     "events": [],
+     "moodByHand": true,
+     "seconds": 7
+    },
+    {
+     "words": "Our snail wins the race.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "next",
+       "targets": [
+        "win"
+       ]
+      }
+     ],
+     "moodByHand": true
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "pictures": [
+    "recording-42523a741700abbe.mp4"
+   ]
+  },
+  {
+   "id": "scene-11",
+   "title": "Tether Tug: the play",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-7fbe77e761047dde.mp4",
+    "clip_start": 8,
+    "speed": 1,
+    "marks": [],
+    "texts": [],
+    "layout": "full",
+    "clips": [
+     {
+      "id": "station",
+      "src": "resource:recording-7fbe77e761047dde.mp4",
+      "from": "right",
+      "clip_start": 62,
+      "speed": 1
+     }
+    ],
+    "film_sound": true
+   },
+   "animations": [
+    {
+     "words": "Game three, Tether Tug, has to be real 3D with no game engine, with gravity and a tether that stretches and snaps.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "play"
+      },
+      {
+       "action": "title"
+      }
+     ],
+     "moodByHand": true
+    },
+    {
+     "words": "",
+     "mood": "happy",
+     "events": [],
+     "moodByHand": true,
+     "seconds": 6
+    },
+    {
+     "words": "You fly a tug, catch crates with a tether and tow them home.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "next",
+       "targets": [
+        "station"
+       ]
+      }
+     ],
+     "moodByHand": true
+    },
+    {
+     "words": "",
+     "mood": "happy",
+     "events": [],
+     "seconds": 6,
+     "moodByHand": true
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-14",
+   "title": "Skyline Strike: the play",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-04cfa5a4eb7c2a5c.mp4",
+    "clip_start": 10,
+    "speed": 1,
+    "marks": [],
+    "texts": [],
+    "layout": "full",
+    "clips": [
+     {
+      "id": "cities",
+      "src": "resource:recording-04cfa5a4eb7c2a5c.mp4",
+      "from": "left",
+      "clip_start": 0,
+      "speed": 1
+     },
+     {
+      "id": "missiles",
+      "src": "resource:recording-04cfa5a4eb7c2a5c.mp4",
+      "from": "right",
+      "clip_start": 29.5,
+      "speed": 1
+     },
+     {
+      "id": "wing",
+      "src": "resource:recording-1056646e17151807.mp4",
+      "from": "left",
+      "clip_start": 70.5,
+      "speed": 1,
+      "crop": {
+       "x": 0.32,
+       "y": 0.2,
+       "width": 0.36,
+       "height": 0.5
+      }
+     }
+    ],
+    "film_sound": true
+   },
+   "animations": [
+    {
+     "words": "The hardest one is Skyline Strike, where you fly a fighter jet low over a city,",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "play"
+      },
+      {
+       "action": "title"
+      }
+     ],
+     "moodByHand": true
+    },
+    {
+     "words": "Again no game engine, and real flight: the wing stalls past sixteen degrees, and the jet carries six missiles and thirty flares.",
+     "mood": "happy",
+     "events": [],
+     "moodByHand": true
+    },
+    {
+     "words": "",
+     "mood": "happy",
+     "events": [],
+     "moodByHand": true,
+     "seconds": 7
+    },
+    {
+     "words": "Haiku built five cities for it, each one in 3D.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "next",
+       "targets": [
+        "cities"
+       ]
+      }
+     ],
+     "moodByHand": true
+    },
+    {
+     "words": "I fire all six missiles, and drop flares when an enemy missile locks on.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "next",
+       "targets": [
+        "missiles"
+       ]
+      }
+     ],
+     "moodByHand": true
+    },
+    {
+     "words": "Then a missile hits, and one wing is gone.",
+     "mood": "unsure",
+     "events": [
+      {
+       "action": "next",
+       "targets": [
+        "wing"
+       ]
+      }
+     ],
+     "moodByHand": true
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-17",
+   "title": "Where is the limit?",
+   "template": "arcade_machine",
+   "data": {
+    "marquee": "GAME BENCHMARK",
+    "games": [
+     {
+      "id": "sock",
+      "name": "Sock Panic",
+      "src": "resource:recording-535c9c276284c64c.mp4",
+      "clip_start": 20,
+      "speed": 1,
+      "result": "good"
+     },
+     {
+      "id": "snail",
+      "name": "Snail Sprint",
+      "src": "resource:recording-7d1aa87abe15d457.mp4",
+      "clip_start": 33,
+      "speed": 1,
+      "result": "good"
+     },
+     {
+      "id": "tether",
+      "name": "Tether Tug",
+      "src": "resource:recording-c2cbe53f708088dc.mp4",
+      "clip_start": 7,
+      "speed": 1,
+      "result": "bad"
+     },
+     {
+      "id": "skyline",
+      "name": "Skyline Strike",
+      "src": "resource:recording-9cf9a123a36af251.mp4",
+      "clip_start": 10,
+      "speed": 1,
+      "result": "bad"
+     }
+    ],
+    "colour": "orange",
+    "camera": "still",
+    "text_size": "normal"
+   },
+   "animations": [
+    {
+     "words": "So where is the limit?",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "show"
+      }
+     ],
+     "moodByHand": true
+    },
+    {
+     "words": "Haiku gets small games right,",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "sock"
+       ]
+      },
+      {
+       "action": "judge",
+       "targets": [
+        "sock",
+        "snail"
+       ]
+      }
+     ],
+     "moodByHand": true
+    },
+    {
+     "words": "while its big 3D games look good and do not play.",
+     "mood": "unsure",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "tether"
+       ]
+      },
+      {
+       "action": "judge",
+       "targets": [
+        "tether",
+        "skyline"
+       ]
+      }
+     ],
+     "moodByHand": true
+    },
+    {
+     "words": "Thanks for watching!",
+     "mood": "happy",
+     "events": [],
+     "moodByHand": true
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "recording-c2cbe53f708088dc.mp4",
+   "prompt": "tether-tug-desktop.mp4"
+  },
+  {
+   "file": "recording-535c9c276284c64c.mp4",
+   "prompt": "sock-panic-desktop.mp4"
+  },
+  {
+   "file": "recording-7d1aa87abe15d457.mp4",
+   "prompt": "snail-sprint-desktop.mp4"
+  },
+  {
+   "file": "recording-27c48c1a5a130703.mp4",
+   "prompt": "sock-panic-phone.mp4"
+  },
+  {
+   "file": "recording-9cf9a123a36af251.mp4",
+   "prompt": "skyline-strike-desktop.mp4"
+  },
+  {
+   "file": "recording-4b7d8ce7fec780bc.mp4",
+   "prompt": "sock-panic-desktop-before-fix.mp4"
+  },
+  {
+   "file": "recording-c29ddf85e07d6cb4.mp4",
+   "prompt": "snail-sprint-desktop-before-fix.mp4"
+  },
+  {
+   "file": "recording-16f705d02c6b0e51.mp4",
+   "prompt": "snail-sprint-desktop-after-fix.mp4"
+  },
+  {
+   "file": "recording-17c7117fd835bc46.mp4",
+   "prompt": "tether-tug-phone-before-fix.mp4"
+  },
+  {
+   "file": "recording-7fbe77e761047dde.mp4",
+   "prompt": "tether-tug-phone-after-fix.mp4"
+  },
+  {
+   "file": "recording-64a2a1bb7a7828c0.mp4",
+   "prompt": "tether-tug-desktop-after-fix.mp4"
+  },
+  {
+   "file": "recording-1056646e17151807.mp4",
+   "prompt": "skyline-strike-desktop-after-fix.mp4"
+  },
+  {
+   "file": "recording-298844884a6f1fe3.mp4",
+   "prompt": "skyline-strike-phone-before-fix.mp4"
+  },
+  {
+   "file": "recording-04cfa5a4eb7c2a5c.mp4",
+   "prompt": "skyline-strike-phone-after-fix.mp4"
+  },
+  {
+   "file": "recording-42523a741700abbe.mp4",
+   "prompt": "snail-sprint-phone-after-fix.mp4"
+  }
+ ],
+ "personality": "blitz",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "soundSet": "game",
+ "music": "arcade-8-bit-loop",
+ "name": "Game benchmark draft two by two (Short)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ]
+}
