@@ -28,7 +28,7 @@
     "mark": {"targets": "place ids", "target_ids": "place", "does": "pins appear with their names; a place at about the same coordinates as an earlier one (home again) shares its pin and adds its name as a second line",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4},
                               "step": {"title": "Gap between the pins", "type": "number", "minimum": 0, "maximum": 2, "default": 0.25}}},
-    "arc": {"targets": "one arc id", "target_ids": "arc", "max_targets": 1, "does": "an arc rises from one place and lands on the other, a dot riding it",
+    "arc": {"targets": "one arc id", "target_ids": "arc", "max_targets": 1, "does": "an arc rises from one place and lands on the other, a dot riding it and a small head at its end; in a tall frame the camera rides the dot and settles on the place the arc lands on",
             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 2.2, "hint": "Left empty it fits the animation, at most 2.2 seconds"}}}
   },
   "example": {

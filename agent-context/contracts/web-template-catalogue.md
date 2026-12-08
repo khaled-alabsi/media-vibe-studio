@@ -765,7 +765,7 @@ Ids:
 Actions:
 - `turn` (targets: one place id): the globe turns to face that place over the animation, stopping short when a pin shown so far would reach the rim Event settings, optional: `seconds` (how long it takes, 2.5 s without it).
 - `mark` (targets: place ids): pins appear with their names; a place at about the same coordinates as an earlier one (home again) shares its pin and adds its name as a second line Event settings, optional: `seconds` (how long it takes, 0.4 s without it), `step` (gap between the pins, 0.25 s without it).
-- `arc` (targets: one arc id): an arc rises from one place and lands on the other, a dot riding it Event settings, optional: `seconds` (how long it takes, 2.2 s without it).
+- `arc` (targets: one arc id): an arc rises from one place and lands on the other, a dot riding it and a small head at its end; in a tall frame the camera rides the dot and settles on the place the arc lands on Event settings, optional: `seconds` (how long it takes, 2.2 s without it).
 
 ```json
 {"template":"globe","header":"Globe","web_data":{"start_lon":10,"start_lat":40,"places":[{"id":"fra","label":"Frankfurt","lon":8.68,"lat":50.11},{"id":"tyo","label":"Tokyo","lon":139.69,"lat":35.69}],"arcs":[{"id":"flight","from":"fra","to":"tyo"}]},"animations":[{"animation":1,"events":[{"action":"mark","targets":["fra","tyo"]}]},{"animation":2,"events":[{"action":"turn","targets":["tyo"]},{"action":"arc","targets":["flight"]}]}]}
