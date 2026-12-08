@@ -55,7 +55,9 @@ the parent applies; where this file would contradict it, this file is wrong.
   One reviewer subagent may answer the reviewer requests of every scene of the same run, one casting subagent every
   casting request and one picture critic subagent every picture critic request; the fact critic and the final critic
   each get a new one. Without
-  subagents, judge the stills yourself after opening every image file.
+  subagents, judge the stills yourself after opening every image file. A helper script that answers a critic with a
+  ready-made accept is you judging, not a fresh critic. **Why:** the owner, after a run whose reviews the maker
+  answered itself: "I think the critic step is not being tough enough ... the critic need to be also in a sub agent."
 - **The mood worker is answered by you, never by a subagent.** A run made with `--personality <name>` (a file of
   `assets/voice-personalities/`) asks it once before the narration is spoken: for each spoken line, its kind and the mood
   that personality says it in, by the rules the request quotes. A run with no personality, or with no voice, never asks it,
