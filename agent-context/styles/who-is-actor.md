@@ -45,7 +45,10 @@ mistakes.
   at all and its tags point at the faces on the whole photo: choose it for a small group photo too, and never enlarge
   the photo another way. A photo of one person is no face tour. The owner: "if you zoomed in on the faces and move
   the camera to show all people would be nice and maybe you show some name tag with arrow and of course if the
-  picture is not pixelated if it will be pixelated we do not zoom too much or we don't zoom at all".
+  picture is not pixelated if it will be pixelated we do not zoom too much or we don't zoom at all". On the first
+  face tour: "it looks very ugly. I mean especially the arrow ... arrow is really ugly. And they are too big. The name
+  tag. Maybe you show it until the other. Then you hide it. So you show one tag at a time while the camera is moving.
+  And you make some other design ... So it won't be annoying."
 
 ## Assembly
 
