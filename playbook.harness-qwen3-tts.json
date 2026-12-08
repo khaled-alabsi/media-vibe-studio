@@ -1,0 +1,10 @@
+{
+  "_comment": "As playbook.harness.json, with Qwen3-TTS's speaker Ryan (a man's voice, takes the moods) for English, spoken by the model server of providers.speech.url (`mvs serve-models`): a cheap, fast draft voice the owner chose over Kokoro for the 'Who is XXX' videos. `mvs run --profile harness-qwen3-tts ...`. Kept in git.",
+  "models": {
+    "default": {"spec": "harness:agent", "requestTimeoutS": 3600, "structuredMethod": "prompted"},
+    "reviewer": {"spec": "harness:agent", "requestTimeoutS": 3600, "structuredMethod": "prompted"},
+    "casting": {"spec": "harness:agent", "requestTimeoutS": 3600, "structuredMethod": "prompted"},
+    "mood": {"spec": "harness:agent", "requestTimeoutS": 3600, "structuredMethod": "prompted"}
+  },
+  "narration": {"engines": {"en": "qwen3-tts"}, "voices": {"en": "Ryan"}}
+}
