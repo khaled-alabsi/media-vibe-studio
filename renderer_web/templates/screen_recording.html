@@ -663,9 +663,15 @@
     // the same share, a zoom onto the half of a recording a form sits in moved the view in by only 1.2 times.
     // The recording may pass the frame (filling the video with a recording of another shape): the place's size is then
     // counted in the frame's pixels, and the view's shift keeps the frame covered.
+    // In a Short the film is never moved in past its band: it is fitted whole, so it has no room to grow, and the zoom leaves it as
+    // it is (a zoom of 1 is left unshifted, so a film that covers the band is not panned either).
+    const growRoom = isFull && tallArea.isTall ? Math.min(frameBox.width / width, frameBox.height / height) : MAX_ZOOM;
     const zoomOnto = (mark, isPointed) => {
+      if (growRoom <= 1.001) {
+        return {scale: 1, x: 0, y: 0};
+      }
       const fillShare = isPointed ? ZOOM_FILL_SHARE : ZOOM_FILL_SHARE_BARE;
-      const zoom = Math.max(1, Math.min(MAX_ZOOM, fillShare * frameBox.width / (mark.width * width), fillShare * frameBox.height / (mark.height * height)));
+      const zoom = Math.max(1, Math.min(MAX_ZOOM, growRoom, fillShare * frameBox.width / (mark.width * width), fillShare * frameBox.height / (mark.height * height)));
       const centreX = (mark.x + mark.width / 2) * width;
       const centreY = (mark.y + mark.height / 2) * height;
       const shiftX = clampViewShift(frameBox.width / 2 - viewOffset.x - centreX * zoom, width, zoom, frameBox.width, viewOffset.x);

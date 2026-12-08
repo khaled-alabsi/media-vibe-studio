@@ -568,8 +568,8 @@ def test_a_film_of_another_shape_than_a_wide_frame_is_shown_whole_on_a_blurred_c
 def test_the_marks_zoom_and_clips_of_a_whole_phone_film_line_up_with_the_film_defect() -> None:
     # The defect: every place on a phone film in a Short was measured on the film's covering size (2337 px high). The fix
     # measures marks, zoom and clips on the whole film (here 774 x 1674, the band above the caption strip), so a circle round a
-    # place at 0.2 of the film's width and height stands there, a zoom onto a place puts it in the band's middle with the film
-    # still covering the band, and a tall clip coming in is shown whole on a copy of itself.
+    # place at 0.2 of the film's width and height stands there, a zoom onto a place leaves the whole film as it is (a Short never
+    # shows the film cut or past the frame), and a tall clip coming in is shown whole on a copy of itself.
     example = _read_example()
     mark = {"id": "corner", "x": 0.1, "y": 0.1, "width": 0.2, "height": 0.2, "label": "The corner"}
     middle = {"id": "middle", "x": 0.4, "y": 0.3, "width": 0.2, "height": 0.1}
@@ -599,8 +599,8 @@ def test_the_marks_zoom_and_clips_of_a_whole_phone_film_line_up_with_the_film_de
     whole_left = (1080 - film_width) / 2
     assert abs(pen[0] - (whole_left + 0.2 * film_width)) < 40 and abs(pen[1] - 0.2 * CAPTION_STRIP_TOP) < 40, \
         f"the circle sits round the place on the whole film, at about ({whole_left + 0.2 * film_width:.0f}, {0.2 * CAPTION_STRIP_TOP:.0f}), not at {pen}"
-    assert zoomed["covers"] and zoomed["zoom"] > 2.5, f"the zoom moves in and the film covers the band while it is moved in: {zoomed}"
-    assert abs(zoomed["place"][0] - 540) < 40 and abs(zoomed["place"][1] - CAPTION_STRIP_TOP / 2) < 40, f"the place is in the band's middle: {zoomed}"
+    assert not zoomed["covers"] and abs(zoomed["zoom"] - 1) < 0.01, f"a zoom in a Short keeps the whole film as it is, it does not move in: {zoomed}"
+    assert abs(zoomed["place"][0] - 540) < 2 and abs(zoomed["place"][1] - (0.35 * CAPTION_STRIP_TOP)) < 2, f"the place stays where the film shows it: {zoomed}"
     assert abs(clip["film"]["height"] - CAPTION_STRIP_TOP) <= 2 and abs(clip["film"]["width"] - CAPTION_STRIP_TOP * 0.4) <= 2, f"the clip is shown whole: {clip}"
     assert clip["backdrop"] is not None and clip["backdrop"]["width"] >= 1079.5, f"a tall clip has a copy of itself behind it: {clip}"
     assert abs(clip["backdropSecond"] - clip["second"]) < 0.05, f"the clip's copy plays in sync: {clip}"
@@ -633,6 +633,38 @@ CLIP_DIP_STATE =("() => { const clip = document.querySelector('.rec-clip'); cons
                   "const band = document.querySelector('.rec-frame').getBoundingClientRect(); const box = clip.getBoundingClientRect(); "
                   "return {clipOpacity: parseFloat(getComputedStyle(clip).opacity), dip: parseFloat(getComputedStyle(dip).opacity), "
                   "clipBox: [box.left, box.top, box.right, box.bottom], band: [band.left, band.top, band.right, band.bottom]}; }")
+
+
+def test_a_zoom_in_a_short_never_moves_the_film_past_its_band_at_any_second_defect() -> None:
+    # The defect: a `zoom` onto the game's top bar (a mark as wide as the film) moved a phone film in by 1.34 times, past the
+    # band on both sides, so the film was cut by the strips and the frame, and went back out afterwards. The fix holds a zoom in a
+    # Short to what keeps the whole film in its band: a film is fitted whole, so it has no room to grow and the zoom leaves it as
+    # it is. (A wide video still zooms.) The film's own box is read at every second of the zoom, in and back out.
+    example = _read_example()
+    bar = {"id": "bar", "x": 0, "y": 0, "width": 1, "height": 0.07, "kind": "strength", "label": "Combo x5"}
+    base = {"src": example["data"]["src"], "recording_width": 390, "recording_height": 844, "marks": [bar]}
+    covering = {**base, "recording_width": 600, "recording_height": 930}       # within 5% of the band's shape: it covers the band
+    events = [{"animation": 1, "action": "play"}, {"animation": 2, "action": "zoom", "targets": ["bar"], "seconds": 0.6},
+              {"animation": 3, "action": "zoom", "seconds": 0.6}, {"animation": 4, "action": "pause"}]
+    state = ("() => { const band = document.querySelector('.rec-frame').getBoundingClientRect(); "
+             "const film = document.querySelector('.rec-view video').getBoundingClientRect(); "
+             "return {band: [band.left, band.top, band.right, band.bottom], film: [film.left, film.top, film.right, film.bottom]}; }")
+    seek_list = (1.0, 3.2, 3.6, 4.0, 6.2, 6.6, 7.4, 9.0)
+
+    answer_list = _probe([_build_job(data=data, events=events, seek=seek, expression=state, resolution=TALL_FRAME)
+                          for data in (base, covering) for seek in seek_list])
+
+    whole_list, covering_list = answer_list[:len(seek_list)], answer_list[len(seek_list):]
+    for seek, answer in zip(seek_list, whole_list):
+        left, top, right, bottom = answer["film"]
+        band_left, band_top, band_right, band_bottom = answer["band"]
+        assert left >= band_left - 0.5 and top >= band_top - 0.5 and right <= band_right + 0.5 and bottom <= band_bottom + 0.5, \
+            f"a whole film at {seek} s lies inside its band: {answer}"
+        assert all(abs(now - before) <= 0.5 for now, before in zip(answer["film"], whole_list[0]["film"])), \
+            f"a whole film at {seek} s stands where it stood before the zoom: {answer} against {whole_list[0]}"
+    for seek, answer in zip(seek_list, covering_list):
+        assert all(abs(now - before) <= 0.5 for now, before in zip(answer["film"], covering_list[0]["film"])), \
+            f"a film that covers the band is not panned by the zoom at {seek} s: {answer} against {covering_list[0]}"
 
 
 def test_a_clip_comes_into_a_tall_video_in_the_films_own_place_with_never_two_screens_in_view_defect() -> None:
