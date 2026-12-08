@@ -1,7 +1,7 @@
 """The `brush_photo` web template: its contract and example hold together, every tool list knows it, a scene compiles with the photo as a
 file, and a box past the photo's edge, a box too small to mark, a note with no word, a mark naming two spots and a `paint_in` that is not
 the first event are each refused by name. On the page, a circle goes round its box and never into it, an underline stands under its
-box, a hand-written word stands beside its box and is small, a mark is drawn progressively and not at once, at most 2 marks stand at
+box, a hand-written word stands beside its box and its letters are at least 64 px high, a mark is drawn progressively and not at once, at most 2 marks stand at
 once (a third and a new word take the oldest away), every mark stays inside the photo, a stroke has the gaps of a dry brush, and
 `paint_in` brings the photo in by strokes: none of it at the start, part of it in the middle, all of it at the end."""
 
@@ -41,8 +41,8 @@ NEAR_PX = 120                                                  # the part of the
 MARK_MIN_SECONDS = 0.6                                         # a hand takes 0.6 to 1.2 s for a stroke
 MARK_MAX_SECONDS = 1.2
 NOTE_NEAR_PX = 48                                              # a word stands within 40 px of its spot's grown box (its box is read 4 px wider on each side)
-NOTE_MIN_PX = 40                                              # a hand-written word is 40 to 56 px high
-NOTE_MAX_PX = 56
+NOTE_LETTER_MIN_PX = 64                                       # a hand-written word's letters stand at least 64 px high in the tall frame, so a phone reads them
+NOTE_FONT_MAX_PX = 140                                        # and the word is still a quiet one beside its box, not a headline
 READ_SCRIPT = """
 const state = window.brushState;
 const spotList = %(spots)s;
@@ -97,9 +97,24 @@ for (let y = Math.max(0, Math.ceil(photo.top) + 2); y < Math.min(canvas.height, 
     covered += photoData[(y * width + x) * 4 + 3] > 250 ? 1 : 0;
   }
 }
+// the height of a capital letter in the note's font, as a share of its font size, measured on the page
+const fontProbe = document.createElement("canvas").getContext("2d");
+fontProbe.font = '100px "Caveat Brush"';
+const capShare = fontProbe.measureText("H").actualBoundingBoxAscent / 100;
+// the rows between the highest and the lowest accent pixel inside a box: how tall the ink stands
+const inkHeight = (box) => {
+  let top = 1e9, bottom = -1;
+  for (let y = Math.max(0, Math.floor(box.top)); y < Math.min(canvas.height, Math.ceil(box.bottom)); y += 1) {
+    for (let x = Math.max(0, Math.floor(box.left)); x < Math.min(width, Math.ceil(box.right)); x += 1) {
+      if (isAccent((y * width + x) * 4)) { top = Math.min(top, y); bottom = Math.max(bottom, y); }
+    }
+  }
+  return bottom < 0 ? 0 : bottom - top + 1;
+};
 const noteList = state.markList.filter((mark) => mark.note).map((mark) => ({spot: mark.spot, box: {left: mark.note.left - 4, top: mark.note.top - 4,
-  right: mark.note.left + mark.note.width + 4, bottom: mark.note.top + mark.note.height + 4}, fontPx: mark.note.fontPx,
-  count: countIn({left: mark.note.left - 4, top: mark.note.top - 4, right: mark.note.left + mark.note.width + 4, bottom: mark.note.top + mark.note.height + 4})}));
+  right: mark.note.left + mark.note.width + 4, bottom: mark.note.top + mark.note.height + 4}, fontPx: mark.note.fontPx, letterPx: capShare * mark.note.fontPx,
+  count: countIn({left: mark.note.left - 4, top: mark.note.top - 4, right: mark.note.left + mark.note.width + 4, bottom: mark.note.top + mark.note.height + 4}),
+  inkPx: inkHeight({left: mark.note.left - 4, top: mark.note.top - 4, right: mark.note.left + mark.note.width + 4, bottom: mark.note.top + mark.note.height + 4})}));
 // a column of the underline that holds a gap between two coloured pixels is a column a dry brush left a streak in
 const columnGaps = (box) => {
   let gapColumns = 0, inkColumns = 0;
@@ -301,7 +316,7 @@ def test_the_photo_fills_at_least_60_percent_of_the_tall_frame_when_the_source_a
                   abs(small["state"]["scaleEnd"] - MAX_PIXEL_SIZE) < 1e-6 and small["state"]["scaleNow"] <= MAX_PIXEL_SIZE + 1e-6, str(small["state"]["scaleEnd"]))
 
 
-def test_an_underline_stands_under_its_box_a_note_beside_it_and_the_note_is_small_and_has_the_words_given():
+def test_an_underline_stands_under_its_box_a_note_beside_it_and_the_note_has_tall_letters_and_the_words_given():
     underline_time, note_time = 8.9, 11.9
     after_underline, after_note = _read_page(event_list=SCENE_EVENT_LIST, time_list=[underline_time, note_time])
     sign = _spot(after_underline, "sign")
@@ -310,7 +325,12 @@ def test_an_underline_stands_under_its_box_a_note_beside_it_and_the_note_is_smal
     harness.check("a dry brush leaves gaps in the stroke: at least 8% of the underline's columns hold a streak", sign["gaps"]["gapColumns"] > 0.08 * sign["gaps"]["inkColumns"], str(sign["gaps"]))
     note = next(note for note in after_note["notes"] if note["spot"] == "face")
     harness.check("the written word has pixels", note["count"] > 150, str(note))
-    harness.check("the word is small: 40 to 56 px", NOTE_MIN_PX <= note["fontPx"] <= NOTE_MAX_PX, str(note["fontPx"]))
+    harness.check("the word's letters are at least 64 px high, in the font's measure and in the ink on the screen",
+                  note["letterPx"] >= NOTE_LETTER_MIN_PX and note["inkPx"] >= NOTE_LETTER_MIN_PX, f"{note['letterPx']} {note['inkPx']} {note['fontPx']}")
+    harness.check("the word is no headline: its font is at most 140 px", note["fontPx"] <= NOTE_FONT_MAX_PX, str(note["fontPx"]))
+    start_note = _read_page(event_list=[_mark("scribble_note", "face")], time_list=[0.05])[0]["notes"][0]
+    harness.check("the letters are at least 64 px high from the first moment of the scene too, when the camera is farthest out",
+                  start_note["letterPx"] >= NOTE_LETTER_MIN_PX, str(start_note))
     face = _spot(after_note, "face")["head"]
     is_beside = note["box"]["left"] >= face["right"] or note["box"]["right"] <= face["left"] or note["box"]["top"] >= face["bottom"] or note["box"]["bottom"] <= face["top"]
     harness.check("the word stands beside the face's head, not on it", is_beside, f"{note['box']} {face}")
