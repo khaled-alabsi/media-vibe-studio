@@ -18,7 +18,7 @@ Every video of this concept is made in these five steps, in this order:
 4. **Images with sources.** Photos of the person, the places and the things in the story, searched on Wikimedia
    Commons and Openverse, each with its source and licence written in the research note; the credits go in the published video's
    description, never on the video (the owner's rule for every credit).
-   Images only, never video clips, except the public voices and interviews of the person (below).
+   Legal video clips of the person and public voices and interviews are searched too (below).
 5. **Video.** The usual steps of the media-vibe-studio skill: planner, scriptwriter, critics, director, voice,
    assembly.
 
@@ -58,7 +58,10 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Facts only, each from the research note (step 2 above). Never an invented fact, quote, date or number
   about a real person.
 - Every picture of the person or of a real place is a photo, its source and licence kept for the description
-  (never credited on the video). Images only, no video clips, except the public voices and interviews below.
+  (never credited on the video).
+- Legal video clips are part of the concept. The owner: "find videos clips that are legal embedd in our videos, its
+  part of the concept". Search them where the photos are searched (Wikimedia Commons, Openverse, the person's own
+  free channels), keep only a clip whose licence allows reuse, and credit it like every other resource.
 - Public voices and interviews are allowed. The owner: "I will allow to put some public voices or interview or
   anything. It would be nice if we found something and insert them, like sound or short interview, to make the video
   more alive." Each one is legal and credited like every other resource (the rule above).
