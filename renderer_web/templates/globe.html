@@ -16,6 +16,8 @@
     text-shadow: 0 0 6px var(--background), 0 0 6px var(--background);
   }
   .place-line { display: block; }
+  /* a tall close-up globe reaches up under the title: the title stays above it and readable over its land */
+  .d2v-header { z-index: 3; text-shadow: 0 0 10px var(--background), 0 0 10px var(--background); }
   .is-tall .place-label { font-size: 44px; }   /* tall: 30 px names stood at 33 px on screen, under a phone's 44 */
   /* a place's name stands beside its pin on the globe; this list under the globe is used only when the globe has no
      room for its names (labels that cannot stand clear of each other and of the arcs), never as well as them */
@@ -40,9 +42,19 @@
   //         most 2.5 and 2.2 s); a `mark` takes `seconds` for each pin and `step` as the gap between the pins
   // Every pin shown so far stays well inside the visible face: when a turn would carry one towards the rim, the globe stops
   // short of the turn, so a trip out and home ends on a view that shows both ends. Places at (about) the same coordinates
-  // (London, then "Home, 1953") share one pin, and the pin's label gains a line for each name. A tall frame fills its content
-  // area's width with the globe.
+  // (London, then "Home, 1953") share one pin, and the pin's label gains a line for each name.
+  // A tall frame shows a close-up: a globe 1.7 times as wide as the frame when one place is shown, its curved edge leaving the
+  // frame at the sides, backing out just far enough (and rolling, so the first and the last shown pin stand one over the other
+  // down the tall content area) for every shown pin and its name to stay inside the content area. The globe never stands
+  // still: over the scene it drifts a few degrees and rolls a few more.
   const RADIUS = 380;
+  const TALL_CLOSE_UP_WIDTHS = 0.85;        // a tall close-up's radius, in frame widths: a globe 1.7 times as wide as the frame
+  const TALL_FACE_MIN_RADIUS_SHARE = 0.5;   // the globe never backs out further than this share of the content area's width
+  const TALL_PIN_SIDE_ROOM_PX = 130;        // a shown pin stands this far in from the content area's sides: room for its name beside it
+  const TALL_PIN_END_ROOM_PX = 45;          // and this far in from its top and bottom: half a 44 px name's two lines' height beside it, and some air
+  const PIN_PAIR_MIN_UNITS = 0.2;           // two pins nearer than this (a share of the radius) give no direction to roll by
+  const DRIFT_LON_DEGREES = 6;              // over the whole scene a tall globe turns this much on its own
+  const DRIFT_ROLL_DEGREES = 5;             // and rolls this much
   const MARK_SECONDS = 0.4;                 // one pin appears
   const MARK_STEP_SECONDS = 0.25;           // from one pin to the next
   const TURN_MAX_SECONDS = 2.5;             // a turn takes 0.8 of what is left of the animation, at most this
@@ -58,7 +70,11 @@
   const LABEL_RING_FACTORS = [1, 2.6, 4.2]; // the rings of label places, each this many times as far from the pin as the first
   const ARC_CLEAR_PX = 6;                  // no label may come this close to an arc
   const COST_COVERS_LABEL_OR_PIN = 1000;    // a label's cost on a side: it covers another label or pin
-  const COST_OUTSIDE_AREA = 500;            //   it leaves the frame's safe sides
+  const COST_OUTSIDE_AREA = 500;            //   it leaves the safe area
+  const COST_ON_RIM = 800;                  //   it sits on or crosses the globe's rim
+  const RIM_CLEAR_PX = 8;                   // no name comes this close to the rim
+  const ARC_HEAD_LENGTH_PX = 24;            // an arc's soft head: this long
+  const ARC_HEAD_HALF_WIDTH_PX = 9;         //   and this wide on each side of its line
   const COST_ON_DRAWN_ARC = 100;            //   it lies on an arc as far as the arc has flown
   const COST_ON_PLANNED_ARC = 10;           //   it lies on an arc's way that the arc has not flown yet: avoided when a clear side exists, never a reason for a list
   const TALL_LEGEND_GAP_PX = 70;            // between a tall globe's bottom and its column of place names, when the globe has no room for them
@@ -145,6 +161,84 @@
     return along(high);
   }
 
+  // where `point` [lon, lat] lies on the screen when the globe faces `centre`, as a share of the radius from the globe's
+  // centre (x to the right, y down): the same place d3's orthographic projection puts it, without a roll
+  function projectUnit(point, centre) {
+    const [lon, lat, centreLon, centreLat] = [...point, ...centre].map((degrees) => degrees * Math.PI / 180);
+    const along = lon - centreLon;
+
+    return [Math.cos(lat) * Math.sin(along),
+            -(Math.cos(centreLat) * Math.sin(lat) - Math.sin(centreLat) * Math.cos(lat) * Math.cos(along))];
+  }
+
+  // `point` turned clockwise by `roll` radians about `centre` (the way an SVG `rotate` turns)
+  function rotatePoint([x, y], roll, centre) {
+    const [dx, dy] = [x - centre.x, y - centre.y];
+
+    return [centre.x + dx * Math.cos(roll) - dy * Math.sin(roll), centre.y + dx * Math.sin(roll) + dy * Math.cos(roll)];
+  }
+
+  const wrapAngle = (radians) => Math.atan2(Math.sin(radians), Math.cos(radians));
+
+  // the point `backPx` back along a line from its end, and the direction the line runs there, or null for a line shorter than that
+  function findHeadPlace(pointList, backPx) {
+    let remaining = backPx;
+    for (let index = pointList.length - 1; index > 0; index -= 1) {
+      const [endX, endY] = pointList[index];
+      const [startX, startY] = pointList[index - 1];
+      const length = Math.hypot(endX - startX, endY - startY);
+      if (length > 0 && remaining <= length) {
+        const share = remaining / length;
+
+        return {tip: [endX + (startX - endX) * share, endY + (startY - endY) * share],
+                direction: [(endX - startX) / length, (endY - startY) / length]};
+      }
+      remaining -= length;
+    }
+
+    return null;
+  }
+
+  // whether a circle's outline (the globe's rim) passes through the box, grown by `clearPx`
+  function isCircleEdgeInBox([boxX, boxY, boxWidth, boxHeight], centre, radius, clearPx) {
+    const nearestX = Math.max(boxX, Math.min(centre.x, boxX + boxWidth));
+    const nearestY = Math.max(boxY, Math.min(centre.y, boxY + boxHeight));
+    const farthest = Math.max(...[boxX, boxX + boxWidth].flatMap((x) => [boxY, boxY + boxHeight].map((y) => Math.hypot(x - centre.x, y - centre.y))));
+
+    return Math.hypot(nearestX - centre.x, nearestY - centre.y) - clearPx <= radius && radius <= farthest + clearPx;
+  }
+
+  // The roll that stands the first shown pin over the later ones: the angle that turns the line from the first pin to each
+  // later pin to point down, each later pin pulling the roll towards its own angle by its weight (a pin fading in
+  // turns the globe gently, and two pins close together give no direction at all). `unitList`: [{weight, offset}] in
+  // the order of the places, offset from projectUnit.
+  function findRoll(unitList) {
+    const shownList = unitList.filter((unit) => unit.weight > 0);
+    let roll = 0;
+    for (const unit of shownList.slice(1)) {
+      const [lineX, lineY] = [unit.offset[0] - shownList[0].offset[0], unit.offset[1] - shownList[0].offset[1]];
+      const pull = unit.weight * Math.min(1, Math.hypot(lineX, lineY) / PIN_PAIR_MIN_UNITS);
+      roll += pull * wrapAngle(Math.PI / 2 - Math.atan2(lineY, lineX) - roll);
+    }
+
+    return roll;
+  }
+
+  // The radius at which every shown pin (turned by `roll`) stands inside the content area less its room: the close-up's
+  // own radius where all of them do, smaller where they are far apart. A pin fading in lets the radius out by its
+  // weight, so the globe eases out as a far pin appears instead of jumping.
+  function findCloseUpRadius(unitList, roll, closeUpRadius, minRadius, content) {
+    const [halfWidth, halfHeight] = [content.width / 2 - TALL_PIN_SIDE_ROOM_PX, content.height / 2 - TALL_PIN_END_ROOM_PX];
+    let radius = closeUpRadius;
+    for (const unit of unitList.filter((candidate) => candidate.weight > 0)) {
+      const [x, y] = rotatePoint(unit.offset, roll, {x: 0, y: 0});
+      const fitRadius = Math.min(halfWidth / (Math.abs(x) || 1e-9), halfHeight / (Math.abs(y) || 1e-9));
+      radius = Math.min(radius, closeUpRadius + unit.weight * (Math.min(fitRadius, closeUpRadius) - closeUpRadius));
+    }
+
+    return Math.max(minRadius, radius);
+  }
+
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
     const css = getComputedStyle(document.documentElement);
@@ -170,11 +264,13 @@
     }
     const svg = d3.select(stage).append("svg").attr("width", frame.width).attr("height", frame.height)
       .style("position", "absolute").style("left", 0).style("top", 0);
-    const sea = svg.append("circle").attr("fill", read("--node-fill")).attr("stroke", read("--node-stroke")).attr("stroke-width", 3);
-    const graticule = svg.append("path").attr("fill", "none").attr("stroke", read("--group-stroke"))
+    // the sea and the land are one group, which a tall close-up rolls as a whole; arcs and pins are rolled by their own numbers
+    const globeGroup = svg.append("g");
+    const sea = globeGroup.append("circle").attr("fill", read("--node-fill")).attr("stroke", read("--node-stroke")).attr("stroke-width", 3);
+    const graticule = globeGroup.append("path").attr("fill", "none").attr("stroke", read("--group-stroke"))
       .attr("stroke-width", 0.8).attr("opacity", 0.35);
-    const landPath = svg.append("path").attr("fill", read("--stroke-muted")).attr("opacity", 0.9);
-    const borderPath = svg.append("path").attr("fill", "none").attr("stroke", read("--node-fill")).attr("stroke-width", 0.8);
+    const landPath = globeGroup.append("path").attr("fill", read("--stroke-muted")).attr("opacity", 0.9);
+    const borderPath = globeGroup.append("path").attr("fill", "none").attr("stroke", read("--node-fill")).attr("stroke-width", 0.8);
     const arcLayer = svg.append("g");
     const pinLayer = svg.append("g");
     const graticuleShape = d3.geoGraticule10();
@@ -224,14 +320,22 @@
       arcCountByPair.set(pairKey, earlierCount + 1);
       const arcPath = arcLayer.append("path").attr("fill", "none").attr("stroke", read("--accent"))
         .attr("stroke-width", 5).attr("stroke-linecap", "round").node();
+      // a small soft head at the arc's end (a rounded triangle, no big arrow) and a dot riding it while it draws: they show
+      // which way the arc goes
+      const head = arcLayer.append("path").attr("class", "arc-head").attr("fill", read("--accent")).attr("stroke", read("--accent"))
+        .attr("stroke-width", 4).attr("stroke-linejoin", "round").attr("opacity", 0).node();
       const dot = arcLayer.append("circle").attr("r", 9).attr("fill", read("--text")).node();
-      arcs.set(arc.id, {fromSpot: from.spot, toSpot: to.spot, bowSign: earlierCount % 2 === 0 ? 1 : -1, arcPath, dot,
-                        progress: {share: 0}, fullRunList: []});
+      arcs.set(arc.id, {fromSpot: from.spot, toSpot: to.spot, bowSign: earlierCount % 2 === 0 ? 1 : -1, arcPath, head, dot,
+                        progress: {share: 0}});
     }
 
-    // 3. the globe's size and place: a wide frame as it always was; a tall one as wide as its content area and in the middle
-    // of it, or smaller above a list of the names when the labels have no room on the globe
-    const layout = {radius: RADIUS, centre: {x: frame.width / 2, y: 570}, isLegend: false};
+    // 3. the globe's size and place: a wide frame as it always was; a tall one a close-up centred on the content area (its
+    // radius found every frame), or, when the labels have no room on the globe, as wide as the content area above a list of
+    // the names
+    const layout = {radius: RADIUS, centre: {x: frame.width / 2, y: 570}, isLegend: false, isCloseUp: false, roll: 0};
+    const closeUpRadius = TALL_CLOSE_UP_WIDTHS * frame.width;
+    const minCloseUpRadius = TALL_FACE_MIN_RADIUS_SHARE * content.width;
+    const drift = {amount: 0};
     function buildLegend() {
       for (const spot of spotList) {
         for (const line of spot.lineList) {
@@ -247,11 +351,12 @@
     }
     function applyLayout(isLegend) {
       layout.isLegend = isLegend;
+      layout.isCloseUp = isTall && !isLegend;
       if (!isTall) {
         layout.radius = RADIUS;
         layout.centre = {x: frame.width / 2, y: 570};
       } else if (!isLegend) {
-        layout.radius = content.width / 2;
+        layout.radius = closeUpRadius;
         layout.centre = {x: content.left + content.width / 2, y: content.top + content.height / 2};
       } else {
         // the names stand in one column, or two when there are more than three and the widest still fits half the width
@@ -269,8 +374,6 @@
           legend.style.top = `${blockTop + diameter + TALL_LEGEND_GAP_PX + Math.floor(index / columnCount) * TALL_LEGEND_PITCH_PX}px`;
         });
       }
-      projection.scale(layout.radius).translate([layout.centre.x, layout.centre.y]);
-      sea.attr("cx", layout.centre.x).attr("cy", layout.centre.y).attr("r", layout.radius);
       for (const spot of spotList) {
         spot.label.style.visibility = isLegend ? "hidden" : "visible";
       }
@@ -307,11 +410,14 @@
         throw new Error(`the globe has no action ${event.action}; it knows turn, mark and arc`);
       }
     }
+    if (isTall) {
+      masterTimeline.to(drift, {amount: 1, duration: timeline.duration, ease: "none"}, 0);   // the tall globe never stands still
+    }
 
     // the points of an arc, lifted off the surface in the middle so it reads as a flight, not a line on the ground: it bows
     // sideways off its own chord, by up to a quarter of the chord at its middle, on the side away from the globe's centre
     // (the other side for a second arc between the same two spots)
-    function calculateArcPointList(arc, facing) {
+    function calculateArcPointList(arc, facing, roll) {
       const interpolate = d3.geoInterpolate(arc.fromSpot.point, arc.toSpot.point);
       const [startX, startY] = projection(interpolate(0));
       const [endX, endY] = projection(interpolate(1));
@@ -330,7 +436,8 @@
         const onGlobe = interpolate(along);
         const [x, y] = projection(onGlobe);
         const bow = arc.bowSign * Math.sin(along * Math.PI) * chordLength * 0.25;
-        pointList.push({x: x + normalX * bow, y: y + normalY * bow, isFacing: d3.geoDistance(onGlobe, facing) < Math.PI / 2});
+        const [rolledX, rolledY] = rotatePoint([x + normalX * bow, y + normalY * bow], roll, layout.centre);
+        pointList.push({x: rolledX, y: rolledY, isFacing: d3.geoDistance(onGlobe, facing) < Math.PI / 2});
       }
 
       return pointList;
@@ -364,15 +471,24 @@
         arc.fromSpot.weight = Math.max(arc.fromSpot.weight, arc.progress.share);
         arc.toSpot.weight = Math.max(arc.toSpot.weight, arc.progress.share);
       }
-      // 2. the view
-      const settled = findSettledView([view.lon, view.lat], spotList.map((spot) => ({point: spot.point, weight: spot.weight})));
-      projection.rotate([-settled[0], -settled[1]]);
+      // 2. the view: where the turns carried it (and, in a tall frame, the drift), moved to keep every shown pin in
+      const settled = findSettledView([view.lon + (isTall ? DRIFT_LON_DEGREES * drift.amount : 0), view.lat],
+                                      spotList.map((spot) => ({point: spot.point, weight: spot.weight})));
       const facing = settled;
-      // 3. the arcs, drawn as far as each has flown
+      // 3. the roll and the radius: a tall close-up rolls the first and the last shown pin one over the other and backs out
+      // until every shown pin is inside the content area; the other layouts keep their radius
+      const unitList = spotList.map((spot) => ({weight: spot.weight, offset: projectUnit(spot.point, facing)}));
+      const driftRoll = isTall ? DRIFT_ROLL_DEGREES * Math.PI / 180 * drift.amount : 0;
+      const roll = (layout.isCloseUp ? findRoll(unitList) : 0) + driftRoll;
+      const radius = layout.isCloseUp ? findCloseUpRadius(unitList, roll, closeUpRadius, minCloseUpRadius, content) : layout.radius;
+      projection.rotate([-facing[0], -facing[1]]).scale(radius).translate([layout.centre.x, layout.centre.y]);
+      sea.attr("cx", layout.centre.x).attr("cy", layout.centre.y).attr("r", radius);
+      globeGroup.attr("transform", `rotate(${roll * 180 / Math.PI} ${layout.centre.x} ${layout.centre.y})`);
+      // 4. the arcs, drawn as far as each has flown, each with its head at the end it has reached
       const drawnLineList = [];
       const plannedLineList = [];
       for (const arc of arcs.values()) {
-        const fullList = calculateArcPointList(arc, facing);
+        const fullList = calculateArcPointList(arc, facing, roll);
         plannedLineList.push(...splitIntoRuns(fullList));
         const drawnList = fullList.slice(0, Math.round(ARC_STEPS * arc.progress.share) + 1);
         const drawnRunList = splitIntoRuns(drawnList);
@@ -382,10 +498,23 @@
         arc.dot.setAttribute("cx", last.x);
         arc.dot.setAttribute("cy", last.y);
         arc.dot.setAttribute("opacity", arc.progress.share > 0 && arc.progress.share < 1 && last.isFacing ? 1 : 0);
+        // the head stands clear of the pin the arc lands on, once the arc has nearly landed
+        const backPx = ARC_HEAD_LENGTH_PX + (pinReach + 4) * Math.max(0, Math.min(1, (arc.progress.share - 0.9) / 0.1));
+        const place = drawnRunList.length > 0 && last.isFacing ? findHeadPlace(drawnRunList[drawnRunList.length - 1], backPx) : null;
+        if (place && arc.progress.share > 0) {
+          const [tipX, tipY] = place.tip;
+          const [directionX, directionY] = place.direction;
+          const [baseX, baseY] = [tipX - directionX * ARC_HEAD_LENGTH_PX, tipY - directionY * ARC_HEAD_LENGTH_PX];
+          const [sideX, sideY] = [-directionY * ARC_HEAD_HALF_WIDTH_PX, directionX * ARC_HEAD_HALF_WIDTH_PX];
+          arc.head.setAttribute("d", `M${tipX},${tipY}L${baseX + sideX},${baseY + sideY}L${baseX - sideX},${baseY - sideY}Z`);
+          arc.head.setAttribute("opacity", 1);
+        } else {
+          arc.head.setAttribute("opacity", 0);
+        }
       }
-      // 4. the pins
+      // 5. the pins
       const isFacingList = spotList.map((spot) => d3.geoDistance(spot.point, facing) < Math.PI / 2 - 0.05);
-      const positionList = spotList.map((spot) => projection(spot.point));
+      const positionList = spotList.map((spot) => rotatePoint(projection(spot.point), roll, layout.centre));
       const takenBoxList = [];
       spotList.forEach((spot, index) => {
         const [x, y] = positionList[index];
@@ -396,7 +525,7 @@
           takenBoxList.push([x - pinReach, y - pinReach, 2 * pinReach, 2 * pinReach]);
         }
       });
-      // 5. the names: a line shows from its place's mark; the legend, when the globe has no room, lists them from the mark too
+      // 6. the names: a line shows from its place's mark; the legend, when the globe has no room, lists them from the mark too
       let doLabelsFit = true;
       spotList.forEach((spot, index) => {
         const isShown = isFacingList[index] && spot.pinAmount > 0;
@@ -415,13 +544,18 @@
         const [x, y] = positionList[index];
         const [width, height] = [spot.label.offsetWidth, spot.label.offsetHeight];
         const costOf = (box) => {
-          const [boxX, , boxWidth] = box;
+          const [boxX, boxY, boxWidth, boxHeight] = box;
           let cost = 0;
           if (takenBoxList.some((taken) => isOverlapping(box, taken))) {
             cost += COST_COVERS_LABEL_OR_PIN;
           }
-          if (boxX < LABEL_SIDE_MARGIN_PX || boxX + boxWidth > content.right) {
+          // a tall frame keeps names inside the content area; a wide one inside its sides
+          const [areaLeft, areaTop, areaBottom] = isTall ? [content.left, content.top, content.bottom] : [LABEL_SIDE_MARGIN_PX, -Infinity, Infinity];
+          if (boxX < areaLeft || boxX + boxWidth > content.right || boxY < areaTop || boxY + boxHeight > areaBottom) {
             cost += COST_OUTSIDE_AREA;
+          }
+          if (isCircleEdgeInBox(box, layout.centre, radius, RIM_CLEAR_PX)) {
+            cost += COST_ON_RIM;
           }
           if (drawnLineList.some((run) => isLineInBox(run, box))) {
             cost += COST_ON_DRAWN_ARC;
