@@ -1,0 +1,5 @@
+Watch a loose loop in a soap film, then pick a loop to watch when two share the same frame.
+
+This Blender animation shows how surface tension pulls on a thread. When the film inside one loop breaks, the film outside pulls the thread into a circle. The neighboring loop still has film on both sides.
+
+Physics

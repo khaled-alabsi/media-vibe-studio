@@ -9,6 +9,8 @@ message-watchers.txt
 # what a run makes: videos, run folders, scratch files
 output/
 temp/
+# videos sent in to be uploaded: YouTube keeps them, git does not
+tasks/youtube-upload-from-telegram/**/*.mp4
 # the container's settings for this machine (its PC address, its users file)
 .env
 .draft-run/
