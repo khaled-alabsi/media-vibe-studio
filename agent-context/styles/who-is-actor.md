@@ -57,12 +57,12 @@ mistakes.
   words, so something is always being drawn. Mark things that stand near each other in the photo, so the photo stays large. List text burned into the photo (a film's credit
   line) in `keep`, so the camera never crops it at an edge.
   Put a `circle` on the face (box it from hairline to chin, ear to ear, with `person` true so the ring takes in the whole head)
-  or on the thing the words name, and at most one `scribble_note` beside a box, a word the voice does not say at that
-  moment (the year, the place, the age; the subtitles already show every spoken word). Never mark text printed in the
-  photo (his name on a film's credit, a title card) with a line or a ring, and the narration never tells what the
-  screen shows ("his name in yellow across the screen"). **Why:** the owner, of a demo whose voice said "his name in
-  yellow across the screen" while a brush lined it: "it's very stupid. His name crossed with yellow on the screen ...
-  I hope this never happened in the real video ... we need a rule against that." Open with `paint_in` when the photo is
+  or on the thing the words name, an `underline` under a name or a title that stands in the photo
+  (a film's title card), and at most one `scribble_note` beside a box, a word the voice does not say at that moment
+  (the year, the place, the age; the subtitles already show every spoken word). The narration never tells what the
+  screen shows or what the brush does ("his name in yellow across the screen"). **Why:** the owner, of a demo whose
+  voice said that while the brush lined his name: "I don't have a problem with the brush lining under name. It maybe
+  it is good, but it should be never spoken." Open with `paint_in` when the photo is
   new to the video, so it is painted in instead of faded in; leave it out otherwise. Read each box off the photo itself, and
   give each mark its own event on its own word, about one every 3 to 4 seconds. A group photo whose people the words name one
   by one is a `face_tour`, never this. **Why:** the owner: "sometimes we have more text to speak as what an image could say,
