@@ -34,19 +34,6 @@
     "curious": {"exaggeration": 0.9, "cfgWeight": 0.35},
     "unsure": {"exaggeration": 0.6, "cfgWeight": 0.55}
   },
-  "qwen3Tts": {
-    "neutral": "",
-    "calm": "Calm and relaxed, speaking gently and evenly.",
-    "happy": "Happy and pleased with the result, smiling.",
-    "surprised": "Very surprised and delighted, as if the result is better than she dared hope.",
-    "sad": "Disappointed and low, speaking slowly and quietly.",
-    "angry": "Frustrated and sharp, speaking firmly.",
-    "warm": "Warm and friendly, speaking kindly.",
-    "excited": "Excited and energetic, speaking with a lot of enthusiasm.",
-    "serious": "Serious and thoughtful, speaking firmly.",
-    "curious": "Curious and interested, with a lifting, questioning tone.",
-    "unsure": "Unsure, disappointed and reluctant, hardly accepting what she says."
-  },
   "zonos3": {
     "neutral": {},
     "calm": {"emotions.serene": 4},

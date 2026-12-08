@@ -65,7 +65,7 @@ export function listVoiceSpeeds(voice) {
 }
 
 // The speech models beside Kokoro and Pocket TTS (the server's catalogue lists them as `speechModels`): a project names one in
-// front of its voice, `zonos3:<voice>`, `qwen3-tts:Ryan`, `chatterbox:clone:<name>`. A voice with no model in front of it is
+// front of its voice, `zonos3:<voice>`, `velvet:<voice>`, `chatterbox:clone:<name>`. A voice with no model in front of it is
 // spoken by the usual model of its kind (Kokoro, Pocket TTS, Chatterbox's copy of the owner's voice).
 export const USUAL_MODEL = "";
 const USUAL_MODEL_LABEL = "Kokoro and Pocket TTS (the usual voices)";

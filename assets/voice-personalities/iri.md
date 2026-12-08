@@ -44,7 +44,7 @@ Counted over her 64 lines in the two videos below: calm 23, curious 11, serious 
 | curious | 1.0 | 0.3 |
 | unsure | 0.45 | 0.6 |
 
-These are the numbers her two videos were spoken with. The Qwen3-TTS sentences and the ZONOS3-Mini numbers for every mood are in `iri.json`.
+These are the numbers her two videos were spoken with. The ZONOS3-Mini numbers for every mood are in `iri.json`.
 
 # Her real lines, scene by scene
 

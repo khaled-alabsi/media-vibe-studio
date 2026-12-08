@@ -38,22 +38,6 @@
       "curious": {"exaggeration": 1.0, "cfgWeight": 0.3},
       "unsure": {"exaggeration": 0.45, "cfgWeight": 0.6}
     },
-    "qwen3Tts": {
-      "_comment": "Qwen3-TTS (engine qwen3-tts) is told each mood as one English sentence. calm to unsure are the sentences of the mood-speed voice test (internal POC tts-mood-speed-poc); angry, warm and excited are written the same way. neutral asks for no mood.",
-      "moods": {
-        "neutral": "",
-        "calm": "Calm and relaxed, speaking gently and evenly.",
-        "happy": "Very happy and excited.",
-        "surprised": "Surprised and amazed, as if hearing this for the first time.",
-        "sad": "Sad and low, speaking slowly and quietly.",
-        "angry": "Angry and forceful, speaking sharply.",
-        "warm": "Warm and friendly, speaking kindly.",
-        "excited": "Excited and energetic, speaking with a lot of enthusiasm.",
-        "serious": "Serious, firm and formal.",
-        "curious": "Curious and interested, with a lifting, questioning tone.",
-        "unsure": "Hesitant, unsure and reluctant."
-      }
-    },
     "zonos3": {
       "_comment": "ZONOS3-Mini (engine zonos3) is given each mood as emotion numbers of Zyphra's steering controls. calm, happy, sad use Zyphra's own recommended doses; surprised, serious, curious, unsure were first guesses of the mood-speed voice test (internal POC tts-mood-speed-poc); angry (Zyphra's dose 2 to 3), warm and excited are written the same way. neutral has none. steer (null: none sent) is how the numbers are released over a line, {\"hold\": 0 to 1, \"onsetSeconds\": 0 to 600, \"rampSeconds\": 0 to 600}: full strength for onsetSeconds, a ramp down to hold times the numbers over rampSeconds, then that; a strong mood at full strength over a whole line climbs in pitch and loudness towards shouting. A voice personality's zonos3Steer replaces it.",
       "steer": null,

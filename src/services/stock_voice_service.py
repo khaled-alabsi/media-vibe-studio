@@ -1,4 +1,4 @@
-"""The stock voices of the speech models that ship their own (Qwen3-TTS's speakers, ZONOS3-Mini's default voices), read from
+"""The stock voices of the speech models that ship their own (ZONOS3-Mini's default voices), read from
 `assets/voices/stock-voices.json`: the voice server finds a voice by name in it, and the studio's voice menu lists them."""
 
 from __future__ import annotations

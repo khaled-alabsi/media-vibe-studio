@@ -1,6 +1,6 @@
 """Voice personalities: the files of `assets/voice-personalities/` that say who a speaker is, which mood each kind of line gets,
 and how each voice engine speaks every mood. A project or a run names one by its file's name (`iri`); the voice then speaks each
-mood with that personality's numbers and sentences instead of the default table of `playbook.default.json`, and a worker
+mood with that personality's numbers instead of the default table of `playbook.default.json`, and a worker
 gives the lines their moods by the personality's rules. `custom` is no personality: the person writes the mood tags in the words
 themselves, and the default table speaks them."""
 
@@ -21,7 +21,7 @@ KIND_WORDS = {"greeting": "a greeting", "number": "a number", "question": "a que
               "badResult": "a bad result", "goodbye": "a goodbye", "fact": "a plain fact"}   # a kind of line as the workers' text says it
 
 __all__ = ["CUSTOM_PERSONALITY", "VoicePersonalityUnknown", "list_personality_ids", "load_personality", "list_personalities",
-           "find_chatterbox_moods", "find_qwen3_moods", "find_zonos3_moods", "find_zonos3_steer", "find_speed", "find_mood_for_kind",
+           "find_chatterbox_moods", "find_zonos3_moods", "find_zonos3_steer", "find_speed", "find_mood_for_kind",
            "build_worker_text", "is_personality"]
 
 
@@ -82,17 +82,6 @@ def find_chatterbox_moods(personality: str) -> dict[str, config.ChatterboxDelive
     if active is not None:
         moods.update({mood: config.ChatterboxDeliverySettings(exaggeration=delivery.exaggeration, cfg_weight=delivery.cfg_weight)
                       for mood, delivery in active.chatterbox.items()})
-
-    return moods
-
-
-def find_qwen3_moods(personality: str) -> dict[str, str]:
-    """Give me the sentence Qwen3-TTS is told for each mood: the default table, with the moods the personality sets worded its way."""
-
-    moods = dict(config.settings.narration.qwen3_tts.moods)
-    active = _find_active_personality(name=personality)
-    if active is not None:
-        moods.update(active.qwen3_tts)
 
     return moods
 

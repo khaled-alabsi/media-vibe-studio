@@ -32,7 +32,6 @@ HTTP_MODEL_NOT_INSTALLED = 503                             # the voice server's 
 # the models with no voice list of their own are not here, since their voices are the page's own lists (voice_choices.js)
 SPEECH_MODELS = [
     {"engine": "chatterbox", "label": "Chatterbox", "copiesVoices": True, "describesVoices": False},
-    {"engine": "qwen3-tts", "label": "Qwen3-TTS", "copiesVoices": False, "describesVoices": False},
     {"engine": "velvet", "label": "VelvetVoice", "copiesVoices": True, "describesVoices": True},
     {"engine": "zonos3", "label": "ZONOS3-Mini", "copiesVoices": True, "describesVoices": False},
 ]

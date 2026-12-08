@@ -24,13 +24,11 @@ def test_the_page_is_offered_the_models_that_speak_beside_kokoro_and_the_stock_v
     catalogue = studio_server.build_catalogue()
     model_dict = {model["engine"]: model for model in catalogue["speechModels"]}
 
-    assert sorted(model_dict) == ["chatterbox", "qwen3-tts", "velvet", "zonos3"]
-    assert [model["label"] for model in catalogue["speechModels"]] == ["Chatterbox", "Qwen3-TTS", "VelvetVoice", "ZONOS3-Mini"]
+    assert sorted(model_dict) == ["chatterbox", "velvet", "zonos3"], "Qwen3-TTS was removed: it is not recommended and is never used"
+    assert [model["label"] for model in catalogue["speechModels"]] == ["Chatterbox", "VelvetVoice", "ZONOS3-Mini"]
     assert model_dict["zonos3"]["copiesVoices"] is True and model_dict["chatterbox"]["copiesVoices"] is True
     assert model_dict["velvet"]["copiesVoices"] is True
-    assert model_dict["qwen3-tts"]["copiesVoices"] is False, "Qwen3-TTS's CustomVoice model copies no voice"
-    assert sorted(catalogue["stockVoices"]) == ["qwen3-tts", "velvet", "zonos3"], "Chatterbox has no voices of its own to list"
-    assert {voice["id"] for voice in catalogue["stockVoices"]["qwen3-tts"]} >= {"Ryan", "Vivian", "Serena"}
+    assert sorted(catalogue["stockVoices"]) == ["velvet", "zonos3"], "Chatterbox has no voices of its own to list"
     assert len(catalogue["stockVoices"]["zonos3"]) == 27
 
 
@@ -43,7 +41,7 @@ def test_velvetvoice_is_offered_with_its_27_english_voices_and_is_the_only_model
     assert {voice["language"] for voice in velvet_voice_list} == {"en"}
     assert velvet_voice_list[0] == {"id": "alba", "label": "Alba (English)", "language": "en"}
     assert {engine: model["describesVoices"] for engine, model in model_dict.items()} == {
-        "chatterbox": False, "qwen3-tts": False, "velvet": True, "zonos3": False}
+        "chatterbox": False, "velvet": True, "zonos3": False}
 
 
 def test_a_sound_uploaded_once_is_saved_on_the_voice_server_and_listed_the_next_time(speech_host):

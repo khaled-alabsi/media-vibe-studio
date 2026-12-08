@@ -3,6 +3,8 @@
 read on top of it, key by key. A machine without its local file runs on the default settings, not on the code's bare
 ones."""
 
+import contextlib
+import io
 import json
 import tempfile
 from pathlib import Path
@@ -38,6 +40,25 @@ def test_a_local_file_saved_by_windows_powershell_with_a_byte_order_mark_is_read
     harness.check("the file's settings apply, not the warning that ignores it",
                   config.read_settings_file(local) == {"lmstudioBaseUrl": "http://host.containers.internal:1234/v1"},
                   str(config.read_settings_file(local)))
+
+
+def test_a_local_file_saved_with_the_removed_qwen3_tts_setting_still_loads_and_warns_that_it_is_ignored():
+    # Qwen3-TTS was removed: it is not recommended and is never used. A playbook.local.json an earlier machine saved holds
+    # `narration.qwen3Tts`, and the settings refuse an unknown key; the file's other settings must still apply.
+    folder = Path(tempfile.mkdtemp())
+    local = folder / "playbook.local.json"
+    local.write_text(json.dumps({"narration": {"qwen3Tts": {"modelDir": "/old/qwen3-tts"}, "speed": 1.1},
+                                 "budgets": {"maxAttempts": 3}}), encoding="utf-8")
+    stderr_buffer = io.StringIO()
+    with contextlib.redirect_stderr(stderr_buffer):
+        read = config.read_settings_file(local)
+    harness.check("the removed setting is dropped and every other setting of the file is kept",
+                  read == {"narration": {"speed": 1.1}, "budgets": {"maxAttempts": 3}}, str(read))
+    harness.check("one warning names the setting, the file and the reason",
+                  "playbook.local.json" in stderr_buffer.getvalue() and "narration.qwen3Tts" in stderr_buffer.getvalue()
+                  and "never used" in stderr_buffer.getvalue(), stderr_buffer.getvalue())
+    accepted = config.Settings(**read)
+    harness.check("the settings accept what is left", accepted.narration.speed == 1.1 and accepted.budgets.max_attempts == 3)
 
 
 def test_the_shipped_default_file_is_a_settings_object_the_settings_accept():

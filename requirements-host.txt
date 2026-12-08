@@ -83,13 +83,9 @@ scikit-image==0.26.0
 pykalman==0.11.2
 rtmlib==0.0.16
 
-# the voice mood speed test (internal/POC/tts-mood-speed-poc): Qwen3-TTS 1.7B CustomVoice 4-bit runs on mlx-audio (its audio
-# readers miniaudio and sounddevice are pinned beside it); Zyphra's ZONOS3-Mini MLX server is run from its source folder
+# the voice mood speed test (internal/POC/tts-mood-speed-poc): Zyphra's ZONOS3-Mini MLX server is run from its source folder
 # on the extra disk (PYTHONPATH, no pip install) and needs fastapi and uvicorn on top of gguf, lmdb, omegaconf and
 # zyphra-textnorm above
-mlx-audio==0.6.9
-miniaudio==1.73
-sounddevice==0.5.6
 fastapi==0.162.5
 uvicorn==0.54.0
 

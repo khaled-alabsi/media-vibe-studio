@@ -1,18 +1,15 @@
-"""The voices a voice server offers beyond the built-in ones of each engine: the stock voices of Qwen3-TTS, ZONOS3-Mini and
-VelvetVoice, and
+"""The voices a voice server offers beyond the built-in ones of each engine: the stock voices of ZONOS3-Mini and VelvetVoice, and
 the sounds a person saved to copy a voice from; `GET /v1/voices` answers this list."""
 
 from __future__ import annotations
 
-from services import qwen3_speech_service
 from services import saved_voice_service
 from services import stock_voice_service
 from services import tts_service
 from services import velvet_speech_service
 from services import zonos3_speech_service
 
-STOCK_ENGINE_LIST = (qwen3_speech_service.QWEN3_ENGINE, zonos3_speech_service.ZONOS3_ENGINE,
-                     velvet_speech_service.VELVET_ENGINE)
+STOCK_ENGINE_LIST = (zonos3_speech_service.ZONOS3_ENGINE, velvet_speech_service.VELVET_ENGINE)
 
 
 def list_voices() -> list[dict]:

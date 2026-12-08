@@ -7,8 +7,8 @@ import {canCopyVoices, findFirstVoice, findVoiceModel, hasVoiceSpeed, joinVoiceS
 
 // what the server's catalogue lists (`speechModels`, `stockVoices`) and what it keeps of uploaded sounds (`saved`)
 const MODELS = [{engine: "chatterbox", label: "Chatterbox", copiesVoices: true},
-  {engine: "qwen3-tts", label: "Qwen3-TTS", copiesVoices: false}, {engine: "zonos3", label: "ZONOS3-Mini", copiesVoices: true}];
-const STOCK = {"qwen3-tts": [{id: "Ryan", label: "Ryan, English man"}], zonos3: [{id: "default_1", label: "Wyatt, American man"}]};
+  {engine: "zonos3", label: "ZONOS3-Mini", copiesVoices: true}];
+const STOCK = {zonos3: [{id: "default_1", label: "Wyatt, American man"}]};
 const SAVED = [{id: "clone:mum", label: "mum", engines: ["chatterbox", "zonos3"]}];
 
 test("the Chatterbox copy of the owner's voice is offered and takes a speed that starts at 1.25", () => {
@@ -27,16 +27,23 @@ test("the speech model a voice names is read from its front, and the usual voice
   assert.equal(findVoiceModel("bf_emma", MODELS), "");
   assert.equal(findVoiceModel("pocket-copy@1.3", MODELS), "");
   assert.equal(findVoiceModel("nonsense:voice", MODELS), "");
-  assert.deepEqual(listSpeechModels(MODELS).map((choice) => choice.value), ["", "chatterbox", "qwen3-tts", "zonos3"]);
+  assert.deepEqual(listSpeechModels(MODELS).map((choice) => choice.value), ["", "chatterbox", "zonos3"]);
+});
+
+test("a project saved with a voice of the removed Qwen3-TTS still loads: no model is chosen, and the menu does not offer it", () => {
+  assert.equal(findVoiceModel("qwen3-tts:Ryan", MODELS), "", "the page reads it as a voice of no listed model");
+  assert.ok(!listSpeechModels(MODELS).some((choice) => choice.value === "qwen3-tts"));
+  assert.deepEqual(listModelVoices("qwen3-tts", STOCK, SAVED), [], "it has no voices to list");
+  assert.equal(findFirstVoice("qwen3-tts", STOCK, SAVED), "", "choosing it again gives the face's own voice");
+  assert.ok(!canCopyVoices("qwen3-tts", MODELS));
 });
 
 test("a model offers its own voices, and the saved sounds only when it can copy a voice", () => {
-  assert.deepEqual(listModelVoices("qwen3-tts", STOCK, SAVED), [{value: "qwen3-tts:Ryan", label: "Ryan, English man"}]);
   assert.deepEqual(listModelVoices("zonos3", STOCK, SAVED).map((choice) => choice.value), ["zonos3:default_1", "zonos3:clone:mum"]);
   assert.equal(listModelVoices("zonos3", STOCK, SAVED)[1].label, "Copy of mum");
   assert.deepEqual(listModelVoices("chatterbox", STOCK, SAVED).map((choice) => choice.value), ["chatterbox:", "chatterbox:clone:mum"]);
   assert.deepEqual(listModelVoices("chatterbox", STOCK, []).map((choice) => choice.value), ["chatterbox:"], "no sound saved yet");
-  assert.ok(canCopyVoices("zonos3", MODELS) && canCopyVoices("chatterbox", MODELS) && !canCopyVoices("qwen3-tts", MODELS));
+  assert.ok(canCopyVoices("zonos3", MODELS) && canCopyVoices("chatterbox", MODELS));
 });
 
 test("changing the speech model gives the project the first voice of the new model", () => {

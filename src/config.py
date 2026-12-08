@@ -296,19 +296,6 @@ class PocketEnglishSettings(_Overlayable):
     clone_speed: float = 1.25
 
 
-class Qwen3TtsSettings(_Overlayable):
-    """Alibaba's Qwen3-TTS 1.7B CustomVoice in 4 bits (Apache-2.0), spoken in the voice server's own process through mlx-audio
-    on a Mac: where its files are, and the sentence each mood is asked for with."""
-
-    # the folder of the model's files; empty: `assets/downloaded/models/qwen3-tts` of this program, where the first line
-    # spoken fetches them (2.3 GB) from `repository`. On a machine short of disk, a path on another drive
-    model_dir: str = ""
-    repository: str = "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-4bit"    # the Hugging Face repository the files come from
-    # the English sentence the model is told to speak in, per mood (the voice test of the mood-speed POC); a mood missing
-    # here is refused by name. `neutral` asks for no mood at all
-    moods: dict[str, str] = Field(default_factory=dict)
-
-
 class Zonos3Settings(_Overlayable):
     """Zyphra's ZONOS3-Mini (Apache-2.0): a server of its own, started by the voice server as a child process the first time
     a line is spoken with it (Zyphra's MLX server on a Mac with Apple silicon, the program's `model_server/zonos3_cuda_server.py`
@@ -396,7 +383,6 @@ class NarrationSettings(_Overlayable):
     chatterbox_moods: dict[str, ChatterboxDeliverySettings] = Field(default_factory=dict)
     ming: MingSettings = Field(default_factory=MingSettings)
     pocket_english: PocketEnglishSettings = Field(default_factory=PocketEnglishSettings)
-    qwen3_tts: Qwen3TtsSettings = Field(default_factory=Qwen3TtsSettings)
     zonos3: Zonos3Settings = Field(default_factory=Zonos3Settings)
     # the folder the sounds a person uploaded to copy a voice from are saved in, on the computer that runs the voice server
     # (`mvs serve-models`); empty: `voices/` of this program, which git ignores. A saved sound is a person's voice
@@ -581,6 +567,30 @@ def drop_notes(entries: dict) -> dict:
             for key, value in entries.items() if not key.startswith("_")}
 
 
+# the settings of a removed part of the program, by the block that held them and both spellings of their key: a file an
+# earlier run or machine saved still holds one, and the overlay refuses an unknown key, so the key is dropped with a warning
+# when the file is read
+RETIRED_SETTING_KEY_DICT = {"narration": ("qwen3Tts", "qwen3_tts")}
+RETIRED_SETTING_REASON = "Qwen3-TTS was removed: it is not recommended and is never used"
+
+
+def drop_retired_settings(entries: dict,
+                          file_name: str) -> dict:
+    """Give me `entries` without the settings of a removed part of the program, and print one warning for each one dropped."""
+
+    kept = dict(entries)
+    for block_key, retired_key_list in RETIRED_SETTING_KEY_DICT.items():
+        block = kept.get(block_key)
+        if not isinstance(block, dict):
+            continue
+        for retired_key in retired_key_list:
+            if retired_key in block:
+                print(f"warning: {file_name}: ignoring `{block_key}.{retired_key}`: {RETIRED_SETTING_REASON}", file=sys.stderr)
+        kept[block_key] = {key: value for key, value in block.items() if key not in retired_key_list}
+
+    return kept
+
+
 def read_settings_file(path: Path) -> dict:
     """One settings file's settings, or {}. A missing file adds nothing; a malformed one warns and is ignored."""
 
@@ -599,7 +609,7 @@ def read_settings_file(path: Path) -> dict:
     # `_`-prefixed keys are the operator's own notes (`_comment`), not settings. The overlay refuses
     # an unknown key on purpose, so they are dropped here rather than made to look like one.
 
-    return drop_notes(data)
+    return drop_retired_settings(entries=drop_notes(data), file_name=path.name)
 
 
 def merge_settings(base: dict,

@@ -125,7 +125,7 @@ for (const size of SIZE_LIST) {
       const modelMenu = page.getByRole("combobox", {name: "Speech model", exact: true});
       await modelMenu.waitFor({timeout: SEEN_LIMIT_MS});
       assert.deepEqual(await modelMenu.locator("option").allTextContents(),
-        ["Kokoro and Pocket TTS (the usual voices)", "Chatterbox", "Qwen3-TTS", "VelvetVoice", "ZONOS3-Mini"]);
+        ["Kokoro and Pocket TTS (the usual voices)", "Chatterbox", "VelvetVoice", "ZONOS3-Mini"]);
       assert.equal(await page.getByRole("group", {name: "Describe a voice"}).count(), 0, "the box shows only with VelvetVoice chosen");
       await modelMenu.selectOption({label: "VelvetVoice"});
 

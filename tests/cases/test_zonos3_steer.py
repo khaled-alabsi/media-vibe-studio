@@ -161,7 +161,7 @@ def test_the_mac_asks_the_voice_server_with_the_steer_it_will_speak_so_a_changed
     with _personality_folder_with_steer(steer_dict={"hold": 0.5, "onsetSeconds": 1.0, "rampSeconds": 2.0}):
         stepper = tts_service._build_speech_request(engine="zonos3", voice="Thaddeus", speed=1.0, language="en", mood="happy",
                                                     text="Hello.", personality="stepper")
-        other_engine = tts_service._build_speech_request(engine="qwen3-tts", voice="Ryan", speed=1.0, language="en", mood="happy",
+        other_engine = tts_service._build_speech_request(engine="kokoro", voice="af_heart", speed=1.0, language="en", mood="happy",
                                                          text="Hello.", personality="stepper")
         plain = tts_service._build_speech_request(engine="zonos3", voice="Thaddeus", speed=1.0, language="en", mood="happy",
                                                   text="Hello.", personality="plain")

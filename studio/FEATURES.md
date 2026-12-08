@@ -921,7 +921,7 @@ same change that builds it, and each one names the test that covers it. The page
 ## The speech model: VelvetVoice, and a voice made from a sentence
 
 - **What it does:** in the Voice tab, "Language and narrator", "The speech model, for all scenes" offers VelvetVoice beside
-  Chatterbox, Qwen3-TTS and ZONOS3-Mini. With it chosen, "The narrator's voice, for all scenes" lists its 27 English voices
+  Chatterbox and ZONOS3-Mini. With it chosen, "The narrator's voice, for all scenes" lists its 27 English voices
   (Alba first) and each saved sound it can copy as "Copy of <name>". Under "Upload a sound to copy its voice" a box,
   "Describe a voice", takes a sentence ("a calm older man, slow and warm") and a name; "Make this voice" is disabled until both
   are written. While the voice server works the box says "Making the voice. This takes about 2 minutes."; then the new voice

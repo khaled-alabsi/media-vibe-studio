@@ -58,7 +58,6 @@ class VoicePersonalitySpec(_PersonalityFile):
     mood_by_kind: PersonalityKindMoodSettings
     rules: list[str]                                          # when each mood is used, as the people who write the lines read them
     chatterbox: dict[str, PersonalityDeliverySettings]              # per mood
-    qwen3_tts: dict[str, str]                                 # per mood, the English sentence Qwen3-TTS is told ("" for none)
     zonos3: dict[str, dict[str, float]]                       # per mood, ZONOS3-Mini's emotion numbers
     zonos3_steer: Zonos3SteerSettings | None = None           # how ZONOS3-Mini's numbers are released over a line; None: the program's default
     examples: list[PersonalityExampleItem]

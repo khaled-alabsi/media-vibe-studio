@@ -105,20 +105,10 @@ for (const [screenName, options, isNarrow] of SCREENS) {
     test("the menu lists the usual voices first and then each model the voice server lists", async () => {
       const menu = page.getByLabel("Speech model", {exact: true});
       assert.deepEqual(await menu.locator("option").allTextContents(),
-                       ["Kokoro and Pocket TTS (the usual voices)", "Chatterbox", "Qwen3-TTS", "VelvetVoice", "ZONOS3-Mini"]);
+                       ["Kokoro and Pocket TTS (the usual voices)", "Chatterbox", "VelvetVoice", "ZONOS3-Mini"]);
       assert.equal(await menu.inputValue(), "", "a new project uses the usual voices");
       assert.ok(await page.getByLabel("Narrator voice").locator("option").count() > 20, "the usual voices are listed");
       await page.screenshot({path: path.join(SHOT_DIR, `1-usual-${screenName}.png`)});
-    });
-
-    test("Qwen3-TTS lists its nine speakers and offers no upload, since it copies no voice", async () => {
-      await page.getByLabel("Speech model", {exact: true}).selectOption("qwen3-tts");
-      const voices = page.getByLabel("Narrator voice");
-      const labels = await voices.locator("option").allTextContents();
-      assert.equal(labels.length, 9);
-      assert.equal(await voices.inputValue(), "qwen3-tts:Ryan", "the model's first voice is chosen with it");
-      assert.equal(await page.getByRole("button", {name: "Upload a sound to copy its voice"}).count(), 0);
-      await page.screenshot({path: path.join(SHOT_DIR, `2-qwen3-${screenName}.png`)});
     });
 
     test("ZONOS3-Mini lists its 27 voices and takes a sound to copy, which is listed again after a reload", async () => {

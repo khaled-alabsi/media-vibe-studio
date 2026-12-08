@@ -9,7 +9,6 @@ import * as api from "../web/src/api_client.js";
 
 const SPEECH_MODELS = [
   {engine: "chatterbox", label: "Chatterbox", copiesVoices: true, describesVoices: false},
-  {engine: "qwen3-tts", label: "Qwen3-TTS", copiesVoices: false, describesVoices: false},
   {engine: "velvet", label: "VelvetVoice", copiesVoices: true, describesVoices: true},
   {engine: "zonos3", label: "ZONOS3-Mini", copiesVoices: true, describesVoices: false},
 ];
@@ -18,9 +17,9 @@ const STOCK_VOICES = {velvet: [{id: "alba", label: "Alba (English)", language: "
 const SAVED_VOICES = [{id: "clone:calm man", label: "calm man", engines: ["chatterbox", "velvet", "zonos3"]},
   {id: "clone:mum", label: "mum", engines: ["chatterbox", "zonos3"]}];
 
-test("the speech model menu offers VelvetVoice between Qwen3-TTS and ZONOS3-Mini, in the order the server lists them", () => {
+test("the speech model menu offers VelvetVoice between Chatterbox and ZONOS3-Mini, in the order the server lists them", () => {
   assert.deepEqual(listSpeechModels(SPEECH_MODELS).map((choice) => choice.label),
-    ["Kokoro and Pocket TTS (the usual voices)", "Chatterbox", "Qwen3-TTS", "VelvetVoice", "ZONOS3-Mini"]);
+    ["Kokoro and Pocket TTS (the usual voices)", "Chatterbox", "VelvetVoice", "ZONOS3-Mini"]);
 });
 
 test("a project whose voice is velvet:alba is on VelvetVoice, and choosing VelvetVoice starts with its first voice", () => {

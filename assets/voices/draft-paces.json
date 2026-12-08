@@ -11,15 +11,6 @@
       "sourceRun": "output/studio-projects/qwen-flash-speed-lab/full/video-2"
     },
     {
-      "voice": "Ryan",
-      "engine": "qwen3-tts",
-      "kokoroVoice": "bf_isabella",
-      "pace": 1.364,
-      "measuredSpeed": 1.0,
-      "lineCount": 30,
-      "sourceRun": "output/who-is-michael-caine-draft"
-    },
-    {
       "voice": "Rupert",
       "engine": "zonos3",
       "kokoroVoice": "bf_isabella",
@@ -36,6 +27,15 @@
       "measuredSpeed": 1.0,
       "lineCount": 26,
       "sourceRun": "output/who-is-michael-caine-v5"
+    },
+    {
+      "voice": "jane",
+      "engine": "velvet",
+      "kokoroVoice": "bf_isabella",
+      "pace": 1.001,
+      "measuredSpeed": 1.0,
+      "lineCount": 28,
+      "sourceRun": "output/who-is-michael-caine-v9"
     }
   ]
 }

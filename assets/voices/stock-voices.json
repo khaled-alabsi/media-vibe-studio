@@ -1,16 +1,5 @@
 {
-  "_comment": "The stock voices of the three speech models that ship their own: the nine speakers of Qwen3-TTS CustomVoice (model card, huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice), the 27 default voices of ZONOS3-Mini (assets/default_voices/README.md of Zyphra's source) and the 27 voices inside VelvetVoice's tts_backbone/velvet_small.pt (its `voices` table, read with torch.load). id is what a request's voice names (the Studio keeps it as `qwen3-tts:Ryan` or `zonos3:default_34370fd91e3484ef`); language is the language the voice speaks natively, as a two-letter code.",
-  "qwen3-tts": [
-    {"id": "Ryan", "label": "Ryan, dynamic man (English)", "language": "en"},
-    {"id": "Aiden", "label": "Aiden, sunny American man (English)", "language": "en"},
-    {"id": "Vivian", "label": "Vivian, bright young woman (Chinese)", "language": "zh"},
-    {"id": "Serena", "label": "Serena, warm young woman (Chinese)", "language": "zh"},
-    {"id": "Uncle_Fu", "label": "Uncle Fu, low mellow man (Chinese)", "language": "zh"},
-    {"id": "Dylan", "label": "Dylan, young Beijing man (Chinese)", "language": "zh"},
-    {"id": "Eric", "label": "Eric, lively Chengdu man (Chinese)", "language": "zh"},
-    {"id": "Ono_Anna", "label": "Ono Anna, playful woman (Japanese)", "language": "ja"},
-    {"id": "Sohee", "label": "Sohee, warm woman (Korean)", "language": "ko"}
-  ],
+  "_comment": "The stock voices of the two speech models that ship their own: the 27 default voices of ZONOS3-Mini (assets/default_voices/README.md of Zyphra's source) and the 27 voices inside VelvetVoice's tts_backbone/velvet_small.pt (its `voices` table, read with torch.load). id is what a request's voice names (the Studio keeps it as `zonos3:default_34370fd91e3484ef`); language is the language the voice speaks natively, as a two-letter code.",
   "zonos3": [
     {"id": "default_34370fd91e3484ef", "label": "Wyatt, American man", "language": "en"},
     {"id": "default_de4d191ca7574982", "label": "Savannah, American woman", "language": "en"},

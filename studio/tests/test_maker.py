@@ -189,7 +189,7 @@ def test_a_pocket_tts_voice_is_asked_of_the_pocket_english_model_not_of_kokoro(t
 
 
 def test_a_voice_with_its_speech_model_in_front_is_asked_of_that_model_and_a_saved_sound_goes_with_it(tmp_path, speech_host):
-    for chosen, model, voice in [("qwen3-tts:Ryan", "qwen3-tts", "Ryan"), ("zonos3:default_34370fd91e3484ef", "zonos3", "default_34370fd91e3484ef"),
+    for chosen, model, voice in [("zonos3:default_34370fd91e3484ef", "zonos3", "default_34370fd91e3484ef"),
                                  ("zonos3:clone:mum", "zonos3", "clone:mum"), ("chatterbox:", "chatterbox", "")]:
         made = maker_service.make_voice(project_dir=tmp_path / "heart", text="The heart pumps blood around the body.", face="",
                                         voice=chosen, language="en")
@@ -197,6 +197,18 @@ def test_a_voice_with_its_speech_model_in_front_is_asked_of_that_model_and_a_sav
         assert made["voice"] == chosen
         asked = [request for request in speech_host.request_list if request["path"].endswith("/audio/speech")][-1]
         assert asked["model"] == model and asked["voice"] == voice, f"{chosen} is asked of {model} as {voice!r}"
+
+
+def test_a_project_saved_with_a_qwen3_tts_voice_is_refused_with_one_plain_sentence_and_asks_no_model(tmp_path, speech_host):
+    # A project made before Qwen3-TTS was removed keeps its voice `qwen3-tts:Ryan`: the voice is refused by name, never spoken
+    # by another model, and the voice server is never asked.
+    asked_before = len(speech_host.request_list)
+
+    with pytest.raises(StudioHostError, match=r"The fast voice cannot be made: the narration engine 'qwen3-tts' was removed: "
+                                              r"Qwen3-TTS is not recommended and is never used"):
+        maker_service.make_voice(project_dir=tmp_path / "heart", text="The heart pumps blood around the body.", face="",
+                                 voice="qwen3-tts:Ryan", language="en")
+    assert len(speech_host.request_list) == asked_before
 
 
 def test_a_locked_cloning_model_reaches_the_page_as_one_plain_sentence_with_no_url_and_no_trace(tmp_path, speech_host):

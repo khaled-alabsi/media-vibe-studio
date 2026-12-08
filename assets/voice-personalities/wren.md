@@ -43,7 +43,7 @@ In the game video itself the opening line was said happy and the goodbye warm; W
 | curious | 0.9 | 0.35 |
 | unsure | 0.6 | 0.55 |
 
-The Qwen3-TTS sentences and the ZONOS3-Mini numbers for every mood are in `wren.json`.
+The ZONOS3-Mini numbers for every mood are in `wren.json`.
 
 # Her real lines, scene by scene
 

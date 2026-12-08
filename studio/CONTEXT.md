@@ -92,7 +92,7 @@ The server (`server/`, Python, standard library only, plus d2v's own packages):
   model (`providers.pointing.url`, `POST /v1/images/points`, the sentence "Point to <words>.") and gives back every point it
   answers, at most 4, as shares of the picture. Neither is called until a button is pressed.
 - `voice_library_service.py` lists the speech models the Voice tab offers beside Kokoro (`SPEECH_MODELS`: Chatterbox,
-  Qwen3-TTS, VelvetVoice, ZONOS3-Mini, each with `copiesVoices` and `describesVoices`) and their stock voices (from
+  VelvetVoice, ZONOS3-Mini, each with `copiesVoices` and `describesVoices`) and their stock voices (from
   `assets/voices/stock-voices.json`), and passes sounds to the voice server: `save_sound` posts an uploaded sound to its
   `POST /v1/voices`, and `describe_voice` posts a name and a sentence with no file, which makes VelvetVoice build a new voice
   on the voice server (about 2 minutes) and keep it with the saved sounds. `describe_voice_with_sample` then has
@@ -174,7 +174,7 @@ The page's one `package.json` is the repository's root one. The sources are in `
   the title card; `ComponentBar.jsx` is the bar over the live view (`bar_tools.js` chooses its tools); `SchemaForm.jsx` builds a
   tool's content form from its JSON schema. Menus, dialogs, tabs, buttons and inputs are Mantine's own (`Modal`, `Menu`,
   `Tabs`, `NativeSelect`, ...). The Voice tab's "Language and narrator" section holds `VoiceModelPicker.jsx` (the speech
-  model menu: the usual Kokoro and Pocket TTS voices, or Chatterbox, Qwen3-TTS, VelvetVoice or ZONOS3-Mini from the
+  model menu: the usual Kokoro and Pocket TTS voices, or Chatterbox, VelvetVoice or ZONOS3-Mini from the
   catalogue's `speechModels`; the model's voices and the saved sounds it can copy under "The narrator's voice, for all
   scenes"; "Upload a sound to copy its voice"; and, for a model whose `describesVoices` is true (VelvetVoice), the
   "Describe a voice" box with "Make this voice", which shows "Making the voice. This takes about 2 minutes." while the

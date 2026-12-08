@@ -19,7 +19,6 @@ from models.speech_request import SpeechRequest
 from models.voice_personality import VoicePersonalitySpec
 from models.voice_personality_errors import VoicePersonalityUnknown
 from services import narration_service
-from services import qwen3_speech_service
 from services import run_input_service
 from services import speech_wire_service
 from services import tts_service
@@ -45,10 +44,9 @@ def test_every_personality_names_a_mood_for_each_kind_of_line_and_settings_for_e
         harness.check(f"{personality_id}: a mood for each of the seven kinds of line", set(by_kind) == KIND_NAMES, str(by_kind))
         harness.check(f"{personality_id}: every kind's mood is a mood the voice speaks",
                       set(by_kind.values()) <= DEFAULT_MOODS, str(by_kind))
-        harness.check(f"{personality_id}: Chatterbox, Qwen3-TTS and ZONOS3-Mini each set every mood",
-                      set(personality.chatterbox) == DEFAULT_MOODS and set(personality.qwen3_tts) == DEFAULT_MOODS | {"neutral"}
-                      and set(personality.zonos3) == DEFAULT_MOODS | {"neutral"},
-                      f"{sorted(personality.chatterbox)} {sorted(personality.qwen3_tts)} {sorted(personality.zonos3)}")
+        harness.check(f"{personality_id}: Chatterbox and ZONOS3-Mini each set every mood",
+                      set(personality.chatterbox) == DEFAULT_MOODS and set(personality.zonos3) == DEFAULT_MOODS | {"neutral"},
+                      f"{sorted(personality.chatterbox)} {sorted(personality.zonos3)}")
 
 
 def test_iris_moods_are_the_ones_her_two_videos_were_spoken_with():
@@ -74,47 +72,43 @@ def test_no_personality_speaks_with_the_default_table_and_a_personality_with_its
 def test_a_request_to_the_voice_server_carries_the_personality_and_the_server_reads_it_back():
     chatterbox_request = tts_service._build_speech_request(engine="chatterbox", voice="chatterbox-copy", speed=1.0, language="en",
                                                            mood="happy", text="Hello.", personality="spark")
-    qwen_request = tts_service._build_speech_request(engine="qwen3-tts", voice="Ryan", speed=1.0, language="en", mood="happy",
-                                                     text="Hello.", personality="anchor")
+    zonos3_request = tts_service._build_speech_request(engine="zonos3", voice="Thaddeus", speed=1.0, language="en", mood="happy",
+                                                       text="Hello.", personality="anchor")
     harness.check("a Chatterbox request carries Spark's numbers for happy",
                   chatterbox_request.exaggeration == voice_personality_service.load_personality(
                       name="spark").chatterbox["happy"].exaggeration, str(chatterbox_request))
-    body = speech_wire_service.build_speech_request_body(request=qwen_request, model="qwen3-tts")
+    body = speech_wire_service.build_speech_request_body(request=zonos3_request, model="zonos3")
     harness.check("the request body names the personality", body.get("personality") == "anchor", str(body))
     harness.check("the server reads the personality back",
                   speech_wire_service.read_speech_request_body(body=body).personality == "anchor")
     plain_body = speech_wire_service.build_speech_request_body(
-        request=SpeechRequest(engine="qwen3-tts", voice="Ryan", text="Hi.", speed=1.0, language="en", mood="calm"),
-        model="qwen3-tts")
+        request=SpeechRequest(engine="zonos3", voice="Thaddeus", text="Hi.", speed=1.0, language="en", mood="calm"),
+        model="zonos3")
     harness.check("a request with no personality carries none", "personality" not in plain_body, str(plain_body))
 
 
-def test_qwen3_and_zonos3_are_told_the_personalitys_mood_not_the_default_one():
+def test_zonos3_is_told_the_personalitys_mood_not_the_default_one():
     anchor = voice_personality_service.load_personality(name="anchor")
-    harness.check("Qwen3-TTS is told Anchor's sentence for happy",
-                  qwen3_speech_service.find_instruct(mood="happy", personality="anchor") == anchor.qwen3_tts["happy"])
-    harness.check("Qwen3-TTS with no personality is told the default sentence",
-                  qwen3_speech_service.find_instruct(mood="happy") == config.settings.narration.qwen3_tts.moods["happy"])
     harness.check("ZONOS3-Mini is given Anchor's numbers for happy",
                   zonos3_speech_service.find_controls(mood="happy", personality="anchor") == anchor.zonos3["happy"])
     harness.check("ZONOS3-Mini with no personality is given the default numbers",
                   zonos3_speech_service.find_controls(mood="happy") == config.settings.narration.zonos3.moods["happy"])
 
 
-def test_the_server_speaks_a_qwen3_request_with_the_personality_it_names():
+def test_the_server_speaks_a_zonos3_request_with_the_personality_it_names():
     told: list[tuple[str, str]] = []
-    original = tts_service.ENGINES["qwen3-tts"]
+    original = tts_service.ENGINES["zonos3"]
 
     def fake_speak(text, voice, speed, language, mood, personality=""):
         told.append((mood, personality))
         return tts_service.np.zeros(2400, dtype=tts_service.np.float32), 24000
 
-    tts_service.ENGINES["qwen3-tts"] = fake_speak
+    tts_service.ENGINES["zonos3"] = fake_speak
     try:
-        tts_service.synthesize_speech(SpeechRequest(engine="qwen3-tts", voice="Ryan", text="Hi.", speed=1.0, language="en",
+        tts_service.synthesize_speech(SpeechRequest(engine="zonos3", voice="Thaddeus", text="Hi.", speed=1.0, language="en",
                                                     mood="happy", personality="sunny"))
     finally:
-        tts_service.ENGINES["qwen3-tts"] = original
+        tts_service.ENGINES["zonos3"] = original
     harness.check("the engine is asked in the mood and the personality of the request", told == [("happy", "sunny")], str(told))
 
 

@@ -30,7 +30,6 @@ from services import nano_speech_service
 from services import pocket_english_speech_service
 from services import pocket_speech_service
 from services import pronunciation_service
-from services import qwen3_speech_service
 from services import saved_voice_service
 from services import speech_wire_service
 from services import tiny_voca_speech_service
@@ -376,21 +375,6 @@ def _speak_nano(text: str,
         raise NarrationUnavailable(str(unavailable)) from unavailable
 
 
-def _speak_qwen3(text: str,
-                 voice: str,
-                 speed: float,
-                 language: str,
-                 mood: str,
-                 personality: str = "") -> tuple[np.ndarray, int]:
-    # Qwen3-TTS speaks its nine own speakers, in the mood's sentence of `narration.qwen3Tts.moods` (or of the voice
-    # personality's own); it copies no voice
-    try:
-        return qwen3_speech_service.speak_qwen3(text=text, voice=voice, speed=speed, language=language, mood=mood,
-                                                personality=personality)
-    except qwen3_speech_service.Qwen3TtsUnavailable as unavailable:
-        raise NarrationUnavailable(str(unavailable)) from unavailable
-
-
 def _speak_zonos3(text: str,
                   voice: str,
                   speed: float,
@@ -435,22 +419,37 @@ ENGINES = {"kokoro": _speak_kokoro, "piper": _speak_piper,    # engine name -> t
            "chatterbox": _speak_chatterbox, "pocket": _speak_pocket,
            "tiny-voca": _speak_tiny_voca, "ming": _speak_ming, "nano": _speak_nano,
            pocket_english_speech_service.POCKET_ENGLISH_ENGINE: _speak_pocket_english,
-           qwen3_speech_service.QWEN3_ENGINE: _speak_qwen3, zonos3_speech_service.ZONOS3_ENGINE: _speak_zonos3,
+           zonos3_speech_service.ZONOS3_ENGINE: _speak_zonos3,
            velvet_speech_service.VELVET_ENGINE: _speak_velvet}
 # the engines whose sound changes with an animation's mood
-MOOD_ENGINES = {"chatterbox", "pocket", qwen3_speech_service.QWEN3_ENGINE, zonos3_speech_service.ZONOS3_ENGINE}
+MOOD_ENGINES = {"chatterbox", "pocket", zonos3_speech_service.ZONOS3_ENGINE}
 # the engines that copy a saved sound's voice
 CLONE_ENGINES = frozenset({"chatterbox", zonos3_speech_service.ZONOS3_ENGINE, velvet_speech_service.VELVET_ENGINE})
 # the engines a voice personality sets the moods of, besides Chatterbox (whose request carries the personality's numbers itself)
-PERSONALITY_ENGINES = frozenset({qwen3_speech_service.QWEN3_ENGINE, zonos3_speech_service.ZONOS3_ENGINE})
+PERSONALITY_ENGINES = frozenset({zonos3_speech_service.ZONOS3_ENGINE})
+# an engine taken out of the program, and why: a setting or a project's voice an earlier run saved under its name is refused
+# with this sentence, never read as a voice of another engine
+RETIRED_ENGINE_REASON_DICT = {"qwen3-tts": "Qwen3-TTS is not recommended and is never used"}
+
+
+def build_unknown_engine_message(engine: str) -> str:
+    """Give me the sentence that refuses the narration engine `engine`, and names the engines there are."""
+
+    if engine in RETIRED_ENGINE_REASON_DICT:
+        return (f"the narration engine {engine!r} was removed: {RETIRED_ENGINE_REASON_DICT[engine]}; "
+                f"set another engine, one of {sorted(ENGINES)}")
+
+    return f"unknown narration engine {engine!r}; known: {sorted(ENGINES)}"
 
 
 def split_engine_voice(voice: str) -> tuple[str, str]:
     """Give me the engine a project's voice names and the voice without it: `zonos3:default_34370fd91e3484ef` is the engine
-    `zonos3` and its voice, `qwen3-tts:Ryan` the engine `qwen3-tts` and Ryan; a voice with no engine in front of it
-    (`bf_emma`, `clone:mum`, `pocket-jean@1.2`) gives an empty engine, and the language's engine speaks it."""
+    `zonos3` and its voice; a voice with no engine in front of it (`bf_emma`, `clone:mum`, `pocket-jean@1.2`) gives an
+    empty engine, and the language's engine speaks it. A voice of a removed engine (`qwen3-tts:Ryan`) is refused by name."""
 
     engine, separator, rest = voice.partition(":")
+    if separator and engine in RETIRED_ENGINE_REASON_DICT:
+        raise NarrationUnavailable(build_unknown_engine_message(engine=engine))
     if separator and engine in ENGINES:
         return engine, rest
 
@@ -517,7 +516,7 @@ def find_voice(language: str) -> tuple[str, str]:
                                    f"`narration.engines.{language}` and `narration.voices.{language}`")
     engine = narration.engines[language]
     if engine not in ENGINES:
-        raise NarrationUnavailable(f"unknown narration engine {engine!r}; known: {sorted(ENGINES)}")
+        raise NarrationUnavailable(build_unknown_engine_message(engine=engine))
 
     return engine, narration.voices[language]
 
@@ -638,7 +637,7 @@ def _build_speech_request(engine: str,
                           seed: int | None = None) -> SpeechRequest:
     """Give me the animation as a server is asked for it: the mood only for an engine that acts it, and Chatterbox's delivery
     from the settings of that mood (the voice personality's own when `personality` names one), so a server far from this
-    machine's settings speaks it the same way; Qwen3-TTS and ZONOS3-Mini are sent the personality's name. ZONOS3-Mini is also
+    machine's settings speaks it the same way; ZONOS3-Mini is sent the personality's name. ZONOS3-Mini is also
     sent the line's own `seed` (its voice take) when there is one; every other engine is sent none. A Nano voice
     (`owner-nano`) is spoken by the Nano engine, and a Pocket TTS voice (`pocket-jean`) by English Pocket TTS, whatever engine
     the language has. A voice that names its engine (`zonos3:...`) is spoken by that engine, sent without the name."""
@@ -707,7 +706,7 @@ def synthesize_speech(request: SpeechRequest) -> tuple[np.ndarray, int]:
     follows the request's own delivery when it has one, else its mood's setting."""
 
     if request.engine not in ENGINES:
-        raise NarrationUnavailable(f"unknown narration engine {request.engine!r}; known: {sorted(ENGINES)}")
+        raise NarrationUnavailable(build_unknown_engine_message(engine=request.engine))
     if request.engine == "chatterbox" and request.exaggeration is not None and request.cfg_weight is not None:
         delivery = chatterbox_speech_service.DeliverySettings(exaggeration=request.exaggeration,
                                                               cfg_weight=request.cfg_weight)

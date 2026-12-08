@@ -56,7 +56,7 @@ then make your own.
   maps, 3D scenes, data structures and more.
 - **Local voices in three languages.** English (Chatterbox, or Kyutai's English Pocket TTS, which can also copy a voice
   from a recording), German (Piper) and Turkish (Pocket TTS Turkish), each with subtitles in that language. The
-  Studio also offers Qwen3-TTS and ZONOS3-Mini, which speak in a mood, and lets you upload a sound for Chatterbox
+  Studio also offers ZONOS3-Mini, which speaks in a mood, and lets you upload a sound for Chatterbox
   and ZONOS3-Mini to copy.
 - **A talking presenter.** A face speaks each scene's narration in a round frame. A draft shows her as a still
   portrait, and a final version animates her.

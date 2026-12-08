@@ -4,7 +4,7 @@
   "place": 2,
   "summary": "Warm and happy, a friend who smiles through everything, numbers included. Gentle when something goes wrong.",
   "who": "Sunny is the friend who is glad you came. She smiles in her voice from the greeting to the goodbye, reads numbers as good news in a warm tone, and stays kind when a result is bad: a little unsure, never harsh. She is never flat and never shouts.",
-  "voiceNote": "Works with any voice. Her numbers are tuned for Chatterbox copying a voice; for Qwen3-TTS and ZONOS3-Mini she has her own sentences and emotion numbers.",
+  "voiceNote": "Works with any voice. Her numbers are tuned for Chatterbox copying a voice; for ZONOS3-Mini she has her own emotion numbers.",
   "speed": 1.0,
   "moodByKind": {
     "greeting": "happy",
@@ -33,19 +33,6 @@
     "serious": {"exaggeration": 0.6, "cfgWeight": 0.4},
     "curious": {"exaggeration": 0.9, "cfgWeight": 0.3},
     "unsure": {"exaggeration": 0.5, "cfgWeight": 0.55}
-  },
-  "qwen3Tts": {
-    "neutral": "",
-    "calm": "Soft and friendly, speaking gently with a small smile.",
-    "happy": "Bright and happy, smiling while speaking, with a warm voice.",
-    "surprised": "Pleasantly surprised and delighted, with a smile.",
-    "sad": "Gently sad and sorry, speaking softly and kindly.",
-    "angry": "Firm but kind, a little annoyed, never harsh.",
-    "warm": "Warm and friendly, smiling kindly as if talking to a friend.",
-    "excited": "Happy and excited, with a cheerful energy.",
-    "serious": "Calm and caring, speaking seriously but kindly.",
-    "curious": "Curious and cheerful, with a lifting, friendly question.",
-    "unsure": "A little unsure and gentle, speaking kindly as if sorry to say it."
   },
   "zonos3": {
     "neutral": {},

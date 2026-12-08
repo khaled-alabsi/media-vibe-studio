@@ -1,5 +1,5 @@
 // The Voice tab's choice of speech model and, for a model beside the usual ones, its voice: a menu of the models the voice server
-// lists (Chatterbox, Qwen3-TTS, VelvetVoice, ZONOS3-Mini), the model's own voices, and the sounds saved to copy a voice from. A model
+// lists (Chatterbox, VelvetVoice, ZONOS3-Mini), the model's own voices, and the sounds saved to copy a voice from. A model
 // that can copy a voice takes a sound to upload; the voice server keeps it, so the next visit lists it with the others. A model that
 // can make a voice from a sentence (VelvetVoice) has a box for the sentence: the new voice is played once and kept in the same list.
 import {useEffect, useRef, useState} from "react";
@@ -10,8 +10,8 @@ import * as api from "./api_client.js";
 import {canCopyVoices, canDescribeVoices, findFirstVoice, findVoiceModel, listModelVoices, listSpeechModels} from "./voice_choices.js";
 
 const MODEL_HELP = "Kokoro and Pocket TTS are the usual voices. Chatterbox, VelvetVoice and ZONOS3-Mini can copy a voice from a "
-  + "sound you upload; VelvetVoice can also make a new voice from a sentence you write, and speaks English only; Qwen3-TTS speaks "
-  + "in its own voices. The first time a model speaks, its files download, which takes a few minutes.";
+  + "sound you upload; VelvetVoice can also make a new voice from a sentence you write, and speaks English only. "
+  + "The first time a model speaks, its files download, which takes a few minutes.";
 const WAIT_TEXT = "Making the voice. This takes about 2 minutes.";
 
 // The name a sound is saved under when the person typed none: its file name without the ending.
