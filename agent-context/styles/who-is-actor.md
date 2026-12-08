@@ -30,8 +30,10 @@ mistakes.
 ## Director and casting
 
 - The actor's world is film: the life is a reel of film, drawn by the `film_reel` tool, his photos as whole frames
-  of a strip that rolls under a projector's light, each with its year, and a theatre sign of bulbs for a title, a new
-  name or an honour.
+  of a strip that rolls under a projector's light, each with its year, and a theatre sign of bulbs for a new name or
+  an honour. The subtitles are burned in, so a sign never shows the words the voice says at that moment (the owner:
+  "This double text annoys"): it lights up before the voice names the thing, or it shows what the voice leaves out
+  (the year, the place), and it never stands over the scene as a title.
 - When a quote is quoted from someone, or from the person himself, show it in a quote design with the face of the
   person who says it. The owner: "when a quote is quoted from someone or from the character itself, you should show
   it in a quote textual design with the face of the person who says it ... There is standard design for quoting more
