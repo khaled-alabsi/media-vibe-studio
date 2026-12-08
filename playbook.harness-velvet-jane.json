@@ -29,6 +29,9 @@
     "voices": {
       "en": "jane"
     },
+    "termVoices": {
+      "en": "jane"
+    },
     "languageSpeeds": {
       "en": 1.1
     }

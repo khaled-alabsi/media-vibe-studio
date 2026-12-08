@@ -124,6 +124,9 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 
 - Check every date, number, name and quote against the research note; a line the note does not support is refused.
 - What a newspaper reported is told as "the Guardian reported", never as plain fact.
+- A line that breaks one of the concept's anti-patterns ("from Rotherhithe to two Oscars" is a climb from a low
+  start) is a `major` issue, never a minor one, so the script goes back. **Why:** a fact critic filed such a line as
+  minor, and the script passed with it.
 
 ## Director and casting
 
