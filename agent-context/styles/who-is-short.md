@@ -43,7 +43,7 @@ mistakes.
   on. Each piece is a free picture of it (a film's free photo or a free poster, a cover), kept with its source; never
   a poster or a cover under copyright. **Why:** the owner: "this character have contribution in many films ... we
   show ... the poster of the films in one place in animated way, one after the other."
-- The seven parts, in this order:
+- The eight parts, in this order:
   1. **Hook** (the first 3 seconds): the most surprising true fact, over the best photo of the person, then "Who is
      XXX?".
   2. **Who they are now**: what the person does today, with name, born year and place.
@@ -51,11 +51,14 @@ mistakes.
   4. **The turning point**: how and when the big thing began.
   5. **How they grew**: the character, a failure and what the person did next.
   6. **Facts**: two or three surprising facts, one scene each.
-  7. **Ending**: why the person matters today, and one question to the viewer for the comments.
+  7. **Honour**: what the person gave, as the world honoured it: titles, awards, and what their peers said of them,
+     each from the research note. **Why:** the owner: "find aspect of his life or work to honor it, to honor
+     contribution ... as it's an important person that we picked."
+  8. **Ending**: why the person matters today, and one question to the viewer for the comments.
 
 ## Planner
 
-- Plan the seven parts above as scenes, in that order; part 6 is two or three scenes, every other part one.
+- Plan the eight parts above as scenes, in that order; part 6 is two or three scenes, every other part one.
 - Give the most time to parts 3, 4 and 5, the life story: about 30 seconds each. The hook stays under 5 seconds, the
   ending about 15 seconds.
 - Name the year and the place of every scene from part 3 on, so the life is told in time order.
@@ -92,6 +95,9 @@ mistakes.
   never a card of words (`text_card`, `kinetic_text`).
 - A number (money, followers, records): `stat_blocks`.
 - Never `object:` pictures of the library.
+- A photo of the person is shown whole, in its frame, never cut out of its background and pasted over another place.
+  **Why:** the owner, of a cut-out photo of the actor standing in a railway tunnel: "When you show a image cut out
+  under the bridge, it's very silly." 
 
 ## Voice
 
@@ -101,6 +107,8 @@ mistakes.
   sound effects under the voice. **Why:** the owner, of a draft spoken calm over piano music: "Why the sound has some
   emotional effect? ... Didn't I tell you don't add any?"
 - Never Qwen3-TTS. **Why:** the owner: "Dont use qwen".
+- ZONOS3-Mini's voice Savannah, spoken at 1.1 times its own pace (profile `harness-zonos3`). **Why:** the owner chose
+  her from eleven samples, then asked: "make the sound a little bit faster".
 
 ## Assembly
 
