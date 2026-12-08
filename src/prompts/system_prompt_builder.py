@@ -71,6 +71,12 @@ CONTRACTS_SECTION_KEY = "contractsSection"
 # scenes were planned with
 CONTRACTS_ENTRIES_KEY = "contractsEntries"
 ENTRY_HEADING = re.compile(r"^## `([a-z0-9_]+)`[ \t]*$", re.MULTILINE)   # an entry of a catalogue: "## `motion`"
+# A phase that writes no scene's data (the director writes its shots in words) says `"withoutJson": true` in its
+# `contractsEntries`, and each entry it is given leaves out its JSON blocks (the data shape and the example scene) and
+# the lines that only explain the shape: they were two thirds of the director's 52,000-token request
+JSON_BLOCK = re.compile(r"^```json\n.*?^```[ \t]*\n?", re.MULTILINE | re.DOTALL)
+SHAPE_LINES = re.compile(r"^`web_data` shape:[ \t]*\n\n?|^Where the shape shows .*\n\n?(?:^- `<[^>]+>`: .*\n)*\n?",
+                         re.MULTILINE)
 
 
 def _read(path: Path,
@@ -225,6 +231,14 @@ def _split_catalogue(text: str) -> tuple[str, dict[str, str]]:
     return opening, entry_dict
 
 
+def _strip_json_blocks(entry_text: str) -> str:
+    """Give me a catalogue entry without its data shape, its example scene and the lines that explain the shape."""
+
+    stripped_text = SHAPE_LINES.sub("", JSON_BLOCK.sub("", entry_text))
+
+    return re.sub(r"\n{3,}", "\n\n", stripped_text).rstrip()
+
+
 def _narrow_contracts_to_entry_list(phase: str,
                                     item: dict | None,
                                     text_by_entry: dict[str, str],
@@ -246,6 +260,8 @@ def _narrow_contracts_to_entry_list(phase: str,
             narrowed_dict[entry] = text
             continue
         kept_list = [part for name, part in entry_dict.items() if name in wanted_list]
+        if entries_spec.get("withoutJson"):
+            kept_list = [_strip_json_blocks(entry_text=part) for part in kept_list]
         found_set.update(name for name in entry_dict if name in wanted_list)
         if kept_list or entry in entries_spec.get("keepOpening", []):
             narrowed_dict[entry] = "\n\n".join([opening, *kept_list])

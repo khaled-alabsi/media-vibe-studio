@@ -23,7 +23,8 @@
     "`contractsEntries` gives a phase that chooses among the entries of a catalogue (the director) each catalogue cut to",
     "its opening part and the entries named by the list in the item's `field` (the templates the planner chose for the",
     "scenes) plus `always`; a name no catalogue holds raises. The same phase's `base` holds the index of every tool",
-    "(`base/tool-index.md`), so it can choose a template whose entry it is not given."
+    "(`base/tool-index.md`), so it can choose a template whose entry it is not given. `\"withoutJson\": true` leaves",
+    "each entry's JSON blocks out (the data shape and the example scene), for a phase that writes no scene's data."
   ],
 
   "phases": {
@@ -74,7 +75,7 @@
       "identity": {"number": "4", "label": "direct", "doing": "planning the pictures of every scene before any is drawn"},
       "base": ["constitution.md", "tool-index.md"],
       "contracts": ["template-catalogue.md", "web-template-catalogue.md"],
-      "contractsEntries": {"field": "templates", "always": ["motion"], "keepOpening": ["template-catalogue.md", "web-template-catalogue.md"]},
+      "contractsEntries": {"field": "templates", "always": ["motion"], "keepOpening": ["template-catalogue.md", "web-template-catalogue.md"], "withoutJson": true},
       "templates": [],
       "output": [],
       "when": [

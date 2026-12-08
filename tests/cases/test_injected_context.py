@@ -105,10 +105,18 @@ def test_each_phase_prompt_carries_every_document_it_declares():
         entries_field = _PHASES[phase].get(system_prompt_builder.CONTRACTS_ENTRIES_KEY, {}).get("field")
         if entries_field is not None:               # a phase given only the entries its item names gets every file whole when the item names them all
             item = {**(item or {}), entries_field: _find_catalogue_entry_names()}
+        is_without_json = _PHASES[phase].get(system_prompt_builder.CONTRACTS_ENTRIES_KEY, {}).get("withoutJson", False)
         prompt = system_prompt_builder.build_system_prompt(phase, item)
         for kind in KINDS:
             for entry in system_prompt_builder.list_files_for(phase, item, kind, _ROOT):
                 body = system_prompt_builder.substitute((_ROOT / kind / entry).read_text(encoding="utf-8").strip(), entry)
+                if kind == "contracts" and is_without_json:     # its entries arrive without their JSON blocks
+                    heading_list = system_prompt_builder.ENTRY_HEADING.findall(body)
+                    opening = system_prompt_builder.ENTRY_HEADING.split(body)[0].strip()
+                    check(f"{_label(phase, item)}: {kind}/{entry}'s opening and every entry heading are in the prompt",
+                          opening in prompt and all(f"## `{name}`" in prompt for name in heading_list),
+                          "declared for this phase and not delivered to the worker")
+                    continue
                 check(f"{_label(phase, item)}: {kind}/{entry} is in the rendered prompt",
                       body in prompt, "declared for this phase and not delivered to the worker")
 
@@ -417,6 +425,22 @@ def test_no_phase_prompt_exceeds_its_size_ceiling():
 
 def _list_entry_names(prompt: str) -> list[str]:
     return system_prompt_builder.ENTRY_HEADING.findall(prompt)
+
+
+def test_the_director_gets_each_templates_actions_without_its_data_shape_or_example_defect():
+    # Defect: the director's request was 52,000 tokens, over its 48,000 limit, two thirds of the entries it was given
+    # being data shapes and example scenes, though the director writes shots in words and the designer writes the data.
+    item = {"outputKind": "video", "templates": ["chalkboard", "hosts", "diagram"]}
+    prompt = system_prompt_builder.build_system_prompt("direct", item)
+    check("direct: each chosen template's entry is there", ["chalkboard", "diagram", "hosts"]
+          == sorted(set(_list_entry_names(prompt)) - {"motion"}), str(_list_entry_names(prompt)))
+    for fact in ("Actions:", "Use for: the video's two hosts", "Extra actions: `connect`"):
+        check(f"direct: the director is still told {fact!r}", fact in prompt)
+    for leftover in ("```json", "`web_data` shape:", "Where the shape shows"):
+        check(f"direct: no {leftover!r} is left in the director's entries", leftover not in prompt)
+    designer_prompt = system_prompt_builder.build_system_prompt("work", {"outputKind": "video", "template": "chalkboard"})
+    check("work: the scene designer still gets the chalkboard's data shape and example",
+          "`web_data` shape:" in designer_prompt and "```json" in designer_prompt)
 
 
 def test_the_scene_designer_and_enhancer_get_only_the_directors_template_from_the_catalogue_defect():
