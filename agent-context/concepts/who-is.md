@@ -34,6 +34,14 @@ Every video of this concept:
 - Is in English.
 - Ends on why the person matters today and one question to the viewer.
 
+Anti-patterns, never in any video of this concept:
+
+- **A climb from a low start to fame.** Never frame the life as "a fish porter's son got there", "from a poor street
+  to Hollywood" or "a long way from where he was born": such a line says the person was nothing and then became
+  something. Where they came from is told as plain facts with its year and place. **Why:** the owner: "I don't like
+  that you started with you said he's a son of fishermen then he becomes something. As you said he was stupid, then
+  he is not. Don't use this formulation", then: "Make it anti pattern in concept".
+
 Styles:
 
-- `who-is-short`: a tall YouTube Short of up to three minutes, in seven parts.
+- `who-is-short`: a tall YouTube Short of up to three minutes, in eight parts.
