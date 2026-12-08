@@ -104,9 +104,11 @@ To build it by hand, add the sources above and then:
 
 1. Start the game, for example Snail Sprint from the bench-lab game benchmark:
    `node serve.mjs 8602` in its folder, then open `http://127.0.0.1:8602/` in the browser you named.
-2. In OBS, choose the Game recording scene and press Start Recording.
+2. In OBS, choose the Game recording scene and press Start Recording, or run
+   `.venv/bin/python scripts/game_recorder_obs.py start` to hear "3, 2, 1, recording" before it starts.
 3. Play and talk.
-4. Press Stop Recording before you close OBS, since the plugin can crash when OBS closes during a recording.
+4. Press Stop Recording (or run `scripts/game_recorder_obs.py stop`) before you close OBS, since the plugin can crash
+   when OBS closes during a recording.
 
 ## 6. Check and split a recording
 

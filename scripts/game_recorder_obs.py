@@ -16,6 +16,7 @@ import ctypes.util
 import json
 import subprocess
 import sys
+import time
 import uuid
 from pathlib import Path
 
@@ -306,6 +307,29 @@ def set_up_obs(game_app: str,
                       recording_folder=recording_folder)
 
 
+def start_recording(countdown_seconds: int) -> None:
+    """Say the countdown aloud, one number a second, then start the recording, so you know when it begins."""
+    # Spoken numbers: a short system beep was too quiet to notice while playing.
+    for seconds_left in range(countdown_seconds, 0, -1):
+        print(f"recording starts in {seconds_left}")
+        spoken_started = time.monotonic()
+        subprocess.run(args=["say", str(seconds_left)], check=True)
+        time.sleep(max(0.0, 1.0 - (time.monotonic() - spoken_started)))
+    with connect(OBS_ADDRESS) as socket:
+        obs = ObsConnection(socket=socket)
+        obs.call(request_type="StartRecord")
+    subprocess.run(args=["say", "recording"], check=True)
+    print("recording started")
+
+
+def stop_recording() -> None:
+    """Stop the recording and say where the game file went."""
+    with connect(OBS_ADDRESS) as socket:
+        obs = ObsConnection(socket=socket)
+        output_path = obs.call(request_type="StopRecord")["outputPath"]
+    print(f"recording stopped: {output_path}")
+
+
 def split_recording(recording: Path) -> None:
     """Write the game picture, the game sound and your voice of one recording as three separate files beside it."""
     stream_list = _list_streams(recording=recording)
@@ -330,11 +354,18 @@ def main() -> None:
     setup_parser.add_argument("--game-app", required=True, help='the app whose sound is the game sound, e.g. "Firefox"')
     setup_parser.add_argument("--camera", default=None, help="part of the camera's name; the first camera if left out")
     setup_parser.add_argument("--folder", type=Path, default=DEFAULT_RECORDING_FOLDER, help="where recordings go")
+    start_parser = command_parsers.add_parser("start", help="say a countdown aloud, then start recording")
+    start_parser.add_argument("--countdown", type=int, default=3, help="seconds counted aloud before the recording starts")
+    command_parsers.add_parser("stop", help="stop recording")
     split_parser = command_parsers.add_parser("split", help="split one recording into picture, game sound and voice")
     split_parser.add_argument("recording", type=Path, help="the game .mkv file OBS wrote")
     arguments = parser.parse_args()
     if arguments.command == "setup":
         set_up_obs(game_app=arguments.game_app, camera_name=arguments.camera, recording_folder=arguments.folder)
+    elif arguments.command == "start":
+        start_recording(countdown_seconds=arguments.countdown)
+    elif arguments.command == "stop":
+        stop_recording()
     else:
         split_recording(recording=arguments.recording)
 

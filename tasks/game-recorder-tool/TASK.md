@@ -94,7 +94,9 @@ github.com/emilianavt/OpenSeeFace, github.com/JT5D/kalidoface-3d, github.com/Exp
    4.3 [done 11:21] OBS scene built by `scripts/game_recorder_obs.py setup --game-app Firefox`. A 6 s test gave
        `game ....mkv` (h264 1668x1080 + 3 aac tracks) and `face ....mkv` (h264 1920x1080), both 5.717 s; frames
        looked at: the whole screen, and the owner's face. Test files deleted.
-   4.4 [pending] Owner records the test; check the tracks are separate.
+   4.4 [doing] Owner recorded 2026-12-08 11:27, 144.8 s (game and face files differ by 0.005 s). Split: game sound
+       max -13.9 dB, voice max -4.3 dB. Leak of game sound into the voice track not checked yet. Countdown changed
+       from beeps (owner did not hear them) to spoken "3, 2, 1, recording" at 11:30.
    4.5 [pending] Replace the voice with a TTS voice.
    4.6 [pending, maybe] Replace the face with an avatar.
    4.7 [doing, draft at docs/game-recorder.md, checked once the scene runs] Setup document, owner's words (2026-12-08 11:07): "create alongside a setup document. So if I want to
