@@ -93,6 +93,8 @@ mistakes.
   two scenes in a row use the same tool. **Why:** the owner, of a draft whose every scene was one small photo pasted
   on a place: "There are no design changes, so what are you enhancing ... I want big steps, I want creativity." When
   no tool draws the person's world, build one (the constitution's rule 21).
+- A year printed on a photo is the year the photo was taken. The year of the moment the words tell (born 1933,
+  knighted 2000) goes in a caption or on the sign, never on a photo of another year.
 - The person: the `motion` template, a photo of the person (`photo:<name> <one word on the moment>`, or a
   `resource:` file of the request) on a photo of the place of that moment (`scenery:<the real place>`), with a slow
   push in.

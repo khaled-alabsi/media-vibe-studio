@@ -53,7 +53,8 @@
               "title": "Year printed on the frame",
               "type": "string",
               "maxLength": 12,
-              "hint": "1956"
+              "hint": "1956",
+              "description": "the year the photo was taken; the year of the moment the words tell (born 1933) goes in the caption, never on a photo of another year"
             },
             "caption": {
               "title": "Caption on the frame",
