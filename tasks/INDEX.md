@@ -11,6 +11,7 @@
 | Task | State | What it is | Read first | Changed |
 |---|---|---|---|---|
 | [qwen4-benchmark-video](qwen4-benchmark-video/TASK.md) | open | the video about running Qwen4-35B-A3B on the PC in different configurations | `TASK.md` | 2026-12-07 21:03 |
+| [game-recorder-tool](game-recorder-tool/TASK.md) | open | record a game, the owner's face and voice as separate synced tracks | `TASK.md` | 2026-12-08 11:02 |
 
 ## Voices
 
