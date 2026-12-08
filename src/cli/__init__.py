@@ -28,6 +28,7 @@ from cli import assets_command
 from cli import build_command
 from cli import model_server_setup_command
 from cli import render_scene_command
+from cli import recording_import_command
 from cli import request_command
 from cli import reset_command
 from cli import run_command
@@ -37,6 +38,7 @@ from cli import setup_commands
 from cli import skill_mode_setup_command
 from cli import step_command
 from cli import tall_check_command
+from cli import voice_sample_command
 from models import output_kind
 
 __all__ = ["main", "build_parser", "HANDLERS"]
@@ -58,6 +60,8 @@ HANDLERS = {
     "serve-models": serve_models_command.cmd_serve_models,  # the host's models served by URL for the container
     "setup-model-server": model_server_setup_command.cmd_setup_model_server,  # choose and install serve-models' models
     "serve-nano": serve_nano_command.cmd_serve_nano,  # the MOSS-TTS Nano voice (the owner's) on port 8793
+    "voice-from-recording": voice_sample_command.cmd_voice_from_recording,  # a saved voice made from a long recording of one voice
+    "import-recording": recording_import_command.cmd_import_recording,  # the owner's game recording: cut to the game, with its words
 }
 """Command name -> handler. Each handler is given the parsed arguments and returns an exit code."""
 
@@ -249,6 +253,17 @@ def build_parser() -> argparse.ArgumentParser:
                                             "in the Nano environment's Python; `serve-models` asks it for the voice "
                                             "`owner-nano`")
     serve_nano_command.add_serve_nano_arguments(serve_nano)
+    voice_from_recording = subparsers.add_parser("voice-from-recording", parents=[COMMON],
+                                                 help="save the cleanest part of a long recording of one voice as a voice "
+                                                      "the voice server can copy (`clone:NAME`): the speech is found, "
+                                                      "joined to about 10 seconds and brought to one loudness")
+    voice_sample_command.add_voice_from_recording_arguments(voice_from_recording)
+    import_recording = subparsers.add_parser("import-recording", parents=[COMMON],
+                                             help="take in the owner's own game recording (picture, game sound and voice "
+                                                  "track): cut all three where the game ends and the desktop shows, write "
+                                                  "down the words of the voice with their times, and keep the four files "
+                                                  "in a Studio project's media folder")
+    recording_import_command.add_import_recording_arguments(import_recording)
 
     return parser
 
