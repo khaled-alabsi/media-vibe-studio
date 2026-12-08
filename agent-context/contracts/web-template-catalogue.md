@@ -719,8 +719,8 @@ Ids:
 - arc: arcs[].id
 
 Actions:
-- `turn` (targets: one place id): the globe turns to face that place over the animation Event settings, optional: `seconds` (how long it takes, 2.5 s without it).
-- `mark` (targets: place ids): pins appear (a pin on the far side shows when it turns into view) Event settings, optional: `seconds` (how long it takes, 0.4 s without it), `step` (gap between the pins, 0.25 s without it).
+- `turn` (targets: one place id): the globe turns to face that place over the animation, stopping short when a pin shown so far would reach the rim Event settings, optional: `seconds` (how long it takes, 2.5 s without it).
+- `mark` (targets: place ids): pins appear with their names; a place at about the same coordinates as an earlier one (home again) shares its pin and adds its name as a second line Event settings, optional: `seconds` (how long it takes, 0.4 s without it), `step` (gap between the pins, 0.25 s without it).
 - `arc` (targets: one arc id): an arc rises from one place and lands on the other, a dot riding it Event settings, optional: `seconds` (how long it takes, 2.2 s without it).
 
 ```json

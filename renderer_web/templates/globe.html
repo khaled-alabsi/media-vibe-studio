@@ -9,14 +9,16 @@
     position: absolute;
     font-size: 30px;
     font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
     color: var(--text);
     white-space: nowrap;
-    transform: translate(-50%, -150%);
     text-shadow: 0 0 6px var(--background), 0 0 6px var(--background);
   }
+  .place-line { display: block; }
   .is-tall .place-label { font-size: 44px; }   /* tall: 30 px names stood at 33 px on screen, under a phone's 44 */
-  /* tall: the places are listed in a column under the globe, each appearing with its pin, so the picture stands the
-     whole height of the screen and not only the globe's width */
+  /* a place's name stands beside its pin on the globe; this list under the globe is used only when the globe has no
+     room for its names (labels that cannot stand clear of each other and of the arcs), never as well as them */
   .globe-legend { position: absolute; font-size: 44px; font-weight: 700; color: var(--text); white-space: nowrap; }
   .globe-legend::before { content: ""; display: inline-block; width: 22px; height: 22px; border-radius: 50%;
                           background: var(--accent); margin-right: 18px; }
@@ -32,42 +34,115 @@
   // A turning globe: the earth seen from space, places on it, arcs flying between them.
   // data: {places: [{id, label, lon, lat}], arcs?: [{id, from, to}], start_lon?: 0, start_lat?: 20}
   // events: turn  targets: [place id]; the globe turns to face that place over the animation
-  //         mark  targets: place ids; pins appear (a pin on the far side shows when it turns into view)
+  //         mark  targets: place ids; pins appear
   //         arc   targets: [arc id]; an arc rises from one place and lands on the other, a dot riding it
   //         every action may carry `seconds` (how long it takes; a turn and an arc fit the animation when it is left out, at
   //         most 2.5 and 2.2 s); a `mark` takes `seconds` for each pin and `step` as the gap between the pins
-  // the globe's centre: x 960, y 570 in the wide frame; a tall frame centres it in its content area (set when the
-  // scene starts): on a fixed 1920 x 1080 layer at x 960 the kit shrank it to a small ball
-  let CENTRE = {x: 960, y: 570};
+  // Every pin shown so far stays well inside the visible face: when a turn would carry one towards the rim, the globe stops
+  // short of the turn, so a trip out and home ends on a view that shows both ends. Places at (about) the same coordinates
+  // (London, then "Home, 1953") share one pin, and the pin's label gains a line for each name. A tall frame fills its content
+  // area's width with the globe.
   const RADIUS = 380;
   const MARK_SECONDS = 0.4;                 // one pin appears
   const MARK_STEP_SECONDS = 0.25;           // from one pin to the next
   const TURN_MAX_SECONDS = 2.5;             // a turn takes 0.8 of what is left of the animation, at most this
   const ARC_MAX_SECONDS = 2.2;              // an arc takes 0.75 of what is left of the animation, at most this
-  const TALL_RADIUS = 430;                  // a tall frame's globe is as wide as its content area allows
-  const TALL_LABEL_ROOM_PX = 70;            // above a tall globe: room for the name of a pin at its top
-  const TALL_LEGEND_GAP_PX = 70;            // between a tall globe's bottom and its column of place names
-  const TALL_LEGEND_PITCH_PX = 66;         // one place name to the next in that column
+  const PIN_RADIUS = 11;
+  const TALL_PIN_RADIUS = 13;               // a tall frame is not shrunk by the kit's fit: its pin is as large as its 44 px names
+  const PIN_OUTLINE = 3;
+  const PIN_VIEW_MAX_DEGREES = 45;          // a shown pin stands at most this far from the view's centre: 71% of the way to the rim
+  const LABEL_SIDE_MARGIN_PX = 40;          // a label stays this far in from the frame's left edge (and inside the content area at the right, where the player's buttons are)
+  const PIN_VIEW_SOFT_DEGREES = 60;         // a pin still fading in holds the view back less, up to this much further off
+  const SAME_PLACE_DEGREES = 1;             // places this close (111 km) are one spot with one pin
+  const ARC_STEPS = 60;
+  const LABEL_RING_FACTORS = [1, 2.6, 4.2]; // the rings of label places, each this many times as far from the pin as the first
+  const ARC_CLEAR_PX = 6;                  // no label may come this close to an arc
+  const COST_COVERS_LABEL_OR_PIN = 1000;    // a label's cost on a side: it covers another label or pin
+  const COST_OUTSIDE_AREA = 500;            //   it leaves the frame's safe sides
+  const COST_ON_DRAWN_ARC = 100;            //   it lies on an arc as far as the arc has flown
+  const COST_ON_PLANNED_ARC = 10;           //   it lies on an arc's way that the arc has not flown yet: avoided when a clear side exists, never a reason for a list
+  const TALL_LEGEND_GAP_PX = 70;            // between a tall globe's bottom and its column of place names, when the globe has no room for them
+  const TALL_LEGEND_PITCH_PX = 66;          // one place name to the next in that column
   const TALL_LEGEND_ONE_COLUMN_MAX = 3;     // up to this many names stand in one column; more go in two
-  const LABEL_GAP = 16;                     // between a pin and its label when the label sits beside it
-  const PIN_REACH = 14;                     // a pin's radius and its outline: no label may cover this round a pin
-  // where a label may sit round its pin, tried in this order: places a few degrees apart (Antakya and Ankara) put
-  // their pins so close that two labels above them overlapped, so the second takes the first free side
-  const LABEL_SIDES = [
-    {transform: "translate(-50%, -150%)", box: (x, y, w, h) => [x - w / 2, y - 1.5 * h, w, h]},
-    {transform: "translate(-50%, 50%)", box: (x, y, w, h) => [x - w / 2, y + 0.5 * h, w, h]},
-    {transform: `translate(${LABEL_GAP}px, -50%)`, box: (x, y, w, h) => [x + LABEL_GAP, y - h / 2, w, h]},
-    {transform: `translate(calc(-100% - ${LABEL_GAP}px), -50%)`, box: (x, y, w, h) => [x - w - LABEL_GAP, y - h / 2, w, h]},
-  ];
+  const SAMPLE_STEP_SECONDS = 0.1;          // the scene is tried this often, when the build decides whether the labels fit
+  const CROWDED_SHARE_MAX = 0.2;            // the names go to a list when a name has no clear side in more than this share of the scene
+
   const isOverlapping = ([ax, ay, aw, ah], [bx, by, bw, bh]) => ax < bx + bw && bx < ax + aw && ay < by + bh && by < ay + ah;
 
-  // put a label on the first side of its pin where it covers no label placed before it this frame
-  function placeLabel(label, x, y, takenBoxes) {
-    const [width, height] = [label.offsetWidth, label.offsetHeight];
-    const side = LABEL_SIDES.find((candidate) => !takenBoxes.some((box) => isOverlapping(candidate.box(x, y, width, height), box)))
-      || LABEL_SIDES[0];
-    label.style.transform = side.transform;
-    takenBoxes.push(side.box(x, y, width, height));
+  // where a label of this size may stand round the pin at (x, y), tried in this order: above, below, beside, then the corners
+  // (places a few degrees apart, Antakya and Ankara, put their pins so close that two labels above them overlapped)
+  // and, when all of those touch an arc or another name, the same eight a little further from the pin, twice
+  function listLabelBoxes(x, y, width, height, nearGap) {
+    return LABEL_RING_FACTORS.map((factor) => nearGap * factor).flatMap((gap) => [
+      [x - width / 2, y - gap - height, width, height],
+      [x - width / 2, y + gap, width, height],
+      [x + gap, y - height / 2, width, height],
+      [x - gap - width, y - height / 2, width, height],
+      [x + gap / 2, y - gap - height, width, height],
+      [x - gap / 2 - width, y - gap - height, width, height],
+      [x + gap / 2, y + gap, width, height],
+      [x - gap / 2 - width, y + gap, width, height]]);
+  }
+
+  // whether a line drawn through these points passes through the box (grown by ARC_CLEAR_PX)
+  function isLineInBox(pointList, [boxX, boxY, boxWidth, boxHeight]) {
+    const [left, top] = [boxX - ARC_CLEAR_PX, boxY - ARC_CLEAR_PX];
+    const [right, bottom] = [boxX + boxWidth + ARC_CLEAR_PX, boxY + boxHeight + ARC_CLEAR_PX];
+    for (let index = 1; index < pointList.length; index += 1) {
+      const [startX, startY] = pointList[index - 1];
+      const [endX, endY] = pointList[index];
+      const steps = Math.max(1, Math.ceil(Math.hypot(endX - startX, endY - startY) / 6));
+      for (let step = 0; step <= steps; step += 1) {
+        const x = startX + (endX - startX) * step / steps;
+        const y = startY + (endY - startY) * step / steps;
+        if (x > left && x < right && y > top && y < bottom) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+  // The view the viewer sees: `requested` (where the turns have carried the globe) moved towards the middle of the shown
+  // pins just far enough for every one of them to stand within PIN_VIEW_MAX_DEGREES of it. A pin that is only starting to
+  // appear (weight near 0) holds the view back little, so a pin fading in never makes the globe jump. When the pins are
+  // too far apart for any view (over twice that angle), the view is their middle.
+  function findSettledView(requested, pinList) {
+    const shownList = pinList.filter((pin) => pin.weight > 0);
+    if (shownList.length === 0) {
+      return requested;
+    }
+    const isTooFar = (centre) => shownList.some((pin) => d3.geoDistance(centre, pin.point)
+      > (PIN_VIEW_MAX_DEGREES + (1 - pin.weight) * PIN_VIEW_SOFT_DEGREES) * Math.PI / 180);
+    if (!isTooFar(requested)) {
+      return requested;
+    }
+    const sum = [0, 0, 0];
+    for (const pin of shownList) {
+      const [lon, lat] = pin.point.map((degrees) => degrees * Math.PI / 180);
+      [Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)].forEach((part, axis) => { sum[axis] += pin.weight * part; });
+    }
+    const length = Math.hypot(...sum);
+    if (length < 1e-6) {
+      return requested;
+    }
+    const middle = [Math.atan2(sum[1], sum[0]), Math.asin(sum[2] / length)].map((radians) => radians * 180 / Math.PI);
+    if (isTooFar(middle)) {
+      return middle;
+    }
+    const along = d3.geoInterpolate(requested, middle);
+    let [low, high] = [0, 1];
+    for (let round = 0; round < 24; round += 1) {
+      const half = (low + high) / 2;
+      if (isTooFar(along(half))) {
+        low = half;
+      } else {
+        high = half;
+      }
+    }
+
+    return along(high);
   }
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
@@ -80,19 +155,22 @@
     const view = {lon: data.start_lon ?? 0, lat: data.start_lat ?? 20};
     const frame = kit.frame();
     const content = kit.contentArea();
-    const radius = content.isTall ? TALL_RADIUS : RADIUS;
-    CENTRE = content.isTall ? {x: frame.width / 2, y: content.top + TALL_LABEL_ROOM_PX + radius}
-                            : {x: frame.width / 2, y: 570};
-    const projection = d3.geoOrthographic().scale(radius).translate([CENTRE.x, CENTRE.y]).clipAngle(90);
+    const isTall = content.isTall;
+    if (isTall && !timeline.presenterBox) {
+      kit.keepWholeFrame();   // the globe is laid out in the content area at its own size: the kit's fit would shrink it and hang it under the title
+    }
+    const pinRadius = isTall ? TALL_PIN_RADIUS : PIN_RADIUS;
+    const pinReach = pinRadius + PIN_OUTLINE;       // a pin and its outline: no label may cover this round a pin
+    const labelGap = pinReach + 4;
+    const projection = d3.geoOrthographic().clipAngle(90);
     const path = d3.geoPath(projection);
     const stage = document.getElementById("stage");
-    if (content.isTall) {
+    if (isTall) {
       stage.classList.add("is-tall");
     }
     const svg = d3.select(stage).append("svg").attr("width", frame.width).attr("height", frame.height)
       .style("position", "absolute").style("left", 0).style("top", 0);
-    const sea = svg.append("circle").attr("cx", CENTRE.x).attr("cy", CENTRE.y).attr("r", radius)
-      .attr("fill", read("--node-fill")).attr("stroke", read("--node-stroke")).attr("stroke-width", 3);
+    const sea = svg.append("circle").attr("fill", read("--node-fill")).attr("stroke", read("--node-stroke")).attr("stroke-width", 3);
     const graticule = svg.append("path").attr("fill", "none").attr("stroke", read("--group-stroke"))
       .attr("stroke-width", 0.8).attr("opacity", 0.35);
     const landPath = svg.append("path").attr("fill", read("--stroke-muted")).attr("opacity", 0.9);
@@ -101,52 +179,103 @@
     const pinLayer = svg.append("g");
     const graticuleShape = d3.geoGraticule10();
 
+    // 1. spots: places at about the same coordinates share one spot, with one pin and one label holding a line per name
+    const spotList = [];
     const places = new Map();
     for (const place of data.places) {
-      const pin = pinLayer.append("circle").attr("r", 11).attr("fill", read("--accent"))
-        .attr("stroke", read("--background")).attr("stroke-width", 3).node();
-      const label = document.createElement("div");
-      label.className = "place-label";
-      label.textContent = place.label;
-      stage.appendChild(label);
-      kit.registerText(`place:${place.id}`, label);
-      places.set(place.id, {place, pin, label, shown: {amount: 0}, legend: null});
+      let spot = spotList.find((candidate) => d3.geoDistance(candidate.point, [place.lon, place.lat]) < SAME_PLACE_DEGREES * Math.PI / 180);
+      if (!spot) {
+        const pin = pinLayer.append("circle").attr("r", pinRadius).attr("fill", read("--accent"))
+          .attr("stroke", read("--background")).attr("stroke-width", PIN_OUTLINE).node();
+        const label = document.createElement("div");
+        label.className = "place-label";
+        stage.appendChild(label);
+        spot = {point: [place.lon, place.lat], pin, label, lineList: [], placeList: [], weight: 0, pinAmount: 0};
+        spotList.push(spot);
+      }
+      let line = spot.lineList.find((candidate) => candidate.text === place.label);
+      if (!line) {
+        const element = document.createElement("div");
+        element.className = "place-line";
+        element.textContent = place.label;
+        element.style.display = "none";
+        spot.label.appendChild(element);
+        kit.registerText(`place:${place.id}`, element);
+        line = {text: place.label, element, placeList: [], legend: null};
+        spot.lineList.push(line);
+      }
+      const found = {place, spot, line, shown: {amount: 0}};
+      spot.placeList.push(found);
+      line.placeList.push(found);
+      places.set(place.id, found);
     }
-    // a tall frame lists the places under the globe, centred, each shown as its pin is: one name to a line, or two
-    // columns of names when there are more than three and the widest still fits half the width
-    if (content.isTall) {
-      const legendTop = CENTRE.y + radius + TALL_LEGEND_GAP_PX;
-      const legendList = [...places.values()].map((found) => {
-        const legend = document.createElement("div");
-        legend.className = "globe-legend";
-        legend.textContent = found.place.label;
-        legend.style.opacity = "0";
-        stage.appendChild(legend);
-        kit.registerText(`legend:${found.place.id}`, legend);
-        found.legend = legend;
 
-        return legend;
-      });
-      const widest = Math.max(...legendList.map((legend) => legend.offsetWidth));
-      const columnCount = legendList.length > TALL_LEGEND_ONE_COLUMN_MAX && widest <= content.width / 2 - 20 ? 2 : 1;
-      legendList.forEach((legend, index) => {
-        const centreX = content.left + content.width * (2 * (index % columnCount) + 1) / (2 * columnCount);
-        legend.style.left = `${centreX - legend.offsetWidth / 2}px`;
-        legend.style.top = `${legendTop + Math.floor(index / columnCount) * TALL_LEGEND_PITCH_PX}px`;
-      });
-    }
+    // 2. arcs; a second arc between the same two spots bows the other way, so a trip there and back shows two arcs
     const arcs = new Map();
+    const arcCountByPair = new Map();
     for (const arc of data.arcs || []) {
       const from = places.get(arc.from);
       const to = places.get(arc.to);
       if (!from || !to) {
         throw new Error(`arc ${arc.id} names a place the globe does not have`);
       }
+      const pairKey = [spotList.indexOf(from.spot), spotList.indexOf(to.spot)].sort().join("-");
+      const earlierCount = arcCountByPair.get(pairKey) || 0;
+      arcCountByPair.set(pairKey, earlierCount + 1);
       const arcPath = arcLayer.append("path").attr("fill", "none").attr("stroke", read("--accent"))
         .attr("stroke-width", 5).attr("stroke-linecap", "round").node();
       const dot = arcLayer.append("circle").attr("r", 9).attr("fill", read("--text")).node();
-      arcs.set(arc.id, {from: from.place, to: to.place, arcPath, dot, progress: {share: 0}});
+      arcs.set(arc.id, {fromSpot: from.spot, toSpot: to.spot, bowSign: earlierCount % 2 === 0 ? 1 : -1, arcPath, dot,
+                        progress: {share: 0}, fullRunList: []});
     }
+
+    // 3. the globe's size and place: a wide frame as it always was; a tall one as wide as its content area and in the middle
+    // of it, or smaller above a list of the names when the labels have no room on the globe
+    const layout = {radius: RADIUS, centre: {x: frame.width / 2, y: 570}, isLegend: false};
+    function buildLegend() {
+      for (const spot of spotList) {
+        for (const line of spot.lineList) {
+          const legend = document.createElement("div");
+          legend.className = "globe-legend";
+          legend.textContent = line.text;
+          legend.style.opacity = "0";
+          stage.appendChild(legend);
+          kit.registerText(`legend:${line.placeList[0].place.id}`, legend);
+          line.legend = legend;
+        }
+      }
+    }
+    function applyLayout(isLegend) {
+      layout.isLegend = isLegend;
+      if (!isTall) {
+        layout.radius = RADIUS;
+        layout.centre = {x: frame.width / 2, y: 570};
+      } else if (!isLegend) {
+        layout.radius = content.width / 2;
+        layout.centre = {x: content.left + content.width / 2, y: content.top + content.height / 2};
+      } else {
+        // the names stand in one column, or two when there are more than three and the widest still fits half the width
+        const legendList = spotList.flatMap((spot) => spot.lineList.map((line) => line.legend));
+        const widest = Math.max(...legendList.map((legend) => legend.offsetWidth));
+        const columnCount = legendList.length > TALL_LEGEND_ONE_COLUMN_MAX && widest <= content.width / 2 - 20 ? 2 : 1;
+        const legendHeight = Math.ceil(legendList.length / columnCount) * TALL_LEGEND_PITCH_PX;
+        const diameter = Math.min(content.width, content.height - legendHeight - TALL_LEGEND_GAP_PX);
+        const blockTop = content.top + (content.height - diameter - TALL_LEGEND_GAP_PX - legendHeight) / 2;
+        layout.radius = diameter / 2;
+        layout.centre = {x: content.left + content.width / 2, y: blockTop + layout.radius};
+        legendList.forEach((legend, index) => {
+          const centreX = content.left + content.width * (2 * (index % columnCount) + 1) / (2 * columnCount);
+          legend.style.left = `${centreX - legend.offsetWidth / 2}px`;
+          legend.style.top = `${blockTop + diameter + TALL_LEGEND_GAP_PX + Math.floor(index / columnCount) * TALL_LEGEND_PITCH_PX}px`;
+        });
+      }
+      projection.scale(layout.radius).translate([layout.centre.x, layout.centre.y]);
+      sea.attr("cx", layout.centre.x).attr("cy", layout.centre.y).attr("r", layout.radius);
+      for (const spot of spotList) {
+        spot.label.style.visibility = isLegend ? "hidden" : "visible";
+      }
+    }
+    applyLayout(false);
 
     const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
     for (const event of timeline.events) {
@@ -179,66 +308,174 @@
       }
     }
 
-    // every frame: rotate, redraw the land, place the pins and draw each arc as far as it has flown, lifted off
-    // the surface in the middle so it reads as a flight, not a line on the ground
+    // the points of an arc, lifted off the surface in the middle so it reads as a flight, not a line on the ground: it bows
+    // sideways off its own chord, by up to a quarter of the chord at its middle, on the side away from the globe's centre
+    // (the other side for a second arc between the same two spots)
+    function calculateArcPointList(arc, facing) {
+      const interpolate = d3.geoInterpolate(arc.fromSpot.point, arc.toSpot.point);
+      const [startX, startY] = projection(interpolate(0));
+      const [endX, endY] = projection(interpolate(1));
+      const chordLength = Math.hypot(endX - startX, endY - startY) || 1;
+      let normalX = -(endY - startY) / chordLength;
+      let normalY = (endX - startX) / chordLength;
+      const middleX = (startX + endX) / 2 - layout.centre.x;
+      const middleY = (startY + endY) / 2 - layout.centre.y;
+      if (normalX * middleX + normalY * middleY < 0) {
+        normalX = -normalX;
+        normalY = -normalY;
+      }
+      const pointList = [];
+      for (let step = 0; step <= ARC_STEPS; step += 1) {
+        const along = step / ARC_STEPS;
+        const onGlobe = interpolate(along);
+        const [x, y] = projection(onGlobe);
+        const bow = arc.bowSign * Math.sin(along * Math.PI) * chordLength * 0.25;
+        pointList.push({x: x + normalX * bow, y: y + normalY * bow, isFacing: d3.geoDistance(onGlobe, facing) < Math.PI / 2});
+      }
+
+      return pointList;
+    }
+
+    // the runs of consecutive points on the visible face (an arc's far-side part is not drawn)
+    function splitIntoRuns(pointList) {
+      const runList = [[]];
+      for (const point of pointList) {
+        if (point.isFacing) {
+          runList[runList.length - 1].push([point.x, point.y]);
+        } else if (runList[runList.length - 1].length > 0) {
+          runList.push([]);
+        }
+      }
+
+      return runList.filter((run) => run.length > 1);
+    }
+
+    // Everything that depends on the moment: settle the view, then place the arcs, the pins and the labels. A label stands on
+    // the first side of its pin where it covers no other label or pin and touches no arc (an arc's way not yet flown counts
+    // less than what is drawn, so a label seldom moves when its arc starts); when no side is clear, on the side that costs
+    // least. Gives back whether every label found a side clear of every drawn arc, label and pin.
+    function updateFrame() {
+      // 1. how much each spot holds the view: its pin's amount, or the progress of an arc that starts or ends there
+      for (const spot of spotList) {
+        spot.pinAmount = Math.max(...spot.placeList.map((found) => found.shown.amount));
+        spot.weight = spot.pinAmount;
+      }
+      for (const arc of arcs.values()) {
+        arc.fromSpot.weight = Math.max(arc.fromSpot.weight, arc.progress.share);
+        arc.toSpot.weight = Math.max(arc.toSpot.weight, arc.progress.share);
+      }
+      // 2. the view
+      const settled = findSettledView([view.lon, view.lat], spotList.map((spot) => ({point: spot.point, weight: spot.weight})));
+      projection.rotate([-settled[0], -settled[1]]);
+      const facing = settled;
+      // 3. the arcs, drawn as far as each has flown
+      const drawnLineList = [];
+      const plannedLineList = [];
+      for (const arc of arcs.values()) {
+        const fullList = calculateArcPointList(arc, facing);
+        plannedLineList.push(...splitIntoRuns(fullList));
+        const drawnList = fullList.slice(0, Math.round(ARC_STEPS * arc.progress.share) + 1);
+        const drawnRunList = splitIntoRuns(drawnList);
+        drawnLineList.push(...drawnRunList);
+        arc.arcPath.setAttribute("d", drawnRunList.map((run) => d3.line()(run)).join(""));
+        const last = drawnList[drawnList.length - 1];
+        arc.dot.setAttribute("cx", last.x);
+        arc.dot.setAttribute("cy", last.y);
+        arc.dot.setAttribute("opacity", arc.progress.share > 0 && arc.progress.share < 1 && last.isFacing ? 1 : 0);
+      }
+      // 4. the pins
+      const isFacingList = spotList.map((spot) => d3.geoDistance(spot.point, facing) < Math.PI / 2 - 0.05);
+      const positionList = spotList.map((spot) => projection(spot.point));
+      const takenBoxList = [];
+      spotList.forEach((spot, index) => {
+        const [x, y] = positionList[index];
+        spot.pin.setAttribute("cx", x);
+        spot.pin.setAttribute("cy", y);
+        spot.pin.setAttribute("opacity", isFacingList[index] ? spot.pinAmount : 0);
+        if (isFacingList[index] && spot.pinAmount > 0) {
+          takenBoxList.push([x - pinReach, y - pinReach, 2 * pinReach, 2 * pinReach]);
+        }
+      });
+      // 5. the names: a line shows from its place's mark; the legend, when the globe has no room, lists them from the mark too
+      let doLabelsFit = true;
+      spotList.forEach((spot, index) => {
+        const isShown = isFacingList[index] && spot.pinAmount > 0;
+        spot.label.style.opacity = isFacingList[index] ? "1" : "0";
+        for (const line of spot.lineList) {
+          const amount = Math.max(...line.placeList.map((found) => found.shown.amount));
+          line.element.style.display = amount > 0 ? "block" : "none";
+          line.element.style.opacity = String(amount);
+          if (line.legend) {
+            line.legend.style.opacity = String(amount);
+          }
+        }
+        if (layout.isLegend || !isShown) {
+          return;
+        }
+        const [x, y] = positionList[index];
+        const [width, height] = [spot.label.offsetWidth, spot.label.offsetHeight];
+        const costOf = (box) => {
+          const [boxX, , boxWidth] = box;
+          let cost = 0;
+          if (takenBoxList.some((taken) => isOverlapping(box, taken))) {
+            cost += COST_COVERS_LABEL_OR_PIN;
+          }
+          if (boxX < LABEL_SIDE_MARGIN_PX || boxX + boxWidth > content.right) {
+            cost += COST_OUTSIDE_AREA;
+          }
+          if (drawnLineList.some((run) => isLineInBox(run, box))) {
+            cost += COST_ON_DRAWN_ARC;
+          } else if (plannedLineList.some((run) => isLineInBox(run, box))) {
+            cost += COST_ON_PLANNED_ARC;
+          }
+
+          return cost;
+        };
+        let best = null;
+        for (const box of listLabelBoxes(x, y, width, height, labelGap)) {
+          const cost = costOf(box);
+          if (best === null || cost < best.cost) {
+            best = {box, cost};
+          }
+          if (cost === 0) {
+            break;
+          }
+        }
+        spot.label.style.left = `${best.box[0]}px`;
+        spot.label.style.top = `${best.box[1]}px`;
+        takenBoxList.push(best.box);
+        if (best.cost > COST_ON_PLANNED_ARC) {
+          doLabelsFit = false;
+        }
+      });
+
+      return doLabelsFit;
+    }
+
+    // a tall frame whose labels have no clear side at some moment of the scene lists its places under a smaller globe
+    // instead, so no place is written twice and none is written over an arc or another name
+    if (isTall) {
+      let [sampleCount, crowdedCount] = [0, 0];
+      for (let second = 0; second <= timeline.duration; second += SAMPLE_STEP_SECONDS) {
+        masterTimeline.seek(second, false);
+        sampleCount += 1;
+        if (!updateFrame()) {
+          crowdedCount += 1;
+        }
+      }
+      masterTimeline.seek(0, false);
+      if (crowdedCount > CROWDED_SHARE_MAX * sampleCount) {
+        buildLegend();
+        applyLayout(true);
+      }
+    }
+
+    // every frame: rotate, redraw the land, then the arcs, pins and names
     kit.onSeek(() => {
-      projection.rotate([-view.lon, -view.lat]);
+      updateFrame();
       graticule.attr("d", path(graticuleShape));
       landPath.attr("d", path(land));
       borderPath.attr("d", path(borders));
-      const facing = [view.lon, view.lat];
-      // a label never covers another place's pin either, or the viewer reads it as that pin's name
-      const takenBoxes = [...places.values()]
-        .filter((found) => found.shown.amount > 0
-                && d3.geoDistance([found.place.lon, found.place.lat], facing) < Math.PI / 2 - 0.05)
-        .map((found) => projection([found.place.lon, found.place.lat]))
-        .map(([x, y]) => [x - PIN_REACH, y - PIN_REACH, 2 * PIN_REACH, 2 * PIN_REACH]);
-      for (const found of places.values()) {
-        const isFront = d3.geoDistance([found.place.lon, found.place.lat], facing) < Math.PI / 2 - 0.05;
-        const [x, y] = projection([found.place.lon, found.place.lat]);
-        const opacity = isFront ? found.shown.amount : 0;
-        found.pin.setAttribute("cx", x);
-        found.pin.setAttribute("cy", y);
-        found.pin.setAttribute("opacity", opacity);
-        found.label.style.left = `${x}px`;
-        found.label.style.top = `${y}px`;
-        found.label.style.opacity = String(opacity);
-        if (found.legend) {
-          found.legend.style.opacity = String(found.shown.amount);   // listed from its mark, facing or not
-        }
-        if (opacity > 0) {
-          placeLabel(found.label, x, y, takenBoxes);
-        }
-      }
-      for (const found of arcs.values()) {
-        const interpolate = d3.geoInterpolate([found.from.lon, found.from.lat], [found.to.lon, found.to.lat]);
-        // the arc bows sideways off its own chord, by up to a quarter of the chord at its middle, on the side away
-        // from the globe's centre, so it reads as a flight above the ground in any direction
-        const [startX, startY] = projection(interpolate(0));
-        const [endX, endY] = projection(interpolate(1));
-        const chordLength = Math.hypot(endX - startX, endY - startY) || 1;
-        let normalX = -(endY - startY) / chordLength;
-        let normalY = (endX - startX) / chordLength;
-        const middleX = (startX + endX) / 2 - CENTRE.x;
-        const middleY = (startY + endY) / 2 - CENTRE.y;
-        if (normalX * middleX + normalY * middleY < 0) {
-          normalX = -normalX;
-          normalY = -normalY;
-        }
-        const pointList = [];
-        const steps = 60;
-        for (let step = 0; step <= Math.round(steps * found.progress.share); step += 1) {
-          const along = step / steps;
-          const [x, y] = projection(interpolate(along));
-          const bow = Math.sin(along * Math.PI) * chordLength * 0.25;
-          pointList.push([x + normalX * bow, y + normalY * bow]);
-        }
-        found.arcPath.setAttribute("d", pointList.length > 1 ? d3.line()(pointList) : "");
-        const last = pointList[pointList.length - 1] || [0, 0];
-        found.dot.setAttribute("cx", last[0]);
-        found.dot.setAttribute("cy", last[1]);
-        found.dot.setAttribute("opacity", found.progress.share > 0 && found.progress.share < 1 ? 1 : 0);
-      }
     });
   });
 </script>
