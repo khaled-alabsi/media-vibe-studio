@@ -20,9 +20,11 @@ from graph.nodes.retry_loop import attempt_request_builder
 from models import output_contract
 from models.job_retry_context import JobRetryContext
 from models.run_context import RunContext
+from schemas import creative_record
 from services import call_log_service
 from services import casting_service
 from services import chain_dispatch_service
+from services import creative_service
 from services import dry_run_service
 from services import performance_log_service
 from services import phase_file_service
@@ -58,7 +60,9 @@ def _build_direction_job(ctx: RunContext) -> JobRetryContext:
     run_input = run_input_service.read_run_input(ctx.paths.output_root)
     inputs = {"outline": outline, "timing": timing, "allowed": video_format_service.find_worker_templates(run_input),
               "characters": script.get("characters") or [],
-              "output_kind": run_input["outputKind"], "owner_request": run_input["request"]}
+              "output_kind": run_input["outputKind"], "owner_request": run_input["request"],
+              "ideas": creative_service.pick_proposals(creative_service.read_ideas(ctx.paths.output_root),
+                                                       creative_record.DIRECTOR_STAGE)}
     direction_path = phase_file_service.build_phase_file_path(ctx.paths, PHASE_NUMBER)
 
     return JobRetryContext(role=DIRECT_ROLE, phase=PHASE, job_kind=DIRECT_KIND,

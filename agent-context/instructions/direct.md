@@ -213,6 +213,17 @@ designer is given that template's full entry.
 - **A scene puts no more parts on screen than its template holds**: the entry gives each template's limit; for a
   template with no entry below, keep to the few parts its index line names.
 
+# Ideas the creative worker proposes
+
+- **The request may end its scenes with a block of ideas from a creative worker.** Each line names a place (the whole
+  video, a scene, or one animation of it), an area (`design` or `position`), the idea and why it helps.
+- **Use each idea or leave it.** An idea that makes a shot clearer is yours to use; an idea that needs a template the list
+  does not allow, hides a part of the frame the faces or the title use, or repeats a look the video already has, is left
+  out, and you owe no reason for it.
+- **An idea changes your own choices and nothing else.** A design idea changes a template, a look or an `action`. A
+  position idea changes where a part sits or which half of the frame a shot fills. The words of the narration stay as they
+  are: those ideas went to the scriptwriter before you.
+
 # Pace, holds and wind-up in the shot list
 
 Three rules for what each shot asks of the picture. Each has one example and one question to answer about your finished

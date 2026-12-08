@@ -62,9 +62,10 @@ CONTEXT_MAPPING_FILE = "context_map.json"
 KNOWLEDGE_SUBDIR = "knowledge"
 
 # outline, narration, fact check and picture critique, picture plan, picture looks, scene visuals, picture descriptions,
-# frame review, and the book a project made step by step starts from
+# frame review, the book a project made step by step starts from, the mood of each spoken line, and the richer ideas for
+# a video's content, design, structure and position
 ROLES = ("planner", "scriptwriter", "critic", "director", "casting", "storyboarder", "illustrator", "reviewer",
-         "author", "mood")
+         "author", "mood", "creative")
 
 # The templates a scene can be drawn with: the Manim ones (renderer/templates/), then the web ones.
 MANIM_TEMPLATE_NAMES = ("title", "bullets", "diagram", "sequence", "log", "equation", "plot", "picture", "number",

@@ -36,6 +36,13 @@ The critic reads every animation for wrong facts and unclear or missing steps. A
 script back once per run, with the critic's fix, and after that the critic's word is only recorded
 in `02_fact_check.json`.
 
+When the script passes, a creative worker reads it once with the outline, the document's paragraphs and the owner's files,
+and proposes 3 to 12 richer ideas for the content, the structure, the design and the position of things on the frame. They
+are written to `02_ideas.json`. The ideas for the content and the structure go back to the scriptwriter as one revision
+round, which the same code checks and the critic judge again; when they refuse it, the accepted script stays. The ideas
+for the design and the position wait for the director, who uses each one or leaves it. A resume reads `02_ideas.json`
+and does not ask the worker again.
+
 A phase that is still refused on its last attempt fails, and its answer is renamed, like
 `02_script.refused.json`. Since a later `--phase 3` then finds no script, it never speaks a refused
 one. The outline and the director's plan are set aside the same way.

@@ -18,6 +18,9 @@ RESOURCE_LINES = {
     request_sections.SCENE_DESIGNER_WORKER:
         "Pictures the owner gave for this video: use one as an object's or a scenery's `src` exactly as written here, "
         "and the program draws the owner's file as it is: {names}.",
+    request_sections.CREATIVE_WORKER:
+        "Pictures the owner gave for this video, which the director may use as a scene's picture or as the face on a quote "
+        "card: {names}.",
 }
 
 # How each worker is told the owner's screen recordings (an MP4 in `resources/`), by its own job.
@@ -31,13 +34,23 @@ CLIP_LINES = {
         "scene's time (its last picture stays when the recording is shorter than the scene; when it is longer, give "
         "the object `clip_start`, the second of the recording to begin at, so the scene shows the part its words "
         "talk about): {names}.",
+    request_sections.CREATIVE_WORKER:
+        "Video clips the owner gave for this video, which the director may play as they are in a `motion` scene, from "
+        "any second of the clip: {names}.",
 }
 
-# How the scriptwriter is told the real voices the owner gave (a sound file in `resources/`).
-SOUND_LINES = ("Recordings of real voices the owner gave for this video: {names}. To let the real person speak, give an "
-               "animation `recording` as `resource:<file>@<from>-<to>` (seconds into the file, at most 20 s), and "
-               "write as its `text` the exact words heard in that cut, which the owner's sections above give with "
-               "their times; the program plays the cut in place of the voice. Use only words the sections give.")
+# How each worker is told the real voices the owner gave (a sound file in `resources/`).
+SOUND_LINES = {
+    request_sections.SCRIPTWRITER_WORKER:
+        "Recordings of real voices the owner gave for this video: {names}. To let the real person speak, give an "
+        "animation `recording` as `resource:<file>@<from>-<to>` (seconds into the file, at most 20 s), and "
+        "write as its `text` the exact words heard in that cut, which the owner's sections above give with "
+        "their times; the program plays the cut in place of the voice. Use only words the sections give.",
+    request_sections.CREATIVE_WORKER:
+        "Recordings of real voices the owner gave for this video: {names}. The scriptwriter can let the real person "
+        "speak a cut of one of them (at most 20 s) in place of the narrator, when the owner's sections give the words "
+        "heard in that cut.",
+}
 
 __all__ = ["render_owner_instructions", "OWNER_HEADING"]
 
@@ -72,7 +85,7 @@ def render_owner_instructions(owner_request: dict | None,
         part_list.append(CLIP_LINES[worker].format(names=_describe_clips(clip_dict)))
     if worker in request_sections.SOUND_WORKERS and sound_dict:
         sound_names = ", ".join(f"`resource:{name}` ({facts['seconds']} s long)" for name, facts in sound_dict.items())
-        part_list.append(SOUND_LINES.format(names=sound_names))
+        part_list.append(SOUND_LINES[worker].format(names=sound_names))
     if not part_list:
         return ""
 

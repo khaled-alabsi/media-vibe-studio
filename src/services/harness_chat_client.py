@@ -29,6 +29,7 @@ WORKER_MARKERS = {                                            # the sentence eac
     "You plan a short narrated educational video": "planner",
     "You write the narration of a short educational video": "scriptwriter",
     "You check the narration of a short educational video": "fact critic",
+    "You find richer ideas for a short educational video": "creative",
     "You plan the pictures of a whole narrated educational video": "director",
     "You cast the pictures of a short educational video": "casting",
     "You design the picture of ONE scene": "scene designer",
@@ -40,7 +41,7 @@ WORKER_MARKERS = {                                            # the sentence eac
     "You give the lines of a short video the moods their voice says them in": "mood director",
 }
 UNKNOWN_WORKER = "worker"                                     # an instruction no marker names
-WHOLE_VIDEO_WORKERS = {"author", "planner", "scriptwriter", "fact critic", "director",  # no one scene to name
+WHOLE_VIDEO_WORKERS = {"author", "planner", "scriptwriter", "fact critic", "creative", "director",  # no one scene to name
                        "final critic", "mood director"}
 SCENE_ID = re.compile(r"\b(s\d{2}-[a-z0-9-]+)")              # the first scene id the message names
 # the picture critic is shown the whole video before its picture, so its first scene id was always the video's first

@@ -25,7 +25,7 @@ writes its own, so a run can stop after any phase and continue with `--resume`.
 | Phase | Name | What happens | Main file it writes |
 |---|---|---|---|
 | 1 | Outline | The planner chooses 4 to 12 scenes, each with a goal, a picture kind and a length. | `01_outline.json` |
-| 2 | Script | The scriptwriter writes each scene's narration in short animations. A critic checks the facts, and a major problem sends the script back once. | `02_script.json` |
+| 2 | Script | The scriptwriter writes each scene's narration in short animations. A critic checks the facts, and a major problem sends the script back once. A creative worker then proposes richer ideas: those for content and structure go back to the scriptwriter for one revision, those for design and position wait for the director. | `02_script.json`, `02_ideas.json` |
 | 3 | Narrate | Local voices speak every animation. The audio is measured, and that decides the video's timing. | `03_timing.json`, `03_audio/` |
 | 4 | Direct | The director plans the whole video before any scene is drawn: the look, the cast that appears in several scenes, a template per scene and a shot per animation. A casting worker checks how each picture looks. | `04_direction.json` |
 | 5 | Visualize | Each scene is designed, drawn and checked in turn. A refused scene is repaired and drawn again, up to 6 tries. A scene that fails all of them becomes a plain text card. | `05_scenes/` |
@@ -95,7 +95,8 @@ method for each role from the settings.
 
 ## Model hosts and roles
 
-The program has these roles: planner, scriptwriter, critic (facts, pictures and the final cut), director, casting,
+The program has these roles: planner, scriptwriter, critic (facts, pictures and the final cut), creative (richer ideas
+for the script and the pictures), director, casting,
 storyboarder (the scene designer and repairer), illustrator (writes a picture description) and reviewer (looks at
 frames). Each role can use its own model. A model entry in the settings names a provider and a model, such as
 `lmstudio:<model name>`. The providers are LM Studio, llama.cpp, any OpenAI-style URL (Ollama too), Gemini,

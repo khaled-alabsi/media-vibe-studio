@@ -278,3 +278,16 @@ def test_a_reset_to_3_removes_every_file_the_later_phases_wrote_defect():
     harness.check("nothing a later phase wrote is left", not left, str(left))
     gone = [name for name in kept if not (root / name).exists()]
     harness.check("the plan's script, fact check and timing stay", not gone, str(gone))
+
+
+def test_a_reset_to_the_script_phase_removes_the_ideas_file_and_a_reset_to_the_director_keeps_it():
+    paths = fx.make_paths()
+    root = paths.output_root
+    script_number = output_contract.PHASE_NUMBERS["script"]
+    _write(root / output_contract.PHASE_FILES[ENUMERATE]["file"], json.dumps({"items": [{"slug": "a"}]}))
+    _write(root / output_contract.SCRIPT_FILE)
+    _write(root / output_contract.IDEAS_FILE)
+    run_reset_service.reset_to_phase(paths, script_number)
+    harness.check("the ideas stay when the script stays", (root / output_contract.IDEAS_FILE).exists())
+    run_reset_service.reset_to_phase(paths, ENUMERATE)
+    harness.check("the ideas go with the script", not (root / output_contract.IDEAS_FILE).exists())

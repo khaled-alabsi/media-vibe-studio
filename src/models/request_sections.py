@@ -54,7 +54,9 @@ PLANNER_WORKER = "planner"
 SCRIPTWRITER_WORKER = "scriptwriter"
 DIRECTOR_WORKER = "director"
 SCENE_DESIGNER_WORKER = "scene designer"
+CREATIVE_WORKER = "creative"                                  # reads what the scriptwriter and the director read, and the files
 WORKER_SECTIONS = {PLANNER_WORKER: (VIDEO, PLANNER), SCRIPTWRITER_WORKER: (SCRIPTWRITER,),
-                   DIRECTOR_WORKER: (DIRECTOR,), SCENE_DESIGNER_WORKER: (SCENE_DESIGNER,)}
-RESOURCE_WORKERS = (DIRECTOR_WORKER, SCENE_DESIGNER_WORKER)  # the workers told the owner's pictures by name
-SOUND_WORKERS = (SCRIPTWRITER_WORKER,)                        # the workers told the owner's sound files by name
+                   DIRECTOR_WORKER: (DIRECTOR,), SCENE_DESIGNER_WORKER: (SCENE_DESIGNER,),
+                   CREATIVE_WORKER: (VIDEO, SCRIPTWRITER, DIRECTOR)}
+RESOURCE_WORKERS = (DIRECTOR_WORKER, SCENE_DESIGNER_WORKER, CREATIVE_WORKER)  # the workers told the owner's pictures by name
+SOUND_WORKERS = (SCRIPTWRITER_WORKER, CREATIVE_WORKER)        # the workers told the owner's sound files by name

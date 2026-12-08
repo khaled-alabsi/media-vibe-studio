@@ -1,7 +1,7 @@
 ---
 name: media-vibe-studio
 description: The media-vibe-studio skill (formerly the vibe2video and d2v skill). Makes a narrated educational MP4 with animated diagrams from a topic or a Markdown document using this repository's d2v program, or on request one still PNG picture, a video without a voice, one scene's animation as an MP4 or a looping GIF, or a storyboard (every shot of the
-  planned video drawn as one picture in seconds, with no model, before anything costly is made), with the agent running this skill (a harness such as Claude Code) answering every worker call that d2v's built-in model would answer - the planner, scriptwriter, fact critic, director, casting, scene designer, enhancer, picture writer, picture critic, reviewer and final critic - while d2v still speaks the narration with its local voices, renders, checks every answer and assembles the video. Use when the user asks to make a Media Vibe Studio or d2v video (diagram to video) through the skill or the harness, to make a storyboard or a design draft of one, to make one step by step together or continue a project draft, to play the d2v workers yourself, or to run d2v without a local or remote model.
+  planned video drawn as one picture in seconds, with no model, before anything costly is made), with the agent running this skill (a harness such as Claude Code) answering every worker call that d2v's built-in model would answer - the planner, scriptwriter, fact critic, creative worker, director, casting, scene designer, enhancer, picture writer, picture critic, reviewer and final critic - while d2v still speaks the narration with its local voices, renders, checks every answer and assembles the video. Use when the user asks to make a Media Vibe Studio or d2v video (diagram to video) through the skill or the harness, to make a storyboard or a design draft of one, to make one step by step together or continue a project draft, to play the d2v workers yourself, or to run d2v without a local or remote model.
 ---
 
 # media-vibe-studio: d2v through a harness
@@ -50,11 +50,12 @@ the parent applies; where this file would contradict it, this file is wrong.
   the final version, after the owner's changes. **Why:** a draft was built in the copied voice, an hour for 13 lines,
   and the owner: "there is a rule to draft with a cheap voice ... why are you not reading instructions?"
 - **One JSON object per answer**, matching the JSON Schema at the end of the request, with nothing before or after it.
-- **The reviewer, the fact critic, the picture critic, the final critic and the casting worker are each played by a
-  fresh subagent when your harness has subagents.** A critic that did not write the work judges it with fresh eyes.
-  One reviewer subagent may answer the reviewer requests of every scene of the same run, one casting subagent every
-  casting request and one picture critic subagent every picture critic request; the fact critic and the final critic
-  each get a new one. Without
+- **The reviewer, the fact critic, the picture critic, the final critic, the casting worker and the creative worker are
+  each played by a fresh subagent when your harness has subagents.** A critic that did not write the work judges it with
+  fresh eyes, and the creative worker must see the script the scriptwriter wrote with eyes that did not write it. One
+  reviewer subagent may answer the reviewer requests of every scene of the same run, one casting subagent every
+  casting request and one picture critic subagent every picture critic request; the fact critic, the creative worker
+  and the final critic each get a new one. Without
   subagents, judge the stills yourself after opening every image file. A helper script that answers a critic with a
   ready-made accept is you judging, not a fresh critic. **Why:** the owner, after a run whose reviews the maker
   answered itself: "I think the critic step is not being tough enough ... the critic need to be also in a sub agent."
@@ -226,6 +227,7 @@ clips today).
    | "You plan a short narrated educational video" | planner | the outline: scenes with goals and lengths, and the presenter's face (its voice speaks the narration) |
    | "You write the narration of a short educational video" | scriptwriter | every scene's animations and cues |
    | "You check the narration of a short educational video" | fact critic | wrong facts and unclear or missing steps (a major one sends the script back with the minor ones beside it; minor ones alone send nothing back) |
+   | "You find richer ideas for a short educational video" | creative | 3 to 12 proposals, each with `area` (content, design, structure or position), `scene`, `animation`, `idea`, `why` and `stage` (`scriptwriter` or `director`); asked once after the fact critic passes the script. Its content and structure ideas go back to the scriptwriter as one revision round; its design and position ideas wait in `02_ideas.json` for the director |
    | "You plan the pictures of a whole narrated educational video" | director | the cast, a template per scene, a shot per animation |
    | "You cast the pictures of a short educational video" | casting | per picture `keep` or `recast`, a one-line critique and, for a recast, a new look, by looking at each picture |
    | "You give the lines of a short video the moods their voice says them in" | mood | per spoken line its `kind` (greeting, number, question, goodResult, badResult, goodbye, fact) and the `mood` the personality says it in |

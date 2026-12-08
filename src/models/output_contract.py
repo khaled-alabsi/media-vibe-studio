@@ -28,6 +28,9 @@ LOOP_ITEMS_FILE = "01_outline.json"
 SCRIPT_FILE = "02_script.json"
 # Phase 2, the fact critic's issues with the script of the attempt that wrote it; read by the script's check.
 FACT_CHECK_FILE = "02_fact_check.json"
+# Phase 2, the creative worker's proposals for the accepted script, and whether the scriptwriter's part of them was taken up;
+# read by the director's phase, and by a resume so the worker is never asked twice.
+IDEAS_FILE = "02_ideas.json"
 # Phase 3, every animation's measured start and end, and each scene's audio file.
 TIMING_FILE = "03_timing.json"
 # Phase 4, the director's plan: the cast every scene draws, each scene's template and one shot per animation.

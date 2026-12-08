@@ -59,8 +59,6 @@ REACHED_THROUGH = {
     "graph.nodes.chain_attempt_loop.nodes.render_scene_node":
         "the attempt subgraph's post-call node; every scene of test_pipeline_rehearsal is compiled, rendered and "
         "reviewed through it",
-    "graph.nodes.choose_shots_node": "the director's phase of test_pipeline_rehearsal, one plan call counted there; "
-                                     "the scene requests it feeds carry its template, cast and shots",
     "models.narration_pace": "built by narration_service.build_pace for every script request and check in "
                              "test_pipeline_rehearsal",
     "schemas.fact_check_record": "parses the fact critic's answer in test_pipeline_rehearsal; test_fact_check judges "

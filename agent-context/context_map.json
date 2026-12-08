@@ -69,6 +69,19 @@
         {"field": "outputKind", "in": ["silent"], "output": ["silent-fact-check.md"]}
       ]
     },
+    "creative": {
+      "why": "finds richer ideas for the content, design, structure and position of the video once the narration is checked; the scriptwriter and the director each see only their own part of the work",
+      "instruction": "creative.md",
+      "identity": {"number": "2", "label": "creative", "doing": "finding richer ideas for the video's content, design, structure and position"},
+      "base": ["constitution.md", "tool-index.md"],
+      "contracts": [],
+      "templates": [],
+      "output": [],
+      "when": [
+        {"field": "outputKind", "in": ["image", "animation"], "output": ["unshown-text-creative.md"]},
+        {"field": "outputKind", "in": ["silent"], "output": ["silent-creative.md"]}
+      ]
+    },
     "direct": {
       "why": "plans the cast, the template per scene and a shot per animation; without it, each scene names the same part differently",
       "instruction": "direct.md",

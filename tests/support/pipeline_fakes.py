@@ -20,6 +20,7 @@ INSTRUCTION_MARKERS = {                                       # a sentence only 
     "You plan a short narrated educational video": "outline",
     "You write the narration of a short educational video": "script",
     "You check the narration of a short educational video": "fact-check",
+    "You find richer ideas for a short educational video": "creative",
     "You plan the pictures of a whole narrated educational video": "direct",
     "You cast the pictures of a short educational video": "casting",
     "You give the lines of a short video the moods their voice says them in": "mood",
@@ -30,10 +31,12 @@ INSTRUCTION_MARKERS = {                                       # a sentence only 
     "You write what an image model is told to draw": "picture-prompt",
     "You judge the description an image model will draw": "picture-critique",
 }
-# the picture writer's, the critic's and the author's answers when an answers file holds none: a description the critic
-# accepts, and a short book about a coffee order
+# the picture writer's, the critic's, the creative worker's and the author's answers when an answers file holds none: a
+# description the critic accepts, no idea with its reason, and a short book about a coffee order
 DEFAULT_ANSWERS = {"picture-prompt": {"description": "A plain test object seen from the front, whole and centred.",
                                       "note": ""},
+                   "creative": {"proposals": [], "summary": "The video already shows each step of the order; nothing "
+                                                            "would make it richer."},
                    "picture-critique": {"decision": "accept", "missing": [], "out_of_context": [],
                                         "reason": "it fits the video"},
                    "content": {"title": "From counter to cup", "audience": "café newcomers",

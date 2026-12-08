@@ -18,8 +18,10 @@ from graph.nodes.retry_loop import attempt_request_builder
 from models import output_contract
 from models.job_retry_context import JobRetryContext
 from models.run_context import RunContext
+from schemas import creative_record
 from services import call_log_service
 from services import chain_dispatch_service
+from services import creative_service
 from services import dry_run_service
 from services import narration_service
 from services import performance_log_service
@@ -38,6 +40,8 @@ SCRIPT_KIND = "script"
 SCRIPT_FILE_KIND = "script-file"
 # The role whose model writes the narration.
 SCRIPT_ROLE = "scriptwriter"
+# How many times the scriptwriter may write the one revision round before its accepted script is kept as it was.
+REVISION_ATTEMPTS = 2
 
 
 def _end(ctx: RunContext,
@@ -57,6 +61,39 @@ def _build_script_job(ctx: RunContext) -> JobRetryContext:
     return JobRetryContext(role=SCRIPT_ROLE, phase=PHASE, job_kind=SCRIPT_KIND,
                            snapshot_targets=[script_path, call_log_service.build_call_log_path(ctx.paths, PHASE)],
                            inputs=inputs)
+
+
+def _rewrite_script(ctx: RunContext,
+                    ideas: dict) -> None:
+    """Ask the scriptwriter once more, with the accepted script and the ideas for its content and structure, checked by
+    code and the fact critic like any script. A script they refuse is set aside and the accepted script, with its fact
+    check, is put back, so the phase never ends with less than it had."""
+
+    output_root = ctx.paths.output_root
+    script_path = output_root / output_contract.SCRIPT_FILE
+    fact_check_path = output_root / output_contract.FACT_CHECK_FILE
+    accepted_script = script_path.read_bytes()
+    accepted_fact_check = fact_check_path.read_bytes() if fact_check_path.is_file() else None
+    job = _build_script_job(ctx)
+    job.inputs["revision"] = {"script": json.loads(accepted_script),
+                              "proposals": creative_service.pick_proposals(ideas, creative_record.SCRIPTWRITER_STAGE)}
+    ctx.log.info(f"phase {PHASE_NUMBER}: the scriptwriter revises the script with the creative worker's ideas")
+    total = ctx.store.count_attempts(PHASE, None)
+    used = ctx.store.count_attempts_this_life(PHASE, None)
+    outcome = chain_attempt_loop_runner.run_chain_attempt_loop(
+        ctx, job, slug=None, label="script revision", max_attempts=used + REVISION_ATTEMPTS)
+    if outcome.is_accepted:
+        creative_service.write_script_revision(output_root, ideas, creative_service.REVISION_DONE)
+        ctx.log.info("  the revised script is the script")
+        return
+    script_path.write_bytes(accepted_script)
+    if accepted_fact_check is None:
+        fact_check_path.unlink(missing_ok=True)
+    else:
+        fact_check_path.write_bytes(accepted_fact_check)
+    creative_service.write_script_revision(output_root, ideas, creative_service.REVISION_KEPT)
+    ctx.log.warning(f"  the revision was refused {outcome.attempts - total} time(s): {outcome.summary}; "
+                    f"the accepted script is kept")
 
 
 def write_script_node(state: RunState,
@@ -86,6 +123,10 @@ def write_script_node(state: RunState,
         request = attempt_request_builder.build_standalone_request(ctx, SCRIPT_KIND, inputs=_build_script_job(ctx).inputs)
         messages = chain_dispatch_service.build_messages(request)
         dry_run_service.describe_dry_run(ctx, PHASE, None, *chain_response_utils.render_prompt_as_text(messages))
+        if (ctx.paths.output_root / output_contract.SCRIPT_FILE).is_file():
+            creative_messages_list = chain_dispatch_service.build_messages(creative_service.build_creative_request(ctx))
+            dry_run_service.describe_dry_run(ctx, creative_service.CREATIVE_ROLE, None,
+                                             *chain_response_utils.render_prompt_as_text(creative_messages_list))
         return {"phases": {**state.get("phases", {}), PHASE: "complete"}}
 
     # STEP 3: ask until the script validates, or the budget is spent
@@ -96,7 +137,12 @@ def write_script_node(state: RunState,
         ctx, _build_script_job(ctx), slug=None, label="script",
         max_attempts=ctx.store.read_budget("maxAttempts", app_config.settings.budgets.max_attempts))
     status = "complete" if outcome.is_accepted else "failed"
-    if not outcome.is_accepted:
+    if outcome.is_accepted:
+        # STEP 4: the creative worker reads the accepted script once; the scriptwriter's part of its ideas is one more round
+        ideas = creative_service.find_ideas(ctx)
+        if ideas is not None and ideas["scriptRevision"] == creative_service.REVISION_PENDING:
+            _rewrite_script(ctx, ideas)
+    else:
         ctx.log.error(f"phase {PHASE_NUMBER} failed: the script was rejected {outcome.attempts} time(s): {outcome.summary}")
         refused = phase_file_service.set_aside_refused(ctx.paths, PHASE_NUMBER)
         if refused is not None:

@@ -8,6 +8,7 @@ from langchain_core.prompts import PromptTemplate
 from models import output_kind
 from models import request_sections
 from models.attempt_request import AttemptRequest
+from prompts import creative_messages
 from prompts import owner_request_messages
 from prompts import retry_messages
 from prompts import system_prompt_builder
@@ -22,11 +23,20 @@ Characters who talk besides the narrator (each needs a cast entry and one look, 
 
 Scenes, in order, each with its animations {animations_as}:
 {scenes}
-{owner}{previous_findings}""")
+{ideas}{owner}{previous_findings}""")
+# the creative worker's design and position ideas; the block is empty when there are none
+IDEAS_HEADING = "IDEAS FROM THE CREATIVE WORKER FOR THE DESIGN AND THE POSITIONS"
+IDEAS_MESSAGE = PromptTemplate.from_template("""
+{heading}
+A creative worker read the script and proposes the ideas below for the pictures and for where things sit on the frame. \
+Decide each one: use each one or leave it. An idea you leave out needs no reason. An idea you use stays inside your own \
+choices: a template from the allowed list, a place on the frame, one look per character.
+{ideas}
+""")
 NO_CHARACTERS = "none; only the narrator speaks"               # the script named no characters
 SPOKEN_ANIMATIONS = "as spoken"                                    # a narrated video's animations are timed by the voice
 TIMED_ANIMATIONS = "and how long each lasts; nothing is spoken"    # every other kind's animations are timed by a rule
-__all__ = ["build_direction_messages", "PHASE"]
+__all__ = ["build_direction_messages", "PHASE", "IDEAS_HEADING"]
 
 
 def _render_scene(item: dict,
@@ -40,6 +50,15 @@ def _render_scene(item: dict,
                f"  Goal: {item['goal']}")
 
     return "\n".join([heading, *animations])
+
+
+def _render_ideas(proposal_list: list[dict]) -> str:
+    """The block of the creative worker's ideas for the director, or nothing when there are none."""
+
+    if not proposal_list:
+        return ""
+
+    return IDEAS_MESSAGE.format(heading=IDEAS_HEADING, ideas=creative_messages.render_proposals(proposal_list))
 
 
 def build_direction_messages(request: AttemptRequest) -> list[BaseMessage]:
@@ -70,6 +89,7 @@ def build_direction_messages(request: AttemptRequest) -> list[BaseMessage]:
                                                                      for character in request.inputs.get("characters")
                                                                      or []) or NO_CHARACTERS,
                                                 scenes="\n".join(scene_blocks),
+                                                ideas=_render_ideas(request.inputs.get("ideas") or []),
                                                 owner=owner_text,
                                                 previous_findings=retry_messages.render_previous_findings(request))
 

@@ -47,6 +47,9 @@ def _build_phase_outputs() -> dict[int, PhaseOutputsSpec]:
                                                       has_item_call_logs=True)
     # every other file a phase writes: a reset to 3 left the casting, the drawn scenes, the joined video and the final
     # critic's answer of a wide run in a folder being made again tall
+    script_number = output_contract.PHASE_NUMBERS["script"]
+    outputs[script_number] = dataclasses.replace(outputs[script_number],
+                                                 files=(*outputs[script_number].files, output_contract.IDEAS_FILE))
     direct_number = output_contract.PHASE_NUMBERS["direct"]
     outputs[direct_number] = dataclasses.replace(outputs[direct_number],
                                                  files=(output_contract.DIRECTION_FILE, output_contract.CASTING_FILE),

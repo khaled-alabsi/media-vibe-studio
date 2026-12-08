@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from langchain_core.prompts import PromptTemplate
 
@@ -9,6 +11,7 @@ from models import output_kind
 from models import request_sections
 from models.attempt_request import AttemptRequest
 from models.narration_pace import NarrationPaceSettings
+from prompts import creative_messages
 from prompts import outline_messages
 from prompts import owner_request_messages
 from prompts import retry_messages
@@ -24,8 +27,24 @@ Write the {text_name} of the {product} "{title}" for {audience}, in {language}.
 {max_cue_words} words.
 
 {scenes}
-{introduction}{faces}{document}{owner}
+{introduction}{faces}{document}{owner}{revision}
 {previous_findings}""")
+# the one revision round: the creative worker's ideas for the content and structure of a script that was accepted
+REVISION_HEADING = "THE ACCEPTED SCRIPT AND THE CREATIVE WORKER'S IDEAS FOR IT"
+REVISION_MESSAGE = PromptTemplate.from_template("""
+{heading}
+You wrote the script below and it was accepted: its code checks and the fact critic passed it. A creative worker read it \
+and proposes the ideas after it. Write the whole script again: use each idea or leave it, your choice, and keep every \
+other animation as it is. An idea changes only the animations it is about. The same checks apply to the new script, so it \
+keeps every scene, every character and the word budgets above, and it adds no fact that the idea's source line does not \
+hold.
+
+The accepted script, as you wrote it:
+{script}
+
+The ideas:
+{ideas}
+""")
 # the faces a character may be shown by in a narrated video: it talks on screen in its own clip while it speaks
 CHARACTER_FACES = ("\nA character who speaks on screen may be given one of these faces as its `face`: the face talks in "
                    "a round frame of its own while the character speaks, and speaks in the face's own voice or, "
@@ -62,7 +81,7 @@ STORYBOARD_LINES = {output_kind.ANIMATION: "Nobody speaks and nobody reads these
                                        "text says what the picture shows, in the present tense, and never talks to the "
                                        "viewer.\n"}
 
-__all__ = ["build_script_messages", "PHASE"]
+__all__ = ["build_script_messages", "PHASE", "REVISION_HEADING"]
 
 
 def _render_scenes(items: list[dict],
@@ -135,6 +154,19 @@ def _render_character_faces(run_input: dict,
     return CHARACTER_FACES.format(face_lines=face_lines, presenter_line=presenter_line)
 
 
+def _render_revision(request: AttemptRequest) -> str:
+    """The accepted script and the creative worker's ideas for it, in a request that asks for the one revision; nothing in any
+    other request."""
+
+    revision = request.inputs.get("revision")
+    if not revision:
+        return ""
+    script_text = json.dumps(revision["script"], ensure_ascii=False, separators=(",", ":"))
+
+    return REVISION_MESSAGE.format(heading=REVISION_HEADING, script=script_text,
+                                   ideas=creative_messages.render_proposals(revision["proposals"]))
+
+
 def build_script_messages(request: AttemptRequest) -> list[BaseMessage]:
     """The system message and the human message of the scriptwriter's call."""
 
@@ -162,6 +194,7 @@ def build_script_messages(request: AttemptRequest) -> list[BaseMessage]:
                                              faces=_render_character_faces(run_input=run_input, outline=outline),
                                              document=document,
                                              owner=owner_text,
+                                             revision=_render_revision(request),
                                              previous_findings=retry_messages.render_previous_findings(request))
 
     return [SystemMessage(content=system_text), HumanMessage(content=human_text)]

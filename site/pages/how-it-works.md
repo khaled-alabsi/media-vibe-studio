@@ -30,7 +30,9 @@ run folder, which is the output path without its ending.
    teaches.
 2. **Script.** The scriptwriter writes the narration of every scene in short animations of one or two
    sentences, with a note on what the picture should show during each animation. A critic reads the
-   script for wrong facts and unclear steps, and a major issue sends it back once.
+   script for wrong facts and unclear steps, and a major issue sends it back once. A creative worker then reads the
+   accepted script once and proposes richer ideas: the ones for content and structure go back to the scriptwriter
+   for one revision, the ones for design and position go to the director.
 3. **Narrate.** Local voices speak every animation. Since a scene lasts exactly as long as its audio,
    this phase decides the timing of the whole video, and a second run speaks only the animations whose
    text changed.
