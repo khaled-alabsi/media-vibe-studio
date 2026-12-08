@@ -138,6 +138,11 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - No presenter: every scene is pictures, maps and words under the narration.
 - A year printed on a photo is the year the photo was taken. The year of the moment the words tell (born 1933,
   knighted 2000) goes in a caption or on the sign, never on a photo of another year.
+- A caption names only a place, person or thing the research note holds and the photo shows. A stand-in photo (a
+  street of the same area, a set of the same year) is captioned by what it stands for in the note's words ("Elephant
+  and Castle"), never by the name its own file page gives. **Why:** a stand-in photo of prefab houses was captioned
+  with a street name taken from the photo's file page, which the note never named, so the video told the viewer
+  that was his street.
 - The person: the `motion` template, a photo of the person (`photo:<name> <one word on the moment>`, or a
   `resource:` file of the request) on a photo of the place of that moment (`scenery:<the real place>`), with a slow
   push in.
