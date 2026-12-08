@@ -1,0 +1,10 @@
+{
+  "_comment": "As playbook.harness.json, with ZONOS3-Mini's stock voice Savannah (an American woman) for English, spoken by the model server of providers.speech.url (`mvs serve-models`): the voice the owner chose from 11 samples for the 'Who is XXX' videos after Qwen3-TTS (\"Use zonos\"). `mvs run --profile harness-zonos3 ...`. Kept in git.",
+  "models": {
+    "default": {"spec": "harness:agent", "requestTimeoutS": 3600, "structuredMethod": "prompted"},
+    "reviewer": {"spec": "harness:agent", "requestTimeoutS": 3600, "structuredMethod": "prompted"},
+    "casting": {"spec": "harness:agent", "requestTimeoutS": 3600, "structuredMethod": "prompted"},
+    "mood": {"spec": "harness:agent", "requestTimeoutS": 3600, "structuredMethod": "prompted"}
+  },
+  "narration": {"engines": {"en": "zonos3"}, "voices": {"en": "Savannah"}}
+}
