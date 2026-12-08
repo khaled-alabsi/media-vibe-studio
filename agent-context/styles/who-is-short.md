@@ -22,8 +22,8 @@ mistakes.
   "let's use narrator voice, no talking host, and English only".
 - Facts only, each from the research note (the concept's step 2). Never an invented fact, quote, date or number
   about a real person.
-- Every picture of the person or of a real place is a photo with its source credited on screen. Images only, no video
-  clips.
+- Every picture of the person or of a real place is a photo, its source and licence kept for the description
+  (never credited on the video). Images only, no video clips.
 - The seven parts, in this order:
   1. **Hook** (the first 3 seconds): the most surprising true fact, over the best photo of the person, then "Who is
      XXX?".

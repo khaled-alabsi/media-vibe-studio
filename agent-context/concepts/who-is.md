@@ -16,7 +16,8 @@ Every video of this concept is made in these five steps, in this order:
    person grew (character, habits, a failure and what came next), and the most surprising facts. Every line is a
    fact from the note; the fact critic checks each one against it.
 4. **Images with sources.** Photos of the person, the places and the things in the story, searched on Wikimedia
-   Commons and Openverse, each with its source and licence written in the research note and credited on screen.
+   Commons and Openverse, each with its source and licence written in the research note; the credits go in the published video's
+   description, never on the video (the owner's rule for every credit).
    Images only, never video clips.
 5. **Video.** The usual steps of the media-vibe-studio skill: planner, scriptwriter, critics, director, voice,
    assembly.
