@@ -10,18 +10,34 @@ Research is done (below). Next step waits for the owner's choice.
 ## Objective
 
 Record the owner playing a game (in the browser or a desktop game) with the game picture, the game sound, the
-owner's face and the owner's voice each saved as its own track, in sync, so the face can later become an avatar and
-the voice a TTS voice. Free, open source, and working on several operating systems. If no tool does it, build one.
+owner's face and the owner's voice each saved as its own track, in sync. Free, open source, and working on several
+operating systems. If no tool does it, build one.
 
-Reached when: one recording session gives four synced tracks (game video, game sound, face video, voice) on the Mac,
-and the same setup works on Windows.
+Then, when the owner wants, replace his face completely with a generated avatar, in the owner's words (2026-12-08
+11:05): "Sometimes I want to remove my face completely and build one my own with some model, avatar model, lips sync
+model. ... I already have the voice from the voice channel, then I will transform it into a text and then ... give it
+to some model that do lips sync and we will do the avatar." The voice may also be replaced by a TTS voice.
+
+The pipeline the owner described:
+
+1. Record: game video, game sound, face video, voice, each its own track, synced.
+2. Voice track to text with a speech model (with word times, so the avatar stays in sync).
+3. Optional: the text read by a TTS voice in place of the owner's voice.
+4. A lip-sync model drives an avatar from the voice (the owner's or the TTS one).
+5. The avatar video goes where the face was, over the game video, in sync.
+
+Reached when: one recording session on the Mac gives the four synced tracks, the same setup works on Windows, and
+one test clip shows the game with an avatar whose lips follow the voice, in place of the owner's face.
 
 ## Sub-objectives
 
-1. Research existing open source tools: done 2026-12-08 11:02.
-2. Owner picks the route: pending.
+1. Research existing open source recorders: done 2026-12-08 11:02.
+2. Owner picks the recording route: pending.
 3. Set up and test one recording on the Mac: pending.
-4. Test on Windows: pending.
+4. Test the recording on Windows: pending.
+5. Voice track to text with word times: pending.
+6. Research open source avatar and lip-sync models that run on this Mac or the PC: pending.
+7. One test clip: game plus lip-synced avatar in place of the face: pending.
 
 ## Research result
 
@@ -58,9 +74,12 @@ None yet.
 ## Trace
 
 - 2026-12-08 11:02: research done, sub-objective 1.
+- 2026-12-08 11:05: avatar and lip-sync goal added, sub-objectives 5 to 7.
 
 ## Todo
 
 1. [done] Research free open source recorders, owner's words: "First do the research and come back to me with
    result." (2026-12-08 11:02)
 2. [pending, waits for the owner] Make a plan for the tool.
+3. [done] Create a task with everything explained, owner's words: "Please create a task with everything that I
+   explained." (2026-12-08 11:05)
