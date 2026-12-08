@@ -35,9 +35,11 @@ one test clip shows the game with an avatar whose lips follow the voice, in plac
 2. Owner picks the recording route: pending.
 3. Set up and test one recording on the Mac: pending.
 4. Test the recording on Windows: pending.
-5. Voice track to text with word times: pending.
-6. Research open source avatar and lip-sync models that run on this Mac or the PC: pending.
-7. One test clip: game plus lip-synced avatar in place of the face: pending.
+5. Voice track to text with word times: handed to agent cedar-lynx #8, task internal/tasks/recording-concept.
+6. Research open source avatar and lip-sync models that run on this Mac or the PC: handed to #8, same task.
+7. One test clip: game plus lip-synced avatar in place of the face: handed to #8, same task.
+   This task keeps the recording setup, sub-objectives 2 to 4. #8 uses the owner's first recording in
+   ~/Movies/game-recorder/ (game 2026-12-08 11-27-08 and its split files): never delete or move those files.
 
 ## Research result
 
