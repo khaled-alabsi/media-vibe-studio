@@ -41,4 +41,5 @@ Anti-patterns, never in any video of this concept:
 
 Styles:
 
-- `who-is-short`: a tall YouTube Short of up to three minutes, in eight parts.
+- `who-is-actor`: a tall YouTube Short of up to three minutes, in eight parts.
+- `who-is-politician`: the same for a politician; empty until the first politician video.

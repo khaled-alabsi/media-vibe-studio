@@ -1,9 +1,11 @@
-# Style: who is short
+# Style: who is actor
 
-Fits: a short biography of one interesting public figure ("Who is XXX?"), told by a narrator over photos, as a
-YouTube Short. Not for a news event (`news`) or a lesson (`teaching` styles).
+Fits: a short biography of one actor ("Who is XXX?"), told by a narrator over photos, as a YouTube Short. A
+politician has `who-is-politician`. Not for a news event (`news`) or a lesson (`teaching` styles). **Why:** the
+owner: "we make it actor style ... maybe we make a style for actors, another one for politician ... rename the
+current one to actors."
 
-Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: none yet (`agent-context/tastes/who-is-short/`).
+Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: none yet (`agent-context/tastes/who-is-actor/`).
 
 Follow the part written for you. Read the other parts to know what the rest of the team is doing, so your work fits
 theirs.

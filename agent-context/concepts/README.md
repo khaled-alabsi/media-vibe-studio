@@ -56,7 +56,7 @@ designs so far; it is read first and kept up to date.
 - `teaching`: styles `language-lesson`, `software-explainer`, `chalkboard-lesson`.
 - `news-report`: style `news`.
 - `who-is`: who an interesting public figure is and how they became that, a short biography made in five steps
-  (who, research, content, images with sources, video); style `who-is-short`.
+  (who, research, content, images with sources, video); styles `who-is-actor` and `who-is-politician`.
 - `review`: someone who checked a thing tells the viewer how good it is, with a verdict, the evidence, the good and the bad,
   and a score card; style `app-review`.
 - `benchmarking`: several contenders given the same task and checked the same way, ranked with the evidence for each,
