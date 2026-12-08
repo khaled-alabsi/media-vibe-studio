@@ -33,7 +33,7 @@ Every video of this concept:
 - Is told by one narrator voice over photos; no host on screen. Public voices and interviews of the person may be
   inserted between the narrator's lines (below).
 - Is in English.
-- Ends on why the person matters today and one question to the viewer.
+- Ends on what the person left behind (their work, what people still use or watch) and one question to the viewer.
 
 Anti-patterns, never in any video of this concept:
 
@@ -91,7 +91,9 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   7. **Honour**: what the person gave, as the world honoured it: titles, awards, and what their peers said of them,
      each from the research note. **Why:** the owner: "find aspect of his life or work to honor it, to honor
      contribution ... as it's an important person that we picked."
-  8. **Ending**: why the person matters today, and one question to the viewer for the comments.
+  8. **Ending**: what the person left behind, and one question to the viewer for the comments. Its title and words
+     never rank a person's worth ("why he matters", "an important man"): every person matters. **Why:** the owner, of
+     an ending titled "Why he matters": "Every human is matter".
 
 ## Planner
 
