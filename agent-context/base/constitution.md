@@ -108,6 +108,11 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     words explain it. **Why:** a video about an actor opened on a title card with no photo of him for 20 seconds, and
     the owner: "We are speaking about someone that we didn't show his face in the introduction. That is very bad."
 
+28. **Show each picture in one scene only.** A photo, a drawing or a library picture appears in one scene, never
+    again in a later one; a scene that needs the same person again uses another photo of them. When the pictures run
+    short, fetch more before the video is made. **Why:** a draft showed the same plaque photo in five scenes, and the
+    owner: "general rule, let's not use same resources in multiple scene as it possible."
+
 ## Camera
 
 How the camera moves.

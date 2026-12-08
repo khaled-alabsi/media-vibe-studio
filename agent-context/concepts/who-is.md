@@ -26,6 +26,9 @@ Every video of this concept:
 
 - Opens on the person's face, moving from the first second, with the most surprising true fact about them, then asks
   "Who is XXX?".
+- Hooks the viewer with what the person is best known for (an actor's most famous role, a singer's biggest song),
+  named and shown in the first seconds, so a viewer who knows only that recognises them. The owner: "this person for
+  me is only known from Batman. So it ... can be used as a hook to people remember or recognize this person."
 - Tells the life in time order after the opening, each part saying its year and place.
 - Is told by one narrator voice over photos; no host on screen.
 - Is in English.
