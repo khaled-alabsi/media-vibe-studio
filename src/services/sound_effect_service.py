@@ -16,6 +16,10 @@ from services import music_bed_service
 from utils import json_store_utils
 
 EFFECT_UNDER_VOICE_DB = -18                                   # an effect's peak against the narration's peak
+# the owner heard the whoosh as wind, "too loud and used too much": 10 dB lower is half as loud to a listener
+WHOOSH_UNDER_VOICE_DB = -28
+WHOOSH_EFFECTS = ("whoosh-soft", "whoosh-short", "swoosh-long")
+MAX_ACTION_WHOOSHES_PER_SCENE = 1                             # besides the scene's arrival
 MAX_HIGHLIGHT_DINGS = 2                                       # a ding on every highlight becomes noise
 SCENE_ARRIVAL_EFFECT = "whoosh-soft"                          # a new scene's picture sliding in
 # an action seen on screen -> its effect; the first such action of an animation sets the animation's one effect
@@ -158,6 +162,7 @@ def build_effect_plan(scene_list: list[dict],
             actions_by_animation.setdefault(int(event.get("animation", 1)), []).append(str(event.get("action")))
         for move in (timeline.get("data") or {}).get("moves", []) if isinstance(timeline.get("data"), dict) else []:
             actions_by_animation.setdefault(int(move.get("animation", 1)), []).append(str(move.get("kind") or "move"))
+        action_whooshes = 0
         for animation_index in sorted(start_by_animation):
             time = scene["start"] + start_by_animation[animation_index]
             if animation_index == min(start_by_animation):
@@ -169,6 +174,10 @@ def build_effect_plan(scene_list: list[dict],
                 if dings >= MAX_HIGHLIGHT_DINGS:
                     continue
                 dings += 1
+            if effect in WHOOSH_EFFECTS:
+                if action_whooshes >= MAX_ACTION_WHOOSHES_PER_SCENE:
+                    continue
+                action_whooshes += 1
             if effect:
                 planned.append((time, effect))
 
@@ -349,7 +358,8 @@ def add_effects(narration: np.ndarray,
         if effect_id not in effect_cache:
             effect = _load_effect(effect_id=effect_id, rate=rate)
             effect_peak = float(np.max(np.abs(effect))) or 1.0
-            effect_cache[effect_id] = effect * (voice_peak * 10 ** (EFFECT_UNDER_VOICE_DB / 20) / effect_peak)
+            under_voice_db = WHOOSH_UNDER_VOICE_DB if effect_id in WHOOSH_EFFECTS else EFFECT_UNDER_VOICE_DB
+            effect_cache[effect_id] = effect * (voice_peak * 10 ** (under_voice_db / 20) / effect_peak)
         effect = effect_cache[effect_id]
         first = int(round(time * rate))
         last = min(len(mixed), first + len(effect))
