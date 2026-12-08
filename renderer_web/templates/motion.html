@@ -19,7 +19,7 @@
   #trails { position: absolute; inset: 0; width: var(--frame-w, 1920px); height: var(--frame-h, 1080px); pointer-events: none; }
   .object { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; }
   .object img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .object-label { margin-top: 8px; font-size: 28px; font-weight: 700; color: var(--text); white-space: nowrap; }
+  .object-label { margin-top: 8px; font-size: var(--label-px, 28px); font-weight: 700; color: var(--text); white-space: nowrap; }
   /* on a photo a name stands on a light card: dark text on a dark photo could not be read */
   body[data-scenery="true"] .object-label { background: rgba(255, 255, 255, 0.88); color: #1d1d1f; padding: 2px 14px;
                                             border-radius: 14px; }
@@ -203,6 +203,10 @@
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     const {width: FRAME_W, height: FRAME_H} = kit.frame();     // 1920 x 1080, or the tall scene's 1080 x 1040
     const data = timeline.data;
+    // a Short keeps every word at least 34 px tall (the constitution's rule 8): a 28 px label read about 25 px on a phone
+    if (FRAME_H > FRAME_W) {
+      document.documentElement.style.setProperty("--label-px", "44px");
+    }
     // Keeps a speech bubble or a thought inside the frame. `shape` is centred over its object at `centreX`; while it is
     // wider than the frame allows, each of `narrowers` makes it narrower (a thought lays its picture above its words,
     // then its words wrap), and then it slides sideways as far as it needs. Gives back how far it slid, so the tail or
