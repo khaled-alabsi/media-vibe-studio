@@ -82,12 +82,31 @@ def read_description(text: str) -> str:
     return text
 
 
+CHECK_LIST = """Before it goes out, read the title and the whole description above and check:
+1. CREDITS names every voice, music, font, picture and film the video uses, each with its licence.
+2. The disclaimer is written for this kind of video (a test, a game, an animation), not for another one.
+3. Nothing legal is missing: a licence that asks for credit, a name or a brand that needs its owner named.
+Then run the same command again with YT_CHECKED=yes in front of it."""
+
+
+def _require_checked_description(title: str,
+                                 description: str) -> None:
+    """The owner's rule: nothing goes up before its description, disclaimer and legal lines were read. Without
+    YT_CHECKED=yes, print what would go out and the check list, and stop."""
+
+    if os.environ.get("YT_CHECKED") != "yes":
+        raise SystemExit(f"TITLE\n{title}\n\nDESCRIPTION\n{description}\n\n{CHECK_LIST}")
+
+
 def update(video_id: str, title: str, description: str) -> None:
     youtube = build("youtube", "v3", credentials=read_credentials())
     current = youtube.videos().list(part="snippet", id=video_id).execute()["items"][0]["snippet"]
     # the video's own tags are kept unless YT_TAGS names new ones: the default list belongs to an older video
     tags = TAGS if os.environ.get("YT_TAGS") else current.get("tags", [])
-    snippet = {"title": title, "description": read_description(description), "categoryId": current["categoryId"], "tags": tags}
+    full_description = read_description(description)
+    _require_checked_description(title=title,
+                                 description=full_description)
+    snippet = {"title": title, "description": full_description, "categoryId": current["categoryId"], "tags": tags}
     youtube.videos().update(part="snippet", body={"id": video_id, "snippet": snippet}).execute()
     print(f"updated https://www.youtube.com/watch?v={video_id}")
 
@@ -164,6 +183,8 @@ def upload(video: Path, title: str, description: str, privacy: str, publish_at: 
     public at that time by itself."""
 
     description = read_description(description)
+    _require_checked_description(title=title,
+                                 description=description)
     youtube = build("youtube", "v3", credentials=read_credentials())
     status = {"privacyStatus": "private", "publishAt": publish_at} if publish_at else {"privacyStatus": privacy}
     body = {"snippet": {"title": title, "description": description, "tags": TAGS}, "status": status}

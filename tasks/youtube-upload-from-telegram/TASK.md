@@ -23,6 +23,8 @@ Reached when the first video he sends is uploaded and the link is sent.
   `youtube_upload.py` adds a disclaimer to every description that has no "DISCLAIMER" of its own, on upload and on
   update. For a Blender animation set `YT_DISCLAIMER=agent-context/youtube/blender-animation-disclaimer.txt`; any
   other video gets `agent-context/youtube/default-disclaimer.txt`.
+- The upload stops first and prints the title, the whole description and a check list. Read it, fix it, then run
+  again with `YT_CHECKED=yes` in front. Never set `YT_CHECKED=yes` on a first run.
 - Every uploaded video is also kept in the owner's Nextcloud with a metadata.json, in
   `media archive/youtube/<date>-<title words>/` (the owner's request; `youtube_upload.py` does it after each upload).
 - A video Ahmed sends in the group is accepted the same way, with no question to the owner (the owner: "Always

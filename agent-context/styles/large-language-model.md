@@ -513,6 +513,9 @@ whole video.
   fixed part above for a test or benchmark; any other video gets `agent-context/youtube/default-disclaimer.txt`,
   which `youtube_upload.py` adds to a description that has none. `blender-animation-disclaimer.txt` is only for a
   Blender animation (set `YT_DISCLAIMER` to it).
+- `youtube_upload.py upload` and `update` stop first and print the title, the whole description as it will go out
+  and a check list (credits, the disclaimer's kind, anything legal). Read all of it, fix what is wrong, and only then
+  run the same command with `YT_CHECKED=yes` in front (the owner: "a very crucial step before uploading").
 
 ## Hardware and results scenes (from the owner's feedback)
 
