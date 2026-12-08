@@ -21,6 +21,8 @@ MAX_PIN_SHARE_OF_RADIUS = 0.8                 # a shown pin stands within this s
 MIN_CLOSE_UP_WIDTHS = 1.4                     # a tall close-up is 1.4 to 1.85 frame widths wide (the owner asked for about 1.5 to 1.8)
 MAX_CLOSE_UP_WIDTHS = 1.85
 MAX_ROLL_DEGREES = 10                         # north stays up within this many degrees
+MAX_NAME_FROM_PIN_PX = 60                     # a visible name's nearest edge is this near its pin (the first two rings of places are 20 and 52 px out; the third, 84, is too far)
+MAX_NAME_JUMP_PX = 60                         # between two samples a name moves this much relative to its pin at most: it does not jump to another side
 LONDON_SECOND, FLYING_OUT_SECOND, KOREA_SECOND, FLYING_BACK_SECOND, HOME_SECOND = 3.0, 4.75, 6.0, 7.75, 8.7   # the probe's scene: on London, mid outbound arc, on Korea, mid return arc, home again
 MAX_SUBJECT_OFF_CENTRE_PX = 200               # the place the camera rests on stands this near the middle of the content area
 MIN_FILLED_HEIGHT_SHARE = 2 / 3              # of the tall frame's height the globe covers at least this share
@@ -29,7 +31,7 @@ MIN_STILL_GAP_SECONDS = 2.7                   # two stills this far apart differ
 PIN_CLEAR_PX = 12                             # an arc's head stands further than this from the pin it lands on
 MAX_HEAD_GAP_PX = 70                          # and nearer than this
 TRIP_SECONDS = 8.7                            # the moment after every animation of the probe's scene has settled
-SAMPLE_STEP_SECONDS = 0.3
+SAMPLE_STEP_SECONDS = 0.1
 
 TRIP_DATA = {"start_lon": 0, "start_lat": 45,
              "places": [{"id": "london", "label": "London", "lon": -0.13, "lat": 51.51},
@@ -82,6 +84,10 @@ for (let second = 0; second <= {TRIP_SECONDS}; second += {SAMPLE_STEP_SECONDS}) 
       return {{box: [box.left, box.top, box.right, box.bottom],
               lines: lineList.length > 0 ? lineList.filter(shown).map((line) => line.textContent) : [label.textContent]}};
     }}).filter((label) => label.lines.length > 0),
+    seenLabels: [...stage.querySelectorAll('.place-label')].map((label, spot) => ({{label, spot}}))
+      .filter(({{label}}) => Number(getComputedStyle(label).opacity) > 0 && getComputedStyle(label).visibility !== 'hidden'
+                             && [...label.querySelectorAll('.place-line')].some((line) => getComputedStyle(line).display !== 'none'))
+      .map(({{label, spot}}) => {{ const box = label.getBoundingClientRect(); return {{spot, box: [box.left, box.top, box.right, box.bottom]}}; }}),
     legend: [...stage.querySelectorAll('.globe-legend')].filter(shown).map((legend) => legend.textContent),
     arcPoints,
   }});
@@ -218,6 +224,29 @@ def test_north_stays_up_while_the_camera_travels_defect():
     london, korea_pin = korea["allPins"][0], korea["allPins"][1]
     harness.check("on Korea, London lies to its left", london[0] < korea_pin[0], f"{london} {korea_pin}")
     harness.check("on Korea, London lies above it", london[1] < korea_pin[1], f"{london} {korea_pin}")
+
+
+def test_a_name_stays_beside_its_pin_and_on_its_side_defect():
+    # Defect: while the camera left London the faint name "London" stood about 120 px below and right of its pin, over
+    # Germany, and read as the name of another place. Fix: a name moves with its pin at every moment, also while it fades in
+    # or out, and keeps the side it had when it appeared unless an arc would cross it there.
+    value = _read_trip(page_probe.TALL)
+    far, jumped, previous = [], [], {}
+    for sample in value["samples"]:
+        seen = {}
+        for label in sample["seenLabels"]:
+            left, top, right, bottom = label["box"]
+            pin_x, pin_y = sample["allPins"][label["spot"]]
+            nearest = math.hypot(min(max(pin_x, left), right) - pin_x, min(max(pin_y, top), bottom) - pin_y)
+            if nearest > MAX_NAME_FROM_PIN_PX:
+                far.append((sample["second"], label["spot"], round(nearest)))
+            seen[label["spot"]] = ((left + right) / 2 - pin_x, (top + bottom) / 2 - pin_y)
+            if label["spot"] in previous and math.dist(previous[label["spot"]], seen[label["spot"]]) > MAX_NAME_JUMP_PX:
+                jumped.append((sample["second"], label["spot"], previous[label["spot"]], seen[label["spot"]]))
+        previous = seen
+    harness.check(f"a name's nearest edge is within {MAX_NAME_FROM_PIN_PX} px of its pin at every sampled moment", far == [], str(far))
+    harness.check(f"a name moves at most {MAX_NAME_JUMP_PX} px against its pin between two samples", jumped == [], str(jumped))
+    harness.check("the probe's scene shows names at several moments", sum(len(sample["seenLabels"]) for sample in value["samples"]) > 10)
 
 
 def test_no_name_sits_on_the_globes_rim_defect():

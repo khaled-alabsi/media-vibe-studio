@@ -251,7 +251,7 @@
         const label = document.createElement("div");
         label.className = "place-label";
         stage.appendChild(label);
-        spot = {point: [place.lon, place.lat], pin, label, lineList: [], placeList: [], weight: 0, pinAmount: 0};
+        spot = {point: [place.lon, place.lat], pin, label, lineList: [], placeList: [], weight: 0, pinAmount: 0, sideIndex: null};
         spotList.push(spot);
       }
       let line = spot.lineList.find((candidate) => candidate.text === place.label);
@@ -551,10 +551,13 @@
           }
         }
         if (layout.isLegend || !isShown) {
+          spot.sideIndex = null;
           return;
         }
         const [x, y] = positionList[index];
         const [width, height] = [spot.label.offsetWidth, spot.label.offsetHeight];
+        // a name the camera is leaving fades out where it stands: it is not asked to stay inside the content area or off the rim
+        const isLeaving = fadeList[index] < 1;
         const costOf = (box) => {
           const [boxX, boxY, boxWidth, boxHeight] = box;
           let cost = 0;
@@ -563,10 +566,10 @@
           }
           // a tall frame keeps names inside the content area; a wide one inside its sides
           const [areaLeft, areaTop, areaBottom] = isTall ? [content.left, content.top, content.bottom] : [LABEL_SIDE_MARGIN_PX, -Infinity, Infinity];
-          if (boxX < areaLeft || boxX + boxWidth > content.right || boxY < areaTop || boxY + boxHeight > areaBottom) {
+          if (!isLeaving && (boxX < areaLeft || boxX + boxWidth > content.right || boxY < areaTop || boxY + boxHeight > areaBottom)) {
             cost += COST_OUTSIDE_AREA;
           }
-          if (isCircleEdgeInBox(box, layout.centre, radius, RIM_CLEAR_PX)) {
+          if (!isLeaving && isCircleEdgeInBox(box, layout.centre, radius, RIM_CLEAR_PX)) {
             cost += COST_ON_RIM;
           }
           if (drawnLineList.some((run) => isLineInBox(run, box))) {
@@ -577,16 +580,28 @@
 
           return cost;
         };
+        // A tall name keeps the side it had when it appeared (and moves with its pin, fading in or out) unless an arc, a pin or
+        // another name would be under it there: it does not jump from side to side while the camera moves.
+        const boxList = listLabelBoxes(x, y, width, height, labelGap);
         let best = null;
-        for (const box of listLabelBoxes(x, y, width, height, labelGap)) {
-          const cost = costOf(box);
-          if (best === null || cost < best.cost) {
-            best = {box, cost};
-          }
-          if (cost === 0) {
-            break;
+        if (isTall && spot.sideIndex !== null) {
+          const keptCost = costOf(boxList[spot.sideIndex]);
+          if (keptCost <= COST_ON_PLANNED_ARC) {
+            best = {box: boxList[spot.sideIndex], cost: keptCost, sideIndex: spot.sideIndex};
           }
         }
+        if (best === null) {
+          for (let sideIndex = 0; sideIndex < boxList.length; sideIndex += 1) {
+            const cost = costOf(boxList[sideIndex]);
+            if (best === null || cost < best.cost) {
+              best = {box: boxList[sideIndex], cost, sideIndex};
+            }
+            if (cost === 0) {
+              break;
+            }
+          }
+        }
+        spot.sideIndex = best.sideIndex;
         spot.label.style.left = `${best.box[0]}px`;
         spot.label.style.top = `${best.box[1]}px`;
         takenBoxList.push(best.box);
