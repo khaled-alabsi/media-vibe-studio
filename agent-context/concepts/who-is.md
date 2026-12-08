@@ -62,6 +62,10 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Public voices and interviews are allowed. The owner: "I will allow to put some public voices or interview or
   anything. It would be nice if we found something and insert them, like sound or short interview, to make the video
   more alive." Each one is legal and credited like every other resource (the rule above).
+  To use one, save its sound as a file of the request's `resources/` (`.m4a`, `.mp3`, `.wav` or `.ogg`), and write
+  the exact words heard in each cut you want, with their start and end seconds, in the request's Scriptwriter section.
+  The scriptwriter gives that line `recording: resource:<file>@<from>-<to>` (at most 20 s), and the program plays the
+  cut in place of the narrator.
 - Never use a resource that is not legal, and collect every resource the video uses (its source, author and licence)
   for the description when the video is published (the constitution's rule 29). A scene of a film under copyright is
   never shown; a free photo of the same people (a premiere, a festival) is used instead. **Why:** the owner: "never

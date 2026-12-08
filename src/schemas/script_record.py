@@ -32,6 +32,12 @@ class ScriptAnimation(BaseModel):
                                                                  "a step before the next one: about 1.5 after each "
                                                                  "worked step of a calculation or a new rule; 0 for "
                                                                  "every other animation")
+    recording: str = Field(default="", pattern=r"^(resource:[^@\s]+@\d+(\.\d+)?-\d+(\.\d+)?)?$",
+                           description="the real person's own voice instead of a spoken voice: a cut of one of the "
+                                       "request's sound or video files, as `resource:<file>@<from>-<to>` in seconds "
+                                       "into the file, at most 20 s long, such as "
+                                       "`resource:audio-norris-2007.m4a@12.5-19.0`; `text` is then the exact words "
+                                       "heard in that cut, for the subtitles; empty for every animation the voice says")
 
 
 class ScriptCharacter(BaseModel):

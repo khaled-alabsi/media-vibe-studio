@@ -9,7 +9,8 @@ RESOURCES_NOTE_FILE = "README.md"                             # the note `new-re
 RUN_RESOURCES_DIR = "00_resources"                            # the run folder's copy of those pictures
 PICTURE_SUFFIXES = (".png", ".jpg", ".jpeg", ".svg")          # the pictures a page can draw as they are
 CLIP_SUFFIXES = (".mp4",)                                     # the screen recordings a `motion` object plays in its box
-RESOURCE_SUFFIXES = PICTURE_SUFFIXES + CLIP_SUFFIXES          # every file of `resources/` a worker is told by name
+SOUND_SUFFIXES = (".m4a", ".mp3", ".wav", ".ogg")             # real voices a script line plays as its `recording`
+RESOURCE_SUFFIXES = PICTURE_SUFFIXES + CLIP_SUFFIXES + SOUND_SUFFIXES  # every file of `resources/` a worker is told by name
 DRAFT_RUN_NAME = ".draft-run"                                 # `new-request --draft`'s working run folder, removed after
 CONTENT_FILE = "content.md"                                   # the book the video teaches; a run reads it as its document
 CONTEXT_FILE = "context.md"                                   # the owner's context, which the author writes the book from
@@ -56,3 +57,4 @@ SCENE_DESIGNER_WORKER = "scene designer"
 WORKER_SECTIONS = {PLANNER_WORKER: (VIDEO, PLANNER), SCRIPTWRITER_WORKER: (SCRIPTWRITER,),
                    DIRECTOR_WORKER: (DIRECTOR,), SCENE_DESIGNER_WORKER: (SCENE_DESIGNER,)}
 RESOURCE_WORKERS = (DIRECTOR_WORKER, SCENE_DESIGNER_WORKER)  # the workers told the owner's pictures by name
+SOUND_WORKERS = (SCRIPTWRITER_WORKER,)                        # the workers told the owner's sound files by name

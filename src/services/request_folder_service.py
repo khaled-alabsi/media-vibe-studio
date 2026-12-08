@@ -78,15 +78,15 @@ def write_request_template(folder: Path) -> bool:
     return True
 
 
-def _list_folder_files(folder: Path) -> tuple[list[str], dict[str, dict], list[str]]:
-    """Give me the files in the folder's `resources/` a page can draw (pictures, then recordings), the facts of each
-    recording by file name (its seconds, width and height), and the other files there no worker gets. A recording
-    ffprobe cannot read is one of those other files."""
+def _list_folder_files(folder: Path) -> tuple[list[str], dict[str, dict], dict[str, dict], list[str]]:
+    """Give me the files in the folder's `resources/` a page can draw (pictures), the facts of each recording by file
+    name (its seconds, width and height), the seconds of each sound file by name, and the other files there no worker
+    gets. A recording or a sound file ffprobe cannot read is one of those other files."""
 
     resources_dir = folder / request_sections.RESOURCES_DIR
     if not resources_dir.is_dir():
-        return [], {}, []
-    picture_list, clip_dict, skipped_list = [], {}, []
+        return [], {}, {}, []
+    picture_list, clip_dict, sound_dict, skipped_list = [], {}, {}, []
     for path in sorted(resources_dir.iterdir()):
         if not path.is_file() or path.name.startswith(".") or path.name == request_sections.RESOURCES_NOTE_FILE:
             continue
@@ -99,10 +99,16 @@ def _list_folder_files(folder: Path) -> tuple[list[str], dict[str, dict], list[s
                 skipped_list.append(path.name)
             else:
                 clip_dict[path.name] = facts
+        elif suffix in request_sections.SOUND_SUFFIXES:
+            seconds = media_probe_service.probe_media(path).get("duration") or 0.0
+            if seconds > 0:
+                sound_dict[path.name] = {"seconds": round(seconds, 2)}
+            else:
+                skipped_list.append(path.name)
         else:
             skipped_list.append(path.name)
 
-    return picture_list, clip_dict, skipped_list
+    return picture_list, clip_dict, sound_dict, skipped_list
 
 
 def _read_length(length_text: str,
@@ -143,13 +149,14 @@ def read_request(folder: Path) -> dict:
         raise BadTarget(f"{request_file}: \"{request_sections.LANGUAGE_LABEL}: {language}\" is not a language d2v "
                         f"speaks; write one of {', '.join(run_input_service.SUPPORTED_LANGUAGES)}")
     section_dict[request_sections.VIDEO] = request_markdown_utils.render_video_section(field_dict)
-    picture_list, clip_dict, skipped_list = _list_folder_files(folder)
+    picture_list, clip_dict, sound_dict, skipped_list = _list_folder_files(folder)
     content_file = folder / request_sections.CONTENT_FILE
 
     return {"folder": str(folder.resolve()), "idea": idea,
             "durationSeconds": _read_length(field_dict[request_sections.LENGTH_LABEL], request_file),
-            "language": language, "sections": section_dict, "resources": picture_list + list(clip_dict),
-            "clips": clip_dict, "skippedFiles": skipped_list,
+            "language": language, "sections": section_dict,
+            "resources": picture_list + list(clip_dict) + list(sound_dict),
+            "clips": clip_dict, "sounds": sound_dict, "skippedFiles": skipped_list,
             "document": str(content_file.resolve()) if content_file.is_file() else ""}
 
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import dataclasses
 import math
 import shutil
+import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -14,6 +15,7 @@ import soundfile
 import config
 from models.announcer_scene_target import AnnouncerSceneTargetSpec
 from models.narration_pace import NarrationPaceSettings
+from models import request_sections
 from models import voice_line_check_result
 from models.scene_speaker_spec import SceneSpeakerSpec
 from models.voice_line_check_result import VoiceCheckRunState
@@ -33,6 +35,10 @@ TERM_PAUSE_S = 0.8                                            # the hush before 
 RESPEAK_SPEED_FACTOR_LIST = (0.95, 1.05)
 MOOD_SEGMENT_GAP_S = 0.15                                     # the pause where a mood tag changes the mood inside one animation
 MAX_SILENT_S = 15.0                                           # the longest an animation with no words can stay silent
+RECORDING_PREFIX = "resource:"                                # an animation's `recording`: a cut of the request's own file
+MAX_RECORDING_S = 20.0                                        # the longest cut of a real voice one animation plays
+RECORDING_LOUDNESS_FILTER = "loudnorm=I=-18:TP=-1.5:LRA=11"   # brings an interview's level near the narrator's
+RECORDING_TIMEOUT_S = 120
 
 
 def _read_wav(path: Path) -> tuple[np.ndarray, int]:
@@ -54,6 +60,29 @@ def _to_rate(samples: np.ndarray,
     common = math.gcd(from_rate, to_rate)
 
     return scipy.signal.resample_poly(samples, to_rate // common, from_rate // common).astype(np.float32)
+
+
+def _write_recording_audio(recording: str,
+                           output_root: Path,
+                           animation_path: Path) -> None:
+    """Write the animation's WAV as the cut of the request's sound or video file that `recording` names
+    (`resource:<file>@<from>-<to>`), at the narrator's loudness, so the real person's own voice plays in place of a
+    spoken line."""
+
+    name, span = recording[len(RECORDING_PREFIX):].rsplit("@", 1)
+    start_text, end_text = span.split("-", 1)
+    start_s, end_s = float(start_text), float(end_text)
+    source = output_root / request_sections.RUN_RESOURCES_DIR / name
+    if not source.is_file():
+        raise ValueError(f"the recording `{recording}` names no file of the request's resources ({source.name} is missing)")
+    if not 0 < end_s - start_s <= MAX_RECORDING_S:
+        raise ValueError(f"the recording `{recording}` lasts {end_s - start_s:.1f} s; a cut lasts more than 0 and at most "
+                         f"{MAX_RECORDING_S:.0f} s")
+    arguments = ["ffmpeg", "-v", "error", "-y", "-ss", f"{start_s:.3f}", "-to", f"{end_s:.3f}", "-i", str(source),
+                 "-vn", "-ac", "1", "-af", RECORDING_LOUDNESS_FILTER, str(animation_path)]
+    completed = subprocess.run(arguments, capture_output=True, text=True, timeout=RECORDING_TIMEOUT_S)
+    if completed.returncode != 0:
+        raise RuntimeError(f"ffmpeg could not cut the recording `{recording}`: {completed.stderr.strip()[:600]}")
 
 
 def _speak_piece(text: str,
@@ -329,6 +358,10 @@ def _narrate_checked_scene(scene: dict,
         if silent_seconds:
             # an animation with no words lasts its own seconds of silence: no voice is asked for it
             soundfile.write(animation_path, np.zeros(int(round(silent_seconds * rate)), dtype=np.float32), rate, subtype="PCM_16")
+            check_result = None
+        elif animation.get("recording"):
+            # the real person's own voice: no voice model speaks it, and there is no saying to check
+            _write_recording_audio(recording=animation["recording"], output_root=output_root, animation_path=animation_path)
             check_result = None
         else:
             check_result = _write_checked_animation_audio(animation=animation, language=animation_language,

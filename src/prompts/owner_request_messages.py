@@ -33,6 +33,12 @@ CLIP_LINES = {
         "talk about): {names}.",
 }
 
+# How the scriptwriter is told the real voices the owner gave (a sound file in `resources/`).
+SOUND_LINES = ("Recordings of real voices the owner gave for this video: {names}. To let the real person speak, give an "
+               "animation `recording` as `resource:<file>@<from>-<to>` (seconds into the file, at most 20 s), and "
+               "write as its `text` the exact words heard in that cut, which the owner's sections above give with "
+               "their times; the program plays the cut in place of the voice. Use only words the sections give.")
+
 __all__ = ["render_owner_instructions", "OWNER_HEADING"]
 
 
@@ -56,12 +62,17 @@ def render_owner_instructions(owner_request: dict | None,
     if section_dict.get(request_sections.NOTES):
         part_list.append(f"{NOTES_TITLE}:\n{section_dict[request_sections.NOTES]}")
     clip_dict = owner_request.get("clips") or {}
-    picture_name_list = [name for name in owner_request.get("resources") or [] if name not in clip_dict]
+    sound_dict = owner_request.get("sounds") or {}
+    picture_name_list = [name for name in owner_request.get("resources") or []
+                         if name not in clip_dict and name not in sound_dict]
     if worker in request_sections.RESOURCE_WORKERS and picture_name_list:
         names = ", ".join(f"`resource:{name}`" for name in picture_name_list)
         part_list.append(RESOURCE_LINES[worker].format(names=names))
     if worker in request_sections.RESOURCE_WORKERS and clip_dict:
         part_list.append(CLIP_LINES[worker].format(names=_describe_clips(clip_dict)))
+    if worker in request_sections.SOUND_WORKERS and sound_dict:
+        sound_names = ", ".join(f"`resource:{name}` ({facts['seconds']} s long)" for name, facts in sound_dict.items())
+        part_list.append(SOUND_LINES.format(names=sound_names))
     if not part_list:
         return ""
 
