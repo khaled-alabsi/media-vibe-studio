@@ -37,9 +37,7 @@ Every video of this concept:
 Anti-patterns, never in any video of this concept:
 
 - **Never humiliate the person.** The owner's words: "The anti-pattern is not to humiliate people. You humiliate
-  this person when you said he was the son of fisherman." A line or a label that makes the person look small, poor,
-  stupid or lucky, even on the way to praising them, is never written; their family and start are told as plain
-  facts with year and place.
+  this person when you said he was the son of fisherman."
 
 Styles:
 
