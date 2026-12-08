@@ -73,7 +73,7 @@
               "title": "Fill the frame",
               "type": "boolean",
               "default": false,
-              "description": "true crops the photo to fill its frame (keep `focus` in view), only when the picture is a face or a detail whose edges can go; left out, the photo is shown whole over a blurred copy of itself, so no text or face at its edges is cut"
+              "description": "true crops the photo to fill its frame (keep `focus` in view), only when the picture is a face or a detail whose edges can go (a photo whose shape the frame would crop away most of is shown whole anyway); left out, the photo is shown whole over a blurred copy of itself, so no text or face at its edges is cut"
             }
           }
         }

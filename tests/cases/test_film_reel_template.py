@@ -1,13 +1,13 @@
-"""The `film_reel` template: the four faults reviewers found on the tall scenes of "Who is Michael Caine" (the next frame of the
-strip showed its photo, a face, before the voice named it and the frame before stayed cut off at the top edge; the slow push-in
-cut text and faces at the frame's edges; the film frame was narrow for the tall frame; a long dwell on one frame changed
-nothing), each checked on the drawn page.
+"""The `film_reel` template: the faults reviewers found on the tall scenes of "Who is Michael Caine" (the next frame of the strip
+showed its photo, a face, before the voice named it and the frame before stayed cut off at the top edge; the slow push-in cut
+text and faces at the frame's edges; the film frame was narrow, and once the other frames were empty cells about 40% of the tall
+frame was empty dark; a long dwell on one frame changed nothing), each checked on the drawn page.
 
 Each case opens the page in a browser through `support/page_probe.py`, builds the scene, seeks through it and reads what the
 page drew for every photo: its box, its pixels, its opacity. It starts a real browser, so a unit run lists these cases as
-integration cases and stops them. Run them directly (see the end of the report of the change that added them), or set
-`D2V_PAGES_UNDER_TEST` to a folder with the layout of `renderer_web/templates` (its `kit/` beside it, `node_modules/` two up)
-to run the cases against the page as it was before the fix, to see each defect case fail first."""
+integration cases and stops them. Run them directly (import the module, call each `test_` function, read `harness.FAILED`), or
+set `D2V_PAGES_UNDER_TEST` to a folder with the layout of `renderer_web/templates` (its `kit/` beside it, `node_modules/` and
+`assets/` two up) to run the cases against the page as it was before the fix, to see each defect case fail first."""
 
 import functools
 import json
@@ -25,22 +25,35 @@ SAMPLE_STEP_SECONDS = 0.3
 SCENE_SECONDS = page_probe.SCENE_SECONDS
 SETTLE_SECONDS = 1.2                              # the strip has stopped, the photo is in and the frame before it is gone, this long after a roll starts
 TAIL_FADE_SECONDS = 0.6                           # the page's own fade to black at the end of every scene
-HIDDEN_OPACITY = 0.02                            # a photo drawn at less than this share is not seen
+HIDDEN_OPACITY = 0.02                             # a photo drawn at less than this share is not seen
 SHOWN_OPACITY = 0.98
 MIN_FRAME_WIDTH_SHARE = 0.82                      # the tall frame's film frame is at least this wide as the frame
-MIN_FRAME_HEIGHT_SHARE = 0.55                     # and at least this tall
-MAX_EMPTY_BAND_SHARE = 1 / 3                      # no band of the tall frame above or below the film frame is as large as a third of the frame
+MIN_FRAME_HEIGHT_SHARE = 0.85                     # and, with no sign above it, at least this tall
+MIN_FRAME_HEIGHT_SHARE_UNDER_SIGN = 0.6           # with a sign above it, the frame shrinks by the sign's height and stays at least this tall
+MIN_FRAME_HEIGHT_SHARE_UNDER_TITLE = 0.7          # under a scene's title it starts below the title and stays at least this tall
+MAX_EMPTY_DARK_SHARE = 0.15                       # no stretch of the tall frame's height is empty dark (no photo, no sign) over this share
+MIN_SLIVER_PX = 55                                # the cells before and after the frame in the light show this much at the top and bottom edges ...
+MAX_SLIVER_PX = 95                                # ... and no more
 MIN_PHOTO_SHARE_OF_ITS_ROOM = 0.98                # a whole photo, at the end of its time, fills the width or the height its frame gives it
 MAX_SOURCE_MAGNIFICATION = 1.25                   # a push-in never draws a source pixel larger than this many output pixels
 MIN_VISIBLE_MOTION_PX = 12                        # a photo moves at least this far, in its size or its place, between the start and the end of a long time
+LONG_DWELL_SECONDS = 4.5                          # a photo that stays this long in the light must show growth between its middle and its end ...
+MIN_LONG_DWELL_GROWTH = 0.05                      # ... at least this share over the whole time ...
+MIN_SECOND_HALF_GROWTH = 0.02                     # ... and this share between the middle and the end
 TOLERANCE_PX = 1.5
 
-PICTURE_SIZES = {"wide": (1500, 1000), "tall": (700, 1000), "big": (1920, 1280), "small": (300, 420)}
-MIXED_FRAMES = [{"id": "a", "year": "1950", "caption": "First"}, {"id": "b", "year": "1960"}, {"id": "c", "fill": True, "focus": 30}]
-SMALL_FRAMES = [{"id": "d", "year": "1970", "fill": True, "focus": 20}, {"id": "e", "year": "1980", "caption": "Wide one"}]
-PICTURE_OF_FRAME = {"a": "wide", "b": "tall", "c": "big", "d": "small", "e": "wide"}
-MIXED_ROLLS = {"a": 0.0, "b": 3.0, "c": 6.0}      # the second each frame's roll starts: the animations start at 0, 3 and 6
-SMALL_ROLLS = {"d": 0.0, "e": 3.0}
+PICTURE_SIZES = {"wide": (1500, 1000), "tall": (700, 1000), "tallbig": (1200, 1900), "narrow": (320, 560)}
+PICTURE_OF_FRAME = {"a": "wide", "b": "tall", "c": "tallbig", "d": "narrow", "e": "wide", "g": "tall"}
+# (scene name, its frames, the second each frame's roll starts (the animations start at 0, 3 and 6), its sign if any, whether the
+# scene has a title: the "Who is Michael Caine" scenes have none)
+SCENES = [("mixed", [{"id": "a", "year": "1950", "caption": "First"}, {"id": "b", "year": "1960"}, {"id": "c", "fill": True, "focus": 30}],
+           {"a": 0.0, "b": 3.0, "c": 6.0}, None, False),
+          # a cropped narrow photo (near the frame's shape), and a wide photo the worker asked to crop, which the tall frame shows whole
+          ("small", [{"id": "d", "year": "1970", "fill": True, "focus": 20}, {"id": "e", "year": "1980", "caption": "Wide one", "fill": True, "focus": 40}],
+           {"d": 0.0, "e": 3.0}, None, False),
+          ("sign", [{"id": "g", "year": "1990", "caption": "Under a sign"}], {"g": 0.0}, {"top": "Knighted", "name": "Sir Test"}, False),
+          ("titled", [{"id": "g", "year": "1990", "caption": "Under a title"}], {"g": 0.0}, None, True)]
+WHOLE_DESPITE_FILL = {"e"}                        # frames whose `fill` the page does not follow: a crop would cut most of the photo
 
 READ_EVERY_MOMENT = f"""
 const effectiveOpacity = (element) => {{
@@ -51,18 +64,22 @@ const effectiveOpacity = (element) => {{
   return share;
 }};
 const box = (element) => {{ const rect = element.getBoundingClientRect(); return [rect.left, rect.top, rect.right, rect.bottom]; }};
+const sign = document.getElementById('marquee');
+const title = document.querySelector('.d2v-header');
+const hasTitle = Boolean(title) && getComputedStyle(title).display !== 'none';
 const samples = [];
 for (let second = 0; second < {SCENE_SECONDS - 0.2}; second += {SAMPLE_STEP_SECONDS}) {{
   await D2V.seek(second);
-  const cells = [...document.querySelectorAll('#reel .fr-frame')].filter((cell) => cell.querySelector('img'));
-  samples.push({{second, cells: cells.map((cell) => ({{
-    cell: box(cell),
-    images: [...cell.querySelectorAll('img')].map((image) => {{
-      const style = getComputedStyle(image);
-      return {{rect: box(image), natural: [image.naturalWidth, image.naturalHeight], fit: style.objectFit, position: style.objectPosition,
-              isBlurred: style.filter.includes('blur'), opacity: effectiveOpacity(image)}};
-    }}),
-  }}))}});
+  const cells = [...document.querySelectorAll('#reel .fr-frame')];
+  samples.push({{second, allBoxes: cells.map(box), sign: {{box: box(sign), opacity: effectiveOpacity(sign)}}, title: hasTitle ? box(title) : null,
+    cells: cells.filter((cell) => cell.querySelector('img')).map((cell) => ({{
+      cell: box(cell),
+      images: [...cell.querySelectorAll('img')].map((image) => {{
+        const style = getComputedStyle(image);
+        return {{rect: box(image), natural: [image.naturalWidth, image.naturalHeight], fit: style.objectFit, position: style.objectPosition,
+                isBlurred: style.filter.includes('blur'), opacity: effectiveOpacity(image)}};
+      }}),
+    }}))}});
 }}
 return {{frame: D2V.measureLayout().frame, samples}};
 """
@@ -86,15 +103,21 @@ def _make_pictures() -> dict[str, str]:
     return path_dict
 
 
-def _make_case(frame_list: list[dict], roll_dict: dict[str, float]) -> dict:
-    """Give me the probe case of a scene whose frames are made pictures; frame `id` rolls in at the second `roll_dict` names."""
+def _make_case(frame_list: list[dict], roll_dict: dict[str, float], sign: dict | None, has_title: bool) -> dict:
+    """Give me the probe case of a scene whose frames are made pictures; frame `id` rolls in at the second `roll_dict` names, a
+    sign, when there is one, drops in with the first animation, and a scene without a title has an empty one."""
 
     path_dict = _make_pictures()
     data = {"frames": [{**frame, "src": STAND_IN_SOURCE} for frame in frame_list]}
     event_list = [(index + 1, {"action": "roll", "targets": [frame["id"]]}) for index, frame in enumerate(frame_list)]
+    if sign is not None:
+        data["marquee"] = sign
+        event_list.append((1, {"action": "marquee", "targets": []}))
     case = page_probe.make_case("film_reel", data, event_list, READ_EVERY_MOMENT, resolution=page_probe.TALL)
     for frame in case["timeline"]["data"]["frames"]:
         frame["src"] = path_dict[PICTURE_OF_FRAME[frame["id"]]]
+    if not has_title:
+        case["timeline"]["title"] = ""
     roll_start_list = [event["start"] for event in case["timeline"]["events"] if event["action"] == "roll"]
     harness.check("the scene's rolls start where the test says they do", roll_start_list == list(roll_dict.values()), str(roll_start_list))
 
@@ -102,13 +125,17 @@ def _make_case(frame_list: list[dict], roll_dict: dict[str, float]) -> dict:
 
 
 @functools.cache
-def _read_scenes() -> tuple[dict, dict]:
-    mixed, small = page_probe.probe([_make_case(MIXED_FRAMES, MIXED_ROLLS), _make_case(SMALL_FRAMES, SMALL_ROLLS)])
+def _read_scenes() -> dict[str, dict]:
+    case_list = [_make_case(frame_list, roll_dict, sign, has_title) for _, frame_list, roll_dict, sign, has_title in SCENES]
+    value_list = page_probe.probe(case_list)
+    for case, value in zip(case_list, value_list):
+        # the second the sign starts to drop in (the page places it at its words), read from the compiled scene
+        value["signStart"] = ([event["start"] for event in case["timeline"]["events"] if event["action"] == "marquee"] or [None])[0]
 
-    return mixed, small
+    return {scene[0]: value for scene, value in zip(SCENES, value_list)}
 
 
-def _find_settled_samples(value: dict, frame_list: list[dict], roll_dict: dict[str, float]) -> list[tuple[int, dict]]:
+def _find_settled_samples(value: dict, roll_dict: dict[str, float]) -> list[tuple[int, dict]]:
     """Give me (position of the frame in the light, sample) for every sample after the strip has stopped on a frame and before the next roll starts."""
 
     start_list = list(roll_dict.values())
@@ -141,15 +168,28 @@ def _measure_content(image: dict) -> tuple[float, float, float]:
     return natural_width * scale, natural_height * scale, scale
 
 
+def _find_largest_empty_run(frame_height: float, covered_list: list[tuple[float, float]]) -> float:
+    """Give me the tallest stretch of the frame's height that none of the covered (top, bottom) spans touches."""
+
+    cursor = 0.0
+    longest = 0.0
+    for top, bottom in sorted(covered_list):
+        longest = max(longest, top - cursor)
+        cursor = max(cursor, bottom)
+
+    return max(longest, frame_height - cursor)
+
+
 def test_only_the_frame_in_the_light_shows_its_photo_defect():
     # Defect: the next frame of the strip showed its photo (a prince, a director) in the lower part of the screen, dimmed but
     # whole, before the voice named it, and the frame before it stayed at the top edge, cut off. Fix: a frame's photo comes in
     # as the roll to it starts, at its word, and goes as the next roll starts; every other frame is an empty dark cell.
-    for scene_name, value, frame_list, roll_dict in (("mixed", *_read_scenes()[:1], MIXED_FRAMES, MIXED_ROLLS),
-                                                      ("small", *_read_scenes()[1:], SMALL_FRAMES, SMALL_ROLLS)):
+    scene_dict = _read_scenes()
+    for scene_name, frame_list, roll_dict, _, _ in SCENES:
+        value = scene_dict[scene_name]
         harness.check(f"{scene_name}: the page drew a cell for every frame", all(len(sample["cells"]) == len(frame_list) for sample in value["samples"]),
                       str({len(sample["cells"]) for sample in value["samples"]}))
-        for position, sample in _find_settled_samples(value, frame_list, roll_dict):
+        for position, sample in _find_settled_samples(value, roll_dict):
             shown_list = [index for index, cell in enumerate(sample["cells"]) if any(image["opacity"] > HIDDEN_OPACITY for image in cell["images"])]
             harness.check(f"{scene_name}: at {sample['second']:.1f} s only frame {position} shows a photo", shown_list == [position], str(shown_list))
             harness.check(f"{scene_name}: at {sample['second']:.1f} s the frame in the light shows its photo in full",
@@ -163,13 +203,16 @@ def test_only_the_frame_in_the_light_shows_its_photo_defect():
 
 def test_a_whole_photo_is_never_cut_at_the_frame_edges_defect():
     # Defect: the slow push-in grew a photo past its frame, so a credit in a film title and a man's head at the right edge were cut.
-    # Fix: a whole photo starts a little smaller and grows to its full size, never past it, over a blurred copy that fills the rest.
-    mixed, small = _read_scenes()
-    for scene_name, value, frame_list, roll_dict in (("mixed", mixed, MIXED_FRAMES, MIXED_ROLLS), ("small", small, SMALL_FRAMES, SMALL_ROLLS)):
-        for position, sample in _find_settled_samples(value, frame_list, roll_dict):
-            if frame_list[position].get("fill"):
-                continue
+    # Fix: a whole photo starts a little smaller and grows to its full size, never past it, over a blurred copy that fills the rest;
+    # a `fill` the tall frame's shape would crop away most of (a landscape photo) is shown whole as well.
+    scene_dict = _read_scenes()
+    for scene_name, frame_list, roll_dict, _, _ in SCENES:
+        for position, sample in _find_settled_samples(scene_dict[scene_name], roll_dict):
             cell = sample["cells"][position]
+            if _find_photo(cell)["fit"] == "cover":
+                harness.check(f"{scene_name}: frame {position} is cropped only where the worker asked for `fill`", frame_list[position].get("fill") is True
+                              and frame_list[position]["id"] not in WHOLE_DESPITE_FILL, frame_list[position]["id"])
+                continue
             content_width, content_height, _ = _measure_content(_find_photo(cell))
             cell_width = cell["cell"][2] - cell["cell"][0]
             cell_height = cell["cell"][3] - cell["cell"][1]
@@ -182,42 +225,82 @@ def test_a_whole_photo_is_never_cut_at_the_frame_edges_defect():
                           len(blur_list) == 1 and blur_list[0]["rect"][0] <= left + TOLERANCE_PX and blur_list[0]["rect"][1] <= top + TOLERANCE_PX
                           and blur_list[0]["rect"][2] >= right - TOLERANCE_PX and blur_list[0]["rect"][3] >= bottom - TOLERANCE_PX,
                           str(blur_list))
+    for frame_id in WHOLE_DESPITE_FILL:
+        sample = [sample for _, sample in _find_settled_samples(scene_dict["small"], SCENES[1][2])][-1]
+        harness.check(f"the landscape photo {frame_id} the worker asked to fill is shown whole in the tall frame", _find_photo(sample["cells"][1])["fit"] == "contain")
 
 
 def test_the_film_frame_fills_the_tall_frame_and_the_photo_fills_the_film_frame_defect():
     # Defect: the film frame stood narrow between wide dark strip edges and a photo filled less of it than its shape allows, so the
-    # tall frame showed a small photo among dark cells. Fix: the strip's edges are narrower, the film frame is as tall as the content
-    # area, and a whole photo ends its time as large as its shape allows in it: its full width or its full height.
-    mixed, small = _read_scenes()
-    frame = mixed["frame"]
-    for scene_name, value, frame_list, roll_dict in (("mixed", mixed, MIXED_FRAMES, MIXED_ROLLS), ("small", small, SMALL_FRAMES, SMALL_ROLLS)):
-        settled = _find_settled_samples(value, frame_list, roll_dict)
+    # tall frame showed a small photo among dark cells. Fix: the strip's edges are narrower, the film frame is as tall as the tall
+    # frame allows (less a sign's height when a sign stands above it), and a whole photo ends its time as large as its shape allows
+    # in it: its full width or its full height.
+    scene_dict = _read_scenes()
+    frame = scene_dict["mixed"]["frame"]
+    for scene_name, frame_list, roll_dict, sign, has_title in SCENES:
+        min_height_share = (MIN_FRAME_HEIGHT_SHARE_UNDER_TITLE if has_title else
+                            MIN_FRAME_HEIGHT_SHARE if sign is None else MIN_FRAME_HEIGHT_SHARE_UNDER_SIGN)
+        settled = _find_settled_samples(scene_dict[scene_name], roll_dict)
         for position in range(len(frame_list)):
             last_second, last_sample = [(sample["second"], sample) for index, sample in settled if index == position][-1]
             cell = last_sample["cells"][position]
             left, top, right, bottom = cell["cell"]
             harness.check(f"{scene_name}: frame {position} is at least {MIN_FRAME_WIDTH_SHARE:.0%} as wide as the screen", right - left >= MIN_FRAME_WIDTH_SHARE * frame["width"],
                           f"{right - left:.0f} of {frame['width']}")
-            harness.check(f"{scene_name}: frame {position} is at least {MIN_FRAME_HEIGHT_SHARE:.0%} as tall as the screen", bottom - top >= MIN_FRAME_HEIGHT_SHARE * frame["height"],
+            harness.check(f"{scene_name}: frame {position} is at least {min_height_share:.0%} as tall as the screen", bottom - top >= min_height_share * frame["height"],
                           f"{bottom - top:.0f} of {frame['height']}")
-            harness.check(f"{scene_name}: no band of the screen above or below frame {position} is a third of it",
-                          max(top, frame["height"] - bottom) < MAX_EMPTY_BAND_SHARE * frame["height"], f"above {top:.0f}, below {frame['height'] - bottom:.0f}")
-            if frame_list[position].get("fill"):
+            if _find_photo(cell)["fit"] == "cover":
                 continue
             content_width, content_height, _ = _measure_content(_find_photo(cell))
             share = max(content_width / (right - left), content_height / (bottom - top))
             harness.check(f"{scene_name}: at {last_second:.1f} s photo {position} fills the width or the height of its frame", share >= MIN_PHOTO_SHARE_OF_ITS_ROOM, f"{share:.3f}")
 
 
+def test_no_large_empty_dark_area_is_left_and_the_cells_beside_the_frame_show_as_thin_slivers_defect():
+    # Defect: with the other frames empty, the film frame in the light filled about 60% of the tall frame and the cells above and
+    # below it, 40% of the screen, were dead dark space. Fix: the frame in the light runs from a sliver of the cell before it at the
+    # top edge to a sliver of the cell after it at the bottom edge, and a sign stands above it, so no stretch of the frame's height
+    # holds neither a photo nor the sign for more than 15%.
+    scene_dict = _read_scenes()
+    height = scene_dict["mixed"]["frame"]["height"]
+    for scene_name, frame_list, roll_dict, sign, has_title in SCENES:
+        for position, sample in _find_settled_samples(scene_dict[scene_name], roll_dict):
+            if sign is not None and sample["second"] < scene_dict[scene_name]["signStart"] + SETTLE_SECONDS:
+                continue                                  # the sign is still dropping in
+            cell_box = sample["cells"][position]["cell"]
+            covered_list = [(cell_box[1], cell_box[3])]
+            harness.check(f"{scene_name}: at {sample['second']:.1f} s the page shows a title exactly when the scene has one", (sample["title"] is not None) == has_title)
+            if has_title:
+                covered_list.append((sample["title"][1], sample["title"][3]))
+            if sign is not None:
+                harness.check(f"{scene_name}: at {sample['second']:.1f} s the sign is shown", sample["sign"]["opacity"] >= SHOWN_OPACITY, str(sample["sign"]["opacity"]))
+                harness.check(f"{scene_name}: at {sample['second']:.1f} s the sign stands above the frame", sample["sign"]["box"][3] <= cell_box[1] + TOLERANCE_PX,
+                              f"sign ends at {sample['sign']['box'][3]:.0f}, frame starts at {cell_box[1]:.0f}")
+                covered_list.append((sample["sign"]["box"][1], sample["sign"]["box"][3]))
+            empty_run = _find_largest_empty_run(height, covered_list)
+            harness.check(f"{scene_name}: at {sample['second']:.1f} s no stretch of the frame's height is empty dark over {MAX_EMPTY_DARK_SHARE:.0%}",
+                          empty_run <= MAX_EMPTY_DARK_SHARE * height, f"{empty_run:.0f} of {height}")
+            if sign is not None or has_title:
+                continue
+            above_list = [box for box in sample["allBoxes"] if box != cell_box and box[3] <= cell_box[1] + TOLERANCE_PX]
+            below_list = [box for box in sample["allBoxes"] if box != cell_box and box[1] >= cell_box[3] - TOLERANCE_PX]
+            sliver_above = max(above_list, key=lambda box: box[3])[3] if above_list else 0
+            sliver_below = height - min(below_list, key=lambda box: box[1])[1] if below_list else 0
+            harness.check(f"{scene_name}: at {sample['second']:.1f} s the cell before the frame shows {MIN_SLIVER_PX} to {MAX_SLIVER_PX} px at the top edge",
+                          MIN_SLIVER_PX <= sliver_above <= MAX_SLIVER_PX, f"{sliver_above:.0f}")
+            harness.check(f"{scene_name}: at {sample['second']:.1f} s the cell after the frame shows {MIN_SLIVER_PX} to {MAX_SLIVER_PX} px at the bottom edge",
+                          MIN_SLIVER_PX <= sliver_below <= MAX_SLIVER_PX, f"{sliver_below:.0f}")
+
+
 def test_a_photo_moves_slowly_while_its_frame_stays_in_the_light_and_is_never_pixelated_defect():
     # Defect: two stills of one frame, seconds apart, looked identical to a reviewer, and where a small photo was cropped to its
     # frame the push-in drew each source pixel 3.2 output pixels wide. Fix: every photo moves from the moment its frame settles to
-    # the next roll: a whole photo grows, a cropped photo pushes in only while a source pixel stays under 1.25 output pixels and
-    # pans over its spare picture where that leaves no room.
-    mixed, small = _read_scenes()
-    for scene_name, value, frame_list, roll_dict in (("mixed", mixed, MIXED_FRAMES, MIXED_ROLLS), ("small", small, SMALL_FRAMES, SMALL_ROLLS)):
-        settled = _find_settled_samples(value, frame_list, roll_dict)
-        for position, frame in enumerate(frame_list):
+    # the next roll: a whole photo grows by about 7% (its second half grows as much as its first), a cropped photo pushes in only
+    # while a source pixel stays under 1.25 output pixels and pans over its spare picture where that leaves no room.
+    scene_dict = _read_scenes()
+    for scene_name, frame_list, roll_dict, _, _ in SCENES:
+        settled = _find_settled_samples(scene_dict[scene_name], roll_dict)
+        for position in range(len(frame_list)):
             photo_list = [(sample["second"], _find_photo(sample["cells"][position])) for index, sample in settled if index == position]
             first_second, first = photo_list[0]
             last_second, last = photo_list[-1]
@@ -227,14 +310,21 @@ def test_a_photo_moves_slowly_while_its_frame_stays_in_the_light_and_is_never_pi
             place_changed = first["position"] != last["position"]
             harness.check(f"{scene_name}: photo {position} moves between {first_second:.1f} s and {last_second:.1f} s of its time",
                           size_change >= MIN_VISIBLE_MOTION_PX or place_changed, f"size change {size_change:.1f} px, place {first['position']} to {last['position']}")
-            if frame.get("fill"):
-                cell_width = value["samples"][0]["cells"][position]["cell"][2] - value["samples"][0]["cells"][position]["cell"][0]
-                cell_height = value["samples"][0]["cells"][position]["cell"][3] - value["samples"][0]["cells"][position]["cell"][1]
+            if first["fit"] == "cover":
+                cell_box = scene_dict[scene_name]["samples"][0]["cells"][position]["cell"]
                 natural_width, natural_height = first["natural"]
-                resting_scale = max(cell_width / natural_width, cell_height / natural_height)
+                resting_scale = max((cell_box[2] - cell_box[0]) / natural_width, (cell_box[3] - cell_box[1]) / natural_height)
                 highest = max(_measure_content(photo)[2] for _, photo in photo_list)
                 harness.check(f"{scene_name}: cropped photo {position} is drawn at most {MAX_SOURCE_MAGNIFICATION} output pixels to a source pixel, or as it rests",
                               highest <= max(MAX_SOURCE_MAGNIFICATION, resting_scale) * 1.01, f"{highest:.2f} against {resting_scale:.2f}")
+            elif last_second - first_second >= LONG_DWELL_SECONDS:
+                middle_second, middle = min(photo_list, key=lambda item: abs(item[0] - (first_second + last_second) / 2))
+                whole_growth = (last["rect"][2] - last["rect"][0]) / (first["rect"][2] - first["rect"][0]) - 1
+                second_half_growth = (last["rect"][2] - last["rect"][0]) / (middle["rect"][2] - middle["rect"][0]) - 1
+                harness.check(f"{scene_name}: photo {position} grows at least {MIN_LONG_DWELL_GROWTH:.0%} over its {last_second - first_second:.1f} s", whole_growth >= MIN_LONG_DWELL_GROWTH,
+                              f"{whole_growth:.3f}")
+                harness.check(f"{scene_name}: photo {position} still grows at least {MIN_SECOND_HALF_GROWTH:.0%} between {middle_second:.1f} s and {last_second:.1f} s",
+                              second_half_growth >= MIN_SECOND_HALF_GROWTH, f"{second_half_growth:.3f}")
 
 
 def test_the_contract_tells_workers_the_photo_is_whole_and_the_other_frames_are_empty():

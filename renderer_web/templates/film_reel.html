@@ -26,7 +26,7 @@
   .fr-photo { position: absolute; inset: 0; }
   .fr-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   /* a photo is shown whole: the part of the frame it leaves is a blurred, darker copy of itself */
-  .fr-art img.fr-blur { object-fit: cover; filter: blur(26px) brightness(0.58) saturate(0.95); transform: scale(1.15); }
+  .fr-art img.fr-blur { object-fit: cover; filter: blur(26px) brightness(0.8) saturate(1.05); transform: scale(1.15); }
   .fr-art img.is-fill { object-fit: cover; }
   .fr-leader { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
                background: radial-gradient(circle, #2a2118 0%, #0b0806 75%); }
@@ -34,10 +34,10 @@
   .fr-leader::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px; background: rgba(243, 230, 200, 0.18); }
   .fr-sweep { position: absolute; width: 54%; aspect-ratio: 1; border-radius: 50%;
               background: conic-gradient(rgba(246, 196, 83, 0.55) var(--sweep, 0deg), transparent 0); }
-  .fr-year { position: absolute; left: 22px; top: 22px; padding: 6px 18px; border-radius: 8px; background: rgba(8, 5, 3, 0.82);
+  .fr-year { position: absolute; left: 22px; top: var(--year-top, 22px); padding: 6px 18px; border-radius: 8px; background: rgba(8, 5, 3, 0.82);
              color: #f6c453; font: 800 calc(52px * var(--text-scale, 1)) / 1.1 "Inter", sans-serif; letter-spacing: 2px;
              opacity: 0; }
-  .fr-caption { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); max-width: 88%; padding: 10px 28px;
+  .fr-caption { position: absolute; left: 50%; bottom: var(--caption-bottom, 26px); transform: translateX(-50%); max-width: 88%; padding: 10px 28px;
                 border-radius: 10px; background: rgba(8, 5, 3, 0.85); color: #fbf3e2; text-align: center; white-space: nowrap;
                 font: 700 calc(50px * var(--text-scale, 1)) / 1.15 "Inter", sans-serif; opacity: 0; }
   #flicker { position: absolute; inset: 0; background: #fff5dc; opacity: 0; pointer-events: none; }
@@ -74,14 +74,20 @@
   // marquee (none: the theatre sign drops in over the strip), rename (none: the sign's name flips to its `then` name). The first frame stands in the light from the first moment.
   // Only the frame in the light shows its picture: a frame's photo comes in as the roll to it starts (at its word) and goes as
   // the roll to the next frame starts, so every other frame is an empty dark cell. A photo is shown whole (never cropped) over
-  // a blurred copy of itself; `fill` crops it to the frame, keeping `focus` in view. Until the next roll the photo moves slowly:
+  // a blurred copy of itself; `fill` crops it to the frame, keeping `focus` in view, only where the crop keeps most of the photo
+  // (a tall frame keeps a landscape photo whole). A tall frame's film frame fills the screen, with a thin sliver of the cell
+  // before it at the top edge and of the cell after it at the bottom edge. Until the next roll the photo moves slowly:
   // a whole photo grows from a little under its full size to its full size (it never grows past what shows it whole), a cropped
   // photo pushes in, never beyond 1.25 output pixels for a source pixel, and pans instead where the push has no room.
   const FRAME_GAP_PX = 44;
   const STRIP_SIDE_PX = 78;            // the strip's dark edge on each side of a frame, where the holes run
   const HOLE_INSET_PX = 22;            // the holes' distance from the strip's outer edge
   const ROLL_SECONDS = 0.9;
-  const SETTLE_START_SCALE = 0.94;     // a whole photo starts at this share of its full size and grows to it over its time
+  const TALL_SLIVER_PX = 70;           // in a tall frame the cells before and after the frame in the light show this much at the top and bottom edges
+  const TALL_SIGN_TOP_PX = 250;        // a tall frame's sign stands this far down when the scene has no title: under the player's top bar
+  const SIGN_GAP_PX = 30;              // between the sign and the frame in the light
+  const FILL_MIN_KEPT_SHARE = 0.75;    // `fill` crops only when the crop keeps this share of the photo; a frame whose shape would cut more shows the photo whole
+  const SETTLE_START_SCALE = 0.93;     // a whole photo starts at this share of its full size and grows to it over its time
   const FILL_PUSH_SCALE = 1.08;        // a cropped photo pushes in this far over its time
   const MAX_SOURCE_MAGNIFICATION = 1.25;   // a push never draws a source pixel larger than this many output pixels
   const FILL_PUSH_MIN_SCALE = 1.02;    // a push smaller than this is no motion: the photo pans instead
@@ -125,7 +131,7 @@
       return {kind: "none"};
     }
     const start = isVertical ? focus : 50;
-    const travel = Math.min(12, 100 * FILL_PAN_PX / slack);
+    const travel = Math.min(50, 100 * FILL_PAN_PX / slack);       // a share of the object-position range; 50 reaches from the middle to an edge
     const end = start <= 50 ? start + travel : start - travel;
 
     return {kind: "pan", isVertical, start, end};
@@ -142,14 +148,28 @@
     const marqueeEvent = timeline.events.find((event) => event.action === "marquee");
     const hasMarquee = Boolean(data.marquee && marqueeEvent);
 
-    // 1. Where the light falls: the frame in the light fills the content area, under the sign when there is one.
+    // 1. Where the light falls. A wide frame: the frame in the light fills the content area, under the sign when there is one.
+    // A tall frame: it fills the screen from the sliver of the cell before it at the top edge to the sliver of the cell after it
+    // at the bottom edge (a scene with a title keeps its title clear, and a sign stands above the frame, which shrinks by the
+    // sign's height). Its year and caption stay inside the content area, away from the player's bars.
     const marqueeHeight = hasMarquee ? 250 : 0;
-    const gateTop = area.top + (hasMarquee ? marqueeHeight + 40 : 10);
-    const gateBottom = area.bottom - 10;
+    const header = document.querySelector(".d2v-header");
+    const hasTitle = Boolean(header) && getComputedStyle(header).display !== "none";
+    const signTop = hasTitle ? area.top : Math.min(area.top, TALL_SIGN_TOP_PX);
+    const sliverRoom = TALL_SLIVER_PX + FRAME_GAP_PX;
+    let gateTop = area.top + (hasMarquee ? marqueeHeight + 40 : 10);
+    let gateBottom = area.bottom - 10;
+    if (area.isTall) {
+      gateTop = hasMarquee ? signTop + marqueeHeight + SIGN_GAP_PX : (hasTitle ? area.top + 10 : sliverRoom);
+      gateBottom = FRAME_H - sliverRoom;
+    }
     const frameHeight = Math.round(gateBottom - gateTop);
-    const frameWidth = Math.min(FRAME_W - 2 * STRIP_SIDE_PX - 20, Math.round(frameHeight * 1.05));
+    const frameWidth = Math.min(FRAME_W - 2 * STRIP_SIDE_PX, Math.round(frameHeight * 1.05));
     const gateCentre = (gateTop + gateBottom) / 2;
-    document.documentElement.style.setProperty("--gate-share", `${(100 * gateCentre / FRAME_H).toFixed(1)}%`);
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty("--gate-share", `${(100 * gateCentre / FRAME_H).toFixed(1)}%`);
+    rootStyle.setProperty("--year-top", `${Math.max(22, area.top + 12 - gateTop)}px`);
+    rootStyle.setProperty("--caption-bottom", `${Math.max(26, gateBottom - (area.bottom - 26))}px`);
     const pitch = frameHeight + FRAME_GAP_PX;
 
     // 2. The strip: a dark leader frame above and below the photos, the holes down both edges.
@@ -194,7 +214,12 @@
       const art = document.createElement("div");
       art.className = "fr-art";
       box.appendChild(art);
-      if (!frame.fill) {
+      // a `fill` photo is cropped only where the crop keeps most of it (the size is known and the frame's shape is near the photo's)
+      const size = sizeList[order];
+      const isCropped = Boolean(frame.fill && size
+                                && Math.min(frameWidth / frameHeight / (size.width / size.height),
+                                            (size.width / size.height) / (frameWidth / frameHeight)) >= FILL_MIN_KEPT_SHARE);
+      if (!isCropped) {
         const blur = document.createElement("img");
         blur.className = "fr-blur";
         blur.src = toPictureUrl(frame.src);
@@ -207,12 +232,12 @@
       picture.src = toPictureUrl(frame.src);
       photo.appendChild(picture);
       let motion = {kind: "settle"};
-      if (frame.fill) {
+      if (isCropped) {
         const focus = frame.focus === undefined ? 50 : frame.focus;
         picture.classList.add("is-fill");
         picture.style.objectPosition = `50% ${focus}%`;
         photo.style.transformOrigin = `50% ${focus}%`;
-        motion = findFillMotion(sizeList[order], frameWidth, frameHeight, focus);
+        motion = findFillMotion(size, frameWidth, frameHeight, focus);
       }
       const entry = {frame, box, art, photo, picture, motion, moveCount: 0, slot: order + 1, year: null, caption: null, firstCaption: null};
       if (frame.year) {
@@ -354,7 +379,7 @@
     // 5. The sign: a ring of bulbs chasing round a dark board, the words in light.
     if (hasMarquee) {
       const sign = document.getElementById("marquee");
-      sign.style.top = `${area.top}px`;
+      sign.style.top = `${area.isTall ? signTop : area.top}px`;
       sign.style.height = `${marqueeHeight}px`;
       sign.style.boxSizing = "border-box";
       sign.innerHTML = `<div class="fr-bulbs"></div>${data.marquee.top ? '<div class="fr-marquee-top"></div>' : ""}<div class="fr-marquee-name"></div>`;
