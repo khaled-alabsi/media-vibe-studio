@@ -33,6 +33,11 @@ mistakes.
   constitution's rules 18 and 27). Never a title card. **Why:** the owner, of a draft that opened on a title card with
   no photo of the actor for 20 seconds: "the most boring PowerPoint slide ... We are speaking about someone that we
   didn't show his face in the introduction."
+- When the person's life is a body of work (films, songs, books, games, buildings), one scene is their work board: a
+  wall that fills up one piece at a time in the order they were made, each with its year, while the year line moves
+  on. Each piece is a free picture of it (a film's free photo or a free poster, a cover), kept with its source; never
+  a poster or a cover under copyright. **Why:** the owner: "this character have contribution in many films ... we
+  show ... the poster of the films in one place in animated way, one after the other."
 - The seven parts, in this order:
   1. **Hook** (the first 3 seconds): the most surprising true fact, over the best photo of the person, then "Who is
      XXX?".
