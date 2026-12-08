@@ -196,6 +196,8 @@
     }
     if (title !== "") {            // a scene with no title (the studio's untouched default) has no text to register or to check
       registerText("header", header);
+    } else if (!titleLine) {       // nothing to show: an empty title's box and accent bar would stand alone in the corner
+      header.style.display = "none";
     }
 
     return header;
