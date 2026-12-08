@@ -18,7 +18,7 @@ Every video of this concept is made in these five steps, in this order:
 4. **Images with sources.** Photos of the person, the places and the things in the story, searched on Wikimedia
    Commons and Openverse, each with its source and licence written in the research note; the credits go in the published video's
    description, never on the video (the owner's rule for every credit).
-   Images only, never video clips.
+   Images only, never video clips, except the public voices and interviews of the person (below).
 5. **Video.** The usual steps of the media-vibe-studio skill: planner, scriptwriter, critics, director, voice,
    assembly.
 
@@ -30,7 +30,8 @@ Every video of this concept:
   named and shown in the first seconds, so a viewer who knows only that recognises them. The owner: "this person for
   me is only known from Batman. So it ... can be used as a hook to people remember or recognize this person."
 - Tells the life in time order after the opening, each part saying its year and place.
-- Is told by one narrator voice over photos; no host on screen.
+- Is told by one narrator voice over photos; no host on screen. Public voices and interviews of the person may be
+  inserted between the narrator's lines (below).
 - Is in English.
 - Ends on why the person matters today and one question to the viewer.
 
@@ -57,7 +58,10 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Facts only, each from the research note (step 2 above). Never an invented fact, quote, date or number
   about a real person.
 - Every picture of the person or of a real place is a photo, its source and licence kept for the description
-  (never credited on the video). Images only, no video clips.
+  (never credited on the video). Images only, no video clips, except the public voices and interviews below.
+- Public voices and interviews are allowed. The owner: "I will allow to put some public voices or interview or
+  anything. It would be nice if we found something and insert them, like sound or short interview, to make the video
+  more alive." Each one is legal and credited like every other resource (the rule above).
 - Never use a resource that is not legal, and collect every resource the video uses (its source, author and licence)
   for the description when the video is published (the constitution's rule 29). A scene of a film under copyright is
   never shown; a free photo of the same people (a premiere, a festival) is used instead. **Why:** the owner: "never
