@@ -18,6 +18,24 @@
       "measuredSpeed": 1.0,
       "lineCount": 30,
       "sourceRun": "output/who-is-michael-caine-draft"
+    },
+    {
+      "voice": "Rupert",
+      "engine": "zonos3",
+      "kokoroVoice": "bf_isabella",
+      "pace": 1.111,
+      "measuredSpeed": 1.0,
+      "lineCount": 26,
+      "sourceRun": "output/who-is-michael-caine-v5"
+    },
+    {
+      "voice": "Savannah",
+      "engine": "zonos3",
+      "kokoroVoice": "bf_isabella",
+      "pace": 1.05,
+      "measuredSpeed": 1.0,
+      "lineCount": 26,
+      "sourceRun": "output/who-is-michael-caine-v5"
     }
   ]
 }
