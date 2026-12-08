@@ -458,6 +458,10 @@ class RenderSettings(_Overlayable):
     # cue check refuses the scene; frame rounding alone is under half a frame (0.017 s at 30 fps)
     cue_tolerance_s: float = 0.1
     allowed_templates: list[str] = Field(default_factory=lambda: list(TEMPLATE_NAMES))
+    # the templates a worker (the planner, the director) never chooses: only a person picks one, in the Studio or by
+    # naming it in backticks in the owner's request (`title`). The owner, of the plain title card: "never use this in
+    # any style ... Do not ever use by worker. If a human want to use it itself or ask for it, then be it"
+    worker_blocked_templates: list[str] = Field(default_factory=lambda: ["title"])
     # the templates that draw whole inside the tall frame (checked by rendering each one's own example at 1080 x 1040
     # and reading where its texts stand); a tall run offers the planner and the director only these. A template is
     # added here when it is made tall.

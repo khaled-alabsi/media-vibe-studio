@@ -56,7 +56,7 @@ def _validate_outline_attempt(ctx: RunContext,
     run_input = run_input_service.read_run_input(ctx.paths.output_root)
 
     return outline_validator.validate_outline_attempt(ctx.paths, run_input,
-                                                      video_format_service.find_allowed_templates(run_input))
+                                                      video_format_service.find_worker_templates(run_input))
 
 
 def _validate_script_file(ctx: RunContext,
@@ -100,7 +100,7 @@ def _validate_direction_attempt(ctx: RunContext,
     run_input = run_input_service.read_run_input(ctx.paths.output_root)
 
     return direction_validator.validate_direction_attempt(ctx.paths,
-                                                          video_format_service.find_allowed_templates(run_input))
+                                                          video_format_service.find_worker_templates(run_input))
 
 
 def has_scene_refused_before(run_dir: Path,

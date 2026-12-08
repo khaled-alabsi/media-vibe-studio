@@ -91,7 +91,7 @@ def _build_outline_job(ctx: RunContext) -> JobRetryContext:
     """The planner's call as data: what it reads, what it writes, which instruction and validator it uses."""
 
     run_input = run_input_service.read_run_input(ctx.paths.output_root)
-    inputs = {"run_input": run_input, "allowed": video_format_service.find_allowed_templates(run_input)}
+    inputs = {"run_input": run_input, "allowed": video_format_service.find_worker_templates(run_input)}
 
     return JobRetryContext(role=OUTLINE_ROLE, phase=PHASE, job_kind=OUTLINE_KIND,
                            snapshot_targets=[ctx.paths.loop_items, call_log_service.build_call_log_path(ctx.paths, PHASE)],

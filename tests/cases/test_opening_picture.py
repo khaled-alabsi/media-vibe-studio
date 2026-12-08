@@ -344,6 +344,28 @@ def test_a_tall_custom_scenes_brief_gives_its_own_x_range_defect():
                   visual_messages.render_scene_brief(request))
 
 
+def test_a_worker_is_never_offered_the_title_card_unless_the_owners_request_names_it_defect():
+    # Defect: a Short opened on the `title` card, a slide of words on a plain backdrop for 20 s; the owner: "never use
+    # this in any style ... Do not ever use by worker. If a human want to use it itself or ask for it, then be it".
+    # Fix: the planner and the director are offered every template but the ones a worker never chooses, unless the
+    # owner's request names one; the Studio, where a person picks the tool, still offers it.
+    plain_run = {"videoFormat": "shorts", "request": {"sections": {"video": "Idea: who is a famous actor"}}}
+    asked_run = {"videoFormat": "shorts",
+                 "request": {"sections": {"director": "Open on the `title` card with his name."}}}
+    harness.check("a worker is not offered the title card", "title" not in
+                  video_format_service.find_worker_templates(plain_run),
+                  str(video_format_service.find_worker_templates(plain_run)))
+    harness.check("a worker is still offered every other template", "motion" in
+                  video_format_service.find_worker_templates(plain_run) and "kinetic_text" in
+                  video_format_service.find_worker_templates(plain_run), "")
+    harness.check("a request that names the title card gets it", "title" in
+                  video_format_service.find_worker_templates(asked_run), "")
+    harness.check("a run with no request at all is a worker's run too", "title" not in
+                  video_format_service.find_worker_templates({"videoFormat": "landscape"}), "")
+    harness.check("the Studio, where a person picks the tool, still offers the title card", "title" in
+                  video_format_service.find_allowed_templates({"videoFormat": "shorts"}), "")
+
+
 def test_a_tall_run_offers_only_the_templates_that_draw_whole_in_the_tall_frame():
     # The owner (2026-11-15): the tools must support the tall format. A sweep that rendered every template's own example at
     # 1080 x 1040 found 29 of 41 web templates with texts outside the frame. Fix: until each is made tall, a tall run's

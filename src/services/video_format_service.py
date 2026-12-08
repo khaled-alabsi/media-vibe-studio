@@ -23,6 +23,17 @@ def find_allowed_templates(run_input: dict) -> list[str]:
     return list(render.allowed_templates)
 
 
+def find_worker_templates(run_input: dict) -> list[str]:
+    """Give me the templates the planner and the director may choose: the run's allowed ones, without those a worker
+    never chooses unless the owner's request names one in backticks."""
+
+    section_dict = (run_input.get("request") or {}).get("sections") or {}
+    request_text = "\n".join(str(text) for text in section_dict.values())
+    blocked_set = {name for name in config.settings.render.worker_blocked_templates if f"`{name}`" not in request_text}
+
+    return [name for name in find_allowed_templates(run_input) if name not in blocked_set]
+
+
 def read_canvas(format_name: str) -> tuple[int, int]:
     """Give me the width and the height of the finished file for `format_name`."""
 

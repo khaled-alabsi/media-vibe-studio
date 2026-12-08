@@ -56,7 +56,7 @@ def _build_direction_job(ctx: RunContext) -> JobRetryContext:
     timing = phase_file_service.read_phase_file(ctx.paths, output_contract.PHASE_NUMBERS["narrate"])
     script = phase_file_service.read_phase_file(ctx.paths, output_contract.PHASE_NUMBERS["script"])
     run_input = run_input_service.read_run_input(ctx.paths.output_root)
-    inputs = {"outline": outline, "timing": timing, "allowed": video_format_service.find_allowed_templates(run_input),
+    inputs = {"outline": outline, "timing": timing, "allowed": video_format_service.find_worker_templates(run_input),
               "characters": script.get("characters") or [],
               "output_kind": run_input["outputKind"], "owner_request": run_input["request"]}
     direction_path = phase_file_service.build_phase_file_path(ctx.paths, PHASE_NUMBER)
