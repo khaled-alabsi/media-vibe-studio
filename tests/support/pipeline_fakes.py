@@ -81,6 +81,10 @@ class PipelineChatModel(BaseChatModel):
         if kind == "casting":                                 # one answer per casting call, in call order
             earlier = [call for call in self.calls if call["kind"] == "casting"]
             return self.answers["casting"][len(earlier) - 1]
+        if kind == "final-review" and self.answers.get("final_review_rounds"):   # one answer per round, the last kept
+            round_list = self.answers["final_review_rounds"]
+            earlier = [call for call in self.calls if call["kind"] == "final-review"]
+            return round_list[min(len(earlier) - 1, len(round_list) - 1)]
         if kind in DEFAULT_ANSWERS:
             return self.answers.get(kind.replace("-", "_"), DEFAULT_ANSWERS[kind])
         if kind != "visualize":

@@ -121,5 +121,15 @@
       {"cut": 4, "kind": "jump", "severity": "major", "scene_to_redo": "s05-summary",
        "detail": "the summary opens on an empty screen right after the busy order line",
        "fix": "show the first point the moment the scene starts"}],
-    "summary": "every scene follows from the one before"}
+    "summary": "every scene follows from the one before"},
+  "final_review_rounds": [
+    {"issues": [
+      {"cut": 4, "kind": "jump", "severity": "major", "scene_to_redo": "s05-summary",
+       "detail": "the summary opens on an empty screen right after the busy order line",
+       "fix": "show the first point the moment the scene starts"},
+      {"cut": 4, "kind": "other", "severity": "minor", "scene_to_redo": "s05-summary",
+       "detail": "the summary's last point sits close to the bottom edge",
+       "fix": "raise the last point above the captions"}],
+     "summary": "every scene follows from the one before"},
+    {"issues": [], "summary": "every cut flows now"}]
 }

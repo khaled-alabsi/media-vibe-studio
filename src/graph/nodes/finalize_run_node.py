@@ -2,8 +2,9 @@
 A run of one scene (an image or an animation) exports that scene's picture or clip instead, with no join.
 
 A scene blocked in the scene phase is shown as a plain text card of its narration, so the video still plays; the report and
-one console line name it. Before the join, the final critic looks at every cut; one major issue sends its scene back
-for one repair in the run's life, and a refused repair keeps the picture the scene phase accepted.
+one console line name it. Before the join, the final critic looks at every cut; every scene with a major issue is
+sent back with all its issues, the critic looks again after the repairs, for up to three rounds, and a refused repair
+keeps the picture the scene phase accepted.
 """
 
 from __future__ import annotations
@@ -57,6 +58,9 @@ FINALIZE_KIND = "finalize"
 CUT_ISSUE_CODE = "CUT_ISSUE"                                  # the finding a scene sent back by the final review carries
 CUT_ASIDE_DIR_NAME = "sent-back"                              # inside the assembly's working folder: the accepted scene
 CUT_SCENE_DIR_NAME = "scene"                                  # its folder, copied aside before the repair
+# the constitution's rule 9: three rounds of a fresh critic and fixes; the last round only records what is left
+FINAL_REVIEW_ROUNDS = 3
+REPAIR_ATTEMPTS_PER_ROUND = 2                                 # tries a scene sent back gets in one round
 PRESENTER_DIR_NAME = "presenter"                              # inside the assembly's working folder: the presenter's clips
 INCOMPLETE_STATUS = "incomplete"                              # the video was made without a part the request named
 PHASE_ACTIONS = {output_kind.VIDEO: "assembling the video",   # what the phase's first line says it does, by kind
@@ -107,38 +111,54 @@ def _collect_clips(ctx: RunContext,
     return clips
 
 
-def _find_major_issue(review: dict | None,
-                      clips: list[dict]) -> dict | None:
-    """The first major issue whose scene was accepted, or None. A scene the critic names that is not at the cut, or
-    that is a text card, has no picture to repair."""
+def find_scenes_to_repair(review: dict | None,
+                          clips: list[dict]) -> dict[str, list[dict]]:
+    """Give me every drawn scene the critic found a major issue in, with all the issues it named for that scene, minor
+    ones too, in the critic's order. A text card or a blocked scene has no accepted picture to repair."""
 
     # a blocked scene's drawing is redone with `run --item`, never repaired here
     accepted_slugs = {clip["slug"] for clip in clips if not clip["isFallback"] and not clip.get("isRefusedDrawing")}
-    issues = (review or {}).get("issues", [])
+    issue_list = (review or {}).get("issues", [])
+    major_slugs = {issue["scene_to_redo"] for issue in issue_list if issue["severity"] == "major"} & accepted_slugs
+    scenes_to_repair: dict[str, list[dict]] = {}
+    for issue in issue_list:
+        if issue["scene_to_redo"] in major_slugs:
+            scenes_to_repair.setdefault(issue["scene_to_redo"], []).append(issue)
 
-    return next((issue for issue in issues if issue["severity"] == "major" and issue["scene_to_redo"] in accepted_slugs),
-                None)
+    return scenes_to_repair
+
+
+def _find_major_issue(review: dict | None,
+                      clips: list[dict]) -> dict | None:
+    """The first major issue whose scene was accepted, or None."""
+
+    scenes_to_repair = find_scenes_to_repair(review, clips)
+
+    return next((issue for issue_list in scenes_to_repair.values() for issue in issue_list
+                 if issue["severity"] == "major"), None)
 
 
 def _send_scene_back(ctx: RunContext,
-                     issue: dict,
+                     slug: str,
+                     issue_list: list[dict],
                      aside_dir: Path) -> bool:
-    """Repair the scene the critic named, once, with its finding as the reason. The accepted scene is copied aside
-    first and put back when the repair is refused, so the video never loses a picture it had."""
+    """Repair the scene the critic named, with every issue it found there as the reasons. The accepted scene is copied
+    aside first and put back when the repair is refused, so the video never loses a picture it had."""
 
-    slug = issue["scene_to_redo"]
     scene_dir = scene_build_service.build_scene_dir(ctx, slug)
     record_path = record_file_service.build_record_path(ctx.paths, slug)
     shutil.rmtree(aside_dir, ignore_errors=True)
     shutil.copytree(scene_dir, aside_dir / CUT_SCENE_DIR_NAME)
     shutil.copyfile(record_path, aside_dir / record_path.name)
-    finding = {"code": CUT_ISSUE_CODE, "detail": f"at the cut to the next or previous scene: {issue['detail']}",
-               "fix": issue["fix"]}
-    ctx.log.info(f"  {slug}: sent back once by the final review: {issue['detail']}")
+    finding_list = [{"code": CUT_ISSUE_CODE, "detail": f"the final review ({issue['severity']}): {issue['detail']}",
+                     "fix": issue["fix"]} for issue in issue_list]
+    for issue in issue_list:
+        ctx.log.info(f"  {slug}: sent back by the final review ({issue['severity']}): {issue['detail']}")
     used = ctx.store.count_attempts_this_life(work_one_node.PHASE, slug)
     job = work_one_node.build_scene_job(ctx, slug)
-    job.first_findings = [finding]
-    outcome = chain_attempt_loop_runner.run_chain_attempt_loop(ctx, job, slug=slug, label=slug, max_attempts=used + 1)
+    job.first_findings = finding_list
+    outcome = chain_attempt_loop_runner.run_chain_attempt_loop(ctx, job, slug=slug, label=slug,
+                                                               max_attempts=used + REPAIR_ATTEMPTS_PER_ROUND)
     item = ctx.store.get_item(slug)
     ctx.store.set_item_status(slug, "written", attempts=outcome.attempts if outcome.is_accepted else item.get("attempts"),
                               sentBackByFinalReview=True)
@@ -156,17 +176,25 @@ def _send_scene_back(ctx: RunContext,
 def _review_and_repair(ctx: RunContext,
                        clips: list[dict],
                        timing: dict) -> None:
-    """Show the final critic every cut; one major issue sends its scene back once in the run's life."""
+    """Show the final critic every cut; every scene with a major issue is sent back with all its issues, and the
+    critic is asked again after the repairs, for up to FINAL_REVIEW_ROUNDS rounds. Returns the clips as they stand."""
 
     work_dir = ctx.paths.output_root / video_assembly_service.WORK_DIR_NAME
-    review = final_review_service.review_cuts(ctx=ctx, clips=clips, timing=timing, work_dir=work_dir)
-    issue = _find_major_issue(review, clips)
-    if issue is None:
-        return
-    if any(item.get("sentBackByFinalReview") for item in ctx.store.list_items().values()):
-        ctx.log.info("  final review: a scene was already sent back once in this run; the issue is only recorded")
-        return
-    _send_scene_back(ctx, issue, work_dir / CUT_ASIDE_DIR_NAME)
+    for round_number in range(1, FINAL_REVIEW_ROUNDS + 1):
+        review = final_review_service.review_cuts(ctx=ctx, clips=clips, timing=timing, work_dir=work_dir)
+        scenes_to_repair = find_scenes_to_repair(review, clips)
+        if not scenes_to_repair:
+            return clips
+        if round_number == FINAL_REVIEW_ROUNDS:
+            ctx.log.info(f"  final review: round {round_number} of {FINAL_REVIEW_ROUNDS} still found major issues in "
+                         f"{len(scenes_to_repair)} scene(s); they are recorded")
+            return clips
+        ctx.log.info(f"  final review round {round_number}: {len(scenes_to_repair)} scene(s) sent back")
+        for slug, issue_list in scenes_to_repair.items():
+            _send_scene_back(ctx, slug, issue_list, work_dir / CUT_ASIDE_DIR_NAME)
+        clips = _collect_clips(ctx, timing)
+
+    return clips
 
 
 def _read_template(clip: dict) -> str:
@@ -337,7 +365,7 @@ def _assemble_video(ctx: RunContext,
         ctx.log.info("  final: the scenes and the final critic's review of the draft are kept; only the presenter's "
                      "clips are made again")
     elif not run_input.get("isWorkerFree"):                     # a studio project's cuts are the owner's, no critic judges them
-        _review_and_repair(ctx, clips, timing)
+        clips = _review_and_repair(ctx, clips, timing)
     # the critic judges the cuts between scenes; the agenda's short returns go in after, between those scenes. A tall
     # video has none: its route strip stays at the top and its marker moves to each stop, so a return scene only
     # repeated it (the owner: "no need to make one scene for that each time")

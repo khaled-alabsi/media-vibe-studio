@@ -65,8 +65,14 @@ def _run_pipeline_of_kind(kind: str,
                      run_dir=paths.run_dir(RUN_ID), log=logging.getLogger("rehearsal"),
                      budget=AttemptBudget(1, 1, 1, 1), ignore=IgnoreList(), model=model)
     every_phase = graph_state.new_run_state(min(output_contract.PHASE_FILES), max(output_contract.PHASE_FILES))
-    with kokoro_voice.speak_english_with_kokoro():
-        final = graph_assembly.build_graph(ctx).invoke(every_phase, {"recursion_limit": 500})
+    # the scripted video opens on a title card, a template the program keeps from workers unless a request names it
+    blocked_list = config.settings.render.worker_blocked_templates
+    config.settings.render.worker_blocked_templates = []
+    try:
+        with kokoro_voice.speak_english_with_kokoro():
+            final = graph_assembly.build_graph(ctx).invoke(every_phase, {"recursion_limit": 500})
+    finally:
+        config.settings.render.worker_blocked_templates = blocked_list
 
     return output_root, final, model, store
 
@@ -90,7 +96,7 @@ def test_the_calls_are_one_outline_one_script_and_its_fact_check_one_plan_five_s
               for kind in ("outline", "script", "fact-check", "direct", "casting", "visualize", "enhance", "review",
                            "final-review")}
     harness.check("call counts", counts == {"outline": 1, "script": 1, "fact-check": 1, "direct": 1, "casting": 2,
-                                            "visualize": 5, "enhance": 2, "review": 6, "final-review": 1}, str(counts))
+                                            "visualize": 5, "enhance": 2, "review": 6, "final-review": 2}, str(counts))
 
 
 def test_every_call_counts_in_the_run_totals_critics_and_reviewers_too():
@@ -101,7 +107,7 @@ def test_every_call_counts_in_the_run_totals_critics_and_reviewers_too():
                   f"{len(run_dir_metrics)} lines, {len(MODEL.calls)} calls")
     kinds = sorted(row.get("kind", "") for row in run_dir_metrics if row.get("kind"))
     harness.check("the critics' and reviewers' lines name their kind",
-                  kinds == ["casting"] * 2 + ["fact-check", "final-review"] + ["review"] * 6, str(kinds))
+                  kinds == ["casting"] * 2 + ["fact-check"] + ["final-review"] * 2 + ["review"] * 6, str(kinds))
 
 
 def test_the_final_critic_sees_every_cut_with_a_still_on_each_side():
@@ -112,7 +118,7 @@ def test_the_final_critic_sees_every_cut_with_a_still_on_each_side():
     harness.check("and the video's last still, which no cut shows", "Last still of s05-summary" in final["human"],
                   final["human"][-400:])
     review = json.loads((OUTPUT_ROOT / output_contract.FINAL_REVIEW_FILE).read_text(encoding="utf-8"))
-    harness.check("its answer is written beside the report", review["summary"] == "every scene follows from the one before",
+    harness.check("its last round's answer is written beside the report", review["summary"] == "every cut flows now",
                   str(review))
 
 
@@ -127,6 +133,36 @@ def test_a_major_issue_at_a_cut_sends_its_scene_back_once_with_the_critics_findi
     item = STORE.get_item("s05-summary")
     harness.check("the store says it was sent back and is still written",
                   item.get("sentBackByFinalReview") is True and item["status"] == "written", str(item))
+
+
+def test_the_final_critic_judges_again_after_the_repairs_and_the_repair_hears_every_issue_of_its_scene_defect():
+    # Defect: a final critic found 18 faults, 14 of them major, in eight scenes; the program sent back only the first
+    # one, for one try, and never asked the critic again. The fix sends back every scene with a major fault, with all
+    # of that scene's faults, and asks the critic again after the repairs, up to the rounds the constitution names.
+    reviews = [call for call in MODEL.calls if call["kind"] == "final-review"]
+    harness.check("a second final review after the repair, which finds nothing", len(reviews) == 2, str(len(reviews)))
+    repair = [call for call in MODEL.calls if call["kind"] == "enhance" and call["slug"] == "s05-summary"][0]
+    harness.check("the repair is told the scene's minor issue beside its major one",
+                  "close to the bottom edge" in repair["human"], repair["human"][-600:])
+
+
+def test_every_scene_with_a_major_issue_is_sent_back_with_all_its_issues_defect():
+    # Defect: only the first major issue of the final review was acted on; a second scene's major fault was only
+    # recorded. The fix groups the issues by scene and sends back every scene that has a major one.
+    clips = [{"slug": "s01-intro", "isFallback": False}, {"slug": "s02-agenda", "isFallback": False},
+             {"slug": "s03-order-path", "isFallback": True}]
+    review = {"issues": [{"severity": "major", "scene_to_redo": "s01-intro", "detail": "a"},
+                         {"severity": "minor", "scene_to_redo": "s01-intro", "detail": "b"},
+                         {"severity": "major", "scene_to_redo": "s02-agenda", "detail": "c"},
+                         {"severity": "minor", "scene_to_redo": "s02-agenda", "detail": "d"},
+                         {"severity": "major", "scene_to_redo": "s03-order-path", "detail": "e"}]}
+    found = finalize_run_node.find_scenes_to_repair(review, clips)
+    details = {slug: [issue["detail"] for issue in issue_list] for slug, issue_list in found.items()}
+    harness.check("both drawn scenes with a major issue, each with all its issues; the text card none",
+                  details == {"s01-intro": ["a", "b"], "s02-agenda": ["c", "d"]}, str(details))
+    only_minor = {"issues": [{"severity": "minor", "scene_to_redo": "s01-intro", "detail": "b"}]}
+    harness.check("a scene with only minor issues stays", finalize_run_node.find_scenes_to_repair(only_minor, clips) == {},
+                  "")
 
 
 def test_a_minor_issue_or_a_text_card_sends_nothing_back():

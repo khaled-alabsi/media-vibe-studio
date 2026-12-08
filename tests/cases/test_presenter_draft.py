@@ -227,7 +227,7 @@ def test_the_final_step_makes_only_her_clips_and_keeps_the_scenes_and_the_critic
 
     replaced = [(finalize_run_node, "_draw_chalkboard_scenes_again", lambda ctx_: seen.update(lay=seen["lay"] + 1)),
                 (finalize_run_node, "_collect_clips", lambda ctx_, timing_: clip_list),
-                (finalize_run_node, "_review_and_repair", lambda ctx_, clips, timing_: seen.update(review=seen["review"] + 1)),
+                (finalize_run_node, "_review_and_repair", lambda ctx_, clips, timing_: seen.update(review=seen["review"] + 1) or clips),
                 (finalize_run_node, "_build_character_clips", lambda ctx, clips, timing, run_input: ({}, "")),
                 (agenda_return_service, "insert_returns", lambda clips, outline, work_dir, log: clips),
                 (video_assembly_service, "assemble_video", assemble),
