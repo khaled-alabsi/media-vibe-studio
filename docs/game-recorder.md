@@ -45,9 +45,10 @@ cat > "$HOME/Library/Application Support/obs-studio/plugin_config/obs-websocket/
 EOF
 ```
 
-Open OBS once from `~/Applications/OBS.app` and allow everything macOS asks for: Screen Recording, Camera and
-Microphone. When macOS says OBS must restart to use the screen recording permission, quit and open it again. Skip
-OBS's auto-configuration wizard.
+Open OBS once from `~/Applications/OBS.app` and allow the camera and the microphone when macOS asks. Screen
+recording is not asked for: switch OBS on yourself in System Settings, Privacy and Security, Screen and System Audio
+Recording, then quit OBS fully and open it again, since OBS sees the permission only after a restart. OBS's log
+(Help, Log Files) says `Permission for screen capture granted` once it works.
 
 ## 2. Install on Windows
 
@@ -75,13 +76,17 @@ Add `--camera "<part of its name>"` when the Mac has more than one camera, and `
 other than `~/Movies/game-recorder`. The script prints which track each sound goes to, so you can check it before you
 record. Running it again updates the same scene instead of adding a second one.
 
+Quit OBS and open it again after the first run, since OBS reads the recording settings (MKV with three sound tracks)
+only when it starts. Both recorders use the Mac's hardware video encoder, because the face recorder with OBS's
+default x264 encoder crashed OBS the moment a recording started.
+
 ## 4. What the scene holds
 
 Since your face must stay out of the game picture so you can replace it later, OBS shows two scenes:
 
 | Scene | Source | Goes to |
 |---|---|---|
-| Game recording | Game screen (the whole screen) | the picture of the main recording |
+| Game recording | Game screen (the main display, fitted to the picture) | the picture of the main recording |
 | Game recording | Game sound (the game's app only) | tracks 1 and 2 |
 | Game recording | My voice (the default microphone) | tracks 1 and 3 |
 | Face camera | Face camera, with the "Face recorder" filter | the face file |

@@ -69,7 +69,10 @@ github.com/emilianavt/OpenSeeFace, github.com/JT5D/kalidoface-3d, github.com/Exp
 
 ## Anti-patterns
 
-None yet.
+- Asking OBS for its display list over the remote control (GetInputPropertiesListPropertyItems on the screen
+  source) crashed OBS 33; read the display ID from macOS instead.
+- The Source Record filter with x264 crashed OBS 33 when a recording started; use the Mac's hardware encoder.
+- OBS sees a new screen recording permission only after it is quit and opened again.
 
 ## Trace
 
@@ -88,9 +91,9 @@ None yet.
    4.1 [done 11:11] OBS 33.0.3 in ~/Applications (brew --appdir, since /Applications needs a password) and Source
        Record 0.5.0 unpacked into ~/Library/Application Support/obs-studio/plugins.
    4.2 [done 11:11] Snail Sprint, served at http://127.0.0.1:8602/ (by a node process already running, pid 25374).
-   4.3 [doing] OBS scene: `scripts/game_recorder_obs.py setup --game-app Firefox` written, not run yet.
-       Blocked since 11:09 on the owner: OBS waits on its first-start window (macOS permissions). Reminder waiter:
-       `remind_obs_permissions.sh`, stops when port 4455 answers.
+   4.3 [done 11:21] OBS scene built by `scripts/game_recorder_obs.py setup --game-app Firefox`. A 6 s test gave
+       `game ....mkv` (h264 1668x1080 + 3 aac tracks) and `face ....mkv` (h264 1920x1080), both 5.717 s; frames
+       looked at: the whole screen, and the owner's face. Test files deleted.
    4.4 [pending] Owner records the test; check the tracks are separate.
    4.5 [pending] Replace the voice with a TTS voice.
    4.6 [pending, maybe] Replace the face with an avatar.

@@ -11,6 +11,8 @@ What `setup` builds in OBS:
 """
 
 import argparse
+import ctypes
+import ctypes.util
 import json
 import subprocess
 import sys
@@ -37,6 +39,7 @@ NO_TRACKS = {"1": False, "2": False, "3": False, "4": False, "5": False, "6": Fa
 SOURCE_RECORD_WHEN_RECORDING = 3  # OUTPUT_MODE_RECORDING in the Source Record plugin
 # The Mac's hardware H.264 encoder: the face recorder with x264 crashed OBS 33 on an M1 Pro the moment it started.
 MAC_VIDEO_ENCODER = "com.apple.videotoolbox.videoencoder.ave.avc"
+UTF8_ENCODING = 0x08000100        # kCFStringEncodingUTF8
 SCK_SOUND_OF_ONE_APP = 1          # the macOS audio capture's "application" mode
 
 
@@ -80,6 +83,24 @@ def _find_app_bundle_id(app_name: str) -> str:
     return result.stdout.strip()
 
 
+def _find_main_display_uuid() -> str:
+    # Read from macOS itself: asking OBS for its display list over the remote control crashed OBS 33.
+    graphics = ctypes.cdll.LoadLibrary(ctypes.util.find_library("ApplicationServices"))
+    core_foundation = ctypes.cdll.LoadLibrary(ctypes.util.find_library("CoreFoundation"))
+    graphics.CGMainDisplayID.restype = ctypes.c_uint32
+    graphics.CGDisplayCreateUUIDFromDisplayID.restype = ctypes.c_void_p
+    graphics.CGDisplayCreateUUIDFromDisplayID.argtypes = [ctypes.c_uint32]
+    core_foundation.CFUUIDCreateString.restype = ctypes.c_void_p
+    core_foundation.CFUUIDCreateString.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    core_foundation.CFStringGetCString.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_long, ctypes.c_uint32]
+    display_uuid = graphics.CGDisplayCreateUUIDFromDisplayID(graphics.CGMainDisplayID())
+    uuid_text = core_foundation.CFUUIDCreateString(None, display_uuid)
+    text_buffer = ctypes.create_string_buffer(64)
+    core_foundation.CFStringGetCString(uuid_text, text_buffer, 64, UTF8_ENCODING)
+
+    return text_buffer.value.decode()
+
+
 def _has_scene(obs: ObsConnection,
                scene_name: str) -> bool:
 
@@ -119,6 +140,22 @@ def _make_input(obs: ObsConnection,
                            "inputKind": input_kind,
                            "inputSettings": input_settings,
                            "sceneItemEnabled": True})
+
+
+def _fit_to_canvas(obs: ObsConnection,
+                   scene_name: str,
+                   source_name: str) -> None:
+
+    video_settings = obs.call(request_type="GetVideoSettings")
+    item_id = obs.call(request_type="GetSceneItemId",
+                       request_data={"sceneName": scene_name, "sourceName": source_name})["sceneItemId"]
+    fitted_transform = {"positionX": 0,
+                        "positionY": 0,
+                        "boundsType": "OBS_BOUNDS_SCALE_INNER",
+                        "boundsWidth": video_settings["baseWidth"],
+                        "boundsHeight": video_settings["baseHeight"]}
+    obs.call(request_type="SetSceneItemTransform",
+             request_data={"sceneName": scene_name, "sceneItemId": item_id, "sceneItemTransform": fitted_transform})
 
 
 def _find_camera_device(obs: ObsConnection,
@@ -218,7 +255,8 @@ def _build_scenes(obs: ObsConnection,
                 scene_name=GAME_SCENE,
                 input_name=SCREEN_INPUT,
                 input_kind="screen_capture",
-                input_settings={"type": 0, "show_cursor": True})
+                input_settings={"type": 0, "display_uuid": _find_main_display_uuid(), "show_cursor": True})
+    _fit_to_canvas(obs=obs, scene_name=GAME_SCENE, source_name=SCREEN_INPUT)
     _make_input(obs=obs,
                 scene_name=GAME_SCENE,
                 input_name=GAME_SOUND_INPUT,
