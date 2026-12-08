@@ -113,6 +113,12 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     short, fetch more before the video is made. **Why:** a draft showed the same plaque photo in five scenes, and the
     owner: "general rule, let's not use same resources in multiple scene as it possible."
 
+29. **Use only legal resources, and collect every resource you use for the video's description.** The owner's words:
+    "never use non-legal resources, and also collect all used resources to be used in the detail of the video when
+    it's published." A photo, a drawing, a piece of music or a sound is used only when its licence allows it; a scene
+    or a poster of a film under copyright is never used. Each one the video uses is listed with its source, author and
+    licence for the description.
+
 ## Camera
 
 How the camera moves.

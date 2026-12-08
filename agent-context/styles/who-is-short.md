@@ -24,6 +24,11 @@ mistakes.
   about a real person.
 - Every picture of the person or of a real place is a photo, its source and licence kept for the description
   (never credited on the video). Images only, no video clips.
+- Never use a resource that is not legal, and collect every resource the video uses (its source, author and licence)
+  for the description when the video is published (the constitution's rule 29). A scene of a film under copyright is
+  never shown; a free photo of the same people (a premiere, a festival) is used instead. **Why:** the owner: "never
+  use non-legal resources and also collect all used resources to be used in the detail of the video when it's
+  published."
 - No icons and no library pictures (the 3D objects): every picture is a photo of the person, a place or a thing of
   their story. **Why:** the owner, of a draft with library objects: "the icons that are used are very ugly. We will not
   use them in this style."
