@@ -124,6 +124,9 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 
 ## Director and casting
 
+- No scene shows a title (every scene's `header` is ""). The words on screen are the photos' captions and the
+  signs the tools draw. **Why:** the owner, of scene titles painted over the film strip and an ending titled "Why
+  he matters": "You show no title".
 - The design changes from scene to scene, and each scene is set in the person's own world (an actor's in film, a
   politician's in the halls of power), drawn by a tool made for that world. At most two scenes in a row use the same
   tool. **Why:** the owner, of a draft whose every scene was one small photo pasted on a place: "There are no design
