@@ -29,6 +29,9 @@
   .quote-mark { font-size: 200px; line-height: 0.6; height: 90px; font-weight: 700; color: var(--accent); }
   .quote-text { font-size: 54px; font-weight: 600; line-height: 1.3; color: var(--text); }
   .quote-author { font-size: 34px; color: var(--text-muted); }
+  /* the face of who said the words, round, over them */
+  .quote-face { width: 260px; height: 260px; flex: none; align-self: center; border-radius: 50%; object-fit: cover;
+                border: 6px solid var(--accent); }
   .term { font-size: 88px; font-weight: 700; color: var(--accent); }
   .term-kind { font-size: 30px; font-style: italic; color: var(--text-muted); }
   .meaning { font-size: 46px; line-height: 1.35; color: var(--text); }
@@ -76,7 +79,7 @@
 <script src="../kit/page_kit.js"></script>
 <script>
   // A card of words, in one of four kinds:
-  //   quote:      {kind: "quote", text, author}                         events: show, then "author"
+  //   quote:      {kind: "quote", text, author, face?: {src, focus?}}    events: show, then "author"
   //   definition: {kind: "definition", term, word_kind?, meaning, example?}   events: show, "meaning", "example"
   //   myth_fact:  {kind: "myth_fact", claim, fact}                       events: show (the claim), "stamp" (MYTH),
   //                                                                              "fact" (the true statement)
@@ -119,7 +122,17 @@
     };
     const parts = {};
     if (data.kind === "quote") {
-      parts.show = [add("quote-mark", "“"), add("quote-text", data.text, "text")];
+      parts.show = [];
+      if (data.face) {
+        const face = document.createElement("img");
+        face.className = "quote-face";
+        face.src = data.face.src.startsWith("/") && location.protocol === "file:" ? `file://${data.face.src}` : data.face.src;
+        face.style.objectPosition = `50% ${data.face.focus ?? 30}%`;
+        card.appendChild(face);
+        gsap.set(face, {opacity: 0});
+        parts.show.push(face);
+      }
+      parts.show.push(add("quote-mark", "“"), add("quote-text", data.text, "text"));
       parts.author = [add("quote-author", `— ${data.author}`, "author")];
     } else if (data.kind === "definition") {
       parts.show = [add("term", data.term, "term")];

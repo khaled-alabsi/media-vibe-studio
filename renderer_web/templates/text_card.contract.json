@@ -8,6 +8,13 @@
     "properties": {
       "kind": {"title": "Kind of card", "enum": ["quote", "definition", "myth_fact", "quiz"]},
       "text": {"title": "Words of the quote", "type": "string", "maxLength": 180}, "author": {"title": "Who said it", "type": "string", "maxLength": 40},
+      "face": {"title": "Face of who said it", "type": "object", "additionalProperties": false, "required": ["src"],
+               "description": "quote: a round photo of the face of the person who said the words, shown above them; leave it out only when no free photo of that person exists",
+               "properties": {"src": {"title": "The photo", "type": "string", "hint": "Choose where the photo comes from, then name it",
+                                      "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}, {"value": "photo:", "title": "A photo of a real thing"}],
+                                      "description": "`resource:<file>` (a picture of the request) or `photo:<the person's name>`; cropped to a circle"},
+                              "focus": {"title": "Height of the face, in percent", "type": "number", "minimum": 0, "maximum": 100,
+                                        "description": "which part of the photo the circle keeps: 0 its top, 50 its middle, 25 a face near the top; 30 when left out"}}},
       "term": {"title": "Word to explain", "type": "string", "maxLength": 24}, "word_kind": {"title": "Kind of word", "type": "string", "maxLength": 20},
       "meaning": {"title": "Meaning of the word", "type": "string", "maxLength": 160}, "example": {"title": "Example sentence", "type": "string", "maxLength": 120},
       "claim": {"title": "The myth", "type": "string", "maxLength": 120}, "fact": {"title": "The fact", "type": "string", "maxLength": 160},
