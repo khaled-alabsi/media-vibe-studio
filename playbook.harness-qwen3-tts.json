@@ -6,5 +6,6 @@
     "casting": {"spec": "harness:agent", "requestTimeoutS": 3600, "structuredMethod": "prompted"},
     "mood": {"spec": "harness:agent", "requestTimeoutS": 3600, "structuredMethod": "prompted"}
   },
-  "narration": {"engines": {"en": "qwen3-tts"}, "voices": {"en": "Ryan"}}
+  "_speed": "Ryan speaks about 2 words a second at speed 1.0 (measured on the first Michael Caine draft: 599 words in 318 s, a draft pace of 1.364 against Kokoro), a third slower than the scripts are planned for, so English is spoken at 1.35.",
+  "narration": {"engines": {"en": "qwen3-tts"}, "voices": {"en": "Ryan"}, "languageSpeeds": {"en": 1.35}}
 }
