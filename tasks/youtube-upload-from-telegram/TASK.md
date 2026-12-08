@@ -72,3 +72,16 @@ Progress: 1/2, last moved 2026-12-07 09:53.
    - Drops "What happens in the instant two drops touch?" (27 s, 25.9 MB, from Ahmed's link) scheduled for
      2026-12-11 17:00 UTC, https://www.youtube.com/watch?v=ILwIhj44OMg, with the disclaimer, archived to Nextcloud,
      link sent in the group and to the owner.
+   - 2026-12-08 (ochre-plover #19): #8's two game videos, long https://www.youtube.com/watch?v=zoitkt7Qbgo and Short
+     https://www.youtube.com/watch?v=bijtpWkGKb0, uploaded for 12 and 13 Dec; made public at 09:16 UTC in YouTube
+     Studio (not by an agent), so 12 and 13 Dec 17:00 UTC were free again.
+   - 2026-12-08 12:43:05: soap film "Can a pin draw a circle without touching the thread?" (36 s, 12.9 MB, from
+     Ahmed's link, in `ahmed-soap-film-circle/`) scheduled for 2026-12-12 17:00 UTC (first put on 14 Dec, moved to
+     the next free day), https://www.youtube.com/watch?v=jOem4dVCXQ4, link sent in the group (10639, 10685).
+     Next free day: 13 Dec 17:00 UTC.
+3. Open: Nextcloud copies of zoitkt7Qbgo, bijtpWkGKb0 and jOem4dVCXQ4. The home server was off from about 09:56
+   (one wake-up packet at 10:34 got no answer). When `nc -z -G 3 192.168.178.28 22` answers, run for each
+   `.venv/bin/python scripts/youtube_upload.py archive <id> <video>`: the game videos are
+   `output/studio-projects/game-benchmark-draft-two-by-two/full/video-22.mp4` and
+   `output/studio-projects/game-benchmark-draft-two-by-two-short/full/video-10.mp4`, the soap film is
+   `tasks/youtube-upload-from-telegram/ahmed-soap-film-circle/soap-film-circle.mp4`.
