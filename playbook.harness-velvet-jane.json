@@ -1,0 +1,36 @@
+{
+  "_comment": "As playbook.harness.json, with VelvetVoice's built-in voice Jane for English, spoken by the model server of providers.speech.url (`mvs serve-models`): the voice the owner picked from six Velvet samples (\"Lets try 2 jane\"). `mvs run --profile harness-velvet-jane ...`. English is spoken at 1.1 times its own pace, as with ZONOS3. VelvetVoice's weights are CC BY 4.0: a video made with it names it in its credits. Kept in git.",
+  "models": {
+    "default": {
+      "spec": "harness:agent",
+      "requestTimeoutS": 3600,
+      "structuredMethod": "prompted"
+    },
+    "reviewer": {
+      "spec": "harness:agent",
+      "requestTimeoutS": 3600,
+      "structuredMethod": "prompted"
+    },
+    "casting": {
+      "spec": "harness:agent",
+      "requestTimeoutS": 3600,
+      "structuredMethod": "prompted"
+    },
+    "mood": {
+      "spec": "harness:agent",
+      "requestTimeoutS": 3600,
+      "structuredMethod": "prompted"
+    }
+  },
+  "narration": {
+    "engines": {
+      "en": "velvet"
+    },
+    "voices": {
+      "en": "jane"
+    },
+    "languageSpeeds": {
+      "en": 1.1
+    }
+  }
+}
