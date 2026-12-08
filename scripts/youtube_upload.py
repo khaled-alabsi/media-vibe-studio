@@ -17,6 +17,7 @@ The description file comes from scripts/youtube_description.py. A video goes up 
 The OAuth client file (downloaded from the Google Cloud console) is read from temp/youtube/client_secret.json.
 """
 
+import subprocess
 import sys
 from pathlib import Path
 
@@ -169,7 +170,13 @@ def upload(video: Path, title: str, description: str, privacy: str, publish_at: 
         if status:
             print(f"uploaded {int(status.progress() * 100)} %")
     print(f"https://www.youtube.com/watch?v={response['id']}")
-    archive(response["id"], video)                                  # the owner's rule: every uploaded video is kept in Nextcloud too
+    # The owner's rule: every uploaded video is kept in Nextcloud too. The upload itself is done here, so a Nextcloud
+    # that does not answer must not fail this command: a caller retrying on the failure uploaded the same video twice.
+    try:
+        archive(response["id"], video)
+    except subprocess.CalledProcessError as error:
+        print(f"uploaded, but the Nextcloud copy failed (curl exit {error.returncode}); copy it later with: "
+              f"youtube_upload.py archive {response['id']} {video}")
 
 
 if __name__ == "__main__":
