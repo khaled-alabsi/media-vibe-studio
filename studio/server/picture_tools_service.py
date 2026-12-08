@@ -49,9 +49,11 @@ def _find_picture(project_dir: Path,
 
 
 def cut_out_picture(project_dir: Path,
-                    file_name: str) -> dict:
-    """Give me the kept picture's subject on a clear background, cropped to it, kept as a new picture of the project:
-    {file, prompt, url}. StudioHostError saying why when neither BEN3 nor silueta can cut it out."""
+                    file_name: str,
+                    title: str) -> dict:
+    """Give me the kept picture's subject on a clear background, cropped to it, kept as a new picture of the project named
+    "Cut out of <title>" (the picture's title on the page, its file name when it has none): {file, prompt, url}.
+    StudioHostError saying why when neither BEN3 nor silueta can cut it out."""
 
     picture = _find_picture(project_dir=project_dir, file_name=file_name)
     _import_program_services()
@@ -72,8 +74,9 @@ def cut_out_picture(project_dir: Path,
             raise StudioHostError("No cut-out could be made of this picture: the model server did not answer or found no clear "
                                   "subject, so the picture stays as it is.")
         cutout_bytes = Path(cutout_path).read_bytes()
+    shown_title = title.strip() or picture.name
 
-    return maker_service.keep_made_picture(project_dir=project_dir, prompt=f"Cut out of {picture.name}", picture_bytes=cutout_bytes)
+    return maker_service.keep_made_picture(project_dir=project_dir, prompt=f"Cut out of {shown_title}", picture_bytes=cutout_bytes)
 
 
 def find_points(project_dir: Path,

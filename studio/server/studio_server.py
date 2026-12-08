@@ -286,7 +286,8 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             body = maker_service.keep_own_picture(project_dir=project_dir, name=str(request.get("name", "")),
                                                   data_base64=str(request.get("data", "")))
         elif what == "cut-out":
-            body = picture_tools_service.cut_out_picture(project_dir=project_dir, file_name=str(request.get("file", "")))
+            body = picture_tools_service.cut_out_picture(project_dir=project_dir, file_name=str(request.get("file", "")),
+                                                         title=str(request.get("title", "")))
         elif what == "points":
             body = picture_tools_service.find_points(project_dir=project_dir, file_name=str(request.get("file", "")),
                                                      words=str(request.get("words", "")))

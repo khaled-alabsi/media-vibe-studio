@@ -171,7 +171,8 @@ for (const size of SIZE_LIST) {
         await page.getByRole("tablist", {name: "Panels"}).getByRole("tab", {name: "Details"}).tap();
         await showPicturePart(page, size);
       }
-      assert.equal(await page.getByRole("group", {name: /^Tools for Cut out of picture-/}).count(), 1, "the cut-out is listed like any kept picture");
+      assert.equal(await page.getByRole("group", {name: "Tools for Cut out of engines.png"}).count(), 1,
+                   "the cut-out is listed like any kept picture, named after the picture's title");
     });
 
     test("Turn into a drawing adds a drawing scene made from the picture, and says the drawing takes about 2 minutes", async () => {

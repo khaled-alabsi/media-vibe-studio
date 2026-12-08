@@ -100,6 +100,18 @@ def test_the_cut_out_is_kept_as_a_new_picture_cropped_to_the_subject_and_the_pic
     assert status == 200, "the picture it was made from is still there"
 
 
+def test_the_cut_out_is_named_after_the_title_of_the_picture_it_was_cut_from_defect(server_url, cutout_host):
+    # Defect: the cut-out of the cargo plane was listed as "Cut out of picture-9aa8731d4a7ad59b.png", the stored file's name.
+    # Fix: the page sends the picture's title with the request, and the cut-out is named "Cut out of <that title>".
+    cookie = _log_in(server_url=server_url, user_name="admin")
+    folder = _make_project(server_url=server_url, cookie=cookie)
+    kept = _keep_picture(server_url=server_url, cookie=cookie, folder=folder, name="cargo-plane.png")
+
+    status, cutout = _make_request(server_url, cookie, "cut-out", {"folder": folder, "file": kept["file"], "title": "cargo-plane.png"})
+
+    assert status == 200 and cutout["prompt"] == "Cut out of cargo-plane.png"
+
+
 def _served(server_url, cookie, url):
     request = urllib.request.Request(url=f"{server_url}/{url}", headers={"Cookie": cookie})
     with urllib.request.urlopen(request) as response:

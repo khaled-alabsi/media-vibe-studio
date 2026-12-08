@@ -58,7 +58,7 @@ test("a mark is removed by its id, and a scene with no marks left holds no pictu
   assert.deepEqual(listPictureMarks(emptied), []);
 });
 
-test("the cut-out and the points are asked of the studio's make route with the picture's file", async () => {
+test("the cut-out and the points are asked of the studio's make route with the picture's file, the cut-out with its title", async () => {
   const sent = [];
   globalThis.fetch = async (url, options) => {
     sent.push({url, body: JSON.parse(options.body)});
@@ -66,10 +66,10 @@ test("the cut-out and the points are asked of the studio's make route with the p
   };
   const api = await import("../web/src/api_client.js");
 
-  await api.cutOutPicture("heart", "picture-1111111111111111.png");
+  await api.cutOutPicture("heart", "picture-1111111111111111.png", "cargo-plane.png");
   await api.findPicturePoints("heart", "picture-1111111111111111.png", "each engine");
 
-  assert.deepEqual(sent, [{url: "api/make/cut-out", body: {folder: "heart", file: "picture-1111111111111111.png"}},
+  assert.deepEqual(sent, [{url: "api/make/cut-out", body: {folder: "heart", file: "picture-1111111111111111.png", title: "cargo-plane.png"}},
                           {url: "api/make/points", body: {folder: "heart", file: "picture-1111111111111111.png", words: "each engine"}}]);
 });
 

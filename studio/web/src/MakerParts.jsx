@@ -140,7 +140,7 @@ function PictureTools({project, scene, picture, hasDrawingTool, onChange, onProj
   const isMarked = (number) => listPictureMarks(scene).some((mark) => mark.id === found.markIdByNumber?.[number]);
   const cutOut = async () => {
     setWaitText("Cutting out the picture.");
-    const made = await run(() => api.cutOutPicture(project.folder, picture.file));
+    const made = await run(() => api.cutOutPicture(project.folder, picture.file, picture.prompt));
     if (made) {
       const kept = {file: made.file, prompt: made.prompt};
       onProjectChange({...project, pictures: [...(project.pictures || []), kept],
