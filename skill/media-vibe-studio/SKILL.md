@@ -235,7 +235,7 @@ clips today).
    | "You repair the picture of ONE scene" | enhancer | small edits to the refused spec, by animation and line number |
    | "You write what an image model is told to draw" | picture writer | one picture's full description, from the designer's few words and the scene's narration and shots |
    | "You judge the description an image model will draw" | picture critic | `accept`, `revise` with its points, or `refuse` with the reason, judged against the whole video |
-   | "You check the pictures of one scene" | reviewer | issues per animation, by looking at the stills |
+   | "You check the pictures of one scene" | reviewer | issues per animation, by looking at the stills; a repaired scene's request lists the faults it was sent back for, and each one still visible is a `major` issue |
    | "You watch the cuts of a finished narrated educational video" | final critic | issues at the cuts between scenes |
 
    **A video made in a style** (the user names one, or the topic is what a style's "Fits:" line names: `news` for a
