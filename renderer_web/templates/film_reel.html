@@ -278,14 +278,15 @@
         const next = document.createElement("div");
         next.className = "fr-marquee-name";
         next.textContent = data.marquee.then;
-        Object.assign(next.style, {position: "absolute", left: "0", right: "0", opacity: "0"});
         name.after(next);
-        next.style.top = `${name.offsetTop}px`;
+        // measured in the sign's flow, as the first name is: placed over it first, its box was as wide as the sign
         let nextFit = 1;
         while (next.scrollWidth > sign.clientWidth - 80 && nextFit > 0.4) {
           nextFit -= 0.04;
           next.style.setProperty("--fit", nextFit.toFixed(2));
         }
+        const nameTop = name.offsetTop;
+        Object.assign(next.style, {position: "absolute", left: "0", right: "0", top: `${nameTop}px`, opacity: "0"});
         kit.registerText("marquee-then", next);
         const renameAt = Math.max(at + 0.8, kit.findEventStart(timeline, renameEvent));
         masterTimeline.to(name, {rotationX: 90, opacity: 0, duration: 0.25, ease: "power2.in"}, renameAt);
