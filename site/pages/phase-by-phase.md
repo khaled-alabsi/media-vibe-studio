@@ -166,6 +166,6 @@ An `animation` or `image` run with no accepted clip fails phase 6, because a tex
 | Phase 5, a repair's edits                         | `EDIT_EMPTY`, `EDIT_TARGET_UNKNOWN`, `EDIT_INVALID`                    |
 | Phase 5, compile                                  | `SPEC_SCHEMA`, `SPEC_TEMPLATE`, `SHOT_CAST_MISSING`, `DIAGRAM_SYNTAX`, `EVENT_TARGET_UNKNOWN`, `ANIMATION_MISSING`, `LABEL_TOO_LONG`, `TOO_MANY_ITEMS`, `PLOT_RANGE`, `CODE_FORBIDDEN`, `EVENT_TIME` |
 | Phase 5, the casting worker refusing a picture    | `CAST_REFUSED`, `PICTURE_NOT_MADE`, `MAKE_WORDS`                       |
-| Phase 5, render and look                          | `RENDER_FAILED`, `DURATION_MISMATCH`, `TEXT_OFF_FRAME`, `TEXT_OVERLAP`, `TEXT_OVERFLOW`, `TEXT_TOO_SMALL`, `EFFECTS_OVERLAP`, `FILM_CUT`, `MOTION_CROSSES_TEXT`, `VISUAL_ISSUE` |
+| Phase 5, render and look                          | `RENDER_FAILED`, `DURATION_MISMATCH`, `TEXT_OFF_FRAME`, `TEXT_OVERLAP`, `TEXT_OVERFLOW`, `TEXT_TOO_SMALL`, `EFFECTS_OVERLAP`, `FILM_CUT`, `FILM_TOO_SMALL`, `MOTION_CROSSES_TEXT`, `VISUAL_ISSUE` |
 | Phase 6, the final critic                         | `CUT_ISSUE`                                                            |
 | Phase 6, the finished file                        | `VIDEO_FORMAT`, `AUDIO_TRACK`, `AV_SYNC`, `VIDEO_LENGTH`, `VIDEO_DECODE`, and for an `image` run `STILL_SIZE`, `STILL_EMPTY` |

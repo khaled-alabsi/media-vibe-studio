@@ -363,9 +363,12 @@
   // Tell the layout check about a recording a template plays. `element` is its video. The film's own size is the element's box,
   // unless `measureDrawnSize()` is given: it returns {width, height}, the size the whole film is drawn at in layout pixels now
   // (a video that fits its box with `object-fit` draws the film larger or smaller than its box; what shows is then the box). `isCropped` is true when the
-  // maker's `crop` chose the part shown, which a template may then cut to the frame's shape.
-  function registerFilm(id, element, isCropped, measureDrawnSize = null) {
-    filmRegistry.set(id, {element, isCropped: Boolean(isCropped), measureDrawnSize});
+  // maker's `crop` chose the part shown, which a template may then cut to the frame's shape. `isMeantToFill` is true when the template
+  // means the film to be the picture of the video (a screen recording left in its full layout), false when it is small on purpose
+  // (a film in a frame, on a machine's screen, beside others): the layout check reports only a film meant to fill that shows less
+  // than half of the video.
+  function registerFilm(id, element, isCropped, measureDrawnSize = null, isMeantToFill = false) {
+    filmRegistry.set(id, {element, isCropped: Boolean(isCropped), measureDrawnSize, isMeantToFill: Boolean(isMeantToFill)});
   }
 
   // The part of an element's own layout box (before any zoom or slide, which move a recording on purpose) that lies on the stage
@@ -411,7 +414,8 @@
       // size shows what the stage and the clipping frames around it leave
       const shown = film.measureDrawnSize ? [0, 0, film.element.offsetWidth, film.element.offsetHeight] : measureShownLayoutBox(film.element);
       const drawn = film.measureDrawnSize ? film.measureDrawnSize() : {width: film.element.offsetWidth, height: film.element.offsetHeight};
-      filmList.push({id: filmId, recording: [round1(drawn.width), round1(drawn.height)], box: shown.map(round1), isCropped: film.isCropped});
+      filmList.push({id: filmId, recording: [round1(drawn.width), round1(drawn.height)], box: shown.map(round1), isCropped: film.isCropped,
+                      isMeantToFill: film.isMeantToFill});
     }
 
     return filmList;

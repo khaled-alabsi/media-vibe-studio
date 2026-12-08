@@ -71,6 +71,14 @@ EFFECTS_OVERLAP_FIX = ("move one of them with its `x` and `y` (shares of the fre
 FILM_CUT_SHARE = 0.05
 FILM_CUT_FIX = ("show the whole recording: give it the shape of the frame (a template shows a film of another shape whole by itself), "
                 "or choose the part to show with the recording's `crop`, so the cut is the maker's choice")
+# a recording the template means to fill the video that shows less than half of the video's area is too small to read: a phone
+# film in a Short fills 82% and a 16:10 film in a 16:9 video 90%, and both pass; a 1280 x 800 desktop film in a Short filled 35%,
+# so the words of a game's result card were unreadable on a phone
+FILM_TOO_SMALL_SHARE = 0.5
+FILM_TOO_SMALL_FIX = ("set the recording's `crop` to the part that matters (the app or the card the words are about, as shares of "
+                      "the recording: `x`, `y`, `width`, `height`), with the shape of the video where it can be, so that part is shown "
+                      "large and its words can be read; or use the recording of the video's own shape (the phone one in a Short, "
+                      "the desktop one in a wide video)")
 OFF_FRAME_WORDS = {                                           # frame fault -> (what is wrong, the fix the model is shown)
     "cut": ("is cut by the frame edge", "shorten it, or zoom less with focus, so it stays inside the picture"),
     "outside": ("is shown outside the picture, where nobody sees it",
@@ -263,6 +271,30 @@ def _add_cut_films(report: ValidationReport,
                        fix=FILM_CUT_FIX)
 
 
+def _add_small_films(report: ValidationReport,
+                     film_list: list[dict],
+                     frame: dict,
+                     seen: set,
+                     where: str) -> None:
+    """Add a finding for each recording the template means to fill the video, with no `crop`, whose shown part covers less than
+    FILM_TOO_SMALL_SHARE of the video's area, each recording once."""
+
+    frame_area = frame["width"] * frame["height"]
+    for film in film_list:
+        if film["isCropped"] or not film.get("isMeantToFill") or ("film small", film["id"]) in seen or frame_area <= 0:
+            continue
+        x0, y0, x1, y1 = film["box"]
+        shown_width = max(0.0, min(x1, frame["width"]) - max(x0, 0.0))
+        shown_height = max(0.0, min(y1, frame["height"]) - max(y0, 0.0))
+        area_share = shown_width * shown_height / frame_area
+        if area_share < FILM_TOO_SMALL_SHARE:
+            seen.add(("film small", film["id"]))
+            report.add("FILM_TOO_SMALL", f"{where}: the recording {film['id']!r} is shown {round(shown_width)} x {round(shown_height)} px "
+                                         f"in a video of {round(frame['width'])} x {round(frame['height'])} px, so it fills only "
+                                         f"{area_share:.0%} of the video and its words are too small to read",
+                       fix=FILM_TOO_SMALL_FIX)
+
+
 def _add_effects_overlaps(report: ValidationReport,
                           effect_box_list: list[dict],
                           seen: set,
@@ -349,7 +381,7 @@ def _check_layout(report: ValidationReport,
                   layout: dict,
                   min_text_px: float,
                   template: str) -> None:
-    for code in ("TEXT_OFF_FRAME", "TEXT_OVERLAP", "TEXT_OVERFLOW", "TEXT_TOO_SMALL", "EFFECTS_OVERLAP", "FILM_CUT"):
+    for code in ("TEXT_OFF_FRAME", "TEXT_OVERLAP", "TEXT_OVERFLOW", "TEXT_TOO_SMALL", "EFFECTS_OVERLAP", "FILM_CUT", "FILM_TOO_SMALL"):
         report.mark_ran(code)
     seen = set()
     last_boxes = {}                                           # text id -> its box in the previous animation's snapshot
@@ -384,6 +416,8 @@ def _check_layout(report: ValidationReport,
         _add_effects_overlaps(report=report, effect_box_list=snapshot.get("effectBoxes", []), seen=seen,
                               where=f"animation {snapshot['animation']}")
         _add_cut_films(report=report, film_list=snapshot.get("films", []), seen=seen, where=f"animation {snapshot['animation']}")
+        _add_small_films(report=report, film_list=snapshot.get("films", []), frame=snapshot["frame"], seen=seen,
+                         where=f"animation {snapshot['animation']}")
         boxes_now = {text["id"]: text["box"] for text in texts}
         last_boxes.update(boxes_now)
     # the texts as each event inside an animation ended: two counters drawn over each other for 4 s inside an animation passed,
@@ -400,6 +434,7 @@ def _check_layout(report: ValidationReport,
                               where=f"animation {snapshot['animation']} at {snapshot['time']} s, inside the animation")
         _add_cut_films(report=report, film_list=snapshot.get("films", []), seen=seen,
                        where=f"animation {snapshot['animation']} at {snapshot['time']} s, inside the animation")
+        _add_small_films(report=report, film_list=snapshot.get("films", []), frame=snapshot["frame"], seen=seen, where=f"animation {snapshot['animation']} at {snapshot['time']} s, inside the animation")
     # a moving object (a web template's picture) that passes over a text hides its words while it passes
     report.mark_ran("MOTION_CROSSES_TEXT")
     for crossing in layout.get("crossings", []):

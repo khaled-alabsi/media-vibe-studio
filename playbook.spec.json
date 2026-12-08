@@ -57,6 +57,7 @@
         "TEXT_TOO_SMALL",
         "EFFECTS_OVERLAP",
         "FILM_CUT",
+        "FILM_TOO_SMALL",
         "MOTION_CROSSES_TEXT",
         "VISUAL_ISSUE"
       ],

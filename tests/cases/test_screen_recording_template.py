@@ -553,15 +553,15 @@ def test_the_title_band_and_its_fade_still_lie_over_a_whole_phone_film_defect() 
 FILM_LAYOUT = "() => window.D2V.measureLayout()"
 
 
-def _check_films(layout: dict) -> list:
-    """Give me what the scene check finds in a page's measured layout (a snapshot of the page, no text)."""
+def _check_films(layout: dict, code: str = "FILM_CUT") -> list:
+    """Give me what the scene check finds, of one finding code, in a page's measured layout (a snapshot of the page, no text)."""
 
     with tempfile.TemporaryDirectory() as folder:
         scene_dir = Path(folder)
         (scene_dir / "timeline.json").write_text(json.dumps({"template": "screen_recording"}), encoding="utf-8")
         (scene_dir / scene_validator.LAYOUT_REPORT_FILE).write_text(json.dumps({"snapshots": [{"animation": 1, **layout}]}), encoding="utf-8")
 
-        return scene_validator.validate_layout_file(scene_dir, 24).findings
+        return [finding for finding in scene_validator.validate_layout_file(scene_dir, 24).findings if finding.code == code]
 
 
 def test_a_film_of_any_shape_in_a_wide_or_tall_video_is_shown_whole_and_the_scene_check_finds_no_cut_defect() -> None:
@@ -601,6 +601,60 @@ def test_a_film_cut_by_more_than_5_percent_is_reported_and_one_cut_less_is_not_d
     assert [finding.code for finding in _check_films(film([0, 0, 1000, 2337]))] == ["FILM_CUT"]
     assert _check_films(film([0, 0, 1080, 2250])) == []
     assert _check_films(film([0, 0, 1080, 1920], is_cropped=True)) == []
+
+
+def test_a_film_filling_less_than_half_of_the_video_without_a_crop_is_reported_and_one_filling_more_is_not_defect() -> None:
+    # The defect: a wide desktop film (1280 x 800) in a tall Short (1080 x 1920) is shown whole at 1080 x 675, 35% of the video, so
+    # the words of a game's result card are too small to read on a phone, and no check said so. The fix reports `FILM_TOO_SMALL` for a
+    # film the template means to fill the video, with no `crop`, that shows less than half of the video's area; a phone film in a
+    # Short (887 x 1920, 82%) and a 16:10 film in a 16:9 video (90%) pass, and so does a film the maker cropped or framed on purpose.
+    def film(shown: list[float], is_cropped: bool = False, is_meant_to_fill: bool = True) -> dict:
+        return {"frame": {"width": 1080, "height": 1920}, "texts": [],
+                "films": [{"id": "recording", "recording": [shown[2] - shown[0], shown[3] - shown[1]], "box": shown,
+                           "isCropped": is_cropped, "isMeantToFill": is_meant_to_fill}]}
+
+    wide_in_tall = film([0, 622.5, 1080, 1297.5])
+    assert [finding.code for finding in _check_films(wide_in_tall, code="FILM_TOO_SMALL")] == ["FILM_TOO_SMALL"]
+    assert _check_films(wide_in_tall) == [], "a film shown whole is not cut"
+    assert "`crop`" in _check_films(wide_in_tall, code="FILM_TOO_SMALL")[0].fix
+    assert "35%" in _check_films(wide_in_tall, code="FILM_TOO_SMALL")[0].detail
+    assert _check_films(film([96.5, 0, 983.5, 1920]), code="FILM_TOO_SMALL") == [], "a phone film in a Short fills 82%"
+    assert _check_films(film([0, 0, 1080, 1920]), code="FILM_TOO_SMALL") == [], "a film covering the frame"
+    assert _check_films(film([0, 622.5, 1080, 1297.5], is_cropped=True), code="FILM_TOO_SMALL") == [], "the maker's crop is the maker's choice"
+    assert _check_films(film([0, 622.5, 1080, 1297.5], is_meant_to_fill=False), code="FILM_TOO_SMALL") == [], "a framed film is small on purpose"
+    wide_frame = {"frame": {"width": 1920, "height": 1080}, "texts": [],
+                  "films": [{"id": "recording", "recording": [1728, 1080], "box": [96, 0, 1824, 1080], "isCropped": False, "isMeantToFill": True}]}
+    assert _check_films(wide_frame, code="FILM_TOO_SMALL") == [], "a 16:10 film in a 16:9 video fills 90%"
+    phone_in_wide = {"frame": {"width": 1920, "height": 1080}, "texts": [],
+                     "films": [{"id": "recording", "recording": [499, 1080], "box": [710, 0, 1209, 1080], "isCropped": False, "isMeantToFill": True}]}
+    assert [finding.code for finding in _check_films(phone_in_wide, code="FILM_TOO_SMALL")] == ["FILM_TOO_SMALL"], "a tall film in a wide video fills 26%"
+
+
+def test_the_page_reports_a_wide_film_in_a_tall_video_as_too_small_and_a_cropped_one_is_not_defect() -> None:
+    # The defect: see the test above. This one reads the page's own film report, so the flag the page gives a film it means to
+    # fill the video is checked end to end: a wide film in a tall video (no crop) is reported, the same film cropped to its app,
+    # a phone film in a tall video, a 16:10 film in a wide video and a film the maker framed are not.
+    example = _read_example()
+    base = {key: value for key, value in example["data"].items() if key != "layout"}
+    events = [{"animation": 1, "action": "play"}]
+    wide = {**base, "recording_width": 1280, "recording_height": 800}
+    crop = {"x": 0.3, "y": 0, "width": 0.4, "height": 1}
+
+    wide_in_tall, cropped_in_tall, phone_in_tall, framed_in_wide, wide_in_wide = _probe([
+        _build_job(data=wide, events=events, seek=1.0, expression=FILM_LAYOUT, resolution=TALL_FRAME),
+        _build_job(data={**wide, "crop": crop}, events=events, seek=1.0, expression=FILM_LAYOUT, resolution=TALL_FRAME),
+        _build_job(data={**base, "recording_width": 390, "recording_height": 844}, events=events, seek=1.0, expression=FILM_LAYOUT,
+                   resolution=TALL_FRAME),
+        _build_job(data={**wide, "layout": "framed"}, events=events, seek=1.0, expression=FILM_LAYOUT),
+        _build_job(data=wide, events=events, seek=1.0, expression=FILM_LAYOUT)])
+
+    found = _check_films(wide_in_tall, code="FILM_TOO_SMALL")
+    assert [finding.code for finding in found] == ["FILM_TOO_SMALL"], f"a wide film in a tall video is too small: {wide_in_tall['films']}"
+    assert "`crop`" in found[0].fix
+    for name, layout in [("cropped in tall", cropped_in_tall), ("phone in tall", phone_in_tall), ("framed", framed_in_wide),
+                         ("16:10 in wide", wide_in_wide)]:
+        assert layout["films"], f"{name}: the page reports its film"
+        assert _check_films(layout, code="FILM_TOO_SMALL") == [], f"{name}: no finding: {layout['films']}"
 
 
 def test_a_place_the_recording_does_not_have_is_refused_by_name() -> None:

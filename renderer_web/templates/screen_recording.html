@@ -349,7 +349,7 @@
     Object.assign(frame.style, {left: `${frameBox.left}px`, top: `${frameBox.top}px`, width: `${frameBox.width}px`, height: `${frameBox.height}px`});
     Object.assign(view.style, {left: `${left - frameBox.left}px`, top: `${top - frameBox.top}px`, width: `${width}px`, height: `${height}px`});
     const viewOffset = {x: left - frameBox.left, y: top - frameBox.top};
-    kit.registerFilm("recording", video, Boolean(data.crop));
+    kit.registerFilm("recording", video, Boolean(data.crop), null, (data.layout ?? "full") === "full");
     if (isWhole) {
       const backdropVideo = kit.buildFilmBackdrop(frame, toVideoAddress(data.src), cropInset({left: 0, top: 0, right: 1, bottom: 1}));
       await waitForEvent(backdropVideo, "loadeddata", LOAD_LIMIT_MS, `the recording ${data.src} did not load`);
@@ -456,7 +456,7 @@
       Object.assign(clipVideo.style, {left: `${Math.round((clipFrameBox.width - clipWidth) / 2)}px`, top: `${Math.round((clipFrameBox.height - clipHeight) / 2)}px`,
                                       width: `${clipWidth}px`, height: `${clipHeight}px`, objectFit: "fill",
                                       objectViewBox: buildCropInset(clipCrop, {left: 0, top: 0, right: 1, bottom: 1})});
-      kit.registerFilm(`clip:${clipData.id}`, clipVideo, Boolean(clipData.crop));
+      kit.registerFilm(`clip:${clipData.id}`, clipVideo, Boolean(clipData.crop), null, !isFramedLayout);
       let clipBackdropVideo = null;
       if (isClipWhole) {
         clipBackdropVideo = kit.buildFilmBackdrop(clipFrame, toVideoAddress(clipData.src), buildCropInset(clipCrop, {left: 0, top: 0, right: 1, bottom: 1}));
