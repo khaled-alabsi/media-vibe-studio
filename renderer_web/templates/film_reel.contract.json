@@ -1,7 +1,7 @@
 {
   "template": "film_reel",
   "hint": "A life told as a strip of film: whole photos, each with its year, rolling under a projector's light",
-  "use_for": "a person's life or a body of work told photo by photo as a strip of 35 mm film running down the frame under a projector's light: each frame of the strip is one whole photo (never cut out) with its year printed on it and a short caption, the strip rolls the next frame into the light at the word that names it, the frame in the light pushes in slowly and the others lie dim; a theatre sign with chasing bulbs can drop in over the strip for an honour or a title (a knighthood, an award). Fits a biography, an actor's films, an artist's works in their years. For pictures moving about a place use motion",
+  "use_for": "a person's life or a body of work told photo by photo as a strip of 35 mm film running down the frame under a projector's light: each frame of the strip is one whole photo (never cut out) with its year printed on it and a short caption, the strip rolls the next frame into the light at the word that names it, only the frame in the light shows its photo (it moves slowly until the next roll) and every other frame is an empty dark cell until its word; a theatre sign with chasing bulbs can drop in over the strip for an honour or a title (a knighthood, an award). Fits a biography, an actor's films, an artist's works in their years. For pictures moving about a place use motion",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -47,7 +47,7 @@
                   "title": "A photo of a place"
                 }
               ],
-              "description": "`resource:<file>` (a picture of the request, shown whole), `scenery:<2 to 5 plain words>` (a whole photo of a real place, searched) or `photo:<words>`; the photo fills the frame, cropped at its edges only"
+              "description": "`resource:<file>` (a picture of the request, shown whole), `scenery:<2 to 5 plain words>` (a whole photo of a real place, searched) or `photo:<words>`; the photo is shown whole, as large as its shape allows, over a blurred copy of itself"
             },
             "year": {
               "title": "Year printed on the frame",
@@ -67,13 +67,13 @@
               "type": "number",
               "minimum": 0,
               "maximum": 100,
-              "description": "with `fill`: which part of a tall photo stays in the frame: 0 its top, 50 its middle, 20 a face near the top"
+              "description": "with `fill`: which part of a tall photo stays in the frame (the focus): 0 its top, 50 its middle, 20 a face near the top"
             },
             "fill": {
               "title": "Fill the frame",
               "type": "boolean",
               "default": false,
-              "description": "true crops the photo to fill its frame (keep `focus` in view); left out, the photo is shown whole over a blurred copy of itself"
+              "description": "true crops the photo to fill its frame (keep `focus` in view), only when the picture is a face or a detail whose edges can go; left out, the photo is shown whole over a blurred copy of itself, so no text or face at its edges is cut"
             }
           }
         }
@@ -116,7 +116,7 @@
     "roll": {
       "targets": "one frame id",
       "target_ids": "frame",
-      "does": "the strip rolls the named frame into the light, with a blur and a flicker as it runs; its year comes in as it stops. A roll on the scene's first words puts that frame in the light from the first moment; with no roll the first frame stands there",
+      "does": "the strip rolls the named frame into the light, with a blur and a flicker as it runs, and its photo appears as the roll starts, at the word, never before; the frame left behind becomes an empty cell; its year comes in as it stops. A roll on the scene's first words puts that frame in the light from the first moment; with no roll the first frame stands there",
       "event_fields": {}
     },
     "caption": {

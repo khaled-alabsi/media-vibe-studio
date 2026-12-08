@@ -6,7 +6,8 @@
 <link rel="stylesheet" href="../kit/page_kit.css">
 <style>
   /* A life told as a strip of 35 mm film under a projector's light: the strip runs down the frame, each of its frames a
-     whole photo with its year printed on it, and it rolls to the next frame on the spoken word. */
+     whole photo with its year printed on it, and it rolls to the next frame on the spoken word. Only the frame in the light
+     shows its photo; every other frame is an empty dark film cell until its word comes. */
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden;
           background: radial-gradient(ellipse 70% 45% at 50% var(--gate-share, 50%), #3a2a1a 0%, #140d08 55%, #070504 100%); }
   #beam { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
@@ -16,13 +17,17 @@
               box-shadow: 0 0 60px rgba(0, 0, 0, 0.8); }
   .fr-holes { position: absolute; top: 0; bottom: 0; width: 34px; background-repeat: repeat-y;
               background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='76'><rect x='0' y='15' width='34' height='46' rx='9' fill='%23f3e6c8'/></svg>"); }
-  .fr-frame { position: absolute; overflow: hidden; background: #000; border-radius: 6px;
+  /* a frame with no photo yet (or no longer): an empty dark cell with its frame line */
+  .fr-frame { position: absolute; overflow: hidden; background: linear-gradient(#0f0a07, #070504); border-radius: 6px;
               box-shadow: inset 0 0 0 3px #000, 0 0 0 2px #2b2016; }
-  .fr-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform-origin: 50% 40%; }
+  .fr-frame::before { content: ""; position: absolute; inset: 18px; border: 2px solid rgba(243, 230, 200, 0.09); border-radius: 4px; }
+  /* the photo of a frame, with its blurred copy: shown only while the frame is the one in the light */
+  .fr-art { position: absolute; inset: 0; opacity: 0; }
+  .fr-photo { position: absolute; inset: 0; }
+  .fr-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   /* a photo is shown whole: the part of the frame it leaves is a blurred, darker copy of itself */
-  .fr-frame img.fr-blur { object-fit: cover; filter: blur(30px) brightness(0.5) saturate(0.8); transform: scale(1.15); }
-  .fr-frame img.is-fill { object-fit: cover; }
-  .fr-veil { position: absolute; inset: 0; background: #000; opacity: 0.6; }
+  .fr-art img.fr-blur { object-fit: cover; filter: blur(26px) brightness(0.58) saturate(0.95); transform: scale(1.15); }
+  .fr-art img.is-fill { object-fit: cover; }
   .fr-leader { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
                background: radial-gradient(circle, #2a2118 0%, #0b0806 75%); }
   .fr-leader::before { content: ""; position: absolute; width: 58%; aspect-ratio: 1; border-radius: 50%; border: 6px solid rgba(243, 230, 200, 0.25); }
@@ -66,15 +71,65 @@
 <script>
   // data: {frames: [{id, src, year?, caption?, focus?}], marquee?: {top?, name}}
   // events: roll (one frame id: the strip rolls that frame into the light), caption (frame ids: their caption comes in),
-  // marquee (none: the theatre sign drops in over the strip), rename (none: the sign's name flips to its `then` name). The first frame stands in the light from the first moment;
-  // the frame in the light pushes in slowly until the next roll, and every other frame lies dim.
+  // marquee (none: the theatre sign drops in over the strip), rename (none: the sign's name flips to its `then` name). The first frame stands in the light from the first moment.
+  // Only the frame in the light shows its picture: a frame's photo comes in as the roll to it starts (at its word) and goes as
+  // the roll to the next frame starts, so every other frame is an empty dark cell. A photo is shown whole (never cropped) over
+  // a blurred copy of itself; `fill` crops it to the frame, keeping `focus` in view. Until the next roll the photo moves slowly:
+  // a whole photo grows from a little under its full size to its full size (it never grows past what shows it whole), a cropped
+  // photo pushes in, never beyond 1.25 output pixels for a source pixel, and pans instead where the push has no room.
   const FRAME_GAP_PX = 44;
-  const STRIP_SIDE_PX = 96;            // the strip's dark edge on each side of a frame, where the holes run
-  const HOLE_INSET_PX = 30;            // the holes' distance from the strip's outer edge
+  const STRIP_SIDE_PX = 78;            // the strip's dark edge on each side of a frame, where the holes run
+  const HOLE_INSET_PX = 22;            // the holes' distance from the strip's outer edge
   const ROLL_SECONDS = 0.9;
-  const PUSH_SCALE = 1.08;             // the frame in the light pushes in this far over its time
+  const SETTLE_START_SCALE = 0.94;     // a whole photo starts at this share of its full size and grows to it over its time
+  const FILL_PUSH_SCALE = 1.08;        // a cropped photo pushes in this far over its time
+  const MAX_SOURCE_MAGNIFICATION = 1.25;   // a push never draws a source pixel larger than this many output pixels
+  const FILL_PUSH_MIN_SCALE = 1.02;    // a push smaller than this is no motion: the photo pans instead
+  const FILL_PAN_PX = 60;              // how far a cropped photo pans over its time when it cannot push in
+  const FILL_PAN_MIN_SLACK_PX = 24;    // a cropped photo with less spare picture than this does not pan
   const SPECK_COUNT = 34;
   const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+
+  // The photo's own size in pixels, or null for a file the browser cannot decode (the frame then shows its blur and no motion).
+  async function loadSourceSize(url) {
+    const probe = new Image();
+    probe.src = url;
+    try {
+      await probe.decode();
+    } catch (error) {
+      if (error.name !== "EncodingError") {
+        throw error;
+      }
+      return null;
+    }
+
+    return {width: probe.naturalWidth, height: probe.naturalHeight};
+  }
+
+  // How a cropped (`fill`) photo moves over its time in a frame of frameWidth x frameHeight: a push in while a source pixel
+  // stays no larger than MAX_SOURCE_MAGNIFICATION output pixels, else a pan over the spare picture along its longer side.
+  function findFillMotion(size, frameWidth, frameHeight, focus) {
+    if (!size) {
+      return {kind: "none"};
+    }
+    const coverScale = Math.max(frameWidth / size.width, frameHeight / size.height);
+    const pushScale = Math.min(FILL_PUSH_SCALE, MAX_SOURCE_MAGNIFICATION / coverScale);
+    if (pushScale >= FILL_PUSH_MIN_SCALE) {
+      return {kind: "push", scale: pushScale};
+    }
+    const slackY = size.height * coverScale - frameHeight;
+    const slackX = size.width * coverScale - frameWidth;
+    const isVertical = slackY >= slackX;
+    const slack = isVertical ? slackY : slackX;
+    if (slack < FILL_PAN_MIN_SLACK_PX) {
+      return {kind: "none"};
+    }
+    const start = isVertical ? focus : 50;
+    const travel = Math.min(12, 100 * FILL_PAN_PX / slack);
+    const end = start <= 50 ? start + travel : start - travel;
+
+    return {kind: "pan", isVertical, start, end};
+  }
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     kit.keepWholeFrame();
@@ -132,28 +187,34 @@
       }
     }
     const frameById = new Map();
+    const sizeList = await Promise.all(data.frames.map((frame) => (frame.fill ? loadSourceSize(toPictureUrl(frame.src)) : null)));
     data.frames.forEach((frame, order) => {
       const box = addSlot(order + 1);
+      // the frame's picture group is hidden until the strip rolls the frame into the light (see the rolls below)
+      const art = document.createElement("div");
+      art.className = "fr-art";
+      box.appendChild(art);
       if (!frame.fill) {
         const blur = document.createElement("img");
         blur.className = "fr-blur";
         blur.src = toPictureUrl(frame.src);
-        box.appendChild(blur);
+        art.appendChild(blur);
       }
+      const photo = document.createElement("div");
+      photo.className = "fr-photo";
+      art.appendChild(photo);
       const picture = document.createElement("img");
       picture.src = toPictureUrl(frame.src);
+      photo.appendChild(picture);
+      let motion = {kind: "settle"};
       if (frame.fill) {
+        const focus = frame.focus === undefined ? 50 : frame.focus;
         picture.classList.add("is-fill");
+        picture.style.objectPosition = `50% ${focus}%`;
+        photo.style.transformOrigin = `50% ${focus}%`;
+        motion = findFillMotion(sizeList[order], frameWidth, frameHeight, focus);
       }
-      if (frame.fill && frame.focus !== undefined) {
-        picture.style.objectPosition = `50% ${frame.focus}%`;
-        picture.style.transformOrigin = `50% ${frame.focus}%`;
-      }
-      box.appendChild(picture);
-      const veil = document.createElement("div");
-      veil.className = "fr-veil";
-      box.appendChild(veil);
-      const entry = {frame, box, picture, veil, slot: order + 1, year: null, caption: null, firstCaption: null};
+      const entry = {frame, box, art, photo, picture, motion, moveCount: 0, slot: order + 1, year: null, caption: null, firstCaption: null};
       if (frame.year) {
         entry.year = document.createElement("div");
         entry.year.className = "fr-year";
@@ -179,10 +240,13 @@
       .filter((one) => one.entry).sort((one, other) => one.at - other.at);
     // a reel whose first roll comes after the scene's first words waits on its countdown leader: a film in the light
     // before its words are spoken shows a fact too early (the constitution's rule 10)
-    const leaderEntry = {slot: 0, veil: null, picture: null, year: null, caption: null, isLeader: true};
+    const leaderEntry = {slot: 0, art: null, picture: null, year: null, caption: null, isLeader: true};
     const firstEntry = rollList.length > 0 && rollList[0].at < 0.5 ? rollList[0].entry
                        : (rollList.length > 0 ? leaderEntry : frameById.get(data.frames[0].id));
     gsap.set(reel, {y: reelYFor(firstEntry)});
+    if (firstEntry.art) {
+      gsap.set(firstEntry.art, {opacity: 1});     // the frame in the light at the first moment shows its photo from the start
+    }
     const stops = [{entry: firstEntry, at: 0}];
     for (const roll of rollList) {
       if (roll.entry !== stops[stops.length - 1].entry) {
@@ -190,6 +254,21 @@
       }
     }
     const flicker = document.getElementById("flicker");
+    // the slow motion of a frame's photo from the moment it settles in the light until the next roll
+    const moveFrame = (entry, arriveAt, seconds) => {
+      const startsFresh = entry.moveCount === 0;     // a frame in the light a second time moves again without resetting its first visit
+      entry.moveCount += 1;
+      const move = entry.motion;
+      const timing = {duration: seconds, ease: "none", immediateRender: startsFresh};
+      if (move.kind === "settle") {
+        masterTimeline.fromTo(entry.photo, {scale: SETTLE_START_SCALE}, {scale: 1, ...timing}, arriveAt);
+      } else if (move.kind === "push") {
+        masterTimeline.fromTo(entry.photo, {scale: 1}, {scale: move.scale, ...timing}, arriveAt);
+      } else if (move.kind === "pan") {
+        const place = (share) => (move.isVertical ? `50% ${share}%` : `${share}% 50%`);
+        masterTimeline.fromTo(entry.picture, {objectPosition: place(move.start)}, {objectPosition: place(move.end), ...timing}, arriveAt);
+      }
+    };
     stops.forEach((stop, order) => {
       const until = order + 1 < stops.length ? stops[order + 1].at : sceneEnd;
       const seconds = order === 0 ? 0 : Math.min(ROLL_SECONDS, Math.max(0.4, until - stop.at - 0.2));
@@ -198,8 +277,9 @@
         masterTimeline.to(reel, {y: reelYFor(stop.entry), duration: seconds, ease: "power3.inOut"}, stop.at);
         masterTimeline.to(reel, {filter: "blur(7px)", duration: seconds / 2, ease: "power1.in"}, stop.at);
         masterTimeline.to(reel, {filter: "blur(0px)", duration: seconds / 2, ease: "power1.out"}, stop.at + seconds / 2);
-        if (before.veil) {
-          masterTimeline.to(before.veil, {opacity: 0.6, duration: seconds}, stop.at);
+        if (before.art) {
+          // the frame rolling away leaves an empty cell: its photo is gone before the cell is cut off at the top edge
+          masterTimeline.to(before.art, {opacity: 0, duration: seconds * 0.5, ease: "power1.in"}, stop.at);
         }
         before.outAt = stop.at;          // its year and captions fade as it rolls away (after the captions are built)
         masterTimeline.fromTo(flicker, {opacity: 0}, {opacity: 0.16, duration: 0.08, yoyo: true, repeat: 3}, stop.at + seconds - 0.1);
@@ -214,9 +294,11 @@
         masterTimeline.fromTo(sweep, {"--sweep": "0deg"}, {"--sweep": "360deg", duration: holdUntil / turns, ease: "none", repeat: turns - 1}, 0);
         return;
       }
-      masterTimeline.to(stop.entry.veil, {opacity: 0, duration: order === 0 ? 0.01 : 0.35}, order === 0 ? 0 : arrive - 0.2);
-      masterTimeline.fromTo(stop.entry.picture, {scale: 1}, {scale: PUSH_SCALE, duration: Math.max(0.5, until - arrive), ease: "none"},
-                            arrive);
+      if (order > 0) {
+        // the photo comes in with the roll to its frame, which starts at the word that names it, and not before
+        masterTimeline.to(stop.entry.art, {opacity: 1, duration: seconds * 0.7, ease: "power1.out"}, stop.at);
+      }
+      moveFrame(stop.entry, arrive, Math.max(0.5, until - arrive));
       if (stop.entry.year) {
         masterTimeline.fromTo(stop.entry.year, {opacity: 0, x: -20}, {opacity: 1, x: 0, duration: 0.4, ease: "back.out(2)"},
                               order === 0 ? 0.15 : arrive - 0.1);
