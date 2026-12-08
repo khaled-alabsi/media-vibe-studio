@@ -88,40 +88,12 @@ You have no tools. Everything you need is in the message.
 - `custom`: only when no template can show the idea; it costs more and fails more often.
 - A web template (`linked_list`, `map`, `atom` and the rest in the index below): one kind of picture each, drawn better
   than a general template can. Choose it when the scene is exactly what its index line names.
-- `chalkboard` (a web template): words, sentences, small word diagrams and maths formulas (a fraction, a power, a
-  square root, a small matrix) written by hand on a real school board, one stroke after another as the voice says
-  them. Choose it for a lesson that teaches words, and keep it for the lesson's following scenes, since the board
-  carries over: what earlier scenes wrote is already on it. It fits a tall, a wide and a square frame. A cue that asks
-  for a drawn picture, a photo or a number is for another template.
-- `function_plot` (a web template): a curve written as a formula, drawn on axes by a moving pen, then worked on one
-  step a sentence: a point running along it (`trace`), the tangent and its slope (`tangent`, or `slide` along the curve
-  to show the slope pass 0 at a top), the area under it with its value (`area`), where it crosses zero (`roots`), its
-  tops and bottoms (`maxima`, `minima`) and a zoom into a part. Choose it for slope, derivative, area, integral,
-  solving f(x) = 0, trigonometry (`x_ticks` pi), a cost or loss curve and a physics graph of a formula; choose
-  `scatter` for measured points and `chalkboard` for the working written beside the graph. Give one action per
-  sentence and `clear` a drawing before the next; set `text_size` large and thicker curves for a phone.
-- `number_line` (a web template): a line of numbers a teacher builds up: `mark` points, `jump` arcs that add and take
-  away (+4, then -3), `compare` two numbers (which is bigger), `shade` an interval for an inequality (x > 2,
-  -1 <= x < 4, with open or closed ends), `split` a unit into equal parts and `take` some (3 of 4 is 3/4), and `zoom`
-  between two numbers to show the decimals. Choose it for arithmetic with signs, ordering, inequalities, fractions and
-  decimals as places on a line; in a tall frame the line stands upright and fills the frame. Start with `show`, then
-  one action per sentence; use `denominator` for fractions and `step` 0.1 for decimals.
-- `geometry` (a web template): a figure built like a ruler and compass drawing: named points, segments, circles,
-  triangles, squares on the sides, a perpendicular, a bisector, and angles that read their own degrees. The data lists
-  `points` and `parts`; each sentence of the voice is one action: `place` the points, `draw` a part, `label` it,
-  `measure` it (an angle reads its degrees, a segment its length), `shade` an area, `highlight` what the voice names,
-  `move` a corner or `orbit` a point round its circle while its angles and lengths change, and `equation` for the sum
-  that follows (angle + angle + angle = 180). Choose it for the angles of a triangle, Pythagoras, the circle's angles,
-  midpoints and bisectors; choose `function_plot` for a graph of a formula and `chalkboard` for the working written
-  beside the figure. The view grows with what is drawn, so draw the part the sentence names and no more; use `unit`
-  `cm` for lengths and `text_size` large for a phone.
-- `transform_plane` (a web template): a grid of the plane (or of space) that a matrix bends. One action per sentence:
-  `show` a shape (a fan of arrows, the letter F, a unit square), then `stretch`, `squeeze`, `shear`, `rotate`, `flip`,
-  `project` or `matrix` (its numbers as one flat list, row by row: `[1.75, 1.25, 1.25, 1.75]`); `determinant`, `undo`
-  (the inverse), `eigen` (the lines that keep their direction), `eigenvalues`, `equation`. The eigenvector lesson is
-  six animations: `show` the fan, `matrix`, `eigen`, `eigenvalues`, `equation`, `equation` with `["numbers"]`, with
-  `grid_colour` `muted` and `show_faint_grid` false. Choose `chalkboard` to write the matrix and its working, `matrix`
-  only for a table of items in four quadrants. `dimension` `3d` takes a 3 x 3 matrix and a `cube`.
+- The maths templates (`chalkboard`, `function_plot`, `number_line`, `geometry`, `transform_plane`): choose by their
+  index lines below, and give their shots one action per sentence. Once a lesson is on `chalkboard`, keep it for the
+  lesson's following scenes, since the board carries over; a cue there that asks for a drawn picture, a photo or a
+  number is for another template. `chalkboard` writes the working beside a graph, a figure or a matrix; `scatter`,
+  never `function_plot`, draws measured points. The eigenvector lesson in `transform_plane` is six animations: `show`
+  the fan, `matrix`, `eigen`, `eigenvalues`, `equation`, `equation` with `["numbers"]`.
 
 **A share of a whole is drawn by a template that shows shares.** When an animation says one part takes more or less of a
 whole (one big order filling the van, rent eating the budget, one task taking the day), choose `unit_chart` (slots that
