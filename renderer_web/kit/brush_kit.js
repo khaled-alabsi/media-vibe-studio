@@ -61,6 +61,20 @@
     return 0.3 * clamped + 0.7 * smoothstep(0, 1, clamped);
   };
 
+  // Give me how fast the hand moves along a stroke, `count` values from its start to its end, the fastest 1: the slope of `easeHand`.
+  // The sound of a stroke follows it (the program lays the brush's sound under the scene from this profile).
+  const calculateSpeedProfile = (count) => {
+    const half = 0.5 / count;
+    const slopeList = Array.from({length: count}, (_, index) => {
+      const middle = (index + 0.5) / count;
+
+      return (easeHand(middle + half) - easeHand(middle - half)) / (2 * half);
+    });
+    const fastest = Math.max(...slopeList);
+
+    return slopeList.map((slope) => Number((slope / fastest).toFixed(3)));
+  };
+
   // Give me a smooth random value of the position along a stroke, between 0 and 1: knots every NOISE_KNOT_PX, joined by a cosine.
   const makeSmoothNoise = (random, length, knotPx) => {
     const knotList = Array.from({length: Math.ceil(length / knotPx) + 3}, () => random());
@@ -384,6 +398,7 @@
 
   window.BrushKit = {
     easeHand,
+    calculateSpeedProfile,
     clamp,
     calculateBrushWidth,
     buildStroke,

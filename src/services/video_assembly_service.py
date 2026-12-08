@@ -330,6 +330,13 @@ def assemble_video(scene_clips: list[dict],
             voice_track = sound_effect_service.add_pen_sounds(
                 narration=voice_track, rate=rate, strokes=sound_effect_service.build_pen_plan(pen_scenes),
                 seed=output_root.name)
+            # the brush_photo scenes' strokes each get the sound of dry bristles, from their start to their end
+            brush_scenes = [{"start": scene["start"],
+                             "brushStrokes": sound_effect_service.read_brush_strokes(Path(clip["path"]).parent)}
+                            for clip, scene in zip(scene_clips, placed)]
+            voice_track = sound_effect_service.add_brush_sounds(
+                narration=voice_track, rate=rate, strokes=sound_effect_service.build_brush_plan(brush_scenes),
+                seed=output_root.name)
         soundfile.write(narration_file, voice_track, rate, subtype="PCM_16")
         # a plan made before the director chose music falls back to the setting
         music_track = direction["music"] if "music" in direction else video.music_track

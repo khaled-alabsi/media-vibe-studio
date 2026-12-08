@@ -115,7 +115,7 @@ const columnGaps = (box) => {
   }
   return {inkColumns, gapColumns};
 };
-return {state, photo, total: bounds.count, bounds, coverage: covered / sampled,
+return {state, strokes: window.D2V.listBrushStrokes(), photo, total: bounds.count, bounds, coverage: covered / sampled,
         spots: spotList.map((spot) => { const box = boxOf(spot), head = headOf(spot);
           const width = box.right - box.left, height = box.bottom - box.top;
           return {id: spot.id, box, head, inside: countIn(box), near: countIn(grow(head, %(near)d)), headInside: countInEllipse(head),
@@ -351,6 +351,25 @@ def test_every_stroke_takes_the_time_of_a_hand_and_a_painting_a_little_longer():
     harness.check("each mark takes 0.6 to 1.2 s", all(MARK_MIN_SECONDS <= mark["duration"] <= MARK_MAX_SECONDS for mark in stroke_list), str(stroke_list))
     paint = answer["state"]["paintIn"]
     harness.check("the painting takes 1 to 3 s", 1.0 <= paint["duration"] <= 3.0, str(paint))
+
+
+def test_the_page_reports_every_stroke_with_the_seconds_it_is_drawn_in_for_the_brush_sound():
+    answer = _read_page(event_list=SCENE_EVENT_LIST, time_list=[0.0])[0]
+    stroke_list = answer["strokes"]
+    mark_list = [mark for mark in answer["state"]["markList"]]
+    harness.check("the page reports 4 marks and the 5 strokes of the painting", sorted(stroke["kind"] for stroke in stroke_list)
+                  == sorted(["paint"] * 5 + ["circle", "underline", "note", "circle"]), str([stroke["kind"] for stroke in stroke_list]))
+    for mark in mark_list:
+        kind = "note" if mark["kind"] == "scribble_note" else mark["kind"]
+        reported = [stroke for stroke in stroke_list if stroke["kind"] == kind and abs(stroke["begin"] - mark["start"]) < 1e-6]
+        harness.check(f"the {mark['kind']} of {mark['spot']} is reported from its start for as long as it is drawn",
+                      len(reported) == 1 and abs(reported[0]["end"] - reported[0]["begin"] - mark["duration"]) < 1e-6, str(reported))
+    paint = answer["state"]["paintIn"]
+    paint_list = [stroke for stroke in stroke_list if stroke["kind"] == "paint"]
+    harness.check("the painting's strokes start with the painting and the last ends with it",
+                  abs(min(stroke["begin"] for stroke in paint_list) - paint["start"]) < 1e-6
+                  and abs(max(stroke["end"] for stroke in paint_list) - (paint["start"] + paint["duration"])) < 1e-6, str(paint_list))
+    harness.check("each stroke carries the hand's speed: 24 values, the fastest 1", all(len(stroke["profile"]) == 24 and max(stroke["profile"]) == 1 for stroke in stroke_list))
 
 
 def test_paint_in_brings_the_photo_in_by_strokes_none_at_the_start_part_in_the_middle_all_at_the_end():

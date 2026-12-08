@@ -911,6 +911,15 @@
     penStrokeList = strokeList;
   }
 
+  // The brush strokes a template draws, for the sound laid under the scene (the brush's dry bristles on paper):
+  // [{begin, end, kind: "circle" | "underline" | "note" | "paint", profile}] in the scene's seconds, `profile` the hand's speed along
+  // the stroke (24 values, the fastest 1). The runner writes them into the layout report beside the pen strokes.
+  let brushStrokeList = [];
+
+  function setBrushStrokes(strokeList) {
+    brushStrokeList = strokeList;
+  }
+
   // [{id, box: [left, top, right, bottom], live}] every piece a chalkboard scene draws, those written live and those
   // already on the board at the first frame, in board pixels: the layout report's `drawnPieces`
   let drawnPieceList = [];
@@ -1164,6 +1173,8 @@
     onSeek,
     setPenStrokes,
     listPenStrokes() { return penStrokeList; },
+    setBrushStrokes,
+    listBrushStrokes() { return brushStrokeList; },
     setDrawnPieces,
     listDrawnPieces() { return drawnPieceList; },
     seek,

@@ -383,6 +383,16 @@
                            markList: markList.map((mark) => ({kind: mark.kind, spot: mark.spot, start: mark.start, duration: mark.duration, endAt: mark.endAt,
                                                               note: mark.note ? {...toScreenBox(camera, mark.note), fontPx: mark.note.fontPx * camera.zoom} : null}))};
     };
+    // every stroke with the seconds it is drawn in, for the brush's sound: the same times and the same hand speed the drawing uses
+    const speedProfile = BrushKit.calculateSpeedProfile(24);
+    const brushStrokeList = markList.map((mark) => ({begin: mark.start, end: mark.start + mark.duration, kind: mark.kind === "scribble_note" ? "note" : mark.kind, profile: speedProfile}));
+    if (paintMark) {
+      for (const part of paintMark.partList) {
+        const begin = paintMark.start + part.startShare * paintMark.duration;
+        brushStrokeList.push({begin, end: begin + part.durationShare * paintMark.duration, kind: "paint", profile: speedProfile});
+      }
+    }
+    kit.setBrushStrokes(brushStrokeList.sort((one, other) => one.begin - other.begin));
     kit.onSeek(drawMoment);
     drawMoment(0);
     document.getElementById("room").dataset.photoScale = scale.toFixed(4);

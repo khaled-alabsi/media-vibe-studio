@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import random
 import subprocess
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -90,6 +91,29 @@ PEN_ROOM_TAIL_S = 0.5                                         # and is gone afte
 PEN_ROOM_WET = 0.35                                           # how much of the echo is heard beside the chalk itself
 
 
+# --- the brush's sound (brush_photo) ---
+# Made in code, from filtered noise, so it needs no recording and no licence: dry bristles on paper. Each stroke is two
+# bands of noise, a low swish and a high rasp, that follow the hand's speed (the page reports it for every stroke, the same
+# curve its drawing uses): slow at the stroke's start, quick in the middle, slower at its end. The rasp is crackled, as
+# bristles lift and touch, and more so toward the end, where the paint runs dry. It lasts exactly as long as the stroke.
+BRUSH_UNDER_VOICE_DB = -26                                    # the loudest moment of the brush's sound against the narration's peak
+BRUSH_LIMIT_CREST = 2.0                                       # the sound's peaks are rounded off above this many times its average
+BRUSH_LOW_BAND_HZ = (350, 1100)                              # the swish of the brush's body on the paper
+BRUSH_HIGH_BAND_HZ = (2400, 7000)                             # the rasp of single bristles
+BRUSH_BAND_EDGE_SHARE = 0.45                                  # a band never reaches past this share of the sample rate (the filter's limit)
+BRUSH_LOW_SHARE = {"paint": 0.75, "circle": 0.45, "underline": 0.45, "note": 0.3}   # the share of the swish; a broad painting stroke is low, a word is light
+BRUSH_SWISH_SPEED_EXPONENT = 0.7                              # the swish's loudness follows the hand's speed to this power
+BRUSH_RASP_SPEED_EXPONENT = 1.3                               # the rasp follows it more steeply: a slow brush makes almost none
+BRUSH_CRACKLE_HZ = 70                                         # the rate of the bristles lifting and touching
+BRUSH_CRACKLE_DEPTH = 0.9                                     # how far the rasp swings, and the end of a stroke swings further
+BRUSH_NOTE_WOBBLE_HZ = 7                                      # a hand writing a word moves in small quick turns
+BRUSH_NOTE_WOBBLE = 0.35
+BRUSH_TAP_S = 0.02                                            # the touch of the brush on the paper, at a stroke's start
+BRUSH_TAP_GAIN = 0.6
+BRUSH_FADE_IN_S = 0.01                                        # no click at a stroke's start or end
+BRUSH_FADE_OUT_S = 0.025
+
+
 def _find_effect_file(effect_id: str) -> Path:
     sound_list = json.loads(music_bed_service.INDEX_FILE.read_text(encoding="utf-8"))["sounds"]
     entry = next(sound for sound in sound_list if sound["id"] == effect_id and sound["kind"] in EFFECT_SOUND_KINDS)
@@ -166,7 +190,10 @@ def build_effect_plan(scene_list: list[dict],
         for animation_index in sorted(start_by_animation):
             time = scene["start"] + start_by_animation[animation_index]
             if animation_index == min(start_by_animation):
-                planned.append((max(scene["start"], time - EFFECT_LEAD_SECONDS), arrival_effect))
+                # a photo painted in by the brush has the brush's sound for its arrival, not a whoosh as well
+                is_painted_in = timeline.get("template") == "brush_photo" and "paint_in" in actions_by_animation.get(animation_index, [])
+                if not is_painted_in:
+                    planned.append((max(scene["start"], time - EFFECT_LEAD_SECONDS), arrival_effect))
                 continue
             effect = next((action_effects[action] for action in actions_by_animation.get(animation_index, [])
                            if action in action_effects), None)
@@ -343,6 +370,117 @@ def add_pen_sounds(narration: np.ndarray,
     chalk = (PEN_CEILING * np.tanh(chalk / PEN_CEILING)).astype(np.float32)     # a soft limit: no click stands out
 
     return narration.astype(np.float32) + chalk
+
+
+def read_brush_strokes(scene_dir: Path) -> list[dict]:
+    """Give me the brush strokes a scene drew, from its layout report: [{begin, end, kind, profile}] in the scene's seconds,
+    empty for every scene whose page draws none."""
+
+    report_file = scene_dir / "layout-report.json"
+    if not report_file.is_file():
+        return []
+
+    return json_store_utils.read_json(report_file).get("brushStrokes") or []
+
+
+def build_brush_plan(scene_list: list[dict]) -> list[tuple[float, float, str, list[float] | None]]:
+    """Give me (start, end, kind, speed profile) in the video for every brush stroke a scene drew. `scene_list` holds each
+    scene's start in the video and its `brushStrokes` (see `read_brush_strokes`)."""
+
+    return [(scene["start"] + stroke["begin"], scene["start"] + stroke["end"], str(stroke["kind"]), stroke.get("profile"))
+            for scene in scene_list for stroke in scene.get("brushStrokes") or []]
+
+
+def _smooth_noise(rng: np.random.Generator,
+                  length: int,
+                  rate: int,
+                  cut_hz: float) -> np.ndarray:
+    """`length` samples of slow random values with a mean of 0 and a spread of 1: noise with everything above `cut_hz` taken away."""
+
+    noise = rng.standard_normal(length + int(rate / cut_hz)).astype(np.float32)
+    slow = scipy.signal.sosfilt(scipy.signal.butter(2, cut_hz, btype="lowpass", fs=rate, output="sos"), noise).astype(np.float32)[int(rate / cut_hz):]
+
+    return slow / (float(np.std(slow)) or 1.0)
+
+
+def _filter_noise(rng: np.random.Generator,
+                  length: int,
+                  rate: int,
+                  band_hz: tuple[float, float]) -> np.ndarray:
+    """`length` samples of noise inside `band_hz` (its top kept under BRUSH_BAND_EDGE_SHARE of the rate), at a level of 1."""
+
+    top = min(band_hz[1], BRUSH_BAND_EDGE_SHARE * rate)
+    low = min(band_hz[0], top / 2)
+    band = scipy.signal.butter(2, [low, top], btype="bandpass", fs=rate, output="sos")
+    noise = scipy.signal.sosfilt(band, rng.standard_normal(length + rate // 10).astype(np.float32))[rate // 10:].astype(np.float32)
+
+    return noise / (float(np.std(noise)) or 1.0)
+
+
+def _build_brush_stroke_sound(rate: int,
+                              seconds: float,
+                              kind: str,
+                              profile: list[float] | None,
+                              rng: np.random.Generator) -> np.ndarray:
+    """The sound of one brush stroke, `seconds` long to the sample: a swish and a rasp of noise that follow the hand's speed
+    (`profile`, 1 at its fastest; a plain rise and fall when the page gave none), the rasp crackling more toward the stroke's
+    end, and a soft touch at its start."""
+
+    length = max(int(round(seconds * rate)), 1)
+    progress = np.linspace(0, 1, length, dtype=np.float32)
+    if profile:
+        speed = np.interp(progress, np.linspace(0, 1, len(profile)), profile).astype(np.float32)
+    else:
+        speed = (0.3 + 0.7 * np.sin(np.pi * progress)).astype(np.float32)
+    if kind == "note":                                        # a word is written in small quick turns of the hand
+        wobble_phase = float(rng.uniform(0, 2 * np.pi))
+        speed = speed * (1 + BRUSH_NOTE_WOBBLE * np.sin(2 * np.pi * BRUSH_NOTE_WOBBLE_HZ * progress * seconds + wobble_phase)).astype(np.float32)
+    # the bristles lift and touch: the rasp dips at random, and the paint running dry deepens the dips toward the end
+    crackle = np.clip(1 + BRUSH_CRACKLE_DEPTH * (0.4 + progress ** 1.5) * _smooth_noise(rng=rng, length=length, rate=rate, cut_hz=BRUSH_CRACKLE_HZ) * 0.5, 0.0, 2.0)
+    low_share = BRUSH_LOW_SHARE.get(kind, 0.45)
+    swish = _filter_noise(rng=rng, length=length, rate=rate, band_hz=BRUSH_LOW_BAND_HZ) * np.power(np.clip(speed, 0, None), BRUSH_SWISH_SPEED_EXPONENT)
+    rasp = _filter_noise(rng=rng, length=length, rate=rate, band_hz=BRUSH_HIGH_BAND_HZ) * np.power(np.clip(speed, 0, None), BRUSH_RASP_SPEED_EXPONENT) * crackle
+    sound = low_share * swish + (1 - low_share) * rasp
+    touch = _filter_noise(rng=rng, length=int(BRUSH_TAP_S * rate), rate=rate, band_hz=(800, 3000))
+    touch = touch * np.exp(-np.linspace(0, 5, len(touch), dtype=np.float32)) * BRUSH_TAP_GAIN
+    sound[:len(touch)] += touch[:len(sound)]
+    fade_in, fade_out = min(int(BRUSH_FADE_IN_S * rate), length), min(int(BRUSH_FADE_OUT_S * rate), length)
+    sound[:fade_in] *= np.linspace(0, 1, fade_in, dtype=np.float32)
+    sound[length - fade_out:] *= np.linspace(1, 0, fade_out, dtype=np.float32)
+
+    return sound.astype(np.float32)
+
+
+def add_brush_sounds(narration: np.ndarray,
+                     rate: int,
+                     strokes: list[tuple],
+                     seed: str) -> np.ndarray:
+    """Give me the narration with the brush's sound added for every planned stroke, from its start to its end exactly and
+    nowhere else; the loudest moment of all the strokes is BRUSH_UNDER_VOICE_DB under the narration's peak. `strokes` is
+    (start, end, kind, speed profile) in seconds, as `build_brush_plan` gives it. `seed` is the video's: the same video
+    sounds the same on every render."""
+
+    if not strokes:
+        return narration
+    rng = np.random.default_rng(zlib.crc32(f"brush-sound:{seed}".encode("utf-8")))
+    brush = np.zeros(len(narration), dtype=np.float32)
+    for begin, end, kind, profile in strokes:
+        sound = _build_brush_stroke_sound(rate=rate, seconds=end - begin, kind=kind, profile=profile, rng=rng)
+        first = int(round(begin * rate))
+        last = min(len(brush), first + len(sound))
+        if first < last:
+            brush[first:last] += sound[:last - first]
+    # a soft limit at BRUSH_LIMIT_CREST times the sound's average over the strokes: noise has sharp single peaks, and the
+    # loudest of them would otherwise set the level the whole sound is laid at, leaving the rest too faint to hear
+    sounding = brush[brush != 0]
+    if len(sounding):
+        limit = BRUSH_LIMIT_CREST * float(np.sqrt(np.mean(sounding ** 2)))
+        brush = (limit * np.tanh(brush / limit)).astype(np.float32)
+    brush_peak = float(np.max(np.abs(brush))) or 1.0
+    voice_peak = float(np.max(np.abs(narration))) or 1.0
+    brush *= voice_peak * 10 ** (BRUSH_UNDER_VOICE_DB / 20) / brush_peak
+
+    return narration.astype(np.float32) + brush
 
 
 def add_effects(narration: np.ndarray,

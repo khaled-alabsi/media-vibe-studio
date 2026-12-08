@@ -218,6 +218,8 @@ async function main() {
                                                words: shownLog.words, changes: shownLog.changes},
                                   // each pen stroke written live, for the sound laid under the scene (chalkboard)
                                   penStrokes: await page.evaluate(() => window.D2V.listPenStrokes()),
+                                  // each brush stroke a brush_photo scene draws, for the brush's sound laid under the scene
+                                  brushStrokes: await page.evaluate(() => window.D2V.listBrushStrokes()),
                                   // every piece a chalkboard scene draws, live or already on the board, with its box
                                   drawnPieces: await page.evaluate(() => window.D2V.listDrawnPieces())},
                                  null, 1));
