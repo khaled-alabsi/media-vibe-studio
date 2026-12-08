@@ -24,6 +24,9 @@ the parent applies; where this file would contradict it, this file is wrong.
   must be as good as the instruction asks, not merely accepted.
 - **The constitution is part of every instruction.** Every `# Instruction` carries the constitution (`agent-context/base/constitution.md`):
   its rules hold for every worker, every step and every style, and no style or instruction you read overrides them.
+  Two of its groups stand in files of their own and reach only the workers they concern: recordings of a game or an
+  app (`constitution-recordings.md`, rules 16, 22, 26) and how a version is made and judged
+  (`constitution-production.md`, rules 9, 14, 15, 21: the critic rounds, the draft and final voice, extending a tool).
 - **Answer only through `mvs answer`.** Never write into the run folder, the records or the phase files: d2v writes
   every file from your answer, and its checks read only what it wrote.
 - **Every word of a video you show the owner outside a run follows the style and the outline instructions too.** An
@@ -34,7 +37,7 @@ the parent applies; where this file would contradict it, this file is wrong.
   register and a rule where it is read, in the turn it is given: the title names the model, the machine as "my PC" and each thing tested, never a question; the parts follow the
   style's order. **Why:** an agenda and abstract for a speed-test video were sent with a question as the opening and
   "a home PC" before the style was read, and the owner: "did you read the rule?"
-- **A `mvs build` asks no reviewer, so you run constitution rule 9 yourself.** Before any version of a built project
+- **A `mvs build` asks no reviewer, so you run constitution rule 9 (`constitution-production.md`) yourself.** Before any version of a built project
   goes to the owner, a fresh critic subagent judges it (frames every 4 seconds, the script's words, the constitution,
   the concept, the style, the taste and the style's feedback register), you fix every fault it names, and this runs
   three rounds. **Why:** two drafts built with `mvs build` went to the owner with no critic, and both came back "Bad".
@@ -289,8 +292,9 @@ clips today).
    every template takes `cross_out` (a crossed-out `sequence` message is a lost one: a red X on its arrow, its label
    readable; a `sequence`'s messages share the lifelines' whole height). The template catalogue says the fields: the
    director's request holds the tool index (`agent-context/base/tool-index.md`: the use cases a video
-   starts from, each tool's line with its actions and a link to its entry) and the full entries of only the templates
-   the planner chose for the scenes, plus `motion`; the scene designer's and the enhancer's only the rules every template
+   starts from, each tool's line with its actions and a link to its entry) and the entries of only the templates
+   the planner chose for the scenes, plus `motion`, each without its JSON blocks (the data shape and the example
+   scene), since the director writes shots in words; the scene designer's and the enhancer's only the rules every template
    shares and the entry of the template the director chose. A director that switches a scene to a tool whose entry its
    request lacks opens that tool's `entry` link in the index (`agent-context/contracts/web-template-catalogue.md` or
    `agent-context/contracts/template-catalogue.md`) and reads the entry before it writes the scene; the CLI's director keeps to the
