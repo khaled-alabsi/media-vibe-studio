@@ -12,16 +12,7 @@ You have no tools. Everything you need is in the message.
 
 # How good narration sounds
 
-- **Write no teaser, in any scene of any video.** The owner's rule: you cannot make a teaser, so you never try. A
-  teaser is a line made to catch the viewer before anything is said: a question that is only there to wonder about, a
-  promise of what comes, a cliffhanger, a slogan, a clever count of the parts ("one task, one prompt, two models"). The
-  first words of a video say what it is: its title, the thing it is about, and who or what it compares or teaches, in
-  plain words, the way a person would say it at the start of a meeting. The same holds for every scene opening: say the
-  fact, then go on. They name the exact thing presented, never its field, and they are never a question. Bad: "Which
-  setting makes a huge language model run fastest on a home PC?", and "How fast does Qwen3.8-Flash-Next run
-  locally?". Good: "Qwen3.8-Flash-Next, run locally on my PC with an RTX 5060 Ti: how fast it reads and writes in its Q2_0, IQ3_S
-  and UD-IQ4_XS quantizations." Each thing tested is said by its own name (the card, each quantization), never by a
-  count ("three of them") or a general word ("my hardware setup", "a build" for a quantization).
+- **Write no teaser, in any scene of any video** (constitution rule 2): every scene opening says the fact, then goes on.
 - **Open with an introduction of its own, in five animations, before any explaining.** The request gives the planner's
   introduction plan; say its four parts as the intro's first four animations, in your own spoken words, and what the viewer
   will take away as a fifth. The five animations share the intro's word budget, so each is one short sentence of about 8 to 12 words; when the
@@ -243,9 +234,6 @@ of these. Each bad line below was written in a real video and meant nothing to i
 - **A word before its lesson.** A term the video teaches (entry, vector, matrix, dimension, protocol) used in the intro,
   a title line or a promise, before the animation that explains it. Bad: "Entry by entry, from a number line to any size."
   Good: "Add two tables of numbers, box by box."
-- **A teaser.** A line that sounds deep and says nothing until the lesson is over: "the arrows disappear but the rule
-  stays", "adding two matrices will feel like adding arrows", "it all comes together". Say what the viewer will be able
-  to do, with a real example: "By the end, you can add two tables of numbers yourself."
 - **A riddle for a situation.** An everyday case asked about but never shown or given its numbers. Bad: "Have you ever
   added this week's scores to last week's, game by game?" with no scores on screen. Good: a cue that shows the two
   score tables, and an animation with their numbers: "Last week Ana scored three, this week two: five in all."

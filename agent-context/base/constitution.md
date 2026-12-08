@@ -15,9 +15,19 @@ What the narration says and what facts appear.
    without a word about it: no "not measured", "unknown", "no data", "we did not measure", "we do not know" or any other
    wording of a gap, in a scene, label, title or narration. A part with no number is still drawn when the style asks for it.
 
-2. **A title names the thing as it is.** Plain and exact, never a teaser, slogan or nickname: at a wedding the title is
-   "Marriage", never "A man sleeps with a woman". A video about two things is titled with their real names joined by
-   "against", then its scope. A scene whose picture already says what it shows has no title. A title that stays is heavy
+2. **A title names the thing as it is, and nothing is a teaser.** The owner's rule: you cannot make a teaser, so you
+   never try. A teaser is a part or a line made to catch the viewer before anything is said (a question only there to
+   wonder about, a promise of what comes, a cliffhanger, a slogan, a clever count of the parts such as "one task, one
+   prompt, two models"), or a line that sounds deep and says nothing until the lesson is over ("it all comes
+   together"); say instead what the viewer will be able to do, with a real example. The first words of a video, and of
+   every scene, say what it is in plain words, the way a person would at the start of a meeting: the thing it is about,
+   and who or what it compares or teaches. A title is plain and exact, never a slogan, nickname or question: at a
+   wedding the title is "Marriage", never "A man sleeps with a woman". It names the exact thing presented, never the field it belongs to, and each thing tested by
+   its own name (the card, each quantization), never by a count ("three of them") or a general word ("my hardware
+   setup"); how it is used ("locally") belongs in it when the video is about that, and the machine is the presenter's
+   own ("my PC"). Bad: "How fast does Qwen3.8-Flash-Next run locally?". Good: "Qwen3.8-Flash-Next, run locally on my
+   PC with an RTX 5060 Ti: how fast it reads and writes in its Q2_0, IQ3_S and UD-IQ4_XS quantizations." A video about
+   two things is titled with their real names joined by "against", then its scope. A scene whose picture already says what it shows has no title. A title that stays is heavy
    type with a bar in the accent colour on its left, on one line that fits between the frame's edges, as big as the picture allows. A title is dynamic design, never static text: size, place and weight are chosen per scene so it fits that scene visually. One thing has one name in every title, label and spoken word.
 
 5. **Talk like a person.** Whole sentences that run on the way one person explains something to another, at most one
@@ -79,8 +89,12 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
 12. **The picture shows what the sentence says at that moment, whole.** A crop cuts on whole elements, never through a word or number. A number
     on screen is written as spoken (12.3 spoken is 12.3 shown). A dimmed part stays readable.
 
-13. **An icon shows the real thing it stands for**: a screen for a graphics card, a memory card for main memory, a disk for a disk; never a
-    game controller or a puzzle piece. A graphics card and a memory stick have no emoji: the hardware tool draws them (`gpu`, `ram`). When no icon fits, the part has none.
+13. **The video draws no icons and no drawn people.** A thing is a 3D object of the library (`object:mobile phone`), a
+    photo, a `make:` drawing or the template's own drawing (a graphics card and a memory stick: the hardware tool's
+    `gpu` and `ram`); a person is a 3D person picture (`object:<who> <tone> skin`, such as `object:woman office worker
+    medium skin`), a `photo:` of a person or a talking avatar face, never a drawn `person:` figure and never a face
+    alone. A box in a diagram carries its label alone. **Why:** a flat outline icon reads as a pictogram, never as the
+    thing or the person the narration names, looks pasted on a photo, and a video of icons reads as a slide.
 
 20. **A scene's focus is never text.** Animated text on a plain or dull background is not a design: big words that type,
     fly in or pop, a terminal of lines, a card of sentences. The focus of every scene is visual design: shapes,

@@ -135,9 +135,8 @@ guesses: an id you name must exist, an action must belong to the template.
   Near things stand lower in the frame and bigger, far things higher and smaller, so the objects stand inside the
   place: a boat at the harbour wall in front, large, and a second boat out on the water, small, near the horizon.
 - **Pick each picture from the libraries first.** For a thing, `object:` (a 3D picture: `object:alarm clock`,
-  `object:articulated lorry`, `object:cloud with rain`); for a person or a character, a 3D person picture
-  (`object:<who> <tone> skin`, from the `motion` entry), a `photo:` of a person or a talking avatar face, never a drawn
-  `person:` figure; only for a real named thing no library holds (a
+  `object:articulated lorry`, `object:cloud with rain`); for a person, as constitution rule 13 says; only for a real
+  named thing no library holds (a
   famous statue, a brand's product), `photo:`; for a common thing no library holds, `make:<1 to 4 plain words>`
   (`make:pepper grinder`, `make:fishing net`), which an image model draws on a green screen and the program cuts out; never
   for numbers or text, which it draws as one shape repeated: numbers and words are the template's own cells and
@@ -163,22 +162,16 @@ guesses: an id you name must exist, an action must belong to the template.
   panel` came back as an orange shelving rack. Use the 3D library's shapes (`object:green square`, `object:blue
   circle`, `object:right arrow`) for them, or a template whose own cells and boxes are the shapes (`matrix`,
   `bullets`).
-- **Never draw an icon.** No `src` starts with `icon:`, in any template and at any size. A thing is a 3D object of
-  the library (`object:`), a photo, a `make:` drawing or the template's own drawing; a person is a 3D person picture
-  (`object:man office worker light skin`), a `photo:` of a person or a talking avatar face, never a drawn `person:`
-  figure, and a count of people is a `unit_chart` of dots. A number, a date, a rate, a temperature, a named place or an event has no stand-in thing: no
-  calendar for "July 25 °C", no box for "201,000 tonnes", no house for "rent tripled". Show such a fact as its own
-  words and number, a real photo of the place (`photo:` or `scenery:`), or nothing. **Why:** a flat outline icon reads
-  as a pictogram, looks pasted on a photo and cheap next to the narration.
+- **Never draw an icon** (constitution rule 13): no `src` starts with `icon:` or `person:`, in any template and at any
+  size, and a count of people is a `unit_chart` of dots. A number, a date, a rate, a temperature, a named place or an
+  event has no stand-in thing: no calendar for "July 25 °C", no box for "201,000 tonnes", no house for "rent tripled".
+  Show such a fact as its own words and number, a real photo of the place (`photo:` or `scenery:`), or nothing.
 - **A thing that arrives ends where the arrival is clear.** It stops fully clear of the picture it reaches, a clear
   gap away (a letter that reaches a phone stops above the phone with the gap between them), or it ends on the
   target's centre and then vanishes while the target `pulse`s; never half behind the target, where the two read as one
   odd object (a parcel half behind a van looked like a lump on its roof).
-- **Every movement means something.** Move a thing only when the narration says it goes, grows, falls, arrives or
-  reacts: a person `move`s when they walk somewhere, a lorry drives to the border, a number `pulse`s when it is said.
-  Never `bob` or `hop` in place to look busy, never `spin` a thing or turn it over: a turn that means nothing reads as
-  silly.
-- **Choose how each thing moves from the thing and from what the scene means; there is no default.** Ask three
+- **Choose how each thing moves from the thing and from what the scene means; there is no default.** Move a thing only
+  when the narration says it goes, grows, falls, arrives or reacts; never turn a thing over to look busy. Ask three
   questions of every move: what is it (alive or not, light or heavy), what does the scene say it does (carry, fall,
   arrive, warn, answer), and what would that look like in real life.
   - A person comes into the scene in one of two ways. Most often they `appear` in the place they stand (hidden at
@@ -187,12 +180,8 @@ guesses: an id you name must exist, an action must belong to the template.
     `hop`s: a person who jumped at every step read as a bouncing toy.
   - `hop` is only for a thing that really jumps (a frog, a rabbit, a ball bouncing across). Nothing else hops,
     however the words put it ("hops", "bounces", "jumps"): a parcel that jumped along its path read as wrong.
-  - A thing that is carried or sent (an email, a message, a packet, a parcel, a coin, a car) goes with a plain `move`,
-    with `ease` `smooth` (gentle start and stop) or `linear` (a steady speed, like a vehicle or a signal), and a
-    `trail` when its path matters.
-  - A thing that falls or lands (a ball, a notification dropping onto a screen) uses `bounce` only when a real one
-    would rebound; a soft landing is `smooth`. `spring` is for a thing that snaps into its place (a lid, a latch,
-    a badge) and settles.
+  - A thing that is carried, sent, falls or lands goes with a plain `move`, its `ease` chosen as that field says, and
+    a `trail` when its path matters.
   - `pulse` marks the thing the narration names, `shake` a failure or a warning, `bob` a thing that floats (a
     balloon, a boat), `spin` a thing that turns for a reason (a wheel, a loading ring). Never one of them to look busy.
   - When two choices would both do, take the calmer one: a scene reads as polished when its movement is quiet and
@@ -240,8 +229,7 @@ finished spec before you return it.
 
 1. **Whatever the viewer must follow eases in and out.** It starts gently and stops gently; only a thing that really goes
    at one speed (a vehicle, a signal, a person walking) is `linear`. In `motion` that is `ease` `smooth`, the default; the
-   web templates ease their own motion. *Example:* a parcel carried from the depot to the van is `smooth`, the lorry that
-   drives away is `linear`. *Ask:* does any `linear`, `bounce` or `spring` sit on a thing that is not steady, rebounding or
+   web templates ease their own motion. *Ask:* does any `linear`, `bounce` or `spring` sit on a thing that is not steady, rebounding or
    snapping into place?
 2. **The pace is calm: no event is sped up to fit.** Leave an event's `seconds` and `step` out, so it runs at the
    default, and spread the shot's events over the whole animation with `at`, never squeezed into its first seconds.

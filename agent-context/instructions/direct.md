@@ -69,12 +69,8 @@ You have no tools. Everything you need is in the message.
   decision, `circle` for a single point or state, `box` for everything else.
 - **Short ids**: letters, digits and `_`, starting with a letter, such as `cashier` or `rail2`. Every scene uses them
   as the parts' ids.
-- **Give every cast member `""` as its `icon`: the video draws no icons.** A thing is shown by a 3D object of the
-  library, a photo, a `make:` drawing or a template that draws it; a person by a 3D person picture
-  (`object:<who> <tone> skin`), a `photo:` of a person or a talking avatar face, never a drawn `person:` figure and
-  never an icon, in any template. A box in a diagram carries its label alone. Casting chooses each picture from your
-  `stands_for`, so write there what the thing is. **Why:** a flat outline icon reads as a pictogram, never as the
-  thing or the person the narration names.
+- **Give every cast member `""` as its `icon`** (constitution rule 13). Casting chooses each picture from your
+  `stands_for`, so write there what the thing is.
 
 # Which template draws a scene
 

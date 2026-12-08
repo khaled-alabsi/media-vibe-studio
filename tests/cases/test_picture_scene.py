@@ -601,12 +601,15 @@ def test_a_drawn_person_figure_is_refused_naming_what_a_person_is_instead_defect
                       and "`object:<who> <tone> skin`" in finding.fix and "`photo:`" in finding.fix
                       and "talking avatar face" in finding.fix, str(finding))
     harness.check("no drawn-person folder is left", not (config.PLAYBOOK_ROOT / "assets" / "people").exists())
+    constitution_path = config.PLAYBOOK_ROOT / "agent-context" / "base" / "constitution.md"
+    constitution_text = " ".join(constitution_path.read_text(encoding="utf-8").split())
+    harness.check("the constitution every worker reads bans the drawn figure and names the 3D person, the photo and the "
+                  "avatar face", "never a drawn `person:` figure" in constitution_text
+                  and "`object:<who> <tone> skin`" in constitution_text and "talking avatar face" in constitution_text)
     instruction_dir = config.PLAYBOOK_ROOT / "agent-context" / "instructions"
     for name in ("casting.md", "direct.md", "visualize.md"):
         text = " ".join((instruction_dir / name).read_text(encoding="utf-8").split())
-        harness.check(f"{name} bans the drawn figure and names the 3D person, the photo and the avatar face",
-                      "never a drawn `person:` figure" in text and "`object:<who> <tone> skin`" in text
-                      and "talking avatar face" in text, name)
+        harness.check(f"{name} points at the constitution's rule on icons and people", "constitution rule 13" in text, name)
 
 
 def test_the_menu_lists_the_things_the_words_name_before_the_things_they_hint_at():

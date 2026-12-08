@@ -42,12 +42,8 @@ The pictures are your only evidence: open every one, and judge what it shows, no
   (`object:envelope`). Keep each of these; never
   recast a dot for being a generic shape, nor an envelope travelling between two machines for being "only mail". The same holds for one of many identical
   small things drawn as a plain dot or circle (a marble, a drop, a grain): a dot is how they are drawn.
-- **Every icon is `recast`: the video draws no icons.** A flat outline icon of a thing, a person, a face or a group,
-  on a diagram's box or in a scene of things, small or large, clear or not, is a `recast`: a thing to its 3D picture
-  (`object:mobile phone`, `object:server rack`), a photo or a `make:` drawing; a person to a 3D person picture
-  (`object:woman office worker medium skin`), a `photo:` of a person or a talking avatar face. Never give a new look
-  that starts with `icon:`.
-  **Why:** an outline icon reads as a pictogram, never as the thing, and a video of icons reads as a slide.
+- **Every icon is `recast`** (constitution rule 13): a flat outline icon of a thing, a person, a face or a group, on a
+  diagram's box or in a scene of things, small or large, clear or not. Never give a new look that starts with `icon:`.
 - **A piece of work is shown as the work, never as the thing it is about.** A calculation, a plan, homework or a
   report someone works on is the sheets they work on: `object:triangular ruler` beside `object:spiral notepad`,
   `object:memo`, `object:laptop`; "a roof calculation" drawn as a house, or "a tax return" as a bank, is a `recast`.
@@ -84,7 +80,7 @@ The pictures are your only evidence: open every one, and judge what it shows, no
   clean; a photo of it often does not cut out.
 - **A character is a whole person**, standing, whose look fits the words: a face alone, a cartoon of something else or
   an empty cut-out is a `recast`. Recast a character to a 3D person picture (`object:<who> <tone> skin`) before a
-  photo. A character drawn as a `person:` figure is a `recast` too: the video draws no such figure.
+  photo. A character drawn as a `person:` figure is a `recast` too.
 - **A blurred, empty, cut-in-half or unreadable picture is a `recast`**, whatever it should show.
 - **The photo behind the video's title (`title-photo`) shows the topic its words name**, calm, one subject. A photo of
   something else (a crowd on a lawn for "3d coordinate axes") is a `recast` to `scene:<those same words>`, which the
@@ -104,7 +100,7 @@ The pictures are your only evidence: open every one, and judge what it shows, no
 - A person is a 3D person picture (`object:<who> <tone> skin`, such as `object:woman office worker medium skin`; who:
   man technologist, woman technologist, technologist, man office worker, woman office worker, office worker; tone:
   light, medium-light, medium, medium-dark, dark), a `photo:` of a person or a talking avatar face: first choice for a
-  character is the 3D person; never a drawn `person:` figure, the video draws none.
+  character is the 3D person.
 - `object:<1 or 2 everyday words>`: a 3D picture of a common thing (`object:alarm clock`, `object:articulated
   lorry`, `object:cloud with rain`): first choice for a thing. The message lists library objects its words find;
   a name from that list is sure to show, and a near thing from it (a test tube for a lab flask) animations a drawing.
