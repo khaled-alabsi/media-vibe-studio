@@ -26,7 +26,8 @@
       "isOn": true, "minMatchShare": 0.85, "maxExtraShare": 0.4, "maxRespeakCount": 2
     },
     "chatterboxMoods": {
-      "calm": {"exaggeration": 0.3, "cfgWeight": 0.5},
+      "neutral": {"exaggeration": 0.5, "cfgWeight": 0.5},
+      "calm":{"exaggeration": 0.3, "cfgWeight": 0.5},
       "happy": {"exaggeration": 0.9, "cfgWeight": 0.3},
       "surprised": {"exaggeration": 1.3, "cfgWeight": 0.25},
       "sad": {"exaggeration": 0.5, "cfgWeight": 0.5},

@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 # the moods a voice can speak an animation in: the five emotion tags of the Turkish voice that has them, and the levels of
 # expression the others are given
-AnimationMood = Literal["calm", "happy", "surprised", "sad", "angry", "warm", "excited", "serious", "curious", "unsure"]
+AnimationMood = Literal["neutral", "calm", "happy", "surprised", "sad", "angry", "warm", "excited", "serious", "curious", "unsure"]
 
 
 class ScriptAnimation(BaseModel):
@@ -17,7 +17,7 @@ class ScriptAnimation(BaseModel):
     text: str = Field(description="what the narrator says: one spoken thought, at most 40 words in up to 4 short "
                                   "sentences")
     cue: str = Field(description="what appears or moves on screen while it is said, at most 15 words")
-    mood: AnimationMood = Field(default="calm", description="how the voice says it: calm, happy, surprised, sad, angry, warm, excited, "
+    mood: AnimationMood = Field(default="calm", description="how the voice says it: neutral (no mood at all), calm, happy, surprised, sad, angry, warm, excited, "
                                                              "serious, curious or unsure (hesitant, reluctantly accepting a result)")
     speaker: str = Field(default="narrator", description="who says it: `narrator`, or the id of one of the "
                                                          "`characters`, who speaks in a voice of their own")

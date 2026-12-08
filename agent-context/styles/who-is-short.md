@@ -92,6 +92,10 @@ mistakes.
 
 - One narrator voice in its own plain reading, with no moods. **Why:** the owner, of a draft whose narrator acted
   moods: "very bad sound mood. Don't use sound mode for now."
+- Every line's mood is `neutral`, which asks the voice for no mood at all; `calm` is a mood too. No music and no
+  sound effects under the voice. **Why:** the owner, of a draft spoken calm over piano music: "Why the sound has some
+  emotional effect? ... Didn't I tell you don't add any?"
+- Never Qwen3-TTS. **Why:** the owner: "Dont use qwen".
 
 ## Assembly
 

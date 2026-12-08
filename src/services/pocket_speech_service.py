@@ -10,7 +10,7 @@ import numpy as np
 
 SEED = 7                                                      # the same animation comes out the same, so the cache holds
 # the voice knows five emotions (calm, happy, surprised, sad, angry); an animation's other moods take the nearest one
-NEAREST_EMOTIONS = {"warm": "happy", "excited": "happy", "serious": "calm", "curious": "surprised", "unsure": "sad"}
+NEAREST_EMOTIONS = {"neutral": "calm", "warm": "happy", "excited": "happy", "serious": "calm", "curious": "surprised", "unsure": "sad"}
 
 
 @lru_cache(maxsize=1)
