@@ -72,6 +72,10 @@
     "highlight": {"targets": "person and object ids", "target_group_titles": {"person": "People", "object": "Things"}, "does": "a ring glows on the ground under each; the ones lit before go dark",
                   "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.3}}}
   },
+  "design_notes": [
+    "A `scene_3d` scene is staged like a small film set. Stand people where the place's description says they stand (on a street's pavement, never on its road unless they cross it), at least 2 m apart so their names stay clear of each other.",
+    "Give each animation the move its words name: `walk`, `run` or a car's `drive` with `to`, the rest in place, `toward` to turn someone to whom they react. Give each animation a shot of whom its words name: `close` for one person's small gesture, `medium` for two people, `wide` when cars or a crowd move."
+  ],
   "example": {
     "data": {"place": "park", "light": "day",
              "people": [{"id": "lena", "model": "woman-d", "name": "Lena", "x": 2, "z": 1, "facing": -30},

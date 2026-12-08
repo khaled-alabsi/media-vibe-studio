@@ -3,7 +3,9 @@
 These hold for every role, step and style, and nothing else you read overrides them.
 
 The rules are grouped by subject in the sections below. A rule keeps its number wherever it sits, so "rule 19" always
-means the same rule. A new rule takes the next free number and goes into the section of its subject.
+means the same rule. A new rule takes the next free number and goes into the section of its subject. Two groups stand in
+files of their own and reach only the workers they concern: recordings of a game or an app (rules 16, 22, 26), and how
+a version is made and judged (rules 9, 14, 15, 21).
 
 ## Content
 
@@ -87,60 +89,19 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     opening was the model's name as big words on a plain light frame, and the owner: "animated text on a very boring
     background is not design ... if your scene focus is text, that means you failed. This is forbidden."
 
-## Recordings and camera
+## Camera
 
-How a recording of a game or an app is shown, and how the camera moves.
-
-16. **A recording of a game or an app plays full screen, never inside a frame.** It fills the whole video, edge to edge:
-    no cabinet, phone, browser window, device or border drawn round it, and no second film beside it. A wide video shows
-    the desktop recording; a Short shows the phone recording. Words, a pointer or a stamp may lie over the recording, and
-    a card with numbers comes before or after it, never beside it. The other screen's recording (the phone one in a wide
-    video, the desktop one in a Short) is shown only to show a fault seen on that screen, and then zoomed in until it
-    fills the video; only when a zoom would cut the fault away does it play whole. The one exception is the opening of a
-    video that shows several games, when the request asks for the arcade machine (`arcade_machine`): the games' recordings
-    play on the screen of a big arcade machine that fills the video, and the camera zooms in until each recording fills
-    the video.
+How the camera moves.
 
 17. **Zoom in on the detail being spoken, and zoom out to the whole at the end.** In a recording, and in a diagram or
     flow that is built step by step, the camera zooms in on the part the words name, moves with the words to the next
     part, and zooms out when the words need the bigger picture. The last seconds of every such scene zoom out to the
     whole picture and hold it still for about 2 seconds, so the viewer takes in all of it.
 
-22. **A game's play is shown with its own sound, no background music and few words.** The scene that plays the
-    recording of a game sets `film_sound` to true: the game's own sound is heard while it plays, the background music
-    fades out for the scene and comes back after it, and the voice stays on top. Say little over the play, a short line
-    now and then, so the viewer sees the game being played and enjoyed.
-
-26. **A recording shows every kind of thing the player can do and every kind of thing that can happen.** Before you pick
-    the clips, list the game's or app's actions and outcomes from its controls, its rules and the recording itself (in a
-    fighter game: firing, a hit on an enemy, an enemy going down, being hit, being shot down, a win and a loss), then
-    find each one's second in the recordings and show it while the words name it. An action no recording holds is left
-    out of the words. **Why:** the owner, on a fighter game shown only flying: "I didn't see where you shoot other plane
-    or you got shot ... try to show all possibility and actions."
-
 ## Shorts
 
 8. **A Short** lasts at most 180 s, says its result in its first 3 s, and keeps every word at least 34 px tall inside
    the 1080 x 1920 safe frame (240 px from the top, 420 from the bottom, 120 from each side); only a background runs to the edge.
-
-## Voice
-
-The voice of a draft and of the final version.
-
-14. **A draft uses the fastest voice at the final voice's pace; only the final version gets the expensive one.** Tie every
-   event to its words, never to a second.
-
-15. **The final version:** a mood per sentence that fits its words, the owner's recording copied by Chatterbox ("Your voice
-   (Chatterbox)") with no effect, and the owner sees the video before any upload.
-   A mood stays even from a line's first word to its last: a voice model that pushes a mood at full strength over a
-   whole line climbs toward shouting by its end, so give the mood 3 of 5 and ease it to 35% after a second (ZONOS3:
-   the emotion at 3, `zonos3Steer` hold 0.35, onset 1.0 s, ramp 1.0 s), the owner's favourite. Measure each line's
-   second half against its first, and the loudest line against the quietest, before you send it: both stay within
-   about 2 dB. The mood at 4 eased to 70% still rose 4 dB in a line, and at 2 it had no excitement left. Keep one
-   mood for a whole scene, and fade every line out over its last 0.07 s. **Why:** the owner, on lines that jumped up
-   at their end: "the emotional switching are just too constructed"; at 4 eased to 70%: "the up and down are too
-   much ... I don't want to exaggerate"; at 3 eased to 45%: "this one is good ... save them as a favorite"; then
-   "maybe can reduce the excitement a little bit", and at 3 eased to 35%: "Yes".
 
 ## Anti-patterns
 
@@ -155,15 +116,3 @@ The voice of a draft and of the final version.
       (`Qwen4-35B-A3B`, never `Qwen4 35B`), say what each part means (A3B: 3 billion of its parameters are active for
       each token), and name the quantization or quantizations tested. A style whose opening is the name line alone
       (`local-model-configuration`) shows and says the full name and leaves the meaning out.
-
-## Critics and tools
-
-Who judges a version, and what to do when a tool lacks something.
-
-9. **Critics judge by these rules.** A critic reads this file, the concept, style and taste, the owner's remarks and the
-   number source first, and names the frame or sentence of each fault. Every version shown to the owner (a Short too)
-   gets three rounds of a fresh critic and fixes; each owner remark becomes a rule in the file its scope fits.
-
-21. **If the tools don't have what you need, extend them or create your own tool.** The goal is to not limit your
-    creativity and design possibility with the tool. You are always allowed to create your own tool or extend the
-    current one (`renderer_web/templates/`, its contract and its line in `tool_groups.json`).

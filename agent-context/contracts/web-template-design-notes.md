@@ -1,5 +1,9 @@
 # How to design a scene in this template
 
+## `agenda`
+
+- Choose the `look` whose picture fits the subject, so it is never the same in every video: a `climb` for a topic that gets harder step by step, a `road_trip` or a `metro` for a process with stations, a `puzzle` for parts that make one whole, a `game_map` or a `board_game` for a playful everyday subject. Light each stop by its number in the animation that names it.
+
 ## `arcade_machine`
 
 - This tool is the one exception to constitution rule 16: a game's recording plays inside a frame, the arcade machine's screen. Choose it only for the opening of a video that shows several games and only when the request asks for the arcade machine; every other game or app recording is `screen_recording`, full screen.
@@ -74,6 +78,13 @@
 - Set `unit_gb` so a block has between 8 and 48 cells (1 for a card of 8 to 16 GB, 2 to 4 for a main memory of 48 to 64 GB); a part smaller than one cell is drawn as a partly filled cell and its exact number stands under the block, so say the numbers, never the cells.
 - Order of the animations: `show` the blocks (what is already used comes with them), then one `fill` for the model, one for the context, so the viewer sees them take memory in turn; a `callout` on a block says what its number means. Use `parts` for every measured machine and `file` only for a plain file-fills-memory lesson.
 
+## `hosts`
+
+- A `hosts` scene is a conversation filmed in a studio. The speaker of each animation moves the mouth by itself; you give the faces and the cuts. Give each host a `feeling` where the animation's mood or words change it (Milo `thinking` or `doubtful` when he asks or doubts, `surprised` at a big number, `happy` when it clicks; Ada `happy` when she answers; the robots the same way, their screens show each feeling), `look` `camera` when a host speaks to the viewer, and a `head` `nod` when one agrees.
+- When a cue makes the hosts dance, give both the `move` `dance` or `robot-dance` (the arms snapping between stiff robot poses, funniest on Bit and Byte) with `feeling` `happy`, from that animation until a later step gives another move; a dance is for a funny moment, a celebration or the ending, never while a host explains.
+- Open a `hologram` from the speaker's hand when the words describe a thing or a step the shows cover, with a 1 to 4 word `text`, and close it with `hologram_off` or the next `hologram`; `hologram_move` to `middle` when both hosts look at it.
+- Cut between a `two-shot` for the exchange, a `medium` on the host who holds a hologram, and a `close` for a strong reaction. Frame every animation whose words the hologram explains as a `medium` on its holder: in a `two-shot` a hologram is small, and planets and orbits could not be told apart there. A `close` on one host leaves the other host and their hologram out.
+
 ## `laptop_xray`
 
 - Every gigabyte comes from a measurement of that machine, one decimal. One part can stand for the model and its context and working memory together ("On the card 2.6 GB"); never invent a split nobody measured, leave the part out.
@@ -112,6 +123,11 @@
 - With `parties` (two to five) and `messages` the scene is a sequence chart: the parties stand in a row from left to right, each with a dashed line down, and each message is a row under the one before, in the order of the list. A message goes from its `from` party to its `to` party, and its `response`, when it has one, gets a row of its own and comes back.
 - Give each party a short name of at most 16 characters and a `label` that is what the viewer calls it; pick the `icon` that fits (a phone, a database, a cloud). Send the messages in the list's order: the first `send` is the first message in the list.
 - A message that needs no answer leaves out `response`; `reply` on it is refused. Five parties leave each card only a part of the frame's width: keep the words (`method` and `path`) short, and the `body` small, since a card shows its body on one line.
+
+## `scene_3d`
+
+- A `scene_3d` scene is staged like a small film set. Stand people where the place's description says they stand (on a street's pavement, never on its road unless they cross it), at least 2 m apart so their names stay clear of each other.
+- Give each animation the move its words name: `walk`, `run` or a car's `drive` with `to`, the rest in place, `toward` to turn someone to whom they react. Give each animation a shot of whom its words name: `close` for one person's small gesture, `medium` for two people, `wide` when cars or a crowd move.
 
 ## `score_screen`
 

@@ -25,6 +25,19 @@ Field `title_card`: `{"title": "...", "subtitle": "..."}`, the subtitle under 90
 also name `picture_query` (2-4 plain words): a photo then fills the frame behind the title, under a veil, with its
 credit in the corner. Leave it out for a plain title.
 
+The video opens on a picture, never on a slide. When the request gives the planner's opening picture for a title
+scene, copy it unchanged into the title card's `image_prompt`: a picture of the topic fills the frame from the first
+animation, and the title and subtitle come after it, at the animation that names the topic. Give the first animations
+no events; the picture is what they show. Give the card a `picture_query` as well, a photo of the same moment in 2 to 4
+plain words (`curious boy garden pond`): it is shown when no image model can draw the picture now. A video in the
+`chalkboard` style opens on the grid page instead, the opening the owner chose for a lesson: the title card takes
+`backdrop: "grid"` (a dark blue-violet page with a faint grid, drawn by the program), `motif: "axes"` for a maths
+lesson (three 3D axes turning under the title, coloured points drifting between them; `"none"` for another subject),
+no `image_prompt` and no `picture_query`, and `show`s the title and subtitle at animation 1; the presenter speaks from
+a large round window at the top right. The board is for the lesson's work, never for the title. The subtitle says in
+everyday words what the viewer will be able to do ("Add two tables of numbers, box by box"), never a term the video
+has not taught yet and never a teaser ("Entry by entry, from a number line to any size").
+
 ```json
 {"template": "title", "header": "Introduction", "title_card": {"title": "How a Coffee Order Flows", "subtitle": "From the counter to your cup"},
  "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["title"]}, {"action": "show", "targets": ["rule"]}]},

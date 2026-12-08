@@ -31,6 +31,9 @@
     "light": {"targets": "[stop number]", "target_numbers": {"list": "stops", "from": 1}, "max_targets": 1, "does":"lights that stop and its name while its animation names it; the stop lit before goes back to normal",
               "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.3}}}
   },
+  "design_notes": [
+    "Choose the `look` whose picture fits the subject, so it is never the same in every video: a `climb` for a topic that gets harder step by step, a `road_trip` or a `metro` for a process with stations, a `puzzle` for parts that make one whole, a `game_map` or a `board_game` for a playful everyday subject. Light each stop by its number in the animation that names it."
+  ],
   "example": {
     "data": {"look": "metro", "stops": [{"label": "Why it matters"}, {"label": "How it works"}, {"label": "Where it fails"}]},
     "events": [{"animation": 1, "action": "show"}, {"animation": 1, "action": "light", "targets": [1]},

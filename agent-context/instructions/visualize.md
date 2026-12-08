@@ -108,12 +108,6 @@ guesses: an id you name must exist, an action must belong to the template.
 - **A change in amount shows the amount, not the extreme.** "Fewer items", "less", "buys less" is some of the things
   gone and some left (three things, one vanishes), never all of them gone: an empty basket says "nothing", and the
   reviewer sends it back as a mismatch. "More" is more things shown, and "empty" is empty.
-- **In a `motion` scene a glow is a strong signal, never a default.** There `highlight` makes a picture glow in the
-  look's accent colour, often a hard red like a laser: it says "this is strong, powerful or dangerous" and nothing
-  else (the step-marking `highlight` of a flowchart, a matrix or a graph is another thing). Use it only for the one
-  part the narration calls strong, urgent or at risk, at most once in a scene. Never to mark the thing that moved,
-  the last picture, the thing an animation names, or every part in turn; a thing that is only named needs no mark, and a
-  gentle `pulse` is the way to point at it. A glow on an ice cube, a cup or a molecule reads as nonsense.
 - **While zoomed in, stay inside the zoom.** After `focus`, show, connect or move only parts inside the focused area;
   `reset_view` first when the next part lies elsewhere. A part shown outside the zoom is invisible or cut by the edge.
 - **Keep other names stable.** If the previous scene's spec is shown to you, reuse its ids and labels for the same
@@ -124,18 +118,6 @@ guesses: an id you name must exist, an action must belong to the template.
 - **Fill the time, not more.** About one to three events per animation; an animation of a few seconds may hold the picture with
   no event, but an animation longer than about 4 seconds shows a change, and one longer than about 8 seconds two.
 - **Captions are rare**: a few words for a term the picture cannot show.
-- **The video opens on a picture, never on a slide.** When the request gives the planner's opening picture for a
-  title scene, copy it unchanged into the title card's `image_prompt`: a picture of the topic fills the frame from the
-  first animation, and the title and subtitle come after it, at the animation that names the topic. Give the first animations no
-  events; the picture is what they show. Give the card a `picture_query` as well, a photo of the same moment in 2 to 4
-  plain words (`curious boy garden pond`): it is shown when no image model can draw the picture now. A video in the
-  `chalkboard` style opens on the grid page instead, the opening the owner chose for a lesson: the title card takes
-  `backdrop: "grid"` (a dark blue-violet page with a faint grid, drawn by the program), `motif: "axes"` for a maths
-  lesson (three 3D axes turning under the title, coloured points drifting between them; `"none"` for another
-  subject), no `image_prompt` and no `picture_query`, and `show`s the title and subtitle at animation 1; the presenter
-  speaks from a large round window at the top right. The board is for the lesson's work, never for the title. The subtitle says in
-  everyday words what the viewer will be able to do ("Add two tables of numbers, box by box"), never a term the video
-  has not taught yet and never a teaser ("Entry by entry, from a number line to any size").
 - **A `motion` scene happens somewhere.** When the narration names a place or a situation (a street, a market, a
   border, a server room), stand the objects on a photo of it (`sceneries`, `scenery:<words>`); a place with no name
   of its own (a kitchen counter, a bank hall, a classroom) is drawn whole by the image model, `scene:<words>`, which
@@ -152,24 +134,6 @@ guesses: an id you name must exist, an action must belong to the template.
   on the photo's ground, not floating in its sky, with their names above the frame's bottom 80 px, where the photo credits run.
   Near things stand lower in the frame and bigger, far things higher and smaller, so the objects stand inside the
   place: a boat at the harbour wall in front, large, and a second boat out on the water, small, near the horizon.
-- **A `scene_3d` scene is staged like a small film set.** Stand people where the place's description says they stand
-  (on a street's pavement, never on its road unless they cross it), at least 2 m apart so their names stay clear of
-  each other. Give each animation the move its words name: `walk`, `run` or a car's `drive` with `to`, the rest in place,
-  `toward` to turn someone to whom they react. Give each animation a shot of whom its words name: `close` for one person's
-  small gesture, `medium` for two people, `wide` when cars or a crowd move.
-- **A `hosts` scene is a conversation filmed in a studio.** The speaker of each animation moves the mouth by itself; you give
-  the faces and the cuts. Give each host a `feeling` where the animation's mood or words change it (Milo `thinking` or
-  `doubtful` when he asks or doubts, `surprised` at a big number, `happy` when it clicks; Ada `happy` when she answers;
-  the robots the same way, their screens show each feeling), `look` `camera` when a host speaks to the viewer, and a
-  `head` `nod` when one agrees. When a cue makes the hosts dance, give both the `move` `dance` or `robot-dance` (the
-  arms snapping between stiff robot poses, funniest on Bit and Byte) with `feeling` `happy`, from that animation until
-  a later step gives another move; a dance is for a funny moment, a celebration or the ending, never while a host
-  explains. Open a `hologram` from the
-  speaker's hand when the words describe a thing or a step the shows cover, with a 1 to 4 word `text`, and close it
-  with `hologram_off` or the next `hologram`; `hologram_move` to `middle` when both hosts look at it. Cut between a
-  `two-shot` for the exchange, a `medium` on the host who holds a hologram, and a `close` for a strong reaction. Frame
-  every animation whose words the hologram explains as a `medium` on its holder: in a `two-shot` a hologram is small, and
-  planets and orbits could not be told apart there. A `close` on one host leaves the other host and their hologram out.
 - **Pick each picture from the libraries first.** For a thing, `object:` (a 3D picture: `object:alarm clock`,
   `object:articulated lorry`, `object:cloud with rain`); for a person or a character, a 3D person picture
   (`object:<who> <tone> skin`, from the `motion` entry), a `photo:` of a person or a talking avatar face, never a drawn
@@ -313,11 +277,6 @@ asks for that motion.
 Use the template the message names: the director chose it, and a spec in another template is refused. The catalogue
 below gives the rules every template shares and that template's entry: the field it needs, its ids and its actions,
 with an invented example.
-
-In an `agenda` scene, choose the `look` whose picture fits the subject, so it is never the same in every video: a
-`climb` for a topic that gets harder step by step, a `road_trip` or a `metro` for a process with stations, a
-`puzzle` for parts that make one whole, a `game_map` or a `board_game` for a playful everyday subject. Light each
-stop by its number in the animation that names it.
 
 {{INJECT:contracts}}
 
