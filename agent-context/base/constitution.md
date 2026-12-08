@@ -108,6 +108,15 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     words explain it. **Why:** a video about an actor opened on a title card with no photo of him for 20 seconds, and
     the owner: "We are speaking about someone that we didn't show his face in the introduction. That is very bad."
 
+31. **A talking face on screen keeps moving while it says nothing.** Between its lines and in every pause inside a line,
+    the face breathes and moves its head a little, its mouth closed; it is never a still picture. FlashHead
+    holds a face still over silence, so its talking clip covers only the speech (a pause longer than about half a
+    second ends the clip), and every second without speech shows the face's listening clip
+    (`listening_clip_service.find_listening_clip`), played forward then backward in a loop, faded into the talking clip
+    and out of it. Before the video goes out, look at the face over several frames of each silence: a face that does
+    not move is a fault. **Why:** the owner, on an avatar that stood still between lines: "when Avatar say nothing it
+    look like an image", a mistake made again and again.
+
 28. **Show each picture in one scene only.** A photo, a drawing or a library picture appears in one scene, never
     again in a later one; a scene that needs the same person again uses another photo of them. When the pictures run
     short, fetch more before the video is made. **Why:** a draft showed the same plaque photo in five scenes, and the
