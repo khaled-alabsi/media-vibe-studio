@@ -69,7 +69,7 @@ EFFECTS_OVERLAP_FIX = ("move one of them with its `x` and `y` (shares of the fre
 # a recording shown smaller than itself by more than 5% on either axis is cut (the owner's "a few percent"): a phone film
 # covering a tall frame lost 9% of its height at the top and the bottom, and the game's own bar and controls with it
 FILM_CUT_SHARE = 0.05
-FILM_CUT_FIX = ("show the whole recording: give it the shape of the frame (a tall frame shows a phone film whole by itself), "
+FILM_CUT_FIX = ("show the whole recording: give it the shape of the frame (a template shows a film of another shape whole by itself), "
                 "or choose the part to show with the recording's `crop`, so the cut is the maker's choice")
 OFF_FRAME_WORDS = {                                           # frame fault -> (what is wrong, the fix the model is shown)
     "cut": ("is cut by the frame edge", "shorten it, or zoom less with focus, so it stays inside the picture"),

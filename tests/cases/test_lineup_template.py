@@ -157,15 +157,20 @@ def test_a_phone_film_in_a_fullscreen_lineup_of_a_short_is_shown_whole_on_a_blur
         film_path = _make_phone_film(folder)
         (tall,) = _probe([_build_job(seek=3.9, data=data, expression=expression, film_path=film_path, resolution=(1080, 1920))])
         (wide,) = _probe([_build_job(seek=3.9, data=data, expression=expression, film_path=film_path)])
+        same_shape_path = Path(folder) / "wide.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=1280x720:rate=30:duration=4",
+                        "-pix_fmt", "yuv420p", str(same_shape_path)], check=True, timeout=120)
+        (same_shape,) = _probe([_build_job(seek=3.9, data=data, expression=expression, film_path=same_shape_path)])
 
     harness.check("a phone film in a Short is shown whole, fitted into the frame", tall["isWhole"] and tall["fit"] == "contain", str(tall))
     harness.check("a blurred, darkened copy plays in sync behind it",
                   tall["backdrop"] is not None and "blur" in tall["backdrop"]["filter"] and abs(tall["backdrop"]["second"] - tall["second"]) < 0.05, str(tall))
     harness.check("the layout check is told the film is drawn 887 x 1920 and the whole of it shows",
                   [film["recording"] for film in tall["films"]] == [[887.2, 1920]] and tall["films"][0]["box"] == [0, 0, 1080, 1920], str(tall["films"]))
-    harness.check("a wide frame is as it was: the film covers it, with no copy", not wide["isWhole"] and wide["backdrop"] is None and wide["fit"] == "cover", str(wide))
-    harness.check("the layout check is told that cover cuts the film: drawn 1920 x 4153, 1080 high shows",
-                  wide["films"][0]["recording"][1] > 4000 and wide["films"][0]["box"] == [0, 0, 1920, 1080], str(wide["films"]))
+    harness.check("a wide frame shows the phone film whole too, on a blurred copy of it", wide["isWhole"] and wide["fit"] == "contain" and wide["backdrop"] is not None, str(wide))
+    harness.check("the layout check is told it is drawn 499 x 1080 and the whole of it shows",
+                  wide["films"][0]["recording"][1] == 1080 and wide["films"][0]["box"] == [0, 0, 1920, 1080], str(wide["films"]))
+    harness.check("a film within 5% of the frame's shape covers it, with no copy: 16:9 in a wide frame", same_shape["backdrop"] is None and same_shape["fit"] == "cover", str(same_shape))
 
 
 def test_the_overview_puts_every_side_of_a_slideshow_in_a_small_square_of_one_screen() -> None:

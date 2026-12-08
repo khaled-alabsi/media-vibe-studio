@@ -152,7 +152,8 @@ def test_a_zoom_onto_a_place_with_no_circle_fills_almost_the_frame_defect() -> N
                                                      {"animation": 2, "action": "pause"}],
                                  seek=2.9, expression=zoom_level)])
 
-    assert abs(zoom - 0.96 / 0.6) < 0.05, f"the form fills almost the frame's width, zoom {zoom}"
+    # The sample is 16:10, shown whole at the video's height: 1728 of the 1920 pixels of width, so the form is 0.6 of 0.9.
+    assert abs(zoom - 0.96 / (0.6 * 0.9)) < 0.05, f"the form fills almost the frame's width, zoom {zoom}"
 
 
 def test_a_circle_round_a_place_at_the_recording_edge_shows_whole_defect() -> None:
@@ -160,8 +161,9 @@ def test_a_circle_round_a_place_at_the_recording_edge_shows_whole_defect() -> No
     # recording was cut by the frame. The pen now lies in a layer a little larger than the frame.
     example = _read_example()
     edge = {"id": "edge", "x": 0.8, "y": 0.4, "width": 0.19, "height": 0.08, "label": "Runs off the screen"}
-    data = {**example["data"], "marks": [edge]}
-    reach = ("() => { const pen = document.querySelector('.rec-pen').getBoundingClientRect(); "
+    # A recording of the video's own shape (16:9) covers the frame, so a circle at its edge runs past the frame.
+    data = {**example["data"], "recording_width": 1920, "recording_height": 1080, "marks": [edge]}
+    reach =("() => { const pen = document.querySelector('.rec-pen').getBoundingClientRect(); "
              "const frame = document.querySelector('.rec-frame').getBoundingClientRect(); "
              "const window = document.querySelector('.rec-pen-window').getBoundingClientRect(); "
              "return {pastFrame: pen.right > frame.right, insideWindow: pen.right <= window.right, "
@@ -190,7 +192,7 @@ def test_the_recording_takes_its_own_shape_from_the_file_defect() -> None:
 
 
 COVER = ("() => { const stage = document.getElementById('stage').getBoundingClientRect(); "
-         "const video = document.querySelector('video').getBoundingClientRect(); "
+         "const video = document.querySelector('.rec-view > video').getBoundingClientRect(); "
          "const frame = document.querySelector('.rec-frame'); const frameBox = frame.getBoundingClientRect(); "
          "const style = getComputedStyle(frame); "
          "return {coversStage: video.left <= stage.left + 0.5 && video.top <= stage.top + 0.5 && video.right >= stage.right - 0.5 && video.bottom >= stage.bottom - 0.5, "
@@ -202,7 +204,8 @@ COVER = ("() => { const stage = document.getElementById('stage').getBoundingClie
 def test_a_recording_with_no_layout_given_fills_the_whole_wide_frame_edge_to_edge_defect() -> None:
     # The defect: a recording whose `layout` was left out played in a rounded frame with a shadow, in the middle of the
     # video under the title, with the look's paper round it. The fix makes the whole video the default: no frame, and the
-    # recording covers the video from edge to edge.
+    # recording fills the video from edge to edge (the sample is 16:10 in a 16:9 video, so it stands whole at the video's height with
+    # a blurred copy of itself in the strips beside it, and covers nothing it would cut).
     example = _read_example()
     data = {key: value for key, value in example["data"].items() if key != "layout"}
 
@@ -210,7 +213,7 @@ def test_a_recording_with_no_layout_given_fills_the_whole_wide_frame_edge_to_edg
                              _build_job(data={**data, "layout": "framed"}, events=[{"animation": 1, "action": "play"}],
                                         seek=1.0, expression=COVER)])
 
-    assert answer == {"coversStage": True, "frameIsStage": True, "plain": True, "layout": "full", "zoom": 1}, answer
+    assert answer == {"coversStage": False, "frameIsStage": True, "plain": True, "layout": "full", "zoom": 1}, answer
     assert framed["frameIsStage"] is False and framed["plain"] is False, "the framed layout stays for a teacher who asks for it"
 
 
@@ -232,10 +235,10 @@ def test_a_phone_recording_fills_a_tall_frame_edge_to_edge_defect() -> None:
     assert wide_in_tall["layout"] == "framed" and wide_in_tall["frameIsStage"] is False, wide_in_tall
 
 
-def test_a_phone_film_with_a_crop_in_a_wide_frame_covers_it_and_its_marks_land_right_defect() -> None:
-    # The defect: a tall phone film shown in a wide video sat as a narrow strip in the middle of the video. The fix covers
-    # the whole frame with the cropped part of the film (the part cut away is the film's, never a letterbox), and a mark
-    # given as a share of that part is circled where that part shows, and zooms onto where it shows.
+def test_a_phone_film_with_a_crop_in_a_wide_frame_shows_its_cropped_part_whole_and_its_marks_land_right_defect() -> None:
+    # The defect: a tall phone film shown in a wide video sat as a narrow strip in the middle of the video. The fix shows the
+    # cropped part of the film (the maker's choice of what to keep) at the video's full height, whole, on a blurred copy of itself,
+    # and a mark given as a share of that part is circled where that part shows, and zooms onto where it shows.
     example = _read_example()
     crop = {"x": 0.0, "y": 0.3, "width": 1.0, "height": 0.3}
     mark = {"id": "middle", "x": 0.4, "y": 0.4, "width": 0.2, "height": 0.2, "label": "The middle"}
@@ -250,7 +253,8 @@ def test_a_phone_film_with_a_crop_in_a_wide_frame_covers_it_and_its_marks_land_r
         _build_job(data=data, events=[{"animation": 1, "action": "zoom", "targets": ["middle"]}, {"animation": 2, "action": "pause"}],
                    seek=2.9, expression=COVER)])
 
-    assert cover["coversStage"] and cover["frameIsStage"] and cover["layout"] == "full", cover
+    assert cover["frameIsStage"] and cover["layout"] == "full", cover
+    assert not cover["coversStage"], f"the film's cropped part is shown whole, not cut again to the video's shape: {cover}"
     assert abs(pen[0] - 960) < 60 and abs(pen[1] - 540) < 60, f"the circle sits round the middle of the video, not at {pen}"
     assert zoomed["coversStage"] and zoomed["zoom"] > 1.5, f"the zoom moves in and the film still covers the video, not {zoomed}"
 
@@ -266,7 +270,7 @@ def test_a_zoom_that_leaves_the_view_moved_in_ends_zoomed_out_on_the_whole_recor
 
     assert zoomed_in["zoom"] > 2, f"the view is moved in while the words are about the place, not {zoomed_in}"
     assert hold_start["zoom"] == 1 and at_end["zoom"] == 1, f"the whole recording holds still for the last 2 seconds: {hold_start} {at_end}"
-    assert at_end["coversStage"], "the whole recording still fills the video edge to edge"
+    assert at_end["frameIsStage"] and not at_end["coversStage"], "the whole recording stands whole in the video, on its blurred copy"
 
 
 TITLE_STATE = ("() => { const header = document.querySelector('.d2v-header'); const band = document.querySelector('.rec-title-band'); "
@@ -465,6 +469,31 @@ def test_a_phone_film_of_another_shape_than_a_tall_frame_is_shown_whole_on_a_blu
             and covered["film"]["bottom"] >= 1919.5, f"it covers the frame as before: {covered}"
 
 
+def test_a_film_of_another_shape_than_a_wide_frame_is_shown_whole_on_a_blurred_copy_of_itself_defect() -> None:
+    # The defect: a 16:10 film (1440 x 900) in a 16:9 video (1920 x 1080) was scaled to 1920 x 1200 to cover the frame, so 10% of its
+    # height was cut off. The fix shows it whole (1728 x 1080, in the middle) with a blurred, darkened copy of the film playing in sync
+    # in the strips beside it; a film within 5% of the video's shape (1900 x 1080) still covers it, and a clip that slides in with
+    # `next` follows the same rule.
+    example = _read_example()
+    base = {key: value for key, value in example["data"].items() if key != "layout"}
+    events = [{"animation": 1, "action": "play"}]
+    clip = {"id": "second", "src": "sample:screen-recording.mp4", "clip_start": 1, "from": "left"}
+    clip_state = ("() => { const clip = document.querySelector('.rec-clip'); const film = clip.querySelector(':scope > video').getBoundingClientRect(); "
+                  "return {width: film.width, height: film.height, backdrop: Boolean(clip.querySelector('.d2v-film-backdrop video'))}; }")
+
+    sixteen_ten, same_shape, in_clip = _probe([
+        _build_job(data=base, events=events, seek=1.0, expression=WHOLE_FILM_STATE),
+        _build_job(data={**base, "recording_width": 1900, "recording_height": 1080}, events=events, seek=1.0, expression=WHOLE_FILM_STATE),
+        _build_job(data={**base, "clips": [clip]}, events=MONTAGE_EVENTS, seek=5.9, expression=clip_state)])
+
+    film = sixteen_ten["film"]
+    assert abs(film["height"] - 1080) <= 2 and abs(film["width"] - 1728) <= 2 and abs(film["left"] - 96) <= 2, f"the film stands whole in the middle: {film}"
+    assert sixteen_ten["backdrop"] is not None and "blur" in sixteen_ten["backdrop"]["filter"] \
+        and abs(sixteen_ten["backdrop"]["second"] - sixteen_ten["second"]) < 0.05, f"a blurred copy plays in sync behind it: {sixteen_ten}"
+    assert same_shape["backdrop"] is None and same_shape["film"]["left"] <= 0.5 and same_shape["film"]["right"] >= 1919.5, f"a film of the video's own shape covers it: {same_shape}"
+    assert abs(in_clip["height"] - 1080) <= 2 and abs(in_clip["width"] - 1728) <= 2 and in_clip["backdrop"], f"a clip is shown whole too: {in_clip}"
+
+
 def test_the_marks_zoom_and_clips_of_a_whole_phone_film_line_up_with_the_film_defect() -> None:
     # The defect: every place on a phone film in a Short was measured on the film's covering size (2337 px high). The fix
     # measures marks, zoom and clips on the whole film (887 x 1920), so a circle round a place at 0.2 of the film's width and
@@ -535,28 +564,30 @@ def _check_films(layout: dict) -> list:
         return scene_validator.validate_layout_file(scene_dir, 24).findings
 
 
-def test_a_recording_that_is_shown_cut_is_reported_by_the_scene_check_defect() -> None:
-    # The defect: a phone film cut by 9% at its top and bottom in a Short passed every check, and the owner saw a zoomed
-    # picture. The fix makes the page report each film's size and the part of it shown, and the scene check reports a film
-    # shown smaller than itself on either axis by more than 5%, unless the maker's `crop` asks for it.
+def test_a_film_of_any_shape_in_a_wide_or_tall_video_is_shown_whole_and_the_scene_check_finds_no_cut_defect() -> None:
+    # The defect: a 16:10 film in a 16:9 video lost 10% of its height, a square film 44%, a phone film 74%, and the owner saw a
+    # zoomed picture, since a wide video covered the frame with the film. The fix shows every film of another shape than the video
+    # (more than 5% off) whole, on a blurred copy of itself, so the page's film report lists no film cut and the scene check is silent.
     example = _read_example()
     base = {"src": example["data"]["src"]}
     events = [{"animation": 1, "action": "play"}]
+    cases = {"16:10 in 16:9": {**base}, "square in wide": {**base, "recording_width": 1000, "recording_height": 1000},
+             "phone in wide": {**base, "recording_width": 390, "recording_height": 844},
+             "cropped in wide": {**base, "recording_width": 1000, "recording_height": 1000, "crop": {"x": 0, "y": 0.1, "width": 1, "height": 0.5}}}
+    wide_name_list = list(cases)
 
-    square_in_wide, square_in_wide_cropped, phone_in_tall, framed = _probe([
-        _build_job(data={**base, "recording_width": 1000, "recording_height": 1000}, events=events, seek=1.0, expression=FILM_LAYOUT),
-        _build_job(data={**base, "recording_width": 1000, "recording_height": 1000, "crop": {"x": 0, "y": 0.1, "width": 1, "height": 0.5}},
-                   events=events, seek=1.0, expression=FILM_LAYOUT),
+    wide_layout_list = _probe([_build_job(data=data, events=events, seek=1.0, expression=FILM_LAYOUT) for data in cases.values()])
+    phone_in_tall, framed = _probe([
         _build_job(data={**base, "recording_width": 390, "recording_height": 844}, events=events, seek=1.0, expression=FILM_LAYOUT,
                    resolution=TALL_FRAME),
         _build_job(data={**base, "layout": "framed"}, events=events, seek=1.0, expression=FILM_LAYOUT)])
 
-    cut_list = _check_films(square_in_wide)
-    assert [finding.code for finding in cut_list] == ["FILM_CUT"], [finding.as_dict() for finding in cut_list]
-    assert "1920 x 1920" in cut_list[0].detail and "1920 x 1080" in cut_list[0].detail and "crop" in cut_list[0].fix, cut_list[0].as_dict()
-    for name, layout in (("a film with a crop of the maker's", square_in_wide_cropped), ("a whole phone film in a Short", phone_in_tall),
-                         ("a framed film", framed)):
-        assert _check_films(layout) == [], f"{name} is not reported: {layout['films']}"
+    for name, layout in [*zip(wide_name_list, wide_layout_list), ("phone in tall", phone_in_tall), ("framed", framed)]:
+        assert layout["films"], f"{name}: the page reports its film"
+        assert _check_films(layout) == [], f"{name}: no film is cut: {layout['films']}"
+    sample_film = wide_layout_list[0]["films"][0]
+    assert abs(sample_film["recording"][1] - 1080) <= 1 and abs(sample_film["recording"][0] - 1728) <= 1, \
+        f"the 16:10 film is drawn whole, 1728 x 1080: {sample_film}"
 
 
 def test_a_film_cut_by_more_than_5_percent_is_reported_and_one_cut_less_is_not_defect() -> None:

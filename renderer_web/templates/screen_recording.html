@@ -147,9 +147,9 @@
   // it; point draws each named mark (its circle or arrow, then its words on the place), the marks pointed at before go;
   // clear takes them away; zoom moves in until the named mark fills most of the frame, with no target back out.
   // `layout` (left out: full): the recording fills the whole frame edge to edge, and the scene's title lies over it on a soft
-  // dark band. A tall recording in a tall frame whose shape differs from the frame's by more than 5% is drawn whole, in the
-  // middle, with a blurred, darkened copy of the same film playing in sync in the strips beside it; one within 5% of the frame's
-  // shape covers the frame. In a wide frame a recording is cut to the frame's shape (give `crop` to choose the part kept). A wide
+  // dark band. A recording whose shape differs from the frame's by more than 5% is drawn whole, in the middle, with a blurred,
+  // darkened copy of the same film playing in sync in the strips beside it (or above and below it); one within 5% of the frame's
+  // shape covers the frame. `crop` chooses the part of the film that is shown (that part is drawn whole in the same way). A wide
   // recording in a tall frame is drawn whole on top with a zoom window under it, as with `framed`.
   // `clips` (a montage): further recordings [{id, src, clip_start?, speed?, from?: left|right|up|down, crop?}], each filling the
   // whole video (with `layout` framed: drawn whole in a frame of its own shape inside the free area, as the recording is);
@@ -200,12 +200,6 @@
       element.play().then(() => element.pause()).catch(() => {});
     }
   });
-
-  // Whether a tall film is shown whole in a tall frame: the frame is tall, the film is tall, and its shape differs from the frame's
-  // by more than the kit's share. A wide film, or a wide frame, is never shown whole this way.
-  function isShownWhole(isTallFrame, shape, frameSize) {
-    return isTallFrame && shape.height > shape.width && window.D2V.isFilmShapeOff(shape, frameSize);
-  }
 
   // The view's shift along one axis that puts the wanted point in the frame's middle, never so far that the recording's edge
   // shows in the frame; a recording smaller than the frame (shown whole) stays in the frame's middle.
@@ -312,12 +306,13 @@
     const recordingHeight = (data.recording_height ?? video.videoHeight) * crop.height;
     video.style.objectFit = "fill";
     video.style.objectViewBox = cropInset({left: 0, top: 0, right: 1, bottom: 1});
-    // filling the whole video (the default): the recording covers the frame edge to edge, centred, and what passes the
-    // frame's shape is cut off; a wide recording in a tall frame is not cut: it stays whole on top with a zoom window under
+    // filling the whole video (the default): a recording within 5% of the frame's shape covers the frame edge to edge, centred;
+    // any other shape stands whole on a blurred copy of itself; a wide recording in a tall frame stays whole on top with a zoom window under
     const isFull = (data.layout ?? "full") === "full" && (!tallArea.isTall || recordingHeight > recordingWidth);
     const isTallFull = Boolean(tallArea.isTall) && !isFull;
-    // a tall film in a tall frame of another shape stays whole (its scale fits the frame's height or width, the rest is the blurred copy)
-    const isWhole = isFull && isShownWhole(Boolean(tallArea.isTall), {width: recordingWidth, height: recordingHeight}, stageBox);
+    // a film of another shape than the frame (more than 5% off) stays whole: its scale fits the frame's height or width, the strips
+    // beside or above and below it hold the blurred copy
+    const isWhole = isFull && kit.isFilmShapeOff({width: recordingWidth, height: recordingHeight}, stageBox);
     document.body.dataset.layout = isFull ? "full" : "framed";
     let content = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
     const freeArea = content;                // the part of the video a framed clip is fitted into, as the framed recording is
@@ -438,8 +433,8 @@
       const clipShapeHeight = clipVideo.videoHeight * clipCrop.height;
       // full layout: the clip covers the whole video, cut to its shape; framed layout: it is drawn whole in a frame of its own
       // shape inside the free area, as the framed recording is, so a tall phone film is never blown up to the video's width
-      // a tall clip in a tall frame of another shape is shown whole on a blurred copy of itself, as the first recording is
-      const isClipWhole = !isFramedLayout && isShownWhole(Boolean(tallArea.isTall), {width: clipShapeWidth, height: clipShapeHeight}, stageBox);
+      // a clip of another shape than the frame is shown whole on a blurred copy of itself, as the first recording is
+      const isClipWhole = !isFramedLayout && kit.isFilmShapeOff({width: clipShapeWidth, height: clipShapeHeight}, stageBox);
       let clipFrameBox = {left: 0, top: 0, width: stageBox.width, height: stageBox.height};
       const clipWidthScale = stageBox.width / clipShapeWidth;
       const clipHeightScale = stageBox.height / clipShapeHeight;
