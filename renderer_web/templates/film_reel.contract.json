@@ -66,7 +66,13 @@
               "type": "number",
               "minimum": 0,
               "maximum": 100,
-              "description": "which part of a tall photo stays in the frame: 0 its top, 50 its middle, 20 a face near the top"
+              "description": "with `fill`: which part of a tall photo stays in the frame: 0 its top, 50 its middle, 20 a face near the top"
+            },
+            "fill": {
+              "title": "Fill the frame",
+              "type": "boolean",
+              "default": false,
+              "description": "true crops the photo to fill its frame (keep `focus` in view); left out, the photo is shown whole over a blurred copy of itself"
             }
           }
         }
@@ -115,7 +121,7 @@
     "caption": {
       "targets": "frame ids",
       "target_ids": "frame",
-      "does": "the named frames' captions come in on their photos",
+      "does": "the named frames' captions come in on their photos; with `text`, a caption already shown changes to these words (a second fact said over the same photo), or a frame with no caption gets them",
       "event_fields": {
         "seconds": {
           "title": "How long it takes",
@@ -123,6 +129,11 @@
           "minimum": 0.1,
           "maximum": 3,
           "default": 0.5
+        },
+        "text": {
+          "title": "New words",
+          "type": "string",
+          "maxLength": 26
         }
       }
     },

@@ -474,7 +474,7 @@ class RenderSettings(_Overlayable):
         "racing_bars", "request_response", "sankey", "scatter", "scene_3d", "tree", "unit_chart", "venn", "log",
         "picture", "hosts", "chalkboard", "custom", "function_plot", "number_line", "geometry",
         "transform_plane", "versus", "results_table", "screen_recording", "process_path", "breakdown", "hardware_stack", "bar_panels", "score_screen", "pixel_fx", "face_off", "stat_blocks", "game_cabinet", "arcade_machine", "laptop_xray",
-        "svg_drawing"])
+        "svg_drawing", "film_reel"])
 
 
 class ImageSettings(_Overlayable):

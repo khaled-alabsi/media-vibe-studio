@@ -18,7 +18,10 @@
               background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='76'><rect x='0' y='15' width='34' height='46' rx='9' fill='%23f3e6c8'/></svg>"); }
   .fr-frame { position: absolute; overflow: hidden; background: #000; border-radius: 6px;
               box-shadow: inset 0 0 0 3px #000, 0 0 0 2px #2b2016; }
-  .fr-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 40%; }
+  .fr-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform-origin: 50% 40%; }
+  /* a photo is shown whole: the part of the frame it leaves is a blurred, darker copy of itself */
+  .fr-frame img.fr-blur { object-fit: cover; filter: blur(30px) brightness(0.5) saturate(0.8); transform: scale(1.15); }
+  .fr-frame img.is-fill { object-fit: cover; }
   .fr-veil { position: absolute; inset: 0; background: #000; opacity: 0.6; }
   .fr-leader { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
                background: radial-gradient(circle, #2a2118 0%, #0b0806 75%); }
@@ -131,9 +134,18 @@
     const frameById = new Map();
     data.frames.forEach((frame, order) => {
       const box = addSlot(order + 1);
+      if (!frame.fill) {
+        const blur = document.createElement("img");
+        blur.className = "fr-blur";
+        blur.src = toPictureUrl(frame.src);
+        box.appendChild(blur);
+      }
       const picture = document.createElement("img");
       picture.src = toPictureUrl(frame.src);
-      if (frame.focus) {
+      if (frame.fill) {
+        picture.classList.add("is-fill");
+      }
+      if (frame.fill && frame.focus !== undefined) {
         picture.style.objectPosition = `50% ${frame.focus}%`;
         picture.style.transformOrigin = `50% ${frame.focus}%`;
       }
@@ -141,7 +153,7 @@
       const veil = document.createElement("div");
       veil.className = "fr-veil";
       box.appendChild(veil);
-      const entry = {frame, box, picture, veil, slot: order + 1, year: null, caption: null};
+      const entry = {frame, box, picture, veil, slot: order + 1, year: null, caption: null, firstCaption: null};
       if (frame.year) {
         entry.year = document.createElement("div");
         entry.year.className = "fr-year";
@@ -153,6 +165,7 @@
         entry.caption = document.createElement("div");
         entry.caption.className = "fr-caption";
         entry.caption.textContent = frame.caption;
+        entry.firstCaption = entry.caption;
         box.appendChild(entry.caption);
         kit.registerText(`caption:${frame.id}`, entry.caption);
       }
@@ -188,10 +201,7 @@
         if (before.veil) {
           masterTimeline.to(before.veil, {opacity: 0.6, duration: seconds}, stop.at);
         }
-        const words = [before.year, before.caption].filter(Boolean);
-        if (words.length > 0) {
-          masterTimeline.to(words, {opacity: 0, duration: 0.2}, stop.at);
-        }
+        before.outAt = stop.at;          // its year and captions fade as it rolls away (after the captions are built)
         masterTimeline.fromTo(flicker, {opacity: 0}, {opacity: 0.16, duration: 0.08, yoyo: true, repeat: 3}, stop.at + seconds - 0.1);
       }
       const arrive = stop.at + seconds;
@@ -217,13 +227,45 @@
     for (const event of timeline.events.filter((one) => one.action === "caption")) {
       for (const target of event.targets) {
         const entry = frameById.get(target);
+        if (entry && !entry.caption && event.text) {
+          entry.caption = document.createElement("div");
+          entry.caption.className = "fr-caption";
+          entry.firstCaption = entry.caption;
+          entry.box.appendChild(entry.caption);
+          kit.registerText(`caption:${target}`, entry.caption);
+        }
         if (!entry || !entry.caption) {
           continue;
         }
         const at = kit.findEventStart(timeline, event);
+        if (event.text && entry.captionShown) {
+          // new words for a caption already on its photo: the old words go, the new ones come in where they stood
+          const next = document.createElement("div");
+          next.className = "fr-caption";
+          next.textContent = event.text;
+          entry.box.appendChild(next);
+          kit.registerText(`caption:${target}:${event.animation}`, next);
+          masterTimeline.to(entry.caption, {opacity: 0, duration: 0.2}, at);
+          masterTimeline.fromTo(next, {opacity: 0, y: 24}, {opacity: 1, y: 0, duration: 0.4, ease: "power3.out"}, at + 0.2);
+          entry.extraWords = [...(entry.extraWords || []), next];
+          entry.caption = next;
+          kit.addLayoutMoment(event.animation, Math.min(sceneEnd, at + 0.7));
+          continue;
+        }
+        if (event.text) {
+          entry.caption.textContent = event.text;
+        }
+        entry.captionShown = true;
         masterTimeline.fromTo(entry.caption, {opacity: 0, y: 24}, {opacity: 1, y: 0, duration: kit.readEventSeconds(event, 0.5),
                                                                   ease: "power3.out"}, at);
         kit.addLayoutMoment(event.animation, Math.min(sceneEnd, at + 0.6));
+      }
+    }
+
+    for (const entry of frameById.values()) {
+      const words = [entry.year, entry.firstCaption, ...(entry.extraWords || [])].filter(Boolean);
+      if (entry.outAt !== undefined && words.length > 0) {
+        masterTimeline.to(words, {opacity: 0, duration: 0.2}, entry.outAt);
       }
     }
 

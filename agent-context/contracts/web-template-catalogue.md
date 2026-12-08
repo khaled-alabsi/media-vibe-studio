@@ -456,7 +456,7 @@ Use for: a person's life or a body of work told photo by photo as a strip of 35 
 `web_data` shape:
 
 ```json
-{"required":["frames"],"properties":{"frames":{"type":"array","minItems":1,"maxItems":8,"items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>` (a picture of the request, shown whole), `scenery:<2 to 5 plain words>` (a whole photo of a real place, searched) or `photo:<words>`; the photo fills the frame, cropped at its edges only"},"year":{"type":"string","maxLength":12},"caption":{"type":"string","maxLength":26},"focus":{"type":"number","minimum":0,"maximum":100,"description":"which part of a tall photo stays in the frame: 0 its top, 50 its middle, 20 a face near the top"}}}},"marquee":{"required":["name"],"properties":{"top":{"type":"string","maxLength":22},"name":{"type":"string","minLength":1,"maxLength":22},"then":{"type":"string","maxLength":22}}}}}
+{"required":["frames"],"properties":{"frames":{"type":"array","minItems":1,"maxItems":8,"items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>` (a picture of the request, shown whole), `scenery:<2 to 5 plain words>` (a whole photo of a real place, searched) or `photo:<words>`; the photo fills the frame, cropped at its edges only"},"year":{"type":"string","maxLength":12},"caption":{"type":"string","maxLength":26},"focus":{"type":"number","minimum":0,"maximum":100,"description":"with `fill`: which part of a tall photo stays in the frame: 0 its top, 50 its middle, 20 a face near the top"},"fill":{"type":"boolean","description":"true crops the photo to fill its frame (keep `focus` in view); left out, the photo is shown whole over a blurred copy of itself"}}}},"marquee":{"required":["name"],"properties":{"top":{"type":"string","maxLength":22},"name":{"type":"string","minLength":1,"maxLength":22},"then":{"type":"string","maxLength":22}}}}}
 ```
 
 Ids:
@@ -464,7 +464,7 @@ Ids:
 
 Actions:
 - `roll` (targets: one frame id): the strip rolls the named frame into the light, with a blur and a flicker as it runs; its year comes in as it stops. A roll on the scene's first words puts that frame in the light from the first moment; with no roll the first frame stands there
-- `caption` (targets: frame ids): the named frames' captions come in on their photos Event settings, optional: `seconds` (how long it takes, 0.5 s without it).
+- `caption` (targets: frame ids): the named frames' captions come in on their photos; with `text`, a caption already shown changes to these words (a second fact said over the same photo), or a frame with no caption gets them Event settings, optional: `seconds` (how long it takes, 0.5 s without it).
 - `marquee` (targets: none): the theatre sign drops in over the strip and its bulbs chase round it until the scene ends
 - `rename` (targets: none): the sign's name flips away, its bulbs flash, and its new name flips in where it stood: a person who took a new name, a film retitled
 
