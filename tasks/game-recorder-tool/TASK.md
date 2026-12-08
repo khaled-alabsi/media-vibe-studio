@@ -81,5 +81,20 @@ None yet.
 1. [done] Research free open source recorders, owner's words: "First do the research and come back to me with
    result." (2026-12-08 11:02)
 2. [pending, waits for the owner] Make a plan for the tool.
+4. [doing] Owner's go (2026-12-08 11:07): "download it, set up it and make it ready for me and We create some test
+   scenario." Pick a game from the Haiku game benchmark in bench-lab. Record game, game sound, face (later a circle,
+   small, bottom corner) and voice ("wow nice game"). Then check the tracks are separate, replace the voice with
+   another voice, and maybe the face with an avatar.
+   4.1 [done 11:11] OBS 33.0.3 in ~/Applications (brew --appdir, since /Applications needs a password) and Source
+       Record 0.5.0 unpacked into ~/Library/Application Support/obs-studio/plugins.
+   4.2 [done 11:11] Snail Sprint, served at http://127.0.0.1:8602/ (by a node process already running, pid 25374).
+   4.3 [doing] OBS scene: `scripts/game_recorder_obs.py setup --game-app Firefox` written, not run yet.
+       Blocked since 11:09 on the owner: OBS waits on its first-start window (macOS permissions). Reminder waiter:
+       `remind_obs_permissions.sh`, stops when port 4455 answers.
+   4.4 [pending] Owner records the test; check the tracks are separate.
+   4.5 [pending] Replace the voice with a TTS voice.
+   4.6 [pending, maybe] Replace the face with an avatar.
+   4.7 [doing, draft at docs/game-recorder.md, checked once the scene runs] Setup document, owner's words (2026-12-08 11:07): "create alongside a setup document. So if I want to
+       repeat the whole step again, set up on a new PC ... all the step are there ... I can do it myself."
 3. [done] Create a task with everything explained, owner's words: "Please create a task with everything that I
    explained." (2026-12-08 11:05)
