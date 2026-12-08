@@ -37,10 +37,13 @@ the parent applies; where this file would contradict it, this file is wrong.
   register and a rule where it is read, in the turn it is given: the title names the model, the machine as "my PC" and each thing tested, never a question; the parts follow the
   style's order. **Why:** an agenda and abstract for a speed-test video were sent with a question as the opening and
   "a home PC" before the style was read, and the owner: "did you read the rule?"
+- **Before any video, a draft too, read the constitution whole, then the concept's and the style's files.** Do it
+  before the first action on the video, never from memory of an earlier video.
 - **A `mvs build` asks no reviewer, so you run constitution rule 9 (`constitution-production.md`) yourself.** Before any version of a built project
   goes to the owner, a fresh critic subagent judges it (frames every 4 seconds, the script's words, the constitution,
   the concept, the style, the taste and the style's feedback register), you fix every fault it names, and this runs
-  three rounds. **Why:** two drafts built with `mvs build` went to the owner with no critic, and both came back "Bad".
+  three rounds. Before you send any video, a draft too, a fresh helper checks it against the constitution and the
+  task's quality gate. **Why:** two drafts built with `mvs build` went to the owner with no critic, and both came back "Bad".
 - **A draft never speaks the expensive final voice.** Every draft, a `mvs build` of a project included, speaks
   Kokoro at the final voice's measured pace (`docs/voice-models.md`, "A draft speaks Kokoro at the final voice's
   pace": the owner's copied voice is drafted in `bf_isabella` at 1 / 1.109). The copied or cloned voice is made only for
@@ -95,7 +98,8 @@ clips today).
 
 ## Workflow
 
-1. **Start the run in the background** from the repository root, with the `harness` profile, and keep its console:
+1. **Start the run in the background** from the repository root, with the `harness` profile, and keep its console
+   (before it, even for a draft, read the constitution whole, then the concept's and the style's files):
 
    ```bash
    mvs run --profile harness --topic "<subject>" --duration 90 --language en \
@@ -135,7 +139,8 @@ clips today).
    video's. No presenter model is called and no GPU or other machine is used, so the draft needs no machine for her and
    is never `NOT WHOLE` for her clips; the run's last lines say `draft: the presenter is a still photo` and the command
    for the final version. The same holds for the faces of script characters. The order of the work:
-   1. Make the draft, look at its frames as step 7 says, and send it to the user as the draft ("her face is a photo
+   1. Make the draft, look at its frames as step 7 says, have a fresh helper check it against the constitution and
+      the task's quality gate, and send it to the user as the draft ("her face is a photo
       here; the animated version comes after your changes").
    2. Take the user's changes the usual way (`--item <scene> --reason ...`, `--phase 6` for a new music or presenter,
       `reset-to`), each one assembling a new draft. Every one of them is cheap, since no avatar is made.
@@ -281,13 +286,13 @@ clips today).
    dots, which has no person glyph, and `isometric` has no person tile; a share of a whole that grows or shrinks takes
    `unit_chart`, `pie`, `bars` or `gauge`, never one picture made bigger). Besides diagrams, a scene can be a
    `picture` (a photo d2v fetches from Openverse, optionally `is_cut_out`), a `number`, a `compare`, a `table`, a
-   `code`, a `headline`, `bars` (a bar chart) or a `timeline` (dated cards along a line); a `title` card may name a
-   `picture_query`, a photo behind the title (its words stand on a dark panel over the photo; words that find no
-   photo are tried again without their first word, down to two); the video's opening title copies the planner's
-   opening picture into `image_prompt` and names a `picture_query` of the same moment too, shown when no image model
-   can draw now (the image model server, `providers.image.url`, names none or is busy); when that photo is
-   not found either, d2v itself tries a photo of the title's own words, then draws a backdrop in the video's colours,
-   and then shows the title's words from the first frame, so the opening is never an empty page; a diagram takes
+   `code`, a `headline`, `bars` (a bar chart) or a `timeline` (dated cards along a line); a plain `title` card is never offered to the planner or the director
+   (`render.worker_blocked_templates` in `src/config.py`) unless the owner's request names it in backticks (`title`; the
+   Studio still offers it), and then it may name a `picture_query`, a photo behind the title (its words stand on a dark
+   panel over the photo; words that find no photo are tried again without their first word, down to two); the intro
+   scene is a moving scene, most often `motion`, that opens on the planner's opening picture and fills the frame from
+   the first animation (a video about a person shows his or her face from the first animation), so the opening is
+   never an empty page or a held picture; a diagram takes
    `set_value`, a value badge on a box that changes animation by animation, and `say`, a speech bubble above a box for one animation;
    every template takes `cross_out` (a crossed-out `sequence` message is a lost one: a red X on its arrow, its label
    readable; a `sequence`'s messages share the lifelines' whole height). The template catalogue says the fields: the
@@ -301,10 +306,14 @@ clips today).
    actions its index line names. The index is written from `agent-context/tool_groups.json` and the contracts by
    `mvs export-schemas`, and the studio's tool picker reads the same JSON file.
    What each worker decides about the pictures, as its instruction teaches it (play each as written):
-   - an intro animation after the title card is written gets the cue "the presenter speaks to the viewer" (never "the
-     board waits"), and the director gives every shot, the intro's too, `layout: "small"`: the presenter's face stays in its round window;
+   - an intro animation is written with the cue "the presenter speaks to the viewer" (never "the board waits"), and
+     the director gives every shot, the intro's too, `layout: "small"`: the presenter's face stays in its round window;
+     the intro scene is a moving scene (most often `motion`) that opens on the planner's opening picture, never a
+     plain title card, and something changes in every one of its animations (the camera moves, a name or a year
+     appears, a second photo comes in); a shot that reads "the picture holds" is refused;
    - the planner keeps the intro to its five short animations (about 20 s however long the video), meets the person the
-     story follows in the intro and its opening picture, shows a myth with everyday examples as a moving scene of them,
+     story follows in the intro and its opening picture (a video about a person, a place or a thing shows it in its
+     first second, constitution rule 27), shows a myth with everyday examples as a moving scene of them,
      and plans a summary that brings back one thing from each stop; it chooses how to explain by what the topic is
      ("Choosing how to explain" in its instruction): a process gets one scene of the whole process at a high level
      first, then one scene per step in order, then the branches; it gives the agenda about 5 s a stop, and makes every
@@ -342,7 +351,8 @@ clips today).
      spans at least half the height from its first animation (a number line alone is a thin band: the sum to come or its
      labels go above and below it), keeps an early text clear of later labels, and writes a long sum as two labels one
      under the other, since a label wider than the frame wraps by itself onto the text below;
-   - the reviewer refuses a blank opening, things in the air, a person on furniture or with feet above the floor, a
+   - the reviewer refuses a blank opening, an intro animation in which nothing changes (it excuses an unchanging
+     intro only for a title card the owner asked for), things in the air, a person on furniture or with feet above the floor, a
      thing on a bare wall, sizes out of true (a bowl as wide as a chest), an agenda look that does not draw its picture
      (a road trip as a thin line), a room part drawn twice and a practice gap still empty when the voice gives its
      answer, and words still half written when the last animation the drawing is seen in ends (later animations under a face
@@ -662,7 +672,7 @@ clips today).
    only her narrator animations audible too, so her lips are still while the character talks. The presenter's face is
    never shown big. You, playing the director, give every shot `layout: "small"` (the face in its round window at the
    top right) and leave `partner` as `""`; no `full`, `half`, `split` or `swipe-*` is planned, and the program draws any
-   other value as `small`. Only the narrator (a `title` scene too) and a character with a face who says an animation of the
+   other value as `small`. Only the narrator (a `title` scene the owner asked for too) and a character with a face who says an animation of the
    scene have a clip to show. A tall video in which a face is on the screen while another speaks, whatever its style, is
    drawn frame by frame by `live_compositor_service` (about as long as the video), the others are put together as
    before: the silent face plays its listening clip (`assets/presenters/<face>-listening.mp4`, forward and backward in a
@@ -689,7 +699,7 @@ clips today).
    scene designer's request then gives that member "its picture", the exact `src` to draw it with (a `motion` scene's
    request also lists every picture casting kept for the video's things, since its shots name nobody). In a `motion`
    scene the casting worker is asked again before the render, about each object's picture with its name and the
-   words said while it is on screen, and so is a `title` card's photo (`picture_query`); a `recast` there refuses the
+   words said while it is on screen, and so is the photo (`picture_query`) of a `title` card the owner asked for; a `recast` there refuses the
    scene as `CAST_REFUSED`, and the repair takes the new `src` (or `picture_query`) the finding names, or takes the
    picture out; a title photo's replacement of another kind than a photo (`object:mobile phone`) is never turned into
    photo words: the title then stands on its own. Each picture is asked about once in a run: the next attempt asks only about the new pictures (the
