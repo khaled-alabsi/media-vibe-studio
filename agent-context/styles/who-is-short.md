@@ -76,8 +76,8 @@ mistakes.
 - Say how and when a thing started, with the year, never only that it happened.
 - A quote is word for word from the research note and said to be one ("he later said, quote, ...").
 - The ending asks the viewer one question they can answer in a comment ("Would you have quit?").
-- Tell where the person came from as plain facts with their year and place (the concept's anti-pattern "A climb
-  from a low start to fame").
+- Tell where the person came from as plain facts with their year and place (the concept's anti-pattern "Never
+  humiliate the person").
 
 ## Fact critic
 

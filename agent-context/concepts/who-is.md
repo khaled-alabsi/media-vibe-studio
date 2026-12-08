@@ -36,11 +36,10 @@ Every video of this concept:
 
 Anti-patterns, never in any video of this concept:
 
-- **A climb from a low start to fame.** Never frame the life as "a fish porter's son got there", "from a poor street
-  to Hollywood" or "a long way from where he was born": such a line says the person was nothing and then became
-  something. Where they came from is told as plain facts with its year and place. **Why:** the owner: "I don't like
-  that you started with you said he's a son of fishermen then he becomes something. As you said he was stupid, then
-  he is not. Don't use this formulation", then: "Make it anti pattern in concept".
+- **Never humiliate the person.** The owner's words: "The anti-pattern is not to humiliate people. You humiliate
+  this person when you said he was the son of fisherman." A line or a label that makes the person look small, poor,
+  stupid or lucky, even on the way to praising them, is never written; their family and start are told as plain
+  facts with year and place.
 
 Styles:
 
