@@ -20,7 +20,8 @@ class HostHandles:
     speech_engine_name_list: list[str] = field(default_factory=list)          # the voices that can speak
     speak: Callable[[SpeechRequest], tuple[np.ndarray, int]] | None = None    # samples and their rate for one animation
     transcribe: Callable[[bytes, str], str] | None = None                      # recording and language ("" finds it) to words
-    transcription_model_name: str = ""                                         # what `GET /v1/models` calls the transcriber
+    transcribe_words: Callable[[bytes, str], dict] | None = None               # the same with word times: the verbose JSON document
+    transcription_model_name: str = ""                                       # what `GET /v1/models` calls the transcriber
     picture_model_name_list: list[str] = field(default_factory=list)          # the image models that can draw
     draw_picture: Callable[[PictureRequest], Image.Image] | None = None       # one picture for a request
     make_clip: Callable[[Path, Path, Path], None] | None = None                # face, narration and where the clip is written

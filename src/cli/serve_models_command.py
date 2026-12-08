@@ -80,6 +80,8 @@ def build_host_handles(device: HostDevice,
                        speak=tts_service.synthesize_speech,
                        transcribe=lambda audio_bytes, language: transcription_service.transcribe_audio_here(
                            audio_bytes=audio_bytes, language=language),
+                       transcribe_words=lambda audio_bytes, language: transcription_service.transcribe_words_here(
+                           audio_bytes=audio_bytes, language=language),
                        transcription_model_name=transcription_wire_service.TRANSCRIPTION_MODEL,
                        picture_model_name_list=picture_model_name_list,
                        draw_picture=functools.partial(image_generation_service.synthesize_picture,

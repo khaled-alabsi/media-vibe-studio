@@ -130,7 +130,8 @@ def _build_route_dict(handles: HostHandles,
             missing_model_name_list=handles.missing_model_name_list, model_lock=model_lock)
     if handles.transcribe is not None:
         route_dict[("POST", TRANSCRIPTION_PATH)] = functools.partial(
-            endpoint_replies.build_transcription_reply, transcribe=handles.transcribe, model_lock=model_lock)
+            endpoint_replies.build_transcription_reply, transcribe=handles.transcribe,
+            transcribe_words=handles.transcribe_words, model_lock=model_lock)
     if handles.draw_picture is not None:
         route_dict[("POST", IMAGES_PATH)] = lambda request: endpoint_replies.build_images_reply(
             request_body=request.body, picture_model_name_list=handles.picture_model_name_list,

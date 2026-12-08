@@ -198,26 +198,43 @@ def build_voice_save_reply(request: RouteRequest,
     return _build_json_reply({"id": voice})
 
 
+def _asks_for_word_times(field_dict: dict[str, str]) -> bool:
+    """Say whether a transcription form asks for word times: OpenAI's `timestamp_granularities[]=word` (also without the
+    brackets), or the short `words=1`."""
+
+    granularity = field_dict.get("timestamp_granularities[]") or field_dict.get("timestamp_granularities") or ""
+    return "word" in [part.strip() for part in granularity.split(",")] or field_dict.get("words", "").lower() in ("1", "true")
+
+
 def build_transcription_reply(request: RouteRequest,
                               transcribe: Callable[[bytes, str], str],
-                              model_lock: threading.Lock) -> RouteReply:
+                              model_lock: threading.Lock,
+                              transcribe_words: Callable[[bytes, str], dict] | None = None) -> RouteReply:
     """Give me the words of the recording a `POST /v1/audio/transcriptions` request carries as its `file`, written down
-    by `transcribe` while no other request holds a model; a recording the model cannot read is refused with its
-    reason."""
+    by `transcribe` while no other request holds a model, answered as `{"text": "..."}`. A form that asks for word times
+    (`timestamp_granularities[]=word` or `words=1`) is answered with the document `transcribe_words` gives instead: the
+    verbose JSON with `words` and `segments`; a server with no such function refuses it. A recording the model cannot read is
+    refused with its reason."""
 
     try:
         form = _read_form(request=request, file_name_list=["file"])
     except MultipartFormRefusedError as refused:
         return _build_bad_request_reply(message=str(refused))
+    is_words_request = _asks_for_word_times(form.field_dict)
+    if is_words_request and transcribe_words is None:
+        return _build_bad_request_reply(message="this server gives no word times: ask for the plain text")
     try:
         with model_lock:
-            text = transcribe(form.file_dict["file"].content, form.field_dict.get("language", ""))
+            if is_words_request:
+                answer = transcribe_words(form.file_dict["file"].content, form.field_dict.get("language", ""))
+            else:
+                answer = {"text": transcribe(form.file_dict["file"].content, form.field_dict.get("language", ""))}
     except ValueError as unreadable:
         # the transcription function refuses a recording that is empty, too long or no sound with a ValueError whose
         # message the person who recorded it reads
         return _build_bad_request_reply(message=str(unreadable))
 
-    return _build_json_reply({"text": text})
+    return _build_json_reply(answer)
 
 
 def build_images_reply(request_body: bytes,
