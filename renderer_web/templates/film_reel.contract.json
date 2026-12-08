@@ -1,0 +1,195 @@
+{
+  "template": "film_reel",
+  "hint": "A life told as a strip of film: whole photos, each with its year, rolling under a projector's light",
+  "use_for": "a person's life or a body of work told photo by photo as a strip of 35 mm film running down the frame under a projector's light: each frame of the strip is one whole photo (never cut out) with its year printed on it and a short caption, the strip rolls the next frame into the light at the word that names it, the frame in the light pushes in slowly and the others lie dim; a theatre sign with chasing bulbs can drop in over the strip for an honour or a title (a knighthood, an award). Fits a biography, an actor's films, an artist's works in their years. For pictures moving about a place use motion",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "frames"
+    ],
+    "properties": {
+      "frames": {
+        "title": "The frames of the strip, top to bottom",
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "shown_text": "caption",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "src"
+          ],
+          "properties": {
+            "id": {
+              "title": "Name for the animations",
+              "type": "string",
+              "pattern": "^[a-z0-9_-]+$",
+              "maxLength": 24
+            },
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "Choose where the photo comes from, then name it",
+              "prefix_choices": [
+                {
+                  "value": "resource:",
+                  "title": "A picture you gave"
+                },
+                {
+                  "value": "photo:",
+                  "title": "A photo of a real thing"
+                },
+                {
+                  "value": "scenery:",
+                  "title": "A photo of a place"
+                }
+              ],
+              "description": "`resource:<file>` (a picture of the request, shown whole), `scenery:<2 to 5 plain words>` (a whole photo of a real place, searched) or `photo:<words>`; the photo fills the frame, cropped at its edges only"
+            },
+            "year": {
+              "title": "Year printed on the frame",
+              "type": "string",
+              "maxLength": 12,
+              "hint": "1956"
+            },
+            "caption": {
+              "title": "Caption on the frame",
+              "type": "string",
+              "maxLength": 26,
+              "hint": "Zulu, 1964"
+            },
+            "focus": {
+              "title": "Height to keep in view, in percent",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "which part of a tall photo stays in the frame: 0 its top, 50 its middle, 20 a face near the top"
+            }
+          }
+        }
+      },
+      "marquee": {
+        "title": "Theatre sign",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "top": {
+            "title": "Small line",
+            "type": "string",
+            "maxLength": 22,
+            "hint": "Knighted 2000"
+          },
+          "name": {
+            "title": "Name in lights",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 22,
+            "hint": "Sir Michael Caine"
+          },
+          "then": {
+            "title": "New name it flips to",
+            "type": "string",
+            "maxLength": 22,
+            "hint": "Michael Caine"
+          }
+        }
+      }
+    }
+  },
+  "ids": {
+    "frame": "frames[].id"
+  },
+  "actions": {
+    "roll": {
+      "targets": "one frame id",
+      "target_ids": "frame",
+      "does": "the strip rolls the named frame into the light, with a blur and a flicker as it runs; its year comes in as it stops. A roll on the scene's first words puts that frame in the light from the first moment; with no roll the first frame stands there",
+      "event_fields": {}
+    },
+    "caption": {
+      "targets": "frame ids",
+      "target_ids": "frame",
+      "does": "the named frames' captions come in on their photos",
+      "event_fields": {
+        "seconds": {
+          "title": "How long it takes",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 3,
+          "default": 0.5
+        }
+      }
+    },
+    "marquee": {
+      "targets": "none",
+      "does": "the theatre sign drops in over the strip and its bulbs chase round it until the scene ends"
+    },
+    "rename": {
+      "targets": "none",
+      "does": "the sign's name flips away, its bulbs flash, and its new name flips in where it stood: a person who took a new name, a film retitled"
+    }
+  },
+  "example": {
+    "data": {
+      "frames": [
+        {
+          "id": "young",
+          "src": "resource:young.jpg",
+          "year": "1956",
+          "caption": "First film role"
+        },
+        {
+          "id": "star",
+          "src": "resource:star.jpg",
+          "year": "1966",
+          "caption": "Alfie"
+        }
+      ],
+      "marquee": {
+        "top": "Knighted 2000",
+        "name": "Sir Michael Caine"
+      }
+    },
+    "events": [
+      {
+        "animation": 1,
+        "action": "roll",
+        "targets": [
+          "young"
+        ]
+      },
+      {
+        "animation": 1,
+        "action": "caption",
+        "targets": [
+          "young"
+        ]
+      },
+      {
+        "animation": 2,
+        "action": "roll",
+        "targets": [
+          "star"
+        ]
+      },
+      {
+        "animation": 2,
+        "action": "caption",
+        "targets": [
+          "star"
+        ]
+      },
+      {
+        "animation": 3,
+        "action": "marquee",
+        "targets": []
+      }
+    ]
+  }
+}

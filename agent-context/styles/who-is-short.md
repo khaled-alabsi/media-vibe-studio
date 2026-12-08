@@ -87,6 +87,12 @@ mistakes.
 ## Director and casting
 
 - No presenter: every scene is pictures, maps and words under the narration.
+- The design changes from scene to scene, and each scene is set in the person's own world. For a person of film,
+  the life is a reel of film: the `film_reel` tool, his photos as whole frames of a strip that rolls under a
+  projector's light, each with its year, and a theatre sign of bulbs for a title, a new name or an honour. At most
+  two scenes in a row use the same tool. **Why:** the owner, of a draft whose every scene was one small photo pasted
+  on a place: "There are no design changes, so what are you enhancing ... I want big steps, I want creativity." When
+  no tool draws the person's world, build one (the constitution's rule 21).
 - The person: the `motion` template, a photo of the person (`photo:<name> <one word on the moment>`, or a
   `resource:` file of the request) on a photo of the place of that moment (`scenery:<the real place>`), with a slow
   push in.

@@ -936,10 +936,10 @@ def test_removing_page_only_words_takes_the_new_form_words_and_keeps_a_field_nam
 
 def test_prefix_choices_name_the_kinds_of_picture_a_box_starts_with_and_frame_range_names_an_axis():
     prefix_list = _find_fields_with(key="prefix_choices")
-    harness.check("the motion's objects and its thought clouds, the unit chart's things, the screen recording and the versus "
-                  "sides choose the kind of their picture",
+    harness.check("the motion's objects and its thought clouds, the film reel's frames, the unit chart's things, the screen "
+                  "recording and the versus sides choose the kind of their picture",
                   sorted((template, name) for template, _, name, _ in prefix_list)
-                  == [("arcade_machine", "src"), ("game_cabinet", "src"), ("game_cabinet", "src"), ("lineup", "src"), ("motion", "src"), ("motion", "src"),
+                  == [("arcade_machine", "src"), ("film_reel", "src"), ("game_cabinet", "src"), ("game_cabinet", "src"), ("lineup", "src"), ("motion", "src"), ("motion", "src"),
                       ("screen_recording", "src"), ("screen_recording", "src"), ("unit_chart", "src"),
                       ("versus", "src")], str(prefix_list))
     wrong_list = []

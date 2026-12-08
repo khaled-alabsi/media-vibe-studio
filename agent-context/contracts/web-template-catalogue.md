@@ -449,6 +449,29 @@ Actions:
 {"template":"face_off","header":"Face off","web_data":{"sides":[{"id":"big","name":"Qwen3.8 27B","note":"On my PC","score_of":14,"score":13,"result":"requirements work"},{"id":"small","name":"Inkling 2 Mini","note":"On my PC","score_of":14,"score":6,"result":"requirements work"}],"banner":"After the repair prompt","stake":"Build a purchase-request app"},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"result"}]},{"animation":3,"events":[{"action":"highlight","targets":["big"]}]}]}
 ```
 
+## `film_reel`
+
+Use for: a person's life or a body of work told photo by photo as a strip of 35 mm film running down the frame under a projector's light: each frame of the strip is one whole photo (never cut out) with its year printed on it and a short caption, the strip rolls the next frame into the light at the word that names it, the frame in the light pushes in slowly and the others lie dim; a theatre sign with chasing bulbs can drop in over the strip for an honour or a title (a knighthood, an award). Fits a biography, an actor's films, an artist's works in their years. For pictures moving about a place use motion.
+
+`web_data` shape:
+
+```json
+{"required":["frames"],"properties":{"frames":{"type":"array","minItems":1,"maxItems":8,"items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>` (a picture of the request, shown whole), `scenery:<2 to 5 plain words>` (a whole photo of a real place, searched) or `photo:<words>`; the photo fills the frame, cropped at its edges only"},"year":{"type":"string","maxLength":12},"caption":{"type":"string","maxLength":26},"focus":{"type":"number","minimum":0,"maximum":100,"description":"which part of a tall photo stays in the frame: 0 its top, 50 its middle, 20 a face near the top"}}}},"marquee":{"required":["name"],"properties":{"top":{"type":"string","maxLength":22},"name":{"type":"string","minLength":1,"maxLength":22},"then":{"type":"string","maxLength":22}}}}}
+```
+
+Ids:
+- frame: frames[].id
+
+Actions:
+- `roll` (targets: one frame id): the strip rolls the named frame into the light, with a blur and a flicker as it runs; its year comes in as it stops. A roll on the scene's first words puts that frame in the light from the first moment; with no roll the first frame stands there
+- `caption` (targets: frame ids): the named frames' captions come in on their photos Event settings, optional: `seconds` (how long it takes, 0.5 s without it).
+- `marquee` (targets: none): the theatre sign drops in over the strip and its bulbs chase round it until the scene ends
+- `rename` (targets: none): the sign's name flips away, its bulbs flash, and its new name flips in where it stood: a person who took a new name, a film retitled
+
+```json
+{"template":"film_reel","header":"Film reel","web_data":{"frames":[{"id":"young","src":"resource:young.jpg","year":"1956","caption":"First film role"},{"id":"star","src":"resource:star.jpg","year":"1966","caption":"Alfie"}],"marquee":{"top":"Knighted 2000","name":"Sir Michael Caine"}},"animations":[{"animation":1,"events":[{"action":"roll","targets":["young"]},{"action":"caption","targets":["young"]}]},{"animation":2,"events":[{"action":"roll","targets":["star"]},{"action":"caption","targets":["star"]}]},{"animation":3,"events":[{"action":"marquee","targets":[]}]}]}
+```
+
 ## `flowchart`
 
 Use for: steps, yes/no decisions and loops of a process, laid out top to bottom or left to right; arrows can be coloured (green for yes, red for no), dashed (a path that may not happen) or plain lines with no head, and the look of the chart (the lit step, the travelling dot, the line width, the space between the boxes) is set under `look`.

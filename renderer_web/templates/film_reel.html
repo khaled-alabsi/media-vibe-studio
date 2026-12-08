@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>film_reel</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A life told as a strip of 35 mm film under a projector's light: the strip runs down the frame, each of its frames a
+     whole photo with its year printed on it, and it rolls to the next frame on the spoken word. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden;
+          background: radial-gradient(ellipse 70% 45% at 50% var(--gate-share, 50%), #3a2a1a 0%, #140d08 55%, #070504 100%); }
+  #beam { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+          background: radial-gradient(ellipse 55% 30% at 50% var(--gate-share, 50%), rgba(255, 214, 150, 0.22) 0%, transparent 70%); }
+  #reel { position: absolute; left: 0; top: 0; will-change: transform; }
+  .fr-strip { position: absolute; background: linear-gradient(to right, #0d0906 0%, #1f1610 6%, #1a120c 94%, #0d0906 100%);
+              box-shadow: 0 0 60px rgba(0, 0, 0, 0.8); }
+  .fr-holes { position: absolute; top: 0; bottom: 0; width: 34px; background-repeat: repeat-y;
+              background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='76'><rect x='0' y='15' width='34' height='46' rx='9' fill='%23f3e6c8'/></svg>"); }
+  .fr-frame { position: absolute; overflow: hidden; background: #000; border-radius: 6px;
+              box-shadow: inset 0 0 0 3px #000, 0 0 0 2px #2b2016; }
+  .fr-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 40%; }
+  .fr-veil { position: absolute; inset: 0; background: #000; opacity: 0.6; }
+  .fr-leader { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+               background: radial-gradient(circle, #2a2118 0%, #0b0806 75%); }
+  .fr-leader::before { content: ""; position: absolute; width: 58%; aspect-ratio: 1; border-radius: 50%; border: 6px solid rgba(243, 230, 200, 0.25); }
+  .fr-leader::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px; background: rgba(243, 230, 200, 0.18); }
+  .fr-sweep { position: absolute; width: 54%; aspect-ratio: 1; border-radius: 50%;
+              background: conic-gradient(rgba(246, 196, 83, 0.55) var(--sweep, 0deg), transparent 0); }
+  .fr-year { position: absolute; left: 22px; top: 22px; padding: 6px 18px; border-radius: 8px; background: rgba(8, 5, 3, 0.82);
+             color: #f6c453; font: 800 calc(52px * var(--text-scale, 1)) / 1.1 "Inter", sans-serif; letter-spacing: 2px;
+             opacity: 0; }
+  .fr-caption { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); max-width: 88%; padding: 10px 28px;
+                border-radius: 10px; background: rgba(8, 5, 3, 0.85); color: #fbf3e2; text-align: center; white-space: nowrap;
+                font: 700 calc(50px * var(--text-scale, 1)) / 1.15 "Inter", sans-serif; opacity: 0; }
+  #flicker { position: absolute; inset: 0; background: #fff5dc; opacity: 0; pointer-events: none; }
+  #grain { position: absolute; inset: -20%; width: 140%; height: 140%; opacity: 0.09; pointer-events: none; mix-blend-mode: overlay; }
+  #dust { position: absolute; inset: 0; pointer-events: none; }
+  .fr-speck { position: absolute; border-radius: 50%; background: rgba(255, 240, 210, 0.85); opacity: 0; }
+  #vignette { position: absolute; inset: 0; pointer-events: none;
+              background: radial-gradient(ellipse 80% 70% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.75) 100%); }
+  /* a theatre sign over the strip: a dark board with a ring of bulbs that chase round it and the words in light */
+  #marquee { position: absolute; left: 70px; right: 70px; border-radius: 26px; padding: 34px 40px 30px;
+             background: linear-gradient(#2a1208, #120704); border: 6px solid #b8892e; text-align: center; opacity: 0;
+             box-shadow: 0 0 0 4px #000, 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 90px rgba(246, 196, 83, 0.25); }
+  .fr-bulbs { position: absolute; inset: 10px; pointer-events: none; }
+  .fr-bulb { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%;
+             background: #ffe6a0; box-shadow: 0 0 14px 4px rgba(255, 210, 110, 0.85); }
+  .fr-bulb.is-odd { opacity: 0.25; }
+  .fr-marquee-top { color: #f6c453; font: 800 calc(44px * var(--text-scale, 1)) / 1.15 "Inter", sans-serif;
+                    letter-spacing: 6px; text-transform: uppercase; }
+  .fr-marquee-name { margin-top: 10px; color: #fffaf0; font: 900 calc(84px * var(--fit, 1)) / 1.1 "Inter", sans-serif;
+                     letter-spacing: 3px; text-transform: uppercase; white-space: nowrap;
+                     text-shadow: 0 0 18px rgba(255, 214, 120, 0.9), 0 0 40px rgba(255, 170, 60, 0.5); }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><div id="beam"></div><div id="reel"></div>
+  <svg id="grain" xmlns="http://www.w3.org/2000/svg"><filter id="fr-noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter>
+    <rect width="100%" height="100%" filter="url(#fr-noise)"/></svg>
+  <div id="dust"></div><div id="flicker"></div><div id="vignette"></div><div id="marquee"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {frames: [{id, src, year?, caption?, focus?}], marquee?: {top?, name}}
+  // events: roll (one frame id: the strip rolls that frame into the light), caption (frame ids: their caption comes in),
+  // marquee (none: the theatre sign drops in over the strip), rename (none: the sign's name flips to its `then` name). The first frame stands in the light from the first moment;
+  // the frame in the light pushes in slowly until the next roll, and every other frame lies dim.
+  const FRAME_GAP_PX = 44;
+  const STRIP_SIDE_PX = 96;            // the strip's dark edge on each side of a frame, where the holes run
+  const HOLE_INSET_PX = 30;            // the holes' distance from the strip's outer edge
+  const ROLL_SECONDS = 0.9;
+  const PUSH_SCALE = 1.08;             // the frame in the light pushes in this far over its time
+  const SPECK_COUNT = 34;
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    kit.keepWholeFrame();
+    kit.fadeToBlack();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const area = kit.contentArea();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const random = kit.makeRandom(`film_reel:${timeline.title || ""}:${data.frames.map((one) => one.id).join(",")}`);
+    const marqueeEvent = timeline.events.find((event) => event.action === "marquee");
+    const hasMarquee = Boolean(data.marquee && marqueeEvent);
+
+    // 1. Where the light falls: the frame in the light fills the content area, under the sign when there is one.
+    const marqueeHeight = hasMarquee ? 250 : 0;
+    const gateTop = area.top + (hasMarquee ? marqueeHeight + 40 : 10);
+    const gateBottom = area.bottom - 10;
+    const frameHeight = Math.round(gateBottom - gateTop);
+    const frameWidth = Math.min(FRAME_W - 2 * STRIP_SIDE_PX - 20, Math.round(frameHeight * 1.05));
+    const gateCentre = (gateTop + gateBottom) / 2;
+    document.documentElement.style.setProperty("--gate-share", `${(100 * gateCentre / FRAME_H).toFixed(1)}%`);
+    const pitch = frameHeight + FRAME_GAP_PX;
+
+    // 2. The strip: a dark leader frame above and below the photos, the holes down both edges.
+    const reel = document.getElementById("reel");
+    const slotCount = data.frames.length + 2;
+    const stripLeft = (FRAME_W - frameWidth) / 2 - STRIP_SIDE_PX;
+    const strip = document.createElement("div");
+    strip.className = "fr-strip";
+    Object.assign(strip.style, {left: `${stripLeft}px`, width: `${frameWidth + 2 * STRIP_SIDE_PX}px`, top: `${-pitch}px`,
+                                height: `${(slotCount + 2) * pitch}px`});
+    for (const side of ["left", "right"]) {
+      const holes = document.createElement("div");
+      holes.className = "fr-holes";
+      holes.style[side] = `${HOLE_INSET_PX}px`;
+      strip.appendChild(holes);
+    }
+    reel.appendChild(strip);
+    const slotTop = (slot) => slot * pitch;
+    const addSlot = (slot) => {
+      const box = document.createElement("div");
+      box.className = "fr-frame";
+      Object.assign(box.style, {left: `${stripLeft + STRIP_SIDE_PX}px`, top: `${slotTop(slot)}px`, width: `${frameWidth}px`,
+                                height: `${frameHeight}px`});
+      reel.appendChild(box);
+      return box;
+    };
+    let leaderBox = null;
+    for (const slot of [-1, 0, slotCount - 1, slotCount]) {
+      const leader = document.createElement("div");
+      leader.className = "fr-leader";
+      const box = addSlot(slot);
+      box.appendChild(leader);
+      if (slot === 0) {
+        leaderBox = box;
+      }
+    }
+    const frameById = new Map();
+    data.frames.forEach((frame, order) => {
+      const box = addSlot(order + 1);
+      const picture = document.createElement("img");
+      picture.src = toPictureUrl(frame.src);
+      if (frame.focus) {
+        picture.style.objectPosition = `50% ${frame.focus}%`;
+        picture.style.transformOrigin = `50% ${frame.focus}%`;
+      }
+      box.appendChild(picture);
+      const veil = document.createElement("div");
+      veil.className = "fr-veil";
+      box.appendChild(veil);
+      const entry = {frame, box, picture, veil, slot: order + 1, year: null, caption: null};
+      if (frame.year) {
+        entry.year = document.createElement("div");
+        entry.year.className = "fr-year";
+        entry.year.textContent = frame.year;
+        box.appendChild(entry.year);
+        kit.registerText(`year:${frame.id}`, entry.year);
+      }
+      if (frame.caption) {
+        entry.caption = document.createElement("div");
+        entry.caption.className = "fr-caption";
+        entry.caption.textContent = frame.caption;
+        box.appendChild(entry.caption);
+        kit.registerText(`caption:${frame.id}`, entry.caption);
+      }
+      frameById.set(frame.id, entry);
+    });
+    const reelYFor = (entry) => gateCentre - (slotTop(entry.slot) + frameHeight / 2);
+
+    // 3. The rolls: the first frame named (or the first frame) stands in the light from the scene's first moment.
+    const rollList = timeline.events.filter((event) => event.action === "roll")
+      .map((event) => ({event, at: kit.findEventStart(timeline, event), entry: frameById.get(event.targets[0])}))
+      .filter((one) => one.entry).sort((one, other) => one.at - other.at);
+    // a reel whose first roll comes after the scene's first words waits on its countdown leader: a film in the light
+    // before its words are spoken shows a fact too early (the constitution's rule 10)
+    const leaderEntry = {slot: 0, veil: null, picture: null, year: null, caption: null, isLeader: true};
+    const firstEntry = rollList.length > 0 && rollList[0].at < 0.5 ? rollList[0].entry
+                       : (rollList.length > 0 ? leaderEntry : frameById.get(data.frames[0].id));
+    gsap.set(reel, {y: reelYFor(firstEntry)});
+    const stops = [{entry: firstEntry, at: 0}];
+    for (const roll of rollList) {
+      if (roll.entry !== stops[stops.length - 1].entry) {
+        stops.push({entry: roll.entry, at: roll.at});
+      }
+    }
+    const flicker = document.getElementById("flicker");
+    stops.forEach((stop, order) => {
+      const until = order + 1 < stops.length ? stops[order + 1].at : sceneEnd;
+      const seconds = order === 0 ? 0 : Math.min(ROLL_SECONDS, Math.max(0.4, until - stop.at - 0.2));
+      if (order > 0) {
+        const before = stops[order - 1].entry;
+        masterTimeline.to(reel, {y: reelYFor(stop.entry), duration: seconds, ease: "power3.inOut"}, stop.at);
+        masterTimeline.to(reel, {filter: "blur(7px)", duration: seconds / 2, ease: "power1.in"}, stop.at);
+        masterTimeline.to(reel, {filter: "blur(0px)", duration: seconds / 2, ease: "power1.out"}, stop.at + seconds / 2);
+        if (before.veil) {
+          masterTimeline.to(before.veil, {opacity: 0.6, duration: seconds}, stop.at);
+        }
+        const words = [before.year, before.caption].filter(Boolean);
+        if (words.length > 0) {
+          masterTimeline.to(words, {opacity: 0, duration: 0.2}, stop.at);
+        }
+        masterTimeline.fromTo(flicker, {opacity: 0}, {opacity: 0.16, duration: 0.08, yoyo: true, repeat: 3}, stop.at + seconds - 0.1);
+      }
+      const arrive = stop.at + seconds;
+      if (stop.entry.isLeader) {
+        const sweep = document.createElement("div");
+        sweep.className = "fr-sweep";
+        leaderBox.firstChild.appendChild(sweep);
+        const holdUntil = until;
+        const turns = Math.max(1, Math.round(holdUntil / 1.0));
+        masterTimeline.fromTo(sweep, {"--sweep": "0deg"}, {"--sweep": "360deg", duration: holdUntil / turns, ease: "none", repeat: turns - 1}, 0);
+        return;
+      }
+      masterTimeline.to(stop.entry.veil, {opacity: 0, duration: order === 0 ? 0.01 : 0.35}, order === 0 ? 0 : arrive - 0.2);
+      masterTimeline.fromTo(stop.entry.picture, {scale: 1}, {scale: PUSH_SCALE, duration: Math.max(0.5, until - arrive), ease: "none"},
+                            arrive);
+      if (stop.entry.year) {
+        masterTimeline.fromTo(stop.entry.year, {opacity: 0, x: -20}, {opacity: 1, x: 0, duration: 0.4, ease: "back.out(2)"},
+                              order === 0 ? 0.15 : arrive - 0.1);
+      }
+    });
+
+    // 4. The captions, at their words; a frame's caption named before its frame rolls in comes with the roll.
+    for (const event of timeline.events.filter((one) => one.action === "caption")) {
+      for (const target of event.targets) {
+        const entry = frameById.get(target);
+        if (!entry || !entry.caption) {
+          continue;
+        }
+        const at = kit.findEventStart(timeline, event);
+        masterTimeline.fromTo(entry.caption, {opacity: 0, y: 24}, {opacity: 1, y: 0, duration: kit.readEventSeconds(event, 0.5),
+                                                                  ease: "power3.out"}, at);
+        kit.addLayoutMoment(event.animation, Math.min(sceneEnd, at + 0.6));
+      }
+    }
+
+    // 5. The sign: a ring of bulbs chasing round a dark board, the words in light.
+    if (hasMarquee) {
+      const sign = document.getElementById("marquee");
+      sign.style.top = `${area.top}px`;
+      sign.style.height = `${marqueeHeight}px`;
+      sign.style.boxSizing = "border-box";
+      sign.innerHTML = `<div class="fr-bulbs"></div>${data.marquee.top ? '<div class="fr-marquee-top"></div>' : ""}<div class="fr-marquee-name"></div>`;
+      if (data.marquee.top) {
+        sign.querySelector(".fr-marquee-top").textContent = data.marquee.top;
+        kit.registerText("marquee-top", sign.querySelector(".fr-marquee-top"));
+      }
+      const name = sign.querySelector(".fr-marquee-name");
+      name.textContent = data.marquee.name;
+      kit.registerText("marquee-name", name);
+      await document.fonts.load("900 84px Inter");
+      let fit = 1;
+      while (name.scrollWidth > sign.clientWidth - 80 && fit > 0.4) {
+        fit -= 0.04;
+        name.style.setProperty("--fit", fit.toFixed(2));
+      }
+      const bulbs = sign.querySelector(".fr-bulbs");
+      const ringW = sign.clientWidth - 20;
+      const ringH = marqueeHeight - 32;
+      const perimeter = 2 * (ringW + ringH);
+      const count = Math.round(perimeter / 46);
+      const odd = [];
+      const even = [];
+      for (let index = 0; index < count; index++) {
+        let along = (index / count) * perimeter;
+        let x;
+        let y;
+        if (along < ringW) { x = along; y = 0; } else if ((along -= ringW) < ringH) { x = ringW; y = along; }
+        else if ((along -= ringH) < ringW) { x = ringW - along; y = ringH; } else { x = 0; y = ringH - (along - ringW); }
+        const bulb = document.createElement("div");
+        bulb.className = `fr-bulb${index % 2 ? " is-odd" : ""}`;
+        Object.assign(bulb.style, {left: `${x}px`, top: `${y}px`});
+        bulbs.appendChild(bulb);
+        (index % 2 ? odd : even).push(bulb);
+      }
+      const at = kit.findEventStart(timeline, marqueeEvent);
+      masterTimeline.fromTo(sign, {opacity: 0, y: -160}, {opacity: 1, y: 0, duration: 0.7, ease: "bounce.out"}, at);
+      const flashes = Math.max(1, Math.floor((sceneEnd - at) / 0.35));
+      masterTimeline.to(odd, {opacity: 1, duration: 0.01, repeat: flashes, yoyo: true, repeatDelay: 0.34}, at);
+      masterTimeline.to(even, {opacity: 0.25, duration: 0.01, repeat: flashes, yoyo: true, repeatDelay: 0.34}, at);
+      kit.addLayoutMoment(marqueeEvent.animation, Math.min(sceneEnd, at + 0.8));
+      // a new name: the old name flips away, the bulbs all flash, and the new name flips in where it stood
+      const renameEvent = timeline.events.find((event) => event.action === "rename");
+      if (renameEvent && data.marquee.then) {
+        const next = document.createElement("div");
+        next.className = "fr-marquee-name";
+        next.textContent = data.marquee.then;
+        Object.assign(next.style, {position: "absolute", left: "0", right: "0", opacity: "0"});
+        name.after(next);
+        next.style.top = `${name.offsetTop}px`;
+        let nextFit = 1;
+        while (next.scrollWidth > sign.clientWidth - 80 && nextFit > 0.4) {
+          nextFit -= 0.04;
+          next.style.setProperty("--fit", nextFit.toFixed(2));
+        }
+        kit.registerText("marquee-then", next);
+        const renameAt = Math.max(at + 0.8, kit.findEventStart(timeline, renameEvent));
+        masterTimeline.to(name, {rotationX: 90, opacity: 0, duration: 0.25, ease: "power2.in"}, renameAt);
+        masterTimeline.fromTo(next, {rotationX: -90, opacity: 0}, {rotationX: 0, opacity: 1, duration: 0.35, ease: "back.out(2)"},
+                              renameAt + 0.25);
+        masterTimeline.fromTo(sign, {boxShadow: "0 0 0 4px #000, 0 20px 60px rgba(0,0,0,0.8), 0 0 90px rgba(246,196,83,0.25)"},
+                              {boxShadow: "0 0 0 4px #000, 0 20px 60px rgba(0,0,0,0.8), 0 0 160px rgba(255,214,120,0.95)",
+                               duration: 0.2, yoyo: true, repeat: 3}, renameAt);
+        kit.addLayoutMoment(renameEvent.animation, Math.min(sceneEnd, renameAt + 0.7));
+      }
+    }
+
+    // 6. The room: the projector's flicker, the grain and the dust in the light, all from the scene's own seed.
+    masterTimeline.fromTo(flicker, {opacity: 0}, {opacity: 0.035, duration: 0.09, repeat: Math.floor(sceneEnd / 0.09), yoyo: true,
+                                                   ease: "steps(2)"}, 0);
+    masterTimeline.fromTo("#grain", {x: 0, y: 0}, {x: -60, y: 40, duration: 0.12, repeat: Math.floor(sceneEnd / 0.12), ease: "steps(3)"}, 0);
+    const dust = document.getElementById("dust");
+    for (let index = 0; index < SPECK_COUNT; index++) {
+      const speck = document.createElement("div");
+      speck.className = "fr-speck";
+      const size = 2 + random() * 5;
+      Object.assign(speck.style, {width: `${size}px`, height: `${size}px`, left: `${random() * FRAME_W}px`,
+                                  top: `${gateTop + random() * (gateBottom - gateTop)}px`});
+      dust.appendChild(speck);
+      const start = random() * Math.max(1, sceneEnd - 2);
+      const life = 1.5 + random() * 3;
+      masterTimeline.fromTo(speck, {x: 0, y: 0}, {x: (random() - 0.5) * 160, y: -40 - random() * 120, duration: life, ease: "none"}, start);
+      masterTimeline.fromTo(speck, {opacity: 0}, {opacity: 0.7, duration: life * 0.3, ease: "none"}, start);
+      masterTimeline.to(speck, {opacity: 0, duration: life * 0.7, ease: "none"}, start + life * 0.3);
+    }
+  });
+</script>
+</body>
+</html>

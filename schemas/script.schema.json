@@ -15,8 +15,9 @@
         },
         "mood": {
           "default": "calm",
-          "description": "how the voice says it: calm, happy, surprised, sad, angry, warm, excited, serious, curious or unsure (hesitant, reluctantly accepting a result)",
+          "description": "how the voice says it: neutral (no mood at all), calm, happy, surprised, sad, angry, warm, excited, serious, curious or unsure (hesitant, reluctantly accepting a result)",
           "enum": [
+            "neutral",
             "calm",
             "happy",
             "surprised",

@@ -209,6 +209,7 @@
       "when": "The video tells what people do or say: a small story, a conversation, a person's day, hosts explaining a topic to each other.",
       "tools": [
         {"tool": "motion", "line": "Pictures, drawn pieces and cut-out people standing on a place, walking, travelling, saying or thinking in a bubble: a story told by things moving. The first choice for who goes where."},
+        {"tool": "film_reel", "line": "A life or a body of work told photo by photo as a strip of film running down the frame under a projector's light: each frame a whole photo with its year and a short caption, the strip rolling the next frame into the light at its word, and a theatre sign of bulbs for an honour. Choose it over motion for a biography whose photos should be seen whole and large, one moment of the life after another."},
         {"tool": "scene_3d", "line": "Up to six 3D people doing everyday things (walking, running, jumping, waving, sitting) in a street, a park or a beach, with cars passing. Never for a feeling or a conversation."},
         {"tool": "dialogue", "line": "One or two flat figures talking in speech or thought bubbles, waving, pointing, nodding: a conversation example."},
         {"tool": "hosts", "line": "Two hosts, Ada and Milo, talking to each other and to the viewer in a studio, a hologram showing the point. Only when the request asks for hosts."},
