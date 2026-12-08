@@ -76,6 +76,11 @@ mistakes.
 - Say how and when a thing started, with the year, never only that it happened.
 - A quote is word for word from the research note and said to be one ("he later said, quote, ...").
 - The ending asks the viewer one question they can answer in a comment ("Would you have quit?").
+- Tell where the person came from as plain facts with their year and place, never as a climb from low to high ("a fish
+  porter's son got there", "from a poor street to Hollywood", "a long way from where he was born"): such a line says
+  the person was nothing and then became something. **Why:** the owner: "I don't like that you started with you said
+  he's a son of fishermen then he becomes something. As you said he was stupid, then he is not. Don't use this
+  formulation."
 
 ## Fact critic
 
