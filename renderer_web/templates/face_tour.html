@@ -5,35 +5,32 @@
 <title>face_tour</title>
 <link rel="stylesheet" href="../kit/page_kit.css">
 <style>
-  /* A group photo toured face by face: the camera zooms in on one person, pans to the next, and a name tag with an arrow
-     points at the face. The photo is never drawn larger than MAX_PIXEL_SIZE screen pixels per photo pixel. */
+  /* A group photo toured face by face: the camera zooms in on one person and pans to the next. Once the camera rests on a face, a
+     small name card fades in beside it, and it fades out before the camera moves on, so one card shows at a time. The photo is
+     never drawn larger than MAX_PIXEL_SIZE screen pixels per photo pixel. */
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #050403; }
   /* the part of the frame the photo leaves is a blurred, darker copy of itself */
   #backdrop { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover;
               filter: blur(34px) brightness(0.45) saturate(0.85); transform: scale(1.15); }
   #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; box-shadow: 0 0 60px rgba(0, 0, 0, 0.7); }
   #world img { display: block; width: 100%; height: 100%; }
-  #arrows { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-  .ft-mark { opacity: 0; }
-  .ft-ring { fill: none; stroke: var(--accent, #f6c453); stroke-width: 5; }
-  .ft-line { stroke: var(--accent, #f6c453); stroke-width: 7; stroke-linecap: round; }
-  .ft-head { fill: var(--accent, #f6c453); }
-  #tags { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
-  .ft-tag { position: absolute; left: 0; top: 0; padding: 10px 30px; border-radius: 18px; background: rgba(8, 6, 4, 0.9);
-            border: 4px solid var(--accent, #f6c453); color: #fffaf0; white-space: nowrap; opacity: 0;
-            font: 800 calc(56px * var(--text-scale, 1) * var(--fit, 1)) / 1.15 "Inter", sans-serif;
-            box-shadow: 0 10px 34px rgba(0, 0, 0, 0.65); }
+  #cards { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* a film's lower-third name card: a thin accent line, the name, and the role under it in smaller type, on a soft dark plate */
+  .ft-card { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; gap: 2px; white-space: nowrap; opacity: 0;
+             padding: 10px 26px 12px 20px; border-left: 6px solid var(--accent, #f6c453); border-radius: 4px 12px 12px 4px;
+             background: rgba(8, 6, 4, 0.62); color: #fffaf0; }
+  .ft-name { font: 800 calc(44px * var(--text-scale, 1) * var(--fit, 1)) / 1.15 "Inter", sans-serif; }
+  .ft-role { font: 500 calc(28px * var(--text-scale, 1) * var(--fit, 1)) / 1.2 "Inter", sans-serif; color: rgba(255, 250, 240, 0.8); }
 </style>
 </head>
 <body>
-<div id="stage"><div id="room"><img id="backdrop" alt=""><div id="world"><img id="photo" alt=""></div>
-  <svg id="arrows" xmlns="http://www.w3.org/2000/svg"></svg><div id="tags"></div></div></div>
+<div id="stage"><div id="room"><img id="backdrop" alt=""><div id="world"><img id="photo" alt=""></div><div id="cards"></div></div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script>
-  // data: {src, faces: [{id, name, x, y, w, h}]}; x, y, w, h are shares of the photo's width and height, the box of the face.
-  // events: visit (one face id: the camera zooms in on that face and a name tag with an arrow points at it),
-  // overview (none: the camera pulls back to the whole photo and every face's tag shows). The scene opens on the whole photo.
+  // data: {src, faces: [{id, name, role?, x, y, w, h}]}; x, y, w, h are shares of the photo's width and height, the box of the face.
+  // events: visit (one face id: the camera zooms in on that face, then a small name card fades in beside it),
+  // overview (none: the camera pulls back to the whole photo, with no card). The scene opens on the whole photo, with no card.
   const MAX_PIXEL_SIZE = 1.25;         // the most screen pixels one photo pixel is drawn over: past it the photo shows its pixels
   const MIN_USEFUL_ZOOM = 1.12;        // a zoom smaller than this is no move: the camera stays on the whole photo
   const FACE_SHARE_OF_WIDTH = 0.4;     // a zoomed face is this share of the content area's width, when the photo's pixels allow it
@@ -41,20 +38,17 @@
   const MOVE_SECONDS = 1.0;
   const MIN_MOVE_SECONDS = 0.4;
   const MOVE_LEAVE_SECONDS = 0.35;     // the move ends this long before the next event, at the latest
-  const TAG_IN_SECONDS = 0.3;
-  const TAG_OUT_SECONDS = 0.2;
-  const RING_PAD_PX = 10;              // the ring round a face lies this far outside its box
-  const ARROW_LENGTH_PX = 80;          // from the tag to the ring, before a tag moves out a level
-  const ARROW_HEAD_PX = 26;
-  const TAG_GAP_PX = 16;               // between two tags of the same row, and between two levels
-  const CROWD_FACE_COUNT = 5;          // a photo of more faces than this gets smaller tags
-  const CROWD_TAG_SHARE = 0.78;
-  const TAG_MOVE_OUT_MAX_PX = 700;    // a tag may stand this much farther from its face than the arrow's own length, when others crowd it
-  const TAG_MOVE_OUT_STEP_PX = 12;
-  const TAG_OTHER_SIDE_COST_PX = 400;  // standing on the face's other side counts as this many pixels farther out
-  const TAG_SLIDE_COST = 0.6;          // every pixel a tag slides along its row counts as this many pixels farther out
-  const TAG_MIN_ROOM_PX = 10;          // a tag keeps this far from the content area's edge
-  const NO_EVENT_TAGS_AT_SECONDS = 0.3; // a scene with no event shows every tag on the whole photo from here
+  const CARD_IN_SECONDS = 0.35;
+  const CARD_OUT_SECONDS = 0.25;       // the card of the face before fades out this long, and only then does the camera move
+  const CARD_WAIT_SECONDS = 0.1;       // the camera rests this long on a face before its card fades in
+  const CARD_GAP_PX = 28;              // between the card and the face's box
+  const CARD_FACE_PAD_PX = 10;         // a card keeps this far from every face's box, the ones off the visit too
+  const CARD_ROOM_PX = 24;             // a card keeps this far from the content area's edge
+  const CARD_SLIDE_STEP_PX = 20;       // a card slides along its side of the face in steps of this, when its first place is taken
+  const CARD_SLIDE_MAX_PX = 520;
+  const CARD_SLIDE_COST = 1;           // every pixel a card slides counts as this much against its place
+  const CARD_SIDE_COST_PX = 160;       // every side after the first costs this much more
+  const NO_EVENT_SECONDS = 0.3;        // a scene with no event shows nothing and only holds the whole photo
   const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
@@ -85,7 +79,8 @@
     world.dataset.isZoomOn = String(isZoomOn);
     console.log(`face_tour: photo ${PHOTO_W}x${PHOTO_H}, whole photo drawn at ${baseScale.toFixed(3)} screen px per photo px, `
                 + `zoom up to x${zoomCap.toFixed(2)} (${MAX_PIXEL_SIZE} px per photo px at most), zoom ${isZoomOn ? "on" : "off"}`);
-    await document.fonts.load('800 56px "Inter"');
+    await document.fonts.load('800 44px "Inter"');
+    await document.fonts.load('500 28px "Inter"');
 
     // 2. Where the camera can stand: {scale, x, y} puts the photo at `scale` with its top left corner at x, y. A photo wider than
     // the frame covers it side to side, a photo taller than the content area covers that area, and a smaller one stands in its middle.
@@ -102,7 +97,8 @@
       return {scale, x, y};
     };
     const overviewCamera = placeCamera(PHOTO_W / 2, PHOTO_H / 2, baseScale);
-    const faceById = new Map(data.faces.map((face, order) => [face.id, {...face, order}]));
+    const faceList = data.faces.map((face, order) => ({...face, order}));
+    const faceById = new Map(faceList.map((face) => [face.id, face]));
     const placeCameraOnFace = (face) => {
       if (!isZoomOn) {
         return overviewCamera;
@@ -121,147 +117,121 @@
                                             && Math.abs(first.x - second.x) < 0.5 && Math.abs(first.y - second.y) < 0.5;
     gsap.set(world, {x: overviewCamera.x, y: overviewCamera.y, scale: overviewCamera.scale, transformOrigin: "0 0"});
 
-    // 3. Name tags with an arrow: a tag stands above or under its face, on the first level where it touches no other tag and no
-    // other tag's arrow, and where it stays inside the content area.
-    const arrowLayer = document.getElementById("arrows");
-    const tagLayer = document.getElementById("tags");
-    const svgNamespace = "http://www.w3.org/2000/svg";
-    const makeSvgPart = (name, attributes) => {
-      const part = document.createElementNS(svgNamespace, name);
-      for (const [key, value] of Object.entries(attributes)) {
-        part.setAttribute(key, String(value));
-      }
-
-      return part;
-    };
+    // 3. A name card: it stands by its face, under it first (like a film's lower third, so it is plain whose name it is), then
+    // right, left and over, inside the content area and on no face's box, the other faces' boxes included. It slides along
+    // that side when the first place is taken.
+    const cardLayer = document.getElementById("cards");
     const isBoxHit = (first, second, pad) => first.left < second.right + pad && first.right > second.left - pad
                                              && first.top < second.bottom + pad && first.bottom > second.top - pad;
-    const isSegmentInBox = (from, to, box) => {
-      for (let step = 0; step <= 24; step += 1) {
-        const x = from.x + (to.x - from.x) * step / 24;
-        const y = from.y + (to.y - from.y) * step / 24;
-        if (x > box.left && x < box.right && y > box.top && y < box.bottom) {
-          return true;
-        }
+    const screenBoxOf = (face, camera) => ({
+      left: camera.x + camera.scale * face.x * PHOTO_W, top: camera.y + camera.scale * face.y * PHOTO_H,
+      right: camera.x + camera.scale * (face.x + face.w) * PHOTO_W, bottom: camera.y + camera.scale * (face.y + face.h) * PHOTO_H});
+    const buildCard = (face, camera) => {
+      const card = document.createElement("div");
+      card.className = "ft-card";
+      card.dataset.face = face.id;
+      const name = document.createElement("span");
+      name.className = "ft-name";
+      name.textContent = face.name;
+      card.appendChild(name);
+      if (face.role) {
+        const role = document.createElement("span");
+        role.className = "ft-role";
+        role.textContent = face.role;
+        card.appendChild(role);
       }
-
-      return false;
-    };
-    const buildTag = (face, camera, shownList) => {
-      const tag = document.createElement("div");
-      tag.className = "ft-tag";
-      tag.textContent = face.name;
-      tag.dataset.face = face.id;
-      tag.dataset.scale = camera.scale.toFixed(4);
-      tagLayer.appendChild(tag);
-      let fit = data.faces.length > CROWD_FACE_COUNT ? CROWD_TAG_SHARE : 1;     // a crowd's tags are smaller, so they fit round the photo
-      tag.style.setProperty("--fit", fit.toFixed(2));
-      while (tag.offsetWidth > area.width - 2 * TAG_MIN_ROOM_PX && fit > 0.4) {
+      cardLayer.appendChild(card);
+      let fit = 1;
+      while (card.offsetWidth > area.width - 2 * CARD_ROOM_PX && fit > 0.6) {
         fit -= 0.04;
-        tag.style.setProperty("--fit", fit.toFixed(2));
+        card.style.setProperty("--fit", fit.toFixed(2));
       }
-      const tagWidth = tag.offsetWidth;
-      const tagHeight = tag.offsetHeight;
-      const faceBox = {left: camera.x + camera.scale * face.x * PHOTO_W, top: camera.y + camera.scale * face.y * PHOTO_H,
-                       right: camera.x + camera.scale * (face.x + face.w) * PHOTO_W, bottom: camera.y + camera.scale * (face.y + face.h) * PHOTO_H};
-      const ringBox = {left: faceBox.left - RING_PAD_PX, top: faceBox.top - RING_PAD_PX,
-                       right: faceBox.right + RING_PAD_PX, bottom: faceBox.bottom + RING_PAD_PX};
-      const otherRingList = [...faceById.values()].filter((other) => other.id !== face.id).map((other) => ({
-        left: camera.x + camera.scale * other.x * PHOTO_W - RING_PAD_PX, top: camera.y + camera.scale * other.y * PHOTO_H - RING_PAD_PX,
-        right: camera.x + camera.scale * (other.x + other.w) * PHOTO_W + RING_PAD_PX,
-        bottom: camera.y + camera.scale * (other.y + other.h) * PHOTO_H + RING_PAD_PX}));
+      const cardWidth = card.offsetWidth;
+      const cardHeight = card.offsetHeight;
+      const faceBox = screenBoxOf(face, camera);
+      const allFaceBoxList = faceList.map((other) => screenBoxOf(other, camera));
+      const lowestLeft = area.left + CARD_ROOM_PX;
+      const highestLeft = area.right - CARD_ROOM_PX - cardWidth;
+      const lowestTop = area.top + CARD_ROOM_PX;
+      const highestTop = area.bottom - CARD_ROOM_PX - cardHeight;
       const faceMiddleX = (faceBox.left + faceBox.right) / 2;
-      const isRoomAbove = ringBox.top - ARROW_LENGTH_PX - tagHeight >= area.top + TAG_MIN_ROOM_PX;
-      const sideList = isRoomAbove ? ["above", "below"] : ["below", "above"];
-      const lowestLeft = area.left + TAG_MIN_ROOM_PX;
-      const highestLeft = area.right - TAG_MIN_ROOM_PX - tagWidth;
-      const idealLeft = clamp(faceMiddleX - tagWidth / 2, lowestLeft, highestLeft);
-      // a tag stands over its face, or slides along its row to the side of a tag already there; the arrow then leans to the face
-      const leftList = [idealLeft, ...shownList.flatMap((other) => [other.box.right + TAG_GAP_PX, other.box.left - TAG_GAP_PX - tagWidth])]
-        .map((wanted) => clamp(wanted, lowestLeft, highestLeft));
+      const faceMiddleY = (faceBox.top + faceBox.bottom) / 2;
       const candidateList = [];
-      for (let moveOut = 0; moveOut <= TAG_MOVE_OUT_MAX_PX; moveOut += TAG_MOVE_OUT_STEP_PX) {
-        sideList.forEach((side, sideOrder) => {
-          const reach = ARROW_LENGTH_PX + moveOut;
-          const top = side === "above" ? ringBox.top - reach - tagHeight : ringBox.bottom + reach;
-          for (const left of leftList) {
-            const box = {left, top, right: left + tagWidth, bottom: top + tagHeight};
-            const from = {x: clamp(faceMiddleX, box.left + 34, box.right - 34), y: side === "above" ? box.bottom : box.top};
-            const to = {x: faceMiddleX, y: side === "above" ? ringBox.top : ringBox.bottom};
-            const isInside = box.top >= area.top + TAG_MIN_ROOM_PX && box.bottom <= area.bottom - TAG_MIN_ROOM_PX;
-            // a tag never stands on another tag or on another face; best of all, no arrow runs through another tag either
-            const isClear = shownList.every((other) => !isBoxHit(box, other.box, TAG_GAP_PX / 2))
-                            && otherRingList.every((ring) => !isBoxHit(box, ring, 0));
-            const isFree = isClear && shownList.every((other) => !isSegmentInBox(from, to, other.box) && !isSegmentInBox(other.from, other.to, box));
-            candidateList.push({box, from, to, isInside, isClear, isFree,
-                                cost: moveOut + sideOrder * TAG_OTHER_SIDE_COST_PX + TAG_SLIDE_COST * Math.abs(left - idealLeft)});
+      const sideList = ["under", "right", "left", "over"];
+      sideList.forEach((side, sideOrder) => {
+        for (let slide = 0; slide <= CARD_SLIDE_MAX_PX; slide += CARD_SLIDE_STEP_PX) {
+          for (const direction of slide === 0 ? [0] : [1, -1]) {
+            const shift = slide * direction;
+            let left;
+            let top;
+            if (side === "right" || side === "left") {
+              left = side === "right" ? faceBox.right + CARD_GAP_PX : faceBox.left - CARD_GAP_PX - cardWidth;
+              top = faceMiddleY - cardHeight / 2 + shift;
+            } else {
+              left = faceMiddleX - cardWidth / 2 + shift;
+              top = side === "under" ? faceBox.bottom + CARD_GAP_PX : faceBox.top - CARD_GAP_PX - cardHeight;
+            }
+            const box = {left, top, right: left + cardWidth, bottom: top + cardHeight};
+            const isInside = left >= lowestLeft && left <= highestLeft && top >= lowestTop && top <= highestTop;
+            const isClear = allFaceBoxList.every((other) => !isBoxHit(box, other, CARD_FACE_PAD_PX));
+            candidateList.push({box, isInside, isClear, cost: sideOrder * CARD_SIDE_COST_PX + slide * CARD_SLIDE_COST});
           }
-        });
-      }
+        }
+      });
       candidateList.sort((one, other) => one.cost - other.cost);
-      const chosen = candidateList.find((one) => one.isInside && one.isFree) || candidateList.find((one) => one.isInside && one.isClear)
-                     || candidateList.find((one) => one.isInside) || candidateList[0];
-      Object.assign(tag.style, {left: `${chosen.box.left}px`, top: `${chosen.box.top}px`});
-      const direction = chosen.to.y >= chosen.from.y ? 1 : -1;
-      const head = [[chosen.to.x, chosen.to.y], [chosen.to.x - ARROW_HEAD_PX * 0.6, chosen.to.y - direction * ARROW_HEAD_PX],
-                    [chosen.to.x + ARROW_HEAD_PX * 0.6, chosen.to.y - direction * ARROW_HEAD_PX]];
-      const mark = makeSvgPart("g", {class: "ft-mark"});
-      mark.appendChild(makeSvgPart("rect", {class: "ft-ring", x: ringBox.left, y: ringBox.top, width: ringBox.right - ringBox.left,
-                                            height: ringBox.bottom - ringBox.top, rx: 16}));
-      mark.appendChild(makeSvgPart("line", {class: "ft-line", x1: chosen.from.x, y1: chosen.from.y, x2: chosen.to.x,
-                                            y2: chosen.to.y - direction * ARROW_HEAD_PX * 0.5}));
-      mark.appendChild(makeSvgPart("polygon", {class: "ft-head", points: head.map((point) => point.join(",")).join(" ")}));
-      arrowLayer.appendChild(mark);
-      shownList.push({box: chosen.box, from: chosen.from, to: chosen.to});
+      let chosen = candidateList.find((one) => one.isInside && one.isClear);
+      if (!chosen) {
+        // no clear place beside the face (a crowd): the card stands inside the area on the face's side that holds the least of any face
+        chosen = candidateList.filter((one) => one.isInside)
+          .map((one) => ({...one, hit: allFaceBoxList.filter((other) => isBoxHit(one.box, other, 0)).length}))
+          .sort((one, other) => one.hit - other.hit || one.cost - other.cost)[0] || candidateList[0];
+      }
+      Object.assign(card.style, {left: `${chosen.box.left}px`, top: `${chosen.box.top}px`});
 
-      return {tag, mark, face, camera};
+      return card;
     };
 
-    // 4. The stops: each visit or overview event is the camera's next view, at the word that names it. A stop that moves the
-    // camera takes the tags of the view before it away; a stop whose view is the same as the one before (a photo with no
-    // zoom) keeps them, so the tags gather on the whole photo as each person is named.
+    // 4. The stops: each visit or overview event is the camera's next view, at the word that names it. The card of the view before
+    // fades out first, then the camera moves (the move ends before the next event), then the card of the new face fades in. The
+    // overview shows no card.
     const stopList = timeline.events.filter((event) => event.action === "visit" || event.action === "overview")
       .map((event) => ({event, at: kit.findEventStart(timeline, event)})).sort((one, other) => one.at - other.at);
     if (stopList.length === 0) {
-      stopList.push({event: {action: "overview", animation: timeline.animations[0].index}, at: NO_EVENT_TAGS_AT_SECONDS});
+      kit.addLayoutMoment(timeline.animations[0].index, NO_EVENT_SECONDS);
     }
     let camera = overviewCamera;
-    let shownList = [];                  // the tags standing in the camera's view now: {box, from, to}
-    let entryList = [];
+    let shownCard = null;
     stopList.forEach((stop, order) => {
       const until = order + 1 < stopList.length ? stopList[order + 1].at : sceneEnd;
       const face = stop.event.action === "visit" ? faceById.get(stop.event.targets[0]) : null;
       const nextCamera = face ? placeCameraOnFace(face) : overviewCamera;
       const isMove = !isSameCamera(camera, nextCamera);
+      let moveAt = stop.at;
+      if (shownCard) {
+        masterTimeline.to(shownCard, {opacity: 0, duration: CARD_OUT_SECONDS}, stop.at);
+        moveAt += CARD_OUT_SECONDS;
+        shownCard = null;
+      }
       let moveSeconds = 0;
       if (isMove) {
         moveSeconds = clamp(kit.readEventSeconds(stop.event, MOVE_SECONDS), MIN_MOVE_SECONDS,
-                            Math.max(MIN_MOVE_SECONDS, until - stop.at - MOVE_LEAVE_SECONDS));
+                            Math.max(MIN_MOVE_SECONDS, until - moveAt - MOVE_LEAVE_SECONDS));
         masterTimeline.fromTo(world, {x: camera.x, y: camera.y, scale: camera.scale},
                               {x: nextCamera.x, y: nextCamera.y, scale: nextCamera.scale, duration: moveSeconds, ease: "power2.inOut",
-                               immediateRender: false}, stop.at);
-        for (const entry of entryList) {
-          masterTimeline.to([entry.tag, entry.mark], {opacity: 0, duration: TAG_OUT_SECONDS}, stop.at);
-        }
-        entryList = [];
-        shownList = [];
+                               immediateRender: false}, moveAt);
         camera = nextCamera;
       }
-      const wantedFaceList = face ? [face] : [...faceById.values()].sort((one, other) => one.x - other.x);
-      const arriveAt = stop.at + moveSeconds;
-      for (const wanted of wantedFaceList) {
-        if (entryList.some((entry) => entry.face.id === wanted.id)) {
-          continue;
-        }
-        const entry = buildTag(wanted, camera, shownList);
-        entryList.push(entry);
-        const inAt = isMove ? arriveAt - 0.1 : stop.at;
-        masterTimeline.fromTo(entry.tag, {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: TAG_IN_SECONDS, ease: "power3.out", immediateRender: false}, inAt);
-        masterTimeline.fromTo(entry.mark, {opacity: 0}, {opacity: 1, duration: TAG_IN_SECONDS, immediateRender: false}, inAt);
-        kit.registerText(`tag:${wanted.id}:${order}`, entry.tag);
-        kit.markField(entry.tag, `faces.${wanted.order}`, `faces.${wanted.order}.name`);
+      if (face) {
+        const card = buildCard(face, camera);
+        const inAt = moveAt + moveSeconds + CARD_WAIT_SECONDS;
+        masterTimeline.fromTo(card, {opacity: 0, y: 14}, {opacity: 1, y: 0, duration: CARD_IN_SECONDS, ease: "power3.out", immediateRender: false}, inAt);
+        kit.registerText(`card:${face.id}:${order}`, card);
+        kit.markField(card, `faces.${face.order}`, `faces.${face.order}.name`);
+        shownCard = card;
+        kit.addLayoutMoment(stop.event.animation, Math.min(sceneEnd - 0.1, inAt + CARD_IN_SECONDS + 0.15));
+      } else {
+        kit.addLayoutMoment(stop.event.animation, Math.min(sceneEnd - 0.1, moveAt + moveSeconds + 0.15));
       }
-      kit.addLayoutMoment(stop.event.animation, Math.min(sceneEnd - 0.1, arriveAt + TAG_IN_SECONDS + 0.15));
     });
   });
 </script>

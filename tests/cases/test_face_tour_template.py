@@ -1,8 +1,9 @@
 """The `face_tour` web template: its contract and example hold together, every tool list knows it, a scene compiles with the photo as a
 file, and a face box past the photo's edge, two boxes on one face and a visit of two faces are each refused by name. On the page, the
 camera never draws the photo over 1.25 screen pixels per photo pixel: a large photo zooms to that limit and no further, a medium photo
-zooms less, a photo too small to zoom keeps the camera on the whole photo with the tags gathering there; every name tag stands inside the
-content area on no other tag, and its arrow ends at its face's ring."""
+zooms less, a photo too small to zoom keeps the camera on the whole photo. The page draws no arrow and no ring; one small name card
+shows at a time, fades in once the camera rests on the face and fades out before the camera moves on; the overview shows no card; a card
+stands inside the content area and covers no face."""
 
 import tempfile
 from functools import lru_cache
@@ -25,8 +26,10 @@ PAGE = config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "face_tour.html"
 MAX_PIXEL_SIZE = 1.25                                         # the most screen pixels one photo pixel may be drawn over
 SCALE_TOLERANCE = 0.002                                       # a drawn scale is read back from a matrix to this much
 EDGE_PX = 2                                                   # a box may stand this far outside the area (anti-aliasing)
-OVERLAP_PX = 2                                                # two tags may share this much of a side (anti-aliasing)
-FACE_LIST = [{"id": "left", "name": "Anna Mayer", "x": 0.15, "y": 0.2, "w": 0.1, "h": 0.2},
+VISIBLE = 0.02                                                # a card whose opacity is above this can be seen
+NAME_PX_RANGE = (40, 48)                                      # the name on a card, in a tall frame
+ROLE_PX_MAX = 32                                              # the role under the name is smaller than the name
+FACE_LIST = [{"id": "left", "name": "Anna Mayer", "role": "Alfred", "x": 0.15, "y": 0.2, "w": 0.1, "h": 0.2},
              {"id": "middle", "name": "Ben Okafor", "x": 0.45, "y": 0.25, "w": 0.1, "h": 0.2},
              {"id": "right", "name": "Cora Lindqvist", "x": 0.75, "y": 0.2, "w": 0.1, "h": 0.2}]
 SMALL_FACE_LIST = [{**face, "w": 0.03, "h": 0.06} for face in FACE_LIST]    # 90 pixels wide on a 3000 pixel photo: the cap, not the face, ends the zoom
@@ -34,17 +37,15 @@ READ_SCRIPT = """
 const world = document.getElementById("world");
 const rect = (element) => { const box = element.getBoundingClientRect(); return {left: box.left, top: box.top, right: box.right, bottom: box.bottom}; };
 const shown = (element) => { let value = 1; for (let node = element; node && node !== document.body; node = node.parentElement) { value *= parseFloat(getComputedStyle(node).opacity); } return value; };
-const tagList = [...document.querySelectorAll(".ft-tag")].map((element) => ({face: element.dataset.face, text: element.textContent.trim(), shown: shown(element),
-                                                                             scale: parseFloat(element.dataset.scale), box: rect(element)}));
-const markList = [...document.querySelectorAll(".ft-mark")].map((element) => {
-  const ring = element.querySelector(".ft-ring");
-  const head = element.querySelector(".ft-head").getAttribute("points").split(" ").map((pair) => pair.split(",").map(Number));
-  return {shown: shown(element), ring: {left: parseFloat(ring.getAttribute("x")), top: parseFloat(ring.getAttribute("y")),
-                                        right: parseFloat(ring.getAttribute("x")) + parseFloat(ring.getAttribute("width")),
-                                        bottom: parseFloat(ring.getAttribute("y")) + parseFloat(ring.getAttribute("height"))}, tip: head[0]};
+const cardList = [...document.querySelectorAll(".ft-card")].map((element) => {
+  const role = element.querySelector(".ft-role");
+  return {face: element.dataset.face, name: element.querySelector(".ft-name").textContent.trim(), role: role ? role.textContent.trim() : null,
+          nameSize: parseFloat(getComputedStyle(element.querySelector(".ft-name")).fontSize), roleSize: role ? parseFloat(getComputedStyle(role).fontSize) : null,
+          shown: shown(element), box: rect(element)};
 });
+const matrix = new DOMMatrix(getComputedStyle(world).transform);
 return {baseScale: parseFloat(world.dataset.baseScale), zoomCap: parseFloat(world.dataset.zoomCap), isZoomOn: world.dataset.isZoomOn === "true",
-        drawnScale: new DOMMatrix(getComputedStyle(world).transform).a, tags: tagList, marks: markList,
+        drawnScale: matrix.a, x: matrix.e, y: matrix.f, cards: cardList, markCount: document.querySelectorAll("svg, .ft-mark, .ft-ring, .ft-tag").length,
         area: {left: 120, top: 340, right: 960, bottom: 1500}, width: innerWidth, height: innerHeight};
 """
 
@@ -76,11 +77,11 @@ def _compile(photo_size: tuple[int, int],
                                                      resolution, 15, plan)
 
 
-def _read_page(photo_size: tuple[int, int],
-               event_list: list[dict],
-               time: float,
-               face_list: list[dict] | None = None) -> dict | None:
-    """Open the page on a scene over a photo of `photo_size`, seek to `time` and give me what it drew."""
+def _read_pages(photo_size: tuple[int, int],
+                event_list: list[dict],
+                time_list: list[float],
+                face_list: list[dict] | None = None) -> list[dict | None]:
+    """Open the page on a scene over a photo of `photo_size`, seek to each of `time_list` and give me what it drew at each."""
 
     timeline, report = _compile(photo_size=photo_size, face_list=face_list or FACE_LIST, event_list=event_list)
     harness.check(f"the face tour over a {photo_size[0]} x {photo_size[1]} photo compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
@@ -89,14 +90,48 @@ def _read_page(photo_size: tuple[int, int],
     look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
     look["NAME"] = page_probe.STYLE_NAME
     look["HEADER"] = page_probe.theme.find_header_colour()
-    case = {"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": time, "expression": f"async () => {{{READ_SCRIPT}}}"}
 
-    return page_probe.probe([case])[0]
+    return page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": time,
+                              "expression": f"async () => {{{READ_SCRIPT}}}"} for time in time_list])
+
+
+def _read_page(photo_size: tuple[int, int],
+               event_list: list[dict],
+               time: float,
+               face_list: list[dict] | None = None) -> dict | None:
+    """Open the page on a scene over a photo of `photo_size`, seek to `time` and give me what it drew."""
+
+    return _read_pages(photo_size=photo_size, event_list=event_list, time_list=[time], face_list=face_list)[0]
 
 
 def _visit(face_id: str) -> dict:
 
     return {"action": "visit", "targets": [face_id]}
+
+
+def _seen_cards(result: dict) -> list[dict]:
+    """Give me the cards of `result` that can be seen."""
+
+    return [card for card in result["cards"] if card["shown"] > VISIBLE]
+
+
+def _screen_face_box(face: dict,
+                     photo_size: tuple[int, int],
+                     result: dict) -> dict:
+    """Give me where `face`'s box stands on the screen, from the camera `result` read back."""
+
+    scale = result["drawnScale"]
+
+    return {"left": result["x"] + scale * face["x"] * photo_size[0], "top": result["y"] + scale * face["y"] * photo_size[1],
+            "right": result["x"] + scale * (face["x"] + face["w"]) * photo_size[0], "bottom": result["y"] + scale * (face["y"] + face["h"]) * photo_size[1]}
+
+
+def _is_apart(first: dict,
+              second: dict) -> bool:
+    """Say whether two boxes share no area."""
+
+    return (first["right"] <= second["left"] + EDGE_PX or second["right"] <= first["left"] + EDGE_PX
+            or first["bottom"] <= second["top"] + EDGE_PX or second["bottom"] <= first["top"] + EDGE_PX)
 
 
 def test_the_face_tour_contract_and_example_hold_together_and_every_tool_list_knows_it():
@@ -113,6 +148,11 @@ def test_the_face_tour_contract_and_example_hold_together_and_every_tool_list_kn
                   == sorted(face["id"] for face in contract.example["data"]["faces"]), str(contract.example["events"]))
     harness.check("the contract tells the scene designer how to read a face box off the photo", bool(contract.design_notes) and "photo" in contract.design_notes[0],
                   str(contract.design_notes))
+    face_property_list = contract.data_schema["properties"]["faces"]["items"]["properties"]
+    harness.check("a face may carry a role, and the example gives one", "role" in face_property_list
+                  and any("role" in face for face in contract.example["data"]["faces"]), str(sorted(face_property_list)))
+    contract_text = (config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "face_tour.contract.json").read_text(encoding="utf-8").lower()
+    harness.check("the contract talks of no arrow and no ring", "arrow" not in contract_text and " ring" not in contract_text, "arrow or ring in the contract")
     use_case_list = tool_index_service.load_use_cases()
     harness.check("face_tour is the home of one use case", tool_index_service.find_tools_with_two_homes(use_case_list) == []
                   and "face_tour" not in tool_index_service.find_tools_without_home(use_case_list))
@@ -156,7 +196,7 @@ def test_a_large_photo_zooms_to_one_and_a_quarter_screen_pixels_per_photo_pixel_
                   abs(result["zoomCap"] - MAX_PIXEL_SIZE / result["baseScale"]) < 0.01 and result["isZoomOn"], str(result))
     harness.check("on a face the camera draws the photo at exactly 1.25 screen pixels per photo pixel, where a 90 pixel face would otherwise be drawn larger",
                   abs(result["drawnScale"] - MAX_PIXEL_SIZE) < SCALE_TOLERANCE, str(result["drawnScale"]))
-    harness.check("the tag says the visited person's name", [tag["text"] for tag in result["tags"] if tag["shown"] > 0.9] == ["Anna Mayer"], str(result["tags"]))
+    harness.check("the card says the visited person's name", [card["name"] for card in _seen_cards(result)] == ["Anna Mayer"], str(result["cards"]))
 
 
 def test_a_medium_photo_zooms_less_and_a_face_that_fills_little_of_it_gets_no_more_than_the_cap():
@@ -170,37 +210,67 @@ def test_a_medium_photo_zooms_less_and_a_face_that_fills_little_of_it_gets_no_mo
                   abs(wide_result["drawnScale"] - 0.4 * 840 / 360) < SCALE_TOLERANCE, str(wide_result))
 
 
-def test_a_photo_too_small_to_zoom_keeps_the_camera_on_the_whole_photo_and_the_tags_gather_on_it():
+def test_a_photo_too_small_to_zoom_keeps_the_camera_on_the_whole_photo_and_shows_one_card_at_a_time():
     result = _read_page(photo_size=(600, 400), event_list=[_visit("left"), _visit("middle"), {"action": "overview", "targets": []}], time=8.9)
     harness.check("a 600 pixel photo is already drawn at 1.25, so the zoom is off", result["baseScale"] == MAX_PIXEL_SIZE and not result["isZoomOn"]
                   and abs(result["zoomCap"] - 1) < 0.001, str(result))
     harness.check("the camera draws the photo at 1.25 and never larger", abs(result["drawnScale"] - MAX_PIXEL_SIZE) < SCALE_TOLERANCE, str(result["drawnScale"]))
     after_two = _read_page(photo_size=(600, 400), event_list=[_visit("left"), _visit("middle")], time=5.9)
-    harness.check("with no zoom the first person's tag stays when the second is visited, and both point at their faces",
-                  sorted(tag["text"] for tag in after_two["tags"] if tag["shown"] > 0.9) == ["Anna Mayer", "Ben Okafor"], str(after_two["tags"]))
-    harness.check("the overview shows the three tags", sorted(tag["text"] for tag in result["tags"] if tag["shown"] > 0.9) == ["Anna Mayer", "Ben Okafor", "Cora Lindqvist"],
-                  str(result["tags"]))
+    harness.check("with no zoom the first person's card is gone when the second is visited, and only the second shows",
+                  [card["name"] for card in _seen_cards(after_two)] == ["Ben Okafor"], str(after_two["cards"]))
+    harness.check("the overview shows no card", _seen_cards(result) == [], str(result["cards"]))
 
 
-def test_every_tag_stands_inside_the_content_area_on_no_other_tag_and_its_arrow_ends_at_its_ring():
-    for photo_size, time in (((3000, 1500), 8.9), ((600, 400), 8.9), ((1200, 800), 5.9)):
-        result = _read_page(photo_size=photo_size, event_list=[_visit("left"), _visit("middle"), {"action": "overview", "targets": []}], time=time,
-                            face_list=SMALL_FACE_LIST if photo_size[0] == 3000 else None)
-        area = result["area"]
-        shown_list = [tag for tag in result["tags"] if tag["shown"] > 0.9]
-        harness.check(f"{photo_size[0]} px photo: tags are on the screen", len(shown_list) > 0, str(result["tags"]))
-        for tag in shown_list:
-            box = tag["box"]
-            harness.check(f"{photo_size[0]} px photo: the tag {tag['text']} is inside the content area",
-                          box["left"] >= area["left"] - EDGE_PX and box["right"] <= area["right"] + EDGE_PX and box["top"] >= area["top"] - EDGE_PX
-                          and box["bottom"] <= area["bottom"] + EDGE_PX, str(box))
-        for first_index, first in enumerate(shown_list):
-            for second in shown_list[first_index + 1:]:
-                is_apart = (first["box"]["right"] <= second["box"]["left"] + OVERLAP_PX or second["box"]["right"] <= first["box"]["left"] + OVERLAP_PX
-                            or first["box"]["bottom"] <= second["box"]["top"] + OVERLAP_PX or second["box"]["bottom"] <= first["box"]["top"] + OVERLAP_PX)
-                harness.check(f"{photo_size[0]} px photo: the tags {first['text']} and {second['text']} do not overlap", is_apart, f"{first['box']} {second['box']}")
-        for mark in [mark for mark in result["marks"] if mark["shown"] > 0.9]:
-            tip_x, tip_y = mark["tip"]
-            ring = mark["ring"]
-            is_at_ring = ring["left"] - EDGE_PX <= tip_x <= ring["right"] + EDGE_PX and (abs(tip_y - ring["top"]) < EDGE_PX or abs(tip_y - ring["bottom"]) < EDGE_PX)
-            harness.check(f"{photo_size[0]} px photo: an arrow's tip lies on its face's ring", is_at_ring, f"tip {mark['tip']} ring {ring}")
+def test_the_page_draws_no_arrow_and_no_ring_and_the_overview_shows_no_card():
+    result_list = _read_pages(photo_size=(3000, 1500), event_list=[_visit("left"), _visit("middle"), {"action": "overview", "targets": []}],
+                              time_list=[0.1, 2.9, 8.9], face_list=SMALL_FACE_LIST)
+    harness.check("the page holds no arrow, ring or tag element", all(result["markCount"] == 0 for result in result_list), str([result["markCount"] for result in result_list]))
+    harness.check("the scene opens on the whole photo with no card", _seen_cards(result_list[0]) == [], str(result_list[0]["cards"]))
+    harness.check("the overview shows no card", _seen_cards(result_list[2]) == [], str(result_list[2]["cards"]))
+    harness.check("the overview is the whole photo again", abs(result_list[2]["drawnScale"] - result_list[2]["baseScale"]) < SCALE_TOLERANCE, str(result_list[2]))
+
+
+def test_one_card_shows_at_a_time_it_fades_in_on_a_resting_camera_and_fades_out_before_the_camera_moves():
+    event_list = [_visit("left"), _visit("middle"), _visit("right"), {"action": "overview", "targets": []}]
+    time_list = [round(0.25 * step, 2) for step in range(0, 46)]
+    result_list = _read_pages(photo_size=(3000, 1500), event_list=event_list, time_list=time_list, face_list=SMALL_FACE_LIST)
+    harness.check("the page was read at every moment", all(result is not None for result in result_list), str(len(result_list)))
+    most = max(len(_seen_cards(result)) for result in result_list)
+    harness.check("never more than one card can be seen, over 11.5 seconds of the scene", most <= 1, f"{most} cards at once")
+    # a camera is moving at a moment when its drawn place differs from the one a quarter second before
+    moving_list = [(time, result) for time, result, earlier in zip(time_list[1:], result_list[1:], result_list)
+                   if abs(result["x"] - earlier["x"]) > 0.5 or abs(result["y"] - earlier["y"]) > 0.5 or abs(result["drawnScale"] - earlier["drawnScale"]) > 0.0005]
+    harness.check("the camera moves at some moments", len(moving_list) > 0, "no move read")
+    harness.check("no card is seen on a moment the camera has moved since the moment before (it fades in after arriving and out before leaving)",
+                  all(not _seen_cards(result) for time, result in moving_list),
+                  str([(time, [card["name"] for card in _seen_cards(result)]) for time, result in moving_list if _seen_cards(result)]))
+    harness.check("each of the three people has its card on a resting camera", sorted({card["name"] for result in result_list for card in _seen_cards(result)})
+                  == ["Anna Mayer", "Ben Okafor", "Cora Lindqvist"], str(sorted({card["name"] for result in result_list for card in _seen_cards(result)})))
+
+
+def test_a_card_is_small_stands_inside_the_content_area_and_covers_no_face():
+    for photo_size, time_list, face_list in (((3000, 1500), [2.9, 5.9], SMALL_FACE_LIST), ((600, 400), [2.9, 5.9], None), ((1200, 800), [2.9, 5.9], None)):
+        used_face_list = face_list or FACE_LIST
+        result_list = _read_pages(photo_size=photo_size, event_list=[_visit("left"), _visit("middle"), {"action": "overview", "targets": []}],
+                                  time_list=time_list, face_list=face_list)
+        for time, result in zip(time_list, result_list):
+            card_list = _seen_cards(result)
+            label = f"{photo_size[0]} px photo at {time} s"
+            harness.check(f"{label}: one card shows", len(card_list) == 1, str(result["cards"]))
+            for card in card_list:
+                area = result["area"]
+                box = card["box"]
+                harness.check(f"{label}: the name is {NAME_PX_RANGE[0]} to {NAME_PX_RANGE[1]} px", NAME_PX_RANGE[0] <= card["nameSize"] <= NAME_PX_RANGE[1], str(card["nameSize"]))
+                if card["role"]:
+                    harness.check(f"{label}: the role is smaller than the name and not under 24 px", 24 <= card["roleSize"] <= ROLE_PX_MAX and card["roleSize"] < card["nameSize"],
+                                  str(card))
+                harness.check(f"{label}: the card is inside the content area", box["left"] >= area["left"] - EDGE_PX and box["right"] <= area["right"] + EDGE_PX
+                              and box["top"] >= area["top"] - EDGE_PX and box["bottom"] <= area["bottom"] + EDGE_PX, f"{box} {area}")
+                harness.check(f"{label}: the card is less than a third of the frame's height", box["bottom"] - box["top"] < result["height"] / 3, str(box))
+                for face in used_face_list:
+                    harness.check(f"{label}: the card of {card['name']} covers not the face {face['id']}",
+                                  _is_apart(box, _screen_face_box(face, photo_size, result)), f"{box} {_screen_face_box(face, photo_size, result)}")
+        first_card = _seen_cards(result_list[0])[0]
+        harness.check(f"{photo_size[0]} px photo: the first card has the role under the name", first_card["role"] == "Alfred", str(first_card))
+        second_card = _seen_cards(result_list[1])[0]
+        harness.check(f"{photo_size[0]} px photo: a card without a role has only the name", second_card["role"] is None, str(second_card))

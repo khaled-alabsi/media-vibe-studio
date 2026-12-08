@@ -38,11 +38,13 @@ mistakes.
   person who says it. The owner: "when a quote is quoted from someone or from the character itself, you should show
   it in a quote textual design with the face of the person who says it ... There is standard design for quoting more
   or less." The scene is a `text_card` of kind `quote`: the exact words, who said them, and their face photo.
-- On a photo of a group of people, zoom in on the faces and move the camera to show each person, with a name tag and
-  an arrow on each, and zoom only as far as the photo stays sharp. The scene is a `face_tour`: the request's own
+- On a photo of a group of people, zoom in on the faces and move the camera to show each person, with one small name card
+  at a time (no arrow, no ring), and zoom only as far as the photo stays sharp. The scene is a `face_tour`: the request's own
   photo, one visit for each person the narration names at the word that names them, and a last overview of the whole
-  group. The tool never draws the photo over 1.25 screen pixels per photo pixel, so a small photo zooms little or not
-  at all and its tags point at the faces on the whole photo: choose it for a small group photo too, and never enlarge
+  group. Once the camera rests on a face a small name card (the name, and the role under it when the narration gives one)
+  fades in beside the face and fades out before the camera moves on; the overview shows no card. The tool never draws the
+  photo over 1.25 screen pixels per photo pixel, so a small photo zooms little or not at all and its cards show beside the
+  faces on the whole photo: choose it for a small group photo too, and never enlarge
   the photo another way. A photo of one person is no face tour. The owner: "if you zoomed in on the faces and move
   the camera to show all people would be nice and maybe you show some name tag with arrow and of course if the
   picture is not pixelated if it will be pixelated we do not zoom too much or we don't zoom at all". On the first

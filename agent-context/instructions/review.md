@@ -23,8 +23,9 @@ country name and no border is "a grey shape with no country name", not a country
   blank page stands for no topic.
 - `mismatch`: the picture contradicts the narration, or lacks a thing the animation's words or its planned picture name (a
   parcel the words call delivered, a clock for "twenty minutes late", a person the words say walks in), or shows a
-  speech bubble holding a word nobody would say aloud. A name tag whose arrow and ring hold no face (a wall, a
-  shoulder, a neighbour's face) is `mismatch` and `major`: it names a person where the still shows nobody.
+  speech bubble holding a word nobody would say aloud. A name card in a face tour that stands beside a wall, a
+  shoulder or a neighbour's face where the camera rests, not beside the named person's face, is `mismatch` and `major`: it names a
+  person where the still shows nobody. A card that covers a face is `clutter` and `major`.
 - `clutter`: the eye does not land on the part the narration talks about. Look at each still as if blurred, for one
   second: when the eye lands first on another part (much bigger, brighter or more central), or finds no part among
   many of equal weight, the animation's part cannot be found.

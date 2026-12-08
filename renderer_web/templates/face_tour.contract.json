@@ -1,7 +1,7 @@
 {
   "template": "face_tour",
-  "hint": "A group photo toured face by face, a name tag with an arrow on each face",
-  "use_for": "one photo of several people (a premiere, a cast on a stage, a team, a band, a family) shown whole and then toured person by person: at the word that names a person the camera zooms in on that face and pans to it, and a name tag with an arrow points at the face; at the end the camera pulls back to the whole group with every tag. The zoom stops where the photo would stop being sharp: the photo is never drawn over 1.25 screen pixels per photo pixel, so a small photo zooms a little or not at all, and then the camera stays on the whole photo and the tags point at the faces there. Needs the photo as one of the request's pictures (`resource:<file>`) and the box of every face, which you read off the photo yourself. Fits a biography's cast photo, a team, a band, a family. For one person's portrait use `picture`; for many photos told one after another use `film_reel`",
+  "hint": "A group photo toured face by face, a small name card fading in beside each face",
+  "use_for": "one photo of several people (a premiere, a cast on a stage, a team, a band, a family) shown whole and then toured person by person: at the word that names a person the camera zooms in on that face and pans to it, and once it rests there a small name card (the name, and the person's role under it) fades in beside the face, then fades out before the camera moves to the next face, so only one card shows at a time; at the end the camera pulls back to the whole group with no card. The zoom stops where the photo would stop being sharp: the photo is never drawn over 1.25 screen pixels per photo pixel, so a small photo zooms a little or not at all, and then the camera stays on the whole photo and each card shows beside its face there. Needs the photo as one of the request's pictures (`resource:<file>`) and the box of every face, which you read off the photo yourself. Fits a biography's cast photo, a team, a band, a family. For one person's portrait use `picture`; for many photos told one after another use `film_reel`",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -48,12 +48,20 @@
               "maxLength": 24
             },
             "name": {
-              "title": "Name on the tag",
+              "title": "Name on the card",
               "type": "string",
               "minLength": 1,
               "maxLength": 24,
               "hint": "Michael Caine",
-              "description": "the person's name as the narration says it, written on the tag; a short name (first and last name, or the last name) keeps the tags small"
+              "description": "the person's name as the narration says it, written on the card; a short name (first and last name, or the last name) keeps the card small"
+            },
+            "role": {
+              "title": "Role under the name",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32,
+              "hint": "Alfred",
+              "description": "optional: who the person is in this photo (a character, a job), written small under the name; leave it out when the name says enough"
             },
             "x": {
               "title": "Face's left side",
@@ -99,7 +107,7 @@
     "visit": {
       "targets": "one face id",
       "target_ids": "face",
-      "does": "the camera zooms in on the named face as far as the photo stays sharp (it stays where it is when the photo is too small to zoom) and pans to it, then a name tag with an arrow points at the face; the tag of the face before goes away when the camera moves. Put it on the words that name the person",
+      "does": "the camera zooms in on the named face as far as the photo stays sharp (it stays where it is when the photo is too small to zoom) and pans to it, then a small name card fades in beside the face; the card of the face before fades out first, and only then does the camera move. Put it on the words that name the person",
       "event_fields": {
         "seconds": {
           "title": "How long the move takes",
@@ -112,7 +120,7 @@
     },
     "overview": {
       "targets": "none",
-      "does": "the camera pulls back to the whole photo and every person's name tag shows at their face: the words that sum up the group, or the scene's last words",
+      "does": "the card of the face before fades out and the camera pulls back to the whole photo, with no card: the words that sum up the group, or the scene's last words",
       "event_fields": {
         "seconds": {
           "title": "How long the move takes",
@@ -125,11 +133,11 @@
     }
   },
   "design_notes": [
-    "Open the photo's file and look at it before you write a box: every face box is read off the picture, never guessed. `x` and `y` are the top left corner of the head, `w` and `h` its width and height, all as shares of the whole photo (0.5 is half way). A head is the hair, the face and the chin, and a face box that holds a neighbour's shoulder or a wall makes the arrow point at the wrong thing.",
+    "Open the photo's file and look at it before you write a box: every face box is read off the picture, never guessed. `x` and `y` are the top left corner of the head, `w` and `h` its width and height, all as shares of the whole photo (0.5 is half way). A head is the hair, the face and the chin, and a face box that holds a neighbour's shoulder or a wall makes the camera zoom on the wrong thing and the card stand beside it.",
     "Give one face for each person the narration names, in the photo's own coordinates; the order of the faces in `faces` is free, the order of the visits is the order of the words. A person the narration does not name needs no face.",
-    "The scene opens on the whole photo with no tag. Put one `visit` on each word that names a person, one person per event, and end on `overview` when the words sum up the group or the scene has a last sentence to fill. The camera moves from one face to the next by itself.",
-    "The zoom is limited by the photo's own pixels, so a small or soft photo zooms little or not at all: that is right, never ask for a bigger zoom and never put the photo in another way to make it look larger. When the camera does not move, the tags of the people named so far stay on the whole photo, and every tag still points at its face.",
-    "Names are short: the person's first and last name as the words say them, at most 24 characters. More than eight people in one photo are two scenes, or the ones the narration names."
+    "The scene opens on the whole photo with no card. Put one `visit` on each word that names a person, one person per event, and end on `overview` when the words sum up the group or the scene has a last sentence to fill. The camera moves from one face to the next by itself.",
+    "The zoom is limited by the photo's own pixels, so a small or soft photo zooms little or not at all: that is right, never ask for a bigger zoom and never put the photo in another way to make it look larger. When the camera does not move, each card still fades in beside its face on the whole photo, one at a time.",
+    "Names are short: the person's first and last name as the words say them, at most 24 characters, and a `role` of at most 32 characters when the narration says who the person is (a character, a job). The card is small and quiet, so never put a sentence in it. More than eight people in one photo are two scenes, or the ones the narration names."
   ],
   "example": {
     "data": {
@@ -138,6 +146,7 @@
         {
           "id": "left",
           "name": "Michael Caine",
+          "role": "Alfred",
           "x": 0.115,
           "y": 0.065,
           "w": 0.09,

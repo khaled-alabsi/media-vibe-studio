@@ -461,11 +461,13 @@ clips today).
    `targets` may hold numbers or `null` where
    the entry says so. Its shots leave `on_screen` empty. `face_tour` is the web template for one photo of several people
    (a cast on a stage, a team, a family) toured face by face: at the word that names a person the camera zooms in on that
-   face and a name tag with an arrow points at it, and an `overview` pulls back to the whole group. The program has no
+   face, and once the camera rests there a small name card (the name, and an optional `role` under it) fades in beside
+   the face and fades out before the camera moves on, so one card shows at a time; an `overview` pulls back to the whole
+   group with no card. The program has no
    face detector, so the scene designer (you, playing it) opens the photo file and reads each face's box off it as
    shares of the photo (`x`, `y`, `w`, `h`), one box for each person the narration names; the final look at the
-   keyframes checks that every ring holds the named face. The camera never draws the photo over 1.25 screen pixels
-   per photo pixel, so a small photo zooms little or not at all and its tags point at the faces on the whole photo.
+   keyframes checks that each card stands beside the named face and covers no face. The camera never draws the photo over 1.25 screen pixels
+   per photo pixel, so a small photo zooms little or not at all and its cards show beside the faces on the whole photo.
    `chalkboard` is the web template for a lesson that
    teaches words: words, sentences and arrows hand-written on a real school-board photo (tall, wide or square),
    stroke by stroke. The board carries over: a scene's `web_data` repeats every earlier word, arrow and sentence of the

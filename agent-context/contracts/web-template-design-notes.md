@@ -38,11 +38,11 @@
 
 ## `face_tour`
 
-- Open the photo's file and look at it before you write a box: every face box is read off the picture, never guessed. `x` and `y` are the top left corner of the head, `w` and `h` its width and height, all as shares of the whole photo (0.5 is half way). A head is the hair, the face and the chin, and a face box that holds a neighbour's shoulder or a wall makes the arrow point at the wrong thing.
+- Open the photo's file and look at it before you write a box: every face box is read off the picture, never guessed. `x` and `y` are the top left corner of the head, `w` and `h` its width and height, all as shares of the whole photo (0.5 is half way). A head is the hair, the face and the chin, and a face box that holds a neighbour's shoulder or a wall makes the camera zoom on the wrong thing and the card stand beside it.
 - Give one face for each person the narration names, in the photo's own coordinates; the order of the faces in `faces` is free, the order of the visits is the order of the words. A person the narration does not name needs no face.
-- The scene opens on the whole photo with no tag. Put one `visit` on each word that names a person, one person per event, and end on `overview` when the words sum up the group or the scene has a last sentence to fill. The camera moves from one face to the next by itself.
-- The zoom is limited by the photo's own pixels, so a small or soft photo zooms little or not at all: that is right, never ask for a bigger zoom and never put the photo in another way to make it look larger. When the camera does not move, the tags of the people named so far stay on the whole photo, and every tag still points at its face.
-- Names are short: the person's first and last name as the words say them, at most 24 characters. More than eight people in one photo are two scenes, or the ones the narration names.
+- The scene opens on the whole photo with no card. Put one `visit` on each word that names a person, one person per event, and end on `overview` when the words sum up the group or the scene has a last sentence to fill. The camera moves from one face to the next by itself.
+- The zoom is limited by the photo's own pixels, so a small or soft photo zooms little or not at all: that is right, never ask for a bigger zoom and never put the photo in another way to make it look larger. When the camera does not move, each card still fades in beside its face on the whole photo, one at a time.
+- Names are short: the person's first and last name as the words say them, at most 24 characters, and a `role` of at most 32 characters when the narration says who the person is (a character, a job). The card is small and quiet, so never put a sentence in it. More than eight people in one photo are two scenes, or the ones the narration names.
 
 ## `function_plot`
 
