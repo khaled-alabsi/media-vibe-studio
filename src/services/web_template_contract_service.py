@@ -34,7 +34,10 @@ _LIST_SUFFIX_PATH = re.compile(r"^(\w+)\[\]\.(\w+)\.([\w|]+)$")
 _LIST_STEP_PATH = re.compile(r"^(\w+)\[\]\.(\w+):([\w|]+)$")  # the later steps of a drawing: "cells[].id:plot|chart"
 FACE_BOX_EDGE_TOLERANCE = 0.01                                 # a face box may end this far past the photo's edge: a head at the very edge
 FACE_BOX_SAME_FACE_SHARE = 0.5                                 # two face boxes that share more than this of the smaller one's area are one face
-MAX_DRAWING_STEPS = 12                                        # a ready-made diagram's steps run from 2 to its count
+BRUSH_BOX_EDGE_TOLERANCE = 0.01                                # a brush box may end this far past the photo's edge
+BRUSH_BOX_MIN_SIDE = 0.03                                      # a box whose longer side is under this share of the photo is too small for the brush to mark
+BRUSH_MARK_ACTIONS = frozenset({"circle", "underline", "scribble_note"})   # the marks that name one spot
+MAX_DRAWING_STEPS = 12                                     # a ready-made diagram's steps run from 2 to its count
 _OBJECT_KEY_PATH = re.compile(r"^(\w+)\{\}$")                # the keys of an object: "quadrants{}"
 _NAME_LIST_PATH = re.compile(r"^(\w+)\[\]$")                 # a list of plain names: "branches[]"
 _NAMES_IDS = re.compile(r"\bids?\b")                       # an action's targets text that names ids, not values
@@ -293,6 +296,43 @@ def check_face_tour(scene_data: dict,
             report.add("EVENT_TARGET_UNKNOWN", f"face_tour: animation {event.get('animation')}: `visit` names "
                                                f"{len(event.get('targets') or [])} faces",
                        fix="name exactly one face id in each `visit`, and write one `visit` for each person the words name")
+
+
+def check_brush_photo(scene_data: dict,
+                      events: list[dict],
+                      report: ValidationReport) -> None:
+    """Add to `report` every `brush_photo` box that leaves the photo or is too small to mark, every `scribble_note` of a spot with no word, every mark that does not name exactly one spot, and a `paint_in` that is not the scene's first event."""
+
+    spot_dict = {spot["id"]: spot for spot in scene_data.get("spots") or []}
+    for spot in spot_dict.values():
+        right = spot["x"] + spot["w"]
+        bottom = spot["y"] + spot["h"]
+        if right > 1 + BRUSH_BOX_EDGE_TOLERANCE or bottom > 1 + BRUSH_BOX_EDGE_TOLERANCE:
+            report.add("BRUSH_BOX_OUTSIDE", f"brush_photo: the box of {spot['id']} reaches {right:.2f} across and {bottom:.2f} down "
+                                            "the photo, past its edge (1.0)",
+                       fix="give the box as shares of the whole photo: `x` + `w` and `y` + `h` stay at 1 or less")
+    for position, event in enumerate(events):
+        action = event.get("action")
+        target_list = event.get("targets") or []
+        where = f"brush_photo: animation {event.get('animation')}"
+        if action == "paint_in" and position > 0:
+            report.add("BRUSH_PAINT_NOT_FIRST", f"{where}: `paint_in` comes after another event, so a mark would be drawn over a photo that is not there yet",
+                       fix="make `paint_in` the scene's first event, once, and put every mark after it; leave it out when the photo stands from the start")
+        if action not in BRUSH_MARK_ACTIONS:
+            continue
+        if len(target_list) != 1:
+            report.add("EVENT_TARGET_UNKNOWN", f"{where}: `{action}` names {len(target_list)} spots",
+                       fix=f"name exactly one spot id in each `{action}`, and write one event for each thing the words point at")
+            continue
+        spot = spot_dict.get(target_list[0])
+        if spot is None:
+            continue
+        if max(spot["w"], spot["h"]) < BRUSH_BOX_MIN_SIDE:
+            report.add("BRUSH_BOX_TINY", f"{where}: the box of {spot['id']} is {spot['w']:.3f} by {spot['h']:.3f} of the photo, too small for the brush to mark",
+                       fix=f"mark a box at least {BRUSH_BOX_MIN_SIDE:.2f} of the photo wide or high: the brush is thicker than a smaller thing")
+        if action == "scribble_note" and not (spot.get("note") or "").strip():
+            report.add("BRUSH_NOTE_MISSING", f"{where}: `scribble_note` names {spot['id']}, which has no `note`",
+                       fix="give the spot a `note` (a year, a place, an age: a word the voice does not say), or use `circle` or `underline` for it")
 
 
 @lru_cache(maxsize=1)

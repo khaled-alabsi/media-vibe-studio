@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>brush_photo</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* One photo held on the screen while the voice keeps talking: a brush draws over it, timed to the words. The photo is never
+     drawn larger than MAX_PIXEL_SIZE screen pixels per photo pixel. */
+  @font-face { font-family: "Caveat Brush"; src: url("../../assets/downloaded/fonts/CaveatBrush-Regular.ttf"); }
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #050403; }
+  /* the part of the frame the photo leaves is a blurred, darker copy of itself */
+  #backdrop { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover;
+              filter: blur(34px) brightness(0.45) saturate(0.85); transform: scale(1.15); }
+  #photoShadow { position: absolute; box-shadow: 0 0 60px rgba(0, 0, 0, 0.7); }
+  #photoCanvas, #markCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><img id="backdrop" alt=""><div id="photoShadow"></div><canvas id="photoCanvas"></canvas><canvas id="markCanvas"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/brush_kit.js"></script>
+<script>
+  // data: {src, spots: [{id, x, y, w, h, note}]}; x, y, w, h are shares of the photo's width and height, the box of a thing in the photo.
+  // events: circle, underline, scribble_note (each names one spot), paint_in (none: the photo is painted in by broad strokes).
+  // The scene shows the photo from its first moment, unless a `paint_in` event is the first: then the photo is painted in at that event.
+  const MAX_PIXEL_SIZE = 1.25;             // the most screen pixels one photo pixel is drawn over: past it the photo shows its pixels
+  const MARKS_AT_ONCE = 2;                 // a third mark takes the oldest one away
+  const MARK_FADE_SECONDS = 0.35;
+  const MARK_SECONDS = {circle: 0.95, underline: 0.65, scribble_note: 0.9, paint_in: 1.7};
+  const MARK_MIN_SECONDS = {circle: 0.6, underline: 0.6, scribble_note: 0.6, paint_in: 1.0};
+  const MARK_MAX_SECONDS = {circle: 1.2, underline: 1.2, scribble_note: 1.2, paint_in: 3.0};
+  const NOTE_FONT_PX = 48;                 // a hand-written word is small and quiet: 40 to 56 px
+  const NOTE_GAP_PX = 28;                  // between a spot's box and its word, plus the circle's reach
+  const PAINT_STROKE_COUNT = 5;
+  const PAINT_FILL_SECONDS = 0.35;         // the painting ends with the whole photo showing, so no dry streak leaves a hole
+  const SHADOW_BLUR_PX = 9;
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const smoothstep = (low, high, value) => {
+    const share = clamp((value - low) / (high - low), 0, 1);
+
+    return share * share * (3 - 2 * share);
+  };
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    kit.keepWholeFrame();
+    kit.fadeToBlack();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const area = kit.contentArea();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+
+    // 1. The photo: drawn as large as the content area lets it, never over MAX_PIXEL_SIZE screen pixels per photo pixel.
+    const photoImage = new Image();
+    photoImage.src = toPictureUrl(data.src);
+    document.getElementById("backdrop").src = toPictureUrl(data.src);
+    await photoImage.decode();
+    const scale = Math.min(MAX_PIXEL_SIZE, area.width / photoImage.naturalWidth, area.height / photoImage.naturalHeight);
+    const photoRect = {width: photoImage.naturalWidth * scale, height: photoImage.naturalHeight * scale};
+    photoRect.left = area.left + (area.width - photoRect.width) / 2;
+    photoRect.top = area.top + (area.height - photoRect.height) / 2;
+    const shadow = document.getElementById("photoShadow");
+    Object.assign(shadow.style, {left: `${photoRect.left}px`, top: `${photoRect.top}px`, width: `${photoRect.width}px`, height: `${photoRect.height}px`});
+    await document.fonts.load(`${NOTE_FONT_PX}px "Caveat Brush"`);
+    const accent = kit.resolveColour("accent", "#f6c453");
+    const brushWidth = BrushKit.calculateBrushWidth(FRAME_W, FRAME_H);
+
+    // 2. Three canvases the size of the frame: the photo (painted in or whole), the marks, and a scratch one a mark is drawn on
+    // before it is laid over the photo with a soft shadow, so it reads on a light photo as well as a dark one.
+    const makeCanvas = (element) => {
+      element.width = FRAME_W;
+      element.height = FRAME_H;
+
+      return element.getContext("2d");
+    };
+    const photoContext = makeCanvas(document.getElementById("photoCanvas"));
+    const markCanvas = document.getElementById("markCanvas");
+    const markContext = makeCanvas(markCanvas);
+    const scratchCanvas = document.createElement("canvas");
+    const scratchContext = makeCanvas(scratchCanvas);
+    const noteCanvas = document.createElement("canvas");
+    const noteContext = makeCanvas(noteCanvas);
+    const maskCanvas = document.createElement("canvas");
+    const maskContext = makeCanvas(maskCanvas);
+    photoContext.imageSmoothingQuality = "high";
+
+    // 3. The marks, in the order of their words. A mark starts at its event and stays until a later mark takes its place: at most
+    // MARKS_AT_ONCE at a time, and a new hand-written word takes the one before it away.
+    const spotList = data.spots || [];
+    const spotById = new Map(spotList.map((spot) => [spot.id, spot]));
+    const boxOfSpot = (spot) => ({left: photoRect.left + spot.x * photoRect.width, top: photoRect.top + spot.y * photoRect.height,
+                                  width: spot.w * photoRect.width, height: spot.h * photoRect.height});
+    const eventList = timeline.events.filter((event) => event.action in MARK_SECONDS)
+      .map((event) => ({event, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    const markList = [];
+    let paintMark = null;
+    for (const [order, {event, start}] of eventList.entries()) {
+      const kind = event.action;
+      const duration = clamp(kit.readEventSeconds(event, MARK_SECONDS[kind]), MARK_MIN_SECONDS[kind], MARK_MAX_SECONDS[kind]);
+      const mark = {kind, start, duration, colour: accent, endAt: Infinity, animation: event.animation, order};
+      if (kind === "paint_in") {
+        mark.partList = BrushKit.buildPaintStrokes(photoRect, PAINT_STROKE_COUNT, `${timeline.scene}:${order}`);
+        paintMark = mark;
+        continue;
+      }
+      const spot = spotById.get(event.targets[0]);
+      const box = boxOfSpot(spot);
+      mark.spot = spot.id;
+      mark.box = box;
+      if (kind === "circle") {
+        mark.stroke = BrushKit.buildCircleStroke(box, brushWidth, `${timeline.scene}:${order}`, photoRect);
+      } else if (kind === "underline") {
+        mark.stroke = BrushKit.buildUnderlineStroke(box, brushWidth, `${timeline.scene}:${order}`, photoRect);
+      } else {
+        const reach = brushWidth * 2.2 + Math.max(box.width, box.height) * 0.12;
+        const avoidList = spotList.filter((other) => other.id !== spot.id).map((other) => {
+          const otherBox = boxOfSpot(other);
+          const otherReach = brushWidth * 2.2 + Math.max(otherBox.width, otherBox.height) * 0.12;     // the ring a circle may draw round it
+
+          return {left: otherBox.left - otherReach, top: otherBox.top - otherReach, width: otherBox.width + 2 * otherReach, height: otherBox.height + 2 * otherReach};
+        });
+        mark.note = BrushKit.buildNote(spot.note, box, photoRect, avoidList, NOTE_FONT_PX, NOTE_GAP_PX + reach, noteContext);
+      }
+      // the marks still standing when this one starts: a word takes the earlier word away, and a third mark takes the oldest
+      const standingList = markList.filter((other) => other.endAt === Infinity);
+      if (kind === "scribble_note") {
+        standingList.filter((other) => other.kind === "scribble_note").forEach((other) => { other.endAt = start; });
+      }
+      const stillList = standingList.filter((other) => other.endAt === Infinity);
+      while (stillList.length >= MARKS_AT_ONCE) {
+        stillList.shift().endAt = start;
+      }
+      markList.push(mark);
+    }
+
+    // 4. Drawing one moment: the photo (painted in, or whole), then each mark with its progress and its fade. The frame's picture
+    // depends only on the time, so a seek to any second draws the same.
+    const paintProgressAt = (time) => {
+      if (!paintMark) {
+        return 1;
+      }
+
+      return clamp((time - paintMark.start) / paintMark.duration, 0, 1);
+    };
+    const drawPhoto = (time) => {
+      photoContext.clearRect(0, 0, FRAME_W, FRAME_H);
+      const progress = paintProgressAt(time);
+      if (progress >= 1) {
+        photoContext.drawImage(photoImage, photoRect.left, photoRect.top, photoRect.width, photoRect.height);
+        shadow.style.opacity = "1";
+        return progress;
+      }
+      shadow.style.opacity = String(smoothstep(0, 0.25, progress));
+      if (progress <= 0) {
+        return progress;
+      }
+      maskContext.clearRect(0, 0, FRAME_W, FRAME_H);
+      maskContext.strokeStyle = "#000";
+      for (const part of paintMark.partList) {
+        const share = BrushKit.easeHand((progress - part.startShare) / part.durationShare);
+        if (share > 0) {
+          BrushKit.drawStroke(maskContext, part.stroke, share);
+        }
+      }
+      photoContext.globalCompositeOperation = "source-over";
+      photoContext.drawImage(maskCanvas, 0, 0);
+      photoContext.globalCompositeOperation = "source-in";
+      photoContext.drawImage(photoImage, photoRect.left, photoRect.top, photoRect.width, photoRect.height);
+      // the last moments bring in whatever the dry brush left bare
+      const fill = smoothstep(1 - PAINT_FILL_SECONDS / paintMark.duration, 1, progress);
+      if (fill > 0) {
+        photoContext.globalCompositeOperation = "destination-over";
+        photoContext.globalAlpha = fill;
+        photoContext.drawImage(photoImage, photoRect.left, photoRect.top, photoRect.width, photoRect.height);
+        photoContext.globalAlpha = 1;
+      }
+      photoContext.globalCompositeOperation = "source-over";
+
+      return progress;
+    };
+    const drawMarks = (time) => {
+      markContext.clearRect(0, 0, FRAME_W, FRAME_H);
+      const shownList = [];
+      for (const mark of markList) {
+        if (time < mark.start) {
+          continue;
+        }
+        const fade = mark.endAt === Infinity ? 1 : 1 - clamp((time - mark.endAt) / MARK_FADE_SECONDS, 0, 1);
+        if (fade <= 0) {
+          continue;
+        }
+        const progress = BrushKit.easeHand((time - mark.start) / mark.duration);
+        scratchContext.clearRect(0, 0, FRAME_W, FRAME_H);
+        scratchContext.strokeStyle = mark.colour;
+        scratchContext.fillStyle = mark.colour;
+        if (mark.note) {
+          BrushKit.drawNote(scratchContext, noteCanvas, mark.note, progress);
+        } else {
+          BrushKit.drawStroke(scratchContext, mark.stroke, progress);
+        }
+        markContext.save();
+        markContext.globalAlpha = fade;
+        markContext.shadowColor = "rgba(0, 0, 0, 0.6)";
+        markContext.shadowBlur = SHADOW_BLUR_PX;
+        markContext.shadowOffsetY = 3;
+        markContext.drawImage(scratchCanvas, 0, 0);
+        markContext.restore();
+        shownList.push({kind: mark.kind, spot: mark.spot, progress, fade});
+      }
+
+      return shownList;
+    };
+    const drawMoment = (time) => {
+      const paint = drawPhoto(time);
+      const shownList = drawMarks(time);
+      window.brushState = {time, paint, shown: shownList, photoRect, brushWidth, accent,
+                           paintIn: paintMark ? {start: paintMark.start, duration: paintMark.duration} : null,
+                           markList: markList.map((mark) => ({kind: mark.kind, spot: mark.spot, start: mark.start, duration: mark.duration, endAt: mark.endAt,
+                                                              note: mark.note ? {left: mark.note.left, top: mark.note.top, width: mark.note.width,
+                                                                                 height: mark.note.height, fontPx: mark.note.fontPx} : null}))};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    document.getElementById("room").dataset.photoScale = scale.toFixed(4);
+    console.log(`brush_photo: photo ${photoImage.naturalWidth}x${photoImage.naturalHeight} drawn at ${scale.toFixed(3)} screen px per photo px, `
+                + `${markList.length} marks${paintMark ? ", painted in" : ""}`);
+
+    // 5. The layout report looks at the picture once each event's mark is done.
+    for (const {event, start} of eventList) {
+      const duration = clamp(kit.readEventSeconds(event, MARK_SECONDS[event.action]), MARK_MIN_SECONDS[event.action], MARK_MAX_SECONDS[event.action]);
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + duration + 0.1));
+    }
+    if (eventList.length === 0) {
+      kit.addLayoutMoment(timeline.animations[0].index, Math.min(sceneEnd - 0.1, 0.3));
+    }
+  });
+</script>
+</body>
+</html>

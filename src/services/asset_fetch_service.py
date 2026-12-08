@@ -73,6 +73,10 @@ ASSET_FILES = (
     AssetFileSpec("fonts/PressStart2P-Regular.ttf",
                   "https://github.com/google/fonts/raw/main/ofl/pressstart2p/PressStart2P-Regular.ttf",
                   "034c77f1f05ec89421e4a63f0e3a4ca1ecf852cc6d2bf611f126f275728e017d"),
+    # the brush's hand-written words (`brush_photo`): Caveat Brush (OFL-1.1)
+    AssetFileSpec("fonts/CaveatBrush-Regular.ttf",
+                  "https://github.com/google/fonts/raw/main/ofl/caveatbrush/CaveatBrush-Regular.ttf",
+                  "e565bd7bffd895ca64f8d1cb77c816b9b38d9c010246386a07c9648592f6f282"),
     # the map's rivers: Natural Earth 1:10m (public domain), the world's large rivers and Europe's smaller ones, 10 MB
     AssetFileSpec("geo/ne_10m_rivers_lake_centerlines.geojson",
                   f"{NATURAL_EARTH}/ne_10m_rivers_lake_centerlines.geojson",

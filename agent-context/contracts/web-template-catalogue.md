@@ -222,6 +222,29 @@ Actions:
 {"template":"breakdown","header":"Breakdown","web_data":{"whole":{"id":"app","title":"Build an app","note":"a purchase-request app"},"parts":[{"id":"process","title":"The process","note":"many branches","points":["amount","category"]},{"id":"api","title":"The API","note":"the back end"},{"id":"ui","title":"The UI","note":"the pages"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["app","process","api","ui"]}]},{"animation":2,"events":[{"action":"highlight","targets":["process"]}]}]}
 ```
 
+## `brush_photo`
+
+Use for: one photo that stays on the screen while the voice says more than the photo shows, so the photo is never a still: a brush draws over it at the words, in the look's accent colour, as a hand would, stroke by stroke, a mark taking 0.6 to 1.2 s. `circle` rings a thing in the photo (a face, a sign, a car), `underline` draws a line under a box (a name on a poster, a title card), `scribble_note` writes one short word beside a box, small and quiet, only a word the voice does not say at that moment (a year, a place, an age), and `paint_in` brings the photo in at the start by a few broad brush strokes instead of a fade. A mark stays until the next ones replace it: at most 2 marks show at once, and a new word takes the word before it away, so the photo never fills up. Needs the photo as one of the request's pictures (`resource:<file>`) and the box of every thing the marks name, which you read off the photo yourself. Fits a biography's photo told over several sentences, a film still whose title card or face the narration points at, a poster, a sign, a plaque. The photo is shown whole, never drawn over 1.25 screen pixels per photo pixel. For one group photo toured face by face use `face_tour`; for many photos told one after another use `film_reel`; for a portrait with nothing to point at use `picture`.
+
+`web_data` shape:
+
+```json
+{"required":["src"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures; the boxes of the spots are read off this very picture"},"spots":{"type":"array","minItems":0,"maxItems":8,"description":"the things in the photo the brush may circle, underline or write beside, each with its box; the events choose which and when. Leave it out for a scene that only paints the photo in","items":{"required":["id","x","y","w","h"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"x":{"type":"number","minimum":0,"maximum":1,"description":"where the box starts, as a share of the photo's width: 0 the left edge, 1 the right edge"},"y":{"type":"number","minimum":0,"maximum":1,"description":"where the box starts, as a share of the photo's height: 0 the top edge, 1 the bottom edge"},"w":{"type":"number","minimum":0.01,"maximum":1,"description":"the box's width as a share of the photo's width"},"h":{"type":"number","minimum":0.01,"maximum":1,"description":"the box's height as a share of the photo's height"},"note":{"type":"string","maxLength":16,"description":"the one short word or number `scribble_note` writes beside this box: a year, a place, an age; never a word the voice says at that moment, since the subtitles show those. Only needed when a `scribble_note` names this spot"}}}}}}
+```
+
+Ids:
+- spot: spots[].id
+
+Actions:
+- `circle` (targets: one spot id): the brush circles the named box, a little more than once, as a hand would. Put it on the words that name the thing: its stroke is drawn while they are said Event settings, optional: `seconds` (how long the stroke takes, 0.95 s without it).
+- `underline` (targets: one spot id): the brush draws a line under the named box, a little longer than the box: for a name, a title or a line of words in the photo Event settings, optional: `seconds` (how long the stroke takes, 0.65 s without it).
+- `scribble_note` (targets: one spot id): the brush writes the spot's `note` beside its box, in small hand-writing; a new note takes the one before it away. The note says what the voice leaves out (a year, a place, an age), never a word the voice says at that moment Event settings, optional: `seconds` (how long the writing takes, 0.9 s without it).
+- `paint_in` (targets: none): the photo is not there at first; 5 broad brush strokes sweep over it from side to side, top to bottom, and leave the photo painted in. Put it on the scene's first event: no mark can come before it Event settings, optional: `seconds` (how long the painting takes, 1.7 s without it).
+
+```json
+{"template":"brush_photo","header":"Brush photo","web_data":{"src":"resource:get-carter.jpg","spots":[{"id":"face","x":0.365,"y":0.135,"w":0.168,"h":0.245,"note":"age 38"},{"id":"title","x":0.16,"y":0.545,"w":0.68,"h":0.078,"note":"1971"}]},"animations":[{"animation":1,"events":[{"action":"paint_in","targets":[]}]},{"animation":2,"events":[{"action":"circle","targets":["face"]}]},{"animation":3,"events":[{"action":"underline","targets":["title"]}]},{"animation":4,"events":[{"action":"scribble_note","targets":["face"]}]}]}
+```
+
 ## `chalkboard`
 
 Use for: a teacher writing on a real school chalkboard, stroke by stroke at a hand's pace: the scene's title, words (each alone, in a chalk box or circle, its meaning written small beneath), arrows between them and a sentence or two with a line under it, every piece in a chalk colour; the board carries over from scene to scene, so what earlier scenes wrote is already on it and a scene writes only what it teaches; for a lesson's words and sentences, a grammar rule, a vocabulary set or a small chain of ideas; a cell may hold a hand-written formula (a fraction, a power, a root, a small matrix, a sum, an integral, a limit, a Greek letter, a comparison sign) for a maths lesson; the board may be several screens wide (`parts`), the camera gliding from one part to the next; a figure with angles and lengths built like a ruler and compass drawing (a triangle, a circle, Pythagoras) is the `geometry` template's.

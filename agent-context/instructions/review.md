@@ -26,6 +26,10 @@ country name and no border is "a grey shape with no country name", not a country
   speech bubble holding a word nobody would say aloud. A name card in a face tour that stands beside a wall, a
   shoulder or a neighbour's face where the camera rests, not beside the named person's face, is `mismatch` and `major`: it names a
   person where the still shows nobody. A card that covers a face is `clutter` and `major`.
+  In a held photo drawn on by a brush (`brush_photo`), a circle that rings a wall, a neighbour or empty ground where the words name a
+  person or a thing, and an underline that lies across the letters or under a different line than the one the words name, are
+  `mismatch` and `major`: the mark points at something the voice does not say. A hand-written word that repeats the words the
+  voice says at that moment (the subtitles already show them) is `clutter` and `minor`, and `major` when it covers a face.
 - `clutter`: the eye does not land on the part the narration talks about. Look at each still as if blurred, for one
   second: when the eye lands first on another part (much bigger, brighter or more central), or finds no part among
   many of equal weight, the animation's part cannot be found.

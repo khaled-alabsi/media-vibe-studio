@@ -15,6 +15,16 @@
 - To show how each game turned out, give the game a `result` (`good` or `bad`) and name it in a `judge` event when the words give the verdict, with the menu on the screen (after a `back`): its name lights green with a check mark or amber with a cross and stays lit to the end of the scene, so the menu ends as a list of verdicts. A game with no `result` is never lit. A `judge` with no target lights every game that has a result, one after another.
 - `colour` is the sign's, the screen frame's and the side stripes' colour; the machine itself is black like the real ones, in a dark room. A video about several games can give each opening scene the same colour.
 
+## `brush_photo`
+
+- Use this when the voice says more than the photo shows and you would otherwise hold one still for many seconds: put a mark on each thing the words point at, so something is drawn in the photo about every 3 to 4 seconds. Never mark for the sake of it: a mark that points at nothing the voice says is noise.
+- Open the photo's file and look at it before you write a box: every box is read off the picture, never guessed. `x` and `y` are the top left corner, `w` and `h` the width and height, all as shares of the whole photo (0.5 is half way). A `circle` goes round a thing (a face, a car), so give the box of the thing; an `underline` goes under the box, so give the box of the words or the name in the photo, with its letters inside it.
+- Put the event on the word that names the thing, as the stroke is drawn while the word is said: `circle` on the person's name, `underline` on the title the voice reads out. One mark per event, one thing per mark.
+- At most 2 marks stand at once; the third replaces the oldest, and a new `scribble_note` replaces the earlier note. So a thing you circle and then underline stays marked while the next thing is circled; do not rely on a mark staying for the rest of the scene.
+- A `scribble_note` is one short word or number, 16 characters at most, small and quiet beside the box, and it says what the voice does NOT say at that moment: the year, the place, the age. The subtitles are burned in, so a note that repeats the spoken words is the same text twice. Use at most one note for each 6 seconds.
+- `paint_in` is for a scene's opening: the photo is painted in as the voice begins, so the first event of the scene is `paint_in` and every mark comes after it. A scene that holds a photo from its first moment leaves it out. Use it at most once in a scene, and not in every scene of a video.
+- The photo is shown whole and never drawn over 1.25 screen pixels per photo pixel, so a small photo is smaller on the screen: that is right, never ask for a bigger one. A box whose longer side is under 3% of the photo is refused: the brush is thicker than a thing that small.
+
 ## `chalkboard`
 
 - `web_data` describes the whole board as it stands at the end of the scene, and the events say which parts the teacher writes live in this scene.

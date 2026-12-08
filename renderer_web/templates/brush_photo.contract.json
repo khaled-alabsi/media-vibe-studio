@@ -1,0 +1,216 @@
+{
+  "template": "brush_photo",
+  "hint": "A photo held while a brush circles, underlines and writes on it",
+  "use_for": "one photo that stays on the screen while the voice says more than the photo shows, so the photo is never a still: a brush draws over it at the words, in the look's accent colour, as a hand would, stroke by stroke, a mark taking 0.6 to 1.2 s. `circle` rings a thing in the photo (a face, a sign, a car), `underline` draws a line under a box (a name on a poster, a title card), `scribble_note` writes one short word beside a box, small and quiet, only a word the voice does not say at that moment (a year, a place, an age), and `paint_in` brings the photo in at the start by a few broad brush strokes instead of a fade. A mark stays until the next ones replace it: at most 2 marks show at once, and a new word takes the word before it away, so the photo never fills up. Needs the photo as one of the request's pictures (`resource:<file>`) and the box of every thing the marks name, which you read off the photo yourself. Fits a biography's photo told over several sentences, a film still whose title card or face the narration points at, a poster, a sign, a plaque. The photo is shown whole, never drawn over 1.25 screen pixels per photo pixel. For one group photo toured face by face use `face_tour`; for many photos told one after another use `film_reel`; for a portrait with nothing to point at use `picture`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "src"
+    ],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "Choose where the photo comes from, then name it",
+        "prefix_choices": [
+          {
+            "value": "resource:",
+            "title": "A picture you gave"
+          }
+        ],
+        "description": "`resource:<file>`: one of the request's pictures; the boxes of the spots are read off this very picture"
+      },
+      "spots": {
+        "title": "The things to mark",
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 8,
+        "shown_text": "id",
+        "description": "the things in the photo the brush may circle, underline or write beside, each with its box; the events choose which and when. Leave it out for a scene that only paints the photo in",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "x",
+            "y",
+            "w",
+            "h"
+          ],
+          "properties": {
+            "id": {
+              "title": "Name for the animations",
+              "type": "string",
+              "pattern": "^[a-z0-9_-]+$",
+              "maxLength": 24
+            },
+            "x": {
+              "title": "Left side",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "hint": "0.12 is 12% from the photo's left edge",
+              "description": "where the box starts, as a share of the photo's width: 0 the left edge, 1 the right edge"
+            },
+            "y": {
+              "title": "Top",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "hint": "0.07 is 7% from the photo's top edge",
+              "description": "where the box starts, as a share of the photo's height: 0 the top edge, 1 the bottom edge"
+            },
+            "w": {
+              "title": "Width",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 1,
+              "hint": "0.2 is 20% of the photo's width",
+              "description": "the box's width as a share of the photo's width"
+            },
+            "h": {
+              "title": "Height",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 1,
+              "hint": "0.15 is 15% of the photo's height",
+              "description": "the box's height as a share of the photo's height"
+            },
+            "note": {
+              "title": "Hand-written word",
+              "type": "string",
+              "maxLength": 16,
+              "hint": "1971",
+              "description": "the one short word or number `scribble_note` writes beside this box: a year, a place, an age; never a word the voice says at that moment, since the subtitles show those. Only needed when a `scribble_note` names this spot"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ids": {
+    "spot": "spots[].id"
+  },
+  "actions": {
+    "circle": {
+      "hint": "The brush draws a ring round a thing in the photo",
+      "targets": "one spot id",
+      "target_ids": "spot",
+      "does": "the brush circles the named box, a little more than once, as a hand would. Put it on the words that name the thing: its stroke is drawn while they are said",
+      "event_fields": {
+        "seconds": {
+          "title": "How long the stroke takes",
+          "type": "number",
+          "minimum": 0.6,
+          "maximum": 1.2,
+          "default": 0.95
+        }
+      }
+    },
+    "underline": {
+      "hint": "The brush draws a line under a name or a title in the photo",
+      "targets": "one spot id",
+      "target_ids": "spot",
+      "does": "the brush draws a line under the named box, a little longer than the box: for a name, a title or a line of words in the photo",
+      "event_fields": {
+        "seconds": {
+          "title": "How long the stroke takes",
+          "type": "number",
+          "minimum": 0.6,
+          "maximum": 1.2,
+          "default": 0.65
+        }
+      }
+    },
+    "scribble_note": {
+      "hint": "The brush writes the thing's short word beside it",
+      "targets": "one spot id",
+      "target_ids": "spot",
+      "does": "the brush writes the spot's `note` beside its box, in small hand-writing; a new note takes the one before it away. The note says what the voice leaves out (a year, a place, an age), never a word the voice says at that moment",
+      "event_fields": {
+        "seconds": {
+          "title": "How long the writing takes",
+          "type": "number",
+          "minimum": 0.6,
+          "maximum": 1.2,
+          "default": 0.9
+        }
+      }
+    },
+    "paint_in": {
+      "hint": "Broad brush strokes paint the photo in instead of a fade",
+      "targets": "none",
+      "does": "the photo is not there at first; 5 broad brush strokes sweep over it from side to side, top to bottom, and leave the photo painted in. Put it on the scene's first event: no mark can come before it",
+      "event_fields": {
+        "seconds": {
+          "title": "How long the painting takes",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 3,
+          "default": 1.7
+        }
+      }
+    }
+  },
+  "design_notes": [
+    "Use this when the voice says more than the photo shows and you would otherwise hold one still for many seconds: put a mark on each thing the words point at, so something is drawn in the photo about every 3 to 4 seconds. Never mark for the sake of it: a mark that points at nothing the voice says is noise.",
+    "Open the photo's file and look at it before you write a box: every box is read off the picture, never guessed. `x` and `y` are the top left corner, `w` and `h` the width and height, all as shares of the whole photo (0.5 is half way). A `circle` goes round a thing (a face, a car), so give the box of the thing; an `underline` goes under the box, so give the box of the words or the name in the photo, with its letters inside it.",
+    "Put the event on the word that names the thing, as the stroke is drawn while the word is said: `circle` on the person's name, `underline` on the title the voice reads out. One mark per event, one thing per mark.",
+    "At most 2 marks stand at once; the third replaces the oldest, and a new `scribble_note` replaces the earlier note. So a thing you circle and then underline stays marked while the next thing is circled; do not rely on a mark staying for the rest of the scene.",
+    "A `scribble_note` is one short word or number, 16 characters at most, small and quiet beside the box, and it says what the voice does NOT say at that moment: the year, the place, the age. The subtitles are burned in, so a note that repeats the spoken words is the same text twice. Use at most one note for each 6 seconds.",
+    "`paint_in` is for a scene's opening: the photo is painted in as the voice begins, so the first event of the scene is `paint_in` and every mark comes after it. A scene that holds a photo from its first moment leaves it out. Use it at most once in a scene, and not in every scene of a video.",
+    "The photo is shown whole and never drawn over 1.25 screen pixels per photo pixel, so a small photo is smaller on the screen: that is right, never ask for a bigger one. A box whose longer side is under 3% of the photo is refused: the brush is thicker than a thing that small."
+  ],
+  "example": {
+    "data": {
+      "src": "resource:get-carter.jpg",
+      "spots": [
+        {
+          "id": "face",
+          "x": 0.365,
+          "y": 0.135,
+          "w": 0.168,
+          "h": 0.245,
+          "note": "age 38"
+        },
+        {
+          "id": "title",
+          "x": 0.16,
+          "y": 0.545,
+          "w": 0.68,
+          "h": 0.078,
+          "note": "1971"
+        }
+      ]
+    },
+    "events": [
+      {
+        "animation": 1,
+        "action": "paint_in",
+        "targets": []
+      },
+      {
+        "animation": 2,
+        "action": "circle",
+        "targets": [
+          "face"
+        ]
+      },
+      {
+        "animation": 3,
+        "action": "underline",
+        "targets": [
+          "title"
+        ]
+      },
+      {
+        "animation": 4,
+        "action": "scribble_note",
+        "targets": [
+          "face"
+        ]
+      }
+    ]
+  }
+}

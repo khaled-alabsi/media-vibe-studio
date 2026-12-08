@@ -52,6 +52,17 @@ mistakes.
   tag. Maybe you show it until the other. Then you hide it. So you show one tag at a time while the camera is moving.
   And you make some other design ... So it won't be annoying."
 
+- When the narration stays on one photo for more than about 6 seconds (more words than the photo can say), the scene is a
+  `brush_photo`: the request's own photo held whole while a brush draws on it at the words, so something is always being
+  drawn. Put a `circle` on the face or the thing the words name, an `underline` under a name or a title that stands in the photo
+  (a film's title card), and at most one small `scribble_note` beside a box, a word the voice does not say at that moment
+  (the year, the place, the age; the subtitles already show every spoken word). Open with `paint_in` when the photo is
+  new to the video, so it is painted in instead of faded in; leave it out otherwise. Read each box off the photo itself, and
+  give each mark its own event on its own word, about one every 3 to 4 seconds. A group photo whose people the words name one
+  by one is a `face_tour`, never this. **Why:** the owner: "sometimes we have more text to speak as what an image could say,
+  so we stay too much on this image or a scene. So maybe if we draw it while we talking, or we draw around it, or continue
+  drawing it with a brush or something, it could be amusing, satisfying."
+
 ## Assembly
 
 - The finished file is under 180 seconds; a longer one is not a Short and is cut back at the planner, never sped up.
