@@ -48,5 +48,6 @@ def build_attempt_request(ctx: RunContext,
                           ignore=ctx.ignore,
                           inputs=job.inputs,
                           findings=state.get("findings", []),
+                          sent_back_findings=job.first_findings,
                           is_repairing=state.get("is_repairing", False),
                           was_rolled_back=state.get("was_rolled_back", False))

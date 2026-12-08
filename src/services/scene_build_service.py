@@ -218,7 +218,8 @@ def _review_scene(ctx: RunContext,
                                             "character_faces": request.inputs.get("character_faces") or [],
                                             "face_animations": _list_face_animations(scene_timing=scene_timing,
                                                                            request=request, presenter=presenter),
-                                            "output_kind": request.inputs["output_kind"]})
+                                            "output_kind": request.inputs["output_kind"],
+                                            "sent_back_findings": request.sent_back_findings})
     messages = chain_dispatch_service.build_messages(review_request)
     result = chain_dispatch_service.invoke_chain(ctx.model, "reviewer", "review", messages, scene_dir)
     where = {"phase": "work", "slug": request.inputs["slug"], "attempt": request.attempt, "kind": "review"}

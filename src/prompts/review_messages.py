@@ -11,6 +11,7 @@ from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from models import live_plan
 from models import output_kind
 from models.attempt_request import AttemptRequest
+from prompts import retry_messages
 from prompts import system_prompt_builder
 
 PHASE = "review"                                              # the `context_map.json` key of the reviewer's instruction
@@ -40,6 +41,12 @@ INTRO_ANIMATION_NOTE = (" (Intro: the opening picture holds until the title card
 # Said beside an animation of a tall lively video that a talking face fills: the face is laid over the drawing after this review,
 # so the still shows the drawing alone
 FACE_ANIMATION_NOTE = "\nA face fills this animation after this review: {phrase}. The still shows only the drawing under it."
+
+# Said before the stills of a repaired scene: the enhancer is told these faults, and without them here the reviewer could not
+# check that each one was fixed
+SENT_BACK_NOTE = ("This scene was sent back for repair, and these stills show the repaired render. It was sent back for these "
+                  "faults:\n{finding_lines}\nRefuse the render when any of them is still visible in the stills: report it as a "
+                  "`major` issue at the animation where you see it, and say which fault it is. Judge everything else as usual.")
 
 __all__ = ["build_review_messages", "encode_image", "build_face_animation_phrase", "PHASE", "INTRO_NOTE", "INTRO_ANIMATION_NOTE"]
 
@@ -82,6 +89,15 @@ def build_face_animation_phrase(face_animation: dict,
     return f"the screen swipes {layout.removeprefix(live_plan.SWIPE_PREFIX)} to {face}, which fills the whole screen"
 
 
+def _render_sent_back_note(finding_list: list[dict]) -> str:
+    """Give me the note that lists the faults a repaired scene was sent back for, or nothing for a first render."""
+
+    if not finding_list:
+        return ""
+
+    return SENT_BACK_NOTE.format(finding_lines=retry_messages.render_finding_lines(finding_list))
+
+
 def build_review_messages(request: AttemptRequest) -> list[BaseMessage]:
     """The system message, and a human message alternating each animation's words and planned picture with its still."""
 
@@ -95,6 +111,9 @@ def build_review_messages(request: AttemptRequest) -> list[BaseMessage]:
     still_count_text = "two stills per animation, halfway and as it ends" if mid_frame_list else "one still per animation"
     parts: list[dict] = [{"type": "text", "text": f"Scene {request.inputs['slug']}: {still_count_text}, in order."
                                                   f"{intro_note}"}]
+    sent_back_note = _render_sent_back_note(request.inputs.get("sent_back_findings") or [])
+    if sent_back_note:
+        parts.append({"type": "text", "text": sent_back_note})
     presenter = request.inputs.get("presenter") or ""
     character_dict = {character["id"]: character for character in request.inputs.get("character_faces") or []}
     face_animation_dict = {face_animation["animation"]: face_animation for face_animation in request.inputs.get("face_animations") or []}

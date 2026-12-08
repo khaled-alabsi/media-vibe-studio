@@ -89,6 +89,10 @@ as before.
 animations after it are filled by a face, or the scene ends) are never read whole by the viewer: report them as `other`
 and `major`, at that animation, even when a later still under a face shows them finished.
 
+**A repaired scene lists the faults it was sent back for.** When the request names them before its stills, check each one
+on the stills: a fault of that list that is still visible is reported as `major`, at the animation where you see it.
+Judge everything else as usual.
+
 **A gap the voice answers is filled on screen.** When the narration asks the viewer to fill a gap ("___ lernen
 Deutsch") and then gives or praises the answer, the animation that gives it must show the answer written in; a gap still
 empty when the voice says "you got it" is `other` and `major`.

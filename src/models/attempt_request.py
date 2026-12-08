@@ -31,5 +31,8 @@ class AttemptRequest:
     # element count, the item record, the previously-known slugs.
     inputs: dict = field(default_factory=dict)
     findings: list[dict] = field(default_factory=list)
+    # The faults a later step sent the item back for (the job's `first_findings`), on every attempt of the repair, so a
+    # reviewer of the repaired render can check each one is fixed. `findings` holds only the last attempt's refusals.
+    sent_back_findings: list[dict] = field(default_factory=list)
     is_repairing: bool = False
     was_rolled_back: bool = False
