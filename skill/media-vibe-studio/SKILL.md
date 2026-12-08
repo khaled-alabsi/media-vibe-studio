@@ -477,7 +477,8 @@ clips today).
    until later ones replace it, at most 2 at once. The program has no detector, so the scene designer (you, playing it)
    opens the photo file and reads each box off it as shares of the photo (`x`, `y`, `w`, `h`), one `spots` entry for each
    thing a mark names (a face is boxed from hairline to chin with `person` true, so a ring takes in the whole head and never
-   crosses the face; mark things that stand near each other, so the photo stays large); the final look at the keyframes checks that every circle holds the named thing, that no underline
+   crosses the face; mark things that stand near each other, so the photo stays large; text burned into the photo, such as a film's credit line, is
+   listed in `keep` as a box and the camera never crops it at an edge); the final look at the keyframes checks that every circle holds the named thing, that no underline
    lies across the letters, and that no note repeats the spoken words. The photo is never drawn over 1.25 screen pixels
    per photo pixel. A group photo told person by person is a `face_tour`.
    `chalkboard` is the web template for a lesson that

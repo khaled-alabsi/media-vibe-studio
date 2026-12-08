@@ -21,6 +21,57 @@
         ],
         "description": "`resource:<file>`: one of the request's pictures; the boxes of the spots are read off this very picture"
       },
+      "keep": {
+        "title": "Text that must stay whole",
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 3,
+        "description": "boxes of text burned into the photo (a film's credit, a sign, a plaque) that the camera must keep whole in the frame, never cut at an edge: the photo is not zoomed past the point where every one of them shows complete, so it may be smaller on the screen. Give the box of the whole line of words. Leave it out when the photo has no such text",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y",
+            "w",
+            "h"
+          ],
+          "properties": {
+            "x": {
+              "title": "Left side",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "hint": "0.16 is 16% from the photo's left edge",
+              "description": "where the box starts, as a share of the photo's width"
+            },
+            "y": {
+              "title": "Top",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "hint": "0.54 is 54% from the photo's top edge",
+              "description": "where the box starts, as a share of the photo's height"
+            },
+            "w": {
+              "title": "Width",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 1,
+              "hint": "0.68 is 68% of the photo's width",
+              "description": "the box's width as a share of the photo's width, the whole line of text"
+            },
+            "h": {
+              "title": "Height",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 1,
+              "hint": "0.09 is 9% of the photo's height",
+              "description": "the box's height as a share of the photo's height, with the letters' shadows"
+            }
+          }
+        }
+      },
       "spots": {
         "title": "The things to mark",
         "type": "array",
@@ -167,11 +218,20 @@
     "A `scribble_note` is one short word or number, 16 characters at most, small and quiet beside the box, and it says what the voice does NOT say at that moment: the year, the place, the age. The subtitles are burned in, so a note that repeats the spoken words is the same text twice. Use at most one note for each 6 seconds.",
     "`paint_in` is for a scene's opening: the photo is painted in as the voice begins, so the first event of the scene is `paint_in` and every mark comes after it. A scene that holds a photo from its first moment leaves it out. Use it at most once in a scene, and not in every scene of a video.",
     "The photo fills the tall frame as far as the marks let it: the page picks the largest size at which every box you mark, with its ring, line and word, is whole on the screen, never over 1.25 screen pixels per photo pixel, and then pushes in slowly toward the marked things so the photo never stands still. So mark things that stand near each other in the photo: boxes spread over the whole photo make the photo small. A small photo is smaller on the screen: that is right, never ask for a bigger one. A box whose longer side is under 3% of the photo is refused: the brush is thicker than a thing that small.",
+    "When the photo has text burned into it that the narration or the viewer reads (a film's credit, a sign), list its whole box in `keep`: the camera then never crops it at the frame's edge, and the photo is shown smaller if that is what it takes. Reviewers refuse any text cut at an edge. A `scribble_note` stands within about 40 px of its spot, so it reads as said about that thing.",
     "Box a face from the hairline to the chin and from ear to ear, and set `person` to true: the ring is then grown to take in the hair, the ears, the chin and the neck, so it never cuts the face. Never draw the face's box big to make room for the ring."
   ],
   "example": {
     "data": {
       "src": "resource:get-carter.jpg",
+      "keep": [
+        {
+          "x": 0.16,
+          "y": 0.54,
+          "w": 0.68,
+          "h": 0.09
+        }
+      ],
       "spots": [
         {
           "id": "face",

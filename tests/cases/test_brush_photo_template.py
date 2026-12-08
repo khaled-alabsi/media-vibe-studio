@@ -28,7 +28,8 @@ PHOTO_SIZE = (2000, 1400)                                      # large enough to
 SPOT_LIST = [{"id": "face", "x": 0.4, "y": 0.12, "w": 0.12, "h": 0.22, "person": True, "note": "age 38"},
              {"id": "sign", "x": 0.3, "y": 0.66, "w": 0.28, "h": 0.09, "note": "1971"},
              {"id": "car", "x": 0.58, "y": 0.4, "w": 0.14, "h": 0.16}]
-GROW_SIDE = 0.15                                               # a head is a face's box grown 15% to each side, 12% up and 35% down
+KEEP_BOX = {"x": 0.12, "y": 0.8, "w": 0.76, "h": 0.06}      # a line of text burned into the photo, three quarters of its width
+GROW_SIDE = 0.15                                              # a head is a face's box grown 15% to each side, 12% up and 35% down
 GROW_UP = 0.12
 GROW_DOWN = 0.35
 FRAME_HEIGHT = 1920
@@ -39,7 +40,8 @@ EDGE_PX = 3                                                    # a mark may stan
 NEAR_PX = 120                                                  # the part of the photo round a box where its circle's pixels are counted
 MARK_MIN_SECONDS = 0.6                                         # a hand takes 0.6 to 1.2 s for a stroke
 MARK_MAX_SECONDS = 1.2
-NOTE_MIN_PX = 40                                               # a hand-written word is 40 to 56 px high
+NOTE_NEAR_PX = 48                                              # a word stands within 40 px of its spot's grown box (its box is read 4 px wider on each side)
+NOTE_MIN_PX = 40                                              # a hand-written word is 40 to 56 px high
 NOTE_MAX_PX = 56
 READ_SCRIPT = """
 const state = window.brushState;
@@ -138,12 +140,14 @@ def _write_photo(width: int,
 
 def _compile(event_list: list[dict],
              spot_list: list[dict] = SPOT_LIST,
-             photo_size: tuple[int, int] = PHOTO_SIZE) -> tuple[dict | None, ValidationReport]:
-    """Compile a `brush_photo` scene over a photo of `photo_size`; each event of `event_list` is one animation, in order."""
+             photo_size: tuple[int, int] = PHOTO_SIZE,
+             keep_list: list[dict] | None = None) -> tuple[dict | None, ValidationReport]:
+    """Compile a `brush_photo` scene over a photo of `photo_size`; each event of `event_list` is one animation, in order. `keep_list` is the boxes of text the camera must keep whole."""
 
     animation_list = [{"index": number, "start": SECONDS_PER_EVENT * (number - 1), "end": SECONDS_PER_EVENT * number} for number in range(1, len(event_list) + 1)]
     spec_animation_list = [{"animation": number, "events": [event]} for number, event in enumerate(event_list, start=1)]
-    spec = {"template": "brush_photo", "header": "Michael Caine", "web_data": {"src": "resource:photo.png", "spots": spot_list}, "animations": spec_animation_list}
+    web_data = {"src": "resource:photo.png", "spots": spot_list, **({"keep": keep_list} if keep_list else {})}
+    spec = {"template": "brush_photo", "header": "Michael Caine", "web_data": web_data, "animations": spec_animation_list}
     plan = ScenePlanRequest(template="brush_photo", cast_dict={}, on_screen_dict={}, resource_dir=_write_photo(*photo_size))
 
     return timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
@@ -154,10 +158,11 @@ def _compile(event_list: list[dict],
 def _read_page(event_list: list[dict],
                time_list: list[float],
                spot_list: list[dict] = SPOT_LIST,
-               photo_size: tuple[int, int] = PHOTO_SIZE) -> list[dict]:
+               photo_size: tuple[int, int] = PHOTO_SIZE,
+               keep_list: list[dict] | None = None) -> list[dict]:
     """Open the page on a scene of `event_list` over a photo of `photo_size` and give me what it drew at each second of `time_list`, in order."""
 
-    timeline, report = _compile(event_list=event_list, spot_list=spot_list, photo_size=photo_size)
+    timeline, report = _compile(event_list=event_list, spot_list=spot_list, photo_size=photo_size, keep_list=keep_list)
     harness.check("the brush photo scene compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
     placed = page_probe.event_timing.place_event_starts(timeline=timeline)
     page_probe.theme.apply_style(page_probe.STYLE_NAME)
@@ -309,6 +314,10 @@ def test_an_underline_stands_under_its_box_a_note_beside_it_and_the_note_is_smal
     face = _spot(after_note, "face")["head"]
     is_beside = note["box"]["left"] >= face["right"] or note["box"]["right"] <= face["left"] or note["box"]["top"] >= face["bottom"] or note["box"]["bottom"] <= face["top"]
     harness.check("the word stands beside the face's head, not on it", is_beside, f"{note['box']} {face}")
+    gap_x = max(face["left"] - note["box"]["right"], note["box"]["left"] - face["right"], 0)
+    gap_y = max(face["top"] - note["box"]["bottom"], note["box"]["top"] - face["bottom"], 0)
+    harness.check("the word stands within 40 px of the face's grown box, so it reads as said about the face",
+                  (gap_x ** 2 + gap_y ** 2) ** 0.5 <= NOTE_NEAR_PX, f"{gap_x} {gap_y} {note['box']} {face}")
     photo = after_note["photo"]
     harness.check("the word stays inside the photo", note["box"]["left"] >= photo["left"] and note["box"]["right"] <= photo["left"] + photo["width"]
                   and note["box"]["top"] >= photo["top"] and note["box"]["bottom"] <= photo["top"] + photo["height"], f"{note['box']} in {photo}")
@@ -350,6 +359,27 @@ def test_paint_in_brings_the_photo_in_by_strokes_none_at_the_start_part_in_the_m
     harness.check("in the middle of the painting part of the photo is there", 0.1 < middle["coverage"] < 0.9, str(middle["coverage"]))
     harness.check("when the painting is done all of the photo is there", end["coverage"] > 0.995 and later["coverage"] > 0.995, f"{end['coverage']} {later['coverage']}")
     harness.check("the painting draws no mark of the accent colour", end["total"] == 0, str(end["total"]))
+
+
+def test_text_listed_in_keep_stays_whole_inside_the_visible_window_at_every_moment():
+    time_list = [0.0, 1.5, 3.0, 4.5, 6.0, 7.5, 9.0, 10.5, 12.0, 13.5, 15.0]
+    answer_list = _read_page(event_list=SCENE_EVENT_LIST, time_list=time_list, keep_list=[KEEP_BOX])
+    for time, answer in zip(time_list, answer_list):
+        window = answer["state"]["keepWindow"]
+        box = answer["state"]["keepBoxList"][0]
+        harness.check(f"at {time} s the text to keep is whole inside the window: not cut at the frame's edge",
+                      box["left"] >= window["left"] and box["left"] + box["width"] <= window["right"]
+                      and box["top"] >= window["top"] and box["top"] + box["height"] <= window["bottom"], f"{box} in {window}")
+    harness.check("the photo is shown no larger than 1.25 screen pixels per photo pixel while it keeps the text", all(answer["state"]["scaleNow"] <= MAX_PIXEL_SIZE + 1e-6 for answer in answer_list))
+    harness.check("the photo still pushes in: it is larger at the end than at the start", answer_list[-1]["photo"]["width"] > answer_list[0]["photo"]["width"],
+                  f"{answer_list[0]['photo']} {answer_list[-1]['photo']}")
+    # without `keep` the same scene is drawn larger and the box is cut at the frame's edge: the list is what keeps the text whole
+    free = _read_page(event_list=SCENE_EVENT_LIST, time_list=[15.0], keep_list=None)[0]["state"]
+    free_end = free["photoRect"]
+    box_end = {"left": free_end["left"] + KEEP_BOX["x"] * free_end["width"], "right": free_end["left"] + (KEEP_BOX["x"] + KEEP_BOX["w"]) * free_end["width"]}
+    harness.check("without a `keep` list the same box would be cut by the window", box_end["left"] < free["markWindow"]["left"] or box_end["right"] > free["markWindow"]["right"], f"{box_end} {free['markWindow']}")
+    _, outside_report = _compile(event_list=[_mark("circle", "face")], keep_list=[{**KEEP_BOX, "x": 0.5, "w": 0.6}])
+    harness.check("a keep box that reaches past the photo's edge is refused", harness.codes(outside_report) == {"BRUSH_BOX_OUTSIDE"}, str(outside_report.findings))
 
 
 def test_a_scene_with_no_paint_in_shows_the_whole_photo_from_the_first_moment():

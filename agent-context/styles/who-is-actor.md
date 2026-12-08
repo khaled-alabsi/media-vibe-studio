@@ -54,7 +54,8 @@ mistakes.
 
 - When the narration stays on one photo for more than about 6 seconds (more words than the photo can say), the scene is a
   `brush_photo`: the request's own photo held, filling the tall frame and pushing in slowly, while a brush draws on it at the
-  words, so something is always being drawn. Mark things that stand near each other in the photo, so the photo stays large.
+  words, so something is always being drawn. Mark things that stand near each other in the photo, so the photo stays large. List text burned into the photo (a film's credit
+  line) in `keep`, so the camera never crops it at an edge.
   Put a `circle` on the face (box it from hairline to chin, ear to ear, with `person` true so the ring takes in the whole head)
   or on the thing the words name, an `underline` under a name or a title that stands in the photo
   (a film's title card), and at most one small `scribble_note` beside a box, a word the voice does not say at that moment

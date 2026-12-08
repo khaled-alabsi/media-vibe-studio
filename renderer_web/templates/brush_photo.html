@@ -22,7 +22,8 @@
 <script src="../kit/page_kit.js"></script>
 <script src="../kit/brush_kit.js"></script>
 <script>
-  // data: {src, spots: [{id, x, y, w, h, note, person}]}; x, y, w, h are shares of the photo's width and height, the box of a thing in the photo.
+  // data: {src, keep: [{x, y, w, h}], spots: [{id, x, y, w, h, note, person}]}; x, y, w, h are shares of the photo's width and height, the box of a thing
+  // in the photo. A `keep` box is text burned into the photo that the camera keeps whole in the frame, so the photo is shown smaller if it must be.
   // `person` (true) says the box is a face: a ring round it is grown to take in the whole head.
   // events: circle, underline, scribble_note (each names one spot), paint_in (none: the photo is painted in by broad strokes).
   // The scene shows the photo from its first moment, unless a `paint_in` event is the first: then the photo is painted in at that event.
@@ -55,7 +56,9 @@
     const data = timeline.data;
     const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
     // the part of the frame every mark must stay inside, whole: clear of the frame's edges, the title above and the captions below
-    const markWindow = {left: FRAME_W * 0.045, top: FRAME_H * 0.135, right: FRAME_W * 0.955, bottom: FRAME_H * 0.83};
+    const markWindow = {left: FRAME_W * 0.022, top: FRAME_H * 0.135, right: FRAME_W * 0.978, bottom: FRAME_H * 0.83};
+    // the part of the frame text burned into the photo (the `keep` boxes) must stay whole inside: the same
+    const keepWindow = {...markWindow};
 
     // 1. The photo, its font and its brush.
     const photoImage = new Image();
@@ -107,10 +110,22 @@
       const reachOfBox = (box) => brushWidth * 2.2 + Math.max(box.width, box.height) * 0.12;     // the ring a circle may draw round a box
       const strokeBounds = {left: -4000, top: -4000, width: photoLocal.width + 8000, height: photoLocal.height + 8000};
       const list = [];
-      let extent = null;
+      const joinExtent = (extentOrNull, box) => (extentOrNull
+        ? {left: Math.min(extentOrNull.left, box.left), top: Math.min(extentOrNull.top, box.top), right: Math.max(extentOrNull.right, box.right), bottom: Math.max(extentOrNull.bottom, box.bottom)}
+        : box);
+      let extent = null;                  // the marks and the text to keep, together: the camera centres on it
+      let markExtent = null;              // the marks only: it must fit the window
+      let keepExtent = null;              // the text to keep only: it must fit the keep window
       const addExtent = (box) => {
-        extent = extent ? {left: Math.min(extent.left, box.left), top: Math.min(extent.top, box.top), right: Math.max(extent.right, box.right), bottom: Math.max(extent.bottom, box.bottom)} : box;
+        extent = joinExtent(extent, box);
+        markExtent = joinExtent(markExtent, box);
       };
+      for (const keepBox of data.keep || []) {
+        const local = toLocalBox(keepBox);
+        const keepEdges = {left: local.left, top: local.top, right: local.left + local.width, bottom: local.top + local.height};
+        extent = joinExtent(extent, keepEdges);
+        keepExtent = joinExtent(keepExtent, keepEdges);
+      }
       for (const [order, {event, start}] of eventList.entries()) {
         const kind = event.action;
         if (kind === "paint_in") {
@@ -134,25 +149,45 @@
       }
 
       // where the photo stands: the marks' middle is the camera's centre and sits in the middle of the frame, as far as the photo's edges let it
-      const scaleAtStart = Math.max(scale / (1 + PUSH_IN_SHARE), Math.min(scale, LEAST_HEIGHT_SHARE * FRAME_H / photoH));
+      // the push-in starts PUSH_IN_SHARE smaller, but a photo that can fill LEAST_HEIGHT_SHARE of the frame's height does so from its first moment
+      const leastScale = LEAST_HEIGHT_SHARE * FRAME_H / photoH;
+      const scaleAtStart = scale >= leastScale ? Math.max(scale / (1 + PUSH_IN_SHARE), leastScale) : scale / (1 + PUSH_IN_SHARE);
       const startShare = scaleAtStart / scale;
-      const placeAxis = (frameSize, photoSize, middle, windowMiddle) => {
+      // `lowestNeed` and `highestNeed` are the farthest the photo may stand either way for the marks and the text to keep to stay in their windows
+      const placeAxis = (frameSize, photoSize, middle, windowMiddle, lowestNeed, highestNeed) => {
         const lowest = frameSize - middle - (photoSize - middle) * startShare;      // the photo still covers the frame at the start of the push-in
         const highest = -middle * (1 - startShare);
-        if (lowest <= highest) {
-          return clamp(windowMiddle - middle, lowest, highest);
-        }
         // a photo smaller than the frame leaves a band on each side: the marks' middle may move it, but one band stays at least a third of the other
         const room = frameSize - photoSize;
+        const isCovering = lowest <= highest;
+        const [low, high] = isCovering ? [lowest, highest] : [room * 0.25, room * 0.75];
+        const needLow = Math.max(low, lowestNeed);
+        const needHigh = Math.min(high, highestNeed);
 
-        return clamp(windowMiddle - middle, room * 0.25, room * 0.75);
+        return needLow <= needHigh ? clamp(windowMiddle - middle, needLow, needHigh) : clamp(windowMiddle - middle, low, high);
+      };
+      const needOf = (axisLow, axisHigh) => {
+        const lowList = [];
+        const highList = [];
+        for (const [edges, limits] of [[markExtent, markWindow], [keepExtent, keepWindow]]) {
+          if (edges) {
+            lowList.push(limits[axisLow] - edges[axisLow]);
+            highList.push(limits[axisHigh] - edges[axisHigh]);
+          }
+        }
+
+        return [Math.max(-Infinity, ...lowList), Math.min(Infinity, ...highList)];
       };
       const middleX = (extent.left + extent.right) / 2;
       const middleY = (extent.top + extent.bottom) / 2;
-      const left = placeAxis(FRAME_W, photoLocal.width, middleX, (markWindow.left + markWindow.right) / 2);
-      const top = placeAxis(FRAME_H, photoLocal.height, middleY, (markWindow.top + markWindow.bottom) / 2);
-      const fits = extent.left + left >= markWindow.left && extent.right + left <= markWindow.right
-                   && extent.top + top >= markWindow.top && extent.bottom + top <= markWindow.bottom;
+      const left = placeAxis(FRAME_W, photoLocal.width, middleX, (markWindow.left + markWindow.right) / 2, ...needOf("left", "right"));
+      const top = placeAxis(FRAME_H, photoLocal.height, middleY, (markWindow.top + markWindow.bottom) / 2, ...needOf("top", "bottom"));
+      const isInWindow = (edges, limits) => !edges || (edges.left + left >= limits.left && edges.right + left <= limits.right
+                                                       && edges.top + top >= limits.top && edges.bottom + top <= limits.bottom);
+      const fits = isInWindow(markExtent, markWindow) && isInWindow(keepExtent, keepWindow);
+
+      // the marks standing when each starts, so a word knows whether a ring still stands on its spot
+      scheduleMarks(list);
 
       // the words, in the part of the window the photo has
       const noteLeft = Math.max(0, markWindow.left - left);
@@ -161,7 +196,9 @@
       for (const mark of list.filter((one) => one.kind === "scribble_note")) {
         const spot = spotById.get(mark.spot);
         const ringBox = ringBoxOf(spot);
-        const reach = reachOfBox(ringBox);
+        // a word stands within NOTE_GAP_PX of its spot's head or box; only a ring still standing on the spot keeps it that much further out
+        const isRingStanding = list.some((other) => other.kind === "circle" && other.spot === spot.id && other.start < mark.start && other.endAt > mark.start);
+        const reach = isRingStanding ? reachOfBox(ringBox) : 0;
         const avoidList = spotList.filter((other) => other.id !== spot.id).map((other) => {
           const otherBox = ringBoxOf(other);
           const otherReach = reachOfBox(otherBox);
@@ -174,17 +211,30 @@
       return {scale, scaleAtStart, startShare, list, extent, left, top, middleX, middleY, fits, photoLocal};
     };
 
+    // the marks still standing when one starts: a word takes the earlier word away, and a third mark takes the oldest
+    function scheduleMarks(list) {
+      for (const mark of list) {
+        const standingList = list.filter((other) => other.start < mark.start && other.endAt === Infinity);
+        if (mark.kind === "scribble_note") {
+          standingList.filter((other) => other.kind === "scribble_note").forEach((other) => { other.endAt = mark.start; });
+        }
+        const stillList = standingList.filter((other) => other.endAt === Infinity);
+        while (stillList.length >= MARKS_AT_ONCE) {
+          stillList.shift().endAt = mark.start;
+        }
+      }
+    }
+
     // the largest size the marks fit at: from the cap down, never smaller than the photo shown whole in the frame
     const containScale = Math.min(FRAME_W / photoW, FRAME_H / photoH);
     const coverScale = Math.max(FRAME_W / photoW, FRAME_H / photoH);
-    const hasStrokeMark = eventList.some((entry) => entry.event.action !== "paint_in");
+    const hasStrokeMark = eventList.some((entry) => entry.event.action !== "paint_in") || (data.keep || []).length > 0;
     let built = null;
     if (!hasStrokeMark) {
       built = buildMarks(Math.min(MAX_PIXEL_SIZE, Math.max(containScale, coverScale)));
     } else {
       for (let scale = MAX_PIXEL_SIZE; scale >= Math.min(containScale, MAX_PIXEL_SIZE); scale -= FIT_STEP) {
-        built = buildMarks(scale);
-        if (built.fits) {
+        built = buildMarks(scale);        if (built.fits) {
           break;
         }
       }
@@ -192,18 +242,6 @@
     const {scale, scaleAtStart, startShare, list: markList, left: photoLeft, top: photoTop, middleX, middleY, extent} = built;
     const photoLocalW = photoW * scale;
     const photoLocalH = photoH * scale;
-
-    // the marks still standing when one starts: a word takes the earlier word away, and a third mark takes the oldest
-    for (const mark of markList) {
-      const standingList = markList.filter((other) => other.start < mark.start && other.endAt === Infinity);
-      if (mark.kind === "scribble_note") {
-        standingList.filter((other) => other.kind === "scribble_note").forEach((other) => { other.endAt = mark.start; });
-      }
-      const stillList = standingList.filter((other) => other.endAt === Infinity);
-      while (stillList.length >= MARKS_AT_ONCE) {
-        stillList.shift().endAt = mark.start;
-      }
-    }
 
     // 5. The camera: the photo grows from its start size to its end size about the middle of the marks, which stands still
     // on the screen. Give me the matrix that puts photo space on the screen at `time`.
@@ -335,8 +373,10 @@
         spotBoxList[spot.id] = toScreenBox(camera, box);
         headBoxList[spot.id] = toScreenBox(camera, spot.person ? BrushKit.growPersonBox(box) : box);
       }
+      const keepBoxList = (data.keep || []).map((keepBox) => toScreenBox(camera, {left: keepBox.x * photoLocalW, top: keepBox.y * photoLocalH,
+                                                                                  width: keepBox.w * photoLocalW, height: keepBox.h * photoLocalH}));
       window.brushState = {time, paint, shown: shownList, photoRect: camera.photo, scaleNow: camera.scaleNow, scaleEnd: scale, scaleStart: scaleAtStart,
-                           frame: {width: FRAME_W, height: FRAME_H}, markWindow, spotBoxList, headBoxList,
+                           frame: {width: FRAME_W, height: FRAME_H}, markWindow, keepWindow, keepBoxList, spotBoxList, headBoxList,
                            marksBox: toScreenBox(camera, {left: extent.left, top: extent.top, width: extent.right - extent.left, height: extent.bottom - extent.top}),
                            brushWidth: brushWidth * camera.zoom, accent,
                            paintIn: paintMark ? {start: paintMark.start, duration: paintMark.duration} : null,

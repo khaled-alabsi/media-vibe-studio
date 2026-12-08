@@ -301,14 +301,15 @@ def check_face_tour(scene_data: dict,
 def check_brush_photo(scene_data: dict,
                       events: list[dict],
                       report: ValidationReport) -> None:
-    """Add to `report` every `brush_photo` box that leaves the photo or is too small to mark, every `scribble_note` of a spot with no word, every mark that does not name exactly one spot, and a `paint_in` that is not the scene's first event."""
+    """Add to `report` every `brush_photo` box (a spot's or a `keep` box) that leaves the photo, every spot's box that is too small to mark, every `scribble_note` of a spot with no word, every mark that does not name exactly one spot, and a `paint_in` that is not the scene's first event."""
 
     spot_dict = {spot["id"]: spot for spot in scene_data.get("spots") or []}
-    for spot in spot_dict.values():
-        right = spot["x"] + spot["w"]
-        bottom = spot["y"] + spot["h"]
+    keep_list = [(f"keep box {number}", box) for number, box in enumerate(scene_data.get("keep") or [], start=1)]
+    for name, box in [(f"the box of {spot['id']}", spot) for spot in spot_dict.values()] + [(f"the {name}", box) for name, box in keep_list]:
+        right = box["x"] + box["w"]
+        bottom = box["y"] + box["h"]
         if right > 1 + BRUSH_BOX_EDGE_TOLERANCE or bottom > 1 + BRUSH_BOX_EDGE_TOLERANCE:
-            report.add("BRUSH_BOX_OUTSIDE", f"brush_photo: the box of {spot['id']} reaches {right:.2f} across and {bottom:.2f} down "
+            report.add("BRUSH_BOX_OUTSIDE", f"brush_photo: {name} reaches {right:.2f} across and {bottom:.2f} down "
                                             "the photo, past its edge (1.0)",
                        fix="give the box as shares of the whole photo: `x` + `w` and `y` + `h` stay at 1 or less")
     for position, event in enumerate(events):
