@@ -89,6 +89,11 @@ tickets").
   is `other` and `major`, and so is an agenda animation whose mood is not `excited`: the roadmap is the moment that keeps
   the viewer watching. The `fix` gives the animation with a few words of promise ("Next, the clever part: how one answer
   is checked before it counts.").
+- **Check that every sentence has one reading and every link word says the true link.** Read each animation, and
+  the one before it, as a viewer whose language is not the video's. A link word ("but", "so", "because", "still")
+  whose link the two sentences do not have is an `unclear_step`, `major` in the opening: "but" where nothing is
+  contrasted leaves the viewer asking what it goes against. A word or phrase with two readings in that place is the
+  same fault. The `fix` gives the sentence with one reading.
 - **A wrong idea is said only to be corrected.** An animation may state a common wrong belief when the same or the next animation
   says why it is wrong; left uncorrected, it is a `wrong_fact` and `major`, since a viewer leaves more sure of it.
 - **In a language lesson, check every taught word and the native's sentences.** A character with its own `language`

@@ -109,13 +109,7 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 
 - The hook's first sentence is the surprising fact itself, said in under 3 seconds ("He was fired from the company he
   started."), then "Who is XXX?". Never a greeting first.
-- One fact per sentence, short sentences, years said as they are spoken ("in nineteen seventy-six").
-- Join two sentences with "but" only when the second goes against the first. A surprising fact that follows the
-  famous role is announced as one ("Here is what few people know: ..."). Choose words a viewer whose English is a
-  second language reads one way only: "he was not there to receive his first Oscar", never "he missed his Oscar",
-  which also reads as "he did not win it". **Why:** the owner, of "Most of you know him as Alfred. But he missed his
-  own first Oscar win": "I don't understand the relationship and why but".
-- Say how and when a thing started, with the year, never only that it happened.
+- One fact per sentence, short sentences, years said as they are spoken ("in nineteen seventy-six").- Say how and when a thing started, with the year, never only that it happened.
 - A quote is word for word from the research note and said to be one ("he later said, quote, ...").
 - The ending asks the viewer one question they can answer in a comment ("Would you have quit?").
 - Tell where the person came from as plain facts with their year and place (the anti-pattern "Never humiliate
