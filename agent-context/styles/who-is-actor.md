@@ -53,8 +53,10 @@ mistakes.
   And you make some other design ... So it won't be annoying."
 
 - When the narration stays on one photo for more than about 6 seconds (more words than the photo can say), the scene is a
-  `brush_photo`: the request's own photo held whole while a brush draws on it at the words, so something is always being
-  drawn. Put a `circle` on the face or the thing the words name, an `underline` under a name or a title that stands in the photo
+  `brush_photo`: the request's own photo held, filling the tall frame and pushing in slowly, while a brush draws on it at the
+  words, so something is always being drawn. Mark things that stand near each other in the photo, so the photo stays large.
+  Put a `circle` on the face (box it from hairline to chin, ear to ear, with `person` true so the ring takes in the whole head)
+  or on the thing the words name, an `underline` under a name or a title that stands in the photo
   (a film's title card), and at most one small `scribble_note` beside a box, a word the voice does not say at that moment
   (the year, the place, the age; the subtitles already show every spoken word). Open with `paint_in` when the photo is
   new to the video, so it is painted in instead of faded in; leave it out otherwise. Read each box off the photo itself, and

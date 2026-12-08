@@ -468,15 +468,16 @@ clips today).
    shares of the photo (`x`, `y`, `w`, `h`), one box for each person the narration names; the final look at the
    keyframes checks that each card stands beside the named face and covers no face. The camera never draws the photo over 1.25 screen pixels
    per photo pixel, so a small photo zooms little or not at all and its cards show beside the faces on the whole photo.
-   `brush_photo` is the web template for one photo the voice talks over for more than about 6 seconds: the photo stays
-   whole while a brush draws on it at the words, in the look's accent colour, stroke by stroke (a mark takes 0.6 to 1.2 s).
+   `brush_photo` is the web template for one photo the voice talks over for more than about 6 seconds: the photo fills the
+   tall frame as far as the marks let it and pushes in slowly toward them while a brush draws on it at the words, in the look's accent colour, stroke by stroke (a mark takes 0.6 to 1.2 s).
    Its events are `circle` (rings the box of a face or a thing), `underline` (a line under the box of a name or a title
    standing in the photo), `scribble_note` (one small hand-written word beside a box, the spot's `note`: only what the voice
    does not say at that moment, such as the year, the place or the age, since the subtitles show every spoken word) and
    `paint_in` (the photo is painted in by broad strokes instead of a fade; only as the scene's first event). A mark stays
    until later ones replace it, at most 2 at once. The program has no detector, so the scene designer (you, playing it)
    opens the photo file and reads each box off it as shares of the photo (`x`, `y`, `w`, `h`), one `spots` entry for each
-   thing a mark names; the final look at the keyframes checks that every circle holds the named thing, that no underline
+   thing a mark names (a face is boxed from hairline to chin with `person` true, so a ring takes in the whole head and never
+   crosses the face; mark things that stand near each other, so the photo stays large); the final look at the keyframes checks that every circle holds the named thing, that no underline
    lies across the letters, and that no note repeats the spoken words. The photo is never drawn over 1.25 screen pixels
    per photo pixel. A group photo told person by person is a `face_tour`.
    `chalkboard` is the web template for a lesson that

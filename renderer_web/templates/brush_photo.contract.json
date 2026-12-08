@@ -1,7 +1,7 @@
 {
   "template": "brush_photo",
   "hint": "A photo held while a brush circles, underlines and writes on it",
-  "use_for": "one photo that stays on the screen while the voice says more than the photo shows, so the photo is never a still: a brush draws over it at the words, in the look's accent colour, as a hand would, stroke by stroke, a mark taking 0.6 to 1.2 s. `circle` rings a thing in the photo (a face, a sign, a car), `underline` draws a line under a box (a name on a poster, a title card), `scribble_note` writes one short word beside a box, small and quiet, only a word the voice does not say at that moment (a year, a place, an age), and `paint_in` brings the photo in at the start by a few broad brush strokes instead of a fade. A mark stays until the next ones replace it: at most 2 marks show at once, and a new word takes the word before it away, so the photo never fills up. Needs the photo as one of the request's pictures (`resource:<file>`) and the box of every thing the marks name, which you read off the photo yourself. Fits a biography's photo told over several sentences, a film still whose title card or face the narration points at, a poster, a sign, a plaque. The photo is shown whole, never drawn over 1.25 screen pixels per photo pixel. For one group photo toured face by face use `face_tour`; for many photos told one after another use `film_reel`; for a portrait with nothing to point at use `picture`",
+  "use_for": "one photo that stays on the screen while the voice says more than the photo shows, so the photo is never a still: a brush draws over it at the words, in the look's accent colour, as a hand would, stroke by stroke, a mark taking 0.6 to 1.2 s. `circle` rings a thing in the photo (a face, a sign, a car), `underline` draws a line under a box (a name on a poster, a title card), `scribble_note` writes one short word beside a box, small and quiet, only a word the voice does not say at that moment (a year, a place, an age), and `paint_in` brings the photo in at the start by a few broad brush strokes instead of a fade. A mark stays until the next ones replace it: at most 2 marks show at once, and a new word takes the word before it away, so the photo never fills up. Needs the photo as one of the request's pictures (`resource:<file>`) and the box of every thing the marks name, which you read off the photo yourself. Fits a biography's photo told over several sentences, a film still whose title card or face the narration points at, a poster, a sign, a plaque. The photo fills the tall frame as far as the marks let it, pushes in slowly toward the marked things, and is never drawn over 1.25 screen pixels per photo pixel. For one group photo toured face by face use `face_tour`; for many photos told one after another use `film_reel`; for a portrait with nothing to point at use `picture`",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -76,6 +76,12 @@
               "maximum": 1,
               "hint": "0.15 is 15% of the photo's height",
               "description": "the box's height as a share of the photo's height"
+            },
+            "person": {
+              "title": "The box is a person's face",
+              "type": "boolean",
+              "hint": "true for a face",
+              "description": "true when the box is a person's face, from the hairline down to the chin and from ear to ear: a `circle` then goes round the whole head, with the hair, the ears, the chin and the neck inside the ring, and never across the face. Leave it out for anything that is not a face"
             },
             "note": {
               "title": "Hand-written word",
@@ -160,7 +166,8 @@
     "At most 2 marks stand at once; the third replaces the oldest, and a new `scribble_note` replaces the earlier note. So a thing you circle and then underline stays marked while the next thing is circled; do not rely on a mark staying for the rest of the scene.",
     "A `scribble_note` is one short word or number, 16 characters at most, small and quiet beside the box, and it says what the voice does NOT say at that moment: the year, the place, the age. The subtitles are burned in, so a note that repeats the spoken words is the same text twice. Use at most one note for each 6 seconds.",
     "`paint_in` is for a scene's opening: the photo is painted in as the voice begins, so the first event of the scene is `paint_in` and every mark comes after it. A scene that holds a photo from its first moment leaves it out. Use it at most once in a scene, and not in every scene of a video.",
-    "The photo is shown whole and never drawn over 1.25 screen pixels per photo pixel, so a small photo is smaller on the screen: that is right, never ask for a bigger one. A box whose longer side is under 3% of the photo is refused: the brush is thicker than a thing that small."
+    "The photo fills the tall frame as far as the marks let it: the page picks the largest size at which every box you mark, with its ring, line and word, is whole on the screen, never over 1.25 screen pixels per photo pixel, and then pushes in slowly toward the marked things so the photo never stands still. So mark things that stand near each other in the photo: boxes spread over the whole photo make the photo small. A small photo is smaller on the screen: that is right, never ask for a bigger one. A box whose longer side is under 3% of the photo is refused: the brush is thicker than a thing that small.",
+    "Box a face from the hairline to the chin and from ear to ear, and set `person` to true: the ring is then grown to take in the hair, the ears, the chin and the neck, so it never cuts the face. Never draw the face's box big to make room for the ring."
   ],
   "example": {
     "data": {
@@ -168,17 +175,18 @@
       "spots": [
         {
           "id": "face",
-          "x": 0.365,
-          "y": 0.135,
-          "w": 0.168,
-          "h": 0.245,
+          "x": 0.395,
+          "y": 0.16,
+          "w": 0.115,
+          "h": 0.21,
+          "person": true,
           "note": "age 38"
         },
         {
           "id": "title",
           "x": 0.16,
           "y": 0.545,
-          "w": 0.68,
+          "w": 0.385,
           "h": 0.078,
           "note": "1971"
         }

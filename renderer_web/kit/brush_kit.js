@@ -34,8 +34,10 @@
   const NOTE_WIPE_SOFT_PX = 26;            // the leading edge of a word being written is this soft
   const NOTE_CHAR_WOBBLE_PX = 2.6;
   const CIRCLE_CORNER_REACH = 1.36;        // a circle's radius over the box's half size: nearly the 1.41 that passes the box's corners, so a wide box's ends stay inside
-  const CIRCLE_MAX_GROW = 1.1;             // the ring's radius at its widest, over its first radius (it spirals outward and wavers)
-  const CIRCLE_MAX_SHIFT = 0.6;           // brush widths a circle may move off its box's middle to stay inside the photo
+  const PERSON_RING_REACH = 1.15;          // a ring round a head: its radius over the head box's half size (the head is an ellipse inside its box)
+  const PERSON_GROW_SIDE = 0.15;           // a face's box grows this share of its width to each side for the ears and hair,
+  const PERSON_GROW_UP = 0.12;             // this share of its height upward for the hair,
+  const PERSON_GROW_DOWN = 0.35;           // and this share downward for the chin and neck
   const PAINT_STROKE_OVERLAP = 0.7;      // the share of a painted stroke's time before the next stroke starts
   const PAINT_BAND_OVERLAP = 1.5;          // one painted stroke is this many times as tall as the band it is given
   const PAINT_NIB_ANGLE = 1.3;
@@ -200,35 +202,35 @@
   // The brush's width for a frame: 3.4% of its short side, 37 px in a 1080 px frame, thick enough to read on a phone.
   const calculateBrushWidth = (frameWidth, frameHeight) => Math.min(frameWidth, frameHeight) * 0.034;
 
+  // Give me the box a stroke covers, brush included: {left, top, right, bottom}.
+  const measureStroke = (stroke) => {
+    const pad = stroke.width * 0.5;
+    const xList = stroke.path.map((point) => point.x);
+    const yList = stroke.path.map((point) => point.y);
+
+    return {left: Math.min(...xList) - pad, top: Math.min(...yList) - pad, right: Math.max(...xList) + pad, bottom: Math.max(...yList) + pad};
+  };
+
   // Give me `point` pulled inside `bounds` ({left, top, width, height}) by half a brush width, so a mark never leaves the photo.
   const keepInside = (point, bounds, brushWidth) => ({
     x: clamp(point.x, bounds.left + brushWidth * 0.5, bounds.left + bounds.width - brushWidth * 0.5),
     y: clamp(point.y, bounds.top + brushWidth * 0.5, bounds.top + bounds.height - brushWidth * 0.5)});
 
-  // Give me where a circle's middle and radius stand along one axis so the ring (which grows to CIRCLE_MAX_GROW of its radius) stays between
-  // `low` and `high`: it moves toward the photo's inside by up to CIRCLE_MAX_SHIFT brush widths, then shrinks, but never to less than `leastRadius`.
-  const fitCircleAxis = (middle, radius, leastRadius, low, high, brushWidth) => {
-    const room = brushWidth * 0.5;
-    const overLow = low + room - (middle - radius * CIRCLE_MAX_GROW);
-    const overHigh = middle + radius * CIRCLE_MAX_GROW - (high - room);
-    const shift = overLow > 0 ? Math.min(overLow, brushWidth * CIRCLE_MAX_SHIFT) : overHigh > 0 ? -Math.min(overHigh, brushWidth * CIRCLE_MAX_SHIFT) : 0;
-    const shiftedMiddle = middle + shift;
-    const roomBelow = shiftedMiddle - (low + room);
-    const roomAbove = high - room - shiftedMiddle;
+  // Give me the box of a whole head from a face's box ({left, top, width, height}): grown to each side for the ears and hair, up for the
+  // hair and down for the chin and neck, so a ring drawn round it never crosses the face.
+  const growPersonBox = (box) => ({left: box.left - box.width * PERSON_GROW_SIDE, top: box.top - box.height * PERSON_GROW_UP,
+                                   width: box.width * (1 + 2 * PERSON_GROW_SIDE), height: box.height * (1 + PERSON_GROW_UP + PERSON_GROW_DOWN)});
 
-    return {middle: shiftedMiddle, radius: Math.max(leastRadius, Math.min(radius, roomBelow / CIRCLE_MAX_GROW, roomAbove / CIRCLE_MAX_GROW))};
-  };
-
-  // Give me a stroke that circles `box` ({left, top, width, height}) once and a little more, ending outside where it began, and
-  // staying inside `bounds`, the photo.
-  const buildCircleStroke = (box, brushWidth, seed, bounds) => {
+  // Give me a stroke that circles `box` ({left, top, width, height}) once and a little more, ending outside where it began. The ring
+  // is an ellipse that is `reach` times the box's half size wide: a box's corners need CIRCLE_CORNER_REACH, a head (an ellipse inside its
+  // box) needs PERSON_RING_REACH. The ring is never moved or flattened to fit: the page picks a photo size at which it fits `bounds`,
+  // and a point past `bounds` is only pulled in as the last resort.
+  const buildCircleStroke = (box, brushWidth, seed, bounds, reach) => {
     const random = D2V.makeRandom(`circle:${seed}`);
-    const wantedX = box.width / 2 * CIRCLE_CORNER_REACH + brushWidth * 0.8 + 8;     // an ellipse needs 1.41 half widths to pass a box's corners
-    const wantedY = box.height / 2 * CIRCLE_CORNER_REACH + brushWidth * 0.8 + 8;
-    const horizontal = fitCircleAxis(box.left + box.width / 2, wantedX, box.width / 2 * CIRCLE_CORNER_REACH + brushWidth * 0.5, bounds.left, bounds.left + bounds.width, brushWidth);
-    const vertical = fitCircleAxis(box.top + box.height / 2, wantedY, box.height / 2 * CIRCLE_CORNER_REACH + brushWidth * 0.5, bounds.top, bounds.top + bounds.height, brushWidth);
-    const {middle: middleX, radius: radiusX} = horizontal;
-    const {middle: middleY, radius: radiusY} = vertical;
+    const radiusX = box.width / 2 * (reach || CIRCLE_CORNER_REACH) + brushWidth * 0.8 + 8;
+    const radiusY = box.height / 2 * (reach || CIRCLE_CORNER_REACH) + brushWidth * 0.8 + 8;
+    const middleX = box.left + box.width / 2;
+    const middleY = box.top + box.height / 2;
     const startAngle = -2.35 + (random() - 0.5) * 0.5;
     const turns = 1.08 + random() * 0.06;
     const tilt = (random() - 0.5) * 0.3;
@@ -329,12 +331,16 @@
   };
 
   // Draw the word written up to `progress` (0 to 1) from its left end to its right, letter by letter with a small waver, in the
-  // context's fill colour; `scratch` is a canvas the size of the frame, used to give the writing's front edge its softness.
-  const drawNote = (context, scratchCanvas, note, progress) => {
+  // context's fill colour; `scratch` is a canvas the size of the frame, used to give the writing's front edge its softness. `matrix`
+  // ([a, b, c, d, e, f], the note's place to the screen, the identity when left out) is where the camera has put the photo, and `context`
+  // must have no transform of its own: the word arrives on it already placed.
+  const drawNote = (context, scratchCanvas, note, progress, matrix) => {
+    const place = matrix || [1, 0, 0, 1, 0, 0];
     const scratch = scratchCanvas.getContext("2d");
     scratch.save();
     scratch.setTransform(1, 0, 0, 1, 0, 0);
     scratch.clearRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+    scratch.setTransform(...place);
     scratch.fillStyle = context.fillStyle;
     scratch.font = `${note.fontPx}px ${NOTE_FONT}`;
     scratch.textBaseline = "alphabetic";
@@ -355,10 +361,10 @@
     const gradient = scratch.createLinearGradient(front - NOTE_WIPE_SOFT_PX, 0, front, 0);
     gradient.addColorStop(0, "rgba(0, 0, 0, 1)");
     gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
-    scratch.setTransform(1, 0, 0, 1, 0, 0);
+    scratch.setTransform(...place);
     scratch.globalCompositeOperation = "destination-in";
     scratch.fillStyle = gradient;
-    scratch.fillRect(0, 0, front, scratchCanvas.height);
+    scratch.fillRect(note.left - 4 * NOTE_WIPE_SOFT_PX, note.top - note.height, front - note.left + 4 * NOTE_WIPE_SOFT_PX, note.height * 3);
     // dry streaks: thin lines along the writing take paint off
     scratch.globalCompositeOperation = "destination-out";
     const streakRandom = D2V.makeRandom(`note-streaks:${note.seed}`);
@@ -382,10 +388,13 @@
     calculateBrushWidth,
     buildStroke,
     drawStroke,
+    growPersonBox,
+    measureStroke,
     buildCircleStroke,
     buildUnderlineStroke,
     buildPaintStrokes,
     buildNote,
     drawNote,
+    PERSON_RING_REACH,
   };
 })();

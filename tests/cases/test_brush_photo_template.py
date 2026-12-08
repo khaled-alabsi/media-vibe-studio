@@ -24,10 +24,16 @@ from services import tool_index_service
 from services import web_template_contract_service
 
 PAGE = config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "brush_photo.html"
-PHOTO_SIZE = (1200, 800)                                       # drawn at 0.7 in the tall frame's content area: 840 x 560 pixels
-SPOT_LIST = [{"id": "face", "x": 0.08, "y": 0.1, "w": 0.15, "h": 0.25, "note": "age 38"},
-             {"id": "sign", "x": 0.4, "y": 0.72, "w": 0.4, "h": 0.12, "note": "1971"},
-             {"id": "car", "x": 0.7, "y": 0.12, "w": 0.22, "h": 0.25}]
+PHOTO_SIZE = (2000, 1400)                                      # large enough to fill 60% of the tall frame's 1920 px height at the 1.25 cap
+SPOT_LIST = [{"id": "face", "x": 0.4, "y": 0.12, "w": 0.12, "h": 0.22, "person": True, "note": "age 38"},
+             {"id": "sign", "x": 0.3, "y": 0.66, "w": 0.28, "h": 0.09, "note": "1971"},
+             {"id": "car", "x": 0.58, "y": 0.4, "w": 0.14, "h": 0.16}]
+GROW_SIDE = 0.15                                               # a head is a face's box grown 15% to each side, 12% up and 35% down
+GROW_UP = 0.12
+GROW_DOWN = 0.35
+FRAME_HEIGHT = 1920
+LEAST_PHOTO_SHARE = 0.6                                        # the photo is at least this share of the tall frame's height when the source allows
+MAX_PIXEL_SIZE = 1.25                                          # screen pixels per photo pixel, never more
 SECONDS_PER_EVENT = 3.0
 EDGE_PX = 3                                                    # a mark may stand this far outside a box or the photo (anti-aliasing)
 NEAR_PX = 120                                                  # the part of the photo round a box where its circle's pixels are counted
@@ -61,13 +67,30 @@ for (let y = 0; y < canvas.height; y += 1) {
   }
 }
 const photo = state.photoRect;
-const boxOf = (spot) => ({left: photo.left + spot.x * photo.width, top: photo.top + spot.y * photo.height,
-                          right: photo.left + (spot.x + spot.w) * photo.width, bottom: photo.top + (spot.y + spot.h) * photo.height});
+// where the camera has put each spot's box on the screen now, and the box of a head grown from a face's box by the test's own numbers
+const boxOf = (spot) => { const box = state.spotBoxList[spot.id];
+  return {left: box.left, top: box.top, right: box.left + box.width, bottom: box.top + box.height}; };
+const headOf = (spot) => { const box = boxOf(spot);
+  if (!spot.person) { return box; }
+  const width = box.right - box.left, height = box.bottom - box.top;
+  return {left: box.left - %(grow_side)s * width, right: box.right + %(grow_side)s * width, top: box.top - %(grow_up)s * height, bottom: box.bottom + %(grow_down)s * height}; };
 const grow = (box, pad) => ({left: box.left - pad, top: box.top - pad, right: box.right + pad, bottom: box.bottom + pad});
+// the pixels of the accent colour inside the ellipse that fills a head's box (a head is an ellipse inside its box)
+const countInEllipse = (box) => {
+  const centreX = (box.left + box.right) / 2, centreY = (box.top + box.bottom) / 2;
+  const radiusX = (box.right - box.left) / 2, radiusY = (box.bottom - box.top) / 2;
+  let count = 0;
+  for (let y = Math.max(0, Math.floor(box.top)); y < Math.min(canvas.height, Math.ceil(box.bottom)); y += 1) {
+    for (let x = Math.max(0, Math.floor(box.left)); x < Math.min(width, Math.ceil(box.right)); x += 1) {
+      if (((x - centreX) / radiusX) ** 2 + ((y - centreY) / radiusY) ** 2 < 1 && isAccent((y * width + x) * 4)) { count += 1; }
+    }
+  }
+  return count;
+};
 const photoData = document.getElementById("photoCanvas").getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
 let covered = 0, sampled = 0;
-for (let y = Math.ceil(photo.top) + 2; y < photo.top + photo.height - 2; y += 4) {
-  for (let x = Math.ceil(photo.left) + 2; x < photo.left + photo.width - 2; x += 4) {
+for (let y = Math.max(0, Math.ceil(photo.top) + 2); y < Math.min(canvas.height, photo.top + photo.height - 2); y += 4) {
+  for (let x = Math.max(0, Math.ceil(photo.left) + 2); x < Math.min(width, photo.left + photo.width - 2); x += 4) {
     sampled += 1;
     covered += photoData[(y * width + x) * 4 + 3] > 250 ? 1 : 0;
   }
@@ -91,9 +114,10 @@ const columnGaps = (box) => {
   return {inkColumns, gapColumns};
 };
 return {state, photo, total: bounds.count, bounds, coverage: covered / sampled,
-        spots: spotList.map((spot) => { const box = boxOf(spot);
+        spots: spotList.map((spot) => { const box = boxOf(spot), head = headOf(spot);
           const width = box.right - box.left, height = box.bottom - box.top;
-          return {id: spot.id, box, inside: countIn(box), near: countIn(grow(box, %(near)d)),
+          return {id: spot.id, box, head, inside: countIn(box), near: countIn(grow(head, %(near)d)), headInside: countInEllipse(head),
+                  above: countIn({left: head.left, top: head.top - %(near)d, right: head.right, bottom: head.top}),
                   core: countIn({left: box.left + 0.15 * width, top: box.top + 0.15 * height, right: box.right - 0.15 * width, bottom: box.bottom - 0.15 * height}),
                   below: countIn({left: box.left, top: box.bottom, right: box.right, bottom: box.bottom + 90}),
                   gaps: columnGaps({left: box.left, top: box.bottom, right: box.right, bottom: box.bottom + 90})}; }),
@@ -113,13 +137,14 @@ def _write_photo(width: int,
 
 
 def _compile(event_list: list[dict],
-             spot_list: list[dict] = SPOT_LIST) -> tuple[dict | None, ValidationReport]:
-    """Compile a `brush_photo` scene over a photo of `PHOTO_SIZE`; each event of `event_list` is one animation, in order."""
+             spot_list: list[dict] = SPOT_LIST,
+             photo_size: tuple[int, int] = PHOTO_SIZE) -> tuple[dict | None, ValidationReport]:
+    """Compile a `brush_photo` scene over a photo of `photo_size`; each event of `event_list` is one animation, in order."""
 
     animation_list = [{"index": number, "start": SECONDS_PER_EVENT * (number - 1), "end": SECONDS_PER_EVENT * number} for number in range(1, len(event_list) + 1)]
     spec_animation_list = [{"animation": number, "events": [event]} for number, event in enumerate(event_list, start=1)]
     spec = {"template": "brush_photo", "header": "Michael Caine", "web_data": {"src": "resource:photo.png", "spots": spot_list}, "animations": spec_animation_list}
-    plan = ScenePlanRequest(template="brush_photo", cast_dict={}, on_screen_dict={}, resource_dir=_write_photo(*PHOTO_SIZE))
+    plan = ScenePlanRequest(template="brush_photo", cast_dict={}, on_screen_dict={}, resource_dir=_write_photo(*photo_size))
 
     return timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
                                                      {"slug": "s01-cast", "duration": SECONDS_PER_EVENT * len(event_list) + 0.6, "animations": animation_list},
@@ -127,17 +152,19 @@ def _compile(event_list: list[dict],
 
 
 def _read_page(event_list: list[dict],
-               time_list: list[float]) -> list[dict]:
-    """Open the page on a scene of `event_list` and give me what it drew at each second of `time_list`, in order."""
+               time_list: list[float],
+               spot_list: list[dict] = SPOT_LIST,
+               photo_size: tuple[int, int] = PHOTO_SIZE) -> list[dict]:
+    """Open the page on a scene of `event_list` over a photo of `photo_size` and give me what it drew at each second of `time_list`, in order."""
 
-    timeline, report = _compile(event_list=event_list)
+    timeline, report = _compile(event_list=event_list, spot_list=spot_list, photo_size=photo_size)
     harness.check("the brush photo scene compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
     placed = page_probe.event_timing.place_event_starts(timeline=timeline)
     page_probe.theme.apply_style(page_probe.STYLE_NAME)
     look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
     look["NAME"] = page_probe.STYLE_NAME
     look["HEADER"] = page_probe.theme.find_header_colour()
-    script = READ_SCRIPT % {"spots": json.dumps(SPOT_LIST), "near": NEAR_PX}
+    script = READ_SCRIPT % {"spots": json.dumps(spot_list), "near": NEAR_PX, "grow_side": GROW_SIDE, "grow_up": GROW_UP, "grow_down": GROW_DOWN}
     case_list = [{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": time, "expression": f"async () => {{{script}}}"} for time in time_list]
     answer_list = page_probe.probe(case_list)
     harness.check("the page answered every moment", all(answer is not None for answer in answer_list), str(answer_list))
@@ -220,16 +247,53 @@ def test_a_circle_is_drawn_stroke_by_stroke_round_its_box_and_never_into_it():
     harness.check("in the middle of its stroke part of the circle is there and not all of it", 200 < mid_count < 0.75 * end_count, f"{mid_count} of {end_count}")
     harness.check("the finished circle is thick: more than 2500 coloured pixels", end_count > 2500, str(end_count))
     face = _spot(after, "face")
-    harness.check("not one pixel of the circle is in the middle 70% of the face's box, and under 6% of it touches the box's corners",
-                  face["core"] == 0 and face["inside"] < 0.06 * face["near"], str(face))
-    box = _spot(after, "face")["box"]
+    harness.check("not one pixel of the circle is in the face's box", face["inside"] == 0, str(face))
+    car = _spot(after, "car")
+    harness.check("a circle round a thing that is not a person touches under 6% of its box's corners and none of its middle",
+                  car["core"] == 0 and car["inside"] < 0.06 * car["near"], str(car))
+    box = _spot(after, "face")["head"]
     bounds = after["bounds"]
-    harness.check("the circle goes round the box on every side",
-                  bounds["left"] < box["left"] - 8 and bounds["right"] > box["right"] + 8 and bounds["top"] < box["top"] - 8 and bounds["bottom"] > box["bottom"] + 8,
+    harness.check("the circle goes round the whole head on every side",
+                  bounds["left"] < box["left"] and bounds["right"] > box["right"] and bounds["top"] < box["top"] and bounds["bottom"] > box["bottom"],
                   f"{bounds} round {box}")
-    photo = after["photo"]
-    harness.check("every mark stays inside the photo", bounds["left"] >= photo["left"] - EDGE_PX and bounds["right"] <= photo["left"] + photo["width"] + EDGE_PX
-                  and bounds["top"] >= photo["top"] - EDGE_PX and bounds["bottom"] <= photo["top"] + photo["height"] + EDGE_PX, f"{bounds} in {photo}")
+
+
+def test_a_ring_round_a_person_goes_round_the_whole_head_and_never_crosses_a_face_or_is_cut_off():
+    scene_list = {"a face in the middle of the photo": SPOT_LIST,
+                  "a face at the photo's top edge": [{**SPOT_LIST[0], "y": 0.02}] + SPOT_LIST[1:]}
+    for name, spot_list in scene_list.items():
+        answer = _read_page(event_list=SCENE_EVENT_LIST, time_list=[5.9], spot_list=spot_list)[0]
+        face = _spot(answer, "face")
+        harness.check(f"{name}: not one pixel of the ring is inside the ellipse of the head grown from the face's box", face["headInside"] == 0, str(face))
+        harness.check(f"{name}: not one pixel of the ring is inside the face's box", face["inside"] == 0, str(face))
+        bounds = answer["bounds"]
+        head = face["head"]
+        harness.check(f"{name}: the ring goes round the head's box on every side, so the chin, the hair and both ears are inside it",
+                      bounds["left"] < head["left"] and bounds["right"] > head["right"] and bounds["top"] < head["top"] and bounds["bottom"] > head["bottom"],
+                      f"{bounds} round {head}")
+        window = answer["state"]["markWindow"]
+        harness.check(f"{name}: the ring is whole, inside the window kept clear of the frame's edges and the captions",
+                      bounds["left"] >= window["left"] - EDGE_PX and bounds["right"] <= window["right"] + EDGE_PX
+                      and bounds["top"] >= window["top"] - EDGE_PX and bounds["bottom"] <= window["bottom"] + EDGE_PX, f"{bounds} in {window}")
+        harness.check(f"{name}: the ring is as thick as a finished ring is", face["near"] > 2500, str(face["near"]))
+    top_answer = _read_page(event_list=SCENE_EVENT_LIST, time_list=[5.9], spot_list=scene_list["a face at the photo's top edge"])[0]
+    harness.check("a ring round a head at the photo's top edge is drawn over the part above the photo, not cut by its edge",
+                  top_answer["bounds"]["top"] < top_answer["photo"]["top"], f"{top_answer['bounds']} {top_answer['photo']}")
+
+
+def test_the_photo_fills_at_least_60_percent_of_the_tall_frame_when_the_source_allows_never_passes_1_25_pixels_per_pixel_and_never_stands_still():
+    time_list = [0.0, 3.0, 6.0, 9.0, 12.0, 15.0]
+    answer_list = _read_page(event_list=SCENE_EVENT_LIST, time_list=time_list)
+    height_list = [answer["photo"]["height"] for answer in answer_list]
+    harness.check("the source allows it: 1.25 pixels per pixel of a photo 1400 px tall is more than 60% of 1920", PHOTO_SIZE[1] * MAX_PIXEL_SIZE >= LEAST_PHOTO_SHARE * FRAME_HEIGHT)
+    harness.check("the photo is at least 60% of the frame's height at every moment, from the first", min(height_list) >= LEAST_PHOTO_SHARE * FRAME_HEIGHT, str(height_list))
+    scale_list = [answer["state"]["scaleNow"] for answer in answer_list]
+    harness.check("the photo is never drawn over 1.25 screen pixels per photo pixel", max(scale_list) <= MAX_PIXEL_SIZE + 1e-6, str(scale_list))
+    harness.check("the photo pushes in all the way: every moment it is larger than the one before", all(later > earlier for earlier, later in zip(height_list, height_list[1:])), str(height_list))
+    harness.check("the push-in is slow: under 10% from the first moment to the last", height_list[-1] < 1.1 * height_list[0], str(height_list))
+    small = _read_page(event_list=[_mark("circle", "face")], time_list=[3.0], spot_list=[{**SPOT_LIST[0], "person": False}], photo_size=(600, 400))[0]
+    harness.check("a photo too small to fill the frame is drawn at the 1.25 cap and no more, never blown up past it",
+                  abs(small["state"]["scaleEnd"] - MAX_PIXEL_SIZE) < 1e-6 and small["state"]["scaleNow"] <= MAX_PIXEL_SIZE + 1e-6, str(small["state"]["scaleEnd"]))
 
 
 def test_an_underline_stands_under_its_box_a_note_beside_it_and_the_note_is_small_and_has_the_words_given():
@@ -242,9 +306,9 @@ def test_an_underline_stands_under_its_box_a_note_beside_it_and_the_note_is_smal
     note = next(note for note in after_note["notes"] if note["spot"] == "face")
     harness.check("the written word has pixels", note["count"] > 150, str(note))
     harness.check("the word is small: 40 to 56 px", NOTE_MIN_PX <= note["fontPx"] <= NOTE_MAX_PX, str(note["fontPx"]))
-    face = _spot(after_note, "face")["box"]
+    face = _spot(after_note, "face")["head"]
     is_beside = note["box"]["left"] >= face["right"] or note["box"]["right"] <= face["left"] or note["box"]["top"] >= face["bottom"] or note["box"]["bottom"] <= face["top"]
-    harness.check("the word stands beside the face's box, not on it", is_beside, f"{note['box']} {face}")
+    harness.check("the word stands beside the face's head, not on it", is_beside, f"{note['box']} {face}")
     photo = after_note["photo"]
     harness.check("the word stays inside the photo", note["box"]["left"] >= photo["left"] and note["box"]["right"] <= photo["left"] + photo["width"]
                   and note["box"]["top"] >= photo["top"] and note["box"]["bottom"] <= photo["top"] + photo["height"], f"{note['box']} in {photo}")
@@ -260,7 +324,7 @@ def test_at_most_two_marks_stand_at_once_and_a_new_mark_takes_the_oldest_away():
                   _spot(after_two, "face")["near"] > 2500 and _spot(after_two, "sign")["below"] > 1500, str(after_two["spots"]))
     late = answer_list[time_list.index(14.5)]
     harness.check("after the fifth mark the circle round the face and the underline are gone, the car's circle and the note stand",
-                  _spot(late, "face")["near"] < 100 and _spot(late, "sign")["below"] < 100 and _spot(late, "car")["near"] > 2500
+                  _spot(late, "face")["above"] < 100 and _spot(late, "sign")["below"] < 100 and _spot(late, "car")["near"] > 2500
                   and late["notes"][0]["count"] > 150, str(late["spots"]))
 
 
