@@ -5,7 +5,7 @@ These hold for every role, step and style, and nothing else you read overrides t
 The rules are grouped by subject in the sections below. A rule keeps its number wherever it sits, so "rule 19" always
 means the same rule. A new rule takes the next free number and goes into the section of its subject. Two groups stand in
 files of their own and reach only the workers they concern: recordings of a game or an app (rules 16, 22, 26), and how
-a version is made and judged (rules 9, 14, 15, 21).
+a version is made, judged and published (rules 9, 14, 15, 21, 30).
 
 ## Content
 

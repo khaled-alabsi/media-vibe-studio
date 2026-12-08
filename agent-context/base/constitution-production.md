@@ -1,4 +1,4 @@
-# Constitution: how a version is made and judged
+# Constitution: how a version is made, judged and published
 
 These rules belong to the constitution and keep its numbers. They are given to the critics, and they hold for whoever
 makes a version: the voice of a draft and of the final version, the critic rounds, and what to do when a tool lacks
@@ -25,3 +25,10 @@ something.
 21. **If the tools don't have what you need, extend them or create your own tool.** The goal is to not limit your
     creativity and design possibility with the tool. You are always allowed to create your own tool or extend the
     current one (`renderer_web/templates/`, its contract and its line in `tool_groups.json`).
+
+30. **Upload every video private with a publish time, set for the hour most viewers watch.** Never make it public the
+    moment it is uploaded. The default is a weekday afternoon in New York, which is evening in Europe (about 21:00 UTC,
+    4 PM New York), on Tuesday to Friday; Friday is the strongest day. Keep at least a day between two of the channel's
+    videos. A video about a fresh event (a death, a release) goes out at the next good hour rather than waiting for the
+    best day. Once the channel's own viewing times show in YouTube Studio, they replace this default. **Why:** the
+    owner asked that every upload be scheduled for the time that gets the most viewers.
