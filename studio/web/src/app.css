@@ -233,6 +233,24 @@ small { font-size: var(--mantine-font-size-xs); }
 .stage-video { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; background: var(--mvs-stage-bg); }
 .stage-video video { max-width: 100%; max-height: 100%; background: var(--mvs-frame-bg); }
 .stage-video-close { position: absolute; top: 8px; right: 8px; }
+.stage-picture { container-type: size; position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; grid-template-rows: minmax(0, 1fr); padding: 48px 8px 40px;
+                 background: var(--mvs-stage-bg); }
+.stage-picture-frame { position: relative; align-self: center; justify-self: center; display: inline-block; max-width: 100%; max-height: 100%; line-height: 0; }
+.stage-picture-frame img { display: block; max-width: calc(100cqw - 16px); max-height: calc(100cqh - 88px); object-fit: contain; background: var(--mvs-frame-bg); }
+.stage-dot { position: absolute; transform: translate(-50%, -50%); width: 28px; height: 28px; border-radius: 50%; box-sizing: border-box; display: grid; place-items: center;
+             line-height: 1; font-weight: 700; color: var(--mantine-color-white); background: var(--mantine-primary-color-filled); border: 2px solid var(--mantine-color-white); }
+.stage-picture-line { position: absolute; left: 8px; right: 8px; bottom: 8px; margin: 0; text-align: center; }
+.picture-tools { display: grid; gap: 6px; justify-self: stretch; width: 100%; margin-top: 6px; }
+.picture-tools .mantine-TextInput-root, .picture-tools .mantine-NativeSelect-root { justify-self: stretch; }
+.picture-tools > .mantine-Button-root { justify-self: start; }
+.point-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.point-list li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 6px; align-items: start; }
+.point-list li > :nth-child(n+3) { grid-column: 2; }
+.point-list li > .mantine-Button-root { justify-self: start; }
+.point-number { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-weight: 700; color: var(--mantine-color-white);
+                background: var(--mantine-primary-color-filled); }
+.mark-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.mark-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .arrow-handle { position: absolute; z-index: 3; display: grid; place-items: center; box-sizing: border-box; border-radius: 50%; cursor: crosshair;
                 touch-action: none; color: var(--mantine-color-white); background: var(--mantine-primary-color-filled);
                 border: calc(2px * var(--inverse-scale)) solid var(--mantine-color-white); }   /* dragged from a picked word to another one: an arrow */
@@ -463,7 +481,7 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 /* the makers: words, voice, picture and face made by a model */
 .maker { display: grid; gap: 8px; min-width: 0; justify-items: start; }
 .maker > * { max-width: 100%; }
-.maker .mantine-Textarea-root, .maker .mantine-TextInput-root { justify-self: stretch; }
+.maker .mantine-Textarea-root, .maker .mantine-TextInput-root, .maker .voice-player { justify-self: stretch; }
 .maker-draft { display: grid; gap: 8px; min-width: 0; max-width: 100%; }
 .maker-draft ol { margin: 0; padding-left: 1.4rem; list-style: decimal; }
 .maker-draft li + li { margin-top: 6px; }

@@ -1,12 +1,19 @@
 """A tall video (YouTube Short) is watched with the sound off, so its spoken lines are burnt into the picture by default.
 Wide videos keep their own choice. Nothing is rendered: the decision and the cues are checked on plain values."""
 
+import tempfile
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
 from support import harness
 
 import config
 from graph.nodes import finalize_run_node
 from models import output_kind
 from models import video_format
+from services import subtitle_image_service
 from utils import srt_utils
 
 TALL_LINE_LIST = [
@@ -71,3 +78,36 @@ def test_a_tall_caption_lies_in_the_bottom_band_and_leaves_the_middle_free():
     harness.check("the caption band starts under the middle of the screen",
                   video.shorts_caption_top_px >= video.shorts_height * 0.8, str(video.shorts_caption_top_px))
     harness.check("a two-line caption stays inside the screen", band_bottom <= video.shorts_height, str(band_bottom))
+
+
+def test_a_film_shown_whole_keeps_above_the_tallest_caption_band_the_assembly_draws_defect():
+    # Defect: a phone film in a Short lay under the burnt captions (a dark band from row 1690, two lines), so a basket and the
+    # game's buttons were hidden. Fix: the scene is told the row where the tallest band starts (less a gap), taken from the same
+    # measure the drawing of a caption uses, and fits the film above it.
+    video = config.settings.video
+    two_lines = " ".join(["Ågjpqy|É" * 5] * 2)
+    picture_path = Path(tempfile.mkdtemp()) / "cue.png"
+    subtitle_image_service._draw_cue(two_lines, video.shorts_width, video.shorts_height, picture_path, text_px=video.shorts_caption_px,
+                                     line_chars=video.shorts_caption_chars, top_px=video.shorts_caption_top_px)
+    alpha = np.asarray(Image.open(picture_path).convert("RGBA"))[:, :, 3]
+    rows = np.flatnonzero(alpha.max(axis=1) > 0)
+    strip_top = subtitle_image_service.find_caption_strip_top(video_format.SHORTS)
+    harness.check("the drawn two-line caption has two lines of text", two_lines.count(" ") == 1 and len(rows) > 0, str(len(rows)))
+    harness.check("the strip starts above the caption's first drawn row", strip_top < int(rows[0]), f"{strip_top} / {rows[0]}")
+    harness.check("the strip starts a small gap above the band's top row", strip_top == video.shorts_caption_top_px - subtitle_image_service.CAPTION_GAP_PX,
+                  str(strip_top))
+    harness.check("the drawn band ends inside the picture, so the strip down to the bottom holds it", int(rows[-1]) < video.shorts_height,
+                  str(rows[-1]))
+    measured_top, measured_bottom = subtitle_image_service.measure_tallest_caption_band(video_format.SHORTS)
+    harness.check("the measured tallest band holds the drawn one", measured_top <= rows[0] and rows[-1] <= measured_bottom + 1,
+                  f"{measured_top}-{measured_bottom} / {rows[0]}-{rows[-1]}")
+
+
+def test_a_scene_is_told_where_the_captions_start_only_when_the_video_burns_them():
+    burning = subtitle_image_service.find_scene_caption_strip(is_burning_captions=True, video_format_name=video_format.SHORTS)
+    silent = subtitle_image_service.find_scene_caption_strip(is_burning_captions=False, video_format_name=video_format.SHORTS)
+    wide = subtitle_image_service.find_scene_caption_strip(is_burning_captions=True, video_format_name=video_format.LANDSCAPE)
+    harness.check("a Short that burns captions keeps its film above row 1674", burning == {"top": 1674}, str(burning))
+    harness.check("a video that burns none tells the scene so", silent is None, str(silent))
+    harness.check("a wide video that burns captions has its strip over the wide band's rows (below the video's middle)",
+                  wide is not None and 0.7 * 1080 < wide["top"] < 1080, str(wide))

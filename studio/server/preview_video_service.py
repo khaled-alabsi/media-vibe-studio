@@ -1,9 +1,9 @@
 """Way B, the fast preview: the whole project as one small MP4 in a few minutes, with the fastest voice (Kokoro; the
 language's own d2v voice for German and Turkish, which Kokoro lacks; a project whose final voice is an expensive one with a
 measured pace, such as the owner's copied voice, is drafted in Kokoro at that voice's pace, so the draft lasts as long as the
-final video), the tools' pages rendered at a quarter of the
-pixels and half the frames, no avatar and no model. A sentence already spoken and a scene already drawn come from the
-cache, so a small change redoes only what it touched."""
+final video; the person who makes the preview can choose VelvetVoice for the English narrator instead), the tools' pages
+rendered at a quarter of the pixels and half the frames, no avatar and no model. A sentence already spoken and a scene
+already drawn come from the cache, so a small change redoes only what it touched."""
 
 from __future__ import annotations
 
@@ -43,6 +43,9 @@ CLIP_TIMEOUT_SECONDS = 3600                               # a scene's render tha
 #                                                           takes 260 s alone and over 600 s on a machine short of memory
 TIMELINE_FPS = 30                                         # the rate d2v compiles its timeline at; the clip seeks by time
 KOKORO_ENGINE = "kokoro"
+VELVET_ENGINE = "velvet"
+DRAFT_ENGINES = (KOKORO_ENGINE, VELVET_ENGINE)            # the voices a draft can be spoken in: the page's "Draft voice" choice
+DEFAULT_DRAFT_ENGINE = KOKORO_ENGINE
 KOKORO_LANGUAGE = "en"
 KOKORO_MIN_SPEED = 0.5                                    # the speeds kokoro_onnx accepts (it raises ValueError outside them)
 KOKORO_MAX_SPEED = 2.0
@@ -82,13 +85,14 @@ class Speaker:
 
     def __init__(self, language: str,
                  voice: str,
-                 personality: str = "") -> None:
+                 personality: str = "",
+                 draft_engine: str = DEFAULT_DRAFT_ENGINE) -> None:
         sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
         import config                                         # d2v's settings, read once
         from services import tts_service                      # imported when the first preview starts, not at server start
 
         from models import voice_line_check_result
-        from services import mood_director_service, narration_service, voice_line_check_service, voice_personality_service
+        from services import mood_director_service, narration_service, stock_voice_service, voice_line_check_service, voice_personality_service
 
         self.mood_director_service = mood_director_service
         # a real personality gives the moods and its own settings; none, or Custom, speaks the tags the person wrote
@@ -102,18 +106,33 @@ class Speaker:
         self.run_state = voice_line_check_result.VoiceCheckRunState()              # what the check learned about its server, shared by every line
         self.last_check = None                                # the check of the sentence spoken last, None when it had none
         self.language = language
-        # the narrator's final voice, when it has a measured pace in the file of draft paces (after the first full video in
-        # it), is drafted in its Kokoro stand-in at the pace that makes the draft last as long as the final voice would; any
-        # other voice is drafted as it is, at 1.0
-        draft_voice, final_pace = (self.tts_service.find_draft_voice(
-            final_voice=self.tts_service.find_narrator_voice(language=language, face_voice=voice), language=language)
-            if language == KOKORO_LANGUAGE else (voice, 1.0))
-        self.voice = draft_voice                              # the voice the narrator drafts in: the project's Kokoro voice, or "" for d2v's narrator
+        project_engine, project_voice_name = self.tts_service.split_engine_voice(voice)
+        self.narrator_engine = KOKORO_ENGINE                  # the engine that speaks the narrator; the other people always speak in Kokoro
+        if draft_engine == VELVET_ENGINE and language == KOKORO_LANGUAGE:
+            # VelvetVoice drafts the narrator in the project's own VelvetVoice voice, or in the first of its voices when the
+            # project's voice is another one, at its own pace: no pace of a Kokoro stand-in applies to it
+            self.narrator_engine = VELVET_ENGINE
+            draft_voice = project_voice_name
+            if project_engine != VELVET_ENGINE:
+                draft_voice = stock_voice_service.list_stock_voices(engine=VELVET_ENGINE)[0]["id"]
+            final_pace = 1.0
+            kokoro_voice = ""                                 # the other people's Kokoro voices are picked as if no narrator voice were set
+        elif language == KOKORO_LANGUAGE:
+            # the narrator's final voice, when it has a measured pace in the file of draft paces (after the first full video in
+            # it), is drafted in its Kokoro stand-in at the pace that makes the draft last as long as the final voice would; a
+            # VelvetVoice voice is drafted in Kokoro's usual voice, since Kokoro was chosen; any other voice is drafted as it is, at 1.0
+            final_voice = "" if project_engine == VELVET_ENGINE else voice
+            draft_voice, final_pace = self.tts_service.find_draft_voice(
+                final_voice=self.tts_service.find_narrator_voice(language=language, face_voice=final_voice), language=language)
+            kokoro_voice = draft_voice
+        else:
+            draft_voice, final_pace, kokoro_voice = voice, 1.0, voice
+        self.voice = draft_voice                              # the voice the narrator drafts in: the project's Kokoro voice, a VelvetVoice voice, or "" for d2v's narrator
         self.narrator_speed = min(KOKORO_MAX_SPEED, max(KOKORO_MIN_SPEED, 1.0 / final_pace))   # the speed that matches the final voice's pace
         # the voices of the people an animation may be given to besides the narrator: the next unused voice of their kind
         self.person_voices = self.tts_service.find_speaker_voices(
             characters=[{"id": name, "name": name, "voice": kind} for name, kind in SPEAKER_KINDS.items()],
-            language=language, face_voice=draft_voice)
+            language=language, face_voice=kokoro_voice)
 
     def speak(self, text: str,
               mood: str,
@@ -167,11 +186,15 @@ class Speaker:
         if self.language != KOKORO_LANGUAGE:
             return self.tts_service.speak_animation(text=text, language=self.language, mood=mood, speed_factor=speed_factor,
                                                     **personality_argument)
-        voice = self.person_voices.get(speaker) or self.voice or self.config.settings.narration.voices.get(self.language, "af_heart")
+        if self.narrator_engine == VELVET_ENGINE and (speaker == NARRATOR or speaker not in self.person_voices):
+            engine, voice = VELVET_ENGINE, self.voice          # the narrator, and a speaker with no voice of their own, speak in the narrator's voice
+        else:
+            engine = KOKORO_ENGINE
+            voice = self.person_voices.get(speaker) or self.voice or self.config.settings.narration.voices.get(self.language, "af_heart")
         if speaker == NARRATOR:
             speed_factor = min(KOKORO_MAX_SPEED, max(KOKORO_MIN_SPEED, speed_factor * self.narrator_speed))
 
-        return self.tts_service.speak_with_engine(engine=KOKORO_ENGINE, voice=voice, text=text, language=self.language,
+        return self.tts_service.speak_with_engine(engine=engine, voice=voice, text=text, language=self.language,
                                                   mood=mood, speed_factor=speed_factor, **personality_argument)
 
     def choose_scene_moods(self, scene_list: list[dict]) -> list[dict]:
@@ -453,10 +476,12 @@ def build_film_sound_plan(scene_list: list[dict]):
 def make_preview(project: dict,
                  projects_dir: Path,
                  report,
-                 video_name: str = VIDEO_FILE_NAME) -> dict:
+                 video_name: str = VIDEO_FILE_NAME,
+                 draft_engine: str = DEFAULT_DRAFT_ENGINE) -> dict:
     """Make the project's fast preview, written as `video_name` in its preview folder, and give back how it went: the
-    video's path, its length, the seconds the work took. `report(phase, done, total, message)` tells the page how far it is. A scene d2v's checks refuse stops the
-    preview with the reason, never a guess."""
+    video's path, its length, the seconds the work took. `report(phase, done, total, message)` tells the page how far it is.
+    `draft_engine` is the voice the English narrator drafts in: Kokoro (the default) or VelvetVoice. A scene d2v's checks refuse
+    stops the preview with the reason, never a guess."""
 
     started = time.monotonic()
     preview_dir = projects_dir / project["folder"] / PREVIEW_DIR_NAME
@@ -470,7 +495,8 @@ def make_preview(project: dict,
 
     # 1. The voice of every scene, and with it every animation's real start and end.
     report("voice", 0, total, "Speaking the scenes")
-    speaker = Speaker(language=language, voice=project.get("voice") or "", personality=project.get("personality") or "")
+    speaker = Speaker(language=language, voice=project.get("voice") or "", personality=project.get("personality") or "",
+                      draft_engine=draft_engine)
     spoken_scene_list = speaker.choose_scene_moods(scene_list=scene_list)       # a personality's moods; the scenes drawn stay as they are
     track_list, timeline_list, timing_list = [], [], []
     picture_dir = projects_dir / project["folder"] / scene_preview_service.MEDIA_DIR_NAME   # its kept pictures
@@ -551,7 +577,8 @@ def make_preview(project: dict,
 
 def _run_job(job: dict,
              project: dict,
-             projects_dir: Path) -> None:
+             projects_dir: Path,
+             draft_engine: str) -> None:
 
     def report(phase: str,
                done: int,
@@ -563,7 +590,8 @@ def _run_job(job: dict,
     try:
         with RUN_LOCK:
             outcome = make_preview(project=project, projects_dir=projects_dir, report=report,
-                                   video_name=SCENE_VIDEO_FILE_NAME if job.get("sceneId") else VIDEO_FILE_NAME)
+                                   video_name=SCENE_VIDEO_FILE_NAME if job.get("sceneId") else VIDEO_FILE_NAME,
+                                   draft_engine=draft_engine)
         with JOB_LOCK:
             note_text = ""
             for note in outcome.get("voiceNotes", []):
@@ -576,10 +604,16 @@ def _run_job(job: dict,
 
 def start_preview(project: dict,
                   projects_dir: Path,
-                  scene_id: str = "") -> dict:
+                  scene_id: str = "",
+                  draft_engine: str = DEFAULT_DRAFT_ENGINE) -> dict:
     """Start the project's fast preview in the background and give back its job; with a `scene_id`, the preview is that
-    scene alone. A preview of this project that is still running is handed back as it is, never started twice."""
+    scene alone, and `draft_engine` is the voice the English narrator drafts in (Kokoro or VelvetVoice). A preview of this
+    project that is still running is handed back as it is, never started twice."""
 
+    if draft_engine not in DRAFT_ENGINES:
+        raise StudioRequestError(f"The studio has no draft voice {draft_engine!r}. Choose Kokoro or VelvetVoice.")
+    if draft_engine == VELVET_ENGINE and (project.get("language") or KOKORO_LANGUAGE) != KOKORO_LANGUAGE:
+        raise StudioRequestError("VelvetVoice speaks English only. Choose Kokoro for a project in another language.")
     if scene_id:
         chosen_list = [scene for scene in project["scenes"] if scene["id"] == scene_id]
         if not chosen_list:
@@ -592,7 +626,7 @@ def start_preview(project: dict,
         job = {"status": "running", "phase": "voice", "done": 0, "total": len(project["scenes"]),
                "message": "Starting", "sceneCount": len(project["scenes"]), "sceneId": scene_id}
         JOB_DICT[project["folder"]] = job
-    thread = threading.Thread(target=_run_job, args=(job, project, projects_dir), daemon=True)
+    thread = threading.Thread(target=_run_job, args=(job, project, projects_dir, draft_engine), daemon=True)
     THREAD_DICT[project["folder"]] = thread
     thread.start()
 

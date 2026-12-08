@@ -38,7 +38,7 @@ class _BaseFakeSpeaker:
 
     is_tag_written = True
 
-    def __init__(self, language, voice, personality=""):
+    def __init__(self, language, voice, personality="", draft_engine="kokoro"):
         pass
 
     @staticmethod
@@ -250,7 +250,7 @@ def test_a_one_scene_preview_keeps_the_whole_videos_preview_and_the_page_plays_t
     # Fix: a one-scene preview has its own file; the page is served whichever preview was made last.
     project = _make_two_scene_project(projects_dir=tmp_path)
     monkeypatch.setattr(preview_video_service, "make_preview",
-                        lambda project, projects_dir, report, video_name: (
+                        lambda project, projects_dir, report, video_name, draft_engine: (
                             (projects_dir / project["folder"] / "preview").mkdir(parents=True, exist_ok=True),
                             (projects_dir / project["folder"] / "preview" / video_name).write_text(
                                 ",".join(scene["id"] for scene in project["scenes"])), {})[-1])
@@ -502,3 +502,120 @@ def test_a_draft_pace_that_kokoro_cannot_speak_is_held_at_its_limit(tmp_path, mo
     speaker.speak("Hello there.", "calm")
 
     assert asked_list == [("bf_isabella", 0.5)]
+
+
+def _make_draft_engine_speaker(monkeypatch, tmp_path, project_voice, draft_engine):
+    """A real Speaker for the project voice `project_voice` and the draft engine `draft_engine`, whose voice is a fake that
+    writes one second of sound: give the speaker and the list of (engine, voice, speed) triples the voice was asked for. The file
+    of draft paces holds the owner's copied voice (`chatterbox-copy`) at pace 1.109, so a Kokoro stand-in can be told from none."""
+
+    from models.draft_voice import DraftVoiceSpec
+    from services import draft_voice_file_service, model_endpoint_client, tts_service
+
+    monkeypatch.setattr(draft_voice_file_service, "DRAFT_PACE_FILE", tmp_path / "draft-paces.json")
+    draft_voice_file_service.save_entry(entry=DraftVoiceSpec(voice="chatterbox-copy", engine="chatterbox", kokoro_voice="bf_isabella",
+                                                             pace=1.109, measured_speed=1.25, line_count=40, source_run="a finished run"))
+    asked_list = []
+
+    def fake_speak(engine, voice, text, language, mood="calm", speed_factor=1.0):
+        asked_list.append((engine, voice, speed_factor))
+        path = tmp_path / f"say-{len(asked_list)}.wav"
+        soundfile.write(path, np.full(RATE, 0.1, dtype=np.float32), RATE, subtype="FLOAT")
+
+        return path
+
+    monkeypatch.setattr(tts_service, "speak_with_engine", fake_speak)
+    monkeypatch.setattr(model_endpoint_client, "find_endpoints", lambda kind: [])
+
+    return preview_video_service.Speaker(language="en", voice=project_voice, draft_engine=draft_engine), asked_list
+
+
+def test_a_draft_in_velvetvoice_speaks_the_narrator_in_the_projects_velvetvoice_voice_at_its_own_pace(tmp_path, monkeypatch):
+    speaker, asked_list = _make_draft_engine_speaker(monkeypatch=monkeypatch, tmp_path=tmp_path, project_voice="velvet:alba",
+                                                     draft_engine="velvet")
+
+    speaker.speak("Hello there.", "calm")
+
+    assert asked_list == [("velvet", "alba", 1.0)]
+
+
+def test_a_draft_in_velvetvoice_of_a_voice_made_from_words_is_spoken_in_that_voice(tmp_path, monkeypatch):
+    speaker, asked_list = _make_draft_engine_speaker(monkeypatch=monkeypatch, tmp_path=tmp_path,
+                                                     project_voice="velvet:clone:calm man", draft_engine="velvet")
+
+    speaker.speak("Hello there.", "calm")
+
+    assert asked_list == [("velvet", "clone:calm man", 1.0)]
+
+
+def test_a_draft_in_velvetvoice_for_another_final_voice_speaks_alba_and_is_not_slowed_to_the_final_voices_pace(tmp_path, monkeypatch):
+    # The file of draft paces holds chatterbox-copy at 1.109; a Kokoro draft would be slowed to 1 / 1.109. VelvetVoice has its own pace.
+    speaker, asked_list = _make_draft_engine_speaker(monkeypatch=monkeypatch, tmp_path=tmp_path, project_voice="chatterbox-copy",
+                                                     draft_engine="velvet")
+
+    speaker.speak("Hello there.", "calm")
+
+    assert asked_list == [("velvet", "alba", 1.0)]
+
+
+def test_a_draft_in_velvetvoice_speaks_only_the_narrator_and_the_other_people_stay_in_kokoro(tmp_path, monkeypatch):
+    speaker, asked_list = _make_draft_engine_speaker(monkeypatch=monkeypatch, tmp_path=tmp_path, project_voice="velvet:alba",
+                                                     draft_engine="velvet")
+
+    speaker.speak("Hello there.", "calm", "woman")
+    speaker.speak("Hello there.", "calm", "narrator")
+
+    assert [engine for engine, _, _ in asked_list] == ["kokoro", "velvet"]
+    assert asked_list[0][1] != "alba", "the woman speaks one of Kokoro's voices"
+
+
+def test_the_kokoro_draft_is_the_default_and_a_velvetvoice_project_is_drafted_in_kokoros_usual_voice_defect(tmp_path, monkeypatch):
+    # Defect: a project whose voice is a VelvetVoice voice was drafted by VelvetVoice (the draft kept the final voice as it
+    # was, and the server speaks the engine a voice names), so choosing Kokoro as the draft voice changed nothing.
+    # Fix: with Kokoro chosen, the draft of a VelvetVoice voice is Kokoro's usual voice at normal pace.
+    speaker, asked_list = _make_draft_engine_speaker(monkeypatch=monkeypatch, tmp_path=tmp_path, project_voice="velvet:alba",
+                                                     draft_engine="kokoro")
+
+    speaker.speak("Hello there.", "calm")
+
+    assert asked_list == [("kokoro", speaker.tts_service.find_voice("en")[1], 1.0)]
+
+
+def test_the_default_draft_engine_is_kokoro_and_a_kokoro_project_is_drafted_as_before(tmp_path, monkeypatch):
+    speaker, asked_list = _make_draft_engine_speaker(monkeypatch=monkeypatch, tmp_path=tmp_path, project_voice="af_heart",
+                                                     draft_engine=preview_video_service.DEFAULT_DRAFT_ENGINE)
+
+    speaker.speak("Hello there.", "calm")
+
+    assert preview_video_service.DEFAULT_DRAFT_ENGINE == "kokoro"
+    assert asked_list == [("kokoro", "af_heart", 1.0)]
+
+
+def test_the_preview_is_started_with_the_draft_voice_the_page_chose_and_kokoro_when_it_chose_none(tmp_path, monkeypatch):
+    project = _make_two_scene_project(projects_dir=tmp_path)
+    seen_list = []
+
+    def fake_make_preview(project, projects_dir, report, video_name, draft_engine):
+        seen_list.append(draft_engine)
+
+        return {}
+
+    monkeypatch.setattr(preview_video_service, "make_preview", fake_make_preview)
+
+    preview_video_service.start_preview(project=project, projects_dir=tmp_path)
+    preview_video_service.wait_for_job(project_folder=project["folder"])
+    preview_video_service.start_preview(project=project, projects_dir=tmp_path, draft_engine="velvet")
+    preview_video_service.wait_for_job(project_folder=project["folder"])
+
+    assert seen_list == ["kokoro", "velvet"]
+
+
+def test_a_draft_voice_the_studio_does_not_know_and_velvetvoice_for_another_language_are_refused_before_a_preview_starts(tmp_path, monkeypatch):
+    project = _make_two_scene_project(projects_dir=tmp_path)
+    monkeypatch.setattr(preview_video_service, "make_preview", lambda **_: pytest.fail("no preview may start"))
+
+    with pytest.raises(StudioRequestError, match="no draft voice 'piper'.*Kokoro or VelvetVoice"):
+        preview_video_service.start_preview(project=project, projects_dir=tmp_path, draft_engine="piper")
+    with pytest.raises(StudioRequestError, match="VelvetVoice speaks English only"):
+        preview_video_service.start_preview(project={**project, "language": "de"}, projects_dir=tmp_path, draft_engine="velvet")
+    assert preview_video_service.JOB_DICT == {}

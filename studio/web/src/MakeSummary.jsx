@@ -23,8 +23,8 @@ export function sayWorkTime(seconds) {
 export function MakeSummary({project, way}) {
   const faceSceneList = project.scenes.filter((scene) => scene.avatar && scene.avatar.shape !== "none");
   const faceSeconds = faceSceneList.reduce((sum, scene) => sum + estimateSceneSeconds(scene), 0);
-  // the narrator the project chose ("am_eric" says "Eric"), named after the language; English only has the choice
-  const chosen = project.language === "en" && project.voice ? project.voice.split("_").pop() : "";
+  // the narrator the project chose ("am_eric" says "Eric", "velvet:alba" says "Alba"), named after the language; English only has the choice
+  const chosen = project.language === "en" && project.voice ? project.voice.split(":").pop().split("_").pop() : "";
   const voiceName = chosen ? `: ${chosen.charAt(0).toUpperCase()}${chosen.slice(1)}` : "";
   const partList = [plural(project.scenes.length, "scene"), formatSeconds(estimateProjectSeconds(project)),
                     `${LANGUAGE_NAMES[project.language] || project.language} voice${voiceName}`];

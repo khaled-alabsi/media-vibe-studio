@@ -105,7 +105,7 @@ for (const [screenName, options, isNarrow] of SCREENS) {
     test("the menu lists the usual voices first and then each model the voice server lists", async () => {
       const menu = page.getByLabel("Speech model", {exact: true});
       assert.deepEqual(await menu.locator("option").allTextContents(),
-                       ["Kokoro and Pocket TTS (the usual voices)", "Chatterbox", "Qwen3-TTS", "ZONOS3-Mini"]);
+                       ["Kokoro and Pocket TTS (the usual voices)", "Chatterbox", "Qwen3-TTS", "VelvetVoice", "ZONOS3-Mini"]);
       assert.equal(await menu.inputValue(), "", "a new project uses the usual voices");
       assert.ok(await page.getByLabel("Narrator voice").locator("option").count() > 20, "the usual voices are listed");
       await page.screenshot({path: path.join(SHOT_DIR, `1-usual-${screenName}.png`)});
@@ -157,9 +157,9 @@ for (const [screenName, options, isNarrow] of SCREENS) {
 
     test("the help button beside the menu opens and closes", async () => {
       await page.getByRole("button", {name: "About: The speech model"}).click();
-      await page.getByText("Chatterbox and ZONOS3-Mini can copy a voice").waitFor();
+      await page.getByText("Chatterbox, VelvetVoice and ZONOS3-Mini can copy a voice").waitFor();
       await page.keyboard.press("Escape");
-      await page.getByText("Chatterbox and ZONOS3-Mini can copy a voice").waitFor({state: "detached"});
+      await page.getByText("Chatterbox, VelvetVoice and ZONOS3-Mini can copy a voice").waitFor({state: "detached"});
     });
   });
 }

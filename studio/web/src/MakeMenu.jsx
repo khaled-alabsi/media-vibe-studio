@@ -63,7 +63,8 @@ export function MakeMenu({project, catalogue = {templates: []}, sceneIndex = 0, 
       {openWay === "export" &&<ExportDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")}
                                               onOpenPreview={() => setOpenWay("preview")} {...checkProps} />}
       {openWay === "preview" && <PreviewDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")} onWatch={watch}
-                                               scene={project.scenes[sceneIndex]} sceneIndex={sceneIndex} {...checkProps} />}
+                                               scene={project.scenes[sceneIndex]} sceneIndex={sceneIndex} speechModels={catalogue.speechModels}
+                                               {...checkProps} />}
       {openWay === "full" && <FullVideoDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")} onWatch={watch}
                                               {...checkProps} />}
     </>

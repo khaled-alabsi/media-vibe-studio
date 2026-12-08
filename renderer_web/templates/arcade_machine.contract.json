@@ -19,7 +19,7 @@
                             "src": {"title": "The recording", "type": "string", "minLength": 1, "media": "recording",
                                     "prefix_choices": [{"value": "resource:", "title": "A recording you added"},
                                                        {"value": "sample:", "title": "The sample recording"}],
-                                    "hint": "A game played on a computer or a phone; a phone's recording fills a tall video"},
+                                    "hint": "A game played on a computer or a phone; a phone's recording fills a tall video down to the row where its burnt captions start"},
                             "clip_start": {"title": "Second the recording starts at", "type": "number", "minimum": 0, "maximum": 3600, "default": 0,
                                            "hint": "Skip the part of the film before the game is on"},
                             "speed": {"title": "Speed of the recording", "type": "number", "minimum": 0.25, "maximum": 4, "default": 1},

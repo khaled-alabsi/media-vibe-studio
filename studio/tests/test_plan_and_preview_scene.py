@@ -96,7 +96,7 @@ def test_the_fast_preview_of_one_scene_makes_that_scene_alone(tmp_path, monkeypa
     preview_video_service.THREAD_DICT.clear()
     seen_list = []
 
-    def fake_make_preview(project, projects_dir, report, video_name=preview_video_service.VIDEO_FILE_NAME):
+    def fake_make_preview(project, projects_dir, report, video_name=preview_video_service.VIDEO_FILE_NAME, draft_engine="kokoro"):
         seen_list.append([scene["id"] for scene in project["scenes"]])
         return {"videoSeconds": 1.0, "workSeconds": 1.0, "workPerVideoSecond": 1.0}
 

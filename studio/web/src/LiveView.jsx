@@ -116,7 +116,7 @@ function PlayTime({timeline, sceneIndex}) {
 // `playToken` is "" while nothing plays all scenes in a row; a new token (one for each scene of the row) starts this scene's play when it is drawn.
 export function LiveView({project, scene, entry, preview, isBuilding, animationIndex, onAnimationIndex, component, onComponent,
                           onDropComponent, onAvatarChange, pageProblem, onPageProblem, sceneIndex, timingList, onSeek, onStepScene,
-                          onOpenAdd, playToken, isPlayingAll, onPlayAll, onSceneEnded, onStopPlay, watchVideo, onCloseVideo,
+                          onOpenAdd, playToken, isPlayingAll, onPlayAll, onSceneEnded, onStopPlay, watchVideo, onCloseVideo, stagePicture = null, onCloseStagePicture,
                           onEditWords, onEditText, isExample, onMoveScene, picked, onClearPick, onPlacePicked, isPlacing, onPickItem, onOpenPicked, isPhone,
                           boardAdd, pickedText, onJoinPicked, onJoinCells, onRemovePicked, isShown = true, pickSheet = null, onMoveDrawing,
                           fieldPick = null, onFieldDragged = null}) {
@@ -946,6 +946,18 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
           <div className="stage-video" data-testid="stage-video">
             <video src={watchVideo} controls autoPlay playsInline />
             <Button className="stage-video-close" size="compact-md" variant="default" onClick={onCloseVideo}>Back to editing</Button>
+          </div>
+        )}
+        {stagePicture && stagePicture.sceneId === scene.id && (
+          <div className="stage-picture on-stage" data-testid="stage-picture">
+            <div className="stage-picture-frame">
+              <img src={stagePicture.url} alt={stagePicture.title} />
+              {stagePicture.pointList.map((point) => (
+                <span key={point.number} className="stage-dot" data-testid="stage-dot" style={{left: `${point.x * 100}%`, top: `${point.y * 100}%`}}>{point.number}</span>
+              ))}
+            </div>
+            <Text className="stage-picture-line" size="sm" role="status">{stagePicture.line}</Text>
+            <Button className="stage-video-close" size="compact-md" variant="default" onClick={onCloseStagePicture}>Back to editing</Button>
           </div>
         )}
       </div>

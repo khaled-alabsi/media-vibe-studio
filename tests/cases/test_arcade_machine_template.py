@@ -18,9 +18,11 @@ from support import harness
 from support import page_probe
 
 import config
+from models import video_format
 from schemas.visual_spec import VisualSpec
 from services import presenter_place_service
 from services import scene_render_service
+from services import subtitle_image_service
 from services import timeline_compile_service
 from services import tool_index_service
 from services import web_template_contract_service
@@ -29,6 +31,7 @@ from validators import scene_validator
 PAGE = config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "arcade_machine.html"
 FRAME_SIZE = {"wide": (1920, 1080), "tall": (1080, 1920)}
 FPS = 15
+CAPTION_STRIP_TOP = subtitle_image_service.find_caption_strip_top(video_format.SHORTS)   # the row a Short's burnt captions start at, less a gap
 TALL_MIN_WORD_PX = 44                                         # the least a phone reads
 TOLERANCE_S = 0.4                                             # how far a recording's second may be from the second its events give
 EDGE_PX = 2                                                   # a box may stand this far outside the frame (anti-aliasing)
@@ -335,6 +338,8 @@ def test_a_phone_recording_fills_the_tall_frame_on_the_screen_and_the_menu_retur
     harness.check(f"and at least {PHONE_FILM_MIN_HEIGHT_SHARE:.0%} of its height, inside the frame",
                   glass["height"] >= PHONE_FILM_MIN_HEIGHT_SHARE * height and _is_inside(glass, width, height), f"{glass}")
     harness.check("the screen is taller than wide, as the phone's recording is", glass["height"] > glass["width"], str(glass))
+    harness.check(f"the big screen ends above row {CAPTION_STRIP_TOP}, where a Short's burnt captions start, so none lies on the game",
+                  glass["bottom"] <= CAPTION_STRIP_TOP + EDGE_PX, f"{glass['bottom']:.0f}")
     harness.check("the machine's cabinet is not drawn over the big screen: every point inside it shows the screen", playing["glassHits"] == 9,
                   f"{playing['glassHits']} of 9")
     harness.check("on the menu the screen is the machine's own wide one, as before", menu["glass"]["width"] > menu["glass"]["height"]

@@ -30,8 +30,10 @@ import export_service
 import full_video_service
 import known_names_service
 import maker_service
+import picture_tools_service
 import preview_video_service
 import project_store
+import recording_import_job_service
 import repo_paths
 import sample_store
 import scene_check_service
@@ -283,6 +285,11 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         elif what == "own-picture":
             body = maker_service.keep_own_picture(project_dir=project_dir, name=str(request.get("name", "")),
                                                   data_base64=str(request.get("data", "")))
+        elif what == "cut-out":
+            body = picture_tools_service.cut_out_picture(project_dir=project_dir, file_name=str(request.get("file", "")))
+        elif what == "points":
+            body = picture_tools_service.find_points(project_dir=project_dir, file_name=str(request.get("file", "")),
+                                                     words=str(request.get("words", "")))
         elif what == "own-recording":
             body = maker_service.keep_own_recording(project_dir=project_dir, name=str(request.get("name", "")),
                                                     data_base64=str(request.get("data", "")))
@@ -338,6 +345,29 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             self._send_json(status=HTTPStatus.OK, body=voice_library_service.save_sound(
                 name=str(request.get("name") or ""), file_name=str(request.get("fileName") or ""),
                 data_base64=str(request.get("data") or "")))
+            return
+        # a voice made from a sentence describing it, with a sample of it spoken into the project's media; the user must be allowed
+        # to open that project
+        if method == "POST" and part_list == ["voices", "describe"]:
+            request = self._read_json()
+            folder_name = str(request.get("folder") or "")
+            project_store.load_project(projects_dir=self.projects_dir, folder_name=folder_name, user_name=user_name)
+            self._send_json(status=HTTPStatus.OK, body=voice_library_service.describe_voice_with_sample(
+                project_dir=self.projects_dir / folder_name, name=str(request.get("name") or ""),
+                description=str(request.get("description") or "")))
+            return
+        # a voice copied from a long recording of one voice: the file at `path` on this computer, or the upload `fileName` and `data`;
+        # its cleanest seconds (`seconds`, about 10 when left out) are saved on the voice server as `clone:<name>`
+        if method == "POST" and part_list == ["voices", "from-recording"]:
+            request = self._read_json()
+            try:
+                target_seconds = float(request.get("seconds") or 0) or None
+            except (TypeError, ValueError) as error:
+                raise StudioRequestError("The length of the sample must be a number of seconds.") from error
+            self._send_json(status=HTTPStatus.OK, body=voice_library_service.save_voice_from_recording(
+                name=str(request.get("name") or ""), recording_path=str(request.get("path") or ""),
+                file_name=str(request.get("fileName") or ""), data_base64=str(request.get("data") or ""),
+                target_seconds=target_seconds))
             return
 
         if method == "POST" and part_list == ["scene-templates", "save"]:
@@ -438,6 +468,19 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
                 self._send_bytes(payload=media_file.read_bytes(), content_type=maker_service.MEDIA_TYPES[media_file.suffix])
             return
 
+        # 2b2. The owner's own game recording taken into a project: `POST` starts it, `GET` says how far it is and what was kept.
+        if len(part_list) == 3 and part_list[0] == "projects" and part_list[2] == "recording-import" and method in ("GET", "POST"):
+            project = project_store.load_project(projects_dir=self.projects_dir, folder_name=part_list[1], user_name=user_name)
+            if method == "POST":
+                request = self._read_json()
+                body = recording_import_job_service.start_import(project=project, projects_dir=self.projects_dir,
+                                                                 source=str(request.get("source") or ""),
+                                                                 language=str(request.get("language") or ""))
+            else:
+                body = recording_import_job_service.read_job(project_folder=part_list[1], projects_dir=self.projects_dir)
+            self._send_json(status=HTTPStatus.OK, body=body)
+            return
+
         # 2c. The ways to make the video: the export for the agent (A), the fast preview (B) and the full video (C).
         if len(part_list) >= 3 and part_list[0] == "projects" \
                 and part_list[2] in ("export", "preview-video", "full-video"):
@@ -505,8 +548,10 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             self._send_download(payload=payload, content_type="application/zip", file_name=f"{folder_name}-request.zip")
             return
         if way == "preview-video" and method == "POST" and not rest:
-            scene_id = str(self._read_json().get("sceneId") or "")
-            job = preview_video_service.start_preview(project=project, projects_dir=self.projects_dir, scene_id=scene_id)
+            request = self._read_json()
+            job = preview_video_service.start_preview(project=project, projects_dir=self.projects_dir,
+                                                      scene_id=str(request.get("sceneId") or ""),
+                                                      draft_engine=str(request.get("draftVoice") or preview_video_service.DEFAULT_DRAFT_ENGINE))
             self._send_json(status=HTTPStatus.OK, body=job)
             return
         if way == "preview-video" and method == "GET" and not rest:

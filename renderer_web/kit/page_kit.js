@@ -43,6 +43,9 @@
   // stands at 250 px and the content between 340 px and 1500 px, 120 px from the sides (theme.py's tall values)
   const TALL_HEADER_TOP_PX = 250;       // under the player's status bar and back arrow: config.py shorts_safe_top_px is 240
   const TALL_CONTENT_TOP_PX = 340;
+  // the row a tall frame's burnt captions start at, less the gap above them: config.py `shorts_caption_top_px` 1690 less 16 px
+  // (subtitle_image_service.py `find_caption_strip_top` gives the scene the exact row; this is for a scene it did not tell)
+  const TALL_CAPTION_STRIP_TOP_PX = 1674;
   const TALL_CONTENT_BOTTOM_MARGIN_PX = 420;   // the player's channel name and title cover the bottom: config.py shorts_safe_bottom_px
   const WIDE_CONTENT_TOP_PX = 142;        // the wide frame's content region, page_kit.css `.d2v-content`
   const WIDE_CONTENT_BOTTOM_MARGIN_PX = 115;
@@ -62,6 +65,19 @@
 
     return {left: side, right: frameWidth - side, top, bottom,
             width: frameWidth - 2 * side, height: bottom - top, isTall};
+  }
+
+  // The part of the frame a film shown whole is fitted into, so it lies under nothing: from under the title strip (`titleBottomPx`, 0
+  // for none; a tall scene's small round face and the characters' faces keep their rows clear too) down to the row where the
+  // burnt captions start (the frame's bottom when the video burns none). A wide video with no captions burnt gets the whole frame.
+  function findFilmBand(titleBottomPx = 0) {
+    const isTall = frameWidth < frameHeight * TALL_RATIO;
+    const captionStrip = sceneCaptionStrip === undefined ? (isTall ? {top: TALL_CAPTION_STRIP_TOP_PX} : null) : sceneCaptionStrip;
+    const faceBottoms = isTall ? [scenePresenterFace?.contentTop ?? 0, sceneCharacterFaces?.contentTop ?? 0] : [];
+    const top = Math.round(Math.max(titleBottomPx, ...faceBottoms));
+    const bottom = captionStrip ? Math.min(frameHeight, Math.round(captionStrip.top)) : frameHeight;
+
+    return {left: 0, top, width: frameWidth, height: bottom - top, isTall, hasCaptionStrip: Boolean(captionStrip)};
   }
 
   // a template that draws on the whole frame itself (a full-bleed split screen) asks to be left as it is: the fit would
@@ -100,6 +116,9 @@
   // the timeline's `characterFaces` ({faces: [{id, face, left, top, right, bottom}], contentTop}): the big round faces
   // of the script's characters who speak in a tall scene, centred under the title row; the content starts under them
   let sceneCharacterFaces = null;
+  // the timeline's `captionStrip`: {top} is the row where the video's burnt captions start, null that the video burns none;
+  // left out (a scene the Studio draws), a tall frame is taken to burn them and a wide one not
+  let sceneCaptionStrip;
   const TITLE_LEFT_PX = 81;               // page_kit.css `.d2v-header`'s left
   const WHOLE_LAYOUT_MODE = "whole";      // the timeline's `layoutMode` of the runner's first pass in a tall scene
   let sceneLayoutMode = "";               // the timeline's `layoutMode`, set when the scene loads
@@ -366,9 +385,11 @@
   // maker's `crop` chose the part shown, which a template may then cut to the frame's shape. `isMeantToFill` is true when the template
   // means the film to be the picture of the video (a screen recording left in its full layout), false when it is small on purpose
   // (a film in a frame, on a machine's screen, beside others): the layout check reports only a film meant to fill that shows less
-  // than half of the video.
-  function registerFilm(id, element, isCropped, measureDrawnSize = null, isMeantToFill = false) {
-    filmRegistry.set(id, {element, isCropped: Boolean(isCropped), measureDrawnSize, isMeantToFill: Boolean(isMeantToFill)});
+  // than half of the video. `isInBand` is true when the film is fitted into a band the title and the captions leave (`findFilmBand`),
+  // not the whole video: the check then judges the film by the size its shape could have in the whole video.
+  function registerFilm(id, element, isCropped, measureDrawnSize = null, isMeantToFill = false, isInBand = false) {
+    filmRegistry.set(id, {element, isCropped: Boolean(isCropped), measureDrawnSize, isMeantToFill: Boolean(isMeantToFill),
+                          isInBand: Boolean(isInBand)});
   }
 
   // The part of an element's own layout box (before any zoom or slide, which move a recording on purpose) that lies on the stage
@@ -415,7 +436,7 @@
       const shown = film.measureDrawnSize ? [0, 0, film.element.offsetWidth, film.element.offsetHeight] : measureShownLayoutBox(film.element);
       const drawn = film.measureDrawnSize ? film.measureDrawnSize() : {width: film.element.offsetWidth, height: film.element.offsetHeight};
       filmList.push({id: filmId, recording: [round1(drawn.width), round1(drawn.height)], box: shown.map(round1), isCropped: film.isCropped,
-                      isMeantToFill: film.isMeantToFill});
+                      isMeantToFill: film.isMeantToFill, isInBand: film.isInBand});
     }
 
     return filmList;
@@ -828,6 +849,7 @@
     scenePresenterBox = timeline.presenterBox || null;
     scenePresenterFace = timeline.presenterFace || null;
     sceneCharacterFaces = timeline.characterFaces || null;
+    sceneCaptionStrip = timeline.captionStrip;
     sceneLayoutMode = timeline.layoutMode || "";
     document.documentElement.style.setProperty("--frame-w", `${frameWidth}px`);
     document.documentElement.style.setProperty("--frame-h", `${frameHeight}px`);
@@ -1111,6 +1133,7 @@
     contentArea,
     keepWholeFrame,
     fadeToBlack,
+    findFilmBand,
     listFreeAreas,
     findLargestFreeArea,
     // what the runner reads after the first pass: whether the template laid itself out on the whole area, the zoom the

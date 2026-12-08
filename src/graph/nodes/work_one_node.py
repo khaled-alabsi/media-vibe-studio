@@ -37,9 +37,10 @@ from services import dry_run_service
 from services import performance_log_service
 from services import phase_file_service
 from services import record_file_service
-from services import screen_filter_service
 from services import run_input_service
 from services import scene_build_service
+from services import screen_filter_service
+from services import subtitle_image_service
 from services import validation_service
 from services import video_format_service
 from utils import chain_response_utils
@@ -172,6 +173,10 @@ def _build_inputs(ctx: RunContext,
             "output_kind": run_input["outputKind"], "language": run_input.get("language") or "en",
             "owner_request": run_input["request"],
             "video_format": video_format_service.read_format(run_input),
+            # whether the finished video writes each spoken line on the picture: a film shown whole keeps above them
+            "captions_burnt": subtitle_image_service.should_burn_captions(
+                run_input=run_input, kind=run_input["outputKind"], video_settings=app_config.settings.video,
+                video_format_name=video_format_service.read_format(run_input)),
             "presenter": presenter, "avatar_look": custom_look,
             "opening_image": ((outline.get("introduction") or {}).get("opening_image") or ""
                               if item.get("role") == "intro" else ""),

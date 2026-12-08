@@ -21,6 +21,7 @@ import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import numpy as np
+from PIL import Image
 
 PICTURE_COLOUR = (190, 120, 60)                           # flat, so a picture is easy to tell from the page around it
 TRANSCRIPTION_TEXT = "Show the four chambers. Then the valves."   # what a transcription host writes down for any recording
@@ -39,6 +40,18 @@ def make_png(width: int,
     header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
 
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(row * height)) + chunk(b"IEND", b"")
+
+
+def make_cutout_png(side: int = 64) -> bytes:
+    """Give me a PNG with an alpha channel: an opaque square in the middle (the subject, a quarter of the picture), clear all
+    round it, what a background-removal host answers for any picture."""
+
+    pixels = np.zeros((side, side, 4), dtype=np.uint8)
+    pixels[side // 4:3 * side // 4, side // 4:3 * side // 4] = (200, 60, 40, 255)
+    buffer = io.BytesIO()
+    Image.fromarray(pixels, mode="RGBA").save(buffer, format="PNG")
+
+    return buffer.getvalue()
 
 
 def make_wav(seconds: float,
@@ -64,6 +77,8 @@ class FakeModelHost:
         self.request_list: list[dict] = []
         self.speech_refusal = ""                                   # when set, every speech request is refused with this message
         self.saved_voice_list: list[dict] = []                     # the sounds saved on this host, as `GET /v1/voices` lists them
+        self.point_list: list[tuple[float, float]] = [(40.0, 30.0), (160.0, 90.0)]   # the points `/v1/images/points` answers, in pixels
+        self.voice_refusal: tuple[int, str] | None = None         # when set, a voice made from a description is refused with this HTTP status and message
         host = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -84,12 +99,39 @@ class FakeModelHost:
 
             def do_POST(self) -> None:
                 raw = self.rfile.read(int(self.headers.get("Content-Length") or 0))
-                if self.path.endswith("/voices"):                  # a multipart sound saved to copy a voice from: answered with its voice
+                if self.path.endswith("/voices"):                  # a multipart sound saved to copy a voice from, or a description a voice is made from: answered with its voice
                     name = re.search(rb'name="name"\r\n\r\n([^\r]*)', raw).group(1).decode("utf-8")
-                    host.request_list.append({"path": self.path, "name": name, "size": len(raw)})
-                    host.saved_voice_list.append({"engine_list": ["chatterbox", "zonos3"], "id": f"clone:{name}",
+                    description_match = re.search(rb'name="description"\r\n\r\n([^\r]*)', raw)
+                    description = description_match.group(1).decode("utf-8") if description_match else ""
+                    host.request_list.append({"path": self.path, "name": name, "description": description,
+                                              "has_file": b'name="file"' in raw, "size": len(raw)})
+                    if description and host.voice_refusal:
+                        status, message = host.voice_refusal
+                        payload = json.dumps({"error": {"message": message, "type": "invalid_request_error"}}).encode("utf-8")
+                        self.send_response(status)
+                        self.send_header("Content-Type", "application/json")
+                        self.send_header("Content-Length", str(len(payload)))
+                        self.end_headers()
+                        self.wfile.write(payload)
+                        return
+                    host.saved_voice_list.append({"engine_list": ["chatterbox", "velvet", "zonos3"], "id": f"clone:{name}",
                                                   "label": name, "kind": "saved"})
                     payload = json.dumps({"id": f"clone:{name}"}).encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(payload)))
+                    self.end_headers()
+                    self.wfile.write(payload)
+                    return
+                if self.path.endswith(("/images/points", "/images/background-removal")):   # a multipart picture, with a sentence for the points
+                    prompt_match = re.search(rb'name="prompt"\r\n\r\n([^\r]*)', raw)
+                    host.request_list.append({"path": self.path, "prompt": prompt_match.group(1).decode("utf-8") if prompt_match else "",
+                                              "has_image": b'name="image"' in raw})
+                    if self.path.endswith("/images/points"):
+                        answer = {"object": "list", "data": [{"x": x, "y": y} for x, y in host.point_list]}
+                    else:
+                        answer = {"object": "list", "data": [{"b64_json": base64.b64encode(make_cutout_png()).decode("ascii")}]}
+                    payload = json.dumps(answer).encode("utf-8")
                     self.send_response(200)
                     self.send_header("Content-Type", "application/json")
                     self.send_header("Content-Length", str(len(payload)))

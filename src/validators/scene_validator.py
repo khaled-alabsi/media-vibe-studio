@@ -73,7 +73,8 @@ FILM_CUT_FIX = ("show the whole recording: give it the shape of the frame (a tem
                 "or choose the part to show with the recording's `crop`, so the cut is the maker's choice")
 # a recording the template means to fill the video that shows less than half of the video's area is too small to read: a phone
 # film in a Short fills 82% and a 16:10 film in a 16:9 video 90%, and both pass; a 1280 x 800 desktop film in a Short filled 35%,
-# so the words of a game's result card were unreadable on a phone
+# so the words of a game's result card were unreadable on a phone. A film fitted between the title strip and the caption strip is
+# judged by the size its shape could have in the whole video (the strips are the program's, not the maker's choice of a small film)
 FILM_TOO_SMALL_SHARE = 0.5
 FILM_TOO_SMALL_FIX = ("set the recording's `crop` to the part that matters (the app or the card the words are about, as shares of "
                       "the recording: `x`, `y`, `width`, `height`), with the shape of the video where it can be, so that part is shown "
@@ -277,7 +278,9 @@ def _add_small_films(report: ValidationReport,
                      seen: set,
                      where: str) -> None:
     """Add a finding for each recording the template means to fill the video, with no `crop`, whose shown part covers less than
-    FILM_TOO_SMALL_SHARE of the video's area, each recording once."""
+    FILM_TOO_SMALL_SHARE of the video's area, each recording once. A film fitted into the band the title and the captions leave
+    (`isInBand`) is counted by the size its own shape would have in the whole video: a phone film in a Short fills 82% of it,
+    a desktop film 35%, whatever the strips take."""
 
     frame_area = frame["width"] * frame["height"]
     for film in film_list:
@@ -286,7 +289,11 @@ def _add_small_films(report: ValidationReport,
         x0, y0, x1, y1 = film["box"]
         shown_width = max(0.0, min(x1, frame["width"]) - max(x0, 0.0))
         shown_height = max(0.0, min(y1, frame["height"]) - max(y0, 0.0))
-        area_share = shown_width * shown_height / frame_area
+        counted_width, counted_height = shown_width, shown_height
+        if film.get("isInBand") and shown_width > 0 and shown_height > 0:
+            scale = min(frame["width"] / shown_width, frame["height"] / shown_height)
+            counted_width, counted_height = shown_width * scale, shown_height * scale
+        area_share = counted_width * counted_height / frame_area
         if area_share < FILM_TOO_SMALL_SHARE:
             seen.add(("film small", film["id"]))
             report.add("FILM_TOO_SMALL", f"{where}: the recording {film['id']!r} is shown {round(shown_width)} x {round(shown_height)} px "

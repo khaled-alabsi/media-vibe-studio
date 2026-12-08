@@ -87,6 +87,25 @@ export function canCopyVoices(model, speechModels) {
   return (speechModels || []).some((one) => one.engine === model && one.copiesVoices);
 }
 
+// Give me whether `model` can make a new voice from a sentence describing it (the server's `describesVoices`: VelvetVoice).
+export function canDescribeVoices(model, speechModels) {
+  return (speechModels || []).some((one) => one.engine === model && one.describesVoices);
+}
+
+// The voice the Fast preview speaks in: Kokoro (the default, the fast voice at the final voice's pace) or VelvetVoice. The value is
+// the engine's name, which the server reads as `draftVoice`.
+export const DEFAULT_DRAFT_VOICE = "kokoro";
+const VELVET_ENGINE = "velvet";
+const ENGLISH = "en";
+
+// Give me the draft voices the Fast preview offers, as {value, label}: Kokoro always, and VelvetVoice when the server lists it and the
+// project is in English, which is the only language it speaks. One choice is no choice: the dialog shows the menu for two.
+export function listDraftVoices(speechModels, language) {
+  const kokoro = {value: DEFAULT_DRAFT_VOICE, label: "Kokoro"};
+  const velvet = (speechModels || []).find((model) => model.engine === VELVET_ENGINE);
+  return velvet && language === ENGLISH ? [kokoro, {value: VELVET_ENGINE, label: velvet.label}] : [kokoro];
+}
+
 // Give me the voices `model` offers, as {value, label}, each value written with the model in front: its own stock voices
 // (`stockVoices` by model), then each saved sound the model can copy (`savedVoices`: {id, label, engines}), labelled "Copy of
 // <name>". Chatterbox has no voices of its own: its own voice comes first, and sounds to copy after it.

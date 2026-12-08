@@ -575,7 +575,10 @@
     // recording covers it. The bezel is drawn over the machine's panel while the glass is big, and the menu's and the credits' glass is
     // the small one again.
     const isPhoneList = gameList.map((game, index) => isTall && videoList[index].video.videoHeight > videoList[index].video.videoWidth);
-    const bigView = timeline.presenterBox ? view : {left: 0, right: frameWidth, top: 0, bottom: frameHeight};
+    // with no presenter the big glass is the frame down to the row where the burnt captions start (the whole frame when the video burns
+    // none), so no caption lies on the game's screen; the machine's own panel shows under it
+    const filmBand = kit.findFilmBand(0);
+    const bigView = timeline.presenterBox ? view : {left: 0, right: frameWidth, top: filmBand.top, bottom: filmBand.top + filmBand.height};
     // a film of another shape than the glass it plays on (a phone's film: the big glass, any other: the small one) is shown whole on a
     // blurred copy of itself, never cut to cover the glass; every film is told to the layout check with the size it is drawn at
     for (const [index, item] of videoList.entries()) {

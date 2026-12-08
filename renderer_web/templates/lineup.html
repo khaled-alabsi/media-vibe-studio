@@ -44,11 +44,13 @@
   #stage.ln-film-row .ln-side { gap: calc(8px * var(--text-scale, 1)); }
   #stage.ln-film-row .ln-note { display: none; }
   #stage.ln-film-row .ln-pips { padding: 8px 14px; border-radius: 14px; background: rgba(12, 14, 20, 0.55); }
-  /* fullscreen: the recording fills the whole frame over the title, the name sits small in the top left corner */
-  #stage.ln-full .ln-side { z-index: 3; background: #000; }
+  /* fullscreen: the recording fills the band of the frame the title strip and the caption strip leave (the whole frame where there is
+     none: a wide video that burns no captions), the name sits small in the top left corner (in a Short, in the title strip above the
+     film); the rows the band leaves are the side's solid background (page_kit.js `findFilmBand`) */
+  #stage.ln-full .ln-side { z-index: 3; background: rgb(8, 10, 16); }
   #stage.ln-full .ln-glow { display: none; }
-  #stage.ln-full .ln-panel { position: absolute; inset: 0; width: 100% !important; height: 100% !important; border: 0;
-                             border-radius: 0; background: #000; box-shadow: none; }
+  #stage.ln-full .ln-panel { position: absolute; left: 0; top: var(--ln-band-top, 0px); width: 100% !important;
+                             height: var(--ln-band-height, 100%) !important; border: 0; border-radius: 0; background: #000; box-shadow: none; }
   #stage.ln-full .ln-name { position: absolute; left: 36px; top: 30px; z-index: 4; min-height: 0; padding: 10px 26px; border-radius: 14px;
                             font-size: calc(40px * var(--text-scale, 1)); color: #fff; background: rgba(12, 14, 20, 0.72); }
   #stage.ln-full .ln-panel video { object-fit: cover; }
@@ -297,7 +299,8 @@
   const CHIP_ROOM_PX = 84;                 // the row of name chips under a parade
   const SLIDE_SECONDS = 0.8;
   const CHIP_DIMMED_OPACITY = 0.45;
-  const FILM_OVERLAY_INSET_PX = 18;        // how far above a picture's lower edge the pips and the badge of a row with recordings end
+  const NAME_CHIP_GAP_PX = 20;             // a Short's name chip ends this far above the film's band, in the title strip
+  const FILM_OVERLAY_INSET_PX = 18;       // how far above a picture's lower edge the pips and the badge of a row with recordings end
   const SPARKLE_COUNT = 6;                 // the little stars of a good result
   const SPARKLE_REACH_PX = 110;            // how far the first of them flies from the stamp's middle
   const SIZE_BY_COUNT = {2: {name: 56, note: 32, result: 32, pip: 30}, 3: {name: 48, note: 28, result: 28, pip: 26}, 4: {name: 40, note: 26, result: 24, pip: 22},
@@ -580,13 +583,27 @@
       kit.registerText("stake", stake);
     }
 
+    // fullscreen: the film is fitted into the band between the title strip and the caption strip, so the name and the burnt captions
+    // lie on no film. In a Short the name chip stands in the title strip, at its lower edge, which ends where the content area starts.
+    const isTallFull = isFull && kit.contentArea().isTall;
+    const filmBand = isFull ? kit.findFilmBand(isTallFull ? kit.contentArea().top : 0) : {left: 0, top: 0, width: frameWidth, height: frameHeight};
+    if (isFull) {
+      stage.style.setProperty("--ln-band-top", `${filmBand.top}px`);
+      stage.style.setProperty("--ln-band-height", `${filmBand.height}px`);
+    }
+    if (isTallFull) {
+      for (const item of sideList) {
+        const chip = item.element.querySelector(".ln-name");
+        chip.style.top = `${Math.max(0, filmBand.top - chip.offsetHeight - NAME_CHIP_GAP_PX)}px`;
+      }
+    }
     const videoList = sideList.filter((item) => item.video);
     await Promise.all(videoList.map((item) => waitForEvent(item.video, "loadeddata", LOAD_LIMIT_MS,
                                                              `the recording ${item.side.src} did not load`)));
-    // fullscreen: a film of another shape than the frame is shown whole on a blurred copy of itself, never cut to cover the frame; every film is told to the layout check with the size it is drawn at (a cover scale cuts, a fit shows it whole)
+    // fullscreen: a film of another shape than the band is shown whole on a blurred copy of itself, never cut to cover it; every film is told to the layout check with the size it is drawn at (a cover scale cuts, a fit shows it whole)
     for (const item of videoList) {
       const shape = {width: item.video.videoWidth, height: item.video.videoHeight};
-      const isWhole = isFull && kit.isFilmShapeOff(shape, {width: frameWidth, height: frameHeight});
+      const isWhole = isFull && kit.isFilmShapeOff(shape, filmBand);
       if (isWhole) {
         item.panel.classList.add("is-whole");
         item.backdropVideo = kit.buildFilmBackdrop(item.panel, toVideoAddress(item.side.src), "inset(0% 0% 0% 0%)");

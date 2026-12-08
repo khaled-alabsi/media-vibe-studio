@@ -34,6 +34,7 @@ from services import presenter_service
 from services import record_file_service
 from services import run_input_service
 from services import scene_render_service
+from services import subtitle_image_service
 from services import timeline_compile_service
 from services import validation_service
 from services import video_format_service
@@ -373,6 +374,11 @@ def _render_scene_from_record(ctx: RunContext,
         character_count=len(character_list))
     if presenter_box is not None:
         timeline["presenterBox"] = presenter_box
+    # the row where the video's burnt captions start: a film shown whole in the picture keeps above it (None: no captions)
+    if "captions_burnt" in request.inputs:
+        timeline["captionStrip"] = subtitle_image_service.find_scene_caption_strip(
+            is_burning_captions=bool(request.inputs["captions_burnt"]),
+            video_format_name=request.inputs.get("video_format") or video_format.LANDSCAPE)
     # the faces of the characters who speak here: in a tall scene a place of their own under the title row, and the
     # drawing starts under it
     character_faces = presenter_place_service.find_scene_character_faces(

@@ -3,20 +3,30 @@
 // running when the dialog opens is shown at once. The preview has the quick voice and no avatar; the page asks the
 // server how far it is once a second.
 import {useEffect, useRef, useState} from "react";
-import {Button, Modal, Progress, Text} from "@mantine/core";
+import {Button, Modal, NativeSelect, Progress, Text} from "@mantine/core";
 import * as api from "./api_client.js";
+import {InfoButton} from "./InfoButton.jsx";
 import {MakeCheck} from "./MakeCheck.jsx";
 import {MakeSummary} from "./MakeSummary.jsx";
 import {MOTION_MS} from "./theme.js";
+import {DEFAULT_DRAFT_VOICE, listDraftVoices} from "./voice_choices.js";
 
 const POLL_MS = 1000;           // how often the page asks the server how far the preview is
+const DRAFT_VOICE_HELP = "Kokoro is the fast voice and the one the preview always had: it speaks at the pace of the final voice, so the "
+  + "preview lasts as long as the final video. VelvetVoice speaks at its own pace, in the project's VelvetVoice voice, or in Alba when "
+  + "the project uses another voice.";
 
 // `scene` is the chosen scene (`sceneIndex` its place): the preview can be made for it alone. `entryList` and `onOpenScene` serve the check of
-// what looks unfinished, whose lines open a scene.
-export function PreviewDialog({project, onSaveNow, onClose, onWatch, entryList = [], scene = null, sceneIndex = 0, onOpenScene = () => {}}) {
+// what looks unfinished, whose lines open a scene. `speechModels` are the models the voice server lists: with VelvetVoice among them, and
+// an English project, the draft voice can be chosen.
+export function PreviewDialog({project, onSaveNow, onClose, onWatch, entryList = [], scene = null, sceneIndex = 0, onOpenScene = () => {},
+                               speechModels = []}) {
   const [job, setJob] = useState(null);
   const [problem, setProblem] = useState("");
   const [isStarting, setIsStarting] = useState(false);
+  const [draftVoice, setDraftVoice] = useState(DEFAULT_DRAFT_VOICE);
+  const draftVoiceList = listDraftVoices(speechModels, project.language);
+  const chosenDraftVoice = draftVoiceList.some((choice) => choice.value === draftVoice) ? draftVoice : DEFAULT_DRAFT_VOICE;   // a language change takes VelvetVoice away
   const [version, setVersion] = useState(0);   // a new preview is a new address for the player, so it is not cached
   const timer = useRef(null);
   const isCurrent = useRef(true);
@@ -48,7 +58,7 @@ export function PreviewDialog({project, onSaveNow, onClose, onWatch, entryList =
     setIsStarting(true);
     try {
       await onSaveNow();
-      const started = await api.startPreview(project.folder, sceneId);
+      const started = await api.startPreview(project.folder, sceneId, chosenDraftVoice);
       if (isCurrent.current) {
         setJob(started);
         timer.current = setTimeout(follow, POLL_MS);
@@ -102,6 +112,11 @@ export function PreviewDialog({project, onSaveNow, onClose, onWatch, entryList =
       {job && job.status === "idle" && <MakeCheck project={project} entryList={entryList} onOpenScene={onOpenScene} />}
       {job && job.status === "idle" && <MakeSummary project={project} way="preview" />}
       {isStarting && <Text c="dimmed">Starting…</Text>}
+      {job && job.status === "idle" && draftVoiceList.length > 1 && (
+        <NativeSelect mt="sm" label={<span>Draft voice <InfoButton name="Draft voice">{DRAFT_VOICE_HELP}</InfoButton></span>}
+                      aria-label="Draft voice" name="draft-voice" value={chosenDraftVoice} data={draftVoiceList}
+                      onChange={(event) => setDraftVoice(event.currentTarget.value)} />
+      )}
       {job && job.status === "idle" && (
         <div className="chips" style={{marginTop: 12}}>
           <Button size="compact-md" onClick={() => start()}>Make the preview</Button>

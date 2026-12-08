@@ -15,7 +15,9 @@ from pathlib import Path
 from support import harness
 
 import config
+from models import video_format
 from schemas.visual_spec import VisualSpec
+from services import subtitle_image_service
 from services import timeline_compile_service
 from validators import scene_validator
 
@@ -26,7 +28,11 @@ import theme  # noqa: E402  the looks' colours
 PROBE = Path(__file__).resolve().parent.parent / "support" / "web_page_probe.mjs"
 ANIMATION_S = 3.0
 RESOLUTION = (1920, 1080)
+TALL_FRAME = (1080, 1920)
 VIDEO_SECOND = "() => document.querySelector('video').currentTime"
+# the row a tall video's burnt captions start at, less the gap: the band a film is fitted into ends here (a scene with no title
+# event has no title strip, so its band starts at the top)
+CAPTION_STRIP_TOP = subtitle_image_service.find_caption_strip_top(video_format.SHORTS)
 
 
 def _read_example() -> dict:
@@ -217,21 +223,30 @@ def test_a_recording_with_no_layout_given_fills_the_whole_wide_frame_edge_to_edg
     assert framed["frameIsStage"] is False and framed["plain"] is False, "the framed layout stays for a teacher who asks for it"
 
 
-def test_a_phone_recording_fills_a_tall_frame_edge_to_edge_defect() -> None:
-    # The defect: in a tall video (a Short) every recording played in the content area under the title, a phone recording
-    # in a frame with a zoom window under it. The fix lets a tall recording cover the whole 1080 x 1920 frame; a wide
-    # recording in a tall frame stays drawn whole on top with its zoom window, as before.
+BAND_COVER = ("() => { const video = document.querySelector('.rec-view > video').getBoundingClientRect(); "
+              "const frame = document.querySelector('.rec-frame').getBoundingClientRect(); "
+              "const style = getComputedStyle(document.querySelector('.rec-frame')); "
+              "return {coversFrame: video.left <= frame.left + 0.5 && video.top <= frame.top + 0.5 && video.right >= frame.right - 0.5 && video.bottom >= frame.bottom - 0.5, "
+              "frame: [frame.left, frame.top, frame.right, frame.bottom].map(Math.round), "
+              "plain: style.boxShadow === 'none' && style.borderRadius === '0px', layout: document.body.dataset.layout}; }")
+
+
+def test_a_recording_of_the_shape_of_the_band_between_the_strips_covers_the_band_defect() -> None:
+    # The defect: in a tall video (a Short) a phone recording covered the whole 1080 x 1920 frame, so the burnt captions lay on its
+    # bottom rows. The fix gives a tall recording the band above the caption strip (here no title event, so no title strip: 1080 x
+    # 1674); a recording of that band's shape covers it edge to edge, and a wide recording in a tall frame stays drawn whole on top
+    # with its zoom window, as before.
     example = _read_example()
     phone = {key: value for key, value in example["data"].items() if key != "layout"}
-    phone.update({"recording_width": 360, "recording_height": 640})      # a recording of the frame's own shape, 9 to 16
+    phone.update({"recording_width": 1080, "recording_height": CAPTION_STRIP_TOP})      # a recording of the band's own shape
     events = [{"animation": 1, "action": "play"}]
 
     tall_phone, wide_in_tall = _probe([
-        _build_job(data=phone, events=events, seek=1.0, expression=COVER, resolution=(1080, 1920)),
+        _build_job(data=phone, events=events, seek=1.0, expression=BAND_COVER, resolution=TALL_FRAME),
         _build_job(data={key: value for key, value in example["data"].items() if key != "layout"}, events=events, seek=1.0,
-                   expression=COVER, resolution=(1080, 1920))])
+                   expression=COVER, resolution=TALL_FRAME)])
 
-    assert tall_phone == {"coversStage": True, "frameIsStage": True, "plain": True, "layout": "full", "zoom": 1}, tall_phone
+    assert tall_phone == {"coversFrame": True, "frame": [0, 0, 1080, CAPTION_STRIP_TOP], "plain": True, "layout": "full"}, tall_phone
     assert wide_in_tall["layout"] == "framed" and wide_in_tall["frameIsStage"] is False, wide_in_tall
 
 
@@ -300,27 +315,81 @@ def test_the_scene_title_comes_in_at_its_title_event_and_lies_light_on_a_dark_ba
         assert shown["colour"] == "rgb(255, 255, 255)" and "linear-gradient" in shown["shade"], f"{look}: light letters on the dark band: {shown}"
 
 
-def test_a_tall_full_screen_title_shows_on_a_solid_backing_for_a_few_seconds_then_leaves_the_game_bar_clear_defect() -> None:
-    # The defect: in a tall video a phone film fills the whole frame and the scene's title, drawn from its word to the
-    # scene's end on a backing that faded to nothing, lay over the game's own top bar (score, timer), so neither could be
-    # read. The fix gives the title in a tall full-screen recording a solid dark backing and takes it away 3 seconds
-    # after it came in; a wide video keeps its title to the scene's end.
+STRIPS_STATE = ("() => { const box = (element) => { if (!element) { return null; } const rect = element.getBoundingClientRect(); "
+                "return {left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height, "
+                "colour: getComputedStyle(element).backgroundColor, opacity: parseFloat(getComputedStyle(element).opacity)}; }; "
+                "const header = document.querySelector('.d2v-header'); const backdrop = document.querySelector('.rec-frame > .d2v-film-backdrop'); "
+                "return {film: box(document.querySelector('.rec-view video')), frame: box(document.querySelector('.rec-frame')), "
+                "header: box(header), title: parseFloat(getComputedStyle(header).opacity), titleStrip: box(document.querySelector('.rec-title-strip')), "
+                "captionStrip: box(document.querySelector('.rec-caption-strip')), backdrop: box(backdrop), "
+                "titleBand: Boolean(document.querySelector('.rec-title-band'))}; }")
+
+
+def test_a_tall_title_stands_in_a_solid_strip_of_its_own_for_the_whole_scene_and_the_film_is_fitted_under_it_defect() -> None:
+    # The defect: in a tall video a phone film filled the whole frame, so for 3 to 4 seconds at the scene's start the title's dark
+    # band dimmed the game's top bar (score, timer) and the title was printed over the game's own words. The fix reserves a solid strip
+    # at the top for the title (as tall as the title really is) and fits the film whole under it: the film never lies under the title,
+    # nothing dims it, and the title stays in its strip to the scene's end. A wide video keeps its title and its band to the scene's end.
     example = _read_example()
     phone = {key: value for key, value in example["data"].items() if key != "layout"}
     phone.update({"recording_width": 390, "recording_height": 844})
     events = [{"animation": 1, "action": "play"}, {"animation": 2, "action": "title"}, {"animation": 3, "action": "pause"}]
 
-    shown, gone, wide_late = _probe([
-        _build_job(data=phone, events=events, seek=4.5, expression=TITLE_STATE, resolution=(1080, 1920)),
-        _build_job(data=phone, events=events, seek=8.5, expression=TITLE_STATE, resolution=(1080, 1920)),
+    before, shown, late, wide_late = _probe([
+        _build_job(data=phone, events=events, seek=1.0, expression=STRIPS_STATE, resolution=TALL_FRAME),
+        _build_job(data=phone, events=events, seek=4.5, expression=STRIPS_STATE, resolution=TALL_FRAME),
+        _build_job(data=phone, events=events, seek=8.5, expression=STRIPS_STATE, resolution=TALL_FRAME),
         _build_job(data={key: value for key, value in example["data"].items() if key != "layout"}, events=events, seek=8.5,
                    expression=TITLE_STATE)])
 
-    assert shown["title"] == 1 and shown["band"] == 1, f"the title is in just after its word: {shown}"
-    assert "rgba(8, 10, 16, 0.92) 0%" in shown["shade"] and "rgba(8, 10, 16, 0.92) 8" in shown["shade"], \
-        f"the backing is solid behind the title, so the game's bar under it does not show through: {shown}"
-    assert gone["title"] == 0 and gone["band"] == 0, f"the title and its backing are gone 5 seconds after its word: {gone}"
+    for name, state in (("before the title's word", before), ("just after it", shown), ("at the scene's end", late)):
+        strip = state["titleStrip"]
+        assert strip is not None and strip["top"] == 0 and strip["left"] == 0 and strip["width"] == 1080, f"{name}: the title strip: {state}"
+        assert strip["colour"] == "rgb(8, 10, 16)" and strip["opacity"] == 1, f"{name}: the strip is solid, nothing shows through: {strip}"
+        assert state["header"]["bottom"] <= strip["bottom"], f"{name}: the title lies inside its strip: {state}"
+        assert state["film"]["top"] >= strip["bottom"] - 0.5, f"{name}: the film starts under the title strip: {state}"
+        assert state["titleBand"] is False, f"{name}: a tall video has no dimming band over the film: {state}"
+    assert before["title"] == 0, f"the title is not on before its word: {before}"
+    assert shown["title"] == 1 and late["title"] == 1, f"the title stays to the scene's end: {shown} {late}"
     assert wide_late["title"] == 1 and wide_late["band"] == 1, f"a wide video keeps its title to the scene's end: {wide_late}"
+
+
+def test_a_tall_phone_film_is_fitted_whole_between_the_title_strip_and_the_caption_strip_defect() -> None:
+    # The defect: the burnt caption (a dark band from row 1690, up to two lines) covered the bottom of a phone film in a Short: a
+    # basket, the bottom lane, the game's buttons. The fix reserves a caption strip from the row the assembly's tallest caption band
+    # starts at (less a gap) to the bottom, and fits the whole film, with its blurred copy, between the title strip and that strip.
+    # With captions off the strip goes and the film uses the height down to the bottom.
+    example = _read_example()
+    phone = {key: value for key, value in example["data"].items() if key != "layout"}
+    phone.update({"recording_width": 390, "recording_height": 844})
+    events = [{"animation": 1, "action": "play"}, {"animation": 2, "action": "title"}]
+    captions_off = _build_job(data=phone, events=events, seek=4.5, expression=STRIPS_STATE, resolution=TALL_FRAME)
+    captions_off["timeline"]["captionStrip"] = None
+    no_title = _build_job(data=phone, events=[{"animation": 1, "action": "play"}], seek=1.0, expression=STRIPS_STATE, resolution=TALL_FRAME)
+
+    shown, off, untitled = _probe([_build_job(data=phone, events=events, seek=4.5, expression=STRIPS_STATE, resolution=TALL_FRAME),
+                                   captions_off, no_title])
+
+    band_top = shown["titleStrip"]["bottom"]
+    film = shown["film"]
+    caption = shown["captionStrip"]
+    assert caption is not None and caption["top"] == CAPTION_STRIP_TOP and caption["bottom"] == 1920, f"the caption strip: {shown}"
+    assert caption["colour"] == "rgb(8, 10, 16)" and caption["opacity"] == 1, f"the caption strip is solid: {caption}"
+    caption_band_top, caption_band_bottom = subtitle_image_service.measure_tallest_caption_band(video_format.SHORTS)
+    assert caption["top"] <= caption_band_top and caption_band_bottom <= caption["bottom"], \
+        f"the tallest caption band the assembly draws, rows {caption_band_top} to {caption_band_bottom}, lies inside the strip: {caption}"
+    assert film["top"] >= band_top - 0.5 and film["bottom"] <= CAPTION_STRIP_TOP + 0.5, f"the film lies between the two strips: {film}"
+    assert abs(film["height"] - (CAPTION_STRIP_TOP - band_top)) <= 2 and abs(film["width"] - film["height"] * 390 / 844) <= 2, \
+        f"the whole film fills the band's height: {film}"
+    assert abs((film["left"] + film["right"]) / 2 - 540) <= 2, f"the film stands in the middle: {film}"
+    assert shown["frame"]["top"] == band_top and shown["frame"]["bottom"] == CAPTION_STRIP_TOP, f"its window is the band: {shown['frame']}"
+    backdrop = shown["backdrop"]
+    assert backdrop["top"] >= band_top - 0.5 and backdrop["bottom"] <= CAPTION_STRIP_TOP + 0.5 and backdrop["width"] >= 1079.5, \
+        f"the blurred copy fills the sides of the band and no more: {backdrop}"
+
+    assert off["captionStrip"] is None and abs(off["film"]["bottom"] - 1920) <= 2, f"with no captions the film uses the whole height: {off}"
+    assert untitled["titleStrip"] is None and untitled["film"]["top"] <= 0.5, \
+        f"a scene with no title event has no title strip: {untitled}"
 
 
 WORDS_STATE = ("() => { const stage = document.getElementById('stage').getBoundingClientRect(); "
@@ -429,7 +498,6 @@ def test_a_clip_of_a_framed_scene_is_drawn_in_the_frame_at_its_own_shape_not_str
         and abs(inside["width"] / inside["height"] - 0.4) < 0.02, f"in a tall video too the clip stands whole at its own shape: {tall_frame}"
 
 
-TALL_FRAME = (1080, 1920)
 WHOLE_FILM_STATE = ("() => { const box = (element) => { const rect = element.getBoundingClientRect(); "
                     "return {left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height}; }; "
                     "const stage = document.getElementById('stage').getBoundingClientRect(); "
@@ -441,32 +509,35 @@ WHOLE_FILM_STATE = ("() => { const box = (element) => { const rect = element.get
 def test_a_phone_film_of_another_shape_than_a_tall_frame_is_shown_whole_on_a_blurred_copy_of_itself_defect() -> None:
     # The defect: a phone film of 390 x 844 in a 1080 x 1920 Short was scaled to cover the frame (2.77 times, 1080 x 2337), so
     # 417 px of its height were cut off: the game's own top bar and bottom controls were lost. The fix shows the whole film
-    # (887 x 1920, in the middle) and fills the side strips with a blurred, darkened copy of the same film playing in sync;
-    # a film of the frame's own shape (within 5%) still covers the frame, as it did.
+    # (in the middle, at the band's full height) and fills the side strips with a blurred, darkened copy of the same film playing
+    # in sync; a film of the band's own shape (within 5%) still covers the band, as it did the frame.
     example = _read_example()
     base = {key: value for key, value in example["data"].items() if key != "layout"}
     events = [{"animation": 1, "action": "play"}]
-    shape_list = [(390, 844), (400, 844), (360, 640), (540, 1000)]
+    shape_list = [(390, 844), (400, 844), (1080, CAPTION_STRIP_TOP), (1040, CAPTION_STRIP_TOP)]
 
     phone, wider, same_shape, near_shape = _probe([
         _build_job(data={**base, "recording_width": width, "recording_height": height}, events=events, seek=1.0,
                    expression=WHOLE_FILM_STATE, resolution=TALL_FRAME) for width, height in shape_list])
 
     film = phone["film"]
-    assert abs(film["height"] - 1920) <= 2 and abs(film["width"] - 1920 * 390 / 844) <= 2, f"the whole film stands in the frame's height: {film}"
-    assert film["top"] >= -1 and film["bottom"] <= 1921 and film["left"] >= 0 and film["right"] <= 1080, f"nothing of the film is cut off: {film}"
+    assert abs(film["height"] - CAPTION_STRIP_TOP) <= 2 and abs(film["width"] - CAPTION_STRIP_TOP * 390 / 844) <= 2, \
+        f"the whole film stands in the band's height: {film}"
+    assert film["top"] >= -1 and film["bottom"] <= CAPTION_STRIP_TOP + 1 and film["left"] >= 0 and film["right"] <= 1080, \
+        f"nothing of the film is cut off: {film}"
     assert abs((film["left"] + film["right"]) / 2 - 540) <= 2, f"the film stands in the middle: {film}"
     backdrop = phone["backdrop"]
     assert backdrop is not None, f"the side strips are filled with a copy of the film: {phone}"
-    assert backdrop["left"] <= 0.5 and backdrop["top"] <= 0.5 and backdrop["right"] >= 1079.5 and backdrop["bottom"] >= 1919.5, \
-        f"the copy covers the whole frame: {backdrop}"
+    assert backdrop["left"] <= 0.5 and backdrop["top"] <= 0.5 and backdrop["right"] >= 1079.5 and backdrop["bottom"] >= CAPTION_STRIP_TOP - 0.5, \
+        f"the copy covers the whole band: {backdrop}"
     assert "blur" in backdrop["filter"] and "brightness" in backdrop["filter"], f"the copy is blurred and darkened: {backdrop['filter']}"
     assert abs(backdrop["second"] - phone["second"]) < 0.05 and abs(phone["second"] - 1.0) < 0.15, f"the copy plays in sync: {phone}"
-    assert wider["backdrop"] is not None and abs(wider["film"]["width"] - 1920 * 400 / 844) <= 2, f"a film 16% off the frame's shape is shown whole too: {wider}"
+    assert wider["backdrop"] is not None and abs(wider["film"]["width"] - CAPTION_STRIP_TOP * 400 / 844) <= 2, \
+        f"a film 16% off the band's shape is shown whole too: {wider}"
     for covered in (same_shape, near_shape):
-        assert covered["backdrop"] is None, f"a film of the frame's own shape needs no copy behind it: {covered}"
+        assert covered["backdrop"] is None, f"a film of the band's own shape needs no copy behind it: {covered}"
         assert covered["film"]["left"] <= 0.5 and covered["film"]["right"] >= 1079.5 and covered["film"]["top"] <= 0.5 \
-            and covered["film"]["bottom"] >= 1919.5, f"it covers the frame as before: {covered}"
+            and covered["film"]["bottom"] >= CAPTION_STRIP_TOP - 0.5, f"it covers the band as before: {covered}"
 
 
 def test_a_film_of_another_shape_than_a_wide_frame_is_shown_whole_on_a_blurred_copy_of_itself_defect() -> None:
@@ -496,9 +567,9 @@ def test_a_film_of_another_shape_than_a_wide_frame_is_shown_whole_on_a_blurred_c
 
 def test_the_marks_zoom_and_clips_of_a_whole_phone_film_line_up_with_the_film_defect() -> None:
     # The defect: every place on a phone film in a Short was measured on the film's covering size (2337 px high). The fix
-    # measures marks, zoom and clips on the whole film (887 x 1920), so a circle round a place at 0.2 of the film's width and
-    # height stands there, a zoom onto a place puts it in the frame's middle with the film still covering the frame, and a
-    # tall clip sliding in is shown whole on a copy of itself.
+    # measures marks, zoom and clips on the whole film (here 774 x 1674, the band above the caption strip), so a circle round a
+    # place at 0.2 of the film's width and height stands there, a zoom onto a place puts it in the band's middle with the film
+    # still covering the band, and a tall clip coming in is shown whole on a copy of itself.
     example = _read_example()
     mark = {"id": "corner", "x": 0.1, "y": 0.1, "width": 0.2, "height": 0.2, "label": "The corner"}
     middle = {"id": "middle", "x": 0.4, "y": 0.3, "width": 0.2, "height": 0.1}
@@ -506,10 +577,10 @@ def test_the_marks_zoom_and_clips_of_a_whole_phone_film_line_up_with_the_film_de
     pen_centre = ("() => { const stage = document.getElementById('stage').getBoundingClientRect(); "
                   "const pen = document.querySelector('.rec-pen').getBoundingClientRect(); "
                   "return [Math.round((pen.left + pen.right) / 2 - stage.left), Math.round((pen.top + pen.bottom) / 2 - stage.top)]; }")
-    zoomed_state = ("() => { const stage = document.getElementById('stage').getBoundingClientRect(); "
+    zoomed_state = ("() => { const band = document.querySelector('.rec-frame').getBoundingClientRect(); "
                     "const film = document.querySelector('.rec-view video').getBoundingClientRect(); "
-                    "return {covers: film.left <= stage.left + 0.5 && film.top <= stage.top + 0.5 && film.right >= stage.right - 0.5 && film.bottom >= stage.bottom - 0.5, "
-                    "place: [Math.round(film.left + 0.5 * film.width), Math.round(film.top + 0.35 * film.height)], zoom: film.height / 1920}; }")
+                    "return {covers: film.left <= band.left + 0.5 && film.top <= band.top + 0.5 && film.right >= band.right - 0.5 && film.bottom >= band.bottom - 0.5, "
+                    "place: [Math.round(film.left + 0.5 * film.width), Math.round(film.top + 0.35 * film.height)], zoom: film.height / " + str(CAPTION_STRIP_TOP) + "}; }")
     tall_clip = {"id": "second", "src": "sample:screen-recording.mp4", "clip_start": 1, "from": "left", "crop": PHONE_CROP}
     clip_state = ("() => { const box = (element) => { const rect = element.getBoundingClientRect(); "
                   "return {left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height}; }; "
@@ -524,30 +595,70 @@ def test_the_marks_zoom_and_clips_of_a_whole_phone_film_line_up_with_the_film_de
                    seek=2.9, expression=zoomed_state, resolution=TALL_FRAME),
         _build_job(data={**data, "clips": [tall_clip]}, events=MONTAGE_EVENTS, seek=5.9, expression=clip_state, resolution=TALL_FRAME)])
 
-    whole_left = (1080 - 1920 * 390 / 844) / 2
-    assert abs(pen[0] - (whole_left + 0.2 * 1920 * 390 / 844)) < 40 and abs(pen[1] - 0.2 * 1920) < 40, \
-        f"the circle sits round the place on the whole film, at about (274, 384), not at {pen}"
-    assert zoomed["covers"] and zoomed["zoom"] > 2.5, f"the zoom moves in and the film covers the frame while it is moved in: {zoomed}"
-    assert abs(zoomed["place"][0] - 540) < 40 and abs(zoomed["place"][1] - 960) < 40, f"the place is in the frame's middle: {zoomed}"
-    assert abs(clip["film"]["height"] - 1920) <= 2 and abs(clip["film"]["width"] - 1920 * 0.4) <= 2, f"the clip is shown whole: {clip}"
+    film_width = CAPTION_STRIP_TOP * 390 / 844
+    whole_left = (1080 - film_width) / 2
+    assert abs(pen[0] - (whole_left + 0.2 * film_width)) < 40 and abs(pen[1] - 0.2 * CAPTION_STRIP_TOP) < 40, \
+        f"the circle sits round the place on the whole film, at about ({whole_left + 0.2 * film_width:.0f}, {0.2 * CAPTION_STRIP_TOP:.0f}), not at {pen}"
+    assert zoomed["covers"] and zoomed["zoom"] > 2.5, f"the zoom moves in and the film covers the band while it is moved in: {zoomed}"
+    assert abs(zoomed["place"][0] - 540) < 40 and abs(zoomed["place"][1] - CAPTION_STRIP_TOP / 2) < 40, f"the place is in the band's middle: {zoomed}"
+    assert abs(clip["film"]["height"] - CAPTION_STRIP_TOP) <= 2 and abs(clip["film"]["width"] - CAPTION_STRIP_TOP * 0.4) <= 2, f"the clip is shown whole: {clip}"
     assert clip["backdrop"] is not None and clip["backdrop"]["width"] >= 1079.5, f"a tall clip has a copy of itself behind it: {clip}"
     assert abs(clip["backdropSecond"] - clip["second"]) < 0.05, f"the clip's copy plays in sync: {clip}"
 
 
-def test_the_title_band_and_its_fade_still_lie_over_a_whole_phone_film_defect() -> None:
-    # The defect guarded: the title's solid backing and its 3 s fade belong to a phone film that fills the frame; the whole film
-    # at the frame's full height must keep both, with the backing over the film's top and the page's layout marked tall.
+def test_a_wide_video_that_burns_captions_fits_the_film_above_them_and_one_that_burns_none_is_as_before_defect() -> None:
+    # The defect: a wide video that burns its captions (a silent one, or `burnSubtitles` on) drew them from row 839 to 1026 of 1080,
+    # over the bottom of a film that stood at the video's full height. The fix has the scene told where the captions start and
+    # fits the film above them, on a solid strip; with no captions the film stands at the full height, as it did.
+    example = _read_example()
+    base = {key: value for key, value in example["data"].items() if key != "layout"}
+    events = [{"animation": 1, "action": "play"}]
+    wide_caption_top = subtitle_image_service.find_caption_strip_top(video_format.LANDSCAPE)
+    burning = _build_job(data=base, events=events, seek=1.0, expression=STRIPS_STATE)
+    burning["timeline"]["captionStrip"] = {"top": wide_caption_top}
+    silent = _build_job(data=base, events=events, seek=1.0, expression=STRIPS_STATE)
+    silent["timeline"]["captionStrip"] = None
+
+    with_captions, without = _probe([burning, silent])
+
+    assert 0.7 * 1080 < wide_caption_top < 1080, f"the wide caption strip starts in the lower part of the video: {wide_caption_top}"
+    assert abs(with_captions["film"]["height"] - wide_caption_top) <= 2 and with_captions["film"]["top"] >= -0.5, \
+        f"the film is fitted above the captions: {with_captions['film']}"
+    assert with_captions["captionStrip"]["top"] == wide_caption_top and with_captions["captionStrip"]["bottom"] == 1080, with_captions["captionStrip"]
+    assert with_captions["titleStrip"] is None, "a wide video keeps its title on the soft band, no strip at the top"
+    assert without["captionStrip"] is None and abs(without["film"]["height"] - 1080) <= 2, f"with no captions the film stands at the full height: {without}"
+
+
+CLIP_DIP_STATE =("() => { const clip = document.querySelector('.rec-clip'); const dip = document.querySelector('.rec-dip'); "
+                  "const band = document.querySelector('.rec-frame').getBoundingClientRect(); const box = clip.getBoundingClientRect(); "
+                  "return {clipOpacity: parseFloat(getComputedStyle(clip).opacity), dip: parseFloat(getComputedStyle(dip).opacity), "
+                  "clipBox: [box.left, box.top, box.right, box.bottom], band: [band.left, band.top, band.right, band.bottom]}; }")
+
+
+def test_a_clip_comes_into_a_tall_video_in_the_films_own_place_with_never_two_screens_in_view_defect() -> None:
+    # The defect: a clip that slid in with `next` crossed the Short from its side, so for about 0.4 s the phone was half cut by the
+    # frame's edge, or two screens stood over each other with the page's colour between them. The fix keeps the clip in the film's
+    # own place (the band between the strips) and changes the film there by a short dip through black: the film showing goes dark, the
+    # clip is put in while it is dark, and it comes up; the clip never moves, so the title and caption strips and the marks and zoom
+    # of the first recording stay where they are.
     example = _read_example()
     phone = {"src": example["data"]["src"], "recording_width": 390, "recording_height": 844}
-    events = [{"animation": 1, "action": "play"}, {"animation": 2, "action": "title"}, {"animation": 3, "action": "pause"}]
-    state = ("() => ({tall: document.body.dataset.tallTitle, layout: document.body.dataset.layout, "
-             "title: parseFloat(getComputedStyle(document.querySelector('.d2v-header')).opacity), "
-             "band: parseFloat(getComputedStyle(document.querySelector('.rec-title-band')).opacity)})")
+    clip = {"id": "second", "src": "sample:screen-recording.mp4", "clip_start": 1, "from": "right", "crop": PHONE_CROP}
+    seek_list = [round(2.8 + 0.1 * step, 2) for step in range(15)]
 
-    shown, gone = _probe([_build_job(data=phone, events=events, seek=seek, expression=state, resolution=TALL_FRAME) for seek in (4.5, 8.5)])
+    state_list = _probe([_build_job(data={**phone, "clips": [clip]}, events=MONTAGE_EVENTS, seek=seek, expression=CLIP_DIP_STATE,
+                                    resolution=TALL_FRAME) for seek in seek_list])
 
-    assert shown == {"tall": "1", "layout": "full", "title": 1, "band": 1}, shown
-    assert gone["title"] == 0 and gone["band"] == 0, gone
+    for seek, state in zip(seek_list, state_list):
+        assert all(abs(left - right) <= 0.5 for left, right in zip(state["clipBox"], state["band"])), \
+            f"at {seek} s the clip stands in the band, it never slides across the frame: {state}"
+    opacity_list = [state["clipOpacity"] for state in state_list]
+    assert opacity_list == sorted(opacity_list) and set(opacity_list) == {0, 1}, f"the clip is put in once, not faded over the film: {opacity_list}"
+    assert state_list[0]["dip"] == 0 and state_list[-1]["dip"] == 0, f"the picture is clear before and after: {state_list[0]} {state_list[-1]}"
+    swap = opacity_list.index(1)
+    assert state_list[swap]["dip"] >= 0.6 and state_list[swap - 1]["dip"] >= 0.6, \
+        f"the clip is put in while the picture is dark, so the old film and the new one are never seen together: {state_list[swap - 1:swap + 1]}"
+    assert max(state["dip"] for state in state_list) >= 0.99, f"the picture goes fully dark between the two films: {state_list}"
 
 
 FILM_LAYOUT = "() => window.D2V.measureLayout()"
@@ -630,6 +741,21 @@ def test_a_film_filling_less_than_half_of_the_video_without_a_crop_is_reported_a
     assert [finding.code for finding in _check_films(phone_in_wide, code="FILM_TOO_SMALL")] == ["FILM_TOO_SMALL"], "a tall film in a wide video fills 26%"
 
 
+def test_a_film_fitted_between_the_strips_is_judged_by_the_size_its_shape_could_have_in_the_whole_video_defect() -> None:
+    # The defect: with the title strip and the caption strip taking rows, a phone film fitted between them (774 x 1674) fills 36% of
+    # the Short's area, so a check of the shown area would call it too small although no larger film of its shape fits. The fix has
+    # the page tell the check that the film is in a band, and the check counts the size its shape would have in the whole video:
+    # a phone film 82%, a desktop film still 35%.
+    def film(shown: list[float]) -> dict:
+        return {"frame": {"width": 1080, "height": 1920}, "texts": [],
+                "films": [{"id": "recording", "recording": [shown[2] - shown[0], shown[3] - shown[1]], "box": shown,
+                           "isCropped": False, "isMeantToFill": True, "isInBand": True}]}
+
+    assert _check_films(film([153, 0, 927, 1674]), code="FILM_TOO_SMALL") == [], "a phone film in its band is as large as its shape allows"
+    desktop = _check_films(film([0, 500, 1080, 1175]), code="FILM_TOO_SMALL")
+    assert [finding.code for finding in desktop] == ["FILM_TOO_SMALL"] and "35%" in desktop[0].detail, "a desktop film in a Short is still too small"
+
+
 def test_the_page_reports_a_wide_film_in_a_tall_video_as_too_small_and_a_cropped_one_is_not_defect() -> None:
     # The defect: see the test above. This one reads the page's own film report, so the flag the page gives a film it means to
     # fill the video is checked end to end: a wide film in a tall video (no crop) is reported, the same film cropped to its app,
@@ -651,6 +777,7 @@ def test_the_page_reports_a_wide_film_in_a_tall_video_as_too_small_and_a_cropped
     found = _check_films(wide_in_tall, code="FILM_TOO_SMALL")
     assert [finding.code for finding in found] == ["FILM_TOO_SMALL"], f"a wide film in a tall video is too small: {wide_in_tall['films']}"
     assert "`crop`" in found[0].fix
+    assert phone_in_tall["films"][0]["isInBand"] is True, f"the page says a phone film in a Short is fitted into a band: {phone_in_tall['films']}"
     for name, layout in [("cropped in tall", cropped_in_tall), ("phone in tall", phone_in_tall), ("framed", framed_in_wide),
                          ("16:10 in wide", wide_in_wide)]:
         assert layout["films"], f"{name}: the page reports its film"

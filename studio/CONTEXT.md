@@ -69,7 +69,14 @@ The server (`server/`, Python, standard library only, plus d2v's own packages):
 - `transcription_service.py` writes down the sound push to talk recorded: it sends the recording to the transcription
   model server (`providers.transcription.url`) and gives back one line of text; with no URL it refuses by the setting's
   name. The server side of it (`transcribe_audio_here`, run by `mvs serve-models`) decodes the sound with PyAV to mono
-  16 kHz numbers and has faster-whisper's Whisper small turn it into the text.
+  16 kHz numbers and has faster-whisper's Whisper small (or the size `MVS_WHISPER_MODEL` names) turn it into the text.
+  `transcribe_words` and `transcribe_words_here` give the same with word times, the verbose JSON `{text, language, duration,
+  words: [{word, start, end}], segments}`, for a recording of up to 256 MB (push to talk keeps 20 MB): the model server answers
+  it to a request with `timestamp_granularities[]=word` and gives the plain `{text}` to every other request.
+- `recording_import_job_service.py` takes the owner's game recording into a project in the background (one job for each
+  project, kept by folder name): d2v's `recording_import_service` finds the recorder's three files, finds where the picture stops
+  being the game, cuts all three there, and has `transcribe_words` write the voice track down; the picture, the game sound,
+  the voice track and `words.json` go into the project's `media/` folder, made apart and moved in at the end.
 - `scene_preview_service.py` turns one scene into the timeline and colours a template page needs, with d2v's
   `timeline_compile_service.compile_timeline`, `event_timing.place_event_starts` and `theme`.
 - `maker_service.py` makes what the details panel asks for: words from an OpenAI-compatible chat host, the voice with
@@ -79,6 +86,24 @@ The server (`server/`, Python, standard library only, plus d2v's own packages):
   `MVS_PICTURE_URL`, `MVS_PICTURE_MODEL`, `MVS_PICTURE_API_KEY` and `MVS_HOST_TIMEOUT_S`; a host that is not set or does
   not answer is a `StudioHostError`, shown to the owner as a plain line. The studio calls no model on its own: only a
   button press does.
+- `picture_tools_service.py` answers two questions about a kept picture of the project: `cut_out_picture` has the program's
+  `image_cutout_service.build_cutout` cut the picture's subject out (BEN3 on `providers.background_removal.url`, else the
+  program's silueta model) and keeps the result as a new `picture-<hash>.png` of the project; `find_points` asks the pointing
+  model (`providers.pointing.url`, `POST /v1/images/points`, the sentence "Point to <words>.") and gives back every point it
+  answers, at most 4, as shares of the picture. Neither is called until a button is pressed.
+- `voice_library_service.py` lists the speech models the Voice tab offers beside Kokoro (`SPEECH_MODELS`: Chatterbox,
+  Qwen3-TTS, VelvetVoice, ZONOS3-Mini, each with `copiesVoices` and `describesVoices`) and their stock voices (from
+  `assets/voices/stock-voices.json`), and passes sounds to the voice server: `save_sound` posts an uploaded sound to its
+  `POST /v1/voices`, and `describe_voice` posts a name and a sentence with no file, which makes VelvetVoice build a new voice
+  on the voice server (about 2 minutes) and keep it with the saved sounds. `describe_voice_with_sample` then has
+  `maker_service.make_voice` speak one fixed sentence in the new voice (`velvet:clone:<name>`) into the project's `media/`,
+  so the page plays it once; a sample that cannot be spoken leaves the voice made and says why in `sampleProblem`. A voice
+  server with no VelvetVoice installed answers 503, which the studio words as "VelvetVoice is not installed on the voice server".
+  `save_voice_from_recording` copies a voice from a long recording of one person: it reads the file at `recording_path` on the
+  studio's computer, or an upload (up to `MAX_RECORDING_BYTES`, 300 MB), has the program's `voice_sample_service` pick the
+  cleanest 10 seconds (or `target_seconds`) of its speech, and passes that one-channel WAV to `save_sound`, so the voice
+  server receives about 1 MB and never the recording; the recording's own refusals (not there, not sound, no speech, under 3
+  seconds of speech) reach the page as 400 with the program's plain sentence.
 - `export_service.py` (way A) writes a project as the request folder `mvs run --request` and the media-vibe-studio skill
   read, under `<project>/request/`: `request.md` (a section per worker, the owner's words, moods, tools, content,
   actions, looks and avatars in them), `studio-project.json` (the whole project; `project.json` is the name d2v reads as
@@ -88,6 +113,10 @@ The server (`server/`, Python, standard library only, plus d2v's own packages):
   is an expensive one with a measured pace, such as the owner's copied voice `chatterbox-copy`, is drafted in its Kokoro
   stand-in at the speed that makes it last as long as the final voice, so the draft and the full video are the same length;
   the paces are in `assets/voices/draft-paces.json`, written by the program after the first full video in a new voice;
+  the dialog's "Draft voice" choice (`draftVoice` in the start request: `kokoro`, the default, or `velvet`, English projects
+  only, else 400) lets VelvetVoice speak the narrator instead, at its own pace with no stand-in pace: in the project's own
+  VelvetVoice voice, or in the first of its voices (Alba) when the project uses another; the other people an animation names
+  stay in Kokoro. With Kokoro chosen, a project whose voice is a VelvetVoice voice is drafted in Kokoro's usual voice at normal pace;
   a project's `personality` (a file of `assets/voice-personalities/`, or `custom`, which a project that never chose also is)
   decides the moods: with a personality the preview gives each animation without `moodByHand` the mood of its kind of line by
   rule (`mood_director_service.choose_project_moods_by_rule`, no model call), speaks it with that personality's settings and
@@ -144,7 +173,13 @@ The page's one `package.json` is the repository's root one. The sources are in `
   circle small, any other tool comes with its example), save it and open it, so the server still makes every project with
   the title card; `ComponentBar.jsx` is the bar over the live view (`bar_tools.js` chooses its tools); `SchemaForm.jsx` builds a
   tool's content form from its JSON schema. Menus, dialogs, tabs, buttons and inputs are Mantine's own (`Modal`, `Menu`,
-  `Tabs`, `NativeSelect`, ...). The Voice tab's "Language and narrator" section holds the Personality menu (the server's
+  `Tabs`, `NativeSelect`, ...). The Voice tab's "Language and narrator" section holds `VoiceModelPicker.jsx` (the speech
+  model menu: the usual Kokoro and Pocket TTS voices, or Chatterbox, Qwen3-TTS, VelvetVoice or ZONOS3-Mini from the
+  catalogue's `speechModels`; the model's voices and the saved sounds it can copy under "The narrator's voice, for all
+  scenes"; "Upload a sound to copy its voice"; and, for a model whose `describesVoices` is true (VelvetVoice), the
+  "Describe a voice" box with "Make this voice", which shows "Making the voice. This takes about 2 minutes." while the
+  voice server works, then plays the new voice once and puts it in the voice list as the project's voice;
+  `voice_choices.js` holds the lists) and the Personality menu (the server's
   personalities, then "Custom: I write the mood tags", which is also what a project with no `personality` shows;
   `personality_choices.js`). With a personality chosen each animation's mood menu starts at "Mood: by the personality" and a
   mood picked by hand sets `moodByHand` on that animation; with Custom, a button per mood (`mood_tags.js`) under the words box
@@ -279,7 +314,14 @@ The page's one `package.json` is the repository's root one. The sources are in `
   words why a microphone does not work (refused, none found, busy, a page that is not https).
 - `MakerParts.jsx` holds the four makers of the details panel (write the words, make an animation's voice, make a picture,
   make a face); a picture kept in a scene is in `project.pictures` and the scene's `pictures`, a kept face in
-  `project.madeFaces` and named `made:<file>` where an avatar names its face.
+  `project.madeFaces` and named `made:<file>` where an avatar names its face. Under each kept picture (not a recording)
+  `PictureTools` offers "Cut out", "Point at" (with a box for the words) and "Turn into a drawing". The result of the first
+  two is shown on the stage over the scene page (`stagePicture` in `App.jsx`, drawn by `LiveView.jsx` as `.stage-picture`,
+  its numbered dots at the points' shares) until "Back to editing". A place is kept as a mark of the scene's picture,
+  `scene.picture = {file, marks: [{id, find, shape, label}]}` (the program's `picture.marks`, at most 4; `picture_tools.js`);
+  nothing builds from it yet, because the studio's scenes are web tools. "Turn into a drawing" adds an `svg_drawing`
+  scene after the open one with `data.src` `resource:<file>` and one `build` action; the program makes the drawing when the
+  video is built.
 - `target_check.js` finds the targets an animation's actions name that the scene's content no longer holds; the actions editor
   shows them as "<id> (missing)" and the Scene part lists them under Problems (`tests/target_check.test.mjs`).
 - The chalkboard has its own content form in place of the schema form: `ChalkboardForm.jsx` (the board, the parts, the
@@ -431,7 +473,9 @@ font; the d2v template pages in the frame are not restyled.
 - `POST /api/make/words` with `{folder, scene, language}`: `{sentences}`, one for each animation, written by the language
   model; `POST /api/make/voice` with `{folder, text, face, language}`: `{file, url, voice, seconds}`, the text spoken by
   Kokoro; `POST /api/make/picture` with `{folder, prompt}` and `POST /api/make/face` with `{folder, prompt}`: `{file,
-  url, prompt}`, a picture or a 512 x 512 face from the picture model. `GET /api/projects/<folder>/media/<file>` serves
+  url, prompt}`, a picture or a 512 x 512 face from the picture model; `POST /api/make/cut-out` with `{folder, file}`:
+  `{file, url, prompt}`, the kept picture's subject as a new picture; `POST /api/make/points` with `{folder, file, words}`:
+  `{words, points: [{number, x, y}]}`. `GET /api/projects/<folder>/media/<file>` serves
   what was made (`voice-`, `picture-` or `face-` and 16 hex digits). All need a login and a project the user may open.
   A model host that is not set or does not answer gives 503 with the message the page shows beside the button.
   `POST /api/make/plan` with `{folder, topic, language}` and optionally `{context, sceneCount, sceneTitles, afterIndex}`:
@@ -444,15 +488,31 @@ font; the d2v template pages in the frame are not restyled.
   catalogue lacks becomes `text_card`, an empty topic answers 400, and so does a count outside 0 to 20.
   `POST /api/transcribe/<language>` (`en`, `de`, `tr`; another value lets Whisper find the language) takes the
   recording the page made (webm, mp4, ogg or wav, up to 20 MB) as the request body and gives `{text}`: push to talk.
+  `GET /api/voices` gives `{saved}`, the sounds and described voices the voice server keeps (`{id: "clone:<name>", label,
+  engines}`; none when no server answers); `POST /api/voices` with `{name, fileName, data}` (base64) saves an uploaded sound
+  and gives `{id}`; `POST /api/voices/describe` with `{folder, name, description}` makes a voice with VelvetVoice from the
+  sentence and gives `{id, sample: {url, seconds} or null, sampleProblem}`, where `sample` is one spoken sentence in that
+  voice, kept in the project's `media/`. A voice server with no VelvetVoice answers 503, and no name or no sentence answers 400.
+  `POST /api/voices/from-recording` with `{name, path}` (a sound file on the studio's computer) or `{name, fileName, data}`
+  (base64), and optionally `seconds`, saves the cleanest seconds of that recording as the voice `clone:<name>` and gives
+  `{id, seconds, speechSeconds, taken: [{start, end}], recording}`; no name, no recording, a recording that is missing, is not
+  sound or holds no speech answers 400, and no voice server answers 503. The page has no button for it yet.
+  The catalogue's `speechModels` and `stockVoices` (by engine) feed the Voice tab's speech model menu.
   `transcription_service.py` sends it to the transcription model server, where PyAV decodes it (faster-whisper's own
   reader does not work with the installed PyAV) and Whisper small writes it down on the processor.
 - `POST /api/projects/<folder>/export` writes the request folder and gives `{path, files, sceneCount, missingPictures,
   command}`; `GET .../export/download` is the same folder as a zip. `POST .../preview-video` starts the fast preview (with
-  `{sceneId}` in its body, of that scene alone; an unknown id answers 400; a running one is handed back, never started
+  `{sceneId}` in its body, of that scene alone, and `{draftVoice}`, `kokoro` or `velvet`; an unknown id or draft voice answers
+  400, and so does `velvet` for a project not in English; a running one is handed back, never started
   twice) and gives its job `{status: running | done | failed, phase, done,
   total, message}`, which `GET .../preview-video` keeps up to date and which ends with `videoSeconds`, `workSeconds` and
   `workPerVideoSecond`; `GET .../preview-video/file` is the MP4 and answers `Range` requests (206, 416), which Safari
-  needs to play it. Both read the saved project, so the page saves first. `POST .../full-video` starts the full video (a
+  needs to play it. Both read the saved project, so the page saves first. `POST .../recording-import` with `{source, language}`
+  starts taking a game recording into the project (a folder, a base name or one of its files; `~/Movies/game-recorder` when
+  none is named; a running one is handed back) and gives its job `{status: running | done | failed, phase: finding | looking |
+  cutting | words | done, message}`; `GET .../recording-import` keeps it up to date, with `result` `{recording, fullSeconds,
+  cutSeconds, keptSeconds, wordCount, sentenceCount, text, files}` when done (`cutSeconds` is null when the picture never
+  leaves the game), `idle` when the project has no import, and `done` from its `words.json` after a restart. `POST .../full-video` starts the full video (a
   running one is handed back, never started twice) and gives its job `{status, phase: voice | draw | face | join | done,
   done, total, message, elapsedSeconds, faceCount}`, which `GET .../full-video` keeps up to date and which ends `done` with
   `video`, `videoSeconds`, `workSeconds` and `workPerVideoSecond`, `failed` with the build's reason as `message`, or

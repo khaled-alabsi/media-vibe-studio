@@ -719,10 +719,11 @@ function WordsSettings({project, scene, catalogue, moods, music, voiceEffects, s
   );
 }
 
-function PictureSettings({project, scene, onChange, onProjectChange}) {
+function PictureSettings({project, scene, hasDrawingTool, onChange, onProjectChange, onShowOnStage, onAddDrawing}) {
   return (
     <Section title="Make a picture">
-      <PictureMaker project={project} scene={scene} onChange={onChange} onProjectChange={onProjectChange} />
+      <PictureMaker project={project} scene={scene} hasDrawingTool={hasDrawingTool} onChange={onChange} onProjectChange={onProjectChange}
+                    onShowOnStage={onShowOnStage} onAddDrawing={onAddDrawing} />
     </Section>
   );
 }
@@ -841,7 +842,7 @@ function SceneSettings({project, scene, entry, catalogue, findings, onChange, on
 }
 
 export function SceneDetails({project, scene, catalogue, findings, component, onComponent, animationIndex, onAnimationIndex,
-                              onChange, onProjectChange, onPickTool}) {
+                              onChange, onProjectChange, onPickTool, onShowOnStage, onAddDrawing}) {
   const entry = catalogue.templates.find((item) => item.name === scene.template);
   if (!entry) {
     return <aside className="details"><Text c="red">The tool {scene.template} is not one of the studio's tools.</Text></aside>;
@@ -852,7 +853,8 @@ export function SceneDetails({project, scene, catalogue, findings, component, on
                               onChange={onChange} onPickTool={onPickTool} />,
     words: () => <WordsSettings project={project} scene={scene} catalogue={catalogue} moods={catalogue.moods} music={catalogue.music} voiceEffects={catalogue.voiceEffects} soundSets={catalogue.soundSets} animationIndex={animationIndex}
                                 onAnimationIndex={onAnimationIndex} onChange={onChange} onProjectChange={onProjectChange} />,
-    picture: () => <PictureSettings project={project} scene={scene} onChange={onChange} onProjectChange={onProjectChange} />,
+    picture: () => <PictureSettings project={project} scene={scene} hasDrawingTool={catalogue.templates.some((item) => item.name === "svg_drawing")}
+                                    onChange={onChange} onProjectChange={onProjectChange} onShowOnStage={onShowOnStage} onAddDrawing={onAddDrawing} />,
     avatar: () => <AvatarSettings project={project} scene={scene} catalogue={catalogue} onChange={onChange}
                                   onProjectChange={onProjectChange} />,
     scene: () => <SceneSettings project={project} scene={scene} entry={entry} catalogue={catalogue} findings={findings}

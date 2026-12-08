@@ -566,6 +566,15 @@ def keep_own_picture(project_dir: Path,
     return _keep_picture(project_dir=project_dir, kind="picture", prompt=name, picture_bytes=picture_bytes)
 
 
+def keep_made_picture(project_dir: Path,
+                      prompt: str,
+                      picture_bytes: bytes) -> dict:
+    """Give me a picture another part of the studio made (a cut-out), kept in the project's media folder under a new name,
+    with `prompt` as the words that list it."""
+
+    return _keep_picture(project_dir=project_dir, kind="picture", prompt=prompt, picture_bytes=picture_bytes)
+
+
 def keep_own_recording(project_dir: Path,
                        name: str,
                        data_base64: str) -> dict:

@@ -918,6 +918,44 @@ same change that builds it, and each one names the test that covers it. The page
 - **Tests:** `tests/webmcp_tools.test.mjs` ("an agent chooses Pocket TTS's Jean ...", "the speed of a Pocket TTS voice ..."),
   `tests/test_maker.py` ("a pocket tts voice is asked of the pocket english model ...", "a locked cloning model reaches the page ...").
 
+## The speech model: VelvetVoice, and a voice made from a sentence
+
+- **What it does:** in the Voice tab, "Language and narrator", "The speech model, for all scenes" offers VelvetVoice beside
+  Chatterbox, Qwen3-TTS and ZONOS3-Mini. With it chosen, "The narrator's voice, for all scenes" lists its 27 English voices
+  (Alba first) and each saved sound it can copy as "Copy of <name>". Under "Upload a sound to copy its voice" a box,
+  "Describe a voice", takes a sentence ("a calm older man, slow and warm") and a name; "Make this voice" is disabled until both
+  are written. While the voice server works the box says "Making the voice. This takes about 2 minutes."; then the new voice
+  is spoken once (a short sample, with a player to hear it again), and it becomes the project's voice and stays in the voice
+  list, also after the page is loaded again. A voice server with no VelvetVoice installed, or one that refuses the sentence,
+  is told in one red line beside the button, and what was written stays. A voice that was made but whose sample could not be
+  spoken is kept, and the line says so. VelvetVoice speaks English only. This is the production use: the full video speaks the
+  chosen voice through the voice server, as it does for the other speech models.
+- **Involved components:** `web/src/VoiceModelPicker.jsx` (the `VoiceDescriber` box), `web/src/voice_choices.js`,
+  `web/src/api_client.js` (`describeVoice`), `server/voice_library_service.py` (`SPEECH_MODELS`, `describe_voice`,
+  `describe_voice_with_sample`), `server/studio_server.py` (`POST /api/voices/describe`), `web/src/MakeSummary.jsx` (a
+  VelvetVoice voice is named by its own name in the preview's summary line).
+- **Tests:** `tests/test_voice_library.py` (the catalogue, the 27 voices, the description sent with no file, a missing
+  installation, a refusal, the sample, another user's project), `tests/velvet_voice.test.mjs`,
+  `tests/velvet_voice.e2e.test.mjs` (1440, 1100, 768, 390 and 320 px, a fake voice server).
+
+## A voice copied from a long recording of your own voice
+
+- **What it does:** `POST /api/voices/from-recording` takes a name and a long recording of one person speaking (a sound file
+  on the studio's computer, `path`, or an upload, `fileName` and `data`), finds where that person speaks, and saves the
+  cleanest 10 seconds as the voice `clone:<name>` on the voice server, ready for Chatterbox, VelvetVoice and ZONOS3-Mini to
+  copy. The recording may hold silence and game sound: a loud noise with no pitch is not taken for the voice, speech with
+  noise under it or clipped speech loses to clean speech, one stretch of speech of 10 seconds is preferred to short phrases
+  joined, and the sample is made one channel at one loudness. A recording with no speech or under 3 seconds of it is
+  refused with the seconds found; a missing file or one that is not sound is refused naming the file. The same is the
+  command `mvs voice-from-recording --recording FILE --name NAME`, which saves into this computer's voices folder. The page
+  has no button for it yet.
+- **Involved components:** `server/voice_library_service.py` (`save_voice_from_recording`), `server/studio_server.py`
+  (`POST /api/voices/from-recording`), the program's `src/services/voice_sample_service.py` (the picking),
+  `src/cli/voice_sample_command.py`.
+- **Tests:** `tests/test_voice_from_recording.py` (a file on this computer, an upload, the API with a login, the refusals,
+  the size limit, no voice server), the program's `tests/cases/test_voice_sample.py` (the picking, on synthetic speech, game
+  noise, clipping and short phrases).
+
 ## An announcer opening
 
 - **What it does:** in the Voice tab, the "Announcer style" section chooses a saved announcer style for the scene (None, or
@@ -949,6 +987,25 @@ same change that builds it, and each one names the test that covers it. The page
   (`POST /api/make/picture`).
 - **Tests:** `tests/test_maker.py`, `tests/details_makers.e2e.test.mjs` ("a picture is made from a prompt, kept in the
   scene, and listed with its prompt"), `tests/usability_fixes.e2e.test.mjs` ("a kept picture says what to do with it").
+
+## Cut out, point at and turn into a drawing
+
+- **What it does:** under each kept picture in the Picture part (not under a recording) are three buttons. "Cut out" has the
+  program cut the picture's subject out of its background (the model server's BEN3, else the program's small silueta model)
+  and keeps it as a new picture of the project, in the scene, and shows it on the stage. "Point at", with a box for the
+  words ("each engine"), asks the pointing model where they are and draws a numbered dot on the stage for each place (at
+  most 4); each place has a words box, a Circle or Arrow choice, a label and "Keep as a mark", which keeps it in the scene's
+  picture (`scene.picture.marks`: id, find, shape, label; listed under the pictures with a remove button). "Turn into a
+  drawing" adds a drawing scene (the "svg drawing" tool) after the open scene, made from the picture; the drawing itself is
+  made when the video is built, about 2 minutes the first time, which the button's note says. "Back to editing" closes the
+  stage's picture. A phone shows the stage's picture in the View tab.
+- **Known limit:** the kept marks are saved with the scene, but nothing draws them yet: the studio's scenes are web tools,
+  and only the program's own `picture` scene reads `picture.marks`.
+- **Involved components:** `web/src/MakerParts.jsx` (`PictureTools`), `web/src/picture_tools.js`, `web/src/LiveView.jsx`
+  (`.stage-picture`), `web/src/App.jsx`, `web/src/SceneDetails.jsx`, `server/picture_tools_service.py`,
+  `server/studio_server.py` (`POST /api/make/cut-out`, `POST /api/make/points`), `src/services/image_cutout_service.py`,
+  `src/services/mark_pointing_service.py` (read only).
+- **Tests:** `tests/test_picture_tools.py`, `tests/picture_tools.test.mjs`, `tests/picture_tools.e2e.test.mjs` (1440 and 320 px).
 
 ## Make a face
 
@@ -1005,13 +1062,19 @@ same change that builds it, and each one names the test that covers it. The page
   already drawn at the same timing come from the project's `preview/cache/`, so a small change redoes little; a scene is
   drawn again when its tool's page or the shared page kit changed, and a preview of an unchanged project joins the
   cached clips. One preview runs at a time on the server. The video answers byte ranges, which a phone's player needs.
+  An English project with VelvetVoice on the voice server also sees "Draft voice" in the dialog, with "Kokoro" (the default,
+  at the final voice's pace) and "VelvetVoice" (at its own pace, in the project's VelvetVoice voice, or in Alba when the
+  project uses another voice). With Kokoro chosen, a project whose voice is a VelvetVoice voice is drafted in Kokoro's usual
+  voice. A project in another language sees no choice. The other people an animation names speak in Kokoro either way.
 - **Involved components:** `web/src/MakeMenu.jsx`, `web/src/PreviewDialog.jsx`, `server/preview_video_service.py`,
   `server/preview_clip.mjs` (Chromium at a device scale factor of one half), `server/scene_preview_service.py`
   (`compile_scene_timeline`), `server/studio_server.py` (`POST` and `GET /api/projects/<folder>/preview-video`,
   `GET .../preview-video/file`).
 - **Tests:** `tests/test_preview_video.py` (timing from the sound, the cache, a refused scene, a real Kokoro and Chromium
-  preview), `tests/test_ways_server.py` (the job, byte ranges), `tests/studio_page.e2e.test.mjs` ("the Make menu at N px":
-  the video plays in Chrome).
+  preview; the draft voice: VelvetVoice for the narrator only, Kokoro as the default, a VelvetVoice project drafted in Kokoro,
+  an unknown draft voice or another language refused), `tests/test_ways_server.py` (the job, byte ranges, the draft voice in
+  the start request), `tests/velvet_voice.e2e.test.mjs` (the Draft voice menu and the request it sends),
+  `tests/studio_page.e2e.test.mjs` ("the Make menu at N px": the video plays in Chrome).
 
 ## Full video (way C)
 
@@ -1116,3 +1179,45 @@ same change that builds it, and each one names the test that covers it. The page
   (the whole dialog at 1440 px and on a 375 px phone with touch, a real recording played by Chromium's fake
   microphone and written down by Whisper, a refused microphone, a page that is not https),
   `tests/scene_round16_experience.e2e.test.mjs`.
+
+## Take in a game recording
+
+- **What it does:** takes the owner's own game recording into a project, with no page control yet (the page's "recording"
+  project kind is a later step). The OBS recorder (`scripts/game_recorder_obs.py split`) writes three files that start
+  together: `<base> - game picture.mp4`, `<base> - game sound.wav` and `<base> - my voice.wav`. (1) `POST
+  /api/projects/<folder>/recording-import` with `{source, language}` starts the import in the background and gives its job
+  `{status: running | done | failed, phase: finding | looking | cutting | words | done, message}`; `source` is the
+  recording's folder (its newest recording with all three files), a base name, its `.mkv` or any of its files, and
+  `~/Movies/game-recorder` when none is named. `GET` on the same address says how far it is; when it is done the job holds
+  `result` `{recording, fullSeconds, cutSeconds, keptSeconds, wordCount, sentenceCount, text, files}`; with no job since the
+  server started, a project that holds an earlier import is still `done` (read from its `words.json`), else `idle`. A
+  missing file, or no transcription server named, is `failed` with the reason in plain words, and a failed import leaves no
+  file in the project. Another user's project answers 403. (2) The picture is a screen recording, so it ends with the
+  macOS desktop and an editor when the recording is stopped. It is read as small grey pictures, ten a second; the game ends
+  at the first jump to a picture that is at least 25 grey steps (of 255) from every game picture before it, and from 2 s
+  later on every picture stays that far away, so a desktop that shows for a moment and goes away, or the game's own change
+  from menu to race, is no end. All three files are cut 0.15 s before that jump (the swipe to the desktop starts one
+  picture earlier), as they are, with no re-encoding; a recording that never leaves the game is kept whole (`cutSeconds`
+  null). (3) The voice track is brought to 16 kHz mono and written down with word times by the transcription server
+  (`providers.transcription.url`, Whisper small unless `MVS_WHISPER_MODEL` names another size on the machine that runs the
+  server). (4) The project's `media/` folder gets `game-picture.mp4`, `game-sound.wav`, `my-voice.wav` (kept as input only,
+  never played in a video) and `words.json`: `{recording, language, text, fullSeconds, cutSeconds, words: [{word, start,
+  end}], sentences: [{text, start, end, firstWord, lastWord}], segments}`, every time in seconds from the recording's start;
+  the start is never cut, so the three files and the words stay in step. The same import runs on the command line: `mvs
+  import-recording SOURCE --into MEDIA_DIR [--language en] [--here]` (`--here` runs Whisper on that machine; without it the
+  server the settings name is asked, and Whisper here when none is named). On the owner's first recording (144.8 s) the game
+  ended at 134.85 s and the words are 155.
+- **Word times from any recording:** `POST /v1/audio/transcriptions` of the model server (`mvs serve-models`) answers `{text}`
+  as before, and with the form field `timestamp_granularities[]=word` (or `words=1`) the verbose JSON `{text, language,
+  duration, words: [{word, start, end}], segments: [{id, text, start, end}]}`; a server with no word function answers 400.
+  Push to talk is unchanged. A recording for word times may be up to 256 MB (push to talk: 20 MB), and the client sends 16 kHz
+  mono sound, so 10 minutes are 19 MB.
+- **Involved components:** `server/recording_import_job_service.py` (the job), `server/transcription_service.py`
+  (`transcribe_words`, `transcribe_words_here`), `server/studio_server.py` (`POST` and `GET
+  /api/projects/<folder>/recording-import`); in the program `src/services/recording_import_service.py` (the files, the
+  game's end, the cut, `words.json`), `src/services/transcription_wire_service.py` (`get_transcription_words`),
+  `src/cli/recording_import_command.py`, `model_server/endpoint_replies.py` (`build_transcription_reply`).
+- **Tests:** `tests/test_recording_import.py` (the endpoint with real small files cut by FFmpeg and a stand-in server for the
+  words), `tests/test_transcription_words.py` (Whisper's word times, the 10-minute limit, the model setting); in the program
+  `tests/cases/test_recording_import.py` (the game's end on small pictures, the files, `words.json`, the cut; the cases that cut
+  real files run with `--integration`) and `tests/cases/test_transcription_words.py` (the request and the server's answer).

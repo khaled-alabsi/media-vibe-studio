@@ -1,5 +1,6 @@
 // The studio server's API, one function per call; an answer that is not OK throws its message for the page to show.
 import {upgradeRetiredNames} from "./retired_names.js";
+import {DEFAULT_DRAFT_VOICE} from "./voice_choices.js";
 
 async function callApi(method, path, body) {
   const response = await fetch(`api/${path}`, {   // relative: under a base path the call goes below it too
@@ -66,16 +67,25 @@ export const makeVoice = (folder, text, face, language) => callApi("POST", "make
 // the sounds saved to copy a voice from (kept by the voice server, listed again next time), and one more saved
 export const listSavedVoices = () => callApi("GET", "voices");
 export const saveVoiceSound = (name, fileName, data) => callApi("POST", "voices", {name, fileName, data});
+// VelvetVoice makes a voice from a sentence describing it (about 2 minutes) and speaks a sample of it once into the project's media:
+// {id, sample: {url, seconds} or null, sampleProblem}
+export const describeVoice = (folder, name, description) => callApi("POST", "voices/describe", {folder, name, description});
 export const makePicture =(folder, prompt) => callApi("POST", "make/picture", {folder, prompt});
 export const makeFace = (folder, prompt) => callApi("POST", "make/face", {folder, prompt});
 // a picture of the owner's own (a screenshot): `data` is the file's bytes in base64, `name` the file's name on their computer
 export const keepOwnPicture = (folder, name, data) => callApi("POST", "make/own-picture", {folder, name, data});
 export const keepOwnRecording = (folder, name, data) => callApi("POST", "make/own-recording", {folder, name, data});
+// a kept picture's subject on a clear background, kept as a new picture ({file, prompt, url}), and the places the words name on it
+// ({words, points: [{number, x, y}]}, x and y as shares of the picture)
+export const cutOutPicture = (folder, file) => callApi("POST", "make/cut-out", {folder, file});
+export const findPicturePoints = (folder, file, words) => callApi("POST", "make/points", {folder, file, words});
 
 // The ways to make the video: the export for the agent (A) and the fast preview (B).
 export const exportProject = (folder) => callApi("POST", `projects/${encodeURIComponent(folder)}/export`, {});
-// `sceneId` makes the preview of that scene alone; without it the preview is the whole video
-export const startPreview = (folder, sceneId = "") => callApi("POST", `projects/${encodeURIComponent(folder)}/preview-video`, sceneId ? {sceneId} : {});
+// `sceneId` makes the preview of that scene alone; without it the preview is the whole video. `draftVoice` is the engine that speaks
+// the draft: "kokoro" or "velvet".
+export const startPreview = (folder, sceneId = "", draftVoice = DEFAULT_DRAFT_VOICE) =>
+  callApi("POST", `projects/${encodeURIComponent(folder)}/preview-video`, {...(sceneId ? {sceneId} : {}), draftVoice});
 export const readPreviewJob = (folder) => callApi("GET", `projects/${encodeURIComponent(folder)}/preview-video`);
 
 // The full video (C): the whole video with the presenter's face talking, made on the server.

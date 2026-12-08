@@ -13,6 +13,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 import config
+from models import output_kind
 from models import video_format
 from services import video_format_service
 from utils import srt_utils
@@ -21,10 +22,26 @@ FONT_FILE = config.PLAYBOOK_ROOT / "assets" / "downloaded" / "fonts" / "Inter-Se
 TEXT_HEIGHT_SHARE = 0.041                                     # 44 px text on a 1080 px picture, readable on a phone
 BOTTOM_MARGIN_SHARE = 0.05                                    # the band sits 5% of the height above the bottom edge
 BAND_PADDING_PX = 18                                          # space around the text inside its dark band
-CAPTION_GAP_PX = 16                                           # a tall video's caption band starts this far under the scene
+CAPTION_GAP_PX = 16                                           # a film shown whole ends this far above the tallest caption band
+CAPTION_LINES = 2                                             # a cue is two lines at most (`srt_utils.CUE_CHARS`)
+WORST_CASE_LINE = "ÅgjpqyÉ|"                                  # the font's highest and deepest letters: a line of them is the tallest a line gets
 BAND_COLOR = (15, 23, 42, 200)                                # the theme background, mostly opaque
 TEXT_COLOR = (241, 245, 249, 255)                             # near white
 FFMPEG_TIMEOUT_S = 600                                        # building the overlay of a two-minute video takes seconds
+
+
+def _measure_band(lines: list[str],
+                  font: ImageFont.FreeTypeFont,
+                  draw: ImageDraw.ImageDraw) -> tuple[list, float, float, float]:
+    """Give me the text box of each line, the height of one line, and the width and height of the dark band round them: the
+    one measure the drawn cue and the room a scene keeps for the captions both take."""
+
+    boxes = [draw.textbbox((0, 0), line, font=font) for line in lines]
+    line_height = max(box[3] - box[1] for box in boxes) * 1.25
+    band_width = max(box[2] - box[0] for box in boxes) + 2 * BAND_PADDING_PX
+    band_height = line_height * len(lines) + 2 * BAND_PADDING_PX
+
+    return boxes, line_height, band_width, band_height
 
 
 def _draw_cue(text: str,
@@ -42,10 +59,7 @@ def _draw_cue(text: str,
     lines = textwrap.wrap(text, width=line_chars)
     picture = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(picture)
-    boxes = [draw.textbbox((0, 0), line, font=font) for line in lines]
-    line_height = max(box[3] - box[1] for box in boxes) * 1.25
-    band_width = max(box[2] - box[0] for box in boxes) + 2 * BAND_PADDING_PX
-    band_height = line_height * len(lines) + 2 * BAND_PADDING_PX
+    boxes, line_height, band_width, band_height = _measure_band(lines, font, draw)
     # a tall video's band hangs from under the scene: anchored above the feeds' bottom margin, a four-line cue grew up
     # into the scene and covered a chart's last rows
     top = height - height * BOTTOM_MARGIN_SHARE - band_height if top_px is None else top_px
@@ -55,6 +69,58 @@ def _draw_cue(text: str,
         x = (width - (box[2] - box[0])) / 2
         draw.text((x, top + BAND_PADDING_PX + index * line_height), line, font=font, fill=TEXT_COLOR)
     picture.save(target)
+
+
+def measure_tallest_caption_band(video_format_name: str = video_format.LANDSCAPE) -> tuple[float, float]:
+    """Give me the top row and the bottom row of the tallest caption band the video burns in: two lines of the font's
+    highest and deepest letters, placed as `build_subtitle_overlay` places a cue."""
+
+    video = config.settings.video
+    _, height = video_format_service.read_canvas(video_format_name)
+    is_tall = video_format_name == video_format.SHORTS
+    text_px = video.shorts_caption_px if is_tall else round(height * TEXT_HEIGHT_SHARE)
+    font = ImageFont.truetype(str(FONT_FILE), size=text_px)
+    draw = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+    _, _, _, band_height = _measure_band([WORST_CASE_LINE] * CAPTION_LINES, font, draw)
+    top = video.shorts_caption_top_px if is_tall else height - height * BOTTOM_MARGIN_SHARE - band_height
+
+    return top, top + band_height
+
+
+def find_caption_strip_top(video_format_name: str = video_format.LANDSCAPE) -> int:
+    """Give me the row a film shown whole must end at, so no burnt caption lies on it: the top of the tallest caption band,
+    less a small gap."""
+
+    top, _ = measure_tallest_caption_band(video_format_name)
+
+    return int(top - CAPTION_GAP_PX)
+
+
+def should_burn_captions(run_input: dict,
+                         kind: str,
+                         video_settings: config.VideoSettings,
+                         video_format_name: str) -> bool:
+    """Say whether each spoken line is written on the picture. A tall video (a Short, watched with the sound off) burns
+    its lines as `video.shortsBurnCaptions` says, never with `--no-captions`; a wide narrated video burns them as
+    `video.burnSubtitles` says; a wide silent video shows its captions unless `--no-captions` asks for none."""
+
+    if video_format_name == video_format.SHORTS:
+        return run_input["hasCaptions"] and video_settings.shorts_burn_captions
+    if kind == output_kind.VIDEO:
+        return video_settings.burn_subtitles
+
+    return run_input["hasCaptions"]
+
+
+def find_scene_caption_strip(is_burning_captions: bool,
+                             video_format_name: str) -> dict | None:
+    """Give me what a scene is told about the captions: `{"top": row}` where the burnt captions start (a film shown whole
+    keeps above it), or None when the video burns none, so the film may use the whole height."""
+
+    if not is_burning_captions:
+        return None
+
+    return {"top": find_caption_strip_top(video_format_name)}
 
 
 def build_subtitle_overlay(cues: list[dict],

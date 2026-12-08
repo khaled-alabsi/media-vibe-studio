@@ -6,6 +6,7 @@ import {Button, Divider, Drawer, Tabs, Text, UnstyledButton} from "@mantine/core
 import {useMediaQuery} from "@mantine/hooks";
 import * as api from "./api_client.js";
 import * as model from "./project_model.js";
+import * as pictureTools from "./picture_tools.js";
 import {ColorSchemeMenu} from "./ColorSchemeMenu.jsx";
 import {ComponentBar} from "./ComponentBar.jsx";
 import {PickSheet, PickedItemContext} from "./ChalkboardForm.jsx";
@@ -100,6 +101,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const [isResizing, setIsResizing] = useState(false);
   const [playToken, setPlayToken] = useState("");         // "" while no play of all scenes runs; else the scene of the row that plays now
   const [watchVideo, setWatchVideo] = useState("");       // the address of a made video shown on the stage
+  const [stagePicture, setStagePicture] = useState(null); // a kept picture shown on the stage for a look: {sceneId, url, title, pointList: [{number, x, y}], line}
   const saveTimer = useRef(null);
   const previewTimer = useRef(null);
   const panelsRef = useRef(null);
@@ -272,6 +274,22 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     applyListChange(model.addScene(project, entry, selectedIndex));
     setPickMode("");
     chooseComponent(component === "scene" ? "tool" : component);
+  };
+  // a kept picture shown on the stage for a look; on a phone the stage is the View tab, so that tab opens
+  const showPictureOnStage = (shown) => {
+    setStagePicture(shown);
+    setPhoneTab("view");
+  };
+  // a kept picture turned into a drawing: a new "svg_drawing" scene after the chosen one, drawn from that picture when the video is built
+  const addDrawingScene = (file) => {
+    const entry = catalogue.templates.find((item) => item.name === "svg_drawing");
+    if (!entry) {
+      return;
+    }
+    markUndo("Scene added");
+    applyListChange(pictureTools.addDrawingScene(project, entry, selectedIndex, file));
+    setStagePicture(null);
+    chooseComponent("tool");
   };
   // a ready-made scene is a new scene after the chosen one too: the studio copies its recordings into the project first
   const addReadyScene = async (template) => {
@@ -699,6 +717,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     sceneIndex={selectedIndex} timingList={timingList} onSeek={seek} onStepScene={stepScene}
                     onOpenAdd={() => setIsAdding(true)} playToken={playToken} isPlayingAll={playToken !== ""} onPlayAll={playAll}
                     onSceneEnded={endScene} onStopPlay={() => setPlayToken("")} watchVideo={watchVideo} onCloseVideo={closeWatch}
+                    stagePicture={stagePicture} onCloseStagePicture={() => setStagePicture(null)}
                     onEditWords={editWords} onEditText={editStageText} isExample={isExampleScene} onMoveScene={moveSceneTo}
                     picked={picked} onClearPick={() => { setPlacingKey(""); setPickedItem(null); }} isPhone={isPhone} boardAdd={boardAdd} pickedText={pickedText || (isPhone ? fieldText : null)}
                     fieldPick={isPhone && !picked ? fieldPick : null}
@@ -749,7 +768,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                                    ...(pageProblemDict[scene.id] ? [pageProblemDict[scene.id]] : [])]}
                         component={component} onComponent={setComponent}
                         animationIndex={animationIndex} onAnimationIndex={setAnimationIndex} onChange={changeScene}
-                        onProjectChange={changeProject} onPickTool={() => setPickMode("change")} />
+                        onProjectChange={changeProject} onPickTool={() => setPickMode("change")}
+                        onShowOnStage={showPictureOnStage} onAddDrawing={addDrawingScene} />
           </PickedItemContext.Provider>
         </div>
         <PanelHandle side="scenes" label="Resize the scene list" panelsRef={panelsRef} isHidden={isScenesHidden}

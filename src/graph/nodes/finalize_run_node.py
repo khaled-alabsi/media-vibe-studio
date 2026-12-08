@@ -44,6 +44,7 @@ from services import run_input_service
 from services import run_resume_service
 from services import scene_build_service
 from services import single_scene_export_service
+from services import subtitle_image_service
 from services import validation_service
 from services import video_assembly_service
 from services import video_format_service
@@ -310,16 +311,11 @@ def should_burn_captions(run_input: dict,
                          kind: str,
                          video_settings: app_config.VideoSettings,
                          video_format_name: str) -> bool:
-    """Say whether each spoken line is written on the picture. A tall video (a Short, watched with the sound off) burns
-    its lines as `video.shortsBurnCaptions` says, never with `--no-captions`; a wide narrated video burns them as
-    `video.burnSubtitles` says; a wide silent video shows its captions unless `--no-captions` asks for none."""
+    """Say whether each spoken line is written on the picture (the rule lives with the captions' drawing, so a scene's
+    build asks the same question)."""
 
-    if video_format_name == video_format.SHORTS:
-        return run_input["hasCaptions"] and video_settings.shorts_burn_captions
-    if kind == output_kind.VIDEO:
-        return video_settings.burn_subtitles
-
-    return run_input["hasCaptions"]
+    return subtitle_image_service.should_burn_captions(run_input=run_input, kind=kind, video_settings=video_settings,
+                                                       video_format_name=video_format_name)
 
 
 def _assemble_video(ctx: RunContext,

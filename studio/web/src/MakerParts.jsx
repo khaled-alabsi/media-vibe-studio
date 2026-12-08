@@ -2,10 +2,12 @@
 // fast local voice), a picture, and a presenter's face (a picture model). A host that does not answer is said in
 // plain words beside the button that asked, never in a dialog.
 import {useRef, useState} from "react";
-import {Button, FileButton, Text, Textarea} from "@mantine/core";
+import {Button, FileButton, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
 import {isRecordingFile} from "./own_files.js";
 import * as api from "./api_client.js";
 import {applyDraftWords, sayFileName} from "./project_model.js";
+import {addPictureMark, listPictureMarks, MAX_PICTURE_MARKS, removePictureMark, sayPointsOnStage} from "./picture_tools.js";
+import {RemoveButton} from "./RemoveButton.jsx";
 
 export const MADE_FACE_PREFIX = "made:";   // an avatar's `face` that names a face made in the studio: made:<file>
 
@@ -126,8 +128,82 @@ export function VoiceMaker({project, scene, animation, animationIndex}) {
   );
 }
 
+// The three things a kept picture can be asked: "Cut out" keeps its subject on a clear background as a new picture; "Point at" asks
+// the pointing model where the words are, shows numbered dots on the stage, and lets each place be kept as a mark of the scene's
+// picture; "Turn into a drawing" makes a drawing scene from it, which is drawn when the video is built.
+function PictureTools({project, scene, picture, hasDrawingTool, onChange, onProjectChange, onShowOnStage, onAddDrawing}) {
+  const {isWorking, problem, run} = useMaker();
+  const [waitText, setWaitText] = useState("");
+  const [words, setWords] = useState("");
+  const [found, setFound] = useState(null);   // {words, pointList: [{number, x, y, find, shape, label}]}
+  const pictureUrl = `api/projects/${project.folder}/media/${picture.file}`;
+  const isMarked = (number) => listPictureMarks(scene).some((mark) => mark.id === found.markIdByNumber?.[number]);
+  const cutOut = async () => {
+    setWaitText("Cutting out the picture.");
+    const made = await run(() => api.cutOutPicture(project.folder, picture.file));
+    if (made) {
+      const kept = {file: made.file, prompt: made.prompt};
+      onProjectChange({...project, pictures: [...(project.pictures || []), kept],
+                       scenes: project.scenes.map((old) => (old.id === scene.id ? {...old, pictures: [...(scene.pictures || []), kept.file]} : old))});
+      onShowOnStage({sceneId: scene.id, url: made.url, title: made.prompt, pointList: [], line: "The cut-out is kept with your pictures."});
+    }
+  };
+  const pointAt = async () => {
+    setWaitText("Looking for the places.");
+    const answer = await run(() => api.findPicturePoints(project.folder, picture.file, words));
+    if (answer) {
+      setFound({words: answer.words, markIdByNumber: {},
+                pointList: answer.points.map((point) => ({...point, find: answer.words, shape: "circle", label: ""}))});
+      onShowOnStage({sceneId: scene.id, url: pictureUrl, title: picture.prompt, pointList: answer.points,
+                     line: sayPointsOnStage(answer.words, answer.points.length)});
+    }
+  };
+  const changePoint = (number, part) => setFound({...found, pointList: found.pointList.map((point) => (point.number === number ? {...point, ...part} : point))});
+  const keepPoint = (point) => {
+    const next = addPictureMark(scene, picture.file, point);
+    const added = listPictureMarks(next).find((mark) => !listPictureMarks(scene).some((old) => old.id === mark.id));
+    onChange(next);
+    if (added) {
+      setFound({...found, markIdByNumber: {...found.markIdByNumber, [point.number]: added.id}});
+    }
+  };
+  const isRoomForMark = listPictureMarks(scene).length < MAX_PICTURE_MARKS || scene.picture?.file !== picture.file;
+  return (
+    <div className="picture-tools" role="group" aria-label={`Tools for ${picture.prompt}`}>
+      <div className="chips">
+        <Button size="compact-sm" variant="default" disabled={isWorking} onClick={cutOut}>Cut out</Button>
+        {hasDrawingTool && <Button size="compact-sm" variant="default" disabled={isWorking} onClick={() => onAddDrawing(picture.file)}>Turn into a drawing</Button>}
+      </div>
+      {hasDrawingTool && <Text size="xs" c="dimmed">A drawing is made when the video is built. The first time it takes about 2 minutes.</Text>}
+      <TextInput size="xs" aria-label={`What to point at in ${picture.prompt}`} name="point-words" value={words} placeholder="each engine"
+                 onChange={(event) => setWords(event.currentTarget.value)} />
+      <Button size="compact-sm" variant="default" disabled={isWorking || !words.trim()} onClick={pointAt}>Point at</Button>
+      {isWorking && <Text size="sm" role="status">{waitText}</Text>}
+      <Problem text={problem} />
+      {found && (
+        <ol className="point-list" aria-label={`Places found for ${found.words}`}>
+          {found.pointList.map((point) => (
+            <li key={point.number}>
+              <span className="point-number">{point.number}</span>
+              <TextInput size="xs" aria-label={`Words for place ${point.number}`} value={point.find} onChange={(event) => changePoint(point.number, {find: event.currentTarget.value})} />
+              <NativeSelect size="xs" aria-label={`Shape of place ${point.number}`} value={point.shape} data={[{value: "circle", label: "Circle"}, {value: "arrow", label: "Arrow"}]}
+                            onChange={(event) => changePoint(point.number, {shape: event.currentTarget.value})} />
+              <TextInput size="xs" aria-label={`Label of place ${point.number}`} value={point.label} maxLength={24} placeholder="Label, if any"
+                         onChange={(event) => changePoint(point.number, {label: event.currentTarget.value})} />
+              <Button size="compact-sm" variant={isMarked(point.number) ? "filled" : "default"} disabled={isMarked(point.number) || !point.find.trim() || !isRoomForMark}
+                      aria-label={`Keep place ${point.number} as a mark`} onClick={() => keepPoint(point)}>
+                {isMarked(point.number) ? "Kept" : "Keep as a mark"}
+              </Button>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
 // "Make a picture": what it shows is typed, the picture model draws it; keep it, draw again, or change the words.
-export function PictureMaker({project, scene, onChange, onProjectChange}) {
+export function PictureMaker({project, scene, hasDrawingTool = false, onChange, onProjectChange, onShowOnStage = () => {}, onAddDrawing = () => {}}) {
   const {isWorking, problem, run} = useMaker();
   const [prompt, setPrompt] = useState("");
   const [draft, setDraft] = useState(null);
@@ -207,10 +283,24 @@ export function PictureMaker({project, scene, onChange, onProjectChange}) {
                           aria-pressed={sceneFiles.includes(picture.file)} onClick={() => toggleInScene(picture.file)}>
                     In this scene
                   </Button>
+                  {!isRecordingFile(picture.file) && (
+                    <PictureTools project={project} scene={scene} picture={picture} hasDrawingTool={hasDrawingTool} onChange={onChange}
+                                  onProjectChange={onProjectChange} onShowOnStage={onShowOnStage} onAddDrawing={onAddDrawing} />
+                  )}
                 </div>
               </li>
             ))}
           </ul>
+          {listPictureMarks(scene).length > 0 && (
+            <ul className="mark-list" aria-label="Marks kept for this scene's picture">
+              {listPictureMarks(scene).map((mark) => (
+                <li key={mark.id}>
+                  <Text size="sm">{mark.find} ({mark.shape === "arrow" ? "arrow" : "circle"}{mark.label ? `, ${mark.label}` : ""})</Text>
+                  <RemoveButton label={`Remove the mark ${mark.find}`} onClick={() => onChange(removePictureMark(scene, mark.id))} />
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
     </>

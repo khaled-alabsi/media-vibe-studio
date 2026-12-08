@@ -10,7 +10,9 @@ from pathlib import Path
 from support import harness
 
 import config
+from models import video_format
 from schemas.visual_spec import VisualSpec
+from services import subtitle_image_service
 from services import timeline_compile_service
 
 sys.path.insert(0, str(config.PLAYBOOK_ROOT / "renderer"))
@@ -18,6 +20,8 @@ import event_timing  # noqa: E402  the renderer's own placing of each event's st
 import theme  # noqa: E402  the looks' colours
 
 PROBE = Path(__file__).resolve().parent.parent / "support" / "web_page_probe.mjs"
+CAPTION_STRIP_TOP = subtitle_image_service.find_caption_strip_top(video_format.SHORTS)   # the row a Short's burnt captions start at, less a gap
+TALL_TITLE_STRIP_BOTTOM = 340                                 # a tall frame's content area starts here (page_kit.js TALL_CONTENT_TOP_PX)
 ANIMATION_S = 4.0
 DATA = {"sides": [{"id": "haiku", "name": "Claude Haiku", "note": "In the cloud", "score_of": 14, "score": 13,
                    "result": "13 of 14 branches work"},
@@ -145,28 +149,41 @@ def test_a_fullscreen_recording_fills_the_whole_frame() -> None:
 def test_a_phone_film_in_a_fullscreen_lineup_of_a_short_is_shown_whole_on_a_blurred_copy_of_itself_defect() -> None:
     # The defect: a fullscreen lineup covered a Short's 1080 x 1920 frame with a phone film of 390 x 844 (object-fit: cover), so 9% of
     # the film's height was cut off at its top and bottom. The fix shows the whole film with a blurred, darkened copy of it playing in
-    # sync behind it, and tells the layout check the size the film is drawn at, so a film shown cut would be reported.
+    # sync behind it, and tells the layout check the size the film is drawn at, so a film shown cut would be reported. In a Short the
+    # film is fitted into the band between the name's strip at the top and the caption strip at the bottom, so neither the name nor a
+    # burnt caption lies on the game's screen.
     side_list = [{**side, "src": "sample:screen-recording.mp4"} for side in DATA["sides"]]
     data = {**DATA, "sides": side_list, "layout": "fullscreen"}
     expression = ("() => { const panel = document.querySelector('.ln-side .ln-panel'); const film = panel.querySelector(':scope > video'); "
-                  "const backdrop = panel.querySelector('.d2v-film-backdrop video'); "
+                  "const backdrop = panel.querySelector('.d2v-film-backdrop video'); const name = document.querySelector('.ln-side .ln-name'); "
                   "return {isWhole: panel.classList.contains('is-whole'), fit: getComputedStyle(film).objectFit, "
+                  "panel: [panel.offsetLeft, panel.offsetTop, panel.offsetLeft + panel.offsetWidth, panel.offsetTop + panel.offsetHeight], "
+                  "name: [name.offsetTop, name.offsetTop + name.offsetHeight], "
                   "backdrop: backdrop ? {filter: getComputedStyle(backdrop).filter, second: backdrop.currentTime} : null, second: film.currentTime, "
                   "films: window.D2V.measureLayout().films}; }")
     with tempfile.TemporaryDirectory() as folder:
         film_path = _make_phone_film(folder)
         (tall,) = _probe([_build_job(seek=3.9, data=data, expression=expression, film_path=film_path, resolution=(1080, 1920))])
+        no_captions_job = _build_job(seek=3.9, data=data, expression=expression, film_path=film_path, resolution=(1080, 1920))
+        no_captions_job["timeline"]["captionStrip"] = None
+        (no_captions,) = _probe([no_captions_job])
         (wide,) = _probe([_build_job(seek=3.9, data=data, expression=expression, film_path=film_path)])
         same_shape_path = Path(folder) / "wide.mp4"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=1280x720:rate=30:duration=4",
                         "-pix_fmt", "yuv420p", str(same_shape_path)], check=True, timeout=120)
         (same_shape,) = _probe([_build_job(seek=3.9, data=data, expression=expression, film_path=same_shape_path)])
 
+    harness.check("a Short that burns no captions gives the film the height down to the bottom", no_captions["panel"][3] == 1920, str(no_captions))
     harness.check("a phone film in a Short is shown whole, fitted into the frame", tall["isWhole"] and tall["fit"] == "contain", str(tall))
     harness.check("a blurred, darkened copy plays in sync behind it",
                   tall["backdrop"] is not None and "blur" in tall["backdrop"]["filter"] and abs(tall["backdrop"]["second"] - tall["second"]) < 0.05, str(tall))
-    harness.check("the layout check is told the film is drawn 887 x 1920 and the whole of it shows",
-                  [film["recording"] for film in tall["films"]] == [[887.2, 1920]] and tall["films"][0]["box"] == [0, 0, 1080, 1920], str(tall["films"]))
+    band_height = CAPTION_STRIP_TOP - TALL_TITLE_STRIP_BOTTOM
+    harness.check("the film's band lies between the name's strip and the caption strip, and the name lies in the strip above it",
+                  tall["panel"] == [0, TALL_TITLE_STRIP_BOTTOM, 1080, CAPTION_STRIP_TOP] and tall["name"][1] <= TALL_TITLE_STRIP_BOTTOM, str(tall))
+    harness.check("the layout check is told the film is drawn whole, as large as the band allows, and the whole of it shows",
+                  [film["recording"][1] for film in tall["films"]] == [band_height]
+                  and abs(tall["films"][0]["recording"][0] - band_height * 390 / 844) < 1
+                  and tall["films"][0]["box"] == [0, 0, 1080, band_height], str(tall["films"]))
     harness.check("a wide frame shows the phone film whole too, on a blurred copy of it", wide["isWhole"] and wide["fit"] == "contain" and wide["backdrop"] is not None, str(wide))
     harness.check("the layout check is told it is drawn 499 x 1080 and the whole of it shows",
                   wide["films"][0]["recording"][1] == 1080 and wide["films"][0]["box"] == [0, 0, 1920, 1080], str(wide["films"]))

@@ -67,7 +67,7 @@ def test_the_preview_call_runs_in_the_background_and_its_video_answers_byte_rang
     folder = _make_project(server_url=server_url, cookie=cookie)
     video_bytes = bytes(range(256)) * 4                                   # 1024 bytes
 
-    def fake_make_preview(project, projects_dir, report, video_name="preview.mp4"):
+    def fake_make_preview(project, projects_dir, report, video_name="preview.mp4", draft_engine="kokoro"):
         report("draw", 1, 1, "Drew scene 1 of 1")
         video = projects_dir / project["folder"] / "preview" / video_name
         video.parent.mkdir(parents=True, exist_ok=True)
@@ -95,12 +95,35 @@ def test_the_preview_call_runs_in_the_background_and_its_video_answers_byte_rang
     assert beyond_status == 416
 
 
+def test_the_preview_call_takes_the_draft_voice_and_refuses_one_the_studio_does_not_know(server_url, monkeypatch):
+    cookie = _log_in(server_url=server_url, user_name="admin")
+    folder = _make_project(server_url=server_url, cookie=cookie)
+    draft_engine_list = []
+
+    def fake_make_preview(project, projects_dir, report, video_name="preview.mp4", draft_engine="kokoro"):
+        draft_engine_list.append(draft_engine)
+
+        return {"videoSeconds": 1.0, "workSeconds": 1.0, "workPerVideoSecond": 1.0}
+
+    monkeypatch.setattr(preview_video_service, "make_preview", fake_make_preview)
+    url = f"{server_url}/api/projects/{folder}/preview-video"
+
+    for body in ({}, {"draftVoice": "velvet"}, {"draftVoice": "kokoro"}):
+        status, _ = _call(url=url, method="POST", body=body, cookie=cookie)
+        preview_video_service.wait_for_job(project_folder=folder)
+        assert status == 200
+    unknown_status, unknown = _call(url=url, method="POST", body={"draftVoice": "piper"}, cookie=cookie)
+
+    assert draft_engine_list == ["kokoro", "velvet", "kokoro"]
+    assert unknown_status == 400 and "Kokoro or VelvetVoice" in unknown["error"]
+
+
 def test_a_failed_preview_says_why_and_a_project_with_no_preview_has_no_file(server_url, monkeypatch):
     cookie = _log_in(server_url=server_url, user_name="admin")
     folder = _make_project(server_url=server_url, cookie=cookie)
     no_file_status, _ = _call(url=f"{server_url}/api/projects/{folder}/preview-video/file", cookie=cookie)
 
-    def broken(project, projects_dir, report, video_name="preview.mp4"):
+    def broken(project, projects_dir, report, video_name="preview.mp4", draft_engine="kokoro"):
         raise RuntimeError("the voice is missing")
 
     monkeypatch.setattr(preview_video_service, "make_preview", broken)

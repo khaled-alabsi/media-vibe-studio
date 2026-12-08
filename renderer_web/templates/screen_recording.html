@@ -30,10 +30,23 @@
     pointer-events: none;
     background: linear-gradient(to bottom, rgba(8, 10, 16, 0.86) 0%, rgba(8, 10, 16, 0.7) 55%, rgba(8, 10, 16, 0) 100%);
   }
-  /* a tall video: the film's own top bar (score, timer) lies under the title, so the backing is solid behind the title,
-     and the title goes after a few seconds (the title event's tween) to leave that bar clear */
-  body[data-tall-title="1"] .rec-title-band {
-    background: linear-gradient(to bottom, rgba(8, 10, 16, 0.92) 0%, rgba(8, 10, 16, 0.92) 85%, rgba(8, 10, 16, 0) 100%);
+  /* a film shown whole between a title strip and a caption strip (a Short, or a wide video that burns captions): each strip is solid
+     and takes rows of its own, so nothing dims the film and no title or caption lies on it; the film is fitted in the band between */
+  .rec-strip {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    z-index: 2;
+    pointer-events: none;
+    background: rgb(8, 10, 16);
+  }
+  /* the dip through black that changes the film in a Short: it lies over the band, over the clips, and under the strips and the words */
+  .rec-dip {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+    background: #000;
+    opacity: 0;
   }
   /* the title is light on the band, whatever the look's own title colour is */
   body[data-layout="full"] .d2v-header {
@@ -146,26 +159,29 @@
   // events: play plays on from where the recording stands (`jump_to`: that second first) until a pause; pause stops
   // it; point draws each named mark (its circle or arrow, then its words on the place), the marks pointed at before go;
   // clear takes them away; zoom moves in until the named mark fills most of the frame, with no target back out.
-  // `layout` (left out: full): the recording fills the whole frame edge to edge, and the scene's title lies over it on a soft
-  // dark band. A recording whose shape differs from the frame's by more than 5% is drawn whole, in the middle, with a blurred,
-  // darkened copy of the same film playing in sync in the strips beside it (or above and below it); one within 5% of the frame's
-  // shape covers the frame. `crop` chooses the part of the film that is shown (that part is drawn whole in the same way). A wide
-  // recording in a tall frame is drawn whole on top with a zoom window under it, as with `framed`.
+  // `layout` (left out: full): the recording fills the video's band (the whole frame, less the strips below), and the scene's title
+  // lies over it on a soft dark band in a wide video. In a tall video (a Short) the title stands in a solid strip of its own at
+  // the top, and a solid strip at the bottom keeps the burnt captions' rows (`timeline.captionStrip`; page_kit.js `findFilmBand`),
+  // so the film lies under neither. A wide video that burns captions has the bottom strip too. A recording whose shape differs from the
+  // band's by more than 5% is drawn whole, in the middle of the band, with a blurred, darkened copy of the same film playing in sync
+  // in the band beside it (or above and below it); one within 5% of the band's shape covers it. `crop` chooses the part of the film
+  // that is shown (that part is drawn whole in the same way). A wide recording in a tall frame is drawn whole on top with a zoom
+  // window under it, as with `framed`.
   // `clips` (a montage): further recordings [{id, src, clip_start?, speed?, from?: left|right|up|down, crop?}], each filling the
-  // whole video (with `layout` framed: drawn whole in a frame of its own shape inside the free area, as the recording is);
-  // `next` slides the named clip (none: the next one) in over the one showing, from its side, and it plays from its start
-  // second on. `texts`: words laid over the recording [{id, text, place?, effect?: pop|slide|type}], off until
+  // band (with `layout` framed: drawn whole in a frame of its own shape inside the free area, as the recording is);
+  // `next` brings the named clip (none: the next one) in over the one showing, and it plays from its start second on: in a wide
+  // video it slides in from its side; in a tall video it never moves, the film showing dips through black in the band and the clip
+  // is put in while it is dark (a clip crossing a Short from its side was half cut by the frame, or stood over the old film).
+  // `texts`: words laid over the recording [{id, text, place?, effect?: pop|slide|type}], off until
   // a `text` event brings them in with their effect; `clear` with text ids takes those words away. In `full` the scene's
-  // title is off until a `title` event brings it in; in a tall video it lies on a solid dark backing and goes again 3 seconds after
-  // it is in, so the film's own top bar is clear.
+  // title is off until a `title` event brings it in; in a tall video it stands in its strip to the scene's end, and a scene with
+  // no `title` event has no title strip.
   const TEXT_AREA_SHARE = 0.9;              // the widest the words of a text are, as a share of the frame's width (corner places: half)
   const TEXT_SLIDE_PX = 160;                  // how far a text slides in from
   const TEXT_TYPE_SECONDS_PER_LETTER = 0.045;
   const CLIP_SLIDE_SECONDS = 0.6;
   const CLIP_SHADOW_BLEED_PX = 90;          // a framed clip waits this far past the video's side, so its shadow is off the screen too
-  const TITLE_BAND_PAD_PX = 40;            // the dark band reaches this far under the title
-  const TALL_TITLE_SHOWN_S = 3;             // a tall video's title stays this long after it came in, then leaves the film's top bar clear
-  const TALL_TITLE_FADE_S = 0.5;
+  const TITLE_BAND_PAD_PX = 40;            // the dark band, or a tall video's title strip, reaches this far under the title
   const END_HOLD_S = 2;                      // the scene's last seconds hold the whole recording still
   const END_ZOOM_OUT_S = 0.9;                // the zoom back out to the whole recording at the scene's end
   const PEN_MARGIN_PX = 80;                // how far past the recording's edge a circle still shows
@@ -310,9 +326,18 @@
     // any other shape stands whole on a blurred copy of itself; a wide recording in a tall frame stays whole on top with a zoom window under
     const isFull = (data.layout ?? "full") === "full" && (!tallArea.isTall || recordingHeight > recordingWidth);
     const isTallFull = Boolean(tallArea.isTall) && !isFull;
-    // a film of another shape than the frame (more than 5% off) stays whole: its scale fits the frame's height or width, the strips
-    // beside or above and below it hold the blurred copy
-    const isWhole = isFull && kit.isFilmShapeOff({width: recordingWidth, height: recordingHeight}, stageBox);
+    // a tall video's title stands in a solid strip of its own at the top (only a scene with a `title` event has one), and the burnt
+    // captions' rows are a strip at the bottom; the film is fitted into the band between, so it lies under neither. A wide video has
+    // a bottom strip only when it burns captions, and no title strip (its title lies over the film on a soft band).
+    const header = stage.querySelector(".d2v-header");
+    const hasTitle = Boolean(header) && header.textContent !== "";
+    const hasTitleEvent = timeline.events.some((event) => event.action === "title");
+    const titleStripBottom = isFull && tallArea.isTall && hasTitle && hasTitleEvent ? header.offsetTop + header.offsetHeight + TITLE_BAND_PAD_PX : 0;
+    const filmBand = isFull ? kit.findFilmBand(titleStripBottom) : {left: 0, top: 0, width: stageBox.width, height: stageBox.height};
+    const hasStrips = isFull && (filmBand.top > 0 || filmBand.top + filmBand.height < stageBox.height);
+    // a film of another shape than the band (more than 5% off) stays whole: its scale fits the band's height or width, the room
+    // beside or above and below it holds the blurred copy
+    const isWhole = isFull && kit.isFilmShapeOff({width: recordingWidth, height: recordingHeight}, filmBand);
     document.body.dataset.layout = isFull ? "full" : "framed";
     let content = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
     const freeArea = content;                // the part of the video a framed clip is fitted into, as the framed recording is
@@ -329,13 +354,13 @@
     if (isFull) {
       kit.keepWholeFrame();
       kit.fadeToBlack();               // the film fills the frame, so its closing fade goes to black and not to the look's page
-      const widthScale = stageBox.width / recordingWidth;
-      const heightScale = stageBox.height / recordingHeight;
+      const widthScale = filmBand.width / recordingWidth;
+      const heightScale = filmBand.height / recordingHeight;
       const fillScale = isWhole ? Math.min(widthScale, heightScale) : Math.max(widthScale, heightScale);
       width = Math.round(recordingWidth * fillScale);
       height = Math.round(recordingHeight * fillScale);
-      left = Math.round((stageBox.width - width) / 2);
-      top = Math.round((stageBox.height - height) / 2);
+      left = Math.round(filmBand.left + (filmBand.width - width) / 2);
+      top = Math.round(filmBand.top + (filmBand.height - height) / 2);
     } else {
       const freeWidth = content.right - content.left;
       const freeHeight = content.bottom - content.top;
@@ -345,27 +370,40 @@
       left = Math.round(content.left + (freeWidth - width) / 2);
       top = Math.round(content.top + (freeHeight - height) / 2);
     }
-    const frameBox = isFull ? {left: 0, top: 0, width: stageBox.width, height: stageBox.height} : {left, top, width, height};
+    const frameBox = isFull ? {left: filmBand.left, top: filmBand.top, width: filmBand.width, height: filmBand.height} : {left, top, width, height};
     Object.assign(frame.style, {left: `${frameBox.left}px`, top: `${frameBox.top}px`, width: `${frameBox.width}px`, height: `${frameBox.height}px`});
     Object.assign(view.style, {left: `${left - frameBox.left}px`, top: `${top - frameBox.top}px`, width: `${width}px`, height: `${height}px`});
     const viewOffset = {x: left - frameBox.left, y: top - frameBox.top};
-    kit.registerFilm("recording", video, Boolean(data.crop), null, (data.layout ?? "full") === "full");
+    // the rows the band leaves are solid strips: the title strip above it, the caption strip under it
+    if (hasStrips) {
+      const bandBottom = filmBand.top + filmBand.height;
+      const stripBoxList = [{className: "rec-title-strip", top: 0, height: filmBand.top}, {className: "rec-caption-strip", top: bandBottom, height: stageBox.height - bandBottom}];
+      for (const stripBox of stripBoxList.filter((candidate) => candidate.height > 0)) {
+        const strip = document.createElement("div");
+        strip.className = `rec-strip ${stripBox.className}`;
+        Object.assign(strip.style, {top: `${stripBox.top}px`, height: `${stripBox.height}px`});
+        stage.appendChild(strip);
+      }
+    }
+    kit.registerFilm("recording", video, Boolean(data.crop), null, (data.layout ?? "full") === "full", hasStrips);
     if (isWhole) {
       const backdropVideo = kit.buildFilmBackdrop(frame, toVideoAddress(data.src), cropInset({left: 0, top: 0, right: 1, bottom: 1}));
       await waitForEvent(backdropVideo, "loadeddata", LOAD_LIMIT_MS, `the recording ${data.src} did not load`);
       backdropVideoList.push(backdropVideo);
     }
-    // filling the video, the scene's title is off until a `title` event brings it in at its word, on a soft dark band
+    // filling the video, the scene's title is off until a `title` event brings it in at its word: in a wide video on a soft dark
+    // band over the film, in a tall one in its strip (solid, above the film), where it stays to the scene's end
     let titleLayers = [];
-    const header = stage.querySelector(".d2v-header");
-    if (isFull && header && header.textContent !== "") {
-      const band = document.createElement("div");
-      band.className = "rec-title-band";
-      band.style.height = `${header.offsetTop + header.offsetHeight + TITLE_BAND_PAD_PX}px`;
-      stage.appendChild(band);
-      document.body.dataset.tallTitle = tallArea.isTall ? "1" : "0";
+    if (isFull && hasTitle) {
       masterTimeline.getTweensOf(header).forEach((tween) => tween.kill());      // the page kit's own entrance at the first frame
-      titleLayers = [header, band];
+      titleLayers = [header];
+      if (!tallArea.isTall) {
+        const band = document.createElement("div");
+        band.className = "rec-title-band";
+        band.style.height = `${header.offsetTop + header.offsetHeight + TITLE_BAND_PAD_PX}px`;
+        stage.appendChild(band);
+        titleLayers.push(band);
+      }
       masterTimeline.set(titleLayers, {opacity: 0}, 0);
     }
     const penMargin = isTallFull ? 0 : PEN_MARGIN_PX;     // a tall frame's fit measures the content: nothing may stick out of the recording
@@ -416,6 +454,10 @@
       kit.keepWholeFrame();
     }
     const isFramedLayout = data.layout === "framed";
+    // a clip fills the band the film is fitted into (the whole video where the film has no strips); in a tall video it is put in
+    // with a dip through black in that place, and in a wide video it slides in from its side
+    const clipArea = isFull ? filmBand : {left: 0, top: 0, width: stageBox.width, height: stageBox.height};
+    const isDip = !isFramedLayout && Boolean(tallArea.isTall);
     const clipById = new Map();
     for (const clipData of clipList) {
       const clipFrame = document.createElement("div");
@@ -431,13 +473,13 @@
       const clipCrop = {x: clipData.crop?.x ?? 0, y: clipData.crop?.y ?? 0, width: clipData.crop?.width ?? 1, height: clipData.crop?.height ?? 1};
       const clipShapeWidth = clipVideo.videoWidth * clipCrop.width;
       const clipShapeHeight = clipVideo.videoHeight * clipCrop.height;
-      // full layout: the clip covers the whole video, cut to its shape; framed layout: it is drawn whole in a frame of its own
+      // full layout: the clip covers the band, cut to its shape; framed layout: it is drawn whole in a frame of its own
       // shape inside the free area, as the framed recording is, so a tall phone film is never blown up to the video's width
-      // a clip of another shape than the frame is shown whole on a blurred copy of itself, as the first recording is
-      const isClipWhole = !isFramedLayout && kit.isFilmShapeOff({width: clipShapeWidth, height: clipShapeHeight}, stageBox);
-      let clipFrameBox = {left: 0, top: 0, width: stageBox.width, height: stageBox.height};
-      const clipWidthScale = stageBox.width / clipShapeWidth;
-      const clipHeightScale = stageBox.height / clipShapeHeight;
+      // a clip of another shape than the band is shown whole on a blurred copy of itself, as the first recording is
+      const isClipWhole = !isFramedLayout && kit.isFilmShapeOff({width: clipShapeWidth, height: clipShapeHeight}, clipArea);
+      let clipFrameBox = {...clipArea};
+      const clipWidthScale = clipArea.width / clipShapeWidth;
+      const clipHeightScale = clipArea.height / clipShapeHeight;
       let clipScale = isClipWhole ? Math.min(clipWidthScale, clipHeightScale) : Math.max(clipWidthScale, clipHeightScale);
       if (isFramedLayout) {
         const freeWidth = freeArea.right - freeArea.left;
@@ -448,15 +490,15 @@
         clipFrameBox = {left: Math.round(freeArea.left + (freeWidth - framedWidth) / 2), top: Math.round(freeArea.top + (freeHeight - framedHeight) / 2),
                         width: framedWidth, height: framedHeight};
         clipFrame.classList.add("rec-clip-framed");
-        Object.assign(clipFrame.style, {left: `${clipFrameBox.left}px`, top: `${clipFrameBox.top}px`,
-                                        width: `${clipFrameBox.width}px`, height: `${clipFrameBox.height}px`});
       }
+      Object.assign(clipFrame.style, {left: `${clipFrameBox.left}px`, top: `${clipFrameBox.top}px`,
+                                      width: `${clipFrameBox.width}px`, height: `${clipFrameBox.height}px`});
       const clipWidth = Math.round(clipShapeWidth * clipScale);
       const clipHeight = Math.round(clipShapeHeight * clipScale);
       Object.assign(clipVideo.style, {left: `${Math.round((clipFrameBox.width - clipWidth) / 2)}px`, top: `${Math.round((clipFrameBox.height - clipHeight) / 2)}px`,
                                       width: `${clipWidth}px`, height: `${clipHeight}px`, objectFit: "fill",
                                       objectViewBox: buildCropInset(clipCrop, {left: 0, top: 0, right: 1, bottom: 1})});
-      kit.registerFilm(`clip:${clipData.id}`, clipVideo, Boolean(clipData.crop), null, !isFramedLayout);
+      kit.registerFilm(`clip:${clipData.id}`, clipVideo, Boolean(clipData.crop), null, !isFramedLayout, hasStrips && !isFramedLayout);
       let clipBackdropVideo = null;
       if (isClipWhole) {
         clipBackdropVideo = kit.buildFilmBackdrop(clipFrame, toVideoAddress(clipData.src), buildCropInset(clipCrop, {left: 0, top: 0, right: 1, bottom: 1}));
@@ -467,9 +509,20 @@
       const bleed = isFramedLayout ? CLIP_SHADOW_BLEED_PX : 0;
       const offScreen = {left: {x: -(clipFrameBox.left + clipFrameBox.width + bleed), y: 0}, right: {x: stageBox.width - clipFrameBox.left + bleed, y: 0},
                          up: {x: 0, y: -(clipFrameBox.top + clipFrameBox.height + bleed)}, down: {x: 0, y: stageBox.height - clipFrameBox.top + bleed}}[side];
-      gsap.set(clipFrame, offScreen);
-      masterTimeline.set(clipFrame, offScreen, 0);
+      // in a tall video the clip stays in its place and waits unseen until its dip
+      const waiting = isDip ? {opacity: 0} : offScreen;
+      gsap.set(clipFrame, waiting);
+      masterTimeline.set(clipFrame, waiting, 0);
       clipById.set(clipData.id, {data: clipData, frame: clipFrame, video: clipVideo, backdropVideo: clipBackdropVideo, offScreen});
+    }
+    // the dip through black that changes the film in a tall video: over the band and the clips, a black layer that comes up, and
+    // goes again once the clip is put in
+    let dipCover = null;
+    if (isDip && clipList.length > 0) {
+      dipCover = document.createElement("div");
+      dipCover.className = "rec-dip";
+      Object.assign(dipCover.style, {left: `${clipArea.left}px`, top: `${clipArea.top}px`, width: `${clipArea.width}px`, height: `${clipArea.height}px`});
+      stage.appendChild(dipCover);
     }
     const findClip = (id) => {
       const found = clipById.get(id);
@@ -667,9 +720,6 @@
         if (titleLayers.length > 0) {
           masterTimeline.fromTo(titleLayers, {opacity: 0}, {opacity: 1, duration: seconds, immediateRender: false}, start);
           masterTimeline.fromTo(header, {y: -14}, {y: 0, duration: seconds, ease: "power2.out", immediateRender: false}, start);
-          if (tallArea.isTall) {
-            masterTimeline.to(titleLayers, {opacity: 0, duration: TALL_TITLE_FADE_S}, start + seconds + TALL_TITLE_SHOWN_S);
-          }
         }
       } else if (event.action === "text") {
         const seconds = kit.readEventSeconds(event, 0.5);
@@ -682,6 +732,16 @@
         const shownList = targets.length > 0 ? targets.map(findClip) : [findClip(clipList[nextClipIndex].id)];
         shownList.forEach((found) => {
           nextClipIndex = Math.max(nextClipIndex, clipList.indexOf(found.data) + 1);
+          if (isDip) {
+            // dark over the first half, the clip put in at the darkest moment, clear over the second half: the old film and the
+            // clip are never in view together, and nothing crosses the frame
+            const middle = start + seconds / 2;
+            found.startScene = middle;
+            masterTimeline.fromTo(dipCover, {opacity: 0}, {opacity: 1, duration: seconds / 2, ease: "none", immediateRender: false}, start);
+            masterTimeline.set(found.frame, {opacity: 1}, middle);
+            masterTimeline.fromTo(dipCover, {opacity: 1}, {opacity: 0, duration: seconds / 2, ease: "none", immediateRender: false}, middle);
+            return;
+          }
           found.startScene = start;
           masterTimeline.fromTo(found.frame, {...found.offScreen}, {x: 0, y: 0, duration: seconds, ease: "power2.out", immediateRender: false}, start);
         });

@@ -35,7 +35,7 @@
       "big_score": {"title": "Big score number", "type": "boolean",
                     "hint": "A large number under each picture that counts up to its score"},
       "layout": {"title": "How the sides come", "enum": ["row", "parade", "slideshow", "fullscreen"], "default": "row",
-                 "hint": "Row, parade, slideshow, or fullscreen (each recording fills the frame)"},
+                 "hint": "Row, parade, slideshow, or fullscreen (each recording fills the frame, whole; in a Short the name stands in a strip above it and the burnt captions keep a strip under it)"},
       "stake": {"title": "Line under all sides", "type": "string", "maxLength": 60,
                 "hint": "What all of them faced: the task they were given"},
       "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal"}

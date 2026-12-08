@@ -50,6 +50,20 @@ def speech_host(tmp_path):
 
 
 @pytest.fixture
+def pointing_host(tmp_path):
+    """A fake pointing host named in `providers.pointing.url`: it answers points for any picture and any sentence."""
+
+    yield from _name_fake_host_for(kind="pointing", tmp_path=tmp_path)
+
+
+@pytest.fixture
+def cutout_host(tmp_path):
+    """A fake background-removal host named in `providers.background_removal.url`: it answers a cut-out for any picture."""
+
+    yield from _name_fake_host_for(kind="background_removal", tmp_path=tmp_path)
+
+
+@pytest.fixture
 def transcription_host(tmp_path):
     """A fake transcription host named in `providers.transcription.url`, the way push to talk gets its words."""
 
