@@ -32,8 +32,10 @@ country name and no border is "a grey shape with no country name", not a country
   In a held photo drawn on by a brush (`brush_photo`), a circle that rings a wall, a neighbour or empty ground where the words name a
   person or a thing, and an underline that lies across the letters or under a different line than the one the words name, are
   `mismatch` and `major`: the mark points at something the voice does not say. A ring that crosses a face, or is cut off by the
-  frame's edge or the photo's edge, and a photo under 60% of the tall frame's height with blurred bands above and below, are `clutter` and
-  `major`. A hand-written word that repeats the words the
+  frame's edge or the photo's edge, is `clutter` and `major`. A photo is never drawn larger than it stays sharp (1.25 screen
+  pixels per photo pixel), so a small or wide photo shows with blurred bands above and below: a sharp photo smaller than
+  the frame is `clutter` and `minor`, never `major`, and a blurry or pixelated photo is `major`. The owner: "if it will be
+  pixelated we do not zoom too much or we don't zoom at all". A hand-written word that repeats the words the
   voice says at that moment (the subtitles already show them) is `clutter` and `minor`, and `major` when it covers a face.
 - `clutter`: the eye does not land on the part the narration talks about. Look at each still as if blurred, for one
   second: when the eye lands first on another part (much bigger, brighter or more central), or finds no part among
