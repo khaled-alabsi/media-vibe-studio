@@ -45,7 +45,8 @@ in a list or caption beside it (`major`, rule 34); a fact the narration says tha
 words, the opening's hook included (`repeat`, `major`, rule 35, the later scene to redo); a video that stops on its
 last word, with no held last picture fading out with the sound (`major`, rule 36, the last scene to redo); in a style
 whose part for the director asks for a face zoom on photos of several people, such a photo shown whole with no zoom on
-a face (`major`);
+a face (`major`); a year line whose last year comes before the person's death, or before this year for a living
+person (`major`, the last scene to redo);
 a still that stays blank or nearly blank after its scene's first second (an opening with no picture is `major`,
 except under an animation a face fills, below, and except a chalkboard lesson's grid page: a dark blue-violet page with a
 faint grid, 3D axes turning under the title and the presenter in a large round window at the top right is that

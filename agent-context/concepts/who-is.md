@@ -106,7 +106,9 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Name the year and the place of every scene from part 3 on, so the life is told in time order.
 - No agenda scene: the hook leads straight into part 2.
 - Give the outline an `agenda` whose `stops` are the years of the life, oldest first (3 to 5 stops, each a year such as
-  "1933" and the scenes it covers). The program draws them as the year line at the top, and its marker moves on with
+  "1933" and the scenes it covers). The last stop is the year the person died, or this year for a living person, and
+  covers the ending scene. **Why:** a year line ended at 2000 for an actor who died in 2026, and the owner: "Time line
+  end before he dies". The program draws them as the year line at the top, and its marker moves on with
   the scenes.
 - The hook's `opening_image` is the best photo of the person's face, from the request's resources.
 
