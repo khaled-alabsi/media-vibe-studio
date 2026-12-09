@@ -126,6 +126,9 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Part 2 goes on from the hook and never says its fact again (constitution rule 35), and the hook ends on "Who is
   XXX?" and one line of who they are, never on a filler such as "Here is his story". **Why:** an opening said "before
   he played Batman's butler", part 2 said it again, and the owner: "You fucked up the introductory".
+- The first scene holds the surprising fact and "Who is XXX?" and nothing more: who they are, their dates and their
+  roles go to part 2. The owner: "Specially the first scene, where too much talking in one scene." A reviewer
+  refuses a first scene with more than that as `major`.
 - Tell where the person came from as plain facts with their year and place (the anti-pattern "Never humiliate
   the person" above).
 
