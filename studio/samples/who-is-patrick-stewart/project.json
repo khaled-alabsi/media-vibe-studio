@@ -120,7 +120,7 @@
     "frames": [
      {
       "id": "mirfield",
-      "src": "resource:picture-ac4bc43986d34694.jpg",
+      "src": "resource:picture-8a145d3e936d204f.jpg",
       "caption": "Mirfield, Yorkshire"
      },
      {
@@ -185,9 +185,9 @@
    },
    "titleIsDefault": true,
    "pictures": [
-    "picture-ac4bc43986d34694.jpg",
     "picture-3c32ce845928af00.jpg",
-    "picture-3494eb0f95603b72.jpg"
+    "picture-3494eb0f95603b72.jpg",
+    "picture-8a145d3e936d204f.jpg"
    ]
   },
   {
@@ -778,7 +778,7 @@
   }
  ],
  "voice": "velvet:jane",
- "music": "",
+ "music": "space-adventure-strings-loop",
  "pictures": [
   {
    "file": "picture-973c8b28b3a5919d.jpg",
@@ -924,6 +924,11 @@
    "file": "picture-3494eb0f95603b72.jpg",
    "prompt": "Shakespeare first folio 1623 (October 2020 Christies auction)",
    "credit": "Shakespeare first folio 1623 (October 2020 Christies auction) | Unknown authorUnknown author | Public domain | https://commons.wikimedia.org/wiki/File:Shakespeare_first_folio_1623_(October_2020_Christies_auction).jpg"
+  },
+  {
+   "file": "picture-8a145d3e936d204f.jpg",
+   "prompt": "Mirfield branch of the Huddersfield Industrial Society",
+   "credit": "Mirfield branch of the Huddersfield Industrial Society | Photographer unknown, book authored by Owen Balmforth (1855-1922). | Public domain | https://commons.wikimedia.org/wiki/File:Mirfield_branch_of_the_Huddersfield_Industrial_Society.jpg"
   }
  ]
 }
