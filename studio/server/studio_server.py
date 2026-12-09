@@ -44,6 +44,7 @@ import scene_template_service
 import template_catalogue_service
 import thumbnail_service
 import transcription_service
+import youtube_upload_job_service
 import user_store
 import video_style_service
 import voice_library_service
@@ -432,6 +433,21 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
                                                 folder_name=part_list[1],
                                                 user_name=user_name)
             self._send_json(status=HTTPStatus.OK, body=entry)
+            return
+        if len(part_list) == 3 and part_list[0] == "projects" and part_list[2] == "youtube" and method == "POST":
+            request = self._read_json()
+            project_store.load_project(projects_dir=self.projects_dir, folder_name=part_list[1], user_name=user_name)
+            video = full_video_service.find_video(project_folder=part_list[1], projects_dir=self.projects_dir)
+            if video is None:
+                raise StudioRequestError("This project has no finished full video yet. Make the full video first, then upload it.")
+            self._send_json(status=HTTPStatus.OK, body=youtube_upload_job_service.upload_video(
+                project_dir=self.projects_dir / part_list[1], video=video, title=str(request.get("title") or ""),
+                description=str(request.get("description") or ""), tags=str(request.get("tags") or ""),
+                publish_at=str(request.get("publishAt") or ""), is_checked=request.get("checked") is True))
+            return
+        if len(part_list) == 3 and part_list[0] == "projects" and part_list[2] == "youtube" and method == "GET":
+            project_store.load_project(projects_dir=self.projects_dir, folder_name=part_list[1], user_name=user_name)
+            self._send_json(status=HTTPStatus.OK, body=youtube_upload_job_service.read_upload(folder_name=part_list[1]))
             return
         if len(part_list) == 3 and part_list[0] == "projects" and part_list[2] == "credits" and method == "GET":
             project = project_store.load_project(projects_dir=self.projects_dir, folder_name=part_list[1], user_name=user_name)

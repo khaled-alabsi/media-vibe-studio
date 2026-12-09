@@ -1005,6 +1005,20 @@ same change that builds it, and each one names the test that covers it. The page
   /api/projects/<folder>/credits`), `web/src/MakerParts.jsx` (`PictureMaker`), `web/src/api_client.js`.
 - **Tests:** `tests/test_photo_search.py`, `tests/test_run_import.py` (the credits text).
 
+## Upload to YouTube
+
+- **What it does:** Make, then "Upload to YouTube", opens a dialog with the title (the project's name), the description
+  with the project's credits already below it (each photo shown, the `Narrator voice:` line), a red line naming the
+  photos with no credit yet, the search words (tags) and a publish time in UTC. "Check what goes out" runs the program's
+  `scripts/youtube_upload.py` with no `YT_CHECKED`, which sends nothing and gives back the title and the whole
+  description as they will go out (with the disclaimer it adds) and its check list; only then is "Upload" enabled, and a
+  changed field asks for the check again. "Upload" sends the newest full video, private, made public by YouTube at the
+  publish time, and the dialog shows the link; the script's own refusals (no tags, no `Narrator voice:` line) and its
+  Nextcloud copy hold as on the command line. One upload runs at a time on the server.
+- **Involved components:** `web/src/YouTubeDialog.jsx`, `web/src/MakeMenu.jsx`, `web/src/api_client.js`,
+  `server/youtube_upload_job_service.py`, `server/studio_server.py` (`POST` and `GET /api/projects/<folder>/youtube`).
+- **Tests:** `tests/test_youtube_upload_job.py` (a stand-in upload script).
+
 ## Bring a video made on the command line into the studio
 
 - **What it does:** `python studio/server/run_import_service.py output/<run> [--owner admin] [--voice velvet:jane]

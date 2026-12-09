@@ -9,6 +9,7 @@ import {Icon} from "./icons.jsx";
 import {PreviewDialog} from "./PreviewDialog.jsx";
 import {SampleDialog} from "./SampleDialog.jsx";
 import {ShortDialog} from "./ShortDialog.jsx";
+import {YouTubeDialog} from "./YouTubeDialog.jsx";
 import {MOTION_MS} from "./theme.js";
 
 const WAY_ICONS = {
@@ -17,6 +18,7 @@ const WAY_ICONS = {
   full: <path d="M3 5h18v11H3z M9 20h6 M12 16v4 M10 8.500l5 2.500-5 2.500z" />,
   short: <path d="M8 3h8v18H8z M11 10l3 2-3 2z" />,
   sample: <path d="M6 4h12v16l-6-4-6 4z" />,
+  youtube: <path d="M3 7h18v10H3z M12 4v9 M8.500 7.500L12 4l3.500 3.500" />,
 };
 
 function WayIcon({way}) {
@@ -55,11 +57,14 @@ export function MakeMenu({project, catalogue = {templates: []}, sceneIndex = 0, 
                      onClick={() => setOpenWay("short")}>Make a Short from this video</Menu.Item>
           <Menu.Item leftSection={<WayIcon way="sample" />} title="Show this finished video to every user as a sample to start from"
                      onClick={() => setOpenWay("sample")}>Keep as a sample</Menu.Item>
+          <Menu.Item leftSection={<WayIcon way="youtube" />} title="Send the finished video to your YouTube channel, with its credits"
+                     onClick={() => setOpenWay("youtube")}>Upload to YouTube</Menu.Item>
         </Menu.Dropdown>
       </Menu>
       {openWay === "short" && <ShortDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")}
                                            onOpenShort={(short) => { window.location.hash = `#/project/${short.folder}`; }} />}
       {openWay === "sample" && <SampleDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")} />}
+      {openWay === "youtube" && <YouTubeDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")} />}
       {openWay === "export" &&<ExportDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")}
                                               onOpenPreview={() => setOpenWay("preview")} {...checkProps} />}
       {openWay === "preview" && <PreviewDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")} onWatch={watch}
