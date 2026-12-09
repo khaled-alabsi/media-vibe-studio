@@ -1,0 +1,1071 @@
+{
+ "name": "Who is Michael Caine",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "",
+ "style": "dark",
+ "voice": "velvet:jane",
+ "voiceEffect": "",
+ "music": "",
+ "styleColours": {},
+ "pictures": [
+  {
+   "file": "picture-41e121d20c2a9338.jpg",
+   "prompt": "caine-1967-helsinki.jpg",
+   "credit": "Caine in Finland | 1967 | Reijo Koskinen / Lehtikuva | public domain | https://commons.wikimedia.org/wiki/File:Michael-Caine-1967-Helsinki-b.jpg",
+   "url": "api/projects/who-is-michael-caine/media/picture-41e121d20c2a9338.jpg"
+  },
+  {
+   "file": "picture-76a4fa657cebd41f.jpg",
+   "prompt": "caine-1967-portrait.jpg",
+   "credit": "Michael Caine in glasses, Helsinki, February 1967, during the making of Billion Dollar Brain (1280 x 1786, black and white) | Finnish Heritage Agency (Museovirasto), JOKA collection, https://finna.fi/Record/museovirasto.ffb39cba-f861-4c42-a9ac-af8a9e9d1385 | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Actor_Michael_Caine_1967_(JOKAHBL3E_H04-1)_(crop).tif",
+   "url": "api/projects/who-is-michael-caine/media/picture-76a4fa657cebd41f.jpg"
+  },
+  {
+   "file": "picture-8091d614e1b316c4.jpg",
+   "prompt": "caine-2002.jpg",
+   "credit": "Michael Caine | 2002 | John Mathew Smith, celebrity-photos.com | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Michael_Caine_2002.jpg",
+   "url": "api/projects/who-is-michael-caine/media/picture-8091d614e1b316c4.jpg"
+  },
+  {
+   "file": "picture-cb89811d49c55191.jpg",
+   "prompt": "caine-2008-premiere.jpg",
+   "credit": "Caine at The Dark Knight European premiere, London | 2008 | Cristiano Betta | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:The_Dark_Knight_European_Premiere_-_Michael_Caine.jpg",
+   "url": "api/projects/who-is-michael-caine/media/picture-cb89811d49c55191.jpg"
+  },
+  {
+   "file": "picture-a6b5de99ff496392.jpg",
+   "prompt": "caine-shakira-venice.jpg",
+   "credit": "Shakira and Michael Caine in Venice | unknown | ShakiraCaine.com | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Shakira_and_Michael_Caine_in_Venice.jpg",
+   "url": "api/projects/who-is-michael-caine/media/picture-a6b5de99ff496392.jpg"
+  },
+  {
+   "file": "picture-55f83fee525c89df.jpg",
+   "prompt": "caine-viennale-2012-f.jpg",
+   "credit": "Michael Caine speaking on stage at the Viennale, Vienna, 26 October 2012, red curtain behind (1920 x 1280) | Manfred Werner / Tsui | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Michael_Caine_-_Viennale_2012_f.jpg",
+   "url": "api/projects/who-is-michael-caine/media/picture-55f83fee525c89df.jpg"
+  },
+  {
+   "file": "picture-948792f58296a3ea.jpg",
+   "prompt": "caine-viennale-2012-g.jpg",
+   "credit": "Michael Caine smiling on stage at the Viennale, Vienna, 26 October 2012, red curtain behind (1920 x 1280) | Manfred Werner / Tsui | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Michael_Caine_-_Viennale_2012_g.jpg",
+   "url": "api/projects/who-is-michael-caine/media/picture-948792f58296a3ea.jpg"
+  },
+  {
+   "file": "picture-46fdd9a0ffc3e047.jpg",
+   "prompt": "elephant-castle-prefabs.jpg",
+   "credit": "Prefabs on Milcote Street, London SE1 (his area, not his street) | unknown | Danny Robinson | CC BY-SA 2.0 | https://www.geograph.org.uk/photo/423155",
+   "url": "api/projects/who-is-michael-caine/media/picture-46fdd9a0ffc3e047.jpg"
+  },
+  {
+   "file": "picture-f6bb8621836c399c.jpg",
+   "prompt": "film-1967-billion-dollar-brain.jpg",
+   "credit": "Billion Dollar Brain, 1967 | Michael Caine in the centre, in a fur-collared coat, on location in Helsinki in February 1967, with Harry Saltzman to the right | HBL / JOKA, Finnish Heritage Agency (photographer not named) | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Making_of_the_film_%22Billion_Dollar_Brain%22_1967_(JOKAHBL3E_H04-3).tif (record: https://finna.fi/Record/museovirasto.176cd6ff-b5da-450a-acc4-61e93df5d0a8)",
+   "url": "api/projects/who-is-michael-caine/media/picture-f6bb8621836c399c.jpg"
+  },
+  {
+   "file": "picture-a62197779af78321.jpg",
+   "prompt": "film-1967-hurry-sundown.jpg",
+   "credit": "Hurry Sundown, 1967 | Michael Caine (left, in a straw hat) beside Loring Smith, a still from the film's trailer | Paramount Pictures (trailer screenshot) | public domain | https://commons.wikimedia.org/wiki/File:Hurry_Sundown_(1967)_trailer_1.jpg",
+   "url": "api/projects/who-is-michael-caine/media/picture-a62197779af78321.jpg"
+  },
+  {
+   "file": "picture-e4883be0ebba0e16.jpg",
+   "prompt": "film-1971-get-carter.jpg",
+   "credit": "Get Carter, 1971 | Michael Caine holding a shotgun, with his name in yellow letters, a still from the film's trailer; the same picture as `get-carter-1971.jpg` at a larger size, so a video uses one of the two | trailer to \"Get Carter\" (1971) | public domain | https://commons.wikimedia.org/wiki/File:Get-carter-trailer.jpg",
+   "url": "api/projects/who-is-michael-caine/media/picture-e4883be0ebba0e16.jpg"
+  },
+  {
+   "file": "picture-78bd1afeb1c71245.jpg",
+   "prompt": "film-1977-a-bridge-too-far.jpg",
+   "credit": "A Bridge Too Far, 1977 | Filming of the battle on the Deventer bridge in May 1976, smoke and wrecked vehicles; Caine is not in the picture | Rob Mieremet / Anefo (Dutch National Archives) | CC0 | https://commons.wikimedia.org/wiki/File:Filmopnamen_A_bridge_too_far_in_Deventer,_gevechten_o_de_brug_,_24_Anthony_,_Bestanddeelnr_928-5853.jpg",
+   "url": "api/projects/who-is-michael-caine/media/picture-78bd1afeb1c71245.jpg"
+  },
+  {
+   "file": "picture-24d89a61f3e3a35b.jpg",
+   "prompt": "film-2010-inception.jpg",
+   "credit": "Inception, 2010 | The cast on stage at the July 2010 premiere, Michael Caine second from the right, next to Leonardo DiCaprio (1004 x 546, under 600 px on the short side) | Craig Grobler (theestablishingshot.com) | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:InceptionCastPremiereJuly10.jpg",
+   "url": "api/projects/who-is-michael-caine/media/picture-24d89a61f3e3a35b.jpg"
+  },
+  {
+   "file": "picture-24f096c11402287d.jpg",
+   "prompt": "film-2015-youth.jpg",
+   "credit": "Youth, 2015 | Director and cast of \"Youth\" on the red carpet at Cannes 2015, Michael Caine at the far left (800 x 470, under 600 px on the short side) | Georges Biard | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Cannes_2015_28.jpg",
+   "url": "api/projects/who-is-michael-caine/media/picture-24f096c11402287d.jpg"
+  },
+  {
+   "file": "picture-8c88257150abe72c.jpg",
+   "prompt": "korea-1952-soldier.jpg",
+   "credit": "A British soldier in Korea (not Caine; cropped) | 1952 | Sgt Mark Carson, Imperial War Museums BF 10896 | public domain | https://commons.wikimedia.org/wiki/File:King's_Regiment,_Korea_1952.jpg",
+   "url": "api/projects/who-is-michael-caine/media/picture-8c88257150abe72c.jpg"
+  },
+  {
+   "file": "picture-3fcc488f882c04d1.jpg",
+   "prompt": "leicester-square-handprints.jpg",
+   "credit": "Caine's handprints, Leicester Square | unknown | R Sones | CC BY-SA 2.0 | https://www.geograph.org.uk/photo/1352187",
+   "url": "api/projects/who-is-michael-caine/media/picture-3fcc488f882c04d1.jpg"
+  },
+  {
+   "file": "picture-a5a027e8713bf53c.jpg",
+   "prompt": "north-runcton-plaque.jpg",
+   "credit": "Blue plaque in North Runcton, Norfolk | unknown | Commons user | CC BY-SA 2.0 | Wikimedia Commons, file name not kept",
+   "url": "api/projects/who-is-michael-caine/media/picture-a5a027e8713bf53c.jpg"
+  },
+  {
+   "file": "picture-4989664b432463b4.jpg",
+   "prompt": "prince-william-2025.jpg",
+   "credit": "William, Prince of Wales, at the State Banquet, 17 September 2025 (516 x 689) | Daniel Torok / White House | public domain | https://commons.wikimedia.org/wiki/File:Prince_of_Wales_at_State_Banquet_2025-09-17_(0.75_crop).jpg",
+   "url": "api/projects/who-is-michael-caine/media/picture-4989664b432463b4.jpg"
+  },
+  {
+   "file": "picture-16eab91a6a334caf.jpg",
+   "prompt": "rotherhithe-blue-plaque.jpg",
+   "credit": "Blue plaque in Rotherhithe | unknown | Ethan Doyle White | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Michael_Caine_Blue_Plaque_in_Rotherhithe.jpg",
+   "url": "api/projects/who-is-michael-caine/media/picture-16eab91a6a334caf.jpg"
+  },
+  {
+   "file": "picture-38f38c82ac2f3ff8.jpg",
+   "prompt": "woody-allen-cannes-2016.jpg",
+   "credit": "Woody Allen at Cannes, 2016 (404 x 574, under 600 px on the short side) | Georges Biard | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Woody_Allen_Cannes_2016_(cropped).jpg",
+   "url": "api/projects/who-is-michael-caine/media/picture-38f38c82ac2f3ff8.jpg"
+  },
+  {
+   "file": "picture-17c0514e243ae831.jpg",
+   "prompt": "zulu-1964-set.jpg",
+   "credit": "Behind the scenes of Zulu | 1964 | unknown | public domain | https://commons.wikimedia.org/wiki/File:Behind-the-scenes-zulu-1964.jpg",
+   "url": "api/projects/who-is-michael-caine/media/picture-17c0514e243ae831.jpg"
+  }
+ ],
+ "importedFrom": "who-is-michael-caine-v10",
+ "scenes": [
+  {
+   "id": "scene-1",
+   "title": "Who is michael caine",
+   "titleIsDefault": true,
+   "template": "motion",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "look": "clean",
+    "sceneries": [
+     {
+      "src": "resource:picture-cb89811d49c55191.jpg",
+      "animation": 1,
+      "zoom": "in"
+     }
+    ],
+    "objects": [
+     {
+      "id": "premiere",
+      "src": "resource:picture-cb89811d49c55191.jpg",
+      "width": 788,
+      "height": 1176,
+      "x": 540,
+      "y": 975,
+      "visible": false,
+      "faces": "none"
+     }
+    ],
+    "moves": [
+     {
+      "object": "premiere",
+      "animation": 1,
+      "kind": "move",
+      "to": [
+       540,
+       975
+      ],
+      "scale": 1.15,
+      "start": 0,
+      "length": 1,
+      "ease": "smooth"
+     },
+     {
+      "object": "premiere",
+      "animation": 2,
+      "kind": "move",
+      "to": [
+       540,
+       960
+      ],
+      "scale": 1.37,
+      "start": 0,
+      "length": 1,
+      "ease": "smooth"
+     },
+     {
+      "object": "premiere",
+      "animation": 3,
+      "kind": "move",
+      "to": [
+       540,
+       1110
+      ],
+      "start": 0,
+      "length": 1,
+      "ease": "smooth"
+     },
+     {
+      "object": "premiere",
+      "animation": 4,
+      "kind": "move",
+      "to": [
+       540,
+       810
+      ],
+      "start": 0,
+      "length": 1,
+      "ease": "smooth"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Most people know him as Alfred, Batman's butler.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "premiere"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Who is Michael Caine?",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "An English actor, he died on the first of December.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "He was ninety-three.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "pictures": [
+    "picture-cb89811d49c55191.jpg"
+   ]
+  },
+  {
+   "id": "scene-2",
+   "title": "Academy Awards",
+   "titleIsDefault": false,
+   "template": "brush_photo",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "photos": [
+     {
+      "src": "resource:picture-8091d614e1b316c4.jpg",
+      "from_animation": 1,
+      "focus": {
+       "x": 0.47,
+       "y": 0.5
+      }
+     },
+     {
+      "src": "resource:picture-55f83fee525c89df.jpg",
+      "from_animation": 2,
+      "focus": {
+       "x": 0.57,
+       "y": 0.33
+      }
+     },
+     {
+      "src": "resource:picture-948792f58296a3ea.jpg",
+      "from_animation": 3,
+      "focus": {
+       "x": 0.52,
+       "y": 0.45
+      }
+     }
+    ],
+    "spots": [
+     {
+      "id": "bowtie",
+      "x": 0.31,
+      "y": 0.85,
+      "w": 0.42,
+      "h": 0.12,
+      "note": "1987"
+     },
+     {
+      "id": "face2012f",
+      "x": 0.44,
+      "y": 0.08,
+      "w": 0.27,
+      "h": 0.48,
+      "note": "Bahamas"
+     },
+     {
+      "id": "jacket",
+      "x": 0.45,
+      "y": 0.62,
+      "w": 0.3,
+      "h": 0.22,
+      "note": "2000"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He won two Oscars, the first for Hannah and Her Sisters, in nineteen eighty-seven.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "paint_in"
+      },
+      {
+       "action": "scribble_note",
+       "targets": [
+        "bowtie"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "He could not collect it, because he was filming a shark movie, Jaws: The Revenge, in the Bahamas.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "scribble_note",
+       "targets": [
+        "face2012f"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "The second came in two thousand, for The Cider House Rules.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "scribble_note",
+       "targets": [
+        "jacket"
+       ],
+       "at": 0.6
+      }
+     ]
+    }
+   ],
+   "pictures": [
+    "picture-55f83fee525c89df.jpg",
+    "picture-8091d614e1b316c4.jpg",
+    "picture-948792f58296a3ea.jpg"
+   ]
+  },
+  {
+   "id": "scene-3",
+   "title": "Rotherhithe and korea",
+   "titleIsDefault": true,
+   "template": "film_reel",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "frames": [
+     {
+      "id": "rotherhithe",
+      "src": "resource:picture-16eab91a6a334caf.jpg",
+      "fill": true,
+      "focus": 50
+     },
+     {
+      "id": "runcton",
+      "src": "resource:picture-a5a027e8713bf53c.jpg",
+      "fill": true,
+      "focus": 50
+     },
+     {
+      "id": "prefabs",
+      "src": "resource:picture-46fdd9a0ffc3e047.jpg"
+     },
+     {
+      "id": "korea",
+      "src": "resource:picture-8c88257150abe72c.jpg",
+      "caption": "A soldier, not Caine",
+      "fill": true,
+      "focus": 70
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He was born Maurice Micklewhite in Rotherhithe, London, in nineteen thirty-three.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "rotherhithe"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In the war he was sent away to safety, and first acted at the village school in North Runcton.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "runcton"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "After the war, his family lived in a ready-made house for eighteen years.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "prefabs"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen fifty-two, in his National Service, he was in the trenches in Korea.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "korea"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "korea"
+       ],
+       "at": 0.7
+      }
+     ]
+    }
+   ],
+   "pictures": [
+    "picture-16eab91a6a334caf.jpg",
+    "picture-46fdd9a0ffc3e047.jpg",
+    "picture-8c88257150abe72c.jpg",
+    "picture-a5a027e8713bf53c.jpg"
+   ]
+  },
+  {
+   "id": "scene-4",
+   "title": "Zulu and the break",
+   "titleIsDefault": true,
+   "template": "brush_photo",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "photos": [
+     {
+      "src": "resource:picture-17c0514e243ae831.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:picture-f6bb8621836c399c.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:picture-41e121d20c2a9338.jpg",
+      "from_animation": 6
+     }
+    ],
+    "spots": [
+     {
+      "id": "ridge",
+      "x": 0.6,
+      "y": 0.1,
+      "w": 0.22,
+      "h": 0.05,
+      "note": "South Africa"
+     },
+     {
+      "id": "rocks",
+      "x": 0.05,
+      "y": 0.86,
+      "w": 0.3,
+      "h": 0.08,
+      "note": "in his words"
+     },
+     {
+      "id": "caine_set",
+      "x": 0.436,
+      "y": 0.344,
+      "w": 0.054,
+      "h": 0.077,
+      "person": true
+     },
+     {
+      "id": "caine_body",
+      "x": 0.39,
+      "y": 0.42,
+      "w": 0.1,
+      "h": 0.2,
+      "note": "Lieutenant"
+     },
+     {
+      "id": "caine_palmer",
+      "x": 0.348,
+      "y": 0.147,
+      "w": 0.098,
+      "h": 0.153,
+      "person": true
+     },
+     {
+      "id": "caine_train",
+      "x": 0.355,
+      "y": 0.3,
+      "w": 0.121,
+      "h": 0.164,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He went for a soldier's part in Zulu, filmed in nineteen sixty-three, but it had gone to another actor.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "paint_in"
+      },
+      {
+       "action": "scribble_note",
+       "targets": [
+        "ridge"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "At the door the director called him back. Caine told the BBC what he said.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "circle",
+       "targets": [
+        "caine_set"
+       ],
+       "seconds": 1.2,
+       "at": 0.15
+      }
+     ]
+    },
+    {
+     "words": "He said, you don't look like a cockney to me. He said, you don't really look that tough or anything. You look like one of those upper crust officers. Can you do that?",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "scribble_note",
+       "targets": [
+        "rocks"
+       ],
+       "at": 0.02
+      }
+     ]
+    },
+    {
+     "words": "He got the officer's part.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "scribble_note",
+       "targets": [
+        "caine_body"
+       ],
+       "seconds": 0.7,
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "In nineteen sixty-five, The Ipcress File made him a star, as the spy Harry Palmer.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "paint_in",
+       "seconds": 1.2
+      }
+     ]
+    },
+    {
+     "words": "A year later came Alfie, and his first Oscar nomination.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "pictures": [
+    "picture-17c0514e243ae831.jpg",
+    "picture-41e121d20c2a9338.jpg",
+    "picture-f6bb8621836c399c.jpg"
+   ]
+  },
+  {
+   "id": "scene-5",
+   "title": "Films and a cockney voice",
+   "titleIsDefault": true,
+   "template": "film_reel",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "frames": [
+     {
+      "id": "helsinki",
+      "src": "resource:picture-76a4fa657cebd41f.jpg",
+      "year": "1967",
+      "caption": "Helsinki",
+      "fill": true,
+      "focus": 25
+     },
+     {
+      "id": "sundown",
+      "src": "resource:picture-a62197779af78321.jpg",
+      "year": "1967"
+     },
+     {
+      "id": "carter",
+      "src": "resource:picture-e4883be0ebba0e16.jpg",
+      "year": "1971"
+     },
+     {
+      "id": "bridge",
+      "src": "resource:picture-78bd1afeb1c71245.jpg"
+     },
+     {
+      "id": "swarm",
+      "src": "scenery:swarm of honey bees"
+     },
+     {
+      "id": "inception",
+      "src": "resource:picture-24d89a61f3e3a35b.jpg",
+      "year": "2010"
+     },
+     {
+      "id": "youth",
+      "src": "resource:picture-24f096c11402287d.jpg",
+      "year": "2015",
+      "caption": "Cannes"
+     }
+    ],
+    "marquee": {
+     "name": "The Swarm",
+     "then": "Michael Caine"
+    }
+   },
+   "animations": [
+    {
+     "words": "He kept his Cockney accent. His words: quote, to let other working-class boys know that if I made it, they could do it too.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "helsinki"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "helsinki"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "Then Billion Dollar Brain, Hurry Sundown, Get Carter in nineteen seventy-one, and A Bridge Too Far.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "sundown"
+       ],
+       "at": 0.25
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "carter"
+       ],
+       "at": 0.5
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "bridge"
+       ],
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "words": "Christopher Nolan, his Batman director, later cast him in Inception, and at eighty-two he was in Youth.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "swarm"
+       ],
+       "at": 0.2
+      },
+      {
+       "action": "marquee",
+       "at": 0.35
+      }
+     ]
+    }
+   ],
+   "pictures": [
+    "picture-24d89a61f3e3a35b.jpg",
+    "picture-24f096c11402287d.jpg",
+    "picture-76a4fa657cebd41f.jpg",
+    "picture-78bd1afeb1c71245.jpg",
+    "picture-a62197779af78321.jpg",
+    "picture-e4883be0ebba0e16.jpg"
+   ]
+  },
+  {
+   "id": "scene-6",
+   "title": "A name from a phone box",
+   "titleIsDefault": true,
+   "template": "brush_photo",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "photos": [
+     {
+      "src": "scenery:Theatre Royal Drury Lane London",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:picture-3fcc488f882c04d1.jpg",
+      "from_animation": 2,
+      "keep": [
+       {
+        "x": 0.25,
+        "y": 0.75,
+        "w": 0.51,
+        "h": 0.07
+       }
+      ]
+     }
+    ],
+    "spots": [
+     {
+      "id": "name",
+      "x": 0.26,
+      "y": 0.755,
+      "w": 0.49,
+      "h": 0.045
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In nineteen fifty-four he acted as Michael Scott, until his agent warned him another Michael Scott was already acting in London.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "paint_in"
+      }
+     ]
+    },
+    {
+     "words": "From a phone box in Leicester Square, he saw The Caine Mutiny on at the Odeon, and chose the name Caine.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "underline",
+       "targets": [
+        "name"
+       ],
+       "at": 0.85
+      }
+     ]
+    }
+   ],
+   "pictures": [
+    "picture-3fcc488f882c04d1.jpg"
+   ]
+  },
+  {
+   "id": "scene-7",
+   "title": "Ten days of phone calls",
+   "titleIsDefault": true,
+   "template": "motion",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "look": "clean",
+    "sceneries": [
+     {
+      "src": "scenery:Venice Grand Canal",
+      "animation": 1,
+      "zoom": "in"
+     },
+     {
+      "src": "scenery:Las Vegas Strip",
+      "animation": 2,
+      "zoom": "out"
+     }
+    ],
+    "objects": [
+     {
+      "id": "print",
+      "src": "resource:picture-a6b5de99ff496392.jpg",
+      "width": 880,
+      "height": 612,
+      "x": 540,
+      "y": 900,
+      "visible": false,
+      "faces": "none"
+     }
+    ],
+    "moves": [
+     {
+      "object": "print",
+      "animation": 1,
+      "kind": "move",
+      "to": [
+       540,
+       900
+      ],
+      "scale": 1.15,
+      "start": 0,
+      "length": 1,
+      "ease": "smooth"
+     },
+     {
+      "object": "print",
+      "animation": 2,
+      "kind": "pulse",
+      "start": 0.2
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In nineteen seventy-one, he saw Shakira Baksh in a coffee advert, and he phoned her for ten days until she agreed to a date.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "print"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "They married in nineteen seventy-three, and stayed married until he died.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "pictures": [
+    "picture-a6b5de99ff496392.jpg"
+   ]
+  },
+  {
+   "id": "scene-8",
+   "title": "Sir michael",
+   "titleIsDefault": true,
+   "template": "film_reel",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "frames": [
+     {
+      "id": "caine",
+      "src": "resource:picture-8091d614e1b316c4.jpg",
+      "caption": "Sir Michael Caine",
+      "fill": true,
+      "focus": 35
+     },
+     {
+      "id": "william",
+      "src": "resource:picture-4989664b432463b4.jpg",
+      "year": "2025",
+      "caption": "Prince William",
+      "fill": true,
+      "focus": 20
+     },
+     {
+      "id": "allen",
+      "src": "resource:picture-38f38c82ac2f3ff8.jpg",
+      "year": "2016",
+      "caption": "Woody Allen",
+      "fill": true,
+      "focus": 25
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In two thousand he was knighted.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "caine"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "caine"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "After he died, Prince William called him, quote, a true giant of the big screen.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "william"
+       ],
+       "at": 0.2
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "william"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "Woody Allen, who directed him in Hannah and Her Sisters, said, quote, as an actor he was absolutely incapable of a false moment.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "allen"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "allen"
+       ],
+       "at": 0.05
+      }
+     ]
+    }
+   ],
+   "pictures": [
+    "picture-38f38c82ac2f3ff8.jpg",
+    "picture-4989664b432463b4.jpg",
+    "picture-8091d614e1b316c4.jpg"
+   ]
+  },
+  {
+   "id": "scene-9",
+   "title": "What he left",
+   "titleIsDefault": true,
+   "template": "brush_photo",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "photos": [
+     {
+      "src": "scenery:old cinema auditorium",
+      "from_animation": 1
+     },
+     {
+      "src": "scenery:Michael Caine actor portrait",
+      "from_animation": 2
+     }
+    ],
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "He made more than a hundred films, and they are still there to watch.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "paint_in",
+       "seconds": 2.0,
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He was nominated for an Oscar in five different decades.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "Which Michael Caine film should everyone see first?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "pictures": []
+  }
+ ]
+}
