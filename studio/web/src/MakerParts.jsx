@@ -207,6 +207,8 @@ export function PictureMaker({project, scene, hasDrawingTool = false, onChange, 
   const {isWorking, problem, run} = useMaker();
   const [prompt, setPrompt] = useState("");
   const [draft, setDraft] = useState(null);
+  const [photoQuery, setPhotoQuery] = useState("");
+  const [photoList, setPhotoList] = useState([]);
   const pictureList = project.pictures || [];
   const sceneFiles = scene.pictures || [];
   const draw = async () => {
@@ -245,12 +247,45 @@ export function PictureMaker({project, scene, hasDrawingTool = false, onChange, 
                          ? {...old, pictures: [...sceneFiles, ...keptList.map((kept) => kept.file)]} : old))});
     }
   };
+  // a free photo found on Wikimedia Commons: kept in the project with its credit, and joined to this scene
+  const findPhotos = async () => {
+    const found = await run(() => api.findPhotos(project.folder, photoQuery));
+    if (found) {
+      setPhotoList(found.photos);
+    }
+  };
+  const keepPhoto = async (photo) => {
+    const kept = await run(() => api.keepPhoto(project.folder, photo));
+    if (kept) {
+      onProjectChange({...project, pictures: [...pictureList, {file: kept.file, prompt: kept.prompt, credit: kept.credit}],
+                       scenes: project.scenes.map((old) => (old.id === scene.id ? {...old, pictures: [...sceneFiles, kept.file]} : old))});
+      setPhotoList(photoList.filter((other) => other.url !== photo.url));
+    }
+  };
   return (
     <>
       <div className="maker">
         <FileButton multiple accept="image/png,image/jpeg,video/mp4" onChange={upload}>
           {(props) => <Button {...props} variant="default" loading={isWorking}>Add your own pictures and recordings</Button>}
         </FileButton>
+        <TextInput label="Find a free photo on the internet" id="photo-search" name="photo-search" value={photoQuery}
+                   placeholder="Patrick Stewart 1990" onChange={(event) => setPhotoQuery(event.currentTarget.value)}
+                   onKeyDown={(event) => (event.key === "Enter" && photoQuery.trim() ? findPhotos() : null)} />
+        <Button variant="default" loading={isWorking} disabled={!photoQuery.trim()} onClick={findPhotos}>Find photos</Button>
+        {photoList.length > 0 && (
+          <ul className="made-list" aria-label="Photos found on Wikimedia Commons">
+            {photoList.map((photo) => (
+              <li key={photo.url}>
+                <img className="made-thumb" src={photo.url} alt={photo.title} loading="lazy" />
+                <div>
+                  <Text size="sm">{photo.title}</Text>
+                  <Text size="xs" c="dimmed">{photo.author} · {photo.licence} · {photo.width} x {photo.height}</Text>
+                  <Button size="compact-sm" loading={isWorking} onClick={() => keepPhoto(photo)}>Keep in this scene</Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
         <Textarea label="What the picture shows" aria-label="Picture prompt" name="picture-prompt" rows={3} value={prompt}
                   placeholder="A red heart on a wooden table, soft daylight"
                   onChange={(event) => setPrompt(event.currentTarget.value)} />

@@ -74,6 +74,9 @@ export const makePicture =(folder, prompt) => callApi("POST", "make/picture", {f
 export const makeFace = (folder, prompt) => callApi("POST", "make/face", {folder, prompt});
 // a picture of the owner's own (a screenshot): `data` is the file's bytes in base64, `name` the file's name on their computer
 export const keepOwnPicture = (folder, name, data) => callApi("POST", "make/own-picture", {folder, name, data});
+// photos found on Wikimedia Commons for the words typed, and one of them kept in the project with its credit
+export const findPhotos = (folder, query) => callApi("POST", "make/photo-search", {folder, query});
+export const keepPhoto = (folder, photo) => callApi("POST", "make/photo", {folder, photo});
 export const keepOwnRecording = (folder, name, data) => callApi("POST", "make/own-recording", {folder, name, data});
 // a kept picture's subject on a clear background, kept as a new picture ({file, prompt, url}), and the places the words name on it
 // ({words, points: [{number, x, y}]}, x and y as shares of the picture)

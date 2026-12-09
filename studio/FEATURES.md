@@ -989,6 +989,34 @@ same change that builds it, and each one names the test that covers it. The page
 - **Tests:** `tests/test_maker.py`, `tests/details_makers.e2e.test.mjs` ("a picture is made from a prompt, kept in the
   scene, and listed with its prompt"), `tests/usability_fixes.e2e.test.mjs` ("a kept picture says what to do with it").
 
+## Find a free photo on the internet, and each picture's credit
+
+- **What it does:** the Picture part has "Find a free photo on the internet": the words typed ("Patrick Stewart 1990")
+  are searched on Wikimedia Commons, which gives up to 12 free JPEG photos (CC0, public domain, CC BY, CC BY-SA), each
+  shown with what it shows, its author, its licence and its size. "Keep in this scene" downloads the photo into the
+  project's media, adds it to the project's pictures with its credit (`what it shows | author | licence | Commons
+  page`) and joins it to the scene. Every picture in the list has a "Credit" box, filled for a found photo and typed by
+  hand for any other. `GET /api/projects/<folder>/credits` gives the video description's credits: the photos the scenes
+  show with their credits, the `Narrator voice:` line with the voice engine's maker and licence
+  (`internal/_usecases/licence-credit.md`), and the names of the photos with no credit yet. Only Commons' own photo
+  addresses are downloaded.
+- **Involved components:** `server/photo_search_service.py` (the program's `services/wikimedia_commons_service.py`),
+  `server/credits_service.py`, `server/studio_server.py` (`POST /api/make/photo-search`, `POST /api/make/photo`, `GET
+  /api/projects/<folder>/credits`), `web/src/MakerParts.jsx` (`PictureMaker`), `web/src/api_client.js`.
+- **Tests:** `tests/test_photo_search.py`, `tests/test_run_import.py` (the credits text).
+
+## Bring a video made on the command line into the studio
+
+- **What it does:** `python studio/server/run_import_service.py output/<run> [--owner admin] [--voice velvet:jane]
+  [--name "..."]` makes a project of the user's from a finished command-line run: every scene's tool, content, words,
+  moods and actions, a Short or a long video by the finished video's shape, no presenter's face, and every photo the
+  scenes show copied into the project's media under a studio picture name, with its credit read from the request's
+  `resources/README.md` lines (`- \`file\` | credit`). The run folder is only read. A photo the run's copy lacks stops
+  the import by name. The project then makes its full video and is kept as a sample like any other, which is how a
+  command-line video becomes a sample (constitution rule 39).
+- **Involved components:** `server/run_import_service.py`, `server/project_store.py` (`create_project_from_content`).
+- **Tests:** `tests/test_run_import.py`.
+
 ## Cut out, point at and turn into a drawing
 
 - **What it does:** under each kept picture in the Picture part (not under a recording) are three buttons. "Cut out" has the

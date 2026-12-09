@@ -31,6 +31,7 @@ import export_service
 import full_video_service
 import known_names_service
 import maker_service
+import photo_search_service
 import picture_tools_service
 import preview_video_service
 import project_store
@@ -286,6 +287,10 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         elif what == "own-picture":
             body = maker_service.keep_own_picture(project_dir=project_dir, name=str(request.get("name", "")),
                                                   data_base64=str(request.get("data", "")))
+        elif what == "photo-search":
+            body = {"photos": photo_search_service.find_photos(query=str(request.get("query", "")))}
+        elif what == "photo":
+            body = photo_search_service.keep_photo(project_dir=project_dir, photo=dict(request.get("photo") or {}))
         elif what == "cut-out":
             body = picture_tools_service.cut_out_picture(project_dir=project_dir, file_name=str(request.get("file", "")),
                                                          title=str(request.get("title", "")))
