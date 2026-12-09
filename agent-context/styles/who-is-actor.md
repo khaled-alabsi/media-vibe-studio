@@ -42,6 +42,9 @@ mistakes.
 - Most photos of the video show the person; a street, a building or a thing comes only beside photos of him, never in
   place of them. The owner: "A video that has all only generic photos or images is not accepted. I mean most of the
   video are photos of street and building."
+- Hint, not a rule (no critic checks it): to find photos, look at the text at each moment. The owner: "look at the
+  text at this moment. What is the speaker says? Maybe the text already mention things that can be shown. Some other
+  character, some things."
 - The video holds an interview video, a known film scene or audio from an interview of the person (free to use, with
   its credit). The owner: "There are no interviews videos or some known filems scenes or audios from some interviews.
   Videos should have been rejected."
