@@ -11,68 +11,18 @@
  "scenes": [
   {
    "id": "scene-1",
-   "title": "Motion",
-   "template": "motion",
+   "title": "Brush photo 6",
+   "template": "brush_photo",
    "data": {
-    "look": "clean",
-    "sceneries": [
+    "src": "resource:picture-98fdbb6ae15b1e66.jpg",
+    "spots": [
      {
-      "src": "resource:picture-973c8b28b3a5919d.jpg",
-      "animation": 1,
-      "zoom": "in"
-     }
-    ],
-    "objects": [
-     {
-      "id": "stewart",
-      "src": "resource:picture-973c8b28b3a5919d.jpg",
-      "width": 620,
-      "height": 411,
-      "x": 540,
-      "y": 960,
-      "visible": false,
-      "faces": "none"
-     }
-    ],
-    "moves": [
-     {
-      "object": "stewart",
-      "animation": 1,
-      "kind": "move",
-      "to": [
-       540,
-       960
-      ],
-      "scale": 1.15,
-      "start": 0,
-      "length": 1,
-      "ease": "smooth"
-     },
-     {
-      "object": "stewart",
-      "animation": 2,
-      "kind": "move",
-      "to": [
-       540,
-       960
-      ],
-      "scale": 1.45,
-      "start": 0,
-      "length": 1,
-      "ease": "smooth"
-     },
-     {
-      "object": "stewart",
-      "animation": 3,
-      "kind": "move",
-      "to": [
-       540,
-       960
-      ],
-      "scale": 1.74,
-      "start": 0,
-      "length": 1,
-      "ease": "smooth"
+      "id": "face",
+      "x": 0.36,
+      "y": 0.14,
+      "w": 0.28,
+      "h": 0.36,
+      "person": true
      }
     ]
    },
@@ -82,10 +32,8 @@
      "mood": "calm",
      "events": [
       {
-       "action": "show",
-       "targets": [
-        "stewart"
-       ]
+       "action": "paint_in",
+       "targets": []
       }
      ]
     },
@@ -97,7 +45,14 @@
     {
      "words": "Who is Patrick Stewart?",
      "mood": "calm",
-     "events": []
+     "events": [
+      {
+       "action": "circle",
+       "targets": [
+        "face"
+       ]
+      }
+     ]
     }
    ],
    "avatar": {
@@ -107,7 +62,7 @@
    },
    "titleIsDefault": true,
    "pictures": [
-    "picture-973c8b28b3a5919d.jpg"
+    "picture-98fdbb6ae15b1e66.jpg"
    ]
   },
   {
@@ -820,6 +775,11 @@
    "file": "picture-54d2996a79e3f341.jpg",
    "prompt": "five-star-trek-captains-2012.jpg",
    "credit": "X-PRIZE | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:QTXP_20121019_Destination_Star_Trek_London_MG_2029.jpg"
+  },
+  {
+   "file": "picture-98fdbb6ae15b1e66.jpg",
+   "prompt": "stewart-2013-comic-con-gage-skidmore.jpg",
+   "credit": "Gage Skidmore | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_by_Gage_Skidmore.jpg"
   }
  ]
 }
