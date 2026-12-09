@@ -156,6 +156,10 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     summarize it then introduce it because now it look very weird, make no sense." The next cut of it started and
     stopped at full sound, and the owner: "The audio recordings is hard cutet, it should have under title".
 
+37. **Use max 1 brush circle in video.** The owner's rule, in his words. A ring painted by the brush round a face or
+    a thing appears in one animation of the whole video at most; every other mark is a note, an underline or a camera
+    move.
+
 34. **Name a thing once on screen.** A place, a person or a year written on the picture is not written again beside it
     or in a list under it. **Why:** a globe wrote London on the map and again in a list under the globe, and the owner:
     "this undertitle where you write London, that is not needed. Why you are showing London two times?"
