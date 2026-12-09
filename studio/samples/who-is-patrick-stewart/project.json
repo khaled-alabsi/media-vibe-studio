@@ -40,14 +40,7 @@
     {
      "words": "Who is Patrick Stewart?",
      "mood": "calm",
-     "events": [
-      {
-       "action": "circle",
-       "targets": [
-        "face"
-       ]
-      }
-     ]
+     "events": []
     }
    ],
    "avatar": {
@@ -131,9 +124,9 @@
       "caption": "Mirfield, Yorkshire"
      },
      {
-      "id": "young",
-      "src": "resource:picture-fafcc186ab0d8114.jpg",
-      "year": "1976"
+      "id": "folio",
+      "src": "resource:picture-3494eb0f95603b72.jpg",
+      "caption": "Shakespeare's plays"
      },
      {
       "id": "blessed",
@@ -144,7 +137,7 @@
    },
    "animations": [
     {
-     "words": "He was born in nineteen forty, in a small town in the north of England.",
+     "words": "His story began in nineteen forty, in a small town in the north of England.",
      "mood": "calm",
      "events": [
       {
@@ -161,13 +154,13 @@
      "events": []
     },
     {
-     "words": "An English teacher put a copy of Shakespeare in his hand.",
+     "words": "At school, an English teacher gave him a copy of Shakespeare, and that is how he found acting.",
      "mood": "calm",
      "events": [
       {
        "action": "roll",
        "targets": [
-        "young"
+        "folio"
        ]
       }
      ]
@@ -193,8 +186,8 @@
    "titleIsDefault": true,
    "pictures": [
     "picture-ac4bc43986d34694.jpg",
-    "picture-fafcc186ab0d8114.jpg",
-    "picture-3c32ce845928af00.jpg"
+    "picture-3c32ce845928af00.jpg",
+    "picture-3494eb0f95603b72.jpg"
    ]
   },
   {
@@ -926,6 +919,11 @@
    "file": "recording-68f73aff962fb794.mp4",
    "prompt": "stewart-cambridge-2011-revive-series.mp4",
    "credit": "Cambridge Union Society | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Sir_Patrick_Stewart_-_The_Cambridge_Union.webm"
+  },
+  {
+   "file": "picture-3494eb0f95603b72.jpg",
+   "prompt": "Shakespeare first folio 1623 (October 2020 Christies auction)",
+   "credit": "Shakespeare first folio 1623 (October 2020 Christies auction) | Unknown authorUnknown author | Public domain | https://commons.wikimedia.org/wiki/File:Shakespeare_first_folio_1623_(October_2020_Christies_auction).jpg"
   }
  ]
 }
