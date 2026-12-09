@@ -793,9 +793,14 @@ def _judge_script_report(kind: str,
                          speakers: list[str] | None = None,
                          terms: list[str] | None = None,
                          is_duration_hard: bool = False,
-                         video_format: str = "landscape"):
+                         video_format: str = "landscape",
+                         recorded_texts: list[str] | None = None):
     paths = _build_outline_folder(kind, [_build_scene(1, "body", 10)], 10.0, is_duration_hard=is_duration_hard,
                                   video_format=video_format)
+    if recorded_texts is not None:
+        recorded_animations = [{"text": text} for text in recorded_texts]
+        _write(Path(paths.output_root) / output_contract.TIMING_FILE,
+               {"totalSeconds": 178.7, "scenes": [{"slug": "s01-order-path", "animations": recorded_animations}]})
     animations = [{"text": text, "cue": "the cashier appears"} for text in animation_texts]
     for animation, speaker in zip(animations, speakers or []):
         animation["speaker"] = speaker
@@ -877,6 +882,15 @@ def test_a_shorts_script_whose_narration_would_reach_the_shorts_limit_is_refused
                       _judge_script("video", near_limit_text_list, video_format="shorts") == set())
     finally:
         config.settings.narration = saved_narration
+    # Defect: on a resume, the same Caine script, already recorded at 178.7 s, was estimated at 180.4 s and refused before
+    # any scene was drawn. Fix: once the voice is recorded for exactly these words, the measured length is judged in phase 3.
+    harness.check("a Short whose voice is recorded for exactly its words is not estimated again",
+                  harness.codes(_judge_script_report("video", near_limit_text_list, video_format="shorts",
+                                                     recorded_texts=near_limit_text_list)) == set())
+    changed_text_list = near_limit_text_list[:2] + [near_limit_text_list[2] + " " + KITCHEN_SENTENCE]
+    harness.check("a Short whose words changed since the recording is estimated and refused",
+                  harness.codes(_judge_script_report("video", changed_text_list, video_format="shorts",
+                                                     recorded_texts=near_limit_text_list)) == {"SCRIPT_SHORTS_LENGTH"})
 
 
 def test_an_introduction_of_one_sentence_is_refused_defect():

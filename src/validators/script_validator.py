@@ -169,6 +169,20 @@ def _check_shorts_length(report: ValidationReport,
                    f"much of the time, so the narration stays under {limit_s:.0f} s; cut detail, never speed the voice up")
 
 
+def is_narration_recorded_for_script(script: dict,
+                                     output_root: Path) -> bool:
+    """Tell me whether the voice was already recorded for exactly this script's words, so its measured length counts."""
+
+    timing_path = output_root / output_contract.TIMING_FILE
+    if not timing_path.is_file():
+        return False
+    timing = json_store_utils.read_json(timing_path)
+    script_text_list = [animation.get("text", "") for scene in script["scenes"] for animation in scene.get("animations") or []]
+    timing_text_list = [animation.get("text", "") for scene in timing.get("scenes", []) for animation in scene.get("animations") or []]
+
+    return script_text_list == timing_text_list
+
+
 def _check_scene(report: ValidationReport,
                  scene: dict,
                  item: dict,
@@ -300,7 +314,10 @@ def validate_script_file(paths,
                      is_studio_project=bool(run_input.get("isStudioProject")))
     if is_duration_hard:
         _check_lengths(report=report, script=script, outline=outline, run_input=run_input)
-    if is_shorts_judged:
+    # an estimate guesses the pauses: a Caine script estimated at 180.4 s was recorded at 178.7 s and refused on a resume.
+    # Once the voice is recorded for these words, phase 3's TIMING_SHORTS_LENGTH judges the measured length instead
+    is_recorded = is_narration_recorded_for_script(script=script, output_root=Path(paths.output_root))
+    if is_shorts_judged and not is_recorded:
         _check_shorts_length(report=report, script=script, run_input=run_input)
     all_text = " ".join(animation.get("text", "") for scene in script["scenes"] for animation in scene.get("animations", [])
                         if str(animation.get("speaker") or NARRATOR) not in other_language_ids)
