@@ -5,7 +5,7 @@ Commons itself is the stand-in `find_images` here."""
 import pytest
 
 import photo_search_service
-from studio_errors import StudioRequestError
+from studio_errors import StudioHostError, StudioRequestError
 
 COMMONS_RESULT = {"url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Stewart.jpg/1600px-Stewart.jpg",
                   "title": "Patrick Stewart by Gage Skidmore 2", "creator": "Gage Skidmore", "license_name": "CC BY-SA 3.0",
@@ -30,6 +30,23 @@ def test_the_photos_commons_finds_come_with_their_author_licence_and_page(monkey
 def test_an_empty_search_is_refused_with_what_to_type():
     with pytest.raises(StudioRequestError, match="Type who or what"):
         photo_search_service.find_photos(query="  ")
+
+
+def test_a_sized_copy_on_commons_thumb_address_is_downloaded_defect(tmp_path, monkeypatch):
+    """Defect: Commons' search gives thumb.wikimedia.org addresses, and "Keep in this scene" refused every found photo."""
+    asked = []
+
+    def stand_in_download(request, **_):
+        asked.append(request.full_url)
+        raise OSError("stand-in: no network in the test")
+
+    monkeypatch.setattr(photo_search_service.urllib.request, "urlopen", stand_in_download)
+    url = "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Novi7.jpg/1920px-Novi7.jpg"
+
+    with pytest.raises(StudioHostError, match="Commons did not give the photo"):
+        photo_search_service.keep_photo(project_dir=tmp_path, photo={"url": url})
+
+    assert asked == [url]
 
 
 def test_a_photo_from_another_address_than_commons_is_never_downloaded(tmp_path):

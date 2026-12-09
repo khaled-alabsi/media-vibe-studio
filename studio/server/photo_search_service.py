@@ -20,7 +20,8 @@ from studio_errors import StudioHostError, StudioRequestError
 sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
 from services import wikimedia_commons_service  # noqa: E402  (found through the program's `src/` folder added just above)
 
-COMMONS_FILE_HOST = "https://upload.wikimedia.org/"       # the only address a kept photo is downloaded from
+COMMONS_FILE_HOSTS = ("https://upload.wikimedia.org/",    # the only addresses a kept photo is downloaded from: Commons'
+                      "https://thumb.wikimedia.org/")     # files, and its sized copies, which its search now gives
 DOWNLOAD_TIMEOUT_S = 60
 MAX_QUERY_CHARS = 200
 PREVIEW_WIDTH_PX = 330                                    # one of Commons' standard widths, which it serves to a browser
@@ -62,7 +63,7 @@ def keep_photo(project_dir: Path,
     """Give me the photo `photo` (one `find_photos` gave) kept in the project's media folder, with its credit."""
 
     url = str(photo.get("url") or "")
-    if not url.startswith(COMMONS_FILE_HOST):
+    if not url.startswith(COMMONS_FILE_HOSTS):
         raise StudioRequestError("The studio keeps only photos found on Wikimedia Commons. Search again and pick one of them.")
     context = ssl.create_default_context(cafile=certifi.where())
     request = urllib.request.Request(url, headers={"User-Agent": wikimedia_commons_service.USER_AGENT})
