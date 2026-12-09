@@ -163,7 +163,8 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
 
 37. **Use max 1 brush circle in video.** The owner's rule, in his words. A ring painted by the brush round a face or
     a thing appears in one animation of the whole video at most; every other mark is a note, an underline or a camera
-    move.
+    move. Circle a face only when the view shows more than one face, so the circle says which one is meant. The
+    owner: "never circle a face if it's the only face in the view".
 
 38. **Never give the voice a shortened name.** The owner's note, in his words: "when you have text with shortcut, like
     T I or George W, I don't know the rest of the name, the voice most of the time don't read it well, doesn't know

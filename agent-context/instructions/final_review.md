@@ -45,7 +45,8 @@ in a list or caption beside it (`major`, rule 34); a fact the narration says tha
 words, the opening's hook included (`repeat`, `major`, rule 35, the later scene to redo); a video that stops on its
 last word, with no held last picture fading out with the sound (`major`, rule 36, the last scene to redo); in a style
 whose part for the director asks for a face zoom on photos of several people, such a photo shown whole with no zoom on
-a face (`major`); a second brush circle in the video (`major`, rule 37, the later scene to redo); a year line whose last year comes
+a face (`major`); a second brush circle in the video (`major`, rule 37, the later scene to redo); a circle round a face that is the
+only face in the view (`major`, rule 37); a year line whose last year comes
 before the person's death, or before this year for a living
 person (`major`, the last scene to redo); in a video about a person, most of its photos showing streets, buildings or
 other generic places and things instead of the person (`major`, each such scene to redo with a photo of the person; the
