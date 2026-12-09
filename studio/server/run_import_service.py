@@ -120,13 +120,17 @@ def _build_scene(position: int,
     for number, script_animation in enumerate(script_scene.get("animations") or [], start=1):
         animation_list.append(_build_animation(script_animation=script_animation,
                                                item_animation=item_animation_dict.get(number, {})))
-    title = re.sub(r"^s\d+-", "", script_scene["id"]).replace("-", " ").capitalize()
+    # the headline the run printed is the scene's title; a scene with none gets its id's words, which the build never prints
+    header = str(item.get("header") or "").strip()
+    title = header or re.sub(r"^s\d+-", "", script_scene["id"]).replace("-", " ").capitalize()
     data = _rename_resources(value=item.get("web_data") or {}, name_dict=name_dict)
     picture_list = sorted(_list_resource_names(value=data))
+    scene = {"id": f"scene-{position}", "title": title, "titleIsDefault": not header, "template": item["template"],
+             "avatar": dict(NO_AVATAR), "data": data, "animations": animation_list, "pictures": picture_list}
+    if item.get("header_line"):
+        scene["titleLine"] = item["header_line"]
 
-    return {"id": f"scene-{position}", "title": title, "titleIsDefault": not item.get("header"),
-            "template": item["template"], "avatar": dict(NO_AVATAR), "data": data, "animations": animation_list,
-            "pictures": picture_list}
+    return scene
 
 
 def _find_kind(run_dir: Path) -> str:

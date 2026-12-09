@@ -62,7 +62,7 @@ def test_a_run_becomes_a_project_with_its_scene_words_actions_and_credited_photo
     scene = saved["scenes"][0]
     picture = saved["pictures"][0]
     assert (saved["name"], saved["kind"], saved["voice"]) == ("Who is Test Person", "short", "velvet:jane")
-    assert scene["template"] == "brush_photo" and scene["titleIsDefault"] is True
+    assert scene["template"] == "brush_photo" and scene["titleIsDefault"] is True and "titleLine" not in scene
     assert scene["data"]["src"] == f"resource:{picture['file']}" and scene["pictures"] == [picture["file"]]
     assert [animation["words"] for animation in scene["animations"]] == ["He was an actor.", ""]
     assert scene["animations"][0]["events"] == [{"action": "paint_in"}]
@@ -70,6 +70,19 @@ def test_a_run_becomes_a_project_with_its_scene_words_actions_and_credited_photo
     assert scene["animations"][1]["seconds"] == run_import_service.SILENT_SECONDS
     assert picture["credit"] == CREDIT and picture["prompt"] == "norris-2008-huckabee-event.jpg"
     assert (projects_dir / project["folder"] / "media" / picture["file"]).read_bytes() == PHOTO_BYTES
+
+
+def test_a_scene_keeps_the_headline_the_run_printed_and_a_scene_with_none_prints_none_defect(tmp_path):
+    run_dir = _make_run(tmp_path=tmp_path, photo_name="caine-2002.jpg", is_photo_kept=True)
+    item_file = run_dir / "items" / "s01-the-man-behind-the-jokes.json"
+    item = json.loads(item_file.read_text(encoding="utf-8"))
+    item_file.write_text(json.dumps({**item, "header": "Academy Awards", "header_line": "two Oscars"}), encoding="utf-8")
+
+    project = run_import_service.import_run_as_project(projects_dir=tmp_path / "projects", run_dir=run_dir, owner="admin",
+                                                       voice="velvet:jane", project_name="")
+
+    scene = project["scenes"][0]
+    assert (scene["title"], scene["titleIsDefault"], scene["titleLine"]) == ("Academy Awards", False, "two Oscars")
 
 
 def test_an_imported_photo_is_kept_when_the_project_becomes_a_sample(tmp_path):
