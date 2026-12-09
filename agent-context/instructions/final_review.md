@@ -38,6 +38,10 @@ the later scene to redo); any text that runs past the frame's edge or is cut by 
 ranks a person's worth, such as "Why he matters" (`major`: every person matters); a label or caption that says the
 same words as the subtitle shown with it, such as "Walker, Texas Ranger" over a subtitle "The star of Walker, Texas
 Ranger said..." (`major`: the owner, "This double text annoys");
+a face tour that comes back to a face it left, or a name card that says a film or a role instead of the person's own
+name (`major`, constitution rule 32); a recording of a person's voice that plays with no line before it saying who
+speaks and what about (`major`, rule 33); a place, person or year written twice in one still, on the picture and again
+in a list or caption beside it (`major`, rule 34); a plain word said in the deep echo voice (`major`, rule 35);
 a still that stays blank or nearly blank after its scene's first second (an opening with no picture is `major`,
 except under an animation a face fills, below, and except a chalkboard lesson's grid page: a dark blue-violet page with a
 faint grid, 3D axes turning under the title and the presenter in a large round window at the top right is that

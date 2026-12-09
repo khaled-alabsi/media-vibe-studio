@@ -25,7 +25,10 @@ country name and no border is "a grey shape with no country name", not a country
   parcel the words call delivered, a clock for "twenty minutes late", a person the words say walks in), or shows a
   speech bubble holding a word nobody would say aloud. A name card in a face tour that stands beside a wall, a
   shoulder or a neighbour's face where the camera rests, not beside the named person's face, is `mismatch` and `major`: it names a
-  person where the still shows nobody. A card that covers a face is `clutter` and `major`.
+  person where the still shows nobody. A card that covers a face is `clutter` and `major`. A face tour that comes back to
+  a face it left, and a name card that says a film or a role ("The Dark Knight") instead of the person's own name, are
+  `mismatch` and `major` (constitution rule 32). A place, person or year written twice in one still, on the picture and
+  again in a list or caption beside it, is `clutter` and `major` (rule 34).
   In a held photo drawn on by a brush (`brush_photo`), a circle that rings a wall, a neighbour or empty ground where the words name a
   person or a thing, and an underline that lies across the letters or under a different line than the one the words name, are
   `mismatch` and `major`: the mark points at something the voice does not say. A ring that crosses a face, or is cut off by the

@@ -2,6 +2,12 @@
 
 These hold for every role, step and style, and nothing else you read overrides them.
 
+Every rule here, and every rule of a style, is both an instruction to the worker who makes that part and a quality gate:
+a reviewer and the final critic refuse a scene or a video that breaks it, as `major`. The owner's feedback on a video
+becomes such a rule, here when it holds for every video, in the style's file when it holds for that style only. The
+owner: "All my feedbacks are like quality gate and instruction, local or global, you have to decide", and "Okay, then
+make that clear in the constitution."
+
 The rules are grouped by subject in the sections below. A rule keeps its number wherever it sits, so "rule 19" always
 means the same rule. A new rule takes the next free number and goes into the section of its subject. Two groups stand in
 files of their own and reach only the workers they concern: recordings of a game or an app (rules 16, 22, 26), and how
@@ -129,6 +135,21 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     or a poster of a film under copyright is never used. Each one the video uses is listed with its source, author and
     licence for the description.
 
+33. **Summarize and introduce a recorded sound before it plays.** When the video plays a recording from an interview
+    (the person's own voice), the narration first says what it is about, then who speaks and where, and only then the
+    recording plays. **Why:** Caine's 2010 BBC interview played straight after "the director called him back", and the
+    owner: "You want to use the sound, recorded sound, for interview. You have to summarize it then introduce it because
+    now it look very weird, make no sense."
+
+34. **Name a thing once on screen.** A place, a person or a year written on the picture is not written again beside it
+    or in a list under it. **Why:** a globe wrote London on the map and again in a list under the globe, and the owner:
+    "this undertitle where you write London, that is not needed. Why you are showing London two times?"
+
+35. **The echo voice is for the video's one frightening term, never for a plain word.** A word marked as a term is said
+    deeper, louder and with an echo. Mark at most one in the whole video, a long technical name ("standard deviation"),
+    and none in a video that has no such term. **Why:** a Caine biography marked six plain words (evacuee, prefab,
+    Cockney), each came out with the echo, and the owner: "Why use you use the fucking echo effect? Who asked for it?"
+
 ## Camera
 
 How the camera moves.
@@ -137,6 +158,12 @@ How the camera moves.
     flow that is built step by step, the camera zooms in on the part the words name, moves with the words to the next
     part, and zooms out when the words need the bigger picture. The last seconds of every such scene zoom out to the
     whole picture and hold it still for about 2 seconds, so the viewer takes in all of it.
+
+32. **Never zoom in on a face, go away, and come back to it.** A tour of faces visits each person once, in the order the
+    voice names them, and a name card says the person's own name, never a film or a role. **Why:** a face tour zoomed in
+    on Caine, moved to Christian Bale with the card "The Dark Knight", then came back to Caine, and the owner: "Why the
+    fuck you zoom in? You put the name, you change to another character, you give it a wrong name, the Dark Knight, then
+    you go back to the character again. Why just zoom in, go away and go back ... Never do that."
 
 ## Shorts
 
