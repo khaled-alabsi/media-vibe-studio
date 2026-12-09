@@ -48,6 +48,14 @@ mistakes.
 - The video holds an interview video, a known film scene or audio from an interview of the person (free to use, with
   its credit). The owner: "There are no interviews videos or some known filems scenes or audios from some interviews.
   Videos should have been rejected."
+  Such a clip plays on a TV (`screen_recording` with `layout` tv), its sound in step with its picture, cut at the
+  start and end of a sentence. The owner, on a clip in a small frame that started silent and ended in a hard cut: "the
+  design of this scene is not good and the cut off of the scene doesn't look good also. It started silent for two
+  seconds, but the video was playing, and it was a hard cut off also." Then: "Maybe you design a special scene for
+  videos that we embed, make it look as if it's a cinema or the TV playing some video." "When you start the
+  recording, you show that you are turning the volume up, and the volume of the video should at the same time be from
+  low to high." "When you're leaving the scene of the playing video, if you are putting the video inside the TV, you
+  show that you are turning the volume down and then switching to the next scene."
 - The opening scene shows one photo of the person, tall enough to fill the screen, never the same photo twice at two
   sizes (a small sharp copy over a big one). The owner: "I'm not sure why the introduction scene should have the same
   picture in two sizes inside each other. Redesign it please." A landscape photo in a `motion` scene as both the
