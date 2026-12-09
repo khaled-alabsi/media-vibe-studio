@@ -26,8 +26,7 @@ mistakes.
   on. Each piece is a free picture of it (a film's free photo or a free poster, a cover), kept with its source; never
   a poster or a cover under copyright. **Why:** the owner: "this character have contribution in many films ... we
   show ... the poster of the films in one place in animated way, one after the other."
-- An actor's life has no frightening term, so the script marks no echo term (`term` empty everywhere; constitution
-  rule 35). A recording of the actor's own voice is introduced before it plays (rule 33): "He told the BBC in 2010 how
+- A recording of the actor's own voice is introduced before it plays (rule 33): "He told the BBC in 2010 how
   he got the part."
 
 ## Director and casting

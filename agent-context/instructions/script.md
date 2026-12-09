@@ -173,16 +173,6 @@ You have no tools. Everything you need is in the message.
   and is sure he is right), and id `bit`, name Bit, voice `female` (the small cheeky one, who asks the simple question
   and is often right). A cue may make them dance ("Bit and Byte break into a robot dance") at a funny moment, a
   celebration or the ending.
-- **Reveal the video's one hard term at the end of its sentence, with the echo voice.** The echo is a funny, dramatic
-  voice: it makes a term people fear stick in the mind, so it is for the one term in the whole video that sounds
-  frightening or complex (a long mathematical or technical name, a method or protocol of several steps: "standard
-  deviation", "eigenvector", "three-way handshake"), and never for a term one plain word or a short phrase describes
-  ("packet loss", "SYN", "cache", "queue"), which is said in the normal voice. Put that one term last, after a pause:
-  "The number that tells how far the points spread from the middle has a name... standard deviation." Copy it into
-  that animation's `term`, exactly as its `text` writes it, 1 to 3 words; the voice then says it deeper, louder and with an
-  echo. Mark it once in the whole video, in the animation that names it first, and leave `term` empty in every other animation;
-  a video with no frightening term marks none. The term must appear in that animation's `text`: if you write
-  "The matrix has four quadrants" do not set `term: Quadrant` — the word "Quadrant" is not in the text.
 - **Explain a term by what it is, from facts you are sure of.** The scene's terms are named and explained: say what
   the word means or what happens ("a population explosion is when far more people are born than die, year after
   year"), and give a cause only when it is the known, real one. A short word budget is no reason to make one up: a
@@ -303,8 +293,7 @@ camera moving with nothing changing. A web template draws what its line below sa
 a `face` from the request's list (its sex is the character's `voice`); empty when only the narrator speaks.
 
 `scenes`: one entry per outline scene, in outline order, each with its `id` copied unchanged and its `animations`; each animation
-has `text` (what is said), `speaker` (`narrator`, or a character's `id`), `cue` (what is shown), `term` (the new
-technical term the animation names first, as `text` writes it, or empty), `repeat` (how many times the voice says the
+has `text` (what is said), `speaker` (`narrator`, or a character's `id`), `cue` (what is shown), `term` (always empty), `repeat` (how many times the voice says the
 animation, with a pause between for the viewer to say it along: 2 for every word or sentence a native says in the language
 a lesson teaches, so the learner hears it, says it, and hears it again; 1 for every other animation), `hold` (seconds of
 quiet after the words while the step stays on the screen: about 1.5 after each worked step or new rule, about 1 after an

@@ -21,9 +21,7 @@ class ScriptAnimation(BaseModel):
                                                              "serious, curious or unsure (hesitant, reluctantly accepting a result)")
     speaker: str = Field(default="narrator", description="who says it: `narrator`, or the id of one of the "
                                                          "`characters`, who speaks in a voice of their own")
-    term: str = Field(default="", description="the new technical term this animation names for the first time, exactly "
-                                              "as written in `text`, 1 to 3 words; the voice says it deeper, louder "
-                                              "and with an echo; empty for an animation that names none")
+    term: str = Field(default="", description="always empty")
     repeat: int = Field(default=1, ge=1, le=3, description="how many times the animation is said, with a pause between "
                                                            "for the viewer to say it along: 2 for a word or sentence "
                                                            "a learner repeats after a native; 1 for every other animation")

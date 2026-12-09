@@ -1067,25 +1067,15 @@ def test_a_native_character_says_a_lesson_s_words_in_its_own_language_defect():
                   "SCRIPT_LANGUAGE" in _judge_script("image", german_narration, jonas, ["narrator", "narrator"]))
 
 
-def test_an_animation_s_new_term_is_written_in_its_text_and_a_video_marks_at_most_one():
+def test_a_script_marks_no_term_for_the_echo_voice():
+    # a Caine biography marked six words for the echo voice ("evacuee", "prefab"); the owner had the echo removed
     lines = ["The foam on top keeps the coffee warm.", "And the name is... crema."]
-    harness.check("a term written at the end of its animation passes",
-                  _judge_script("image", lines, terms=["", "crema"]) == set())
-    harness.check("a term of three words passes",
-                  _judge_script("image", ["And the name is... the crema layer."], terms=["the crema layer"]) == set())
-    harness.check("an animation with no term passes as before", _judge_script("image", lines) == set())
-    harness.check("a term the animation never says is refused",
-                  _judge_script("image", lines, terms=["", "portafilter"]) == {"SCRIPT_TERM"})
-    harness.check("a term that is only part of a word in the text is refused",
-                  _judge_script("image", lines, terms=["", "crem"]) == {"SCRIPT_TERM"})
-    harness.check("a term of four words passes",
-                  _judge_script("image", ["And the name is... the thick crema layer."],
-                                terms=["the thick crema layer"]) == set())
+    harness.check("an animation with no term passes", _judge_script("image", lines) == set())
+    harness.check("one marked term is refused", _judge_script("image", lines, terms=["", "crema"]) == {"SCRIPT_TERM"})
     two_terms = ["The holder is the portafilter.", "And the name is... crema."]
-    # a Caine biography marked six echo terms ("evacuee", "prefab") and every one was said deeper with an echo
-    harness.check("two echo terms in one video are refused",
+    harness.check("two marked terms are refused",
                   _judge_script("image", two_terms, terms=["portafilter", "crema"]) == {"SCRIPT_TERM"})
-    report = _judge_script_report("image", lines, terms=["", "portafilter"])
+    report = _judge_script_report("image", lines, terms=["", "crema"])
     harness.check("the fix names the field", all("`term`" in finding.fix for finding in report.findings),
                   report.render_summary())
 

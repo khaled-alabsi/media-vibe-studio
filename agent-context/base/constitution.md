@@ -145,11 +145,6 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     or in a list under it. **Why:** a globe wrote London on the map and again in a list under the globe, and the owner:
     "this undertitle where you write London, that is not needed. Why you are showing London two times?"
 
-35. **The echo voice is for the video's one frightening term, never for a plain word.** A word marked as a term is said
-    deeper, louder and with an echo. Mark at most one in the whole video, a long technical name ("standard deviation"),
-    and none in a video that has no such term. **Why:** a Caine biography marked six plain words (evacuee, prefab,
-    Cockney), each came out with the echo, and the owner: "Why use you use the fucking echo effect? Who asked for it?"
-
 ## Camera
 
 How the camera moves.

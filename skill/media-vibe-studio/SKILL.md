@@ -712,10 +712,8 @@ clips today).
    before: the silent face plays its listening clip (`assets/presenters/<face>-listening.mp4`, forward and backward in a
    loop, made by the program from the face's picture when the library has none) instead of its talking clip, which
    FlashHead keeps still over silence. A reviewer of the finished video looks at the frames: no window is stuck
-   half-way and no face covers the drawing. The scriptwriter may mark
-   the video's one frightening or complex term (a long mathematical or technical name, a method of several steps;
-   never one a plain word describes, such as "packet loss") in its `term`, once in the whole video, in the animation that
-   names it first (as the animation's `text` writes it, 1 to 3 words; more than one a scene is refused as `SCRIPT_TERM`), and d2v slows the words before it, pauses, and says the term in another voice (male for a female narrator), deeper, louder and with an echo. The director's request
+   half-way and no face covers the drawing. The scriptwriter leaves every animation's `term`
+   empty (a marked term is refused as `SCRIPT_TERM`). The director's request
    lists the characters and marks each line one of them says; the director casts each character once, its
    `stands_for` naming a whole-person look a photo search finds, and every scene that draws pictures draws them with
    those words; a template that draws only boxes (`sequence`, `diagram`, `state_machine`, `log`) shows the same member

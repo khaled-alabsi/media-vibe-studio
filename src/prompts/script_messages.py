@@ -93,8 +93,6 @@ def _render_scenes(items: list[dict],
         chars = script_validator.calculate_char_budget(float(item["targetSeconds"]), pace)
         # an animation's or an image's animations are timed by its length, so their text has no budget
         length = f", about {budget} words, {chars} characters" if kind in PACE_LINES else ""
-        # named "Key terms", the list read as terms to mark with the echo voice, one a scene, against the rule that
-        # the echo is for the video's one frightening term
         terms = (f" Terms this scene names and explains, in the normal voice: {', '.join(item['keyTerms'])}."
                  if item.get("keyTerms") else "")
         refs = f" Draws on {', '.join(item['sourceRefs'])}." if item.get("sourceRefs") else ""

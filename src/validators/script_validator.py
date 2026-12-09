@@ -312,15 +312,13 @@ def validate_script_file(paths,
     for scene, item in zip(script["scenes"], items):
         _check_scene(report=report, scene=scene, item=item, kind=kind,
                      is_studio_project=bool(run_input.get("isStudioProject")))
-    # the echo voice is for the one frightening term of a video: a Caine biography marked six words ("evacuee",
-    # "prefab", "Cockney") and every one came out deeper with an echo the owner never asked for
+    # a marked term is said deeper with an echo: a Caine biography marked six words ("evacuee", "prefab", "Cockney"), and
+    # the owner had the echo removed from every video: "Remove echo instructions from anywhere"
     term_list = [str(animation.get("term")).strip() for scene in script["scenes"]
                  for animation in scene.get("animations") or [] if str(animation.get("term") or "").strip()]
-    if len(term_list) > 1:
-        report.add("SCRIPT_TERM", f"{len(term_list)} animations mark an echo term ({', '.join(term_list)}); a video marks "
-                                  "at most one",
-                   fix="keep `term` only on the one frightening term of the video (a long technical name), or on none, "
-                       "and leave it empty everywhere else")
+    if term_list:
+        report.add("SCRIPT_TERM", f"{len(term_list)} animation(s) mark a term ({', '.join(term_list)})",
+                   fix="leave `term` empty in every animation")
     if is_duration_hard:
         _check_lengths(report=report, script=script, outline=outline, run_input=run_input)
     # an estimate guesses the pauses: a Caine script estimated at 180.4 s was recorded at 178.7 s and refused on a resume.
