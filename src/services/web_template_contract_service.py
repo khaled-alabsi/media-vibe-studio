@@ -300,13 +300,57 @@ def check_face_tour(scene_data: dict,
                        fix="name exactly one face id in each `visit`, and write one `visit` for each person the words name")
 
 
+def _check_brush_photo_list(scene_data: dict,
+                            animation_index_list: list[int],
+                            report: ValidationReport) -> None:
+    """Add to `report` a `brush_photo` scene that gives both `src` and `photos` or neither, and a `photos` list whose first photo does not start at the scene's first animation or whose photos do not start at higher and higher animations of the scene."""
+
+    photo_list = scene_data.get("photos")
+    if photo_list is None:
+        if not scene_data.get("src"):
+            report.add("BRUSH_PHOTO_MISSING", "brush_photo: the scene gives neither `src` (one photo) nor `photos` (several)",
+                       fix="give `src` for a scene of one photo, or `photos` with each photo's `src` and `from_animation`")
+        return
+    if scene_data.get("src") or scene_data.get("keep"):
+        report.add("BRUSH_PHOTOS_MIXED", "brush_photo: the scene gives `photos` and also `src` or `keep` at the top",
+                   fix="give `photos` alone, and each photo its own `keep`: or give `src` and `keep` alone for one photo")
+    start_list = [photo["from_animation"] for photo in photo_list]
+    first_animation = min(animation_index_list)
+    if start_list[0] != first_animation:
+        report.add("BRUSH_PHOTO_START", f"brush_photo: the first photo starts at animation {start_list[0]}, and the scene starts at animation {first_animation}",
+                   fix=f"make the first photo's `from_animation` {first_animation}, so a photo is on screen from the scene's first moment")
+    if any(later <= earlier for earlier, later in zip(start_list, start_list[1:])):
+        report.add("BRUSH_PHOTO_START", f"brush_photo: the photos start at animations {start_list}, which do not rise",
+                   fix="give each next photo a `from_animation` higher than the photo before: one photo starts at each animation at most")
+    missing_list = [start for start in start_list if start not in animation_index_list]
+    if missing_list:
+        report.add("BRUSH_PHOTO_START", f"brush_photo: a photo starts at animation {missing_list[0]}, which the scene does not have",
+                   fix=f"give each photo a `from_animation` that is one of the scene's animations ({animation_index_list[0]} to {animation_index_list[-1]})")
+
+
+def _find_photo_number(photo_list: list[dict] | None,
+                       animation: int) -> int:
+    """Give me the number (from 0) of the photo that is on screen at `animation`: the last photo that starts at or before it; 0 for the single photo form."""
+
+    if photo_list is None:
+        return 0
+
+    return max((number for number, photo in enumerate(photo_list) if photo["from_animation"] <= animation), default=0)
+
+
 def check_brush_photo(scene_data: dict,
                       events: list[dict],
+                      animation_index_list: list[int],
                       report: ValidationReport) -> None:
-    """Add to `report` every `brush_photo` box (a spot's or a `keep` box) that leaves the photo, every spot's box that is too small to mark, every `scribble_note` of a spot with no word, every mark that does not name exactly one spot, and a `paint_in` that is not the scene's first event."""
+    """Add to `report` every `brush_photo` box (a spot's or a `keep` box) that leaves the photo, every spot's box that is too small to mark, every `scribble_note` of a spot with no word, every mark that does not name exactly one spot, a `paint_in` that is not the scene's first event (in a scene of `photos`: the first event of an animation where a photo starts), a scene that gives both `src` and `photos` or neither, photos that do not start at rising animations, and a spot marked on two photos. `animation_index_list` is the scene's animation numbers."""
 
+    _check_brush_photo_list(scene_data=scene_data, animation_index_list=animation_index_list, report=report)
+    photo_list = scene_data.get("photos")
+    photo_start_list = [photo["from_animation"] for photo in photo_list or []]
     spot_dict = {spot["id"]: spot for spot in scene_data.get("spots") or []}
     keep_list = [(f"keep box {number}", box) for number, box in enumerate(scene_data.get("keep") or [], start=1)]
+    for photo_number, photo in enumerate(photo_list or [], start=1):
+        keep_list += [(f"keep box {number} of photo {photo_number}", box) for number, box in enumerate(photo.get("keep") or [], start=1)]
     for name, box in [(f"the box of {spot['id']}", spot) for spot in spot_dict.values()] + [(f"the {name}", box) for name, box in keep_list]:
         right = box["x"] + box["w"]
         bottom = box["y"] + box["h"]
@@ -314,13 +358,16 @@ def check_brush_photo(scene_data: dict,
             report.add("BRUSH_BOX_OUTSIDE", f"brush_photo: {name} reaches {right:.2f} across and {bottom:.2f} down "
                                             "the photo, past its edge (1.0)",
                        fix="give the box as shares of the whole photo: `x` + `w` and `y` + `h` stay at 1 or less")
+    photo_number_by_spot: dict[str, int] = {}
     for position, event in enumerate(events):
         action = event.get("action")
         target_list = event.get("targets") or []
         where = f"brush_photo: animation {event.get('animation')}"
-        if action == "paint_in" and position > 0:
-            report.add("BRUSH_PAINT_NOT_FIRST", f"{where}: `paint_in` comes after another event, so a mark would be drawn over a photo that is not there yet",
-                       fix="make `paint_in` the scene's first event, once, and put every mark after it; leave it out when the photo stands from the start")
+        if action == "paint_in":
+            starts_photo = event.get("animation") in photo_start_list and (position == 0 or events[position - 1].get("animation") != event.get("animation"))
+            if (photo_list is None and position > 0) or (photo_list is not None and not starts_photo):
+                report.add("BRUSH_PAINT_NOT_FIRST", f"{where}: `paint_in` comes after another event or in an animation where no photo starts, so a mark would be drawn over a photo that is not there yet",
+                           fix="make `paint_in` the scene's first event, once, and put every mark after it; in a scene of `photos` make it the first event of the animation where a photo starts (its `from_animation`); leave it out when the photo stands from the start")
         if action not in BRUSH_MARK_ACTIONS:
             continue
         if len(target_list) != 1:
@@ -330,6 +377,10 @@ def check_brush_photo(scene_data: dict,
         spot = spot_dict.get(target_list[0])
         if spot is None:
             continue
+        photo_number = _find_photo_number(photo_list=photo_list, animation=event.get("animation"))
+        if photo_number_by_spot.setdefault(spot["id"], photo_number) != photo_number:
+            report.add("BRUSH_SPOT_TWO_PHOTOS", f"{where}: `{action}` names {spot['id']}, which another mark names on a different photo; a spot's box is read off one photo",
+                       fix="give the second photo's thing a spot of its own (its own id and its box read off that photo)")
         if max(spot["w"], spot["h"]) < BRUSH_BOX_MIN_SIDE:
             report.add("BRUSH_BOX_TINY", f"{where}: the box of {spot['id']} is {spot['w']:.3f} by {spot['h']:.3f} of the photo, too small for the brush to mark",
                        fix=f"mark a box at least {BRUSH_BOX_MIN_SIDE:.2f} of the photo wide or high: the brush is thicker than a smaller thing")

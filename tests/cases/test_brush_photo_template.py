@@ -3,7 +3,9 @@ file, and a box past the photo's edge, a box too small to mark, a note with no w
 the first event are each refused by name. On the page, a circle goes round its box and never into it, an underline stands under its
 box, a hand-written word stands beside its box and its letters are at least 64 px high, a mark is drawn progressively and not at once, at most 2 marks stand at
 once (a third and a new word take the oldest away), every mark stays inside the photo, a stroke has the gaps of a dry brush, and
-`paint_in` brings the photo in by strokes: none of it at the start, part of it in the middle, all of it at the end."""
+`paint_in` brings the photo in by strokes: none of it at the start, part of it in the middle, all of it at the end. A scene may give several `photos`,
+each starting at an animation: the photo on screen changes with the voice (cut in, or painted in over the one before), each fills the tall frame and
+pushes in from its own start, each mark belongs to the photo on screen at its animation, and the brush's strokes follow every change."""
 
 import json
 import tempfile
@@ -43,9 +45,15 @@ MARK_MAX_SECONDS = 1.2
 NOTE_NEAR_PX = 48                                              # a word stands within 40 px of its spot's grown box (its box is read 4 px wider on each side)
 NOTE_LETTER_MIN_PX = 64                                       # a hand-written word's letters stand at least 64 px high in the tall frame, so a phone reads them
 NOTE_FONT_MAX_PX = 140                                        # and the word is still a quiet one beside its box, not a headline
+SCENE_PHOTO_SIZE_DICT = {"photo.png": (2000, 1400, (120, 90, 160)), "second.png": (1800, 1200, (60, 160, 90)), "third.png": (1100, 1500, (200, 120, 40))}
+PHOTO_LIST = [{"src": "resource:photo.png", "from_animation": 1}, {"src": "resource:second.png", "from_animation": 3}, {"src": "resource:third.png", "from_animation": 4}]
+SECOND_SPOT_LIST = [{"id": "name", "x": 0.35, "y": 0.3, "w": 0.2, "h": 0.15, "person": True, "note": "1964"},
+                    {"id": "wall", "x": 0.3, "y": 0.4, "w": 0.4, "h": 0.1, "note": "1966"}]
+COLOUR_PURPLE, COLOUR_GREEN, COLOUR_ORANGE = (120, 90, 160), (60, 160, 90), (200, 120, 40)
+COLOUR_TOLERANCE = 6
 READ_SCRIPT = """
 const state = window.brushState;
-const spotList = %(spots)s;
+const spotList = %(spots)s.filter((spot) => spot.id in state.spotBoxList);
 const canvas = document.getElementById("markCanvas");
 const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
 const width = canvas.width;
@@ -97,6 +105,10 @@ for (let y = Math.max(0, Math.ceil(photo.top) + 2); y < Math.min(canvas.height, 
     covered += photoData[(y * width + x) * 4 + 3] > 250 ? 1 : 0;
   }
 }
+// the colour of the photo canvas in the middle of the photo's box: which of the scene's photos is on the screen
+const centreX = Math.min(canvas.width - 1, Math.max(0, Math.round(photo.left + photo.width / 2)));
+const centreY = Math.min(canvas.height - 1, Math.max(0, Math.round(photo.top + photo.height / 2)));
+const centre = Array.from(photoData.slice((centreY * width + centreX) * 4, (centreY * width + centreX) * 4 + 4));
 // the height of a capital letter in the note's font, as a share of its font size, measured on the page
 const fontProbe = document.createElement("canvas").getContext("2d");
 fontProbe.font = '100px "Caveat Brush"';
@@ -130,7 +142,7 @@ const columnGaps = (box) => {
   }
   return {inkColumns, gapColumns};
 };
-return {state, strokes: window.D2V.listBrushStrokes(), photo, total: bounds.count, bounds, coverage: covered / sampled,
+return {state, strokes: window.D2V.listBrushStrokes(), photo, centre, total: bounds.count, bounds, coverage: covered / sampled,
         spots: spotList.map((spot) => { const box = boxOf(spot), head = headOf(spot);
           const width = box.right - box.left, height = box.bottom - box.top;
           return {id: spot.id, box, head, inside: countIn(box), near: countIn(grow(head, %(near)d)), headInside: countInEllipse(head),
@@ -153,31 +165,58 @@ def _write_photo(width: int,
     return folder
 
 
+@lru_cache(maxsize=None)
+def _write_scene_photos() -> Path:
+    """Give me a folder that holds the pictures of a scene with several photos (`photo.png`, `second.png`, `third.png`), each a plain colour of its own."""
+
+    folder = Path(tempfile.mkdtemp())
+    for name, (width, height, colour) in SCENE_PHOTO_SIZE_DICT.items():
+        Image.new(mode="RGB", size=(width, height), color=colour).save(folder / name)
+
+    return folder
+
+
+def _compile_data(web_data: dict,
+                  event_list: list[dict],
+                  resource_dir: Path,
+                  animation_seconds: float = SECONDS_PER_EVENT) -> tuple[dict | None, ValidationReport]:
+    """Compile a `brush_photo` scene of `web_data`, one animation of `animation_seconds` for each event of `event_list`, in order."""
+
+    animation_list = [{"index": number, "start": animation_seconds * (number - 1), "end": animation_seconds * number} for number in range(1, len(event_list) + 1)]
+    spec_animation_list = [{"animation": number, "events": [event]} for number, event in enumerate(event_list, start=1)]
+    spec = {"template": "brush_photo", "header": "Michael Caine", "web_data": web_data, "animations": spec_animation_list}
+    plan = ScenePlanRequest(template="brush_photo", cast_dict={}, on_screen_dict={}, resource_dir=resource_dir)
+
+    return timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
+                                                     {"slug": "s01-cast", "duration": animation_seconds * len(event_list) + 0.6, "animations": animation_list},
+                                                     page_probe.TALL, 15, plan)
+
+
 def _compile(event_list: list[dict],
              spot_list: list[dict] = SPOT_LIST,
              photo_size: tuple[int, int] = PHOTO_SIZE,
-             keep_list: list[dict] | None = None) -> tuple[dict | None, ValidationReport]:
-    """Compile a `brush_photo` scene over a photo of `photo_size`; each event of `event_list` is one animation, in order. `keep_list` is the boxes of text the camera must keep whole."""
+             keep_list: list[dict] | None = None,
+             photo_list: list[dict] | None = None,
+             animation_seconds: float = SECONDS_PER_EVENT) -> tuple[dict | None, ValidationReport]:
+    """Compile a `brush_photo` scene over a photo of `photo_size`; each event of `event_list` is one animation, in order. `keep_list` is the boxes of text the camera must keep whole. `photo_list` gives the scene several photos (the files of `_write_scene_photos`) in place of the one."""
 
-    animation_list = [{"index": number, "start": SECONDS_PER_EVENT * (number - 1), "end": SECONDS_PER_EVENT * number} for number in range(1, len(event_list) + 1)]
-    spec_animation_list = [{"animation": number, "events": [event]} for number, event in enumerate(event_list, start=1)]
+    if photo_list is not None:
+        return _compile_data(web_data={"photos": photo_list, "spots": spot_list}, event_list=event_list, resource_dir=_write_scene_photos(), animation_seconds=animation_seconds)
     web_data = {"src": "resource:photo.png", "spots": spot_list, **({"keep": keep_list} if keep_list else {})}
-    spec = {"template": "brush_photo", "header": "Michael Caine", "web_data": web_data, "animations": spec_animation_list}
-    plan = ScenePlanRequest(template="brush_photo", cast_dict={}, on_screen_dict={}, resource_dir=_write_photo(*photo_size))
 
-    return timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
-                                                     {"slug": "s01-cast", "duration": SECONDS_PER_EVENT * len(event_list) + 0.6, "animations": animation_list},
-                                                     page_probe.TALL, 15, plan)
+    return _compile_data(web_data=web_data, event_list=event_list, resource_dir=_write_photo(*photo_size), animation_seconds=animation_seconds)
 
 
 def _read_page(event_list: list[dict],
                time_list: list[float],
                spot_list: list[dict] = SPOT_LIST,
                photo_size: tuple[int, int] = PHOTO_SIZE,
-               keep_list: list[dict] | None = None) -> list[dict]:
-    """Open the page on a scene of `event_list` over a photo of `photo_size` and give me what it drew at each second of `time_list`, in order."""
+               keep_list: list[dict] | None = None,
+               photo_list: list[dict] | None = None,
+               animation_seconds: float = SECONDS_PER_EVENT) -> list[dict]:
+    """Open the page on a scene of `event_list` over a photo of `photo_size` (or the scene's `photo_list`) and give me what it drew at each second of `time_list`, in order."""
 
-    timeline, report = _compile(event_list=event_list, spot_list=spot_list, photo_size=photo_size, keep_list=keep_list)
+    timeline, report = _compile(event_list=event_list, spot_list=spot_list, photo_size=photo_size, keep_list=keep_list, photo_list=photo_list, animation_seconds=animation_seconds)
     harness.check("the brush photo scene compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
     placed = page_probe.event_timing.place_event_starts(timeline=timeline)
     page_probe.theme.apply_style(page_probe.STYLE_NAME)
@@ -424,3 +463,164 @@ def test_text_listed_in_keep_stays_whole_inside_the_visible_window_at_every_mome
 def test_a_scene_with_no_paint_in_shows_the_whole_photo_from_the_first_moment():
     answer = _read_page(event_list=[_mark("circle", "face")], time_list=[0.0])[0]
     harness.check("the photo is whole at the start", answer["coverage"] > 0.995, str(answer["coverage"]))
+
+
+# --- several photos in one scene: `photos`, each starting at an animation ---
+
+SPOT_PHOTO_LIST = SPOT_LIST + SECOND_SPOT_LIST
+# animation 1 and 2 mark the first photo; animation 3 cuts the second photo in at 6.0 s; animation 4 paints the third photo in at 9.0 s; animation 5 marks it
+SWITCH_EVENT_LIST = [_mark("circle", "face"), _mark("underline", "sign"), _mark("circle", "name"), PAINT_EVENT, _mark("underline", "wall")]
+
+
+def _is_colour(pixel: list[int],
+               colour: tuple[int, int, int]) -> bool:
+
+    return pixel[3] > 250 and all(abs(pixel[channel] - colour[channel]) <= COLOUR_TOLERANCE for channel in range(3))
+
+
+def _read_switch(time_list: list[float]) -> list[dict]:
+
+    return _read_page(event_list=SWITCH_EVENT_LIST, time_list=time_list, spot_list=SPOT_PHOTO_LIST, photo_list=PHOTO_LIST)
+
+
+def test_the_contract_offers_several_photos_each_with_the_animation_it_starts_at_and_keeps_the_single_photo_form_defect():
+    # Defect: a scene could hold only one photo, so the voice moving from one film to the next left the first photo on the screen.
+    # Fix: the contract gains `photos` (each with its `src`, `from_animation`, its own `keep` and a `focus`), and `src` is no longer always required.
+    contract = web_template_contract_service.load_web_template_contracts()["brush_photo"]
+    schema = contract.data_schema
+    harness.check("the contract still has the single photo's `src` and `keep` and the scene's `spots`", {"src", "keep", "spots"} <= set(schema["properties"]), str(sorted(schema["properties"])))
+    harness.check("the contract has a `photos` list", "photos" in schema["properties"], str(sorted(schema["properties"])))
+    photo_item = schema["properties"]["photos"]["items"]
+    harness.check("each photo has its file, the animation it starts at, its own text to keep and a focus point",
+                  {"src", "from_animation", "keep", "focus"} <= set(photo_item["properties"]) and photo_item["required"] == ["src", "from_animation"], str(photo_item))
+    harness.check("the animation a photo starts at is a number of an animation of the scene", photo_item["properties"]["from_animation"].get("animation_number") is True, str(photo_item["properties"]["from_animation"]))
+    harness.check("the example is still the single photo form", "photos" not in contract.example["data"] and "src" in contract.example["data"])
+    harness.check("the single photo form is not forced: `src` is no longer required, a refusal names a scene with neither", "src" not in schema.get("required", []), str(schema.get("required")))
+
+
+def test_a_scene_of_several_photos_compiles_with_every_photo_as_a_file_and_a_wrong_one_is_refused_by_name_defect():
+    # Defect: no scene could name a second photo. Fix: `photos` compiles, each `src` becomes the run's file, and a scene that names the photos wrongly is refused.
+    timeline, report = _compile(event_list=SWITCH_EVENT_LIST, spot_list=SPOT_PHOTO_LIST, photo_list=PHOTO_LIST)
+    harness.check("a scene of three photos compiles", report.ok and timeline is not None, str([finding.as_dict() for finding in report.findings]))
+    folder = _write_scene_photos()
+    harness.check("each photo is the run's file, in order", [photo["src"] for photo in timeline["data"]["photos"]] == [str(folder / name) for name in SCENE_PHOTO_SIZE_DICT],
+                  str(timeline["data"]["photos"]))
+    harness.check("each photo keeps the animation it starts at", [photo["from_animation"] for photo in timeline["data"]["photos"]] == [1, 3, 4])
+    both_report = _compile_data(web_data={"src": "resource:photo.png", "photos": PHOTO_LIST, "spots": SPOT_PHOTO_LIST}, event_list=SWITCH_EVENT_LIST, resource_dir=_write_scene_photos())[1]
+    harness.check("a scene with `src` and `photos` is refused", harness.codes(both_report) == {"BRUSH_PHOTOS_MIXED"}, str(both_report.findings))
+    none_report = _compile_data(web_data={"spots": SPOT_PHOTO_LIST}, event_list=[_mark("circle", "face")], resource_dir=_write_scene_photos())[1]
+    harness.check("a scene with neither `src` nor `photos` is refused", harness.codes(none_report) == {"BRUSH_PHOTO_MISSING"}, str(none_report.findings))
+    late_report = _compile(event_list=SWITCH_EVENT_LIST, spot_list=SPOT_PHOTO_LIST, photo_list=[{**PHOTO_LIST[0], "from_animation": 2}, *PHOTO_LIST[1:]])[1]
+    harness.check("a first photo that starts after the first animation is refused", harness.codes(late_report) == {"BRUSH_PHOTO_START"}, str(late_report.findings))
+    mark_event_list = [_mark("circle", "face"), _mark("underline", "sign"), _mark("circle", "name")]
+    twice_report = _compile(event_list=mark_event_list, spot_list=SPOT_PHOTO_LIST, photo_list=[PHOTO_LIST[0], {**PHOTO_LIST[1], "from_animation": 1}])[1]
+    harness.check("two photos that start at the same animation are refused", harness.codes(twice_report) == {"BRUSH_PHOTO_START"}, str(twice_report.findings))
+    past_report = _compile(event_list=mark_event_list, spot_list=SPOT_PHOTO_LIST, photo_list=[PHOTO_LIST[0], {**PHOTO_LIST[1], "from_animation": 9}])[1]
+    harness.check("a photo that starts at an animation the scene lacks is refused", harness.codes(past_report) == {"BRUSH_PHOTO_START"}, str(past_report.findings))
+    shared_report = _compile(event_list=[_mark("circle", "face"), _mark("underline", "sign"), _mark("circle", "face")], spot_list=SPOT_PHOTO_LIST, photo_list=PHOTO_LIST[:2])[1]
+    harness.check("a spot marked on two photos is refused: its box is read off one photo", harness.codes(shared_report) == {"BRUSH_SPOT_TWO_PHOTOS"}, str(shared_report.findings))
+    stray_report = _compile(event_list=[_mark("circle", "face"), PAINT_EVENT, _mark("circle", "name")], spot_list=SPOT_PHOTO_LIST, photo_list=PHOTO_LIST[:2])[1]
+    harness.check("a paint_in in an animation that starts no photo is refused", harness.codes(stray_report) == {"BRUSH_PAINT_NOT_FIRST"}, str(stray_report.findings))
+    keep_report = _compile(event_list=SWITCH_EVENT_LIST, spot_list=SPOT_PHOTO_LIST, photo_list=[PHOTO_LIST[0], {**PHOTO_LIST[1], "keep": [{**KEEP_BOX, "x": 0.5, "w": 0.6}]}, PHOTO_LIST[2]])[1]
+    harness.check("a text box of the second photo past its edge is refused", harness.codes(keep_report) == {"BRUSH_BOX_OUTSIDE"}, str(keep_report.findings))
+    painted_report = _compile(event_list=SWITCH_EVENT_LIST, spot_list=SPOT_PHOTO_LIST, photo_list=PHOTO_LIST)[1]
+    harness.check("a paint_in in the animation where the third photo starts passes", painted_report.ok, str(painted_report.findings))
+
+
+def test_the_photo_on_screen_changes_at_the_animation_it_starts_at_and_a_painted_in_photo_comes_in_over_the_one_before_defect():
+    # Defect: the first photo stayed on the screen for the whole scene. Fix: at each photo's animation the picture changes: cut in, or painted in by the brush over the photo before.
+    time_list = [0.0, 5.9, 6.0, 8.9, 9.0, 9.85, 10.8, 14.9]
+    answer_list = dict(zip(time_list, _read_switch(time_list)))
+    # at 9.0 s the third photo's painting begins: it is the photo on screen, and the second still stands under the brush
+    harness.check("the photo on screen is the first, the first, the second, the second, the third, the third, the third, the third",
+                  [answer_list[time]["state"]["photoIndex"] for time in time_list] == [0, 0, 1, 1, 2, 2, 2, 2], str([answer_list[time]["state"]["photoIndex"] for time in time_list]))
+    harness.check("the scene says it holds 3 photos", all(answer["state"]["photoCount"] == 3 for answer in answer_list.values()))
+    harness.check("the first photo is on screen until the second animation's end, whole from the first moment", _is_colour(answer_list[0.0]["centre"], COLOUR_PURPLE) and _is_colour(answer_list[5.9]["centre"], COLOUR_PURPLE),
+                  f"{answer_list[0.0]['centre']} {answer_list[5.9]['centre']}")
+    harness.check("the second photo is cut in the moment its animation starts, with no painting", _is_colour(answer_list[6.0]["centre"], COLOUR_GREEN) and answer_list[6.0]["state"]["paint"] == 1,
+                  f"{answer_list[6.0]['centre']} {answer_list[6.0]['state']['paint']}")
+    harness.check("the second photo stays whole until the third is painted in", _is_colour(answer_list[8.9]["centre"], COLOUR_GREEN) and _is_colour(answer_list[9.0]["centre"], COLOUR_GREEN),
+                  f"{answer_list[8.9]['centre']} {answer_list[9.0]['centre']}")
+    middle = answer_list[9.85]
+    harness.check("in the middle of the third photo's painting the painting is part way, and the second photo is still under the strokes", 0.2 < middle["state"]["paint"] < 0.8 and middle["coverage"] > 0.8,
+                  f"{middle['state']['paint']} {middle['coverage']}")
+    harness.check("the painting starts at the animation's start and takes the brush's time", abs(middle["state"]["paintIn"]["start"] - 9.0) < 1e-6 and 1.0 <= middle["state"]["paintIn"]["duration"] <= 3.0, str(middle["state"]["paintIn"]))
+    harness.check("when the painting is done the third photo is whole", _is_colour(answer_list[10.8]["centre"], COLOUR_ORANGE) and _is_colour(answer_list[14.9]["centre"], COLOUR_ORANGE),
+                  f"{answer_list[10.8]['centre']} {answer_list[14.9]['centre']}")
+
+
+def test_every_photo_fills_the_tall_frame_and_pushes_in_from_its_own_start_defect():
+    # Defect: with one photo for the scene a later photo could not be shown at all. Fix: each photo is placed like the single photo is: large in the tall frame, never over 1.25 pixels per pixel, pushing in.
+    start_list = [0.0, 6.0, 10.8]
+    end_list = [5.9, 8.9, 14.9]
+    start_answer_list = _read_switch(start_list)
+    end_answer_list = _read_switch(end_list)
+    for number, (start, end) in enumerate(zip(start_answer_list, end_answer_list), start=1):
+        photo = start["photo"]
+        harness.check(f"photo {number} is at least 60% of the frame's height and covers the frame's width at its first moment",
+                      photo["height"] >= LEAST_PHOTO_SHARE * FRAME_HEIGHT and photo["width"] >= start["state"]["frame"]["width"] - 1e-6, str(photo))
+        harness.check(f"photo {number} is never drawn over 1.25 screen pixels per photo pixel", max(start["state"]["scaleNow"], end["state"]["scaleNow"]) <= MAX_PIXEL_SIZE + 1e-6,
+                      f"{start['state']['scaleNow']} {end['state']['scaleNow']}")
+        harness.check(f"photo {number} pushes in: it is larger at the end of its time than at its start, by under 10%",
+                      start["photo"]["height"] < end["photo"]["height"] < 1.1 * start["photo"]["height"], f"{start['photo']} {end['photo']}")
+
+
+def test_each_mark_belongs_to_the_photo_on_screen_at_its_animation_and_leaves_with_it_defect():
+    # Defect: a ring drawn on the first photo's face stayed over the second photo after the cut. Fix: every mark is drawn on its own photo and goes when the photo changes.
+    time_list = [5.0, 6.0, 8.6, 9.85, 10.8, 13.5]
+    answer_list = dict(zip(time_list, _read_switch(time_list)))
+    harness.check("on the first photo its two marks stand", sorted(mark["spot"] for mark in answer_list[5.0]["state"]["markList"]) == ["face", "sign"], str(answer_list[5.0]["state"]["markList"]))
+    harness.check("the moment the second photo is cut in the first photo's marks are gone: not one accent pixel", answer_list[6.0]["total"] == 0 and answer_list[6.0]["state"]["markList"][0]["spot"] == "name",
+                  f"{answer_list[6.0]['total']} {answer_list[6.0]['state']['markList']}")
+    harness.check("the second photo's mark is drawn round its own spot", _spot(answer_list[8.6], "name")["near"] > 2500 and _spot(answer_list[8.6], "name")["inside"] == 0, str(answer_list[8.6]["spots"]))
+    harness.check("the spots the page reports are the second photo's alone", [spot["id"] for spot in answer_list[8.6]["spots"]] == ["name"], str(answer_list[8.6]["spots"]))
+    harness.check("while the third photo is painted over the second no mark of the second stands", answer_list[9.85]["total"] == 0 and answer_list[10.8]["total"] == 0,
+                  f"{answer_list[9.85]['total']} {answer_list[10.8]['total']}")
+    wall = _spot(answer_list[13.5], "wall")
+    harness.check("the third photo's underline stands under its own box", wall["below"] > 1500 and wall["inside"] == 0 and [spot["id"] for spot in answer_list[13.5]["spots"]] == ["wall"], str(wall))
+    wall_head = wall["head"]
+    photo = answer_list[13.5]["photo"]
+    harness.check("the underline is on the third photo", photo["left"] <= wall_head["left"] and wall_head["right"] <= photo["left"] + photo["width"], f"{wall_head} {photo}")
+
+
+def test_the_brush_strokes_of_every_painted_photo_and_every_mark_are_reported_for_the_sound_and_end_where_the_photo_changes_defect():
+    # Defect: the brush's sound is laid from the strokes the page reports; a scene of several photos reported the first photo's strokes only, and a stroke begun late played on over the next photo.
+    # Fix: every photo's painting and every mark is reported, and a stroke still being drawn when the photo changes is reported only up to the change.
+    answer = _read_switch([0.0])[0]
+    stroke_list = answer["strokes"]
+    harness.check("the page reports the 4 marks and the 5 strokes of the third photo's painting",
+                  sorted(stroke["kind"] for stroke in stroke_list) == sorted(["paint"] * 5 + ["circle", "underline", "circle", "underline"]), str([stroke["kind"] for stroke in stroke_list]))
+    paint_list = [stroke for stroke in stroke_list if stroke["kind"] == "paint"]
+    painting_seconds = max(stroke["end"] for stroke in paint_list) - 9.0
+    harness.check("the painting's strokes start at the third photo's animation (9.0 s) and the painting takes the brush's 1 to 3 s",
+                  abs(min(stroke["begin"] for stroke in paint_list) - 9.0) < 1e-6 and 1.0 <= painting_seconds <= 3.0, str(paint_list))
+    harness.check("each mark's stroke starts at the second its mark starts, in the order of the words", [round(stroke["begin"], 3) for stroke in stroke_list if stroke["kind"] != "paint"] == [0.0, 3.0, 6.0, 12.0],
+                  str([stroke["begin"] for stroke in stroke_list]))
+    two_painted_event_list = [PAINT_EVENT, _mark("circle", "face"), PAINT_EVENT, _mark("circle", "name")]
+    two_painted = _read_page(event_list=two_painted_event_list, time_list=[0.0], spot_list=SPOT_PHOTO_LIST, photo_list=PHOTO_LIST[:2])[0]
+    two_paint_list = [stroke for stroke in two_painted["strokes"] if stroke["kind"] == "paint"]
+    harness.check("two painted photos report 10 painting strokes: 5 from the scene's start and 5 from the second photo's animation",
+                  len(two_paint_list) == 10 and sum(1 for stroke in two_paint_list if stroke["begin"] < 3.0) == 5 and sum(1 for stroke in two_paint_list if stroke["begin"] >= 6.0 - 1e-6) == 5,
+                  str([round(stroke["begin"], 2) for stroke in two_paint_list]))
+    # the first circle takes 1.2 s but the second photo is cut in 0.8 s into the scene
+    long_event = {"action": "circle", "targets": ["face"], "seconds": 1.2}
+    short = _read_page(event_list=[long_event, _mark("circle", "name")], time_list=[0.0], spot_list=SPOT_PHOTO_LIST, photo_list=[PHOTO_LIST[0], {**PHOTO_LIST[1], "from_animation": 2}],
+                       animation_seconds=0.8)[0]
+    circle_list = [stroke for stroke in short["strokes"] if stroke["kind"] == "circle"]
+    harness.check("the circle still being drawn when the second photo is cut in is reported only up to the cut, at 0.8 s", abs(circle_list[0]["end"] - 0.8) < 1e-6 and abs(circle_list[0]["begin"]) < 1e-6,
+                  str(circle_list))
+    harness.check("the second photo's circle is reported whole, from the cut", abs(circle_list[1]["begin"] - 0.8) < 1e-6 and circle_list[1]["end"] - circle_list[1]["begin"] > 0.6, str(circle_list))
+
+
+def test_a_photo_with_no_mark_is_placed_on_its_focus_and_the_single_photo_form_reports_one_photo_defect():
+    # Defect: a photo with no mark was always centred on its own middle, so a face off to the side could sit at the frame's edge. Fix: `focus` says which point of the photo the push-in centres on when the photo has no mark.
+    focus_list = [PHOTO_LIST[0], {"src": "resource:second.png", "from_animation": 2, "focus": {"x": 0.7, "y": 0.5}}]
+    answer = _read_page(event_list=[_mark("circle", "face"), PAINT_EVENT], time_list=[6.5], spot_list=SPOT_PHOTO_LIST, photo_list=focus_list)[0]
+    photo = answer["photo"]
+    window = answer["state"]["markWindow"]
+    focus_x = photo["left"] + 0.7 * photo["width"]
+    harness.check("the second photo has no mark and shows its focus point in the middle of the marks' window",
+                  abs(focus_x - (window["left"] + window["right"]) / 2) < 3, f"{focus_x} {photo} {window}")
+    harness.check("the photo's own middle is not there: the focus moved the photo", abs(photo["left"] + photo["width"] / 2 - (window["left"] + window["right"]) / 2) > 100, str(photo))
+    single = _read_page(event_list=SCENE_EVENT_LIST, time_list=[0.0])[0]["state"]
+    harness.check("a scene of the single photo form reports one photo, the first", single["photoCount"] == 1 and single["photoIndex"] == 0, f"{single['photoCount']} {single['photoIndex']}")

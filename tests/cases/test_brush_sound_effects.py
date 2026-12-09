@@ -98,3 +98,18 @@ def test_a_photo_painted_in_has_no_whoosh_on_top_of_the_brush_and_no_mark_asks_f
                   sound_effect_service.build_effect_plan(scene_list=[{"start": SCENE_START, "timeline": painted}]) == [])
     plan = sound_effect_service.build_effect_plan(scene_list=[{"start": SCENE_START, "timeline": plain}])
     harness.check("a scene held from its first moment keeps its arrival and no mark adds an effect", [effect for _, effect in plan] == ["whoosh-soft"], str(plan))
+
+
+def test_a_photo_cut_in_by_a_later_animation_has_a_soft_whoosh_and_a_photo_painted_in_has_only_the_brush_defect():
+    # Defect: the second photo of a scene came in with no sound at all when it was cut in, as the first photo's arrival has a whoosh.
+    # Fix: a photo that starts at a later animation with no `paint_in` gets the arrival's soft whoosh, a painted one gets the brush's strokes only.
+    animation_list = [{"index": number, "start": 3.0 * (number - 1), "end": 3.0 * number} for number in range(1, 6)]
+    action_list = ["circle", "underline", "circle", "paint_in", "underline"]
+    event_list = [{"animation": number, "action": action, "targets": [] if action == "paint_in" else ["face"], "start": 3.0 * (number - 1)} for number, action in enumerate(action_list, start=1)]
+    photo_list = [{"src": "a.png", "from_animation": 1}, {"src": "b.png", "from_animation": 3}, {"src": "c.png", "from_animation": 4}]
+    timeline = {"template": "brush_photo", "animations": animation_list, "events": event_list, "data": {"photos": photo_list}}
+    plan = sound_effect_service.build_effect_plan(scene_list=[{"start": SCENE_START, "timeline": timeline}])
+    harness.check("the first photo has its arrival and the cut-in second photo has one: two soft whooshes", [effect for _, effect in plan] == ["whoosh-soft", "whoosh-soft"], str(plan))
+    harness.check("the second photo's whoosh comes just before its animation starts, at 6 s into the scene",
+                  abs(plan[1][0] - (SCENE_START + 6.0 - sound_effect_service.EFFECT_LEAD_SECONDS)) < 1e-6, str(plan))
+    harness.check("the photo painted in at the fourth animation has no whoosh: the brush's strokes are its arrival", all(abs(time - (SCENE_START + 9.0)) > 1.0 for time, _ in plan), str(plan))

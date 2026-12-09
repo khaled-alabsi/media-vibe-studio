@@ -1,13 +1,10 @@
 {
   "template": "brush_photo",
   "hint": "A photo held while a brush circles, underlines and writes on it",
-  "use_for": "one photo that stays on the screen while the voice says more than the photo shows, so the photo is never a still: a brush draws over it at the words, in the look's accent colour, as a hand would, stroke by stroke, a mark taking 0.6 to 1.2 s. `circle` rings a thing in the photo (a face, a sign, a car), `underline` draws a line under a box (a name on a poster, a title card), `scribble_note` writes one short word beside a box, in big hand-writing a phone reads (letters at least 64 px high), only a word the voice does not say at that moment (a year, a place, an age), and `paint_in` brings the photo in at the start by a few broad brush strokes instead of a fade. A mark stays until the next ones replace it: at most 2 marks show at once, and a new word takes the word before it away, so the photo never fills up. Needs the photo as one of the request's pictures (`resource:<file>`) and the box of every thing the marks name, which you read off the photo yourself. Fits a biography's photo told over several sentences, a film still whose title card or face the narration points at, a poster, a sign, a plaque. The photo fills the tall frame as far as the marks let it, pushes in slowly toward the marked things, and is never drawn over 1.25 screen pixels per photo pixel. For one group photo toured face by face use `face_tour`; for many photos told one after another use `film_reel`; for a portrait with nothing to point at use `picture`",
+  "use_for": "one photo that stays on the screen while the voice says more than the photo shows, so the photo is never a still: a brush draws over it at the words, in the look's accent colour, as a hand would, stroke by stroke, a mark taking 0.6 to 1.2 s. `circle` rings a thing in the photo (a face, a sign, a car), `underline` draws a line under a box (a name on a poster, a title card), `scribble_note` writes one short word beside a box, in big hand-writing a phone reads (letters at least 64 px high), only a word the voice does not say at that moment (a year, a place, an age), and `paint_in` brings the photo in at the start by a few broad brush strokes instead of a fade. A mark stays until the next ones replace it: at most 2 marks show at once, and a new word takes the word before it away, so the photo never fills up. Needs the photo as one of the request's pictures (`resource:<file>`) and the box of every thing the marks name, which you read off the photo yourself. Fits a biography's photo told over several sentences, a film still whose title card or face the narration points at, a poster, a sign, a plaque. The photo fills the tall frame as far as the marks let it, pushes in slowly toward the marked things, and is never drawn over 1.25 screen pixels per photo pixel. When the voice moves on to another photo inside the scene (one film after the next in a biography), give `photos` instead of `src`: each photo starts at an animation, comes in by a cut or painted in by the brush, fills the tall frame and pushes in, and each mark is drawn on the photo on screen at its animation. For one group photo toured face by face use `face_tour`; for many whole photos told one after another, each with its year, use `film_reel`; for a portrait with nothing to point at use `picture`",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
-    "required": [
-      "src"
-    ],
     "properties": {
       "src": {
         "title": "The photo",
@@ -19,14 +16,131 @@
             "title": "A picture you gave"
           }
         ],
-        "description": "`resource:<file>`: one of the request's pictures; the boxes of the spots are read off this very picture"
+        "description": "the one photo of the whole scene, `resource:<file>`: one of the request's pictures; the boxes of the spots are read off this very picture. Give either `src` (one photo for the scene) or `photos` (several, one after another), never both"
+      },
+      "photos": {
+        "title": "Photos, one after another",
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 6,
+        "shown_text": "src",
+        "description": "use this in place of `src` when the voice moves from one photo to the next inside the scene (from one film to the next, from a young face to an old one): each photo starts at an animation, the first at animation 1, and the photo on screen changes there. Every photo fills the tall frame the way a single photo does and pushes in from its own start. A mark (`circle`, `underline`, `scribble_note`) is drawn on the photo that is on screen at the mark's animation, and goes away when the photo changes. Put a `paint_in` first in the animation where a photo starts to have the brush paint that photo in over the one before; leave it out and the photo is cut in at its animation's start. With `photos`, `keep` is given inside each photo and not at the top",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "src",
+            "from_animation"
+          ],
+          "properties": {
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "Choose where the photo comes from, then name it",
+              "prefix_choices": [
+                {
+                  "value": "resource:",
+                  "title": "A picture you gave"
+                }
+              ],
+              "description": "`resource:<file>`: one of the request's pictures; the boxes of the spots this photo shows are read off this very picture"
+            },
+            "from_animation": {
+              "title": "Animation it starts at",
+              "type": "integer",
+              "minimum": 1,
+              "animation_number": true,
+              "hint": "1 for the first photo, then the animation where the voice moves on",
+              "description": "the animation where this photo comes on screen: the first photo's is 1, and each next one's is higher than the one before. A photo stays until the next photo's animation, or the scene's end"
+            },
+            "keep": {
+              "title": "Text that must stay whole",
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 3,
+              "description": "boxes of text burned into this photo (a film's credit, a sign) that the camera must keep whole in the frame, as the scene's `keep` does for a single photo. Leave it out when this photo has no such text",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "properties": {
+                  "x": {
+                    "title": "Left side",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "hint": "0.16 is 16% from the photo's left edge",
+                    "description": "where the box starts, as a share of the photo's width"
+                  },
+                  "y": {
+                    "title": "Top",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "hint": "0.54 is 54% from the photo's top edge",
+                    "description": "where the box starts, as a share of the photo's height"
+                  },
+                  "w": {
+                    "title": "Width",
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 1,
+                    "hint": "0.68 is 68% of the photo's width",
+                    "description": "the box's width as a share of the photo's width, the whole line of text"
+                  },
+                  "h": {
+                    "title": "Height",
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 1,
+                    "hint": "0.09 is 9% of the photo's height",
+                    "description": "the box's height as a share of the photo's height, with the letters' shadows"
+                  }
+                }
+              }
+            },
+            "focus": {
+              "title": "Point to look at",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "x",
+                "y"
+              ],
+              "description": "the point of this photo the push-in centres on when no mark and no text to keep fixes where the photo stands: the face or the thing the words are about. A photo wider than the tall frame is shown with this point in the middle. Middle of the photo when left out",
+              "properties": {
+                "x": {
+                  "title": "Across",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "hint": "0.7 is 70% from the photo's left edge",
+                  "description": "the point's place as a share of the photo's width"
+                },
+                "y": {
+                  "title": "Down",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "hint": "0.4 is 40% from the photo's top edge",
+                  "description": "the point's place as a share of the photo's height"
+                }
+              }
+            }
+          }
+        }
       },
       "keep": {
         "title": "Text that must stay whole",
         "type": "array",
         "minItems": 0,
         "maxItems": 3,
-        "description": "boxes of text burned into the photo (a film's credit, a sign, a plaque) that the camera must keep whole in the frame, never cut at an edge: the photo is not zoomed past the point where every one of them shows complete, so it may be smaller on the screen. Give the box of the whole line of words. Leave it out when the photo has no such text",
+        "description": "boxes of text burned into the photo (a film's credit, a sign, a plaque) that the camera must keep whole in the frame, never cut at an edge: the photo is not zoomed past the point where every one of them shows complete, so it may be smaller on the screen. Give the box of the whole line of words. Leave it out when the photo has no such text. For a scene of `photos` give each photo its own `keep` instead",
         "items": {
           "type": "object",
           "additionalProperties": false,
@@ -78,7 +192,7 @@
         "minItems": 0,
         "maxItems": 8,
         "shown_text": "id",
-        "description": "the things in the photo the brush may circle, underline or write beside, each with its box; the events choose which and when. Leave it out for a scene that only paints the photo in",
+        "description": "the things in the photo the brush may circle, underline or write beside, each with its box; the events choose which and when. Leave it out for a scene that only paints the photo in. In a scene of `photos` a spot's box is read off the photo that is on screen at the animation of the mark that names it, so give each photo's things their own spots and never name one spot on two photos",
         "items": {
           "type": "object",
           "additionalProperties": false,
@@ -198,7 +312,7 @@
     "paint_in": {
       "hint": "Broad brush strokes paint the photo in instead of a fade",
       "targets": "none",
-      "does": "the photo is not there at first; 5 broad brush strokes sweep over it from side to side, top to bottom, and leave the photo painted in. Put it on the scene's first event: no mark can come before it",
+      "does": "the photo is not there at first; 5 broad brush strokes sweep over it from side to side, top to bottom, and leave the photo painted in. Put it on the scene's first event: no mark can come before it. In a scene of `photos`, put it first in the animation where a later photo starts (its `from_animation`): the 5 strokes then paint that photo in over the photo before, which stays under the brush until the painting is done",
       "event_fields": {
         "seconds": {
           "title": "How long the painting takes",
@@ -219,7 +333,9 @@
     "`paint_in` is for a scene's opening: the photo is painted in as the voice begins, so the first event of the scene is `paint_in` and every mark comes after it. A scene that holds a photo from its first moment leaves it out. Use it at most once in a scene, and not in every scene of a video.",
     "The photo fills the tall frame as far as the marks let it: the page picks the largest size at which every box you mark, with its ring, line and word, is whole on the screen, never over 1.25 screen pixels per photo pixel, and then pushes in slowly toward the marked things so the photo never stands still. So mark things that stand near each other in the photo: boxes spread over the whole photo make the photo small. A small photo is smaller on the screen: that is right, never ask for a bigger one. A box whose longer side is under 3% of the photo is refused: the brush is thicker than a thing that small.",
     "When the photo has text burned into it that the narration or the viewer reads (a film's credit, a sign), list its whole box in `keep`: the camera then never crops it at the frame's edge, and the photo is shown smaller if that is what it takes. Reviewers refuse any text cut at an edge. A `scribble_note` stands within about 40 px of its spot, so it reads as said about that thing.",
-    "Box a face from the hairline to the chin and from ear to ear, and set `person` to true: the ring is then grown to take in the hair, the ears, the chin and the neck, so it never cuts the face. Never draw the face's box big to make room for the ring."
+    "Box a face from the hairline to the chin and from ear to ear, and set `person` to true: the ring is then grown to take in the hair, the ears, the chin and the neck, so it never cuts the face. Never draw the face's box big to make room for the ring.",
+    "When the voice moves from one photo to another inside one scene (a biography: the first film, then the next), give `photos`: a list of `{src, from_animation}`, the first at animation 1 and each next at the animation where the voice moves on. The photo on screen changes at that animation's start: it is cut in, or, with a `paint_in` as the first event of that animation, painted in by the brush over the photo before. Each photo fills the tall frame by itself, so a landscape photo fills it too, and pushes in from its own start.",
+    "In a scene of `photos` every mark is drawn on the photo on screen at its animation and leaves when that photo is replaced: put a `circle` on a face of the second photo in an animation from the second photo's `from_animation` on. Read each spot's box off the photo it is drawn on, give each photo's things their own spot ids, and never name one spot on two photos. Each photo has its own `keep` boxes, and a photo with no mark may give a `focus` point, so a face off to one side is the middle of the push-in."
   ],
   "example": {
     "data": {

@@ -5,19 +5,19 @@
 <title>brush_photo</title>
 <link rel="stylesheet" href="../kit/page_kit.css">
 <style>
-  /* One photo held on the screen while the voice keeps talking: a brush draws over it, timed to the words. The photo fills the tall
-     frame as far as the marks let it and is never drawn larger than MAX_PIXEL_SIZE screen pixels per photo pixel; it pushes in slowly. */
+  /* One photo held on the screen while the voice keeps talking (or several, one after another): a brush draws over it, timed to the words.
+     The photo fills the tall frame as far as the marks let it and is never drawn larger than MAX_PIXEL_SIZE screen pixels per photo pixel; it pushes in slowly. */
   @font-face { font-family: "Caveat Brush"; src: url("../../assets/downloaded/fonts/CaveatBrush-Regular.ttf"); }
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #050403; }
-  /* the part of the frame the photo leaves is a blurred, darker copy of itself */
-  #backdrop { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover;
+  /* the part of the frame the photo leaves is a blurred, darker copy of itself: one copy for each photo, the one on screen shown */
+  .backdrop { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover;
               filter: blur(34px) brightness(0.45) saturate(0.85); transform: scale(1.15); }
   #photoShadow { position: absolute; box-shadow: 0 0 60px rgba(0, 0, 0, 0.7); }
   #photoCanvas, #markCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 </style>
 </head>
 <body>
-<div id="stage"><div id="room"><img id="backdrop" alt=""><div id="photoShadow"></div><canvas id="photoCanvas"></canvas><canvas id="markCanvas"></canvas></div></div>
+<div id="stage"><div id="room"><div id="photoShadow"></div><canvas id="photoCanvas"></canvas><canvas id="markCanvas"></canvas></div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script src="../kit/brush_kit.js"></script>
@@ -25,10 +25,14 @@
   // data: {src, keep: [{x, y, w, h}], spots: [{id, x, y, w, h, note, person}]}; x, y, w, h are shares of the photo's width and height, the box of a thing
   // in the photo. A `keep` box is text burned into the photo that the camera keeps whole in the frame, so the photo is shown smaller if it must be.
   // `person` (true) says the box is a face: a ring round it is grown to take in the whole head.
+  // Several photos: `photos: [{src, from_animation, keep, focus: {x, y}}]` in place of `src` and `keep`. Photo n is on screen from its animation's start (or, when a
+  // `paint_in` is the first event of that animation, from the start of that painting, over the photo before) to the start of photo n + 1. Every photo is placed
+  // and pushed in like the single photo is, from its own start; a mark is drawn on the photo on screen at its animation and goes when the photo changes; a spot's
+  // box is read off the photo of the marks that name it. `focus` is the point the photo is centred on when it has no mark and no text to keep.
   // events: circle, underline, scribble_note (each names one spot), paint_in (none: the photo is painted in by broad strokes).
   // The scene shows the photo from its first moment, unless a `paint_in` event is the first: then the photo is painted in at that event.
   const MAX_PIXEL_SIZE = 1.25;             // the most screen pixels one photo pixel is drawn over: past it the photo shows its pixels
-  const PUSH_IN_SHARE = 0.06;              // the photo is this much larger at the end of the scene than at its start
+  const PUSH_IN_SHARE = 0.06;              // the photo is this much larger at the end of its time than at its start
   const LEAST_HEIGHT_SHARE = 0.62;         // the photo is at least this share of the frame's height, when it can be and the marks still fit
   const FIT_STEP = 0.01;                   // the photo's size is tried from the largest down by steps of this many screen pixels per photo pixel
   const MARKS_AT_ONCE = 2;                 // a third mark takes the oldest one away
@@ -60,14 +64,24 @@
     // the part of the frame text burned into the photo (the `keep` boxes) must stay whole inside: the same
     const keepWindow = {...markWindow};
 
-    // 1. The photo, its font and its brush.
-    const photoImage = new Image();
-    photoImage.src = toPictureUrl(data.src);
-    document.getElementById("backdrop").src = toPictureUrl(data.src);
-    await photoImage.decode();
-    const photoW = photoImage.naturalWidth;
-    const photoH = photoImage.naturalHeight;
+    // 1. The photos (one, or the scene's `photos`), the font and the brush. Each photo has its blurred copy for the part of the frame it leaves.
+    const firstAnimation = Math.min(...timeline.animations.map((one) => one.index));
+    const isSeveralPhotos = Boolean(data.photos);
+    const photoSpecList = data.photos || [{src: data.src, from_animation: firstAnimation, keep: data.keep}];
+    const roomElement = document.getElementById("room");
     const shadow = document.getElementById("photoShadow");
+    const loadedList = await Promise.all(photoSpecList.map(async (photoSpec) => {
+      const image = new Image();
+      image.src = toPictureUrl(photoSpec.src);
+      const backdrop = document.createElement("img");
+      backdrop.className = "backdrop";
+      backdrop.alt = "";
+      backdrop.src = toPictureUrl(photoSpec.src);
+      roomElement.insertBefore(backdrop, shadow);
+      await Promise.all([image.decode(), backdrop.decode()]);
+
+      return {image, backdrop};
+    }));
     await document.fonts.load(`${NOTE_FONT_PX}px "Caveat Brush"`);
     const accent = kit.resolveColour("accent", "#f6c453");
     const brushWidth = BrushKit.calculateBrushWidth(FRAME_W, FRAME_H);
@@ -91,125 +105,29 @@
     const maskContext = makeCanvas(maskCanvas);
     photoContext.imageSmoothingQuality = "high";
 
-    // 3. The marks' events, in the order of their words.
+    // 3. The marks' events, in the order of their words, and which photo each belongs to: the photo on screen at the event's animation.
     const spotList = data.spots || [];
-    const spotById = new Map(spotList.map((spot) => [spot.id, spot]));
     const eventList = timeline.events.filter((event) => event.action in MARK_SECONDS)
       .map((event) => ({event, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
     const readDuration = (event) => clamp(kit.readEventSeconds(event, MARK_SECONDS[event.action]), MARK_MIN_SECONDS[event.action], MARK_MAX_SECONDS[event.action]);
-    const paintEntry = eventList.find((entry) => entry.event.action === "paint_in");
+    const photoNumberOf = (animationIndex) => photoSpecList.reduce((found, photoSpec, number) => (photoSpec.from_animation <= animationIndex ? number : found), 0);
+    const findAnimationStart = (animationIndex) => timeline.animations.find((one) => one.index === animationIndex).start;
+    const findPaintEntry = (number) => eventList.find((entry) => entry.event.action === "paint_in" && photoNumberOf(entry.event.animation) === number);
+    // each photo's time on screen: from the start of its painting (or of its animation) to the start of the next photo, the first from the scene's start
+    const startList = photoSpecList.map((photoSpec, number) => (number === 0 ? 0 : (findPaintEntry(number)?.start ?? findAnimationStart(photoSpec.from_animation))));
+    const endList = startList.map((start, number) => (number + 1 < startList.length ? Math.max(startList[number + 1], start + 0.001) : sceneEnd));
 
-    // 4. The photo's size. Everything is built in "photo space": the photo's top left is (0, 0) and it is `scale` screen pixels per
-    // photo pixel, the size it has at the end of the scene. The camera then pushes in about the middle of the marks, so the marks never
-    // leave the window and the photo never stands still. Give me the marks built for `scale`, where the photo stands, and whether the
-    // marks fit the window.
-    const buildMarks = (scale) => {
-      const photoLocal = {left: 0, top: 0, width: photoW * scale, height: photoH * scale};
-      const toLocalBox = (spot) => ({left: spot.x * photoLocal.width, top: spot.y * photoLocal.height, width: spot.w * photoLocal.width, height: spot.h * photoLocal.height});
-      const ringBoxOf = (spot) => (spot.person ? BrushKit.growPersonBox(toLocalBox(spot)) : toLocalBox(spot));
-      const reachOfBox = (box) => brushWidth * 2.2 + Math.max(box.width, box.height) * 0.12;     // the ring a circle may draw round a box
-      const strokeBounds = {left: -4000, top: -4000, width: photoLocal.width + 8000, height: photoLocal.height + 8000};
-      const list = [];
-      const joinExtent = (extentOrNull, box) => (extentOrNull
-        ? {left: Math.min(extentOrNull.left, box.left), top: Math.min(extentOrNull.top, box.top), right: Math.max(extentOrNull.right, box.right), bottom: Math.max(extentOrNull.bottom, box.bottom)}
-        : box);
-      let extent = null;                  // the marks and the text to keep, together: the camera centres on it
-      let markExtent = null;              // the marks only: it must fit the window
-      let keepExtent = null;              // the text to keep only: it must fit the keep window
-      const addExtent = (box) => {
-        extent = joinExtent(extent, box);
-        markExtent = joinExtent(markExtent, box);
-      };
-      for (const keepBox of data.keep || []) {
-        const local = toLocalBox(keepBox);
-        const keepEdges = {left: local.left, top: local.top, right: local.left + local.width, bottom: local.top + local.height};
-        extent = joinExtent(extent, keepEdges);
-        keepExtent = joinExtent(keepExtent, keepEdges);
-      }
-      for (const [order, {event, start}] of eventList.entries()) {
-        const kind = event.action;
-        if (kind === "paint_in") {
-          continue;
-        }
-        const spot = spotById.get(event.targets[0]);
-        const mark = {kind, start, duration: readDuration(event), colour: accent, endAt: Infinity, animation: event.animation, order, spot: spot.id, box: toLocalBox(spot)};
-        if (kind === "circle") {
-          mark.stroke = BrushKit.buildCircleStroke(ringBoxOf(spot), brushWidth, `${timeline.scene}:${order}`, strokeBounds, spot.person ? BrushKit.PERSON_RING_REACH : undefined);
-          addExtent(BrushKit.measureStroke(mark.stroke));
-        } else if (kind === "underline") {
-          mark.stroke = BrushKit.buildUnderlineStroke(mark.box, brushWidth, `${timeline.scene}:${order}`, strokeBounds);
-          addExtent(BrushKit.measureStroke(mark.stroke));
-        } else {
-          addExtent({left: mark.box.left, top: mark.box.top, right: mark.box.left + mark.box.width, bottom: mark.box.top + mark.box.height});
-        }
-        list.push(mark);
-      }
-      if (!extent) {
-        extent = {left: photoLocal.width / 2, top: photoLocal.height / 2, right: photoLocal.width / 2, bottom: photoLocal.height / 2};
-      }
+    // The camera: the photo grows from its start size to its end size about the middle of its marks, which stands still on the screen.
+    // Give me the matrix that puts photo space on the screen at `time`, for a photo's `segment`.
+    const cameraAt = (segment, time) => {
+      const share = clamp((time - segment.start) / (segment.end - segment.start), 0, 1);
+      const zoom = segment.startShare + (1 - segment.startShare) * (0.5 * share + 0.5 * smoothstep(0, 1, share));
+      const matrix = [zoom, 0, 0, zoom, segment.pivotX * (1 - zoom) + zoom * segment.photoLeft, segment.pivotY * (1 - zoom) + zoom * segment.photoTop];
 
-      // where the photo stands: the marks' middle is the camera's centre and sits in the middle of the frame, as far as the photo's edges let it
-      // the push-in starts PUSH_IN_SHARE smaller, but a photo that can fill LEAST_HEIGHT_SHARE of the frame's height does so from its first moment
-      const leastScale = LEAST_HEIGHT_SHARE * FRAME_H / photoH;
-      const scaleAtStart = scale >= leastScale ? Math.max(scale / (1 + PUSH_IN_SHARE), leastScale) : scale / (1 + PUSH_IN_SHARE);
-      const startShare = scaleAtStart / scale;
-      // `lowestNeed` and `highestNeed` are the farthest the photo may stand either way for the marks and the text to keep to stay in their windows
-      const placeAxis = (frameSize, photoSize, middle, windowMiddle, lowestNeed, highestNeed) => {
-        const lowest = frameSize - middle - (photoSize - middle) * startShare;      // the photo still covers the frame at the start of the push-in
-        const highest = -middle * (1 - startShare);
-        // a photo smaller than the frame leaves a band on each side: the marks' middle may move it, but one band stays at least a third of the other
-        const room = frameSize - photoSize;
-        const isCovering = lowest <= highest;
-        const [low, high] = isCovering ? [lowest, highest] : [room * 0.25, room * 0.75];
-        const needLow = Math.max(low, lowestNeed);
-        const needHigh = Math.min(high, highestNeed);
-
-        return needLow <= needHigh ? clamp(windowMiddle - middle, needLow, needHigh) : clamp(windowMiddle - middle, low, high);
-      };
-      const needOf = (axisLow, axisHigh) => {
-        const lowList = [];
-        const highList = [];
-        for (const [edges, limits] of [[markExtent, markWindow], [keepExtent, keepWindow]]) {
-          if (edges) {
-            lowList.push(limits[axisLow] - edges[axisLow]);
-            highList.push(limits[axisHigh] - edges[axisHigh]);
-          }
-        }
-
-        return [Math.max(-Infinity, ...lowList), Math.min(Infinity, ...highList)];
-      };
-      const middleX = (extent.left + extent.right) / 2;
-      const middleY = (extent.top + extent.bottom) / 2;
-      const left = placeAxis(FRAME_W, photoLocal.width, middleX, (markWindow.left + markWindow.right) / 2, ...needOf("left", "right"));
-      const top = placeAxis(FRAME_H, photoLocal.height, middleY, (markWindow.top + markWindow.bottom) / 2, ...needOf("top", "bottom"));
-      const isInWindow = (edges, limits) => !edges || (edges.left + left >= limits.left && edges.right + left <= limits.right
-                                                       && edges.top + top >= limits.top && edges.bottom + top <= limits.bottom);
-      const fits = isInWindow(markExtent, markWindow) && isInWindow(keepExtent, keepWindow);
-
-      // the marks standing when each starts, so a word knows whether a ring still stands on its spot
-      scheduleMarks(list);
-
-      // the words, in the part of the window the photo has
-      const noteLeft = Math.max(0, markWindow.left - left);
-      const noteTop = Math.max(0, markWindow.top - top);
-      const noteBounds = {left: noteLeft, top: noteTop, width: Math.min(photoLocal.width, markWindow.right - left) - noteLeft, height: Math.min(photoLocal.height, markWindow.bottom - top) - noteTop};
-      for (const mark of list.filter((one) => one.kind === "scribble_note")) {
-        const spot = spotById.get(mark.spot);
-        const ringBox = ringBoxOf(spot);
-        // a word stands within NOTE_GAP_PX of its spot's head or box; only a ring still standing on the spot keeps it that much further out
-        const isRingStanding = list.some((other) => other.kind === "circle" && other.spot === spot.id && other.start < mark.start && other.endAt > mark.start);
-        const reach = isRingStanding ? reachOfBox(ringBox) : 0;
-        const avoidList = spotList.filter((other) => other.id !== spot.id).map((other) => {
-          const otherBox = ringBoxOf(other);
-          const otherReach = reachOfBox(otherBox);
-
-          return {left: otherBox.left - otherReach, top: otherBox.top - otherReach, width: otherBox.width + 2 * otherReach, height: otherBox.height + 2 * otherReach};
-        });
-        mark.note = BrushKit.buildNote(spot.note, ringBox, noteBounds, avoidList, NOTE_FONT_PX, NOTE_GAP_PX + reach, noteContext);
-      }
-
-      return {scale, scaleAtStart, startShare, list, extent, left, top, middleX, middleY, fits, photoLocal};
+      return {zoom, matrix, photo: {left: matrix[4], top: matrix[5], width: segment.photoLocalW * zoom, height: segment.photoLocalH * zoom}, scaleNow: segment.scale * zoom};
     };
+    const toScreenBox = (camera, box) => ({left: camera.matrix[4] + box.left * camera.zoom, top: camera.matrix[5] + box.top * camera.zoom,
+                                           width: box.width * camera.zoom, height: box.height * camera.zoom});
 
     // the marks still standing when one starts: a word takes the earlier word away, and a third mark takes the oldest
     function scheduleMarks(list) {
@@ -225,86 +143,230 @@
       }
     }
 
-    // the largest size the marks fit at: from the cap down, never smaller than the photo shown whole in the frame
-    const containScale = Math.min(FRAME_W / photoW, FRAME_H / photoH);
-    const coverScale = Math.max(FRAME_W / photoW, FRAME_H / photoH);
-    const hasStrokeMark = eventList.some((entry) => entry.event.action !== "paint_in") || (data.keep || []).length > 0;
-    let built = null;
-    if (!hasStrokeMark) {
-      built = buildMarks(Math.min(MAX_PIXEL_SIZE, Math.max(containScale, coverScale)));
-    } else {
-      for (let scale = MAX_PIXEL_SIZE; scale >= Math.min(containScale, MAX_PIXEL_SIZE); scale -= FIT_STEP) {
-        built = buildMarks(scale);        if (built.fits) {
-          break;
+    // 4. One photo's size, marks and camera. Everything is built in "photo space": the photo's top left is (0, 0) and it is `scale` screen pixels per
+    // photo pixel, the size it has at the end of its time. The camera then pushes in about the middle of the marks, so the marks never leave the
+    // window and the photo never stands still. Give me the photo's `segment`: its size, where it stands, its marks and its painting.
+    const buildSegment = (number) => {
+      const photoSpec = photoSpecList[number];
+      const {image: photoImage, backdrop} = loadedList[number];
+      const photoW = photoImage.naturalWidth;
+      const photoH = photoImage.naturalHeight;
+      const segmentEventList = eventList.filter((entry) => photoNumberOf(entry.event.animation) === number);
+      // a spot belongs to the photo whose marks name it; with a single photo every spot does
+      const segmentSpotList = isSeveralPhotos ? spotList.filter((spot) => segmentEventList.some((entry) => entry.event.targets[0] === spot.id)) : spotList;
+      const spotById = new Map(segmentSpotList.map((spot) => [spot.id, spot]));
+      const keepList = photoSpec.keep || [];
+      const focus = photoSpec.focus || {x: 0.5, y: 0.5};
+
+      // Give me the marks built for `scale`, where the photo stands, and whether the marks fit the window.
+      const buildMarks = (scale) => {
+        const photoLocal = {left: 0, top: 0, width: photoW * scale, height: photoH * scale};
+        const toLocalBox = (spot) => ({left: spot.x * photoLocal.width, top: spot.y * photoLocal.height, width: spot.w * photoLocal.width, height: spot.h * photoLocal.height});
+        const ringBoxOf = (spot) => (spot.person ? BrushKit.growPersonBox(toLocalBox(spot)) : toLocalBox(spot));
+        const reachOfBox = (box) => brushWidth * 2.2 + Math.max(box.width, box.height) * 0.12;     // the ring a circle may draw round a box
+        const strokeBounds = {left: -4000, top: -4000, width: photoLocal.width + 8000, height: photoLocal.height + 8000};
+        const list = [];
+        const joinExtent = (extentOrNull, box) => (extentOrNull
+          ? {left: Math.min(extentOrNull.left, box.left), top: Math.min(extentOrNull.top, box.top), right: Math.max(extentOrNull.right, box.right), bottom: Math.max(extentOrNull.bottom, box.bottom)}
+          : box);
+        let extent = null;                  // the marks and the text to keep, together: the camera centres on it
+        let markExtent = null;              // the marks only: it must fit the window
+        let keepExtent = null;              // the text to keep only: it must fit the keep window
+        const addExtent = (box) => {
+          extent = joinExtent(extent, box);
+          markExtent = joinExtent(markExtent, box);
+        };
+        for (const keepBox of keepList) {
+          const local = toLocalBox(keepBox);
+          const keepEdges = {left: local.left, top: local.top, right: local.left + local.width, bottom: local.top + local.height};
+          extent = joinExtent(extent, keepEdges);
+          keepExtent = joinExtent(keepExtent, keepEdges);
+        }
+        for (const entry of segmentEventList) {
+          const {event, start} = entry;
+          const kind = event.action;
+          if (kind === "paint_in") {
+            continue;
+          }
+          const order = eventList.indexOf(entry);
+          const spot = spotById.get(event.targets[0]);
+          const mark = {kind, start, duration: readDuration(event), colour: accent, endAt: Infinity, animation: event.animation, order, spot: spot.id, box: toLocalBox(spot)};
+          if (kind === "circle") {
+            mark.stroke = BrushKit.buildCircleStroke(ringBoxOf(spot), brushWidth, `${timeline.scene}:${order}`, strokeBounds, spot.person ? BrushKit.PERSON_RING_REACH : undefined);
+            addExtent(BrushKit.measureStroke(mark.stroke));
+          } else if (kind === "underline") {
+            mark.stroke = BrushKit.buildUnderlineStroke(mark.box, brushWidth, `${timeline.scene}:${order}`, strokeBounds);
+            addExtent(BrushKit.measureStroke(mark.stroke));
+          } else {
+            addExtent({left: mark.box.left, top: mark.box.top, right: mark.box.left + mark.box.width, bottom: mark.box.top + mark.box.height});
+          }
+          list.push(mark);
+        }
+        if (!extent) {
+          // no mark and no text to keep: the photo is centred on its focus point (its middle when none is given)
+          const focusX = focus.x * photoLocal.width;
+          const focusY = focus.y * photoLocal.height;
+          extent = {left: focusX, top: focusY, right: focusX, bottom: focusY};
+        }
+
+        // where the photo stands: the marks' middle is the camera's centre and sits in the middle of the frame, as far as the photo's edges let it
+        // the push-in starts PUSH_IN_SHARE smaller, but a photo that can fill LEAST_HEIGHT_SHARE of the frame's height does so from its first moment
+        const leastScale = LEAST_HEIGHT_SHARE * FRAME_H / photoH;
+        const scaleAtStart = scale >= leastScale ? Math.max(scale / (1 + PUSH_IN_SHARE), leastScale) : scale / (1 + PUSH_IN_SHARE);
+        const startShare = scaleAtStart / scale;
+        // `lowestNeed` and `highestNeed` are the farthest the photo may stand either way for the marks and the text to keep to stay in their windows
+        const placeAxis = (frameSize, photoSize, middle, windowMiddle, lowestNeed, highestNeed) => {
+          const lowest = frameSize - middle - (photoSize - middle) * startShare;      // the photo still covers the frame at the start of the push-in
+          const highest = -middle * (1 - startShare);
+          // a photo smaller than the frame leaves a band on each side: the marks' middle may move it, but one band stays at least a third of the other
+          const room = frameSize - photoSize;
+          const isCovering = lowest <= highest;
+          const [low, high] = isCovering ? [lowest, highest] : [room * 0.25, room * 0.75];
+          const needLow = Math.max(low, lowestNeed);
+          const needHigh = Math.min(high, highestNeed);
+
+          return needLow <= needHigh ? clamp(windowMiddle - middle, needLow, needHigh) : clamp(windowMiddle - middle, low, high);
+        };
+        const needOf = (axisLow, axisHigh) => {
+          const lowList = [];
+          const highList = [];
+          for (const [edges, limits] of [[markExtent, markWindow], [keepExtent, keepWindow]]) {
+            if (edges) {
+              lowList.push(limits[axisLow] - edges[axisLow]);
+              highList.push(limits[axisHigh] - edges[axisHigh]);
+            }
+          }
+
+          return [Math.max(-Infinity, ...lowList), Math.min(Infinity, ...highList)];
+        };
+        const middleX = (extent.left + extent.right) / 2;
+        const middleY = (extent.top + extent.bottom) / 2;
+        const left = placeAxis(FRAME_W, photoLocal.width, middleX, (markWindow.left + markWindow.right) / 2, ...needOf("left", "right"));
+        const top = placeAxis(FRAME_H, photoLocal.height, middleY, (markWindow.top + markWindow.bottom) / 2, ...needOf("top", "bottom"));
+        const isInWindow = (edges, limits) => !edges || (edges.left + left >= limits.left && edges.right + left <= limits.right
+                                                         && edges.top + top >= limits.top && edges.bottom + top <= limits.bottom);
+        const fits = isInWindow(markExtent, markWindow) && isInWindow(keepExtent, keepWindow);
+
+        // the marks standing when each starts, so a word knows whether a ring still stands on its spot
+        scheduleMarks(list);
+
+        // the words, in the part of the window the photo has
+        const noteLeft = Math.max(0, markWindow.left - left);
+        const noteTop = Math.max(0, markWindow.top - top);
+        const noteBounds = {left: noteLeft, top: noteTop, width: Math.min(photoLocal.width, markWindow.right - left) - noteLeft, height: Math.min(photoLocal.height, markWindow.bottom - top) - noteTop};
+        for (const mark of list.filter((one) => one.kind === "scribble_note")) {
+          const spot = spotById.get(mark.spot);
+          const ringBox = ringBoxOf(spot);
+          // a word stands within NOTE_GAP_PX of its spot's head or box; only a ring still standing on the spot keeps it that much further out
+          const isRingStanding = list.some((other) => other.kind === "circle" && other.spot === spot.id && other.start < mark.start && other.endAt > mark.start);
+          const reach = isRingStanding ? reachOfBox(ringBox) : 0;
+          const avoidList = segmentSpotList.filter((other) => other.id !== spot.id).map((other) => {
+            const otherBox = ringBoxOf(other);
+            const otherReach = reachOfBox(otherBox);
+
+            return {left: otherBox.left - otherReach, top: otherBox.top - otherReach, width: otherBox.width + 2 * otherReach, height: otherBox.height + 2 * otherReach};
+          });
+          mark.note = BrushKit.buildNote(spot.note, ringBox, noteBounds, avoidList, NOTE_FONT_PX, NOTE_GAP_PX + reach, noteContext);
+        }
+
+        return {scale, scaleAtStart, startShare, list, extent, left, top, middleX, middleY, fits};
+      };
+
+      // the largest size the marks fit at: from the cap down, never smaller than the photo shown whole in the frame
+      const containScale = Math.min(FRAME_W / photoW, FRAME_H / photoH);
+      const coverScale = Math.max(FRAME_W / photoW, FRAME_H / photoH);
+      const hasStrokeMark = segmentEventList.some((entry) => entry.event.action !== "paint_in") || keepList.length > 0;
+      let built = null;
+      if (!hasStrokeMark) {
+        built = buildMarks(Math.min(MAX_PIXEL_SIZE, Math.max(containScale, coverScale)));
+      } else {
+        for (let scale = MAX_PIXEL_SIZE; scale >= Math.min(containScale, MAX_PIXEL_SIZE); scale -= FIT_STEP) {
+          built = buildMarks(scale);
+          if (built.fits) {
+            break;
+          }
         }
       }
-    }
-    const {scale, scaleAtStart, startShare, list: markList, left: photoLeft, top: photoTop, middleX, middleY, extent} = built;
-    const photoLocalW = photoW * scale;
-    const photoLocalH = photoH * scale;
+      const segment = {number, photoSpec, image: photoImage, backdrop, photoW, photoH, spotList: segmentSpotList, keepList, start: startList[number], end: endList[number],
+                       scale: built.scale, scaleAtStart: built.scaleAtStart, startShare: built.startShare, markList: built.list, extent: built.extent,
+                       photoLeft: built.left, photoTop: built.top, middleX: built.middleX, middleY: built.middleY,
+                       photoLocalW: photoW * built.scale, photoLocalH: photoH * built.scale, paintMark: null};
+      segment.pivotX = segment.photoLeft + segment.middleX;
+      segment.pivotY = segment.photoTop + segment.middleY;
 
-    // 5. The camera: the photo grows from its start size to its end size about the middle of the marks, which stands still
-    // on the screen. Give me the matrix that puts photo space on the screen at `time`.
-    const pivotX = photoLeft + middleX;
-    const pivotY = photoTop + middleY;
-    const cameraAt = (time) => {
-      const share = clamp(time / sceneEnd, 0, 1);
-      const zoom = startShare + (1 - startShare) * (0.5 * share + 0.5 * smoothstep(0, 1, share));
-      const matrix = [zoom, 0, 0, zoom, pivotX * (1 - zoom) + zoom * photoLeft, pivotY * (1 - zoom) + zoom * photoTop];
+      // the painting covers what the frame shows of the photo at its start, in photo space
+      const paintEntry = findPaintEntry(number);
+      if (paintEntry) {
+        const startCamera = cameraAt(segment, segment.start);
+        const visibleLeft = Math.max(0, (0 - startCamera.matrix[4]) / segment.startShare);
+        const visibleTop = Math.max(0, (0 - startCamera.matrix[5]) / segment.startShare);
+        const visibleRect = {left: visibleLeft, top: visibleTop,
+                             width: Math.min(segment.photoLocalW, (FRAME_W - startCamera.matrix[4]) / segment.startShare) - visibleLeft,
+                             height: Math.min(segment.photoLocalH, (FRAME_H - startCamera.matrix[5]) / segment.startShare) - visibleTop};
+        segment.paintMark = {kind: "paint_in", start: paintEntry.start, duration: readDuration(paintEntry.event),
+                             partList: BrushKit.buildPaintStrokes(visibleRect, PAINT_STROKE_COUNT, `${timeline.scene}:${eventList.indexOf(paintEntry)}`)};
+      }
 
-      return {zoom, matrix, photo: {left: matrix[4], top: matrix[5], width: photoLocalW * zoom, height: photoLocalH * zoom}, scaleNow: scale * zoom};
+      return segment;
     };
-    const toScreenBox = (camera, box) => ({left: camera.matrix[4] + box.left * camera.zoom, top: camera.matrix[5] + box.top * camera.zoom,
-                                           width: box.width * camera.zoom, height: box.height * camera.zoom});
-    const startCamera = cameraAt(0);
+    const segmentList = photoSpecList.map((photoSpec, number) => buildSegment(number));
+    const findSegment = (time) => segmentList.reduce((found, segment) => (time >= segment.start ? segment : found), segmentList[0]);
 
-    // the painting covers what the frame shows of the photo at the start, in photo space
-    const visibleLeft = Math.max(0, (0 - startCamera.matrix[4]) / startShare);
-    const visibleTop = Math.max(0, (0 - startCamera.matrix[5]) / startShare);
-    const visibleRect = {left: visibleLeft, top: visibleTop,
-                         width: Math.min(photoLocalW, (FRAME_W - startCamera.matrix[4]) / startShare) - visibleLeft,
-                         height: Math.min(photoLocalH, (FRAME_H - startCamera.matrix[5]) / startShare) - visibleTop};
-    let paintMark = null;
-    if (paintEntry) {
-      const order = eventList.indexOf(paintEntry);
-      paintMark = {kind: "paint_in", start: paintEntry.start, duration: readDuration(paintEntry.event),
-                   partList: BrushKit.buildPaintStrokes(visibleRect, PAINT_STROKE_COUNT, `${timeline.scene}:${order}`)};
-    }
-
-    // 6. Drawing one moment: the photo (painted in, or whole), then each mark with its progress and its fade. The frame's picture
-    // depends only on the time, so a seek to any second draws the same.
-    const paintProgressAt = (time) => {
-      if (!paintMark) {
+    // 5. Drawing one moment: the photo on screen (painted in, or whole, over the photo before), then each of its marks with its progress and its fade.
+    // The frame's picture depends only on the time, so a seek to any second draws the same.
+    const paintProgressAt = (segment, time) => {
+      if (!segment.paintMark) {
         return 1;
       }
 
-      return clamp((time - paintMark.start) / paintMark.duration, 0, 1);
+      return clamp((time - segment.paintMark.start) / segment.paintMark.duration, 0, 1);
     };
-    const drawPhotoPlaced = (camera, alpha) => {
+    const drawPhotoPlaced = (segment, camera, alpha) => {
       photoContext.setTransform(...camera.matrix);
       photoContext.globalAlpha = alpha;
-      photoContext.drawImage(photoImage, 0, 0, photoLocalW, photoLocalH);
+      photoContext.drawImage(segment.image, 0, 0, segment.photoLocalW, segment.photoLocalH);
       photoContext.setTransform(1, 0, 0, 1, 0, 0);
       photoContext.globalAlpha = 1;
     };
-    const drawPhoto = (time, camera) => {
+    // a photo painted in over another has the other, as it stood when it left, under the brush until the painting is done
+    const drawBeforePhoto = (segment, alpha) => {
+      const before = segmentList[segment.number - 1];
+      if (before) {
+        drawPhotoPlaced(before, cameraAt(before, before.end), alpha);
+      }
+    };
+    const showBackdrops = (segment, progress) => {
+      const isPaintingOver = segment.number > 0 && progress < 1;
+      for (const [number, {backdrop}] of loadedList.entries()) {
+        let opacity = 0;
+        if (number === segment.number) {
+          opacity = isPaintingOver ? smoothstep(0, 1, progress) : 1;
+        } else if (number === segment.number - 1 && isPaintingOver) {
+          opacity = 1;
+        }
+        backdrop.style.opacity = String(opacity);
+      }
+    };
+    const drawPhoto = (time, segment, camera) => {
       photoContext.setTransform(1, 0, 0, 1, 0, 0);
       photoContext.clearRect(0, 0, FRAME_W, FRAME_H);
-      const progress = paintProgressAt(time);
+      const progress = paintProgressAt(segment, time);
+      showBackdrops(segment, progress);
       if (progress >= 1) {
-        drawPhotoPlaced(camera, 1);
+        drawPhotoPlaced(segment, camera, 1);
         shadow.style.opacity = "1";
         return progress;
       }
-      shadow.style.opacity = String(smoothstep(0, 0.25, progress));
+      shadow.style.opacity = segment.number > 0 ? "1" : String(smoothstep(0, 0.25, progress));
       if (progress <= 0) {
+        drawBeforePhoto(segment, 1);
         return progress;
       }
       maskContext.setTransform(1, 0, 0, 1, 0, 0);
       maskContext.clearRect(0, 0, FRAME_W, FRAME_H);
       maskContext.setTransform(...camera.matrix);
       maskContext.strokeStyle = "#000";
-      for (const part of paintMark.partList) {
+      for (const part of segment.paintMark.partList) {
         const share = BrushKit.easeHand((progress - part.startShare) / part.durationShare);
         if (share > 0) {
           BrushKit.drawStroke(maskContext, part.stroke, share);
@@ -314,21 +376,22 @@
       photoContext.globalCompositeOperation = "source-over";
       photoContext.drawImage(maskCanvas, 0, 0);
       photoContext.globalCompositeOperation = "source-in";
-      drawPhotoPlaced(camera, 1);
-      // the last moments bring in whatever the dry brush left bare
-      const fill = smoothstep(1 - PAINT_FILL_SECONDS / paintMark.duration, 1, progress);
+      drawPhotoPlaced(segment, camera, 1);
+      // the last moments bring in whatever the dry brush left bare, and take the photo before away
+      const fill = smoothstep(1 - PAINT_FILL_SECONDS / segment.paintMark.duration, 1, progress);
+      photoContext.globalCompositeOperation = "destination-over";
       if (fill > 0) {
-        photoContext.globalCompositeOperation = "destination-over";
-        drawPhotoPlaced(camera, fill);
+        drawPhotoPlaced(segment, camera, fill);
       }
+      drawBeforePhoto(segment, 1 - fill);
       photoContext.globalCompositeOperation = "source-over";
 
       return progress;
     };
-    const drawMarks = (time, camera) => {
+    const drawMarks = (time, segment, camera) => {
       markContext.clearRect(0, 0, FRAME_W, FRAME_H);
       const shownList = [];
-      for (const mark of markList) {
+      for (const mark of segment.markList) {
         if (time < mark.start) {
           continue;
         }
@@ -361,47 +424,66 @@
       return shownList;
     };
     const drawMoment = (time) => {
-      const camera = cameraAt(time);
+      const segment = findSegment(time);
+      const camera = cameraAt(segment, time);
       Object.assign(shadow.style, {left: `${camera.photo.left}px`, top: `${camera.photo.top}px`, width: `${camera.photo.width}px`, height: `${camera.photo.height}px`});
-      const paint = drawPhoto(time, camera);
-      const shownList = drawMarks(time, camera);
+      const paint = drawPhoto(time, segment, camera);
+      const shownList = drawMarks(time, segment, camera);
       // what a test or a reviewer reads off the page: where the photo, each spot's box and each ring's head box are on the screen now
       const spotBoxList = {};
       const headBoxList = {};
-      for (const spot of spotList) {
-        const box = {left: spot.x * photoLocalW, top: spot.y * photoLocalH, width: spot.w * photoLocalW, height: spot.h * photoLocalH};
+      for (const spot of segment.spotList) {
+        const box = {left: spot.x * segment.photoLocalW, top: spot.y * segment.photoLocalH, width: spot.w * segment.photoLocalW, height: spot.h * segment.photoLocalH};
         spotBoxList[spot.id] = toScreenBox(camera, box);
         headBoxList[spot.id] = toScreenBox(camera, spot.person ? BrushKit.growPersonBox(box) : box);
       }
-      const keepBoxList = (data.keep || []).map((keepBox) => toScreenBox(camera, {left: keepBox.x * photoLocalW, top: keepBox.y * photoLocalH,
-                                                                                  width: keepBox.w * photoLocalW, height: keepBox.h * photoLocalH}));
-      window.brushState = {time, paint, shown: shownList, photoRect: camera.photo, scaleNow: camera.scaleNow, scaleEnd: scale, scaleStart: scaleAtStart,
+      const keepBoxList = segment.keepList.map((keepBox) => toScreenBox(camera, {left: keepBox.x * segment.photoLocalW, top: keepBox.y * segment.photoLocalH,
+                                                                                 width: keepBox.w * segment.photoLocalW, height: keepBox.h * segment.photoLocalH}));
+      const {extent} = segment;
+      window.brushState = {time, paint, shown: shownList, photoRect: camera.photo, scaleNow: camera.scaleNow, scaleEnd: segment.scale, scaleStart: segment.scaleAtStart,
+                           photoIndex: segment.number, photoCount: segmentList.length,
+                           photoList: segmentList.map((one) => ({fromAnimation: one.photoSpec.from_animation, start: one.start, end: one.end, isPaintedIn: Boolean(one.paintMark)})),
                            frame: {width: FRAME_W, height: FRAME_H}, markWindow, keepWindow, keepBoxList, spotBoxList, headBoxList,
                            marksBox: toScreenBox(camera, {left: extent.left, top: extent.top, width: extent.right - extent.left, height: extent.bottom - extent.top}),
                            brushWidth: brushWidth * camera.zoom, accent,
-                           paintIn: paintMark ? {start: paintMark.start, duration: paintMark.duration} : null,
-                           markList: markList.map((mark) => ({kind: mark.kind, spot: mark.spot, start: mark.start, duration: mark.duration, endAt: mark.endAt,
-                                                              note: mark.note ? {...toScreenBox(camera, mark.note), fontPx: mark.note.fontPx * camera.zoom} : null}))};
+                           paintIn: segment.paintMark ? {start: segment.paintMark.start, duration: segment.paintMark.duration} : null,
+                           markList: segment.markList.map((mark) => ({kind: mark.kind, spot: mark.spot, start: mark.start, duration: mark.duration, endAt: mark.endAt,
+                                                                      note: mark.note ? {...toScreenBox(camera, mark.note), fontPx: mark.note.fontPx * camera.zoom} : null}))};
     };
-    // every stroke with the seconds it is drawn in, for the brush's sound: the same times and the same hand speed the drawing uses
+
+    // 6. Every stroke with the seconds it is drawn in, for the brush's sound: the same times and the same hand speed the drawing uses.
+    // A stroke still being drawn when the next photo comes on screen is drawn up to that moment only, and so it sounds.
     const speedProfile = BrushKit.calculateSpeedProfile(24);
-    const brushStrokeList = markList.map((mark) => ({begin: mark.start, end: mark.start + mark.duration, kind: mark.kind === "scribble_note" ? "note" : mark.kind, profile: speedProfile}));
-    if (paintMark) {
-      for (const part of paintMark.partList) {
-        const begin = paintMark.start + part.startShare * paintMark.duration;
-        brushStrokeList.push({begin, end: begin + part.durationShare * paintMark.duration, kind: "paint", profile: speedProfile});
+    const brushStrokeList = [];
+    const addBrushStroke = (segment, begin, end, kind) => {
+      if (Math.min(end, segment.end) > begin) {
+        brushStrokeList.push({begin, end: Math.min(end, segment.end), kind, profile: speedProfile});
+      }
+    };
+    for (const segment of segmentList) {
+      for (const mark of segment.markList) {
+        addBrushStroke(segment, mark.start, mark.start + mark.duration, mark.kind === "scribble_note" ? "note" : mark.kind);
+      }
+      if (segment.paintMark) {
+        for (const part of segment.paintMark.partList) {
+          const begin = segment.paintMark.start + part.startShare * segment.paintMark.duration;
+          addBrushStroke(segment, begin, begin + part.durationShare * segment.paintMark.duration, "paint");
+        }
       }
     }
     kit.setBrushStrokes(brushStrokeList.sort((one, other) => one.begin - other.begin));
     kit.onSeek(drawMoment);
     drawMoment(0);
-    document.getElementById("room").dataset.photoScale = scale.toFixed(4);
-    console.log(`brush_photo: photo ${photoW}x${photoH} drawn at ${scaleAtStart.toFixed(3)} to ${scale.toFixed(3)} screen px per photo px, `
-                + `${markList.length} marks${paintMark ? ", painted in" : ""}`);
+    roomElement.dataset.photoScale =segmentList[0].scale.toFixed(4);
+    for (const segment of segmentList) {
+      console.log(`brush_photo: photo ${segment.number + 1} of ${segmentList.length}, ${segment.photoW}x${segment.photoH} drawn at ${segment.scaleAtStart.toFixed(3)} to ${segment.scale.toFixed(3)} screen px per photo px, `
+                  + `${segment.markList.length} marks${segment.paintMark ? ", painted in" : ""}`);
+    }
 
-    // 7. The layout report looks at the picture once each event's mark is done.
+    // 7. The layout report looks at the picture once each event's mark is done, while the photo of that mark is still on screen.
     for (const {event, start} of eventList) {
-      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + readDuration(event) + 0.1));
+      const segment = segmentList[photoNumberOf(event.animation)];
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + readDuration(event) + 0.1, segment.end - 0.05));
     }
     if (eventList.length === 0) {
       kit.addLayoutMoment(timeline.animations[0].index, Math.min(sceneEnd - 0.1, 0.3));

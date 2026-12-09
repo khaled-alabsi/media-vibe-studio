@@ -480,7 +480,11 @@ clips today).
    crosses the face; mark things that stand near each other, so the photo stays large; text burned into the photo, such as a film's credit line, is
    listed in `keep` as a box and the camera never crops it at an edge); the final look at the keyframes checks that every circle holds the named thing, that no underline
    lies across the letters, and that no note repeats the spoken words. The photo is never drawn over 1.25 screen pixels
-   per photo pixel. A group photo told person by person is a `face_tour`.
+   per photo pixel. When the voice moves on to another photo inside the scene, `photos` takes the place of `src`: a list of
+   `{src, from_animation}` (and each photo's own `keep` and `focus`), the first at animation 1 and each next at the animation where
+   the voice moves on; the photo on screen changes there, cut in or, with a `paint_in` first in that animation, painted in over the one
+   before, and every mark is drawn on the photo that is on screen at its animation and goes with it, so each photo's things get spots of their own.
+   A group photo told person by person is a `face_tour`.
    `chalkboard` is the web template for a lesson that
    teaches words: words, sentences and arrows hand-written on a real school-board photo (tall, wide or square),
    stroke by stroke. The board carries over: a scene's `web_data` repeats every earlier word, arrow and sentence of the

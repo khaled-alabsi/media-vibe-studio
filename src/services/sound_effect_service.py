@@ -156,6 +156,18 @@ def _find_verdict_tone_list(timeline: dict,
     return [tone for index, tone in enumerate(tone_list) if tone in ("good", "bad") and tone not in tone_list[:index]]
 
 
+def _find_cut_in_animations(timeline: dict,
+                            actions_by_animation: dict[int, list[str]]) -> list[int]:
+    """Give me the animations where a `brush_photo` scene's later photo is cut in: each photo after the first that has no `paint_in` in its animation (a painted-in photo has the brush's strokes for its arrival). Empty for every other scene."""
+
+    if timeline.get("template") != "brush_photo":
+        return []
+    data = timeline.get("data")
+    photo_list = (data.get("photos") if isinstance(data, dict) else None) or []
+
+    return [photo["from_animation"] for photo in photo_list[1:] if "paint_in" not in actions_by_animation.get(photo["from_animation"], [])]
+
+
 def build_effect_plan(scene_list: list[dict],
                       sound_set: str = DEFAULT_SOUND_SET) -> list[tuple[float, str]]:
     """Give me (time in the video, effect id) for every animation that shows a moment worth a sound: each scene's arrival,
@@ -186,9 +198,13 @@ def build_effect_plan(scene_list: list[dict],
             actions_by_animation.setdefault(int(event.get("animation", 1)), []).append(str(event.get("action")))
         for move in (timeline.get("data") or {}).get("moves", []) if isinstance(timeline.get("data"), dict) else []:
             actions_by_animation.setdefault(int(move.get("animation", 1)), []).append(str(move.get("kind") or "move"))
+        cut_in_animation_list = _find_cut_in_animations(timeline=timeline, actions_by_animation=actions_by_animation)
         action_whooshes = 0
         for animation_index in sorted(start_by_animation):
             time = scene["start"] + start_by_animation[animation_index]
+            if animation_index in cut_in_animation_list:
+                planned.append((max(scene["start"], time - EFFECT_LEAD_SECONDS), arrival_effect))
+                continue
             if animation_index == min(start_by_animation):
                 # a photo painted in by the brush has the brush's sound for its arrival, not a whoosh as well
                 is_painted_in = timeline.get("template") == "brush_photo" and "paint_in" in actions_by_animation.get(animation_index, [])
