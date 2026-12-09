@@ -54,6 +54,10 @@ mistakes.
   face tour: "it looks very ugly. I mean especially the arrow ... arrow is really ugly. And they are too big. The name
   tag. Maybe you show it until the other. Then you hide it. So you show one tag at a time while the camera is moving.
   And you make some other design ... So it won't be annoying."
+- When the video plays a recorded sound from an interview, the narration first summarizes what it is about, then
+  introduces it (who speaks, and where), and only then plays it. The owner, on Caine's 2010 BBC interview played straight
+  after "the director called him back": "You want to use the sound, recorded sound, for interview. You have to summarize
+  it then introduce it because now it look very weird, make no sense."
 - Never zoom in on a face, go away to another person, and go back to the first one. A name card says the person's own
   name, never a film or a role ("The Dark Knight" on Christian Bale was wrong). The owner, on a face tour that zoomed in on
   Caine, moved to Christian Bale with the card "The Dark Knight", then came back to Caine: "Why the fuck you zoom in? You
