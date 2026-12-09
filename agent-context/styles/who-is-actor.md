@@ -41,7 +41,9 @@ mistakes.
   landscape photos in the reel was sent back six times for photos filling a third of the screen.
 - Most photos of the video show the person; a street, a building or a thing comes only beside photos of him, never in
   place of them. The owner: "A video that has all only generic photos or images is not accepted. I mean most of the
-  video are photos of street and building."
+  video are photos of street and building." Choose each photo from what the voice says at that moment: the owner,
+  "look at the text at this moment. What is the speaker says? Maybe the text already mention things that can be
+  shown. Some other character, some things."
 - The opening scene shows one photo of the person, tall enough to fill the screen, never the same photo twice at two
   sizes (a small sharp copy over a big one). The owner: "I'm not sure why the introduction scene should have the same
   picture in two sizes inside each other. Redesign it please." A landscape photo in a `motion` scene as both the
