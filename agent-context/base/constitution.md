@@ -47,7 +47,15 @@ What the narration says and what facts appear.
    same rules with examples). A greeting and introduction open the video, a goodbye closes it. A trade word is
    explained the first time it is said. Every new scene and every new person or step of the story comes in with a
    smooth transition, never as a jump. The owner: "There are no introductions of scene three. An English teacher put
-   a copy of Shakespeare in his hand." and "the second rule is about smooth transitions".
+   a copy of Shakespeare in his hand." and "the second rule is about smooth transitions", "make a rule, of bad and
+   good example of it".
+   - Bad, a jump: "His father came home from the war with combat fatigue. An English teacher put a copy of
+     Shakespeare in his hand." Who the teacher is, when and why it matters is never said.
+   - Good, a transition: "His father came home from the war with combat fatigue. At school, an English teacher gave
+     him a copy of Shakespeare, and that is how he found acting." The place and time lead in, and the end says why it
+     matters.
+   - Bad, a scene that jumps: one scene ends on his death, the next begins "He was born in 1940." Good: "His story
+     began in 1940, in a small town in the north of England."
 
 23. **Each part says what the thing does, what works and what breaks, as the viewer sees it.** A game is what you do in
     it, what plays well and what goes wrong on screen; a product is what it does for the viewer. **Why:** a benchmark

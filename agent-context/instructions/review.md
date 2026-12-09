@@ -16,6 +16,10 @@ country name and no border is "a grey shape with no country name", not a country
 
 # What counts as a fault
 
+- A narration line that jumps in with no smooth transition from the line before it (a new person, place, time or
+  step of the story said with no lead-in) is `other` and `major`, at that animation, and the scene is rejected
+  (constitution rule 5, with its bad and good examples). The owner: "make the critic step put eye on smooth
+  transition and reject none scene".
 - `overlap`: text drawn over other text or over a shape so that it cannot be read.
 - `cut_off`: a label or shape cut by the edge of the picture.
 - `unreadable`: text too small, too faint, or in a colour that vanishes on the background.
