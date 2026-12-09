@@ -36,6 +36,15 @@
       "measuredSpeed": 1.0,
       "lineCount": 28,
       "sourceRun": "output/who-is-michael-caine-v9"
+    },
+    {
+      "voice": "velvet:jane",
+      "engine": "velvet",
+      "kokoroVoice": "bf_isabella",
+      "pace": 1.039,
+      "measuredSpeed": 1.0,
+      "lineCount": 32,
+      "sourceRun": "output/studio-projects/who-is-chuck-norris/full/video-1"
     }
   ]
 }
