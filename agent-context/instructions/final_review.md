@@ -48,7 +48,8 @@ whose part for the director asks for a face zoom on photos of several people, su
 a face (`major`); a second brush circle in the video (`major`, rule 37, the later scene to redo); a circle round a face that is the
 only face in the view (`major`, rule 37); a scene, a person or a step of the story that comes in with no smooth
 transition, as a jump (`major`, rule 5); a picture of a place taken long after the sentence's time, showing nothing of
-that time or of the person (`major`, rule 40); a video with no background music (`major`, rule 41); a year line whose last year comes
+that time or of the person (`major`, rule 40); a video with no background music (`major`, rule 41); a year on a picture that is not the year the voice says over it,
+such as a photo's own date "2009" under "In nineteen ninety-six he got a star" (`major`, rule 12); a year line whose last year comes
 before the person's death, or before this year for a living
 person (`major`, the last scene to redo); in a video about a person, most of its photos showing streets, buildings or
 other generic places and things instead of the person (`major`, each such scene to redo with a photo of the person; the
