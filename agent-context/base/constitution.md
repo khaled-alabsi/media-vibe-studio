@@ -110,7 +110,11 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
    picture, and no margin beyond a thin equal edge in a wide frame. A full-frame design runs its colours edge to edge. Text and numbers are as large as the space allows, readable on a phone. No part covers another: a ribbon, pill or label never sits under or over a neighbour.
 
 12. **The picture shows what the sentence says at that moment, whole.** A crop cuts on whole elements, never through a word or number. A number
-    on screen is written as spoken (12.3 spoken is 12.3 shown). A dimmed part stays readable.
+    on screen is written as spoken (12.3 spoken is 12.3 shown). A dimmed part stays readable. A sentence that tells
+    an event or names a person or a thing gets an illustration of it while it is spoken, from the same time of the
+    story; a picture of something else, or of the same person years later, leaves that sentence with none. The
+    owner, on a sentence about a teacher who gave a boy Shakespeare, shown over a photo of the man on stage decades
+    later: "There are no illustrations of scene three. An English teacher put a copy of Shakespeare in his hand."
 
 13. **The video draws no icons and no drawn people.** A thing is a 3D object of the library (`object:mobile phone`), a
     photo, a `make:` drawing or the template's own drawing (a graphics card and a memory stick: the hardware tool's
