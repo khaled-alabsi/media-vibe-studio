@@ -18,6 +18,7 @@ from schemas.script_record import ScriptAnimation
 from services import narration_service
 from services import request_folder_service
 from services import tts_service
+from utils import srt_utils
 
 RATE = 24000
 SOUND_RATE = 16000
@@ -100,6 +101,8 @@ def test_a_line_with_a_recording_plays_that_cut_and_the_voice_speaks_the_others(
     harness.check("the recorded line lasts its cut of 1.5 s", abs(recorded["seconds"] - 1.5) < 0.05, str(recorded))
     harness.check("the recorded line keeps its words for the subtitles", recorded["text"] == "I was never a fighter.",
                   str(recorded))
+    harness.check("the recorded line is marked as a recording, the spoken one is not",
+                  recorded.get("isRecording") is True and "isRecording" not in timing["animations"][0], str(timing))
 
 
 def test_a_recording_that_is_missing_too_long_or_badly_written_is_refused():
@@ -121,3 +124,30 @@ def test_a_recording_that_is_missing_too_long_or_badly_written_is_refused():
         except ValueError:
             is_refused = True
         harness.check(f"the script refuses the recording {written!r}", is_refused, written)
+
+
+def test_a_recording_fades_in_and_out_and_its_subtitles_are_quoted_defect():
+    # Defect: a cut of an interview started and stopped at full sound, heard as a hard cut, and its subtitles read as
+    # the narrator's words. Fix: the cut fades in and out, and its subtitles stand in quotation marks.
+    output_root = Path(tempfile.mkdtemp())
+    _write_interview(output_root / request_sections.RUN_RESOURCES_DIR / "interview.wav")
+    cut_path = output_root / "cut.wav"
+    narration_service._write_recording_audio(recording="resource:interview.wav@0.5-3.5", output_root=output_root,
+                                             animation_path=cut_path)
+    samples, rate = soundfile.read(cut_path, dtype="float32")
+    edge = int(0.02 * rate)
+    first_level = float(np.sqrt(np.mean(samples[:edge] ** 2)))
+    middle_level = float(np.sqrt(np.mean(samples[len(samples) // 2:len(samples) // 2 + edge] ** 2)))
+    last_level = float(np.sqrt(np.mean(samples[-edge:] ** 2)))
+    harness.check("the cut starts far quieter than its middle", first_level < 0.2 * middle_level,
+                  f"first {first_level:.4f}, middle {middle_level:.4f}")
+    harness.check("the cut ends far quieter than its middle", last_level < 0.2 * middle_level,
+                  f"last {last_level:.4f}, middle {middle_level:.4f}")
+    animations = [{"start": 0.0, "end": 2.0, "text": "He said it himself."},
+                  {"start": 2.0, "end": 9.0, "isRecording": True,
+                   "text": "You don't look like a cockney to me. You look like one of those upper crust officers."}]
+    cue_text_list = [cue["text"] for cue in srt_utils.build_cues(animations, 0.0)]
+    harness.check("the narrator's subtitle has no quotation marks", cue_text_list[0] == "He said it himself.",
+                  str(cue_text_list))
+    harness.check("the recording's subtitles open and close with quotation marks",
+                  cue_text_list[1].startswith("“") and cue_text_list[-1].endswith("”"), str(cue_text_list))

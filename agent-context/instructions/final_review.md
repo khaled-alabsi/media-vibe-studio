@@ -41,7 +41,11 @@ Ranger said..." (`major`: the owner, "This double text annoys");
 a face tour that comes back to a face it left, or a name card that says a film or a role instead of the person's own
 name (`major`, constitution rule 32); a recording of a person's voice that plays with no line before it saying who
 speaks and what about (`major`, rule 33); a place, person or year written twice in one still, on the picture and again
-in a list or caption beside it (`major`, rule 34);
+in a list or caption beside it (`major`, rule 34); a fact the narration says that an earlier scene already said, in any
+words, the opening's hook included (`repeat`, `major`, rule 35, the later scene to redo); a video that stops on its
+last word, with no held last picture fading out with the sound (`major`, rule 36, the last scene to redo); in a style
+whose part for the director asks for a face zoom on photos of several people, such a photo shown whole with no zoom on
+a face (`major`);
 a still that stays blank or nearly blank after its scene's first second (an opening with no picture is `major`,
 except under an animation a face fills, below, and except a chalkboard lesson's grid page: a dark blue-violet page with a
 faint grid, 3D axes turning under the title and the presenter in a large round window at the top right is that

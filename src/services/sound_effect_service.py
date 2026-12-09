@@ -96,7 +96,7 @@ PEN_ROOM_WET = 0.35                                           # how much of the 
 # bands of noise, a low swish and a high rasp, that follow the hand's speed (the page reports it for every stroke, the same
 # curve its drawing uses): slow at the stroke's start, quick in the middle, slower at its end. The rasp is crackled, as
 # bristles lift and touch, and more so toward the end, where the paint runs dry. It lasts exactly as long as the stroke.
-BRUSH_UNDER_VOICE_DB = -26                                    # the loudest moment of the brush's sound against the narration's peak
+BRUSH_UNDER_VOICE_DB = -34                                    # the loudest moment of the brush's sound against the narration's peak (the owner, at -26: "The brush Sound is too high")
 BRUSH_LIMIT_CREST = 2.0                                       # the sound's peaks are rounded off above this many times its average
 BRUSH_LOW_BAND_HZ = (350, 1100)                              # the swish of the brush's body on the paper
 BRUSH_HIGH_BAND_HZ = (2400, 7000)                             # the rasp of single bristles

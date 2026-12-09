@@ -117,6 +117,13 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - One fact per sentence, short sentences, years said as they are spoken ("in nineteen seventy-six").- Say how and when a thing started, with the year, never only that it happened.
 - A quote is word for word from the research note and said to be one ("he later said, quote, ...").
 - The ending asks the viewer one question they can answer in a comment ("Would you have quit?").
+- Say the person's biggest wins (an Oscar, a title, a record) with what each was for and the story the research note
+  gives of it ("He won his first Oscar for Hannah and Her Sisters, and could not collect it: he was filming a shark
+  movie."). A script made shorter, or made again, never drops them. **Why:** a remake kept only "He won two Oscars",
+  and the owner: "You removed the information about winning".
+- Part 2 goes on from the hook and never says its fact again (constitution rule 35), and the hook ends on "Who is
+  XXX?" and one line of who they are, never on a filler such as "Here is his story". **Why:** an opening said "before
+  he played Batman's butler", part 2 said it again, and the owner: "You fucked up the introductory".
 - Tell where the person came from as plain facts with their year and place (the anti-pattern "Never humiliate
   the person" above).
 

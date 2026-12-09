@@ -40,6 +40,10 @@ def build_cues(animations: list[dict],
     cues = []
     for animation in animations:
         pieces = _split_text(animation["text"])
+        # a real recording's words are the person's own, in quotation marks from its first cue to its last
+        if animation.get("isRecording") and pieces:
+            pieces[0] = f"“{pieces[0]}"
+            pieces[-1] = f"{pieces[-1]}”"
         total_chars = sum(len(piece) for piece in pieces)
         start = offset + animation["start"]
         span = animation["end"] - animation["start"]

@@ -43,13 +43,13 @@ def test_a_stroke_sounds_from_its_start_to_its_end_exactly_and_nowhere_else_defe
     harness.check("the first stroke lasts as long as its 0.95 s", abs(np.flatnonzero(brush[:int(4 * RATE)])[-1] / RATE - 2.95) < 0.05)
 
 
-def test_the_brush_is_26_db_under_the_voice_peak_and_is_quiet_defect():
-    # Defect risk: a brush heard over the narration. Its loudest moment is 26 dB under the voice's peak, about as quiet as the whoosh.
+def test_the_brush_is_34_db_under_the_voice_peak_and_is_quiet_defect():
+    # Defect risk: a brush heard over the narration. Its loudest moment is 34 dB under the voice's peak (at 26 dB the owner: "The brush Sound is too high").
     voice = _voice()
     mixed = sound_effect_service.add_brush_sounds(narration=voice, rate=RATE, strokes=[(1.0, 2.0, "circle", SPEED_PROFILE), (3.0, 4.7, "paint", SPEED_PROFILE)], seed="level")
     brush = mixed - voice
     measured_db = round(20 * np.log10(float(np.max(np.abs(brush))) / float(np.max(np.abs(voice)))), 1)
-    harness.check("the brush's peak is 26 dB under the voice's", abs(measured_db - (-26)) < 0.3, f"measured {measured_db} dB")
+    harness.check("the brush's peak is 34 dB under the voice's", abs(measured_db - (-34)) < 0.3, f"measured {measured_db} dB")
     harness.check("the brush's average is more than 12 dB under the voice's", 20 * np.log10(_rms(brush[RATE:2 * RATE]) / _rms(voice)) < -12)
     harness.check("a video without a stroke is left as it was", sound_effect_service.add_brush_sounds(narration=voice, rate=RATE, strokes=[], seed="none") is voice)
 

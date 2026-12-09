@@ -52,6 +52,12 @@ What the narration says and what facts appear.
 
 25. **Say a fact only while the screen shows it.** A fact with no picture in the video is left out, however true.
 
+35. **Say each fact once in the whole video.** A fact the voice said in one scene is never said again in a later
+    scene, in other words or as a reminder; the next scene goes on with something new. The opening's hook counts: a
+    fact said there is not said again in the scene after it. **Why:** the opening said he played Batman's butler, and
+    the next scene said "He played Alfred, the butler, beside Christian Bale's Batman"; the owner: "You repeat
+    information in seconds scene, you said directly in first", and "Repeating information already forbidden".
+
 6. **Every number is the source's, with its unit.** Never rounded or from memory; a share or sum is computed from it; a
    value measured several times is a range. A comparison names its conditions, and a result is said only over its picture.
 
@@ -84,6 +90,12 @@ When each part of a scene appears or moves, tied to the spoken word.
 
 11. **On a screen full of text or numbers, the part being spoken is highlighted** with a frame or whatever fits the design, and the rest dims.
     Or the scene is split, or trimmed to what the narration reads.
+
+36. **Hard cut off is forbidden.** The owner's rule: "Hard cut off should be forbidden in constitution." No sound and
+    no picture starts or stops abruptly: a recording fades in and out (rule 33), and after the video's last words the
+    last picture holds for about 3 seconds and fades out together with the sound; a video never stops on its last
+    word. **Why:** a video stopped under 2 seconds after its closing question, and the owner: "The end of the video
+    feel like hard cut off".
 
 ## Picture and layout
 
@@ -138,9 +150,11 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
 
 33. **Summarize and introduce a recorded sound before it plays.** When the video plays a recording from an interview
     (the person's own voice), the narration first says what it is about, then who speaks and where, and only then the
-    recording plays. **Why:** Caine's 2010 BBC interview played straight after "the director called him back", and the
-    owner: "You want to use the sound, recorded sound, for interview. You have to summarize it then introduce it because
-    now it look very weird, make no sense."
+    recording plays. The recording fades in and fades out, never starting or stopping at full sound, and its words show
+    as subtitles in quotation marks, as the person's own words. **Why:** Caine's 2010 BBC interview played straight after "the
+    director called him back", and the owner: "You want to use the sound, recorded sound, for interview. You have to
+    summarize it then introduce it because now it look very weird, make no sense." The next cut of it started and
+    stopped at full sound, and the owner: "The audio recordings is hard cutet, it should have under title".
 
 34. **Name a thing once on screen.** A place, a person or a year written on the picture is not written again beside it
     or in a list under it. **Why:** a globe wrote London on the map and again in a list under the globe, and the owner:

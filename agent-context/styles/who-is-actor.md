@@ -57,6 +57,11 @@ mistakes.
   tag. Maybe you show it until the other. Then you hide it. So you show one tag at a time while the camera is moving.
   And you make some other design ... So it won't be annoying."
   A face tour visits each person once and never comes back to a face it left (constitution rule 32).
+  This holds for every photo of several people in the video, not only one scene: a group photo on the work board or in
+  a `brush_photo` scene zooms in on the actor's face at the word that names him, or the photo goes into a `face_tour`
+  of its own. A reviewer refuses a group photo shown whole with no zoom on a face as `major`. **Why:** a remake kept
+  the face tour in one scene and showed four cast photos whole, and the owner: "The zoom in effect in images wirh
+  muliple people i asked for is gone".
 
 - When the narration stays on one photo for more than about 6 seconds (more words than the photo can say), the scene is a
   `brush_photo`: the request's own photo held, filling the tall frame and pushing in slowly, while a brush draws on it at the

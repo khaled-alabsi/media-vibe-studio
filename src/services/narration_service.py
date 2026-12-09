@@ -38,6 +38,10 @@ MAX_SILENT_S = 15.0                                           # the longest an a
 RECORDING_PREFIX = "resource:"                                # an animation's `recording`: a cut of the request's own file
 MAX_RECORDING_S = 20.0                                        # the longest cut of a real voice one animation plays
 RECORDING_LOUDNESS_FILTER = "loudnorm=I=-18:TP=-1.5:LRA=11"   # brings an interview's level near the narrator's
+# a cut of a real recording fades in and out: a cut that started and stopped at full sound was heard as hard cut
+# (the owner: "The audio recordings is hard cutet")
+RECORDING_FADE_IN_S = 0.25
+RECORDING_FADE_OUT_S = 0.6
 RECORDING_TIMEOUT_S = 120
 
 
@@ -78,8 +82,11 @@ def _write_recording_audio(recording: str,
     if not 0 < end_s - start_s <= MAX_RECORDING_S:
         raise ValueError(f"the recording `{recording}` lasts {end_s - start_s:.1f} s; a cut lasts more than 0 and at most "
                          f"{MAX_RECORDING_S:.0f} s")
+    fade_out_start_s = max(0.0, end_s - start_s - RECORDING_FADE_OUT_S)
+    audio_filter = (f"{RECORDING_LOUDNESS_FILTER},afade=t=in:d={RECORDING_FADE_IN_S},"
+                    f"afade=t=out:st={fade_out_start_s:.3f}:d={RECORDING_FADE_OUT_S}")
     arguments = ["ffmpeg", "-v", "error", "-y", "-ss", f"{start_s:.3f}", "-to", f"{end_s:.3f}", "-i", str(source),
-                 "-vn", "-ac", "1", "-af", RECORDING_LOUDNESS_FILTER, str(animation_path)]
+                 "-vn", "-ac", "1", "-af", audio_filter, str(animation_path)]
     completed = subprocess.run(arguments, capture_output=True, text=True, timeout=RECORDING_TIMEOUT_S)
     if completed.returncode != 0:
         raise RuntimeError(f"ffmpeg could not cut the recording `{recording}`: {completed.stderr.strip()[:600]}")
@@ -401,6 +408,9 @@ def _narrate_checked_scene(scene: dict,
                            "seconds": round(seconds, 3), "words": len(animation["text"].split()),
                            "text": animation["text"], "cue": animation["cue"], "speaker": speaker,
                            "audio": animation_path.relative_to(output_root).as_posix()}
+        # the real person's own voice: its subtitles are put in quotation marks, so they read as that person's words
+        if animation.get("recording"):
+            timed_animation["isRecording"] = True
         # what the voice-line check found is kept beside the animation it checked; with the check off there is none
         if check_result is not None:
             timed_animation["voiceCheck"] = voice_line_check_service.build_result_dict(check_result)

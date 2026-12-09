@@ -232,6 +232,10 @@ of these. Each bad line below was written in a real video and meant nothing to i
   "building blocks", "the big picture". Say the plain fact.
 - **A list said twice.** The parts of the video named in the intro and again right after it. Name them once, or not at
   all when the style has no agenda.
+- **A fact said twice** (constitution rule 35). A fact the opening or an earlier scene said, said again later in other
+  words. Bad: the opening says "before he played Batman's butler", the next scene "He played Alfred, the butler,
+  beside Christian Bale's Batman". Good: the next scene goes on with a fact not said yet. Before you answer, read the
+  whole script once and strike every repeated fact.
 
 # What a good cue says
 

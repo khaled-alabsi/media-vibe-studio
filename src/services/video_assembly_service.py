@@ -38,6 +38,11 @@ FFMPEG_TIMEOUT_S = 3600                                       # joining two minu
 SUBTITLE_LANGUAGES = {"en": "eng", "de": "deu", "tr": "tur", "ar": "ara"}  # ISO 639-2 codes of the subtitle track
 EDGE_ROWS = 6                                                 # the scene's rows drawn out above and below it on a tall canvas
 EDGE_BLUR = 100                                               # softens those rows, so a photo's edge reads as a glow, not stripes
+# a video never stops on its last word (constitution rule 36): its last picture holds, then fades to black with the sound
+# (the owner, of a video that stopped 1.8 s after its last word: "The end of the video feel like hard cut off")
+ENDING_HOLD_S = 1.5                                           # the last picture held after the last scene ends
+ENDING_PICTURE_FADE_S = 2.0                                   # the picture fades to black over the video's last seconds
+ENDING_SOUND_FADE_S = 1.5                                     # the sound fades out over the last scene's quiet end
 
 
 def _run_ffmpeg(arguments: list[str]) -> None:
@@ -373,12 +378,14 @@ def assemble_video(scene_clips: list[dict],
             loudness_report = {"beforeLufs": None if is_silent else measured.integrated_lufs,
                                "beforeTruePeakDb": None if is_silent else measured.true_peak_db,
                                "targetLufs": video.loudness_target_lufs, "truePeakLimitDb": video.loudness_true_peak_db}
-        audio_options = ["-map", f"{len(input_files)}:a", "-c:a", "aac", "-b:a", "160k", "-ar", str(video.audio_rate)]
+        sound_ending = (f"afade=t=out:st={max(0.0, offset - ENDING_SOUND_FADE_S):.3f}:d={ENDING_SOUND_FADE_S},"
+                        f"apad=pad_dur={ENDING_HOLD_S}")
+        audio_options = ["-map", f"{len(input_files)}:a", "-af", sound_ending, "-c:a", "aac", "-b:a", "160k",
+                         "-ar", str(video.audio_rate)]
         input_files.append(narration_file)
     subtitle_options = ["-map", f"{len(input_files)}:s", "-c:s", "mov_text", "-metadata:s:s:0",
                         f"language={language}", "-movflags", "+faststart"]
     input_files.append(subtitle_file)
-    picture_options = ["-map", "0:v", "-c:v", "copy"]
     is_tall = video_format_name == video_format.SHORTS
     encode_options = ["-c:v", "libx264", "-crf", str(video.crf), "-pix_fmt", "yuv420p"]
     if is_tall:                                               # the feeds re-encode a file above about 15 Mbit/s
@@ -394,9 +401,9 @@ def assemble_video(scene_clips: list[dict],
                                                output_root=output_root, work_dir=work_dir, video=video,
                                                seconds=offset, encode_options=encode_options)
     is_picture_ready = live_moves is not None
+    steps, last = [], "0:v"
     if is_burning_captions or (not is_picture_ready
                                and (is_tall or settings.presenter_clips or settings.character_clips)):
-        steps, last = [], "0:v"
         if is_tall and not is_picture_ready:
             last = _add_tall_canvas(steps=steps, input_files=input_files, input_prefix=input_prefix,
                                     output_root=output_root, placed=placed, video=video, work_dir=work_dir,
@@ -425,7 +432,12 @@ def assemble_video(scene_clips: list[dict],
             steps.append(f"[{last}][{len(input_files)}:v]overlay=0:0:format=auto[picture]")
             last = "picture"
             input_files.append(overlay)
-        picture_options = ["-filter_complex", ";".join(steps), "-map", f"[{last}]", *encode_options]
+    # STEP 4: the last picture holds and fades to black, so the video never stops on its last word
+    total_seconds = offset + ENDING_HOLD_S
+    picture_fade_start = max(0.0, total_seconds - ENDING_PICTURE_FADE_S)
+    steps.append(f"[{last}]tpad=stop_mode=clone:stop_duration={ENDING_HOLD_S},"
+                 f"fade=t=out:st={picture_fade_start:.3f}:d={ENDING_PICTURE_FADE_S}[ending]")
+    picture_options = ["-filter_complex", ";".join(steps), "-map", "[ending]", *encode_options]
     input_options = _build_input_options(input_files=input_files, input_prefix=input_prefix)
     part_file = output_file.with_name(f"{output_file.stem}.part{output_file.suffix}")   # a failed run never leaves a half video at the final name
     try:
@@ -436,7 +448,7 @@ def assemble_video(scene_clips: list[dict],
         if overlay is not None:
             overlay.unlink(missing_ok=True)       # the caption overlay is uncompressed (240 MB for 3 minutes): no use once the video exists, or once the run failed
 
-    report = {"scenes": placed, "totalSeconds": round(offset, 3), "cueCount": len(cues),
+    report = {"scenes": placed, "totalSeconds": round(total_seconds, 3), "cueCount": len(cues),
               "video": str(output_file), "subtitles": str(subtitle_file)}
     if loudness_report:
         report["loudness"] = loudness_report
