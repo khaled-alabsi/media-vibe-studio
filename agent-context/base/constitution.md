@@ -170,6 +170,10 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     when to stop and how to stop." The narration writes every name and word out in full, never initials or a
     shortened name ("George W. Bush", "George H. W. Bush").
 
+39. **Keep every video as a sample.** The owner's rule, in his words: "each video you create should be as a sample in
+    the git repository and commit and push everything." It holds for a video made in the Studio and for one made by a
+    CLI run (`mvs run`) alike.
+
 34. **Name a thing once on screen.** A place, a person or a year written on the picture is not written again beside it
     or in a list under it. **Why:** a globe wrote London on the map and again in a list under the globe, and the owner:
     "this undertitle where you write London, that is not needed. Why you are showing London two times?"
