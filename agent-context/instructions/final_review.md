@@ -47,7 +47,10 @@ last word, with no held last picture fading out with the sound (`major`, rule 36
 whose part for the director asks for a face zoom on photos of several people, such a photo shown whole with no zoom on
 a face (`major`); a second brush circle in the video (`major`, rule 37, the later scene to redo); a year line whose last year comes
 before the person's death, or before this year for a living
-person (`major`, the last scene to redo);
+person (`major`, the last scene to redo); in a video about a person, most of its photos showing streets, buildings or
+other generic places and things instead of the person (`major`, each such scene to redo with a photo of the person; the
+owner: "A video that has all only generic photos or images is not accepted. I mean most of the video are photos of
+street and building.");
 a still that stays blank or nearly blank after its scene's first second (an opening with no picture is `major`,
 except under an animation a face fills, below, and except a chalkboard lesson's grid page: a dark blue-violet page with a
 faint grid, 3D axes turning under the title and the presenter in a large round window at the top right is that

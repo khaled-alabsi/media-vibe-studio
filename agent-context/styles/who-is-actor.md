@@ -39,6 +39,9 @@ mistakes.
   near-square photos only: it shows a landscape photo whole, a band a third of the screen high over its blurred copy,
   so a landscape photo goes to a `brush_photo` (which fills the frame) or is left out. **Why:** a scene of four
   landscape photos in the reel was sent back six times for photos filling a third of the screen.
+- Most photos of the video show the person; a street, a building or a thing comes only beside photos of him, never in
+  place of them. The owner: "A video that has all only generic photos or images is not accepted. I mean most of the
+  video are photos of street and building."
 - The opening scene shows one photo of the person, tall enough to fill the screen, never the same photo twice at two
   sizes (a small sharp copy over a big one). The owner: "I'm not sure why the introduction scene should have the same
   picture in two sizes inside each other. Redesign it please." A landscape photo in a `motion` scene as both the
