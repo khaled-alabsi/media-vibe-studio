@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
-from manim import (DOWN, LEFT, RIGHT, Animation, Circle, Create, FadeIn, ImageMobject, Line, Rectangle,
+from manim import (DOWN, LEFT, Animation, Circle, Create, FadeIn, ImageMobject, Line, Rectangle,
                    RoundedRectangle, VGroup, Write, interpolate_color)
 
 import text_factory
@@ -16,7 +16,6 @@ OPENING_VEIL_OPACITY = 0.12                                  # over the video's 
 # a bright wall (round 10's "laptop on desk") was hard to read
 SCRIM_OPACITY = 0.85
 SCRIM_PADDING = 0.45                                         # the panel's margin around the words
-CREDIT_PADDING = 0.08                                        # the credit panel's margin around its words
 RULE_HALF_WIDTH = 2.5                                        # the accent rule under the title, 5 units wide
 TITLE_MAX_WIDTH = 12.0                                       # a title wraps before it reaches the frame edges
 TEXT_TARGETS = ("title", "rule", "subtitle")                 # the targets whose first showing brings the panel in
@@ -74,7 +73,7 @@ class TitleScene(TimelineScene):
         if not is_grid:
             title_colour, accent_colour, subtitle_colour = None, theme.ACCENT, theme.TEXT_MUTED
         if data.get("image"):
-            self._add_backdrop(data["image"], data.get("credit", ""), is_opening=bool(data.get("opening")))
+            self._add_backdrop(data["image"], is_opening=bool(data.get("opening")))
         elif data.get("backdrop") == DRAWN_BACKDROP:
             self._add_drawn_backdrop()
         elif is_grid:
@@ -224,24 +223,17 @@ class TitleScene(TimelineScene):
             # the card fit above the opening presenter as a small box whose subtitle was 16 px tall
             self.backdrop_parts.append(disc)
 
-    def _add_backdrop(self, image_path: str, credit: str, is_opening: bool = False) -> None:
+    def _add_backdrop(self, image_path: str, is_opening: bool = False) -> None:
         """A photo filling the whole frame from the first frame on, under a veil of the background colour so the
-        title stays readable, with its credit in the corner. The video's opening picture has a light veil: it is
-        looked at for several animations before the title comes, and the title's own panel keeps the words readable."""
+        title stays readable. Its credit is never drawn: it stays in the scene's data for the video's description. The
+        video's opening picture has a light veil: it is looked at for several animations before the title comes, and
+        the title's own panel keeps the words readable."""
 
         photo = ImageMobject(image_path)
         photo.scale(max(theme.FRAME_WIDTH / photo.width, theme.FRAME_HEIGHT / photo.height))
         veil = Rectangle(width=theme.FRAME_WIDTH, height=theme.FRAME_HEIGHT, stroke_width=0)
         veil.set_fill(theme.BACKGROUND, opacity=OPENING_VEIL_OPACITY if is_opening else BACKDROP_VEIL_OPACITY)
         self.add(photo, veil)
-        if credit:
-            label = text_factory.build_text(credit, "credit:backdrop", theme.SMALL_SIZE, theme.TEXT_MUTED)
-            label.to_corner(DOWN + RIGHT, buff=0.3)
-            # a panel under the credit: on a light part of a photo the grey words alone could not be read
-            panel = RoundedRectangle(corner_radius=0.08, width=label.width + 2 * CREDIT_PADDING,
-                                     height=label.height + 2 * CREDIT_PADDING, stroke_width=0)
-            panel.set_fill(theme.BACKGROUND, opacity=SCRIM_OPACITY).move_to(label.get_center())
-            self.add(panel, label)
 
     def on_show(self, event: dict) -> list[Animation]:
         animations = []

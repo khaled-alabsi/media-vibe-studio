@@ -583,7 +583,7 @@ def _check_the_render(format_name: str) -> None:
     harness.check(f"{format_name}: no word stands outside the frame", not off_frame, str(off_frame))
     if format_name == "tall":
         small_list = [f"{text['id']} {text['screenLineHeightPx'] / 1.2:.0f} px" for text in drawn
-                      if text["id"] not in ("header", "credits") and text["screenLineHeightPx"] / 1.2 < TALL_MIN_WORD_PX - 0.5]
+                      if text["id"] != "header" and text["screenLineHeightPx"] / 1.2 < TALL_MIN_WORD_PX - 0.5]
         harness.check("tall: every word of the laptop is at least 28 px", not small_list, str(small_list))
 
 

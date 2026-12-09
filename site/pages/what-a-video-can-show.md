@@ -127,7 +127,7 @@ order: its own libraries, then a photo search, then an image model.
 | `sticker:`            | one of 167 animated emoji                                                 |
 | `scenery:`            | one of 4 whole-screen skies, or a photo of a place                        |
 | `icon:`               | one of 5,203 line icons                                                   |
-| `photo:`              | a photo found on Openverse, with its credit shown on screen               |
+| `photo:`              | a photo found on Openverse, its credit kept for the video's description   |
 | `make:`               | one thing drawn by an image model, 1 to 4 words, never a landscape        |
 | `scene:`              | a whole place drawn by an image model                                     |
 | `screen:`             | an ad, a shop page, a chat, or a receipt that the program draws in the video's language |

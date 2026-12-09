@@ -1,5 +1,6 @@
 """The picture scene: a photo searched on Openverse (a place on Wikimedia Commons first) during the run, kept in the
-cache with its licence, and credited on screen. The network is faked; no test reaches Openverse or Commons."""
+cache with its licence, and credited in the scene's data for the video's description, never on the screen. The network
+is faked; no test reaches Openverse or Commons."""
 
 import contextlib
 import io
@@ -26,12 +27,14 @@ from services import image_generation_service
 from services import image_search_service
 from services import picture_source_service
 from services import run_input_service
+from services import scene_render_service
 from services import screen_look_service
 from services import timeline_compile_service
 from utils import word_form_utils
 from services import template_data_service
 from services import web_template_contract_service
 from services import wikimedia_commons_service
+from validators import scene_validator
 
 PHOTO_URL = "https://example.org/photo.jpg"
 SMALL_URL = "https://example.org/small.jpg"
@@ -469,7 +472,7 @@ def test_a_cut_out_that_falls_back_to_the_framed_photo_says_so_and_why_defect():
 
 def test_a_moving_object_named_by_words_or_an_icon_becomes_a_file_with_its_credit_defect():
     # Defect: a motion scene's object needed a file path no worker has, so no run could use the template. Fix: `photo:`
-    # and `icon:` names are turned into files before the render, and a photo's credit is kept for the screen.
+    # and `icon:` names are turned into files before the render, and a photo's credit is kept for the description.
     _use_fake(RESULTS)
     data = {"objects": [{"id": "m", "src": "photo:espresso machine"}, {"id": "t", "src": "icon:truck"},
                         {"id": "f", "src": "/already/a/file.png"}]}
@@ -486,7 +489,7 @@ def test_a_moving_object_named_by_words_or_an_icon_becomes_a_file_with_its_credi
     harness.check("the icon is a coloured copy on disk", Path(icon).is_file()
                   and picture_source_service.ICON_COLOUR in Path(icon).read_text(encoding="utf-8"), icon)
     harness.check("a file path is left as it is", plain == "/already/a/file.png", plain)
-    harness.check("the photo's credit is kept for the screen",
+    harness.check("the photo's credit is kept for the description",
                   resolved.get("credits") == ["Photo: scanlime, CC BY-SA 2.0"], str(resolved.get("credits")))
     harness.check("the scene's own data is not changed", data["objects"][0]["src"] == "photo:espresso machine")
     unknown = ValidationReport("motion")
@@ -494,6 +497,39 @@ def test_a_moving_object_named_by_words_or_an_icon_becomes_a_file_with_its_credi
                   picture_source_service.resolve_picture_sources(scene_data={"objects": [{"id": "x", "src": "icon:lorry"}]},
                                                                  report=unknown) is None
                   and harness.codes(unknown) == {"ICON_UNKNOWN"}, unknown.render_summary())
+
+
+def test_a_scene_with_a_fetched_photo_draws_no_credit_and_keeps_it_in_its_data_defect():
+    # Defect: every scene with a fetched photo drew a line "Photo: <author>, <licence>" at the bottom of the frame; a
+    # reviewer refused scenes for a 686 px credit over a photo. Fix: no credit is drawn; it stays in `credits` of the
+    # scene's timeline data, for the video's description.
+    _use_fake(RESULTS)
+    spec = {"template": "motion", "header": "Coffee",
+            "web_data": {"objects": [{"id": "machine", "src": "photo:espresso machine", "width": 400, "height": 400,
+                                      "x": 900, "y": 560}]},
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["machine"]}]}]}
+    saved_path = image_cutout_service.MODEL_PATH
+    image_cutout_service.MODEL_PATH = NOT_INSTALLED_CUTOUT          # the stand-in photo is not cut out by the real weights
+    try:
+        timeline, report = timeline_compile_service.compile_timeline(
+            VisualSpec.model_validate(spec),
+            {"slug": "s01-coffee", "duration": 2.0, "animations": [{"index": 1, "start": 0.0, "end": 1.6}]},
+            (1920, 1080), 15)
+    finally:
+        image_cutout_service.MODEL_PATH = saved_path
+    harness.check("the scene compiles", report.ok and timeline is not None, report.render_summary())
+    if timeline is None:
+        return
+    harness.check("the photo's credit is kept in the scene's data for the description",
+                  timeline["data"].get("credits") == ["Photo: scanlime, CC BY-SA 2.0"], str(timeline["data"].get("credits")))
+    scene_dir = Path(tempfile.mkdtemp())
+    (scene_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
+    rendered = scene_render_service.render_scene(timeline_path=scene_dir / "timeline.json", scene_dir=scene_dir)
+    harness.check("it renders", rendered["ok"], rendered["error"])
+    layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
+    credit_text_list = [text["text"] for snapshot in layout["snapshots"] for text in snapshot["texts"]
+                        if text["id"] == "credits" or "scanlime" in str(text["text"])]
+    harness.check("no text on the screen is the photo's credit", credit_text_list == [], str(credit_text_list))
 
 
 def test_a_prop_becomes_its_file_with_its_credit_and_an_unknown_prop_is_refused_by_name():
@@ -1237,7 +1273,7 @@ def test_a_money_bag_a_bakery_and_a_kindergarten_come_from_the_library_defect():
     credit_list: list[str] = []
     picture_source_service.resolve_look(source="object:kindergarten", report=ValidationReport("kita"),
                                         credit_list=credit_list)
-    harness.check("the kindergarten's photographer is credited on screen", credit_list == ["Photo: Leonhard Lenz, CC0"],
+    harness.check("the kindergarten's photographer is credited for the description", credit_list == ["Photo: Leonhard Lenz, CC0"],
                   str(credit_list))
     corner_alpha_list = [Image.open(picture_source_service.MADE_OBJECTS_DIR / name).convert("RGBA").getpixel((0, 0))[3]
                          for name in ("money-sack.png", "kindergarten.png")]

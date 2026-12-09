@@ -435,7 +435,7 @@ def _resolve_made(words: str,
         log.warning(f"      picture   the image model could not make `{words}` cut-out ready: the icon `{stand_in}` "
                     f"stands in")
         return str(_build_icon_file(stand_in))
-    # a picture the image model drew carries no credit on screen: its model's licence (Apache 2.0, OpenRAIL++) asks
+    # a picture the image model drew carries no credit: its model's licence (Apache 2.0, OpenRAIL++) asks
     # nothing of the pictures it makes, and the owner asked for no "Picture made by ..." line
 
     return made.path

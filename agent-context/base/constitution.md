@@ -133,7 +133,8 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     "never use non-legal resources, and also collect all used resources to be used in the detail of the video when
     it's published." A photo, a drawing, a piece of music or a sound is used only when its licence allows it; a scene
     or a poster of a film under copyright is never used. Each one the video uses is listed with its source, author and
-    licence for the description.
+    licence for the description. The owner: "never write a credit on the screen": the program draws no credit line in
+    any scene, and a scene's credits stay in its data (`credits` in its `timeline.json`) for the description.
 
 33. **Summarize and introduce a recorded sound before it plays.** When the video plays a recording from an interview
     (the person's own voice), the narration first says what it is about, then who speaks and where, and only then the

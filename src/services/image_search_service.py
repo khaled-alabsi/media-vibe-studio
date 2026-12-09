@@ -1,5 +1,6 @@
 """Pictures found and fetched during a run: one search on Openverse (openly licensed images, no key), the first result
-that downloads, kept in the cache with its title, author and licence beside it, so the scene can credit it on screen.
+that downloads, kept in the cache with its title, author and licence beside it, so the scene's data carries its credit
+for the video's description (no credit is ever drawn on the screen).
 A place (a background) is searched on Wikimedia Commons first, which files photos by place name, and on Openverse only
 when Commons gives no usable photo. A source that does not answer falls through to the other one.
 

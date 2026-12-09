@@ -124,7 +124,7 @@ the model's thinking, the findings, and the scene's files before and after.
 
 **Pictures an image model draws.** The best image model that the server named in `providers.image.url` holds
 and that can draw the thing draws it, the program lifts it off its background, and it keeps the result by its words
-and model so the same words are never drawn twice. The credit on screen names the model and its license.
+and model so the same words are never drawn twice. No credit is drawn on the screen: the model's license asks for none.
 When no image server is named, no image model is installed, or the cut-out keeps too little of the picture,
 the scene is refused as `PICTURE_NOT_MADE` with what to use instead.
 [Settings](~/settings/) shows how to name the server, and `mvs fetch-assets` fetches the cut-out model.

@@ -145,19 +145,17 @@ def _render_web_example_on_tall_screen(name: str) -> tuple[tall_check_service.Ta
     return tall_check_service.measure_frame(Image.open(screen)), report
 
 
-def test_a_tall_room_of_four_places_fills_the_screen_and_its_credit_stands_above_the_captions_defect():
+def test_a_tall_room_of_four_places_fills_the_screen_and_draws_no_credit_defect():
     # Defect: a tall unit chart of four places drew a 2 x 2 room of squares that filled 52% of the screen's height, and
-    # its credit line ("Fluent Emoji by Microsoft, MIT") stood on the screen's bottom rows, under the captions that
-    # start at row 1690. Fix: a tall room's places are taller than wide, so the room reaches 60% of the height and
-    # more, and a tall frame's credits end just above the captions.
+    # its credit line ("Fluent Emoji by Microsoft, MIT") stood on the screen's bottom rows, under the captions. Fix: a
+    # tall room's places are taller than wide, so the room reaches 60% of the height and more, and no credit is drawn
+    # at all: the owner wants credits only in the video's description.
     frame, report = _render_web_example_on_tall_screen(name="unit_chart")
     harness.check("the room of four places fills the tall screen", frame.is_filled,
                   f"fills {frame.largest_share:.0%} of the height; {frame.block_list}")
-    credit_box_list = [text["box"] for text in report["snapshots"][-1]["texts"] if text["id"] == "credits"]
-    caption_top = config.settings.video.shorts_caption_top_px
-    harness.check("the example's credit line is on the screen", len(credit_box_list) == 1, str(credit_box_list))
-    harness.check("the credit line ends above the captions", credit_box_list[0][3] <= caption_top,
-                  f"ends at row {credit_box_list[0][3]:.0f}, the captions start at {caption_top}")
+    credit_id_list = [text["id"] for snapshot in report["snapshots"] for text in snapshot["texts"]
+                      if text["id"] == "credits"]
+    harness.check("no credit line is on the screen", credit_id_list == [], str(credit_id_list))
 
 
 def test_a_tall_flowchart_hangs_under_its_title_and_fills_the_screen_defect():

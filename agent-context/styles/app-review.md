@@ -253,8 +253,7 @@ mistakes.
 
 - Every scene shows one idea. In a step scene the screenshots are the whole picture: no extra text, no box, no arrow drawn
   over them.
-- A screenshot is at least as large as the Director part says; nothing runs under the title or
-  the photo credits at the bottom.
+- A screenshot is at least as large as the Director part says; nothing runs under the title.
 - The `label` under a screenshot reads `PC` or `Phone`, and the same wording in every scene.
 - A step's recording goes where its screenshot would have gone, as the same kind of object (`src: "resource:<file>.mp4"`),
   with the same size rules, the same `faces: "none"`, the same `label` (`PC` or `Phone`), the same `move` in, and no

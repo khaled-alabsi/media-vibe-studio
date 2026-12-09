@@ -131,7 +131,7 @@ guesses: an id you name must exist, an action must belong to the template.
   names and never a sentence the narration already says), two people talking each `say` their own line in turn, and a
   person who thinks to themselves ("no, I have an idea") `think`s: a cloud over their head holding two to four words,
   a picture (`src`, `object:light bulb` for an idea) or both; a path worth following gets a `trail`. Place objects
-  on the photo's ground, not floating in its sky, with their names above the frame's bottom 80 px, where the photo credits run.
+  on the photo's ground, not floating in its sky, with their names above the frame's bottom 80 px.
   Near things stand lower in the frame and bigger, far things higher and smaller, so the objects stand inside the
   place: a boat at the harbour wall in front, large, and a second boat out on the water, small, near the horizon.
 - **Pick each picture from the libraries first.** For a thing, `object:` (a 3D picture: `object:alarm clock`,

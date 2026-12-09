@@ -80,12 +80,6 @@ def test_a_number_or_a_sign_passing_by_is_never_refused():
     harness.check("words with no letter are looked at, not read", _judge(shown).ok, str(_judge(shown).as_dict()))
 
 
-def test_the_photo_credits_are_never_refused():
-    credits = "Photo by Jane Doe, CC BY 2.0 · Photo by John Roe, CC BY-SA 4.0"
-    shown = _shown({"credits": credits}, [(0.0, ["credits"]), (1.0, [])])
-    harness.check("the credits' line is there for the licence", _judge(shown).ok)
-
-
 def test_a_text_is_judged_by_its_longest_stay_and_a_text_that_stays_to_the_end_is_counted_to_the_end():
     twice_long = _shown({"label:a": SENTENCE}, [(0.0, ["label:a"]), (1.0, []), (3.0, ["label:a"]), (7.0, [])])
     twice_short = _shown({"label:a": SENTENCE}, [(0.0, ["label:a"]), (1.0, []), (3.0, ["label:a"]), (4.0, [])])

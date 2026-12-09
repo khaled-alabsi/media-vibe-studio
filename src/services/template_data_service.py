@@ -329,7 +329,8 @@ def _build_equation(spec: VisualSpec,
 
 def _build_picture(spec: VisualSpec,
                    report: ValidationReport) -> tuple[dict, dict] | None:
-    """Search and fetch the photo the spec names; its credit is drawn under it."""
+    """Search and fetch the photo the spec names; its credit goes into the scene's data for the video's description,
+    never on the screen."""
 
     points = spec.picture.points
     if len(points) > MAX_PICTURE_POINTS:

@@ -1,4 +1,5 @@
-"""A photo fetched for the scene, in a frame on the left with its credit under it, and up to three points on the right."""
+"""A photo fetched for the scene, in a frame on the left, and up to three points on the right. The photo's credit is never
+drawn: it stays in the scene's data for the video's description (the owner: "never write a credit on the screen")."""
 
 from __future__ import annotations
 
@@ -12,17 +13,15 @@ import theme
 from base_scene import TimelineScene
 
 PHOTO_MAX_WIDTH = 6.6                                         # the left half of the content area, less a gap
-PHOTO_MAX_HEIGHT = 5.2                                        # the content height, less the credit line under it
+PHOTO_MAX_HEIGHT = 5.2                                        # the content height (6.1), less a margin above and under the frame
 PHOTO_CENTER_X = -3.0                                         # the photo's centre in the left half
 POINTS_LEFT_X = 0.75                                          # where the points' dots line up in the right half
 POINT_MAX_WIDTH = 5.3                                         # from just right of the dot to the content edge
 POINT_GAP = 0.5                                               # space between two points
-CREDIT_GAP = 0.15                                             # between the photo's frame and its credit
 TALL_PHOTO_SHARE = 0.78                                       # a tall frame: the photo's most height, of the content's; at 0.65 a photo with two points filled 60% of the screen
 TALL_PHOTO_MIN_SHARE = 0.45                                   # a tall frame: the photo's least height, of the content's
 TALL_POINT_SIZE_SHARE = 0.85                                  # a tall frame: the points' size, of the body size
-TALL_POINTS_GAP = 0.45                                        # a tall frame: between the credit and the first point
-CREDIT_HEIGHT = 0.35                                          # the credit line's height, in units
+TALL_POINTS_GAP = 0.45                                        # a tall frame: between the photo's frame and the first point
 TALL_MIN_KEPT_WIDTH = 0.6                                  # a tall frame crops a wide photo's sides to at most this
 MARK_RADIUS_SHARE = 0.08                                      # a mark's ring, of the photo's shorter side as shown
 MARK_ARROW_LENGTH = 1.1                                       # an arrow's length to its point, in units
@@ -77,7 +76,7 @@ def _build_mark(mark: dict, point: np.ndarray, photo_centre: np.ndarray, radius:
 
 
 class PictureScene(TimelineScene):
-    """Objects: `photo` (the image, its frame and its credit), one per point id and one per mark id (a ring or an arrow on
+    """Objects: `photo` (the image and its frame), one per point id and one per mark id (a ring or an arrow on
     the photo, with its label). A tall frame stacks them: the photo across the content's width at the top, the points
     under it."""
 
@@ -103,12 +102,12 @@ class PictureScene(TimelineScene):
         if len(points):
             points.arrange(DOWN, aligned_edge=LEFT, buff=POINT_GAP)
         if is_tall and len(points):
-            # the credit line and the gaps above and under it, in units
-            credit_band = 0.1 + CREDIT_GAP + CREDIT_HEIGHT + TALL_POINTS_GAP
-            photo_max_height = min(photo_max_height, content_height - points.height - credit_band)
+            # the gap above the photo and the one between the photo and the points, in units
+            gap_band = 0.1 + TALL_POINTS_GAP
+            photo_max_height = min(photo_max_height, content_height - points.height - gap_band)
             photo_max_height = max(photo_max_height, content_height * TALL_PHOTO_MIN_SHARE)
 
-        # 2. the photo, its frame and its credit
+        # 2. the photo and its frame
         if is_tall and not data.get("is_cutout"):
             image = ImageMobject(_crop_toward(data["image"], photo_max_width / photo_max_height))
         else:
@@ -120,18 +119,13 @@ class PictureScene(TimelineScene):
         if is_tall:
             image.move_to([0, theme.CONTENT_TOP - 0.1 - image.height / 2, 0])
         else:
-            image.move_to([PHOTO_CENTER_X, middle_y + 0.2, 0])
+            image.move_to([PHOTO_CENTER_X, middle_y, 0])
         frame = RoundedRectangle(corner_radius=0.12, width=image.width + 0.08, height=image.height + 0.08)
         frame.set_stroke(theme.NODE_STROKE, 3).set_fill(opacity=0).move_to(image.get_center())
         if data.get("is_cutout"):
             # a cut-out stands on the background by itself; the frame stays, unseen, as what a highlight colours
             frame.set_stroke(opacity=0)
-        credit = text_factory.build_text(data["credit"], "credit:photo", theme.SMALL_SIZE, theme.TEXT_MUTED,
-                                         max_width=photo_max_width)
-        credit.next_to(frame, DOWN, buff=CREDIT_GAP)
-        if not is_tall:
-            credit.align_to(frame, LEFT)                      # a tall frame centres it: the photo may be narrower
-        photo = Group(image, frame, credit)
+        photo = Group(image, frame)
         photo.d2v_outline = frame
         self.objects["photo"] = photo
 
@@ -157,14 +151,14 @@ class PictureScene(TimelineScene):
             if len(mark_group) > 1:
                 self.mark_label_dict[mark["id"]] = VGroup(*mark_group[1:])
 
-        # 4. the points: under the credit in a tall frame, beside the photo in a wide one
+        # 4. the points: under the photo in a tall frame, beside it in a wide one
         if len(points) and is_tall:
-            points.next_to(credit, DOWN, buff=TALL_POINTS_GAP)
+            points.next_to(frame, DOWN, buff=TALL_POINTS_GAP)
             points.align_to([-theme.CONTENT_HALF_WIDTH + 0.1, 0, 0], LEFT)
-            free_height = credit.get_bottom()[1] - TALL_POINTS_GAP - theme.CONTENT_BOTTOM
+            free_height = frame.get_bottom()[1] - TALL_POINTS_GAP - theme.CONTENT_BOTTOM
             if points.height > free_height:                   # long points under the photo's least height
                 points.scale_to_fit_height(free_height)
-                points.next_to(credit, DOWN, buff=TALL_POINTS_GAP)
+                points.next_to(frame, DOWN, buff=TALL_POINTS_GAP)
                 points.align_to([-theme.CONTENT_HALF_WIDTH + 0.1, 0, 0], LEFT)
         elif len(points):
             points.move_to([0, middle_y, 0]).align_to([POINTS_LEFT_X, 0, 0], LEFT)

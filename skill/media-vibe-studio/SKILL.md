@@ -550,7 +550,7 @@ clips today).
    `robot-dance` for a funny moment, a celebration or the ending), shots (`two-shot`, `medium`, `close`) and `hologram` events (one show of the entry's list, `from` a host, a
    short `text`), `hologram_move` and `hologram_off`; the speaker's mouth follows the animation's real voice, and an unknown
    host or show is refused by name. A `motion` scene's objects name their look as
-   `photo:<2 to 4 plain words>` (d2v searches the photo, cuts its subject out and credits it on screen),
+   `photo:<2 to 4 plain words>` (d2v searches the photo, cuts its subject out and keeps its credit for the video's description, never on the screen),
    `make:<1 to 4 plain words>` for a common thing no library holds (d2v has the best image model of
    `image-models.json` the image model server (`providers.image.url`) holds and can run draws it on a green screen,
    keys it out, on magenta for a green thing (a thing the screen shows through, such as a bike's wheels, is kept when
@@ -592,7 +592,7 @@ clips today).
    inside the frame (x 40 to 1880, y 40 to 1040; in a tall video's 1080 x 1920 scene, x 40 to 1040, y 300 to 1650).
    Every text with a letter in it stays on the screen at least its letters (spaces left out) / 15 + 1.5 seconds:
    show it early and leave it until the animation ends, or shorten it. A shorter stay is `TEXT_READ_TOO_SHORT`, a
-   warning the repair sees; numbers, signs, the photo credits and `kinetic_text` (which flashes the spoken phrases) are
+   warning the repair sees; numbers, signs and `kinetic_text` (which flashes the spoken phrases) are
    not judged. In a Manim scene each event should start within 0.1 s of where its words are spoken and stop moving
    before its animation's narration ends (`EVENT_OFF_CUE`, `EVENT_PAST_NARRATION`, also warnings).
 

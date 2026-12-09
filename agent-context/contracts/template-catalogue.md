@@ -22,8 +22,8 @@ is refused.
 
 Field `title_card`: `{"title": "...", "subtitle": "..."}`, the subtitle under 90 characters (two lines). Ids: `title`,
 `rule` (an accent line), `subtitle`. It may
-also name `picture_query` (2-4 plain words): a photo then fills the frame behind the title, under a veil, with its
-credit in the corner. Leave it out for a plain title.
+also name `picture_query` (2-4 plain words): a photo then fills the frame behind the title, under a veil; its credit
+goes to the video's description, never on the screen. Leave it out for a plain title.
 
 The video opens on a picture, never on a slide. When the request gives the planner's opening picture for a title
 scene, copy it unchanged into the title card's `image_prompt`: a picture of the topic fills the frame from the first

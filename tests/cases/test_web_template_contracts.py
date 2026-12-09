@@ -1214,7 +1214,7 @@ def _check_tall_scene(template: str,
     text_list = json.loads(layout_path.read_text(encoding="utf-8"))["snapshots"][-1]["texts"]
     title_id = "title" if template in BOARD_TITLE_TEMPLATES else "header"   # a board writes its own title
     header_box = next(text["box"] for text in text_list if text["id"] == title_id)
-    word_list = [text for text in text_list if text["id"] not in (title_id, "header", "credits") and text["text"]
+    word_list = [text for text in text_list if text["id"] not in (title_id, "header") and text["text"]
                  and text["box"][3] > text["box"][1]]
     small_list = [f"{text['text'][:20]!r} {text['screenLineHeightPx'] / 1.2:.0f} px" for text in word_list
                   if text["screenLineHeightPx"] / 1.2 < TALL_MIN_WORD_PX - 0.5]

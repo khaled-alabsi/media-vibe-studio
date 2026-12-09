@@ -9,10 +9,9 @@
   #sceneries { position: absolute; inset: 0; width: var(--frame-w, 1920px); height: var(--frame-h, 1080px); overflow: hidden; }
   .scenery { position: absolute; inset: 0; width: var(--frame-w, 1920px); height: var(--frame-h, 1080px); object-fit: cover; opacity: 0;
              transform-origin: 50% 50%; }
-  /* the header and the credits stay readable over a photo */
+  /* the header stays readable over a photo; no band at the bottom: no credit is drawn there */
   #scenery-bands { position: absolute; inset: 0; pointer-events: none; opacity: 0;
-                   background: linear-gradient(to bottom, var(--background) 0, transparent 190px),
-                               linear-gradient(to top, var(--background) 0, transparent 90px); }
+                   background: linear-gradient(to bottom, var(--background) 0, transparent 190px); }
   /* the paper look: a soft dark edge and a fine grain over the faded picture */
   #paper-edge { position: absolute; inset: 0; pointer-events: none; display: none;
                 background: radial-gradient(ellipse at center, transparent 55%, rgba(40, 25, 10, 0.35) 100%); }

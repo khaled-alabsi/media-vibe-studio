@@ -17,10 +17,6 @@
   const TAIL_FADE_SECONDS = 0.5;          // the scene's closing fade-out, inside the audio tail (theme.py)
   const OPENING_PICTURE_SECONDS = 0.15;   // what the first sentence shows with its first word starts this early at the latest, when the voice starts later
 
-  const CREDIT_SIZE_PX = 20;              // 20 px type is 24 px of line height, the smallest the text check allows
-  const CREDIT_SIDE_PX = 40;              // the credits' distance from the frame's left and right edges
-  const CREDIT_BOTTOM_PX = 14;            // the credits' distance from a wide frame's bottom edge
-  const TALL_CREDIT_BELOW_CONTENT_PX = 45;  // a tall frame's credits end this far under its content area, 5 px over the captions
   const CROSSING_SHARE = 0.15;            // a moving object covering 15% of a text's box crosses it (OVERLAP_SHARE)
   const HAND_DRAWN_FILTER_ID = "d2v-hand-drawn";  // the filter page_kit.css names for drawings in a hand-drawn look
   const HAND_DRAWN_FREQUENCY = 0.02;      // the waver's grain: about one bend every 50 px of line
@@ -201,32 +197,6 @@
     }
 
     return header;
-  }
-
-  // The photos' authors and licences, as their licences ask, in one line at the bottom left: the program adds
-  // `credits` when it fetched a photo a worker named by words.
-  function buildCredits(creditList) {
-    if (!creditList || creditList.length === 0) {
-      return;
-    }
-    const line = document.createElement("div");
-    line.className = "d2v-credits";
-    line.textContent = creditList.join(" · ");
-    // it wraps inside the frame: six photos' credits on one line ran 2208 px wide in a 1920 px frame
-    // it sits on the frame's bottom edge, under the ground where a scene's people stand and their names hang
-    // on a soft card of the page's colour, in the text colour: as grey type it could not be read on busy photos
-    // a tall frame's captions are burned over its rows from 1690 and cover the frame's bottom edge, so its credits
-    // stand just above them, under the content area
-    const isTall = frameWidth < frameHeight * TALL_RATIO;
-    const bottomPx = isTall ? TALL_CONTENT_BOTTOM_MARGIN_PX - TALL_CREDIT_BELOW_CONTENT_PX : CREDIT_BOTTOM_PX;
-    Object.assign(line.style, {position: "absolute", left: "40px", bottom: `${bottomPx}px`,
-                               fontSize: `${CREDIT_SIZE_PX}px`,
-                               color: "var(--text)", maxWidth: `${frameWidth - 2 * CREDIT_SIDE_PX}px`,
-                               whiteSpace: "normal", lineHeight: "1.2",
-                               padding: "2px 8px", borderRadius: "6px",
-                               background: "color-mix(in srgb, var(--background) 82%, transparent)"});
-    document.getElementById("stage").appendChild(line);
-    registerText("credits", line);
   }
 
   // `column` (optional): the element whose box the words must stay inside (a number's own column in a row of numbers); the
@@ -888,7 +858,8 @@
     if ((frameWidth < frameHeight * TALL_RATIO || timeline.presenterBox) && !keepsWholeFrame) {
       fitContentToArea(timeline.duration, timeline.presenterBox);
     }
-    buildCredits(timeline.data && timeline.data.credits);
+    // the photos' credits in `timeline.data.credits` are never drawn: they go to the video's description (the owner:
+    // "never write a credit on the screen"); a 686 px credit line over a photo had scenes refused
     sceneDuration = timeline.duration;
     if (fadesToBlack) {
       masterTimeline.set("body", {backgroundColor: "#000", backgroundImage: "none"}, sceneDuration - TAIL_FADE_SECONDS);

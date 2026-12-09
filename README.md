@@ -61,7 +61,7 @@ then make your own.
 - **A talking presenter.** A face speaks each scene's narration in a round frame. A draft shows her as a still
   portrait, and a final version animates her.
 - **Pictures from libraries first.** Icons, 3D objects, stickers and props come from libraries that the program
-  fetches, then a photo search with the credit shown on screen, then an image model.
+  fetches, then a photo search with the credit kept for the video's description (never drawn on the screen), then an image model.
 - **A run that finishes.** Every scene is checked for cut or overlapping text before it is kept. A scene that fails
   all its tries becomes a plain text card, and the rest of the video still comes out.
 - **Resume and redo.** A stopped run continues with `--resume`, and one scene can be redone with `--item`.

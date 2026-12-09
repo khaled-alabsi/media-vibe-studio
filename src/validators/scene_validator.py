@@ -40,7 +40,6 @@ SAY_MOVER_PREFIX = "say:"                                     # a crossing whose
 THINK_MOVER_PREFIX = "think:"                                 # ... or a thought cloud
 READING_CHARACTERS_PER_SECOND = 15.0                          # a viewer reads this many characters a second (English, German, Turkish)
 READING_FIND_S = 1.5                                          # and needs this long first to find the words on the screen
-UNREAD_TEXT_IDS = ("credits",)                                # the photo credits' line is there for the licence: nobody must read it
 FLASHED_TEXT_TEMPLATES = ("kinetic_text",)                    # flashes the spoken phrases on the beat: heard, not read
 READING_TEXT_FIX = ("keep the words on the screen longer (show them earlier in the animation, or leave them there until it "
                     "ends) or shorten them: a text needs 1.5 s plus 1 s for every 15 characters")
@@ -371,7 +370,7 @@ def _add_short_reading_findings(report: ValidationReport,
     for text_id, (start, end) in ordered_run_list:
         words = str(shown["words"].get(text_id, "")).strip()
         # a number or a sign is looked at, not read: a counter ticking from 0 to 100 is meant to pass by
-        if text_id in UNREAD_TEXT_IDS or not any(character.isalpha() for character in words):
+        if not any(character.isalpha() for character in words):
             continue
         character_count = len("".join(words.split()))
         needed_s = character_count / READING_CHARACTERS_PER_SECOND + READING_FIND_S

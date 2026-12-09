@@ -1089,7 +1089,7 @@ def test_a_tall_title_card_wraps_its_title_and_subtitle_inside_the_frame_defect(
 def test_a_tall_picture_scene_stands_its_photo_over_full_size_points_defect():
     # Defect: a tall run could not use `picture` at all: it laid the photo out on the left and its points on the right
     # of a wide frame, so in the 1,080 px tall frame they ran off its right edge. Fix: in a tall frame the photo spans
-    # the width at the top, its credit centred under it, and the points stand under the credit at full size.
+    # the width at the top and the points stand under it at full size; no credit is drawn (it goes to the description).
     photo_path = config.PLAYBOOK_ROOT / "assets" / "sceneries" / "stormy-sky.jpg"
     original_find_picture = image_search_service.find_picture
     original_build_credit = image_search_service.build_credit
@@ -1106,12 +1106,15 @@ def test_a_tall_picture_scene_stands_its_photo_over_full_size_points_defect():
     finally:
         image_search_service.find_picture = original_find_picture
         image_search_service.build_credit = original_build_credit
-    credit = _find_last_text_box(scene_dir=scene_dir, text_id="credit:photo")
+    layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
+    credit_id_list = [text["id"] for snapshot in layout["snapshots"] for text in snapshot["texts"]
+                      if text["id"].startswith("credit")]
+    harness.check("no credit is drawn under the photo", credit_id_list == [], str(credit_id_list))
     point_box_list = [_find_last_text_box(scene_dir=scene_dir, text_id=f"item:{point_id}")
                       for point_id in ("p1", "p2", "p3")]
-    harness.check("every point stands under the photo's credit, inside the tall frame",
-                  all(box[1] > credit[3] and box[0] > 20 and box[2] < 1060 and box[3] < 1040
-                      for box in point_box_list), f"credit {credit}, points {point_box_list}")
+    harness.check("every point stands under the photo (below the frame's top third), inside the tall frame",
+                  all(box[1] > 1040 / 3 and box[0] > 20 and box[2] < 1060 and box[3] < 1040
+                      for box in point_box_list), f"points {point_box_list}")
     harness.check("each short point keeps one line at full size (a line is about 40 px tall)",
                   all(30 < box[3] - box[1] < 60 for box in point_box_list), f"points {point_box_list}")
     report = scene_validator.validate_layout_file(scene_dir, 24)
