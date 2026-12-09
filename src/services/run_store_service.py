@@ -144,20 +144,19 @@ class RunStore:
 
     def list_pending_queue(self,
                            selected_slugs: list[str] | None = None) -> list[str]:
-        """Slugs still to do."""
+        """Slugs still to do: the named ones whatever they reached, else every one not finished."""
 
-        # Terminal items are dropped here, on every run including resume, and `only` does NOT override
-        # that. Re-dispatching a finished item puts an accepted artifact back under an editing worker
-        # and costs a full attempt - observed on the first real resume of the predecessor, three
-        # finished chains re-traced at ~13 minutes each before anyone noticed. Redoing finished work is
-        # what `reset --slug` is for, and that archives a copy first.
-
+        # An item named on the command line (`--item`) is done again whatever its status: the person asked for that
+        # scene. A Chuck Norris `--resume --item` line naming six accepted scenes redid only the two still open,
+        # because a finished item was dropped here even when named.
         wanted = set(selected_slugs or [])
-        slugs = [
-            slug for slug, entry in self.list_items().items()
-            if entry.get("status") not in output_contract.TERMINAL_ITEM_STATUSES
-            and (not wanted or slug in wanted)
-        ]
+        if wanted:
+            slugs = [slug for slug in self.list_items() if slug in wanted]
+        else:
+            # A plain run or resume never puts a finished item back under a worker: that costs a full attempt per
+            # item (three finished chains re-traced at ~13 minutes each on the predecessor's first real resume).
+            slugs = [slug for slug, entry in self.list_items().items()
+                     if entry.get("status") not in output_contract.TERMINAL_ITEM_STATUSES]
 
         return sorted(slugs,
                       key=lambda slug: (self.get_item(slug).get("kind") in DEFERRED_ITEM_KINDS, slug))

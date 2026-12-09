@@ -160,7 +160,8 @@ def _add_phase_selection(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--to", dest="to_phase", type=int, default=None, metavar="N",
                         help="stop after phase N")
     parser.add_argument("--item", dest="item_slugs", action="append", default=[], metavar="SLUG",
-                        help="run the item phase for this scene only, rewriting its record; repeatable")
+                        help="run the item phase for this scene only, rewriting its record, an accepted scene's too "
+                             "and with --resume too; repeatable")
     parser.add_argument("--reason", dest="redo_reason", default="", metavar="TEXT",
                         help="with --item: what to change; the scene's accepted spec is repaired with this as the "
                              "finding, instead of being designed again from nothing")

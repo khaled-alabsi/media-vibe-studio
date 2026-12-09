@@ -9,6 +9,7 @@ import argparse
 import dataclasses
 import json
 import logging
+import os
 import tempfile
 from pathlib import Path
 
@@ -347,6 +348,77 @@ def test_the_assembly_refuses_by_name_when_the_narration_timing_is_missing():
     ctx = _load_run_context()
     refused = finalize_run_node.finalize_node(graph_state.new_run_state(FINALIZE, FINALIZE), _bind(ctx))
     harness.check("no timing file fails the last phase", refused["phases"]["finalize"] == "failed", str(refused))
+
+
+def test_a_resume_naming_accepted_scenes_redoes_every_named_scene_defect():
+    # Defect: a Chuck Norris `--resume --item` line naming six scenes redid only the two not yet accepted; a scene an
+    # earlier life of the run had marked written was dropped from the queue though named. Fix: a named scene is queued
+    # whatever its status, and a resume naming none still queues only the unfinished ones.
+    ctx = _load_run_context()
+    _write_outline(ctx)
+    enumerate_items_node.enumerate_node(graph_state.new_run_state(WORK, FINALIZE), _bind(ctx))
+    for slug in SLUGS[:3]:
+        ctx.store.set_item_status(slug, "written")
+    _write_records(ctx, tuple(SLUGS[:3]))
+    ctx.store.set_item_status(SLUGS[3], "blocked")
+    named = [SLUGS[0], SLUGS[2], SLUGS[3]]
+    named_ctx = dataclasses.replace(ctx, selected_slugs=named)
+    update = enumerate_items_node.enumerate_node(graph_state.new_run_state(WORK, WORK), _bind(named_ctx))
+    harness.check("every named scene is queued, the accepted ones included", update["queue"] == named, str(update))
+    plain = enumerate_items_node.enumerate_node(graph_state.new_run_state(WORK, WORK), _bind(ctx))
+    harness.check("a resume naming no scene queues only the unfinished ones", plain["queue"] == SLUGS[3:], str(plain))
+
+
+def _write_finished_assembly(ctx: RunContext,
+                             slug: str) -> tuple[Path, Path]:
+    """A run whose video was joined: the scene phase's file naming one clip, the clip, the report, and the store
+    saying phase 6 is complete. Give me the clip and the report."""
+
+    clip_path = ctx.paths.output_root / "scenes" / slug / "video.mp4"
+    clip_path.parent.mkdir(parents=True, exist_ok=True)
+    clip_path.write_bytes(b"clip")
+    phase_file_service.write_phase_file(ctx.paths, WORK, {"schemaVersion": 1,
+                                                          "records": [{"slug": slug, "clip": f"scenes/{slug}/video.mp4"}]})
+    report_path = phase_file_service.write_phase_file(ctx.paths, FINALIZE, {"kind": "video"})
+    ctx.store.set_phase("finalize", "complete")
+
+    return clip_path, report_path
+
+
+def _set_older(path: Path,
+               than: Path) -> None:
+    older_ns = than.stat().st_mtime_ns - 10**9
+    os.utime(path, ns=(older_ns, older_ns))
+
+
+def test_a_phase_6_run_after_a_scene_was_redone_joins_the_scenes_again_defect():
+    # Defect: a Chuck Norris `--resume --phase 6` after redone scenes said "already complete; not rewriting it" and kept
+    # the old video. Fix: phase 6 is joined again when the scene phase's file or a scene's clip is newer than its report.
+    # The folder has no narration timing, so reaching the assembly shows as its refusal of that missing file.
+    ctx = _load_run_context()
+    clip_path, report_path = _write_finished_assembly(ctx, SLUGS[0])
+    _set_older(clip_path, than=report_path)
+    _set_older(phase_file_service.build_phase_file_path(ctx.paths, WORK), than=report_path)
+    current = finalize_run_node.finalize_node(graph_state.new_run_state(FINALIZE, FINALIZE), _bind(ctx))
+    harness.check("a video joined after its last scene is not joined again",
+                  current["phases"]["finalize"] == "complete", str(current))
+    _set_older(report_path, than=phase_file_service.build_phase_file_path(ctx.paths, WORK))
+    _set_older(clip_path, than=report_path)
+    redone = finalize_run_node.finalize_node(graph_state.new_run_state(FINALIZE, FINALIZE), _bind(ctx))
+    harness.check("a scene record newer than the video sends phase 6 to the assembly",
+                  redone["phases"]["finalize"] == "failed", str(redone))
+
+
+def test_a_phase_6_run_after_a_scene_was_drawn_again_joins_the_scenes_again_defect():
+    # Defect: `render-scene` draws an accepted scene's clip again and says to run `--phase 6`, which then kept the old
+    # video. Fix: a clip newer than the report makes phase 6 due, though the scene phase's file did not change.
+    ctx = _load_run_context()
+    clip_path, report_path = _write_finished_assembly(ctx, SLUGS[0])
+    _set_older(report_path, than=clip_path)
+    _set_older(phase_file_service.build_phase_file_path(ctx.paths, WORK), than=report_path)
+    redrawn = finalize_run_node.finalize_node(graph_state.new_run_state(FINALIZE, FINALIZE), _bind(ctx))
+    harness.check("a clip newer than the video sends phase 6 to the assembly",
+                  redrawn["phases"]["finalize"] == "failed", str(redrawn))
 
 
 class _FallbackCardRecorder:

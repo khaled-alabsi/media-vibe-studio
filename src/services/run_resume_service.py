@@ -20,7 +20,8 @@ from models import output_contract
 from models.run_paths import RunPaths
 from services import phase_file_service
 
-__all__ = ["list_finished_phase_numbers", "describe_finished_phases", "list_written_slugs"]
+__all__ = ["list_finished_phase_numbers", "describe_finished_phases", "list_written_slugs",
+           "is_assembly_older_than_scenes"]
 
 ENUMERATE_PHASE_NUMBER = output_contract.PHASE_NUMBERS["enumerate"]
 WORK_PHASE_NUMBER = output_contract.PHASE_NUMBERS["work"]
@@ -76,3 +77,17 @@ def list_written_slugs(paths: RunPaths) -> list[str]:
     ask the model for them again."""
 
     return [record["slug"] for record in _read_records(paths) if record.get("slug")]
+
+
+def is_assembly_older_than_scenes(paths: RunPaths) -> bool:
+    """Whether a scene was written or drawn again after the video was last joined: the scene phase's file or a
+    scene's clip is newer than the assembly's report, or there is no report."""
+
+    report_path = paths.output_root / output_contract.SUMMARY_FILE
+    if not report_path.is_file():
+        return True
+    clip_path_list = [paths.output_root / record["clip"] for record in _read_records(paths) if record.get("clip")]
+    scene_path_list = [phase_file_service.build_phase_file_path(paths, WORK_PHASE_NUMBER), *clip_path_list]
+    newest_scene_ns = max((path.stat().st_mtime_ns for path in scene_path_list if path.is_file()), default=0)
+
+    return newest_scene_ns > report_path.stat().st_mtime_ns

@@ -80,7 +80,8 @@ def _finish_phase(ctx: RunContext,
     ctx.log.info(f"phase {PHASE_NUMBER}: {len(ctx.store.list_items())} scene(s)")
 
     # An item phase the run records complete is not run again unless items are named: `--from` past items left
-    # without records is the operator's decision, and a later plain `--resume` keeps it.
+    # without records is the operator's decision, and a later plain `--resume` keeps it. Named items are queued
+    # whatever their status, an accepted one included.
     is_work_done = ctx.store.get_phase("work") == "complete" and not ctx.selected_slugs
     queue = [] if is_work_done else ctx.store.list_pending_queue(ctx.selected_slugs or None)
 

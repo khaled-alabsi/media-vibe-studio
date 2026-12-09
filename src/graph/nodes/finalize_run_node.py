@@ -481,10 +481,16 @@ def finalize_node(state: RunState,
                   config: RunnableConfig) -> dict:
     ctx: RunContext = config["configurable"]["ctx"]
 
-    # STEP 1: a resume skips a phase that already completed. The store on disk decides, not state.
-    if not state.get("is_dry_run") and ctx.store.get_phase(PHASE) == "complete":
+    # STEP 1: a resume skips a phase that already completed, unless a scene was written or drawn again after the video
+    # was joined (`--item`, `render-scene`): a Chuck Norris `--phase 6` after redone scenes kept the old video. The
+    # store on disk decides, not state.
+    is_complete = ctx.store.get_phase(PHASE) == "complete"
+    is_outdated = is_complete and run_resume_service.is_assembly_older_than_scenes(ctx.paths)
+    if not state.get("is_dry_run") and is_complete and not is_outdated:
         ctx.log.info(f"phase {PHASE_NUMBER}: already complete; not rewriting it")
         return {"phases": {**state.get("phases", {}), PHASE: "complete"}}
+    if not state.get("is_dry_run") and is_outdated:
+        ctx.log.info(f"phase {PHASE_NUMBER}: a scene is newer than the joined video; joining the scenes again")
 
     # STEP 2: on a dry run there is no model to rehearse and nothing to write
     if state.get("is_dry_run"):
