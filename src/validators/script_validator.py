@@ -9,11 +9,13 @@ from pathlib import Path
 import config
 from models import output_contract
 from models import output_kind
+from models import video_format
 from models.narration_pace import NarrationPaceSettings
 from models.validation_report import ValidationReport
 from services import call_log_service
 from services import narration_service
 from services import presenter_service
+from services import video_format_service
 from utils import json_store_utils
 from utils import spoken_term_utils
 from validators import chain_response_validator
@@ -134,6 +136,39 @@ def _check_lengths(report: ValidationReport,
                        f"{asked - outside:.0f} s, keeping each scene near its share", is_soft=True)
 
 
+def is_shorts_length_judged(run_input: dict) -> bool:
+    """Tell me whether this run's narration must stay under the Shorts limit: a spoken video in the tall format."""
+
+    is_tall = video_format_service.read_format(run_input) == video_format.SHORTS
+
+    return is_tall and run_input["outputKind"] in output_kind.VOICED_KINDS
+
+
+def _check_shorts_length(report: ValidationReport,
+                         script: dict,
+                         run_input: dict) -> None:
+    """Send the script back when its narration, at the voice's estimated pace, would reach the Shorts limit
+    (`video.shortsMaxSeconds`): a longer video is not a Short. The video's first word comes after the opening silence; a tall
+    video has no agenda returns. The finding names the script's words and the most words that fit."""
+
+    limit_s = config.settings.video.shorts_max_seconds
+    pace = narration_service.build_pace(run_input["language"])
+    animation_list = [animation for scene in script["scenes"] for animation in scene.get("animations") or []]
+    spoken_s = sum(_estimate_scene_seconds(animations=scene.get("animations") or [], pace=pace) for scene in script["scenes"])
+    estimated_s = spoken_s + config.settings.narration.lead_in_s
+    if estimated_s < limit_s:
+        return
+    char_count = sum(len(str(animation.get("text", ""))) for animation in animation_list)
+    word_count = sum(len(str(animation.get("text", "")).split()) for animation in animation_list)
+    quiet_s = estimated_s - char_count / pace.chars_per_second   # the pauses between animations, the holds, the opening silence
+    max_char_count = max(0.0, limit_s - quiet_s) * pace.chars_per_second
+    max_word_count = int(word_count * max_char_count / max(1, char_count))
+    report.add("SCRIPT_SHORTS_LENGTH", f"the script has {word_count} words, which the narrator speaks in about {estimated_s:.0f} s "
+                                       f"with the opening silence; a Short is under {limit_s:.0f} s",
+               fix=f"write at most {max_word_count} words in total, and fewer animations when the pauses between them take "
+                   f"much of the time, so the narration stays under {limit_s:.0f} s; cut detail, never speed the voice up")
+
+
 def _check_scene(report: ValidationReport,
                  scene: dict,
                  item: dict,
@@ -205,7 +240,8 @@ def _check_character_faces(report: ValidationReport,
 def validate_script_file(paths,
                          run_input: dict) -> ValidationReport:
     """Judge the script on disk: one entry per outline scene, in order, and every animation speakable. Its length is judged
-    only when the run was given a hard limit (`--duration`): an about length is never checked."""
+    only when the run was given a hard limit (`--duration`): an about length is never checked. A spoken Short is also
+    judged against the Shorts limit (`video.shortsMaxSeconds`), whatever length was asked."""
 
     report = ValidationReport(subject=output_contract.SCRIPT_FILE)
     for code in ("C_MISSING", "SCRIPT_SCENES", "SCRIPT_ANIMATIONS", "SCRIPT_ANIMATION_LENGTH", "SCRIPT_MARKUP", "SCRIPT_CUE",
@@ -215,6 +251,10 @@ def validate_script_file(paths,
     if is_duration_hard:
         report.mark_ran("SCRIPT_SCENE_LENGTH")
         report.mark_ran("SCRIPT_TOTAL_LENGTH")
+    # the platform's own limit, not a wish: a studio project's words are the owner's and cannot be sent back
+    is_shorts_judged = is_shorts_length_judged(run_input=run_input) and not run_input.get("isStudioProject")
+    if is_shorts_judged:
+        report.mark_ran("SCRIPT_SHORTS_LENGTH")
     script_path = Path(paths.output_root) / output_contract.SCRIPT_FILE
     if not script_path.is_file():
         report.add("C_MISSING", "the script was not written", fix="answer with every scene's animations")
@@ -260,6 +300,8 @@ def validate_script_file(paths,
                      is_studio_project=bool(run_input.get("isStudioProject")))
     if is_duration_hard:
         _check_lengths(report=report, script=script, outline=outline, run_input=run_input)
+    if is_shorts_judged:
+        _check_shorts_length(report=report, script=script, run_input=run_input)
     all_text = " ".join(animation.get("text", "") for scene in script["scenes"] for animation in scene.get("animations", [])
                         if str(animation.get("speaker") or NARRATOR) not in other_language_ids)
     if _detect_language(all_text) != run_input["language"]:

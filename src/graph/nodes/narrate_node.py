@@ -52,6 +52,12 @@ def _judge_on_disk(ctx: RunContext,
         if not is_written_now:
             ctx.log.info(f"phase {PHASE_NUMBER}: reading {output_contract.TIMING_FILE} from disk")
         return _end(ctx, state, "complete")
+    # a Short over its limit says what to do instead: running phase 3 again never fixes it, so its finding is printed whole
+    shorts_finding_list = [finding for finding in report.findings if finding.code == "TIMING_SHORTS_LENGTH"]
+    if shorts_finding_list:
+        ctx.log.error(f"phase {PHASE_NUMBER} failed: {shorts_finding_list[0].detail}; {shorts_finding_list[0].fix}")
+
+        return _end(ctx, state, "failed")
     ctx.log.error(f"phase {PHASE_NUMBER} failed: {output_contract.TIMING_FILE} is missing or invalid "
                   f"({report.render_summary()}); run `--phase {PHASE_NUMBER}` first")
 

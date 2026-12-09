@@ -612,7 +612,11 @@ clips today).
    so plan the scenes' seconds to add up to about it less those returns and that silence, and write each scene to
    about its word budget. A length given as `--duration` is hard: the outline's scene lengths plus those seconds must
    come within 15% of it (`OUTLINE_DURATION`), the script's estimated narration plus them within 10%
-   (`SCRIPT_TOTAL_LENGTH`), and the intro is never planned under 15 s nor the agenda under 2.5 s a stop.
+   (`SCRIPT_TOTAL_LENGTH`), and the intro is never planned under 15 s nor the agenda under 2.5 s a stop. One length is
+   checked whatever was asked, because it is the platform's own: a tall video is a YouTube Short only under 180 s
+   (`video.shortsMaxSeconds`), so a spoken script in `--format shorts` whose estimated narration reaches it is refused in
+   phase 2 (`SCRIPT_SHORTS_LENGTH`, naming the script's words and the most words that fit) and phase 3 fails when the
+   spoken narration reaches it (`TIMING_SHORTS_LENGTH`): write fewer words, never speed the voice up.
    A narrated video has a talking presenter that the planner picks, in phase 1, because the face also decides the voice
    the narration is spoken in: the planner's request lists the faces of `assets/presenters/` with a line on when
    each fits and, for a face with its own voice (`voice_id` in `credits.json`, a Kokoro voice: Finn `bm_lewis`, Zoe

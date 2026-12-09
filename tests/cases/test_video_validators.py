@@ -388,13 +388,21 @@ def test_a_malformed_spec_is_refused_before_anything_else():
 
 def _build_timing_folder(seconds: float,
                          text: str = "Orders wait in a line, in the order they arrived.",
-                         hold: float = 0.0) -> RunPaths:
+                         hold: float = 0.0,
+                         video_format: str = "landscape",
+                         total_seconds: float | None = None,
+                         voice: str = "kokoro") -> RunPaths:
+    """A run folder whose phase 3 spoke one animation of `seconds`; `total_seconds` is the narration's length the file
+    states (the animation's own seconds when none is given), `voice` is `none` for a run with no voice."""
+
     root = Path(tempfile.mkdtemp())
     paths = RunPaths(repository=root, module="m", output_root_override=root)
+    _write(root / output_contract.INPUT_FILE, {"language": "en", "videoFormat": video_format})
     _write(root / output_contract.SCRIPT_FILE, {"scenes": [{"id": "s01-a", "animations": [{"text": text, "cue": "row",
                                                                                       "hold": hold}]}]})
     (root / "a.wav").write_bytes(b"RIFF")
-    _write(root / output_contract.TIMING_FILE, {"scenes": [{"slug": "s01-a", "audio": "a.wav", "animations": [
+    _write(root / output_contract.TIMING_FILE, {"voice": voice, "totalSeconds": total_seconds or seconds,
+                                                "scenes": [{"slug": "s01-a", "audio": "a.wav", "animations": [
         {"index": 1, "start": 0.0, "end": seconds, "seconds": seconds, "words": len(text.split()), "text": text,
          "audio": "a.wav"}]}]})
 
@@ -407,6 +415,39 @@ def test_the_timing_validator_accepts_a_believable_pace_and_refuses_a_cut_animat
                   harness.codes(timing_validator.validate_timing_file(_build_timing_folder(0.9))) == {"TIMING_PACE"})
     harness.check("in 0.2 s is a cut animation too",
                   "TIMING_ANIMATION" in harness.codes(timing_validator.validate_timing_file(_build_timing_folder(0.2))))
+
+
+def test_a_short_whose_spoken_narration_reaches_the_shorts_limit_is_refused_in_phase_3_defect():
+    # Defect: a Short with 203.2 s of spoken narration was accepted by phase 3 and the run called it complete, though a
+    # video of 180 s or more is no Short. Fix: the timing check refuses a spoken tall video whose narration lasts
+    # `video.shortsMaxSeconds` or more, and says what to do.
+    over = timing_validator.validate_timing_file(_build_timing_folder(2.6, video_format="shorts", total_seconds=203.2))
+    harness.check("a Short of 203.2 s is refused for its length alone", harness.codes(over) == {"TIMING_SHORTS_LENGTH"},
+                  over.render_summary())
+    harness.check("the finding names the length and the limit",
+                  "203.2 s" in over.findings[0].detail and "a Short is under 180 s" in over.findings[0].detail,
+                  over.findings[0].detail)
+    harness.check("the finding sends the work back to the script", "go back to phase 2" in over.findings[0].fix,
+                  over.findings[0].fix)
+    harness.check("it is a hard finding, never one a last attempt may keep", not over.is_acceptable)
+    harness.check("a Short of 179.9 s passes",
+                  timing_validator.validate_timing_file(_build_timing_folder(2.6, video_format="shorts", total_seconds=179.9)).ok)
+    harness.check("a Short of exactly 180 s is not under 180 s",
+                  harness.codes(timing_validator.validate_timing_file(
+                      _build_timing_folder(2.6, video_format="shorts", total_seconds=180.0))) == {"TIMING_SHORTS_LENGTH"})
+    harness.check("a wide video of 203.2 s passes",
+                  timing_validator.validate_timing_file(_build_timing_folder(2.6, total_seconds=203.2)).ok)
+    harness.check("a Short with no voice has no narration to refuse",
+                  timing_validator.validate_timing_file(_build_timing_folder(2.6, video_format="shorts", total_seconds=203.2,
+                                                                             voice="none")).ok)
+    saved_video = config.settings.video
+    config.settings.video = saved_video.model_copy(update={"shorts_max_seconds": 240.0})
+    try:
+        harness.check("the limit is the one setting: at 240 s a Short of 203.2 s passes",
+                      timing_validator.validate_timing_file(
+                          _build_timing_folder(2.6, video_format="shorts", total_seconds=203.2)).ok)
+    finally:
+        config.settings.video = saved_video
 
 
 def test_a_worked_steps_hold_is_not_counted_as_slow_speech_defect():
@@ -555,13 +596,15 @@ def _build_outline_folder(kind: str,
                           duration_s: float,
                           introduction: dict | None = INTRODUCTION_PLAN,
                           agenda: dict | None = None,
-                          is_duration_hard: bool = False) -> RunPaths:
+                          is_duration_hard: bool = False,
+                          video_format: str = "landscape") -> RunPaths:
     """A run input of `kind` and the outline a planner's answer becomes, written by the production writers."""
 
     root = Path(tempfile.mkdtemp())
     paths = RunPaths(repository=root, module="m", output_root_override=root)
     request = RunInputRequest(topic="How a coffee order flows", document=None, duration_s=duration_s, language="en",
-                              output_file=root / "coffee.png", output_kind=kind, is_duration_hard=is_duration_hard)
+                              output_file=root / "coffee.png", output_kind=kind, is_duration_hard=is_duration_hard,
+                              video_format=video_format)
     run_input_service.write_run_input(root, request)
     answer = {"title": "Coffee", "audience": "customers", "learning_goals": ["follow an order"],
               "introduction": introduction, "agenda": agenda, "scenes": scenes}
@@ -749,8 +792,10 @@ def _judge_script_report(kind: str,
                          characters: list[dict] | None = None,
                          speakers: list[str] | None = None,
                          terms: list[str] | None = None,
-                         is_duration_hard: bool = False):
-    paths = _build_outline_folder(kind, [_build_scene(1, "body", 10)], 10.0, is_duration_hard=is_duration_hard)
+                         is_duration_hard: bool = False,
+                         video_format: str = "landscape"):
+    paths = _build_outline_folder(kind, [_build_scene(1, "body", 10)], 10.0, is_duration_hard=is_duration_hard,
+                                  video_format=video_format)
     animations = [{"text": text, "cue": "the cashier appears"} for text in animation_texts]
     for animation, speaker in zip(animations, speakers or []):
         animation["speaker"] = speaker
@@ -769,13 +814,54 @@ def _judge_script(kind: str,
                   characters: list[dict] | None = None,
                   speakers: list[str] | None = None,
                   terms: list[str] | None = None,
-                  is_duration_hard: bool = False) -> set[str]:
+                  is_duration_hard: bool = False,
+                  video_format: str = "landscape") -> set[str]:
     return harness.codes(_judge_script_report(kind=kind,
                                               animation_texts=animation_texts,
                                               characters=characters,
                                               speakers=speakers,
                                               terms=terms,
-                                              is_duration_hard=is_duration_hard))
+                                              is_duration_hard=is_duration_hard,
+                                              video_format=video_format))
+
+
+KITCHEN_SENTENCE = "The cashier sends the order to the kitchen."   # 8 words, 43 characters
+
+
+def test_a_shorts_script_whose_narration_would_reach_the_shorts_limit_is_refused_in_phase_2_defect():
+    # Defect: a Short's script of 512 words was accepted in phase 2 and phase 3 spoke it as 203.2 s, though a Short is
+    # under 180 s; nothing sent it back. Fix: in the tall format, a spoken script whose narration at the voice's estimated
+    # pace would reach `video.shortsMaxSeconds` is refused, naming its words and the most words that fit.
+    long_text = " ".join([KITCHEN_SENTENCE] * 30)               # 240 words, 1,319 characters
+    text_list = [long_text] * 3                                 # 720 words, 3,957 characters
+    report = _judge_script_report("video", text_list, video_format="shorts")
+    finding_list = [finding for finding in report.findings if finding.code == "SCRIPT_SHORTS_LENGTH"]
+    harness.check("the Short's script is refused for its length alone", harness.codes(report) == {"SCRIPT_SHORTS_LENGTH"},
+                  report.render_summary())
+    harness.check("it is a hard finding: the script goes back to the scriptwriter", not report.is_acceptable)
+    narration = config.settings.narration
+    chars_per_second = narration.chars_per_second["en"]
+    quiet_seconds = 2 * narration.animation_gap_s + narration.tail_s + narration.lead_in_s    # 2 gaps, the tail, the opening
+    most_chars = (config.settings.video.shorts_max_seconds - quiet_seconds) * chars_per_second
+    most_words = int(720 * most_chars / 3957)
+    harness.check("the finding names the script's 720 words and the 180 s limit",
+                  "720 words" in finding_list[0].detail and "a Short is under 180 s" in finding_list[0].detail,
+                  finding_list[0].detail)
+    harness.check(f"the finding names the most words that fit, {most_words}", f"at most {most_words} words" in finding_list[0].fix,
+                  finding_list[0].fix)
+    harness.check("the same words in a wide video pass",
+                  _judge_script("video", text_list, video_format="landscape") == set())
+    harness.check("a Short of 3 animations of 10 sentences is about 91 s and passes",
+                  _judge_script("video", [" ".join([KITCHEN_SENTENCE] * 10)] * 3, video_format="shorts") == set())
+    harness.check("a Short with no voice has no narration to estimate",
+                  _judge_script("silent", text_list, video_format="shorts") == set())
+    saved_video = config.settings.video
+    config.settings.video = saved_video.model_copy(update={"shorts_max_seconds": 300.0})
+    try:
+        harness.check("the limit is the one setting: at 300 s the 720 words pass",
+                      _judge_script("video", text_list, video_format="shorts") == set())
+    finally:
+        config.settings.video = saved_video
 
 
 def test_an_introduction_of_one_sentence_is_refused_defect():

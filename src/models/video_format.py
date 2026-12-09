@@ -9,5 +9,7 @@ VIDEO_FORMATS = (LANDSCAPE, SHORTS)
 # new run's shape when its line gives no `--format` is the setting `video.defaultFormat`
 UNRECORDED_VIDEO_FORMAT = LANDSCAPE
 
-# A tall video's default length is the video kind's own, about 90 seconds, told to the workers as a wish. The feeds
-# allow a vertical video up to 3 minutes (YouTube Shorts) or 10 (TikTok), and no length is ever checked for them.
+# A tall video's default length is the video kind's own, about 90 seconds, told to the workers as a wish, and a wished
+# length is never checked. The one length that is checked is the platform's own: YouTube counts a tall video as a Short
+# only under 3 minutes (`video.shortsMaxSeconds`), so a script whose narration would reach it is sent back in phase 2 and
+# phase 3 fails on a narration that does.

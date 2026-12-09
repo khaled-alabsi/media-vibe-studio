@@ -674,12 +674,28 @@ class _FakeKokoro:
         return (0.3 * np.sin(np.linspace(0, 400, 7200))).astype(np.float32), 24000
 
 
+class _PacedKokoro(_FakeKokoro):
+    """Plays Kokoro at a believable pace: every spoken line lasts as long as 16 characters a second need."""
+
+    def __call__(self,
+                 text: str,
+                 voice: str,
+                 speed: float,
+                 language: str,
+                 mood: str) -> tuple[np.ndarray, int]:
+        self.call_list.append((text, voice))
+        sample_count = int(len(text) / 16 * 24000)
+
+        return (0.3 * np.sin(np.linspace(0, 400, sample_count))).astype(np.float32), 24000
+
+
 def _run_narration_phase(root: Path,
                          presenter: str,
                          planned_face: str,
                          is_presenter_given: bool,
-                         fake: _FakeKokoro) -> None:
-    """Phase 3 of a run started with `presenter`, whose outline names `planned_face`, spoken by the fake Kokoro."""
+                         fake: _FakeKokoro) -> RunContext:
+    """Phase 3 of a run started with `presenter`, whose outline names `planned_face`, spoken by the fake Kokoro; the run's
+    context, with the phase's status in its store."""
 
     ctx = _load_run_context(root)
     run_input = {"schemaVersion": 1, "topic": "how a queue works", "document": "", "paragraphs": [],
@@ -705,6 +721,33 @@ def _run_narration_phase(root: Path,
         speech_server.__exit__(None, None, None)
         narration.engines["en"], narration.voices["en"] = old_engine, old_voice
         tts_service.ENGINES["kokoro"], tts_service.CACHE_DIR = old_speaker, old_cache_dir
+
+    return ctx
+
+
+def test_a_short_whose_spoken_narration_passes_the_shorts_limit_fails_phase_3_defect():
+    # Defect: a Short with 203.2 s of narration (the limit is under 180 s) passed phase 3 and the run called it complete,
+    # though a video that long is no Short. Fix: phase 3 of a tall video fails when its spoken narration reaches
+    # `video.shortsMaxSeconds`, and says so on the console with what to do.
+    ctx = _run_narration_phase(root=Path(tempfile.mkdtemp()), presenter="young-woman", planned_face="",
+                               is_presenter_given=False, fake=_PacedKokoro())
+    harness.check("a short narration under the limit completes phase 3", ctx.store.get_phase("narrate") == "complete",
+                  ctx.store.get_phase("narrate"))
+    saved_video = config.settings.video
+    config.settings.video = saved_video.model_copy(update={"shorts_max_seconds": 1.0})
+    recorder = _RecordList()
+    logging.getLogger("presenter-run").addHandler(recorder)
+    try:
+        ctx = _run_narration_phase(root=Path(tempfile.mkdtemp()), presenter="young-woman", planned_face="",
+                                   is_presenter_given=False, fake=_PacedKokoro())
+    finally:
+        logging.getLogger("presenter-run").removeHandler(recorder)
+        config.settings.video = saved_video
+    harness.check("the same narration over a limit of 1 s fails phase 3, never complete",
+                  ctx.store.get_phase("narrate") == "failed", ctx.store.get_phase("narrate"))
+    failure_line = " ".join(line for line in recorder.line_list if "phase 3 failed" in line)
+    harness.check("the console says the Short is too long and to write the script again shorter",
+                  "a Short is under 1 s" in failure_line and "go back to phase 2" in failure_line, failure_line)
 
 
 def test_a_man_the_planner_chose_speaks_with_his_own_voice_in_phase_3_defect():

@@ -8,7 +8,9 @@ from pathlib import Path
 import config
 from models import output_contract
 from models import output_kind
+from models import video_format
 from models.validation_report import ValidationReport
+from services import video_format_service
 from utils import json_store_utils
 
 MIN_ANIMATION_SECONDS = 0.3                                        # a spoken animation shorter than this was cut or is empty
@@ -38,7 +40,7 @@ def validate_timing_file(paths) -> ValidationReport:
     """Judge the timing on disk: every script animation spoken, at a believable pace, in order, with its files present."""
 
     report = ValidationReport(subject=output_contract.TIMING_FILE)
-    for code in ("C_MISSING", "TIMING_SCENES", "TIMING_ANIMATION", "TIMING_PACE", "TIMING_ORDER"):
+    for code in ("C_MISSING", "TIMING_SCENES", "TIMING_ANIMATION", "TIMING_PACE", "TIMING_ORDER", "TIMING_SHORTS_LENGTH"):
         report.mark_ran(code)
     root = Path(paths.output_root)
     timing_path = root / output_contract.TIMING_FILE
@@ -50,7 +52,16 @@ def validate_timing_file(paths) -> ValidationReport:
     # a run with no voice has no audio to find and no speaking pace to judge; its animations' order and length still count
     is_spoken = timing.get("voice") != output_kind.NO_VOICE
     input_path = root / output_contract.INPUT_FILE
-    language = (json_store_utils.read_json(input_path).get("language") or "en") if input_path.is_file() else "en"
+    run_input = json_store_utils.read_json(input_path) if input_path.is_file() else {}
+    language = run_input.get("language") or "en"
+    # the platform's own limit, not a wish: a tall video as long as the Shorts limit is no Short, and a voice that spoke it
+    # cannot be sped up here; the script is written again shorter
+    limit_s = config.settings.video.shorts_max_seconds
+    if is_spoken and video_format_service.read_format(run_input) == video_format.SHORTS and timing["totalSeconds"] >= limit_s:
+        report.add("TIMING_SHORTS_LENGTH", f"the narration of this Short lasts {timing['totalSeconds']:.1f} s; a Short is under "
+                                           f"{limit_s:.0f} s",
+                   fix="go back to phase 2: write the script again with fewer words (the script's own check names the most that "
+                       f"fit), so the narration lasts under {limit_s:.0f} s; never speed the voice up")
     scenes_by_slug = {scene["slug"]: scene for scene in timing.get("scenes", [])}
     for script_scene in script["scenes"]:
         slug = script_scene["id"]
