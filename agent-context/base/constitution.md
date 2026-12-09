@@ -185,6 +185,17 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     the git repository and commit and push everything." It holds for a video made in the Studio and for one made by a
     CLI run (`mvs run`) alike.
 
+40. **A picture shows the time and the subject the sentence speaks of.** A photo of a place taken decades after the
+    sentence's time, showing a common modern scene with nothing of that time or of the person, is never used: show the
+    person at that age, or the place in that time, or leave the place out. **Why:** for "His story began in nineteen
+    forty, in a small town in the north of England", the video showed a 2006 photo of a pub street in Mirfield with
+    cars, and the owner sent it back with "What is this", then on its cause: "Make also rule".
+
+41. **Every video has background music that fits the subject, made new for it.** The owner's words: "We need also some
+    background's music. Something fit to his best known works ( clone to avoid copy write problems)", then "Make it a
+    rule". The music is in the spirit of the subject's best-known work (for an actor, the feel of his best-known films
+    or stage work), never a copy of that work's music: it is made new, so it carries no copyright problem.
+
 34. **Name a thing once on screen.** A place, a person or a year written on the picture is not written again beside it
     or in a list under it. **Why:** a globe wrote London on the map and again in a list under the globe, and the owner:
     "this undertitle where you write London, that is not needed. Why you are showing London two times?"
