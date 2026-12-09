@@ -26,6 +26,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlparse
 
+import credits_service
 import export_service
 import full_video_service
 import known_names_service
@@ -426,6 +427,10 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
                                                 folder_name=part_list[1],
                                                 user_name=user_name)
             self._send_json(status=HTTPStatus.OK, body=entry)
+            return
+        if len(part_list) == 3 and part_list[0] == "projects" and part_list[2] == "credits" and method == "GET":
+            project = project_store.load_project(projects_dir=self.projects_dir, folder_name=part_list[1], user_name=user_name)
+            self._send_json(status=HTTPStatus.OK, body=credits_service.build_credits(project=project))
             return
         if len(part_list) == 3 and part_list[0] == "projects" and part_list[2] == "sharing" and method == "PUT":
             shared_with = [str(name) for name in self._read_json().get("sharedWith", [])]

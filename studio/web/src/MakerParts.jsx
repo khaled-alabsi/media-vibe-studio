@@ -279,6 +279,14 @@ export function PictureMaker({project, scene, hasDrawingTool = false, onChange, 
                 <div>
                   <Text size="sm">{picture.prompt}</Text>
                   <Text size="xs" c="dimmed">{picture.file}</Text>
+                  {!isRecordingFile(picture.file) && (
+                    <TextInput size="xs" label="Credit: who made it, its licence and where it is from"
+                               id={`picture-credit-${picture.file}`} name={`picture-credit-${picture.file}`}
+                               placeholder="Craig Michaud | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Norrishuckabee.JPG"
+                               value={picture.credit || ""}
+                               onChange={(event) => onProjectChange({...project, pictures: pictureList.map((old) => (old.file === picture.file
+                                 ? {...old, credit: event.currentTarget.value} : old))})} />
+                  )}
                   <Button size="compact-sm" variant={sceneFiles.includes(picture.file) ? "filled" : "default"}
                           aria-pressed={sceneFiles.includes(picture.file)} onClick={() => toggleInScene(picture.file)}>
                     In this scene
