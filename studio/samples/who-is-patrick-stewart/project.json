@@ -130,8 +130,7 @@
      },
      {
       "id": "blessed",
-      "src": "resource:picture-3c32ce845928af00.jpg",
-      "year": "2012"
+      "src": "resource:picture-3c32ce845928af00.jpg"
      }
     ]
    },
@@ -204,7 +203,7 @@
      {
       "id": "stratford",
       "src": "resource:picture-911f15c14eff7993.jpg",
-      "year": "2008",
+      "year": "1966",
       "caption": "Stratford-upon-Avon"
      },
      {
@@ -497,18 +496,17 @@
      {
       "id": "spiner",
       "src": "resource:picture-10c511ec9c331f18.jpg",
-      "year": "2010",
+      "year": "1994",
       "caption": "with Brent Spiner"
      },
      {
       "id": "washington",
-      "src": "resource:picture-f5ca28b924b84f34.jpg",
-      "year": "1999"
+      "src": "resource:picture-f5ca28b924b84f34.jpg"
      },
      {
       "id": "picard",
       "src": "resource:picture-63f819beb5370c37.jpg",
-      "year": "2019",
+      "year": "2020",
       "caption": "Comic-Con"
      }
     ]
@@ -601,7 +599,7 @@
       "y": 0.2,
       "w": 0.2,
       "h": 0.06,
-      "note": "2017"
+      "note": "Logan"
      }
     ]
    },
@@ -653,13 +651,12 @@
      {
       "id": "star",
       "src": "resource:picture-24fac19e9dc4621c.jpg",
-      "year": "2009",
+      "year": "1996",
       "caption": "Hollywood"
      },
      {
       "id": "olivier",
-      "src": "resource:picture-5cb9415641c9f1f2.jpg",
-      "year": "2009"
+      "src": "resource:picture-5cb9415641c9f1f2.jpg"
      },
      {
       "id": "sir",
