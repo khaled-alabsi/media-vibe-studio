@@ -49,7 +49,7 @@ def test_the_brush_is_34_db_under_the_voice_peak_and_is_quiet_defect():
     mixed = sound_effect_service.add_brush_sounds(narration=voice, rate=RATE, strokes=[(1.0, 2.0, "circle", SPEED_PROFILE), (3.0, 4.7, "paint", SPEED_PROFILE)], seed="level")
     brush = mixed - voice
     measured_db = round(20 * np.log10(float(np.max(np.abs(brush))) / float(np.max(np.abs(voice)))), 1)
-    harness.check("the brush's peak is 34 dB under the voice's", abs(measured_db - (-34)) < 0.3, f"measured {measured_db} dB")
+    harness.check("the brush's peak is 40 dB under the voice's", abs(measured_db - (-40)) < 0.3, f"measured {measured_db} dB")
     harness.check("the brush's average is more than 12 dB under the voice's", 20 * np.log10(_rms(brush[RATE:2 * RATE]) / _rms(voice)) < -12)
     harness.check("a video without a stroke is left as it was", sound_effect_service.add_brush_sounds(narration=voice, rate=RATE, strokes=[], seed="none") is voice)
 

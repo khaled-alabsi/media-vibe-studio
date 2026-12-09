@@ -165,6 +165,11 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     a thing appears in one animation of the whole video at most; every other mark is a note, an underline or a camera
     move.
 
+38. **Never give the voice a shortened name.** The owner's note, in his words: "when you have text with shortcut, like
+    T I or George W, I don't know the rest of the name, the voice most of the time don't read it well, doesn't know
+    when to stop and how to stop." The narration writes every name and word out in full, never initials or a
+    shortened name ("George W. Bush", "George H. W. Bush").
+
 34. **Name a thing once on screen.** A place, a person or a year written on the picture is not written again beside it
     or in a list under it. **Why:** a globe wrote London on the map and again in a list under the globe, and the owner:
     "this undertitle where you write London, that is not needed. Why you are showing London two times?"
