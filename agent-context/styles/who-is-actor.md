@@ -39,6 +39,10 @@ mistakes.
   near-square photos only: it shows a landscape photo whole, a band a third of the screen high over its blurred copy,
   so a landscape photo goes to a `brush_photo` (which fills the frame) or is left out. **Why:** a scene of four
   landscape photos in the reel was sent back six times for photos filling a third of the screen.
+- The opening scene shows one photo of the person, tall enough to fill the screen, never the same photo twice at two
+  sizes (a small sharp copy over a big one). The owner: "I'm not sure why the introduction scene should have the same
+  picture in two sizes inside each other. Redesign it please." A landscape photo in a `motion` scene as both the
+  scenery and an object makes exactly that; use a portrait photo in a `brush_photo`.
 - When a quote is quoted from someone, or from the person himself, show it in a quote design with the face of the
   person who says it. The owner: "when a quote is quoted from someone or from the character itself, you should show
   it in a quote textual design with the face of the person who says it ... There is standard design for quoting more
