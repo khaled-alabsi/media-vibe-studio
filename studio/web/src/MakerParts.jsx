@@ -276,7 +276,7 @@ export function PictureMaker({project, scene, hasDrawingTool = false, onChange, 
           <ul className="made-list" aria-label="Photos found on Wikimedia Commons">
             {photoList.map((photo) => (
               <li key={photo.url}>
-                <img className="made-thumb" src={photo.url} alt={photo.title} loading="lazy" />
+                <img className="made-thumb" src={photo.preview} alt={photo.title} loading="lazy" />
                 <div>
                   <Text size="sm">{photo.title}</Text>
                   <Text size="xs" c="dimmed">{photo.author} · {photo.licence} · {photo.width} x {photo.height}</Text>

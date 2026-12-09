@@ -4,6 +4,7 @@ so the video's description can name it."""
 
 from __future__ import annotations
 
+import re
 import ssl
 import sys
 import urllib.error
@@ -22,6 +23,15 @@ from services import wikimedia_commons_service  # noqa: E402  (found through the
 COMMONS_FILE_HOST = "https://upload.wikimedia.org/"       # the only address a kept photo is downloaded from
 DOWNLOAD_TIMEOUT_S = 60
 MAX_QUERY_CHARS = 200
+PREVIEW_WIDTH_PX = 330                                    # one of Commons' standard widths, which it serves to a browser
+PREVIEW_WIDTH_PATTERN = re.compile(r"/\d+px-")            # the width part of a Commons copy's address
+
+
+def _build_preview_url(url: str) -> str:
+    """Give me the address of the photo's small copy for the page's list: Commons serves a browser only its standard
+    widths, and the 1600 px copy kept in a project is not one of them."""
+
+    return PREVIEW_WIDTH_PATTERN.sub(f"/{PREVIEW_WIDTH_PX}px-", url, count=1)
 
 
 def find_photos(query: str) -> list[dict]:
@@ -36,7 +46,7 @@ def find_photos(query: str) -> list[dict]:
     except (OSError, ValueError) as error:              # Commons did not answer or answered with no JSON: the page says so
         raise StudioHostError(f"Wikimedia Commons did not answer ({error}). Try again in a minute.") from error
 
-    return [{"url": result["url"], "title": result["title"], "author": result["creator"],
+    return [{"url": result["url"], "preview": _build_preview_url(url=result["url"]), "title": result["title"], "author": result["creator"],
              "licence": result["license_name"], "page": result["foreign_landing_url"],
              "width": result["width"], "height": result["height"]} for result in result_list]
 

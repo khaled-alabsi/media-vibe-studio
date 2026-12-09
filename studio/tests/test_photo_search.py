@@ -18,7 +18,9 @@ def test_the_photos_commons_finds_come_with_their_author_licence_and_page(monkey
 
     photo_list = photo_search_service.find_photos(query="Patrick Stewart")
 
-    assert photo_list == [{"url": COMMONS_RESULT["url"], "title": "Patrick Stewart by Gage Skidmore 2",
+    assert photo_list == [{"url": COMMONS_RESULT["url"],
+                           "preview": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Stewart.jpg/330px-Stewart.jpg",
+                           "title": "Patrick Stewart by Gage Skidmore 2",
                            "author": "Gage Skidmore", "licence": "CC BY-SA 3.0",
                            "page": "https://commons.wikimedia.org/wiki/File:Stewart.jpg", "width": 1600, "height": 2000}]
     assert photo_search_service.build_credit(photo=photo_list[0]) == (
