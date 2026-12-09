@@ -30,6 +30,7 @@ import {
   changeAnimationTake, completeEvent, describeTargetRule, estimateAnimationSeconds, findTargetNumberRule, formatTargetText, hasOwnTake, listActionTargetIds,
   listBrokenPathSteps, listEventFields, listIdWordByList, listOfferedActions, moveEvent, listSlotPositionLists, listTargetCells, listTargetGroups, listTargetSlots,
   parseTargetText, readCellTarget, readSlotKind, removeBackticks, removeAnimation, replaceAnimation, sayFileName, sayToolName, splitShortText,
+  MAX_SILENT_SECONDS, MIN_SILENT_SECONDS, findSilentSeconds,
 } from "./project_model.js";
 
 const AVATAR_SHAPES = [["none", "None"], ["circle", "Circle"]];
@@ -541,6 +542,14 @@ function AnimationWords({project, scene, animation, animationIndex, animationCou
       <Textarea ref={wordsRef} autosize minRows={2} maxRows={6} placeholder="What the voice says in this animation, one sentence" value={animation.words}
                 aria-label={`What the voice says in animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-words`}
                 onChange={(event) => onChange({...animation, words: event.currentTarget.value})} />
+      {animation.words.trim() === "" && (
+        <NumberInput label={`How long this pause lasts, in seconds (${MIN_SILENT_SECONDS} to ${MAX_SILENT_SECONDS})`}
+                     description="Such as a clip that plays with its own sound between two spoken lines"
+                     aria-label={`Seconds of animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-seconds`}
+                     min={MIN_SILENT_SECONDS} max={MAX_SILENT_SECONDS} step={0.1} decimalScale={1} clampBehavior="blur"
+                     value={findSilentSeconds(animation)}
+                     onChange={(value) => (typeof value === "number" ? onChange({...animation, seconds: value}) : null)} />
+      )}
       {!isAnnouncer && (
         <div className="take-row">
           <NumberInput label={<span>Voice take <InfoButton name="Voice take">{TAKE_HELP}</InfoButton></span>} placeholder="The usual one"

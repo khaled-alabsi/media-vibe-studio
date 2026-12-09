@@ -314,7 +314,7 @@ export function PictureMaker({project, scene, hasDrawingTool = false, onChange, 
                 <div>
                   <Text size="sm">{picture.prompt}</Text>
                   <Text size="xs" c="dimmed">{picture.file}</Text>
-                  {!isRecordingFile(picture.file) && (
+                  {(
                     <TextInput size="xs" label="Credit: who made it, its licence and where it is from"
                                id={`picture-credit-${picture.file}`} name={`picture-credit-${picture.file}`}
                                placeholder="Craig Michaud | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Norrishuckabee.JPG"
