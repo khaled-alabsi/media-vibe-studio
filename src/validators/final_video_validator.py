@@ -109,8 +109,11 @@ def validate_final_video(paths,
         # a report written before runs had kinds is a narrated video's
         is_voiced = summary.get("kind", output_kind.VIDEO) in output_kind.VOICED_KINDS
         _check_sound(report, media, is_voiced)
-    if not is_gif and abs(planned - media.get("duration", 0)) > SYNC_TOLERANCE_S:
-        report.add("VIDEO_LENGTH", f"the scenes add up to {planned:.3f} s, the file lasts {media.get('duration')} s",
+    # the assembly holds the last picture after the last scene and records the whole length, the hold included
+    planned_with_ending = float(summary.get("totalSeconds") or planned)
+    if not is_gif and abs(planned_with_ending - media.get("duration", 0)) > SYNC_TOLERANCE_S:
+        report.add("VIDEO_LENGTH", f"the scenes and the ending hold add up to {planned_with_ending:.3f} s, the file lasts "
+                                   f"{media.get('duration')} s",
                    fix="join every scene clip once, in order")
     if summary.get("decodeErrors"):
         report.add("VIDEO_DECODE", f"decoding the file reported: {summary['decodeErrors'][:200]}",

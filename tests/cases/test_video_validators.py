@@ -518,6 +518,15 @@ def test_the_final_video_checks():
     harness.check("VIDEO_DECODE", "VIDEO_DECODE" in _judge_final(_build_final_folder(GOOD_MEDIA, decode="bad frame")))
 
 
+def test_the_ending_hold_counts_in_the_video_length_defect():
+    held_media = {**GOOD_MEDIA, "duration": 11.5, "video": {**GOOD_MEDIA["video"], "duration": 11.5},
+                  "audioStreams": [{"codec": "aac", "sampleRate": 48000, "duration": 11.5}]}
+    harness.check("a file with the scenes and the 1.5 s ending passes",
+                  "VIDEO_LENGTH" not in _judge_final(_build_final_folder(held_media, kind_fields={"totalSeconds": 11.5})))
+    harness.check("a file that stops at the last scene, with no ending, is refused",
+                  "VIDEO_LENGTH" in _judge_final(_build_final_folder(GOOD_MEDIA, kind_fields={"totalSeconds": 11.5})))
+
+
 SILENT_MEDIA = {**GOOD_MEDIA, "audioStreams": []}
 
 
