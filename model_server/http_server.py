@@ -18,6 +18,7 @@ from model_server.video_job_registry import VideoJobRegistry
 
 MODELS_PATH = "/v1/models"
 SPEECH_PATH = "/v1/audio/speech"
+MUSIC_PATH = "/v1/audio/music"                                # a description and a length in, new music as a WAV out
 VOICES_PATH = "/v1/voices"                                    # the stock voices and the saved sounds: GET lists, POST saves one
 TRANSCRIPTION_PATH = "/v1/audio/transcriptions"
 IMAGES_PATH = "/v1/images/generations"
@@ -151,6 +152,10 @@ def _build_route_dict(handles: HostHandles,
         route_dict[("POST", SVG_PATH)] = functools.partial(
             endpoint_replies.build_svg_reply, model_name=handles.svg_drawing_model_name,
             missing_model_name_list=handles.missing_model_name_list, draw_svg=handles.draw_svg, model_lock=model_lock)
+    if handles.make_music is not None:
+        route_dict[("POST", MUSIC_PATH)] = functools.partial(
+            endpoint_replies.build_music_reply, model_name=handles.music_model_name,
+            missing_model_name_list=handles.missing_model_name_list, make_music=handles.make_music, model_lock=model_lock)
     if registry is not None:
         route_dict[("POST", VIDEOS_PATH)] = functools.partial(endpoint_replies.build_video_create_reply, registry=registry)
         route_dict[("GET", VIDEOS_PREFIX)] = functools.partial(endpoint_replies.build_video_reply, registry=registry)

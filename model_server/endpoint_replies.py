@@ -2,7 +2,7 @@
 a WAV file for `POST /v1/audio/speech`, the stock voices and saved sounds for `GET /v1/voices` and the new voice
 `{"id"}` for `POST /v1/voices`, `{"text"}` for `/v1/audio/transcriptions`, `{"data": [{"b64_json"}]}` for
 `/v1/images/generations` and `/v1/images/background-removal`, `{"data": [{"label", "x", "y"}]}` for
-`/v1/images/points`, `{"data": [{"svg"}]}` for `/v1/images/svg`, and a job for `/v1/videos`; a refusal is `{"error":
+`/v1/images/points`, `{"data": [{"svg"}]}` for `/v1/images/svg`, a WAV file of new music for `/v1/audio/music`, and a job for `/v1/videos`; a refusal is `{"error":
 {"message", "type"}}` with the HTTP status that fits: 404 for a model the server does not know, 503 for one it serves
 but this machine has not installed."""
 
@@ -114,6 +114,8 @@ def build_models_reply(handles: HostHandles,
         kind_by_name_list.append((handles.pointing_model_name, "pointing"))
     if handles.draw_svg is not None and handles.svg_drawing_model_name not in handles.missing_model_name_list:
         kind_by_name_list.append((handles.svg_drawing_model_name, "svg-drawing"))
+    if handles.make_music is not None and handles.music_model_name not in handles.missing_model_name_list:
+        kind_by_name_list.append((handles.music_model_name, "music"))
     model_list = [{"id": name, "object": "model", "owned_by": OWNER_NAME, "kind": kind, "device": device.backend}
                   for name, kind in kind_by_name_list]
 
@@ -350,6 +352,52 @@ def build_svg_reply(request: RouteRequest,
         return _build_bad_request_reply(message=str(unreadable))
 
     return _build_json_reply({"created": int(time.time()), "model": model, "data": [{"svg": svg_text}]})
+
+
+def _read_music_request(body: dict,
+                        model_name: str) -> tuple[str, str, float]:
+    """Give me the model, the description and the seconds a `POST /v1/audio/music` body asks for; ValueError saying what
+    is wrong."""
+
+    description = body.get("input")
+    if not isinstance(description, str) or not description.strip():
+        raise ValueError("the request needs `input`: a description of the music's style and mood")
+    seconds = body.get("seconds")
+    if isinstance(seconds, bool) or not isinstance(seconds, (int, float)):
+        raise ValueError("the request needs `seconds`: how long the music lasts, a number")
+
+    return str(body.get("model") or model_name), description, float(seconds)
+
+
+def build_music_reply(request: RouteRequest,
+                      model_name: str,
+                      missing_model_name_list: list[str],
+                      make_music: Callable[[str, float], tuple[np.ndarray, int]],
+                      model_lock: threading.Lock) -> RouteReply:
+    """Give me the WAV of the new music a `POST /v1/audio/music` body `{"model", "input", "seconds"}` asks for, made by
+    `make_music` while no other request holds a model; a body that is not JSON, has no description, or asks for a length
+    the maker refuses is refused with its reason."""
+
+    try:
+        body = _parse_json_object(request_body=request.body)
+        model, description, seconds = _read_music_request(body=body, model_name=model_name)
+    except ValueError as refused:
+        return _build_bad_request_reply(message=str(refused))
+    if model in missing_model_name_list:
+        return build_missing_model_reply(kind="music", model=model)
+    if model != model_name:
+        return build_error_reply(status=404, error_type="model_not_found",
+                                 message=f"no model {model!r}: the music model is {model_name!r}")
+    try:
+        with model_lock:
+            samples, sample_rate = make_music(description, seconds)
+    except ValueError as refused:
+        # the maker refuses a length out of its range with a ValueError whose message says so
+        return _build_bad_request_reply(message=str(refused))
+    buffer = io.BytesIO()
+    soundfile.write(file=buffer, data=samples, samplerate=sample_rate, format="WAV", subtype="PCM_16")
+
+    return RouteReply(status=200, content_type="audio/wav", body=buffer.getvalue())
 
 
 def _build_job_reply(job: VideoJobState) -> RouteReply:

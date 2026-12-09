@@ -1,6 +1,6 @@
 """The models `mvs serve-models` can install on this machine: every image model of `image-models.json` this system can
-run, BEN3 for background removal, on a Mac Molmo 3 for pointing and Unlimited SVG for SVG drawings, and VelvetVoice's
-voice. It says which of them are here, how large each download is, and installs the ones
+run, BEN3 for background removal, on a Mac Molmo 3 for pointing and Unlimited SVG for SVG drawings, VelvetVoice's
+voice, and MusicGen small for new music. It says which of them are here, how large each download is, and installs the ones
 asked for into the models folder. The server starts with the ones it finds and warns about the others; nothing is
 downloaded until `mvs setup-model-server` is asked to.
 
@@ -23,6 +23,7 @@ from models.server_model_spec import ServerModelSpec
 from services import asset_fetch_service
 from services import background_removal_service
 from services import image_generation_service
+from services import music_generation_service
 from services import pointing_service
 from services import svg_drawing_service
 from services import velvet_speech_service
@@ -53,7 +54,7 @@ def list_server_models(platform_name: str = sys.platform) -> list[ServerModelSpe
     mlx_model_list = [pointing_service.MOLMO3_MODEL, svg_drawing_service.UNLIMITED_SVG_MODEL] if is_mac else []
 
     return [*image_model_list, background_removal_service.BEN3_MODEL, *mlx_model_list,
-            velvet_speech_service.VELVETVOICE_MODEL]
+            velvet_speech_service.VELVETVOICE_MODEL, music_generation_service.MUSICGEN_MODEL]
 
 
 def _is_model_on_disk(model: ServerModelSpec) -> bool:

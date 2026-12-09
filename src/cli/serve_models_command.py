@@ -1,7 +1,7 @@
 """`mvs serve-models --port 8791`: run the model server on this machine, so the program in a container calls the host's
 models by URL (`providers.speech.url` and the others of `playbook.default.json`).
 
-It serves the voices, pictures, background removal, pointing and SVG drawings (both on a Mac) and presenter clips of
+It serves the voices, new music, pictures, background removal, pointing and SVG drawings (both on a Mac) and presenter clips of
 this machine and the
 studio's voice-to-text,
 through the known providers' REST requests. Its own settings must name no URL for these kinds: a server whose
@@ -22,6 +22,7 @@ import config
 from models.server_model_spec import ServerModelSpec
 from services import background_removal_service
 from services import image_generation_service
+from services import music_generation_service
 from services import pointing_service
 from services import presenter_service
 from services import presenter_wire_service
@@ -95,6 +96,8 @@ def build_host_handles(device: HostDevice,
                        # Unlimited SVG runs on MLX too
                        svg_drawing_model_name=svg_drawing_service.UNLIMITED_SVG_MODEL.name if sys.platform == "darwin" else "",
                        draw_svg=svg_drawing_service.draw_svg if sys.platform == "darwin" else None,
+                       music_model_name=music_generation_service.MUSICGEN_MODEL.name,
+                       make_music=functools.partial(music_generation_service.make_music, device=device.torch_device),
                        make_clip=presenter_service.make_clip_here,
                        presenter_model_name=presenter_wire_service.PRESENTER_MODEL,
                        list_voices=voice_catalogue_service.list_voices,

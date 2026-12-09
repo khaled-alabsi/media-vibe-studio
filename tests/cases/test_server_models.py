@@ -70,13 +70,14 @@ def _find_size_with(stand_in: _StandInHfApi) -> int | None:
 def test_the_server_offers_every_image_model_and_ben3_and_mflux_models_and_molmo3_only_on_macos():
     mac_name_list = [model.name for model in server_model_service.list_server_models(platform_name="darwin")]
     linux_name_list = [model.name for model in server_model_service.list_server_models(platform_name="linux")]
-    harness.check("on macOS it offers every image model of the program, BEN3, Molmo 3, Unlimited SVG and VelvetVoice",
-                  mac_name_list == [*IMAGE_NAME_LIST, "ben3", "molmo3", "unlimited-svg", "velvetvoice"],
+    harness.check("on macOS it offers every image model of the program, BEN3, Molmo 3, Unlimited SVG, VelvetVoice and "
+                  "MusicGen small",
+                  mac_name_list == [*IMAGE_NAME_LIST, "ben3", "molmo3", "unlimited-svg", "velvetvoice", "musicgen-small"],
                   str(mac_name_list))
     harness.check("there is an mflux model to leave out", MFLUX_NAME_LIST != [], str(MFLUX_NAME_LIST))
     harness.check("on Linux it leaves out the mflux models, Molmo 3 and Unlimited SVG, which run on Apple's MLX only, and "
-                  "keeps VelvetVoice, which runs on the processor",
-                  linux_name_list == [name for name in [*IMAGE_NAME_LIST, "ben3", "velvetvoice"]
+                  "keeps VelvetVoice and MusicGen small, which run with no MLX",
+                  linux_name_list == [name for name in [*IMAGE_NAME_LIST, "ben3", "velvetvoice", "musicgen-small"]
                                       if name not in MFLUX_NAME_LIST],
                   str(linux_name_list))
     does_list = [model.does for model in server_model_service.list_server_models(platform_name="darwin")]
@@ -95,14 +96,16 @@ def test_a_model_counts_as_missing_only_when_this_machine_does_not_hold_it():
                                                          list_installed_image_names=lambda: frozenset({"klein"}))
     harness.check("an image model the picture side holds and BEN3 on disk are not missing",
                   [model.name for model in some_held]
-                  == [*[name for name in IMAGE_NAME_LIST if name != "klein"], "molmo3", "unlimited-svg", "velvetvoice"],
+                  == [*[name for name in IMAGE_NAME_LIST if name != "klein"], "molmo3", "unlimited-svg", "velvetvoice",
+                      "musicgen-small"],
                   str([model.name for model in some_held]))
     asked_name_list = []
     server_model_service.list_missing_models(model_list=model_list,
                                              is_model_on_disk=lambda model: asked_name_list.append(model.name) or True,
                                              list_installed_image_names=lambda: frozenset())
     harness.check("an image model is never looked for on disk by its files: an mflux one also needs its command",
-                  asked_name_list == ["ben3", "molmo3", "unlimited-svg", "velvetvoice"], str(asked_name_list))
+                  asked_name_list == ["ben3", "molmo3", "unlimited-svg", "velvetvoice", "musicgen-small"],
+                  str(asked_name_list))
 
 
 def test_the_download_size_is_the_sum_of_the_files_the_model_loads_and_unknown_when_offline():

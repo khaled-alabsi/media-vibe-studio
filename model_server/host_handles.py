@@ -36,4 +36,6 @@ class HostHandles:
     find_points: Callable[[bytes, str], list[dict]] | None = None             # a picture and a sentence to `{"label", "x", "y"}` points
     svg_drawing_model_name: str = ""                                           # what `GET /v1/models` calls the SVG drawer
     draw_svg: Callable[[bytes], str] | None = None                             # a picture's bytes to its SVG drawing's text
+    music_model_name: str = ""                                                 # what `GET /v1/models` calls the music maker
+    make_music: Callable[[str, float], tuple[np.ndarray, int]] | None = None   # a description and seconds to samples and rate
     missing_model_name_list: list[str] = field(default_factory=list)          # models it serves that this machine lacks

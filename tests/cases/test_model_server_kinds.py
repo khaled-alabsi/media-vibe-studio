@@ -815,6 +815,72 @@ def test_the_svg_route_refuses_a_form_with_no_picture_a_file_that_is_no_picture_
                   and "not a picture" in str(no_picture), str(no_picture))
 
 
+# ---------------------------------------------------------------- music
+
+
+class _StandInMusicMaker:
+    """Gives a quiet tone as long as asked, at 32,000 samples a second; keeps each call; refuses past 300 s as the real one does."""
+
+    def __init__(self) -> None:
+        self.call_list: list[tuple[str, float]] = []
+
+    def __call__(self,
+                 description: str,
+                 seconds: float) -> tuple[np.ndarray, int]:
+        self.call_list.append((description, seconds))
+        if seconds > 300:
+            raise ValueError(f"seconds must be above 0 and at most 300, not {seconds:g}")
+
+        return np.full(int(seconds * 32000), 0.1, dtype=np.float32), 32000
+
+
+def test_a_music_request_comes_back_as_a_wav_of_the_length_asked_for_made_by_the_maker():
+    maker = _StandInMusicMaker()
+    server = _build_server(HostHandles(music_model_name="musicgen-small", make_music=maker))
+    with model_server_fakes.serving(server):
+        endpoint = _build_endpoint(server)
+        listed = model_endpoint_client.get_json(endpoint=endpoint, path="models")
+        wav_bytes = model_endpoint_client.send_json_for_bytes(endpoint=endpoint, path="audio/music",
+                                                              body={"model": "musicgen-small",
+                                                                    "input": "slow orchestral space theme",
+                                                                    "seconds": 2.5})
+    samples, rate = soundfile.read(io.BytesIO(wav_bytes))
+    harness.check("`GET /v1/models` lists musicgen-small as a music maker",
+                  {"id": "musicgen-small", "kind": "music"}
+                  in [{"id": m["id"], "kind": m["kind"]} for m in listed["data"]], str(listed))
+    harness.check("the answer is a WAV of 2.5 seconds at 32,000 samples a second", rate == 32000 and len(samples) == 80000,
+                  f"{rate} {len(samples)}")
+    harness.check("the maker got the description and the length", maker.call_list == [("slow orchestral space theme", 2.5)],
+                  str(maker.call_list))
+
+
+def test_the_music_route_refuses_no_description_no_length_a_length_too_long_an_unknown_and_a_missing_model():
+    installed = _build_server(HostHandles(music_model_name="musicgen-small", make_music=_StandInMusicMaker()))
+    with model_server_fakes.serving(installed):
+        endpoint = _build_endpoint(installed)
+        cases = [("no description", {"seconds": 5}, 400, "`input`"),
+                 ("no length", {"input": "calm piano"}, 400, "`seconds`"),
+                 ("a length too long", {"input": "calm piano", "seconds": 301}, 400, "at most 300"),
+                 ("a model the server does not know", {"model": "musicgen-large", "input": "calm piano", "seconds": 5},
+                  404, "'musicgen-large'")]
+        refusal_list = [(name, status, wanted, _find_refusal(
+            lambda body=body: model_endpoint_client.send_json_for_bytes(endpoint=endpoint, path="audio/music", body=body)))
+            for name, body, status, wanted in cases]
+    missing = _build_server(HostHandles(music_model_name="musicgen-small", make_music=_StandInMusicMaker(),
+                                        missing_model_name_list=["musicgen-small"]))
+    with model_server_fakes.serving(missing):
+        missing_endpoint = _build_endpoint(missing)
+        listed = model_endpoint_client.get_json(endpoint=missing_endpoint, path="models")
+        refusal_list.append(("the model the machine lacks", 503, "mvs setup-model-server", _find_refusal(
+            lambda: model_endpoint_client.send_json_for_bytes(endpoint=missing_endpoint, path="audio/music",
+                                                              body={"input": "calm piano", "seconds": 5}))))
+    for name, status, wanted, refused in refusal_list:
+        harness.check(f"{name} is HTTP {status} naming {wanted!r}", refused is not None and refused.status == status
+                      and wanted in str(refused), str(refused))
+    harness.check("the missing music maker is not listed", "musicgen-small" not in [m["id"] for m in listed["data"]],
+                  str(listed))
+
+
 # ---------------------------------------------------------------- step 8: presenter
 
 
@@ -985,6 +1051,8 @@ def test_every_kind_the_serve_models_command_serves_is_listed_with_its_model():
     harness.check("on macOS it draws SVGs with Unlimited SVG; elsewhere it has no SVG route",
                   (handles.draw_svg is not None and handles.svg_drawing_model_name == "unlimited-svg")
                   if sys.platform == "darwin" else handles.draw_svg is None, handles.svg_drawing_model_name)
+    harness.check("it makes music with MusicGen small", handles.make_music is not None
+                  and handles.music_model_name == "musicgen-small", handles.music_model_name)
     harness.check("the clip is the program's function that runs on this machine",
                   handles.make_clip is presenter_service.make_clip_here, str(handles.make_clip))
     harness.check("the picture models it lists are image models of the program",
