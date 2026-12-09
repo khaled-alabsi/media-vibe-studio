@@ -34,7 +34,10 @@ from models.run_errors import PromptBuildError
 INJECTION_HEADERS = {
     "base": ("CONTEXT YOU HAVE ALREADY BEEN GIVEN\n"
              "  Reproduced IN FULL below. Not optional background - this is what the work MEANS.\n"
-             "  Do not go looking for these; they are not in the knowledge catalogue."),
+             "  Do not go looking for these; they are not in the knowledge catalogue.\n"
+             "  Read every rule of the constitution below now, as if you never read it, and check your work against\n"
+             "  each numbered rule, one by one, before you answer (the owner: \"Force every step to read the\n"
+             "  constitution as if it never done\")."),
     "contracts": ("THE RULES YOUR OUTPUT IS CHECKED AGAINST\n"
                   "  Reproduced IN FULL below, at the point where they apply. A validator enforces\n"
                   "  every one of them against the bytes you write."),

@@ -8,6 +8,11 @@ becomes such a rule, here when it holds for every video, in the style's file whe
 owner: "All my feedbacks are like quality gate and instruction, local or global, you have to decide", and "Okay, then
 make that clear in the constitution."
 
+Every step reads this constitution whole before it works and checks its work against each numbered rule, one by one,
+before it answers, however often it has read it before. The owner: "Force every step to read the constitution as if it
+never done." **Why:** critics passed a fact said twice and a recording cut hard, faults the constitution already
+named.
+
 The rules are grouped by subject in the sections below. A rule keeps its number wherever it sits, so "rule 19" always
 means the same rule. A new rule takes the next free number and goes into the section of its subject. Two groups stand in
 files of their own and reach only the workers they concern: recordings of a game or an app (rules 16, 22, 26), and how
