@@ -4,6 +4,7 @@
 import {useState} from "react";
 import {Button, Menu} from "@mantine/core";
 import {ExportDialog} from "./ExportDialog.jsx";
+import {FactCheckDialog} from "./FactCheckDialog.jsx";
 import {FullVideoDialog} from "./FullVideoDialog.jsx";
 import {Icon} from "./icons.jsx";
 import {PreviewDialog} from "./PreviewDialog.jsx";
@@ -18,6 +19,7 @@ const WAY_ICONS = {
   full: <path d="M3 5h18v11H3z M9 20h6 M12 16v4 M10 8.500l5 2.500-5 2.500z" />,
   short: <path d="M8 3h8v18H8z M11 10l3 2-3 2z" />,
   sample: <path d="M6 4h12v16l-6-4-6 4z" />,
+  facts: <path d="M5 4h10l4 4v12H5z M8.500 13l2.500 2.500 4.500-5" />,
   youtube: <path d="M3 7h18v10H3z M12 4v9 M8.500 7.500L12 4l3.500 3.500" />,
 };
 
@@ -52,6 +54,8 @@ export function MakeMenu({project, catalogue = {templates: []}, sceneIndex = 0, 
                      onClick={() => setOpenWay("preview")}>Fast preview</Menu.Item>
           <Menu.Item leftSection={<WayIcon way="full" />} title="The whole video at full size, with the talking faces"
                      onClick={() => setOpenWay("full")}>Full video</Menu.Item>
+          <Menu.Item leftSection={<WayIcon way="facts" />} title="Each spoken sentence checked against the sources you paste"
+                     onClick={() => setOpenWay("facts")}>Check the facts</Menu.Item>
           <Menu.Divider />
           <Menu.Item leftSection={<WayIcon way="short" />} title="A new tall project from the scenes you tick, for YouTube Shorts"
                      onClick={() => setOpenWay("short")}>Make a Short from this video</Menu.Item>
@@ -64,6 +68,7 @@ export function MakeMenu({project, catalogue = {templates: []}, sceneIndex = 0, 
       {openWay === "short" && <ShortDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")}
                                            onOpenShort={(short) => { window.location.hash = `#/project/${short.folder}`; }} />}
       {openWay === "sample" && <SampleDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")} />}
+      {openWay === "facts" && <FactCheckDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")} onOpenScene={openScene} />}
       {openWay === "youtube" && <YouTubeDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")} />}
       {openWay === "export" &&<ExportDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")}
                                               onOpenPreview={() => setOpenWay("preview")} {...checkProps} />}

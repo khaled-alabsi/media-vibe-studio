@@ -28,6 +28,7 @@ from urllib.parse import unquote, urlparse
 
 import credits_service
 import export_service
+import fact_check_service
 import full_video_service
 import known_names_service
 import maker_service
@@ -288,6 +289,9 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         elif what == "own-picture":
             body = maker_service.keep_own_picture(project_dir=project_dir, name=str(request.get("name", "")),
                                                   data_base64=str(request.get("data", "")))
+        elif what == "fact-check":
+            body = fact_check_service.check_facts(settings=self.maker_settings, project=project,
+                                                  sources=str(request.get("sources") or project.get("sources") or ""))
         elif what == "photo-search":
             body = {"photos": photo_search_service.find_photos(query=str(request.get("query", "")))}
         elif what == "photo":

@@ -1005,6 +1005,19 @@ same change that builds it, and each one names the test that covers it. The page
   /api/projects/<folder>/credits`), `web/src/MakerParts.jsx` (`PictureMaker`), `web/src/api_client.js`.
 - **Tests:** `tests/test_photo_search.py`, `tests/test_run_import.py` (the credits text).
 
+## Check the facts
+
+- **What it does:** Make, then "Check the facts", opens a dialog where the owner pastes the sources the video's words come
+  from (an obituary, an article, the facts file). "Check the facts" gives every spoken sentence, numbered, with the
+  sources to the language model of "Write with the model", which answers, for each sentence, the words of the sources that
+  state the same fact, "-" for a sentence with no fact (a question), or none. A sentence counts as said by the sources
+  only when its quote is at least 12 characters and stands in the sources (small letters, quotes, dashes and spaces made
+  one form); an invented quote, a missing one or a sentence the model left out is "not in the sources", shown in red with
+  its scene, the model's note and "Open scene N". The first line says how many sentences the sources do not say.
+- **Involved components:** `web/src/FactCheckDialog.jsx`, `web/src/MakeMenu.jsx`, `web/src/api_client.js` (`checkFacts`),
+  `server/fact_check_service.py`, `server/studio_server.py` (`POST /api/make/fact-check`).
+- **Tests:** `tests/test_fact_check.py` (a stand-in language model).
+
 ## Upload to YouTube
 
 - **What it does:** Make, then "Upload to YouTube", opens a dialog with the title (the project's name), the description
