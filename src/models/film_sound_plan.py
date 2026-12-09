@@ -16,6 +16,8 @@ class FilmSoundSegmentSpec:
     film_start_s: float                                       # the second of the recording the stretch starts from
     speed: float                                              # 1 plays as filmed; 2 reads two seconds of the recording each video second
     level_db: float                                           # the scene's own level, added to the leveling (0 for none)
+    fade_in_s: float = 0.0                                    # the sound rises from silent to full over these first seconds (a TV turned up)
+    fade_out_s: float = 0.0                                   # and goes down to silent over these last seconds (a TV turned down)
 
 
 @dataclass(frozen=True)

@@ -40,7 +40,7 @@
         },
         "term": {
           "default": "",
-          "description": "the new technical term this animation names for the first time, exactly as written in `text`, 1 to 3 words; the voice says it deeper, louder and with an echo; empty for an animation that names none",
+          "description": "always empty",
           "title": "Term",
           "type": "string"
         },

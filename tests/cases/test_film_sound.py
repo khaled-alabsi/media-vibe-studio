@@ -288,6 +288,28 @@ def test_a_recording_played_faster_is_read_that_much_longer_and_stretched_to_the
     harness.check("the stretched sound fills the 4 s of video", len(track) == 4 * RATE and float(np.abs(track[-RATE:]).max()) > 0.0)
 
 
+def test_a_clip_on_a_tv_is_turned_up_at_its_first_play_and_down_to_silent_before_the_scenes_closing_fade():
+    timeline = _build_timeline([{"animation": 1, "action": "play", "start": 1.0}], data={"layout": "tv"})
+    segment_list = film_sound_service.find_scene_segment_list(timeline=timeline, scene_start_s=0.0, scene_seconds=10.0)
+    ramp_s = film_sound_service.TV_VOLUME_RAMP_S
+    harness.check("on a TV the sound ends before the scene's closing fade, rising at its start and falling at its end",
+                  [(round(segment.video_end_s, 3), segment.fade_in_s, segment.fade_out_s) for segment in segment_list]
+                  == [(10.0 - film_sound_service.TV_CLOSING_FADE_S, ramp_s, ramp_s)], str(segment_list))
+    framed = _build_timeline([{"animation": 1, "action": "play", "start": 1.0}], data={"layout": "framed"})
+    framed_list = film_sound_service.find_scene_segment_list(timeline=framed, scene_start_s=0.0, scene_seconds=10.0)
+    harness.check("in a frame the sound plays to the scene's end at once at full volume",
+                  [(segment.video_end_s, segment.fade_in_s, segment.fade_out_s) for segment in framed_list] == [(10.0, 0.0, 0.0)],
+                  str(framed_list))
+    plan = FilmSoundPlanSpec(segment_list=tuple(segment_list), quiet_window_list=((0.0, 10.0),))
+    track = _build_track_with_film(film_amplitude=0.05, plan=plan, voice=np.zeros(10 * RATE, dtype=np.float32))
+    turning_up = _rms(track[int(1.0 * RATE):int(1.3 * RATE)])
+    full = _rms(track[int(4.0 * RATE):int(6.0 * RATE)])
+    turning_down = _rms(track[int(9.2 * RATE):int(9.5 * RATE)])
+    harness.check("the sound is low while the TV is turned up, full after, low again while it is turned down, then silent",
+                  turning_up < 0.3 * full and turning_down < 0.3 * full and float(np.abs(track[int(9.5 * RATE):]).max()) == 0.0,
+                  f"up {turning_up:.4f}, full {full:.4f}, down {turning_down:.4f}")
+
+
 def _build_mix_command_text(window_list: tuple) -> str:
     request = MusicMixRequest(narration_file=Path("n.wav"), track_file=Path("t.wav"), seconds=30.0, output_file=Path("o.wav"),
                               quiet_window_list=window_list)

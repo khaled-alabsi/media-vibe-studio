@@ -37,6 +37,12 @@ FALLBACK_VOICE_RMS = 0.1                                      # the voice's leve
 FALLBACK_VOICE_PEAK = 1.0                                     # the loudest the recording may be when the video has no voice to measure
 DECODE_TIMEOUT_S = 300                                        # decoding a few minutes of a recording's sound takes seconds
 PROBE_TIMEOUT_S = 60
+# a recording on a TV (`layout` tv): its sound rises over the first seconds of its first play while the TV's volume bar
+# fills, and goes down to silent while the bar empties, before the scene's own closing fade (`TV_VOLUME_RAMP_S` and
+# `TV_CLOSING_FADE_S` in renderer_web/templates/screen_recording.html, which draws the bar)
+TV_LAYOUT = "tv"
+TV_VOLUME_RAMP_S = 1.5
+TV_CLOSING_FADE_S = 0.5
 
 
 def has_audio_track(film_file: Path) -> bool:
@@ -159,12 +165,19 @@ def find_scene_segment_list(timeline: dict,
     level_db = float(data.get("film_sound_level_db") or 0.0)
     arrival_list, start_by_clip = _list_clip_arrivals(timeline=timeline)
     first_clip_s = arrival_list[0][0] if arrival_list else scene_seconds
+    is_tv = data.get("layout") == TV_LAYOUT
+    sound_end_s = scene_seconds - TV_CLOSING_FADE_S if is_tv else scene_seconds
     segment_list = []
-    # 1. the scene's own recording, until the first clip slides in over it
-    for start, end, film_second in _list_playing_stretches(timeline=timeline, end_s=min(scene_seconds, first_clip_s)):
+    # 1. the scene's own recording, until the first clip slides in over it; on a TV it rises at its first play and goes
+    # down to silent by the scene's closing fade
+    stretch_list = _list_playing_stretches(timeline=timeline, end_s=min(sound_end_s, first_clip_s))
+    for index, (start, end, film_second) in enumerate(stretch_list):
+        fade_in_s = TV_VOLUME_RAMP_S if is_tv and index == 0 else 0.0
+        fade_out_s = TV_VOLUME_RAMP_S if is_tv and index == len(stretch_list) - 1 else 0.0
         segment_list.append(FilmSoundSegmentSpec(video_start_s=scene_start_s + start, video_end_s=scene_start_s + end,
                                                  film_file=Path(data["src"]), film_start_s=film_second,
-                                                 speed=float(data.get("speed") or 1.0), level_db=level_db))
+                                                 speed=float(data.get("speed") or 1.0), level_db=level_db,
+                                                 fade_in_s=fade_in_s, fade_out_s=fade_out_s))
 
     # 2. each clip from its slide-in until the next one slides in, or the scene ends
     clip_by_id = {clip["id"]: clip for clip in data.get("clips") or []}
@@ -248,6 +261,12 @@ def _read_segment_samples(segment: FilmSoundSegmentSpec,
         raw = announcer_mix_service.apply_pitch_and_tempo(samples=raw, rate=rate, semitones=0.0, tempo=segment.speed)
     fitted = np.zeros(length, dtype=np.float32)
     fitted[:min(length, len(raw))] = raw[:length]
+    fade_in_length = min(length, int(round(segment.fade_in_s * rate)))
+    if fade_in_length > 0:
+        fitted[:fade_in_length] *= np.linspace(0.0, 1.0, fade_in_length, dtype=np.float32)
+    fade_out_length = min(length, int(round(segment.fade_out_s * rate)))
+    if fade_out_length > 0:
+        fitted[length - fade_out_length:] *= np.linspace(1.0, 0.0, fade_out_length, dtype=np.float32)
 
     return fitted
 

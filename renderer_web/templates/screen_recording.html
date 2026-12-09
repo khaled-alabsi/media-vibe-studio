@@ -21,6 +21,79 @@
     border-radius: 0;
     box-shadow: none;
   }
+  /* on a TV: a dark room lit by the screen, the TV set with its stand on a low cabinet, the clip on its screen */
+  .rec-tv-room {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 38% at 50% var(--glow-y, 42%), rgba(150, 175, 220, 0.30) 0%, rgba(40, 50, 70, 0.10) 55%, rgba(0, 0, 0, 0) 75%),
+      linear-gradient(to bottom, #161a23 0%, #0d1016 62%, #08090d 100%);
+  }
+  .rec-tv-cabinet {
+    position: absolute;
+    border-radius: 10px 10px 4px 4px;
+    background: linear-gradient(to bottom, #3a2c22 0%, #251b15 18%, #17110d 100%);
+    box-shadow: 0 -2px 0 rgba(255, 220, 180, 0.10) inset, 0 30px 60px rgba(0, 0, 0, 0.7);
+  }
+  .rec-tv-set {
+    position: absolute;
+    border-radius: 22px;
+    background: linear-gradient(to bottom, #2b2e35 0%, #16181d 55%, #0e0f12 100%);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 40px 80px rgba(0, 0, 0, 0.75), 0 0 120px rgba(140, 170, 230, 0.18);
+  }
+  .rec-tv-light {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #5dff8a;
+    box-shadow: 0 0 10px #5dff8a;
+  }
+  .rec-tv-neck,
+  .rec-tv-foot {
+    position: absolute;
+    background: linear-gradient(to bottom, #2a2c31, #111215);
+  }
+  .rec-tv-foot {
+    border-radius: 8px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+  }
+  body[data-layout="tv"] .rec-frame {
+    border-radius: 6px;
+    box-shadow: 0 0 0 3px #050506;
+  }
+  /* the TV's own volume bar, shown on its screen while the volume goes up or down */
+  .rec-tv-volume {
+    position: absolute;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.62);
+    opacity: 0;
+  }
+  .rec-tv-volume svg {
+    flex: none;
+    fill: #fff;
+  }
+  .rec-tv-volume-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+  }
+  .rec-tv-volume-bar {
+    border-radius: 2px;
+    background: #6dff94;
+    box-shadow: 0 0 8px rgba(109, 255, 148, 0.7);
+    opacity: 0.18;
+  }
+  .rec-tv-volume-word {
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #fff;
+  }
   .rec-title-band {
     position: absolute;
     left: 0;
@@ -204,6 +277,19 @@
   const TALL_WINDOW_GAP_PX = 44;            // between the whole recording and the zoom window
   const TALL_WINDOW_FILL_SHARE = 0.9;
   const TALL_WINDOW_MAX_ZOOM = 3.2;
+  // on a TV (`layout` tv): the screen's largest share of the frame, where its middle stands, and the set round it
+  const TV_SCREEN_WIDTH_SHARE = 0.86;
+  const TV_SCREEN_HEIGHT_SHARE = 0.58;
+  const TV_SCREEN_MIDDLE_SHARE = 0.42;       // the screen's middle, as a share of the frame's height from the top
+  const TV_BEZEL_SHARE = 0.025;              // the set's edge round the screen, as a share of the screen's width
+  const TV_CHIN_SHARE = 0.045;               // the set's wider edge under the screen
+  // the volume bar: it fills at the first play and empties over the scene's last seconds, and the clip's sound follows it
+  // (film_sound_service.py `TV_VOLUME_RAMP_S` and `TV_CLOSING_FADE_S` hold the same seconds for the sound)
+  const TV_VOLUME_RAMP_S = 1.5;
+  const TV_CLOSING_FADE_S = 0.5;              // the scene's own closing fade (renderer/theme.py `TAIL_FADE_SECONDS`), after the bar is empty
+  const TV_VOLUME_BAR_COUNT = 20;
+  const TV_VOLUME_LEVEL = 14;                 // bars lit at full volume
+  const TV_VOLUME_HOLD_S = 0.8;               // the full bar stays this long before it goes
 
   const toVideoAddress = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
 
@@ -291,6 +377,84 @@
             tail: {x: tailX, y: tailY}};
   }
 
+  // A plain block, placed on the stage by its box in pixels.
+  function addBlock(parent, className, box) {
+    const block = document.createElement("div");
+    block.className = className;
+    Object.assign(block.style, {left: `${Math.round(box.left)}px`, top: `${Math.round(box.top)}px`,
+                                width: `${Math.round(box.width)}px`, height: `${Math.round(box.height)}px`});
+    parent.appendChild(block);
+
+    return block;
+  }
+
+  // The room and the TV set round the screen (`screen`, the frame's box), put under everything else on the stage; gives the
+  // volume bar shown on the screen and its bars.
+  function buildTvSet(stage, screen) {
+    const room = document.createElement("div");
+    room.className = "rec-tv-room";
+    room.style.setProperty("--glow-y", `${((screen.top + screen.height / 2) / stage.offsetHeight * 100).toFixed(1)}%`);
+    const bezel = screen.width * TV_BEZEL_SHARE;
+    const chin = screen.width * TV_CHIN_SHARE;
+    const setBox = {left: screen.left - bezel, top: screen.top - bezel, width: screen.width + 2 * bezel, height: screen.height + bezel + chin};
+    const neckWidth = screen.width * 0.09;
+    const neckBox = {left: screen.left + (screen.width - neckWidth) / 2, top: setBox.top + setBox.height, width: neckWidth, height: chin * 1.6};
+    const footWidth = screen.width * 0.42;
+    const footBox = {left: screen.left + (screen.width - footWidth) / 2, top: neckBox.top + neckBox.height, width: footWidth, height: chin * 0.45};
+    const cabinetBox = {left: screen.left - screen.width * 0.06, top: footBox.top + footBox.height, width: screen.width * 1.12, height: chin * 3.2};
+    const layer = document.createElement("div");
+    stage.insertBefore(layer, stage.firstChild);
+    layer.appendChild(room);
+    addBlock(layer, "rec-tv-cabinet", cabinetBox);
+    addBlock(layer, "rec-tv-neck", neckBox);
+    addBlock(layer, "rec-tv-foot", footBox);
+    const set = addBlock(layer, "rec-tv-set", setBox);
+    addBlock(set, "rec-tv-light", {left: setBox.width - bezel - 30, top: setBox.height - chin / 2 - 6, width: 12, height: 12});
+
+    // the volume bar: a speaker, the word, and the bars, low on the screen's left
+    const volume = document.createElement("div");
+    volume.className = "rec-tv-volume";
+    const barHeight = Math.round(screen.height * 0.07);
+    const barWidth = Math.max(6, Math.round(screen.width * 0.012));
+    const speakerSize = Math.round(barHeight * 1.1);
+    volume.innerHTML = `<svg width="${speakerSize}" height="${speakerSize}" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/>`
+      + `<path d="M16.5 12a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>`
+      + `<span class="rec-tv-volume-word" style="font-size:${Math.round(barHeight * 0.62)}px">VOLUME</span>`;
+    const bars = document.createElement("div");
+    bars.className = "rec-tv-volume-bars";
+    const barList = [];
+    for (let index = 0; index < TV_VOLUME_BAR_COUNT; index += 1) {
+      const bar = document.createElement("div");
+      bar.className = "rec-tv-volume-bar";
+      Object.assign(bar.style, {width: `${barWidth}px`, height: `${Math.round(barHeight * (0.45 + 0.55 * index / (TV_VOLUME_BAR_COUNT - 1)))}px`});
+      bars.appendChild(bar);
+      barList.push(bar);
+    }
+    volume.appendChild(bars);
+    stage.appendChild(volume);
+    Object.assign(volume.style, {left: `${Math.round(screen.left + screen.width * 0.05)}px`,
+                                 top: `${Math.round(screen.top + screen.height * 0.93 - volume.offsetHeight)}px`});
+
+    return {volume, barList};
+  }
+
+  // The TV's volume going up from `start` (the bar fills to its level) and going down to nothing by `downEnd`.
+  function animateTvVolume(masterTimeline, tvSet, upStart, downEnd) {
+    const step = TV_VOLUME_RAMP_S / TV_VOLUME_LEVEL;
+    const litList = tvSet.barList.slice(0, TV_VOLUME_LEVEL);
+    masterTimeline.set(tvSet.volume, {opacity: 0}, 0);
+    masterTimeline.set(tvSet.barList, {opacity: 0.18}, 0);
+    masterTimeline.to(tvSet.volume, {opacity: 1, duration: 0.15}, upStart);
+    litList.forEach((bar, index) => masterTimeline.set(bar, {opacity: 1}, upStart + (index + 1) * step));
+    masterTimeline.to(tvSet.volume, {opacity: 0, duration: 0.3}, upStart + TV_VOLUME_RAMP_S + TV_VOLUME_HOLD_S);
+    const downStart = downEnd - TV_VOLUME_RAMP_S;
+    if (downStart <= upStart + TV_VOLUME_RAMP_S + TV_VOLUME_HOLD_S + 0.3) {
+      return;
+    }
+    masterTimeline.to(tvSet.volume, {opacity: 1, duration: 0.15}, downStart - 0.15);
+    [...litList].reverse().forEach((bar, index) => masterTimeline.set(bar, {opacity: 0.18}, downStart + (index + 1) * step));
+  }
+
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
     kit.applyTextScale(data.text_size ?? "normal");
@@ -338,7 +502,8 @@
     // a film of another shape than the band (more than 5% off) stays whole: its scale fits the band's height or width, the room
     // beside or above and below it holds the blurred copy
     const isWhole = isFull && kit.isFilmShapeOff({width: recordingWidth, height: recordingHeight}, filmBand);
-    document.body.dataset.layout = isFull ? "full" : "framed";
+    const isTv = data.layout === "tv";
+    document.body.dataset.layout = isFull ? "full" : isTv ? "tv" : "framed";
     let content = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
     const freeArea = content;                // the part of the video a framed clip is fitted into, as the framed recording is
     if (isTallFull) {
@@ -361,6 +526,14 @@
       height = Math.round(recordingHeight * fillScale);
       left = Math.round(filmBand.left + (filmBand.width - width) / 2);
       top = Math.round(filmBand.top + (filmBand.height - height) / 2);
+    } else if (isTv) {
+      kit.keepWholeFrame();
+      kit.fadeToBlack();
+      const scale = Math.min(stageBox.width * TV_SCREEN_WIDTH_SHARE / recordingWidth, stageBox.height * TV_SCREEN_HEIGHT_SHARE / recordingHeight);
+      width = Math.round(recordingWidth * scale);
+      height = Math.round(recordingHeight * scale);
+      left = Math.round((stageBox.width - width) / 2);
+      top = Math.round(stageBox.height * TV_SCREEN_MIDDLE_SHARE - height / 2);
     } else {
       const freeWidth = content.right - content.left;
       const freeHeight = content.bottom - content.top;
@@ -374,6 +547,7 @@
     Object.assign(frame.style, {left: `${frameBox.left}px`, top: `${frameBox.top}px`, width: `${frameBox.width}px`, height: `${frameBox.height}px`});
     Object.assign(view.style, {left: `${left - frameBox.left}px`, top: `${top - frameBox.top}px`, width: `${width}px`, height: `${height}px`});
     const viewOffset = {x: left - frameBox.left, y: top - frameBox.top};
+    const tvSet = isTv ? buildTvSet(stage, frameBox) : null;
     // the rows the band leaves are solid strips: the title strip above it, the caption strip under it
     if (hasStrips) {
       const bandBottom = filmBand.top + filmBand.height;
@@ -800,6 +974,10 @@
     // on each seek the words follow the zoom, and the recording moves to its second; the seek answers once that picture
     // is there, so a frame of the video always shows the recording's own picture of that moment
     playChangeList.sort((first, second) => first.start - second.start);
+    const firstPlay = playChangeList.find((change) => change.action === "play");
+    if (tvSet && firstPlay) {
+      animateTvVolume(masterTimeline, tvSet, firstPlay.start, timeline.duration - TV_CLOSING_FADE_S);
+    }
     const findRecordingSecond = buildRecordingClock(playChangeList, data.clip_start ?? 0, data.speed ?? 1);
     const lastSecond = Math.max(0, video.duration - LAST_FRAME_MARGIN_S);
     placeLabels();
