@@ -1,0 +1,965 @@
+{
+ "name": "Who is Chuck Norris",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "",
+ "style": "dark",
+ "voice": "velvet:jane",
+ "voiceEffect": "",
+ "music": "",
+ "styleColours": {},
+ "pictures": [
+  {
+   "file": "picture-da1b0772eeebf6b7.jpg",
+   "prompt": "airman-first-class-chuck-norris.jpg",
+   "credit": "Airman first class Chuck Norris | 1958 to 1962 | US Air Force | public domain | https://commons.wikimedia.org/wiki/File:Airman_first_class_Chuck_Norris.jpg",
+   "url": "api/projects/who-is-chuck-norris/media/picture-da1b0772eeebf6b7.jpg"
+  },
+  {
+   "file": "picture-e33aff61f5978c95.jpg",
+   "prompt": "black-belt-knot-2017.jpg",
+   "credit": "Close-up of a black belt tied in a knot, white background (3840 x 2571 as downloaded, black and white) | 8 September 2017 | NainDeathlegs | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Black_belt_tied.jpg",
+   "url": "api/projects/who-is-chuck-norris/media/picture-e33aff61f5978c95.jpg"
+  },
+  {
+   "file": "picture-cbf0aacccc802be0.jpg",
+   "prompt": "bruce-lee-1973.jpg",
+   "credit": "Bruce Lee | 1973 | National General Pictures | public domain | https://commons.wikimedia.org/wiki/File:Bruce_Lee_1973.jpg",
+   "url": "api/projects/who-is-chuck-norris/media/picture-cbf0aacccc802be0.jpg"
+  },
+  {
+   "file": "picture-e295fc1276888628.jpg",
+   "prompt": "bush-jogging-with-norris-1990.jpg",
+   "credit": "George H. W. Bush jogging with Norris | 1990 | George Bush Presidential Library | public domain | Commons file name not kept",
+   "url": "api/projects/who-is-chuck-norris/media/picture-e295fc1276888628.jpg"
+  },
+  {
+   "file": "picture-5abf155cd79da245.jpg",
+   "prompt": "chuck-and-gena-norris-2015.jpg",
+   "credit": "Chuck and Gena Norris | May 2015 | Staff Sgt. Tony Foster, US Army | public domain | https://commons.wikimedia.org/wiki/File:Chuck_and_Gena_Norris_May_2015.jpg",
+   "url": "api/projects/who-is-chuck-norris/media/picture-5abf155cd79da245.jpg"
+  },
+  {
+   "file": "picture-c344b65824d44675.jpg",
+   "prompt": "colosseum-interior-2012.jpg",
+   "credit": "The inside of the Colosseum in Rome | 2012 | Colin | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Colosseum_interior_2012.jpg",
+   "url": "api/projects/who-is-chuck-norris/media/picture-c344b65824d44675.jpg"
+  },
+  {
+   "file": "picture-c1812dff2b9d9029.jpg",
+   "prompt": "daily-breeze-1967-norris.jpg",
+   "credit": "Norris in The Daily Breeze | 1967 | Jack Wyman, Daily Breeze | public domain | https://commons.wikimedia.org/wiki/File:Chuck_Norris_-_The_Daily_Breeze_(1967).jpg",
+   "url": "api/projects/who-is-chuck-norris/media/picture-c1812dff2b9d9029.jpg"
+  },
+  {
+   "file": "picture-cc84a6c4298a8214.jpg",
+   "prompt": "george-w-bush-2003-portrait.jpg",
+   "credit": "George W. Bush, official portrait as President, smiling, in front of the flag, dark suit and blue tie with a flag pin (2267 x 3000); the son of George H. W. Bush, the one the voice names in the honours scene | 14 January 2003 | Eric Draper, The White House (released by the US Department of Defense) | public domain | https://commons.wikimedia.org/wiki/File:George-W-Bush.jpeg",
+   "url": "api/projects/who-is-chuck-norris/media/picture-cc84a6c4298a8214.jpg"
+  },
+  {
+   "file": "picture-617e46e819fca3bd.jpg",
+   "prompt": "mount-rushmore-2003.jpg",
+   "credit": "Mount Rushmore | 2003 | Dean Franklin | public domain | https://commons.wikimedia.org/wiki/File:Dean_Franklin_-_06.04.03_Mount_Rushmore_Monument_(by-sa).jpg",
+   "url": "api/projects/who-is-chuck-norris/media/picture-617e46e819fca3bd.jpg"
+  },
+  {
+   "file": "picture-94298d02dd47ce2d.jpg",
+   "prompt": "norris-1976-alan-light.jpg",
+   "credit": "Chuck Norris | 1976 | Alan Light | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Chuck_Norris_(1976).jpg",
+   "url": "api/projects/who-is-chuck-norris/media/picture-94298d02dd47ce2d.jpg"
+  },
+  {
+   "file": "picture-573e5a07f4144c8e.jpg",
+   "prompt": "norris-2008-huckabee-event.jpg",
+   "credit": "Chuck Norris smiling in a plaid shirt, sitting beside Mike Huckabee at a campaign event (1920 x 1440) | 2008 | Craig Michaud | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Norrishuckabee.JPG",
+   "url": "api/projects/who-is-chuck-norris/media/picture-573e5a07f4144c8e.jpg"
+  },
+  {
+   "file": "picture-b7347c2277792645.jpg",
+   "prompt": "norris-delta-force-1986.jpg",
+   "credit": "Norris on the set of The Delta Force | 1986 | Yoni S. Hamenahem | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Chuck_Norris,_The_Delta_Force_1986_-_downsampled.jpg",
+   "url": "api/projects/who-is-chuck-norris/media/picture-b7347c2277792645.jpg"
+  },
+  {
+   "file": "picture-f45951153ca33910.jpg",
+   "prompt": "norris-sticker-stuttgart-2013.jpg",
+   "credit": "A Chuck Norris sticker, Stuttgart | 2013 | Ra Boe | CC BY-SA 3.0 DE | https://commons.wikimedia.org/wiki/File:Tag_der_Deutschen_Einheit_Stuttgart_2013_by-RaBoe_105.jpg",
+   "url": "api/projects/who-is-chuck-norris/media/picture-f45951153ca33910.jpg"
+  },
+  {
+   "file": "picture-de3b299c9c61daf1.jpg",
+   "prompt": "osan-air-base-main-gate.jpg",
+   "credit": "The main gate of Osan Air Base, South Korea | unknown | Steve46814 | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Osan_Air_Force_Base_Main_Gate.JPG",
+   "url": "api/projects/who-is-chuck-norris/media/picture-de3b299c9c61daf1.jpg"
+  },
+  {
+   "file": "picture-f7e28e727eb56951.jpg",
+   "prompt": "ryan-oklahoma-town-2017.jpg",
+   "credit": "Ryan, Oklahoma, the town he was born in | 2017 | Renelibrary (Rene Gomez) | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:RyanOklahoma1_(1_of_1).jpg",
+   "url": "api/projects/who-is-chuck-norris/media/picture-f7e28e727eb56951.jpg"
+  },
+  {
+   "file": "picture-cd9b5d6687159f26.jpg",
+   "prompt": "stallone-1988-portrait.jpg",
+   "credit": "Sylvester Stallone, black and white, arms crossed, in Sweden to promote \"Rambo III\" (1944 x 2592) | June 1988 | Towpilot | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Sylvester_Stallone.jpg",
+   "url": "api/projects/who-is-chuck-norris/media/picture-cd9b5d6687159f26.jpg"
+  },
+  {
+   "file": "picture-da6f282e71299248.jpg",
+   "prompt": "steve-mcqueen-1968.jpg",
+   "credit": "Steve McQueen | 1968 | unknown | public domain | https://commons.wikimedia.org/wiki/File:Steve-McQueen-1968.jpg",
+   "url": "api/projects/who-is-chuck-norris/media/picture-da6f282e71299248.jpg"
+  },
+  {
+   "file": "picture-a5dfc5e190fcf701.jpg",
+   "prompt": "texas-ranger-sculpture.jpg",
+   "credit": "A Texas Ranger statue | unknown | Carol M. Highsmith | public domain | Commons file name not kept",
+   "url": "api/projects/who-is-chuck-norris/media/picture-a5dfc5e190fcf701.jpg"
+  },
+  {
+   "file": "picture-c20898601245823d.jpg",
+   "prompt": "torrance-beach-2022.jpg",
+   "credit": "Torrance Beach, California | 2022 | Thurifer | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Torrance_California_Beach.jpg",
+   "url": "api/projects/who-is-chuck-norris/media/picture-c20898601245823d.jpg"
+  },
+  {
+   "file": "picture-a257e2789b5b680d.jpg",
+   "prompt": "veteran-of-the-year-2003.jpg",
+   "credit": "Norris given the Veteran of the Year award | 2003 | Lou Hernandez, US Air Force | public domain | https://commons.wikimedia.org/wiki/File:Chuck_Norris_award.jpg",
+   "url": "api/projects/who-is-chuck-norris/media/picture-a257e2789b5b680d.jpg"
+  },
+  {
+   "file": "picture-8b3beac86b390177.jpg",
+   "prompt": "vietnam-veterans-memorial-wall-2012.jpg",
+   "credit": "The black granite Vietnam Veterans Memorial Wall in Washington at dusk, names on the wall, a brick path in front; dark picture (3840 x 2560 as downloaded) | 15 July 2012 | Almonroth | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Vietnam_Veterans_Memorial_Wall-2.jpg",
+   "url": "api/projects/who-is-chuck-norris/media/picture-8b3beac86b390177.jpg"
+  }
+ ],
+ "importedFrom": "who-is-chuck-norris-v4",
+ "scenes": [
+  {
+   "id": "scene-1",
+   "title": "Who is chuck norris",
+   "titleIsDefault": true,
+   "template": "motion",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "look": "clean",
+    "sceneries": [
+     {
+      "src": "resource:picture-b7347c2277792645.jpg",
+      "animation": 1,
+      "zoom": "in"
+     }
+    ],
+    "objects": [
+     {
+      "id": "norris",
+      "src": "resource:picture-b7347c2277792645.jpg",
+      "width": 760,
+      "height": 1091,
+      "x": 540,
+      "y": 960,
+      "visible": false,
+      "faces": "none"
+     }
+    ],
+    "moves": [
+     {
+      "object": "norris",
+      "animation": 1,
+      "kind": "move",
+      "to": [
+       540,
+       960
+      ],
+      "scale": 1.2,
+      "start": 0,
+      "length": 1,
+      "ease": "smooth"
+     },
+     {
+      "object": "norris",
+      "animation": 2,
+      "kind": "move",
+      "to": [
+       540,
+       1040
+      ],
+      "scale": 1.42,
+      "start": 0,
+      "length": 1,
+      "ease": "smooth"
+     },
+     {
+      "object": "norris",
+      "animation": 3,
+      "kind": "move",
+      "to": [
+       540,
+       870
+      ],
+      "scale": 1.42,
+      "start": 0,
+      "length": 1,
+      "ease": "smooth"
+     },
+     {
+      "object": "norris",
+      "animation": 4,
+      "kind": "move",
+      "to": [
+       540,
+       960
+      ],
+      "scale": 1.05,
+      "start": 0,
+      "length": 1,
+      "ease": "smooth"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "At eighty-six, he filmed himself sparring.",
+     "mood": "surprised",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "norris"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He wrote, quote, I don't age. I level up.",
+     "mood": "happy",
+     "events": []
+    },
+    {
+     "words": "It was his birthday, in March, twenty twenty-six.",
+     "mood": "calm",
+     "events": []
+    },
+    {
+     "words": "Who is Chuck Norris?",
+     "mood": "curious",
+     "events": []
+    }
+   ],
+   "pictures": [
+    "picture-b7347c2277792645.jpg"
+   ]
+  },
+  {
+   "id": "scene-2",
+   "title": "The man behind the jokes",
+   "titleIsDefault": true,
+   "template": "brush_photo",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "src": "resource:picture-573e5a07f4144c8e.jpg",
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.22,
+      "y": 0.1,
+      "w": 0.18,
+      "h": 0.3,
+      "person": true
+     },
+     {
+      "id": "shirt",
+      "x": 0.15,
+      "y": 0.5,
+      "w": 0.3,
+      "h": 0.14,
+      "note": "age 86"
+     },
+     {
+      "id": "chest",
+      "x": 0.18,
+      "y": 0.66,
+      "w": 0.26,
+      "h": 0.12,
+      "note": "9 seasons"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He was an American martial artist and actor, born Carlos Ray Norris in nineteen forty.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "paint_in"
+      }
+     ]
+    },
+    {
+     "words": "He died on the nineteenth of March, nine days after that birthday.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "scribble_note",
+       "targets": [
+        "shirt"
+       ],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "Most people know him from Walker, Texas Ranger.",
+     "mood": "warm",
+     "events": [
+      {
+       "action": "scribble_note",
+       "targets": [
+        "chest"
+       ],
+       "at": 0.3
+      }
+     ]
+    }
+   ],
+   "pictures": [
+    "picture-573e5a07f4144c8e.jpg"
+   ]
+  },
+  {
+   "id": "scene-3",
+   "title": "Ryan to korea",
+   "titleIsDefault": true,
+   "template": "film_reel",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "frames": [
+     {
+      "id": "ryan",
+      "src": "resource:picture-f7e28e727eb56951.jpg",
+      "caption": "In his words"
+     },
+     {
+      "id": "torrance",
+      "src": "resource:picture-c20898601245823d.jpg"
+     },
+     {
+      "id": "airman",
+      "src": "resource:picture-da1b0772eeebf6b7.jpg",
+      "fill": true,
+      "focus": 30
+     },
+     {
+      "id": "osan",
+      "src": "resource:picture-de3b299c9c61daf1.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He grew up in Ryan, a small town in Oklahoma.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "ryan"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He later said, quote, I grew up extremely shy and introverted all my life.",
+     "mood": "surprised",
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "ryan"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "His family moved to Torrance, California.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "torrance"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen fifty-eight he joined the Air Force, and was sent to Osan Air Base in South Korea.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "airman"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "There they called him Chuck, and he began Tang Soo Do, a Korean karate.",
+     "mood": "excited",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "osan"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "pictures": [
+    "picture-c20898601245823d.jpg",
+    "picture-da1b0772eeebf6b7.jpg",
+    "picture-de3b299c9c61daf1.jpg",
+    "picture-f7e28e727eb56951.jpg"
+   ]
+  },
+  {
+   "id": "scene-4",
+   "title": "Two losses then champion",
+   "titleIsDefault": true,
+   "template": "brush_photo",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "photos": [
+     {
+      "src": "resource:picture-c1812dff2b9d9029.jpg",
+      "from_animation": 1,
+      "focus": {
+       "x": 0.5,
+       "y": 0.35
+      }
+     },
+     {
+      "src": "resource:picture-e33aff61f5978c95.jpg",
+      "from_animation": 4,
+      "focus": {
+       "x": 0.55,
+       "y": 0.5
+      }
+     }
+    ],
+    "spots": [
+     {
+      "id": "head",
+      "x": 0.56,
+      "y": 0.03,
+      "w": 0.16,
+      "h": 0.17,
+      "note": "Redondo Beach"
+     },
+     {
+      "id": "kick",
+      "x": 0.28,
+      "y": 0.36,
+      "w": 0.3,
+      "h": 0.14,
+      "note": "New York"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Back home, he opened a karate school.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "paint_in"
+      },
+      {
+       "action": "scribble_note",
+       "targets": [
+        "head"
+       ],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "He lost his first two fights, to Joe Lewis and Allen Steen.",
+     "mood": "sad",
+     "events": []
+    },
+    {
+     "words": "In nineteen sixty-seven he won the All-American championship at Madison Square Garden.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "scribble_note",
+       "targets": [
+        "kick"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "In nineteen sixty-eight he became the professional middleweight karate champion.",
+     "mood": "excited",
+     "events": [
+      {
+       "action": "paint_in"
+      }
+     ]
+    }
+   ],
+   "pictures": [
+    "picture-c1812dff2b9d9029.jpg",
+    "picture-e33aff61f5978c95.jpg"
+   ]
+  },
+  {
+   "id": "scene-5",
+   "title": "Bruce lee and the colosseum",
+   "titleIsDefault": true,
+   "template": "brush_photo",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "photos": [
+     {
+      "src": "resource:picture-cbf0aacccc802be0.jpg",
+      "from_animation": 1,
+      "focus": {
+       "x": 0.42,
+       "y": 0.35
+      }
+     },
+     {
+      "src": "resource:picture-c344b65824d44675.jpg",
+      "from_animation": 3,
+      "focus": {
+       "x": 0.5,
+       "y": 0.5
+      }
+     }
+    ],
+    "spots": [
+     {
+      "id": "shirt",
+      "x": 0.25,
+      "y": 0.62,
+      "w": 0.5,
+      "h": 0.1,
+      "note": "Hong Kong film"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In those years he met Bruce Lee. They became friends, and sometimes sparred.",
+     "mood": "warm",
+     "events": [
+      {
+       "action": "paint_in"
+      }
+     ]
+    },
+    {
+     "words": "In nineteen seventy-two, Lee cast him as his opponent in Way of the Dragon.",
+     "mood": "excited",
+     "events": [
+      {
+       "action": "scribble_note",
+       "targets": [
+        "shirt"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "Their fight takes place in Rome's Colosseum, and Lee's character kills his.",
+     "mood": "surprised",
+     "events": [
+      {
+       "action": "paint_in"
+      }
+     ]
+    }
+   ],
+   "pictures": [
+    "picture-c344b65824d44675.jpg",
+    "picture-cbf0aacccc802be0.jpg"
+   ]
+  },
+  {
+   "id": "scene-6",
+   "title": "His brother and the films",
+   "titleIsDefault": true,
+   "template": "film_reel",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "frames": [
+     {
+      "id": "wall",
+      "src": "resource:picture-8b3beac86b390177.jpg",
+      "caption": "Vietnam Memorial"
+     },
+     {
+      "id": "mcqueen",
+      "src": "resource:picture-da6f282e71299248.jpg",
+      "fill": true,
+      "focus": 30
+     },
+     {
+      "id": "norris76",
+      "src": "resource:picture-94298d02dd47ce2d.jpg",
+      "year": "1976",
+      "fill": true,
+      "focus": 25
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In June nineteen seventy, his brother Wieland was killed in Vietnam.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "wall"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "wall"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "In nineteen seventy-four, his student Steve McQueen told him to take acting seriously.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "mcqueen"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He went on to make more than twenty films.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "norris76"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "pictures": [
+    "picture-8b3beac86b390177.jpg",
+    "picture-94298d02dd47ce2d.jpg",
+    "picture-da6f282e71299248.jpg"
+   ]
+  },
+  {
+   "id": "scene-7",
+   "title": "Walker and the facts",
+   "titleIsDefault": true,
+   "template": "brush_photo",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "photos": [
+     {
+      "src": "resource:picture-a5dfc5e190fcf701.jpg",
+      "from_animation": 1,
+      "focus": {
+       "x": 0.48,
+       "y": 0.5
+      }
+     },
+     {
+      "src": "resource:picture-f45951153ca33910.jpg",
+      "from_animation": 2,
+      "focus": {
+       "x": 0.5,
+       "y": 0.55
+      }
+     },
+     {
+      "src": "resource:picture-617e46e819fca3bd.jpg",
+      "from_animation": 3,
+      "focus": {
+       "x": 0.4,
+       "y": 0.4
+      }
+     }
+    ],
+    "spots": [
+     {
+      "id": "statue",
+      "x": 0.4,
+      "y": 0.3,
+      "w": 0.16,
+      "h": 0.4,
+      "note": "CBS"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "From nineteen ninety-three to two thousand and one, he played Cordell Walker in Walker, Texas Ranger.",
+     "mood": "excited",
+     "events": [
+      {
+       "action": "paint_in"
+      },
+      {
+       "action": "scribble_note",
+       "targets": [
+        "statue"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "In two thousand and five, the internet began the Chuck Norris Facts, jokes about how tough he was.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "paint_in"
+      }
+     ]
+    },
+    {
+     "words": "His favourite: they wanted his face on Mount Rushmore, but the granite was not hard enough for his beard.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "paint_in"
+      }
+     ]
+    }
+   ],
+   "pictures": [
+    "picture-617e46e819fca3bd.jpg",
+    "picture-a5dfc5e190fcf701.jpg",
+    "picture-f45951153ca33910.jpg"
+   ]
+  },
+  {
+   "id": "scene-8",
+   "title": "Honours",
+   "titleIsDefault": true,
+   "template": "film_reel",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "frames": [
+     {
+      "id": "veteran",
+      "src": "resource:picture-a257e2789b5b680d.jpg"
+     },
+     {
+      "id": "stallone",
+      "src": "resource:picture-cd9b5d6687159f26.jpg",
+      "fill": true,
+      "focus": 30
+     },
+     {
+      "id": "bush",
+      "src": "resource:picture-cc84a6c4298a8214.jpg",
+      "fill": true,
+      "focus": 30
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In two thousand and three, he was named Veteran of the Year.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "veteran"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "When he died, Sylvester Stallone wrote, quote, He was All American in every way.",
+     "mood": "warm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "stallone"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "George W. Bush said, quote, He was a legend in Texas and beyond.",
+     "mood": "warm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "bush"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "pictures": [
+    "picture-a257e2789b5b680d.jpg",
+    "picture-cc84a6c4298a8214.jpg",
+    "picture-cd9b5d6687159f26.jpg"
+   ]
+  },
+  {
+   "id": "scene-9",
+   "title": "What he left",
+   "titleIsDefault": true,
+   "template": "brush_photo",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "photos": [
+     {
+      "src": "resource:picture-e295fc1276888628.jpg",
+      "from_animation": 1,
+      "focus": {
+       "x": 0.7,
+       "y": 0.45
+      }
+     },
+     {
+      "src": "resource:picture-5abf155cd79da245.jpg",
+      "from_animation": 3,
+      "focus": {
+       "x": 0.72,
+       "y": 0.4
+      }
+     }
+    ],
+    "spots": [
+     {
+      "id": "path",
+      "x": 0.55,
+      "y": 0.84,
+      "w": 0.3,
+      "h": 0.08,
+      "note": "120,000 children"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In nineteen ninety, with President George H. W. Bush, he started Kickstart Kids.",
+     "mood": "warm",
+     "events": [
+      {
+       "action": "paint_in"
+      }
+     ]
+    },
+    {
+     "words": "It teaches martial arts to children at risk, and it still does.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "scribble_note",
+       "targets": [
+        "path"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "His family said he was surrounded by them, and at peace.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "paint_in"
+      }
+     ]
+    },
+    {
+     "words": "Which Chuck Norris film or joke do you know best? Tell us in the comments.",
+     "mood": "curious",
+     "events": []
+    }
+   ],
+   "pictures": [
+    "picture-5abf155cd79da245.jpg",
+    "picture-e295fc1276888628.jpg"
+   ]
+  }
+ ]
+}
