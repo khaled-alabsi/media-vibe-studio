@@ -819,7 +819,7 @@ def test_the_svg_route_refuses_a_form_with_no_picture_a_file_that_is_no_picture_
 
 
 class _StandInMusicMaker:
-    """Gives a quiet tone as long as asked, at 32,000 samples a second; keeps each call; refuses past 300 s as the real one does."""
+    """Gives a quiet tone as long as asked, at 32,000 samples a second; keeps each call; refuses past 30 s as the real one does."""
 
     def __init__(self) -> None:
         self.call_list: list[tuple[str, float]] = []
@@ -828,8 +828,8 @@ class _StandInMusicMaker:
                  description: str,
                  seconds: float) -> tuple[np.ndarray, int]:
         self.call_list.append((description, seconds))
-        if seconds > 300:
-            raise ValueError(f"seconds must be above 0 and at most 300, not {seconds:g}")
+        if seconds > 30:
+            raise ValueError(f"seconds must be above 0 and at most 30, not {seconds:g}")
 
         return np.full(int(seconds * 32000), 0.1, dtype=np.float32), 32000
 
@@ -860,7 +860,7 @@ def test_the_music_route_refuses_no_description_no_length_a_length_too_long_an_u
         endpoint = _build_endpoint(installed)
         cases = [("no description", {"seconds": 5}, 400, "`input`"),
                  ("no length", {"input": "calm piano"}, 400, "`seconds`"),
-                 ("a length too long", {"input": "calm piano", "seconds": 301}, 400, "at most 300"),
+                 ("a length too long", {"input": "calm piano", "seconds": 31}, 400, "at most 30"),
                  ("a model the server does not know", {"model": "musicgen-large", "input": "calm piano", "seconds": 5},
                   404, "'musicgen-large'")]
         refusal_list = [(name, status, wanted, _find_refusal(

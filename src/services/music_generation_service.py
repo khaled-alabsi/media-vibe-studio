@@ -2,8 +2,8 @@
 4.0): the host side of `POST /v1/audio/music`, run by `mvs serve-models`. The music is new, made for the request, so a
 video can have music in the spirit of a film or a play without copying its music.
 
-The model makes at most 30 seconds at once. Longer music is made in pieces: each piece is started from the last
-`CONTINUATION_S` seconds of the music so far, so it carries on the same tune, and only its new part is kept.
+The model makes at most 30 seconds at once, and that is the longest piece it gives: a video loops it under its voice.
+Started again from the end of its own music, it ran for over 15 minutes, so it is never asked to carry a piece on.
 `mvs setup-model-server` fetches the files into the models folder, and nothing is downloaded when music is asked for.
 """
 
@@ -21,12 +21,11 @@ __all__ = ["MAX_SECONDS", "MUSICGEN_MODEL", "make_music"]
 
 MUSICGEN_MODEL = ServerModelSpec(kind="music", name="musicgen-small", repository="facebook/musicgen-small",
                                  file_patterns=("*.json", "model.safetensors", "spiece.model"),
-                                 does="Makes new background music from a description of its style and mood; about "
-                                      "1 minute for 10 seconds of music on the owner's Mac")
-MAX_SECONDS = 300.0                           # the longest music one request may ask for
-PIECE_S = 30.0                                # the most the model makes at once
-CONTINUATION_S = 10.0                         # how much of the music so far starts each later piece
+                                 does="Makes up to 30 seconds of new background music from a description of its style "
+                                      "and mood; 30 seconds of music in 40 seconds on the owner's Mac's graphics chip")
+MAX_SECONDS = 30.0                            # the most the model makes at once
 TOKENS_PER_SECOND = 50                        # the model writes 50 sound tokens a second
+EXTRA_TOKEN_COUNT = 10                        # it gives a little less than asked (9.9 s for 10 s): ask 0.2 s more, then cut
 PEAK_LEVEL = 0.9                              # the loudest sample of the music, as a share of full scale
 
 
@@ -41,51 +40,28 @@ def _load_model(device: str) -> tuple[object, object]:
     return processor, model
 
 
-def _make_piece(description: str,
-                seconds: float,
-                start_samples: np.ndarray | None,
-                device: str) -> np.ndarray:
-    """Give me `seconds` of new music for `description`, carrying on from `start_samples` when given (they are not in
-    what it gives back)."""
-
-    torch = importlib.import_module("torch")
-    processor, model = _load_model(device=device)
-    rate = model.config.audio_encoder.sampling_rate
-    if start_samples is None:
-        inputs = processor(text=[description], padding=True, return_tensors="pt")
-    else:
-        inputs = processor(text=[description], audio=start_samples, sampling_rate=rate, padding=True, return_tensors="pt")
-    new_token_count = int(seconds * TOKENS_PER_SECOND)
-    with torch.no_grad():
-        audio = model.generate(**inputs.to(device), max_new_tokens=new_token_count)
-    samples = audio[0, 0].float().cpu().numpy()
-    start_count = 0 if start_samples is None else len(start_samples)
-
-    return samples[start_count:]
-
-
 def make_music(description: str,
                seconds: float,
                device: str = "cpu") -> tuple[np.ndarray, int]:
-    """Give me `seconds` of new music that fits `description`, made on `device` (a Mac's graphics chip, `mps`, makes 10 s
-    in 14 s; its processor took over 15 minutes for 40 s), and its sample rate; ValueError when `description` is empty or
-    `seconds` is not above 0 and at most `MAX_SECONDS`."""
+    """Give me `seconds` of new music that fits `description`, made on `device` (a Mac's graphics chip, `mps`, makes 30 s
+    in 40 s), and its sample rate; ValueError when `description` is empty or `seconds` is not above 0 and at most
+    `MAX_SECONDS`."""
 
     if not description.strip():
         raise ValueError("the description of the music is empty")
     if not 0 < seconds <= MAX_SECONDS:
         raise ValueError(f"seconds must be above 0 and at most {MAX_SECONDS:g}, not {seconds:g}")
-    _, model = _load_model(device=device)
+    torch = importlib.import_module("torch")
+    processor, model = _load_model(device=device)
     rate = model.config.audio_encoder.sampling_rate
     wanted_count = int(seconds * rate)
 
-    # 1. the first piece, then pieces that each carry on from the end of the music so far
-    samples = _make_piece(description=description, seconds=min(seconds, PIECE_S), start_samples=None, device=device)
-    while len(samples) < wanted_count:
-        start_samples = samples[-int(CONTINUATION_S * rate):]
-        piece_seconds = min(PIECE_S - CONTINUATION_S, (wanted_count - len(samples)) / rate)
-        piece = _make_piece(description=description, seconds=piece_seconds, start_samples=start_samples, device=device)
-        samples = np.concatenate([samples, piece])
+    # 1. a little more music than asked, in one piece
+    inputs = processor(text=[description], padding=True, return_tensors="pt")
+    token_count = int(seconds * TOKENS_PER_SECOND) + EXTRA_TOKEN_COUNT
+    with torch.no_grad():
+        audio = model.generate(**inputs.to(device), max_new_tokens=token_count)
+    samples = audio[0, 0].float().cpu().numpy()
 
     # 2. cut to the length asked for and bring the loudest sample to the same level every time
     samples = samples[:wanted_count]
