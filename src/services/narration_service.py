@@ -266,8 +266,10 @@ def build_pace(language: str) -> NarrationPaceSettings:
     """Give me the voice's pace and the pauses for a language, as the script's length is estimated with."""
 
     narration = config.settings.narration
+    speed = narration.language_speeds.get(language, narration.speed)                 # the profile's pace, 1.0 the voice's own
+    chars_per_second = narration.chars_per_second[language] * speed                  # a voice sped to 1.1 speaks 10% more a second
 
-    return NarrationPaceSettings(chars_per_second=narration.chars_per_second[language], animation_gap_s=narration.animation_gap_s,
+    return NarrationPaceSettings(chars_per_second=chars_per_second, animation_gap_s=narration.animation_gap_s,
                          tail_s=narration.tail_s)
 
 

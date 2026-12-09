@@ -862,6 +862,21 @@ def test_a_shorts_script_whose_narration_would_reach_the_shorts_limit_is_refused
                       _judge_script("video", text_list, video_format="shorts") == set())
     finally:
         config.settings.video = saved_video
+    # Defect: a Michael Caine Short of 437 words, spoken at 1.1 by its profile, measured 178.7 s, but the check took the
+    # voice's own pace, estimated 194.5 s and refused the script. Fix: the estimate speaks at the profile's speed.
+    near_limit_text_list = [" ".join([KITCHEN_SENTENCE] * 22)] * 3   # about 193 s at the voice's own pace
+    harness.check("a Short estimated over the limit at the voice's own pace is refused",
+                  _judge_script("video", near_limit_text_list, video_format="shorts") == {"SCRIPT_SHORTS_LENGTH"})
+    saved_narration = config.settings.narration
+    config.settings.narration = saved_narration.model_copy(update={"language_speeds": {"en": 1.25}})
+    try:
+        harness.check("the pace follows the profile's speed: 1.25 times the voice's own characters a second",
+                      abs(narration_service.build_pace("en").chars_per_second - saved_narration.chars_per_second["en"] * 1.25)
+                      < 1e-9)
+        harness.check("the same Short spoken at 1.25 fits under the limit and passes",
+                      _judge_script("video", near_limit_text_list, video_format="shorts") == set())
+    finally:
+        config.settings.narration = saved_narration
 
 
 def test_an_introduction_of_one_sentence_is_refused_defect():
