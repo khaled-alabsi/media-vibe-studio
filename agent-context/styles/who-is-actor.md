@@ -54,6 +54,11 @@ mistakes.
   face tour: "it looks very ugly. I mean especially the arrow ... arrow is really ugly. And they are too big. The name
   tag. Maybe you show it until the other. Then you hide it. So you show one tag at a time while the camera is moving.
   And you make some other design ... So it won't be annoying."
+- Never zoom in on a face, go away to another person, and go back to the first one. A name card says the person's own
+  name, never a film or a role ("The Dark Knight" on Christian Bale was wrong). The owner, on a face tour that zoomed in on
+  Caine, moved to Christian Bale with the card "The Dark Knight", then came back to Caine: "Why the fuck you zoom in? You
+  put the name, you change to another character, you give it a wrong name, the Dark Knight, then you go back to the
+  character again. Why just zoom in, go away and go back ... Never do that."
 
 - When the narration stays on one photo for more than about 6 seconds (more words than the photo can say), the scene is a
   `brush_photo`: the request's own photo held, filling the tall frame and pushing in slowly, while a brush draws on it at the
