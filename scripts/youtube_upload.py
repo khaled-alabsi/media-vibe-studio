@@ -188,6 +188,11 @@ def upload(video: Path, title: str, description: str, privacy: str, publish_at: 
     if not TAGS:
         raise SystemExit('refused: the video has no tags; give its own search words as YT_TAGS="word, word"')
     description = read_description(description)
+    # The owner: "Have you added a credit for the voice engine? If not, that is very bad. You need also to make it
+    # to make a rule for that, to make a check." A video with no narrator writes "Narrator voice: none".
+    if "Narrator voice:" not in description:
+        raise SystemExit("refused: the description has no 'Narrator voice:' line naming the voice engine, its maker "
+                         "and its licence")
     _require_checked_description(title=title,
                                  description=description)
     youtube = build("youtube", "v3", credentials=read_credentials())
