@@ -142,6 +142,18 @@ export function readFrameRange(schema, frame, record) {
   return {minimum: margin + half, maximum: frameSize - margin - half};
 }
 
+// Give me the greatest a size may be in the project's frame (`frame` is [width, height]): a size whose `tall_frame_maximum` is {axis: "x"} (or "y")
+// may be as wide (or high) as the frame itself in a tall frame, and keeps its `maximum`, or the frame's size when that is smaller, in any other.
+// Nothing for a field with no such key or a project with no frame.
+export function readFrameMaximum(schema, frame) {
+  const limit = (schema || {}).tall_frame_maximum;
+  if (!isRecord(limit) || !Array.isArray(frame)) {
+    return undefined;
+  }
+  const frameSize = frame[limit.axis === "y" ? 1 : 0];
+  return frame[0] < frame[1] ? frameSize : Math.min(schema.maximum, frameSize);
+}
+
 // Give me the data's numbers that a `frame_range` keeps inside the frame, written for the wide frame, scaled to the project's frame
 // (an x by the frames' widths, a y by their heights), so a new scene made from a tool's example stands inside a tall frame too. A part
 // of another kind, and every number with no such key (a size), is as it was. A wide frame gives the data as it is.
@@ -187,6 +199,10 @@ export function resolveNumberLimits(schema, data, animationCount, frame, record)
   const frameRange = readFrameRange(schema, frame, record);
   if (frameRange !== undefined) {
     return {...schema, ...frameRange};
+  }
+  const frameMaximum = readFrameMaximum(schema, frame);
+  if (frameMaximum !== undefined) {
+    return {...schema, maximum: frameMaximum};
   }
   const limitList = [];
   if (typeof schema.less_than === "string" && schema.type === "integer") {

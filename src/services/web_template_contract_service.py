@@ -46,6 +46,8 @@ HOSTS_CATALOG_FILE = config.PLAYBOOK_ROOT / "assets" / "hosts" / "catalog.json" 
 MOVE_KINDS = frozenset({"move", "hop", "say", "think", "bob", "shake", "pulse", "spin"})   # a motion scene's moves, never events
 MAX_HOLOGRAM_LABEL_CHARS = 32                                 # a hologram's label is one short line under it
 HOLOGRAM_MIDDLE = "middle"                                    # a hologram moved between the two hosts
+WIDE_FRAME = (1920, 1080)                                     # the frame every contract's numbers are written for
+TALL_FRAME_MAXIMUM_KEY = "tall_frame_maximum"                 # on a number: in a tall frame its greatest is the frame's own size on this axis ({"axis": "x"})
 
 
 def _read_contract(path: Path) -> WebTemplateSpec:
@@ -155,7 +157,7 @@ def resolve_ids(id_path: str,
 
 def check_motion_frame(scene_data: dict,
                        report: ValidationReport,
-                       frame: tuple[int, int] = (1920, 1080)) -> None:
+                       frame: tuple[int, int] = WIDE_FRAME) -> None:
     """Add to `report` every `motion` object whose whole picture would not stay inside the frame where it stands: at
     its start when it is shown from the start, and where each move or hop ends. A centre inside the frame let a
     260-wide backpack stand half outside it."""
@@ -474,15 +476,42 @@ def _describe_schema_error(error: jsonschema.ValidationError,
             f"give the {template} scene's data the shape its catalogue entry shows")
 
 
+def _fit_schema_to_frame(schema: object,
+                         frame: tuple[int, int]) -> object:
+    """Give me the schema with the greatest of every number that names `tall_frame_maximum` set by the frame: the frame's
+    own size on that axis in a tall frame, and the `maximum` it has, or the frame's size when that is smaller, in any other."""
+
+    if isinstance(schema, list):
+        return [_fit_schema_to_frame(schema=item, frame=frame) for item in schema]
+    if not isinstance(schema, dict):
+        return schema
+    fitted = {key: _fit_schema_to_frame(schema=child, frame=frame) for key, child in schema.items()}
+    if TALL_FRAME_MAXIMUM_KEY in schema:
+        frame_size = frame[1] if schema[TALL_FRAME_MAXIMUM_KEY]["axis"] == "y" else frame[0]
+        is_tall = frame[0] < frame[1]
+        fitted["maximum"] = frame_size if is_tall else min(schema["maximum"], frame_size)
+
+    return fitted
+
+
+@lru_cache(maxsize=32)
+def _find_data_schema_for_frame(template: str,
+                                frame: tuple[int, int]) -> dict:
+    """Give me the template's data schema as it holds in a video of this frame."""
+
+    return _fit_schema_to_frame(schema=load_web_template_contracts()[template].data_schema, frame=frame)
+
+
 def check_scene(template: str,
                 scene_data: dict,
                 events: list[dict],
-                report: ValidationReport) -> None:
-    """Add to `report` every way the scene's data or events break the template's contract."""
+                report: ValidationReport,
+                frame: tuple[int, int] = WIDE_FRAME) -> None:
+    """Add to `report` every way the scene's data or events break the template's contract in a video of this `frame`."""
     contract = load_web_template_contracts()[template]
 
-    # 1. The data has the shape the page draws.
-    validator = jsonschema.Draft202012Validator(contract.data_schema)
+    # 1. The data has the shape the page draws, with the sizes that follow the frame (a tall frame's own) fitted to it.
+    validator = jsonschema.Draft202012Validator(_find_data_schema_for_frame(template=template, frame=tuple(frame)))
     for error in validator.iter_errors(scene_data):
         where = "/".join(str(part) for part in error.absolute_path) or "the data"
         detail, fix = _describe_schema_error(error=error, template=template, where=where)

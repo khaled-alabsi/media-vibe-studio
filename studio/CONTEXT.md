@@ -251,7 +251,8 @@ The page's one `package.json` is the repository's root one. The sources are in `
   half way between two parts of the content), `prefix_choices` (`[{value, title, names_from}]` on a text: a choice of the kind of
   picture by its title, then a box for the words after the saved prefix; a value with no such prefix is shown whole), `frame_range`
   (`{axis, margin, half_of}` on a place's number: it stays inside the project's frame, and a new scene made from the tool's example
-  has those numbers scaled to the frame), an action slot's `or_null` on a last choice of ids (saved as null: a cut arrow), the
+  has those numbers scaled to the frame), `tall_frame_maximum` (`{axis}` on a size: in a tall frame its greatest is the frame's own
+  width (`x`) or height (`y`), and the field's `maximum` is the wide frame's), an action slot's `or_null` on a last choice of ids (saved as null: a cut arrow), the
   `changed_by` of a `target_numbers` (`{insert: 1, remove: -1}`: the list as the
   earlier actions leave it), a slot's `shown_for` (the slot exists only while the content holds that value: the gauge's set takes one
   number for a dial and a bar and a number for bars), a slot's `optional` (any kind may be left out), a `positions` slot's `count_of`

@@ -1653,3 +1653,84 @@ def test_a_pie_with_two_small_neighbouring_slices_writes_their_labels_apart_defe
     harness.check("every label stands inside the frame",
                   all(box[0] >= 0 and box[2] <= 1920 and box[1] >= 0 and box[3] <= 1080 for box in box_dict.values()),
                   str(box_dict))
+
+
+def _find_size_findings(width: int,
+                        height: int,
+                        frame: tuple[int, int] | None) -> list[str]:
+    """Give me the findings `check_scene` writes for one `motion` object of this size in this frame (the default frame when None)."""
+
+    data = {"objects": [{"id": "person", "src": "photo:Marie Curie", "width": width, "height": height, "x": 540, "y": 960}]}
+    report = ValidationReport("motion")
+    if frame is None:
+        web_template_contract_service.check_scene(template="motion", scene_data=data, events=[], report=report)
+    else:
+        web_template_contract_service.check_scene(template="motion", scene_data=data, events=[], report=report, frame=frame)
+
+    return [finding.detail for finding in report.findings]
+
+
+def test_a_photo_of_a_person_may_fill_the_height_of_a_tall_frame_defect():
+    # Defect: a tall 1080 x 1920 Short refused a motion scene whose photo of a person was 1343 high ("objects/0/height: 1343
+    # is greater than the maximum of 900"), since the object sizes were capped for the wide frame.
+    # Fix: in a tall frame an object's width and height may be up to the frame's own width and height, and the wide
+    # frame keeps 1600 wide by 900 high.
+    tall = (1080, 1920)
+    harness.check("a person 1343 high passes in a tall frame", _find_size_findings(width=900, height=1343, frame=tall) == [],
+                  str(_find_size_findings(width=900, height=1343, frame=tall)))
+    harness.check("an object as big as the whole tall frame passes", _find_size_findings(width=1080, height=1920, frame=tall) == [],
+                  str(_find_size_findings(width=1080, height=1920, frame=tall)))
+    too_high = _find_size_findings(width=900, height=1921, frame=tall)
+    harness.check("one pixel over the tall frame's height is refused with the frame's own height as the limit",
+                  len(too_high) == 1 and "objects/0/height" in too_high[0] and "1920" in too_high[0], str(too_high))
+    too_wide = _find_size_findings(width=1081, height=900, frame=tall)
+    harness.check("one pixel over the tall frame's width is refused with the frame's own width as the limit",
+                  len(too_wide) == 1 and "objects/0/width" in too_wide[0] and "1080" in too_wide[0], str(too_wide))
+
+
+def test_a_wide_frame_keeps_the_motion_objects_sizes_it_had():
+    wide_frame = (1920, 1080)
+    harness.check("1600 wide by 900 high passes in the wide frame, given or not",
+                  _find_size_findings(width=1600, height=900, frame=wide_frame) == []
+                  and _find_size_findings(width=1600, height=900, frame=None) == [], "")
+    high = _find_size_findings(width=900, height=1343, frame=wide_frame)
+    harness.check("1343 high is still refused in the wide frame, with 900 as the limit",
+                  len(high) == 1 and "objects/0/height" in high[0] and "900" in high[0], str(high))
+    wide = _find_size_findings(width=1601, height=900, frame=None)
+    harness.check("1601 wide is still refused with no frame given, with 1600 as the limit",
+                  len(wide) == 1 and "objects/0/width" in wide[0] and "1600" in wide[0], str(wide))
+
+
+def test_the_limit_that_follows_the_frame_is_in_the_contract_only_and_the_models_are_told_defect():
+    # Defect: the catalogue the scene designer reads said an object may be 900 high in every frame, so a person's photo
+    # never came out large in a Short. Fix: the contract keeps the wide limit in `maximum`, names the tall frame's
+    # (`tall_frame_maximum`), and says in words what each frame allows; the catalogue shows the words, never the key.
+    contract = web_template_contract_service.load_web_template_contracts()["motion"]
+    object_item = contract.data_schema["properties"]["objects"]["items"]["properties"]
+    harness.check("the width and the height each name the axis whose frame size is their tall limit",
+                  object_item["width"].get("tall_frame_maximum") == {"axis": "x"}
+                  and object_item["height"].get("tall_frame_maximum") == {"axis": "y"}, str(object_item["width"]) + str(object_item["height"]))
+    harness.check("the wide limits stay 1600 and 900 in `maximum`", (object_item["width"]["maximum"], object_item["height"]["maximum"]) == (1600, 900),
+                  str((object_item["width"]["maximum"], object_item["height"]["maximum"])))
+    catalogue = web_template_catalogue_service.render_catalogue()
+    harness.check("the catalogue never shows the key", "tall_frame_maximum" not in catalogue, "a page-only key is in the models' text")
+    harness.check("the catalogue tells the model the tall frame's height limit in words", "1920" in object_item["height"]["description"]
+                  and "1920" in catalogue.split("## `motion`", 1)[1].split("\n## `", 1)[0], object_item["height"]["description"])
+
+
+def test_a_tall_motion_scene_is_checked_against_the_tall_frames_sizes_defect():
+    # Defect: the scene check of a Short asked the wide frame's limits, so a motion scene with a 1343 high photo was
+    # refused as SPEC_SCHEMA before anything else was looked at. Fix: the compile of a scene gives the video's frame to
+    # the contract check; a scene with no picture of a place is then refused for that alone (MOTION_NO_PLACE).
+    spec = {"template": "motion", "header": "Marie Curie",
+            "web_data": {"objects": [{"id": "person", "src": "photo:Marie Curie", "width": 900, "height": 1343, "x": 540, "y": 960}]},
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["person"]}]}]}
+    scene = {"slug": "s01-curie", "duration": 3.5, "animations": [{"index": 1, "start": 0.0, "end": 3.0}]}
+    _, tall_report = timeline_compile_service.compile_timeline(spec=VisualSpec.model_validate(spec), scene=scene, resolution=(1080, 1920), fps=15)
+    harness.check("in a tall frame the 1343 high photo is not refused for its size", harness.codes(tall_report) == {"MOTION_NO_PLACE"},
+                  tall_report.render_summary())
+    _, wide_report = timeline_compile_service.compile_timeline(spec=VisualSpec.model_validate(spec), scene=scene, resolution=(1920, 1080), fps=15)
+    wide_detail_list = [finding.detail for finding in wide_report.findings]
+    harness.check("in a wide frame it is still refused for its size, with 900 as the limit", harness.codes(wide_report) == {"SPEC_SCHEMA"}
+                  and len(wide_detail_list) == 1 and "objects/0/height" in wide_detail_list[0] and "900" in wide_detail_list[0],
+                  str(wide_detail_list))

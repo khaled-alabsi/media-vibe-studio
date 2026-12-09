@@ -15,7 +15,7 @@ ACTION_KEYS_OF_THE_PAGE = ("fixed_targets", "target_numbers", "target_kinds", "m
                            "target_ids", "target_hint", "target_slots", "target_cells", "event_fields", "needs_data",
                            "ordered_targets", "target_group_titles", "path_through", "min_targets", "hint", "menu_title")   # read by the studio's page only
 FIELD_KEYS_OF_THE_PAGE = ("hint", "shown_for", "choose_from", "shown_text", "enum_titles", "fits_in", "less_than", "animation_number", "grid_of",
-                          "distinct", "kind_choices", "names_from", "value_prefix", "start_between", "prefix_choices", "frame_range",
+                          "distinct", "kind_choices", "names_from", "value_prefix", "start_between", "prefix_choices", "frame_range", "tall_frame_maximum",
                           "keys_from", "no_loops", "enum_hints", "only_while_shown", "series", "copies_into", "index_of")   # on a data field: the sentence each choice shows when chosen, the box that holds a value only while its choice shows it, the line under its box, the choices that show it, the list its ids come from, the text its items show, the words of its choices, what its number fits inside, the number it stays below, whether it names an animation, the rows and columns its numbers fill, the places no two items share, the titles it is chosen by when it is one of several things, the names its box suggests or checks, the words its value starts with that the box hides, the two parts a new item starts half way between, the list a map's keys follow, the two boxes of a flow that may not lead back
 CONTENT_KEYS_OF_THE_PAGE = ("kind_field",)                      # on the data schema itself: the field that holds the content's kind
 LIST_ID_PATH = re.compile(r"^(\w+)\[\]\.id$")                   # `elements[].id`: the ids of the items of a list
@@ -976,6 +976,13 @@ def test_prefix_choices_name_the_kinds_of_picture_a_box_starts_with_and_frame_ra
                           and isinstance(place["frame_range"].get("margin", 0), (int, float)) and place["frame_range"].get("margin", 0) >= 0
                           and place["frame_range"].get("half_of", "width" if place["frame_range"]["axis"] == "x" else "height") in ("width", "height"))]
     harness.check("each frame_range is on a number, names the x or y axis, and gives a margin of 0 or more and the size of the object it halves", not wrong_list, str(wrong_list))
+    tall_limit_list = _find_fields_with(key="tall_frame_maximum")
+    wrong_list = [(template, name) for template, _, name, field in tall_limit_list
+                  if not (field.get("type") == "number" and isinstance(field.get("maximum"), (int, float))
+                          and field["tall_frame_maximum"] in ({"axis": "x"}, {"axis": "y"}))]
+    harness.check("each tall_frame_maximum is on a number that has its wide-frame maximum and names the x or y axis",
+                  not wrong_list and {(template, name) for template, _, name, _ in tall_limit_list} == {("motion", "width"), ("motion", "height")},
+                  str(tall_limit_list))
     harness.check("the places a move ends at keep the contract's own wide-frame numbers (40 to 1880), which the page narrows to the project's frame",
                   all(place["minimum"] == 40 and place["maximum"] == 1880 and place["frame_range"]["margin"] == 40 for place in moves_item["to"]["prefixItems"]),
                   str(moves_item["to"]))

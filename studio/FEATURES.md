@@ -656,7 +656,8 @@ same change that builds it, and each one names the test that covers it. The page
   A new item of a list inside a list (a memory frame's variable, a mind map's idea) or of the pendulums gets a free id (free in the
   whole content, from the contract's id word or the list's own name) and the example's words, and a rename of such an id is followed
   into the actions. A new motion scene in a Short project has its places scaled to the 1080-wide frame, its place boxes say the frame's
-  range (`frame_range`), and a picture outside the frame is told by the object's name without the tool's name and code marks. A motion
+  range (`frame_range`), an object's width and height boxes stop at the frame's own 1080 and 1920 in a Short project (`tall_frame_maximum`;
+  1600 and 900 in a wide one), and a picture outside the frame is told by the object's name without the tool's name and code marks. A motion
   example names only animations its scene has, a move starts as a move with only the boxes of its kind, its object is a choice of the
   scene's objects, its places are named boxes ("Place from the left", "Place from the top"), and its picture is a choice of where it
   comes from plus the words (`prefix_choices`). A memory push or free takes one id of its own kind, a pointer's "Object it points

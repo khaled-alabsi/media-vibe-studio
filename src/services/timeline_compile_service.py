@@ -374,7 +374,7 @@ def _compile_web_timeline(spec: VisualSpec,
         if scene_data is None:
             return None, report
     web_template_contract_service.check_scene(template=spec.template, scene_data=scene_data, events=events,
-                                              report=report)
+                                              report=report, frame=resolution)
     if report.ok and spec.template == config.AGENDA_TEMPLATE:
         web_template_contract_service.check_agenda_stops(scene_data=scene_data, events=events, report=report)
     if report.ok and spec.template == "motion":

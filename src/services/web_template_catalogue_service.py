@@ -138,7 +138,7 @@ def _is_word_of_the_studios_form(
     things is chosen by (`kind_choices`), the list of names a text box suggests or checks (`names_from`), the words a box's value
     starts with that the box does not show (`value_prefix`), the kinds of picture a box's words start with, chosen by title
     (`prefix_choices`), the box that holds a value only while its choice shows it (`only_while_shown`), the lists a box chooses
-    its ids from when it names several (`choose_from` as a list of paths), the range a position's number keeps inside the project's frame (`frame_range`), the two parts a new item
+    its ids from when it names several (`choose_from` as a list of paths), the range a position's number keeps inside the project's frame (`frame_range`), the axis whose frame size a size's greatest is in a tall frame (`tall_frame_maximum`), the two parts a new item
     starts half way between (`start_between`), the list whose ids a map's keys follow (`keys_from`), the two boxes of a flow that
     may not lead back (`no_loops`), how a new item's text or number goes on from the items before it (`series`), the list that
     gets a copy of every key a list gets (`copies_into`), the list whose items a number is the place of (`index_of`), the kind of the
@@ -179,6 +179,8 @@ def _is_word_of_the_studios_form(
         return isinstance(child, list) and bool(child) and all(isinstance(kind, dict) and isinstance(kind.get("value"), str) for kind in child)
     if key == "frame_range":
         return isinstance(child, dict) and child.get("axis") in ("x", "y") and set(child) <= {"axis", "margin", "half_of"}
+    if key == "tall_frame_maximum":
+        return isinstance(child, dict) and set(child) == {"axis"} and child["axis"] in ("x", "y")
     if key == "fits_in":
         return (isinstance(child, dict) and isinstance(child.get("inside"), str) and set(child) in ({"inside"}, {"with", "inside"}, {"sum_of", "inside"})
                 and all(isinstance(name, str) for name in child.values()))      # a number inside a total: beside another number, with a list's numbers added, or alone

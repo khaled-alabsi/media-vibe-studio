@@ -65,6 +65,22 @@ test("a place number keeps inside the picture: scaling reaches a pair's places a
   assert.deepEqual(rules.scaleToFrame(objectSchema, {id: "a", x: 960}, [1920, 1080]), {id: "a", x: 960}, "the wide frame is as it was");
 });
 
+test("an object's size may be as big as a tall frame, and keeps its wide limits in a wide frame defect", () => {
+  // Defect: the height box of a motion object turned red above 900 in a Short project, though a photo of a person should fill most of 1920.
+  // Fix: `tall_frame_maximum` makes the greatest the frame's own width or height in a tall frame.
+  const objectSchema = motion.dataSchema.properties.objects.items;
+  const tallHeight = rules.resolveNumberLimits(objectSchema.properties.height, {}, undefined, SHORT, {});
+  const tallWidth = rules.resolveNumberLimits(objectSchema.properties.width, {}, undefined, SHORT, {});
+  assert.deepEqual([tallWidth.maximum, tallHeight.maximum], [1080, 1920], "a tall frame");
+  assert.equal(rules.isNumberOutside(tallHeight, 1343), false, "a person 1343 high");
+  assert.equal(rules.isNumberOutside(tallHeight, 1921), true, "one over the frame");
+  const wideHeight = rules.resolveNumberLimits(objectSchema.properties.height, {}, undefined, [1920, 1080], {});
+  const wideWidth = rules.resolveNumberLimits(objectSchema.properties.width, {}, undefined, [1920, 1080], {});
+  assert.deepEqual([wideWidth.maximum, wideHeight.maximum], [1600, 900], "a wide frame");
+  assert.equal(rules.resolveNumberLimits(objectSchema.properties.height, {}, undefined, undefined, {}), objectSchema.properties.height, "no frame");
+  assert.equal(rules.resolveNumberLimits(objectSchema.properties.height, {}, undefined, [1280, 720], {}).maximum, 720, "a wide frame smaller than the limit");
+});
+
 test("the example names only animations its scene has: an animation of a move counts, and the box takes the scene's animations only defect", () => {
   // Defect: the motion example had 3 animations of moves but 2 of actions, so a new scene had 2 animations and the third animation's move never showed;
   // an animation box accepted 9. Fix: the animations of the data's `animation_number` boxes count when a scene is made, and the box stops at the last animation.
