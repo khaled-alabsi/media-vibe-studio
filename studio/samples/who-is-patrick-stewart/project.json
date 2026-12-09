@@ -1,0 +1,825 @@
+{
+ "name": "Who is Patrick Stewart",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "dark",
+ "scenes": [
+  {
+   "id": "scene-1",
+   "title": "Motion",
+   "template": "motion",
+   "data": {
+    "look": "clean",
+    "sceneries": [
+     {
+      "src": "resource:picture-973c8b28b3a5919d.jpg",
+      "animation": 1,
+      "zoom": "in"
+     }
+    ],
+    "objects": [
+     {
+      "id": "stewart",
+      "src": "resource:picture-973c8b28b3a5919d.jpg",
+      "width": 620,
+      "height": 411,
+      "x": 540,
+      "y": 960,
+      "visible": false,
+      "faces": "none"
+     }
+    ],
+    "moves": [
+     {
+      "object": "stewart",
+      "animation": 1,
+      "kind": "move",
+      "to": [
+       540,
+       960
+      ],
+      "scale": 1.15,
+      "start": 0,
+      "length": 1,
+      "ease": "smooth"
+     },
+     {
+      "object": "stewart",
+      "animation": 2,
+      "kind": "move",
+      "to": [
+       540,
+       960
+      ],
+      "scale": 1.45,
+      "start": 0,
+      "length": 1,
+      "ease": "smooth"
+     },
+     {
+      "object": "stewart",
+      "animation": 3,
+      "kind": "move",
+      "to": [
+       540,
+       960
+      ],
+      "scale": 1.74,
+      "start": 0,
+      "length": 1,
+      "ease": "smooth"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In nineteen eighty-seven he signed six years with Star Trek, sure the show would fail fast.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stewart"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "So he lived out of his suitcase.",
+     "mood": "calm",
+     "events": []
+    },
+    {
+     "words": "Who is Patrick Stewart?",
+     "mood": "calm",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "pictures": [
+    "picture-973c8b28b3a5919d.jpg"
+   ]
+  },
+  {
+   "id": "scene-2",
+   "title": "Brush photo",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:picture-1cf7f690a40a693a.jpg",
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.29,
+      "y": 0.12,
+      "w": 0.4,
+      "h": 0.36,
+      "person": true
+     },
+     {
+      "id": "jacket",
+      "x": 0.08,
+      "y": 0.72,
+      "w": 0.4,
+      "h": 0.12,
+      "note": "1940 - 2026"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Patrick Stewart was an English actor, Captain Picard in Star Trek and Professor X in X-Men.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "He died on the twenty-eighth of October, twenty twenty-six, at his home in Los Angeles.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "scribble_note",
+       "targets": [
+        "jacket"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "He was eighty-six, and had Alzheimer's disease.",
+     "mood": "calm",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "pictures": [
+    "picture-1cf7f690a40a693a.jpg"
+   ]
+  },
+  {
+   "id": "scene-3",
+   "title": "Film reel",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "mirfield",
+      "src": "resource:picture-ac4bc43986d34694.jpg",
+      "caption": "Mirfield, Yorkshire"
+     },
+     {
+      "id": "school",
+      "src": "resource:picture-096fce524fcf1296.jpg",
+      "caption": "Bristol Old Vic school"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He was born in nineteen forty, in a small town in the north of England.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "mirfield"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "His mother was a weaver. His father came home from the war with combat fatigue.",
+     "mood": "calm",
+     "events": []
+    },
+    {
+     "words": "An English teacher put a copy of Shakespeare in his hand.",
+     "mood": "calm",
+     "events": []
+    },
+    {
+     "words": "With his friend Brian Blessed, he won a grant to a theatre school in Bristol.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "school"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "pictures": [
+    "picture-ac4bc43986d34694.jpg",
+    "picture-096fce524fcf1296.jpg"
+   ]
+  },
+  {
+   "id": "scene-4",
+   "title": "Film reel 2",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "bristol",
+      "src": "resource:picture-8c1e0420084b3fb5.jpg",
+      "caption": "Theatre Royal, Bristol"
+     },
+     {
+      "id": "rsc",
+      "src": "resource:picture-f1d6fca1babc99cd.jpg",
+      "caption": "Stratford-upon-Avon"
+     },
+     {
+      "id": "claudius",
+      "src": "resource:picture-c4221c564c3b196f.jpg",
+      "year": "1980",
+      "caption": "Hamlet"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In nineteen fifty-nine he first acted on a professional stage, at the Theatre Royal in Bristol.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "bristol"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "From nineteen sixty-six to nineteen eighty-two, he played in more than sixty productions of the Royal Shakespeare Company.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "rsc"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "On television, he was King Claudius.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "claudius"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "pictures": [
+    "picture-8c1e0420084b3fb5.jpg",
+    "picture-f1d6fca1babc99cd.jpg",
+    "picture-c4221c564c3b196f.jpg"
+   ]
+  },
+  {
+   "id": "scene-5",
+   "title": "Brush photo 2",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:picture-7f0df83d7292028c.jpg",
+    "spots": [
+     {
+      "id": "uniform",
+      "x": 0.5,
+      "y": 0.22,
+      "w": 0.24,
+      "h": 0.42
+     },
+     {
+      "id": "floor",
+      "x": 0.72,
+      "y": 0.08,
+      "w": 0.25,
+      "h": 0.1,
+      "note": "museum, 2019"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "A Star Trek producer had seen him read at UCLA, in Los Angeles.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "He became Captain Jean-Luc Picard, in Star Trek: The Next Generation.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "circle",
+       "targets": [
+        "uniform"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "The Los Angeles Times called him an unknown British Shakespearean actor.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "scribble_note",
+       "targets": [
+        "floor"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "pictures": [
+    "picture-7f0df83d7292028c.jpg"
+   ]
+  },
+  {
+   "id": "scene-6",
+   "title": "Brush photo 3",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:picture-6129b3b524945a73.jpg",
+    "spots": [
+     {
+      "id": "sign",
+      "x": 0.01,
+      "y": 0.71,
+      "w": 0.12,
+      "h": 0.05
+     },
+     {
+      "id": "front",
+      "x": 0.3,
+      "y": 0.42,
+      "w": 0.4,
+      "h": 0.1,
+      "note": "London, 2016"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "His friend Ian McKellen had warned him against getting lost in Hollywood.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "Years later McKellen said: he took the risk, and thank goodness for us all that he did.",
+     "mood": "calm",
+     "events": []
+    },
+    {
+     "words": "The two friends played together on stage, in Waiting for Godot and No Man's Land.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "underline",
+       "targets": [
+        "sign"
+       ]
+      },
+      {
+       "action": "scribble_note",
+       "targets": [
+        "front"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "pictures": [
+    "picture-6129b3b524945a73.jpg"
+   ]
+  },
+  {
+   "id": "scene-7",
+   "title": "Film reel 3",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "spiner",
+      "src": "resource:picture-10c511ec9c331f18.jpg",
+      "year": "2010",
+      "caption": "with Brent Spiner"
+     },
+     {
+      "id": "set",
+      "src": "resource:picture-12d630ebf15e5dc2.jpg",
+      "caption": "Enterprise-D set"
+     },
+     {
+      "id": "picard",
+      "src": "resource:picture-63f819beb5370c37.jpg",
+      "year": "2019",
+      "caption": "Comic-Con"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The Next Generation ran for seven seasons, until nineteen ninety-four.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "spiner"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Then came four Star Trek films.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "set"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "In twenty twenty he played the captain once more, in Star Trek: Picard.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "picard"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "pictures": [
+    "picture-10c511ec9c331f18.jpg",
+    "picture-12d630ebf15e5dc2.jpg",
+    "picture-63f819beb5370c37.jpg"
+   ]
+  },
+  {
+   "id": "scene-8",
+   "title": "Brush photo 4",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:picture-92145a936aee7349.jpg",
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.45,
+      "y": 0.14,
+      "w": 0.17,
+      "h": 0.27,
+      "person": true
+     },
+     {
+      "id": "wall",
+      "x": 0.5,
+      "y": 0.74,
+      "w": 0.18,
+      "h": 0.08,
+      "note": "2017"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "From two thousand he was also Professor Charles Xavier, in X-Men.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": []
+      }
+     ]
+    },
+    {
+     "words": "In Logan, with Hugh Jackman, he said: You should take a moment. Feel it. You still have time.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "scribble_note",
+       "targets": [
+        "wall"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "His last film, Avengers: Doomsday, opens on the eighteenth of December.",
+     "mood": "calm",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "pictures": [
+    "picture-92145a936aee7349.jpg"
+   ]
+  },
+  {
+   "id": "scene-9",
+   "title": "Film reel 4",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "star",
+      "src": "resource:picture-24fac19e9dc4621c.jpg",
+      "year": "2009",
+      "caption": "Hollywood"
+     },
+     {
+      "id": "stratford",
+      "src": "resource:picture-911f15c14eff7993.jpg",
+      "year": "2008",
+      "caption": "Stratford-upon-Avon"
+     },
+     {
+      "id": "sir",
+      "src": "resource:picture-678df8c0ce9c3243.jpg",
+      "year": "2010",
+      "caption": "Emmy Awards"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In nineteen ninety-six he got a star on the Hollywood Walk of Fame.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "star"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "He won three Olivier Awards, one for A Christmas Carol, alone on stage playing more than forty characters.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "stratford"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "In twenty ten, Queen Elizabeth the Second knighted him, for services to drama.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "sir"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "pictures": [
+    "picture-24fac19e9dc4621c.jpg",
+    "picture-911f15c14eff7993.jpg",
+    "picture-678df8c0ce9c3243.jpg"
+   ]
+  },
+  {
+   "id": "scene-10",
+   "title": "Brush photo 5",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:picture-54d2996a79e3f341.jpg",
+    "spots": [
+     {
+      "id": "stewart",
+      "x": 0.5,
+      "y": 0.2,
+      "w": 0.1,
+      "h": 0.2,
+      "person": true
+     },
+     {
+      "id": "shatner",
+      "x": 0.82,
+      "y": 0.28,
+      "w": 0.17,
+      "h": 0.1,
+      "note": "Captain Kirk"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "William Shatner said: Captain Picard stood for the best of us, and so did the man who played him.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": []
+      },
+      {
+       "action": "scribble_note",
+       "targets": [
+        "shatner"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Patrick Stewart, nineteen forty to twenty twenty-six.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "circle",
+       "targets": [
+        "stewart"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "pictures": [
+    "picture-54d2996a79e3f341.jpg"
+   ]
+  }
+ ],
+ "voice": "velvet:jane",
+ "music": "",
+ "pictures": [
+  {
+   "file": "picture-973c8b28b3a5919d.jpg",
+   "prompt": "stewart-1990-emmys-with-alan-light.jpg",
+   "credit": "Alan Light | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Alan_Light_with_Patrick_Stewart_(2081407633).jpg"
+  },
+  {
+   "file": "picture-1cf7f690a40a693a.jpg",
+   "prompt": "stewart-2023-portrait.jpg",
+   "credit": "Raph_PH | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:PatrickStew211023_(3_of_23)_(53275039331)_(cropped).jpg"
+  },
+  {
+   "file": "picture-ac4bc43986d34694.jpg",
+   "prompt": "mirfield-town-centre.jpg",
+   "credit": "John P Coates | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Mirfield_Town_Centre_-_geograph.org.uk_-_271602.jpg"
+  },
+  {
+   "file": "picture-096fce524fcf1296.jpg",
+   "prompt": "bristol-old-vic-theatre-school.jpg",
+   "credit": "Simon Cobb | CC0 | https://commons.wikimedia.org/wiki/File:Bristol_Old_Vic_Theatre_School.jpg"
+  },
+  {
+   "file": "picture-8c1e0420084b3fb5.jpg",
+   "prompt": "bristol-old-vic-theatre-royal.jpg",
+   "credit": "Rodw | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Bristol_Old_Vic_old_and_new_exterior.jpg"
+  },
+  {
+   "file": "picture-f1d6fca1babc99cd.jpg",
+   "prompt": "royal-shakespeare-theatre-stratford.jpg",
+   "credit": "DeFacto | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Royal_Shakespeare_Theatre_south.jpg"
+  },
+  {
+   "file": "picture-c4221c564c3b196f.jpg",
+   "prompt": "stewart-1980-claudius-hamlet.jpg",
+   "credit": "Distributed by PBS | Public domain | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_Stars_As_King_Claudius_in_Hamlet_(PBS_publicity_photo,_1980).jpg"
+  },
+  {
+   "file": "picture-7f0df83d7292028c.jpg",
+   "prompt": "picard-uniform-exhibit-2019.jpg",
+   "credit": "Joe Ross | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:LaForge_and_Picard_Uniforms_-_Star_Trek_-_The_Next_Generation_-_Star_Trek-_Exploring_New_Worlds_Exhibit_at_the_Henry_Ford_Museum,_Dearborn,_Michigan.jpg"
+  },
+  {
+   "file": "picture-6129b3b524945a73.jpg",
+   "prompt": "no-mans-land-wyndhams-theatre-2016.jpg",
+   "credit": "Tony Hisgett from Birmingham, UK | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:No_Man%27s_Land_at_Wyndham%27s_Theatre_(29324623523).jpg"
+  },
+  {
+   "file": "picture-10c511ec9c331f18.jpg",
+   "prompt": "stewart-and-brent-spiner-2010.jpg",
+   "credit": "Beth Madison | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Brent_Spiner_and_Patrick_Stewart.jpg"
+  },
+  {
+   "file": "picture-12d630ebf15e5dc2.jpg",
+   "prompt": "enterprise-d-crew-quarters-set.jpg",
+   "credit": "Derek Springer from Los Angeles, CA, USA | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Enterprise-D_crew_quarters.jpg"
+  },
+  {
+   "file": "picture-63f819beb5370c37.jpg",
+   "prompt": "picard-cast-comic-con-2019.jpg",
+   "credit": "Gage Skidmore from Peoria, AZ, USA | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Alex_Kurtzman,_Patrick_Stewart,_Isa_Briones_%26_Santiago_Cabrera_(48445087596).jpg"
+  },
+  {
+   "file": "picture-92145a936aee7349.jpg",
+   "prompt": "stewart-2017-berlinale-logan.jpg",
+   "credit": "Maximilian Bühn | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_Photo_Call_Logan_Berlinale_2017.jpg"
+  },
+  {
+   "file": "picture-24fac19e9dc4621c.jpg",
+   "prompt": "stewart-walk-of-fame-star-2009.jpg",
+   "credit": "Like_the_Grand_Canyon | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_Hollywood_Star.jpg"
+  },
+  {
+   "file": "picture-911f15c14eff7993.jpg",
+   "prompt": "stewart-2008-signing-autographs.jpg",
+   "credit": "Rowanashe | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_signing_autographs.jpg"
+  },
+  {
+   "file": "picture-678df8c0ce9c3243.jpg",
+   "prompt": "stewart-2010-emmys.jpg",
+   "credit": "Thomas Atilla Lewis | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Sir_Patrick_Stewart_at_the_2010_Emmys.jpg"
+  },
+  {
+   "file": "picture-54d2996a79e3f341.jpg",
+   "prompt": "five-star-trek-captains-2012.jpg",
+   "credit": "X-PRIZE | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:QTXP_20121019_Destination_Star_Trek_London_MG_2029.jpg"
+  }
+ ]
+}
