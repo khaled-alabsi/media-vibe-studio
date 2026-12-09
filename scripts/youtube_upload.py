@@ -11,7 +11,8 @@ Archive: .venv/Scripts/python scripts/youtube_upload.py archive <video id> <vide
   Every upload also copies the video, with a metadata.json (id, link, title, description, tags, privacy, publish
   time), into the owner's Nextcloud: media archive/youtube/<date>-<title words>/. The login is
   ~/.agents/skills/_secrets/nextcloud-agents.env; `archive` does the same for a video already on YouTube.
-Both take the search words from scripts/youtube_description.py (TAGS) and set them as the video's tags.
+An upload takes the video's tags from YT_TAGS ("word, word", or two, speed or old for the lists in
+scripts/youtube_description.py) and is refused when YT_TAGS is missing or empty.
 The description file comes from scripts/youtube_description.py. A video goes up private until the owner says public.
 
 The OAuth client file (downloaded from the Google Cloud console) is read from temp/youtube/client_secret.json.
@@ -33,10 +34,12 @@ import os  # noqa: E402
 from youtube_description import SPEED_TAGS, TAGS as OLD_TAGS, TWO_TAGS  # noqa: E402
 
 # YT_TAGS=two: the two-local-models video's search words; YT_TAGS=speed: the speed research video's;
-# YT_TAGS="word, word": the video's own search words, for a video of another subject
+# YT_TAGS="word, word": the video's own search words, for a video of another subject.
+# The owner: "Make the upload script reject upload without tags, for short or long video or any video."
+# An upload with no YT_TAGS is refused, never sent with another video's words.
 _CHOSEN = os.environ.get("YT_TAGS", "")
-TAGS = ({"two": TWO_TAGS, "speed": SPEED_TAGS}.get(_CHOSEN)
-        or ([word.strip() for word in _CHOSEN.split(",") if word.strip()] if "," in _CHOSEN else OLD_TAGS))
+TAGS = ({"two": TWO_TAGS, "speed": SPEED_TAGS, "old": OLD_TAGS}.get(_CHOSEN)
+        or [word.strip() for word in _CHOSEN.split(",") if word.strip()])
 
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube"]  # the second one lets a video's title and description be edited
 CLIENT_FILE = Path(__file__).resolve().parent.parent / "temp" / "youtube" / "client_secret.json"
@@ -182,6 +185,8 @@ def upload(video: Path, title: str, description: str, privacy: str, publish_at: 
     """With `publish_at` (an ISO time in UTC, "2026-12-07T17:00:00Z") the video stays private and YouTube makes it
     public at that time by itself."""
 
+    if not TAGS:
+        raise SystemExit('refused: the video has no tags; give its own search words as YT_TAGS="word, word"')
     description = read_description(description)
     _require_checked_description(title=title,
                                  description=description)
