@@ -33,7 +33,10 @@ mistakes.
   of a strip that rolls under a projector's light, each with its year, and a theatre sign of bulbs for a new name or
   an honour. The subtitles are burned in, so a sign never shows the words the voice says at that moment (the owner:
   "This double text annoys"): it lights up before the voice names the thing, or it shows what the voice leaves out
-  (the year, the place), and it never stands over the scene as a title.
+  (the year, the place), and it never stands over the scene as a title. In the tall frame the reel takes portrait or
+  near-square photos only: it shows a landscape photo whole, a band a third of the screen high over its blurred copy,
+  so a landscape photo goes to a `brush_photo` (which fills the frame) or is left out. **Why:** a scene of four
+  landscape photos in the reel was sent back six times for photos filling a third of the screen.
 - When a quote is quoted from someone, or from the person himself, show it in a quote design with the face of the
   person who says it. The owner: "when a quote is quoted from someone or from the character itself, you should show
   it in a quote textual design with the face of the person who says it ... There is standard design for quoting more
