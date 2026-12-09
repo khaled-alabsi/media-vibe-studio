@@ -28,7 +28,7 @@
    },
    "animations": [
     {
-     "words": "In nineteen eighty-seven he signed six years with Star Trek, sure the show would fail fast.",
+     "words": "His last film opens on the eighteenth of December, seven weeks after his death.",
      "mood": "calm",
      "events": [
       {
@@ -36,11 +36,6 @@
        "targets": []
       }
      ]
-    },
-    {
-     "words": "So he lived out of his suitcase.",
-     "mood": "calm",
-     "events": []
     },
     {
      "words": "Who is Patrick Stewart?",
@@ -112,11 +107,6 @@
        ]
       }
      ]
-    },
-    {
-     "words": "He was eighty-six, and had Alzheimer's disease.",
-     "mood": "calm",
-     "events": []
     }
    ],
    "avatar": {
@@ -141,9 +131,14 @@
       "caption": "Mirfield, Yorkshire"
      },
      {
-      "id": "school",
-      "src": "resource:picture-096fce524fcf1296.jpg",
-      "caption": "Bristol Old Vic school"
+      "id": "young",
+      "src": "resource:picture-fafcc186ab0d8114.jpg",
+      "year": "1976"
+     },
+     {
+      "id": "blessed",
+      "src": "resource:picture-3c32ce845928af00.jpg",
+      "year": "2012"
      }
     ]
    },
@@ -168,7 +163,14 @@
     {
      "words": "An English teacher put a copy of Shakespeare in his hand.",
      "mood": "calm",
-     "events": []
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "young"
+       ]
+      }
+     ]
     },
     {
      "words": "With his friend Brian Blessed, he won a grant to a theatre school in Bristol.",
@@ -177,7 +179,7 @@
       {
        "action": "roll",
        "targets": [
-        "school"
+        "blessed"
        ]
       }
      ]
@@ -191,7 +193,8 @@
    "titleIsDefault": true,
    "pictures": [
     "picture-ac4bc43986d34694.jpg",
-    "picture-096fce524fcf1296.jpg"
+    "picture-fafcc186ab0d8114.jpg",
+    "picture-3c32ce845928af00.jpg"
    ]
   },
   {
@@ -206,8 +209,9 @@
       "caption": "Theatre Royal, Bristol"
      },
      {
-      "id": "rsc",
-      "src": "resource:picture-f1d6fca1babc99cd.jpg",
+      "id": "stratford",
+      "src": "resource:picture-911f15c14eff7993.jpg",
+      "year": "2008",
       "caption": "Stratford-upon-Avon"
      },
      {
@@ -232,13 +236,13 @@
      ]
     },
     {
-     "words": "From nineteen sixty-six to nineteen eighty-two, he played in more than sixty productions of the Royal Shakespeare Company.",
+     "words": "From nineteen sixty-six he played in more than sixty productions of the Royal Shakespeare Company.",
      "mood": "calm",
      "events": [
       {
        "action": "roll",
        "targets": [
-        "rsc"
+        "stratford"
        ]
       }
      ]
@@ -264,8 +268,8 @@
    "titleIsDefault": true,
    "pictures": [
     "picture-8c1e0420084b3fb5.jpg",
-    "picture-f1d6fca1babc99cd.jpg",
-    "picture-c4221c564c3b196f.jpg"
+    "picture-c4221c564c3b196f.jpg",
+    "picture-911f15c14eff7993.jpg"
    ]
   },
   {
@@ -273,22 +277,23 @@
    "title": "Brush photo 2",
    "template": "brush_photo",
    "data": {
-    "src": "resource:picture-7f0df83d7292028c.jpg",
+    "src": "resource:picture-973c8b28b3a5919d.jpg",
     "spots": [
      {
-      "id": "uniform",
-      "x": 0.5,
-      "y": 0.22,
-      "w": 0.24,
-      "h": 0.42
+      "id": "face",
+      "x": 0.52,
+      "y": 0.26,
+      "w": 0.15,
+      "h": 0.3,
+      "person": true
      },
      {
-      "id": "floor",
-      "x": 0.72,
-      "y": 0.08,
-      "w": 0.25,
+      "id": "sky",
+      "x": 0.55,
+      "y": 0.04,
+      "w": 0.35,
       "h": 0.1,
-      "note": "museum, 2019"
+      "note": "Emmys, 1990"
      }
     ]
    },
@@ -308,21 +313,9 @@
      "mood": "calm",
      "events": [
       {
-       "action": "circle",
-       "targets": [
-        "uniform"
-       ]
-      }
-     ]
-    },
-    {
-     "words": "The Los Angeles Times called him an unknown British Shakespearean actor.",
-     "mood": "calm",
-     "events": [
-      {
        "action": "scribble_note",
        "targets": [
-        "floor"
+        "sky"
        ]
       }
      ]
@@ -335,30 +328,121 @@
    },
    "titleIsDefault": true,
    "pictures": [
-    "picture-7f0df83d7292028c.jpg"
+    "picture-973c8b28b3a5919d.jpg"
    ]
   },
   {
    "id": "scene-6",
+   "title": "Screen recording",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:recording-68f73aff962fb794.mp4",
+    "recording_width": 1280,
+    "recording_height": 720,
+    "layout": "tv",
+    "clip_start": 0,
+    "speed": 1,
+    "film_sound": true,
+    "texts": [
+     {
+      "id": "own",
+      "text": "In his own words",
+      "place": "top",
+      "effect": "slide"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "At Cambridge in twenty eleven, he told students what Hollywood had said about the show.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "text",
+       "targets": [
+        "own"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play",
+       "targets": []
+      }
+     ],
+     "seconds": 7.2
+    },
+    {
+     "words": "",
+     "mood": "calm",
+     "events": [],
+     "seconds": 7.2
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "pictures": [
+    "recording-68f73aff962fb794.mp4"
+   ]
+  },
+  {
+   "id": "scene-7",
    "title": "Brush photo 3",
    "template": "brush_photo",
    "data": {
-    "src": "resource:picture-6129b3b524945a73.jpg",
+    "photos": [
+     {
+      "src": "resource:picture-a2df1104dd431436.jpg",
+      "from_animation": 1,
+      "focus": {
+       "x": 0.18,
+       "y": 0.35
+      }
+     },
+     {
+      "src": "resource:picture-a2df1104dd431436.jpg",
+      "from_animation": 3
+     }
+    ],
     "spots": [
      {
+      "id": "mckellen",
+      "x": 0.14,
+      "y": 0.12,
+      "w": 0.15,
+      "h": 0.2,
+      "person": true
+     },
+     {
+      "id": "stewart",
+      "x": 0.74,
+      "y": 0.15,
+      "w": 0.14,
+      "h": 0.2,
+      "person": true
+     },
+     {
       "id": "sign",
-      "x": 0.01,
-      "y": 0.71,
-      "w": 0.12,
+      "x": 0.58,
+      "y": 0.1,
+      "w": 0.24,
       "h": 0.05
      },
      {
-      "id": "front",
-      "x": 0.3,
-      "y": 0.42,
-      "w": 0.4,
-      "h": 0.1,
-      "note": "London, 2016"
+      "id": "floor",
+      "x": 0.35,
+      "y": 0.85,
+      "w": 0.3,
+      "h": 0.08,
+      "note": "New York, 2013"
      }
     ]
    },
@@ -383,6 +467,10 @@
      "mood": "calm",
      "events": [
       {
+       "action": "paint_in",
+       "targets": []
+      },
+      {
        "action": "underline",
        "targets": [
         "sign"
@@ -391,7 +479,7 @@
       {
        "action": "scribble_note",
        "targets": [
-        "front"
+        "floor"
        ]
       }
      ]
@@ -404,11 +492,11 @@
    },
    "titleIsDefault": true,
    "pictures": [
-    "picture-6129b3b524945a73.jpg"
+    "picture-a2df1104dd431436.jpg"
    ]
   },
   {
-   "id": "scene-7",
+   "id": "scene-8",
    "title": "Film reel 3",
    "template": "film_reel",
    "data": {
@@ -420,9 +508,9 @@
       "caption": "with Brent Spiner"
      },
      {
-      "id": "set",
-      "src": "resource:picture-12d630ebf15e5dc2.jpg",
-      "caption": "Enterprise-D set"
+      "id": "washington",
+      "src": "resource:picture-f5ca28b924b84f34.jpg",
+      "year": "1999"
      },
      {
       "id": "picard",
@@ -452,7 +540,7 @@
       {
        "action": "roll",
        "targets": [
-        "set"
+        "washington"
        ]
       }
      ]
@@ -477,32 +565,49 @@
    },
    "titleIsDefault": true,
    "pictures": [
+    "picture-f5ca28b924b84f34.jpg",
     "picture-10c511ec9c331f18.jpg",
-    "picture-12d630ebf15e5dc2.jpg",
     "picture-63f819beb5370c37.jpg"
    ]
   },
   {
-   "id": "scene-8",
+   "id": "scene-9",
    "title": "Brush photo 4",
    "template": "brush_photo",
    "data": {
-    "src": "resource:picture-92145a936aee7349.jpg",
+    "photos": [
+     {
+      "src": "resource:picture-92145a936aee7349.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:picture-b7ede484aae5f41f.jpg",
+      "from_animation": 2
+     }
+    ],
     "spots": [
      {
-      "id": "face",
-      "x": 0.45,
-      "y": 0.14,
-      "w": 0.17,
-      "h": 0.27,
+      "id": "jackman",
+      "x": 0.27,
+      "y": 0.17,
+      "w": 0.33,
+      "h": 0.28,
+      "person": true
+     },
+     {
+      "id": "stewart",
+      "x": 0.55,
+      "y": 0.28,
+      "w": 0.25,
+      "h": 0.22,
       "person": true
      },
      {
       "id": "wall",
-      "x": 0.5,
-      "y": 0.74,
-      "w": 0.18,
-      "h": 0.08,
+      "x": 0.56,
+      "y": 0.2,
+      "w": 0.2,
+      "h": 0.06,
       "note": "2017"
      }
     ]
@@ -523,17 +628,16 @@
      "mood": "calm",
      "events": [
       {
+       "action": "paint_in",
+       "targets": []
+      },
+      {
        "action": "scribble_note",
        "targets": [
         "wall"
        ]
       }
      ]
-    },
-    {
-     "words": "His last film, Avengers: Doomsday, opens on the eighteenth of December.",
-     "mood": "calm",
-     "events": []
     }
    ],
    "avatar": {
@@ -543,11 +647,12 @@
    },
    "titleIsDefault": true,
    "pictures": [
-    "picture-92145a936aee7349.jpg"
+    "picture-92145a936aee7349.jpg",
+    "picture-b7ede484aae5f41f.jpg"
    ]
   },
   {
-   "id": "scene-9",
+   "id": "scene-10",
    "title": "Film reel 4",
    "template": "film_reel",
    "data": {
@@ -559,16 +664,14 @@
       "caption": "Hollywood"
      },
      {
-      "id": "stratford",
-      "src": "resource:picture-911f15c14eff7993.jpg",
-      "year": "2008",
-      "caption": "Stratford-upon-Avon"
+      "id": "olivier",
+      "src": "resource:picture-5cb9415641c9f1f2.jpg",
+      "year": "2009"
      },
      {
       "id": "sir",
       "src": "resource:picture-678df8c0ce9c3243.jpg",
-      "year": "2010",
-      "caption": "Emmy Awards"
+      "year": "2010"
      }
     ]
    },
@@ -592,7 +695,7 @@
       {
        "action": "roll",
        "targets": [
-        "stratford"
+        "olivier"
        ]
       }
      ]
@@ -617,13 +720,13 @@
    },
    "titleIsDefault": true,
    "pictures": [
+    "picture-5cb9415641c9f1f2.jpg",
     "picture-24fac19e9dc4621c.jpg",
-    "picture-911f15c14eff7993.jpg",
     "picture-678df8c0ce9c3243.jpg"
    ]
   },
   {
-   "id": "scene-10",
+   "id": "scene-11",
    "title": "Brush photo 5",
    "template": "brush_photo",
    "data": {
@@ -667,14 +770,7 @@
     {
      "words": "Patrick Stewart, nineteen forty to twenty twenty-six.",
      "mood": "calm",
-     "events": [
-      {
-       "action": "circle",
-       "targets": [
-        "stewart"
-       ]
-      }
-     ]
+     "events": []
     }
    ],
    "avatar": {
@@ -780,6 +876,56 @@
    "file": "picture-98fdbb6ae15b1e66.jpg",
    "prompt": "stewart-2013-comic-con-gage-skidmore.jpg",
    "credit": "Gage Skidmore | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_by_Gage_Skidmore.jpg"
+  },
+  {
+   "file": "picture-a2df1104dd431436.jpg",
+   "prompt": "9.24.13WaitingForGodot-NoMansLandPressJunketByLuigiNovi7",
+   "credit": "9.24.13WaitingForGodot-NoMansLandPressJunketByLuigiNovi7 | Luigi Novi | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:9.24.13WaitingForGodot-NoMansLandPressJunketByLuigiNovi7.jpg"
+  },
+  {
+   "file": "picture-b7ede484aae5f41f.jpg",
+   "prompt": "Hugh Jackman and Patrick Stewart Photo Call Logan Berlinale 2017 01",
+   "credit": "Hugh Jackman and Patrick Stewart Photo Call Logan Berlinale 2017 01 | Maximilian Bühn | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Hugh_Jackman_and_Patrick_Stewart_Photo_Call_Logan_Berlinale_2017_01.jpg"
+  },
+  {
+   "file": "picture-5d4fdd703de5b56d.jpg",
+   "prompt": "Queen Elizabeth II and Prince Philip 12 June 2010",
+   "credit": "Queen Elizabeth II and Prince Philip 12 June 2010 | Ввласенко | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Queen_Elizabeth_II_and_Prince_Philip_12_June_2010.jpg"
+  },
+  {
+   "file": "picture-3c32ce845928af00.jpg",
+   "prompt": "Brian Blessed 2012",
+   "credit": "Brian Blessed 2012 | Calum Gilchrist | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Brian_Blessed_2012.jpg"
+  },
+  {
+   "file": "picture-fafcc186ab0d8114.jpg",
+   "prompt": "stewart-1976-santa-barbara.jpg",
+   "credit": "Claire Brawde, Brooks Institute of Photography | Public domain | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_1976.jpg"
+  },
+  {
+   "file": "recording-30bbb688c693067b.mp4",
+   "prompt": "stewart-cambridge-2011-hollywood-clip.mp4",
+   "credit": "Cambridge Union Society | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Sir_Patrick_Stewart_-_The_Cambridge_Union.webm"
+  },
+  {
+   "file": "picture-f5ca28b924b84f34.jpg",
+   "prompt": "stewart-1999-washington.jpg",
+   "credit": "Kingkongphoto & www.celebrity-photos.com from Laurel Maryland, USA | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_1999.jpg"
+  },
+  {
+   "file": "picture-5cb9415641c9f1f2.jpg",
+   "prompt": "stewart-2009-head-shot.jpg",
+   "credit": "Urbantog | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_Head_Shot.jpg"
+  },
+  {
+   "file": "recording-03f1fada79f3a161.mp4",
+   "prompt": "stewart-cambridge-2011-hollywood-talk.mp4",
+   "credit": "Cambridge Union Society | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Sir_Patrick_Stewart_-_The_Cambridge_Union.webm"
+  },
+  {
+   "file": "recording-68f73aff962fb794.mp4",
+   "prompt": "stewart-cambridge-2011-revive-series.mp4",
+   "credit": "Cambridge Union Society | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Sir_Patrick_Stewart_-_The_Cambridge_Union.webm"
   }
  ]
 }
