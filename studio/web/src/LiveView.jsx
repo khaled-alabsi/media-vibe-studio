@@ -20,6 +20,7 @@ import {ArrowHandle, PickBox} from "./PickBox.jsx";
 import {BoardTextBox} from "./BoardTextBox.jsx";
 import {PictureTyping} from "./PictureTyping.jsx";
 import {ItemBar} from "./ItemBar.jsx";
+import {PickedOutline} from "./PickedOutline.jsx";
 import {findTypingTarget} from "./picture_typing.js";
 import {FormulaKeys} from "./ChalkboardForm.jsx";
 import {Timeline} from "./Timeline.jsx";
@@ -949,6 +950,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
              style={{width: frameWidth, height: frameHeight, transform: `translate(-50%,-50%) scale(${scale})`, "--inverse-scale": 1 / scale}}>
           {pageFrames}
           {typing && <PictureTyping target={typing} onClose={() => setTyping(null)} />}
+          {fieldPick && !typing && !isPlaying && <PickedOutline frameRef={frameRef} field={fieldPick.field} />}
           {!isPhone && fieldPick && !typing && !isPlaying && <ItemBar fieldPick={fieldPick} onMoved={onFieldMoved}
                                                                   titleBottom={frameRef.current?.contentDocument?.querySelector(".d2v-header")?.getBoundingClientRect().bottom || 0}
                                                                   itemTop={frameRef.current?.contentDocument?.querySelector(`[data-field="${fieldPick.field}"]`)?.getBoundingClientRect().top}

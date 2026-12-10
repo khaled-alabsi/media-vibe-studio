@@ -239,6 +239,22 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     setPickError("");
     api.listSceneTemplates().then(setReadyScenes).catch(() => setReadyScenes([]));
   }, [pickMode]);
+  useEffect(() => {      // work moved to another box of the form ends the pick on the picture
+    if (!pickedField) {
+      return undefined;
+    }
+    const onFocus = (event) => {
+      const place = event.target.closest?.(".panel-details [data-field-path]")?.getAttribute("data-field-path");
+      const isElsewhere = event.target.closest?.(".panel-details")
+        && ![pickedField.field, pickedField.textField].some((path) => path && (place === path || place?.startsWith(`${path}.`)));
+      if (isElsewhere) {
+        typedFieldRef.current = "";
+        setPickedField(null);
+      }
+    };
+    document.addEventListener("focusin", onFocus);
+    return () => document.removeEventListener("focusin", onFocus);
+  }, [pickedField]);
   useEffect(() => {      // a paste a box cuts at its limit says so, after the change's own notice
     const onPaste = (event) => {
       const text = sayCutPaste(event.target, event.clipboardData?.getData("text") || "");

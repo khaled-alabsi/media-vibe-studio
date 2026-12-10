@@ -154,6 +154,10 @@ small { font-size: var(--mantine-font-size-xs); }
                     align-items: center; white-space: nowrap; padding: 6px 8px; border-radius: 8px; background: var(--mantine-color-body);
                     transform: translateX(-50%) scale(var(--inverse-scale)); transform-origin: top center; }
 .picture-item-name { font-weight: 600; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+/* the thing picked on another tool's picture */
+.picked-outline { position: absolute; z-index: 3; pointer-events: none; border-radius: 6px;
+                  outline: calc(3px * var(--inverse-scale)) solid var(--mantine-primary-color-filled);
+                  outline-offset: calc(2px * var(--inverse-scale)); }
 /* the box a double-click opens over a text of the picture, in the frame's own pixels */
 .picture-typing { position: absolute; z-index: 5; box-sizing: border-box; padding: 0 12px; text-align: center; font-family: inherit;
                   resize: none; overflow: hidden; line-height: 1.25;

@@ -141,6 +141,15 @@ test("a quiz is added from the Word cards as a quiz", async () => {
   await page.getByRole("textbox", {name: "The question"}).waitFor({timeout: SEEN_LIMIT_MS});
   assert.equal(await page.getByRole("textbox", {name: "The myth"}).count(), 0, "no box of another kind");
   assert.equal(await page.getByRole("textbox", {name: "Scene title"}).inputValue(), "Quiz");
+  // a picked answer is outlined on the picture, and the pick ends once the work moves elsewhere in the form
+  const answer = page.frameLocator("iframe[title='Scene page']").getByText("Mercury");
+  await answer.waitFor({state: "attached", timeout: SEEN_LIMIT_MS});
+  const spot = await answer.boundingBox();
+  await page.mouse.click(spot.x + spot.width / 2, spot.y + spot.height / 2);
+  await page.getByTestId("picked-outline").waitFor({timeout: SEEN_LIMIT_MS});
+  await page.getByRole("textbox", {name: "The question"}).click();
+  await page.getByTestId("picked-outline").waitFor({state: "hidden", timeout: SEEN_LIMIT_MS});
+  assert.equal(await page.getByRole("toolbar", {name: "Mercury picked"}).count(), 0);
   if (process.env.MVS_SHOT_DIR) {
     await page.waitForTimeout(3000);
     await page.screenshot({path: path.join(process.env.MVS_SHOT_DIR, "word-cards-quiz.png")});
