@@ -118,7 +118,10 @@ class ModelRequestHandler(BaseHTTPRequestHandler):
 class ModelServer(ThreadingHTTPServer):
     """The server: bound when it is built, so a request sent before `serve_forever` starts waits to be taken."""
 
-    daemon_threads = True
+    # a stop waits for every running request: `server_close` joins their threads, so a restart while a picture draws hands
+    # the picture back first instead of cutting its connection
+    daemon_threads = False
+    block_on_close = True
 
     def __init__(self,
                  address: tuple[str, int],

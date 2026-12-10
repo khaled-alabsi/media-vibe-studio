@@ -16,7 +16,10 @@ from __future__ import annotations
 import argparse
 import functools
 import importlib
+import signal
 import sys
+import threading
+from http.server import ThreadingHTTPServer
 
 import config
 from models.image_model_spec import ImageModelSpec
@@ -285,9 +288,21 @@ def cmd_serve_models(args: argparse.Namespace) -> int:
                                        policy=policy, model_lock=server.model_lock, log=server.log)
         print(f"an unused model is freed from memory after {policy.default_minutes:g} min "
               f"({len(policy.minutes_by_model)} models with their own time)", flush=True)
+    signal.signal(signal.SIGTERM, functools.partial(_stop_on_signal, server=server))
     try:
         server.serve_forever()
     finally:
+        print("stopping: no new requests; every running request is answered first", flush=True)
         server.server_close()
+        print("stopped", flush=True)
 
     return 0
+
+
+def _stop_on_signal(signal_number: int,
+                    frame: object,
+                    server: ThreadingHTTPServer) -> None:
+    """A stop sent with `kill` ends the wait for new requests; `server_close` then waits for the running ones.
+    `shutdown` waits for `serve_forever` to return, so it runs in its own thread, never in the loop it ends."""
+
+    threading.Thread(target=server.shutdown, name="model-server-stop", daemon=True).start()
