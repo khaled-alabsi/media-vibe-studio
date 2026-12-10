@@ -206,7 +206,10 @@
     }
     const {isRight, minAcross, spanX, spanY, scale} = arranged;
     if (scale < 0.6) {
-      throw new Error(`the tree needs ${Math.round(spanX)}x${Math.round(spanY)} px, too large to read in one frame`);
+      // a direction that was chosen may be the whole fault: say so when the other one would be read
+      const otherWay = namedDirection && arrange(!namedIsRight, levelGapBase).scale >= 0.6;
+      throw new Error("the tree is too large to be read in one picture: remove a box or shorten the names"
+                      + (otherWay ? `, or choose "${namedIsRight ? "Top to bottom" : "Left to right"}"` : ""));
     }
     const offsetX = CONTENT.left + (CONTENT.width - spanX * scale) / 2;
     const offsetY = CONTENT.top + (CONTENT.height - spanY * scale) / 2;
