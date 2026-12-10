@@ -95,6 +95,19 @@ describe("the model picker", () => {
     await waitFor(() => expect(info.getAttribute("aria-expanded")).toBe("false"));
   });
 
+  // defect: the facts stayed open on Escape while the focus stayed on the (i) button after a tap
+  it("closes the facts of a model on Escape, also when the focus stays on its (i) button, defect", async () => {
+    installFakeFetch();
+    renderInApp(<Harness kind="speech" />);
+    const user = userEvent.setup();
+    await openPicker(user, "Model");
+    const info = await screen.findByRole("button", {name: "About Chatterbox"});
+    await user.click(info);
+    await screen.findByTestId("model-info-chatterbox");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByTestId("model-info-chatterbox")).toBeNull());
+  });
+
   it("filters the list by what is typed in the search box", async () => {
     installFakeFetch();
     renderInApp(<Harness kind="speech" />);
