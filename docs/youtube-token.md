@@ -21,8 +21,15 @@ While the app's publishing status is **Testing**, add the channel's account unde
 **Test users**, **Add users**. Without this, Google answers "Access blocked" and "Error 403:
 access_denied".
 
-A token made while the app is in **Testing** stops working after 7 days. Publishing the app under
-**Audience** removes that limit, and the console asks you to complete the **Branding** page first.
+A token made while the app is in **Testing** stops working after 7 days. To remove that limit:
+
+1. On the **Branding** page, fill in the home page, the privacy policy link (this repository's page is
+   [privacy.md](privacy.md)) and the domain of both under **Authorised domains**. **Publish app** stays grey until
+   then.
+2. Under **Audience**, press **Publish app**, then **Confirm**.
+3. Make the token again. A token made before publishing keeps the 7-day limit.
+
+The console's address takes the project's ID, which is the `project_id` in the client file, not its name.
 
 ## Make the token
 
