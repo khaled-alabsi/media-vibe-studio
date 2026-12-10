@@ -255,6 +255,9 @@
         box.appendChild(entry.caption);
         kit.registerText(`caption:${frame.id}`, entry.caption);
       }
+      const at = `frames.${data.frames.indexOf(frame)}`;
+      [[entry.picture, "caption"], [entry.year, "year"], [entry.caption, "caption"]]
+        .forEach(([element, key]) => kit.markField(element, at, `${at}.${key}`));
       frameById.set(frame.id, entry);
     });
     const reelYFor = (entry) => gateCentre - (slotTop(entry.slot) + frameHeight / 2);

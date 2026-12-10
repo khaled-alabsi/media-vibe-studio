@@ -802,6 +802,8 @@
         stage.appendChild(label);
         kit.registerText(`label:${mark.id}`, label);
       }
+      const at = `marks.${data.marks.indexOf(mark)}`;
+      [line, head, label].forEach((element) => kit.markField(element, at, `${at}.label`));
       markById.set(mark.id, {mark, line, length, head, label, anchor: shape.tail});
     }
     const findMark = (id) => {

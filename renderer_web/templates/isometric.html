@@ -186,6 +186,8 @@
       label.textContent = tile.label;
       document.getElementById("stage").appendChild(label);
       kit.registerText(`tile:${tile.id}`, label);
+      const at = `tiles.${data.tiles.indexOf(tile)}`;
+      kit.markField(label, at, `${at}.label`);
       // a label hangs under its tile; on a steep line in a tall frame the next tile's device stands there, so the
       // label stands left of its tile instead, where the line leaves room
       tiles.set(tile.id, {holder, slab, edge, label, isLabelLeft: isTall && !isPlaced, rise: {height: -4, opacity: 0},

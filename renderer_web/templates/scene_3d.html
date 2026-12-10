@@ -399,6 +399,9 @@
         label.textContent = labelText;
         document.getElementById("stage").appendChild(label);
         kit.registerText(`name:${item.id}`, label);
+        const listKey = isPerson ? "people" : "objects";
+        const at = `${listKey}.${data[listKey].indexOf(item)}`;
+        kit.markField(label, at, `${at}.${isPerson ? "name" : "label"}`);
         thing.label = label;
       }
       thingDict[item.id] = thing;

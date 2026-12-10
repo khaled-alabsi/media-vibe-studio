@@ -185,6 +185,7 @@
       gsap.set(cell, {x: home.x, y: home.y, opacity: 0});
       stage.appendChild(cell);
       kit.registerText(`bit:${position}`, cell);
+      kit.markField(cell, "bits", "bits");
       cells.push(cell);
       if (showPlaces) {
         const place = document.createElement("div");
@@ -222,6 +223,7 @@
       gsap.set(label, {opacity: 0});
       stage.appendChild(label);
       kit.registerText("label", label);
+      kit.markField(label, "label", "label");
       cells.label = label;
     }
 

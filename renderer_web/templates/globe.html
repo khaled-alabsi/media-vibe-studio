@@ -262,6 +262,8 @@
         element.style.display = "none";
         spot.label.appendChild(element);
         kit.registerText(`place:${place.id}`, element);
+        const at = `places.${data.places.indexOf(place)}`;
+        kit.markField(element, at, `${at}.label`);
         line = {text: place.label, element, placeList: [], legend: null};
         spot.lineList.push(line);
       }

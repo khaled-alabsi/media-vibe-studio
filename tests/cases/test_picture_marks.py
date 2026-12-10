@@ -56,6 +56,12 @@ MARKED = {
     "graph_walk": ["nodes"],
     "motion": ["objects"],
     "physics": ["bodies"],
+    "bits": ["bits", "label"],
+    "globe": ["places"],
+    "isometric": ["tiles"],
+    "scene_3d": ["people"],
+    "film_reel": ["frames"],
+    "screen_recording": ["marks"],
 }
 
 

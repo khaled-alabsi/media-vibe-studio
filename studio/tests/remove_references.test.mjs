@@ -18,6 +18,11 @@ test("a removed commit leaves no child naming it, and a removed body takes its p
   assert.deepEqual(removeFieldItem(world, "bodies.1", {}).pendulums, []);
 });
 
+test("a removed place takes its flight, and a removed tile its link", () => {
+  assert.deepEqual(removeFieldItem({places: [{id: "fra"}, {id: "tyo"}], arcs: [{id: "f", from: "fra", to: "tyo"}]}, "places.1", {}).arcs, []);
+  assert.deepEqual(removeFieldItem({tiles: [{id: "a"}, {id: "b"}], links: [{from: "a", to: "b"}]}, "tiles.0", {}).links, []);
+});
+
 test("a removed plain word of a list changes nothing else", () => {
   assert.deepEqual(removeFieldItem({choices: ["x", "y"], edges: [{from: "x", to: "y"}]}, "choices.0", {}),
                    {choices: ["y"], edges: [{from: "x", to: "y"}]});

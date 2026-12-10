@@ -105,7 +105,7 @@ export function addUnder(data, path, textKey) {
 }
 
 // the lists whose entries join or hang on things of another list by id
-const LINK_KEYS = {edges: ["from", "to"], transitions: ["from", "to"], pendulums: ["body"]};
+const LINK_KEYS = {edges: ["from", "to"], transitions: ["from", "to"], links: ["from", "to"], arcs: ["from", "to"], pendulums: ["body"]};
 
 // Give me the data with nothing naming `goneId` any more: its joins go, and an item that had it as a parent forgets it.
 function dropReferences(data, listKey, goneId) {
