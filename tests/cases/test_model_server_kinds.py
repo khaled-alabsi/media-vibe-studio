@@ -1046,6 +1046,43 @@ def test_the_video_job_is_made_while_the_model_lock_is_held_and_its_clip_is_fetc
     harness.check("an unknown job is HTTP 404", unknown is not None and unknown.status == 404, str(unknown))
 
 
+def test_a_presenter_this_machine_cannot_run_is_listed_not_available_and_a_video_request_for_it_is_refused_defect():
+    # Defect: the server listed FlashHead as available on a Mac with no FlashHead folder in its settings, and POST /v1/videos
+    # started a job that ended `failed` with "FlashHead-Lite is not at .".
+    # Fix: the list says `available: false` with the reason, and POST /v1/videos answers HTTP 503 `model_not_available`
+    # with the same reason, in the one error shape, without starting a job.
+    reason = "FlashHead-Lite is not set up: name its folder in presenter.flashheadDir in playbook.local.json"
+    maker = _StandInClipMaker()
+    server = _build_server(HostHandles(make_clip=maker, presenter_model_name=presenter_wire_service.PRESENTER_MODEL,
+                                       find_unavailable_reason={"flashhead": reason}.get))
+    with model_server_fakes.serving(server):
+        endpoint = _build_endpoint(server)
+        listed = model_endpoint_client.get_json(endpoint=endpoint, path="models")
+        face = MultipartFileSpec(file_name="face.png", content=b"F", media_type="image/png")
+        voice = MultipartFileSpec(file_name="voice.wav", content=b"V", media_type="audio/wav")
+        refused = _find_refusal(lambda: model_endpoint_client.send_multipart(
+            endpoint=endpoint, path="videos", field_dict={"model": "flashhead"},
+            file_dict={"input_reference": face, "audio": voice}))
+    entry = {model["id"]: model for model in listed["data"]}["flashhead"]
+    harness.check("the list says FlashHead is not available, with the reason",
+                  entry["available"] is False and entry["unavailable_reason"] == reason, str(entry))
+    harness.check("the video request is HTTP 503 saying the model cannot run on this machine, with the reason",
+                  refused is not None and refused.status == 503 and "cannot run on this machine" in str(refused)
+                  and reason in str(refused), str(refused))
+    harness.check("no job was started: the clip maker was never called", maker.call_list == [], str(maker.call_list))
+
+
+def test_the_serve_models_command_asks_the_presenter_settings_whether_flashhead_can_run():
+    saved = config.settings.presenter
+    config.settings.presenter = saved.model_copy(update={"flashhead_dir": ""})
+    try:
+        reason = serve_models_command._find_unavailable_reason(model_id=presenter_wire_service.PRESENTER_MODEL, backend="mlx")
+    finally:
+        config.settings.presenter = saved
+    harness.check("a machine with no FlashHead folder in its settings gives the plain reason",
+                  reason is not None and "presenter.flashheadDir" in reason, str(reason))
+
+
 # ---------------------------------------------------------------- the list of models
 
 

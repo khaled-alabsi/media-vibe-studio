@@ -281,6 +281,56 @@ def test_a_model_server_with_an_nvidia_card_runs_the_nvidia_flashhead_with_its_o
                   str(apple_command))
 
 
+def _find_reason_for(flashhead_dir: str | None,
+                     models_folder: str,
+                     flashhead_python: str) -> str | None:
+    """Why FlashHead cannot run with `presenter.flashheadDir` set to `flashhead_dir` (None: a new folder holding
+    `models/<models_folder>`, "": not set at all) and `presenter.flashheadPython` set to `flashhead_python`; None when it can."""
+
+    root = Path(tempfile.mkdtemp())
+    (root / "models" / models_folder).mkdir(parents=True)
+    saved = config.settings.presenter
+    config.settings.presenter = saved.model_copy(update={"flashhead_dir": str(root) if flashhead_dir is None else flashhead_dir,
+                                                         "flashhead_python": flashhead_python})
+    try:
+        return presenter_service.find_flashhead_unavailable_reason()
+    finally:
+        config.settings.presenter = saved
+
+
+def test_a_machine_without_flashhead_says_in_plain_words_what_to_set_defect():
+    # Defect: the model server listed FlashHead as installed and available on a Mac whose settings name no FlashHead folder,
+    # and every clip then failed with "FlashHead-Lite is not at .".
+    # Fix: the same settings the clip maker reads give the reason FlashHead cannot run, or none when it can.
+    not_set = _find_reason_for(flashhead_dir="", models_folder="avatar", flashhead_python="")
+    harness.check("no folder named: FlashHead is not set up, and the reason names the setting and the file",
+                  not_set == "FlashHead-Lite is not set up: name its folder in presenter.flashheadDir in playbook.local.json",
+                  str(not_set))
+    elsewhere = _find_reason_for(flashhead_dir="/no/such/flashhead", models_folder="avatar", flashhead_python="")
+    harness.check("a folder with no FlashHead models in it says where it looked and what to set",
+                  elsewhere is not None and "/no/such/flashhead" in elsewhere and "presenter.flashheadDir" in elsewhere,
+                  str(elsewhere))
+    harness.check("the Apple port's folder can run",
+                  _find_reason_for(flashhead_dir=None, models_folder="avatar", flashhead_python="") is None)
+    harness.check("the NVIDIA folder can run with its Python",
+                  _find_reason_for(flashhead_dir=None, models_folder="SoulX-FlashHead-1_3B",
+                                   flashhead_python="C:/flashhead/venv/Scripts/python.exe") is None)
+    no_python = _find_reason_for(flashhead_dir=None, models_folder="SoulX-FlashHead-1_3B", flashhead_python="")
+    harness.check("the NVIDIA folder without its Python cannot run, and the reason names the setting",
+                  no_python is not None and "presenter.flashheadPython" in no_python, str(no_python))
+    config_saved = config.settings.presenter
+    config.settings.presenter = config_saved.model_copy(update={"flashhead_dir": ""})
+    try:
+        command_refusal = ""
+        try:
+            presenter_service.build_flashhead_command(Path("face.png"), Path("scene.wav"), Path("clip.mp4"))
+        except presenter_service.PresenterNotMade as refused:
+            command_refusal = str(refused)
+    finally:
+        config.settings.presenter = config_saved
+    harness.check("the clip maker refuses with the same sentence", command_refusal == not_set, command_refusal)
+
+
 def test_the_presenter_stands_in_its_corner_only_while_its_scene_plays():
     root = Path(tempfile.mkdtemp())
     scenes = []

@@ -166,7 +166,8 @@ def _build_route_dict(handles: HostHandles,
         route_dict[("POST", MUSIC_PATH)] = functools.partial(endpoint_replies.build_music_reply, handles=handles,
                                                              model_lock=model_lock)
     if registry is not None:
-        route_dict[("POST", VIDEOS_PATH)] = functools.partial(endpoint_replies.build_video_create_reply, registry=registry)
+        route_dict[("POST", VIDEOS_PATH)] = functools.partial(endpoint_replies.build_video_create_reply, registry=registry,
+                                                              handles=handles)
         route_dict[("GET", VIDEOS_PREFIX)] = functools.partial(endpoint_replies.build_video_reply, registry=registry)
 
     return route_dict

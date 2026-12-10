@@ -611,14 +611,21 @@ def _build_job_reply(job: VideoJobState) -> RouteReply:
 
 
 def build_video_create_reply(request: RouteRequest,
-                             registry: VideoJobRegistry) -> RouteReply:
+                             registry: VideoJobRegistry,
+                             handles: HostHandles) -> RouteReply:
     """Give me the job a `POST /v1/videos` request starts: the face (`input_reference`) speaking the narration (`audio`),
-    made on a thread of its own; the answer comes at once, with the job's id."""
+    made on a thread of its own; the answer comes at once, with the job's id. A request that is wrong is HTTP 400, and a
+    presenter model this machine cannot run is HTTP 503 `model_not_available` with the reason, with no job started."""
 
     try:
         form = _read_form(request=request, file_name_list=["input_reference", "audio"])
     except MultipartFormRefusedError as refused:
         return _build_bad_request_reply(message=str(refused))
+    model = handles.presenter_model_name
+    host_reason = handles.find_unavailable_reason(model) if handles.find_unavailable_reason is not None else None
+    if host_reason is not None:
+        return build_error_reply(status=503, error_type="model_not_available",
+                                 message=f"the presenter model {model!r} cannot run on this machine: {host_reason}")
     job = registry.start_job(face=form.file_dict["input_reference"], audio=form.file_dict["audio"])
 
     return _build_job_reply(job=job)

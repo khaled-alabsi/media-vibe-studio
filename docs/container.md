@@ -174,7 +174,7 @@ model's `max_seconds`, `conditions` and `credit_line`.
 `available` is `false` when the model cannot be used on this machine, and `unavailable_reason` says why in plain words:
 `not installed: run \`mvs setup-model-server\` on the machine that runs the server.` (with `Its licence must be accepted
 on Hugging Face first, with a token that accepted it.` for a model whose files are gated), or what this machine lacks
-(`needs an NVIDIA graphics card`). The server shows such a model as not available and starts without it; a request for it
+(`needs an NVIDIA graphics card`, or for the presenter `FlashHead-Lite is not set up: name its folder in presenter.flashheadDir in playbook.local.json`). The server shows such a model as not available and starts without it; a request for it
 is HTTP 503, `model_not_installed` when the model is not installed and `model_not_available` when this machine cannot run it.
 
 `loaded` says whether the model is in memory now (`null` when the server cannot tell), and `memory_control` says who holds

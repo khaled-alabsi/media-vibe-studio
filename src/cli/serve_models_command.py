@@ -76,8 +76,10 @@ def _describe_voice(description: str) -> bytes:
 def _find_unavailable_reason(model_id: str,
                              backend: str) -> str | None:
     """Give me why this machine cannot run the model `model_id`, or None: only a music model can need a chip or a program
-    this machine lacks."""
+    this machine lacks, and the presenter needs FlashHead's folder named in the settings."""
 
+    if model_id == presenter_wire_service.PRESENTER_MODEL:
+        return presenter_service.find_flashhead_unavailable_reason()
     if model_id not in music_generation_service.MAX_SECONDS_DICT:
         return None
 
