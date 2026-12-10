@@ -129,7 +129,9 @@ class ModelServer(ThreadingHTTPServer):
         self.route_dict = route_dict
         self.model_lock = model_lock                          # held while a model runs: one model at a time
         self.handles = handles                                # what this machine serves, and when each model was last used
-        self.log: Callable[[str], None] = print               # where a request's line and a failure's trace go
+        # where a request's line and a failure's trace go, written at once: a log sent to a file waited in a buffer, so a
+        # request's line was not there to read while the server ran
+        self.log: Callable[[str], None] = functools.partial(print, flush=True)
 
 
 def _build_route_dict(handles: HostHandles,
