@@ -194,9 +194,9 @@ def build_models_reply(handles: HostHandles,
                        device: HostDevice,
                        query: str = "") -> RouteReply:
     """Give me the list of the models this server serves, as `GET /v1/models` answers it: every voice engine, every
-    image model, and the transcription, presenter, background removal, pointing and SVG drawing models when they are
-    served and installed. The query `installed=all` lists the models this machine lacks too; any other value of
-    `installed` is refused."""
+    image model, and the transcription, presenter, background removal, pointing, SVG drawing and music models when they
+    are served and installed, each saying whether it can be used here and why not. The query `installed=all` lists the
+    models this machine lacks too; any other value of `installed` is refused."""
 
     installed_value = urllib.parse.parse_qs(query).get("installed", [""])[0]
     if installed_value not in ("", "all"):

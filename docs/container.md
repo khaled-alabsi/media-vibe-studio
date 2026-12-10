@@ -150,14 +150,16 @@ missing model in a warning line, and answers a request for one with HTTP 503 and
 ### Look at the models
 
 `GET /v1/models` lists the models this machine has. Each entry holds `id`, `object`, `owned_by`, `kind`, `device`,
-`installed`, `loaded` and `memory_control`. `GET /v1/models?installed=all` lists the models the server serves but this
-machine lacks as well, each with `"installed": false` (any other value of `installed` is HTTP 400). `GET /v1/models/{id}`
-answers the whole record of one model, installed or not (HTTP 404 `model_not_found` for an id the server does not serve):
+`installed`, `available`, `unavailable_reason`, `loaded` and `memory_control`. `GET /v1/models?installed=all` lists the
+models the server serves but this machine lacks as well, each with `"installed": false` (any other value of `installed`
+is HTTP 400). `GET /v1/models/{id}` answers the whole record of one model, installed or not (HTTP 404 `model_not_found`
+for an id the server does not serve):
 
 ```bash
 curl -s http://127.0.0.1:8791/v1/models/kokoro
 # {"id": "kokoro", "object": "model", "owned_by": "media-vibe-studio", "kind": "speech", "device": "mlx",
-#  "installed": true, "loaded": false, "memory_control": "server", "name": "Kokoro-82M", "maker": "hexgrad",
+#  "installed": true, "available": true, "unavailable_reason": null, "loaded": false, "memory_control": "server",
+#  "name": "Kokoro-82M", "maker": "hexgrad",
 #  "repository": "hexgrad/Kokoro-82M", "huggingface_url": "https://huggingface.co/hexgrad/Kokoro-82M",
 #  "licence": "Apache 2.0", "does": "...", "size_on_disk_bytes": 120575669, "memory_gb": null,
 #  "seconds_per_item": null, "load_note": null, "details": {}}
@@ -167,7 +169,48 @@ The licence, the full name and the maker are read from each model's card on Hugg
 not settle it). `size_on_disk_bytes` is what the files in this machine's models folder take (`null` when the model is not
 there), `memory_gb` and `seconds_per_item` are measured values the program records (`null` when none is), and `details`
 holds what only one kind has: an image model's `side_px`, `steps`, `guidance`, `quality`, `draws` and `credit`, a music
-model's `max_seconds`.
+model's `max_seconds`, `conditions` and `credit_line`.
+
+`available` is `false` when the model cannot be used on this machine, and `unavailable_reason` says why in plain words:
+`not installed: run \`mvs setup-model-server\` on the machine that runs the server.` (with `Its licence must be accepted
+on Hugging Face first, with a token that accepted it.` for a model whose files are gated), or what this machine lacks
+(`needs an NVIDIA graphics card`). The server shows such a model as not available and starts without it; a request for it
+is HTTP 503, `model_not_installed` when the model is not installed and `model_not_available` when this machine cannot run it.
+
+`loaded` says whether the model is in memory now (`null` when the server cannot tell), and `memory_control` says who holds
+that memory: `server` (this server, so it can load and free the model), `own-process` (a program of its own that the
+server starts for each piece of work and that holds nothing in between) or `other-program` (a program the server does not
+control). A model is loaded or freed with `PATCH /v1/models/{id}`:
+
+```bash
+curl -s -X PATCH http://127.0.0.1:8791/v1/models/kokoro -H 'content-type: application/json' \
+     -d '{"loaded": true, "keep_others": false}'    # loads Kokoro after freeing the other loaded models of its kind
+curl -s -X PATCH http://127.0.0.1:8791/v1/models/kokoro -H 'content-type: application/json' -d '{"loaded": false}'
+```
+
+The answer is the model's record, with `"unloaded"` listing the models that were freed to make room. `keep_others: true`
+keeps the other loaded models of the same kind (two image models stay together). The body names `loaded` as a boolean;
+anything else is HTTP 400, an id the server does not serve is 404, a model this machine lacks or cannot run is 503, and a
+model whose memory the server does not control (`own-process`, `other-program`) is 409 `model_not_controllable`.
+
+### Music
+
+`POST /v1/audio/music` with `{"model", "input", "seconds"}` answers a WAV of new music; `model` picks one of the five
+music models (the first, ACE-Step 1.5, when the request names none). Each runs as a program of its own in its own Python
+environment, folder named in `playbook.local.json` under `music`.
+
+| Model | Weights licence | Conditions | Credit line | Longest piece | Where it runs | `music` setting |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ace-step-1.5` | MIT | none | none | 30 s | any machine; run on a Mac with MLX | `music.aceStep.directory` |
+| `magenta-realtime-2-small` | CC BY 4.0 | credit the maker | Music made with Magenta RealTime 2 by Google, CC BY 4.0 | 30 s | Apple Silicon only | `music.magentaRt.directory` |
+| `heartmula-3b` | Apache 2.0 | none | none | 240 s | NVIDIA graphics card only | `music.heartmula.directory` |
+| `stable-audio-3-small-music` | Stability AI Community License | free commercial use while annual revenue stays under USD 1,000,000, register with Stability AI, no training of other foundation models | Powered by Stability AI | 120 s | any machine; weights are gated | `music.stableAudio.directory` |
+| `stable-audio-3-medium` | Stability AI Community License | the same | Powered by Stability AI | 380 s | NVIDIA graphics card with Flash Attention | `music.stableAudio.directory` |
+
+A model whose credit line is not "none" asks for that line in the description of a published video that uses its music.
+Only ACE-Step 1.5 has been run on the owner's Mac (10 seconds of music in about 20 seconds after a 3 minute first load
+from a disk; it holds up to 30.9 GB in memory while it works). The other four have runner code written from the makers'
+instructions and show as not available until their program folder is set and their weights are installed.
 
 Background removal takes a picture as the form field `image` and answers it in the shape of `/v1/images/generations`,
 with the same picture as a PNG whose background is see-through in `data[0].b64_json`:
