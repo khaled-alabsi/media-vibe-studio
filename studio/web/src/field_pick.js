@@ -114,7 +114,12 @@ function dropReferences(data, listKey, goneId) {
     .map(([key, ends]) => [key, data[key].filter((link) => !ends.some((end) => link[end] === goneId))]));
   const list = data[listKey].map((item) => (Array.isArray(item.parents)
     ? {...item, parents: item.parents.filter((parent) => parent !== goneId)} : item));
-  return {...data, ...links, [listKey]: list};
+  const without = {...data, ...links, [listKey]: list};
+  if (listKey === "blocks" && Array.isArray(data.parts)) {     // a memory part says in which blocks it lies
+    without.parts = data.parts.map((part) => (Array.isArray(part.place)
+      ? {...part, place: part.place.filter((place) => place.block !== goneId)} : part));
+  }
+  return without;
 }
 
 // Give me the data without the list item at the path ("centre.children.0"), or null when the path names no item of a list.

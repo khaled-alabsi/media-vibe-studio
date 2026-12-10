@@ -143,6 +143,7 @@
                                     filter: "url(#glow)"});
     const nameLines = String(data.model.title).split(" ");
     const cartName = word("cart-name", nameLines.join("\n"), CART.left + 15, CART.top + 150, "model:title");
+    kit.markField(cartName, "model.title", "model.title");
     cartName.style.whiteSpace = "pre-line";
     const cartWords = [cartName];
     if (data.model.note) {
@@ -232,6 +233,9 @@
       const words = [word("block-title", block.title, scaleX(BLOCK_LEFT + 28), top + 18 * fit, `block:${block.id}:title`),
                      word("block-size", sizeText(block.gb), 0, top + 18 * fit, `block:${block.id}:size`)];
       words[1].style.left = `${scaleX(BLOCK_RIGHT - 28) - words[1].offsetWidth}px`;
+      const place = `blocks.${blocks.indexOf(block)}`;
+      kit.markField(words[0], place, `${place}.title`);
+      kit.markField(words[1], place, `${place}.gb`);
       const legendTop = top + (height - 46) * fit;
       blockById[block.id] = {block, index, top, height, fit, local, ring, gauge, segmentLayer, words, scaleX,
                              legendTop, legendLeft: scaleX(BLOCK_LEFT + 28), legendItems: [], fill: 0, tagLeft: null,

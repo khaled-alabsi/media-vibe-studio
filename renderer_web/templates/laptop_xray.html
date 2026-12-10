@@ -421,6 +421,7 @@
         title.style.whiteSpace = "normal";
         title.style.width = `${box.w}px`;
         title.style.textAlign = "center";
+        kit.markField(title, `blocks.${blocks.indexOf(block)}`, `blocks.${blocks.indexOf(block)}.title`);
         holder.words = {title, size: null};
         gsap.set(part.dim.querySelectorAll(".lx-word"), {opacity: 0});
         gsap.set(part.outer, {opacity: 0});
@@ -435,6 +436,9 @@
       part.dim.appendChild(titleRow);
       const titleWord = word("", block.title, 0, 0, titleRow, L.font.title, `block:${block.id}:title`);
       const sizeWord = word("lx-size", sizeText(block.gb), 0, 0, titleRow, L.font.title, `block:${block.id}:size`);
+      const place = `blocks.${blocks.indexOf(block)}`;
+      kit.markField(titleWord, place, `${place}.title`);
+      kit.markField(sizeWord, place, `${place}.gb`);
       titleWord.style.position = "static";
       sizeWord.style.position = "static";
       holder.words = {title: titleWord, size: sizeWord};
@@ -495,6 +499,7 @@
                                    opacity: 0, filter: "url(#lx-glow)"}, filePart.svg);
     const fw = L.fileWords;
     const fileTitle = word("", model.title, fw.title.x, fw.title.y, filePart.dim, L.font.fileTitle, "model:title");
+    kit.markField(fileTitle, "model.title", "model.title");
     fileTitle.style.whiteSpace = "normal";
     fileTitle.style.width = `${fw.title.w}px`;
     const fileWordList = [fileTitle];

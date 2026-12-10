@@ -23,6 +23,11 @@ test("a removed place takes its flight, and a removed tile its link", () => {
   assert.deepEqual(removeFieldItem({tiles: [{id: "a"}, {id: "b"}], links: [{from: "a", to: "b"}]}, "tiles.0", {}).links, []);
 });
 
+test("a removed memory block is no place for a part any more", () => {
+  const pc = {blocks: [{id: "gpu"}, {id: "ram"}], parts: [{id: "model", place: [{block: "gpu", gb: 4}, {block: "ram", gb: 8}]}]};
+  assert.deepEqual(removeFieldItem(pc, "blocks.0", {}).parts, [{id: "model", place: [{block: "ram", gb: 8}]}]);
+});
+
 test("a removed plain word of a list changes nothing else", () => {
   assert.deepEqual(removeFieldItem({choices: ["x", "y"], edges: [{from: "x", to: "y"}]}, "choices.0", {}),
                    {choices: ["y"], edges: [{from: "x", to: "y"}]});

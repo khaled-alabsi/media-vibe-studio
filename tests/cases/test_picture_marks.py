@@ -62,6 +62,8 @@ MARKED = {
     "scene_3d": ["people"],
     "film_reel": ["frames"],
     "screen_recording": ["marks"],
+    "pc_build": ["blocks", "model.title"],
+    "laptop_xray": ["blocks", "model.title"],
 }
 
 
