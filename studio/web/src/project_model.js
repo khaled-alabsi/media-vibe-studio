@@ -1001,6 +1001,10 @@ function followAddedIds(entry, scene, oldData) {
 // is added to the action that shows its siblings.
 export function changeSceneContent(entry, scene, changedData) {
   const data = followCopiedLists(entry.dataSchema, scene.data, changedData);
+  const kindActions = entry.example?.starts_by_kind?.[data?.kind];
+  if (kindActions && data.kind !== scene.data?.kind) {
+    return {...scene, data: fitMapKeys(entry.dataSchema, data), animations: buildKindAnimations(scene.animations, kindActions)};
+  }
   const renamed = findRenamedId(entry, scene.data, data);
   if (!renamed) {
     const withoutRemoved = followRemovedIds(entry, followChangedArrowIds(entry, scene, data), data);
@@ -1017,6 +1021,16 @@ export function changeSceneContent(entry, scene, changedData) {
   };
   const followed = changeEventTargets(renamedTargets, (target) => renameCellPart(entry, renamed, target), isCellAction);
   return dropUnofferedEvents(entry, followed);
+}
+
+// Give me the animations of a content whose kind changed: the new kind's own actions, one to an animation, with the words and
+// moods the scene had. An old empty animation past them is dropped.
+function buildKindAnimations(animationList, actionList) {
+  const spokenCount = animationList.reduce((found, animation, at) => (animation.words.trim() !== "" ? at : found), -1) + 1;
+  return Array.from({length: Math.max(spokenCount, actionList.length)}, (_, at) => {
+    const old = animationList[at] || {words: "", mood: "calm"};
+    return {...old, events: at < actionList.length ? [{action: actionList[at]}] : []};
+  });
 }
 
 // Give me a cell's target ("South|Jul") with the renamed row or column put in it: the target's part that stands where the renamed

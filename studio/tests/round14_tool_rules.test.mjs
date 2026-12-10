@@ -116,7 +116,8 @@ test("a quiz's right answer is chosen by the answers' own words and follows the 
   assert.equal(textCard.dataSchema.properties.answer.index_of, "choices");
   assert.equal(rules.followItemPlace(2, {kind: "remove", index: 0}, 3), 1, "an answer before the right one is removed");
   assert.equal(rules.followItemPlace(1, {kind: "remove", index: 2}, 2), 1, "an answer after it is removed");
-  assert.equal(rules.followItemPlace(2, {kind: "remove", index: 2}, 2), 1, "the right answer itself is removed: the one that took its place, the last one when none did");
+  assert.equal(rules.followItemPlace(2, {kind: "remove", index: 2}, 2), undefined,
+               "the right answer itself is removed: no other answer is marked right by that, the person chooses again");
   assert.equal(rules.followItemPlace(1, {kind: "move", index: 1, direction: -1}, 3), 0, "the right answer moves up");
   assert.equal(rules.followItemPlace(0, {kind: "move", index: 1, direction: -1}, 3), 1, "the answer it swapped with");
   assert.equal(rules.followItemPlace(2, {kind: "move", index: 1, direction: -1}, 3), 2, "an answer that did not move");

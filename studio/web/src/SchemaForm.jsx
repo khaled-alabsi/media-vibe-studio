@@ -740,7 +740,12 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
     if (edit && Array.isArray(next)) {      // a number that is the place of one of this list's items (a quiz's right answer) follows the item
       for (const [placeKey, child] of Object.entries(schema.properties || {})) {
         if (child.index_of === key && typeof updated[placeKey] === "number") {
-          updated[placeKey] = followItemPlace(updated[placeKey], edit, next.length);
+          const place = followItemPlace(updated[placeKey], edit, next.length);
+          if (place === undefined) {
+            delete updated[placeKey];
+          } else {
+            updated[placeKey] = place;
+          }
         }
       }
     }

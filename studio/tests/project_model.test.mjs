@@ -199,8 +199,9 @@ test("a text card offers only the actions of its kind, and a change of kind drop
   const scene = model.buildSceneFromTemplate(card, "scene-1", "Card");
   const actionNames = (changed) => changed.animations.map((animation) => animation.events.map((event) => event.action));
   assert.deepEqual(actionNames(scene), [["show"], ["stamp"], ["fact"]]);
-  assert.deepEqual(actionNames(model.changeSceneContent(card, scene, {kind: "quote", text: "T", author: "A"})), [["show"], [], []]);
-  assert.deepEqual(actionNames(model.changeSceneContent(card, scene, {kind: "quiz", question: "Q"})), [["show"], [], []]);
+  // since the new kind brings its own actions (`card_kinds.test.mjs`), none of the old kind's stays
+  assert.deepEqual(actionNames(model.changeSceneContent(card, scene, {kind: "quote", text: "T", author: "A"})), [["show"], ["author"]]);
+  assert.deepEqual(actionNames(model.changeSceneContent(card, scene, {kind: "quiz", question: "Q"})), [["show"], ["think"], ["reveal"]]);
   assert.deepEqual(actionNames(model.changeSceneContent(card, scene, {...scene.data, claim: "Another claim"})), [["show"], ["stamp"], ["fact"]],
                    "a change inside the same kind keeps every event");
   for (const name of ["pie", "bits"]) {                             // a tool with no kind in its action texts offers every action

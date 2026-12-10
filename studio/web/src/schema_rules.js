@@ -545,11 +545,12 @@ export function fillNewShownName(item, listSchema, itemSchema, idWord, siblingLi
 
 // Give me the place (counted from 0) of an item of a list after the list changed, where `edit` is {kind: "remove", index} or {kind: "move",
 // index, direction} and `itemCount` the list's length after the change: a place of an item behind a removed one goes one down, one on the
-// removed item goes to the item that took its place (the last one when none did), and a place of one of two items that swapped follows its item.
+// removed item is no place any more (undefined), and a place of one of two items that swapped follows its item.
 // A place after an item added stays.
 export function followItemPlace(place, edit, itemCount) {
   if (edit.kind === "remove") {
-    return Math.max(0, Math.min(place > edit.index ? place - 1 : place, itemCount - 1));
+    // the item the number pointed at is gone: the number goes too, so no other item takes its meaning unasked
+    return place === edit.index ? undefined : Math.max(0, Math.min(place > edit.index ? place - 1 : place, itemCount - 1));
   }
   if (edit.kind === "move") {
     return place === edit.index ? place + edit.direction : place === edit.index + edit.direction ? edit.index : place;

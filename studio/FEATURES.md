@@ -406,7 +406,9 @@ same change that builds it, and each one names the test that covers it. The page
   27: `series: "narrowing"`), and a gauge bar is named "Bar 1", "Bar 2" (the first number no other bar's name holds). A key added to a hash
   table that is set to grow is added to the grown table too, in the same bucket, a key taken out leaves it and a key renamed is renamed there
   (`copies_into`). A quiz's "Right answer" is a choice of the answers' own words, and the choice follows its answer when an answer before it is
-  removed or moved (`index_of`). A new pendulum hangs a step from the others (`distinct` on the pair `pivot`), and a 3D walk, run or drive starts
+  removed or moved (`index_of`); when the right answer itself is removed, the box is empty and the picture asks for it. A text
+  card changed to another kind takes that kind's own actions (`starts_by_kind`): a quiz shows, thinks and reveals. A new
+  pendulum hangs a step from the others (`distinct` on the pair `pivot`), and a 3D walk, run or drive starts
   a step from the person or thing it belongs to (`start_between` with one name and a step). A tree's walk starts at its top node, new or changed
   from another action, and the first node chosen in an empty walk adds the top node before it (`path_through`'s `tree`). The typed tools' actions
   have a box of their own kind for each place (`target_slots`): the bits' set and shift, the clock's run and mark, the cycle's start, advance and

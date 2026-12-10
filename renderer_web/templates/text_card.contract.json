@@ -52,6 +52,8 @@
                "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}}
   },
   "example": {
+    "starts_by_kind": {"quote": ["show", "author"], "definition": ["show", "meaning"], "myth_fact": ["show", "stamp", "fact"],
+                       "quiz": ["show", "think", "reveal"]},
     "data": {"kind": "myth_fact", "claim": "Incognito mode hides you from your internet provider.",
              "fact": "It only keeps history off your own device."},
     "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "stamp"}, {"animation": 3, "action": "fact"}]
