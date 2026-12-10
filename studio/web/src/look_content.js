@@ -8,10 +8,56 @@ const readSides = (data) => ({stake: data.stake, items: data.sides.map((side) =>
 
 const readTalk = (data) => ({speakers: data.characters, items: data.lines});
 
+// Two score tools hold rows of one value per contender: {text, size}, the size a bar's length is measured by.
+const STATE_SIZES = {full: 1, partly: 0.5, broken: 0};
+
+const readDuel = (data) => ({names: [data.left.name, data.right.name], items: data.rows.map((row) => ({
+  label: row.label,
+  cells: ["left", "right"].map((side) => ({
+    text: row[`${side}_text`] ?? String(row[`${side}_value`] ?? row[`${side}_state`] ?? "-"),
+    size: row[`${side}_value`] ?? STATE_SIZES[row[`${side}_state`]] ?? 0,
+  })),
+}))});
+
+const readScoreScreen = (data) => ({names: data.players.map((player) => player.name), items: data.rows.map((row) => ({
+  label: row.label,
+  cells: row.values.map((value) => ({text: value.text, size: value.fill ?? 0})),
+}))});
+
+// A duel's two numbers of a row: those its two words start with, else the bar shares as percentages.
+function readNumbers(cells) {
+  const written = cells.map((cell) => Number.parseFloat(cell.text));
+  return written.every(Number.isFinite) ? written : cells.map((cell) => Math.round(cell.size * 100));
+}
+
+function writeDuel(entry, {names, items}) {
+  const example = entry.example.data;
+  const rows = writeList(entry, "rows", example.rows, items, (item) => {
+    const [left, right] = item.cells;
+    const [leftValue, rightValue] = readNumbers([left, right]);
+    return {label: item.label, left_value: leftValue, right_value: rightValue, left_text: left.text, right_text: right.text};
+  });
+  const sides = {left: {...example.left, name: names[0]}, right: {...example.right, name: names[1]}};
+  return {data: {...sides, rows}, events: [[{action: "show"}, {action: "reveal", targets: rows.map((row) => row.id)}]]};
+}
+
+function writeScoreScreen(entry, {names, items}) {
+  const players = writeList(entry, "players", entry.example.data.players, names, (name) => ({name}));
+  const rows = writeList(entry, "rows", entry.example.data.rows, items, (item) => {
+    const cells = item.cells.slice(0, players.length);
+    const most = Math.max(...cells.map((cell) => cell.size));
+    return {label: item.label,
+            values: cells.map((cell) => ({text: cell.text, fill: most > 0 ? Math.round(100 * cell.size / most) / 100 : 0}))};
+  });
+  return {data: {players, rows}, events: showAll([...players, ...rows].map((one) => one.id))};
+}
+
 // tool -> its job and how its words are read
 const READERS = {
   dialogue: ["talk", readTalk],
   retro_dialogue: ["talk", readTalk],
+  duel_rows: ["scores", readDuel],
+  score_screen: ["scores", readScoreScreen],
   pie: ["chart", (data) => ({items: data.slices.map((slice) => ({label: slice.label, value: slice.value}))})],
   funnel: ["chart", (data) => ({items: data.levels.map((level) => ({label: level.name, value: level.value}))})],
   flowchart: ["steps", (data) => ({items: data.nodes.map((node) => ({label: node.label}))})],
@@ -116,7 +162,9 @@ const sideWriter = (makeFields) => listWriter("sides", makeFields, ({stake}) => 
 const WRITERS = {
   dialogue: writeTalk,
   retro_dialogue: writeTalk,
-  pie:listWriter("slices", (item, example) => ({label: item.label, value: item.value ?? example.value})),
+  duel_rows: writeDuel,
+  score_screen: writeScoreScreen,
+  pie: listWriter("slices", (item, example) => ({label: item.label, value: item.value ?? example.value})),
   funnel: listWriter("levels", (item, example) => ({name: item.label, value: item.value ?? example.value})),
   process_path: listWriter("steps", (item) => ({title: item.label, note: item.note})),
   board_path: listWriter("stops", (item) => ({label: item.label, note: item.note}), () => ({})),
@@ -144,7 +192,7 @@ const WRITERS = {
 // setting of the look (or board_path's pieces, which its actions move) and is kept.
 const EXAMPLE_CONTENT = new Set(["slices", "levels", "nodes", "edges", "states", "transitions", "steps", "branches", "stops", "stages",
                                  "sides", "root", "centre", "whole", "parts", "label", "title", "subtitle", "part", "line", "stake",
-                                 "banner", "value_suffix", "characters", "lines", "badges"]);
+                                 "banner", "value_suffix", "characters", "lines", "badges", "players", "rows", "left", "right"]);
 
 // Give me {data, eventsByAnimation} of the scene drawn with `entry`, holding the scene's own names and numbers, or null when
 // the two tools do not do the same job. `exampleData` and `eventsByAnimation` are the new tool's own, whose settings are kept.

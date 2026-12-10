@@ -71,3 +71,23 @@ test("two sides stay two, and a tool of another job shows its example", () => {
   const other = change("pie", {slices: [{id: "a", label: "Seen", value: 9}]}, "versus");
   assert.deepEqual(other.data, readEntry("versus").example.data);
 });
+
+test("a duel and a score screen pass their contenders and rows to each other defect", () => {
+  const duel = {left: {name: "Tea"}, right: {name: "Coffee"},
+                rows: [{id: "mg", label: "Caffeine", left_value: 40, right_value: 100, left_text: "40 mg", right_text: "100 mg"},
+                       {id: "cups", label: "Cups a day", left_value: 4, right_value: 2}]};
+  const screen = change("duel_rows", duel, "score_screen");
+  assert.deepEqual(screen.data.players.map((player) => player.name), ["Tea", "Coffee"]);
+  assert.deepEqual(screen.data.rows.map((row) => [row.label, row.values.map((value) => [value.text, value.fill])]),
+                   [["Caffeine", [["40 mg", 0.4], ["100 mg", 1]]], ["Cups a day", [["4", 1], ["2", 0.5]]]]);
+  assert.equal(screen.data.banner, undefined, "no line of the example stays");
+  const screenIds = [...screen.data.players, ...screen.data.rows].map((one) => one.id);
+  assert.deepEqual(eventTargets(screen).filter((target) => !screenIds.includes(target)), []);
+
+  const back = change("score_screen", screen.data, "duel_rows");
+  assert.deepEqual([back.data.left.name, back.data.right.name], ["Tea", "Coffee"]);
+  assert.deepEqual(back.data.rows.map((row) => [row.label, row.left_text, row.left_value, row.right_value]),
+                   [["Caffeine", "40 mg", 40, 100], ["Cups a day", "4", 4, 2]]);
+  const rowIds = back.data.rows.map((row) => row.id);
+  assert.deepEqual(eventTargets(back), rowIds, "one action grows every row's bars");
+});
