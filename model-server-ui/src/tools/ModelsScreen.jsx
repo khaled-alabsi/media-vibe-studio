@@ -164,5 +164,5 @@ function KindMemoryChoice({entry, modelList}) {
   const [value, setValue] = useMemoryChoice(entry.kind);
   const model = modelList.find((candidate) => candidate.kind === entry.kind && canControlMemory(candidate))
     ?? modelList.find((candidate) => candidate.kind === entry.kind);
-  return <MemoryChoice kind={entry.kind} model={model} value={value} onChange={setValue} label={`When you load a ${entry.noun} model`} />;
+  return <MemoryChoice kind={entry.kind} model={model} value={value} onChange={setValue} label={`Keep both loaded when you load a ${entry.noun} model`} />;
 }

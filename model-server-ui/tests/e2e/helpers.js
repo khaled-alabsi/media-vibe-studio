@@ -110,7 +110,7 @@ export async function checkAndShoot(page, testInfo, name) {
 
 // Wait until the model list has loaded: the memory choice shows, whatever the tool.
 export async function waitForModels(page) {
-  await expect(page.getByRole("radiogroup").first()).toBeVisible();
+  await expect(page.getByRole("switch", {name: /^Keep both loaded/}).first()).toBeVisible();
 }
 
 export async function expectModelButton(page, name) {
