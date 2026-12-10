@@ -258,6 +258,10 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
         playRef.current = requestAnimationFrame(step);
       } else {
         setIsPlaying(false);
+        // the last instant of a scene is faded out: the picture rests on the finished last animation, as a click on it shows
+        const rest = findAnimationSecond(timing, timing.animations.length - 1);
+        kitRef.current.seek(rest);
+        setPlayhead(rest);
         onSceneEnded();
       }
     };
@@ -367,6 +371,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       onEditText([], null, false);
       return;
     }
+    event.currentTarget.focus({preventScroll: true});     // the keys after a click act on what it picked (some browsers leave a clicked button unfocused)
     const point = readFramePoint(event);
     const isPiecePage = pageDocument.querySelector("[data-piece]") !== null;
     // a tap inside the axes of the picked drawn diagram adds a point where it lands; a ready-made chart is drawn with axes
@@ -601,6 +606,17 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     if ((event.key === "Delete" || event.key === "Backspace") && !picked && fieldPick && fieldPick.onRemove) {
       event.preventDefault();
       fieldPick.onRemove();
+      return;
+    }
+    if (event.key === "Escape" && !picked && fieldPick) {
+      event.preventDefault();
+      fieldPick.onClear();
+      return;
+    }
+    // a letter typed with an item picked goes into its words: the cursor moves to its box, which takes this key
+    if (!picked && fieldPick && event.key.length === 1 && event.key !== " " && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.stopPropagation();          // the page's own letter keys wait
+      fieldPick.onType();
       return;
     }
     const direction = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[event.key];

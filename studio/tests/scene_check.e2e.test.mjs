@@ -80,7 +80,7 @@ async function pickTool(page, toolName) {
 for (const [kindName, options, width] of SIZE_LIST) {
   describe(`the Problems list at ${width} px (${kindName})`, () => {
     const isPhone = kindName === "phone";
-    const problemsAfter = async (toolName, content) => {
+    const problemsAfter = async (toolName, content, animations) => {
       const context = await browser.newContext({...options, viewport: {width, height: 900}});
       const page = await context.newPage();
       page.on("pageerror", (error) => { throw error; });
@@ -91,6 +91,15 @@ for (const [kindName, options, width] of SIZE_LIST) {
         if (content) {
           await page.getByRole("button", {name: "Edit as JSON"}).click();
           await page.getByLabel("Content as JSON").fill(JSON.stringify(content));
+        }
+        if (animations) {      // actions a new scene does not start with, written to the saved project
+          const folder = decodeURIComponent(page.url().split("#/project/")[1]);
+          const address = new URL(`/api/projects/${folder}`, page.url()).href;
+          await page.waitForTimeout(2000);      // the typed content is saved a moment after the last key
+          const project = await (await page.request.get(address)).json();
+          project.scenes[0].animations = animations;
+          assert.equal((await page.request.put(address, {data: project})).status(), 200);
+          await page.reload();
         }
         await showSettings(page, isPhone, "Scene");
         const problems = page.getByRole("list", {name: "Problems"});
@@ -105,7 +114,12 @@ for (const [kindName, options, width] of SIZE_LIST) {
 
     test("a hash table step naming a key the table does not hold yet is listed with d2v's reason", async () => {
       const content = {...contractOf("hash_table").example.data, entries: [["cat", 3]]};   // animation 2 looks up "dog", which the table lacks
-      const {problems, context} = await problemsAfter("hash_table", content);
+      const exampleEvents = contractOf("hash_table").example.events;      // its put and its look-up of "dog", with their fields
+      const lookup = ["put", "get"].map((action) => {
+        const {animation, ...event} = exampleEvents.find((each) => each.action === action);
+        return {words: "", mood: "calm", events: [event]};
+      });
+      const {problems, context} = await problemsAfter("hash_table", content, lookup);
       try {
         // the page's error stands as its first words in a sentence and, under More, whole: two places hold d2v's reason
         await problems.getByText(/get dog, which is not in the table/).first().waitFor({timeout: PROBLEM_LIMIT_MS});

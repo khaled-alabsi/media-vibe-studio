@@ -16,6 +16,8 @@ import {fileURLToPath} from "node:url";
 import {chromium, devices} from "playwright";
 import * as model from "../web/src/project_model.js";
 import {expectNoSidewaysOverflow} from "./page_checks.mjs";
+import {withFullExample} from "./full_example.mjs";
+import {openMoreSettings} from "./open_settings.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SHOT_DIR = path.join(REPO_ROOT, "temp", "scene-round12-keys");
@@ -113,7 +115,7 @@ async function waitForSave(page, isDone) {
 // Make a project of one scene drawn with `toolName`, filled with the tool's own example, changed by `edit`.
 function makeToolProject(page, name, toolName, {edit = () => {}} = {}) {
   return makeProject(page, name, "long", (project) => {
-    const scene = model.buildSceneFromTemplate(findTool(toolName), "scene-1", name, project.resolution);
+    const scene = model.buildSceneFromTemplate(withFullExample(findTool(toolName)), "scene-1", name, project.resolution);
     project.scenes = [edit(scene) || scene];
   });
 }
@@ -307,6 +309,7 @@ describe("the round 12 tool fixes", () => {
         // and Remove buttons, and an axis range's two boxes were named "X" and "Y".
         // Fix: a note is two number boxes and a words box, the trend's start and end are an "Across" and an "Up" box, and a range is "From" and "To".
         const folder = await makeToolProject(page, `Scatter ${size.name}`, "scatter");
+        await openMoreSettings(page);      // the trend line's ends are a setting the new scene leaves alone
         await openDrawn(folder);
         const note = eventOf(3, 1);
         assert.equal(await note.getByLabel("Targets, typed").count(), 0, "no typed line for the note");

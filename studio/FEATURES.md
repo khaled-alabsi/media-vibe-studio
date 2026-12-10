@@ -151,7 +151,9 @@ same change that builds it, and each one names the test that covers it. The page
   has a button of that name under the scene list of every project. A tool the model made up becomes a text card. (4) The Avatar tab has "Use this face in every
   scene": the chosen scene's face becomes the project's face and no scene keeps a face of its own. (5) A click on the
   words strip opens Voice with the cursor in that animation's box; a click on a text of the stage opens Tool with the cursor
-  in the box that holds that text. (6) Voice says "One animation is one sentence the voice says; the picture changes when the
+  in the box that holds that text. A mouse click on a thing a page marks picks it (shown in the form, with its bar on the
+  picture) and leaves the keyboard on the picture: Delete removes it, Escape lets it go, and a typed letter goes into its
+  words. (6) Voice says "One animation is one sentence the voice says; the picture changes when the
   next animation starts." and an empty animation says "(empty: a pause)". (7) Every Make dialog starts with "Not finished yet": a
   line for each scene with a studio-given title, the tool's example or animations with no words, each line opening its scene;
   nothing is blocked. (8) The Fast preview dialog also has "Preview scene N only", which makes the preview of the

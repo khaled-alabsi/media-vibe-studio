@@ -97,7 +97,9 @@ async function findMarkedPoint(page, field) {
 }
 
 describe("a tap on a tool's drawing picks its item in the form", () => {
-  test("a tap on a flowchart's box tints that box's item and puts the cursor in its text", async () => {
+  test("a click on a flowchart's box picks it: typing replaces its words, Delete removes it, Escape drops the pick (defect)", async () => {
+    // Defect: a click put the cursor in the box's text, so Delete erased the words and the picture greyed out.
+    // Fix: a click leaves the keyboard on the picture; Delete removes the picked box, a typed letter goes into its words.
     const page = await browser.newPage({viewport: {width: 1440, height: 900}});
     const scene = await openToolProject(page, "Tap a box", "flowchart");
     const wanted = scene.data.nodes[2];
@@ -110,11 +112,22 @@ describe("a tap on a tool's drawing picks its item in the form", () => {
     const tinted = details.locator(".list-item.is-picked-item");
     await tinted.waitFor({timeout: SEEN_LIMIT_MS});
     assert.equal(await tinted.getAttribute("data-field-path"), "nodes.2", "the tapped box's item is the one tinted");
-    const focused = await page.evaluate(() => ({value: document.activeElement.value,
-                                                 selected: document.activeElement.selectionEnd - document.activeElement.selectionStart}));
-    assert.equal(focused.value, wanted.label, "the cursor is in the box's text");
-    assert.equal(focused.selected, wanted.label.length, "the box's words are selected, so typing replaces them");
+    const focusedLabel = () => page.evaluate(() => document.activeElement.getAttribute("aria-label"));
+    assert.match(await focusedLabel(), /^The drawing/, "the keyboard stays on the picture");
     await page.screenshot({path: path.join(SHOT_DIR, "flowchart-box-picked.png")});
+    await page.keyboard.press("Escape");
+    await page.locator(".picture-item-bar").waitFor({state: "detached", timeout: SEEN_LIMIT_MS});
+    await page.mouse.click(point.x, point.y);
+    await page.locator(".picture-item-bar").waitFor({timeout: SEEN_LIMIT_MS});
+    await page.keyboard.type("Pay");
+    assert.equal(await page.evaluate(() => document.activeElement.value), "Pay", "typing replaced the box's words");
+    const renamed = await findMarkedPoint(page, "nodes.2");
+    await page.mouse.click(renamed.x, renamed.y);
+    await page.keyboard.press("Delete");
+    await page.waitForFunction((words) => ![...document.querySelectorAll(".panel-details input, .panel-details textarea")]
+      .some((box) => box.value === words), "Pay", {timeout: SEEN_LIMIT_MS});
+    assert.equal(await details.locator('[data-field-path^="nodes."][data-field-path$=".label"]').count(), scene.data.nodes.length - 1,
+                 "Delete removed the box, not its words");
     await page.close();
   });
 
@@ -157,6 +170,26 @@ describe("a tap on a tool's drawing picks its item in the form", () => {
       return box && Number(box.value) > before;
     }, scene.data.places[0].lon, {timeout: SEEN_LIMIT_MS});
     await page.screenshot({path: path.join(SHOT_DIR, "map-pin-dragged.png")});
+    await page.close();
+  });
+
+  test("after Play the picture rests on the finished scene (defect)", async () => {
+    // Defect: playing stopped at the scene's last instant, where it has faded out, so the picture stayed dark until an
+    // animation was clicked. Fix: at the end of play the picture rests on the finished last animation.
+    const page = await browser.newPage({viewport: {width: 1440, height: 900}});
+    await openToolProject(page, "Play a chart", "flowchart");
+    await findMarkedPoint(page, "nodes.2");
+    await page.getByRole("button", {name: "Play", exact: true}).click();
+    await page.getByRole("button", {name: "Stop", exact: true}).waitFor({timeout: SEEN_LIMIT_MS});
+    await page.getByRole("button", {name: "Play", exact: true}).waitFor({timeout: DRAWN_LIMIT_MS});
+    const shown = await page.locator('iframe[title="Scene page"]:not(.loading)').evaluate((element) => {
+      let opacity = 1;
+      for (let part = element.contentDocument.querySelector('[data-field="nodes.2"]'); part; part = part.parentElement) {
+        opacity *= Number(element.contentWindow.getComputedStyle(part).opacity);
+      }
+      return opacity;
+    });
+    assert.ok(shown > 0.9, `a box is seen after Play, opacity ${shown}`);
     await page.close();
   });
 

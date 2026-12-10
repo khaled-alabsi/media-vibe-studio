@@ -341,7 +341,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
         setAnimationIndex(fieldPicking.readAnimationPlace(fieldPick.field));
       }
       chooseComponent("tool");
-      requestFocus(fieldPick);
+      requestFocus({...fieldPick, isRevealOnly: true});      // shown in the form; the keyboard stays on the picture
       setPickedField({...fieldPick, sceneId: scene.id});     // the bar on the picture: move, add, remove
     } else if (item) {
       setPickedItem({...item, sceneId: scene.id, isDrawn: pick.isDrawn, textList});
@@ -372,9 +372,13 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       // its box still has a height while it shrinks
       const isFolded = box && stageText.openFoldsAround(box);
       if (box && !isFolded && (stageText.isBoxShown(box) || tries >= FOCUS_TRIES)) {
-        stageText.focusBox(box);
-        if (focusRequest.field && typeof box.select === "function") {
-          box.select();                                   // a thing tapped on the drawing: typing replaces its words ("Browser", not "BrowserPhone")
+        if (focusRequest.isRevealOnly) {
+          box.scrollIntoView({block: "center"});
+        } else {
+          stageText.focusBox(box);
+          if (focusRequest.field && typeof box.select === "function") {
+            box.select();                                 // a thing tapped on the drawing: typing replaces its words ("Browser", not "BrowserPhone")
+          }
         }
         stageText.markPickedItem(panel, focusRequest.field || "");
       } else if (tries < FOCUS_TRIES) {
@@ -657,6 +661,14 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
          setPickedField(null);
          changeScene(model.changeSceneContent(sceneEntry, scene, removedFieldData));
        } : null,
+       onType: () => {                  // a letter typed on the picture: the item's box takes it, in place of its words
+         const panel = document.querySelector(".panel-details");
+         const box = panel && stageText.findFormBox(panel, {field: fieldItem.field, textField: fieldItem.textField});
+         if (box) {
+           stageText.focusBox(box);
+           box.select?.();
+         }
+       },
        onClear: () => { typedFieldRef.current = ""; setPickedField(null); }}
     : null;
   const timingList =project.scenes.map((each) => (previewDict[each.id] && previewDict[each.id].timing) || null);
