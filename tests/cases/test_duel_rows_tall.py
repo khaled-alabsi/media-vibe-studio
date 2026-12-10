@@ -1,0 +1,33 @@
+"""A duel in a tall video fills the screen: its halves reach both sides, and its bars are long enough to compare."""
+
+from support import harness
+from support.page_probe import TALL, make_case, probe
+
+DATA = {"left": {"name": "Tea"}, "right": {"name": "A longer coffee name"},
+        "rows": [{"id": "r", "label": "Caffeine per cup in mg", "left_value": 40, "right_value": 95,
+                  "left_text": "40 mg", "right_text": "95 mg"},
+                 {"id": "s", "label": "Cups a day", "left_value": 3, "right_value": 2}]}
+SHOWN = [(1, {"action": "show"}), (2, {"action": "reveal"})]
+# on the screen: how wide the two halves are together, the longest bar, and whether any name, bar or number lies on another
+READ_SCRIPT = """
+  const boxes = (selector) => [...document.querySelectorAll(selector)].map((element) => element.getBoundingClientRect());
+  const halves = boxes(".dr-half");
+  const things = [...boxes(".dr-label"), ...boxes(".dr-bar"), ...boxes(".dr-text")];
+  const lies = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+  return {halves: Math.round(halves[1].right - halves[0].left),
+          bar: Math.round(Math.max(...boxes(".dr-bar").map((box) => box.width))),
+          covered: things.filter((a, at) => things.slice(at + 1).some((b) => lies(a, b))).length,
+          outside: [...things, ...boxes(".dr-name")].filter((box) => box.left < 0 || box.right > 1080).length};
+"""
+
+
+def test_a_tall_duel_fills_the_screen_defect():
+    # Defect: a tall video shrank the wide layout into a narrow column with bars a few pixels long. Fix: the tall layout
+    # puts each row's name above its bars.
+    found = probe([make_case("duel_rows", DATA, SHOWN, READ_SCRIPT, time=8.5, resolution=TALL)])[0]
+    if found is None:
+        return
+    harness.check("the halves reach both sides of the screen", found["halves"] >= 1078, str(found))
+    harness.check("the longest bar is long enough to compare", found["bar"] >= 220, str(found))
+    harness.check("no name, bar or number lies on another or past the screen",
+                  found["covered"] == 0 and found["outside"] == 0, str(found))

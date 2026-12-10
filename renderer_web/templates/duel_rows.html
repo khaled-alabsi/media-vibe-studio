@@ -60,9 +60,25 @@
     // a row's name, its bar and its words pick the row; a side's words are typed over where that side has words of its own
     const markRow = (element, index, key) => kit.markField(element, `rows.${index}`, `rows.${index}.${key}`);
     const count = data.rows.length;
-    const top = isPlain ? 225 : 190;
-    const pitch = Math.min(110, (H - top - (isPlain ? 110 : 140)) / count);
-    const labelSize = Math.min(44, pitch * 0.6);
+    // A tall frame lays itself out: the halves fill the screen under the title and each row's name stands above its
+    // bars. The wide layout shrunk into it was a narrow column with bars a few pixels long.
+    const isStacked = !isPlain && H > W;
+    const area = kit.contentArea();
+    if (isStacked) {
+      kit.keepWholeFrame();
+      halves.forEach((half) => { half.style.top = `${area.top}px`; half.style.height = `${H - area.top}px`; });
+      names.forEach((name) => {
+        name.style.top = `${area.top + 24}px`;
+        let size = parseFloat(getComputedStyle(name).fontSize);
+        while (size > 30 && name.offsetWidth > W / 2 - 100) {
+          size -= 2;
+          name.style.fontSize = `${size}px`;
+        }
+      });
+    }
+    const top = isStacked ? area.top + 170 : isPlain ? 225 : 190;
+    const pitch = isStacked ? Math.min(220, (area.bottom - top) / count) : Math.min(110, (H - top - (isPlain ? 110 : 140)) / count);
+    const labelSize = Math.min(44, pitch * (isStacked ? 0.3 : 0.6));
     // one scale for the rows of one unit: "40 mg" beside "4" cups would draw the cups as slivers. A row's unit is what
     // its side words say besides the numbers ("mg", "of"); rows without side words share a scale among themselves.
     const unitOf = (row) => `${row.left_text || ""} ${row.right_text || ""}`.replace(/[\d.,\s]+/g, " ").trim().toLowerCase();
@@ -115,7 +131,7 @@
     const splitRows = () => {
       const labels = data.rows.map((row, index) => {
         const label = make("dr-label", "div", row.label);
-        label.style.top = `${top + pitch * index + pitch / 2}px`;
+        label.style.top = `${top + pitch * index + pitch * (isStacked ? 0.28 : 0.5)}px`;
         label.style.fontSize = `${labelSize}px`;
         // centred through the animation library: a centring written in CSS was read as pixels for some widths and written over
         gsap.set(label, {xPercent: -50, yPercent: -50});
@@ -124,38 +140,39 @@
         return label;
       });
       // every row's bars have the room the longest name leaves, so a long name never makes its own row's bars shorter
-      const room = W / 2 - (Math.max(...labels.map((label) => label.offsetWidth)) / 2 + 14) - 250;
+      // stacked, the bars start at the middle line, under the name, and leave room for the number at the side
+      const room = isStacked ? W / 2 - 238 : W / 2 - (Math.max(...labels.map((label) => label.offsetWidth)) / 2 + 14) - 250;
       return data.rows.map((row, index) => {
-      const y = top + pitch * index + pitch / 2;
+      const y = top + pitch * index + pitch * (isStacked ? 0.72 : 0.5);
       const label = labels[index];
+      const nameHalf = isStacked ? 0 : label.offsetWidth / 2;          // what the row's name takes beside the middle line
       const parts = [];
       [["left", -1], ["right", 1]].forEach(([side, sign]) => {
         const value = row[`${side}_value`];
         const text = row[`${side}_text`];
         const state = row[`${side}_state`];
-        const edge = W / 2 + sign * (label.offsetWidth / 2 + 20);
-        const barH = Math.min(70, pitch * 0.62);
+        const barH = Math.min(70, pitch * (isStacked ? 0.36 : 0.62));
         if (value !== undefined) {
-          const start = label.offsetWidth / 2 + 14;
+          const start = isStacked ? 8 : nameHalf + 14;
           const length = Math.max(6, room * value / biggestOf(row));
           const bar = make("dr-bar");
           bar.style.height = `${barH}px`; bar.style.top = `${y - barH / 2}px`; bar.style.width = `${length}px`;
           bar.style.left = sign < 0 ? `${W / 2 - start - length}px` : `${W / 2 + start}px`;
           bar.style.transformOrigin = sign < 0 ? "right center" : "left center";
           const words = make("dr-text", "div", text || String(value));
-          words.style.top = `${y}px`; words.style.fontSize = `${Math.min(40, pitch * 0.55)}px`;
+          words.style.top = `${y}px`; words.style.fontSize = `${Math.min(40, pitch * (isStacked ? 0.28 : 0.55))}px`;
           if (sign < 0) { words.style.right = `${W - (W / 2 - start - length) + 14}px`; } else { words.style.left = `${W / 2 + start + length + 14}px`; }
           [bar, words].forEach((element) => markRow(element, index, text ? `${side}_text` : `${side}_value`));
           parts.push({bar, words, side});
         } else if (state) {
-          const size = Math.min(60, pitch * 0.8);
+          const size = Math.min(60, pitch * (isStacked ? 0.4 : 0.8));
           const tile = make("dr-tile");
           tile.style.width = `${size * 2.2}px`; tile.style.height = `${size}px`; tile.style.top = `${y - size / 2}px`;
-          tile.style.left = `${W / 2 + sign * (label.offsetWidth / 2 + 30) + (sign < 0 ? -size * 2.2 : 0)}px`;
+          tile.style.left = `${W / 2 + sign * (nameHalf + 30) + (sign < 0 ? -size * 2.2 : 0)}px`;
           if (state === "full") { tile.firstChild; const fill = document.createElement("i"); fill.style.width = "100%"; tile.appendChild(fill); }
           if (state === "partly") { const fill = document.createElement("i"); fill.style.width = "50%"; tile.appendChild(fill); }
           const mark = make("dr-mark", "div", state === "broken" ? "X" : "");
-          mark.style.left = `${W / 2 + sign * (label.offsetWidth / 2 + 30 + size * 1.1)}px`; mark.style.top = `${y}px`; mark.style.fontSize = `${size * 0.8}px`;
+          mark.style.left = `${W / 2 + sign * (nameHalf + 30 + size * 1.1)}px`; mark.style.top = `${y}px`; mark.style.fontSize = `${size * 0.8}px`;
           parts.push({tile, mark, side});
         }
       });
