@@ -573,6 +573,9 @@ class Settings(BaseSettings):
     image: ImageSettings = Field(default_factory=ImageSettings)
     music: MusicSettings = Field(default_factory=MusicSettings)
     providers: ProvidersSettings = Field(default_factory=ProvidersSettings)
+    # the folder every downloaded model lives in, on this machine: set in playbook.local.json (not in git), so
+    # `mvs serve-models` needs no MVS_MODELS_DIR; empty for the repository's own assets/downloaded/models
+    models_dir: str = ""
 
     def resolve_model_for(self,
                           role: str) -> ModelSettings:
@@ -718,7 +721,9 @@ settings = Settings(**LOCAL_OVERRIDES)
 
 # Every model the program downloads through Hugging Face (the Turkish voice, Chatterbox) lives in the repository's own
 # folder, ignored by git, never in the user's Hugging Face cache: the owner cleared that cache to free the disk, and
-# both voices were gone. `MVS_MODELS_DIR` points it elsewhere; `mvs fetch-assets` fills it on a new machine. Set
-# before any library reads it: huggingface_hub reads the variable when it is first imported.
-MODELS_DIR = Path(os.environ.get("MVS_MODELS_DIR") or PLAYBOOK_ROOT / "assets" / "downloaded" / "models")
+# both voices were gone. `modelsDir` in playbook.local.json points it elsewhere on this machine, and `MVS_MODELS_DIR`
+# overrides that for one run; `mvs fetch-assets` fills it on a new machine. Set before any library reads it:
+# huggingface_hub reads the variable when it is first imported.
+MODELS_DIR = Path(os.environ.get("MVS_MODELS_DIR") or settings.models_dir
+                  or PLAYBOOK_ROOT / "assets" / "downloaded" / "models").expanduser()
 os.environ.setdefault("HF_HUB_CACHE", str(MODELS_DIR / "huggingface"))
