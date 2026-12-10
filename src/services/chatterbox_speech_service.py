@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import difflib
-import gc
 import importlib
 import subprocess
 import tempfile
@@ -15,6 +14,7 @@ from typing import NamedTuple
 import numpy as np
 import soundfile
 
+from services import memory_release_service
 from services import pocket_english_speech_service
 
 FRAME_S = 0.05                  # the sound is judged in frames of 50 ms
@@ -273,13 +273,19 @@ def release_chatterbox() -> None:
     if _load_chatterbox.cache_info().currsize == 0:  # neither the Multilingual nor the English model is loaded
         return
     _load_chatterbox.cache_clear()
-    gc.collect()
-    torch = importlib.import_module("torch")
-    device = _find_device(torch=torch)
-    if device == "cuda":
-        torch.cuda.empty_cache()
-    elif device == "mps":
-        torch.mps.empty_cache()
+    memory_release_service.release_unused_memory()
+
+
+def is_chatterbox_loaded() -> bool:
+    """Is Chatterbox, its Multilingual or its English model, in memory?"""
+
+    return _load_chatterbox.cache_info().currsize > 0
+
+
+def load_chatterbox() -> None:
+    """Load Chatterbox's Multilingual model into memory now, so the next line starts at once."""
+
+    _load_chatterbox(is_english_model=False)
 
 
 def speak_chatterbox(text: str,

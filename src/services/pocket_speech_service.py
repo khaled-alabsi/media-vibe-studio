@@ -8,6 +8,8 @@ from functools import lru_cache
 
 import numpy as np
 
+from services import memory_release_service
+
 SEED = 7                                                      # the same animation comes out the same, so the cache holds
 # the voice knows five emotions (calm, happy, surprised, sad, angry); an animation's other moods take the nearest one
 NEAREST_EMOTIONS = {"neutral": "calm", "warm": "happy", "excited": "happy", "serious": "calm", "curious": "surprised", "unsure": "sad"}
@@ -19,6 +21,25 @@ def _load_pocket():
     pocket_tts_turkish = importlib.import_module("pocket_tts_turkish")
 
     return pocket_tts_turkish.TurkishTTS.from_pretrained()
+
+
+def is_pocket_loaded() -> bool:
+    """Is the Turkish Pocket voice in memory?"""
+
+    return _load_pocket.cache_info().currsize > 0
+
+
+def load_pocket() -> None:
+    """Load the Turkish Pocket voice into memory now, so its next line starts at once."""
+
+    _load_pocket()
+
+
+def release_pocket() -> None:
+    """Free the memory the Turkish Pocket voice holds."""
+
+    _load_pocket.cache_clear()
+    memory_release_service.release_unused_memory()
 
 
 def speak_pocket(text: str,

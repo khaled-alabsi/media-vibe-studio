@@ -25,6 +25,7 @@ from models.zonos3_steer_settings import Zonos3SteerSettings
 from services import chatterbox_speech_service
 from services import draft_voice_file_service
 from services import model_endpoint_client
+from services import memory_release_service
 from services import ming_speech_service
 from services import nano_speech_service
 from services import pocket_english_speech_service
@@ -151,6 +152,38 @@ def _speak_piper(text: str,
     samples = np.concatenate([chunk.audio_float_array for chunk in chunks]).astype(np.float32)
 
     return samples, int(chunks[0].sample_rate)
+
+
+def is_kokoro_loaded() -> bool:
+    """Is Kokoro in memory?"""
+
+    return _load_kokoro.cache_info().currsize > 0
+
+
+def load_kokoro() -> None:
+    """Load Kokoro into memory now, so its next line starts at once; NarrationUnavailable when its files are missing."""
+
+    _load_kokoro()
+
+
+def release_kokoro() -> None:
+    """Free the memory Kokoro holds."""
+
+    _load_kokoro.cache_clear()
+    memory_release_service.release_unused_memory()
+
+
+def is_piper_loaded() -> bool:
+    """Is any Piper voice in memory?"""
+
+    return _load_piper.cache_info().currsize > 0
+
+
+def release_piper() -> None:
+    """Free the memory every Piper voice holds. A voice is loaded when it first speaks, never ahead."""
+
+    _load_piper.cache_clear()
+    memory_release_service.release_unused_memory()
 
 
 def split_chatterbox_voice(voice: str) -> tuple[str, float]:
