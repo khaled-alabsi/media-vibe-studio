@@ -85,6 +85,16 @@ test("on a phone the box under the picture stops at the answer's limit defect", 
   await box.waitFor({timeout: SEEN_LIMIT_MS});
   assert.equal(await box.inputValue(), "Mercury");
   assert.equal(await box.getAttribute("maxlength"), "30");
+  // and the answer is moved and another added from under the picture, with no trip to the form
+  const bar = page.getByRole("toolbar", {name: "Mercury picked"});
+  if (process.env.MVS_SHOT_DIR) {
+    await page.screenshot({path: path.join(process.env.MVS_SHOT_DIR, "phone-picked-answer.png")});
+  }
+  await bar.getByRole("button", {name: "Move earlier"}).click();
+  const stage = page.frameLocator("iframe[title='Scene page']");
+  await stage.locator('[data-field="choices.0"]').filter({hasText: "Mercury"}).waitFor({state: "attached", timeout: SEEN_LIMIT_MS});
+  await bar.getByRole("button", {name: "Add", exact: true}).click();
+  await stage.locator('[data-field="choices.3"]').waitFor({state: "attached", timeout: SEEN_LIMIT_MS});
   await context.close();
 });
 

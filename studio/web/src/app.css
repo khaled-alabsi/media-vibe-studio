@@ -173,7 +173,8 @@ small { font-size: var(--mantine-font-size-xs); }
 .stage-pick-buttons { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 6px; }
 .stage-pick-buttons .mantine-Button-root { min-height: 40px; }   /* a finger's target */
 .stage-text-box { padding: 0 12px 6px; }
-.board-add-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 12px 8px; }
+/* on a phone the picked item's bar stands under the picture and wraps */
+.under-item-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 12px 8px; }.board-add-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 12px 8px; }
 /* while the Line or Pen is on, a board with no room beside it takes the timeline's room; a desktop's board with its tools
    beside it keeps its size, so the picture never jumps under the pointer */
 .live-view[data-drawing="true"]:not([data-side-tools="true"]) .timeline,

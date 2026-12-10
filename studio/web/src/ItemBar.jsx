@@ -24,7 +24,8 @@ function findAddButton(list) {
   return slot ? [...slot.querySelectorAll(":scope > button")].find((button) => !button.disabled && button.textContent.trim() === "+ Add") : null;
 }
 
-export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, barHeight = 0}) {
+// On a phone (`isUnder`) the picture is too small to hold it, so it stands as a row under the picture.
+export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, barHeight = 0, isUnder = false}) {
   const isAtBottom = itemTop !== undefined && itemTop < titleBottom + barHeight;     // under the title it would hide the picked thing
   const place = findPlace(fieldPick.field);
   const move = (direction) => {
@@ -46,19 +47,21 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, barHeight
     takeKeys();
   };
   return (
-    <div className="picture-item-bar" role="toolbar" aria-label={`${fieldPick.name} picked`} onClick={(event) => event.stopPropagation()}
-         style={isAtBottom ? {top: "auto", bottom: "calc(8px * var(--inverse-scale))", transformOrigin: "bottom center"}
-                           : {top: `calc(${titleBottom}px + 8px * var(--inverse-scale))`}}>
-      <span className="picture-item-name">{fieldPick.name}</span>
+    <div className={isUnder ? "under-item-bar" : "picture-item-bar"} role="toolbar" aria-label={`${fieldPick.name} picked`}
+         onClick={(event) => event.stopPropagation()}
+         style={isUnder ? undefined
+                        : isAtBottom ? {top: "auto", bottom: "calc(8px * var(--inverse-scale))", transformOrigin: "bottom center"}
+                                     : {top: `calc(${titleBottom}px + 8px * var(--inverse-scale))`}}>
+      {!isUnder && <span className="picture-item-name">{fieldPick.name}</span>}
       {place && <Button size="compact-md" variant="default" leftSection={<Icon name="up" />} onClick={() => move(-1)}>Move earlier</Button>}
       {place && <Button size="compact-md" variant="default" leftSection={<Icon name="down" />} onClick={() => move(1)}>Move later</Button>}
       {place && <Button size="compact-md" variant="default" onClick={add}>Add</Button>}
       {fieldPick.onAddUnder && <Button size="compact-md" variant="default" onClick={addUnder}>Add under</Button>}
-      {fieldPick.onRemove && (
+      {fieldPick.onRemove && !isUnder && (      /* under a phone's picture, the line above has remove and Done */
         <ActionIcon size={36} variant="default" color="red" aria-label={`Remove ${fieldPick.name}`} title={`Remove ${fieldPick.name}`}
                     onClick={fieldPick.onRemove}><Icon name="trash" size={20} /></ActionIcon>
       )}
-      <Button size="compact-md" variant="subtle" onClick={fieldPick.onClear}>Done</Button>
+      {!isUnder && <Button size="compact-md" variant="subtle" onClick={fieldPick.onClear}>Done</Button>}
     </div>
   );
 }
