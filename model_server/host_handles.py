@@ -12,6 +12,8 @@ from typing import Callable
 import numpy as np
 from PIL import Image
 
+from model_server.idle_unloader import IdlePolicy
+from model_server.idle_unloader import ModelUseClock
 from model_server.model_residency import ModelResidencySpec
 from models.picture_request import PictureRequest
 from models.speech_request import SpeechRequest
@@ -47,3 +49,6 @@ class HostHandles:
     describe_model: Callable[[str], dict | None] | None = None
     # a model's id to what the server can do about its place in memory; a model with no entry cannot be loaded or freed
     residency_dict: dict[str, ModelResidencySpec] = field(default_factory=dict)
+    # how long an unused model stays in memory (the settings file's `modelServer`); None: a model is never freed for it
+    idle_policy: IdlePolicy | None = None
+    use_clock: ModelUseClock = field(default_factory=ModelUseClock)       # when each model was last used

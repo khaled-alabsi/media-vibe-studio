@@ -20,6 +20,7 @@ import numpy as np
 import soundfile
 from PIL import Image
 
+from model_server import idle_unloader
 from model_server.host_device import HostDevice
 from model_server.host_handles import HostHandles
 from model_server.model_residency import OTHER_PROGRAM_CONTROL
@@ -161,11 +162,18 @@ def _build_model_entry(handles: HostHandles,
     residency = handles.residency_dict.get(model_id)
     is_loaded = residency.is_loaded() if residency is not None and is_installed else None
     unavailable_reason = _find_unavailable_reason(handles=handles, model_id=model_id, is_installed=is_installed)
+    is_freed_when_idle = residency is not None and residency.memory_control == SERVER_CONTROL and handles.idle_policy is not None
+    idle_minutes = idle_unloader.find_idle_minutes(model_id=model_id, policy=handles.idle_policy) if is_freed_when_idle else None
+    last_use = handles.use_clock.find_last_use(model_id=model_id)
+    unused_seconds = round(time.time() - last_use) if is_loaded is True and last_use is not None else None
 
+    # idle_minutes: how long it may stay in memory unused before the server frees it (0: never; null: not the server's
+    # to free); unused_seconds: how long it has been in memory unused (null when it is not in memory)
     return {"id": model_id, "object": "model", "owned_by": OWNER_NAME, "kind": kind, "device": device.backend,
             "installed": is_installed, "available": unavailable_reason is None, "unavailable_reason": unavailable_reason,
             "loaded": is_loaded,
-            "memory_control": residency.memory_control if residency is not None else OTHER_PROGRAM_CONTROL}
+            "memory_control": residency.memory_control if residency is not None else OTHER_PROGRAM_CONTROL,
+            "idle_minutes": idle_minutes, "unused_seconds": unused_seconds}
 
 
 def _list_model_entry_list(handles: HostHandles,

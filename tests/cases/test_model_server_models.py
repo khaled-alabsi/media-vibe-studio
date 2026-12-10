@@ -117,7 +117,8 @@ def test_every_entry_of_the_model_list_says_whether_it_is_installed_loaded_and_h
                   _find_entry(answer, "klein") == {"id": "klein", "object": "model", "owned_by": "media-vibe-studio",
                                                    "kind": "image", "device": "cpu", "installed": True, "available": True,
                                                    "unavailable_reason": None, "loaded": None,
-                                                   "memory_control": "other-program"}, str(_find_entry(answer, "klein")))
+                                                   "memory_control": "other-program", "idle_minutes": None,
+                                                   "unused_seconds": None}, str(_find_entry(answer, "klein")))
 
 
 def test_installed_all_lists_the_models_this_machine_lacks_and_the_default_list_does_not():
@@ -206,7 +207,8 @@ def test_one_model_is_answered_with_its_whole_record_whether_it_is_installed_or_
     harness.check("an installed model answers 200", status == 200, str(record))
     harness.check("its record holds the list entry's fields and the facts, in this order",
                   list(record) == ["id", "object", "owned_by", "kind", "device", "installed", "available",
-                                   "unavailable_reason", "loaded", "memory_control", "name", "maker", "repository", "huggingface_url", "licence", "does",
+                                   "unavailable_reason", "loaded", "memory_control", "idle_minutes", "unused_seconds",
+                                   "name", "maker", "repository", "huggingface_url", "licence", "does",
                                    "size_on_disk_bytes", "memory_gb", "seconds_per_item", "load_note", "details"],
                   str(list(record)))
     harness.check("its facts are the ones the host describes",

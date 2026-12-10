@@ -548,6 +548,14 @@ class MusicSettings(_Overlayable):
     stable_audio: MusicProgramSettings = Field(default_factory=MusicProgramSettings)    # `stable_audio_3`
 
 
+class ModelServerSettings(_Overlayable):
+    """How long `mvs serve-models` keeps an unused model in memory before it frees it."""
+
+    idle_minutes: float = Field(default=30, ge=0)                       # every model's idle time; 0: never freed
+    # a model's own idle time by its id (`"zimage": 10`), which replaces `idle_minutes` for that model; 0: never freed
+    idle_minutes_by_model: dict[str, float] = Field(default_factory=dict)
+
+
 class Settings(BaseSettings):
     # The SAME overlay contract as `_Overlayable`, applied to the top level - both spellings bind, an
     # unknown key is an error. `extra="ignore"` with no alias generator is silent twice over: a
@@ -573,6 +581,7 @@ class Settings(BaseSettings):
     image: ImageSettings = Field(default_factory=ImageSettings)
     music: MusicSettings = Field(default_factory=MusicSettings)
     providers: ProvidersSettings = Field(default_factory=ProvidersSettings)
+    model_server: ModelServerSettings = Field(default_factory=ModelServerSettings)
     # the folder every downloaded model lives in, on this machine: set in playbook.local.json (not in git), so
     # `mvs serve-models` needs no MVS_MODELS_DIR; empty for the repository's own assets/downloaded/models
     models_dir: str = ""

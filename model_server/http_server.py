@@ -5,11 +5,13 @@ from __future__ import annotations
 
 import functools
 import threading
+import time
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Callable
 
 from model_server import endpoint_replies
+from model_server import idle_unloader
 from model_server.host_device import HostDevice
 from model_server.host_handles import HostHandles
 from model_server.route_reply import RouteReply
@@ -30,6 +32,10 @@ VIDEOS_PATH = "/v1/videos"
 VIDEOS_PREFIX = VIDEOS_PATH + "/"                             # a route whose key ends in `/` takes every path under it
 
 RouteFunction = Callable[[RouteRequest], RouteReply]
+# the kind of model each run's path uses: a run that names no model counts as a use of every model of its kind in memory
+PATH_KIND_DICT = {SPEECH_PATH: "speech", TRANSCRIPTION_PATH: "transcription", IMAGES_PATH: "image",
+                  BACKGROUND_REMOVAL_PATH: "background-removal", POINTS_PATH: "pointing", SVG_PATH: "svg-drawing",
+                  MUSIC_PATH: "music", VIDEOS_PATH: "presenter"}
 
 
 def _is_valid_length(header: str | None) -> bool:
@@ -72,6 +78,12 @@ class ModelRequestHandler(BaseHTTPRequestHandler):
                                    body=self.rfile.read(length) if length else b"")
             try:
                 reply = route(request)
+                used_list = idle_unloader.find_used_model_list(request=request, method=method,
+                                                               kind=PATH_KIND_DICT.get(path, ""),
+                                                               residency_dict=self.server.handles.residency_dict,
+                                                               models_prefix=MODELS_PREFIX)
+                for model_id in used_list:
+                    self.server.handles.use_clock.mark_used(model_id=model_id, at=time.time())
             except Exception as failure:  # noqa: BLE001
                 # the one place every engine's failure ends: the caller gets the error as an HTTP 500 with its message,
                 # never a dropped connection, and the trace goes to the server's own log
@@ -107,10 +119,12 @@ class ModelServer(ThreadingHTTPServer):
     def __init__(self,
                  address: tuple[str, int],
                  route_dict: dict[tuple[str, str], RouteFunction],
-                 model_lock: threading.Lock) -> None:
+                 model_lock: threading.Lock,
+                 handles: HostHandles) -> None:
         super().__init__(server_address=address, RequestHandlerClass=ModelRequestHandler)
         self.route_dict = route_dict
         self.model_lock = model_lock                          # held while a model runs: one model at a time
+        self.handles = handles                                # what this machine serves, and when each model was last used
         self.log: Callable[[str], None] = print               # where a request's line and a failure's trace go
 
 
@@ -182,10 +196,8 @@ def build_model_server(host: str,
 
     model_lock = threading.Lock()
     registry = VideoJobRegistry(make_clip=handles.make_clip, model_lock=model_lock) if handles.make_clip is not None else None
-    server = ModelServer(address=(host, port),
-                         route_dict=_build_route_dict(handles=handles, device=device, model_lock=model_lock,
-                                                      registry=registry),
-                         model_lock=model_lock)
+    route_dict = _build_route_dict(handles=handles, device=device, model_lock=model_lock, registry=registry)
+    server = ModelServer(address=(host, port), route_dict=route_dict, model_lock=model_lock, handles=handles)
     if registry is not None:
         registry.log = lambda line: server.log(line)          # a failed job's trace goes where the server's own do
 

@@ -22,6 +22,27 @@ test.describe("models in memory", () => {
     expect(patches(server).at(-1)).toEqual(["PATCH /v1/models/piper", {loaded: false}]);
   });
 
+  test("the button beside the colour scheme lists the models in memory, inside the screen, and frees one", async ({page}, testInfo) => {
+    const server = await openApp(page, "speak");
+    await waitForModels(page);
+    const button = page.getByRole("button", {name: "Models in memory: 1"});
+    const scheme = page.getByRole("button", {name: "Colour scheme"});
+    await expect(button).toBeVisible();
+    const buttonBox = await button.boundingBox();
+    const schemeBox = await scheme.boundingBox();
+    expect(Math.abs(buttonBox.y - schemeBox.y), "the button sits in the colour scheme's row").toBeLessThan(4);
+    expect(Math.abs(schemeBox.x - (buttonBox.x + buttonBox.width)), "the button sits just left of the colour scheme").toBeLessThan(20);
+    await press(button);
+    const list = page.locator(".loaded-models-dropdown");
+    await expect(list.getByText("Kokoro-82M")).toBeVisible();
+    await expectInScreen(list, "the list of models in memory");
+    await checkAndShoot(page, testInfo, "loaded-models-list");
+    await press(page.getByRole("button", {name: "Free Kokoro-82M from memory"}));
+    await expect(list.getByText("No model is in memory now.")).toBeVisible();
+    expect(patches(server).at(-1)).toEqual(["PATCH /v1/models/kokoro", {loaded: false}]);
+    await expect(page.getByRole("button", {name: "Models in memory: 0"})).toBeVisible();
+  });
+
   test("Keep both loaded leaves the other model in memory", async ({page}) => {
     const server = await openApp(page, "models");
     await press(page.getByRole("button", {name: "What Load does with the other models"}));
