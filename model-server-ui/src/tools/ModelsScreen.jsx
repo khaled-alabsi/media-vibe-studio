@@ -10,6 +10,7 @@ import {MoreSettings} from "../components/MoreSettings.jsx";
 import {RunBar, StagePlate, ToolFrame} from "../components/ToolFrame.jsx";
 import {canControlMemory, explainMemoryControl, findKindNoun, findMemoryGroup, findModelName, formatBytes, KIND_LIST, MEMORY_GROUP_LIST} from "../model_kinds.js";
 import {MEMORY_KEEP, useMemoryChoice, useModels} from "../models_context.jsx";
+import {useSavedState} from "../saved_fields.js";
 import {findTool} from "../tool_routes.js";
 
 const TOOL = findTool("models");
@@ -83,9 +84,9 @@ function ModelRow({model, busyId, onLoad, onFree}) {
 
 export function ModelsScreen() {
   const {modelList, status, reload, changeLoaded} = useModels();
-  const [kindFilter, setKindFilter] = useState("");
-  const [search, setSearch] = useState("");
-  const [sort, setSort] = useState({column: "", direction: "up"});
+  const [kindFilter, setKindFilter] = useSavedState("models.kindFilter", "");
+  const [search, setSearch] = useSavedState("models.search", "");
+  const [sort, setSort] = useSavedState("models.sort", {column: "", direction: "up"});
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState(null);
   const [errorModel, setErrorModel] = useState("");

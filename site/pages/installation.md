@@ -168,8 +168,8 @@ To make videos through the [agent skill](~/agent-skill/), run `setup-skill-mode`
 `fetch-assets`, which shows the download size of each setup first (see
 [Setting up skill mode](~/skill-mode-setup/)).
 
-The downloads go to `assets/downloaded/`. Set the environment variable `MVS_MODELS_DIR`
-to keep the speech models in another folder.
+The downloads go to `assets/downloaded/`. To keep the models in another folder, such as an external drive, set
+`modelsDir` in `playbook.local.json`, which stays on this machine and out of git.
 
 The image models are many gigabytes. Name the ones you want, like `--image-models iris,klein`,
 or pass `--image-models none` to fetch none, which is the sensible choice on Windows.

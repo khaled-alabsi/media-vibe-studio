@@ -131,7 +131,7 @@ def _build_route_dict(handles: HostHandles,
     if handles.speak is not None:
         route_dict[("POST", SPEECH_PATH)] = lambda request: endpoint_replies.build_speech_reply(
             request_body=request.body, speech_engine_name_list=handles.speech_engine_name_list, speak=handles.speak,
-            model_lock=model_lock)
+            model_lock=model_lock, find_unavailable_reason=handles.find_unavailable_reason)
     if handles.list_voices is not None:
         route_dict[("GET", VOICES_PATH)] = lambda request: endpoint_replies.build_voices_reply(list_voices=handles.list_voices)
     if handles.save_voice is not None:
@@ -166,7 +166,8 @@ def _build_route_dict(handles: HostHandles,
         route_dict[("POST", MUSIC_PATH)] = functools.partial(endpoint_replies.build_music_reply, handles=handles,
                                                              model_lock=model_lock)
     if registry is not None:
-        route_dict[("POST", VIDEOS_PATH)] = functools.partial(endpoint_replies.build_video_create_reply, registry=registry)
+        route_dict[("POST", VIDEOS_PATH)] = functools.partial(endpoint_replies.build_video_create_reply, registry=registry,
+                                                              handles=handles)
         route_dict[("GET", VIDEOS_PREFIX)] = functools.partial(endpoint_replies.build_video_reply, registry=registry)
 
     return route_dict

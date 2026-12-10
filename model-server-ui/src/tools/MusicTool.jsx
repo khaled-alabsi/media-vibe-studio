@@ -8,6 +8,7 @@ import {ErrorNotice} from "../components/ErrorNotice.jsx";
 import {ModelField, findToolBlock} from "../components/ModelField.jsx";
 import {EmptyStage, RunBar, ToolFieldset, ToolFrame} from "../components/ToolFrame.jsx";
 import {useModelChoice, useModels} from "../models_context.jsx";
+import {useSavedState} from "../saved_fields.js";
 import {findTool} from "../tool_routes.js";
 import {useRequest} from "../use_request.js";
 import {useOpenedEntry, useWorkbench} from "../workbench_context.jsx";
@@ -20,8 +21,8 @@ export function MusicTool() {
   const {status} = useModels();
   const {saveResult} = useWorkbench();
   const request = useRequest();
-  const [description, setDescription] = useState("");
-  const [seconds, setSeconds] = useState(10);
+  const [description, setDescription] = useSavedState("music.description", "");
+  const [seconds, setSeconds] = useSavedState("music.seconds", 10);
   const [result, setResult] = useState(null);
   const model = choice.selected;
   const maxSeconds = Number(model && model.details ? model.details.max_seconds : 0) || DEFAULT_MAX_SECONDS;   // each music model's own longest piece

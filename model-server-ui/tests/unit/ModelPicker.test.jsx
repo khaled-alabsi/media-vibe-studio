@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import {describe, expect, it} from "vitest";
 import {ModelField} from "../../src/components/ModelField.jsx";
 import {useModelChoice} from "../../src/models_context.jsx";
+import {writeSavedValue} from "../../src/saved_fields.js";
 import {installFakeFetch} from "./fake_fetch.js";
 import {renderInApp} from "./render.jsx";
 
@@ -62,7 +63,7 @@ describe("the model picker", () => {
 
   it("never selects a model that cannot run here, also when the browser remembers it", async () => {
     installFakeFetch();
-    localStorage.setItem("msui.model.music", JSON.stringify("heartmula-3b"));
+    writeSavedValue("model.music", "heartmula-3b");
     renderInApp(<Harness kind="music" />);
     await screen.findByRole("button", {name: "Model: ACE-Step 1.5 (2B turbo)"});
     expect(screen.getByTestId("selected").textContent).toBe("ace-step-1.5");

@@ -49,7 +49,8 @@ KOKORO_LANGUAGES = {"en": "en-us"}                            # Kokoro's languag
 # a presenter face's own voice is a Kokoro voice id, spoken by Kokoro itself or copied by Chatterbox, in English only
 FACE_VOICE_LANGUAGE = "en"
 KOKORO_VOICE_ENGINES = frozenset({"kokoro", "chatterbox"})
-CHATTERBOX_COPY_VOICE = "chatterbox-copy"                     # Chatterbox copying the owner's own recording (the page's choice)
+CHATTERBOX_OWN_VOICE = "default"                              # Chatterbox's own voice, copying no clip (the voice a request names for it)
+CHATTERBOX_COPY_VOICE = "chatterbox-copy"                   # Chatterbox copying the owner's own recording (the page's choice)
 SILENCE_LEVEL = 0.01                                          # samples quieter than this at the ends are trimmed
 EDGE_PAD_S = 0.04                                             # sound kept before the first and after the last loud sample
 LINE_FORMAT = 2                                               # how a written line is made (trim, level, fade); raise it when that changes, so cached lines are made again
@@ -254,9 +255,9 @@ def find_draft_voice(final_voice: str,
 def _make_reference_clip(voice: str) -> Path | None:
     """Give me the clip Chatterbox copies a voice from: for `chatterbox-copy` the owner's own recording (the one the
     Pocket TTS copy uses too); else the Kokoro voice `voice` reading one fixed English text, made once; None for an empty
-    voice, which keeps Chatterbox's own (male-sounding) voice."""
+    voice or the voice `default`, which keep Chatterbox's own (male-sounding) voice."""
 
-    if not voice:
+    if not voice or voice == CHATTERBOX_OWN_VOICE:
         return None
     if saved_voice_service.is_clone_voice(voice):
         try:
@@ -328,9 +329,9 @@ def _speak_ming(text: str,
     if language != "en":
         raise NarrationUnavailable(f"the ming voice speaks only English, not {language!r}: set another engine for it")
     ming_settings = config.settings.narration.ming
-    if not ming_settings.python or not ming_settings.repository_dir:
-        raise NarrationUnavailable("Ming-3.0-tts is not set up on this machine: set `narration.ming.python` (the Python "
-                                   "of its environment) and `narration.ming.repositoryDir` in playbook.local.json")
+    unavailable_reason = ming_speech_service.find_unavailable_reason(ming_settings=ming_settings)
+    if unavailable_reason is not None:
+        raise NarrationUnavailable(unavailable_reason)
     if voice not in ming_settings.voices:
         raise NarrationUnavailable(f"Ming has no voice {voice!r}: describe it in `narration.ming.voices.{voice}`; "
                                    f"described: {sorted(ming_settings.voices)}")
@@ -350,7 +351,10 @@ def _speak_pocket(text: str,
     # Pocket TTS speaks Turkish only and at its own pace: its sample, at that pace, is what the owner heard
     if language != "tr":
         raise NarrationUnavailable(f"the pocket voice speaks only Turkish, not {language!r}: set another engine for it")
-    samples, sample_rate = pocket_speech_service.speak_pocket(text=text, voice=voice, mood=mood)
+    try:
+        samples, sample_rate = pocket_speech_service.speak_pocket(text=text, voice=voice, mood=mood)
+    except pocket_speech_service.PocketUnavailable as unavailable:
+        raise NarrationUnavailable(str(unavailable)) from unavailable
     if speed != 1.0:
         samples = chatterbox_speech_service.apply_speech_speed(samples=samples, sample_rate=sample_rate, speed=speed)
 

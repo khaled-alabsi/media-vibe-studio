@@ -8,6 +8,7 @@ import {AUDIO_TYPE_LIST, FilePicker} from "../components/FilePicker.jsx";
 import {ErrorNotice} from "../components/ErrorNotice.jsx";
 import {RecordButton} from "../components/RecordButton.jsx";
 import {RunBar, StagePlate, ToolFrame} from "../components/ToolFrame.jsx";
+import {useSavedState} from "../saved_fields.js";
 import {findTool} from "../tool_routes.js";
 import {useRequest} from "../use_request.js";
 import {useVoices} from "../use_voices.js";
@@ -22,12 +23,12 @@ function describeVoiceEngines(voice) {
 export function VoicesTool() {
   const {voiceList, error: listError, isLoading, reload} = useVoices();
   const request = useRequest();
-  const [source, setSource] = useState("file");
-  const [name, setName] = useState("");
+  const [source, setSource] = useSavedState("voices.source", "file");
+  const [name, setName] = useSavedState("voices.name", "");
   const [file, setFile] = useState(null);
-  const [description, setDescription] = useState("");
-  const [engineFilter, setEngineFilter] = useState("");
-  const [search, setSearch] = useState("");
+  const [description, setDescription] = useSavedState("voices.description", "");
+  const [engineFilter, setEngineFilter] = useSavedState("voices.engineFilter", "");
+  const [search, setSearch] = useSavedState("voices.search", "");
 
   const engineList = [...new Set(voiceList.flatMap((voice) => (voice.engine ? [voice.engine] : voice.engine_list ?? [])))].sort();
   const shownList = voiceList.filter((voice) => {

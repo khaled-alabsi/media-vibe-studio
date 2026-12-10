@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import {describe, expect, it} from "vitest";
 import {ModelField} from "../../src/components/ModelField.jsx";
 import {useModelChoice} from "../../src/models_context.jsx";
+import {readSavedValue, writeSavedValue} from "../../src/saved_fields.js";
 import {installFakeFetch} from "./fake_fetch.js";
 import {renderInApp} from "./render.jsx";
 
@@ -26,7 +27,7 @@ describe("the memory choice", () => {
     renderInApp(<Harness kind="speech" />);
     const user = userEvent.setup();
     await user.click(await screen.findByRole("radio", {name: "Keep both loaded"}));
-    expect(localStorage.getItem("msui.memory.speech")).toBe(JSON.stringify("keep"));
+    expect(readSavedValue("memory.speech", "")).toBe("keep");
     await user.click(screen.getByRole("button", {name: /^Model:/}));
     await user.click(await screen.findByRole("option", {name: /^Pocket TTS(?! Turkish)/}));
     await waitFor(() => expect(callList.find((call) => call.method === "PATCH")).toBeTruthy());
@@ -47,7 +48,7 @@ describe("the memory choice", () => {
 
   it("keeps a separate choice for each kind of model", async () => {
     installFakeFetch();
-    localStorage.setItem("msui.memory.speech", JSON.stringify("keep"));
+    writeSavedValue("memory.speech", "keep");
     renderInApp(<Harness kind="transcription" />);
     expect((await screen.findByRole("radio", {name: "Swap: free the previous model"})).checked).toBe(true);
   });

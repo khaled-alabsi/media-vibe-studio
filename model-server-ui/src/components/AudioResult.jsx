@@ -5,7 +5,7 @@ import {ActionIcon, Button, Text} from "@mantine/core";
 import {IconDownload, IconPlayerPause, IconPlayerPlay} from "@tabler/icons-react";
 import {formatBytes} from "../model_kinds.js";
 import {useAudioPlayer} from "../use_media.js";
-import {calculateSeekRatio, decodeWaveform, formatClock} from "../waveform.js";
+import {calculateSeekRatio, decodeWaveform, formatClock, OFFLINE_CONTEXT_CLASS} from "../waveform.js";
 import {StagePlate} from "./ToolFrame.jsx";
 
 export const BAR_COUNT = 96;
@@ -45,7 +45,7 @@ export function AudioPlayerRow({blob, player}) {
   useEffect(() => {
     let isCurrent = true;
     setWave({peakList: [], duration: 0});
-    if (!blob || !(globalThis.AudioContext ?? globalThis.webkitAudioContext)) {
+    if (!blob || !OFFLINE_CONTEXT_CLASS) {
       return undefined;
     }
     decodeWaveform(blob, BAR_COUNT)

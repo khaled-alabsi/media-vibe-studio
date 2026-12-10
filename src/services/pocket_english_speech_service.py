@@ -78,7 +78,9 @@ def release_pocket_english() -> None:
     memory_release_service.release_unused_memory()
 
 
-def _find_builtin_names() -> list[str]:
+def find_builtin_names() -> list[str]:
+    """Give me the names of the voices Pocket TTS ships (`jean`, `alba`), in alphabetical order."""
+
     utils = importlib.import_module("pocket_tts.utils.utils")
 
     return sorted(utils._ORIGINS_OF_PREDEFINED_VOICES)
@@ -171,7 +173,7 @@ def find_voice_source(voice: str) -> str:
     if Path(voice).is_file():
         return voice
     name = voice.removeprefix(VOICE_PREFIX)
-    builtin_names = _find_builtin_names()
+    builtin_names = find_builtin_names()
     if name not in builtin_names:
         raise PocketEnglishUnavailable(f"Pocket TTS has no voice {voice!r}: its voices are {', '.join(builtin_names)}, or the "
                                        f"path of a WAV recording to copy")

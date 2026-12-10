@@ -1,6 +1,7 @@
 import {screen, waitFor} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {describe, expect, it} from "vitest";
+import {writeSavedValue} from "../../src/saved_fields.js";
 import {MusicTool} from "../../src/tools/MusicTool.jsx";
 import {installFakeFetch} from "./fake_fetch.js";
 import {renderInApp} from "./render.jsx";
@@ -20,7 +21,7 @@ describe("the Make music tool", () => {
 
   it("brings a length above the new model's longest piece down to it when the model is switched", async () => {
     installFakeFetch();
-    localStorage.setItem("msui.model.music", JSON.stringify("stable-audio-3-small-music"));
+    writeSavedValue("model.music", "stable-audio-3-small-music");
     renderInApp(<MusicTool />);
     const user = userEvent.setup();
     await screen.findByRole("button", {name: "Model: Stable Audio 3 small-music"});
@@ -51,7 +52,7 @@ describe("the Make music tool", () => {
 
   it("opens with the model the browser remembers, and that model's own longest piece", async () => {
     installFakeFetch();
-    localStorage.setItem("msui.model.music", JSON.stringify("stable-audio-3-small-music"));
+    writeSavedValue("model.music", "stable-audio-3-small-music");
     renderInApp(<MusicTool />);
     await screen.findByRole("button", {name: "Model: Stable Audio 3 small-music"});
     await waitFor(() => expect(screen.getByRole("slider", {name: "Length in seconds"}).getAttribute("aria-valuemax")).toBe("120"));

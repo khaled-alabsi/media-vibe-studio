@@ -14,7 +14,7 @@ keeps the German and Turkish ones.
 
 Any key can also be set by an environment variable that starts with `PB_`,
 with `__` between the parts, like `PB_PROVIDERS__IMAGE__URL`. This is how a container takes its settings.
-`MVS_MODELS_DIR` names the folder that holds the speech models.
+`MVS_MODELS_DIR` names the folder that holds the downloaded models for one run, over `modelsDir`.
 
 ## Which keys can I set?
 
@@ -23,6 +23,7 @@ with `__` between the parts, like `PB_PROVIDERS__IMAGE__URL`. This is how a cont
 | `models.default` | The model every role uses unless the role has its own entry | LM Studio, `qwen3.6-35b-a3b-mtp` |
 | `models.<role>` | One role's model, like `reviewer` or `director` | The default entry |
 | `lmstudioBaseUrl`, `llamacppBaseUrl` | Where each local host listens | `localhost`, ports 1234, 8080 |
+| `modelsDir` | The folder that holds the downloaded models on this machine, such as an external drive; set it in `playbook.local.json` | `assets/downloaded/models` |
 | `video.defaultFormat` | The shape of a new video, `shorts` for tall or `landscape` for wide | `shorts` |
 | `video.burnSubtitles` | Draw the subtitles into the picture as well as the soft track | `false` |
 | `video.shortsBurnCaptions` | Write the narration on the picture of a tall video, line by line while it is spoken (`run --no-captions` leaves it out of one run) | `true` |

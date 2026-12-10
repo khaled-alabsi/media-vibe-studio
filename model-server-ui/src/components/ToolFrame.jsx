@@ -3,7 +3,7 @@
 // under the form, and on a phone the Run button stays above the bottom bar.
 import {Button, Text, Title} from "@mantine/core";
 import {useEffect, useRef} from "react";
-import {IconPlayerPlay, IconPlayerStop} from "@tabler/icons-react";
+import {IconPlayerStop, IconSparkles} from "@tabler/icons-react";
 import {formatSeconds} from "../model_kinds.js";
 import {useElapsedSeconds} from "../use_request.js";
 
@@ -16,7 +16,7 @@ export function RunBar({isRunning, canRun, onStop, runLabel = "Run", startedAt, 
       {isRunning ? (
         <Button key="stop" type="button" variant="default" leftSection={<IconPlayerStop size={18} />} onClick={onStop}>Stop</Button>
       ) : (
-        <Button key="run" type="submit" disabled={!canRun} leftSection={<IconPlayerPlay size={18} />}>{runLabel}</Button>
+        <Button key="run" type="submit" disabled={!canRun} leftSection={<IconSparkles size={18} />}>{runLabel}</Button>
       )}
       <Text size="sm" className="run-note" role="status" aria-live="polite">
         {isRunning ? `${runningText}, ${formatSeconds(seconds)} so far` : note}
@@ -25,13 +25,15 @@ export function RunBar({isRunning, canRun, onStop, runLabel = "Run", startedAt, 
   );
 }
 
+// The title's id carries the tool's id: every tool screen stays mounted, so one shared id would name every screen after the first.
 export function ToolFrame({tool, onRun, runBar, stage, children}) {
+  const titleId = `tool-title-${tool.id}`;
   return (
-    <section className="tool" aria-labelledby="tool-title">
+    <section className="tool" aria-labelledby={titleId}>
       <form className="tool-form" onSubmit={(event) => { event.preventDefault(); onRun?.(); }} noValidate>
         <div className="tool-form-scroll">
           <header className="tool-head">
-            <Title order={1} id="tool-title">{tool.title}</Title>
+            <Title order={1} id={titleId}>{tool.title}</Title>
             <Text className="endpoint-line" ff="monospace" size="xs">{tool.endpoint}</Text>
             <Text size="sm" mt={6}>{tool.summary}</Text>
           </header>

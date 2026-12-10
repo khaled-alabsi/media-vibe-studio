@@ -1,5 +1,5 @@
 // Hooks for a file in the browser: its address while it is shown, and a sound's playing state.
-import {useEffect, useRef, useState} from "react";
+import {useCallback, useEffect, useRef, useState} from "react";
 
 // Give me an address a picture, sound or video tag can show a Blob from; it is freed when the Blob changes or the part goes.
 export function useObjectUrl(blob) {
@@ -45,6 +45,9 @@ export function useAudioPlayer(blob) {
       return;
     }
     if (audio.paused) {
+      if (globalThis.navigator?.audioSession) {
+        globalThis.navigator.audioSession.type = "playback";   // an iPhone plays it with the silent switch on, as a video does
+      }
       audio.play?.();
     } else {
       audio.pause();
@@ -58,6 +61,8 @@ export function useAudioPlayer(blob) {
     }
   };
 
-  const setDuration = (duration) => setState((before) => ({...before, duration}));
+  // the same function on every render: the waveform's decoding waits on it, and a new one each time decoded the sound
+  // again on every render, so the waveform flashed
+  const setDuration = useCallback((duration) => setState((before) => ({...before, duration})), []);
   return {...state, audioProps, toggle, seek, url, setDuration};
 }

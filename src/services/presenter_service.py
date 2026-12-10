@@ -52,7 +52,7 @@ STILL_LISTENING_SUFFIX = "-listening.mp4"                      # a face kept onl
 __all__ = ["find_face", "find_face_crop", "list_face_names", "list_face_menu", "list_character_face_menu",
            "find_face_voice_id", "find_face_sex", "choose_video_face",
            "read_video_face", "build_scene_clip", "build_still_clip", "find_draft_face", "make_clip_here", "set_clip_maker",
-           "build_flashhead_command", "PresenterNotMade"]
+           "build_flashhead_command", "find_flashhead_unavailable_reason", "PresenterNotMade"]
 
 
 class PresenterNotMade(RuntimeError):
@@ -206,6 +206,27 @@ def find_face_crop(face_path: Path) -> FaceCropSpec | None:
     return face_crop_service.read_face_crop(credit=_read_face_credit(face_path.stem))
 
 
+def find_flashhead_unavailable_reason() -> str | None:
+    """Give me, in plain words, why FlashHead cannot make a clip on this machine with the settings the clip maker reads
+    (`presenter.flashheadDir`, and `presenter.flashheadPython` for the NVIDIA folder), or None when it can."""
+
+    presenter = config.settings.presenter
+    if not presenter.flashhead_dir:
+        return "FlashHead-Lite is not set up: name its folder in presenter.flashheadDir in playbook.local.json"
+    flashhead_dir = Path(presenter.flashhead_dir).expanduser()
+    if (flashhead_dir / "models" / APPLE_MODEL_FOLDER).is_dir():
+        return None
+    if (flashhead_dir / "models" / NVIDIA_MODEL_FOLDER).is_dir():
+        if presenter.flashhead_python:
+            return None
+
+        return (f"FlashHead for NVIDIA is at {flashhead_dir}, but presenter.flashheadPython does not name the Python of "
+                f"its own environment")
+
+    return (f"FlashHead-Lite is not at {flashhead_dir}: set presenter.flashheadDir to the Apple port's folder "
+            f"(models/{APPLE_MODEL_FOLDER}) or the upstream SoulX-FlashHead folder (models/{NVIDIA_MODEL_FOLDER})")
+
+
 def build_flashhead_command(face_path: Path,
                             audio_path: Path,
                             output_path: Path) -> list[str]:
@@ -213,19 +234,15 @@ def build_flashhead_command(face_path: Path,
     the program's own Python, the upstream NVIDIA folder in the Python of its own environment. PresenterNotMade saying
     which setting is missing."""
 
+    unavailable_reason = find_flashhead_unavailable_reason()
+    if unavailable_reason is not None:
+        raise PresenterNotMade(unavailable_reason)
     presenter = config.settings.presenter
     flashhead_dir = Path(presenter.flashhead_dir).expanduser()
     if (flashhead_dir / "models" / APPLE_MODEL_FOLDER).is_dir():
         program = [sys.executable, str(ENTRY)]
-    elif (flashhead_dir / "models" / NVIDIA_MODEL_FOLDER).is_dir():
-        if not presenter.flashhead_python:
-            raise PresenterNotMade(f"FlashHead for NVIDIA is at {flashhead_dir}, but presenter.flashheadPython does "
-                                   f"not name the Python of its own environment")
-        program = [presenter.flashhead_python, str(NVIDIA_ENTRY)]
     else:
-        raise PresenterNotMade(f"FlashHead-Lite is not at {flashhead_dir}: set presenter.flashheadDir to the Apple "
-                               f"port's folder (models/{APPLE_MODEL_FOLDER}) or the upstream SoulX-FlashHead folder "
-                               f"(models/{NVIDIA_MODEL_FOLDER})")
+        program = [presenter.flashhead_python, str(NVIDIA_ENTRY)]
 
     return [*program, "--flashhead-dir", str(flashhead_dir), "--face", str(face_path), "--audio", str(audio_path),
             "--output", str(output_path)]

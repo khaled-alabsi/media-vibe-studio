@@ -323,9 +323,11 @@ def build_model_change_reply(request: RouteRequest,
 def build_speech_reply(request_body: bytes,
                        speech_engine_name_list: list[str],
                        speak: Callable[[SpeechRequest], tuple[np.ndarray, int]],
-                       model_lock: threading.Lock) -> RouteReply:
+                       model_lock: threading.Lock,
+                       find_unavailable_reason: Callable[[str], str | None] | None = None) -> RouteReply:
     """Give me the WAV of the animation a `POST /v1/audio/speech` body asks for, spoken by `speak` while no other request
-    holds a model; a body that is not JSON, names no engine or misses a field is refused."""
+    holds a model; a body that is not JSON, names no engine or misses a field is refused, and an engine this machine cannot
+    run (`find_unavailable_reason` gives its reason) is HTTP 503 `model_not_available` with the reason."""
 
     try:
         body = _parse_json_object(request_body=request_body)
@@ -335,6 +337,10 @@ def build_speech_reply(request_body: bytes,
     if request.engine not in speech_engine_name_list:
         return build_error_reply(status=404, error_type="model_not_found",
                                  message=f"no model {request.engine!r}: the speech models are {speech_engine_name_list}")
+    host_reason = find_unavailable_reason(request.engine) if find_unavailable_reason is not None else None
+    if host_reason is not None:
+        return build_error_reply(status=503, error_type="model_not_available",
+                                 message=f"the speech model {request.engine!r} cannot run on this machine: {host_reason}")
     with model_lock:
         samples, sample_rate = speak(request)
     buffer = io.BytesIO()
@@ -611,14 +617,21 @@ def _build_job_reply(job: VideoJobState) -> RouteReply:
 
 
 def build_video_create_reply(request: RouteRequest,
-                             registry: VideoJobRegistry) -> RouteReply:
+                             registry: VideoJobRegistry,
+                             handles: HostHandles) -> RouteReply:
     """Give me the job a `POST /v1/videos` request starts: the face (`input_reference`) speaking the narration (`audio`),
-    made on a thread of its own; the answer comes at once, with the job's id."""
+    made on a thread of its own; the answer comes at once, with the job's id. A request that is wrong is HTTP 400, and a
+    presenter model this machine cannot run is HTTP 503 `model_not_available` with the reason, with no job started."""
 
     try:
         form = _read_form(request=request, file_name_list=["input_reference", "audio"])
     except MultipartFormRefusedError as refused:
         return _build_bad_request_reply(message=str(refused))
+    model = handles.presenter_model_name
+    host_reason = handles.find_unavailable_reason(model) if handles.find_unavailable_reason is not None else None
+    if host_reason is not None:
+        return build_error_reply(status=503, error_type="model_not_available",
+                                 message=f"the presenter model {model!r} cannot run on this machine: {host_reason}")
     job = registry.start_job(face=form.file_dict["input_reference"], audio=form.file_dict["audio"])
 
     return _build_job_reply(job=job)
