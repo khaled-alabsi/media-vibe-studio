@@ -95,7 +95,8 @@ def _build_image_facts(spec: ImageModelSpec) -> dict:
     return {"name": credit["name"], "maker": credit["maker"], "licence": spec.licence, "memory_gb": spec.gpu_memory_gb,
             "seconds_per_item": spec.seconds_per_picture,
             "details": {"side_px": spec.side_px, "steps": spec.steps, "guidance": spec.guidance, "quality": spec.quality,
-                        "draws": list(spec.draws), "credit": spec.credit}}
+                        "draws": list(spec.draws), "credit": spec.credit,
+                        "takes_reference_pictures": spec.can_take_reference_picture}}
 
 
 def _build_setup_facts(spec: ServerModelSpec) -> dict:

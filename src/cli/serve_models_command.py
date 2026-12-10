@@ -218,6 +218,8 @@ def build_host_handles(device: HostDevice,
                            audio_bytes=audio_bytes, language=language),
                        transcription_model_name=transcription_wire_service.TRANSCRIPTION_MODEL,
                        picture_model_name_list=picture_model_name_list,
+                       reference_model_name_list=[name for name in picture_model_name_list
+                                                  if image_generation_service.find_model(name=name).can_take_reference_picture],
                        draw_picture=functools.partial(image_generation_service.synthesize_picture,
                                                       device=device.torch_device),
                        background_removal_model_name=background_removal_service.BEN3_MODEL.name,

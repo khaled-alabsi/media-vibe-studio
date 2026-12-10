@@ -17,7 +17,9 @@ class MultipartFormRefusedError(ValueError):
 @dataclass(frozen=True)
 class MultipartFormResult:
     field_dict: dict[str, str]                                # every part without a file name, by its name
-    file_dict: dict[str, MultipartFileSpec]                   # every part with a file name, by its name
+    file_dict: dict[str, MultipartFileSpec]                   # every part with a file name, by its name (the last of a name)
+    # every part with a file name, in order, with its name: several files under one name (`image[]`) are all here
+    file_list: tuple[tuple[str, MultipartFileSpec], ...] = ()
 
 
 def read_multipart_form(content_type: str,
@@ -33,6 +35,7 @@ def read_multipart_form(content_type: str,
         raise MultipartFormRefusedError("the request body holds no parts")
     field_dict: dict[str, str] = {}
     file_dict: dict[str, MultipartFileSpec] = {}
+    file_list: list[tuple[str, MultipartFileSpec]] = []
     for part in message.iter_parts():
         name = part.get_param("name", header="content-disposition")
         if not name:
@@ -44,5 +47,6 @@ def read_multipart_form(content_type: str,
         else:
             file_dict[str(name)] = MultipartFileSpec(file_name=file_name, content=content,
                                                      media_type=part.get_content_type())
+            file_list.append((str(name), file_dict[str(name)]))
 
-    return MultipartFormResult(field_dict=field_dict, file_dict=file_dict)
+    return MultipartFormResult(field_dict=field_dict, file_dict=file_dict, file_list=tuple(file_list))

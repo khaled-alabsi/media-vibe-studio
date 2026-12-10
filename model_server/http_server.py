@@ -25,6 +25,7 @@ MUSIC_PATH = "/v1/audio/music"                                # a description an
 VOICES_PATH = "/v1/voices"                                    # the stock voices and the saved sounds: GET lists, POST saves one
 TRANSCRIPTION_PATH = "/v1/audio/transcriptions"
 IMAGES_PATH = "/v1/images/generations"
+IMAGE_EDITS_PATH = "/v1/images/edits"                         # words and reference pictures in, a new picture out
 BACKGROUND_REMOVAL_PATH = "/v1/images/background-removal"     # a picture in, its cut-out with the background clear out
 POINTS_PATH = "/v1/images/points"                             # a picture and a sentence in, the points it names out
 SVG_PATH = "/v1/images/svg"                                   # a picture in, its SVG drawing in named parts out
@@ -33,7 +34,7 @@ VIDEOS_PREFIX = VIDEOS_PATH + "/"                             # a route whose ke
 
 RouteFunction = Callable[[RouteRequest], RouteReply]
 # the kind of model each run's path uses: a run that names no model counts as a use of every model of its kind in memory
-PATH_KIND_DICT = {SPEECH_PATH: "speech", TRANSCRIPTION_PATH: "transcription", IMAGES_PATH: "image",
+PATH_KIND_DICT = {SPEECH_PATH: "speech", TRANSCRIPTION_PATH: "transcription", IMAGES_PATH: "image", IMAGE_EDITS_PATH: "image",
                   BACKGROUND_REMOVAL_PATH: "background-removal", POINTS_PATH: "pointing", SVG_PATH: "svg-drawing",
                   MUSIC_PATH: "music", VIDEOS_PATH: "presenter"}
 
@@ -169,6 +170,11 @@ def _build_route_dict(handles: HostHandles,
     if handles.draw_picture is not None:
         route_dict[("POST", IMAGES_PATH)] = lambda request: endpoint_replies.build_images_reply(
             request_body=request.body, picture_model_name_list=handles.picture_model_name_list,
+            missing_model_name_list=handles.missing_model_name_list, draw_picture=handles.draw_picture,
+            model_lock=model_lock)
+        route_dict[("POST", IMAGE_EDITS_PATH)] = functools.partial(
+            endpoint_replies.build_image_edits_reply, picture_model_name_list=handles.picture_model_name_list,
+            reference_model_name_list=handles.reference_model_name_list,
             missing_model_name_list=handles.missing_model_name_list, draw_picture=handles.draw_picture,
             model_lock=model_lock)
     if handles.remove_background is not None:
