@@ -1,0 +1,10 @@
+# The build context of model-server-ui/Containerfile is this folder. Docker reads this file; Podman reads .containerignore (same lines).
+node_modules
+dist
+test-results
+playwright-report
+tests
+playwright.config.js
+vitest.config.mjs
+.containerignore
+.dockerignore
