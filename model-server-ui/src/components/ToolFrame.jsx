@@ -25,13 +25,15 @@ export function RunBar({isRunning, canRun, onStop, runLabel = "Run", startedAt, 
   );
 }
 
+// The title's id carries the tool's id: every tool screen stays mounted, so one shared id would name every screen after the first.
 export function ToolFrame({tool, onRun, runBar, stage, children}) {
+  const titleId = `tool-title-${tool.id}`;
   return (
-    <section className="tool" aria-labelledby="tool-title">
+    <section className="tool" aria-labelledby={titleId}>
       <form className="tool-form" onSubmit={(event) => { event.preventDefault(); onRun?.(); }} noValidate>
         <div className="tool-form-scroll">
           <header className="tool-head">
-            <Title order={1} id="tool-title">{tool.title}</Title>
+            <Title order={1} id={titleId}>{tool.title}</Title>
             <Text className="endpoint-line" ff="monospace" size="xs">{tool.endpoint}</Text>
             <Text size="sm" mt={6}>{tool.summary}</Text>
           </header>
