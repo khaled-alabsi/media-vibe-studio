@@ -104,6 +104,19 @@ export function addUnder(data, path, textKey) {
           field: [...partList, "children", childList.length].join(".")};
 }
 
+// the lists whose entries join or hang on things of another list by id
+const LINK_KEYS = {edges: ["from", "to"], transitions: ["from", "to"], pendulums: ["body"]};
+
+// Give me the data with nothing naming `goneId` any more: its joins go, and an item that had it as a parent forgets it.
+function dropReferences(data, listKey, goneId) {
+  const links = Object.fromEntries(Object.entries(LINK_KEYS)
+    .filter(([key]) => Array.isArray(data[key]))
+    .map(([key, ends]) => [key, data[key].filter((link) => !ends.some((end) => link[end] === goneId))]));
+  const list = data[listKey].map((item) => (Array.isArray(item.parents)
+    ? {...item, parents: item.parents.filter((parent) => parent !== goneId)} : item));
+  return {...data, ...links, [listKey]: list};
+}
+
 // Give me the data without the list item at the path ("centre.children.0"), or null when the path names no item of a list.
 // `schema` is the tool's content schema, which says what follows the removed item.
 export function removeFieldItem(data, path, schema) {
@@ -114,6 +127,11 @@ export function removeFieldItem(data, path, schema) {
     return null;
   }
   const without = changeAt(data, partList.slice(0, -1), (held) => held.filter((_, at) => at !== place));
-  // only a list of the content itself is followed by place
-  return partList.length === 2 ? followPlaces(schema, without, partList[0], {kind: "remove", index: place}) : without;
+  // only a list of the content itself is followed by place, and by the ids that name its items
+  if (partList.length !== 2) {
+    return without;
+  }
+  const goneId = list[place]?.id;
+  return followPlaces(schema, goneId === undefined ? without : dropReferences(without, partList[0], goneId), partList[0],
+                      {kind: "remove", index: place});
 }
