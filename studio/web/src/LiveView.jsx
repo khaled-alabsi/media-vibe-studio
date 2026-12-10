@@ -190,7 +190,9 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       const kit = await waitForPageKit(frameRef.current.contentWindow);
       const isHidden = boxRef.current.clientWidth === 0;
       wasDrawnHiddenRef.current = isHidden;
-      await kit.loadScene(addBasePath(timeline, findBasePath(document.baseURI)), shown.style);
+      // the tool's page gets a copy: some pages hang their elements on the data they are given, and an element inside the
+      // project's own data cannot be saved or compared, which left the whole studio blank
+      await kit.loadScene(structuredClone(addBasePath(timeline, findBasePath(document.baseURI))), shown.style);
       kitRef.current = kit;
       // a recording answers its seek once its picture of that second is there; the page swaps in only then, so it never
       // shows the recording's first picture for a moment
