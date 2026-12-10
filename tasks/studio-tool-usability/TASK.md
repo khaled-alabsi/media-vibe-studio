@@ -1,7 +1,7 @@
 # Studio tool usability
 
 Created: 2026-12-10 07:09
-Last updated: 2026-12-10 07:13
+Last updated: 2026-12-10 07:15
 
 **Parent:** `~/.agents/skills/AGENTS.md`
 
@@ -124,11 +124,23 @@ These lists are not complete. A new pattern a critic finds is added here in the 
 Repeat until no tool is left:
 
 1. Take the next two tools.
-2. Start a helper agent as a critic of their usability. Give it the "Quality gate of a tool" and "What the critic must
-   catch" sections whole, and tell it to try both tools through the Playwright MCP server, to mark each gate line pass
-   or fail with what it saw, and to name each bad sign and pattern it hit.
+2. Start a helper agent as a critic of their usability, with the instructions under "Instructions for the critic"
+   below.
 3. Audit each finding: is it correct, is it fair, and does it fit the Studio's tools as a whole?
 4. Apply the accepted findings. Write down why each rejected finding was rejected.
+
+### Instructions for the critic
+
+Give the helper these, in this order:
+
+1. The goal, which is the "Objective" section whole, and who it serves: a person making a new video who has not learned
+   the Studio.
+2. Its job: use both tools through the Playwright MCP server to make something of its own, and report everything that
+   stands between that person and the goal.
+3. The "Quality gate of a tool" and "What the critic must catch" sections whole, with this sentence: "These are only a
+   start. Your main job is to find what is not listed here. A report that only marks these lines is not enough."
+4. What to return: for each finding, the steps taken, what it saw, why it hurts the goal, and a proposed change. Then
+   the pass or fail of each gate line.
 
 ## Anti-patterns
 
@@ -155,6 +167,9 @@ creating enhancement plan, implement, loop: for each 2 tools run critic helper, 
 and fit to the overall tooling, and apply accepted"
 
 "by the way, critic and tooling assessment should be done using playwright mcp server"
+
+"the helper should understand the general goal, and get the critic instruction we define. those are only a start and not
+only what the helper should catch. if we know what is wrong exactly we wouldn't need a critic agent for that"
 
 ## Resources and dependencies
 
