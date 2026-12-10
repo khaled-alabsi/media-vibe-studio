@@ -19,11 +19,12 @@ import soundfile
 
 import config
 from models.server_model_spec import ServerModelSpec
+from services import memory_release_service
 from services import saved_voice_service
 from services import stock_voice_service
 
-__all__ = ["CREDIT_LINE", "VELVET_ENGINE", "VELVETVOICE_MODEL", "VelvetUnavailable", "find_voice_source",
-           "make_voice_from_description", "speak_velvet"]
+__all__ = ["CREDIT_LINE", "VELVET_ENGINE", "VELVETVOICE_MODEL", "VelvetUnavailable", "find_voice_source", "is_velvet_loaded",
+           "load_velvet", "make_voice_from_description", "release_velvet", "speak_velvet"]
 
 VELVET_ENGINE = "velvet"                                      # the engine name its voices are spoken under: `velvet:alba`
 BUNDLE_FILE = "tts_backbone/velvet_small.pt"                  # the voice model, its 27 voices and its sound enhancer
@@ -42,7 +43,8 @@ VELVETVOICE_MODEL = ServerModelSpec(
     file_patterns=(BUNDLE_FILE, NORMALIZER_FILE, REFERENCES_FILE, TRANSFORMS_FILE),
     does="Speaks English in 27 voices, or in a voice made from a sentence describing it; on the processor, about 0.18 s "
          "of work a second of speech on the owner's Mac",
-    helper_repository_list=(SENTENCE_READER, SOUND_CODER), helper_file_list=(WAVLM_FILE,))
+    helper_repository_list=(SENTENCE_READER, SOUND_CODER), helper_file_list=(WAVLM_FILE,),
+    full_name="VelvetVoice", maker="Yatharth Sharma", licence="CC BY 4.0 (the model); Apache 2.0 (the code)")
 CREDIT_LINE = "Voice: VelvetVoice by Yatharth Sharma, CC-BY 4.0"
 SEED = 101                                                    # the same line comes out the same, so the cache holds
 
@@ -86,6 +88,27 @@ def _load_voice_maker():
                                                        models_path=_find_file(TRANSFORMS_FILE))
 
     return _loaded["voice_maker"]
+
+
+def is_velvet_loaded() -> bool:
+    """Is VelvetVoice's speaker in memory?"""
+
+    return "speaker" in _loaded
+
+
+def load_velvet() -> None:
+    """Load VelvetVoice's speaker into memory now, so its next line starts at once; VelvetUnavailable when it is not
+    installed. The maker of voices from a description is loaded only when one is asked for."""
+
+    _load_speaker()
+
+
+def release_velvet() -> None:
+    """Free the memory VelvetVoice's speaker and its maker of voices hold."""
+
+    with _lock:
+        _loaded.clear()
+    memory_release_service.release_unused_memory()
 
 
 def find_voice_source(voice: str) -> str:

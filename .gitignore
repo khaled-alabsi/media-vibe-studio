@@ -32,6 +32,10 @@ __pycache__/
 .harness/
 .harness-*/
 studio/web/dist/
+# the model server's web app: its built page and its browser test reports
+model-server-ui/dist/
+model-server-ui/test-results/
+model-server-ui/playwright-report/
 .playwright-mcp/
 .DS_Store
 # downloaded voices, models and fonts: `mvs fetch-assets` fetches them again

@@ -18,13 +18,16 @@ from PIL import Image
 
 import config  # first: it points the Hugging Face cache at the repository's models folder
 from models.server_model_spec import ServerModelSpec
+from services import memory_release_service
 
-__all__ = ["BEN3_MODEL", "RENAMED_CHECKPOINT_PATH", "read_picture", "remove_background"]
+__all__ = ["BEN3_MODEL", "RENAMED_CHECKPOINT_PATH", "is_ben3_loaded", "load_ben3", "read_picture", "release_ben3",
+           "remove_background"]
 
 BEN3_MODEL = ServerModelSpec(kind="background-removal", name="ben3", repository="PramaLLC/BEN3",
                              file_patterns=("ben3.py", "ben3.pth"),
                              does="Cuts a person or a thing out of a picture, hair included, and makes the background "
-                                  "see-through; about 1 s a picture on the owner's Mac")
+                                  "see-through; about 1 s a picture on the owner's Mac",
+                             full_name="BEN3 (Background Erase Network)", maker="Prama LLC", licence="MIT")
 # transformers 5 nests the DINOv3 layers one level deeper than BEN3's checkpoint was saved with (measured in bench-lab's
 # open models trial: the checkpoint loads only with `encoder.layer.` renamed `encoder.model.layer.`)
 RENAMED_CHECKPOINT_PATH = config.MODELS_DIR / "ben3" / "ben3.transformers5.pth"
@@ -80,6 +83,25 @@ def _load_ben3(device: str):
         _loaded[device] = code.BEN3(checkpoint_path=str(_find_checkpoint_path(folder=folder)), device=device)
 
     return _loaded[device]
+
+
+def is_ben3_loaded() -> bool:
+    """Is BEN3 in memory?"""
+
+    return bool(_loaded)
+
+
+def load_ben3(device: str) -> None:
+    """Load BEN3 into memory on `device` now, so its next picture starts at once."""
+
+    _load_ben3(device=device)
+
+
+def release_ben3() -> None:
+    """Free the memory BEN3 holds."""
+
+    _loaded.clear()
+    memory_release_service.release_unused_memory()
 
 
 def read_picture(picture_bytes: bytes) -> Image.Image:

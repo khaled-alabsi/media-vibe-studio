@@ -16,7 +16,8 @@ from model_server.route_reply import RouteReply
 from model_server.route_request import RouteRequest
 from model_server.video_job_registry import VideoJobRegistry
 
-MODELS_PATH = "/v1/models"
+MODELS_PATH = endpoint_replies.MODELS_PATH
+MODELS_PREFIX = MODELS_PATH + "/"                             # the path of one model: `/v1/models/<id>`
 SPEECH_PATH = "/v1/audio/speech"
 MUSIC_PATH = "/v1/audio/music"                                # a description and a length in, new music as a WAV out
 VOICES_PATH = "/v1/voices"                                    # the stock voices and the saved sounds: GET lists, POST saves one
@@ -89,6 +90,9 @@ class ModelRequestHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         self._answer(method="POST")
 
+    def do_PATCH(self) -> None:
+        self._answer(method="PATCH")
+
     def log_message(self,
                     format: str,
                     *args) -> None:
@@ -117,7 +121,13 @@ def _build_route_dict(handles: HostHandles,
     """Give me the routes of the kinds `handles` serves, and the model list."""
 
     route_dict: dict[tuple[str, str], RouteFunction] = {
-        ("GET", MODELS_PATH): lambda request: endpoint_replies.build_models_reply(handles=handles, device=device)}
+        ("GET", MODELS_PATH): lambda request: endpoint_replies.build_models_reply(handles=handles, device=device,
+                                                                                  query=request.query),
+        ("GET", MODELS_PREFIX): lambda request: endpoint_replies.build_model_reply(
+            handles=handles, device=device, model_id=request.path[len(MODELS_PREFIX):]),
+        ("PATCH", MODELS_PREFIX): lambda request: endpoint_replies.build_model_change_reply(
+            request=request, model_id=request.path[len(MODELS_PREFIX):], handles=handles, device=device,
+            model_lock=model_lock)}
     if handles.speak is not None:
         route_dict[("POST", SPEECH_PATH)] = lambda request: endpoint_replies.build_speech_reply(
             request_body=request.body, speech_engine_name_list=handles.speech_engine_name_list, speak=handles.speak,
@@ -153,9 +163,8 @@ def _build_route_dict(handles: HostHandles,
             endpoint_replies.build_svg_reply, model_name=handles.svg_drawing_model_name,
             missing_model_name_list=handles.missing_model_name_list, draw_svg=handles.draw_svg, model_lock=model_lock)
     if handles.make_music is not None:
-        route_dict[("POST", MUSIC_PATH)] = functools.partial(
-            endpoint_replies.build_music_reply, model_name=handles.music_model_name,
-            missing_model_name_list=handles.missing_model_name_list, make_music=handles.make_music, model_lock=model_lock)
+        route_dict[("POST", MUSIC_PATH)] = functools.partial(endpoint_replies.build_music_reply, handles=handles,
+                                                             model_lock=model_lock)
     if registry is not None:
         route_dict[("POST", VIDEOS_PATH)] = functools.partial(endpoint_replies.build_video_create_reply, registry=registry)
         route_dict[("GET", VIDEOS_PREFIX)] = functools.partial(endpoint_replies.build_video_reply, registry=registry)

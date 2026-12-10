@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 
 import config
+from services import memory_release_service
 
 POCKET_ENGLISH_ENGINE = "pocket_en"                           # the engine name this voice is spoken under
 VOICE_PREFIX = "pocket-"                                      # a voice the studio's page offers: `pocket-jean`, `pocket-copy`
@@ -55,6 +56,26 @@ def _load_voice_state(voice_source: str):
         return model.get_state_for_audio_prompt(path, truncate=True)
 
     return model.get_state_for_audio_prompt(voice_source)
+
+
+def is_pocket_english_loaded() -> bool:
+    """Is the English Pocket voice in memory?"""
+
+    return _load_model.cache_info().currsize > 0
+
+
+def load_pocket_english() -> None:
+    """Load the English Pocket voice into memory now, so its next line starts at once."""
+
+    _load_model()
+
+
+def release_pocket_english() -> None:
+    """Free the memory the English Pocket voice and the voices it prepared hold."""
+
+    _load_voice_state.cache_clear()
+    _load_model.cache_clear()
+    memory_release_service.release_unused_memory()
 
 
 def _find_builtin_names() -> list[str]:

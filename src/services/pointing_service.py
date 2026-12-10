@@ -16,13 +16,16 @@ from pathlib import Path
 
 from models.server_model_spec import ServerModelSpec
 from services import background_removal_service  # imports config, which points the Hugging Face cache at the models folder
+from services import memory_release_service
 
-__all__ = ["MOLMO3_MODEL", "find_points", "read_points"]
+__all__ = ["MOLMO3_MODEL", "find_points", "is_molmo3_loaded", "load_molmo3", "read_points", "release_molmo3"]
 
 MOLMO3_MODEL = ServerModelSpec(kind="pointing", name="molmo3", repository="VisualInference/Molmo3-8B-MLX-4bit",
                                file_patterns=("*.json", "*.jinja", "*.py", "*.safetensors"),
                                does="Points at what a sentence names in a picture (\"Point to each engine.\"), in the "
-                                    "picture's pixels; about 10 s a question on the owner's Mac, Apple's MLX only")
+                                    "picture's pixels; about 10 s a question on the owner's Mac, Apple's MLX only",
+                               full_name="Molmo3-8B (4-bit copy for Apple's MLX)",
+                               maker="Ai2 (Allen Institute for AI); MLX copy by VisualInference", licence="Apache 2.0")
 MAX_ANSWER_TOKENS = 128                       # a points answer took 30 to 60 tokens in the trial
 MLX_CACHE_LIMIT_BYTES = 512 * 1024 * 1024     # MLX keeps freed buffers for reuse; uncapped, a model of the trial grew past 11 GB
 
@@ -42,6 +45,25 @@ def _load_molmo3() -> tuple[object, object]:
         _loaded["molmo3"] = mlx_vlm.load(str(folder), trust_remote_code=False)
 
     return _loaded["molmo3"]
+
+
+def is_molmo3_loaded() -> bool:
+    """Is Molmo 3 in memory?"""
+
+    return bool(_loaded)
+
+
+def load_molmo3() -> None:
+    """Load Molmo 3 into memory now, so its next question starts at once."""
+
+    _load_molmo3()
+
+
+def release_molmo3() -> None:
+    """Free the memory Molmo 3 holds."""
+
+    _loaded.clear()
+    memory_release_service.release_unused_memory()
 
 
 def read_points(decoded: dict) -> list[dict]:

@@ -22,3 +22,22 @@ services:
     extra_hosts:
       # your machine, as the container names it; on Windows, MVS_HOST_ADDRESS in a .env file beside this file sets it
       - "host.containers.internal:${MVS_HOST_ADDRESS:-host-gateway}"
+
+  # The model server's web app (model-server-ui/): open http://127.0.0.1:8795. It serves the page and passes /api to the model
+  # server, which runs on your machine (not in this file); MODEL_SERVER_URL in the .env file says where, without a slash at the end.
+  model-server-ui:
+    build:
+      context: ./model-server-ui
+      dockerfile: Containerfile
+    image: media-vibe-studio-model-server-ui
+    ports:
+      - "8795:8080"
+    environment:
+      MODEL_SERVER_URL: ${MODEL_SERVER_URL:-http://host.containers.internal:8791}
+    extra_hosts:
+      - "host.containers.internal:${MVS_HOST_ADDRESS:-host-gateway}"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

@@ -1,0 +1,36 @@
+{
+  "name": "model-server-ui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A web app for the model server: one screen for every endpoint it offers (speech, voices, transcription, music, pictures, cut-outs, points, SVG, presenter clips, models in memory).",
+  "scripts": {
+    "dev": "vite --config vite.config.mjs",
+    "build": "vite build --config vite.config.mjs",
+    "preview": "vite preview --config vite.config.mjs",
+    "test": "vitest run --config vitest.config.mjs",
+    "test:e2e": "playwright test --config playwright.config.js"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/ibm-plex-sans": "5.3.1",
+    "@mantine/core": "9.8.2",
+    "@mantine/dropzone": "9.8.2",
+    "@mantine/hooks": "9.8.2",
+    "@tabler/icons-react": "3.56.0",
+    "dompurify": "3.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@vitejs/plugin-react": "6.3.0",
+    "fake-indexeddb": "6.2.9",
+    "jsdom": "31.1.0",
+    "vite": "8.3.8",
+    "vitest": "5.1.2"
+  }
+}

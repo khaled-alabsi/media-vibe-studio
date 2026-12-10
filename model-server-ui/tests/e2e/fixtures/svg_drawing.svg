@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <script>window.pwned = true</script>
+  <g id="cup">
+    <path id="cup-body" d="M50 60h100l-10 90a20 20 0 0 1-20 18h-40a20 20 0 0 1-20-18z" fill="#c8a24a" stroke="#6b4e12" stroke-width="4"/>
+    <path id="cup-handle" d="M150 80c30 0 30 50 0 50" fill="none" stroke="#6b4e12" stroke-width="6"/>
+  </g>
+  <g>
+    <rect x="70" y="168" width="60" height="12" fill="#6b4e12" onclick="window.pwned = true"/>
+  </g>
+</svg>

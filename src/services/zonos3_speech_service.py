@@ -29,6 +29,7 @@ from models.model_endpoint_errors import ModelEndpointError
 from models.server_launch_settings import ServerLaunchSettings
 from models.speech_request import SpeechRequest
 from services import chatterbox_speech_service
+from services import memory_release_service
 from services import model_endpoint_client
 from services import model_fetch_service
 from services import saved_voice_service
@@ -317,6 +318,36 @@ def stop_server() -> None:
         server.process.wait(timeout=SERVER_STOP_LIMIT_S)
     except subprocess.TimeoutExpired:
         server.process.kill()
+
+
+def is_zonos3_loaded() -> bool:
+    """Is the ZONOS3-Mini server this process started running?"""
+
+    return _running_server is not None and _running_server.process.poll() is None
+
+
+def _are_files_fetched() -> bool:
+    if find_backend() == CUDA_BACKEND:
+        return all((find_cuda_snapshot_dir() / name).is_file() for name in CUDA_FILE_LIST)
+
+    return (all((find_model_dir() / Path(name).name).is_file() for name in MODEL_FILE_LIST)
+            and (find_source_dir() / "servers" / "mlx").is_dir())
+
+
+def load_zonos3() -> None:
+    """Start the ZONOS3-Mini server now, so its next line starts at once; Zonos3Unavailable when this computer holds no
+    files of the model yet (the first line spoken fetches them, and loading never does)."""
+
+    if not _are_files_fetched():
+        raise Zonos3Unavailable("ZONOS3-Mini's files are not on this computer yet: the first line spoken with it fetches them")
+    find_server_url()
+
+
+def release_zonos3() -> None:
+    """End the ZONOS3-Mini server this process started and free the memory it holds."""
+
+    stop_server()
+    memory_release_service.release_unused_memory()
 
 
 def _start_server() -> _RunningServer:

@@ -1,6 +1,7 @@
 """What this machine can do for the server: one function per kind of model, set only for a kind the server serves. A kind
 left out has no route, and `GET /v1/models` does not list it. A model in `missing_model_name_list` is one the server
-serves but this machine has not installed: it is not listed, and a request naming it is answered HTTP 503."""
+serves but this machine has not installed: it is not listed unless the request says `installed=all`, and a request
+naming it is answered HTTP 503."""
 
 from __future__ import annotations
 
@@ -11,6 +12,7 @@ from typing import Callable
 import numpy as np
 from PIL import Image
 
+from model_server.model_residency import ModelResidencySpec
 from models.picture_request import PictureRequest
 from models.speech_request import SpeechRequest
 
@@ -36,6 +38,12 @@ class HostHandles:
     find_points: Callable[[bytes, str], list[dict]] | None = None             # a picture and a sentence to `{"label", "x", "y"}` points
     svg_drawing_model_name: str = ""                                           # what `GET /v1/models` calls the SVG drawer
     draw_svg: Callable[[bytes], str] | None = None                             # a picture's bytes to its SVG drawing's text
-    music_model_name: str = ""                                                 # what `GET /v1/models` calls the music maker
-    make_music: Callable[[str, float], tuple[np.ndarray, int]] | None = None   # a description and seconds to samples and rate
+    music_model_name_list: list[str] = field(default_factory=list)            # the music models, the first is the request's default
+    make_music: Callable[[str, str, float], tuple[np.ndarray, int]] | None = None   # model, description, seconds to samples, rate
+    # a model's id to why this machine cannot run it, in plain words, or None when it can (a model not installed is not asked)
+    find_unavailable_reason: Callable[[str], str | None] | None = None
     missing_model_name_list: list[str] = field(default_factory=list)          # models it serves that this machine lacks
+    # a model's id to what is known of it (its name, maker, repository, licence, size, ...), None for an id it does not know
+    describe_model: Callable[[str], dict | None] | None = None
+    # a model's id to what the server can do about its place in memory; a model with no entry cannot be loaded or freed
+    residency_dict: dict[str, ModelResidencySpec] = field(default_factory=dict)

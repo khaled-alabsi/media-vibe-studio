@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 
 import config  # first: it points the Hugging Face cache at the repository's models folder
+from services import memory_release_service
 
 MODEL_REPOSITORY = "n4ze3m/tiny-voca"
 # pinned: the checkpoint speaks only with the phonemizer code it was trained with (requirements.txt pins that code)
@@ -49,6 +50,25 @@ def _load_tiny_voca():
     infer.match_frontend(checkpoint)
 
     return infer, infer.load_model(checkpoint, device="cpu")
+
+
+def is_tiny_voca_loaded() -> bool:
+    """Is tiny-voca in memory?"""
+
+    return _load_tiny_voca.cache_info().currsize > 0
+
+
+def load_tiny_voca() -> None:
+    """Load tiny-voca into memory now, so its next line starts at once."""
+
+    _load_tiny_voca()
+
+
+def release_tiny_voca() -> None:
+    """Free the memory tiny-voca holds."""
+
+    _load_tiny_voca.cache_clear()
+    memory_release_service.release_unused_memory()
 
 
 def speak_tiny_voca(text: str,

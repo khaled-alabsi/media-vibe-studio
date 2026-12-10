@@ -13,6 +13,7 @@ import io
 import json
 import threading
 import time
+import urllib.parse
 from typing import Callable
 
 import numpy as np
@@ -21,6 +22,8 @@ from PIL import Image
 
 from model_server.host_device import HostDevice
 from model_server.host_handles import HostHandles
+from model_server.model_residency import OTHER_PROGRAM_CONTROL
+from model_server.model_residency import SERVER_CONTROL
 from model_server.multipart_form import MultipartFormRefusedError
 from model_server.multipart_form import MultipartFormResult
 from model_server.multipart_form import read_multipart_form
@@ -40,6 +43,7 @@ from services import speech_wire_service
 from services.saved_voice_service import SavedVoiceError
 
 JSON_TYPE = "application/json"
+MODELS_PATH = "/v1/models"
 OWNER_NAME = "media-vibe-studio"                              # `owned_by` of every model this server lists
 VIDEOS_PREFIX = "/v1/videos/"                                 # the path of one job: `/v1/videos/<id>`, `/v1/videos/<id>/content`
 SETUP_COMMAND = "mvs setup-model-server"                      # the command that installs a model this machine lacks
@@ -96,11 +100,10 @@ def _build_picture_item_reply(picture: Image.Image) -> RouteReply:
     return _build_json_reply({"created": int(time.time()), "data": [{"b64_json": encoded}]})
 
 
-def build_models_reply(handles: HostHandles,
-                       device: HostDevice) -> RouteReply:
-    """Give me the list of the models this server serves, as `GET /v1/models` answers it: every voice engine, every
-    image model, and the transcription, presenter, background removal, pointing and SVG drawing models when they are
-    served and installed."""
+def _list_installed_kind_by_name(handles: HostHandles) -> list[tuple[str, str]]:
+    """Give me `(id, kind)` of every model the server lists by default: every voice engine, every installed image model, and
+    the transcription, presenter, background removal, pointing, SVG drawing and music models when they are served (and,
+    for the last four, installed)."""
 
     kind_by_name_list = [(engine, "speech") for engine in handles.speech_engine_name_list]
     if handles.transcribe is not None:
@@ -114,12 +117,207 @@ def build_models_reply(handles: HostHandles,
         kind_by_name_list.append((handles.pointing_model_name, "pointing"))
     if handles.draw_svg is not None and handles.svg_drawing_model_name not in handles.missing_model_name_list:
         kind_by_name_list.append((handles.svg_drawing_model_name, "svg-drawing"))
-    if handles.make_music is not None and handles.music_model_name not in handles.missing_model_name_list:
-        kind_by_name_list.append((handles.music_model_name, "music"))
-    model_list = [{"id": name, "object": "model", "owned_by": OWNER_NAME, "kind": kind, "device": device.backend}
-                  for name, kind in kind_by_name_list]
+    if handles.make_music is not None:
+        kind_by_name_list.extend((model, "music") for model in handles.music_model_name_list
+                                 if model not in handles.missing_model_name_list)
 
-    return _build_json_reply({"object": "list", "data": model_list})
+    return kind_by_name_list
+
+
+def _describe_model(handles: HostHandles,
+                    model_id: str) -> dict | None:
+    """Give me what the host knows of the model `model_id`, or None when it describes no such model."""
+
+    return handles.describe_model(model_id) if handles.describe_model is not None else None
+
+
+def _find_unavailable_reason(handles: HostHandles,
+                             model_id: str,
+                             is_installed: bool) -> str | None:
+    """Give me why the model cannot be used on this machine, in plain words, or None when it can: what the host says about
+    this machine's chip or setup comes first, since installing a model the machine cannot run is no help; then the model
+    not being installed (a model whose files are gated says its licence must be accepted first)."""
+
+    host_reason = handles.find_unavailable_reason(model_id) if handles.find_unavailable_reason is not None else None
+    if host_reason is not None:
+        return host_reason
+    if is_installed:
+        return None
+    facts = _describe_model(handles=handles, model_id=model_id) or {}
+    gated_note = (" Its licence must be accepted on Hugging Face first, with a token that accepted it."
+                  if facts.get("is_gated") else "")
+
+    return f"not installed: run `{SETUP_COMMAND}` on the machine that runs the server.{gated_note}"
+
+
+def _build_model_entry(handles: HostHandles,
+                       device: HostDevice,
+                       model_id: str,
+                       kind: str,
+                       is_installed: bool) -> dict:
+    """Give me one model of the list: its id, kind, device, whether this machine has it, whether it can run here and if not
+    why, whether it is in memory now (null when the server cannot tell) and who controls its memory."""
+
+    residency = handles.residency_dict.get(model_id)
+    is_loaded = residency.is_loaded() if residency is not None and is_installed else None
+    unavailable_reason = _find_unavailable_reason(handles=handles, model_id=model_id, is_installed=is_installed)
+
+    return {"id": model_id, "object": "model", "owned_by": OWNER_NAME, "kind": kind, "device": device.backend,
+            "installed": is_installed, "available": unavailable_reason is None, "unavailable_reason": unavailable_reason,
+            "loaded": is_loaded,
+            "memory_control": residency.memory_control if residency is not None else OTHER_PROGRAM_CONTROL}
+
+
+def _list_model_entry_list(handles: HostHandles,
+                           device: HostDevice,
+                           is_every_model_listed: bool) -> list[dict]:
+    """Give me the models of the list: the ones this machine has, and with `is_every_model_listed` the ones the server
+    serves but this machine lacks as well, each with `"installed": false`."""
+
+    entry_list = []
+    for model_id, kind in _list_installed_kind_by_name(handles=handles):
+        install_name = (_describe_model(handles=handles, model_id=model_id) or {}).get("install_name", model_id)
+        entry_list.append(_build_model_entry(handles=handles, device=device, model_id=model_id, kind=kind,
+                                             is_installed=install_name not in handles.missing_model_name_list))
+    if is_every_model_listed:
+        listed_id_list = [entry["id"] for entry in entry_list]
+        for name in handles.missing_model_name_list:
+            facts = _describe_model(handles=handles, model_id=name)
+            if facts is not None and name not in listed_id_list:
+                entry_list.append(_build_model_entry(handles=handles, device=device, model_id=name, kind=facts["kind"],
+                                                     is_installed=False))
+
+    return entry_list
+
+
+def build_models_reply(handles: HostHandles,
+                       device: HostDevice,
+                       query: str = "") -> RouteReply:
+    """Give me the list of the models this server serves, as `GET /v1/models` answers it: every voice engine, every
+    image model, and the transcription, presenter, background removal, pointing, SVG drawing and music models when they
+    are served and installed, each saying whether it can be used here and why not. The query `installed=all` lists the
+    models this machine lacks too; any other value of `installed` is refused."""
+
+    installed_value = urllib.parse.parse_qs(query).get("installed", [""])[0]
+    if installed_value not in ("", "all"):
+        return _build_bad_request_reply(message=f"installed must be 'all' to list the models this machine lacks too, "
+                                                f"not {installed_value!r}")
+    entry_list = _list_model_entry_list(handles=handles, device=device, is_every_model_listed=installed_value == "all")
+
+    return _build_json_reply({"object": "list", "data": entry_list})
+
+
+def _find_model_entry(handles: HostHandles,
+                      device: HostDevice,
+                      model_id: str) -> dict | None:
+    """Give me the entry of the model `model_id` among every model the server serves, or None when it serves none."""
+
+    entry_list = _list_model_entry_list(handles=handles, device=device, is_every_model_listed=True)
+
+    return next((entry for entry in entry_list if entry["id"] == model_id), None)
+
+
+def _build_unknown_model_reply(model_id: str) -> RouteReply:
+    return build_error_reply(status=404, error_type="model_not_found",
+                             message=f"no model {model_id!r}: GET {MODELS_PATH} lists the models of this server")
+
+
+def _build_model_record(handles: HostHandles,
+                        entry: dict) -> dict:
+    """Give me the whole record of a model: its entry of the list, what the host knows of it and the note on its loading."""
+
+    facts = _describe_model(handles=handles, model_id=entry["id"]) or {}
+    residency = handles.residency_dict.get(entry["id"])
+
+    return {**entry,
+            "name": facts.get("name"), "maker": facts.get("maker"), "repository": facts.get("repository"),
+            "huggingface_url": facts.get("huggingface_url"), "licence": facts.get("licence"), "does": facts.get("does"),
+            "size_on_disk_bytes": facts.get("size_on_disk_bytes"), "memory_gb": facts.get("memory_gb"),
+            "seconds_per_item": facts.get("seconds_per_item"),
+            "load_note": (residency.load_note or None) if residency is not None else None,
+            "details": facts.get("details", {})}
+
+
+def build_model_reply(handles: HostHandles,
+                      device: HostDevice,
+                      model_id: str) -> RouteReply:
+    """Give me the whole record of the model `model_id` as `GET /v1/models/{id}` answers it, whether this machine has it or
+    not: the entry of the list and what the host knows of the model; HTTP 404 for an id the server does not serve."""
+
+    entry = _find_model_entry(handles=handles, device=device, model_id=model_id)
+    if entry is None:
+        return _build_unknown_model_reply(model_id=model_id)
+
+    return _build_json_reply(_build_model_record(handles=handles, entry=entry))
+
+
+def _read_model_change_body(request_body: bytes) -> tuple[bool, bool]:
+    """Give me `(loaded, keep_others)` of a `PATCH /v1/models/{id}` body: `{"loaded": true, "keep_others": false}` loads the
+    model and first frees the others of its kind, `keep_others` true keeps them, and `{"loaded": false}` frees the model;
+    ValueError naming the field that is wrong."""
+
+    body = _parse_json_object(request_body=request_body)
+    unknown_name_list = [name for name in body if name not in ("loaded", "keep_others")]
+    if unknown_name_list:
+        raise ValueError(f"the request has no field {unknown_name_list[0]!r}: its fields are 'loaded' and 'keep_others'")
+    if not isinstance(body.get("loaded"), bool):
+        raise ValueError("the request needs 'loaded': true to load the model or false to free it")
+    if "keep_others" in body and not isinstance(body["keep_others"], bool):
+        raise ValueError("'keep_others' must be true or false")
+    if "keep_others" in body and not body["loaded"]:
+        raise ValueError("'keep_others' goes with 'loaded': true: it says whether the other models of the kind stay")
+
+    return body["loaded"], body.get("keep_others", False)
+
+
+def build_model_change_reply(request: RouteRequest,
+                             model_id: str,
+                             handles: HostHandles,
+                             device: HostDevice,
+                             model_lock: threading.Lock) -> RouteReply:
+    """Give me the answer of `PATCH /v1/models/{id}`: with `{"loaded": true}` the model is loaded after the other loaded
+    models of its kind are freed (not with `"keep_others": true`), with `{"loaded": false}` it is freed, all while no other
+    request holds a model; the answer is the model's record with `"unloaded"`, the ids that were freed. HTTP 404 for an id
+    the server does not serve, 400 for a wrong body, 503 for a model this machine lacks, 409 for a model whose memory the
+    server does not control."""
+
+    entry = _find_model_entry(handles=handles, device=device, model_id=model_id)
+    if entry is None:
+        return _build_unknown_model_reply(model_id=model_id)
+    try:
+        is_loaded_wanted, is_keeping_others = _read_model_change_body(request_body=request.body)
+    except ValueError as refused:
+        return _build_bad_request_reply(message=str(refused))
+    if not entry["installed"]:
+        return build_missing_model_reply(kind=entry["kind"], model=model_id)
+    residency = handles.residency_dict.get(model_id)
+    if residency is None or residency.memory_control != SERVER_CONTROL:
+        return build_error_reply(status=409, error_type="model_not_controllable",
+                                 message=f"the memory of {model_id!r} is not the server's to control "
+                                         f"({residency.memory_control if residency else OTHER_PROGRAM_CONTROL}): "
+                                         f"it cannot be loaded or freed here")
+    unloaded_list = []
+    with model_lock:
+        if is_loaded_wanted:
+            other_list = [other for other in handles.residency_dict.values()
+                          if other.kind == residency.kind and other.model_id != model_id
+                          and other.memory_control == SERVER_CONTROL and other.is_loaded()]
+            to_free_list = [] if is_keeping_others else other_list
+            to_keep_list = [residency, *other_list] if is_keeping_others else []
+            for other in to_free_list:
+                other.unload()
+                unloaded_list.append(other.model_id)
+            if residency.load is not None:
+                residency.load()
+            for kept in to_keep_list:
+                if kept.keep is not None:
+                    kept.keep()
+        elif residency.is_loaded():
+            residency.unload()
+            unloaded_list.append(model_id)
+    changed_entry = _find_model_entry(handles=handles, device=device, model_id=model_id)
+
+    return _build_json_reply({**_build_model_record(handles=handles, entry=changed_entry), "unloaded": unloaded_list})
 
 
 def build_speech_reply(request_body: bytes,
@@ -370,27 +568,31 @@ def _read_music_request(body: dict,
 
 
 def build_music_reply(request: RouteRequest,
-                      model_name: str,
-                      missing_model_name_list: list[str],
-                      make_music: Callable[[str, float], tuple[np.ndarray, int]],
+                      handles: HostHandles,
                       model_lock: threading.Lock) -> RouteReply:
     """Give me the WAV of the new music a `POST /v1/audio/music` body `{"model", "input", "seconds"}` asks for, made by
-    `make_music` while no other request holds a model; a body that is not JSON, has no description, or asks for a length
-    the maker refuses is refused with its reason."""
+    `handles.make_music` while no other request holds a model (the model is the first music model when the body names
+    none); a body that is not JSON, has no description, or asks for a length the maker refuses is refused with its
+    reason, an unknown model is HTTP 404, a model this machine cannot run is HTTP 503 `model_not_available` with the reason
+    and a model it has not installed is HTTP 503 `model_not_installed`."""
 
     try:
         body = _parse_json_object(request_body=request.body)
-        model, description, seconds = _read_music_request(body=body, model_name=model_name)
+        model, description, seconds = _read_music_request(body=body, model_name=handles.music_model_name_list[0])
     except ValueError as refused:
         return _build_bad_request_reply(message=str(refused))
-    if model in missing_model_name_list:
-        return build_missing_model_reply(kind="music", model=model)
-    if model != model_name:
+    if model not in handles.music_model_name_list:
         return build_error_reply(status=404, error_type="model_not_found",
-                                 message=f"no model {model!r}: the music model is {model_name!r}")
+                                 message=f"no model {model!r}: the music models are {handles.music_model_name_list}")
+    host_reason = handles.find_unavailable_reason(model) if handles.find_unavailable_reason is not None else None
+    if host_reason is not None:
+        return build_error_reply(status=503, error_type="model_not_available",
+                                 message=f"the music model {model!r} cannot run on this machine: {host_reason}")
+    if model in handles.missing_model_name_list:
+        return build_missing_model_reply(kind="music", model=model)
     try:
         with model_lock:
-            samples, sample_rate = make_music(description, seconds)
+            samples, sample_rate = handles.make_music(model, description, seconds)
     except ValueError as refused:
         # the maker refuses a length out of its range with a ValueError whose message says so
         return _build_bad_request_reply(message=str(refused))

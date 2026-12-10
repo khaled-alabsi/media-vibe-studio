@@ -18,6 +18,15 @@ class ServerModelSpec:
     # Face, where it goes under the models folder)
     helper_repository_list: tuple[tuple[str, tuple[str, ...]], ...] = ()
     helper_file_list: tuple[tuple[str, str], ...] = ()
+    # what the server's model record shows, read from the model's card: its full name, who made it and its licence
+    full_name: str = ""
+    maker: str = ""
+    licence: str = ""
+    is_gated: bool = False                                    # Hugging Face hands its files only to a token that accepted its licence
+    conditions: str = ""                                    # what a licence asks beyond its name, such as a revenue limit
+    credit_line: str = ""                                     # the line a published video's description carries for it
+    memory_gb: float | None = None                            # its measured memory, when one is written down
+    seconds_per_item: float | None = None                     # its measured time for one item, when one is written down
 
 
 @dataclass(frozen=True)

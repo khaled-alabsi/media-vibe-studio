@@ -1,0 +1,25 @@
+# The model server's web app in a container: the page is built once, then nginx serves it and passes /api to the model server.
+# Build context is this folder:   docker build -f Containerfile -t model-server-ui .    (or podman build)
+# Start it:                       docker run -p 8795:8080 -e MODEL_SERVER_URL=http://host.docker.internal:8791 model-server-ui
+# Then open http://127.0.0.1:8795. The page calls ./api/v1/... and nginx cuts /api off and calls MODEL_SERVER_URL/v1/...
+
+FROM node:24-alpine AS build
+WORKDIR /app
+# the packages first, so a change in src/ does not fetch them again
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY index.html vite.config.mjs ./
+COPY public ./public
+COPY src ./src
+RUN npm run build
+
+# nginx that runs as a user without rights (port 8080), so a rootless Podman and a locked-down Docker run it too
+FROM nginxinc/nginx-unprivileged:1.29-alpine
+# the nginx image fills ${MODEL_SERVER_URL} in this file when it starts, and leaves nginx's own $variables as they are
+COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY --from=build /app/dist /usr/share/nginx/html
+# where the model server is, as this container reaches it (no slash at the end). On Docker Desktop, Podman and compose.yaml
+# the host machine is host.containers.internal or host.docker.internal; on Linux Docker add --add-host=host.docker.internal:host-gateway
+ENV MODEL_SERVER_URL=http://host.containers.internal:8791
+ENV NGINX_ENVSUBST_FILTER=^MODEL_SERVER_
+EXPOSE 8080

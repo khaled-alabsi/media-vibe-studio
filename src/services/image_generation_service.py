@@ -17,7 +17,6 @@ huggingface_hub) are imported there, when the first picture comes, so the progra
 from __future__ import annotations
 
 import dataclasses
-import gc
 import hashlib
 import importlib
 import io
@@ -45,11 +44,12 @@ from services import chroma_key_service
 from services import image_cutout_service
 from services import image_model_catalogue_service
 from services import image_wire_service
+from services import memory_release_service
 from services import model_endpoint_client
 
 __all__ = ["CACHE_DIR", "CATALOGUE", "MAKE_NEED", "MODEL_LIST", "SCENE_NEED", "build_generated_cutout", "build_generated_scene",
-           "find_model", "list_installed_model_names", "release_image_model", "set_picture_describer", "set_picture_maker",
-           "synthesize_picture"]
+           "find_model", "is_image_model_loaded", "keep_image_model", "list_installed_model_names", "load_image_model",
+           "release_image_model", "set_picture_describer", "set_picture_maker", "synthesize_picture"]
 
 SEED = 7                                         # the same words make the same picture
 IMAGES_PATH = "images/generations"               # where a model server is asked for a picture, under its `/v1`
@@ -79,7 +79,8 @@ MODEL_LIST = image_model_catalogue_service.select_allowed_models(catalogue=CATAL
 MAKE_NEED = PictureNeedRequest(draws="one-thing")  # `make:`: one thing on its own, cut out of its screen
 SCENE_NEED = PictureNeedRequest(draws="scene")     # a whole picture that stands for a topic (a video's opening)
 
-_loaded: dict[tuple[str, str], object] = {}      # the one pipeline held, by (model name, device)
+_loaded: dict[tuple[str, str], object] = {}      # the pipelines held, by (model name, device): one, unless some are pinned
+_pinned_name_set: set[str] = set()               # the models a person asked to keep in memory beside another
 
 
 def find_model(name: str) -> ImageModelSpec:
@@ -123,23 +124,57 @@ def list_installed_model_names() -> frozenset[str]:
     return frozenset(spec.name for spec in MODEL_LIST if _is_model_installed(spec))
 
 
-def release_image_model() -> None:
-    """Free the memory the image model holds."""
+def is_image_model_loaded(name: str) -> bool:
+    """Is a pipeline of the image model `name` in memory?"""
 
-    if not _loaded:
-        return
-    _loaded.clear()
-    gc.collect()
-    torch = importlib.import_module("torch")
-    if torch.backends.mps.is_available():
-        torch.mps.empty_cache()
+    return any(held_name == name for held_name, _ in _loaded)
+
+
+def keep_image_model(name: str) -> None:
+    """Pin the image model `name`: loading another model frees the models that are not pinned, never this one."""
+
+    _pinned_name_set.add(name)
+
+
+def release_image_model(name: str | None = None) -> None:
+    """Free the memory the image model `name` holds, or that of every image model when no name is given, and forget their
+    pins."""
+
+    held_key_list = [key for key in _loaded if name is None or key[0] == name]
+    for key in held_key_list:
+        del _loaded[key]
+    if name is None:
+        _pinned_name_set.clear()
+    else:
+        _pinned_name_set.discard(name)
+    if held_key_list:
+        memory_release_service.release_unused_memory()
+
+
+def _release_unpinned_image_models() -> None:
+    """Free the memory of every image model that is not pinned: one image model at a time unless the person asked to keep
+    more."""
+
+    for key in [key for key in _loaded if key[0] not in _pinned_name_set]:
+        del _loaded[key]
+        memory_release_service.release_unused_memory()
+
+
+def load_image_model(name: str,
+                     device: str) -> None:
+    """Load the image model `name` into memory on `device` now, so its next picture starts at once; a model that draws
+    in a process of its own has nothing to load."""
+
+    spec = find_model(name=name)
+    if spec.runner != "mflux":
+        _load_pipeline(spec=spec, device=device)
 
 
 def _load_pipeline(spec: ImageModelSpec,
                    device: str):
     if (spec.name, device) in _loaded:
         return _loaded[(spec.name, device)]
-    release_image_model()                         # one image model at a time
+    _release_unpinned_image_models()              # one image model at a time, but the ones kept stay
     # imported here, against the rule of imports at the top: torch and diffusers take seconds to import, and every
     # run and test that never makes a picture imports this module
     torch = importlib.import_module("torch")
@@ -169,7 +204,7 @@ def _draw_with_mflux(spec: ImageModelSpec,
                      seed: int = SEED) -> Image.Image:
     """Give me one picture drawn by the model's mflux command, in a process of its own on Apple's GPU."""
 
-    release_image_model()                         # one image model at a time: a held diffusers pipeline goes first
+    _release_unpinned_image_models()              # one image model at a time: a held diffusers pipeline goes first
     with tempfile.TemporaryDirectory() as work_folder:
         output_path = Path(work_folder) / "picture.png"
         finished = subprocess.run([str(_find_mflux_command(spec=spec)),

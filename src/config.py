@@ -529,6 +529,25 @@ class ProvidersSettings(_Overlayable):
     presenter: PresenterProviderSettings = Field(default_factory=PresenterProviderSettings)
 
 
+class MusicProgramSettings(_Overlayable):
+    """Where the program of one music model has its code and its own Python environment on this machine."""
+
+    # a music model runs in its own environment, so its pinned packages never meet this program's; both are this machine's
+    # paths and belong in playbook.local.json. The weights are not here: `mvs setup-model-server` installs them into the
+    # models folder, and a piece of music is made from those.
+    directory: str = ""                                       # the program's folder, which holds its code and its `.venv`
+    python: str = ""                                          # the Python of its environment; empty: `<directory>/.venv/bin/python`
+
+
+class MusicSettings(_Overlayable):
+    """The programs of the music models `POST /v1/audio/music` takes in its `model`."""
+
+    ace_step: MusicProgramSettings = Field(default_factory=MusicProgramSettings)        # ACE-Step 1.5
+    magenta_rt: MusicProgramSettings = Field(default_factory=MusicProgramSettings)      # Magenta RealTime 2 (`magenta-rt[mlx]`)
+    heartmula: MusicProgramSettings = Field(default_factory=MusicProgramSettings)       # heartlib, which runs HeartMuLa
+    stable_audio: MusicProgramSettings = Field(default_factory=MusicProgramSettings)    # `stable_audio_3`
+
+
 class Settings(BaseSettings):
     # The SAME overlay contract as `_Overlayable`, applied to the top level - both spellings bind, an
     # unknown key is an error. `extra="ignore"` with no alias generator is silent twice over: a
@@ -552,6 +571,7 @@ class Settings(BaseSettings):
     output_kinds: OutputKindSettings = Field(default_factory=OutputKindSettings)
     render: RenderSettings = Field(default_factory=RenderSettings)
     image: ImageSettings = Field(default_factory=ImageSettings)
+    music: MusicSettings = Field(default_factory=MusicSettings)
     providers: ProvidersSettings = Field(default_factory=ProvidersSettings)
 
     def resolve_model_for(self,

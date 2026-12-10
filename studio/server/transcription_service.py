@@ -29,6 +29,7 @@ from studio_errors import StudioHostError, StudioRequestError
 sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
 
 from models.model_endpoint_errors import ModelEndpointError  # noqa: E402  d2v's error for a model server that did not answer
+from services import memory_release_service  # noqa: E402  gives a freed model's memory back to the machine
 from services import model_endpoint_client  # noqa: E402  d2v's client for a model server named in `providers.*.url`
 from services import transcription_wire_service  # noqa: E402
 
@@ -52,6 +53,25 @@ def load_model():
                                                             device="cpu", compute_type="int8")
 
     return _model_cache["model"]
+
+
+def is_whisper_loaded() -> bool:
+    """Is Whisper in memory?"""
+
+    return "model" in _model_cache
+
+
+def load_whisper() -> None:
+    """Load Whisper into memory now, so the next recording starts at once."""
+
+    load_model()
+
+
+def release_whisper() -> None:
+    """Free the memory Whisper holds."""
+
+    _model_cache.clear()
+    memory_release_service.release_unused_memory()
 
 
 def decode_recording(audio_bytes: bytes) -> np.ndarray:

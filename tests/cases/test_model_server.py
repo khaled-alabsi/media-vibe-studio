@@ -511,10 +511,11 @@ def test_a_sound_is_saved_through_the_server_listed_with_the_stock_voices_and_a_
             harness.check("a form with no usable name is refused with HTTP 400 and the reason",
                           refused.status == 400 and "needs a name" in str(refused), str(refused))
     saved_list = [voice for voice in after["data"] if voice["kind"] == "saved"]
+    zonos_and_velvet_list = [voice for voice in before["data"] if voice.get("engine") in ("zonos3", "velvet")]
     harness.check("before the upload the list holds the 54 stock voices (ZONOS3-Mini 27, VelvetVoice 27) "
                   "and no saved sound",
-                  len(before["data"]) == 54 and not [voice for voice in before["data"] if voice["kind"] == "saved"],
-                  str(len(before["data"])))
+                  len(zonos_and_velvet_list) == 54 and not [voice for voice in before["data"] if voice["kind"] == "saved"],
+                  str(len(zonos_and_velvet_list)))
     harness.check("the upload answers the voice clone:mum and the list then holds it, for chatterbox, velvet and zonos3",
                   saved == {"id": "clone:mum"} and [(voice["id"], voice["engine_list"]) for voice in saved_list]
                   == [("clone:mum", ["chatterbox", "velvet", "zonos3"])], str((saved, saved_list)))
