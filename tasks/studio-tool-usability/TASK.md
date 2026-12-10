@@ -36,10 +36,11 @@ accepted findings are applied and checked in the running Studio.
 
 ## Sub-objectives
 
-1. Every tool is assessed. State: not started.
-2. The enhancement plan is written. State: not started.
-3. The plan is implemented. State: not started.
-4. Every pair of tools has had its critic round. State: not started.
+1. Every tool is assessed. State: done for all 72 tools; a scene of your own per tool and the phone check are left to
+   the critic rounds.
+2. The enhancement plan is written. State: done, 8 steps.
+3. The plan is implemented. State: 4 of 8 steps pushed, step 5 in its test run.
+4. Every pair of tools has had its critic round. State: not started, 0 of 36 pairs.
 
 ## The work
 
@@ -204,11 +205,15 @@ Give the helper these, in this order:
 
 ## Anti-patterns
 
-None yet.
+- Saying a thing does not work (dragging) without trying it on the scene.
+- Comparing the failures of a browser suite that had not ended, then pushing on that result.
+- Reading the code when asked only to improve instructions.
 
 ## Trace
 
-No work unit has run yet.
+- Assessment: sub-objectives 1 and 2.
+- Plan steps 1 to 4: laptop x-ray no longer blanks the Studio, 3 picture tools show their example, the finished scene
+  shows while you edit, unused settings are folded, text is typed on the picture.
 
 ## Todo
 

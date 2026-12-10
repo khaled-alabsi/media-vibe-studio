@@ -18,7 +18,7 @@ critic round of each pair. A gate line not tried there stays "not checked", neve
 | # | Fault | What was seen | Gate | Weight |
 |---|---|---|---|---|
 | A1 | You can't type on the picture. | A click or double-click on a text moves the cursor to a box in the right panel. | 3 | blocks |
-| A2 | Few tools let you drag, and none says so. | Dragging a marked item changed the scene in 9 tools: pie, map, terminal, scatter, racing_bars, number_line, geometry, gantt, app_screen. In 10 more that mark their items it changed nothing: tree, mind_map, venn, dialogue, sankey, linked_list, hash_table, data_structure, cycle, function_plot. The rest mark no item. Nothing on the picture shows what can be dragged. | 4, G1 | blocks |
+| A2 | Few tools let you drag, and none says so. | Dragging a marked item changed the scene in 18 tools: pie, map, terminal, scatter, racing_bars, number_line, geometry, gantt, app_screen, and, when dropped on the right target, tree, mind_map, venn, dialogue, sankey, linked_list, hash_table, data_structure, cycle. In function_plot 30 drops changed nothing. The rest mark no item. Nothing on the picture shows what can be dragged or where to drop it. | 4, G1 | blocks |
 | A3 | No add, delete or reorder on the picture on a desktop. | Delete does nothing on a picked slice. The code has a Remove button for a picked item, shown on a phone only (`App.jsx`, `fieldPick`). | 5 | blocks |
 | A4 | Far too many boxes at once. | 7 to 116 boxes and choices, 33 in the middle tool; all 72 show more than 5, 39 show more than 30. | 6 | blocks |
 | A5 | Many texts on the picture lead nowhere. | 91 of 323 clicked texts reached no box: axis numbers, column headings, some labels. | 3 | slows |
