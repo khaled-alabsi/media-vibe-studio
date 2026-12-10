@@ -57,7 +57,7 @@
              "does": "plays the named sides' recordings on from where they stand, until a pause"},
     "pause": {"targets": "side ids; none for every side with a recording", "target_ids": "side",
               "does": "stops the named sides' recordings on the picture they show"},
-    "highlight": {"targets": "one side id", "target_ids": "side",
+    "highlight": {"targets": "one side id", "target_ids": "side", "max_targets": 1,
                   "does": "lights the named side in the accent colour, puts the winner ribbon on it and dims the other; a side lit before goes back"},
     "result": {"targets": "side ids; none for both", "target_ids": "side",
                 "does": "puts each named side's result badge on it: a tick for good, a cross for bad, with its words; a side with pips lights them one by one up to its score"}

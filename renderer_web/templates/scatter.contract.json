@@ -23,9 +23,11 @@
                                                      "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"},
                                                                "prefixItems": [{"title": "Across", "type": "number"}, {"title": "Up", "type": "number"}]}}}}},
       "trend": {"title": "Line of the trend", "type": "object", "required": ["from", "to"],
-                "properties": {"from": {"title": "Line starts at", "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"},
+                "hint": "The line is worked out from the dots; tick this to type its two ends yourself",
+                "description": "leave it out: the least squares line of all dots is drawn; give it only when the lesson needs a line that is not the fit of these dots",
+                "properties": {"from": {"title": "Line starts at", "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}, "default": [0, 20],
                                         "prefixItems": [{"title": "Across", "type": "number"}, {"title": "Up", "type": "number"}]},
-                               "to": {"title": "Line ends at", "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"},
+                               "to": {"title": "Line ends at", "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}, "default": [100, 80],
                                       "prefixItems": [{"title": "Across", "type": "number"}, {"title": "Up", "type": "number"}]}}},
       "curve": {"title": "Bell curve", "type": "object", "required": ["mean", "deviation", "height"],
                 "properties": {"mean": {"title": "Middle of the curve", "type": "number", "default": 50, "hint": "Where the top of the bell stands on the horizontal axis"},
@@ -58,7 +60,7 @@
     "show": {"menu_title": "Show the dots", "targets": "group ids, or none for all", "does": "their dots pop in left to right",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.3},
                               "step": {"title": "Gap between the dots", "type": "number", "minimum": 0, "maximum": 1, "default": 0.05}}},
-    "trend": {"menu_title": "Draw the trend line", "targets": "none", "needs_data": "trend", "does": "the trend line is drawn over the dots",
+    "trend": {"menu_title": "Draw the trend line", "targets": "none", "does": "the trend line is drawn over the dots",
               "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 1.5}}},
     "curve": {"menu_title": "Draw the bell curve", "targets": "none", "needs_data": "curve", "does": "the bell curve is drawn",
               "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 1.5}}},
@@ -72,8 +74,7 @@
   "example": {
     "starts_with": ["show"],
     "data": {"x_label": "Hours of practice", "y_label": "Test score", "x_range": [0, 100], "y_range": [0, 100],
-             "groups": [{"id": "students", "points": [[10, 35], [30, 48], [50, 60], [70, 74], [90, 88]]}],
-             "trend": {"from": [0, 30], "to": [100, 92]}},
+             "groups": [{"id": "students", "points": [[10, 35], [30, 48], [50, 60], [70, 74], [90, 88]]}]},
     "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "trend"},
                {"animation": 3, "action": "note", "targets": [90, 88, "practice pays off"]}]
   }

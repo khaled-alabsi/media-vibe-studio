@@ -110,6 +110,28 @@ def test_the_trend_line_is_unseen_until_it_is_drawn():
         harness.check(f"the trend line is unseen before its animation, {frame_name} frame", found == 0, str(found))
 
 
+TREND_ENDS_SCRIPT = """
+  const line = [...document.querySelectorAll("line")].find((element) => element.getAttribute("stroke-linecap") === "round");
+  const places = [...document.querySelectorAll("circle[data-field]")].map((dot) => [+dot.getAttribute("cx"), +dot.getAttribute("cy")]);
+  return {ends: line ? ["x1", "y1", "x2", "y2"].map((name) => +line.getAttribute(name)) : null, dots: places};
+"""
+
+
+def test_a_trend_line_that_was_not_typed_is_worked_out_from_the_dots():
+    # Defect: the trend line had two typed ends, so it stayed where it was when a dot moved and could say the opposite of the dots.
+    # Fix: with no typed ends the line is the least squares line of all dots, from the leftmost dot to the rightmost.
+    on_a_line = {**PLOT, "groups": [{"id": "a", "points": [[20, 80], [40, 60]]}, {"id": "b", "points": [[60, 40], [80, 20]]}]}
+    del on_a_line["trend"]
+    for frame_name, found in zip(("wide", "tall"), probe([make_case("scatter", on_a_line, SHOW_ALL, TREND_ENDS_SCRIPT, time=6,
+                                                                    resolution=frame) for frame in (WIDE, TALL)])):
+        if not found:
+            continue
+        dots = sorted(found["dots"])
+        wanted = [*dots[0], *dots[-1]] if dots else []
+        harness.check(f"the line runs from the leftmost dot to the rightmost, {frame_name} frame",
+                      found["ends"] is not None and all(abs(a - b) < 1 for a, b in zip(found["ends"], wanted)), str(found))
+
+
 def test_the_scatter_contract_speaks_the_teachers_words():
     # Defect: the group buttons named each group by its id, the action menu by code words, and a search for "correlation" missed.
     contract = json.loads(CONTRACT.read_text(encoding="utf-8"))

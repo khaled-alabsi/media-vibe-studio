@@ -127,13 +127,14 @@ test("the checker's words about a move are said in the form's words defect", () 
   assert.equal(sayFormProblem(entry, data, {code: "MOVE_UNSUITED", detail: "scene_3d: animation 9: `walk` of ghost has no `to`"}), "", "a move the content lacks says nothing");
 });
 
-test("a scatter note is three typed places and its trend and curve need their data defect", () => {
-  // Defect: a scatter note was one typed line of ids, and a trend or a curve could be played with no data for it. Fix: a note has an across, an up and a
-  // words place; the trend and the curve are offered only once the data holds them.
+test("a scatter note is three typed places and its curve needs its data defect", () => {
+  // Defect: a scatter note was one typed line of ids, and a curve could be played with no data for it. Fix: a note has an across, an up and a
+  // words place; the curve is offered only once the data holds it. The trend line needs no data: it is worked out from the dots.
   const slotList = scatter.actions.note.target_slots;
   assert.deepEqual(slotList.map((slot) => slot.title), ["Across", "Up", "Words of the note"]);
   const scene = model.buildSceneFromTemplate(scatter, "s1", "Dots");
-  assert.equal(scatter.actions.trend.needs_data, "trend");
+  assert.equal(scatter.actions.trend.needs_data, undefined);
+  assert.equal(scene.data.trend, undefined, "a new scatter has no typed line");
   assert.equal(scatter.actions.curve.needs_data, "curve");
   assert.equal(scene.animations.length >= 1, true);
 });

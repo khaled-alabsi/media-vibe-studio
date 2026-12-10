@@ -29,7 +29,7 @@
   // Points on two axes: how one quantity goes with another, a trend line through them, or how values spread.
   // data: {x_label, y_label, x_range?: [min, max], y_range?: [min, max],
   //        groups: [{id, label?, style?, points: [[x, y], ...]}],
-  //        trend?: {from: [x, y], to: [x, y]},                     a straight line drawn over the points
+  //        trend?: {from: [x, y], to: [x, y]},                     the trend line's ends; without them it is worked out from the dots
   //        curve?: {mean, deviation, height},                      a bell curve over the x axis
   //        show_legend?: true,                                     a dot and the name of each group that has a label, above the plot
   //        text_size?: "small" | "normal" | "large",
@@ -220,12 +220,27 @@
     }
     const trendColour = kit.resolveColour(look.trend_colour, accent);
     const curveColour = kit.resolveColour(look.curve_colour, accent);
+    // With no typed ends the trend is the least squares line of all dots, from the leftmost dot to the rightmost; dots that
+    // all stand on one value across have no such line.
+    const fitLine = (points) => {
+      const meanX = d3.mean(points, (point) => point[0]);
+      const meanY = d3.mean(points, (point) => point[1]);
+      const spread = d3.sum(points, (point) => (point[0] - meanX) ** 2);
+      if (!(spread > 0)) {
+        return null;
+      }
+      const slope = d3.sum(points, (point) => (point[0] - meanX) * (point[1] - meanY)) / spread;
+      const endAt = (valueX) => [valueX, meanY + slope * (valueX - meanX)];
+      const [lowest, highest] = d3.extent(points, (point) => point[0]);
+      return {from: endAt(lowest), to: endAt(highest)};
+    };
+    const trend = data.trend || fitLine(data.groups.flatMap((group) => group.points));
     let trendLine = null;
-    if (data.trend) {
-      trendLine = plotArea.append("line").attr("x1", x(data.trend.from[0])).attr("y1", y(data.trend.from[1]))
-        .attr("x2", x(data.trend.to[0])).attr("y2", y(data.trend.to[1])).attr("stroke", trendColour)
+    if (trend) {
+      trendLine = plotArea.append("line").attr("x1", x(trend.from[0])).attr("y1", y(trend.from[1]))
+        .attr("x2", x(trend.to[0])).attr("y2", y(trend.to[1])).attr("stroke", trendColour)
         .attr("stroke-width", lineWidth).attr("stroke-linecap", "round").node();
-      const length = Math.hypot(x(data.trend.to[0]) - x(data.trend.from[0]), y(data.trend.to[1]) - y(data.trend.from[1]));
+      const length = Math.hypot(x(trend.to[0]) - x(trend.from[0]), y(trend.to[1]) - y(trend.from[1]));
       // unseen until its animation draws it: a round line cap shows as a dot even with the whole dash pushed off
       gsap.set(trendLine, {strokeDasharray: length, strokeDashoffset: length, opacity: 0});
     }
@@ -275,7 +290,8 @@
       } else if (event.action === "trend" || event.action === "curve") {
         const line = event.action === "trend" ? trendLine : curvePath;
         if (!line) {
-          throw new Error(`a ${event.action} event needs data.${event.action}`);
+          throw new Error(event.action === "curve" ? "a curve event needs data.curve"
+            : "a trend event needs dots with two different values across, or data.trend");
         }
         const drawSeconds = kit.readEventSeconds(event, Math.min(1.5, span * 0.7));
         masterTimeline.set(line, {opacity: 1}, start);

@@ -315,8 +315,9 @@ describe("the round 12 tool fixes", () => {
         const saved = await changeAndSave((scene) => scene.animations[2].events[0].targets[2] === "great, really",
                                           () => note.getByLabel("Words of the note of action 1 of animation 3", {exact: true}).fill("great, really"));
         assert.deepEqual(saved.animations[2].events[0].targets, [90, 88, "great, really"], "a comma stays in the words");
+        await details.getByRole("checkbox", {name: "Set Line of the trend", exact: true}).check();   // typed ends only when wanted
         assert.equal(await details.getByLabel("Line starts at Across", {exact: true}).inputValue(), "0");
-        assert.equal(await details.getByLabel("Line starts at Up", {exact: true}).inputValue(), "30");
+        assert.equal(await details.getByLabel("Line starts at Up", {exact: true}).inputValue(), "20");
         assert.equal(await details.getByLabel("Line ends at Across", {exact: true}).inputValue(), "100");
         assert.equal(await details.getByRole("button", {name: /Remove (Y|X) from Line starts at/}).count(), 0, "no Remove button on the trend line");
         assert.equal(await details.getByLabel("Horizontal axis from and to From", {exact: true}).inputValue(), "0");
@@ -338,14 +339,15 @@ describe("the round 12 tool fixes", () => {
         const firstAction = details.getByRole("combobox", {name: "Action 1 of animation 1", exact: true});
         let options = await optionTexts(firstAction);
         assert.equal(options.includes("curve"), false, `no curve in the content, so no "curve": ${JSON.stringify(options)}`);
-        assert.equal(options.includes("trend"), true, "the content has a trend line");
+        assert.equal(options.includes("trend"), true, "the trend line is worked out from the dots");
+        await details.getByRole("checkbox", {name: "Set Line of the trend", exact: true}).check();
         const curve = details.getByRole("checkbox", {name: "Set Bell curve", exact: true});
         const withCurve = await changeAndSave((scene) => scene.data.curve !== undefined, () => curve.check());
         assert.deepEqual(withCurve.data.curve, {mean: 50, deviation: 15, height: 60}, "a bell with a height that shows");
         options = await optionTexts(firstAction);
         assert.equal(options.includes("curve"), true, "now a curve can be drawn");
         const without = await changeAndSave((scene) => scene.data.trend === undefined, () => details.getByRole("checkbox", {name: "Set Line of the trend", exact: true}).uncheck());
-        assert.equal(without.animations.some((animation) => animation.events.some((event) => event.action === "trend")), false, "the animation that drew the trend line lost that action");
+        assert.equal(without.animations.some((animation) => animation.events.some((event) => event.action === "trend")), true, "the line is still drawn, worked out from the dots");
         assert.equal(await waitForNewPicture(), "drawn", "and the scene still draws");
         await showPart("Tool");
         await shot("scatter-curve");

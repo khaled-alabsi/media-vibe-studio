@@ -40,7 +40,7 @@
     "result": {"targets": "side ids; none for both", "target_ids": "side",
                "does": "each named side's big score counts up from 0 to its score while its bar fills segment by segment, then its words appear under the bar",
                "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 4, "default": 1.2}}},
-    "highlight": {"targets": "side ids", "target_ids": "side",
+    "highlight": {"targets": "one side id", "target_ids": "side", "max_targets": 1,
                   "does": "the named side grows a little and gets a WINNER ribbon, the other side dims; a side lit before goes back"}
   },
   "example": {

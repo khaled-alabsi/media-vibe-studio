@@ -385,7 +385,8 @@ same change that builds it, and each one names the test that covers it. The page
   run or a drive, and goes when it turns to anything else. A box with one sentence for each option (`enum_hints`: "Where it happens", "Which
   person", "What they do") shows the sentence of the chosen option under it. A pair of numbers with places of their own (`prefixItems`) is
   two boxes: a scatter's axis "From" and "To", a point's "Across" and "Up", a trend line's ends. A scatter note's targets are three boxes
-  (across, up, words) through `target_slots`, and its trend and curve actions are offered only once the data holds them (`needs_data`). A list
+  (across, up, words) through `target_slots`, and its curve action is offered only once the data holds the curve (`needs_data`). Its trend line
+  is worked out from the dots, so it follows a moved dot, and "Set Line of the trend" is only for typing other ends. A list
   whose parts are drawn only when an action names them (the terminal's lines, the state machine's states and moves, the scatter's groups) says so
   under its title (`hint` on a list), and the actions that play them in order (`ordered_targets`) number their buttons.
   A tool whose parts refer to a definition is laid out box by box where each part stands: the tree's top node and every node below it
@@ -649,7 +650,8 @@ same change that builds it, and each one names the test that covers it. The page
   value that exists (a hologram opens from a host of the cast); a setting no contract describes is typed as a JSON object in
   a box labelled "Other settings", folded under "More settings", which leaves out a value a box
   above already sets (the laser's way of marking). An action that names one show of a fixed list (`fixed_targets` with
-  `max_targets` 1: the hosts' hologram and its nine shows) replaces the first choice with the second, and an action that
+  `max_targets` 1: the hosts' hologram and its nine shows) replaces the first choice with the second, and so does naming the
+  winner of a versus or a face-off, which has one winner. An action that
   needs a part of the content (`needs_data`: a hash table's resize) is offered only while the content holds it. The numbers
   an action takes can be counted from a number of the content (`count_of`: the hash table's buckets, and the buckets after a
   resize). An action may name a cell of a grid by a chosen row and a chosen column (`target_cells`: the heat map's highlight,
