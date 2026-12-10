@@ -704,6 +704,15 @@ function findOneOfKeys(schema) {
   return isKeyChoice ? alternativeList.map((entry) => entry.required[0]) : [];
 }
 
+// The groups of keys a schema's `anyOf` of `{title, required: [...]}` offers: two shapes of one content, each filling
+// boxes of its own (a client with its server, or a list of parties); empty when the `anyOf` is something else.
+function findKeyGroups(schema) {
+  const alternativeList = schema.anyOf || [];
+  const isGroupChoice = alternativeList.length > 1 && alternativeList.every((entry) => !entry.type && !entry.enum
+    && typeof entry.title === "string" && Array.isArray(entry.required));
+  return isGroupChoice ? alternativeList : [];
+}
+
 function ObjectField({label, schema, value, onChange, isTop, example}) {
   const markUndo = useUndoMark();
   const objectPath = useContext(FieldPathContext);
@@ -714,7 +723,10 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
   const exampleData = isTop ? topExample : isRecord(example) ? example : {};     // the example's own part for this object: a new item of a list inside it starts from its text
   const picked = pickFieldsForValue(schema, record);
   const ruled = applyMatchingRules(schema, record);      // the fields as the record's own choices make them (a stack's cells stop at 10)
-  const required = new Set([...(schema.required || []), ...picked.requiredKeySet]);
+  const groupList = findKeyGroups(schema);
+  const chosenGroup = groupList.find((group) => group.required.some((key) => record[key] !== undefined)) || groupList[0];
+  const otherGroupKeys = new Set(groupList.filter((group) => group !== chosenGroup).flatMap((group) => group.required));
+  const required = new Set([...(schema.required || []), ...picked.requiredKeySet, ...(chosenGroup?.required || [])]);
   const oneOfKeyList = findOneOfKeys(schema);
   const chosenKey = oneOfKeyList.find((key) => record[key] !== undefined) || oneOfKeyList[0];
   const gridList = Object.entries(schema.properties || {}).filter(([, child]) => isRecord(child.grid_of));    // the lists of numbers that are a grid of two lists beside them
@@ -767,7 +779,7 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
   // an item's hidden name (`id`) comes after its other boxes, so the first box a person reaches is the item's words
   const shownEntryList = Object.entries(ruled.properties || {})
     .filter(([key, child]) => (!oneOfKeyList.includes(key) || key === chosenKey) && !picked.hiddenKeySet.has(key)
-                              && isShownForRecord(child, schema, record))
+                              && !otherGroupKeys.has(key) && isShownForRecord(child, schema, record))
     .sort(([first], [second]) => Number(first === "id") - Number(second === "id"));
   // an object the content may leave out whose parts are required (the table after a resize) is set by a box and starts as the example's
   const buildOptionalObject = (key, child) => (isRecord(exampleData[key]) ? JSON.parse(JSON.stringify(exampleData[key])) : buildEmptyValue(child));
@@ -816,6 +828,22 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
                   data={oneOfKeyList.map((key) => ({value: key, label: schema.properties[key].title || makeFieldLabel(key)}))}
                   onChange={(event) => chooseKey(event.currentTarget.value)} />
   );
+  const chooseGroup = (title) => {
+    const group = groupList.find((one) => one.title === title);
+    const updated = {...record};
+    for (const key of groupList.flatMap((one) => one.required)) {
+      delete updated[key];
+    }
+    for (const key of group.required) {
+      updated[key] = buildEmptyValue(schema.properties[key]);
+    }
+    markUndo("Content changed");
+    onChange(updated);
+  };
+  const groupChooser = groupList.length > 0 && (
+    <NativeSelect key="group-of" label="Content holds" aria-label="Content holds" name={nameInput("Content holds")} value={chosenGroup.title}
+                  data={groupList.map((group) => group.title)} onChange={(event) => chooseGroup(event.currentTarget.value)} />
+  );
   // a value the tool does not have any more would make the scene refused; it is listed here so a person can take it out
   const strayList = findStrayKeys(schema, record).map((key) => (
     <div className="field-stray" key={`stray-${key}`}>
@@ -824,9 +852,9 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
     </div>
   ));
   if (isTop) {
-    return <div className="field-object">{chooser}{fieldList}{strayList}</div>;
+    return <div className="field-object">{groupChooser}{chooser}{fieldList}{strayList}</div>;
   }
-  return <fieldset className="field-object"><legend>{label}</legend>{chooser}{fieldList}{strayList}</fieldset>;
+  return <fieldset className="field-object"><legend>{label}</legend>{groupChooser}{chooser}{fieldList}{strayList}</fieldset>;
 }
 
 // What a value of one JSON type is called when a field may hold several kinds.
@@ -927,7 +955,7 @@ export function SchemaField({label, shownLabel, fieldKey, schema, value, isRequi
   if (isRecord(schema.kind_choices) && Array.isArray(schema.oneOf)) {
     return <KindChoiceField label={label} schema={schema} value={value} isRequired={isRequired} onChange={onChange} />;
   }
-  if ((schema.anyOf || schema.oneOf) && findOneOfKeys(schema).length === 0) {
+  if ((schema.anyOf || schema.oneOf) && findOneOfKeys(schema).length === 0 && findKeyGroups(schema).length === 0) {
     const alternativeList = schema.anyOf || schema.oneOf;
     return alternativeList.every((entry) => entry.type) ? <UnionField label={label} fieldKey={fieldKey} schema={schema} value={value} isRequired={isRequired} onChange={onChange} />
       : <JsonField label={label} value={value} onChange={onChange} />;
