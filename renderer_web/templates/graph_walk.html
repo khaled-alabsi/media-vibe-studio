@@ -146,6 +146,8 @@
     D2VGraph.hideAll(graph);
     for (const [nodeId, part] of graph.nodeParts) {
       kit.registerText(`node:${nodeId}`, part.labelElement);
+      const at = `nodes.${data.nodes.findIndex((node) => node.id === nodeId)}`;
+      kit.markField(part.labelElement, at, `${at}.label`);
     }
     const stage = document.getElementById("stage");
     const css = getComputedStyle(document.documentElement);

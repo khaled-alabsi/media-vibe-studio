@@ -150,6 +150,8 @@
     kit.registerText("symbol", symbol);
     kit.registerText("name", name);
     kit.registerText("facts", facts);
+    kit.markField(symbol, "symbol", "symbol");
+    kit.markField(name, "name", "name");
     gsap.set([symbol, name, facts], {opacity: 0});
 
     // 4. Every electron's life: which shell, when it appears, when it leaves, and how it comes and goes.

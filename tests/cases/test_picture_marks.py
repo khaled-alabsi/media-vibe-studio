@@ -51,6 +51,11 @@ MARKED = {
     "board_path": ["stops", "pieces"],
     "unit_chart": ["items", "caption"],
     "clock": ["caption"],
+    "atom": ["symbol", "name"],
+    "git_history": ["commits"],
+    "graph_walk": ["nodes"],
+    "motion": ["objects"],
+    "physics": ["bodies"],
 }
 
 

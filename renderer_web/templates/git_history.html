@@ -327,6 +327,8 @@
         part.message.style.top = `${part.y + radius + MESSAGE_GAP}px`;
       }
       kit.registerText(`commit:${commit.id}`, part.message);
+      const at = `commits.${data.commits.indexOf(commit)}`;
+      [part.dot, part.message].forEach((element) => kit.markField(element, at, `${at}.message`));
       gsap.set(part.message, {opacity: 0});
     }
     const commitAt = (commitId) => {

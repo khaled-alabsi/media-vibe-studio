@@ -367,6 +367,8 @@
       // the picture is what moves over the scene; its own label and bubbles travel with it and never count as crossed
       kit.registerMover(item.id, picture, ownTextIds);
       stage.appendChild(element);
+      const at = `objects.${data.objects.indexOf(item)}`;
+      [picture, label].forEach((part) => kit.markField(part, at, `${at}.label`));
       // the object's position is its picture's centre; the label hangs below what the picture shows (placed below)
       gsap.set(element, {x: item.x - item.width / 2, y: item.y - item.height / 2,
                          opacity: item.visible === false ? 0 : 1, transformOrigin: `50% ${item.height / 2}px`});

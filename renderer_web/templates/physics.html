@@ -252,6 +252,8 @@
         stage.appendChild(label);
         kit.registerText(`body:${spec.id}`, label);
       }
+      const at = `bodies.${data.bodies.indexOf(spec)}`;
+      [shape, label].forEach((part) => kit.markField(part, at, `${at}.label`));
       drawn.push({spec, shape, label, string, pivot, colour, glow: {amount: 0}});
     }
     const accent = read("--accent");
