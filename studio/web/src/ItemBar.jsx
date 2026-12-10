@@ -1,0 +1,49 @@
+// The bar on the picture for the item a click picked on a desktop: move it, add another, remove it. Moving and adding press
+// the item's own buttons in the details, so their rules (the most a list holds, what follows a move) and Undo are the same.
+
+import React from "react";
+import {ActionIcon, Button} from "@mantine/core";
+
+import {Icon} from "./icons.jsx";
+
+// An item of a list ("slices.2") has its list ("slices") and its place in it.
+function findPlace(field) {
+  const parts = field.split(".");
+  const index = Number(parts.pop());
+  return Number.isInteger(index) ? {list: parts.join("."), index} : null;
+}
+
+function findButton(field, ending) {
+  const item = document.querySelector(`.panel-details .list-item[data-field-path="${CSS.escape(field)}"]`);
+  return item ? item.querySelector(`:scope > .item-buttons button[aria-label$="${ending}"]`) : null;
+}
+
+function findAddButton(list) {
+  const slot = document.querySelector(`.panel-details [data-field-path="${CSS.escape(list)}"] > * > fieldset, .panel-details [data-field-path="${CSS.escape(list)}"] > fieldset`);
+  return slot ? [...slot.querySelectorAll(":scope > button")].find((button) => !button.disabled && button.textContent.trim() === "+ Add") : null;
+}
+
+export function ItemBar({fieldPick, onMoved}) {
+  const place = findPlace(fieldPick.field);
+  const move = (direction) => {
+    const button = findButton(fieldPick.field, direction < 0 ? " up" : " down");
+    if (button) {
+      button.click();
+      onMoved(`${place.list}.${place.index + direction}`);
+    }
+  };
+  const add = () => findAddButton(place.list)?.click();
+  return (
+    <div className="picture-item-bar" role="toolbar" aria-label={`${fieldPick.name} picked`} onClick={(event) => event.stopPropagation()}>
+      <span className="picture-item-name">{fieldPick.name}</span>
+      {place && <Button size="compact-md" variant="default" leftSection={<Icon name="up" />} onClick={() => move(-1)}>Move earlier</Button>}
+      {place && <Button size="compact-md" variant="default" leftSection={<Icon name="down" />} onClick={() => move(1)}>Move later</Button>}
+      {place && <Button size="compact-md" variant="default" onClick={add}>Add</Button>}
+      {fieldPick.onRemove && (
+        <ActionIcon size={36} variant="default" color="red" aria-label={`Remove ${fieldPick.name}`} title={`Remove ${fieldPick.name}`}
+                    onClick={fieldPick.onRemove}><Icon name="trash" size={20} /></ActionIcon>
+      )}
+      <Button size="compact-md" variant="subtle" onClick={fieldPick.onClear}>Done</Button>
+    </div>
+  );
+}

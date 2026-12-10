@@ -342,6 +342,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       }
       chooseComponent("tool");
       requestFocus(fieldPick);
+      setPickedField({...fieldPick, sceneId: scene.id});     // the bar on the picture: move, add, remove
     } else if (item) {
       setPickedItem({...item, sceneId: scene.id, isDrawn: pick.isDrawn, textList});
       if (!isPhoneLayout()) {
@@ -649,7 +650,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const removedFieldData = fieldItem && fieldPicking.readAnimationPlace(fieldItem.field) < 0 ? fieldPicking.removeFieldItem(scene.data, fieldItem.field) : null;
   const fieldPick = fieldItem
     ? {name: fieldName,
-       onOpen: () => { setPickedField(null); chooseComponent("tool"); requestFocus({field: fieldItem.field, textField: fieldItem.textField}); },
+       field: fieldItem.field,
+       onOpen:() => { setPickedField(null); chooseComponent("tool"); requestFocus({field: fieldItem.field, textField: fieldItem.textField}); },
        onRemove: removedFieldData ? () => {
          markUndo(`Removed ${fieldName}`);
          setPickedField(null);
@@ -720,7 +722,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     stagePicture={stagePicture} onCloseStagePicture={() => setStagePicture(null)}
                     onEditWords={editWords} onEditText={editStageText} isExample={isExampleScene} onMoveScene={moveSceneTo}
                     picked={picked} onClearPick={() => { setPlacingKey(""); setPickedItem(null); }} isPhone={isPhone} boardAdd={boardAdd} pickedText={pickedText || (isPhone ? fieldText : null)}
-                    fieldPick={isPhone && !picked ? fieldPick : null}
+                    fieldPick={!picked ? fieldPick : null}
+                    onFieldMoved={(field) => setPickedField((old) => (old ? {...old, field, textField: old.textField && old.textField.replace(old.field, field)} : old))}
                     onFieldDragged={sceneEntry ? (pick, values) => {      // a thing of another tool dragged on its drawing: the page gave the new values
                       const words = pick.textField ? fieldPicking.readScenePath(scene, pick.textField) : undefined;
                       markUndo(`Moved ${typeof words === "string" && words !== "" ? words : "on the drawing"}`);

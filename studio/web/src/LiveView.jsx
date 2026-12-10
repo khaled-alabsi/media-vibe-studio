@@ -18,6 +18,7 @@ import {MOVE_LARGE_STEP, MOVE_STEP, findCoverShare, isMovableKind, limitShift, l
 import {ArrowHandle, PickBox} from "./PickBox.jsx";
 import {BoardTextBox} from "./BoardTextBox.jsx";
 import {PictureTyping} from "./PictureTyping.jsx";
+import {ItemBar} from "./ItemBar.jsx";
 import {findTypingTarget} from "./picture_typing.js";
 import {FormulaKeys} from "./ChalkboardForm.jsx";
 import {Timeline} from "./Timeline.jsx";
@@ -121,7 +122,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
                           onOpenAdd, playToken, isPlayingAll, onPlayAll, onSceneEnded, onStopPlay, watchVideo, onCloseVideo, stagePicture = null, onCloseStagePicture,
                           onEditWords, onEditText, isExample, onMoveScene, picked, onClearPick, onPlacePicked, isPlacing, onPickItem, onOpenPicked, isPhone,
                           boardAdd, pickedText, onJoinPicked, onJoinCells, onRemovePicked, isShown = true, pickSheet = null, onMoveDrawing,
-                          fieldPick = null, onFieldDragged = null}) {
+                          fieldPick = null, onFieldDragged = null, onFieldMoved = null}) {
   const boxRef = useRef(null);
   const frameRef = useRef(null);
   const pickedTextRef = useRef(null);   // the box under a phone's board that writes the picked thing; the maths keys write in it
@@ -597,6 +598,11 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       onRemovePicked();
       return;
     }
+    if ((event.key === "Delete" || event.key === "Backspace") && !picked && fieldPick && fieldPick.onRemove) {
+      event.preventDefault();
+      fieldPick.onRemove();
+      return;
+    }
     const direction = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[event.key];
     if (!direction || !pageDocument || !scene.data) {
       return;
@@ -881,6 +887,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
              style={{width: frameWidth, height: frameHeight, transform: `translate(-50%,-50%) scale(${scale})`, "--inverse-scale": 1 / scale}}>
           {pageFrames}
           {typing && <PictureTyping target={typing} onClose={() => setTyping(null)} />}
+          {!isPhone && fieldPick && !typing && !isPlaying && <ItemBar fieldPick={fieldPick} onMoved={onFieldMoved} />}
           <button type="button" className={component === "tool" ? "tool-layer chosen" : "tool-layer"}
                   aria-label={`The drawing: ${scene.template.replace(/_/g, " ")}`} onClick={onToolLayerClick} onKeyDown={onToolLayerKey}
                   onDoubleClick={onToolLayerDoubleClick}

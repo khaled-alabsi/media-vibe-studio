@@ -219,7 +219,7 @@ Give the helper these, in this order:
 
 1. Assess every tool. Done: `ASSESSMENT.md`.
 2. Write the enhancement plan. Done: `PLAN.md`.
-3. Implement the plan. Doing: steps 1 to 4 pushed, step 5 built and in its test run (09:34), 6 to 8 pending.
+3. Implement the plan. Doing: steps 1 to 5 pushed (10:15), step 6 being built, 7 and 8 pending.
 4. Run the critic loop, two tools at a time. Pending: 0 of 36 pairs.
 
 ## The owner's request, in their words

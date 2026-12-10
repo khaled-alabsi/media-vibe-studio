@@ -326,7 +326,10 @@ same change that builds it, and each one names the test that covers it. The page
   (`tests/more_settings.e2e.test.mjs`).
   On a desktop a double-click on a text of the picture opens a box over it that writes into that text's box (Enter or a
   click elsewhere keeps it, Escape puts the old words back; `web/src/PictureTyping.jsx`, `web/src/picture_typing.js`,
-  `tests/type_on_picture.e2e.test.mjs`). The chalkboard types in its box under the board. A text box stops at the limit its contract gives and counts against it. Under a box sits the first
+  `tests/type_on_picture.e2e.test.mjs`). The chalkboard types in its box under the board.
+  On a desktop a click on a marked item of the picture also shows a bar at the picture's top: Move earlier, Move later,
+  Add, Remove and Done, which press the item's own buttons in the details; Delete removes it while the drawing has the
+  keyboard (`web/src/ItemBar.jsx`, `tests/picture_item_bar.e2e.test.mjs`). A text box stops at the limit its contract gives and counts against it. Under a box sits the first
   sentence of the contract's help for the field. A tool whose content has a kind (a text card: quote, definition, myth
   and fact, quiz) shows only the boxes of the chosen kind, a star on the ones it needs, and none of the other kinds'
   boxes; a change of kind also removes the actions of the old kind from the animations. A new item of a list whose items

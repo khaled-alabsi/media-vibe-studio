@@ -143,6 +143,11 @@ small { font-size: var(--mantine-font-size-xs); }
 .tool-layer { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; border: 0; padding: 0;
               cursor: pointer; touch-action: none; }   /* a finger's drag on a word moves it; the view scrolls from the area under the board */
 .tool-layer.chosen { outline: 12px solid var(--mantine-primary-color-filled); outline-offset: -12px; }
+/* the picked item's bar stands at the picture's top, at its screen size however small the picture is drawn */
+.picture-item-bar { position: absolute; z-index: 4; left: 50%; top: calc(8px * var(--inverse-scale)); display: flex; gap: 8px;
+                    align-items: center; white-space: nowrap; padding: 6px 8px; border-radius: 8px; background: var(--mantine-color-body);
+                    transform: translateX(-50%) scale(var(--inverse-scale)); transform-origin: top center; }
+.picture-item-name { font-weight: 600; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
 /* the box a double-click opens over a text of the picture, in the frame's own pixels */
 .picture-typing { position: absolute; z-index: 5; box-sizing: border-box; padding: 0 12px; text-align: center; font-family: inherit;
                   color: var(--mantine-color-text); background: var(--mantine-color-body); border-radius: 6px;
