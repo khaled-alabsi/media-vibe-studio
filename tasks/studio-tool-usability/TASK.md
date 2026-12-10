@@ -30,23 +30,29 @@ and judge what you see, never the code alone. The helper critic does the same.
 
 ### Quality gate of a tool
 
-The yardstick for the assessment and for every critic round.
+The yardstick for the assessment and for every critic round. It serves one question: can a person who never learned
+the Studio make the scene they have in mind, quickly and without getting stuck?
 
-A good tool passes every line:
+Judge every line by doing the thing in the running Studio. Mark it **pass**, **fail** or **does not apply**, and write
+what you did and saw. "Does not apply" needs its reason. A line that passes only after you read help or the form top to
+bottom is a fail.
 
-| # | Gate | Pass when |
-|---|---|---|
-| 1 | Clear purpose | Its name and picture tell you what it makes, and no other tool makes the same thing. |
-| 2 | Quick first result | You turn its example into your own scene in under 2 minutes, without reading help. |
-| 3 | Edit on the scene | You click a text on the scene view and type there. |
-| 4 | Move with the mouse | You drag, resize and reorder things on the scene itself. |
-| 5 | Add and remove in place | You add or delete an item from the scene view, next to where it appears. |
-| 6 | Few input boxes | At most 5 show at first. The rest are behind "More". |
-| 7 | No typing of codes | You pick colours, targets and positions. You never type an ID, a coordinate or JSON. |
-| 8 | Instant feedback | Each change shows on the scene at once. |
-| 9 | Safe to try | One Undo takes back each change. |
-| 10 | Same as the other tools | Clicking, dragging, deleting and adding work the same way in every tool. |
-| 11 | Works by touch | Everything above also works with a finger on a phone. |
+| # | Gate | How to check | Pass when |
+|---|---|---|---|
+| 1 | Clear purpose | Before opening it, write what you expect from its name and picture. | It does what you expected, and no other tool does the same job. |
+| 2 | Quick first result | Turn its example into a scene of your own. Count clicks and typed boxes. | You finish without help, and every click and box was needed. |
+| 3 | Edit on the scene | Click each text you see on the scene view. | You type right there. |
+| 4 | Move with the mouse | Try to drag, resize and reorder each thing on the scene. | Whatever has a position, size or order follows the mouse. |
+| 5 | Add and remove in place | Add one item and delete one. | You do both from the scene view, where the item appears. |
+| 6 | Few input boxes | Count the boxes that show when the form opens. | At most 5. The rest are behind "More". |
+| 7 | No typing of codes | Set a colour, a target and a position. | You pick each one. You never type an ID, a coordinate or JSON. |
+| 8 | Instant feedback | Watch the scene during each change. | The change shows at once, where you can see it. |
+| 9 | Safe to try | Press Undo after each kind of change. | One press takes back exactly that change. |
+| 10 | Same as the other tools | Click, drag, delete and add as you did in the last tool. | Each works the same way. |
+| 11 | Works by touch | Repeat lines 2 to 5 with a finger on a phone screen. | Each still passes. |
+| 12 | Easy to find your way | Make a mistake on purpose, then try to fix it. | You see what is wrong, where it is and how to fix it. |
+
+Gates 2, 3 and 12 weigh most: a tool that fails one of them blocks a new user.
 
 A bad tool shows one or more of these signs:
 
@@ -107,15 +113,49 @@ These lists are not complete. A new pattern a critic finds is added here in the 
 
 ### Step 1: assess every tool and write the plan
 
-1. List every tool the Studio offers for a scene.
-2. For each tool, write down:
-   - what it is for;
-   - how many input boxes its form shows;
-   - what you can change with the mouse on the scene view, and what only in the form;
-   - which other tool overlaps it and could be merged with it;
-   - pass or fail for each line of "Quality gate of a tool", with what you saw, and each bad sign it shows.
-3. Search the web for how PowerPoint, mockup tools and video editors let a user edit directly on the canvas.
-4. Write the enhancement plan: which tools to merge, which editing moves to the scene view, which input boxes go away.
+You judge as a person making a new video who has not learned the Studio. The aim is to find what stops that person,
+not to describe the tools. The gate and the patterns above are the minimum; report everything else that gets in the
+way too.
+
+**Before the first tool**
+
+1. Search the web for how PowerPoint, mockup tools and video editors let a user edit on the canvas: selecting,
+   dragging, resizing, typing in place, adding, deleting, grouping. Write the short list of habits a user brings with
+   them.
+2. List every tool the Studio offers for a scene, grouped by the job a user has ("show numbers", "show steps").
+
+**For each tool, one at a time**
+
+1. Write what you expect from its name and picture, before you open it.
+2. Think of a scene of your own, with content different from the example, and write it in one sentence.
+3. Make it with a mouse on a desktop screen. Note each click that did nothing, each place you had to search and each
+   point where you gave up.
+4. Make a change a person would ask for afterwards: another item, another order, another colour, a longer text.
+5. Repeat on a phone screen with touch.
+6. Check every gate line and every pattern.
+7. Write the entry while the tool is still open:
+   - what it is for and the scene you tried to make, and whether you got it;
+   - clicks, typed boxes and input boxes shown at first;
+   - what the mouse can change on the scene, and what only the form can;
+   - each gate line: pass, fail or does not apply, with what you saw;
+   - each finding: the steps, what you saw, why it hurts the user, a screenshot, and **blocks**, **slows** or
+     **annoys**.
+
+**After the last tool**
+
+1. Compare the tools by job: which do the same one, and for each such group keep both, merge them or drop one, with
+   the reason.
+2. Compare the same actions across tools (select, type, drag, add, delete, undo) and write where they differ.
+3. Name the faults that repeat in many tools. Each is fixed once for all of them, never tool by tool.
+
+**Write the plan**
+
+Order it: shared faults first, then merges, then single tools. Inside each part, what blocks comes before what slows.
+Each item says the problem, the evidence, the change, the tools it affects, the gate lines it fixes and how you will
+check it in the running Studio.
+
+Write the entries in `ASSESSMENT.md` and the plan in `PLAN.md`, both beside this file. Screenshots go in
+`temp/studio-tool-usability/`.
 
 ### Step 2: implement the plan
 
