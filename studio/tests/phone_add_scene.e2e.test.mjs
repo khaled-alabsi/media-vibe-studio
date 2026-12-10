@@ -86,5 +86,26 @@ test("on a phone the Scenes tab adds a scene", async () => {
   await picker.waitFor({state: "hidden", timeout: SEEN_LIMIT_MS});
   await page.getByRole("tab", {name: "Scenes"}).click();
   assert.equal(await page.locator(".panel-scenes .scene-card").count(), 2);
+  // a part (words, a picture, the avatar, a tool) is added from the View tab, beside Play
+  await page.getByRole("tablist", {name: "Panels"}).getByRole("tab", {name: "View"}).click();
+  await page.getByRole("button", {name: "Add a part or a scene"}).click({timeout: SEEN_LIMIT_MS});
+  const bar = page.getByRole("toolbar", {name: "Components"});
+  await bar.getByRole("button", {name: "Add Avatar"}).waitFor({timeout: SEEN_LIMIT_MS});
+  // the sheet stands over the tab bar: its last button can be tapped, nothing lies on it
+  await page.waitForTimeout(800);       // the sheet slides in
+  if (process.env.MVS_SHOT_DIR) {
+    await page.screenshot({path: path.join(process.env.MVS_SHOT_DIR, "phone-add-part.png")});
+  }
+  const covered = await bar.getByRole("button").evaluateAll((list) => list.filter((element) => {
+    const box = element.getBoundingClientRect();
+    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    return !element.contains(hit);
+  }).map((element) => element.getAttribute("aria-label") || element.textContent));
+  assert.deepEqual(covered, [], "every button of the sheet can be tapped");
+  await page.keyboard.press("Escape");
+  await bar.waitFor({state: "hidden", timeout: SEEN_LIMIT_MS});
+  if (process.env.MVS_SHOT_DIR) {
+    await page.screenshot({path: path.join(process.env.MVS_SHOT_DIR, "phone-view-tab.png")});
+  }
   await context.close();
 });

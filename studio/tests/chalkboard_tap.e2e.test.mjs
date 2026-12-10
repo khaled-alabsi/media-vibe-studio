@@ -510,7 +510,9 @@ for (const [kindName, options] of SIZE_LIST) {
           const frameBox = await page.getByTestId("frame").boundingBox();
           await swipeStage(page, {x: frameBox.x + 20, y: frameBox.y + frameBox.height / 2},
                            {x: frameBox.x + frameBox.width - 20, y: frameBox.y + frameBox.height / 2});
-          assert.match(await page.locator(".scene-nav-count").innerText(), /^Scene 2 of 2$/, "no swipe changes the scene while a thing is picked");
+          const chosen = await page.locator(".panel-scenes .scene-card")
+            .evaluateAll((cards) => cards.findIndex((card) => card.classList.contains("selected")) + 1);
+          assert.equal(chosen, 2, "no swipe changes the scene while a thing is picked");
         }
 
         // 2. a drag far past the left side of the board: the drop stops with the word at the board's edge

@@ -910,7 +910,6 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   const isDragging = dragPoint !== null;
   const shownAvatar = avatarBox && isDragging ? {...avatarBox, left: dragPoint.left, top: dragPoint.top} : avatarBox;
   const handleSize = shownAvatar ? Math.min(SIZE_HANDLE_PX / scale, shownAvatar.size * 0.35) : 0;   // on a small face the handle stays in its corner and never covers the face's middle
-  const lastSceneIndex = project.scenes.length - 1;
   // the add buttons of a chalkboard (a word, a formula, ..., the Line and the Pen), in the row under the board, and the
   // reasons a kind is blocked
   // on a phone each button is an icon over one short word, so all eight stand in two rows that fit the screen
@@ -1150,15 +1149,10 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
         </Button>
         <PlayTime timeline={wholeTimeline} sceneIndex={sceneIndex} />
         <Text className="animation-count" size="sm">Animation {animationIndex + 1} of {animationCount}</Text>
-      </div>
-      <div className="scene-nav" role="group" aria-label="Scenes">
-        <ActionIcon className="scene-nav-step" variant="default" size="lg" aria-label="Previous scene" disabled={sceneIndex === 0}
-                    onClick={() => onStepScene(-1)}><Icon name="left" /></ActionIcon>
-        <Text className="scene-nav-count" size="sm">Scene {sceneIndex + 1} of {lastSceneIndex + 1}</Text>
-        <ActionIcon className="scene-nav-step" variant="default" size="lg" aria-label="Next scene" disabled={sceneIndex === lastSceneIndex}
-                    onClick={() => onStepScene(1)}><Icon name="right" /></ActionIcon>
-        <ActionIcon className="scene-nav-add" variant="default" size="lg" aria-label="Add a part or a scene"
-                    onClick={onOpenAdd}><Icon name="plus" /></ActionIcon>
+        {isPhone && (       /* the component bar is not on a phone: this opens it in a sheet */
+          <ActionIcon size={42} variant="default" aria-label="Add a part or a scene" title="Add a part or a scene"
+                      onClick={onOpenAdd}><Icon name="plus" /></ActionIcon>
+        )}
       </div>
       <UnstyledButton className={component === "words" ? "words-strip chosen" : "words-strip"}
                       aria-label="The words of this animation" onClick={() => onEditWords(animationIndex)}>

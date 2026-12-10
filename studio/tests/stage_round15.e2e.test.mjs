@@ -553,20 +553,20 @@ describe("D8: the Scene tab opens whatever the server's catalogue holds", () => 
 });
 
 describe("D9: on a phone the scene changes from the View tab, and the Scenes tab fills its space", () => {
-  test("Next scene and a swipe change the scene, the scenes are two columns of pictures, and each tab has an icon", async () => {
+  test("a swipe changes the scene, the scenes are two columns of pictures, and each tab has an icon", async () => {
     const {context, page} = await openPage(PHONE);
     await openEditor(page, heartFolder);
-    const count = page.locator(".scene-nav-count");
-    assert.match(await count.innerText(), /Scene 1 of 4/);
-    await page.getByRole("button", {name: "Next scene"}).click();
-    await page.getByText("Scene 2 of 4").waitFor();
+    const chosenScene = () => page.locator(".panel-scenes .scene-card")
+      .evaluateAll((cards) => cards.findIndex((card) => card.classList.contains("selected")) + 1);
+    assert.equal(await chosenScene(), 1);
     const session = await context.newCDPSession(page);
     const box = await page.locator(".frame-box").boundingBox();
     const y = Math.round(box.y + box.height / 2);
     await session.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [{x: 300, y}]});
     await session.send("Input.dispatchTouchEvent", {type: "touchMove", touchPoints: [{x: 200, y}]});
     await session.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
-    await page.getByText("Scene 3 of 4").waitFor();
+    await page.locator(".panel-scenes .scene-card").nth(1).and(page.locator(".selected")).waitFor({state: "attached"});
+    assert.equal(await chosenScene(), 2);
     await page.getByRole("button", {name: "Add a part or a scene"}).click();     // the "+" opens the component bar in a sheet; every part and tool is on the screen
     const bar = page.getByRole("toolbar", {name: "Components"});
     await bar.getByRole("button", {name: "All tools…"}).waitFor();

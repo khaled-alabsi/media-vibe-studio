@@ -843,7 +843,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       {isSharing && <ShareDialog project={project} otherUsers={me.otherUsers}
                                  onShared={(sharedWith) => setProject((old) => ({...old, sharedWith}))}
                                  onClose={() => setIsSharing(false)} />}
-      {notice && (
+      {notice && !isAdding && (      /* on a phone it would lie over the buttons of the add sheet */
         <div className="undo-notice" role="status">
           <Text size="sm">{notice.label}.</Text>
           {!notice.isUndone && <Button size="compact-md" variant="default" onClick={undo}>Undo</Button>}

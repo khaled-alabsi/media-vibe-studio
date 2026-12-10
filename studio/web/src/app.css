@@ -299,7 +299,6 @@ small { font-size: var(--mantine-font-size-xs); }
 .animation-bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; min-width: 0; flex-wrap: wrap; }
 .play-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .animation-count { white-space: nowrap; margin-left: auto; }
-.scene-nav { display: none; }
 
 /* the timeline under the stage: scenes as blocks as long as their time, each with its animations inside */
 .timeline { padding: 0 12px 12px; min-width: 0; }
@@ -580,10 +579,6 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
   .top-bar-end { margin-left: auto; }
   .panel-toggles, .panel-divider, .resize-handle { display: none; }
   .panels:not(.resizing) { transition: none; }
-  /* the view tab: the stage, the scene stepper, the words and the timeline; the next scene is one touch away */
-  .scene-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; }
-  .scene-nav .mantine-Button-root { min-height: 44px; min-width: 44px; }
-  .scene-nav-count { flex: 1; text-align: center; }
   .frame-box { touch-action: pan-y; }
   /* the stage keeps most of the screen, so a finger can tap and drag a word on the board; the stepper, the words and the
      timeline under it scroll */
@@ -600,8 +595,8 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
   /* the board stays pinned at the top of the view, its size kept, while the strip, the picked thing's settings and the
      controls under it scroll beneath it: a pick never moves the board under the finger, and no tap scrolls it away */
   .live-view > .frame-box { position: sticky; top: 0; z-index: 5; }
-  /* the view tab shows the board, Play and Play all, and the timeline: no words box, no scene arrows, no animation count */
-  .words-strip, .scene-nav, .animation-count { display: none; }
+  /* the view tab shows the board, Play, Play all and Add, and the timeline: no words box, no animation count */
+  .words-strip, .animation-count { display: none; }
   .phone-strip { border-top: 1px solid var(--mantine-color-default-border); padding-top: 6px; }
   /* the scenes tab: two columns of pictures that fill the tab, the title under each */
   .scene-list ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
