@@ -157,7 +157,11 @@ same change that builds it, and each one names the test that covers it. The page
   picture) and leaves the keyboard on the picture: Delete removes it, Escape lets it go, and a typed letter goes into its
   words. "Add" on that bar puts a new thing reading "New" beside the picked one (a flowchart's box is joined to it; "Add
   under" gives a tree's or a mind map's box a child), picked at once, so typing names it. The bar sits below the scene's
-  title, and the title and the line under it are typed on the picture like any other text. (6) Voice says "One animation is one sentence the voice says; the picture changes when the
+  title, and the title and the line under it are typed on the picture like any other text. The pages mark their things
+  with `kit.markField`; `tests/cases/test_picture_marks.py` names the tools checked (agenda, funnel, layer_stack,
+  stat_blocks, matrix, memory, split_title, chapter, kinetic_text, duel_rows, face_off, text_card, conveyor,
+  results_table and gauge among them). A heat map's row and column names and a results table's columns are not marked, as
+  removing one would leave its numbers behind. (6) Voice says "One animation is one sentence the voice says; the picture changes when the
   next animation starts." and an empty animation says "(empty: a pause)". (7) Every Make dialog starts with "Not finished yet": a
   line for each scene with a studio-given title, the tool's example or animations with no words, each line opening its scene;
   nothing is blocked. (8) The Fast preview dialog also has "Preview scene N only", which makes the preview of the

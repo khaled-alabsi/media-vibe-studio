@@ -105,6 +105,10 @@
     const yLabelRoom = areAxisWordsShown
       ? Y_LABEL_GAP + Math.max(yHigh.offsetWidth, yLow.offsetWidth, yName ? yName.offsetWidth : 0) : 0;
 
+    [[xLow, "x_axis.low"], [xHigh, "x_axis.high"], [yLow, "y_axis.low"], [yHigh, "y_axis.high"], [xName, "x_axis.name"],
+     [yName, "y_axis.name"], ...[...quadrantTexts].map(([name, element]) => [element, `quadrants.${name}`])]
+      .forEach(([element, place]) => kit.markField(element, place, place));
+
     // 2. The grid: GRID_W x GRID_H at (LEFT, TOP), its left labels and its right edge inside the content region; tall,
     //    inside the free part above the presenter.
     const room = isTall ? {left: free.left, right: free.right, top: free.top + 20, bottom: free.bottom}
@@ -176,9 +180,10 @@
     // 3. The items: a dot at the item's place and its text beside it, on the side with more room.
     const items = new Map();
     const placeOf = (x, y) => [LEFT + x * GRID_W, TOP + (1 - y) * GRID_H];
-    for (const item of data.items || []) {
+    for (const [itemIndex, item] of (data.items || []).entries()) {
       const element = document.createElement("div");
       element.className = "item";
+      kit.markField(element, `items.${itemIndex}`, `items.${itemIndex}.text`);
       element.innerHTML = `<div class="dot"></div><div class="item-text"></div>`;
       element.lastChild.textContent = item.text;
       if (item.style) {                                // the item's own dot colour: a look's name or #rrggbb

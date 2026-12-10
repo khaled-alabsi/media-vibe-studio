@@ -202,6 +202,7 @@
         caption.textContent = data.caption;
         stage.appendChild(caption);
         kit.registerText("caption", caption);
+        kit.markField(caption, "caption", "caption");
       }
       const reading = {value: minimum};
       gsap.set(svg, {opacity: 0});
@@ -275,6 +276,7 @@
       trackElement.appendChild(fill);
       stage.append(label, valueText, trackElement);
       kit.registerText(`bar:${bar.id}`, label);
+      [label, trackElement].forEach((element) => kit.markField(element, `bars.${index}`, `bars.${index}.label`));
       kit.registerText(`bar-value:${bar.id}`, valueText);
       for (const element of [label, valueText, trackElement]) {
         gsap.set(element, {opacity: 0});

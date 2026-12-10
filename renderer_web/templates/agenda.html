@@ -582,6 +582,7 @@
       card.append(number, label, check);
       holder.appendChild(card);
       kit.registerText(`stop:${index + 1}`, label);
+      kit.markField(card, `stops.${index}`, `stops.${index}.label`);
       return {card, number, label, check};
     });
     const accent = readColour("--accent");
@@ -680,6 +681,9 @@
       holder.appendChild(label);
       placeLabel(lookName, point, index, stopCount, piece, label);
       kit.registerText(`stop:${index + 1}`, label);
+      for (const part of [label, group]) {
+        kit.markField(part, `stops.${index}`, `stops.${index}.label`);
+      }
       return {point, halo, group, check, label};
     });
     if (isTallFrame && lookName !== "puzzle" && lookName !== "climb") {

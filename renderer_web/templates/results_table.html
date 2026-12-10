@@ -202,13 +202,17 @@
     kit.registerText("columns", head);
 
     const rowById = new Map();
-    for (const row of data.rows) {
+    for (const [rowIndex, row] of data.rows.entries()) {
       const element = document.createElement("div");
       element.className = "results-row is-body" + (row.flagged ? " is-flagged" : "");
       const lit = document.createElement("div");
       lit.className = "results-lit";
       element.appendChild(lit);
-      data.columns.forEach((_, column) => element.appendChild(makeCell(row.cells[column], column)));
+      kit.markField(element, `rows.${rowIndex}`, `rows.${rowIndex}.cells.0`);
+      data.columns.forEach((_, column) => {
+        const cell = element.appendChild(makeCell(row.cells[column], column));
+        kit.markField(cell, `rows.${rowIndex}`, `rows.${rowIndex}.cells.${column}`);
+      });
       table.appendChild(element);
       kit.registerText(`row:${row.id}`, element);
       rowById.set(row.id, {element, lit});
@@ -220,6 +224,7 @@
       note.textContent = data.note;
       table.appendChild(note);
       kit.registerText("note", note);
+      kit.markField(note, "note", "note");
       gsap.set(note, {opacity: 0});
     }
     // the words shrink until no cell of a row breaks over lines: a row keeps its height while its words wrap, so a name

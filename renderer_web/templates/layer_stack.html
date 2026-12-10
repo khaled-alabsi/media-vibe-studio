@@ -139,6 +139,7 @@
         box.lastChild.textContent = layer.note;
         kit.registerText(`note:${stackIndex}:${layer.id}`, box.lastChild);
       }
+      kit.markField(box, `layers.${index}`, `layers.${index}.name`);
       gsap.set(box, {x: left, y: topOf(index), opacity: 0});
       stage.appendChild(box);
       return box;
@@ -154,6 +155,7 @@
         gsap.set(label, {opacity: 0});
         stage.appendChild(label);
         kit.registerText(`label:${stackIndex}`, label);
+        kit.markField(label, `labels.${stackIndex}`, `labels.${stackIndex}`);
         extras.push(label);
       });
     }

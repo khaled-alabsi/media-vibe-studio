@@ -116,6 +116,9 @@
     if (timeline.data.subtitle) {
       kit.registerText("subtitle", subtitle);
     }
+    kit.markField(label, "label", "label");
+    kit.markField(title, "title", "title");
+    kit.markField(subtitle, "subtitle", "subtitle");
     gsap.set([label, title, rule, subtitle], {opacity: 0});
 
     const firstAnimationIndex = timeline.animations[0].index;

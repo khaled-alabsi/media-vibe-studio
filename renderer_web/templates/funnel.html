@@ -168,6 +168,9 @@
         kit.registerText(`rate:${level.id}`, text.querySelector(".level-rate"));
       }
       kit.registerText(`level:${level.id}`, text.firstChild);
+      for (const part of [polygon, text]) {
+        kit.markField(part, `levels.${index}`, `levels.${index}.name`);
+      }
       stage.appendChild(text);
       const narrowWidth = Math.min(topWidth, bottomWidth);
       // a tall frame has no room beside a wide band, so a name also goes inside when the band is wide enough where the

@@ -104,6 +104,8 @@
       if (result) {
         kit.registerText(`result:${side.id}`, result);
       }
+      [[name, "name"], [note, "note"], [score, "score"], [result, "result"]]
+        .forEach(([element, key]) => kit.markField(element, `sides.${index}`, `sides.${index}.${key}`));
       const ribbon = make(column, "div", "fo-ribbon", "WINNER");
       ribbon.style.color = colour;
       ribbon.style[index === 0 ? "left" : "right"] = "-20px";
@@ -113,11 +115,13 @@
     const banner = data.banner ? make(stage, "div", "fo-banner", data.banner) : null;
     if (banner) {
       kit.registerText("banner", banner);
+      kit.markField(banner, "banner", "banner");
     }
     const vs = make(stage, "div", "fo-vs", "VS");
     const stake = data.stake ? make(stage, "div", "fo-stake", data.stake) : null;
     if (stake) {
       kit.registerText("stake", stake);
+      kit.markField(stake, "stake", "stake");
     }
     for (const place of sides) {
       if (place.result) {

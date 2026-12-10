@@ -126,6 +126,12 @@
       label.style.top = `${boxY + LABEL_TOP_IN_BOX}px`;
       stage.appendChild(label);
       kit.registerText(`station:${station.id}`, label);
+      const place = `stations.${index}`;
+      kit.markField(label, place, `${place}.label`);
+      kit.markField(box, place, `${place}.label`);
+      if (station.time_label) {
+        kit.markField(label.querySelector(".station-time"), place, `${place}.time_label`);
+      }
       return {station, along, box, glow: {amount: 0}};
     });
 
@@ -189,6 +195,7 @@
     }
     stage.appendChild(counter);
     kit.registerText("counter", counter);
+    kit.markField(counter, "done_label", "done_label");
 
     const accent = read("--accent");
     for (const event of timeline.events) {

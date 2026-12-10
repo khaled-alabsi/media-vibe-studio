@@ -110,6 +110,7 @@
       heading.style.whiteSpace = "nowrap";
       heading.style.zIndex = "6";
       kit.registerText("heading", heading);
+      kit.markField(heading, "heading", "heading");
     }
     const colour = kit.resolveColour(data.colour, css.getPropertyValue("--accent").trim() || FALLBACK_COLOUR);
     const count = data.blocks.length;
@@ -144,6 +145,7 @@
         label.style.position = "relative";
         kit.registerText(`label:${block.id}`, label);
       }
+      kit.markField(element, `blocks.${index}`, `blocks.${index}.label`);
       const row = make(element, "div", "sb-numbers");
       row.style.position = "relative";
       row.classList.toggle("has-three", block.numbers.length === 3);
@@ -155,6 +157,9 @@
         // a number's words stay inside its own column: the scene check reports them when they still run past it
         kit.registerText(`value:${block.id}:${numberIndex}`, value, holder);
         kit.registerText(`unit:${block.id}:${numberIndex}`, unit, holder);
+        const place = `blocks.${index}.numbers.${numberIndex}`;
+        kit.markField(holder, place, `${place}.${number.text !== undefined ? "text" : "value"}`);
+        kit.markField(unit, place, `${place}.unit`);
         return {number, value, unit, decimals, shown: {value: number.value ?? 0}};
       });
       const star = make(element, "div", "sb-star", "BEST");

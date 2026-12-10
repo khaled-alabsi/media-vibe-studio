@@ -231,9 +231,10 @@
     const isGrowingDown = stackGrows === "bottom";
     let nextFrameTop = stackAreaTop;
     const stackOrder = [];
-    for (const frameData of data.frames) {
+    for (const [frameIndex, frameData] of data.frames.entries()) {
       const element = document.createElement("div");
       element.className = "frame";
+      kit.markField(element, `frames.${frameIndex}`, `frames.${frameIndex}.name`);
       element.style.width = `${stackWidth}px`;
       element.style.height = `${frameHeight(frameData)}px`;
       element.innerHTML = `<div class="frame-name"></div>`;
@@ -246,9 +247,10 @@
       } else {
         kit.registerText(`frame:${frameData.id}`, element.firstChild);
       }
-      for (const slot of frameData.slots) {
+      for (const [slotIndex, slot] of frameData.slots.entries()) {
         const row = document.createElement("div");
         row.className = "slot";
+        kit.markField(row, `frames.${frameIndex}.slots.${slotIndex}`, `frames.${frameIndex}.slots.${slotIndex}.name`);
         row.innerHTML = `<span></span><span class="slot-value"></span>`;
         row.firstChild.textContent = slot.name;
         row.lastChild.textContent = slot.points_to ? "•" : String(slot.value ?? "");
@@ -280,6 +282,7 @@
         element.style.borderColor = kit.resolveColour(object.style, nodeStroke);
       }
       element.textContent = object.text;
+      kit.markField(element, `objects.${index}`, `objects.${index}.text`);
       gsap.set(element, {x: heapX, y: objectsTop + index * (objectHeight + OBJECT_GAP), opacity: 0});
       stage.appendChild(element);
       if (!showHeap) {

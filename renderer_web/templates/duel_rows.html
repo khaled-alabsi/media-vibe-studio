@@ -55,6 +55,10 @@
     }
     kit.registerText("name:left", names[0]);
     kit.registerText("name:right", names[1]);
+    kit.markField(names[0], "left.name", "left.name");
+    kit.markField(names[1], "right.name", "right.name");
+    // a row's name, its bar and its words pick the row; a side's words are typed over where that side has words of its own
+    const markRow = (element, index, key) => kit.markField(element, `rows.${index}`, `rows.${index}.${key}`);
     const count = data.rows.length;
     const top = isPlain ? 225 : 190;
     const pitch = Math.min(110, (H - top - (isPlain ? 110 : 140)) / count);
@@ -66,6 +70,7 @@
       label.style.top = `${y}px`;
       label.style.fontSize = `${Math.min(46, pitch * 0.5)}px`;
       kit.registerText(`row:${row.id}`, label);
+      markRow(label, index, "label");
       const parts = [];
       const startX = 520;
       const room = W - startX - 360;
@@ -82,6 +87,7 @@
           bar.style.left = `${startX}px`; bar.style.width = `${length}px`;
           const words = make("dr-plaintext", "div", text || String(value));
           words.style.top = `${yy}px`; words.style.left = `${startX + length + 14}px`; words.style.fontSize = `${Math.min(38, barH * 0.9)}px`;
+          [bar, words].forEach((element) => markRow(element, index, text ? `${side}_text` : `${side}_value`));
           parts.push({bar, words, side});
         } else if (state) {
           const size = Math.min(64, pitch * 0.8);
@@ -104,6 +110,7 @@
       label.style.top = `${y}px`;
       label.style.fontSize = `${labelSize}px`;
       kit.registerText(`row:${row.id}`, label);
+      markRow(label, index, "label");
       const parts = [];
       [["left", -1], ["right", 1]].forEach(([side, sign]) => {
         const value = row[`${side}_value`];
@@ -122,6 +129,7 @@
           const words = make("dr-text", "div", text || String(value));
           words.style.top = `${y}px`; words.style.fontSize = `${Math.min(40, pitch * 0.55)}px`;
           if (sign < 0) { words.style.right = `${W - (W / 2 - start - length) + 14}px`; } else { words.style.left = `${W / 2 + start + length + 14}px`; }
+          [bar, words].forEach((element) => markRow(element, index, text ? `${side}_text` : `${side}_value`));
           parts.push({bar, words, side});
         } else if (state) {
           const size = Math.min(60, pitch * 0.8);

@@ -86,7 +86,7 @@
     const free = kit.findLargestFreeArea(timeline.presenterBox);
     stage.classList.toggle("is-tall", isTall);
     const phrases = new Map();
-    for (const phrase of timeline.data.phrases) {
+    for (const [phraseIndex, phrase] of timeline.data.phrases.entries()) {
       const box = document.createElement("div");
       box.className = "phrase";
       const wordElements = splitPhrase(phrase.text).map(({word, weight}) => {
@@ -128,6 +128,7 @@
         box.style.top = `${560 - box.offsetHeight / 2}px`;   // centred in the frame below the title
       }
       kit.registerText(`phrase:${phrase.id}`, box);
+      kit.markField(box, `phrases.${phraseIndex}`, `phrases.${phraseIndex}.text`);
       gsap.set(box, {opacity: 0});
       phrases.set(phrase.id, {box, wordElements});
     }

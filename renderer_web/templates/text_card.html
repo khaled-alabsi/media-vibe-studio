@@ -109,13 +109,16 @@
                                  right: "auto", width: `${free.right - free.left - 2 * inset}px`,
                                  height: `${free.bottom - free.top - 2 * inset}px`});
     }
-    const add = (className, text, registerId) => {
+    const add = (className, text, registerId, field) => {
       const element = document.createElement("div");
       element.className = className;
       element.textContent = text;
       card.appendChild(element);
       if (registerId) {
         kit.registerText(registerId, element);
+      }
+      if (field) {
+        kit.markField(element, field, field);
       }
       gsap.set(element, {opacity: 0});
       return element;
@@ -132,19 +135,19 @@
         gsap.set(face, {opacity: 0});
         parts.show.push(face);
       }
-      parts.show.push(add("quote-mark", "“"), add("quote-text", data.text, "text"));
-      parts.author = [add("quote-author", `— ${data.author}`, "author")];
+      parts.show.push(add("quote-mark", "“"), add("quote-text", data.text, "text", "text"));
+      parts.author = [add("quote-author", `— ${data.author}`, "author", "author")];
     } else if (data.kind === "definition") {
-      parts.show = [add("term", data.term, "term")];
+      parts.show = [add("term", data.term, "term", "term")];
       if (data.word_kind) {
-        parts.show.push(add("term-kind", data.word_kind, "word-kind"));
+        parts.show.push(add("term-kind", data.word_kind, "word-kind", "word_kind"));
       }
-      parts.meaning = [add("meaning", data.meaning, "meaning")];
+      parts.meaning = [add("meaning", data.meaning, "meaning", "meaning")];
       if (data.example) {
-        parts.example = [add("example", data.example, "example")];
+        parts.example = [add("example", data.example, "example", "example")];
       }
     } else if (data.kind === "myth_fact") {
-      parts.show = [add("claim", data.claim, "claim")];
+      parts.show = [add("claim", data.claim, "claim", "claim")];
       const stamp = document.createElement("div");
       stamp.className = "stamp";
       stamp.textContent = data.myth_word || mythWord;
@@ -152,9 +155,9 @@
       kit.registerText("stamp", stamp);
       gsap.set(stamp, {opacity: 0});
       parts.stamp = [stamp];
-      parts.fact = [add("fact-label", data.fact_word || factWord, "fact-label"), add("fact", data.fact, "fact")];
+      parts.fact = [add("fact-label", data.fact_word || factWord, "fact-label"), add("fact", data.fact, "fact", "fact")];
     } else if (data.kind === "quiz") {
-      parts.show = [add("question", data.question, "question")];
+      parts.show = [add("question", data.question, "question", "question")];
       const choices = document.createElement("div");
       choices.className = "choices";
       card.appendChild(choices);
@@ -171,6 +174,7 @@
         choice.append(letterLabel, document.createTextNode(` ${wording}`));
         choices.appendChild(choice);
         kit.registerText(`choice:${index}`, choice);
+        kit.markField(choice, `choices.${index}`, `choices.${index}`);
         return choice;
       });
       parts.show.push(choices);
