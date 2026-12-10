@@ -19,21 +19,27 @@ import importlib
 import sys
 
 import config
+from models.image_model_spec import ImageModelSpec
 from models.server_model_spec import ServerModelSpec
 from services import background_removal_service
+from services import chatterbox_speech_service
 from services import image_generation_service
 from services import model_facts_service
 from services import music_generation_service
+from services import pocket_english_speech_service
+from services import pocket_speech_service
 from services import pointing_service
 from services import presenter_service
 from services import presenter_wire_service
 from services import saved_voice_service
 from services import server_model_service
 from services import svg_drawing_service
+from services import tiny_voca_speech_service
 from services import transcription_wire_service
 from services import tts_service
 from services import velvet_speech_service
 from services import voice_catalogue_service
+from services import zonos3_speech_service
 
 # `model_server/` is the repository's folder beside `src/`, so a program started through the installed `mvs` finds it
 # only once the repository's folder is on the path; the studio's voice-to-text sits in `studio/server/`
@@ -42,8 +48,10 @@ sys.path.append(str(config.PLAYBOOK_ROOT / "studio" / "server"))
 
 from model_server import device_service  # noqa: E402
 from model_server import http_server  # noqa: E402
+from model_server import model_residency  # noqa: E402
 from model_server.host_device import HostDevice  # noqa: E402
 from model_server.host_handles import HostHandles  # noqa: E402
+from model_server.model_residency import ModelResidencySpec  # noqa: E402
 
 DEFAULT_PORT = 8791                                           # the port the container's settings name
 DEFAULT_HOST = "127.0.0.1"                                    # this machine only; `0.0.0.0` lets the network reach it
@@ -63,6 +71,114 @@ def _describe_voice(description: str) -> bytes:
         return velvet_speech_service.make_voice_from_description(description=description)
     except velvet_speech_service.VelvetUnavailable as refused:
         raise ValueError(str(refused)) from refused
+
+
+def _find_unavailable_reason(model_id: str,
+                             backend: str) -> str | None:
+    """Give me why this machine cannot run the model `model_id`, or None: only a music model can need a chip or a program
+    this machine lacks."""
+
+    if model_id not in music_generation_service.MAX_SECONDS_DICT:
+        return None
+
+    return music_generation_service.find_unavailable_reason(model=model_id, backend=backend)
+
+
+def _build_own_process_residency(model_id: str,
+                                 kind: str,
+                                 load_note: str) -> ModelResidencySpec:
+    """Give me the residency of a model that runs as a program of its own and holds no memory between requests."""
+
+    return ModelResidencySpec(model_id=model_id, kind=kind, memory_control=model_residency.OWN_PROCESS_CONTROL,
+                              is_loaded=lambda: None, load_note=load_note)
+
+
+def _build_image_residency(spec: ImageModelSpec,
+                           device: HostDevice) -> ModelResidencySpec:
+    """Give me the residency of an image model: a diffusers pipeline is held by this server, an mflux model draws in a program
+    of its own."""
+
+    if spec.runner == "mflux":
+        return _build_own_process_residency(model_id=spec.name, kind="image",
+                                            load_note=f"{spec.name} draws in a program of its own for each picture, so "
+                                                      f"it holds no memory between pictures")
+
+    return ModelResidencySpec(model_id=spec.name, kind="image", memory_control=model_residency.SERVER_CONTROL,
+                              is_loaded=functools.partial(image_generation_service.is_image_model_loaded, name=spec.name),
+                              load=functools.partial(image_generation_service.load_image_model, name=spec.name,
+                                                     device=device.torch_device),
+                              unload=functools.partial(image_generation_service.release_image_model, name=spec.name),
+                              keep=functools.partial(image_generation_service.keep_image_model, name=spec.name))
+
+
+def build_residency_dict(device: HostDevice,
+                         transcription_service) -> dict[str, ModelResidencySpec]:
+    """Give me what the server does about each model's place in memory, by the model's id: the models it holds itself can
+    be loaded and freed, the ones that run as a program of their own cannot, and Nano is another program's."""
+
+    server_control = model_residency.SERVER_CONTROL
+    residency_list = [
+        ModelResidencySpec(model_id="kokoro", kind="speech", memory_control=server_control,
+                           is_loaded=tts_service.is_kokoro_loaded, load=tts_service.load_kokoro,
+                           unload=tts_service.release_kokoro),
+        ModelResidencySpec(model_id="piper", kind="speech", memory_control=server_control,
+                           is_loaded=tts_service.is_piper_loaded, unload=tts_service.release_piper,
+                           load_note="Piper loads each voice when that voice first speaks, so it cannot be loaded ahead: "
+                                     "loading it frees the other speech models and its first line loads the voice"),
+        ModelResidencySpec(model_id="chatterbox", kind="speech", memory_control=server_control,
+                           is_loaded=chatterbox_speech_service.is_chatterbox_loaded,
+                           load=chatterbox_speech_service.load_chatterbox, unload=chatterbox_speech_service.release_chatterbox,
+                           load_note="Loading holds Chatterbox's Multilingual model; the English model, used to copy a voice "
+                                     "in English, is loaded by its first line"),
+        ModelResidencySpec(model_id="pocket", kind="speech", memory_control=server_control,
+                           is_loaded=pocket_speech_service.is_pocket_loaded, load=pocket_speech_service.load_pocket,
+                           unload=pocket_speech_service.release_pocket),
+        ModelResidencySpec(model_id="pocket_en", kind="speech", memory_control=server_control,
+                           is_loaded=pocket_english_speech_service.is_pocket_english_loaded,
+                           load=pocket_english_speech_service.load_pocket_english,
+                           unload=pocket_english_speech_service.release_pocket_english),
+        ModelResidencySpec(model_id="tiny-voca", kind="speech", memory_control=server_control,
+                           is_loaded=tiny_voca_speech_service.is_tiny_voca_loaded, load=tiny_voca_speech_service.load_tiny_voca,
+                           unload=tiny_voca_speech_service.release_tiny_voca),
+        ModelResidencySpec(model_id="velvet", kind="speech", memory_control=server_control,
+                           is_loaded=velvet_speech_service.is_velvet_loaded, load=velvet_speech_service.load_velvet,
+                           unload=velvet_speech_service.release_velvet,
+                           load_note="Loading holds the speaker; the maker of voices from a description is loaded when one "
+                                     "is asked for"),
+        ModelResidencySpec(model_id="zonos3", kind="speech", memory_control=server_control,
+                           is_loaded=zonos3_speech_service.is_zonos3_loaded, load=zonos3_speech_service.load_zonos3,
+                           unload=zonos3_speech_service.release_zonos3,
+                           load_note="ZONOS3-Mini runs as a server program of its own that this server starts and ends"),
+        _build_own_process_residency(model_id="ming", kind="speech",
+                                     load_note="Ming runs as a program of its own for each line, so it holds no memory "
+                                               "between lines"),
+        ModelResidencySpec(model_id="nano", kind="speech", memory_control=model_residency.OTHER_PROGRAM_CONTROL,
+                           is_loaded=lambda: None,
+                           load_note="Nano runs in a separate server program (`mvs serve-nano`) that this server cannot "
+                                     "load or free"),
+        ModelResidencySpec(model_id=transcription_wire_service.TRANSCRIPTION_MODEL, kind="transcription",
+                           memory_control=server_control, is_loaded=transcription_service.is_whisper_loaded,
+                           load=transcription_service.load_whisper, unload=transcription_service.release_whisper),
+        _build_own_process_residency(model_id=presenter_wire_service.PRESENTER_MODEL, kind="presenter",
+                                     load_note="FlashHead runs as a program of its own for each clip, so it holds no memory "
+                                               "between clips"),
+        ModelResidencySpec(model_id=background_removal_service.BEN3_MODEL.name, kind="background-removal",
+                           memory_control=server_control, is_loaded=background_removal_service.is_ben3_loaded,
+                           load=functools.partial(background_removal_service.load_ben3, device=device.torch_device),
+                           unload=background_removal_service.release_ben3),
+        ModelResidencySpec(model_id=pointing_service.MOLMO3_MODEL.name, kind="pointing", memory_control=server_control,
+                           is_loaded=pointing_service.is_molmo3_loaded, load=pointing_service.load_molmo3,
+                           unload=pointing_service.release_molmo3),
+        _build_own_process_residency(model_id=svg_drawing_service.UNLIMITED_SVG_MODEL.name, kind="svg-drawing",
+                                     load_note="Unlimited SVG draws in a program of its own for each picture, so it holds no "
+                                               "memory between pictures"),
+        *[_build_own_process_residency(model_id=model.name, kind="music",
+                                       load_note=f"{model.full_name} runs as a program of its own for each piece, so it "
+                                                 f"holds no memory between pieces")
+          for model in music_generation_service.MUSIC_MODEL_LIST],
+        *[_build_image_residency(spec=spec, device=device) for spec in image_generation_service.MODEL_LIST]]
+
+    return {residency.model_id: residency for residency in residency_list}
 
 
 def build_host_handles(device: HostDevice,
@@ -97,8 +213,9 @@ def build_host_handles(device: HostDevice,
                        # Unlimited SVG runs on MLX too
                        svg_drawing_model_name=svg_drawing_service.UNLIMITED_SVG_MODEL.name if sys.platform == "darwin" else "",
                        draw_svg=svg_drawing_service.draw_svg if sys.platform == "darwin" else None,
-                       music_model_name=music_generation_service.MUSICGEN_MODEL.name,
-                       make_music=functools.partial(music_generation_service.make_music, device=device.torch_device),
+                       music_model_name_list=[model.name for model in music_generation_service.MUSIC_MODEL_LIST],
+                       make_music=music_generation_service.make_music,
+                       find_unavailable_reason=functools.partial(_find_unavailable_reason, backend=device.backend),
                        make_clip=presenter_service.make_clip_here,
                        presenter_model_name=presenter_wire_service.PRESENTER_MODEL,
                        list_voices=voice_catalogue_service.list_voices,
@@ -106,7 +223,8 @@ def build_host_handles(device: HostDevice,
                        voice_describing_model_name=velvet_speech_service.VELVETVOICE_MODEL.name,
                        describe_voice=_describe_voice,
                        missing_model_name_list=missing_name_list,
-                       describe_model=model_facts_service.describe_model)
+                       describe_model=model_facts_service.describe_model,
+                       residency_dict=build_residency_dict(device=device, transcription_service=transcription_service))
 
 
 def build_models_server(args: argparse.Namespace,

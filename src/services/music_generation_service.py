@@ -1,72 +1,297 @@
-"""Make new music from a description with MusicGen small (Meta, `facebook/musicgen-small`; code MIT, weights CC BY-NC
-4.0): the host side of `POST /v1/audio/music`, run by `mvs serve-models`. The music is new, made for the request, so a
-video can have music in the spirit of a film or a play without copying its music.
+"""Make new music from a description with a model that allows commercial use: the host side of `POST /v1/audio/music`, run by
+`mvs serve-models`. The music is new, made for the request, so a video can have music in the spirit of a film or a play
+without copying its music. The request's `model` picks one of five:
 
-The model makes at most 30 seconds at once, and that is the longest piece it gives: a video loops it under its voice.
-Started again from the end of its own music, it ran for over 15 minutes, so it is never asked to carry a piece on.
-`mvs setup-model-server` fetches the files into the models folder, and nothing is downloaded when music is asked for.
+- ACE-Step 1.5 (MIT), run here from `ace-step-1.5`: the 2B turbo model, instrumental, in its own Python environment.
+- Magenta RealTime 2 small (CC BY 4.0, a credit line), on Apple's MLX only.
+- HeartMuLa 3B (Apache 2.0), which its program documents for an NVIDIA graphics card only.
+- Stable Audio 3 small-music and medium (Stability AI Community License: free commercial use under USD 1,000,000 a year,
+  registration and "Powered by Stability AI"), medium on an NVIDIA card with Flash Attention only.
+
+Each model runs as a program of its own in the Python environment its folder holds (`music.<model>.directory` in the
+settings), so its pinned packages never meet this program's, and its memory is freed when the piece is done. The weights are
+read from the Hugging Face cache of the models folder, which `mvs setup-model-server` fills; the program may not reach the
+network. A model this machine cannot run (the wrong graphics chip, no program folder in the settings) is listed as
+unavailable with the reason, and a request for it is refused with HTTP 503.
+
+Only ACE-Step has been run on the owner's Mac; the programs of the other four were written from their published
+instructions and have not been run here.
 """
 
 from __future__ import annotations
 
-import functools
 import importlib
+import os
+import subprocess
+import tempfile
+from pathlib import Path
 
 import numpy as np
+import soundfile
 
+import config  # first: it points the Hugging Face cache at the repository's models folder
+from models.music_job import MusicJobSpec
+from models.server_model_errors import MusicNotMadeError
 from models.server_model_spec import ServerModelSpec
-from services import background_removal_service  # imports config, which points the Hugging Face cache at the models folder
 
-__all__ = ["MAX_SECONDS", "MUSICGEN_MODEL", "make_music"]
+__all__ = ["ACE_STEP_MODEL", "HEARTMULA_MODEL", "MAGENTA_MODEL", "MAX_SECONDS_DICT", "MUSIC_MODEL_LIST",
+           "STABLE_AUDIO_MEDIUM_MODEL", "STABLE_AUDIO_SMALL_MODEL", "find_unavailable_reason", "make_music"]
 
-MUSICGEN_MODEL = ServerModelSpec(kind="music", name="musicgen-small", repository="facebook/musicgen-small",
-                                 file_patterns=("*.json", "model.safetensors", "spiece.model"),
-                                 does="Makes up to 30 seconds of new background music from a description of its style "
-                                      "and mood; 30 seconds of music in 40 seconds on the owner's Mac's graphics chip",
-                                 full_name="MusicGen small (300 million parameters)", maker="Meta AI",
-                                 licence="CC BY-NC 4.0 (the weights, non-commercial use only); MIT (the code)")
-MAX_SECONDS = 30.0                            # the most the model makes at once
-TOKENS_PER_SECOND = 50                        # the model writes 50 sound tokens a second
-EXTRA_TOKEN_COUNT = 10                        # it gives a little less than asked (9.9 s for 10 s): ask 0.2 s more, then cut
-PEAK_LEVEL = 0.9                              # the loudest sample of the music, as a share of full scale
+ACE_STEP_MODEL = ServerModelSpec(
+    kind="music", name="ace-step-1.5", repository="ACE-Step/Ace-Step1.5",
+    # the 2B turbo model, its decoder and its text reader; the language model (3.5 GB) is not used for instrumental music
+    file_patterns=("config.json", "acestep-v15-turbo/*", "vae/*", "Qwen3-Embedding-0.6B/*"),
+    does="Makes up to 30 seconds of new instrumental music from a description of its style and mood (the model itself "
+         "makes up to 10 minutes); about 20 s of work for a 10 s piece on the owner's Mac, after loading the model from "
+         "the disk, which took 3 minutes the first time",
+    full_name="ACE-Step 1.5 (2B turbo)", maker="ACE-Music (ACE-Step)", licence="MIT", memory_gb=30.9, seconds_per_item=20)
+MAGENTA_MODEL = ServerModelSpec(
+    kind="music", name="magenta-realtime-2-small", repository="google/magenta-realtime-2",
+    file_patterns=("models/mrt2_small/*", "resources/*"),
+    does="Makes new, mostly instrumental music from a style description on Apple's MLX; its small model (230 million "
+         "parameters) is meant to run in real time on any Mac with Apple silicon",
+    full_name="Magenta RealTime 2 small (230 million parameters, MLX export)", maker="Google (Magenta)",
+    licence="CC BY 4.0 (the weights); Apache 2.0 (the code)", conditions="the music needs a credit line",
+    credit_line="Music made with Magenta RealTime 2 by Google, CC BY 4.0")
+HEARTMULA_MODEL = ServerModelSpec(
+    kind="music", name="heartmula-3b", repository="HeartMuLa/HeartMuLa-oss-3B-happy-new-year",
+    file_patterns=("*.json", "*.safetensors"),
+    does="Makes songs of up to 4 minutes from lyrics and style tags (here instrumental, from a description); its program "
+         "documents an NVIDIA graphics card only, and the two models take 22.4 GB",
+    helper_repository_list=(("HeartMuLa/HeartCodec-oss-20260123", ("*.json", "*.safetensors")),),
+    full_name="HeartMuLa 3B (with the HeartCodec decoder)", maker="HeartMuLa", licence="Apache 2.0")
+STABLE_AUDIO_FILE_PATTERNS = ("LICENSE.md", "LICENSE_GEMMA.md", "NOTICE", "model.safetensors", "model_config.json",
+                              "t5gemma-b-b-ul2/*")
+STABLE_AUDIO_CONDITIONS = ("free commercial use only while you and your affiliates stay under USD 1,000,000 a year in "
+                           "revenue; register with Stability AI; the model may not train another foundation model; "
+                           "the weights are gated and also come under the Gemma Terms of Use")
+STABLE_AUDIO_CREDIT = "Powered by Stability AI"
+STABLE_AUDIO_SMALL_MODEL = ServerModelSpec(
+    kind="music", name="stable-audio-3-small-music", repository="stabilityai/stable-audio-3-small-music",
+    file_patterns=STABLE_AUDIO_FILE_PATTERNS,
+    does="Makes up to 2 minutes of new instrumental music from a description; Stability says a few seconds on a MacBook Pro M4",
+    full_name="Stable Audio 3 small-music", maker="Stability AI", licence="Stability AI Community License",
+    conditions=STABLE_AUDIO_CONDITIONS, credit_line=STABLE_AUDIO_CREDIT, is_gated=True)
+STABLE_AUDIO_MEDIUM_MODEL = ServerModelSpec(
+    kind="music", name="stable-audio-3-medium", repository="stabilityai/stable-audio-3-medium",
+    file_patterns=STABLE_AUDIO_FILE_PATTERNS,
+    does="Makes up to 6 minutes 20 seconds of new instrumental music from a description; it needs an NVIDIA graphics card "
+         "with Flash Attention",
+    full_name="Stable Audio 3 medium", maker="Stability AI", licence="Stability AI Community License",
+    conditions=STABLE_AUDIO_CONDITIONS, credit_line=STABLE_AUDIO_CREDIT, is_gated=True)
+MUSIC_MODEL_LIST = [ACE_STEP_MODEL, MAGENTA_MODEL, HEARTMULA_MODEL, STABLE_AUDIO_SMALL_MODEL, STABLE_AUDIO_MEDIUM_MODEL]
+
+# the longest piece this server makes with each model: ACE-Step's own limit is 10 minutes, but only a 10 second piece has been
+# measured here, and a video loops its music under its voice; the others are the limits their cards give
+MAX_SECONDS_DICT = {ACE_STEP_MODEL.name: 30, MAGENTA_MODEL.name: 30, HEARTMULA_MODEL.name: 240,
+                    STABLE_AUDIO_SMALL_MODEL.name: 120, STABLE_AUDIO_MEDIUM_MODEL.name: 380}
+MIN_SECONDS = 10.0                            # ACE-Step makes 10 seconds at the least; a shorter piece is made at 10 and cut
+ACE_STEP_ENTRY_PATH = config.PLAYBOOK_ROOT / "model_server" / "acestep_entry.py"
+STABLE_AUDIO_ENTRY_PATH = config.PLAYBOOK_ROOT / "model_server" / "stable_audio_entry.py"
+STABLE_AUDIO_KEY_DICT = {STABLE_AUDIO_SMALL_MODEL.name: "small-music", STABLE_AUDIO_MEDIUM_MODEL.name: "medium"}
+MUSIC_TIMEOUT_S = 1800                        # ACE-Step's first start from a cold disk took 3 minutes
+SOUND_SUFFIX_LIST = (".wav", ".flac", ".mp3")  # what a program that picks its own file name may write
+NVIDIA_BACKEND = "cuda"
+APPLE_BACKEND = "mlx"
 
 
-@functools.cache
-def _load_model(device: str) -> tuple[object, object]:
-    # host side only: transformers and torch come with the model server's requirements; loaded once and kept
-    transformers = importlib.import_module("transformers")
-    processor = transformers.AutoProcessor.from_pretrained(MUSICGEN_MODEL.repository, local_files_only=True)
-    model = transformers.MusicgenForConditionalGeneration.from_pretrained(MUSICGEN_MODEL.repository,
-                                                                          local_files_only=True).to(device)
+def _find_program_settings(model: str) -> tuple[config.MusicProgramSettings, str]:
+    """Give me the settings of the program that runs `model` and the name of its place in the settings file."""
 
-    return processor, model
+    if model == ACE_STEP_MODEL.name:
+        return config.settings.music.ace_step, "music.aceStep.directory"
+    if model == MAGENTA_MODEL.name:
+        return config.settings.music.magenta_rt, "music.magentaRt.directory"
+    if model == HEARTMULA_MODEL.name:
+        return config.settings.music.heartmula, "music.heartmula.directory"
+
+    return config.settings.music.stable_audio, "music.stableAudio.directory"
 
 
-def make_music(description: str,
+def _find_python(program: config.MusicProgramSettings) -> Path:
+    if program.python:
+        return Path(program.python)
+    environment_folder = Path(program.directory) / ".venv"
+
+    return environment_folder / "Scripts" / "python.exe" if os.name == "nt" else environment_folder / "bin" / "python"
+
+
+def find_unavailable_reason(model: str,
+                            backend: str) -> str | None:
+    """Give me why `model` cannot run on this machine, in plain words, or None when it can: a graphics chip its program does
+    not support (`backend` is `mlx`, `cuda` or `cpu`), or a program folder the settings do not name."""
+
+    if model == MAGENTA_MODEL.name and backend != APPLE_BACKEND:
+        return "needs a Mac with Apple silicon: Magenta RealTime runs on Apple's MLX"
+    if model == HEARTMULA_MODEL.name and backend != NVIDIA_BACKEND:
+        return "needs an NVIDIA graphics card: HeartMuLa's program documents CUDA only"
+    if model == STABLE_AUDIO_MEDIUM_MODEL.name and backend != NVIDIA_BACKEND:
+        return "needs an NVIDIA graphics card with Flash Attention: Stable Audio 3 medium runs only there"
+    program, setting_name = _find_program_settings(model=model)
+    if not program.directory:
+        return f"its program is not set up: name its folder in `{setting_name}` in playbook.local.json"
+
+    return None
+
+
+def _find_checkpoint_dir(repository: str,
+                         file_patterns: tuple[str, ...]) -> Path:
+    """Give me the folder of `repository` in the models folder; MusicNotMadeError when it is not there."""
+
+    # host side only: the package comes with the model server's requirements
+    huggingface_hub = importlib.import_module("huggingface_hub")
+    not_found_error = importlib.import_module("huggingface_hub.errors").LocalEntryNotFoundError
+    try:
+        return Path(huggingface_hub.snapshot_download(repository, allow_patterns=list(file_patterns), local_files_only=True))
+    except not_found_error as missing:
+        raise MusicNotMadeError(f"the weights of {repository} are not in the models folder: install them with "
+                                f"`mvs setup-model-server`") from missing
+
+
+def _run_music_program(command: list[str],
+                       environment: dict[str, str],
+                       work_folder: Path) -> subprocess.CompletedProcess:
+    """Run a music model's own program in `work_folder` and wait for it."""
+
+    try:
+        return subprocess.run(command, env=environment, cwd=work_folder, capture_output=True, text=True, timeout=MUSIC_TIMEOUT_S)
+    except subprocess.TimeoutExpired as late:
+        raise MusicNotMadeError(f"the music program ran for more than {MUSIC_TIMEOUT_S} s and was stopped") from late
+
+
+def _connect_checkpoints(link_path: Path,
+                         checkpoint_dir: Path) -> None:
+    link_path.parent.mkdir(parents=True, exist_ok=True)
+    link_path.symlink_to(checkpoint_dir, target_is_directory=True)
+
+
+def _build_ace_step_job(description: str,
+                        seconds: float,
+                        work_folder: Path) -> MusicJobSpec:
+    """Give me the run of ACE-Step: its entry script in its own Python, on a folder whose `checkpoints` is the weights of
+    the models folder."""
+
+    program, _ = _find_program_settings(model=ACE_STEP_MODEL.name)
+    project_root = work_folder / "ace-step"
+    _connect_checkpoints(link_path=project_root / "checkpoints",
+                         checkpoint_dir=_find_checkpoint_dir(repository=ACE_STEP_MODEL.repository,
+                                                             file_patterns=ACE_STEP_MODEL.file_patterns))
+    output_path = work_folder / "music.wav"
+    command = [str(_find_python(program=program)), str(ACE_STEP_ENTRY_PATH), "--acestep-dir", program.directory,
+               "--project-root", str(project_root), "--description", description,
+               "--seconds", f"{max(seconds, MIN_SECONDS):g}", "--output", str(output_path)]
+
+    return MusicJobSpec(command=command, output_path=output_path, environment={})
+
+
+def _build_magenta_job(description: str,
+                       seconds: float,
+                       work_folder: Path) -> MusicJobSpec:
+    """Give me the run of Magenta RealTime 2 small through its `mrt` command, which writes its own file in the work folder."""
+
+    program, _ = _find_program_settings(model=MAGENTA_MODEL.name)
+    command = [str(_find_python(program=program).parent / "mrt"), "mlx", "generate", "--prompt", description,
+               "--duration", f"{seconds:g}", "--model", "mrt2_small"]
+
+    return MusicJobSpec(command=command, output_path=None, environment={})
+
+
+def _build_heartmula_job(description: str,
+                         seconds: float,
+                         work_folder: Path) -> MusicJobSpec:
+    """Give me the run of HeartMuLa 3B through heartlib's `examples/run_music_generation.py`, on a `ckpt` folder that holds
+    the two models of the models folder; the lyrics file says the music has none, and the tags are the description's words."""
+
+    program, _ = _find_program_settings(model=HEARTMULA_MODEL.name)
+    ckpt_dir = work_folder / "ckpt"
+    mula_dir = _find_checkpoint_dir(repository=HEARTMULA_MODEL.repository, file_patterns=HEARTMULA_MODEL.file_patterns)
+    _connect_checkpoints(link_path=ckpt_dir / "HeartMuLa-oss-3B", checkpoint_dir=mula_dir)
+    codec_repository, codec_patterns = HEARTMULA_MODEL.helper_repository_list[0]
+    _connect_checkpoints(link_path=ckpt_dir / "HeartCodec-oss",
+                         checkpoint_dir=_find_checkpoint_dir(repository=codec_repository, file_patterns=codec_patterns))
+    for file_name in ("config.json", "gen_config.json", "tokenizer.json"):
+        if (mula_dir / file_name).is_file():
+            (ckpt_dir / file_name).symlink_to(mula_dir / file_name)
+    lyrics_path, tags_path, output_path = work_folder / "lyrics.txt", work_folder / "tags.txt", work_folder / "music.mp3"
+    lyrics_path.write_text("[Instrumental]\n", encoding="utf-8")
+    tags_path.write_text(",".join(description.replace(",", " ").split()), encoding="utf-8")
+    command = [str(_find_python(program=program)), str(Path(program.directory) / "examples" / "run_music_generation.py"),
+               "--model_path", str(ckpt_dir), "--version", "3B", "--lyrics", str(lyrics_path), "--tags", str(tags_path),
+               "--save_path", str(output_path), "--max_audio_length_ms", str(int(seconds * 1000)), "--lazy_load", "true"]
+
+    return MusicJobSpec(command=command, output_path=output_path, environment={})
+
+
+def _build_stable_audio_job(model: str,
+                            description: str,
+                            seconds: float,
+                            work_folder: Path) -> MusicJobSpec:
+    """Give me the run of Stable Audio 3 through this program's entry script, which reads the weights from the Hugging Face
+    cache of the models folder."""
+
+    program, _ = _find_program_settings(model=model)
+    output_path = work_folder / "music.wav"
+    command = [str(_find_python(program=program)), str(STABLE_AUDIO_ENTRY_PATH), "--model-key", STABLE_AUDIO_KEY_DICT[model],
+               "--description", description, "--seconds", f"{seconds:g}", "--output", str(output_path)]
+
+    return MusicJobSpec(command=command, output_path=output_path, environment={})
+
+
+def _build_job(model: str,
+               description: str,
                seconds: float,
-               device: str = "cpu") -> tuple[np.ndarray, int]:
-    """Give me `seconds` of new music that fits `description`, made on `device` (a Mac's graphics chip, `mps`, makes 30 s
-    in 40 s), and its sample rate; ValueError when `description` is empty or `seconds` is not above 0 and at most
-    `MAX_SECONDS`."""
+               work_folder: Path) -> MusicJobSpec:
+    if model == ACE_STEP_MODEL.name:
+        return _build_ace_step_job(description=description, seconds=seconds, work_folder=work_folder)
+    if model == MAGENTA_MODEL.name:
+        return _build_magenta_job(description=description, seconds=seconds, work_folder=work_folder)
+    if model == HEARTMULA_MODEL.name:
+        return _build_heartmula_job(description=description, seconds=seconds, work_folder=work_folder)
 
+    return _build_stable_audio_job(model=model, description=description, seconds=seconds, work_folder=work_folder)
+
+
+def _find_sound_path(job: MusicJobSpec,
+                     work_folder: Path) -> Path | None:
+    """Give me the sound the program wrote: the file the job names, or the newest sound file of the work folder."""
+
+    if job.output_path is not None:
+        return job.output_path if job.output_path.is_file() else None
+    sound_list = sorted((path for path in work_folder.rglob("*") if path.suffix in SOUND_SUFFIX_LIST),
+                        key=lambda path: path.stat().st_mtime)
+
+    return sound_list[-1] if sound_list else None
+
+
+def make_music(model: str,
+               description: str,
+               seconds: float) -> tuple[np.ndarray, int]:
+    """Give me `seconds` of new music that fits `description`, made by `model`, as samples of shape (count, channels) and their
+    sample rate; ValueError when `model` is not a music model, `description` is empty or `seconds` is not above 0 and at
+    most the model's longest, MusicNotMadeError when the program is not set up, fails or writes no sound."""
+
+    if model not in MAX_SECONDS_DICT:
+        raise ValueError(f"no music model {model!r}: the music models are {sorted(MAX_SECONDS_DICT)}")
     if not description.strip():
         raise ValueError("the description of the music is empty")
-    if not 0 < seconds <= MAX_SECONDS:
-        raise ValueError(f"seconds must be above 0 and at most {MAX_SECONDS:g}, not {seconds:g}")
-    torch = importlib.import_module("torch")
-    processor, model = _load_model(device=device)
-    rate = model.config.audio_encoder.sampling_rate
-    wanted_count = int(seconds * rate)
+    if not 0 < seconds <= MAX_SECONDS_DICT[model]:
+        raise ValueError(f"seconds must be above 0 and at most {MAX_SECONDS_DICT[model]:g} for {model}, not {seconds:g}")
+    program, setting_name = _find_program_settings(model=model)
+    if not program.directory:
+        raise MusicNotMadeError(f"{model} has no program on this machine: name its folder in `{setting_name}` in "
+                                f"playbook.local.json")
+    environment = {**os.environ, "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"}
+    with tempfile.TemporaryDirectory() as work_name:
+        work_folder = Path(work_name)
+        job = _build_job(model=model, description=description, seconds=seconds, work_folder=work_folder)
+        finished = _run_music_program(command=job.command, environment={**environment, **job.environment},
+                                      work_folder=work_folder)
+        if finished.returncode != 0:
+            last_line = (finished.stderr or finished.stdout).strip().splitlines()[-1:] or ["no output"]
+            raise MusicNotMadeError(f"{model}'s program ended with code {finished.returncode}: {last_line[0]}")
+        sound_path = _find_sound_path(job=job, work_folder=work_folder)
+        if sound_path is None:
+            raise MusicNotMadeError(f"{model}'s program ended and wrote no sound")
+        samples, rate = soundfile.read(file=sound_path, dtype="float32", always_2d=True)
 
-    # 1. a little more music than asked, in one piece
-    inputs = processor(text=[description], padding=True, return_tensors="pt")
-    token_count = int(seconds * TOKENS_PER_SECOND) + EXTRA_TOKEN_COUNT
-    with torch.no_grad():
-        audio = model.generate(**inputs.to(device), max_new_tokens=token_count)
-    samples = audio[0, 0].float().cpu().numpy()
-
-    # 2. cut to the length asked for and bring the loudest sample to the same level every time
-    samples = samples[:wanted_count]
-    peak = max(1e-6, float(np.abs(samples).max()))
-
-    return (samples / peak * PEAK_LEVEL).astype(np.float32), rate
+    return samples[:int(seconds * rate)], int(rate)

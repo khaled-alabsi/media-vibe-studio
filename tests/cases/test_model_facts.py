@@ -68,9 +68,26 @@ def test_the_velvet_engine_takes_its_facts_from_velvetvoice_and_velvetvoice_is_n
     harness.check("an unknown id has no facts", model_facts_service.describe_model(model_id="no-such-model") is None)
 
 
-def test_the_licence_of_a_model_that_is_not_free_for_commercial_use_says_so():
-    facts = model_facts_service.describe_model(model_id="musicgen-small")
-    harness.check("MusicGen's licence names the non-commercial weights", "CC BY-NC 4.0" in facts["licence"], facts["licence"])
+def test_no_music_model_has_weights_for_non_commercial_use_and_each_says_its_licence_conditions_and_credit():
+    music_id_list = ["ace-step-1.5", "magenta-realtime-2-small", "heartmula-3b", "stable-audio-3-small-music",
+                     "stable-audio-3-medium"]
+    for model_id in music_id_list:
+        facts = model_facts_service.describe_model(model_id=model_id)
+        harness.check(f"{model_id} is a music model with a licence free of NC", facts["kind"] == "music"
+                      and "NC" not in facts["licence"], str(facts))
+        harness.check(f"{model_id} carries conditions and credit_line in its details, null when there are none",
+                      {"max_seconds", "conditions", "credit_line"} <= set(facts["details"]), str(facts["details"]))
+    facts = model_facts_service.describe_model(model_id="stable-audio-3-medium")
+    harness.check("Stable Audio 3 says its revenue limit and its credit line",
+                  "USD 1,000,000" in facts["details"]["conditions"]
+                  and facts["details"]["credit_line"] == "Powered by Stability AI" and facts["details"]["max_seconds"] == 380,
+                  str(facts["details"]))
+    harness.check("Magenta says its credit line", model_facts_service.describe_model(
+        model_id="magenta-realtime-2-small")["details"]["credit_line"].endswith("CC BY 4.0"))
+    harness.check("MIT ACE-Step needs neither", model_facts_service.describe_model(
+        model_id="ace-step-1.5")["details"] == {"max_seconds": 30, "conditions": None, "credit_line": None})
+    harness.check("HeartMuLa's size counts the music model and its decoder: none of it is here, so there is no size",
+                  model_facts_service.describe_model(model_id="heartmula-3b")["size_on_disk_bytes"] is None)
     harness.check("a model whose card does not settle its licence says `unknown`",
                   model_facts_service.describe_model(model_id="nano")["licence"].startswith("unknown"))
 
@@ -93,12 +110,6 @@ def test_the_facts_of_an_image_model_equal_what_image_models_json_records():
         harness.check(f"{entry['name']}: its full name and maker are read from the credit line",
                       bool(facts["name"]) and bool(facts["maker"]) and entry["credit"].count(facts["name"]) == 1
                       and entry["credit"].count(facts["maker"]) == 1, str((facts["name"], facts["maker"])))
-
-
-def test_the_music_model_says_its_longest_piece():
-    facts = model_facts_service.describe_model(model_id="musicgen-small")
-    harness.check("the details of a music model hold the most seconds it makes", facts["details"] == {"max_seconds": 30},
-                  str(facts["details"]))
 
 
 def test_the_huggingface_address_is_the_repositorys_page():

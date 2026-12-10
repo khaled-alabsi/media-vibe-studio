@@ -22,6 +22,11 @@ class ServerModelSpec:
     full_name: str = ""
     maker: str = ""
     licence: str = ""
+    is_gated: bool = False                                    # Hugging Face hands its files only to a token that accepted its licence
+    conditions: str = ""                                    # what a licence asks beyond its name, such as a revenue limit
+    credit_line: str = ""                                     # the line a published video's description carries for it
+    memory_gb: float | None = None                            # its measured memory, when one is written down
+    seconds_per_item: float | None = None                     # its measured time for one item, when one is written down
 
 
 @dataclass(frozen=True)

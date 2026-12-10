@@ -99,10 +99,11 @@ def _build_image_facts(spec: ImageModelSpec) -> dict:
 
 
 def _build_setup_facts(spec: ServerModelSpec) -> dict:
-    facts = {"name": spec.full_name, "maker": spec.maker, "licence": spec.licence, "memory_gb": None,
-             "seconds_per_item": None, "details": {}}
+    facts = {"name": spec.full_name, "maker": spec.maker, "licence": spec.licence, "memory_gb": spec.memory_gb,
+             "seconds_per_item": spec.seconds_per_item, "details": {}}
     if spec.kind == "music":
-        facts["details"] = {"max_seconds": int(music_generation_service.MAX_SECONDS)}
+        facts["details"] = {"max_seconds": music_generation_service.MAX_SECONDS_DICT[spec.name],
+                            "conditions": spec.conditions or None, "credit_line": spec.credit_line or None}
 
     return facts
 
@@ -147,13 +148,19 @@ def describe_model(model_id: str) -> dict | None:
     repository = spec.repository if spec is not None else engine_facts["repository"]
     file_patterns = spec.file_patterns if spec is not None else ALL_FILE_PATTERNS
     local_file_list = _list_local_files(model_id=model_id)
-    size_on_disk_bytes = (find_size_on_disk_bytes(repository=repository, file_patterns=file_patterns)
-                          if local_file_list is None else find_files_size_bytes(path_list=local_file_list))
+    helper_list = list(spec.helper_repository_list) if spec is not None else []
+    if local_file_list is not None:
+        size_on_disk_bytes = find_files_size_bytes(path_list=local_file_list)
+    else:
+        repository_size_list = [find_size_on_disk_bytes(repository=name, file_patterns=patterns)
+                                for name, patterns in [(repository, file_patterns), *helper_list]]
+        size_on_disk_bytes = None if None in repository_size_list else sum(repository_size_list)
 
     return {"kind": spec.kind if spec is not None else engine_facts["kind"],
             "install_name": spec.name if spec is not None else model_id,
             "name": facts["name"], "maker": facts["maker"], "repository": repository,
             "huggingface_url": HUGGINGFACE_ADDRESS + repository, "licence": facts["licence"],
             "does": spec.does if spec is not None else engine_facts["does"],
+            "is_gated": spec.is_gated if spec is not None else False,
             "size_on_disk_bytes": size_on_disk_bytes, "memory_gb": facts["memory_gb"],
             "seconds_per_item": facts["seconds_per_item"], "details": facts["details"]}
