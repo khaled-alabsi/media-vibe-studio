@@ -18,8 +18,8 @@ critic round of each pair. A gate line not tried there stays "not checked", neve
 | # | Fault | What was seen | Gate | Weight |
 |---|---|---|---|---|
 | A1 | You can't type on the picture. | A click or double-click on a text moves the cursor to a box in the right panel. | 3 | blocks |
-| A2 | Nothing on the picture moves. | A drag on a text changed nothing in any tool tried. | 4 | blocks |
-| A3 | No add, delete or reorder on the picture. | Delete does nothing on a picked slice; items are added and removed with buttons far down the panel. | 5 | blocks |
+| A2 | Few tools let you drag, and none says so. | Dragging a marked item changed the scene in 9 tools: pie, map, terminal, scatter, racing_bars, number_line, geometry, gantt, app_screen. In 10 more that mark their items it changed nothing: tree, mind_map, venn, dialogue, sankey, linked_list, hash_table, data_structure, cycle, function_plot. The rest mark no item. Nothing on the picture shows what can be dragged. | 4, G1 | blocks |
+| A3 | No add, delete or reorder on the picture on a desktop. | Delete does nothing on a picked slice. The code has a Remove button for a picked item, shown on a phone only (`App.jsx`, `fieldPick`). | 5 | blocks |
 | A4 | Far too many boxes at once. | 7 to 116 boxes and choices, 33 in the middle tool; all 72 show more than 5, 39 show more than 30. | 6 | blocks |
 | A5 | Many texts on the picture lead nowhere. | 91 of 323 clicked texts reached no box: axis numbers, column headings, some labels. | 3 | slows |
 | A6 | What you edit may not be on the picture. | The picture stands inside the first animation, so things that appear later are missing: the matrix has empty quadrants, geometry shows 3 points and no triangle, git history shows 1 commit. | 8 | blocks |

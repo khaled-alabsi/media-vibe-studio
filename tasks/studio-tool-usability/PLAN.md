@@ -8,12 +8,12 @@ tools.
 
 | # | Change | Tools | Fixes | Checked by | State |
 |---|---|---|---|---|---|
-| 1 | The three picture tools start with example pictures that exist. | brush_photo, face_tour, film_reel | B1, gate 2 | Pick each in the Studio: the picture shows. | pending |
+| 1 | The three picture tools start with example pictures that exist. | brush_photo, face_tour, film_reel | B1, gate 2 | Pick each in the Studio: the picture shows. | done, `f1f21e4` |
 | 2 | While you edit, the picture shows the moment where the thing you edit is on it. | all | A6, gate 8 | Matrix: click an item's box, the item is on the picture. | pending |
 | 3 | The panel shows the boxes you need first; the rest sit behind "More settings". | all | A4, gate 6 | Count the boxes shown on opening, for all 72. | pending |
 | 4 | Double-click a text on the picture and type there. | all | A1, gate 3 | Pie: double-click "Search", type, the label changes. | pending |
-| 5 | A picked item has buttons on the picture: delete, copy, move earlier, move later, add. Delete key too. | all with lists | A3, gate 5 | Pie, flowchart, tree. | pending |
-| 6 | Drag an item on the picture to reorder it, or to place it where the tool has positions. | all with lists | A2, gate 4 | Pie order, map pin, matrix item. | pending |
+| 5 | A picked item has buttons on the picture on a desktop too (the phone's Remove and Open), then copy, move earlier, move later, add. Delete key too. | all that mark their items | A3, gate 5 | Pie, flowchart, tree. | pending |
+| 6 | Drag works in every tool that marks its items, the picture shows what can be dragged, and the other tools mark their items. | tree, mind_map, venn, dialogue, sankey, linked_list, hash_table, data_structure, cycle, function_plot, then the rest | A2, gate 4 | Drag in each. | pending |
 | 7 | On a phone, editing keeps the picture in sight. | all | A7, gate 11 | 390 px with touch. | pending |
 | 8 | The picker shows one card per job, with the tools of that job as its styles; switching style keeps your words. | the 8 groups | gate 1 | Pick each card and each style. | pending |
 
