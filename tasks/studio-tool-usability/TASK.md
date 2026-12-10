@@ -1,7 +1,7 @@
 # Studio tool usability
 
 Created: 2026-12-10 07:09
-Last updated: 2026-12-10 07:15
+Last updated: 2026-12-10 07:17
 
 **Parent:** `~/.agents/skills/AGENTS.md`
 
@@ -30,8 +30,9 @@ and judge what you see, never the code alone. The helper critic does the same.
 
 ### Quality gate of a tool
 
-The yardstick for the assessment and for every critic round. It serves one question: can a person who never learned
-the Studio make the scene they have in mind, quickly and without getting stuck?
+The yardstick for the assessment and for every critic round. The guide is the "Objective": tools that are intuitive,
+none that overlap, little to fill into input boxes, and direct editing with the mouse on the scene view. When a line
+here and the Objective disagree, the Objective wins.
 
 Judge every line by doing the thing in the running Studio. Mark it **pass**, **fail** or **does not apply**, and write
 what you did and saw. "Does not apply" needs its reason. A line that passes only after you read help or the form top to
@@ -113,9 +114,10 @@ These lists are not complete. A new pattern a critic finds is added here in the 
 
 ### Step 1: assess every tool and write the plan
 
-You judge as a person making a new video who has not learned the Studio. The aim is to find what stops that person,
-not to describe the tools. The gate and the patterns above are the minimum; report everything else that gets in the
-way too.
+You judge as a person making a new video who has not learned the Studio. Read the "Objective" first and judge every
+tool against it: is it intuitive, should it be merged, does it ask too much in input boxes, and what could the mouse
+do on the scene view instead? Find what stands between that person and the Objective, and don't just describe the
+tools. The gate and the patterns above are the minimum; report everything else that gets in the way too.
 
 **Before the first tool**
 
