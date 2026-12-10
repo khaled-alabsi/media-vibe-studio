@@ -22,8 +22,8 @@ facts below. Findings are audited here: accepted (with the commit that applied i
 
 | # | Tools | State |
 |---|---|---|
-| 1 | pie, bar_panels | pending |
-| 2 | flowchart, process_path | pending |
+| 1 | pie, bar_panels | helper running (11:39) |
+| 2 | flowchart, process_path | helper running (11:39) |
 | 3 | tree, mind_map | pending |
 | 4 | versus, face_off | pending |
 | 5 | text_card, chapter | pending |
