@@ -13,8 +13,20 @@ from pathlib import Path
 import numpy as np
 import soundfile
 
-MING_TIMEOUT_S = 900                                          # a Ming run that takes longer has hung
+MING_ENGINE = "ming"                                          # the engine name this voice is spoken under
+MING_TIMEOUT_S = 900                                        # a Ming run that takes longer has hung
 ERROR_LINES_SHOWN = 5                                         # the last lines of Ming's own output a failure shows
+
+
+def find_unavailable_reason(ming_settings) -> str | None:
+    """Give me, in plain words, why Ming cannot speak on this machine (`ming_settings` is `config.settings.narration.ming`
+    and names no program for it), or None when it can."""
+
+    if ming_settings.python and ming_settings.repository_dir:
+        return None
+
+    return ("Ming-3.0-tts is not set up on this machine: set `narration.ming.python` (the Python of its environment) and "
+            "`narration.ming.repositoryDir` in playbook.local.json")
 
 
 def speak_ming(ming_settings,

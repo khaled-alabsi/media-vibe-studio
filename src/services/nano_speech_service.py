@@ -7,6 +7,8 @@ from __future__ import annotations
 import io
 import math
 import os
+import socket
+import urllib.parse
 
 import numpy as np
 import soundfile
@@ -22,11 +24,26 @@ NANO_URL_ENV = "MVS_NANO_URL"                                 # overrides the se
 DEFAULT_NANO_URL = "http://127.0.0.1:8793/v1"
 SPEECH_PATH = "audio/speech"
 TARGET_RATE = 24000                                           # the rate Kokoro's lines have; one voice gives one rate
-REQUEST_TIMEOUT_S = 900                                       # about 18 s of work for 10 s of speech, a long line takes minutes
+ANSWER_TIMEOUT_S = 0.5                                        # how long the model list waits to learn whether Nano's server answers
+REQUEST_TIMEOUT_S = 900                                      # about 18 s of work for 10 s of speech, a long line takes minutes
 
 
 class NanoUnavailable(RuntimeError):
     """The Nano server does not answer or sent something that is not audio; the message says how to start it."""
+
+
+def find_unavailable_reason() -> str | None:
+    """Give me, in plain words, why Nano cannot speak now (nothing answers at its server's address within
+    `ANSWER_TIMEOUT_S`), or None when its server answers."""
+
+    server_url = os.environ.get(NANO_URL_ENV, DEFAULT_NANO_URL)
+    address = urllib.parse.urlsplit(server_url)
+    try:
+        socket.create_connection(address=(address.hostname, address.port or 80), timeout=ANSWER_TIMEOUT_S).close()
+    except OSError:                                           # nothing listens there, or the machine does not answer in time
+        return f"the Nano voice server does not answer at {server_url}: start it with `python main.py serve-nano` (port 8793)"
+
+    return None
 
 
 def is_nano_voice(voice: str) -> bool:

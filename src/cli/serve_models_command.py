@@ -24,8 +24,10 @@ from models.server_model_spec import ServerModelSpec
 from services import background_removal_service
 from services import chatterbox_speech_service
 from services import image_generation_service
+from services import ming_speech_service
 from services import model_facts_service
 from services import music_generation_service
+from services import nano_speech_service
 from services import pocket_english_speech_service
 from services import pocket_speech_service
 from services import pointing_service
@@ -76,10 +78,17 @@ def _describe_voice(description: str) -> bytes:
 def _find_unavailable_reason(model_id: str,
                              backend: str) -> str | None:
     """Give me why this machine cannot run the model `model_id`, or None: only a music model can need a chip or a program
-    this machine lacks, and the presenter needs FlashHead's folder named in the settings."""
+    this machine lacks, the presenter needs FlashHead's folder named in the settings, Pocket TTS Turkish its downloaded
+    model, Ming its program named in the settings and Nano its server running."""
 
     if model_id == presenter_wire_service.PRESENTER_MODEL:
         return presenter_service.find_flashhead_unavailable_reason()
+    if model_id == pocket_speech_service.POCKET_ENGINE:
+        return pocket_speech_service.find_unavailable_reason()
+    if model_id == ming_speech_service.MING_ENGINE:
+        return ming_speech_service.find_unavailable_reason(ming_settings=config.settings.narration.ming)
+    if model_id == nano_speech_service.NANO_ENGINE:
+        return nano_speech_service.find_unavailable_reason()
     if model_id not in music_generation_service.MAX_SECONDS_DICT:
         return None
 

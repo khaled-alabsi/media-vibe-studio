@@ -48,6 +48,8 @@ class _Machine:
             (repository_dir / "refs" / "main").write_text(TURKISH_REVISION, encoding="utf-8")
             voices_dir = repository_dir / "snapshots" / TURKISH_REVISION / "voices"
             voices_dir.mkdir(parents=True)
+            for model_file in pocket_speech_service.MODEL_FILE_LIST:
+                (voices_dir.parent / model_file).write_bytes(b"x")
             for stem in turkish_voice_stem_list:
                 (voices_dir / f"{stem}.wav").write_bytes(b"x")
         self.recording = str(folder / "me.wav")

@@ -329,9 +329,9 @@ def _speak_ming(text: str,
     if language != "en":
         raise NarrationUnavailable(f"the ming voice speaks only English, not {language!r}: set another engine for it")
     ming_settings = config.settings.narration.ming
-    if not ming_settings.python or not ming_settings.repository_dir:
-        raise NarrationUnavailable("Ming-3.0-tts is not set up on this machine: set `narration.ming.python` (the Python "
-                                   "of its environment) and `narration.ming.repositoryDir` in playbook.local.json")
+    unavailable_reason = ming_speech_service.find_unavailable_reason(ming_settings=ming_settings)
+    if unavailable_reason is not None:
+        raise NarrationUnavailable(unavailable_reason)
     if voice not in ming_settings.voices:
         raise NarrationUnavailable(f"Ming has no voice {voice!r}: describe it in `narration.ming.voices.{voice}`; "
                                    f"described: {sorted(ming_settings.voices)}")
@@ -351,7 +351,10 @@ def _speak_pocket(text: str,
     # Pocket TTS speaks Turkish only and at its own pace: its sample, at that pace, is what the owner heard
     if language != "tr":
         raise NarrationUnavailable(f"the pocket voice speaks only Turkish, not {language!r}: set another engine for it")
-    samples, sample_rate = pocket_speech_service.speak_pocket(text=text, voice=voice, mood=mood)
+    try:
+        samples, sample_rate = pocket_speech_service.speak_pocket(text=text, voice=voice, mood=mood)
+    except pocket_speech_service.PocketUnavailable as unavailable:
+        raise NarrationUnavailable(str(unavailable)) from unavailable
     if speed != 1.0:
         samples = chatterbox_speech_service.apply_speech_speed(samples=samples, sample_rate=sample_rate, speed=speed)
 

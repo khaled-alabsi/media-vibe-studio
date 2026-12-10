@@ -323,9 +323,11 @@ def build_model_change_reply(request: RouteRequest,
 def build_speech_reply(request_body: bytes,
                        speech_engine_name_list: list[str],
                        speak: Callable[[SpeechRequest], tuple[np.ndarray, int]],
-                       model_lock: threading.Lock) -> RouteReply:
+                       model_lock: threading.Lock,
+                       find_unavailable_reason: Callable[[str], str | None] | None = None) -> RouteReply:
     """Give me the WAV of the animation a `POST /v1/audio/speech` body asks for, spoken by `speak` while no other request
-    holds a model; a body that is not JSON, names no engine or misses a field is refused."""
+    holds a model; a body that is not JSON, names no engine or misses a field is refused, and an engine this machine cannot
+    run (`find_unavailable_reason` gives its reason) is HTTP 503 `model_not_available` with the reason."""
 
     try:
         body = _parse_json_object(request_body=request_body)
@@ -335,6 +337,10 @@ def build_speech_reply(request_body: bytes,
     if request.engine not in speech_engine_name_list:
         return build_error_reply(status=404, error_type="model_not_found",
                                  message=f"no model {request.engine!r}: the speech models are {speech_engine_name_list}")
+    host_reason = find_unavailable_reason(request.engine) if find_unavailable_reason is not None else None
+    if host_reason is not None:
+        return build_error_reply(status=503, error_type="model_not_available",
+                                 message=f"the speech model {request.engine!r} cannot run on this machine: {host_reason}")
     with model_lock:
         samples, sample_rate = speak(request)
     buffer = io.BytesIO()

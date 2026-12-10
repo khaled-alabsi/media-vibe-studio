@@ -10,6 +10,7 @@ import re
 import numpy as np
 
 import config
+from services import ming_speech_service
 from services import nano_speech_service
 from services import pocket_english_speech_service
 from services import pocket_speech_service
@@ -24,8 +25,6 @@ STOCK_ENGINE_LIST = (zonos3_speech_service.ZONOS3_ENGINE, velvet_speech_service.
 KOKORO_ENGINE = "kokoro"
 PIPER_ENGINE = "piper"
 CHATTERBOX_ENGINE = "chatterbox"
-MING_ENGINE = "ming"
-POCKET_TURKISH_ENGINE = "pocket"
 TINY_VOCA_ENGINE = "tiny-voca"
 # the Turkish Pocket model names its recordings `female_1` ... `male_3`
 POCKET_TURKISH_NAME = re.compile(r"(female|male)_(\d+)")
@@ -90,7 +89,7 @@ def _list_pocket_turkish_voices() -> list[dict]:
     for name in pocket_speech_service.list_voice_names():
         match = POCKET_TURKISH_NAME.fullmatch(name)
         label = f"Turkish {POCKET_TURKISH_SEX_DICT[match[1]]} {match[2]}" if match else f"{name.replace('_', ' ')}, Turkish"
-        voice_list.append(_build_stock_voice(engine=POCKET_TURKISH_ENGINE, voice_id=name, label=label, language="tr"))
+        voice_list.append(_build_stock_voice(engine=pocket_speech_service.POCKET_ENGINE, voice_id=name, label=label, language="tr"))
 
     return voice_list
 
@@ -133,7 +132,7 @@ def _list_chatterbox_voices() -> list[dict]:
 def _list_ming_voices() -> list[dict]:
     """Give me the voices the settings describe for Ming, which designs each from its description."""
 
-    return [_build_stock_voice(engine=MING_ENGINE, voice_id=name, label=f"{name.title()}, a voice described in the settings",
+    return [_build_stock_voice(engine=ming_speech_service.MING_ENGINE, voice_id=name, label=f"{name.title()}, a voice described in the settings",
                                language="en") for name in config.settings.narration.ming.voices]
 
 
