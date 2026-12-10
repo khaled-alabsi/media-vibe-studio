@@ -3,6 +3,8 @@
 First run (once): .venv/Scripts/python scripts/youtube_upload.py login
   Opens Google's own page in the browser; the owner signs in and allows the upload. The refresh token is saved
   in temp/youtube/youtube-token.json, which git ignores, so it is never pushed.
+Another channel: set YT_CHANNEL=<name> for `login` and for every later command of that channel; its token is
+  temp/youtube/youtube-token-<name>.json (docs/youtube-token.md).
 Upload: .venv/Scripts/python scripts/youtube_upload.py upload <video.mp4> "<title>" <description text or a .txt file> [public|unlisted|private] [publish time, UTC, 2026-12-07T17:00:00Z]
 Thumbnail: .venv/Scripts/python scripts/youtube_upload.py thumbnail <video id> <image.png or .jpg>
 Edit:   .venv/Scripts/python scripts/youtube_upload.py update <video id> "<title>" <description text or a .txt file>
@@ -43,7 +45,9 @@ TAGS = ({"two": TWO_TAGS, "speed": SPEED_TAGS, "old": OLD_TAGS}.get(_CHOSEN)
 
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube"]  # the second one lets a video's title and description be edited
 CLIENT_FILE = Path(__file__).resolve().parent.parent / "temp" / "youtube" / "client_secret.json"
-TOKEN_FILE = Path(__file__).resolve().parent.parent / "temp" / "youtube" / "youtube-token.json"  # temp/ is git-ignored: never pushed
+CHANNEL = os.environ.get("YT_CHANNEL", "")                          # which channel's token; empty means the first one
+TOKEN_NAME = f"youtube-token-{CHANNEL}.json" if CHANNEL else "youtube-token.json"
+TOKEN_FILE = Path(__file__).resolve().parent.parent / "temp" / "youtube" / TOKEN_NAME  # temp/ is git-ignored: never pushed
 
 
 def login() -> None:

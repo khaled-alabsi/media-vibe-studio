@@ -1,19 +1,54 @@
 # Make a YouTube token for a channel
 
-A YouTube token lets `scripts/youtube_upload.py` upload to one channel without signing in again.
+A YouTube token lets `scripts/youtube_upload.py` upload to one channel without signing in again. Each
+channel has its own token.
 
 ## What you need
 
-- The Google account that owns the channel, or that will own it.
-- An OAuth client file from the Google Cloud console, saved as `temp/youtube/client_secret.json`.
-  One client file works for every channel.
+- The Google account that owns the channel, and the channel itself.
+- An OAuth client file, saved as `temp/youtube/client_secret.json`. One file works for every channel.
 
-## Keep the token of your other channel
+## Get the client file, once
 
-`youtube_upload.py login` writes to `temp/youtube/youtube-token.json` and replaces what is there.
-Copy that file under another name before you sign in to a second channel.
+1. In the [Google Cloud console](https://console.cloud.google.com/), create a project and enable
+   **YouTube Data API v3**.
+2. Under **Google Auth Platform**, set up the app with the user type **External**.
+3. Under **Clients**, create a client of the type **Desktop app**, and download its file.
 
-## Sign in to the account
+## Let the account use the app
 
-Sign in to YouTube with the channel's account in a private window, or in any browser that is not
-signed in to another Google account.
+While the app's publishing status is **Testing**, add the channel's account under **Audience**,
+**Test users**, **Add users**. Without this, Google answers "Access blocked" and "Error 403:
+access_denied".
+
+A token made while the app is in **Testing** stops working after 7 days. Publishing the app under
+**Audience** removes that limit, and the console asks you to complete the **Branding** page first.
+
+## Make the token
+
+Pick a short name for the channel and run the login from the repository's folder. In PowerShell:
+
+```powershell
+$env:YT_CHANNEL = "my-second-channel"
+.venv\Scripts\python.exe scripts\youtube_upload.py login
+```
+
+In bash, the same is `YT_CHANNEL=my-second-channel .venv/bin/python scripts/youtube_upload.py login`.
+
+The script prints a Google address and waits. Open it in a private window, then:
+
+1. Choose the account that owns the channel.
+2. On "Google hasn't verified this app", press **Continue**.
+3. Select both YouTube permissions and press **Continue**.
+
+The token is saved as `temp/youtube/youtube-token-my-second-channel.json`. Without `YT_CHANNEL` the
+script uses `temp/youtube/youtube-token.json`.
+
+## Use the channel
+
+Set the same `YT_CHANNEL` for every command that should go to this channel, such as `upload`,
+`thumbnail`, `update` and `privacy`. Clear it to go back to your first channel:
+
+```powershell
+Remove-Item Env:YT_CHANNEL
+```
