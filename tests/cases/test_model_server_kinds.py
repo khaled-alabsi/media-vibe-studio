@@ -1096,7 +1096,7 @@ def test_the_server_serves_and_lists_only_the_kinds_it_has_a_function_for():
         no_videos = _find_refusal(lambda: model_endpoint_client.send_multipart(
             endpoint=endpoint, path="videos", field_dict={}, file_dict={}))
         no_edits = _find_refusal(lambda: model_endpoint_client.send_multipart(
-            endpoint=endpoint, path="images/edits", field_dict={}, file_dict={}))
+            endpoint=endpoint, path="images/variations", field_dict={}, file_dict={}))
     harness.check("the list names each served model by its kind",
                   [(model["id"], model["kind"]) for model in listed["data"]]
                   == [("kokoro", "speech"), ("whisper-small", "transcription"), ("klein", "image")], str(listed))

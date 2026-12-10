@@ -2,15 +2,21 @@
 the server that answers, so both sides keep the same fields.
 
 The picture's fields are OpenAI's (`model`, `prompt`, `n`, `size`, `response_format`) and three of ours that a provider
-that does not know them ignores: `seed`, `steps` and `guidance`.
+that does not know them ignores: `seed`, `steps` and `guidance`. A picture drawn from reference pictures is asked with
+OpenAI's `POST /v1/images/edits`: the same fields as form text, and the pictures as file parts named `image[]`.
 """
 
 from __future__ import annotations
+
+import dataclasses
 
 from models.picture_request import PictureRequest
 from models.picture_request_errors import PictureRequestRefusedError
 
 RESPONSE_FORMAT = "b64_json"                                  # the one way a made picture is sent back
+# the most pictures one edits request may give the model to keep a person, a thing or a look from
+MAX_REFERENCE_PICTURES = 4
+REFERENCE_FILE_NAMES = ("image[]", "image")                   # OpenAI's names for the pictures of an edits form
 
 
 def _read_text_field(body: dict,
@@ -78,3 +84,36 @@ def read_picture_request_body(body: dict) -> PictureRequest:
                           seed=_read_integer_field(body=body, field="seed"),
                           steps=_read_integer_field(body=body, field="steps"),
                           guidance=None if guidance is None else float(guidance))
+
+
+def _read_form_number(field_dict: dict[str, str],
+                      field: str,
+                      kind: type) -> int | float | None:
+    text = field_dict.get(field)
+    if text is None or text == "":
+        return None
+    try:
+        return kind(text)
+    except ValueError:
+        raise PictureRequestRefusedError(f"{field!r} must be a number, not {text!r}") from None
+
+
+def read_picture_form(field_dict: dict[str, str],
+                      reference_list: tuple[bytes, ...]) -> PictureRequest:
+    """Give me the picture a `POST /v1/images/edits` form asks for: the fields of a generations body, sent as form text,
+    and one to `MAX_REFERENCE_PICTURES` pictures the new one keeps a person, a thing or a look from."""
+
+    if not reference_list:
+        raise PictureRequestRefusedError("the request has no picture: send one to "
+                                         f"{MAX_REFERENCE_PICTURES} as file parts named 'image[]'")
+    if len(reference_list) > MAX_REFERENCE_PICTURES:
+        raise PictureRequestRefusedError(f"{len(reference_list)} pictures were sent: at most {MAX_REFERENCE_PICTURES} "
+                                         "are taken")
+    body: dict = {field: field_dict[field] for field in ("model", "prompt", "size", "response_format")
+                  if field_dict.get(field)}
+    for field, kind in (("n", int), ("seed", int), ("steps", int), ("guidance", float)):
+        value = _read_form_number(field_dict=field_dict, field=field, kind=kind)
+        if value is not None:
+            body[field] = value
+
+    return dataclasses.replace(read_picture_request_body(body=body), reference_list=reference_list)

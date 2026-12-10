@@ -27,6 +27,7 @@ class HostHandles:
     transcribe_words: Callable[[bytes, str], dict] | None = None               # the same with word times: the verbose JSON document
     transcription_model_name: str = ""                                       # what `GET /v1/models` calls the transcriber
     picture_model_name_list: list[str] = field(default_factory=list)          # the image models that can draw
+    reference_model_name_list: list[str] = field(default_factory=list)        # of those, the ones that take reference pictures
     draw_picture: Callable[[PictureRequest], Image.Image] | None = None       # one picture for a request
     make_clip: Callable[[Path, Path, Path], None] | None = None                # face, narration and where the clip is written
     presenter_model_name: str = ""                                             # what `GET /v1/models` calls the presenter

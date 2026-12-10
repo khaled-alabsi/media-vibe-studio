@@ -25,6 +25,7 @@ MUSIC_PATH = "/v1/audio/music"                                # a description an
 VOICES_PATH = "/v1/voices"                                    # the stock voices and the saved sounds: GET lists, POST saves one
 TRANSCRIPTION_PATH = "/v1/audio/transcriptions"
 IMAGES_PATH = "/v1/images/generations"
+IMAGE_EDITS_PATH = "/v1/images/edits"                         # words and reference pictures in, a new picture out
 BACKGROUND_REMOVAL_PATH = "/v1/images/background-removal"     # a picture in, its cut-out with the background clear out
 POINTS_PATH = "/v1/images/points"                             # a picture and a sentence in, the points it names out
 SVG_PATH = "/v1/images/svg"                                   # a picture in, its SVG drawing in named parts out
@@ -33,7 +34,7 @@ VIDEOS_PREFIX = VIDEOS_PATH + "/"                             # a route whose ke
 
 RouteFunction = Callable[[RouteRequest], RouteReply]
 # the kind of model each run's path uses: a run that names no model counts as a use of every model of its kind in memory
-PATH_KIND_DICT = {SPEECH_PATH: "speech", TRANSCRIPTION_PATH: "transcription", IMAGES_PATH: "image",
+PATH_KIND_DICT = {SPEECH_PATH: "speech", TRANSCRIPTION_PATH: "transcription", IMAGES_PATH: "image", IMAGE_EDITS_PATH: "image",
                   BACKGROUND_REMOVAL_PATH: "background-removal", POINTS_PATH: "pointing", SVG_PATH: "svg-drawing",
                   MUSIC_PATH: "music", VIDEOS_PATH: "presenter"}
 
@@ -76,20 +77,24 @@ class ModelRequestHandler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length") or 0)
             request = RouteRequest(path=path, query=query, content_type=self.headers.get("Content-Type") or "",
                                    body=self.rfile.read(length) if length else b"")
+            use_clock = self.server.handles.use_clock
+            find_used = functools.partial(idle_unloader.find_used_model_list, request=request, method=method,
+                                          kind=PATH_KIND_DICT.get(path, ""),
+                                          residency_dict=self.server.handles.residency_dict, models_prefix=MODELS_PREFIX)
+            running_list = find_used() if method == "POST" else []  # what the model list says runs now, till the answer
+            use_clock.start_run(model_id_list=running_list)
             try:
                 reply = route(request)
-                used_list = idle_unloader.find_used_model_list(request=request, method=method,
-                                                               kind=PATH_KIND_DICT.get(path, ""),
-                                                               residency_dict=self.server.handles.residency_dict,
-                                                               models_prefix=MODELS_PREFIX)
-                for model_id in used_list:
-                    self.server.handles.use_clock.mark_used(model_id=model_id, at=time.time())
+                for model_id in find_used():
+                    use_clock.mark_used(model_id=model_id, at=time.time())
             except Exception as failure:  # noqa: BLE001
                 # the one place every engine's failure ends: the caller gets the error as an HTTP 500 with its message,
                 # never a dropped connection, and the trace goes to the server's own log
                 self.server.log(traceback.format_exc())
                 reply = endpoint_replies.build_error_reply(status=500, error_type="server_error",
                                                            message=f"{type(failure).__name__}: {failure}")
+            finally:
+                use_clock.end_run(model_id_list=running_list)
         self.send_response(reply.status)
         self.send_header("Content-Type", reply.content_type)
         self.send_header("Content-Length", str(len(reply.body)))
@@ -114,7 +119,10 @@ class ModelRequestHandler(BaseHTTPRequestHandler):
 class ModelServer(ThreadingHTTPServer):
     """The server: bound when it is built, so a request sent before `serve_forever` starts waits to be taken."""
 
-    daemon_threads = True
+    # a stop waits for every running request: `server_close` joins their threads, so a restart while a picture draws hands
+    # the picture back first instead of cutting its connection
+    daemon_threads = False
+    block_on_close = True
 
     def __init__(self,
                  address: tuple[str, int],
@@ -125,7 +133,9 @@ class ModelServer(ThreadingHTTPServer):
         self.route_dict = route_dict
         self.model_lock = model_lock                          # held while a model runs: one model at a time
         self.handles = handles                                # what this machine serves, and when each model was last used
-        self.log: Callable[[str], None] = print               # where a request's line and a failure's trace go
+        # where a request's line and a failure's trace go, written at once: a log sent to a file waited in a buffer, so a
+        # request's line was not there to read while the server ran
+        self.log: Callable[[str], None] = functools.partial(print, flush=True)
 
 
 def _build_route_dict(handles: HostHandles,
@@ -160,6 +170,11 @@ def _build_route_dict(handles: HostHandles,
     if handles.draw_picture is not None:
         route_dict[("POST", IMAGES_PATH)] = lambda request: endpoint_replies.build_images_reply(
             request_body=request.body, picture_model_name_list=handles.picture_model_name_list,
+            missing_model_name_list=handles.missing_model_name_list, draw_picture=handles.draw_picture,
+            model_lock=model_lock)
+        route_dict[("POST", IMAGE_EDITS_PATH)] = functools.partial(
+            endpoint_replies.build_image_edits_reply, picture_model_name_list=handles.picture_model_name_list,
+            reference_model_name_list=handles.reference_model_name_list,
             missing_model_name_list=handles.missing_model_name_list, draw_picture=handles.draw_picture,
             model_lock=model_lock)
     if handles.remove_background is not None:

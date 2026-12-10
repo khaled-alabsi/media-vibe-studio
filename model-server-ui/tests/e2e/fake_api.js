@@ -116,7 +116,7 @@ export function createFakeApi({failures = {}, modelOptions = {}} = {}) {
       const reply = readJsonFixture("transcription.json");
       return json(bodyText.includes("name=\"words\"") ? reply : {text: reply.text});
     }
-    if (method === "POST" && (apiPath === "/images/generations" || apiPath === "/images/background-removal")) {
+    if (method === "POST" && ["/images/generations", "/images/edits", "/images/background-removal"].includes(apiPath)) {
       return json({created: 1, data: [{b64_json: readFixture("picture.png").toString("base64")}]});
     }
     if (method === "POST" && apiPath === "/images/points") {

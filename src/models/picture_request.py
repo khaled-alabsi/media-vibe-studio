@@ -13,3 +13,5 @@ class PictureRequest:
     seed: int | None = None                                   # the same seed and words make the same picture; None: the program's
     steps: int | None = None                                  # denoising steps; None: the model's own
     guidance: float | None = None                             # how closely the picture follows the words; None: the model's own
+    # the bytes of each picture the new one keeps a person, a thing or a look from (`POST /v1/images/edits`); empty: words only
+    reference_list: tuple[bytes, ...] = ()

@@ -36,6 +36,9 @@ test.describe("models in memory", () => {
     const list = page.locator(".loaded-models-dropdown");
     await expect(list.getByText("Kokoro-82M")).toBeVisible();
     await expectInScreen(list, "the list of models in memory");
+    const free = page.getByRole("button", {name: "Free Kokoro-82M from memory"});
+    const freeFits = await free.evaluate((element) => element.scrollWidth <= element.clientWidth);
+    expect(freeFits, "the Free button shows its whole word (it was squeezed to \"Fre\")").toBe(true);
     await checkAndShoot(page, testInfo, "loaded-models-list");
     await press(page.getByRole("button", {name: "Free Kokoro-82M from memory"}));
     await expect(list.getByText("No model is in memory now.")).toBeVisible();
@@ -46,7 +49,7 @@ test.describe("models in memory", () => {
   test("Keep both loaded leaves the other model in memory", async ({page}) => {
     const server = await openApp(page, "models");
     await press(page.getByRole("button", {name: "What Load does with the other models"}));
-    await press(page.getByRole("radio", {name: "Keep both loaded"}).first());
+    await press(page.getByRole("switch", {name: "Keep both loaded when you load a speech model"}));
     await press(page.getByRole("button", {name: "Load Piper into memory"}));
     await expect(row(page, "Piper")).toContainText("In memory now");
     await expect(row(page, "Kokoro-82M")).toContainText("In memory now");
@@ -103,22 +106,23 @@ test.describe("models in memory", () => {
   test("the Keep both loaded choice is kept for the kind after a reload, and sent with the next switch", async ({page}) => {
     const server = await openApp(page, "speak");
     await waitForModels(page);
-    await press(page.getByRole("radio", {name: "Keep both loaded"}));
+    const keep = page.getByRole("switch", {name: "Keep both loaded when you switch model"});
+    await press(keep);
     await page.reload();
     await waitForModels(page);
-    await expect(page.getByRole("radio", {name: "Keep both loaded"})).toBeChecked();
+    await expect(keep).toBeChecked();
     await press(page.getByRole("button", {name: /^Voice engine:/}));
     await press(page.getByRole("option", {name: /^Pocket TTS(?! Turkish)/}));
     await expect.poll(() => patches(server).at(-1)).toEqual(["PATCH /v1/models/pocket_en", {loaded: true, keep_others: true}]);
   });
 
-  test("a model the server cannot control shows the radios off with one line of reason", async ({page}) => {
+  test("a model the server cannot control shows the switch off with one line of reason", async ({page}) => {
     await openApp(page, "speak");
     await waitForModels(page);
     await press(page.getByRole("button", {name: /^Voice engine:/}));
     await press(page.getByRole("option", {name: /MOSS-TTS-Nano/}));
-    await expect(page.getByRole("radiogroup").getByText("Another program holds this model, so the server cannot load or free it.")).toBeVisible();
-    await expect(page.getByRole("radio", {name: "Keep both loaded"})).toBeDisabled();
+    await expect(page.locator(".memory-choice").getByText("Another program holds this model, so the server cannot load or free it.")).toBeVisible();
+    await expect(page.getByRole("switch", {name: "Keep both loaded when you switch model"})).toBeDisabled();
     expect(layoutOf(page)).toBeTruthy();
   });
 });

@@ -1,4 +1,5 @@
-// Draw a picture: a description in, a square PNG picture out (POST /v1/images/generations).
+// Draw a picture: a description in, a square PNG picture out (POST /v1/images/generations). A model that takes reference
+// pictures (klein) also gets up to four pictures to keep a person, thing or look from (POST /v1/images/edits).
 import {useState} from "react";
 import {SegmentedControl, Stack, Textarea} from "@mantine/core";
 import {NumberField} from "../components/NumberField.jsx";
@@ -8,6 +9,7 @@ import {ErrorNotice} from "../components/ErrorNotice.jsx";
 import {ModelField, findToolBlock} from "../components/ModelField.jsx";
 import {MoreSettings} from "../components/MoreSettings.jsx";
 import {PictureResult} from "../components/PictureResult.jsx";
+import {ReferencePictures} from "../components/ReferencePictures.jsx";
 import {EmptyStage, RunBar, ToolFieldset, ToolFrame} from "../components/ToolFrame.jsx";
 import {useModelChoice, useModels} from "../models_context.jsx";
 import {useSavedForm} from "../saved_fields.js";
@@ -28,21 +30,28 @@ export function DrawTool() {
   const change = (field, value) => setForm((before) => ({...before, [field]: value}));
   const model = choice.selected;
   const details = model && model.details ? model.details : {};
+  const takesPictures = details.takes_reference_pictures === true;
+  // pictures stay chosen when the model changes, and go with the drawing only to a model that takes them
+  const [pictureList, setPictureList] = useState([]);
+  const sentPictureList = takesPictures ? pictureList : [];
   const canRun = !findToolBlock({status, kind: TOOL.kind, choice}) && Boolean(model) && form.prompt.trim() !== "" && !choice.switching;
 
   useOpenedEntry(TOOL.id, (entry) => {
     setForm((before) => ({...before, ...entry.request}));
+    setPictureList((entry.inputList ?? []).map((input) => new File([input.blob], input.name, {type: input.blob.type})));
     setResult({blob: entry.result.blob});
   });
 
   const run = async () => {
-    const blob = await request.run((signal) => client.drawPicture({
-      model: model.id, prompt: form.prompt.trim(), size: `${form.side}x${form.side}`, seed: form.seed, steps: form.steps,
-      guidance: form.guidance, signal,
-    }));
+    const fields = {model: model.id, prompt: form.prompt.trim(), size: `${form.side}x${form.side}`, seed: form.seed,
+                    steps: form.steps, guidance: form.guidance};
+    const blob = await request.run((signal) => (sentPictureList.length > 0
+      ? client.drawFromPictures({...fields, pictureList: sentPictureList, signal})
+      : client.drawPicture({...fields, signal})));
     if (blob) {
       setResult({blob});
-      saveResult({tool: TOOL.id, model: model.id, request: {...form, prompt: form.prompt.trim()}, inputList: [],
+      saveResult({tool: TOOL.id, model: model.id, request: {...form, prompt: form.prompt.trim()},
+                  inputList: sentPictureList.map((picture) => ({field: "image[]", name: picture.name, blob: picture})),
                   result: {kind: "picture", mime: "image/png", blob}});
     }
   };
@@ -60,6 +69,10 @@ export function DrawTool() {
         <ToolFieldset block={findToolBlock({status, kind: TOOL.kind, choice})}>
         <Textarea id="draw-prompt" name="prompt" label="Describe the picture" autosize minRows={4} maxRows={10} value={form.prompt}
                   onChange={(event) => change("prompt", event.currentTarget.value)} error={isFieldRefused(request.error, "prompt")} />
+        {takesPictures && (
+          <ReferencePictures id="draw-references" pictureList={pictureList} onChange={setPictureList}
+                             most={client.MAX_REFERENCE_PICTURES} />
+        )}
         <div>
           <span className="field-label" id="draw-size-label">Side of the square picture, in pixels</span>
           <SegmentedControl fullWidth data={SIZE_LIST} value={form.side} onChange={(value) => change("side", value)}

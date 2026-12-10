@@ -168,12 +168,14 @@ def _build_model_entry(handles: HostHandles,
     unused_seconds = round(time.time() - last_use) if is_loaded is True and last_use is not None else None
 
     # idle_minutes: how long it may stay in memory unused before the server frees it (0: never; null: not the server's
-    # to free); unused_seconds: how long it has been in memory unused (null when it is not in memory)
+    # to free); unused_seconds: how long it has been in memory unused (null when it is not in memory); running: a request
+    # runs it now, which also holds a model that runs in a program of its own in memory
     return {"id": model_id, "object": "model", "owned_by": OWNER_NAME, "kind": kind, "device": device.backend,
             "installed": is_installed, "available": unavailable_reason is None, "unavailable_reason": unavailable_reason,
             "loaded": is_loaded,
             "memory_control": residency.memory_control if residency is not None else OTHER_PROGRAM_CONTROL,
-            "idle_minutes": idle_minutes, "unused_seconds": unused_seconds}
+            "idle_minutes": idle_minutes, "unused_seconds": unused_seconds,
+            "running": handles.use_clock.is_running(model_id=model_id)}
 
 
 def _list_model_entry_list(handles: HostHandles,
@@ -470,6 +472,41 @@ def build_images_reply(request_body: bytes,
                                  message=f"no model {request.model!r}: the image models are {picture_model_name_list}")
     with model_lock:
         picture = draw_picture(request)
+
+    return _build_picture_item_reply(picture=picture)
+
+
+def build_image_edits_reply(request: RouteRequest,
+                            picture_model_name_list: list[str],
+                            reference_model_name_list: list[str],
+                            missing_model_name_list: list[str],
+                            draw_picture: Callable[[PictureRequest], Image.Image],
+                            model_lock: threading.Lock) -> RouteReply:
+    """Give me the picture a `POST /v1/images/edits` form asks for, drawn from its words and the reference pictures it
+    carries as `image[]`, while no other request holds a model; a model that takes no reference pictures is refused,
+    naming the ones that do."""
+
+    try:
+        form = read_multipart_form(content_type=request.content_type, body=request.body)
+        reference_list = tuple(part.content for name, part in form.file_list
+                               if name in image_wire_service.REFERENCE_FILE_NAMES)
+        picture_request = image_wire_service.read_picture_form(field_dict=form.field_dict, reference_list=reference_list)
+    except (MultipartFormRefusedError, PictureRequestRefusedError) as refused:
+        return _build_bad_request_reply(message=str(refused))
+    if picture_request.model in missing_model_name_list:
+        return build_missing_model_reply(kind="image", model=picture_request.model)
+    if picture_request.model not in picture_model_name_list:
+        return build_error_reply(status=404, error_type="model_not_found",
+                                 message=f"no model {picture_request.model!r}: the image models are {picture_model_name_list}")
+    if picture_request.model not in reference_model_name_list:
+        return _build_bad_request_reply(message=f"{picture_request.model!r} draws from words only: the models that take "
+                                                f"reference pictures are {reference_model_name_list}")
+    try:
+        with model_lock:
+            picture = draw_picture(picture_request)
+    except ValueError as unreadable:
+        # a reference that is no picture is refused by the drawing with a ValueError whose message says so
+        return _build_bad_request_reply(message=str(unreadable))
 
     return _build_picture_item_reply(picture=picture)
 

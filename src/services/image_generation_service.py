@@ -265,28 +265,50 @@ def synthesize_picture(request: PictureRequest,
                                steps=request.steps or spec.steps,
                                guidance=spec.guidance if request.guidance is None else request.guidance)
 
-    return _draw_picture(spec=spec, device=device, prompt=request.prompt, seed=SEED if request.seed is None else request.seed)
+    return _draw_picture(spec=spec, device=device, prompt=request.prompt, seed=SEED if request.seed is None else request.seed,
+                         reference_list=request.reference_list)
+
+
+def _open_reference_list(reference_list: tuple[bytes, ...]) -> list[Image.Image]:
+    """Give me each reference picture as an RGB picture; ValueError naming the one that is no picture."""
+
+    picture_list = []
+    for number, content in enumerate(reference_list, start=1):
+        try:
+            picture_list.append(Image.open(io.BytesIO(content)).convert("RGB"))
+        except (OSError, Image.DecompressionBombError) as unreadable:
+            raise ValueError(f"reference picture {number} is no picture this server can open: {unreadable}") from None
+
+    return picture_list
 
 
 def _draw_picture(spec: ImageModelSpec,
                   device: str,
                   prompt: str,
-                  seed: int = SEED) -> Image.Image:
-    """Give me one square picture of the model's own size for the prompt, the same every time for the same words."""
+                  seed: int = SEED,
+                  reference_list: tuple[bytes, ...] = ()) -> Image.Image:
+    """Give me one square picture of the model's own size for the prompt, the same every time for the same words and
+    pictures. With reference pictures, the model keeps the person, thing or look they show (only a model whose
+    `can_take_reference_picture` is true is given them)."""
 
     if device == SERVER_DEVICE:
         return _draw_picture_through_server(spec=spec, prompt=prompt)
+    if reference_list and (spec.runner == "mflux" or not spec.can_take_reference_picture):
+        raise ValueError(f"{spec.name!r} draws from words only and takes no reference pictures")
     if spec.runner == "mflux":
         return _draw_with_mflux(spec=spec, prompt=prompt, seed=seed)
+    reference_picture_list = _open_reference_list(reference_list=reference_list)
     pipeline = _load_pipeline(spec=spec, device=device)
     torch = importlib.import_module("torch")
     generator = torch.Generator(device="cpu").manual_seed(seed)
+    reference_argument_dict = {"image": reference_picture_list} if reference_picture_list else {}
     result = pipeline(prompt=prompt,
                       width=spec.side_px,
                       height=spec.side_px,
                       num_inference_steps=spec.steps,
                       guidance_scale=spec.guidance,
-                      generator=generator)
+                      generator=generator,
+                      **reference_argument_dict)
 
     return result.images[0]
 

@@ -24,11 +24,29 @@ class IdlePolicy:
 
 
 class ModelUseClock:
-    """When each model was last used, by its id; safe to use from every request's thread."""
+    """When each model was last used, and which models run now, by id; safe to use from every request's thread."""
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._last_use_dict: dict[str, float] = {}
+        self._running_count_dict: dict[str, int] = {}
+
+    def start_run(self,
+                  model_id_list: list[str]) -> None:
+        with self._lock:
+            for model_id in model_id_list:
+                self._running_count_dict[model_id] = self._running_count_dict.get(model_id, 0) + 1
+
+    def end_run(self,
+                model_id_list: list[str]) -> None:
+        with self._lock:
+            for model_id in model_id_list:
+                self._running_count_dict[model_id] = max(0, self._running_count_dict.get(model_id, 0) - 1)
+
+    def is_running(self,
+                   model_id: str) -> bool:
+        with self._lock:
+            return self._running_count_dict.get(model_id, 0) > 0
 
     def mark_used(self,
                   model_id: str,
