@@ -1,6 +1,7 @@
 // Speak text: a text and a voice in, a spoken recording out (POST /v1/audio/speech).
 import {useState} from "react";
-import {Button, NumberInput, Select, Stack, Text, Textarea, TextInput} from "@mantine/core";
+import {Button, Select, Stack, Text, Textarea, TextInput} from "@mantine/core";
+import {NumberField} from "../components/NumberField.jsx";
 import {IconVideo} from "@tabler/icons-react";
 import * as client from "../api/model_server_client.js";
 import {isFieldRefused} from "../api/error_words.js";
@@ -104,17 +105,17 @@ export function SpeakTool() {
             <Select id="speak-language" name="language" label="Language" data={languageList} value={language}
                     onChange={(value) => change("language", value)} error={isFieldRefused(request.error, "language")} />
             <MoreSettings>
-              <NumberInput id="speak-speed" name="speed" label="Speed" min={0.5} max={2} step={0.1} decimalScale={2}
+              <NumberField id="speak-speed" name="speed" label="Speed" min={0.5} max={2} step={0.1} decimalScale={2}
                            value={form.speed} onChange={(value) => change("speed", value)} error={isFieldRefused(request.error, "speed")} />
               <TextInput id="speak-mood" name="instructions" label="Mood" value={form.mood}
                          onChange={(event) => change("mood", event.currentTarget.value)} />
-              <NumberInput id="speak-seed" name="seed" label="Seed" allowDecimal={false} value={form.seed}
+              <NumberField id="speak-seed" name="seed" label="Seed" allowDecimal={false} hasSteps={false} value={form.seed}
                            onChange={(value) => change("seed", value)} />
               {engine === "chatterbox" && (
                 <>
-                  <NumberInput id="speak-exaggeration" name="exaggeration" label="Exaggeration" min={0} max={2} step={0.1}
+                  <NumberField id="speak-exaggeration" name="exaggeration" label="Exaggeration" min={0} max={2} step={0.1}
                                decimalScale={2} value={form.exaggeration} onChange={(value) => change("exaggeration", value)} />
-                  <NumberInput id="speak-cfg" name="cfg_weight" label="Guidance weight" min={0} max={1} step={0.1}
+                  <NumberField id="speak-cfg" name="cfg_weight" label="Guidance weight" min={0} max={1} step={0.1}
                                decimalScale={2} value={form.cfgWeight} onChange={(value) => change("cfgWeight", value)} />
                 </>
               )}

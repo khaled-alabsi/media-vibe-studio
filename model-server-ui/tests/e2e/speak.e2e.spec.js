@@ -89,4 +89,28 @@ test.describe("the Speak text tool", () => {
     await page.getByRole("textbox", {name: "Text"}).fill("Hello");
     await expect(page.getByText("5 characters")).toBeVisible();
   });
+
+  test("Speed's + and − on a phone change the value and leave the keyboard shut; a mouse keeps the small arrows", async ({page}) => {
+    const server = await openApp(page, "speak");
+    await waitForModels(page);
+    await press(page.getByRole("button", {name: "More settings"}));
+    const speed = page.getByRole("textbox", {name: "Speed"});
+    await expect(speed).toHaveValue("1");
+    if (!(await page.evaluate(() => matchMedia("(pointer: coarse)").matches))) {
+      await expect(page.getByRole("button", {name: "Speed: more"})).toHaveCount(0);
+      return;
+    }
+    await press(page.getByRole("button", {name: "Speed: more"}));
+    await press(page.getByRole("button", {name: "Speed: more"}));
+    await expect(speed).toHaveValue("1.2");
+    expect(await page.evaluate(() => document.activeElement.tagName)).not.toBe("INPUT");
+    await press(page.getByRole("button", {name: "Speed: less"}));
+    await expect(speed).toHaveValue("1.1");
+    await page.getByRole("textbox", {name: "Voice"}).fill("af_heart");
+    await page.getByRole("textbox", {name: "Text"}).fill("Hello");
+    await press(page.getByRole("button", {name: "Run"}));
+    await expect(page.getByRole("heading", {name: "Spoken text"})).toBeVisible();
+    const body = JSON.parse(server.callList.filter((call) => call.key === "POST /v1/audio/speech").at(-1).bodyText);
+    expect(body.speed).toBe(1.1);
+  });
 });

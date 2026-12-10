@@ -56,17 +56,17 @@ test.describe("errors from the model server, in plain words under the form", () 
   test("a 502 web page from the proxy says the model server does not answer, at its address", async ({page}) => {
     await openApp(page, "speak", {failures: {"POST /v1/audio/speech": {status: 502, contentType: "text/html", body: "<html>Bad Gateway</html>"}}});
     await speakAndRun(page);
-    await expect(page.getByRole("alert")).toHaveText("The model server does not answer at http://model-server.test:8791.");
+    await expect(page.getByRole("alert")).toHaveText("The model server does not answer at http://model-server.test:8791 on the machine that serves this page.");
   });
 
-  test("no answer at all says the model server does not answer", async ({page}) => {
+  test("a connection cut during a run (a phone locked or put in the background) says the connection broke, not that the server is down", async ({page}) => {
     await openApp(page, "speak");
     await waitForModels(page);
-    await page.route("**/api/v1/audio/speech", (route) => route.abort("connectionrefused"));
+    await page.route("**/api/v1/audio/speech", (route) => route.abort("connectionreset"));
     await page.getByRole("textbox", {name: "Voice"}).fill("af_heart");
     await page.getByRole("textbox", {name: "Text"}).fill("Hello");
     await press(page.getByRole("button", {name: "Run"}));
-    await expect(page.getByRole("alert")).toContainText("The model server does not answer at");
+    await expect(page.getByRole("alert")).toContainText("The connection to the model server broke before the answer came.");
   });
 
   test("Stop ends a request that takes long, and says it was stopped", async ({page}) => {

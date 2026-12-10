@@ -2,7 +2,7 @@
 // each one the server can control (GET /v1/models, PATCH /v1/models/{id}).
 import {useState} from "react";
 import {Button, Select, Stack, Table, Text, TextInput, UnstyledButton} from "@mantine/core";
-import {IconArrowDown, IconArrowUp, IconPlayerPlay, IconTrash} from "@tabler/icons-react";
+import {IconArrowDown, IconArrowUp, IconPlayerPlay, IconRefresh, IconTrash} from "@tabler/icons-react";
 import {ErrorNotice} from "../components/ErrorNotice.jsx";
 import {MemoryChoice} from "../components/MemoryChoice.jsx";
 import {ModelInfoButton} from "../components/ModelInfoButton.jsx";
@@ -145,7 +145,7 @@ export function ModelsScreen() {
 
   return (
     <ToolFrame tool={TOOL} onRun={reloadList} stage={stage}
-               runBar={<RunBar isRunning={isReloading} canRun onStop={() => {}} runLabel="Reload the list" runningText="Reloading" />}>
+               runBar={<RunBar isRunning={isReloading} canRun runLabel="Reload the list" runIcon={<IconRefresh size={18} />} runningText="Reloading" />}>
       <Stack gap="md">
         <TextInput id="models-search" name="model-search" label="Search" value={search} onChange={(event) => setSearch(event.currentTarget.value)} />
         <Select id="models-kind" name="kind" label="Kind" placeholder="Every kind" clearable value={kindFilter || null}

@@ -1,6 +1,7 @@
 // Draw a picture: a description in, a square PNG picture out (POST /v1/images/generations).
 import {useState} from "react";
-import {NumberInput, SegmentedControl, Stack, Textarea} from "@mantine/core";
+import {SegmentedControl, Stack, Textarea} from "@mantine/core";
+import {NumberField} from "../components/NumberField.jsx";
 import * as client from "../api/model_server_client.js";
 import {isFieldRefused} from "../api/error_words.js";
 import {ErrorNotice} from "../components/ErrorNotice.jsx";
@@ -65,12 +66,12 @@ export function DrawTool() {
                             aria-labelledby="draw-size-label" classNames={{label: "mono-label"}} />
         </div>
         <MoreSettings>
-          <NumberInput id="draw-seed" name="seed" label="Seed" allowDecimal={false} value={form.seed}
+          <NumberField id="draw-seed" name="seed" label="Seed" allowDecimal={false} hasSteps={false} value={form.seed}
                        onChange={(value) => change("seed", value)} error={isFieldRefused(request.error, "seed")} />
-          <NumberInput id="draw-steps" name="steps" label="Steps" min={1} allowDecimal={false} value={form.steps}
+          <NumberField id="draw-steps" name="steps" label="Steps" min={1} allowDecimal={false} value={form.steps}
                        placeholder={details.steps ? `${details.steps} (the model's own)` : ""} onChange={(value) => change("steps", value)}
                        error={isFieldRefused(request.error, "steps")} />
-          <NumberInput id="draw-guidance" name="guidance" label="Guidance" min={0} step={0.1} decimalScale={2} value={form.guidance}
+          <NumberField id="draw-guidance" name="guidance" label="Guidance" min={0} step={0.1} decimalScale={2} value={form.guidance}
                        placeholder={details.guidance !== undefined ? `${details.guidance} (the model's own)` : ""}
                        onChange={(value) => change("guidance", value)} error={isFieldRefused(request.error, "guidance")} />
         </MoreSettings>
