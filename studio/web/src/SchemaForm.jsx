@@ -193,11 +193,14 @@ function PrefixedTextField({label, name, schema, value, onChange}) {
   const [pickedIndex, setPickedIndex] = useState(0);
   const isOther = text !== "" && foundIndex < 0;
   const chosenIndex = foundIndex >= 0 ? foundIndex : pickedIndex;
-  const prefix = isOther ? "" : kindList[chosenIndex].value;
-  const words = isOther ? text : text.slice(prefix.length);
-  const nameList = readKnownNames(knownNames, kindList[chosenIndex].names_from);
+  // a value no offered kind starts is shown whole; with no picture of your own yet there may be no kind to offer at all
+  const chosenKind = isOther ? undefined : kindList[chosenIndex];
+  const prefix = chosenKind?.value ?? "";
+  const words = text.slice(prefix.length);
+  const nameList = readKnownNames(knownNames, chosenKind?.names_from);
   const listId = useId();
-  const optionList = [...(isOther ? [{value: "other", label: "(typed before)"}] : []), ...kindList.map((kind, index) => ({value: String(index), label: kind.title}))];
+  const otherTitle = text.startsWith("sample:") ? "The example's picture" : "(typed before)";
+  const optionList = [...(isOther ? [{value: "other", label: otherTitle}] : []), ...kindList.map((kind, index) => ({value: String(index), label: kind.title}))];
   const changeKind = (next) => {
     const index = Number(next);
     setPickedIndex(index);

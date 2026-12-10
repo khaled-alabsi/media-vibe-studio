@@ -152,13 +152,13 @@
       "frames": [
         {
           "id": "young",
-          "src": "resource:young.jpg",
+          "src": "sample:example-young.jpg",
           "year": "1956",
           "caption": "First film role"
         },
         {
           "id": "star",
-          "src": "resource:star.jpg",
+          "src": "sample:example-later.jpg",
           "year": "1966",
           "caption": "Alfie"
         }

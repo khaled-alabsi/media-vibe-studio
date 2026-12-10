@@ -339,7 +339,7 @@
   ],
   "example": {
     "data": {
-      "src": "resource:get-carter.jpg",
+      "src": "sample:example-photo.jpg",
       "keep": [
         {
           "x": 0.16,

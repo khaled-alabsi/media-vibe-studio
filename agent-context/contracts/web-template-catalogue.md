@@ -242,7 +242,7 @@ Actions:
 - `paint_in` (targets: none): the photo is not there at first; 5 broad brush strokes sweep over it from side to side, top to bottom, and leave the photo painted in. Put it on the scene's first event: no mark can come before it. In a scene of `photos`, put it first in the animation where a later photo starts (its `from_animation`): the 5 strokes then paint that photo in over the photo before, which stays under the brush until the painting is done Event settings, optional: `seconds` (how long the painting takes, 1.7 s without it).
 
 ```json
-{"template":"brush_photo","header":"Brush photo","web_data":{"src":"resource:get-carter.jpg","keep":[{"x":0.16,"y":0.54,"w":0.68,"h":0.09}],"spots":[{"id":"face","x":0.395,"y":0.16,"w":0.115,"h":0.21,"person":true,"note":"age 38"},{"id":"title","x":0.16,"y":0.545,"w":0.385,"h":0.078,"note":"1971"}]},"animations":[{"animation":1,"events":[{"action":"paint_in","targets":[]}]},{"animation":2,"events":[{"action":"circle","targets":["face"]}]},{"animation":3,"events":[{"action":"underline","targets":["title"]}]},{"animation":4,"events":[{"action":"scribble_note","targets":["face"]}]}]}
+{"template":"brush_photo","header":"Brush photo","web_data":{"src":"sample:example-photo.jpg","keep":[{"x":0.16,"y":0.54,"w":0.68,"h":0.09}],"spots":[{"id":"face","x":0.395,"y":0.16,"w":0.115,"h":0.21,"person":true,"note":"age 38"},{"id":"title","x":0.16,"y":0.545,"w":0.385,"h":0.078,"note":"1971"}]},"animations":[{"animation":1,"events":[{"action":"paint_in","targets":[]}]},{"animation":2,"events":[{"action":"circle","targets":["face"]}]},{"animation":3,"events":[{"action":"underline","targets":["title"]}]},{"animation":4,"events":[{"action":"scribble_note","targets":["face"]}]}]}
 ```
 
 ## `chalkboard`
@@ -490,7 +490,7 @@ Actions:
 - `overview` (targets: none): the card of the face before fades out and the camera pulls back to the whole photo, with no card: the words that sum up the group, or the scene's last words Event settings, optional: `seconds` (how long the move takes, 1 s without it).
 
 ```json
-{"template":"face_tour","header":"Face tour","web_data":{"src":"resource:cast.jpg","faces":[{"id":"left","name":"Michael Caine","role":"Alfred","x":0.115,"y":0.065,"w":0.09,"h":0.15},{"id":"middle","name":"Aaron Eckhart","x":0.365,"y":0.105,"w":0.082,"h":0.19},{"id":"right","name":"Christian Bale","x":0.7925,"y":0.097,"w":0.08,"h":0.19}]},"animations":[{"animation":1,"events":[{"action":"visit","targets":["left"]}]},{"animation":2,"events":[{"action":"visit","targets":["middle"]}]},{"animation":3,"events":[{"action":"visit","targets":["right"]}]},{"animation":4,"events":[{"action":"overview","targets":[]}]}]}
+{"template":"face_tour","header":"Face tour","web_data":{"src":"sample:example-group.jpg","faces":[{"id":"left","name":"Michael Caine","role":"Alfred","x":0.115,"y":0.065,"w":0.09,"h":0.15},{"id":"middle","name":"Aaron Eckhart","x":0.365,"y":0.105,"w":0.082,"h":0.19},{"id":"right","name":"Christian Bale","x":0.7925,"y":0.097,"w":0.08,"h":0.19}]},"animations":[{"animation":1,"events":[{"action":"visit","targets":["left"]}]},{"animation":2,"events":[{"action":"visit","targets":["middle"]}]},{"animation":3,"events":[{"action":"visit","targets":["right"]}]},{"animation":4,"events":[{"action":"overview","targets":[]}]}]}
 ```
 
 ## `film_reel`
@@ -513,7 +513,7 @@ Actions:
 - `rename` (targets: none): the sign's name flips away, its bulbs flash, and its new name flips in where it stood: a person who took a new name, a film retitled
 
 ```json
-{"template":"film_reel","header":"Film reel","web_data":{"frames":[{"id":"young","src":"resource:young.jpg","year":"1956","caption":"First film role"},{"id":"star","src":"resource:star.jpg","year":"1966","caption":"Alfie"}],"marquee":{"top":"Knighted 2000","name":"Sir Michael Caine"}},"animations":[{"animation":1,"events":[{"action":"roll","targets":["young"]},{"action":"caption","targets":["young"]}]},{"animation":2,"events":[{"action":"roll","targets":["star"]},{"action":"caption","targets":["star"]}]},{"animation":3,"events":[{"action":"marquee","targets":[]}]}]}
+{"template":"film_reel","header":"Film reel","web_data":{"frames":[{"id":"young","src":"sample:example-young.jpg","year":"1956","caption":"First film role"},{"id":"star","src":"sample:example-later.jpg","year":"1966","caption":"Alfie"}],"marquee":{"top":"Knighted 2000","name":"Sir Michael Caine"}},"animations":[{"animation":1,"events":[{"action":"roll","targets":["young"]},{"action":"caption","targets":["young"]}]},{"animation":2,"events":[{"action":"roll","targets":["star"]},{"action":"caption","targets":["star"]}]},{"animation":3,"events":[{"action":"marquee","targets":[]}]}]}
 ```
 
 ## `flowchart`

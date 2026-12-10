@@ -62,6 +62,17 @@ def test_every_example_passes_its_own_contract():
         harness.check(f"{template}'s example passes", report.ok, [finding.as_dict() for finding in report.findings])
 
 
+def test_no_example_names_a_picture_the_program_does_not_ship_defect():
+    # Defect: three picture tools opened on a black screen, since their examples named a user's own pictures
+    # (`resource:`) that no new project has. Fix: examples name pictures the program ships (`sample:`).
+    for template, contract in web_template_contract_service.load_web_template_contracts().items():
+        text = json.dumps(contract.example["data"])
+        harness.check(f"{template}'s example names no picture of the user's", '"resource:' not in text, text)
+        sample_list = [part.split('"', 1)[0] for part in text.split('"sample:')[1:]]
+        missing = [name for name in sample_list if not (picture_source_service.SAMPLES_DIR / name).is_file()]
+        harness.check(f"{template}'s example pictures ship with the program", not missing, str(missing))
+
+
 def test_a_clock_start_of_the_wrong_kind_for_its_mode_is_refused_defect():
     # Defect: a clock set to show the time of day kept a start of 30, and a countdown kept the text 09:00; the page drew
     # nonsense for both and nothing said so. Fix: the contract says a clock's start is a time like 09:00 and a countdown's or

@@ -141,7 +141,7 @@
   ],
   "example": {
     "data": {
-      "src": "resource:cast.jpg",
+      "src": "sample:example-group.jpg",
       "faces": [
         {
           "id": "left",
