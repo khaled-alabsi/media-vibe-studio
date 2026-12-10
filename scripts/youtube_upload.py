@@ -157,12 +157,12 @@ def archive(video_id: str, video: Path) -> None:
     path = ""
     for part in folder.split("/"):
         path = f"{path}/{quote(part)}"
-        subprocess.run(["curl", "-sS", "-m", "30", "-o", "/dev/null", "-u", auth, "-X", "MKCOL", f"{base}{path}"], check=True)
+        subprocess.run(["curl", "-sS", "-m", "30", "-o", os.devnull, "-u", auth, "-X", "MKCOL", f"{base}{path}"], check=True)
     with tempfile.TemporaryDirectory() as scratch:
         metadata_file = Path(scratch) / "metadata.json"
         metadata_file.write_text(json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8")
         for local, name in ((video, video.name), (metadata_file, "metadata.json")):
-            subprocess.run(["curl", "-fsS", "-m", "900", "-o", "/dev/null", "-u", auth, "-T", str(local),
+            subprocess.run(["curl", "-fsS", "-m", "900", "-o", os.devnull, "-u", auth, "-T", str(local),
                             f"{base}{path}/{quote(name)}"], check=True)
     print(f"archived to Nextcloud: {folder}/ ({video.name}, metadata.json)")
 
