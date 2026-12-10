@@ -24,6 +24,8 @@ with `__` between the parts, like `PB_PROVIDERS__IMAGE__URL`. This is how a cont
 | `models.<role>` | One role's model, like `reviewer` or `director` | The default entry |
 | `lmstudioBaseUrl`, `llamacppBaseUrl` | Where each local host listens | `localhost`, ports 1234, 8080 |
 | `modelsDir` | The folder that holds the downloaded models on this machine, such as an external drive; set it in `playbook.local.json` | `assets/downloaded/models` |
+| `modelServer.idleMinutes` | Minutes a model may stay in the model server's memory unused before the server frees it, for every model; 0 never frees one | `30` |
+| `modelServer.idleMinutesByModel` | A model's own idle minutes by its id, such as `{"zimage": 10, "kokoro": 0}`; it replaces `idleMinutes` for that model | `{}` |
 | `video.defaultFormat` | The shape of a new video, `shorts` for tall or `landscape` for wide | `shorts` |
 | `video.burnSubtitles` | Draw the subtitles into the picture as well as the soft track | `false` |
 | `video.shortsBurnCaptions` | Write the narration on the picture of a tall video, line by line while it is spoken (`run --no-captions` leaves it out of one run) | `true` |

@@ -50,6 +50,8 @@ sys.path.append(str(config.PLAYBOOK_ROOT / "studio" / "server"))
 
 from model_server import device_service  # noqa: E402
 from model_server import http_server  # noqa: E402
+from model_server import idle_unloader  # noqa: E402
+from model_server.idle_unloader import IdlePolicy  # noqa: E402
 from model_server import model_residency  # noqa: E402
 from model_server.host_device import HostDevice  # noqa: E402
 from model_server.host_handles import HostHandles  # noqa: E402
@@ -235,7 +237,15 @@ def build_host_handles(device: HostDevice,
                        describe_voice=_describe_voice,
                        missing_model_name_list=missing_name_list,
                        describe_model=model_facts_service.describe_model,
-                       residency_dict=build_residency_dict(device=device, transcription_service=transcription_service))
+                       residency_dict=build_residency_dict(device=device, transcription_service=transcription_service),
+                       idle_policy=build_idle_policy())
+
+
+def build_idle_policy() -> IdlePolicy:
+    """Give me how long an unused model stays in memory, from the settings file's `modelServer` block."""
+
+    return IdlePolicy(default_minutes=config.settings.model_server.idle_minutes,
+                      minutes_by_model=dict(config.settings.model_server.idle_minutes_by_model))
 
 
 def build_models_server(args: argparse.Namespace,
@@ -269,6 +279,12 @@ def cmd_serve_models(args: argparse.Namespace) -> int:
     server = build_models_server(args=args, device=device, missing_model_list=missing_model_list)
     host, port = server.server_address[:2]
     print(f"model server on http://{host}:{port}/v1 (models run on {device.backend}); Ctrl-C stops it", flush=True)
+    policy = server.handles.idle_policy
+    if policy is not None:
+        idle_unloader.start_idle_watch(residency_dict=server.handles.residency_dict, use_clock=server.handles.use_clock,
+                                       policy=policy, model_lock=server.model_lock, log=server.log)
+        print(f"an unused model is freed from memory after {policy.default_minutes:g} min "
+              f"({len(policy.minutes_by_model)} models with their own time)", flush=True)
     try:
         server.serve_forever()
     finally:

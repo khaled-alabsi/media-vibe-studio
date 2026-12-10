@@ -10,6 +10,7 @@ import {useMediaQuery} from "@mantine/hooks";
 import {IconHistory, IconMenu2, IconMovie, IconPhoto, IconServer2, IconWaveSine} from "@tabler/icons-react";
 import {ColorSchemeMenu} from "./components/ColorSchemeMenu.jsx";
 import {HistoryPanel} from "./components/HistoryPanel.jsx";
+import {LoadedModelsMenu} from "./components/LoadedModelsMenu.jsx";
 import {useModels} from "./models_context.jsx";
 import {MOTION_MS} from "./theme.js";
 import {buildHash, GROUP_LIST, listToolsOfGroup, TOOL_LIST} from "./tool_routes.js";
@@ -146,6 +147,7 @@ export function AppLayout() {
       <ServerAddress />
       <div className="rail-actions">
         {layout === "laptop" && historyButton}
+        <LoadedModelsMenu />
         <ColorSchemeMenu />
       </div>
     </>
@@ -164,6 +166,7 @@ export function AppLayout() {
             )}
             <Title order={2} className="top-title">{layout === "tablet" ? tool.title : "Model workbench"}</Title>
             {historyButton}
+            <LoadedModelsMenu />
             <ColorSchemeMenu />
           </header>
         )}
