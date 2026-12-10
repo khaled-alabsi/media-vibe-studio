@@ -11,6 +11,7 @@ import {MoreSettings} from "../components/MoreSettings.jsx";
 import {EmptyStage, RunBar, ToolFrame} from "../components/ToolFrame.jsx";
 import {findModelName} from "../model_kinds.js";
 import {useModelChoice, useModels} from "../models_context.jsx";
+import {useSavedForm} from "../saved_fields.js";
 import {findTool} from "../tool_routes.js";
 import {useRequest} from "../use_request.js";
 import {buildLanguageList, buildVoiceGroups, useVoices} from "../use_voices.js";
@@ -24,7 +25,7 @@ export function SpeakTool() {
   const {saveResult, carryTo} = useWorkbench();
   const {voiceList} = useVoices();
   const request = useRequest();
-  const [form, setForm] = useState({text: "", voice: "", language: "", speed: 1, mood: "", seed: "", exaggeration: "", cfgWeight: ""});
+  const [form, setForm] = useSavedForm("form.speak", {text: "", voice: "", language: "", speed: 1, mood: "", seed: "", exaggeration: "", cfgWeight: ""});
   const [result, setResult] = useState(null);   // {blob, engine, voice}
   const change = (field, value) => setForm((before) => ({...before, [field]: value}));
 

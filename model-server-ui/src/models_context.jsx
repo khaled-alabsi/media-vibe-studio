@@ -1,8 +1,8 @@
 // What the page knows about the server's models: the list (with what is in memory now), each model's full record (name,
 // licence, size), and the address of the model server. A tool asks for the models of its kind with `useModelChoice`.
 import {createContext, useCallback, useContext, useEffect, useMemo, useRef, useState} from "react";
-import {useLocalStorage} from "@mantine/hooks";
 import * as client from "./api/model_server_client.js";
+import {useSavedState} from "./saved_fields.js";
 import {canControlMemory, isUsable, pickModelsOfKind} from "./model_kinds.js";
 
 const ModelsContext = createContext(null);
@@ -76,7 +76,7 @@ export const MEMORY_KEEP = "keep";
 
 // The memory choice of one kind of model ("swap" or "keep"), kept in this browser.
 export function useMemoryChoice(kind) {
-  return useLocalStorage({key: `msui.memory.${kind}`, defaultValue: MEMORY_SWAP, getInitialValueInEffect: false});
+  return useSavedState(`memory.${kind}`, MEMORY_SWAP);
 }
 
 // The models of one kind, the one the tool uses now, and the memory choice ("Swap" or "Keep both loaded"). Choosing another
@@ -84,7 +84,7 @@ export function useMemoryChoice(kind) {
 // being loaded so the tool can say so and hold its Run button.
 export function useModelChoice(kind) {
   const {modelList, changeLoaded, status} = useModels();
-  const [storedId, setStoredId] = useLocalStorage({key: `msui.model.${kind}`, defaultValue: "", getInitialValueInEffect: false});
+  const [storedId, setStoredId] = useSavedState(`model.${kind}`, "");
   const [memoryChoice, setMemoryChoice] = useMemoryChoice(kind);
   const [switching, setSwitching] = useState(null);
   const [switchError, setSwitchError] = useState(null);

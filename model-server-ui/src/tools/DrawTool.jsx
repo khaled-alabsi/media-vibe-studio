@@ -9,6 +9,7 @@ import {MoreSettings} from "../components/MoreSettings.jsx";
 import {PictureResult} from "../components/PictureResult.jsx";
 import {EmptyStage, RunBar, ToolFieldset, ToolFrame} from "../components/ToolFrame.jsx";
 import {useModelChoice, useModels} from "../models_context.jsx";
+import {useSavedForm} from "../saved_fields.js";
 import {findTool} from "../tool_routes.js";
 import {useRequest} from "../use_request.js";
 import {useOpenedEntry, useWorkbench} from "../workbench_context.jsx";
@@ -21,7 +22,7 @@ export function DrawTool() {
   const {status} = useModels();
   const {saveResult} = useWorkbench();
   const request = useRequest();
-  const [form, setForm] = useState({prompt: "", side: "1024", seed: "", steps: "", guidance: ""});
+  const [form, setForm] = useSavedForm("form.draw", {prompt: "", side: "1024", seed: "", steps: "", guidance: ""});
   const [result, setResult] = useState(null);
   const change = (field, value) => setForm((before) => ({...before, [field]: value}));
   const model = choice.selected;

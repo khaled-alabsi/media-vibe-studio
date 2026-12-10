@@ -10,6 +10,7 @@ import {ModelField, findToolBlock} from "../components/ModelField.jsx";
 import {RecordButton} from "../components/RecordButton.jsx";
 import {EmptyStage, RunBar, StagePlate, ToolFieldset, ToolFrame} from "../components/ToolFrame.jsx";
 import {useModelChoice, useModels} from "../models_context.jsx";
+import {useSavedState} from "../saved_fields.js";
 import {findTool} from "../tool_routes.js";
 import {useRequest} from "../use_request.js";
 import {useAudioPlayer} from "../use_media.js";
@@ -48,8 +49,8 @@ export function TranscribeTool() {
   const {saveResult} = useWorkbench();
   const request = useRequest();
   const [file, setFile] = useState(null);
-  const [language, setLanguage] = useState("");
-  const [withWordTimes, setWithWordTimes] = useState(true);
+  const [language, setLanguage] = useSavedState("transcribe.language", "");
+  const [withWordTimes, setWithWordTimes] = useSavedState("transcribe.withWordTimes", true);
   const [reply, setReply] = useState(null);
   const player = useAudioPlayer(reply ? reply.file : null);
   const model = choice.selected;

@@ -2,10 +2,12 @@
 import "fake-indexeddb/auto";
 import {afterEach, vi} from "vitest";
 import {cleanup} from "@testing-library/react";
+import {clearSavedValues} from "../../src/saved_fields.js";
 
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  clearSavedValues();
   window.location.hash = "";
 });
 

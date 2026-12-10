@@ -8,6 +8,7 @@ import {FilePicker, PICTURE_TYPE_LIST} from "../components/FilePicker.jsx";
 import {ModelField, findToolBlock} from "../components/ModelField.jsx";
 import {EmptyStage, RunBar, StagePlate, ToolFieldset, ToolFrame} from "../components/ToolFrame.jsx";
 import {useModelChoice, useModels} from "../models_context.jsx";
+import {useSavedState} from "../saved_fields.js";
 import {findTool} from "../tool_routes.js";
 import {useRequest} from "../use_request.js";
 import {useObjectUrl} from "../use_media.js";
@@ -45,7 +46,7 @@ export function PointsTool() {
   const {saveResult} = useWorkbench();
   const request = useRequest();
   const [file, setFile] = useState(null);
-  const [prompt, setPrompt] = useState("");
+  const [prompt, setPrompt] = useSavedState("points.prompt", "");
   const [result, setResult] = useState(null);   // {picture, pointList}
   const [selected, setSelected] = useState(-1);
   const model = choice.selected;
