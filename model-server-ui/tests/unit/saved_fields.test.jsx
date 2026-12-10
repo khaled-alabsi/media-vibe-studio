@@ -1,7 +1,7 @@
-import {screen} from "@testing-library/react";
+import {act, renderHook, screen} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {describe, expect, it} from "vitest";
-import {readSavedValue, writeSavedValue} from "../../src/saved_fields.js";
+import {readSavedValue, useSavedState, writeSavedValue} from "../../src/saved_fields.js";
 import {MusicTool} from "../../src/tools/MusicTool.jsx";
 import {SpeakTool} from "../../src/tools/SpeakTool.jsx";
 import {installFakeFetch} from "./fake_fetch.js";
@@ -30,6 +30,14 @@ describe("the fields keep their last values in cookies", () => {
     renderInApp(<MusicTool />);
     expect((await screen.findByRole("textbox", {name: "Describe the music"})).value).toBe("calm piano");
     expect((await screen.findByRole("textbox", {name: "Length in seconds, up to 30"})).value).toBe("12");
+  });
+
+  it("shows a change at once in every part of the page that holds the same value", () => {
+    const first = renderHook(() => useSavedState("memory.speech", "swap"));
+    const second = renderHook(() => useSavedState("memory.speech", "swap"));
+    act(() => first.result.current[1]("keep"));
+    expect(second.result.current[0]).toBe("keep");
+    expect(readSavedValue("memory.speech", "")).toBe("keep");
   });
 
   it("keeps the last value that fit when a value is too long for a cookie", () => {
