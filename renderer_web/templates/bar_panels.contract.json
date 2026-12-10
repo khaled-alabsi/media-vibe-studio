@@ -31,7 +31,7 @@
           "properties": {
             "id": {"title": "Name to refer to it", "type": "string"},
             "title": {"title": "Name of the case", "type": "string", "minLength": 1, "maxLength": 16},
-            "values": {"title": "Numbers, one per measure", "type": "array", "minItems": 2, "maxItems": 3,
+            "values": {"title": "Numbers, one per measure", "type": "array", "minItems": 2, "maxItems": 3, "follows_places": "series",
                        "hint": "A number, or [smallest, biggest] for a value measured more than once: the bar runs to the biggest and the part from the smallest is hatched, and the number reads 24.8–32.8",
                        "items": {"anyOf": [{"title": "A number", "type": "number", "minimum": 0},
                                            {"title": "Smallest and biggest", "type": "array", "minItems": 2, "maxItems": 2,

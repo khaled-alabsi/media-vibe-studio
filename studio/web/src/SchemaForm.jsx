@@ -13,7 +13,7 @@ import {
   findStartBetween, listChoicesFrom, makeFreeId, makeHintLine, sayIdWordOfKey, sayItemByChoices,
 } from "./project_model.js";
 import {
-  applyMatchingRules, continueSeries, describeNumberRange, fillNewShownName, fillRequiredText, findFreePlace, findLoopFlows, findSharedPlaces, fitListsToRules, followGridEdit, followItemPlace, listItemChoices,
+  applyMatchingRules, continueSeries, describeNumberRange, fillNewShownName, fillRequiredText, findFreePlace, findLoopFlows, findSharedPlaces, fitListsToRules, followGridEdit, followPlaces,followItemPlace, listItemChoices,
   findStrayKeys, followShownBoxes, isNumberOrTextSchema, isNumberOutside, isOverFit, isPairSchema, isRecord, isShownForRecord, isTextOutsideSchema, pickFieldsForValue,
   listFreeChoices, readDefaultOf, readHintOf, readJsonBoxText, readKnownNames, readNumberOrText, resolveNumberLimits,
 } from "./schema_rules.js";
@@ -721,13 +721,14 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
   // `edit` is what a list's change was (an item added, removed or moved): the grids made of that list follow it, so a new row has its
   // numbers and a moved or removed row takes its numbers with it
   const changeKey = (key, next, edit) => {
-    const updated = {...record};
+    let updated = {...record};
     if (next === undefined || (next === "" && !required.has(key) && !oneOfKeyList.includes(key))) {
       delete updated[key];
     } else {
       updated[key] = next;
     }
     if (edit) {
+      updated = followPlaces(schema, updated, key, edit);      // a case's numbers move and go with their measure
       for (const [gridKey, child] of gridList) {
         const axis = child.grid_of.rows === key ? "row" : child.grid_of.columns === key ? "column" : undefined;
         if (axis) {

@@ -359,7 +359,9 @@ same change that builds it, and each one names the test that covers it. The page
   the buckets after a resize) turns red with its range; a number that names an animation of the scene (`animation_number`: the hosts'
   steps and shots) is red past the scene's last animation and says "1 to 3". A list of numbers that fills a grid of two other lists
   (`grid_of`: the heat map's numbers under its rows and columns) is one box for each cell under its row's name, a new row or
-  column adds zeros, and a moved or removed row or column moves or removes its numbers. A list that may not repeat a value
+  column adds zeros, and a moved or removed row or column moves or removes its numbers. A list inside each item that follows
+  a list by place (`follows_places`: a bar chart's numbers of a case, one per measure) moves, loses or gains the same number,
+  whether the measure is changed in the form or removed on the picture. A list that may not repeat a value
   (`uniqueItems`: the hosts' cast) starts a new value with one it does not hold and has no "+ Add" when none is left. Items
   that may not share a place (`distinct`: the isometric's tiles by column and row) take the first free place when added and
   say "Same place as <name>" in red for a shared one; a new item of a list that shows its items by a text starts with a text

@@ -647,7 +647,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
          changeScene(writePicked({[fieldItem.textField]: text}));
        }}
     : null;
-  const removedFieldData = fieldItem && fieldPicking.readAnimationPlace(fieldItem.field) < 0 ? fieldPicking.removeFieldItem(scene.data, fieldItem.field) : null;
+  const removedFieldData = fieldItem && fieldPicking.readAnimationPlace(fieldItem.field) < 0 ? fieldPicking.removeFieldItem(scene.data, fieldItem.field, sceneEntry.dataSchema) : null;
   const fieldPick = fieldItem
     ? {name: fieldName,
        field: fieldItem.field,

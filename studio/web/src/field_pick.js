@@ -2,6 +2,8 @@
 // read its words, write them, or remove the item, each giving new data and leaving the old as it was.
 
 // Give me the parts of a dotted path, list places as numbers: "nodes.2.label" is ["nodes", 2, "label"].
+import {followPlaces} from "./schema_rules.js";
+
 function splitPath(path) {
   return String(path).split(".").filter((part) => part !== "").map((part) => (/^\d+$/.test(part) ? Number(part) : part));
 }
@@ -58,12 +60,15 @@ export function writeScenePaths(scene, valueByPath) {
 }
 
 // Give me the data without the list item at the path ("centre.children.0"), or null when the path names no item of a list.
-export function removeFieldItem(data, path) {
+// `schema` is the tool's content schema, which says what follows the removed item.
+export function removeFieldItem(data, path, schema) {
   const partList = splitPath(path);
   const place = partList[partList.length - 1];
   const list = readFieldValue(data, partList.slice(0, -1).join("."));
   if (typeof place !== "number" || !Array.isArray(list) || place >= list.length) {
     return null;
   }
-  return changeAt(data, partList.slice(0, -1), (held) => held.filter((_, at) => at !== place));
+  const without = changeAt(data, partList.slice(0, -1), (held) => held.filter((_, at) => at !== place));
+  // only a list of the content itself is followed by place
+  return partList.length === 2 ? followPlaces(schema, without, partList[0], {kind: "remove", index: place}) : without;
 }

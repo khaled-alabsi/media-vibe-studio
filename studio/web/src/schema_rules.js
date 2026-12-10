@@ -802,6 +802,22 @@ export function followGridEdit(grid, axis, edit, columnCount) {
   return changeList(rowList);
 }
 
+// Give me the content after the list `key` changed by `edit` (as in `followGridEdit`), with every list that follows its places changed
+// the same way: a list in each item of another list named `follows_places: <key>` (a bar chart's numbers of a case, one per measure).
+export function followPlaces(schema, data, key, edit) {
+  let followed = data;
+  for (const [listKey, field] of Object.entries(schema?.properties || {})) {
+    const childList = Object.entries(field.items?.properties || {}).filter(([, child]) => child.follows_places === key);
+    if (childList.length === 0 || !Array.isArray(followed[listKey])) {
+      continue;
+    }
+    followed = {...followed, [listKey]: followed[listKey].map((item) => childList.reduce(
+      (changed, [childKey]) => (Array.isArray(changed[childKey]) ? {...changed, [childKey]: followGridEdit([changed[childKey]], "column", edit)[0]}
+        : changed), item))};
+  }
+  return followed;
+}
+
 const WHOLE_NUMBER_TEXT = /^-?\d+$/;
 const DECIMAL_NUMBER_TEXT = /^-?\d+(\.\d+)?$/;
 
