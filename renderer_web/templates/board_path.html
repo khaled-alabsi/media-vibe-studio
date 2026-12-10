@@ -94,6 +94,10 @@
       label.querySelector(".bp-note").textContent = stop.note || "";
       stage.appendChild(label);
       kit.registerText(`stop:${stop.id}`, label);
+      const at = `stops.${index}`;
+      kit.markField(circle, at, `${at}.label`);
+      kit.markField(label.querySelector(".name"), at, `${at}.label`);
+      kit.markField(label.querySelector(".bp-note"), at, `${at}.note`);
       return {stop, circle, number, label, along: distances[index]};
     });
     const pieces = data.pieces.map((piece, index) => {
@@ -103,6 +107,7 @@
       element.textContent = piece.name;
       stage.appendChild(element);
       kit.registerText(`piece:${piece.id}`, element);
+      kit.markField(element, `pieces.${index}`, `pieces.${index}.name`);
       const state = {along: 0};
       const place = () => {
         const spot = road.getPointAtLength(state.along);

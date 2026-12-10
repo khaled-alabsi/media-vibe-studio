@@ -196,6 +196,7 @@
       }
       stage.appendChild(caption);
       kit.registerText("caption", caption);
+      kit.markField(caption, "caption", "caption");
       gsap.set(caption, {opacity: 0});
       if (isTall && !isTallRoom) {
         stage.style.setProperty("--caption-px", "64px");        // a tall chart's caption is read on a phone
@@ -409,6 +410,8 @@
         ownTextIdList.push(`item:${item.id}`);
       }
       block.appendChild(holder);
+      const at = `items.${itemList.indexOf(item)}`;
+      [holder, ...tileList].forEach((part) => kit.markField(part, at, `${at}.label`));
       stage.appendChild(block);
       kit.registerMover(item.id, holder, ownTextIdList);
       gsap.set(block, {opacity: 0});

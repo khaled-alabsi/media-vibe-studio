@@ -523,6 +523,9 @@
       if (side.note) {
         kit.registerText(`${side.id}-note`, note);
       }
+      // a click on a side's name, note, score or result picks that side
+      [[name, "name"], [side.note ? note : null, "note"], [scoreNumber, "score"], [result, "result"]]
+        .forEach(([part, key]) => kit.markField(part, `sides.${index}`, `sides.${index}.${key}`));
 
       return {side, element, panel, video, result, pips, pipList, crown, scoreNumber, medal};
     });
@@ -562,6 +565,7 @@
       const stakeWidth = Math.min(width, stake.offsetWidth);
       Object.assign(stake.style, {left: `${content.left + (width - stakeWidth) / 2}px`, top: `${content.bottom - stakeHeight}px`});
       kit.registerText("stake", stake);
+      kit.markField(stake, "stake", "stake");
     }
 
     const videoList = sideList.filter((item) => item.video);

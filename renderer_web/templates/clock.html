@@ -177,6 +177,7 @@
       stage.appendChild(caption);
       centreOnFace(caption);
       kit.registerText("caption", caption);
+      kit.markField(caption, "caption", "caption");
       parts.push(caption);
     }
     parts.forEach((part) => gsap.set(part, {opacity: 0}));

@@ -567,6 +567,9 @@
       }
       stage.appendChild(element);
       kit.registerText(`${side.id}-name`, name);
+      // a click on a side's name, note, score or result picks that side
+      [[name, "name"], [element.querySelector(".ln-note"), "note"], [scoreNumber, "score"], [result, "result"]]
+        .forEach(([part, key]) => kit.markField(part, `sides.${index}`, `sides.${index}.${key}`));
       // the name under this side's small square in the overview at the end of a parade
       const overviewLabel = document.createElement("div");
       overviewLabel.className = "ln-over-label";
@@ -581,6 +584,7 @@
       const stakeWidth = Math.min(width, stake.offsetWidth);
       Object.assign(stake.style, {left: `${content.left + (width - stakeWidth) / 2}px`, top: `${content.bottom - stakeHeight}px`});
       kit.registerText("stake", stake);
+      kit.markField(stake, "stake", "stake");
     }
 
     // fullscreen: the film is fitted into the band between the title strip and the caption strip, so the name and the burnt captions

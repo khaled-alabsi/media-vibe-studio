@@ -46,6 +46,11 @@ MARKED = {
     "conveyor": ["stations", "done_label"],
     "results_table": ["rows", "note"],    # not its columns, as one removed or added would leave every row's cells behind
     "gauge": ["caption"],
+    "versus": ["sides", "stake"],
+    "lineup": ["sides"],
+    "board_path": ["stops", "pieces"],
+    "unit_chart": ["items", "caption"],
+    "clock": ["caption"],
 }
 
 
