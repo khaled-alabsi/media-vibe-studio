@@ -56,17 +56,17 @@ class _Fakes:
                  has_voice_cloning: bool,
                  recording: str = "") -> None:
         self.model = _FakeModel(has_voice_cloning=has_voice_cloning)
-        self.saved = (pocket_english_speech_service._load_model, pocket_english_speech_service._find_builtin_names,
+        self.saved = (pocket_english_speech_service._load_model, pocket_english_speech_service.find_builtin_names,
                       config.settings.narration)
         pocket_english_speech_service._load_model = lambda: self.model
-        pocket_english_speech_service._find_builtin_names = lambda: ["alba", "jean", "marius"]
+        pocket_english_speech_service.find_builtin_names = lambda: ["alba", "jean", "marius"]
         pocket_english_speech_service._load_voice_state.cache_clear()
         config.settings.narration = self.saved[2].model_copy(update={"pocket_english": config.PocketEnglishSettings(
             clone_recording=recording)})
         self.saved_environment = os.environ.pop(pocket_english_speech_service.CLONE_RECORDING_ENV, None)
 
     def restore(self) -> None:
-        pocket_english_speech_service._load_model, pocket_english_speech_service._find_builtin_names = self.saved[:2]
+        pocket_english_speech_service._load_model, pocket_english_speech_service.find_builtin_names = self.saved[:2]
         pocket_english_speech_service._load_voice_state.cache_clear()
         config.settings.narration = self.saved[2]
         os.environ.pop(pocket_english_speech_service.CLONE_RECORDING_ENV, None)

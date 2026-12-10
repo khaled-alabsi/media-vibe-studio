@@ -49,7 +49,8 @@ KOKORO_LANGUAGES = {"en": "en-us"}                            # Kokoro's languag
 # a presenter face's own voice is a Kokoro voice id, spoken by Kokoro itself or copied by Chatterbox, in English only
 FACE_VOICE_LANGUAGE = "en"
 KOKORO_VOICE_ENGINES = frozenset({"kokoro", "chatterbox"})
-CHATTERBOX_COPY_VOICE = "chatterbox-copy"                     # Chatterbox copying the owner's own recording (the page's choice)
+CHATTERBOX_OWN_VOICE = "default"                              # Chatterbox's own voice, copying no clip (the voice a request names for it)
+CHATTERBOX_COPY_VOICE = "chatterbox-copy"                   # Chatterbox copying the owner's own recording (the page's choice)
 SILENCE_LEVEL = 0.01                                          # samples quieter than this at the ends are trimmed
 EDGE_PAD_S = 0.04                                             # sound kept before the first and after the last loud sample
 LINE_FORMAT = 2                                               # how a written line is made (trim, level, fade); raise it when that changes, so cached lines are made again
@@ -254,9 +255,9 @@ def find_draft_voice(final_voice: str,
 def _make_reference_clip(voice: str) -> Path | None:
     """Give me the clip Chatterbox copies a voice from: for `chatterbox-copy` the owner's own recording (the one the
     Pocket TTS copy uses too); else the Kokoro voice `voice` reading one fixed English text, made once; None for an empty
-    voice, which keeps Chatterbox's own (male-sounding) voice."""
+    voice or the voice `default`, which keep Chatterbox's own (male-sounding) voice."""
 
-    if not voice:
+    if not voice or voice == CHATTERBOX_OWN_VOICE:
         return None
     if saved_voice_service.is_clone_voice(voice):
         try:
