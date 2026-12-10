@@ -85,6 +85,14 @@ test("on a phone the box under the picture stops at the answer's limit defect", 
   await box.waitFor({timeout: SEEN_LIMIT_MS});
   assert.equal(await box.inputValue(), "Mercury");
   assert.equal(await box.getAttribute("maxlength"), "30");
+  // a paste that does not fit says how much was left out
+  await box.evaluate((input) => {
+    input.setSelectionRange(input.value.length, input.value.length);
+    const clipboard = new DataTransfer();
+    clipboard.setData("text", "x".repeat(40));
+    input.dispatchEvent(new ClipboardEvent("paste", {clipboardData: clipboard, bubbles: true}));
+  });
+  await page.getByText("17 characters of what you pasted did not fit").waitFor({timeout: SEEN_LIMIT_MS});
   // and the answer is moved and another added from under the picture, with no trip to the form
   const bar = page.getByRole("toolbar", {name: "Mercury picked"});
   if (process.env.MVS_SHOT_DIR) {

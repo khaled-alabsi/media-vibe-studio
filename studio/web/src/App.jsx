@@ -24,6 +24,7 @@ import * as experience from "./experience_model.js";
 import * as stageText from "./stage_text.js";
 import * as fieldPicking from "./field_pick.js";
 import * as chalkboard from "./chalkboard_model.js";
+import {sayCutPaste} from "./paste_limit.js";
 import {isMovableKind, keepRowMatesInPlace, setItemPlace} from "./board_move.js";
 import {expandSchemaRefs} from "./schema_rules.js";
 import {SceneDetails} from "./SceneDetails.jsx";
@@ -238,6 +239,16 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     setPickError("");
     api.listSceneTemplates().then(setReadyScenes).catch(() => setReadyScenes([]));
   }, [pickMode]);
+  useEffect(() => {      // a paste a box cuts at its limit says so, after the change's own notice
+    const onPaste = (event) => {
+      const text = sayCutPaste(event.target, event.clipboardData?.getData("text") || "");
+      if (text) {
+        setTimeout(() => setNotice({label: text, isUndone: true}), 0);
+      }
+    };
+    document.addEventListener("paste", onPaste, true);
+    return () => document.removeEventListener("paste", onPaste, true);
+  }, []);
   useEffect(() => {      // the notice goes after a while; the top bar's Undo stays
     if (!notice) {
       return undefined;
