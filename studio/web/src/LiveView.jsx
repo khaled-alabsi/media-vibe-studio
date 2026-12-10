@@ -1080,7 +1080,8 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
                                                                                         hasAxes: Boolean(pickBox && pickBox.hasAxes)})
                                       + (!isPhone && onRemovePicked ? " Delete removes it." : "")))
           : (scene.template === "chalkboard" ? (isPhone ? "Tap a word, formula or sentence to change it." : "Tap a word, formula, arrow or sentence on the board to change it.")
-                                              : "Tap the drawing to change it.")}
+                                              : (isPhone ? "Tap the drawing to change it."
+                                                         : "Click the drawing to pick a thing, double-click its words to type on them."))}
       </Text>
       {/* on a phone the pick stays on the board, so the finger can drag it; its card is one tap away. The row keeps its
           height while nothing is picked, so a pick never moves the board under the finger. */}
