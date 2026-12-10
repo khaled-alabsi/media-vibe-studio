@@ -28,6 +28,15 @@ test("a removed memory block is no place for a part any more", () => {
   assert.deepEqual(removeFieldItem(pc, "blocks.0", {}).parts, [{id: "model", place: [{block: "ram", gb: 8}]}]);
 });
 
+test("removing the right quiz answer on the picture marks no other as right defect", () => {
+  // Defect: the number of the right answer stayed, so the next answer took its place and the video taught it as right.
+  const schema = {properties: {choices: {type: "array"}, answer: {type: "integer", index_of: "choices"}}};
+  const quiz = {choices: ["Venus", "Mercury", "Mars"], answer: 1};
+  assert.deepEqual(removeFieldItem(quiz, "choices.1", schema), {choices: ["Venus", "Mars"]});
+  assert.equal(removeFieldItem(quiz, "choices.0", schema).answer, 0, "the right answer follows its words");
+  assert.equal(removeFieldItem(quiz, "choices.2", schema).answer, 1);
+});
+
 test("a removed plain word of a list changes nothing else", () => {
   assert.deepEqual(removeFieldItem({choices: ["x", "y"], edges: [{from: "x", to: "y"}]}, "choices.0", {}),
                    {choices: ["y"], edges: [{from: "x", to: "y"}]});

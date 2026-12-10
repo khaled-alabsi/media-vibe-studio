@@ -2,7 +2,7 @@
 // read its words, write them, or remove the item, each giving new data and leaving the old as it was.
 
 // Give me the parts of a dotted path, list places as numbers: "nodes.2.label" is ["nodes", 2, "label"].
-import {followPlaces} from "./schema_rules.js";
+import {followItemPlace, followPlaces} from "./schema_rules.js";
 import {collectIdFields, makeFreeId} from "./project_model.js";
 
 function splitPath(path) {
@@ -137,6 +137,22 @@ export function removeFieldItem(data, path, schema) {
     return without;
   }
   const goneId = list[place]?.id;
-  return followPlaces(schema, goneId === undefined ? without : dropReferences(without, partList[0], goneId), partList[0],
-                      {kind: "remove", index: place});
+  const followed = followPlaces(schema, goneId === undefined ? without : dropReferences(without, partList[0], goneId),
+                                partList[0], {kind: "remove", index: place});
+  return followIndexes(schema, followed, partList[0], place);
+}
+
+// Give me the data with every number that is the place of one of this list's items (`index_of`: a quiz's right answer)
+// following its item; the number of the removed item goes with it, so no other item takes its meaning unasked.
+function followIndexes(schema, data, listKey, removedPlace) {
+  let followed = data;
+  for (const [key, field] of Object.entries(schema?.properties || {})) {
+    if (field.index_of !== listKey || typeof followed[key] !== "number") {
+      continue;
+    }
+    const place = followItemPlace(followed[key], {kind: "remove", index: removedPlace}, followed[listKey].length);
+    const {[key]: old, ...rest} = followed;
+    followed = place === undefined ? rest : {...followed, [key]: place};
+  }
+  return followed;
 }
