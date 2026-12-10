@@ -138,6 +138,10 @@ export function groupExampleEvents(entry) {
     }
     eventsByAnimation[animation - 1].push(rest);
   }
+  // an animation whose only actions were effects would stand there doing nothing
+  if (starting) {
+    eventsByAnimation.splice(0, eventsByAnimation.length, ...eventsByAnimation.filter((events) => events.length > 0));
+  }
   const namedAnimationCount = Math.max(0, ...collectAnimationNumbers(entry.dataSchema, entry.example.data));
   while (eventsByAnimation.length < namedAnimationCount) {
     eventsByAnimation.push([]);

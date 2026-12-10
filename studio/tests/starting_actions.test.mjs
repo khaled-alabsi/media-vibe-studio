@@ -8,7 +8,7 @@ import {readFileSync} from "node:fs";
 
 import * as model from "../web/src/project_model.js";
 
-const STARTS = {bits: ["show"], atom: ["show"], hash_table: [], function_plot: ["draw"], scatter: ["show"], data_structure: ["show"],
+const STARTS = {bits: ["show"], atom: ["show"], hash_table: ["put"],function_plot: ["draw"], scatter: ["show"], data_structure: ["show"],
                 duel_rows: ["show", "reveal"], hardware_stack: ["show", "fill"], film_reel: ["roll", "caption"]};
 
 function loadEntry(name) {
@@ -23,7 +23,7 @@ test("a new scene holds only the actions that show its content defect", () => {
     const scene = model.buildSceneFromTemplate(loadEntry(name), "scene-1", name, [1920, 1080]);
     assert.deepEqual(actionsOf(scene), expected, name);
     assert.ok(scene.animations.length >= 1, name);
-    assert.ok(scene.animations.length === 1 || scene.animations.at(-1).events.length > 0, `${name} ends in an empty animation`);
+    assert.ok(scene.animations.every((animation) => animation.events.length > 0), `${name} has an animation that does nothing`);
   }
 });
 
