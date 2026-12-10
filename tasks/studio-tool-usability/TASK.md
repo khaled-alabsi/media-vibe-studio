@@ -7,6 +7,22 @@ Last updated: 2026-12-10 07:17
 
 The tools you use in the Studio to build a new video are not intuitive. This task makes them easier to use.
 
+## Standing instructions
+
+Non-stop mode, checked at every wake-up. In the owner's words: "you are in non stop mode. put cron job to make sure you
+never die or sleep. you auto take the best decision, you dont wait for feedback, you unblock yourself if you're
+blocked" and "if you really really hit a wall, write me on telegram, otherwise work autonomously. always commit and
+push".
+
+- A wake-up job runs every 20 minutes (job `e2031288`). It is deleted only when the Objective is reached.
+- A decision is made on the best evidence and written under "Decisions".
+- Telegram is used only for a block you cannot get past.
+
+## Decisions
+
+- Tools are tried in a Studio of my own: port 8797, projects in `temp/studio-tool-usability/projects/`, log in
+  `temp/studio-tool-usability/server.log`. Your projects are not opened.
+
 ## Objective
 
 Make the Studio's tools for building a video intuitive: merge the tools that overlap, ask for less in input boxes, and
