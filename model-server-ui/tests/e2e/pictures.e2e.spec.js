@@ -25,6 +25,22 @@ test.describe("the picture tools", () => {
     await expect(page.getByRole("link", {name: "Download PNG"})).toHaveAttribute("download", "drawn-picture.png");
   });
 
+  test("draws with klein from two reference pictures, shown as small squares that each can be taken away", async ({page}, testInfo) => {
+    const server = await openApp(page, "draw", {modelOptions: {readyIdList: ["klein"]}});
+    await waitForModels(page);
+    await expect(page.getByText("Reference pictures (0 of 4)")).toBeVisible();
+    await page.locator("#draw-references").setInputFiles([FIXTURE_PATH_DICT.picture, FIXTURE_PATH_DICT.picture]);
+    await expect(page.getByRole("img", {name: "Reference picture 2"})).toBeVisible();
+    await expect(page.getByText("Reference pictures (2 of 4)")).toBeVisible();
+    await expectInScreen(page.getByRole("button", {name: "Remove reference picture 2"}), "the remove button of a reference picture");
+    await checkAndShoot(page, testInfo, "draw-references");
+    await drawACup(page);
+    const bodyText = server.callList.find((call) => call.key === "POST /v1/images/edits").bodyText;
+    expect(bodyText.split("name=\"image[]\"").length - 1).toBe(2);
+    await press(page.getByRole("button", {name: "Remove reference picture 1"}));
+    await expect(page.getByText("Reference pictures (1 of 4)")).toBeVisible();
+  });
+
   test("carries a drawn picture on to Cut out, shows the cut-out beside the original, and the slider moves the line", async ({page}, testInfo) => {
     const server = await openApp(page, "draw");
     await waitForModels(page);

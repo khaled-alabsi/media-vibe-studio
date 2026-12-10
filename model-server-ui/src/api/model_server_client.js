@@ -177,6 +177,23 @@ export async function drawPicture({model, prompt, size, seed, steps, guidance, s
   return readPictureReply(await readJson(response));
 }
 
+// The most reference pictures one drawing takes (the server's MAX_REFERENCE_PICTURES).
+export const MAX_REFERENCE_PICTURES = 4;
+
+// Give me the PNG Blob of a picture drawn from words and reference pictures (OpenAI's edits shape: `image[]` parts), for a
+// model whose details say `takes_reference_pictures`.
+export async function drawFromPictures({model, prompt, size, seed, steps, guidance, pictureList, signal}) {
+  const form = new FormData();
+  for (const [name, value] of Object.entries({model, prompt, size, seed, steps, guidance})) {
+    if (value !== undefined && value !== null && value !== "") {
+      form.append(name, String(value));
+    }
+  }
+  pictureList.forEach((picture, index) => form.append("image[]", picture, picture.name || `reference-${index + 1}.png`));
+  const response = await send("/images/edits", {method: "POST", form, signal});
+  return readPictureReply(await readJson(response));
+}
+
 // Give me the PNG Blob of a picture with its background made clear.
 export async function removeBackground({image, model, signal}) {
   const response = await send("/images/background-removal", {method: "POST", form: buildPictureForm({image, fields: {model}}), signal});

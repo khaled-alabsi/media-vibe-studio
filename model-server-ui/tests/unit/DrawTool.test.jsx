@@ -51,6 +51,50 @@ describe("the Draw a picture tool", () => {
     expect(window.location.hash).toBe("#/cut-out");
   });
 
+  it("offers reference pictures only for a model that takes them, and sends them to the edits route in order", async () => {
+    const {callList} = installFakeFetch({modelOptions: {readyIdList: ["klein"]}});
+    renderInApp(<DrawTool />);
+    const user = userEvent.setup();
+    await screen.findByRole("button", {name: "Model: FLUX.2 klein 4B"});
+    expect(await screen.findByText("Reference pictures (0 of 4)")).toBeTruthy();
+    const pictureList = [new File(["first"], "face.png", {type: "image/png"}), new File(["second"], "hat.png", {type: "image/png"})];
+    await user.upload(document.getElementById("draw-references"), pictureList);
+    expect(await screen.findByText("Reference pictures (2 of 4)")).toBeTruthy();
+    await user.type(screen.getByRole("textbox", {name: "Describe the picture"}), "the face in the hat");
+    await user.click(screen.getByRole("button", {name: "Run"}));
+    await screen.findByRole("heading", {name: "Drawn picture"});
+    const bodyText = callList.find((call) => call.path === "/images/edits").bodyText;
+    expect(bodyText.indexOf("face.png")).toBeLessThan(bodyText.indexOf("hat.png"));
+    expect(bodyText.split("name=\"image[]\"").length - 1).toBe(2);
+    expect(bodyText).toContain("the face in the hat");
+    expect(callList.some((call) => call.path === "/images/generations")).toBe(false);
+  });
+
+  it("takes a reference picture away with its remove button, and draws from words alone with none", async () => {
+    const {callList} = installFakeFetch({modelOptions: {readyIdList: ["klein"]}});
+    renderInApp(<DrawTool />);
+    const user = userEvent.setup();
+    await screen.findByRole("button", {name: "Model: FLUX.2 klein 4B"});
+    await user.upload(await waitFor(() => document.getElementById("draw-references")), new File(["a"], "a.png", {type: "image/png"}));
+    await user.click(await screen.findByRole("button", {name: "Remove reference picture 1"}));
+    expect(await screen.findByText("Reference pictures (0 of 4)")).toBeTruthy();
+    await user.type(screen.getByRole("textbox", {name: "Describe the picture"}), "a cup");
+    await user.click(screen.getByRole("button", {name: "Run"}));
+    await screen.findByRole("heading", {name: "Drawn picture"});
+    expect(callList.some((call) => call.path === "/images/generations")).toBe(true);
+  });
+
+  it("shows no reference pictures for a model that draws from words only", async () => {
+    installFakeFetch();
+    renderInApp(<DrawTool />);
+    const user = userEvent.setup();
+    await screen.findByRole("button", {name: "Model: Z-Image Turbo"});
+    await user.click(screen.getByRole("button", {name: "More settings"}));
+    // the model's details have come once its own steps show as the placeholder
+    await waitFor(() => expect(screen.getByRole("textbox", {name: "Steps"}).getAttribute("placeholder")).toBe("9 (the model's own)"));
+    expect(screen.queryByText(/^Reference pictures/)).toBeNull();
+  });
+
   it("says the server has no picture-drawing model installed, with the setup command, and turns the form off", async () => {
     installFakeFetch({modelOptions: {skipKindList: ["image"]}});
     renderInApp(<DrawTool />);
