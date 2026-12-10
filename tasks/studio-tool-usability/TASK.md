@@ -14,6 +14,10 @@ never die or sleep. you auto take the best decision, you dont wait for feedback,
 blocked" and "if you really really hit a wall, write me on telegram, otherwise work autonomously. always commit and
 push".
 
+- The owner on speed: "maybe you can do faster ... maybe test only after multiple changes." Several helpers run at the
+  same time, and the whole browser suite runs once per batch of several changes, not after each one.
+- Every critic finding and suggestion (merge and split included) is written to a file the moment it is found, and the
+  accepted ones of all rounds are planned together.
 - A wake-up job runs every 20 minutes (job `e2031288`). It is deleted only when the Objective is reached.
 - A decision is made on the best evidence and written under "Decisions".
 - Telegram is used only for a block you cannot get past.
