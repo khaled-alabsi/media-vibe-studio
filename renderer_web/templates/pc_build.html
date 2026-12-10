@@ -8,17 +8,19 @@
   .veil { position: absolute; border-radius: 26px; pointer-events: none; }
   #pc { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
   #art { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
-  .word { position: absolute; white-space: nowrap; color: var(--text); font-weight: 700; line-height: 1.1; }
+  /* the board is light in every theme, so the words on it are dark in every theme; a word on a coloured part takes
+     white or dark by that colour's lightness (set by the script) */
+  .word { position: absolute; white-space: nowrap; color: #1f2933; font-weight: 700; line-height: 1.1; }
   .block-title { font-size: 34px; }
-  .block-size { font-size: 34px; color: var(--accent); text-align: right; }
-  .cart-name { font-size: 40px; color: #ffffff; text-align: center; width: 340px; white-space: normal; }
-  .cart-note { font-size: 26px; font-weight: 600; color: var(--text-muted); text-align: center; width: 360px; }
-  .seg-size { font-size: 30px; color: #ffffff; text-align: center; }
-  .legend { font-size: 30px; font-weight: 600; color: var(--text); display: flex; gap: 10px; align-items: center; }
+  .block-size { font-size: 34px; text-align: right; }
+  .cart-name { font-size: 40px; text-align: center; width: 340px; white-space: normal; }
+  .cart-note { font-size: 26px; font-weight: 600; color: #4b5563; text-align: center; width: 360px; }
+  .seg-size { font-size: 30px; text-align: center; }
+  .legend { font-size: 30px; font-weight: 600; display: flex; gap: 10px; align-items: center; }
   .legend i { display: inline-block; width: 22px; height: 22px; border-radius: 5px; }
-  .tag { font-size: 30px; color: #ffffff; background: var(--accent); padding: 8px 18px; border-radius: 999px;
+  .tag { font-size: 30px; background: var(--accent); padding: 8px 18px; border-radius: 999px;
          box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
-  .tag.on-cart { background: #ffffff; color: var(--accent); }
+  .tag.on-cart { background: #ffffff; }
 </style>
 </head>
 <body>
@@ -73,6 +75,10 @@
   // null: the theme's accent; what was already in use before the model is grey stripes
   const KIND_COLOURS = {model: null, context: "#d97706", other: "#7c3aed", used: "url(#used-hatch)"};
   const USED_COLOUR = "#9aa3a0";
+  const INK = "#1f2933";                  // dark words, for the light board and for light parts
+  const WHITE_INK_BELOW = 0.3;            // a fill darker than this (relative luminance) carries white words
+  const ACCENT_TEXT_BELOW = 0.25;         // an accent darker than this can itself be read as words on the board
+  const TITLE_GAP = 20;                   // between the scene's title and what starts under it
 
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
@@ -84,6 +90,36 @@
     const {width: FRAME_W, height: FRAME_H} = kit.frame();
     const scale = Math.min(FRAME_W / 1920, FRAME_H / 1080);
     pc.style.transform = `translate(${(FRAME_W - 1920 * scale) / 2}px, ${(FRAME_H - 1080 * scale) / 2}px) scale(${scale})`;
+
+    const luminanceOf = (colour) => {
+      const shade = document.body.appendChild(document.createElement("i"));
+      shade.style.color = colour;
+      const [r, g, b] = getComputedStyle(shade).color.match(/[\d.]+/g).slice(0, 3).map((value) => {
+        const part = Number(value) / 255;
+        return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+      });
+      shade.remove();
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const inkOn = (colour) => (luminanceOf(colour) < WHITE_INK_BELOW ? "#ffffff" : INK);
+    const accentWords = luminanceOf(accent) < ACCENT_TEXT_BELOW ? accent : INK;
+
+    // A wide frame's title lies on the board: it is written dark, and the cartridge starts under it. A tall frame and a
+    // presenter's frame fit the board under the title, which keeps the theme's colour on the frame's own ground.
+    const header = document.querySelector(".d2v-header");
+    let underTitle = 0;           // on the board: where the title ends
+    let titleRight = 0;
+    if (header && header.textContent.trim() && FRAME_W > FRAME_H && !timeline.presenterBox) {
+      underTitle = (header.offsetTop + header.offsetHeight - (FRAME_H - 1080 * scale) / 2) / scale + TITLE_GAP;
+      titleRight = (header.offsetLeft + header.offsetWidth) / scale;
+      for (const element of [header, ...header.querySelectorAll("*")]) {
+        element.style.color = INK;
+        element.style.textShadow = "none";
+      }
+    }
+    const cartBottom = CART.top + CART.height;
+    CART.top = Math.max(CART.top, underTitle);
+    CART.height = cartBottom - CART.top;
 
     const make = (name, attributes, parent = svg) => {
       const element = document.createElementNS(SVG_NS, name);
@@ -145,6 +181,7 @@
     const cartName = word("cart-name", nameLines.join("\n"), CART.left + 15, CART.top + 150, "model:title");
     kit.markField(cartName, "model.title", "model.title");
     cartName.style.whiteSpace = "pre-line";
+    cartName.style.color = inkOn(accent);
     const cartWords = [cartName];
     if (data.model.note) {
       cartWords.push(word("cart-note", data.model.note, CART.left, CART.top + CART.height + 50, "model:note"));
@@ -160,8 +197,11 @@
     const heights = blocks.map((block) => (block.kind === "card" ? CARD_HEIGHT
                                            : 70 + stickSizesOf(block).length * (rowHeightOf(block) + STICK_GAP) + 60));
     const totalHeight = heights.reduce((sum, height) => sum + height, 0) + BLOCK_GAP * (blocks.length - 1);
-    const fit = Math.min(1, (BOARD.bottom - BOARD.top - 40) / totalHeight);
-    let cursor = BOARD.top + 20 + Math.max(0, (BOARD.bottom - BOARD.top - 40 - totalHeight * fit) / 2);
+    // a title long enough to reach over the blocks pushes them down too
+    const blocksTop = Math.max(BOARD.top + 20, titleRight > BLOCK_LEFT ? underTitle : 0);
+    const blocksRoom = BOARD.bottom - 20 - blocksTop;
+    const fit = Math.min(1, blocksRoom / totalHeight);
+    let cursor = blocksTop + Math.max(0, (blocksRoom - totalHeight * fit) / 2);
     // the cards share one scale, so an 8 GB card's bar is half a 16 GB card's; main memory fills its own bar, every
     // bar carrying its gigabytes in words: on one scale with 48 GB of main memory the cards' bars shrank to a third of
     // each card and left the cards looking empty
@@ -233,6 +273,7 @@
       const words = [word("block-title", block.title, scaleX(BLOCK_LEFT + 28), top + 18 * fit, `block:${block.id}:title`),
                      word("block-size", sizeText(block.gb), 0, top + 18 * fit, `block:${block.id}:size`)];
       words[1].style.left = `${scaleX(BLOCK_RIGHT - 28) - words[1].offsetWidth}px`;
+      words[1].style.color = accentWords;
       const place = `blocks.${blocks.indexOf(block)}`;
       kit.markField(words[0], place, `${place}.title`);
       kit.markField(words[1], place, `${place}.gb`);
@@ -271,9 +312,8 @@
       if (rects.length === 1 && widest.width * holder.fit >= SEGMENT_TEXT_MIN_WIDTH) {
         const inside = word("seg-size", words, 0, 0, `segment:${key}:${holder.block.id}`);
         if (inside.offsetWidth + SEGMENT_TEXT_PAD <= widest.width * holder.fit) {
-          if (colour === KIND_COLOURS.used) {
-            inside.style.color = "#1f2937";        // white on the grey stripes could not be read
-          }
+          // the grey stripes are light: white on them could not be read
+          inside.style.color = colour === KIND_COLOURS.used ? INK : inkOn(colour);
           const rowHeight = Number(widest.rect.getAttribute("height")) + 8;
           const segmentTop = Number(widest.rect.getAttribute("y")) - 4;
           inside.style.left = `${holder.scaleX(widest.x + widest.width / 2) - inside.offsetWidth / 2}px`;
@@ -437,6 +477,7 @@
         gsap.set(tag, {opacity: 0});
         // every tag stays: the model's stack down the board under the cartridge, a block's line up leftwards in its
         // top line from its size
+        tag.style.color = target === modelId ? accentWords : inkOn(accent);
         if (target === modelId) {
           tag.classList.add("on-cart");
           tag.style.left = `${CART.left + CART.width / 2 - tag.offsetWidth / 2}px`;
