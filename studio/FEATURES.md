@@ -651,7 +651,8 @@ same change that builds it, and each one names the test that covers it. The page
   a box labelled "Other settings", folded under "More settings", which leaves out a value a box
   above already sets (the laser's way of marking). An action that names one show of a fixed list (`fixed_targets` with
   `max_targets` 1: the hosts' hologram and its nine shows) replaces the first choice with the second, and so does naming the
-  winner of a versus or a face-off, which has one winner. An action that
+  winner of a versus or a face-off, which has one winner. A box with a limit counts its letters and says "full" in orange at
+  the limit, where it stops taking more; the box typed in on the picture counts them too. An action that
   needs a part of the content (`needs_data`: a hash table's resize) is offered only while the content holds it. The numbers
   an action takes can be counted from a number of the content (`count_of`: the hash table's buckets, and the buckets after a
   resize). An action may name a cell of a grid by a chosen row and a chosen column (`target_cells`: the heat map's highlight,

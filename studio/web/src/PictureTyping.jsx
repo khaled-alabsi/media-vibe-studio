@@ -4,6 +4,7 @@
 import React, {useEffect, useRef, useState} from "react";
 
 import {writeIntoBox} from "./picture_typing.js";
+import {readTextCount} from "./text_count.js";
 
 export function PictureTyping({target, onClose}) {
   const inputRef = useRef(null);
@@ -27,11 +28,17 @@ export function PictureTyping({target, onClose}) {
       onClose();
     }
   };
-  const {rect, fontSize} = target;
+  const {box, rect, fontSize} = target;
+  const maxLength = box.maxLength > 0 ? box.maxLength : undefined;     // the form box's own limit holds here too
+  const count = readTextCount(value.length, maxLength);
   return (
-    <input ref={inputRef} className="picture-typing" aria-label="Type on the picture" name="picture-typing" value={value}
-           style={{left: rect.left, top: rect.top, width: rect.width, height: rect.height, fontSize}}
-           onChange={(event) => type(event.currentTarget.value)} onKeyDown={onKeyDown} onBlur={onClose}
-           onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()} />
+    <>
+      <input ref={inputRef} className="picture-typing" aria-label="Type on the picture" name="picture-typing" value={value}
+             maxLength={maxLength} style={{left: rect.left, top: rect.top, width: rect.width, height: rect.height, fontSize}}
+             onChange={(event) => type(event.currentTarget.value)} onKeyDown={onKeyDown} onBlur={onClose}
+             onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()} />
+      {count && <span className={`picture-typing-count${count.isMarked ? " is-marked" : ""}`}
+                      style={{left: rect.left, top: rect.top + rect.height, fontSize: fontSize * 0.6}}>{count.text}</span>}
+    </>
   );
 }

@@ -158,6 +158,10 @@ small { font-size: var(--mantine-font-size-xs); }
 .picture-typing { position: absolute; z-index: 5; box-sizing: border-box; padding: 0 12px; text-align: center; font-family: inherit;
                   color: var(--mantine-color-text); background: var(--mantine-color-body); border-radius: 6px;
                   border: calc(2px * var(--inverse-scale)) solid var(--mantine-primary-color-filled); }
+/* how many letters of the box's limit are used, under the box typed in on the picture */
+.picture-typing-count { position: absolute; z-index: 5; pointer-events: none; padding: 0 8px; border-radius: 6px; white-space: nowrap;
+                        color: var(--mantine-color-dimmed); background: var(--mantine-color-body); }
+.picture-typing-count.is-marked { color: var(--mantine-color-orange-text); font-weight: 700; }
 .pick-box { position: absolute; z-index: 2; pointer-events: none; box-sizing: content-box; margin: -6px 0 0 -6px; padding: 4px;
             border: 2px solid var(--mantine-color-white); border-radius: 6px;
             box-shadow: 0 0 0 calc(2px * var(--inverse-scale)) var(--mantine-color-dark-9); }   /* round the thing picked on the board: a white line with a dark one outside, seen on any chalk and board; the border width is set to 2 screen pixels */

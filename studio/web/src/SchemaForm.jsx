@@ -8,6 +8,7 @@ import {isRecordingFile} from "./own_files.js";
 import {useUndoMark} from "./undo_mark.js";
 import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {ColourControl, listColourOptions} from "./ColourControl.jsx";
+import {TextCount} from "./TextCount.jsx";
 import {
   chooseNewItemIdBase, chooseNewItemIds, chooseNewShownText, collectIdFields, fillNewPairText, fillNewPlainText,
   findStartBetween, listChoicesFrom, makeFreeId, makeHintLine, sayIdWordOfKey, sayItemByChoices,
@@ -297,12 +298,11 @@ function PrimitiveField({label, shownLabel, fieldKey, schema, value, isRequired,
   const isPrefixed = prefix !== "" && (value === undefined || value === "" || String(value).startsWith(prefix));
   const shownText = isPrefixed ? String(value ?? "").slice(prefix.length) : value;
   const length = (shownText || "").length;
-  const isTooLong = schema.maxLength && length > schema.maxLength;
   const nameList = readKnownNames(knownNames, schema.names_from);
   const isUnknownName = nameList !== undefined && schema.names_from.is_checked === true && length > 0 && !nameList.hasName(shownText);
   const labelNode = (
     <span className="field-label-row">{name}
-      {schema.maxLength && <Text span size="xs" c={isTooLong ? "red" : "dimmed"} fw={isTooLong ? 700 : 400}>{length}/{schema.maxLength}</Text>}
+      <TextCount length={length} maxLength={schema.maxLength} />
     </span>
   );
   return (

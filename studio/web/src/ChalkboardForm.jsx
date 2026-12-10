@@ -19,6 +19,7 @@ import {
 import {copyExampleData} from "./project_model.js";
 import {isMovableKind, readItemMove, readItemPlace, sayMove, setItemPlace} from "./board_move.js";
 import {ColourControl} from "./ColourControl.jsx";
+import {TextCount} from "./TextCount.jsx";
 import {CHALK_SWATCH_COLOURS} from "./theme.js";
 import {SchemaField} from "./SchemaForm.jsx";
 import {Disclosure} from "./Disclosure.jsx";
@@ -90,11 +91,10 @@ function IdBox({label, ariaLabel, value, takenList, maxLength, onRename}) {
 
 function TextBox({label, ariaLabel, value, maxLength, onChange}) {
   const length = (value || "").length;
-  const isTooLong = maxLength && length > maxLength;
   return (
     <TextInput aria-label={ariaLabel} name={nameInput(ariaLabel)} value={value ?? ""} maxLength={maxLength}
                label={<span className="field-label-row">{label}
-                 {maxLength && <Text span size="xs" c={isTooLong ? "red" : "dimmed"} fw={isTooLong ? 700 : 400}>{length}/{maxLength}</Text>}</span>}
+                 <TextCount length={length} maxLength={maxLength} /></span>}
                onChange={(event) => onChange(event.currentTarget.value)} />
   );
 }

@@ -22,6 +22,7 @@ import {changeAnimationMood, findMoodChoice, findPersonalityChoice, isPersonalit
 import {NO_ANNOUNCER, changeLineKind, changeLineName, changeLineSpelling, findAnnouncerChoice, findLineChoice, listAnnouncerProblems, listAnnouncerStyles,
   listKindChoices, sayAnnouncerStyle, setSceneAnnouncer} from "./announcer_choices.js";
 import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
+import {TextCount} from "./TextCount.jsx";
 import {isSectionOpen, writeSectionState} from "./section_memory.js";
 import {sayTargetChange} from "./undo_words.js";
 import {FaceMaker, PictureMaker, VoiceMaker, WordsMaker, findFaceUrl, listMadeFaceOptions, sayFace} from "./MakerParts.jsx";
@@ -608,21 +609,17 @@ function Section({title, children, isOpen = true}) {
 }
 
 function ToolSettings({scene, entry, frame, knownNames, madePictures, animationIndex, onAnimationIndex, onChange, onPickTool}) {
-  const isTitleTooLong = scene.title.length > MAX_TITLE_CHARS;
-  const isTitleLineTooLong = (scene.titleLine || "").length > MAX_TITLE_LINE_CHARS;
   return (
     <>
       <Section title="Scene title">
         <TextInput aria-label="Scene title" name="scene-title" value={scene.title}
                    label={<span className="field-label-row">Name in the scene list
-                     <Text span size="xs" c={isTitleTooLong ? "red" : "dimmed"} fw={isTitleTooLong ? 700 : 400}>
-                       {scene.title.length}/{MAX_TITLE_CHARS}</Text></span>}
+                     <TextCount length={scene.title.length} maxLength={MAX_TITLE_CHARS} /></span>}
                    description={scene.titleIsDefault ? "Not shown in the video until you change it." : "Shown as the headline of the scene in the video."}
                    onChange={(event) => onChange(renameScene(scene, event.currentTarget.value))} />
         <TextInput aria-label="Line under the title" name="scene-title-line" value={scene.titleLine || ""} mt="sm"
                    label={<span className="field-label-row">Line under the title
-                     <Text span size="xs" c={isTitleLineTooLong ? "red" : "dimmed"} fw={isTitleLineTooLong ? 700 : 400}>
-                       {(scene.titleLine || "").length}/{MAX_TITLE_LINE_CHARS}</Text></span>}
+                     <TextCount length={(scene.titleLine || "").length} maxLength={MAX_TITLE_LINE_CHARS} /></span>}
                    description="Smaller, under the headline: what it is about, such as the models compared."
                    onChange={(event) => onChange({...scene, titleLine: event.currentTarget.value})} />
       </Section>
