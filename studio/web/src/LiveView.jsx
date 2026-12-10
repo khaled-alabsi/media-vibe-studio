@@ -17,6 +17,8 @@ import {MOVE_LARGE_STEP, MOVE_STEP, findCoverShare, isMovableKind, limitShift, l
         shiftPlace, snapShift, stepPlace, placeAtTap} from "./board_move.js";
 import {ArrowHandle, PickBox} from "./PickBox.jsx";
 import {BoardTextBox} from "./BoardTextBox.jsx";
+import {PictureTyping} from "./PictureTyping.jsx";
+import {findTypingTarget} from "./picture_typing.js";
 import {FormulaKeys} from "./ChalkboardForm.jsx";
 import {Timeline} from "./Timeline.jsx";
 import {buildTimeline, sayPlayTime} from "./timeline_model.js";
@@ -356,6 +358,9 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       layerDragRef.current = null;
       return;
     }
+    if (event.detail > 1) {          // the second click of a double-click: the first one opened the box already
+      return;
+    }
     const pageDocument = frameRef.current && frameRef.current.contentDocument;
     if (!pageDocument) {
       onEditText([], null, false);
@@ -389,6 +394,20 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     // a page that marks its items (`data-field`: a flowchart's boxes) says which item of the data the tap landed on
     onEditText(listTextsAt(pageDocument, point.left, point.top), isPiecePage ? findPieceAt(pageDocument, point.left, point.top, scale) : null, isPiecePage,
                isPiecePage ? null : findFieldAt(pageDocument, point.left, point.top, scale));
+  };
+
+  // 6b'. A double-click on a text of the drawing types there: the box over the picture writes into that text's box of the
+  // details. The chalkboard has its own box under the board, and a phone types under the drawing.
+  const [typing, setTyping] = useState(null);
+  useEffect(() => setTyping(null), [scene.id, scene.template]);
+  const onToolLayerDoubleClick = (event) => {
+    const pageDocument = frameRef.current && frameRef.current.contentDocument;
+    const panel = document.querySelector(".panel-details");
+    if (!pageDocument || !panel || isPhone || isPlaying || pageDocument.querySelector("[data-piece]")) {
+      return;
+    }
+    const point = readFramePoint(event);
+    setTyping(findTypingTarget(panel, pageDocument, point.left, point.top, scale));
   };
 
   // 6c. The thing picked on the board is marked by a box round every piece of it the page has drawn (round all of them while none is drawn
@@ -861,8 +880,10 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
         <div className={firstFinding || isPageFailed ? "frame dimmed" : "frame"} data-testid="frame" data-page-state={pageState}
              style={{width: frameWidth, height: frameHeight, transform: `translate(-50%,-50%) scale(${scale})`, "--inverse-scale": 1 / scale}}>
           {pageFrames}
+          {typing && <PictureTyping target={typing} onClose={() => setTyping(null)} />}
           <button type="button" className={component === "tool" ? "tool-layer chosen" : "tool-layer"}
                   aria-label={`The drawing: ${scene.template.replace(/_/g, " ")}`} onClick={onToolLayerClick} onKeyDown={onToolLayerKey}
+                  onDoubleClick={onToolLayerDoubleClick}
                   onPointerDown={onToolLayerDown} onPointerMove={onToolLayerMove} onPointerUp={onToolLayerUp}
                   onPointerCancel={() => { layerDragRef.current = null; }} />
           {pickBox && picked && !isPickOffBoard && (

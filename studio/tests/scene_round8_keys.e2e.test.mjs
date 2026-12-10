@@ -16,6 +16,7 @@ import {fileURLToPath} from "node:url";
 import {chromium, devices} from "playwright";
 import * as model from "../web/src/project_model.js";
 import {expectNoSidewaysOverflow} from "./page_checks.mjs";
+import {openMoreSettings} from "./open_settings.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SHOT_DIR = path.join(REPO_ROOT, "temp", "scene-round8-keys");
@@ -91,6 +92,7 @@ async function makeProject(page, name, edit) {
 }
 
 async function openProject(page, folder) {
+  await openMoreSettings(page);
   await page.goto(`${serverUrl}/#/project/${folder}`);
   await page.reload();
   await page.getByRole("button", {name: "All projects"}).waitFor();

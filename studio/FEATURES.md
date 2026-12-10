@@ -323,7 +323,10 @@ same change that builds it, and each one names the test that covers it. The page
   that comes in later is on the picture while it is edited (`tests/stage_shows_edited.e2e.test.mjs`; not for the
   chalkboard, which moves to what it adds by itself). A form opens with what the tool needs, its lists and what the
   scene already sets; the settings left alone, and an item's hidden name, are behind "More settings"
-  (`tests/more_settings.e2e.test.mjs`). A text box stops at the limit its contract gives and counts against it. Under a box sits the first
+  (`tests/more_settings.e2e.test.mjs`).
+  On a desktop a double-click on a text of the picture opens a box over it that writes into that text's box (Enter or a
+  click elsewhere keeps it, Escape puts the old words back; `web/src/PictureTyping.jsx`, `web/src/picture_typing.js`,
+  `tests/type_on_picture.e2e.test.mjs`). The chalkboard types in its box under the board. A text box stops at the limit its contract gives and counts against it. Under a box sits the first
   sentence of the contract's help for the field. A tool whose content has a kind (a text card: quote, definition, myth
   and fact, quiz) shows only the boxes of the chosen kind, a star on the ones it needs, and none of the other kinds'
   boxes; a change of kind also removes the actions of the old kind from the animations. A new item of a list whose items

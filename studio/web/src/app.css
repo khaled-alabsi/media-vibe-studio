@@ -143,6 +143,10 @@ small { font-size: var(--mantine-font-size-xs); }
 .tool-layer { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; border: 0; padding: 0;
               cursor: pointer; touch-action: none; }   /* a finger's drag on a word moves it; the view scrolls from the area under the board */
 .tool-layer.chosen { outline: 12px solid var(--mantine-primary-color-filled); outline-offset: -12px; }
+/* the box a double-click opens over a text of the picture, in the frame's own pixels */
+.picture-typing { position: absolute; z-index: 5; box-sizing: border-box; padding: 0 12px; text-align: center; font-family: inherit;
+                  color: var(--mantine-color-text); background: var(--mantine-color-body); border-radius: 6px;
+                  border: calc(2px * var(--inverse-scale)) solid var(--mantine-primary-color-filled); }
 .pick-box { position: absolute; z-index: 2; pointer-events: none; box-sizing: content-box; margin: -6px 0 0 -6px; padding: 4px;
             border: 2px solid var(--mantine-color-white); border-radius: 6px;
             box-shadow: 0 0 0 calc(2px * var(--inverse-scale)) var(--mantine-color-dark-9); }   /* round the thing picked on the board: a white line with a dark one outside, seen on any chalk and board; the border width is set to 2 screen pixels */
