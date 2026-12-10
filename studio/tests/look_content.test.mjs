@@ -72,6 +72,34 @@ test("two sides stay two, and a tool of another job shows its example", () => {
   assert.deepEqual(other.data, readEntry("versus").example.data);
 });
 
+test("a duel and a face off pass their names and first row to each other defect", () => {
+  // Defect: the face off showed its own example, so both names and numbers had to be typed again.
+  const duel = {left: {name: "Tea"}, right: {name: "Coffee"},
+                rows: [{id: "tests", label: "Tests passed", left_value: 13, right_value: 6, left_text: "13 of 14", right_text: "6 of 14"}]};
+  const faceOff = change("duel_rows", duel, "face_off");
+  assert.equal(faceOff.data.stake, "Tests passed");
+  assert.deepEqual(faceOff.data.sides.map((side) => [side.name, side.score, side.score_of, side.note]),
+                   [["Tea", 13, 14, "13 of 14"], ["Coffee", 6, 14, "6 of 14"]]);
+  const sideIds = faceOff.data.sides.map((side) => side.id);
+  assert.deepEqual(eventTargets(faceOff).filter((target) => !sideIds.includes(target)), []);
+
+  const back = change("face_off", faceOff.data, "duel_rows");
+  assert.deepEqual([back.data.left.name, back.data.right.name], ["Tea", "Coffee"]);
+  assert.deepEqual(back.data.rows.map((row) => [row.label, row.left_value, row.left_text, row.right_text]),
+                   [["Tests passed", 13, "13 of 14", "6 of 14"]]);
+});
+
+test("a number past a score stays in the side's note, and long words never pass a row's limit", () => {
+  const duel = {left: {name: "Tea"}, right: {name: "Coffee"},
+                rows: [{id: "mg", label: "Caffeine", left_value: 40, right_value: 100, left_text: "40 mg", right_text: "100 mg"}]};
+  const lineup = change("duel_rows", duel, "lineup");
+  assert.deepEqual(lineup.data.sides.map((side) => [side.name, side.score, side.note]),
+                   [["Tea", undefined, "40 mg"], ["Coffee", undefined, "100 mg"]]);
+  const rows = change("versus", {stake: "Build a purchase-request app",
+                                 sides: [{id: "a", name: "Ann", note: "Submit does nothing"}, {id: "b", name: "Ben", note: "Works"}]}, "duel_rows");
+  assert.deepEqual(rows.data.rows.map((row) => [row.label, row.left_text, row.right_text]), [["Score", undefined, "Works"]]);
+});
+
 test("a duel and a score screen pass their contenders and rows to each other defect", () => {
   const duel = {left: {name: "Tea"}, right: {name: "Coffee"},
                 rows: [{id: "mg", label: "Caffeine", left_value: 40, right_value: 100, left_text: "40 mg", right_text: "100 mg"},

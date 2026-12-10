@@ -4,7 +4,8 @@
 // the numbered items of a tree, however deep, as {label, note, children}
 const readBranches = (node) => (node.children || []).map((child) => ({label: child.label, children: readBranches(child)}));
 
-const readSides = (data) => ({stake: data.stake, items: data.sides.map((side) => ({label: side.name, note: side.note, value: side.score}))});
+const readSides = (data) => ({stake: data.stake,
+                             items: data.sides.map((side) => ({label: side.name, note: side.note, value: side.score, of: side.score_of}))});
 
 const readTalk = (data) => ({speakers: data.characters, items: data.lines});
 
@@ -51,6 +52,40 @@ function writeScoreScreen(entry, {names, items}) {
   });
   return {data: {players, rows}, events: showAll([...players, ...rows].map((one) => one.id))};
 }
+
+// A compare tool holds each side once, a score tool rows of one value per side. Between them go the names, the heading
+// (a score tool's first row's name) and that row's two values: as scores where both are whole numbers a score takes,
+// and always as the sides' notes.
+const MOST_SCORE = 30;      // the compare tools' own limit on a score
+const ROW_LABEL_CHARS = 22;
+const ROW_TEXT_CHARS = 14;
+
+function sidesFromRows({names, items}) {
+  const row = items[0];
+  const cells = row ? row.cells.slice(0, 2) : [];
+  const isScore = cells.length === 2 && cells.every((cell) => Number.isInteger(cell.size) && cell.size >= 0 && cell.size <= MOST_SCORE);
+  const outOf = cells.map((cell) => Number(/\d+\s*(?:of|\/)\s*(\d+)/.exec(cell.text)?.[1])).find(Number.isInteger);
+  const most = Math.min(MOST_SCORE, Math.max(outOf ?? 0, ...cells.map((cell) => cell.size)));
+  return {stake: row?.label, items: names.slice(0, 2).map((name, at) => ({
+    label: name,
+    note: cells[at] && cells[at].text !== "-" ? cells[at].text : undefined,
+    ...(isScore ? {value: cells[at].size, of: most} : {}),
+  }))};
+}
+
+function rowsFromSides({stake, items}) {
+  const sides = items.slice(0, 2);
+  const writeText = (side) => {
+    const text = side.value === undefined ? side.note ?? "" : side.of ? `${side.value} of ${side.of}` : String(side.value);
+    return text.length <= ROW_TEXT_CHARS ? text : "";
+  };
+  return {names: sides.map((side) => side.label), items: [{
+    label: stake && stake.length <= ROW_LABEL_CHARS ? stake : "Score",
+    cells: sides.map((side) => ({text: writeText(side), size: side.value ?? 0})),
+  }]};
+}
+
+const BETWEEN_JOBS = {"scores>compare": sidesFromRows, "compare>scores": rowsFromSides};
 
 // tool -> its job and how its words are read
 const READERS = {
@@ -159,6 +194,10 @@ const listWriter = (key, makeFields, more = () => ({})) => (entry, content, even
 
 const sideWriter = (makeFields) => listWriter("sides", makeFields, ({stake}) => ({stake}));
 
+const makeScoredSide = (item, example) => ({name: item.label, note: item.note, score: item.value,
+                                            score_of: item.value === undefined ? undefined
+                                              : item.of ?? Math.max(example.score_of ?? 0, item.value)});
+
 const WRITERS = {
   dialogue: writeTalk,
   retro_dialogue: writeTalk,
@@ -170,10 +209,8 @@ const WRITERS = {
   board_path: listWriter("stops", (item) => ({label: item.label, note: item.note}), () => ({})),
   cycle: listWriter("stages", (item) => ({name: item.label})),
   versus: sideWriter((item) => ({name: item.label, note: item.note})),
-  face_off: sideWriter((item, example) => ({name: item.label, note: item.note, score: item.value,
-                                            score_of: item.value === undefined ? undefined : Math.max(example.score_of ?? 0, item.value)})),
-  lineup: sideWriter((item, example) => ({name: item.label, note: item.note, score: item.value,
-                                          score_of: item.value === undefined ? undefined : Math.max(example.score_of ?? 0, item.value)})),
+  face_off: sideWriter(makeScoredSide),
+  lineup: sideWriter(makeScoredSide),
   flowchart: (entry, {items}) => writeChain(entry, "nodes", items, (item) => ({label: item.label}), "edges", {}),
   state_machine: (entry, {items}) => writeChain(entry, "states", items, (item) => ({label: item.label}), "transitions", {event: "next"}),
   tree: (entry, content) => writeRooted("root", content),
@@ -195,14 +232,16 @@ const EXAMPLE_CONTENT = new Set(["slices", "levels", "nodes", "edges", "states",
                                  "banner", "value_suffix", "characters", "lines", "badges", "players", "rows", "left", "right"]);
 
 // Give me {data, eventsByAnimation} of the scene drawn with `entry`, holding the scene's own names and numbers, or null when
-// the two tools do not do the same job. `exampleData` and `eventsByAnimation` are the new tool's own, whose settings are kept.
+// the two tools do not do the same job, nor jobs that pass their words over (BETWEEN_JOBS). `exampleData` and `eventsByAnimation` are the new tool's own, whose settings are kept.
 export function carryContent(scene, entry, exampleData, eventsByAnimation) {
   const from = READERS[scene.template];
   const to = READERS[entry.name];
-  if (!from || !to || from[0] !== to[0] || scene.template === entry.name) {
+  const bridge = from && to && from[0] !== to[0] ? BETWEEN_JOBS[`${from[0]}>${to[0]}`] : undefined;
+  if (!from || !to || (from[0] !== to[0] && !bridge) || scene.template === entry.name) {
     return null;
   }
-  const written = WRITERS[entry.name](entry, from[1](scene.data), eventsByAnimation);
+  const content = from[1](scene.data);
+  const written = WRITERS[entry.name](entry, bridge ? bridge(content) : content, eventsByAnimation);
   const settings = Object.fromEntries(Object.entries(exampleData).filter(([key]) => !EXAMPLE_CONTENT.has(key)));
   return {data: {...settings, ...written.data}, eventsByAnimation: written.events};
 }
