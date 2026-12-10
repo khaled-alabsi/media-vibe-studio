@@ -1,7 +1,7 @@
 # Studio tool usability
 
 Created: 2026-12-10 07:09
-Last updated: 2026-12-10 07:10
+Last updated: 2026-12-10 07:13
 
 **Parent:** `~/.agents/skills/AGENTS.md`
 
@@ -28,6 +28,39 @@ accepted findings are applied and checked in the running Studio.
 Do the assessment and the critic rounds with the Playwright MCP server: open the running Studio, use each tool in it
 and judge what you see, never the code alone. The helper critic does the same.
 
+### Quality gate of a tool
+
+The yardstick for the assessment and for every critic round.
+
+A good tool passes every line:
+
+| # | Gate | Pass when |
+|---|---|---|
+| 1 | Clear purpose | Its name and picture tell you what it makes, and no other tool makes the same thing. |
+| 2 | Quick first result | You turn its example into your own scene in under 2 minutes, without reading help. |
+| 3 | Edit on the scene | You click a text on the scene view and type there. |
+| 4 | Move with the mouse | You drag, resize and reorder things on the scene itself. |
+| 5 | Add and remove in place | You add or delete an item from the scene view, next to where it appears. |
+| 6 | Few input boxes | At most 5 show at first. The rest are behind "More". |
+| 7 | No typing of codes | You pick colours, targets and positions. You never type an ID, a coordinate or JSON. |
+| 8 | Instant feedback | Each change shows on the scene at once. |
+| 9 | Safe to try | One Undo takes back each change. |
+| 10 | Same as the other tools | Clicking, dragging, deleting and adding work the same way in every tool. |
+| 11 | Works by touch | Everything above also works with a finger on a phone. |
+
+A bad tool shows one or more of these signs:
+
+1. You can't tell from its name when to use it, or two tools do the same job.
+2. It opens as a long form, and you have to read it all before you change one thing.
+3. You see a thing on the scene but have to find its input box in the side panel to change it.
+4. You set a position, size or order by typing numbers.
+5. You have to know an internal name, such as a target ID.
+6. It lets you make a broken scene and only shows a red message afterwards.
+7. It behaves differently from the other tools for the same action.
+
+A tool that fails gate 1 is a candidate to merge. A tool that fails gates 3 to 5 needs editing on the scene view. A tool
+that fails gates 6 or 7 needs a smaller form.
+
 ### Step 1: assess every tool and write the plan
 
 1. List every tool the Studio offers for a scene.
@@ -35,7 +68,8 @@ and judge what you see, never the code alone. The helper critic does the same.
    - what it is for;
    - how many input boxes its form shows;
    - what you can change with the mouse on the scene view, and what only in the form;
-   - which other tool overlaps it and could be merged with it.
+   - which other tool overlaps it and could be merged with it;
+   - pass or fail for each line of "Quality gate of a tool", with what you saw, and each bad sign it shows.
 3. Search the web for how PowerPoint, mockup tools and video editors let a user edit directly on the canvas.
 4. Write the enhancement plan: which tools to merge, which editing moves to the scene view, which input boxes go away.
 
@@ -46,7 +80,9 @@ and judge what you see, never the code alone. The helper critic does the same.
 Repeat until no tool is left:
 
 1. Take the next two tools.
-2. Start a helper agent as a critic of their usability.
+2. Start a helper agent as a critic of their usability. Give it the "Quality gate of a tool" section whole, and tell it
+   to try both tools through the Playwright MCP server, to mark each gate line pass or fail with what it saw, and to
+   name each bad sign.
 3. Audit each finding: is it correct, is it fair, and does it fit the Studio's tools as a whole?
 4. Apply the accepted findings. Write down why each rejected finding was rejected.
 

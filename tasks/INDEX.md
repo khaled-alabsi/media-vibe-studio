@@ -10,7 +10,7 @@
 
 | Task | State | What it is | Read first | Changed |
 |---|---|---|---|---|
-| [studio-tool-usability](studio-tool-usability/TASK.md) | open | make the tools for building a video easier to use, in critic and fix loops | `TASK.md`, `HANDOFF.md` | 2026-12-10 07:09 |
+| [studio-tool-usability](studio-tool-usability/TASK.md) | open | make the tools for building a video easier to use, in critic and fix loops | `TASK.md`, `HANDOFF.md` | 2026-12-10 07:13 |
 
 ## Videos
 
