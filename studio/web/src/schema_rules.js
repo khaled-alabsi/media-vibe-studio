@@ -558,6 +558,31 @@ export function followItemPlace(place, edit, itemCount) {
   return place;
 }
 
+// The first number in the words: "7 of 14" holds 7, "6,5 s" 6.5, "1,200 km" 1200; undefined where there is none.
+function readFirstNumber(words) {
+  const found = /\d{1,3}(?:,\d{3})+(?!\d)(?:\.\d+)?|\d+(?:[.,]\d+)?/.exec(words || "")?.[0];
+  if (found === undefined) {
+    return undefined;
+  }
+  return Number(/,\d{3}(?!\d)/.test(found) ? found.replaceAll(",", "") : found.replace(",", "."));
+}
+
+// A words box with "sets_number" (a duel side's "12 of 14") sets the number it names, so the bar follows what is typed.
+// Give me the record `after` with that number set when its box `key` changed. A number the words never showed ("1h 20m"
+// beside 80 minutes) stays, as does the number while the words hold none. `schema` is the record's own.
+export function followTypedNumbers(schema, before, after, key) {
+  const numberKey = schema?.properties?.[key]?.sets_number;
+  const typed = numberKey && readFirstNumber(after[key]);
+  if (typed === undefined) {
+    return after;
+  }
+  const shown = readFirstNumber(before[key]);
+  if (shown !== undefined && before[numberKey] !== undefined && shown !== before[numberKey]) {
+    return after;
+  }
+  return {...after, [numberKey]: typed};
+}
+
 // Give me the words of a list's items as a box that chooses one of them by its place shows them, as [{value, label}]: an item's own words, an
 // empty one "(empty answer 2)" by its number, and the same words as an item before them with their number after ("Paris (2)").
 export function listItemChoices(itemList, itemWord) {

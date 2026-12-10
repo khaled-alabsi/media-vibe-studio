@@ -2,7 +2,7 @@
 // read its words, write them, or remove the item, each giving new data and leaving the old as it was.
 
 // Give me the parts of a dotted path, list places as numbers: "nodes.2.label" is ["nodes", 2, "label"].
-import {followItemPlace, followPlaces} from "./schema_rules.js";
+import {followItemPlace, followPlaces, followTypedNumbers} from "./schema_rules.js";
 import {collectIdFields, makeFreeId} from "./project_model.js";
 
 function splitPath(path) {
@@ -27,6 +27,16 @@ export function readFieldSchema(schema, path) {
   const resolve = (node) => (node?.$ref ? schema.$defs?.[String(node.$ref).replace("#/$defs/", "")] : node);
   return splitPath(path).reduce((node, part) => resolve(typeof part === "number" ? node?.items : node?.properties?.[part]) || {},
                                 schema || {});
+}
+
+// Give me the values to write when `words` are typed into the field at `path`: the words, and the number they set
+// where the field has "sets_number" (a duel side's "12 of 14"), as the form's box does.
+export function listTypedValues(schema, data, path, words) {
+  const place = path.slice(0, path.lastIndexOf(".") + 1);
+  const key = path.slice(place.length);
+  const before = readFieldValue(data, place) || {};
+  const after = followTypedNumbers(readFieldSchema(schema, place), before, {...before, [key]: words}, key);
+  return Object.fromEntries(Object.keys(after).filter((name) => after[name] !== before[name]).map((name) => [place + name, after[name]]));
 }
 
 // Give me a copy of `node` with `change` applied to what it holds at the parts; the parts it does not reach stay the same objects.

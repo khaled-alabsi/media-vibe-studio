@@ -149,7 +149,7 @@ def _is_word_of_the_studios_form(
     (`enum_titles`) and the sentence each choice shows when chosen (`enum_hints`) are told apart by the schema they sit in, in
     `_is_enum_titles_of_a_field`."""
 
-    if key in ("title", "hint", "shown_text", "kind_field", "less_than", "value_prefix", "keys_from", "series", "copies_into", "index_of", "follows_places"):
+    if key in ("title", "hint", "shown_text", "kind_field", "less_than", "value_prefix", "keys_from", "series", "copies_into", "index_of", "follows_places", "sets_number"):
         return isinstance(child, str)
     if key == "media":
         return child == "recording"

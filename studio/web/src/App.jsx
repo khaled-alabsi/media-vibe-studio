@@ -650,7 +650,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
            typedFieldRef.current = fieldItem.field;
            markUndo(`Words of ${fieldName} changed`);
          }
-         changeScene(writePicked({[fieldItem.textField]: text}));
+         changeScene(writePicked(fieldPicking.listTypedValues(sceneEntry.dataSchema, scene.data, fieldItem.textField, text)));
        }}
     : null;
   const removedFieldData = fieldItem && fieldPicking.readAnimationPlace(fieldItem.field) < 0 ? fieldPicking.removeFieldItem(scene.data, fieldItem.field, sceneEntry.dataSchema) : null;

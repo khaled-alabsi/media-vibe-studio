@@ -14,7 +14,7 @@ import {
   findStartBetween, listChoicesFrom, makeFreeId, makeHintLine, sayIdWordOfKey, sayItemByChoices,
 } from "./project_model.js";
 import {
-  applyMatchingRules, continueSeries, describeNumberRange, fillNewShownName, fillRequiredText, findFreePlace, findLoopFlows, findSharedPlaces, fitListsToRules, followGridEdit, followPlaces,followItemPlace, listItemChoices,
+  applyMatchingRules, continueSeries, describeNumberRange, fillNewShownName, fillRequiredText, findFreePlace, findLoopFlows, findSharedPlaces, fitListsToRules, followGridEdit, followPlaces,followItemPlace, followTypedNumbers, listItemChoices,
   findStrayKeys, followShownBoxes, isNumberOrTextSchema, isNumberOutside, isOverFit, isPairSchema, isRecord, isShownForRecord, isTextOutsideSchema, pickFieldsForValue,
   listFreeChoices, readDefaultOf, readHintOf, readJsonBoxText, readKnownNames, readNumberOrText, resolveNumberLimits,
 } from "./schema_rules.js";
@@ -761,6 +761,7 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
         }
       }
     }
+    updated = followTypedNumbers(schema, record, updated, key);              // a number typed into a duel side's words sets its bar
     const fitted = fitListsToRules(schema, updated, key, buildEmptyValue);   // a list a rule sizes by this box (two stacks need two names) follows it
     if (fitted.hasCut) {
       markUndo("Item removed");
