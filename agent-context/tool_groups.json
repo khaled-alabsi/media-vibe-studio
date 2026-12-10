@@ -102,6 +102,7 @@
       "when": "The video explains how something happens step by step or how work moves: a business or technical process, a choice with yes and no, a cycle that repeats, the states something can be in, a queue or a pipeline.",
       "tools": [
         {"tool": "flowchart", "line": "Steps, yes or no decisions and loops laid out top to bottom or left to right, with a token that travels along an arrow. The first choice for a process or an algorithm's steps."},
+        {"tool": "process_path", "line": "A business process as big cards along a path, with or without side paths (a rejection, a request sent back) hanging under their step; an arcade look for retro videos."},
         {"tool": "cycle", "line": "Stages that repeat in a ring (the water cycle, plan-do-check-act, a product's life), each joined to the next, a token going round."},
         {"tool": "state_machine", "line": "The states something can be in (an order, a connection, a traffic light) and the events that move it from one to the next."},
         {"tool": "conveyor", "line": "Items flowing through stations on a belt and piling up in front of the slowest one: a bottleneck, a queue, a pipeline."},
@@ -236,7 +237,6 @@
         {"tool": "bar_panels","line": "Side-by-side bar panels, one per measure (such as reading and writing speed), a bar per case growing to its number; an arcade look for retro videos."},
         {"tool": "pixel_fx", "line": "Retro pixel-art effects for a beat in the narration: a 3-2-1-GO countdown, LEVEL UP, a combo counter, an achievement toast, coins, confetti and the CRT-off and glitch-wipe cuts; adds emphasis, explains nothing; an arcade and cyberpunk look."},
         {"tool": "board_mock", "line": "A board of columns and cards where a pointer drags a card to another column and a note tag points at a part; for what a screen is expected to do, an arcade look for retro videos."},
-        {"tool": "process_path", "line": "A business process as big cards along a path, with or without side paths (a rejection, a request sent back) hanging under their step; an arcade look for retro videos."},
         {"tool": "breakdown", "line": "One whole split into two to five parts, each a card with a name, a note and up to three small points; an arcade look for retro videos."},
         {"tool": "tree", "line": "Anything with a root and branches: an org chart, a file tree, a page's structure, a decision tree."},
         {"tool": "venn", "line": "Two or three overlapping sets and the things in each part; the overlap lit to say what they share."},

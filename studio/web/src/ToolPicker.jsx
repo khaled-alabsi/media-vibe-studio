@@ -9,7 +9,7 @@ import {Thumb} from "./Thumb.jsx";
 import {buildSceneFromTemplate, sayToolName, splitShortText} from "./project_model.js";
 import {MOTION_MS} from "./theme.js";
 import {groupTools, listGroupNames, listGroupTools} from "./tool_groups.js";
-import {rankToolMatch} from "./tool_search.js";
+import {rankToolMatch, searchWordsOf} from "./tool_search.js";
 import {listCards} from "./tool_families.js";
 
 const PHONE_QUERY = "(max-width: 820px)";
@@ -77,7 +77,8 @@ export function ToolPicker({catalogue, current, title, hint, look, readyScenes =
   const isPhone = useMediaQuery(PHONE_QUERY);
   const words = search.trim().toLowerCase();
   // a tool whose name holds the words comes before one whose description only mentions them (`tool_search.js`)
-  const rankOf = (entry) => rankToolMatch({name: sayToolName(entry.name), description: `${entry.hint ?? ""} ${entry.useFor ?? ""}`}, words);
+  const rankOf = (entry) => rankToolMatch({name: sayToolName(entry.name), description: `${entry.hint ?? ""} ${entry.useFor ?? ""}`,
+                                          words: searchWordsOf(entry.name)}, words);
   const nameMatchList = catalogue.templates.filter((entry) => rankOf(entry) === 2);
   const textMatchList = catalogue.templates.filter((entry) => rankOf(entry) === 1);
   const matchList = words ? [...nameMatchList, ...textMatchList] : catalogue.templates;
@@ -95,7 +96,8 @@ export function ToolPicker({catalogue, current, title, hint, look, readyScenes =
            transitionProps={{duration: MOTION_MS}} closeButtonProps={{"aria-label": "Close"}}>
       <Text size="sm" c="dimmed" mb="xs">{hint}</Text>
       <TextInput type="search" id="search-tools" name="search-tools" placeholder="Search: chart, map, board…" aria-label="Search tools" value={search}
-                 onChange={(event) => setSearch(event.currentTarget.value)} data-autofocus />
+                 onChange={(event) => { setSearch(event.currentTarget.value); setGroupName(ALL_GROUPS); }}    // a new search looks in every kind
+                 data-autofocus />
       <div className="chips tool-groups" role="group" aria-label="Kinds of tool">
         {[ALL_GROUPS, ...listGroupNames(catalogue.templates)].map((name) => (
           <Button key={name} size="compact-sm" variant={name === groupName ? "filled" : "default"} aria-pressed={name === groupName}

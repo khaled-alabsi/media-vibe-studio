@@ -225,7 +225,9 @@ same change that builds it, and each one names the test that covers it. The page
   serve it from another home (a scatter plot under Machine learning and clustering). The use cases come from the
   program's own file `agent-context/tool_groups.json`, the one the workers' tool index is written
   from. A row of use-case buttons and a search box sit above the cards. A tool whose name holds the search words comes before one whose
-  description only mentions them. "Change tool" changes the chosen scene's tool: the scene is filled with the new tool's own example,
+  description only mentions them. The everyday words for a kind of picture ("bar chart", "compare", "workflow",
+  "section") count as the name (`tests/tool_search.test.mjs`), and typing a new search looks in every use case again,
+  whatever button was pressed before. "Change tool" changes the chosen scene's tool: the scene is filled with the new tool's own example,
   so it shows something at once; the animations' words and moods are kept, and the scene takes the new tool's number of
   animations, plus any later animation that holds words. "All tools…" in the component bar adds a new scene with the picked tool
   after the chosen scene, and leaves the chosen scene as it was. The dialog's title and the line under it say which one

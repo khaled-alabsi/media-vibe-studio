@@ -2,7 +2,7 @@
 // Run: node --test studio/tests/tool_search.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {rankToolMatch} from "../web/src/tool_search.js";
+import {rankToolMatch, searchWordsOf} from "../web/src/tool_search.js";
 
 const racing = {name: "Racing bars", description: "Bars that race over time: a ranking of things whose values change, period by period"};
 const mindMap = {name: "Mind map", description: "Ideas around a centre"};
@@ -13,6 +13,19 @@ test("a word in another form or order still finds the tool defect", () => {
   assert.equal(rankToolMatch(racing, "ranking bars"), 1);
   assert.equal(rankToolMatch(racing, "values period"), 1);
   assert.equal(rankToolMatch(racing, "pie"), 0);
+});
+
+test("the everyday word for a kind of picture finds the tools that draw it defect", () => {
+  // Defect: "bar chart", "compare", "workflow" and "section" found tools only when a description happened to hold them.
+  const found = (tool, search) => rankToolMatch({name: tool, description: "", words: searchWordsOf(tool)}, search);
+  for (const [search, toolList] of [["bar chart", ["bars", "bar_panels", "racing_bars"]], ["compare", ["versus", "face_off", "duel_rows"]],
+                                    ["workflow", ["flowchart", "process_path"]], ["section", ["chapter", "split_title"]]]) {
+    for (const tool of toolList) {
+      assert.equal(found(tool, search), 2, `${search} does not find ${tool}`);
+    }
+  }
+  assert.equal(found("pie", "workflow"), 0);
+  assert.equal(searchWordsOf("pie_that_is_not_there"), "");
 });
 
 test("spaces and capitals do not count, and an empty search shows every tool", () => {
