@@ -621,9 +621,10 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        isEmpty: !chalkboard.canDrawBoard(scene.data), onRemoveExample: isExampleScene ? removeExample : null, onAddPoint: addPointToDiagram}
     : null;
   const pickedWords = picked && chalkboard.readBoardItemText(scene.data, picked);
+  const isPickedFormula = picked?.kind === "cell" && Boolean((scene.data.cells || []).find((cell) => cell.id === picked.id && typeof cell.math === "string"));
   const pickedText = picked && pickedWords !== null
-    ? {key: picked.key, value: pickedWords, isNew: addedKey === picked.key,
-       isFormula: picked.kind === "cell" && Boolean((scene.data.cells || []).find((cell) => cell.id === picked.id && typeof cell.math === "string")),
+    ? {key: picked.key, value: pickedWords, isNew: addedKey === picked.key, isFormula: isPickedFormula,
+       maxLength: chalkboard.findBoardTextLimit(picked, isPickedFormula, chalkboard.readBoardLimits(sceneEntry.dataSchema)),
        onChange: (text) => changeScene({...scene, data: chalkboard.setBoardItemText(scene.data, picked, text)}),
        onStart: () => markUndo(`Changed ${picked.name}`)}   // typing in the box over the board is one Undo step
     : null;
@@ -643,6 +644,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const fieldName = typeof fieldWords === "string" && fieldWords.trim() !== "" ? fieldWords : "This item";
   const fieldText = fieldItem && typeof fieldWords === "string"
     ? {key: fieldItem.field, value: fieldWords, isNew: false, isFormula: false,
+       maxLength: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).maxLength,   // the form box's own limit
        onChange: (text) => {
          if (typedFieldRef.current !== fieldItem.field) {
            typedFieldRef.current = fieldItem.field;

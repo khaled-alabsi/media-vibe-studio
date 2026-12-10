@@ -9,8 +9,9 @@ import {mkdtempSync, rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
-import {chromium} from "playwright";
+import {chromium, devices} from "playwright";
 import * as model from "../web/src/project_model.js";
+import {listKindEntries} from "../web/src/tool_families.js";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const IS_WINDOWS = process.platform === "win32";
@@ -57,6 +58,34 @@ after(async () => {
   if (projectsDir) {
     rmSync(projectsDir, {recursive: true, force: true, maxRetries: 5});
   }
+});
+
+test("on a phone the box under the picture stops at the answer's limit defect", async () => {
+  // Defect: it took any length, and the picture then stopped with "longer than 30 characters".
+  const context = await browser.newContext({...devices["iPhone 13"]});
+  const page = await context.newPage();
+  await page.goto(serverUrl);
+  await page.getByLabel("User name").fill("admin");
+  await page.getByLabel("Password").fill("admin");
+  await page.getByRole("button", {name: "Log in"}).click();
+  await page.getByRole("button", {name: "Create project"}).waitFor();
+  const catalogue = await (await page.request.get(`${serverUrl}/api/templates`)).json();
+  const made = await (await page.request.post(`${serverUrl}/api/projects`, {data: {name: "Phone words", kind: "long"}})).json();
+  const project = await (await page.request.get(`${serverUrl}/api/projects/${made.folder}`)).json();
+  const entry = catalogue.templates.find((one) => one.name === "text_card");
+  project.scenes = [model.buildSceneFromTemplate(listKindEntries(entry)[0].entry, "scene-1", "Quiz")];
+  assert.equal((await page.request.put(`${serverUrl}/api/projects/${made.folder}`, {data: project})).status(), 200);
+  await page.goto(`${serverUrl}/#/project/${made.folder}`);
+  await page.reload();
+  const answer = page.frameLocator("iframe[title='Scene page']").getByText("Mercury");
+  await answer.waitFor({state: "attached", timeout: SEEN_LIMIT_MS});
+  const spot = await answer.boundingBox();
+  await page.touchscreen.tap(spot.x + spot.width / 2, spot.y + spot.height / 2);
+  const box = page.getByRole("textbox", {name: "Write the picked thing"});
+  await box.waitFor({timeout: SEEN_LIMIT_MS});
+  assert.equal(await box.inputValue(), "Mercury");
+  assert.equal(await box.getAttribute("maxlength"), "30");
+  await context.close();
 });
 
 test("a quiz is added from the Word cards as a quiz", async () => {

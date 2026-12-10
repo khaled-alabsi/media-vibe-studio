@@ -21,6 +21,14 @@ export function readFieldValue(data, path) {
   return value;
 }
 
+// Give me the rules the tool's content schema holds for the field at the path ("choices.1"), following a "$ref" into the
+// schema's "$defs" (a tree's nodes), or an empty object where it holds none.
+export function readFieldSchema(schema, path) {
+  const resolve = (node) => (node?.$ref ? schema.$defs?.[String(node.$ref).replace("#/$defs/", "")] : node);
+  return splitPath(path).reduce((node, part) => resolve(typeof part === "number" ? node?.items : node?.properties?.[part]) || {},
+                                schema || {});
+}
+
 // Give me a copy of `node` with `change` applied to what it holds at the parts; the parts it does not reach stay the same objects.
 function changeAt(node, partList, change) {
   if (partList.length === 0) {

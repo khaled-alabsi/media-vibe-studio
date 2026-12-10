@@ -1125,6 +1125,14 @@ export function readBoardItemText(data, item) {
   return kind === "text" || kind === "math" ? cell[kind] ?? "" : null;
 }
 
+// Give me the most letters the box over the board takes for `item`, from `limits` (readBoardLimits); a formula has none.
+export function findBoardTextLimit(item, isFormula, limits) {
+  if (item.kind === "sentence") {
+    return limits.sentenceChars;
+  }
+  return isFormula ? undefined : limits.wordChars;
+}
+
 // Give me the board with the words of the word, formula or sentence `item` changed to `text`.
 export function setBoardItemText(data, item, text) {
   if (item.kind === "sentence") {

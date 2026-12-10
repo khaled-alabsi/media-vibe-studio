@@ -9,6 +9,7 @@ import {sayCheckerSentence, sayFormProblem} from "./form_problem.js";
 import {findMissingTargets, sayMissingTarget} from "./target_check.js";
 import {DRAG_TYPE, readComponent} from "./ComponentBar.jsx";
 import {Icon} from "./icons.jsx";
+import {TextCount} from "./TextCount.jsx";
 import {findFaceUrl} from "./MakerParts.jsx";
 import {setPlayhead, usePlayhead} from "./playhead.js";
 import {findAxesPointAt, findFieldAt, findMatrixRowOfPiece, findPieceAt, listTextsAt} from "./stage_text.js";
@@ -965,7 +966,8 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
           )}
           {pickBox && picked && !isPickOffBoard && isTyping && (
             <BoardTextBox box={pickBox} scale={scale} frameWidth={frameWidth} value={pickedText.value} name={picked.name}
-                          isFormula={pickedText.isFormula} onStart={pickedText.onStart || (() => {})} onChange={pickedText.onChange}
+                          isFormula={pickedText.isFormula} maxLength={pickedText.maxLength} onStart={pickedText.onStart || (() => {})}
+                          onChange={pickedText.onChange}
                           onClose={() => setTypingKey("")} />
           )}
           {pickBox && picked && !isPickOffBoard && picked.kind === "cell" && onJoinPicked && !isPlacing && !isTyping && (
@@ -1115,7 +1117,8 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
         {pickedText && (
           <TextInput key={pickedText.key} ref={pickedTextRef} className="stage-text-box" aria-label="Write the picked thing" name="picked-thing-words"
                      placeholder={pickedText.isFormula ? "Write the formula here, or tap a key below" : "Write it here"}
-                     value={pickedText.value} autoFocus={pickedText.isNew}
+                     value={pickedText.value} autoFocus={pickedText.isNew} maxLength={pickedText.maxLength}
+                     description={pickedText.maxLength && <TextCount length={pickedText.value.length} maxLength={pickedText.maxLength} />}
                      onChange={(event) => pickedText.onChange(event.currentTarget.value)} />
         )}
         {/* a formula's maths keys, one row that scrolls sideways, so a fraction is two taps with the board in sight */}
