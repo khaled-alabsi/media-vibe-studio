@@ -636,11 +636,19 @@ function ToolSettings({scene, entry, frame, knownNames, madePictures, animationI
         {isExampleContent(scene, entry, frame) && (
           <Text size="sm" c="dimmed" className="example-line">This is the tool's example: change it to your own.</Text>
         )}
-        <ContentForm key={`${scene.id}-${scene.template}`} schema={entry.dataSchema} value={scene.data}
-                     idWordByList={listIdWordByList(entry)} exampleData={entry.example.data} animationCount={scene.animations.length} frame={frame}
-                     knownNames={knownNames} madePictures={madePictures} onChange={(data) => onChange(changeSceneContent(entry, scene, data))}>
-          {entry.name === "chalkboard" && <ChalkboardForm scene={scene} entry={entry} frame={frame} animationIndex={animationIndex} onChange={onChange} />}
-        </ContentForm>
+        {/* whatever is edited here is on the picture: the cursor in a content box moves the picture to the finished scene, since a
+            thing that comes in later is not drawn before that. The chalkboard moves the picture to what it adds by itself. */}
+        <div onFocus={() => {
+          if (entry.name !== "chalkboard" && animationIndex !== scene.animations.length - 1) {
+            onAnimationIndex(scene.animations.length - 1);
+          }
+        }}>
+          <ContentForm key={`${scene.id}-${scene.template}`} schema={entry.dataSchema} value={scene.data}
+                       idWordByList={listIdWordByList(entry)} exampleData={entry.example.data} animationCount={scene.animations.length} frame={frame}
+                       knownNames={knownNames} madePictures={madePictures} onChange={(data) => onChange(changeSceneContent(entry, scene, data))}>
+            {entry.name === "chalkboard" && <ChalkboardForm scene={scene} entry={entry} frame={frame} animationIndex={animationIndex} onChange={onChange} />}
+          </ContentForm>
+        </div>
       </Section>
       <Section title="Actions on each animation">
         {scene.animations.map((animation, index) => (

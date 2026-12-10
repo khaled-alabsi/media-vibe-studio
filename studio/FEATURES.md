@@ -319,7 +319,9 @@ same change that builds it, and each one names the test that covers it. The page
   several kinds (a point's name or its coordinates) as a choice of the kind and then the box for it, and a map of names
   (a heading for each part). A part the form cannot draw, or the whole content, can be edited as JSON ("Edit as JSON").
   A tool with a form of its own (the chalkboard) shows that form in place of this one, and the same toggle still shows
-  its content as JSON. A text box stops at the limit its contract gives and counts against it. Under a box sits the first
+  its content as JSON. The cursor put into a content box moves the picture to the scene's last animation, so a thing
+  that comes in later is on the picture while it is edited (`tests/stage_shows_edited.e2e.test.mjs`; not for the
+  chalkboard, which moves to what it adds by itself). A text box stops at the limit its contract gives and counts against it. Under a box sits the first
   sentence of the contract's help for the field. A tool whose content has a kind (a text card: quote, definition, myth
   and fact, quiz) shows only the boxes of the chosen kind, a star on the ones it needs, and none of the other kinds'
   boxes; a change of kind also removes the actions of the old kind from the animations. A new item of a list whose items

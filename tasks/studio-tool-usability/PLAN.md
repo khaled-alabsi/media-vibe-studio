@@ -9,7 +9,7 @@ tools.
 | # | Change | Tools | Fixes | Checked by | State |
 |---|---|---|---|---|---|
 | 1 | The three picture tools start with example pictures that exist. | brush_photo, face_tour, film_reel | B1, gate 2 | Pick each in the Studio: the picture shows. | done, `f1f21e4` |
-| 2 | While you edit, the picture shows the moment where the thing you edit is on it. | all | A6, gate 8 | Matrix: click an item's box, the item is on the picture. | pending |
+| 2 | While you edit, the picture shows the moment where the thing you edit is on it. | all | A6, gate 8 | Matrix: click an item's box, the item is on the picture. | done: the cursor in a content box moves the picture to the last animation |
 | 3 | The panel shows the boxes you need first; the rest sit behind "More settings". | all | A4, gate 6 | Count the boxes shown on opening, for all 72. | pending |
 | 4 | Double-click a text on the picture and type there. | all | A1, gate 3 | Pie: double-click "Search", type, the label changes. | pending |
 | 5 | A picked item has buttons on the picture on a desktop too (the phone's Remove and Open), then copy, move earlier, move later, add. Delete key too. | all that mark their items | A3, gate 5 | Pie, flowchart, tree. | pending |
