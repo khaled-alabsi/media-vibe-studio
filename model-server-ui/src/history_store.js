@@ -15,6 +15,33 @@ export function measureEntryBytes(entry) {
   return inputBytes + resultBytes;
 }
 
+// WebKit (Safari, every iPhone browser) refuses a Blob in IndexedDB in some cases ("Error preparing Blob/File data to be
+// stored"), so a file is kept as its bytes and its type, and turned back into a Blob when it is read.
+async function packBlob(blob) {
+  return {packedBytes: await blob.arrayBuffer(), type: blob.type};
+}
+
+function unpackBlob(packed) {
+  return new Blob([packed.packedBytes], {type: packed.type});
+}
+
+export async function packEntry(entry) {
+  const inputList = await Promise.all((entry.inputList ?? []).map(async (input) => (
+    input.blob ? {...input, blob: await packBlob(input.blob)} : input)));
+  const result = entry.result && entry.result.blob ? {...entry.result, blob: await packBlob(entry.result.blob)} : entry.result;
+  return {...entry, inputList, result};
+}
+
+export function unpackEntry(entry) {
+  if (!entry) {
+    return entry;
+  }
+  const isPacked = (blob) => blob && blob.packedBytes !== undefined;
+  const inputList = (entry.inputList ?? []).map((input) => (isPacked(input.blob) ? {...input, blob: unpackBlob(input.blob)} : input));
+  const result = entry.result && isPacked(entry.result.blob) ? {...entry.result, blob: unpackBlob(entry.result.blob)} : entry.result;
+  return {...entry, inputList, result};
+}
+
 function askRequest(request) {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
@@ -48,13 +75,14 @@ export function createHistoryStore({indexedDb = globalThis.indexedDB, now = () =
       transaction.onerror = () => reject(transaction.error);
       transaction.onabort = () => reject(transaction.error);
     });
+    done.catch(() => {});   // when the action fails, its own error is the one thrown; the abort that follows is no second error
     const result = await action(transaction.objectStore(STORE_NAME));
     await done;
     return result;
   }
 
   async function listEntries() {
-    const entryList = await useStore("readonly", (store) => askRequest(store.getAll()));
+    const entryList = (await useStore("readonly", (store) => askRequest(store.getAll()))).map(unpackEntry);
     return entryList.sort((first, second) => second.time - first.time || second.id - first.id);
   }
 
@@ -76,14 +104,14 @@ export function createHistoryStore({indexedDb = globalThis.indexedDB, now = () =
   }
 
   async function addEntry(entry) {
-    const stored = {...entry, time: entry.time ?? now(), bytes: measureEntryBytes(entry)};
+    const stored = await packEntry({...entry, time: entry.time ?? now(), bytes: measureEntryBytes(entry)});
     const id = await useStore("readwrite", (store) => askRequest(store.add(stored)));
     await trimToLimit();
     return id;
   }
 
   async function getEntry(id) {
-    return useStore("readonly", (store) => askRequest(store.get(id)));
+    return unpackEntry(await useStore("readonly", (store) => askRequest(store.get(id))));
   }
 
   async function clearEntries() {

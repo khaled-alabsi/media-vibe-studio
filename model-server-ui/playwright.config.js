@@ -30,5 +30,8 @@ export default defineConfig({
     {name: "tablet-768", use: {...phone, viewport: {width: 768, height: 1024}}},
     {name: "phone-390", use: {...devices["iPhone 13"], browserName: "chromium"}},
     {name: "phone-320", use: {...phone, viewport: {width: 320, height: 640}}},
+    // Safari's engine, which every iPhone browser uses: it refused files in the history store while Chromium took them.
+    // The fake microphone flags are Chromium's, so the microphone test is left to the Chromium projects.
+    {name: "iphone-webkit", use: {...devices["iPhone 13"], launchOptions: {args: []}}, grepInvert: /microphone \(a fake one\)/},
   ],
 });
