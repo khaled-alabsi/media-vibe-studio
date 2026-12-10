@@ -156,11 +156,13 @@ describe("the usability fixes", () => {
         // Defect: both pickers were titled "Choose a tool", though one adds a scene after this one and the other
         // throws away this scene's content. Fix: each picker's title and one line under it name what a pick does.
         await selectScene(2);
-        await showPanel("View");
         if (size.name === "phone") {
-          await page.getByRole("button", {name: "Add a part or a scene"}).click();   // on a phone the component bar is in a sheet behind the "+" button
+          await showPanel("Scenes");
+          await page.getByRole("button", {name: "Add scene", exact: true}).click();   // a phone has no component bar
+        } else {
+          await showPanel("View");
+          await page.getByRole("button", {name: "All tools…"}).click();
         }
-        await page.getByRole("button", {name: "All tools…"}).click();
         const adding = page.getByRole("dialog", {name: "Add a scene with this tool"});
         await adding.waitFor({timeout: SEEN_LIMIT_MS});
         assert.match(await adding.innerText(), /It comes after scene 2; this scene stays as it is\./);
@@ -174,7 +176,7 @@ describe("the usability fixes", () => {
         await page.getByRole("button", {name: "Change tool"}).click();
         const changing = page.getByRole("dialog", {name: "Change this scene's tool"});
         await changing.waitFor({timeout: SEEN_LIMIT_MS});
-        assert.match(await changing.innerText(), /The content is replaced by the tool's example; the words stay\./);
+        assert.match(await changing.innerText(), /Names and numbers go over to a tool of the same job; any other shows its example\. The words stay\./);
         await shot("picker-change");
         // the rows hold no code quotes and no whole contract
         const rowTextList = await changing.locator(".tool-row small").allInnerTexts();
