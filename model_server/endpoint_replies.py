@@ -168,12 +168,14 @@ def _build_model_entry(handles: HostHandles,
     unused_seconds = round(time.time() - last_use) if is_loaded is True and last_use is not None else None
 
     # idle_minutes: how long it may stay in memory unused before the server frees it (0: never; null: not the server's
-    # to free); unused_seconds: how long it has been in memory unused (null when it is not in memory)
+    # to free); unused_seconds: how long it has been in memory unused (null when it is not in memory); running: a request
+    # runs it now, which also holds a model that runs in a program of its own in memory
     return {"id": model_id, "object": "model", "owned_by": OWNER_NAME, "kind": kind, "device": device.backend,
             "installed": is_installed, "available": unavailable_reason is None, "unavailable_reason": unavailable_reason,
             "loaded": is_loaded,
             "memory_control": residency.memory_control if residency is not None else OTHER_PROGRAM_CONTROL,
-            "idle_minutes": idle_minutes, "unused_seconds": unused_seconds}
+            "idle_minutes": idle_minutes, "unused_seconds": unused_seconds,
+            "running": handles.use_clock.is_running(model_id=model_id)}
 
 
 def _list_model_entry_list(handles: HostHandles,

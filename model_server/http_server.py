@@ -76,20 +76,24 @@ class ModelRequestHandler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length") or 0)
             request = RouteRequest(path=path, query=query, content_type=self.headers.get("Content-Type") or "",
                                    body=self.rfile.read(length) if length else b"")
+            use_clock = self.server.handles.use_clock
+            find_used = functools.partial(idle_unloader.find_used_model_list, request=request, method=method,
+                                          kind=PATH_KIND_DICT.get(path, ""),
+                                          residency_dict=self.server.handles.residency_dict, models_prefix=MODELS_PREFIX)
+            running_list = find_used() if method == "POST" else []  # what the model list says runs now, till the answer
+            use_clock.start_run(model_id_list=running_list)
             try:
                 reply = route(request)
-                used_list = idle_unloader.find_used_model_list(request=request, method=method,
-                                                               kind=PATH_KIND_DICT.get(path, ""),
-                                                               residency_dict=self.server.handles.residency_dict,
-                                                               models_prefix=MODELS_PREFIX)
-                for model_id in used_list:
-                    self.server.handles.use_clock.mark_used(model_id=model_id, at=time.time())
+                for model_id in find_used():
+                    use_clock.mark_used(model_id=model_id, at=time.time())
             except Exception as failure:  # noqa: BLE001
                 # the one place every engine's failure ends: the caller gets the error as an HTTP 500 with its message,
                 # never a dropped connection, and the trace goes to the server's own log
                 self.server.log(traceback.format_exc())
                 reply = endpoint_replies.build_error_reply(status=500, error_type="server_error",
                                                            message=f"{type(failure).__name__}: {failure}")
+            finally:
+                use_clock.end_run(model_id_list=running_list)
         self.send_response(reply.status)
         self.send_header("Content-Type", reply.content_type)
         self.send_header("Content-Length", str(len(reply.body)))

@@ -36,6 +36,9 @@ test.describe("models in memory", () => {
     const list = page.locator(".loaded-models-dropdown");
     await expect(list.getByText("Kokoro-82M")).toBeVisible();
     await expectInScreen(list, "the list of models in memory");
+    const free = page.getByRole("button", {name: "Free Kokoro-82M from memory"});
+    const freeFits = await free.evaluate((element) => element.scrollWidth <= element.clientWidth);
+    expect(freeFits, "the Free button shows its whole word (it was squeezed to \"Fre\")").toBe(true);
     await checkAndShoot(page, testInfo, "loaded-models-list");
     await press(page.getByRole("button", {name: "Free Kokoro-82M from memory"}));
     await expect(list.getByText("No model is in memory now.")).toBeVisible();

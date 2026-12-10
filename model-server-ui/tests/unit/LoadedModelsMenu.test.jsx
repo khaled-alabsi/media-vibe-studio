@@ -32,6 +32,18 @@ describe("the button that lists the models in memory", () => {
     expect(screen.getByRole("button", {name: "Models in memory: 0"})).toBeTruthy();
   });
 
+  it("lists a model that runs in a program of its own while it runs, marked running now, with no Free (it said none was in memory) defect", async () => {
+    // Defect: while Unlimited-SVG drew in its own program (3.9 GB), the list said "No model is in memory now".
+    const {state} = installFakeFetch();
+    state.modelList.find((model) => model.id === "kokoro").loaded = false;
+    Object.assign(state.modelList.find((model) => model.id === "unlimited-svg"), {loaded: null, running: true});
+    renderInApp(<LoadedModelsMenu />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", {name: "Models in memory: 1"}));
+    expect(await screen.findByText(/Running now/)).toBeTruthy();
+    expect(screen.queryByRole("button", {name: /^Free /})).toBeNull();
+  });
+
   it("says a model with 0 minutes is never freed for being unused, and leaves out what the server does not say", () => {
     expect(describeIdle({idle_minutes: 0, unused_seconds: 30})).toBe("Unused for under a minute · never freed for being unused");
     expect(describeIdle({idle_minutes: null, unused_seconds: null})).toBe("");

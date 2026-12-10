@@ -160,6 +160,51 @@ def test_the_model_list_says_each_models_idle_time_and_how_long_it_has_been_unus
                   entry["unused_seconds"] is not None and 0 <= entry["unused_seconds"] < 5, str(entry))
 
 
+def test_a_model_in_a_program_of_its_own_says_it_runs_while_its_request_runs_and_not_after():
+    # Defect: while Unlimited-SVG drew in its own program (3.9 GB), the app's list said no model was in memory
+    started, release = threading.Event(), threading.Event()
+
+    def draw_svg(picture_bytes: bytes) -> str:
+        started.set()
+        release.wait(timeout=10)
+        return "<svg/>"
+
+    svg = FakeModel(is_loaded=False)
+    handles = HostHandles(svg_drawing_model_name="unlimited-svg", draw_svg=draw_svg,
+                          residency_dict={"unlimited-svg": _build_residency(model_id="unlimited-svg", model=svg,
+                                                                            kind="svg-drawing",
+                                                                            memory_control=OWN_PROCESS_CONTROL)},
+                          idle_policy=IdlePolicy(default_minutes=30))
+    server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=CPU)
+    server.log = lambda line: None
+    form = (b"--x\r\nContent-Disposition: form-data; name=\"model\"\r\n\r\nunlimited-svg\r\n"
+            b"--x\r\nContent-Disposition: form-data; name=\"image\"; filename=\"p.png\"\r\nContent-Type: image/png\r\n\r\nPNG\r\n--x--\r\n")
+
+    def send_svg() -> None:
+        connection = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=10)
+        connection.request("POST", "/v1/images/svg", body=form, headers={"Content-Type": "multipart/form-data; boundary=x"})
+        connection.getresponse().read()
+        connection.close()
+
+    def read_running() -> bool:
+        connection = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=10)
+        connection.request("GET", "/v1/models")
+        entry_list = json.loads(connection.getresponse().read())["data"]
+        connection.close()
+        return next(entry["running"] for entry in entry_list if entry["id"] == "unlimited-svg")
+
+    with model_server_fakes.serving(server):
+        sender = threading.Thread(target=send_svg)
+        sender.start()
+        started.wait(timeout=10)
+        while_drawing = read_running()
+        release.set()
+        sender.join(timeout=10)
+        after = read_running()
+    harness.check("while the drawing runs, Unlimited-SVG's entry says running", while_drawing is True)
+    harness.check("after the answer, it no longer says running", after is False)
+
+
 def test_the_settings_file_takes_a_default_idle_time_and_one_per_model():
     settings = config.Settings.model_validate({"modelServer": {"idleMinutes": 20, "idleMinutesByModel": {"zimage": 5}}})
     harness.check("modelServer.idleMinutes and idleMinutesByModel are read",
