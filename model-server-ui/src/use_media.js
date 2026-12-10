@@ -45,6 +45,9 @@ export function useAudioPlayer(blob) {
       return;
     }
     if (audio.paused) {
+      if (globalThis.navigator?.audioSession) {
+        globalThis.navigator.audioSession.type = "playback";   // an iPhone plays it with the silent switch on, as a video does
+      }
       audio.play?.();
     } else {
       audio.pause();

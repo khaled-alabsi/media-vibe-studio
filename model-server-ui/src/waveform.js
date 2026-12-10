@@ -31,9 +31,14 @@ export function calculateSeekRatio(clickX, boxLeft, boxWidth) {
   return Math.min(1, Math.max(0, (clickX - boxLeft) / boxWidth));
 }
 
+// The decoder the waveform uses: an offline one, which plays nothing. A live AudioContext makes an iPhone mute every sound of
+// the page while its silent switch is on, the play button's included.
+export const OFFLINE_CONTEXT_CLASS = globalThis.OfflineAudioContext ?? globalThis.webkitOfflineAudioContext;
+const OFFLINE_SAMPLE_RATE = 44100;
+
 // Give me a sound's bars: the browser decodes the file and the first channel is measured. `AudioContextClass` is a seam for tests.
-export async function decodeWaveform(blob, barCount, AudioContextClass = globalThis.AudioContext ?? globalThis.webkitAudioContext) {
-  const context = new AudioContextClass();
+export async function decodeWaveform(blob, barCount, AudioContextClass = OFFLINE_CONTEXT_CLASS) {
+  const context = new AudioContextClass(1, 1, OFFLINE_SAMPLE_RATE);
   try {
     const decoded = await context.decodeAudioData(await blob.arrayBuffer());
     return {peakList: calculatePeaks(decoded.getChannelData(0), barCount), duration: decoded.duration};
