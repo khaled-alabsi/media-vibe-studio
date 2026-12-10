@@ -14,6 +14,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium, devices} from "playwright";
 import * as model from "../web/src/project_model.js";
+import {TOOL_FAMILIES} from "../web/src/tool_families.js";
 import {expectNoSidewaysOverflow, findLookFaults} from "./page_checks.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -416,7 +417,10 @@ describe("D5: the tool picker shows cards with a picture, grouped, with a search
     const dialog = page.getByRole("dialog");
     await dialog.waitFor();
     const cards = dialog.locator(".tool-row");
-    assert.equal(await cards.count(), catalogue.templates.length, "every tool is one card");
+    const familyToolCount = TOOL_FAMILIES.reduce((count, family) => count + family.tools.length, 0);
+    assert.equal(await cards.count(), catalogue.templates.length - familyToolCount + TOOL_FAMILIES.length,
+                 "every tool is one card, and the tools of one job share one");
+    assert.equal(await dialog.locator('button[aria-label^="Tool "]').count(), catalogue.templates.length, "every tool can be picked");
     assert.ok(await cards.first().locator("small").innerText(), "a card says what the tool is for");
     await dialog.locator(".tool-row .thumb img").first().waitFor({timeout: THUMB_LIMIT_MS});
     const groupTitles = await dialog.locator(".tool-group-title").allTextContents();   // the page shows them in capitals

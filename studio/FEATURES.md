@@ -333,6 +333,9 @@ same change that builds it, and each one names the test that covers it. The page
   A thing of a tool's picture that can be dragged shows a grab hand under the mouse, and while it is dragged the thing it
   would be dropped on is outlined; each page names what moves with `kit.setDragFilter` beside its `kit.onDrag`
   (`tests/picture_drag_hint.e2e.test.mjs`).
+  In the tool picker the tools that do the same job (compare, conversation, section title, tree, steps, computer memory,
+  game, map) share one card, with each of them as a style button on it; a search lists every tool by itself
+  (`web/src/tool_families.js`, `tests/picker_one_card_per_job.e2e.test.mjs`).
   On a phone the Details tab keeps the picture on top, so what is typed shows on it while it is typed; a phone lying on
   its side shows the details alone (`tests/phone_picture_while_editing.e2e.test.mjs`). A text box stops at the limit its contract gives and counts against it. Under a box sits the first
   sentence of the contract's help for the field. A tool whose content has a kind (a text card: quote, definition, myth

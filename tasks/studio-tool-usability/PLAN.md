@@ -15,7 +15,7 @@ tools.
 | 5 | A picked item has buttons on the picture on a desktop too (the phone's Remove and Open), then copy, move earlier, move later, add. Delete key too. | all that mark their items | A3, gate 5 | Pie, flowchart, tree. | done on a desktop: move earlier, move later, add, remove, Done, Delete key; copy is left out |
 | 6 | The picture shows what can be dragged (a grab hand over it) and where it can be dropped (the target lights up while you drag); function_plot's points are checked; the tools that mark no item mark them. | the 18 tools that drag, function_plot, then the rest | A2, gate 4, G1 | Point at and drag in each. | done for the 18 tools and function_plot: grab hand and drop outline; the tools that mark no item are left to the critic rounds |
 | 7 | On a phone, editing keeps the picture in sight. | all | A7, gate 11 | 390 px with touch. | done: the Details tab keeps the picture on top |
-| 8 | The picker shows one card per job, with the tools of that job as its styles; switching style keeps your words. | the 8 groups | gate 1 | Pick each card and each style. | pending |
+| 8 | The picker shows one card per job, with the tools of that job as its styles; switching style keeps your words. | the 8 groups | gate 1 | Pick each card and each style. | done in the picker; switching tool still replaces the picture's content with the example |
 
 ## Decisions
 

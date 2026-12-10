@@ -10,6 +10,7 @@ import {buildSceneFromTemplate, sayToolName, splitShortText} from "./project_mod
 import {MOTION_MS} from "./theme.js";
 import {groupTools, listGroupNames, listGroupTools} from "./tool_groups.js";
 import {rankToolMatch} from "./tool_search.js";
+import {listCards} from "./tool_families.js";
 
 const PHONE_QUERY = "(max-width: 820px)";
 const ALL_GROUPS = "All";
@@ -30,6 +31,25 @@ function ToolCard({entry, isCurrent, look, onPick}) {
         <strong>{sayToolName(entry.name)}</strong>
         <small>{entry.hint || shortUse(entry.useFor)}</small>
       </UnstyledButton>
+    </li>
+  );
+}
+
+// tools that do the same job: one card with the picture of one of them, and each of them as a style under it
+function FamilyCard({entry, family, memberList, current, look, onPick}) {
+  const item = {scene: buildSceneFromTemplate(entry, "example", entry.name, look.resolution), resolution: look.resolution,
+                style: look.style, colours: look.colours};
+  return (
+    <li className={family.tools.includes(current) ? "tool-row tool-family chosen" : "tool-row tool-family"}>
+      <Thumb item={item} className="tool-thumb" label={`Example of ${sayToolName(entry.name)}`} />
+      <strong>{family.name}</strong>
+      <small>{entry.hint || shortUse(entry.useFor)}</small>
+      <div className="tool-styles" role="group" aria-label={`Styles of ${family.name}`}>
+        {memberList.map((member) => (
+          <Button key={member.name} size="compact-sm" variant={member.name === current ? "filled" : "default"} aria-label={`Tool ${member.name}`}
+                  title={member.hint || shortUse(member.useFor)} onClick={() => onPick(member)}>{sayToolName(member.name)}</Button>
+        ))}
+      </div>
     </li>
   );
 }
@@ -89,9 +109,14 @@ export function ToolPicker({catalogue, current, title, hint, look, readyScenes =
             <ul className="tool-list">{readyList.map((template) => <ReadySceneCard key={template.folder} template={template} look={look} onPick={onPickReady} />)}</ul>
           </section>
         )}
-        {isFlat ? <ul className="tool-list">{flatList.map(cardOf)}</ul> : shownGroupList.map((group) => (
+        {isFlat ? <ul className="tool-list">{flatList.map(cardOf)}</ul> : listCards(shownGroupList, current).map((group) => (
           <section key={group.name} aria-label={group.name}>
-            <Text className="tool-group-title" fw={600} size="sm" c="dimmed">{group.name}</Text>            <ul className="tool-list">{group.entries.map(cardOf)}</ul>
+            <Text className="tool-group-title" fw={600} size="sm" c="dimmed">{group.name}</Text>
+            <ul className="tool-list">
+              {group.cards.map((card) => (card.family
+                ? <FamilyCard key={card.family.name} {...card} current={current} look={look} onPick={onPick} />
+                : cardOf(card.entry)))}
+            </ul>
           </section>
         ))}
         {matchList.length === 0 && <Text c="dimmed" mt="sm">No tool matches “{search.trim()}”.</Text>}
