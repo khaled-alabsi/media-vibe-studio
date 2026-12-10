@@ -24,9 +24,9 @@ facts below. Findings are audited here: accepted (with the commit that applied i
 |---|---|---|
 | 1 | pie, bar_panels | helper running (11:39) |
 | 2 | flowchart, process_path | helper running (11:39) |
-| 3 | tree, mind_map | pending |
-| 4 | versus, face_off | pending |
-| 5 | text_card, chapter | pending |
+| 3 | tree, mind_map | helper running |
+| 4 | versus, face_off | helper running |
+| 5 | text_card, chapter | helper running |
 | 6 | map, globe | pending |
 | 7 | terminal, app_screen | pending |
 | 8 | dialogue, retro_dialogue | pending |
