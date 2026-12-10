@@ -1,13 +1,20 @@
-"""Shared test setup: the page the server serves is built once for the whole pytest run."""
+"""Shared test setup: no run reads this machine's own settings, and the page the server serves is built once."""
 
+import os
 import shutil
 import subprocess
 import sys
+import tempfile
+from pathlib import Path
 
 import pytest
 
 import repo_paths
 from fake_model_host import FakeModelHost
+
+# `playbook.local.json` names real model servers on a machine that makes videos: name a file that does not exist in its
+# place before anything imports the settings, so a test reaches only the stand-ins it starts itself
+os.environ["MVS_LOCAL_SETTINGS_FILE"] = str(Path(tempfile.gettempdir()) / "mvs-tests-no-local-settings.json")
 
 
 @pytest.fixture(scope="session")
