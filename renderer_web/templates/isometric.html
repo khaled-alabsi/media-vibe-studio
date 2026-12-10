@@ -154,6 +154,19 @@
     const gridSpacing = findSpacing(gridAngle);
     const lineSpacing = findSpacing(lineAngle);
 
+    // where a column and a row are on the floor. A tall frame turns the placed grid by the line's angle, its columns
+    // spaced as the line's steps: unturned, a row of columns ran across the narrow frame and left the scene a band in
+    // the middle of a tall screen
+    const placeOnGrid = (column, row) => {
+      if (!isTall) {
+        return new THREE.Vector3(column * SPACING, 0, row * SPACING);
+      }
+      const x = column * gridSpacing;
+      const z = row * gridSpacing;
+      return new THREE.Vector3(x * Math.cos(gridAngle) - z * Math.sin(gridAngle), 0,
+                               x * Math.sin(gridAngle) + z * Math.cos(gridAngle));
+    };
+
     // 2. Tiles in their columns and rows, each with its device and an HTML label below it. A tile with no column and
     //    no row stands on the line.
     const tiles = new Map();
@@ -162,15 +175,8 @@
       const column = tile.column ?? index;
       const row = tile.row ?? 0;
       const holder = new THREE.Group();
-      if (isPlaced && isTall) {
-        // a tall frame turns the placed grid by the line's angle, its columns spaced as the line's steps: unturned,
-        // a row of columns ran across the narrow frame and left the scene a band in the middle of a tall screen
-        const x = column * gridSpacing;
-        const z = row * gridSpacing;
-        holder.position.set(x * Math.cos(gridAngle) - z * Math.sin(gridAngle), 0,
-                            x * Math.sin(gridAngle) + z * Math.cos(gridAngle));
-      } else if (isPlaced) {
-        holder.position.set(column * SPACING, 0, row * SPACING);
+      if (isPlaced) {
+        holder.position.copy(placeOnGrid(column, row));
       } else {
         holder.position.set(index * lineSpacing * Math.cos(lineAngle), 0, index * lineSpacing * Math.sin(lineAngle));
       }
@@ -284,6 +290,44 @@
       camera.bottom = view.middleY - view.height / 2;
       camera.updateProjectionMatrix();
     }
+
+    // A device's name dragged on the picture moves its tile to the nearest column and row; a tile already there takes
+    // the old place. The first drag writes a column and a row for every tile that had none, so the others stay put.
+    const onScreen = (position) => {
+      const point = position.clone().project(camera);
+      return {x: point.x * frame.width / 2, y: -point.y * frame.height / 2};
+    };
+    const clampPlace = (value, most) => Math.min(most, Math.max(0, value));
+    kit.setDragFilter(/^tiles\.\d+$/);
+    kit.onDrag((field, move) => {
+      const index = Number(field.split(".")[1]);
+      const places = data.tiles.map((tile, number) => ({column: tile.column ?? number, row: tile.row ?? 0}));
+      const zoom = kit.readLastFit().zoom || 1;
+      const origin = onScreen(placeOnGrid(0, 0));
+      const [right, down] = [placeOnGrid(1, 0), placeOnGrid(0, 1)].map(onScreen)
+        .map((point) => ({x: point.x - origin.x, y: point.y - origin.y}));
+      const [dx, dy] = [move.dx / zoom, move.dy / zoom];
+      const area = right.x * down.y - right.y * down.x;
+      const old = places[index];
+      const next = {column: clampPlace(old.column + Math.round((dx * down.y - dy * down.x) / area), 5),
+                    row: clampPlace(old.row + Math.round((right.x * dy - right.y * dx) / area), 3)};
+      if (next.column === old.column && next.row === old.row) {
+        return null;
+      }
+      const changed = new Set(data.tiles.flatMap((tile, number) =>
+        (tile.column === undefined || tile.row === undefined ? [number] : [])));
+      places.forEach((place, number) => {
+        if (number !== index && place.column === next.column && place.row === next.row) {
+          places[number] = old;
+          changed.add(number);
+        }
+      });
+      places[index] = next;
+      changed.add(index);
+
+      return Object.fromEntries([...changed].sort((a, b) => a - b).flatMap((number) => [
+        [`tiles.${number}.column`, places[number].column], [`tiles.${number}.row`, places[number].row]]));
+    });
 
     // 3. Links as glowing tubes along the floor between two tiles, drawn by growing their length.
     const links = new Map();

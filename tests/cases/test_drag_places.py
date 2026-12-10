@@ -24,6 +24,11 @@ CASES = [
     ("physics", "bodies.0", "{width: 1, height: 1}", 100, -50, {"bodies.0.x": 570, "bodies.0.y": 200}),
     ("motion", "objects.0", "{width: 1, height: 1}", 100, -50, {"objects.0.x": 600, "objects.0.y": 650}),
     ("screen_recording", "marks.0", 'box(".rec-view video")', -0.1, 0.1, {"marks.0.x": 0.64, "marks.0.y": 0.28}),
+    # isometric: from the first device to the second, whose place it takes, so the two swap
+    ("isometric", "tiles.0", '(() => { const [a, b] = [...document.querySelectorAll(".tile-label")]'
+                             '.map((label) => label.getBoundingClientRect()); return {width: b.left + b.width / 2 - a.left '
+                             '- a.width / 2, height: b.top - a.top}; })()', 1, 1,
+     {"tiles.0.column": 1, "tiles.0.row": 0, "tiles.1.column": 0, "tiles.1.row": 0}),
 ]
 
 
