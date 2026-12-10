@@ -351,7 +351,10 @@ same change that builds it, and each one names the test that covers it. The page
   A thing of a tool's picture that can be dragged shows a grab hand under the mouse, and while it is dragged the thing it
   would be dropped on is outlined; each page names what moves with `kit.setDragFilter` beside its `kit.onDrag`
   (`tests/picture_drag_hint.e2e.test.mjs`). A matrix item, a physics body, a motion thing and a screen recording's ring
-  or arrow are dragged to a new place, and their numbers follow (`tests/cases/test_drag_places.py`).
+  or arrow are dragged to a new place, and their numbers follow (`tests/cases/test_drag_places.py`). A device of the
+  isometric grid is dragged by its name to another tile and swaps with the one there. A person or thing of the 3D scene
+  is dragged by its name over the floor; one that has walked is moved where it walked to
+  (`tests/cases/test_drag_3d_scene.py`).
   In the tool picker the tools that do the same job (compare, conversation, section title, tree, steps, computer memory,
   game, map) share one card, with each of them as a style button on it; a search lists every tool by itself
   (`web/src/tool_families.js`, `tests/picker_one_card_per_job.e2e.test.mjs`).

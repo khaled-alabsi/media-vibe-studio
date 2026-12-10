@@ -367,7 +367,7 @@
         throw new Error(`the scene_3d template has no action ${event.action}`);
       }
     }
-    const moveList = (data.moves || []).map((move) => ({...move, start: findStepStart(move),
+    const moveList = (data.moves || []).map((move, place) => ({...move, place, start: findStepStart(move),
                                                          animationEnd: animationOf(move.animation).end}))
                                        .sort((first, second) => first.start - second.start);
     const moveStepsOf = (id) => {
@@ -559,6 +559,7 @@
         if (thing.isPerson) {
           top.y += thing.labelLift;
         }
+        thing.nameAt = top.clone();                      // where the name floats, for a drag to start from
         const onScreen = top.project(camera);
         thing.label.style.left = `${(onScreen.x + 1) / 2 * WIDTH}px`;
         thing.label.style.top = `${(1 - onScreen.y) / 2 * HEIGHT}px`;
@@ -572,8 +573,38 @@
       }
     }
 
+    // A name dragged on the picture moves its person or thing over the floor, by what the name moved at its height. A
+    // person who has walked by the moment shown is moved at that walk's end (`moves[].to`), else at the start place.
+    let shownTime = 0;
+    const PLACE_LIMITS = {people: {x: [-20, 20], z: [-10, 6]}, objects: {x: [-45, 45], z: [-20, 6]}};   // the contract's
+    kit.setDragFilter(/^(people|objects)\.\d+$/);
+    kit.onDrag((field, move) => {
+      const [listKey, index] = field.split(".");
+      const thing = thingDict[data[listKey][Number(index)].id];
+      const zoom = kit.readLastFit().zoom || 1;
+      const onScreen = thing.nameAt.clone().project(camera);
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(new THREE.Vector2(onScreen.x + 2 * move.dx / zoom / WIDTH,
+                                          onScreen.y - 2 * move.dy / zoom / HEIGHT), camera);
+      const hit = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -thing.nameAt.y),
+                                         new THREE.Vector3());
+      if (!hit) {
+        return null;                                   // a drag above the horizon reaches no place on the floor
+      }
+      const walk = thing.steps.filter((step) => step.to && step.start <= shownTime).pop();
+      const old = walk ? walk.to : [thing.item.x, thing.item.z];
+      const limits = PLACE_LIMITS[listKey];
+      const next = [["x", hit.x - thing.nameAt.x], ["z", hit.z - thing.nameAt.z]].map(([axis, shift], at) =>
+        Math.min(limits[axis][1], Math.max(limits[axis][0], Math.round((old[at] + shift) * 10) / 10)));
+      if (next[0] === old[0] && next[1] === old[1]) {
+        return null;
+      }
+      return walk ? {[`moves.${walk.place}.to`]: next} : {[`${field}.x`]: next[0], [`${field}.z`]: next[1]};
+    });
+
     // 7. Every frame is set from the time alone: places, poses, camera, picture, names.
     kit.onSeek((time) => {
+      shownTime = time;
       placeThings(time);
       poseThings(time);
       placeCamera(time);
