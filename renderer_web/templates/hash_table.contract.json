@@ -68,6 +68,7 @@
     "resize": {"menu_title": "Grow the table", "hint": "The table grows to more buckets: the rows spread, the rule changes and every key moves to its new bucket", "targets": "none", "needs_data": "resize", "does": "the table grows to `resize.buckets` buckets: the rows spread, the new buckets appear, the rule changes to `resize.hash_rule`, and every key moves to its bucket in `resize.entries`"}
   },
   "example": {
+    "starts_with": ["show"],
     "data": {"buckets": 4, "entries": [["cat", 3], ["dog", 3]], "hash_rule": "len(key) % 4", "start_shown": true,
              "missing_label": "not found",
              "resize": {"buckets": 8, "entries": [["cat", 3], ["dog", 3], ["owl", 3], ["eagle", 5]], "hash_rule": "len(key) % 8"}},

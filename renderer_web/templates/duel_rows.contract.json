@@ -40,6 +40,7 @@
                   "does": "the named rows' names turn dark and big and the other rows dim; a row lit before goes back"}
   },
   "example": {
+    "starts_with": ["show", "reveal"],
     "data": {"left": {"name": "Qwen3.8 27B"}, "right": {"name": "Inkling 2 Mini"},
              "rows": [{"id": "build", "label": "First build", "left_value": 7, "right_value": 0, "left_text": "7 of 14", "right_text": "0 of 14"},
                       {"id": "round", "label": "After round 1", "left_value": 13, "right_value": 6, "left_text": "13 of 14", "right_text": "6 of 14"}]},

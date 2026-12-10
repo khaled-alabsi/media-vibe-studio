@@ -188,6 +188,7 @@
               "does": "what an earlier trace, tangent, slide, area, or roots, maxima and minima action put on the plot fades out; the curves stay"}
   },
   "example": {
+    "starts_with": ["draw"],
     "data": {"x_label": "x", "y_label": "y", "x_range": [-2.6, 2.6], "y_range": [-4, 4], "grid": true,
              "curves": [{"id": "f", "label": "f(x)", "formula": "x^3 - 3x"},
                         {"id": "g", "label": "g(x)", "formula": "2*sin(x)", "formula_text": "2 sin x", "dashed": true}]},

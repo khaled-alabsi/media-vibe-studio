@@ -107,6 +107,7 @@
     "Order of the animations: `show` the blocks (what is already used comes with them), then one `fill` for the model, one for the context, so the viewer sees them take memory in turn; a `callout` on a block says what its number means. Use `parts` for every measured machine and `file` only for a plain file-fills-memory lesson."
   ],
   "example": {
+    "starts_with": ["show", "fill"],
     "data": {"unit_gb": 2,
              "blocks": [{"id": "gpu", "title": "Graphics card", "icon": "gpu", "gb": 15.9, "note": "RTX 5060 Ti", "used_gb": 0.5, "used_label": "Windows"},
                         {"id": "ram", "title": "Main memory", "icon": "ram", "gb": 48, "used_gb": 6, "used_label": "System and programs"},

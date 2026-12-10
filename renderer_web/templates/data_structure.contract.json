@@ -87,6 +87,7 @@
     "dequeue": {"targets": "none (queue)", "does": "the front cell leaves and the rest move up", "for_kinds": ["queue"]}
   },
   "example": {
+    "starts_with": ["show"],
     "data": {"kind": "array", "values": [2, 5, 8, 12, 16, 23], "show_indexes": true,
              "counters": [{"id": "looks", "label": "Looks", "value": 0}]},
     "events": [{"animation": 1, "action": "show"}, {"animation": 1, "action": "point", "targets": ["mid", 2]},

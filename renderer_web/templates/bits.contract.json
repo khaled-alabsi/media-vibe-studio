@@ -51,6 +51,7 @@
     "highlight": {"targets": "bit positions", "target_numbers": {"chars_of": "bits", "from": 0}, "does": "lights the named bits; the ones lit before go back"}
   },
   "example": {
+    "starts_with": ["show"],
     "data": {"bits": "00101101", "label": "a byte"},
     "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "flip", "targets": [1]},
                {"animation": 3, "action": "shift", "targets": ["left", 1]}]

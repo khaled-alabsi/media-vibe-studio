@@ -126,8 +126,13 @@ function deepCopy(value) {
 // example's own data count too (a move or a scenery whose field is a `animation_number`): a scene starts with every animation its data names.
 export function groupExampleEvents(entry) {
   const eventsByAnimation = [];
+  const starting = entry.example.starts_with;    // the actions that show the content; a tool that names none keeps them all
   for (const event of entry.example.events || []) {
     const {animation, ...rest} = event;
+    // an effect written for the example's content would state something false about the person's own, so it is added on request
+    if (starting && !starting.includes(rest.action)) {
+      continue;
+    }
     while (eventsByAnimation.length < animation) {
       eventsByAnimation.push([]);
     }

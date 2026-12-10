@@ -425,7 +425,9 @@ test("a data structure offers each kind its own actions, and a change of kind dr
   assert.equal(model.listOfferedActions(structure, undefined).length, 13, "no content yet: every action");
   assert.equal(model.listOfferedActions(structure, {kind: "heap"}).length, 13, "a kind the contract does not know: every action");
   assert.deepEqual(model.listOfferedActions(readEntry("clock"), {mode: "clock"}), ["show", "run", "mark", "highlight"], "a tool with no for_kinds offers all");
-  const scene = model.buildSceneFromTemplate(structure, "scene-1", "Search");
+  // a scene with every action of the example, as a person who added them has it: a new scene starts with "show" only
+  const everyAction = {...structure, example: {...structure.example, starts_with: undefined}};
+  const scene = model.buildSceneFromTemplate(everyAction, "scene-1", "Search");
   const asStack = model.changeSceneContent(structure, scene, {...scene.data, kind: "stack"});
   const actionList = asStack.animations.flatMap((animation) => animation.events.map((event) => event.action));
   assert.deepEqual(actionList, ["show", "count", "cross_out", "count", "done"], "compare and point are gone, the rest stays");
