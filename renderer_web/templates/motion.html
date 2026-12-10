@@ -315,6 +315,19 @@
     const wornList = [];
     const stickerList = [];
     const iconList = [];
+    // a thing dragged on the studio's live view gets the place of its middle, inside the frame
+    kit.setDragFilter(/^objects\.\d+$/);
+    kit.onDrag((field, move) => {
+      const found = /^objects\.(\d+)$/.exec(field);
+      const thing = found ? data.objects[Number(found[1])] : null;
+      if (!thing) {
+        return null;
+      }
+      const zoom = kit.readLastFit().zoom || 1;                   // the tall frame's fit draws the page smaller than it is laid out
+      const size = kit.frame();
+      const within = (value, high) => Math.round(Math.max(0, Math.min(high, value)));
+      return {[`${field}.x`]: within(thing.x + move.dx / zoom, size.width), [`${field}.y`]: within(thing.y + move.dy / zoom, size.height)};
+    });
     for (const item of data.objects) {
       const element = document.createElement("div");
       element.className = "object";

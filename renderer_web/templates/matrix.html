@@ -194,6 +194,18 @@
       gsap.set(element, {opacity: 0});
       items.set(item.id, element);
     }
+    // an item dragged on the studio's live view gets its new place on the two axes, from 0 to 1
+    kit.setDragFilter(/^items\.\d+$/);
+    kit.onDrag((field, move) => {
+      const found = /^items\.(\d+)$/.exec(field);
+      const item = found ? data.items[Number(found[1])] : null;
+      if (!item) {
+        return null;
+      }
+      const zoom = kit.readLastFit().zoom || 1;                   // the tall frame's fit draws the page smaller than it is laid out
+      const share = (value) => Math.round(Math.max(0, Math.min(1, value)) * 100) / 100;
+      return {[`${field}.x`]: share(item.x + move.dx / (GRID_W * zoom)), [`${field}.y`]: share(item.y - move.dy / (GRID_H * zoom))};
+    });
     const positionFor = (element, x, y) => {
       const [px, py] = placeOf(x, y);
       // the text goes on the side of the dot with more room inside the dot's own quadrant, so it never crosses into

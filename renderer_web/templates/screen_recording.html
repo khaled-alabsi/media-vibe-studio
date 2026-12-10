@@ -782,6 +782,19 @@
       return path;
     };
     const markById = new Map();
+    // a ring or arrow dragged on the studio's live view gets its new place on the recording, as shares of its size
+    kit.setDragFilter(/^marks\.\d+$/);
+    kit.onDrag((field, move) => {
+      const found = /^marks\.(\d+)$/.exec(field);
+      const mark = found ? markList[Number(found[1])] : null;
+      if (!mark) {
+        return null;
+      }
+      const zoom = kit.readLastFit().zoom || 1;                   // the tall frame's fit draws the page smaller than it is laid out
+      const share = (value, high) => Math.round(Math.max(0, Math.min(high, value)) * 1000) / 1000;
+      return {[`${field}.x`]: share(mark.x + move.dx / (width * zoom), 1 - mark.width),
+              [`${field}.y`]: share(mark.y + move.dy / (height * zoom), 1 - mark.height)};
+    });
     for (const mark of markList) {
       const kind = mark.kind ?? "fault";
       const box = {left: mark.x * width, top: mark.y * height, width: mark.width * width, height: mark.height * height};

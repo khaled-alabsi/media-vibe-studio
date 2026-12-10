@@ -256,6 +256,18 @@
       [shape, label].forEach((part) => kit.markField(part, at, `${at}.label`));
       drawn.push({spec, shape, label, string, pivot, colour, glow: {amount: 0}});
     }
+    // a body dragged on the studio's live view gets the place it starts from, inside the room the tool allows
+    kit.setDragFilter(/^bodies\.\d+$/);
+    kit.onDrag((field, move) => {
+      const found = /^bodies\.(\d+)$/.exec(field);
+      const body = found ? data.bodies[Number(found[1])] : null;
+      if (!body) {
+        return null;
+      }
+      const zoom = kit.readLastFit().zoom || 1;                   // the tall frame's fit draws the page smaller than it is laid out
+      const within = (value, low, high) => Math.round(Math.max(low, Math.min(high, value)));
+      return {[`${field}.x`]: within(body.x + move.dx / zoom, 100, 1820), [`${field}.y`]: within(body.y + move.dy / zoom, 140, 950)};
+    });
     const accent = read("--accent");
     for (const event of timeline.events) {
       if (event.action !== "highlight") {
