@@ -81,6 +81,10 @@ test("a double-click on a text of the picture opens a box there, and what is typ
   const typing = page.getByRole("textbox", {name: "Type on the picture"});
   await typing.waitFor({timeout: SEEN_LIMIT_MS});
   assert.equal(await typing.inputValue(), "Search");
+  // words longer than the box go to a second line instead of running out of sight
+  await page.keyboard.type("Wide search words here");
+  assert.equal(await typing.evaluate((box) => box.scrollWidth <= box.clientWidth && box.scrollHeight <= box.clientHeight + 1), true);
+  await typing.fill("");
   await page.keyboard.type("Google");
   await page.keyboard.press("Enter");
 

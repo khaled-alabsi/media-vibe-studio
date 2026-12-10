@@ -156,6 +156,7 @@ small { font-size: var(--mantine-font-size-xs); }
 .picture-item-name { font-weight: 600; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
 /* the box a double-click opens over a text of the picture, in the frame's own pixels */
 .picture-typing { position: absolute; z-index: 5; box-sizing: border-box; padding: 0 12px; text-align: center; font-family: inherit;
+                  resize: none; overflow: hidden; line-height: 1.25;
                   color: var(--mantine-color-text); background: var(--mantine-color-body); border-radius: 6px;
                   border: calc(2px * var(--inverse-scale)) solid var(--mantine-primary-color-filled); }
 /* how many letters of the box's limit are used, under the box typed in on the picture */
