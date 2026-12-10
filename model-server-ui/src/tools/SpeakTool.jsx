@@ -13,6 +13,7 @@ import {findModelName} from "../model_kinds.js";
 import {useModelChoice, useModels} from "../models_context.jsx";
 import {useSavedForm} from "../saved_fields.js";
 import {findTool} from "../tool_routes.js";
+import {useIsTouchScreen} from "../touch_screen.js";
 import {useRequest} from "../use_request.js";
 import {buildLanguageList, buildVoiceGroups, useVoices} from "../use_voices.js";
 import {useOpenedEntry, useWorkbench} from "../workbench_context.jsx";
@@ -24,6 +25,7 @@ export function SpeakTool() {
   const {status} = useModels();
   const {saveResult, carryTo} = useWorkbench();
   const {voiceList} = useVoices();
+  const isTouchScreen = useIsTouchScreen();
   const request = useRequest();
   const [form, setForm] = useSavedForm("form.speak", {text: "", voice: "", language: "", speed: 1, mood: "", seed: "", exaggeration: "", cfgWeight: ""});
   const [result, setResult] = useState(null);   // {blob, engine, voice}
@@ -88,7 +90,7 @@ export function SpeakTool() {
         {!isBlocked && (
           <>
             {hasVoiceList ? (
-              <Select id="speak-voice" name="voice" label="Voice" data={voiceGroupList} value={voice} searchable
+              <Select id="speak-voice" name="voice" label="Voice" data={voiceGroupList} value={voice} searchable={!isTouchScreen}
                       onChange={(value) => change("voice", value)} error={isFieldRefused(request.error, "voice")} />
             ) : (
               <TextInput id="speak-voice" name="voice" label="Voice" value={form.voice} description="This server lists no voices for this engine, so type the voice's name."

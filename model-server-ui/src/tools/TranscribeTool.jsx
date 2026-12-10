@@ -12,6 +12,7 @@ import {EmptyStage, RunBar, StagePlate, ToolFieldset, ToolFrame} from "../compon
 import {useModelChoice, useModels} from "../models_context.jsx";
 import {useSavedState} from "../saved_fields.js";
 import {findTool} from "../tool_routes.js";
+import {useIsTouchScreen} from "../touch_screen.js";
 import {useRequest} from "../use_request.js";
 import {useAudioPlayer} from "../use_media.js";
 import {useCarriedFile, useOpenedEntry, useWorkbench} from "../workbench_context.jsx";
@@ -47,6 +48,7 @@ export function TranscribeTool() {
   const choice = useModelChoice(TOOL.kind);
   const {status} = useModels();
   const {saveResult} = useWorkbench();
+  const isTouchScreen = useIsTouchScreen();
   const request = useRequest();
   const [file, setFile] = useState(null);
   const [language, setLanguage] = useSavedState("transcribe.language", "");
@@ -102,7 +104,7 @@ export function TranscribeTool() {
         <ToolFieldset block={findToolBlock({status, kind: TOOL.kind, choice})}>
         <FilePicker id="transcribe-file" name="file" label="Recording" noun="recording" file={file} onFile={setFile} acceptList={AUDIO_TYPE_LIST} />
         <RecordButton onRecorded={setFile} />
-        <Select id="transcribe-language" name="language" label="Language" data={LANGUAGE_LIST} value={language} searchable
+        <Select id="transcribe-language" name="language" label="Language" data={LANGUAGE_LIST} value={language} searchable={!isTouchScreen}
                 onChange={(value) => setLanguage(value ?? "")} />
         <Switch id="transcribe-words" name="words" label="Word times" checked={withWordTimes}
                 onChange={(event) => setWithWordTimes(event.currentTarget.checked)} />
