@@ -9,7 +9,7 @@
   .dr-half.is-left { left: 0; } .dr-half.is-right { right: 0; }
   .dr-name { position: absolute; top: 36px; font-size: calc(70px * var(--text-scale, 1)); font-weight: 700; color: #fff; white-space: nowrap; }
   .dr-name.is-left { left: 80px; } .dr-name.is-right { right: 80px; }
-  .dr-label { position: absolute; left: 50%; transform: translate(-50%, -50%); padding: 4px 26px; border-radius: 999px; background: #fff;
+  .dr-label { position: absolute; left: 50%; padding: 4px 26px; border-radius: 999px; background: #fff;
               color: #0f172a; font-weight: 700; white-space: nowrap; z-index: 2; box-shadow: 0 4px 0 rgba(0,0,0,0.2); }
   .dr-bar { position: absolute; background: #fff; border-radius: 10px; transform-origin: center; }
   .dr-text { position: absolute; color: #fff; font-weight: 700; white-space: nowrap; transform: translateY(-50%); }
@@ -109,6 +109,8 @@
       const label = make("dr-label", "div", row.label);
       label.style.top = `${y}px`;
       label.style.fontSize = `${labelSize}px`;
+      // centred through the animation library: a centring written in CSS was read as pixels for some widths and written over
+      gsap.set(label, {xPercent: -50, yPercent: -50});
       kit.registerText(`row:${row.id}`, label);
       markRow(label, index, "label");
       const parts = [];

@@ -61,6 +61,9 @@ async function runJob(browser, job) {
     await page.goto(pathToFileURL(pagePath).href);
     await page.evaluate(async ([timeline, style]) => window.D2V.loadScene(timeline, style), [job.timeline, job.style]);
     await page.evaluate((time) => window.D2V.seek(time), job.seek);
+    if (job.screenshot) {                    // a picture of the scene at that second, to look at by eye
+      await page.screenshot({path: job.screenshot});
+    }
     const source = job.expression === "snapshot" ? SNAPSHOT_SOURCE : job.expression;
     const value = await page.evaluate(`(${source})()`);
 
