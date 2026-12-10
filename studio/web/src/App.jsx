@@ -667,9 +667,14 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     setPickedField({field: made.field, textField, sceneId: scene.id});
     requestFocus({field: made.field, textField, isRevealOnly: true});
   };
+  const itemMark = fieldItem && sceneEntry ? fieldPicking.findItemMark(sceneEntry.dataSchema, scene.data, fieldItem.field) : null;
   const fieldPick = fieldItem
     ? {name: fieldName,
        field: fieldItem.field,
+       mark: itemMark && {title: itemMark.title.toLowerCase(), isMarked: itemMark.isMarked, onMark: () => {
+         markUndo(`${itemMark.title} set to ${fieldName}`);
+         changeScene(model.changeSceneContent(sceneEntry, scene, {...scene.data, [itemMark.key]: itemMark.place}));
+       }},
        onAdd: () => addNeighbour(fieldPicking.addBeside),
        onAddUnder: /(^|\.)(root|centre)$|\.children\.\d+$/.test(fieldItem.field) ? () => addNeighbour(fieldPicking.addUnder) : null,
        onOpen:() => { setPickedField(null); chooseComponent("tool"); requestFocus({field: fieldItem.field, textField: fieldItem.textField}); },

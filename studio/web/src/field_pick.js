@@ -160,6 +160,15 @@ export function removeFieldItem(data, path, schema) {
   return followIndexes(schema, followed, partList[0], place);
 }
 
+// Give me the mark the picked item at `path` ("choices.1") can be given, where a number names one item of its list
+// (`index_of`: a quiz's right answer), as {key, place, title, isMarked}; or null where its list has none.
+export function findItemMark(schema, data, path) {
+  const [listKey, place, ...rest] = splitPath(path);
+  const found = Object.entries(schema?.properties || {}).find(([, field]) => field.index_of === listKey);
+  return found && typeof place === "number" && rest.length === 0
+    ? {key: found[0], place, title: found[1].title, isMarked: data[found[0]] === place} : null;
+}
+
 // Give me the data with every number that is the place of one of this list's items (`index_of`: a quiz's right answer)
 // following its item; the number of the removed item goes with it, so no other item takes its meaning unasked.
 function followIndexes(schema, data, listKey, removedPlace) {

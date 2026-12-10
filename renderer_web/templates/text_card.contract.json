@@ -23,7 +23,7 @@
       "fact_word": {"title": "Word on the fact label", "type": "string", "maxLength": 12, "shown_for": {"kind": ["myth_fact"]}},
       "question": {"title": "The question", "type": "string", "maxLength": 90},
       "choices": {"title": "Answers to pick from", "type": "array", "minItems": 2, "maxItems": 4, "items": {"type": "string", "maxLength": 30}},
-      "answer": {"title": "Right answer", "type": "integer", "minimum": 0, "maximum": 3, "index_of": "choices", "description": "the place of the right answer among the answers to pick from, the first answer being 0"}
+      "answer": {"title": "Right answer", "type": "integer", "minimum": 0, "maximum": 3, "index_of": "choices", "hint": "The answer the quiz marks as right","description": "the place of the right answer among the answers to pick from, the first answer being 0"}
     },
     "allOf": [
       {"if": {"properties": {"kind": {"const": "quote"}}}, "then": {"required": ["text", "author"]}},

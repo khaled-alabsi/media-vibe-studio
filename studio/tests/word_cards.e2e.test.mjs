@@ -95,6 +95,10 @@ test("on a phone the box under the picture stops at the answer's limit defect", 
   await stage.locator('[data-field="choices.0"]').filter({hasText: "Mercury"}).waitFor({state: "attached", timeout: SEEN_LIMIT_MS});
   await bar.getByRole("button", {name: "Add", exact: true}).click();
   await stage.locator('[data-field="choices.3"]').waitFor({state: "attached", timeout: SEEN_LIMIT_MS});
+  // the added answer is picked now: it is made the right one on the spot, with no number to type in the form
+  const added = page.getByRole("toolbar", {name: / picked$/});
+  await added.getByRole("button", {name: "Mark as the right answer"}).click();
+  await added.getByRole("button", {name: "This is the right answer"}).waitFor({timeout: SEEN_LIMIT_MS});
   await context.close();
 });
 

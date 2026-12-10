@@ -56,6 +56,11 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, barHeight
       {place && <Button size="compact-md" variant="default" leftSection={<Icon name="up" />} onClick={() => move(-1)}>Move earlier</Button>}
       {place && <Button size="compact-md" variant="default" leftSection={<Icon name="down" />} onClick={() => move(1)}>Move later</Button>}
       {place && <Button size="compact-md" variant="default" onClick={add}>Add</Button>}
+      {fieldPick.mark && (
+        <Button size="compact-md" variant={fieldPick.mark.isMarked ? "light" : "default"} disabled={fieldPick.mark.isMarked} onClick={fieldPick.mark.onMark}>
+          {fieldPick.mark.isMarked ? `This is the ${fieldPick.mark.title}` : `Mark as the ${fieldPick.mark.title}`}
+        </Button>
+      )}
       {fieldPick.onAddUnder && <Button size="compact-md" variant="default" onClick={addUnder}>Add under</Button>}
       {fieldPick.onRemove && !isUnder && (      /* under a phone's picture, the line above has remove and Done */
         <ActionIcon size={36} variant="default" color="red" aria-label={`Remove ${fieldPick.name}`} title={`Remove ${fieldPick.name}`}
