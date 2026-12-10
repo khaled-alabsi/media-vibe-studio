@@ -2,6 +2,7 @@
 // Run: node --test --test-timeout=900000 studio/tests/picker_one_card_per_job.e2e.test.mjs
 // Set MVS_KEEP_BUILT_PAGE=1 to run on the page as it was last built (to see the test fail on older code).
 import {after, before, test} from "node:test";
+import "./no_local_settings.mjs";
 import assert from "node:assert/strict";
 import {spawn, spawnSync} from "node:child_process";
 import {mkdtempSync, rmSync} from "node:fs";

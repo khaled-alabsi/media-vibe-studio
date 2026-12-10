@@ -1,6 +1,7 @@
 // Checks of a studio page that every browser test of the studio runs: nothing runs past the screen's side, and nothing
 // paints a gradient or a violet, indigo or purple colour.
 import assert from "node:assert/strict";
+import "./no_local_settings.mjs";
 
 const PURPLE_RANGE = [250, 335];        // indigo, violet, purple and the pink next to it, in degrees of hue
 

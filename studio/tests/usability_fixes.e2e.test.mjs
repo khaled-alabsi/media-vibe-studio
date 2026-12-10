@@ -6,6 +6,7 @@
 // Screenshots go to temp/usability-fixes/.
 // Run: node --test --test-timeout=900000 studio/tests/usability_fixes.e2e.test.mjs
 import {after, before, beforeEach, describe, test} from "node:test";
+import "./no_local_settings.mjs";
 import assert from "node:assert/strict";
 import {spawn, spawnSync} from "node:child_process";
 import {mkdirSync, mkdtempSync, rmSync} from "node:fs";

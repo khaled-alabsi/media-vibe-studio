@@ -3,6 +3,7 @@
 // Run: node --test --test-timeout=900000 studio/tests/chalkboard_animating.e2e.test.mjs
 // MVS_PAGE_DIR serves another build of the page (an old one, to see the test fail there); MVS_KEEP_BUILT_PAGE=1 skips the build.
 import {after, before, describe, test} from "node:test";
+import "./no_local_settings.mjs";
 import assert from "node:assert/strict";
 import {spawn, spawnSync} from "node:child_process";
 import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from "node:fs";

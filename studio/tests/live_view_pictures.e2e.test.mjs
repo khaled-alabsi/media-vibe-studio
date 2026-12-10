@@ -2,6 +2,7 @@
 // motion scene must be drawn, not left as a broken image.
 // Run: node --test --test-timeout=600000 studio/tests/live_view_pictures.e2e.test.mjs
 import {after, before, test} from "node:test";
+import "./no_local_settings.mjs";
 import assert from "node:assert/strict";
 import {spawn, spawnSync} from "node:child_process";
 import {mkdtempSync, rmSync} from "node:fs";

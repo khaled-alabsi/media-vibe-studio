@@ -4,6 +4,7 @@
 // user's projects. Screenshots go to temp/design-fixes/.
 // Run: node --test --test-timeout=600000 studio/tests/design_fixes.e2e.test.mjs
 import {after, before, describe, test} from "node:test";
+import "./no_local_settings.mjs";
 import assert from "node:assert/strict";
 import {spawn, spawnSync} from "node:child_process";
 import {mkdirSync, mkdtempSync, rmSync} from "node:fs";
