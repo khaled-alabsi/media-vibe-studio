@@ -53,6 +53,26 @@ test.describe("the Speak text tool", () => {
     expect(body).toMatchObject({model: "chatterbox", voice: "clone:tired-detective", exaggeration: 1.2});
   });
 
+  test("a tap on the Voice list or the model list leaves a phone's keyboard shut, and a mouse can still type to search", async ({page}) => {
+    await openApp(page, "speak");
+    await waitForModels(page);
+    const isTouchScreen = await page.evaluate(() => matchMedia("(pointer: coarse)").matches);
+    const cursorTakesTyping = () => page.evaluate(() => {
+      const element = document.activeElement;
+      return (element.tagName === "INPUT" || element.tagName === "TEXTAREA") && !element.readOnly;
+    });
+    await press(page.getByRole("button", {name: /^Voice engine:/}));
+    await press(page.getByRole("option", {name: /Chatterbox/}));
+    await expectModelButton(page, "Chatterbox");
+    await press(page.locator("#speak-voice"));
+    await expect(page.getByText("Saved voices")).toBeVisible();
+    expect(await cursorTakesTyping()).toBe(!isTouchScreen);
+    await page.keyboard.press("Escape");
+    await press(page.getByRole("button", {name: /^Voice engine:/}));
+    await expect(page.getByRole("textbox", {name: "Search models"})).toBeVisible();
+    expect(await cursorTakesTyping()).toBe(!isTouchScreen);
+  });
+
   test("hands the spoken text to the presenter clip as its narration", async ({page}) => {
     await openApp(page, "speak");
     await waitForModels(page);

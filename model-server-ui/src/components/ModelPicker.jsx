@@ -1,6 +1,6 @@
 // The model dropdown: one wide button that names the model in use. A tap opens a searchable list of every model the server
 // offers for this kind, grouped by "In memory now", "On disk", "Cannot run on this machine" and "Not installed". On a phone the
-// list is a sheet from the bottom. A model that cannot be used here is greyed and cannot be picked; its hint line says why.
+// list is a sheet from the bottom, opened with the cursor on its close button so the screen keyboard stays shut. A model that cannot be used here is greyed and cannot be picked; its hint line says why.
 // Each entry has an (i) button that opens the model's full facts under it, usable or not.
 import {useMemo, useState} from "react";
 import {ActionIcon, Button, Collapse, Drawer, Popover, ScrollArea, Text, TextInput, UnstyledButton} from "@mantine/core";
@@ -8,6 +8,7 @@ import {useMediaQuery} from "@mantine/hooks";
 import {IconInfoCircle, IconSearch, IconSelector} from "@tabler/icons-react";
 import {describeModelHint, explainUnusable, findKindNoun, findModelName, groupModelsByMemory, isUsable} from "../model_kinds.js";
 import {MOTION_MS} from "../theme.js";
+import {useIsTouchScreen} from "../touch_screen.js";
 import {ModelInfo} from "./ModelInfo.jsx";
 
 export const PHONE_QUERY = "(max-width: 767px)";
@@ -72,6 +73,7 @@ function ModelList({modelList, selectedId, onPick, maxHeight}) {
 
 export function ModelPicker({id, label, choice}) {
   const isPhone = useMediaQuery(PHONE_QUERY, false, {getInitialValueInEffect: false});
+  const isTouchScreen = useIsTouchScreen();   // a tablet gets the pop-up list: the cursor stays out of its search box there
   const [isOpen, setIsOpen] = useState(false);
   const selected = choice.selected;
   const pick = (modelId) => {
@@ -92,14 +94,14 @@ export function ModelPicker({id, label, choice}) {
       <>
         {button}
         <Drawer opened={isOpen} onClose={() => setIsOpen(false)} position="bottom" size="85%" title={label}
-                transitionProps={{duration: MOTION_MS}}>
+                transitionProps={{duration: MOTION_MS}} closeButtonProps={{"data-autofocus": true}}>
           {list}
         </Drawer>
       </>
     );
   }
   return (
-    <Popover opened={isOpen} onChange={setIsOpen} width="target" position="bottom-start" shadow="md" trapFocus
+    <Popover opened={isOpen} onChange={setIsOpen} width="target" position="bottom-start" shadow="md" trapFocus={!isTouchScreen}
              transitionProps={{duration: MOTION_MS}}>
       <Popover.Target>{button}</Popover.Target>
       <Popover.Dropdown>{list}</Popover.Dropdown>
