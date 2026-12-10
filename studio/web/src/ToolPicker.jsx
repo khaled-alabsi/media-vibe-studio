@@ -30,6 +30,7 @@ function ToolCard({entry, isCurrent, look, onPick}) {
         <Thumb item={item} className="tool-thumb" label={`Example of ${sayToolName(entry.name)}`} />
         <strong>{sayToolName(entry.name)}</strong>
         <small>{entry.hint || shortUse(entry.useFor)}</small>
+        {entry.notice && <small className="tool-notice">{entry.notice}</small>}
       </UnstyledButton>
     </li>
   );

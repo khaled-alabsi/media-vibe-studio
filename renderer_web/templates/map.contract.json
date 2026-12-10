@@ -31,7 +31,7 @@
                                                             "prefixItems": [{"title": "Longitude", "type": "number", "minimum": -180, "maximum": 180},
                                                                             {"title": "Latitude", "type": "number", "minimum": -90, "maximum": 90}]}},
                                           "src": {"title": "What travels the route", "type": "string", "value_prefix": "object:", "names_from": {"list": "objects", "is_checked": false},
-                                                  "hint": "A ship, an airplane or any other thing that travels the route instead of a dot",
+                                                  "hint": "A ship, an airplane or another thing from the picture library; any other thing needs a picture server",
                                                   "description": "what travels the route instead of a dot: `object:<words>` (`object:ship`, `object:articulated lorry`, `object:airplane`)"}}}},
       "rivers": {"title": "Rivers to draw", "type": "array", "maxItems": 4, "description": "rivers the narration names, drawn in water blue with their name from the first frame; a river outside the view is not drawn",
                  "items": {"type": "object", "additionalProperties": false, "required": ["name"],

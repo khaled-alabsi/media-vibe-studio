@@ -34,6 +34,7 @@ import known_names_service
 import maker_service
 import photo_search_service
 import picture_tools_service
+import plain_findings
 import preview_video_service
 import project_store
 import recording_import_job_service
@@ -745,7 +746,7 @@ def list_music_tracks() -> list[dict]:
 def build_catalogue() -> dict:
     """Give me what the page offers: the tools, the looks, the voice's moods, the avatar faces and the names a map's boxes know."""
 
-    return {"templates": template_catalogue_service.load_template_catalogue(),
+    return {"templates": plain_findings.add_server_notices(template_catalogue_service.load_template_catalogue()),
             "styles": scene_preview_service.list_style_names(),
             "styleColours": scene_preview_service.list_style_colours(),
             "videoStyles": video_style_service.list_video_styles(),   # the kinds of video "Draft for me" plans in

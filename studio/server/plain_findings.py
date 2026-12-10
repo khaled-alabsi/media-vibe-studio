@@ -8,6 +8,26 @@ FOLDER_PATH = re.compile(r"(?<![\w:/\\.])(?:[A-Za-z]:)?[\\/](?:[^\\/\s'\"`:]+[\\
 WORDS_ASKED_FOR = re.compile(r"`([^`]+)`")
 
 
+# a tool that works only in part without a model server: its server's kind, and what the tool list says without one
+TOOL_SERVERS = {"svg_drawing": ("svg_drawing", "A new picture needs a drawing server, which is not set up on this "
+                                               "computer. Only the example's drawing works here.")}
+
+
+def add_server_notices(template_list: list[dict]) -> list[dict]:
+    """Give me the tool list with a `notice` on each tool whose model server is not set up on this computer, so the
+    person reads it before choosing the tool."""
+
+    from services import model_endpoint_client  # noqa: PLC0415  the program's source is on the path by the time this runs
+
+    marked_list = []
+    for entry in template_list:
+        kind, notice = TOOL_SERVERS.get(entry["name"], ("", ""))
+        marked_list.append({**entry, "notice": notice} if kind and not model_endpoint_client.find_endpoints(kind=kind)
+                           else entry)
+
+    return marked_list
+
+
 def say_for_the_studio(finding_list: list[dict]) -> list[dict]:
     """Give me the findings with each one's sentence and fix in the words of a person who uses the Studio."""
 

@@ -9,6 +9,7 @@ STUDIO_SERVER_DIR = Path(__file__).resolve().parents[2] / "studio" / "server"
 sys.path.insert(0, str(STUDIO_SERVER_DIR))
 
 import plain_findings
+from services import model_endpoint_client
 
 NO_DRAWING_SERVER = {"code": "DRAWING_NOT_MADE",
                      "detail": "the picture C:\\Users\\ann\\media\\wheel.png could not be redrawn: no server is set for "
@@ -37,3 +38,19 @@ def test_a_missing_model_server_and_a_file_path_are_said_in_plain_words_defect()
     harness.check("the picture's sentence keeps the words asked for", "weekly flight" in said[1]["detail"], said[1]["detail"])
     harness.check("a file keeps its name", said[2]["detail"] == "the picture wheel.png is too small", said[2]["detail"])
     harness.check("a web address stays whole", said[3]["detail"] == WITH_AN_ADDRESS["detail"], said[3]["detail"])
+
+
+def test_the_tool_list_says_before_a_choice_that_a_tool_needs_a_server_that_is_not_there_defect():
+    # Defect: the drawing tool was offered like any other, and a new picture greyed the scene where no drawing server is set.
+    templates = [{"name": "svg_drawing"}, {"name": "pie"}]
+    original = model_endpoint_client.find_endpoints
+    try:
+        model_endpoint_client.find_endpoints = lambda kind: []
+        without = plain_findings.add_server_notices(templates)
+        model_endpoint_client.find_endpoints = lambda kind: ["a server"]
+        with_server = plain_findings.add_server_notices(templates)
+    finally:
+        model_endpoint_client.find_endpoints = original
+    harness.check("without the server the drawing tool says so", "drawing server" in without[0].get("notice", ""), str(without))
+    harness.check("no other tool is marked, and none with the server there",
+                  "notice" not in without[1] and not any("notice" in entry for entry in with_server), str(with_server))
