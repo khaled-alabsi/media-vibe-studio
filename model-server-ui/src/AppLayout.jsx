@@ -186,7 +186,7 @@ export function AppLayout() {
       <Drawer opened={isHistoryOpen && layout !== "wide"} onClose={() => setIsHistoryOpen(false)} title="History"
               position={layout === "phone" ? "bottom" : "right"} size={layout === "phone" ? "85%" : 380}
               transitionProps={{duration: MOTION_MS}}>
-        <HistoryPanel />
+        <HistoryPanel withTitle={false} />
       </Drawer>
     </div>
   );

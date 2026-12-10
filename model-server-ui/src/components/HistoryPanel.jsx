@@ -77,13 +77,14 @@ function HistoryRow({entry}) {
   );
 }
 
-export function HistoryPanel() {
+// `withTitle` is off inside the drawer, which already has the title "History" in its own header.
+export function HistoryPanel({withTitle = true}) {
   const {entryList, clearHistory, historyError} = useWorkbench();
   const [isAsking, setIsAsking] = useState(false);
   return (
     <div className="history-panel">
-      <Group justify="space-between" className="history-head">
-        <Text component="h2" fw={600} size="md">History</Text>
+      <Group justify={withTitle ? "space-between" : "flex-end"} className="history-head">
+        {withTitle && <Text component="h2" fw={600} size="md">History</Text>}
         <Button size="xs" variant="default" leftSection={<IconTrash size={14} />} disabled={entryList.length === 0}
                 onClick={() => setIsAsking(true)}>Clear history</Button>
       </Group>
