@@ -153,7 +153,8 @@ same change that builds it, and each one names the test that covers it. The page
   words strip opens Voice with the cursor in that animation's box; a click on a text of the stage opens Tool with the cursor
   in the box that holds that text. A mouse click on a thing a page marks picks it (shown in the form, with its bar on the
   picture) and leaves the keyboard on the picture: Delete removes it, Escape lets it go, and a typed letter goes into its
-  words. (6) Voice says "One animation is one sentence the voice says; the picture changes when the
+  words. "Add" on that bar puts a new thing reading "New" beside the picked one (a flowchart's box is joined to it; "Add
+  under" gives a tree's or a mind map's box a child), picked at once, so typing names it. (6) Voice says "One animation is one sentence the voice says; the picture changes when the
   next animation starts." and an empty animation says "(empty: a pause)". (7) Every Make dialog starts with "Not finished yet": a
   line for each scene with a studio-given title, the tool's example or animations with no words, each line opening its scene;
   nothing is blocked. (8) The Fast preview dialog also has "Preview scene N only", which makes the preview of the

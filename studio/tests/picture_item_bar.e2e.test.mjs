@@ -97,5 +97,9 @@ test("a slice clicked on the picture is moved, added to and removed from the bar
   assert.deepEqual(await readNames(), ["Search", "Direct"]);
   await clickText("Direct");
   await saveAfter(() => page.getByRole("toolbar", {name: "Direct picked"}).getByRole("button", {name: "Add"}).click({timeout: SEEN_LIMIT_MS}));
-  assert.equal((await readNames()).length, 3);
+  assert.deepEqual(await readNames(), ["Search", "Direct", "New"], "the new slice stands after the picked one, with none of the example's words");
+  await page.getByRole("toolbar", {name: "New picked"}).waitFor({timeout: SEEN_LIMIT_MS});
+  await saveAfter(() => page.keyboard.type("Gym", {delay: 30}));
+  await page.waitForTimeout(1500);
+  assert.deepEqual(await readNames(), ["Search", "Direct", "Gym"], "typing named the new slice");
 });

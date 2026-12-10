@@ -3,6 +3,7 @@
 
 // Give me the parts of a dotted path, list places as numbers: "nodes.2.label" is ["nodes", 2, "label"].
 import {followPlaces} from "./schema_rules.js";
+import {collectIdFields, makeFreeId} from "./project_model.js";
 
 function splitPath(path) {
   return String(path).split(".").filter((part) => part !== "").map((part) => (/^\d+$/.test(part) ? Number(part) : part));
@@ -57,6 +58,50 @@ export function writeScenePaths(scene, valueByPath) {
   return Object.entries(valueByPath).reduce((changed, [path, value]) => (ANIMATION_PATH.test(path)
     ? {...changed, animations: writeFieldValue({animations: changed.animations}, path, value).animations}
     : {...changed, data: writeFieldValue(changed.data, path, value)}), scene);
+}
+
+// A new item like the one picked: a free id when it has one, "New" for its words (the first letter typed replaces it) and
+// the same numbers (a slice's value), so the picture shows it at once and none of its words come from the tool's example.
+function buildNeighbour(data, picked, textKey) {
+  if (typeof picked === "string") {
+    return "New";
+  }
+  const takenSet = new Set();
+  collectIdFields(data, takenSet);
+  const numberDict = Object.fromEntries(Object.entries(picked || {}).filter(([key, value]) => key !== "id" && typeof value === "number"));
+  return {...(picked && picked.id !== undefined ? {id: makeFreeId([...takenSet], "item")} : {}), [textKey]: "New", ...numberDict};
+}
+
+// Give me the data with a new item after the list item at the path, as {data, field: the new item's path}, or null when the
+// path names no item of a list. A box of a flowchart ("nodes" joined by "edges") is also joined to the picked box.
+export function addBeside(data, path, textKey) {
+  const partList = splitPath(path);
+  const place = partList[partList.length - 1];
+  const listPartList = partList.slice(0, -1);
+  const list = readFieldValue(data, listPartList.join("."));
+  if (typeof place !== "number" || !Array.isArray(list) || place >= list.length) {
+    return null;
+  }
+  const item = buildNeighbour(data, list[place], textKey);
+  let added = changeAt(data, listPartList, (held) => [...held.slice(0, place + 1), item, ...held.slice(place + 1)]);
+  if (listPartList.join(".") === "nodes" && Array.isArray(data.edges) && list[place].id !== undefined && item.id !== undefined) {
+    added = {...added, edges: [...data.edges, {from: list[place].id, to: item.id}]};
+  }
+  return {data: added, field: [...listPartList, place + 1].join(".")};
+}
+
+// Give me the data with a new child under the item at the path (a tree's or a mind map's box), as {data, field}, or null
+// when the path holds no item.
+export function addUnder(data, path, textKey) {
+  const partList = splitPath(path);
+  const picked = readFieldValue(data, path);
+  if (!picked || typeof picked !== "object") {
+    return null;
+  }
+  const childList = Array.isArray(picked.children) ? picked.children : [];
+  const item = buildNeighbour(data, picked, textKey);
+  return {data: changeAt(data, [...partList, "children"], () => [...childList, item]),
+          field: [...partList, "children", childList.length].join(".")};
 }
 
 // Give me the data without the list item at the path ("centre.children.0"), or null when the path names no item of a list.

@@ -1,5 +1,6 @@
-// The bar on the picture for the item a click picked on a desktop: move it, add another, remove it. Moving and adding press
-// the item's own buttons in the details, so their rules (the most a list holds, what follows a move) and Undo are the same.
+// The bar on the picture for the item a click picked on a desktop: move it, add another beside or under it, remove it.
+// Moving presses the item's own buttons in the details, so their rules and Undo are the same; adding makes a new thing
+// beside the picked one, unless the list's own Add says it is full.
 
 import React from "react";
 import {ActionIcon, Button} from "@mantine/core";
@@ -32,13 +33,24 @@ export function ItemBar({fieldPick, onMoved}) {
       onMoved(`${place.list}.${place.index + direction}`);
     }
   };
-  const add = () => findAddButton(place.list)?.click();
+  const takeKeys = () => document.querySelector(".tool-layer")?.focus({preventScroll: true});     // typing names the new thing
+  const add = () => {
+    if (findAddButton(place.list)) {      // a full list takes no more, as its own button says
+      fieldPick.onAdd();
+      takeKeys();
+    }
+  };
+  const addUnder = () => {
+    fieldPick.onAddUnder();
+    takeKeys();
+  };
   return (
     <div className="picture-item-bar" role="toolbar" aria-label={`${fieldPick.name} picked`} onClick={(event) => event.stopPropagation()}>
       <span className="picture-item-name">{fieldPick.name}</span>
       {place && <Button size="compact-md" variant="default" leftSection={<Icon name="up" />} onClick={() => move(-1)}>Move earlier</Button>}
       {place && <Button size="compact-md" variant="default" leftSection={<Icon name="down" />} onClick={() => move(1)}>Move later</Button>}
       {place && <Button size="compact-md" variant="default" onClick={add}>Add</Button>}
+      {fieldPick.onAddUnder && <Button size="compact-md" variant="default" onClick={addUnder}>Add under</Button>}
       {fieldPick.onRemove && (
         <ActionIcon size={36} variant="default" color="red" aria-label={`Remove ${fieldPick.name}`} title={`Remove ${fieldPick.name}`}
                     onClick={fieldPick.onRemove}><Icon name="trash" size={20} /></ActionIcon>
