@@ -225,6 +225,7 @@
   "show": {
    "targets": "block ids and the model's id, none for all",
    "does": "the board appears, then the named parts' bodies come in one after another: the cartridge drops in and its name comes in with the voice; a block slides in with its fans turning, its name and size waiting for `label`",
+   "hint": "Brings in the chosen parts of the PC; a card's or memory's name comes in with the action that names it",
    "event_fields": {
     "seconds": {
      "title": "How long a part takes",

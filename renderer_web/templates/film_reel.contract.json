@@ -123,6 +123,7 @@
       "targets": "frame ids",
       "target_ids": "frame",
       "does": "the named frames' captions come in on their photos; with `text`, a caption already shown changes to these words (a second fact said over the same photo), or a frame with no caption gets them",
+      "hint": "Shows the words on the chosen photos. New words replace the words a photo already shows",
       "event_fields": {
         "seconds": {
           "title": "How long it takes",

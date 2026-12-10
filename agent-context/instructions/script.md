@@ -301,7 +301,10 @@ has `text` (what is said), `speaker` (`narrator`, or a character's `id`), `cue` 
 animation, with a pause between for the viewer to say it along: 2 for every word or sentence a native says in the language
 a lesson teaches, so the learner hears it, says it, and hears it again; 1 for every other animation), `hold` (seconds of
 quiet after the words while the step stays on the screen: about 1.5 after each worked step or new rule, about 1 after an
-animation whose cue lands a figure, a verdict or an answer, 0 for every other animation) and `mood`, how the
+animation whose cue lands a figure, a verdict or an answer, 0 for every other animation), `recording` (empty for every
+animation the voice says; to play the real person's own voice instead, a cut of one of the request's sound or video
+files as `resource:<file>@<from>-<to>` in seconds, at most 20 s long, with `text` the exact words heard in that cut)
+and `mood`, how the
 voice says it: `warm` for a greeting, a welcome or a thanks, `happy` for good news, `excited` for a big headline, a
 breakthrough and every animation of the agenda scene, `curious` for a question, `surprised` for a reveal, a twist or a quote, `serious` for hard facts,
 `calm` for explaining, `sad` for losses, `angry` almost never. Change

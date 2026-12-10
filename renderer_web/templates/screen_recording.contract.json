@@ -105,7 +105,7 @@
               "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.5}}},
     "text": {"targets": "text ids", "target_ids": "text", "does": "each named words come in over the recording with their effect (pop, slide or type-on) at the word that names them, and stay",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.5}}},
-    "next": {"targets": "clip ids, or none (the next clip not shown yet)", "target_ids": "clip", "does": "the named recording comes in over the one showing, filling the film's place, and plays from its start second on: in a wide video it slides in from its side; in a tall video (a Short) it never moves, the film showing goes dark and the clip comes up in its place (the clip's `from` is not used), so a half-cut film or two screens over each other are never in view",
+    "next": {"targets": "clip ids, or none (the next clip not shown yet)", "target_ids": "clip", "does": "the named recording comes in over the one showing, filling the film's place, and plays from its start second on: in a wide video it slides in from its side; in a tall video (a Short) it never moves, the film showing goes dark and the clip comes up in its place (the clip's `from` is not used), so a half-cut film or two screens over each other are never in view", "hint": "Changes to the next recording",
              "event_fields": {"seconds": {"title": "How long the change takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.6}}}
   },
   "design_notes": [

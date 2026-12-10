@@ -592,6 +592,7 @@
     "model"
    ],
    "does": "the first block named makes the keys see-through: a scan line sweeps across the deck and the board opens under it; each block slides in, its words waiting for `label`. `model` brings the file in from outside the frame with the card's size marked on its bar. The dial slides in from the side with its positions",
+   "hint": "Brings in the chosen parts of the laptop; their names come in with the action that names them",
    "event_fields": {
     "seconds": {
      "title": "How long a part takes",
@@ -696,6 +697,7 @@
    ],
    "max_targets": 1,
    "does": "the stamp lands on the screen showing now and stays until the screen changes; a `screen` event must come before it. The stamp wears the theme's accent (a pending one) and shrinks as far as it must to stand at least 40 px below the text of its screen",
+   "hint": "Presses the stamp on the laptop's screen; the screen must be showing something first",
    "event_fields": {}
   },
   "dial": {
