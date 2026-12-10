@@ -15,6 +15,7 @@ from collections import OrderedDict
 from pathlib import Path
 
 import animation_timing_service
+import plain_findings
 import preview_video_service
 import repo_paths
 import scene_preview_service
@@ -77,7 +78,7 @@ def check_scene(scene: dict,
                 finding_list = [{"code": RENDER_FAILED_CODE, "detail": _refusal_text(outcome["error"]), "fix": ""}]
             else:
                 report = scene_validator.validate_layout_file(scene_dir, config.settings.render.min_text_px)
-                finding_list = report.as_dict()["findings"]
+                finding_list = plain_findings.say_for_the_studio(report.as_dict()["findings"])
     with CACHE_LOCK:
         CACHE[key] = finding_list
         while len(CACHE) > CACHE_SIZE:

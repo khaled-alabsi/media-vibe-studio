@@ -11,6 +11,7 @@ from pathlib import Path, PurePath
 import pydantic
 
 import animation_timing_service
+import plain_findings
 import repo_paths
 from studio_errors import StudioRequestError
 
@@ -180,7 +181,7 @@ def compile_scene_timeline(scene: dict,
         plan = ScenePlanRequest(template=spec.template, cast_dict={}, on_screen_dict={}, resource_dir=picture_dir)
     timeline, report = timeline_compile_service.compile_timeline(spec=spec, scene=timing, resolution=resolution,
                                                                  fps=fps, plan=plan)
-    finding_list = report.as_dict()["findings"]
+    finding_list = plain_findings.say_for_the_studio(report.as_dict()["findings"])
     if timeline is None:
         return None, finding_list
     placed_timeline = event_timing.place_event_starts(timeline=timeline)
