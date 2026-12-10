@@ -61,6 +61,50 @@ A bad tool shows one or more of these signs:
 A tool that fails gate 1 is a candidate to merge. A tool that fails gates 3 to 5 needs editing on the scene view. A tool
 that fails gates 6 or 7 needs a smaller form.
 
+### What the critic must catch
+
+Check every tool against these too, in the assessment and in each critic round. Report each hit with the steps you took
+and what you saw.
+
+General patterns:
+
+| # | Pattern |
+|---|---|
+| G1 | You can't see what is clickable or draggable until you try it. |
+| G2 | A common change takes more clicks than it needs. |
+| G3 | The control sits far from the thing it changes, so you look back and forth. |
+| G4 | You change tab, open a section or scroll to finish one change. |
+| G5 | A new item starts with values you must fix before it makes sense. |
+| G6 | A label is a code word, or needs a long help text to be understood. |
+| G7 | Rare settings sit beside common ones with the same weight. |
+| G8 | The same value can be set in two places. |
+| G9 | One setting does nothing because of another, and the form does not say so. |
+| G10 | The form lets you enter what the tool then refuses. |
+| G11 | Selecting a thing does not show which input box belongs to it, or the other way round. |
+| G12 | A change moves or resets something you did not touch. |
+| G13 | The usual keys do nothing: Delete, Escape, arrows, copy and paste, Undo. |
+| G14 | You can't select several things and change them together. |
+| G15 | A control or part of the scene is cut off or out of reach on a small screen. |
+
+Specific to the Studio's tools:
+
+| # | Where | Pattern |
+|---|---|---|
+| S1 | Lists of items | Add, remove and reorder exist only as buttons in the form. |
+| S2 | Charts | A number can't be changed by dragging its bar, slice or point. |
+| S3 | Diagrams and trees | You connect two boxes by picking names from lists instead of dragging a line. |
+| S4 | Maps, geometry, plots | You type coordinates for a thing you could place with a click. |
+| S5 | Tables and grids | Cells are separate input boxes in the form, with no editing in the table and no pasting. |
+| S6 | Animations | You can't see or set on the scene which thing appears in which animation. |
+| S7 | Actions | You pick an action and its targets by name instead of clicking the thing on the scene. |
+| S8 | "Look of ..." settings | A long group of colour and size boxes that most videos never change. |
+| S9 | Typed targets and JSON | A normal change is only possible by typing a target or editing JSON. |
+| S10 | Change tool | Switching to a similar tool throws away what you wrote. |
+| S11 | Chalkboard compared with the rest | Direct editing that the chalkboard has is missing in another tool. |
+| S12 | Tool picker | You can't tell two similar tools apart from their pictures and lines. |
+
+These lists are not complete. A new pattern a critic finds is added here in the same round.
+
 ### Step 1: assess every tool and write the plan
 
 1. List every tool the Studio offers for a scene.
@@ -80,9 +124,9 @@ that fails gates 6 or 7 needs a smaller form.
 Repeat until no tool is left:
 
 1. Take the next two tools.
-2. Start a helper agent as a critic of their usability. Give it the "Quality gate of a tool" section whole, and tell it
-   to try both tools through the Playwright MCP server, to mark each gate line pass or fail with what it saw, and to
-   name each bad sign.
+2. Start a helper agent as a critic of their usability. Give it the "Quality gate of a tool" and "What the critic must
+   catch" sections whole, and tell it to try both tools through the Playwright MCP server, to mark each gate line pass
+   or fail with what it saw, and to name each bad sign and pattern it hit.
 3. Audit each finding: is it correct, is it fair, and does it fit the Studio's tools as a whole?
 4. Apply the accepted findings. Write down why each rejected finding was rejected.
 
