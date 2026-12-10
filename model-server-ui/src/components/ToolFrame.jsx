@@ -9,14 +9,17 @@ import {useElapsedSeconds} from "../use_request.js";
 
 // Stop and Run are two buttons with their own keys: when Stop ends the request, React must not turn the same button element into
 // a submit button while the click that stopped it is still being handled, or that click would start the request again.
-export function RunBar({isRunning, canRun, onStop, runLabel = "Run", startedAt, runningText = "Working", note}) {
+// `runIcon` replaces the sparkles of a run that makes something (a reload, a save). With no `onStop` the request cannot be
+// stopped, so while it runs the bar shows its own button greyed and turning, never a Stop that does nothing.
+export function RunBar({isRunning, canRun, onStop, runLabel = "Run", runIcon, startedAt, runningText = "Working", note}) {
   const seconds = useElapsedSeconds(startedAt);
+  const icon = runIcon ?? <IconSparkles size={18} />;
   return (
     <div className="run-bar">
-      {isRunning ? (
+      {isRunning && onStop ? (
         <Button key="stop" type="button" variant="default" leftSection={<IconPlayerStop size={18} />} onClick={onStop}>Stop</Button>
       ) : (
-        <Button key="run" type="submit" disabled={!canRun} leftSection={<IconSparkles size={18} />}>{runLabel}</Button>
+        <Button key="run" type="submit" disabled={!canRun || isRunning} loading={isRunning} leftSection={icon}>{runLabel}</Button>
       )}
       <Text size="sm" className="run-note" role="status" aria-live="polite">
         {isRunning ? `${runningText}, ${formatSeconds(seconds)} so far` : note}

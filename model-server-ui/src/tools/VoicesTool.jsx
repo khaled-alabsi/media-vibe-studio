@@ -2,6 +2,7 @@
 // (POST /v1/voices).
 import {useState} from "react";
 import {Select, SegmentedControl, Stack, Table, Text, Textarea, TextInput} from "@mantine/core";
+import {IconDeviceFloppy} from "@tabler/icons-react";
 import * as client from "../api/model_server_client.js";
 import {isFieldRefused} from "../api/error_words.js";
 import {AUDIO_TYPE_LIST, FilePicker} from "../components/FilePicker.jsx";
@@ -88,7 +89,7 @@ export function VoicesTool() {
   return (
     <ToolFrame tool={TOOL} onRun={run} stage={stage}
                runBar={<RunBar isRunning={request.isRunning} canRun={canRun} onStop={request.stop} startedAt={request.startedAt}
-                               runLabel="Save voice" runningText="Saving the voice" />}>
+                               runLabel="Save voice" runIcon={<IconDeviceFloppy size={18} />} runningText="Saving the voice" />}>
       <Stack gap="md">
         <TextInput id="voice-name" name="name" label="Name of the new voice" value={name}
                    onChange={(event) => setName(event.currentTarget.value)} error={isFieldRefused(request.error, "name")} />

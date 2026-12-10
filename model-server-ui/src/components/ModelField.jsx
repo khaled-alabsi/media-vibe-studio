@@ -27,7 +27,7 @@ export function ToolBlockNotice({block, kind}) {
     return (
       <Alert color="red" variant="light" icon={<IconAlertTriangle size={18} />} role="alert">
         <Stack gap="xs">
-          <Text size="sm">The model server does not answer at {serverUrl}.</Text>
+          <Text size="sm">The model server does not answer at {serverUrl} on the machine that serves this page.</Text>
           <Button size="xs" variant="default" onClick={reload} w="fit-content">Try again</Button>
         </Stack>
       </Alert>

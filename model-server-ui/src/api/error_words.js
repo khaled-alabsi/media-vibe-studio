@@ -29,8 +29,12 @@ export function describeError(error, {toolName = "this tool", modelName = "the m
   if (type === "stopped") {
     return {...none, message: "The request was stopped."};
   }
+  if (status === 0 && type === "unreachable") {
+    // the browser lost the connection: a phone cuts it when its screen locks or another app comes to the front
+    return {...none, message: "The connection to the model server broke before the answer came. On a phone this happens when the screen locks or you switch to another app during a run: keep this page open and run again."};
+  }
   if (status === 0 || status === 502 || status === 504 || type === "unreachable") {
-    return {...none, message: `The model server does not answer at ${serverUrl}.`};
+    return {...none, message: `The model server does not answer at ${serverUrl} on the machine that serves this page.`};
   }
   if (status === 400) {
     return {...none, message: `The server refused the request: ${error.message}.`.replace(/\.\.$/, "."), field: findFieldInMessage(error.message)};

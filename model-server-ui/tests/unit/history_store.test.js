@@ -17,7 +17,20 @@ describe("the history store", () => {
     const list = await store.listEntries();
     expect(list.map((entry) => entry.tool)).toEqual(["music", "draw", "speak"]);
     expect(list[0]).toMatchObject({model: "kokoro", request: {text: "hello"}, bytes: 20});
-    // that a Blob survives the round trip is checked in a real browser (tests/e2e/history.e2e.spec.js): the fake IndexedDB cannot copy jsdom's Blob
+  });
+
+  it("gives back the result file and the input files with their bytes and type (an iPhone kept no history) defect", async () => {
+    // Defect: Safari's engine refused a Blob in IndexedDB, so on an iPhone no result reached the history, with no word said.
+    // Fix: a file is stored as its bytes and its type, and turned back into a Blob when it is read.
+    const store = makeStore();
+    const id = await store.addEntry({tool: "cut-out", time: 1, inputList: [{field: "image", name: "a.png", blob: new Blob(["png-bytes"], {type: "image/png"})}],
+                                     result: {kind: "image", mime: "image/png", blob: new Blob(["result"], {type: "image/png"})}});
+    const entry = await store.getEntry(id);
+    expect(entry.result.blob).toBeInstanceOf(Blob);
+    expect(await entry.result.blob.text()).toBe("result");
+    expect(entry.result.blob.type).toBe("image/png");
+    expect(await entry.inputList[0].blob.text()).toBe("png-bytes");
+    expect(await (await store.listEntries())[0].result.blob.text()).toBe("result");
   });
 
   it("weighs an entry by its input files, its result file, its text and its JSON", () => {

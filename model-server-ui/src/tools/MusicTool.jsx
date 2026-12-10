@@ -1,6 +1,7 @@
 // Make music: a description and a length in, up to 30 seconds of music out (POST /v1/audio/music).
 import {useEffect, useState} from "react";
-import {NumberInput, Slider, Stack, Textarea} from "@mantine/core";
+import {Slider, Stack, Textarea} from "@mantine/core";
+import {NumberField} from "../components/NumberField.jsx";
 import * as client from "../api/model_server_client.js";
 import {isFieldRefused} from "../api/error_words.js";
 import {AudioResult} from "../components/AudioResult.jsx";
@@ -61,7 +62,7 @@ export function MusicTool() {
         <Textarea id="music-description" name="input" label="Describe the music" autosize minRows={3} maxRows={8} value={description}
                   onChange={(event) => setDescription(event.currentTarget.value)} error={isFieldRefused(request.error, "input")} />
         <div>
-          <NumberInput id="music-seconds" name="seconds" label={`Length in seconds, up to ${maxSeconds}`} min={1} max={maxSeconds} allowDecimal={false}
+          <NumberField id="music-seconds" name="seconds" label={`Length in seconds, up to ${maxSeconds}`} min={1} max={maxSeconds} allowDecimal={false}
                        value={seconds} onChange={setSeconds} error={isFieldRefused(request.error, "seconds")} />
           <Slider mt="sm" min={1} max={maxSeconds} step={1} value={Number(seconds) || 1} onChange={setSeconds} thumbLabel="Length in seconds" />
         </div>

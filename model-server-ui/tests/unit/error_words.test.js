@@ -35,10 +35,16 @@ describe("what the page says about a server error", () => {
     expect(describeError(error(500, "server_error", "out of memory"), context).message).toBe("The model failed: out of memory.");
   });
 
-  it("says the model server does not answer, at its address, on 502, 504, no answer, or an answer that is not JSON", () => {
-    for (const found of [error(502, "unreachable"), error(504, "unreachable"), error(0, "unreachable"), error(200, "unreachable")]) {
-      expect(describeError(found, context).message).toBe("The model server does not answer at http://host:8791.");
+  it("says the model server does not answer, at its address, on 502, 504, or an answer that is not JSON", () => {
+    for (const found of [error(502, "unreachable"), error(504, "unreachable"), error(200, "unreachable")]) {
+      expect(describeError(found, context).message).toBe("The model server does not answer at http://host:8791 on the machine that serves this page.");
     }
+  });
+
+  it("says the connection broke, and what a phone does to cause it, when the browser got no answer at all", () => {
+    const message = describeError(error(0, "unreachable"), context).message;
+    expect(message).toContain("The connection to the model server broke before the answer came.");
+    expect(message).toContain("when the screen locks or you switch to another app");
   });
 
   it("says a stopped request was stopped", () => {
