@@ -284,6 +284,7 @@
     // In the studio's live view a bar dragged on the picture changes its task: the body moves `start`, the end of the bar
     // (its last END_GRIP_PX, or a third of a thin bar, and the room just past it) changes `length`, both in whole days.
     // A drag that would leave the timeline, or leave the task no days, gives nothing.
+    kit.setDragFilter(/^tasks\.\d+$/);
     kit.onDrag((field, move) => {
       const found = /^tasks\.(\d+)$/.exec(field);
       const task = found ? tasks[Number(found[1])] : null;

@@ -275,6 +275,7 @@
     // 3. In the studio, a line dragged up or down on the live view goes where the pointer lets go: after the lines whose
     //    middle is above it. The new `lines` list keeps every line as it is (ids too), so the actions name the same lines.
     //    A drag that starts on anything else than a line, or lets go where the line stands, changes nothing.
+    kit.setDragFilter(/^lines\.\d+$/);
     kit.onDrag((field, move) => {
       const found = /^lines\.(\d+)$/.exec(field);
       const fromIndex = found ? Number(found[1]) : -1;

@@ -729,7 +729,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                       markUndo(`Moved ${typeof words === "string" && words !== "" ? words : "on the drawing"}`);
                       changeScene(writePicked(values));
                     } : null}
-                    onOpenPicked={() => openPickedCard(picked, picked.textList || [])} isShown={!isPhone || phoneTab === "view"}
+                    onOpenPicked={() => openPickedCard(picked, picked.textList || [])} isShown={!isPhone || phoneTab !== "scenes"}
                     pickSheet={isPhone && picked && boardAdd
                       ? <PickSheet scene={scene} item={picked} animationIndex={Math.min(animationIndex, scene.animations.length - 1)} onScene={changeScene}
                                    limits={chalkboard.readBoardLimits(sceneEntry.dataSchema)} />

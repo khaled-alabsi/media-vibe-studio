@@ -581,6 +581,7 @@
       moved.splice(to, 0, moved.splice(from, 1)[0]);
       return moved;
     };
+    kit.setDragFilter(/^values\.\d+$/);
     kit.onDrag((field, move) => {
       const from = findValuePlace(field);
       const to = findDropPlace(move);

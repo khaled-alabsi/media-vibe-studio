@@ -945,6 +945,7 @@
 
     // A point dragged in the studio's live view takes the place under the drop: a free point the place snapped to the graph paper's
     // step, a point on a circle the whole degrees under the drop. A midpoint, a foot, a part, or a drop off the picture writes nothing.
+    kit.setDragFilter(/^points\.\d+$/);
     kit.onDrag((field, move) => {
       const found = /^points\.(\d+)$/.exec(field);
       const toPicture = svg.getScreenCTM();

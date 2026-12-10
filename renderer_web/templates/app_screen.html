@@ -139,6 +139,7 @@
 
     // in the studio, a thing dragged up or down stands where it is dropped among the others: the whole list comes back
     // in its new order
+    kit.setDragFilter(/^elements\.\d+$/);
     kit.onDrag((field, move) => {
       const found = /^elements\.(\d+)$/.exec(field);
       const from = found ? Number(found[1]) : -1;

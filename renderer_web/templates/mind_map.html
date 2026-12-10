@@ -280,6 +280,11 @@
       parts.set(node.data.id, {node, label, branch: null, colour});
     }
     // in the studio, a label dragged onto another idea hangs under it
+    // a branch with smaller branches of its own cannot hang anywhere else (a mind map holds two levels)
+    kit.setDragFilter((field) => {
+      const [first, second] = (field.match(/\d+/g) || []).map(Number);
+      return first !== undefined && (second !== undefined || !(timeline.data.centre.children[first].children || []).length);
+    });
     kit.onDrag((field, move) => hangUnder(timeline.data.centre, field, findDropField(field, move)));
     // 2. Each label's place on its ring: the rings are scaled down across when the frame is too narrow for them, and
     // a tall frame draws them as high and as wide as its free part has room.

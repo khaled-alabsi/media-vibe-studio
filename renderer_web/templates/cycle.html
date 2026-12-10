@@ -145,6 +145,7 @@
     });
     // in the studio, a stage dropped nearer another stage's place on the ring moves to that place, the stages between
     // stepping along; the show without named stages then follows the new order clockwise
+    kit.setDragFilter(/^stages\.\d+$/);
     kit.onDrag((field, move) => {
       const found = /^stages\.(\d+)$/.exec(field);
       const from = found ? Number(found[1]) : -1;

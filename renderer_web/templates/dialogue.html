@@ -244,6 +244,7 @@
       `scale(${person.isLeft ? figureScale : -figureScale} ${figureScale})`));
 
     // in the studio, a person dragged across the middle of the frame stands on that side
+    kit.setDragFilter(/^characters\.\d+$/);
     kit.onDrag((field, move) => {
       const found = /^characters\.(\d+)$/.exec(field);
       const character = found ? data.characters[Number(found[1])] : null;

@@ -543,6 +543,7 @@
       }
       return null;
     };
+    kit.setDragFilter(/^values\.\d+$/);
     kit.onDrag((field, move) => {
       const from = findValuePlace(field);
       const to = findDropPlace(move);

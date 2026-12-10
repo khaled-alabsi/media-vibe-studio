@@ -178,6 +178,7 @@
       const step = d3.tickStep(...scale.domain(), 6) / 10;
       return Number((Math.round(value / step) * step).toFixed(Math.max(0, -Math.floor(Math.log10(step)))));
     };
+    kit.setDragFilter(/^groups\.\d+\.points\.\d+$/);
     kit.onDrag((field, move) => {
       const toPicture = svg.node().getScreenCTM();
       if (!/^groups\.\d+\.points\.\d+$/.test(field) || !toPicture) {

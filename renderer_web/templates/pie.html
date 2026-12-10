@@ -254,6 +254,7 @@
     });
     // in the studio, a slice dragged away from the pie's middle is pulled out and one dragged back towards it goes in; a
     // drag that starts on the legend, away from the pie, or moves less than PULL_DRAG_PX along the slice changes nothing
+    kit.setDragFilter(/^slices\.\d+$/);
     kit.onDrag((field, move) => {
       const found = /^slices\.(\d+)$/.exec(field);
       const slice = found ? data.slices[Number(found[1])] : null;

@@ -678,6 +678,36 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   // the same gesture; a press that does not move is a click or a tap, which picks it as before. The drawing's layer takes
   // the finger (`touch-action: none`), so the board itself does not scroll; the view still scrolls from under the board.
   const layerDragRef = useRef(null);      // {x, y, startPx, item, elementList, box, mainBox, isMoving, isDone}
+  // what a tool's page shows can be dragged: a grab hand over a thing that moves, and while it is dragged an outline
+  // around the marked thing it would be dropped on
+  const [grabCursor, setGrabCursor] = useState("");        // "", "can-grab" or "grabbing"
+  const [dropBox, setDropBox] = useState(null);            // {left, top, width, height} in the frame's pixels
+  const showGrabHand = (event) => {
+    const pageDocument = frameRef.current && frameRef.current.contentDocument;
+    const pageKit = pageDocument && pageDocument.defaultView && pageDocument.defaultView.D2V;
+    if (!pageKit || typeof pageKit.canDragField !== "function" || isPlaying) {
+      setGrabCursor("");
+      return;
+    }
+    const point = readFramePoint(event);
+    const found = findFieldAt(pageDocument, point.left, point.top, scale);
+    setGrabCursor(found && pageKit.canDragField(found.field) ? "can-grab" : "");
+  };
+  const findDropBox = (pageDocument, field, left, top) => {
+    for (const element of pageDocument.elementsFromPoint(left, top)) {
+      const marked = element.closest("[data-field]");
+      const other = marked ? marked.getAttribute("data-field") : "";
+      if (other && other !== field && !other.startsWith(`${field}.`)) {
+        const rect = marked.getBoundingClientRect();
+        return {left: rect.left, top: rect.top, width: rect.width, height: rect.height};
+      }
+    }
+    return null;
+  };
+  const endGrab = () => {
+    setGrabCursor("");
+    setDropBox(null);
+  };
   const onToolLayerDown = (event) => {
     layerDragRef.current = null;          // a new press: a drag before it that sent no click is over
     const pageDocument = frameRef.current && frameRef.current.contentDocument;
@@ -722,6 +752,9 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   const onToolLayerMove = (event) => {
     const drag = layerDragRef.current;
     if (!drag || drag.isDone) {
+      if (event.pointerType !== "touch" && event.buttons === 0) {
+        showGrabHand(event);
+      }
       return;
     }
     if (!drag.isMoving) {
@@ -738,8 +771,20 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     for (const element of drag.elementList) {
       element.style.translate = `${dx}px ${dy}px`;
     }
+    if (drag.fieldPick) {
+      const pageDocument = frameRef.current && frameRef.current.contentDocument;
+      const pageKit = pageDocument && pageDocument.defaultView && pageDocument.defaultView.D2V;
+      if (pageKit && typeof pageKit.canDragField === "function" && pageKit.canDragField(drag.fieldPick.field)) {
+        setGrabCursor("grabbing");
+        const x = drag.start.left + dx;
+        const y = drag.start.top + dy;
+        const values = pageKit.readDrag(drag.fieldPick.field, {dx, dy, x, y});
+        setDropBox(values ? findDropBox(pageDocument, drag.fieldPick.field, x, y) : null);
+      }
+    }
   };
   const onToolLayerUp = (event) => {
+    endGrab();
     const drag = layerDragRef.current;
     if (!drag || !drag.isMoving) {
       layerDragRef.current = null;
@@ -888,11 +933,12 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
           {pageFrames}
           {typing && <PictureTyping target={typing} onClose={() => setTyping(null)} />}
           {!isPhone && fieldPick && !typing && !isPlaying && <ItemBar fieldPick={fieldPick} onMoved={onFieldMoved} />}
-          <button type="button" className={component === "tool" ? "tool-layer chosen" : "tool-layer"}
+          {dropBox && <div className="picture-drop-target" style={dropBox} />}
+          <button type="button" className={`tool-layer${component === "tool" ? " chosen" : ""}${grabCursor ? ` ${grabCursor}` : ""}`}
                   aria-label={`The drawing: ${scene.template.replace(/_/g, " ")}`} onClick={onToolLayerClick} onKeyDown={onToolLayerKey}
                   onDoubleClick={onToolLayerDoubleClick}
                   onPointerDown={onToolLayerDown} onPointerMove={onToolLayerMove} onPointerUp={onToolLayerUp}
-                  onPointerCancel={() => { layerDragRef.current = null; }} />
+                  onPointerCancel={() => { layerDragRef.current = null; endGrab(); }} onPointerLeave={endGrab} />
           {pickBox && picked && !isPickOffBoard && (
             <PickBox box={pickBox} isDrawn={pickBox.isDrawn} scale={scale} name={picked.name} canMove={isMovableKind(picked.kind)}
                      isCovering={isCovering} keepOnBoard={keepOnBoard} onDrag={shiftPicked} onDrop={dropPicked} onStep={stepPicked} onTap={onToolLayerClick}

@@ -245,6 +245,7 @@
 
     // A thing dragged in the studio's live view belongs, where it is dropped, to exactly the circles of that part; a drop
     // outside every circle, or in the part it is already in, writes nothing, and a circle does not move.
+    kit.setDragFilter(/^items\.\d+$/);
     kit.onDrag((field, move) => {
       const match = /^items\.(\d+)$/.exec(field);
       const item = match ? data.items[Number(match[1])] : null;

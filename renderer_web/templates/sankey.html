@@ -254,6 +254,7 @@
     }
     // in the studio, a box dragged onto another box adds a flow between them, as large as the smallest flow there is; never
     // a second flow between the same two boxes, and never one that would run back into the box it came from
+    kit.setDragFilter(/^nodes\.\d+$/);
     kit.onDrag((field, move) => {
       const found = /^nodes\.(\d+)$/.exec(field);
       const from = found ? data.nodes[Number(found[1])] : null;

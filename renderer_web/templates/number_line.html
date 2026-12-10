@@ -828,6 +828,7 @@
 
     // A point dragged in the studio's live view takes the number under the drop, snapped to its line's tick step; a drop off
     // the line's range or on the number it already stands on, and a drag of anything but a point, write nothing.
+    kit.setDragFilter(/^points\.\d+$/);
     kit.onDrag((field, move) => {
       const found = /^points\.(\d+)$/.exec(field);
       const record = found ? pointRecordList[Number(found[1])] : null;

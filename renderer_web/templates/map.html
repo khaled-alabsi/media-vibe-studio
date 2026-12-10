@@ -290,6 +290,7 @@
     }
     // in the studio, a pin dragged on the live view moves its place: the move, in the page's pixels, is turned into the map's
     // own units through the drawing's zoom, added to the pin, and read back as longitude and latitude
+    kit.setDragFilter(/^places\.\d+$/);
     kit.onDrag((field, move) => {
       const found = /^places\.(\d+)$/.exec(field);
       const place = found ? data.places[Number(found[1])] : null;

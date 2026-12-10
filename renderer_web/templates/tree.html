@@ -264,6 +264,7 @@
       parts.set(node.data.id, {node, box, anchorIn, anchorOut, branch: null});
     }
     // in the studio, a node dragged onto another node hangs under it
+    kit.setDragFilter(/\.children\.\d+$/);
     kit.onDrag((field, move) => hangUnder(timeline.data.root, field, findDropField(field, move)));
     for (const part of parts.values()) {
       if (!part.node.parent) {

@@ -1281,6 +1281,7 @@
 
     // A trace's or a tangent's point dropped on the plot takes the x under the drop, rounded to about a hundredth of the
     // shown range (0.1 on a range 6 wide); a drop outside the plot, and a drag of anything else, writes nothing.
+    kit.setDragFilter((field) => draggedPathByStep.has(field));
     kit.onDrag((field, move) => {
       const xPath = draggedPathByStep.get(field);
       const toPicture = svg.getScreenCTM();

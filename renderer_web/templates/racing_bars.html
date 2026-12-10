@@ -214,6 +214,7 @@
     let shownPeriod = 0;                                // the period whose label the frame shows, set at each seek
     // in the studio, a bar dragged to the right or left grows or shrinks that racer's value in the period shown now,
     // by the bar's own scale, rounded to the data's decimals and never below 0
+    kit.setDragFilter(/^items\.\d+$/);
     kit.onDrag((field, move) => {
       const found = /^items\.(\d+)$/.exec(field);
       const item = found ? data.items[Number(found[1])] : null;

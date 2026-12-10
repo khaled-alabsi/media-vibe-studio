@@ -229,6 +229,15 @@
   function onDrag(handler) {
     dragHandler = typeof handler === "function" ? handler : null;
   }
+  // Which marked things the page's handler moves, so the studio can show a grab hand over them: a pattern of their
+  // fields (/^slices\.\d+$/) or a function of a field.
+  let dragFilter = null;
+  function setDragFilter(filter) {
+    dragFilter = filter instanceof RegExp ? (field) => filter.test(field) : filter;
+  }
+  function canDragField(field) {
+    return dragHandler !== null && dragFilter !== null && Boolean(dragFilter(field));
+  }
   // What the studio calls at a drag's end: the values the page's handler gives, or null when the page lets nothing move.
   function readDrag(field, move) {
     if (!dragHandler) {
@@ -1128,6 +1137,8 @@
     onDrag,
     readDrag,
     canDrag() { return dragHandler !== null; },
+    setDragFilter,
+    canDragField,
     registerMover,
     setShownShares,
     setEffectBoxProvider,
