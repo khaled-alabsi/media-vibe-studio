@@ -356,7 +356,7 @@ describe("D3: transitions are short, and none when the system asks for less moti
       look();
     });
     const rebuilt = page.waitForResponse((answer) => answer.url().endsWith("/api/preview"), {timeout: ACT_LIMIT_MS * 2});
-    await page.getByRole("textbox", {name: "Scene title"}).fill("A title that makes the page build the picture again");   // the title is drawn in the picture
+    await page.getByRole("textbox", {name: "Scene title"}).fill("A title that builds the picture again");   // drawn in the picture; within a title's 48 letters
     await rebuilt;
     await waitDrawn(page);
     const empty = await page.evaluate(() => { cancelAnimationFrame(window.watching); return window.emptyMoments; });
