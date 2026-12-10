@@ -2,6 +2,7 @@
 // back a new one, never changing what it was given, so the page can save and show each version.
 import {collectAnimationNumbers, isLoopWith, isRecord, isShownForRecord, readChoicePaths, readDataNumber, scaleToFrame} from "./schema_rules.js";
 import {stripMoodTags} from "./mood_tags.js";
+import {carryContent} from "./look_content.js";
 
 export const WORDS_PER_SECOND = 3.1;     // copy of studio/server/animation_timing_service.py: the voice's median pace
 export const ANIMATION_GAP_SECONDS = 0.63;    // copy of the same file: the pause between two animations
@@ -191,9 +192,13 @@ export function carryAvatar(scene) {
 }
 
 // Give me the scene drawn with another tool: the tool's example data and actions, the scene's words and moods kept. A scene still
-// named by its first tool takes the new tool's name (numbered among the scenes of `project` when it is given).
-export function changeSceneTemplate(scene, entry, resolution, project = null) {
-  const eventsByAnimation = groupExampleEvents(entry);
+// named by its first tool takes the new tool's name (numbered among the scenes of `project` when it is given). With
+// `keepsContent` the names and numbers go over to a tool of the same job (`look_content.js`) instead of the example.
+export function changeSceneTemplate(scene, entry, resolution, project = null, {keepsContent = false} = {}) {
+  const exampleData = copyExampleData(entry, resolution);
+  const exampleEvents = groupExampleEvents(entry);
+  const carried = keepsContent ? carryContent(scene, entry, exampleData, exampleEvents) : null;
+  const eventsByAnimation = carried ? carried.eventsByAnimation : exampleEvents;
   const lastSpokenAnimationCount = scene.animations.reduce((found, animation, at) => (animation.words.trim() !== "" ? at : found), -1) + 1;   // an old empty animation past the new tool's animations is dropped
   const animationCount = Math.max(lastSpokenAnimationCount, eventsByAnimation.length);
   const animations = [];
@@ -206,7 +211,7 @@ export function changeSceneTemplate(scene, entry, resolution, project = null) {
     : scene.title;
   // a large face is the opening's: on another tool it would cover the content, so it becomes a small circle in its corner
   const avatar = scene.avatar && scene.avatar.size === "large" ? {...scene.avatar, size: "small"} : scene.avatar;
-  return {...scene, title, template: entry.name, data: copyExampleData(entry, resolution), animations, ...(avatar ? {avatar} : {})};
+  return {...scene, title, template: entry.name, data: carried ? carried.data : exampleData, animations, ...(avatar ? {avatar} : {})};
 }
 
 // Add a scene after the one at `afterIndex`; give me the project and the new scene's place. The scene is named by its tool, takes the

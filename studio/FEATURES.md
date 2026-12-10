@@ -229,10 +229,15 @@ same change that builds it, and each one names the test that covers it. The page
   "section") count as the name (`tests/tool_search.test.mjs`), and typing a new search looks in every use case again,
   whatever button was pressed before. "Change tool" changes the chosen scene's tool: the scene is filled with the new tool's own example,
   so it shows something at once; the animations' words and moods are kept, and the scene takes the new tool's number of
-  animations, plus any later animation that holds words. "All tools…" in the component bar adds a new scene with the picked tool
+  animations, plus any later animation that holds words. A scene whose content is the person's own keeps its names and
+  numbers when the new tool does the same job, in place of the example (`web/src/look_content.js`,
+  `tests/look_content.test.mjs`): pie and funnel; flowchart, state machine, process path, board path and cycle; versus,
+  face-off and lineup; tree, mind map and breakdown; chapter and split title. Words are never cut: a name longer than the
+  new tool takes is listed as a problem of the scene. "All tools…" in the component bar adds a new scene with the picked tool
   after the chosen scene, and leaves the chosen scene as it was. The dialog's title and the line under it say which one
   it is: "Add a scene with this tool" ("It comes after scene N; this scene stays as it is.") or "Change this scene's
-  tool" ("The content is replaced by the tool's example; the words stay."). A tool's line in the list, and the tool's
+  tool" ("Names and numbers go over to a tool of the same job; any
+  other shows its example. The words stay."). A tool's line in the list, and the tool's
   line in the Tool settings, show the first part of its description (up to its first semicolon or about 120
   characters), without code quotes; the Tool settings and every action's help have a "More" button for the rest. On a
   phone the dialog fills the screen and its list scrolls inside it.

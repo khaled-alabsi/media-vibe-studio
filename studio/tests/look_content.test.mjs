@@ -1,0 +1,59 @@
+// Switching a scene to another look of the same job keeps the names and numbers the person wrote.
+// Run: node --test studio/tests/look_content.test.mjs
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {changeSceneTemplate} from "../web/src/project_model.js";
+
+function readEntry(name) {
+  const contract = JSON.parse(readFileSync(new URL(`../../renderer_web/templates/${name}.contract.json`, import.meta.url), "utf8"));
+  return {name, example: contract.example, dataSchema: contract.data_schema};
+}
+
+const sceneOf = (template, data) => ({id: "scene-1", title: "Mine", template, data,
+                                     animations: [{words: "one", mood: "calm", events: []}], avatar: {shape: "none"}});
+const change = (template, data, to) => changeSceneTemplate(sceneOf(template, data), readEntry(to), "1920x1080", null, {keepsContent: true});
+const eventTargets = (scene) => scene.animations.flatMap((animation) => animation.events)
+  .flatMap((event) => event.targets || []);
+
+test("a pie turned into a funnel keeps its names and numbers defect", () => {
+  // Defect: another look showed its own example, so the person typed everything again.
+  const funnel = change("pie", {slices: [{id: "a", label: "Seen", value: 900}, {id: "b", label: "Bought", value: 40},
+                                         {id: "c", label: "Back", value: 7}, {id: "d", label: "Told", value: 2}]}, "funnel");
+  assert.deepEqual(funnel.data.levels.map((level) => [level.name, level.value]),
+                   [["Seen", 900], ["Bought", 40], ["Back", 7], ["Told", 2]]);
+  assert.equal(new Set(funnel.data.levels.map((level) => level.id)).size, 4);
+  assert.equal(funnel.animations[0].words, "one");
+});
+
+test("steps keep their words, and no action names a step that is gone", () => {
+  const path = change("flowchart", {nodes: [{id: "x", label: "Mix"}, {id: "y", label: "Bake"}, {id: "z", label: "Eat"}], edges: []},
+                      "process_path");
+  assert.deepEqual(path.data.steps.map((step) => step.title), ["Mix", "Bake", "Eat"]);
+  const idList = [...path.data.steps, ...(path.data.branches || [])].map((one) => one.id);
+  assert.deepEqual(eventTargets(path).filter((target) => !idList.includes(target)), []);
+  const chart = change("process_path", path.data, "flowchart");
+  assert.deepEqual(chart.data.nodes.map((node) => node.label), ["Mix", "Bake", "Eat"]);
+  assert.equal(chart.data.edges.length, 2);
+  const nodeList = chart.data.nodes.map((node) => node.id);
+  const edgeList = chart.data.edges.map((edge) => `${edge.from}->${edge.to}`);
+  assert.deepEqual(eventTargets(chart).filter((target) => !nodeList.includes(target) && !edgeList.includes(target)), []);
+});
+
+test("a tree and a mind map share their branches, and a section card its three lines", () => {
+  const map = change("tree", {root: {id: "r", label: "Shop", children: [{id: "a", label: "Front", children: [{id: "a1", label: "Till"}]},
+                                                                      {id: "b", label: "Store"}]}}, "mind_map");
+  assert.equal(map.data.centre.label, "Shop");
+  assert.deepEqual(map.data.centre.children.map((child) => child.label), ["Front", "Store"]);
+  assert.equal(map.data.centre.children[0].children[0].label, "Till");
+  const split = change("chapter", {label: "Part 3", title: "Bread", subtitle: "and butter"}, "split_title");
+  assert.deepEqual([split.data.part, split.data.title, split.data.line], ["Part 3", "Bread", "and butter"]);
+});
+
+test("two sides stay two, and a tool of another job shows its example", () => {
+  const side = (id, name) => ({id, name, note: `${name} note`});
+  const versus = change("lineup", {sides: [side("a", "Ann"), side("b", "Ben"), side("c", "Cem")]}, "versus");
+  assert.deepEqual(versus.data.sides.map((one) => [one.name, one.note]), [["Ann", "Ann note"], ["Ben", "Ben note"]]);
+  const other = change("pie", {slices: [{id: "a", label: "Seen", value: 9}]}, "versus");
+  assert.deepEqual(other.data, readEntry("versus").example.data);
+});

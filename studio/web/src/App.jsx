@@ -262,7 +262,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   };
   const changeTool = (entry) => {
     markUndo("Tool changed");
-    changeScene(model.changeSceneTemplate(scene, entry, project.resolution, project));
+    changeScene(model.changeSceneTemplate(scene, entry, project.resolution, project, {keepsContent: !isExampleScene}));
     setAnimationIndex(0);
     setPickMode("");
     chooseComponent("tool");
@@ -833,7 +833,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                                look={{resolution: project.resolution, style: scene.style || project.style, colours: project.styleColours || {}}}
                                title={pickMode === "add" ? "Add a scene with this tool" : "Change this scene's tool"}
                                hint={pickError || (pickMode === "add" ? `It comes after scene ${selectedIndex + 1}; this scene stays as it is.`
-                                 : "The content is replaced by the tool's example; the words stay.")}
+                                 : "Names and numbers go over to a tool of the same job; any other shows its example. The words stay.")}
                                readyScenes={pickMode === "add" ? readyScenes : []} onPickReady={addReadyScene}
                                onPick={pickMode === "add" ? addToolScene : changeTool} onClose={() => setPickMode("")} />}
       {isSavingScene && <SaveSceneDialog sceneTitle={project.scenes[selectedIndex].title} onSave={saveSceneAsTemplate}
