@@ -1008,7 +1008,7 @@ export function changeSceneContent(entry, scene, changedData) {
   const data = followCopiedLists(entry.dataSchema, scene.data, changedData);
   const kindActions = entry.example?.starts_by_kind?.[data?.kind];
   if (kindActions && data.kind !== scene.data?.kind) {
-    return {...scene, data: fitMapKeys(entry.dataSchema, data), animations: buildKindAnimations(scene.animations, kindActions)};
+    return {...scene, data: fitMapKeys(entry.dataSchema, fillEmptyKind(entry, data)), animations: buildKindAnimations(scene.animations, kindActions)};
   }
   const renamed = findRenamedId(entry, scene.data, data);
   if (!renamed) {
@@ -1026,6 +1026,14 @@ export function changeSceneContent(entry, scene, changedData) {
   };
   const followed = changeEventTargets(renamedTargets, (target) => renameCellPart(entry, renamed, target), isCellAction);
   return dropUnofferedEvents(entry, followed);
+}
+
+// A kind of content the person has written nothing of yet starts from the contract's example of it (`example.by_kind`),
+// so the picture shows a card to change rather than an error. A kind that holds words of theirs keeps them as they are.
+function fillEmptyKind(entry, data) {
+  const example = entry.example?.by_kind?.[data.kind];
+  const hasOwn = Object.keys(example || {}).some((key) => key !== "kind" && data[key] !== undefined && data[key] !== "");
+  return !example || hasOwn ? data : {...data, ...structuredClone(example)};
 }
 
 // Give me the animations of a content whose kind changed: the new kind's own actions, one to an animation, with the words and
