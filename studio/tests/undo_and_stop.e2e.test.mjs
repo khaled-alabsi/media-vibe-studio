@@ -237,7 +237,7 @@ describe("undo and stop", () => {
         await page.getByRole("button", {name: "Change tool"}).click();
         const picker = page.getByRole("dialog", {name: "Change this scene's tool"});
         await picker.waitFor({timeout: SEEN_LIMIT_MS});
-        await saveAfter(() => picker.getByRole("button", {name: "Tool text_card"}).click());
+        await saveAfter(() => picker.getByRole("button", {name: "Tool text_card Quiz"}).click());
         assert.equal(await page.getByRole("dialog").count(), 0, "no question after the pick");
         const changed = await readSaved();
         assert.equal(changed.scenes[1].template, "text_card");

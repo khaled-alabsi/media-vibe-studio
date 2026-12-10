@@ -6,19 +6,21 @@
     "type": "object",
     "required": ["kind"],
     "properties": {
-      "kind": {"title": "Kind of card", "enum": ["quote", "definition", "myth_fact", "quiz"]},
+      "kind": {"title": "Kind of card", "enum": ["quote", "definition", "myth_fact", "quiz"],
+               "enum_titles": {"quote": "Quote", "definition": "Definition", "myth_fact": "Myth and fact", "quiz": "Quiz"}},
       "text": {"title": "Words of the quote", "type": "string", "maxLength": 180}, "author": {"title": "Who said it", "type": "string", "maxLength": 40},
-      "face": {"title": "Face of who said it", "type": "object", "additionalProperties": false, "required": ["src"],
+      "face": {"title": "Face of who said it", "type": "object", "shown_for": {"kind": ["quote"]}, "additionalProperties": false, "required": ["src"],
                "description": "quote: a round photo of the face of the person who said the words, shown above them; leave it out only when no free photo of that person exists",
                "properties": {"src": {"title": "The photo", "type": "string", "hint": "Choose where the photo comes from, then name it",
                                       "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}, {"value": "photo:", "title": "A photo of a real thing"}],
                                       "description": "`resource:<file>` (a picture of the request) or `photo:<the person's name>`; cropped to a circle"},
                               "focus": {"title": "Height of the face, in percent", "type": "number", "minimum": 0, "maximum": 100,
                                         "description": "which part of the photo the circle keeps: 0 its top, 50 its middle, 25 a face near the top; 30 when left out"}}},
-      "term": {"title": "Word to explain", "type": "string", "maxLength": 24}, "word_kind": {"title": "Kind of word", "type": "string", "maxLength": 20},
-      "meaning": {"title": "Meaning of the word", "type": "string", "maxLength": 160}, "example": {"title": "Example sentence", "type": "string", "maxLength": 120},
+      "term": {"title": "Word to explain", "type": "string", "maxLength": 24}, "word_kind": {"title": "Kind of word", "type": "string", "maxLength": 20, "shown_for": {"kind": ["definition"]}},
+      "meaning": {"title": "Meaning of the word", "type": "string", "maxLength": 160}, "example": {"title": "Example sentence", "type": "string", "maxLength": 120, "shown_for": {"kind": ["definition"]}},
       "claim": {"title": "The myth", "type": "string", "maxLength": 120}, "fact": {"title": "The fact", "type": "string", "maxLength": 160},
-      "myth_word": {"title": "Word on the myth stamp", "type": "string", "maxLength": 12}, "fact_word": {"title": "Word on the fact label", "type": "string", "maxLength": 12},
+      "myth_word": {"title": "Word on the myth stamp", "type": "string", "maxLength": 12, "shown_for": {"kind": ["myth_fact"]}},
+      "fact_word": {"title": "Word on the fact label", "type": "string", "maxLength": 12, "shown_for": {"kind": ["myth_fact"]}},
       "question": {"title": "The question", "type": "string", "maxLength": 90},
       "choices": {"title": "Answers to pick from", "type": "array", "minItems": 2, "maxItems": 4, "items": {"type": "string", "maxLength": 30}},
       "answer": {"title": "Right answer", "type": "integer", "minimum": 0, "maximum": 3, "index_of": "choices", "description": "the place of the right answer among the answers to pick from, the first answer being 0"}
@@ -54,6 +56,15 @@
   "example": {
     "starts_by_kind": {"quote": ["show", "author"], "definition": ["show", "meaning"], "myth_fact": ["show", "stamp", "fact"],
                        "quiz": ["show", "think", "reveal"]},
+    "card_name": "Word cards",
+    "by_kind": {
+      "quiz": {"kind": "quiz", "question": "Which planet is closest to the sun?", "choices": ["Venus", "Mercury", "Mars"], "answer": 1},
+      "quote": {"kind": "quote", "text": "Imagination is more important than knowledge.", "author": "Albert Einstein"},
+      "definition": {"kind": "definition", "term": "Latency", "word_kind": "noun",
+                     "meaning": "The time between asking for something and the start of the answer."},
+      "myth_fact": {"kind": "myth_fact", "claim": "Incognito mode hides you from your internet provider.",
+                    "fact": "It only keeps history off your own device."}
+    },
     "data": {"kind": "myth_fact", "claim": "Incognito mode hides you from your internet provider.",
              "fact": "It only keeps history off your own device."},
     "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "stamp"}, {"animation": 3, "action": "fact"}]

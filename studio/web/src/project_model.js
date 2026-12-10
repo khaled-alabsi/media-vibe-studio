@@ -172,7 +172,7 @@ function capitaliseToolName(toolName) {
 // Give me the title a new scene of `entry` starts with: the tool's own name, numbered ("Pie 2") when another scene already holds it.
 // The scene is marked `titleIsDefault` until the person changes the title, and the video prints no headline for it.
 export function makeDefaultSceneTitle(entry, sceneList) {
-  const base = capitaliseToolName(entry.name);
+  const base = entry.sceneName || capitaliseToolName(entry.name);
   const takenList = sceneList.map((scene) => scene.title);
   let title = base;
   for (let number = 2; takenList.includes(title); number += 1) {

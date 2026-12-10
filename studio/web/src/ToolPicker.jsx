@@ -10,7 +10,7 @@ import {buildSceneFromTemplate, sayToolName, splitShortText} from "./project_mod
 import {MOTION_MS} from "./theme.js";
 import {groupTools, listGroupNames, listGroupTools} from "./tool_groups.js";
 import {rankToolMatch, searchWordsOf} from "./tool_search.js";
-import {listCards} from "./tool_families.js";
+import {listCards, listKindEntries} from "./tool_families.js";
 
 const PHONE_QUERY = "(max-width: 820px)";
 const ALL_GROUPS = "All";
@@ -55,6 +55,25 @@ function FamilyCard({entry, family, memberList, current, look, onPick}) {
   );
 }
 
+// a tool of several kinds: one card with each kind as a button under it, which picks the tool starting as that kind
+function KindCard({entry, kindList, isCurrent, look, onPick}) {
+  const item = {scene: buildSceneFromTemplate(kindList[0].entry, "example", entry.name, look.resolution), resolution: look.resolution,
+                style: look.style, colours: look.colours};
+  return (
+    <li className={isCurrent ? "tool-row tool-family chosen" : "tool-row tool-family"}>
+      <Thumb item={item} className="tool-thumb" label={`Example of ${entry.example.card_name}`} />
+      <strong>{entry.example.card_name}</strong>
+      <small>{entry.hint || shortUse(entry.useFor)}</small>
+      <div className="tool-styles" role="group" aria-label={`Kinds of ${entry.example.card_name}`}>
+        {kindList.map((kind) => (
+          <Button key={kind.title} size="compact-sm" variant="default" aria-label={`Tool ${entry.name} ${kind.title}`}
+                  onClick={() => onPick(kind.entry)}>{kind.title}</Button>
+        ))}
+      </div>
+    </li>
+  );
+}
+
 // a ready-made scene: its own picture, its name and what it is for
 function ReadySceneCard({template, look, onPick}) {
   const item = {scene: {...template.scene, id: "example"}, resolution: look.resolution, style: look.style, colours: look.colours,
@@ -90,7 +109,12 @@ export function ToolPicker({catalogue, current, title, hint, look, readyScenes =
   // a search lists the best match first, whatever the group; with no search the tools stand in their groups
   const isFlat = Boolean(words);
   const flatList = isFlat ? matchList.filter((entry) => shownGroupList.some((group) => group.entries.includes(entry))) : [];
-  const cardOf = (entry) => <ToolCard key={entry.name} entry={entry} isCurrent={entry.name === current} look={look} onPick={onPick} />;
+  const cardOf = (entry) => {
+    const kindList = listKindEntries(entry);
+    return kindList.length > 0
+      ? <KindCard key={entry.name} entry={entry} kindList={kindList} isCurrent={entry.name === current} look={look} onPick={onPick} />
+      : <ToolCard key={entry.name} entry={entry} isCurrent={entry.name === current} look={look} onPick={onPick} />;
+  };
   return (
     <Modal opened onClose={onClose} title={title} size={900} fullScreen={Boolean(isPhone)}
            classNames={{content: "tool-picker-content", body: "tool-picker-body"}}

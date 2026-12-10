@@ -434,7 +434,10 @@ same change that builds it, and each one names the test that covers it. The page
   card changed to another kind takes that kind's own actions (`starts_by_kind`): a quiz shows, thinks and reveals. A new
   pendulum hangs a step from the others (`distinct` on the pair `pivot`), and a 3D walk, run or drive starts
   a step from the person or thing it belongs to (`start_between` with one name and a step). A tree's walk starts at its top node, new or changed
-  from another action, and the first node chosen in an empty walk adds the top node before it (`path_through`'s `tree`). The typed tools' actions
+  from another action, and the first node chosen in an empty walk adds the top node before it (`path_through`'s `tree`).
+  The text card stands in the tool list as "Word cards" with a button for each kind (Quiz, Quote, Definition, Myth and
+  fact): the scene starts with that kind's own example, actions and name, and its form shows that kind's boxes only
+  (`example.by_kind` of its contract; `tests/word_cards.test.mjs`, `tests/word_cards.e2e.test.mjs`). The typed tools' actions
   have a box of their own kind for each place (`target_slots`): the bits' set and shift, the clock's run and mark, the cycle's start, advance and
   spin, the data structure's compare, swap, set, point, count, push and enqueue, the gantt's today, progress and delay, the gauge's set (one
   number for a dial, a bar and a number for bars: `shown_for` on a slot), and the hash table's put, get and remove (the buckets are as many as the

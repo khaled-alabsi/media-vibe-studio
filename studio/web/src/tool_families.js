@@ -11,6 +11,18 @@ export const TOOL_FAMILIES = [
   {name: "Map", tools: ["map", "globe"]},
 ];
 
+// A tool that does several jobs by its `kind` box offers each as a card of its own: give me {title, entry} per kind its
+// example names (`example.by_kind`), the entry drawn with that kind's content and actions and naming a new scene by the
+// kind; none for any other tool.
+export function listKindEntries(entry) {
+  const example = entry.example || {};
+  return Object.entries(example.by_kind || {}).map(([kind, data]) => {
+    const title = entry.dataSchema.properties.kind.enum_titles[kind];
+    const events = example.starts_by_kind[kind].map((action, at) => ({animation: at + 1, action}));
+    return {title, entry: {...entry, sceneName: title, example: {...example, data, events}}};
+  });
+}
+
 // Give me the groups of the picker as cards: a card is one tool, or a family with every tool of it the groups hold. A
 // family stands where its first tool stands; `current` is the card's tool when it belongs to the family.
 export function listCards(groupList, current) {
