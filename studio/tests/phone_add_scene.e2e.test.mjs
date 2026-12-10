@@ -92,16 +92,20 @@ test("on a phone the Scenes tab adds a scene", async () => {
   const bar = page.getByRole("toolbar", {name: "Components"});
   await bar.getByRole("button", {name: "Add Avatar"}).waitFor({timeout: SEEN_LIMIT_MS});
   // the sheet stands over the tab bar: its last button can be tapped, nothing lies on it
-  await page.waitForTimeout(800);       // the sheet slides in
-  if (process.env.MVS_SHOT_DIR) {
-    await page.screenshot({path: path.join(process.env.MVS_SHOT_DIR, "phone-add-part.png")});
-  }
-  const covered = await bar.getByRole("button").evaluateAll((list) => list.filter((element) => {
+  // while the sheet slides in its buttons cannot be hit yet: wait until each can, and name the ones that never can
+  const listCovered = () => bar.getByRole("button").evaluateAll((list) => list.filter((element) => {
     const box = element.getBoundingClientRect();
     const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
     return !element.contains(hit);
   }).map((element) => element.getAttribute("aria-label") || element.textContent));
+  let covered = await listCovered();
+  for (const started = Date.now(); covered.length > 0 && Date.now() - started < SEEN_LIMIT_MS; covered = await listCovered()) {
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+  }
   assert.deepEqual(covered, [], "every button of the sheet can be tapped");
+  if (process.env.MVS_SHOT_DIR) {
+    await page.screenshot({path: path.join(process.env.MVS_SHOT_DIR, "phone-add-part.png")});
+  }
   await page.keyboard.press("Escape");
   await bar.waitFor({state: "hidden", timeout: SEEN_LIMIT_MS});
   if (process.env.MVS_SHOT_DIR) {
