@@ -175,6 +175,8 @@ describe("the geometry tool in the studio", () => {
         await openProject(page, folder);
         await showPart("Tool");
         await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
+        // the settings the example leaves alone are behind "More settings": opened, every title is there
+        await details.locator("details.field-more").evaluateAll((list) => list.forEach((part) => { part.open = true; }));
         for (const title of ["Points", "Parts of the figure", "Unit written after lengths", "Size of the words", "Look of the figure"]) {
           await details.getByText(title).first().waitFor({timeout: SEEN_LIMIT_MS}).catch(async (error) => {
             await shot("form-missing-title");

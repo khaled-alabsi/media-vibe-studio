@@ -765,7 +765,15 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
     .sort(([first], [second]) => Number(first === "id") - Number(second === "id"));
   // an object the content may leave out whose parts are required (the table after a resize) is set by a box and starts as the example's
   const buildOptionalObject = (key, child) => (isRecord(exampleData[key]) ? JSON.parse(JSON.stringify(exampleData[key])) : buildEmptyValue(child));
-  const fieldList = shownEntryList.map(([key, child]) => {
+  // What the form shows at once: what the tool needs, its lists, and what the scene already sets. A setting left alone waits
+  // behind "More settings". The keys set when the form opened stay shown, so a box typed empty does not move away.
+  const [firstKeys] = useState(() => new Set(Object.keys(record)));
+  const isShownAtOnce = ([key, child]) => required.has(key) || oneOfKeyList.includes(key) || child.type === "array"
+    || firstKeys.has(key) || record[key] !== undefined;
+  const restList = shownEntryList.filter((entry) => !isShownAtOnce(entry));
+  // nothing to show at once (a group opened to be set), or one setting alone: no fold, which would save nothing
+  const isFolded = restList.length > 1 && restList.length < shownEntryList.length;
+  const makeSlot = ([key, child]) => {
     const isOptionalObject = child.type === "object" && Array.isArray(child.required) && child.required.length > 0 && !required.has(key)
       && !oneOfKeyList.includes(key);
     const field = (
@@ -785,10 +793,17 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
         <FieldPathContext.Provider value={joinFieldPath(objectPath, key)}>{shown}</FieldPathContext.Provider>
       </div>
     );
-    return key === "id" && shownEntryList.length > 1 ? (
+    return key === "id" && shownEntryList.length > 1 && !isFolded ? (
       <details className="field-more" key={key}><summary>More</summary>{slot}</details>
     ) : slot;
-  });
+  };
+  // an item's hidden name is not what the scene shows, so it goes behind the fold with the settings left alone
+  const isBehindFold = (entry) => isFolded && (!isShownAtOnce(entry) || entry[0] === "id");
+  const fieldList = [
+    ...shownEntryList.filter((entry) => !isBehindFold(entry)).map(makeSlot),
+    ...(isFolded ? [<details className="field-more" key="more-settings"><summary>More settings</summary>
+      {shownEntryList.filter(isBehindFold).map(makeSlot)}</details>] : []),
+  ];
   const chooser = oneOfKeyList.length > 0 && (
     // the choice is named by the object's own title when the contract gives one ("Where is it?" of a geometry point)
     <NativeSelect key="one-of" label={typeof schema.title === "string" && schema.title !== "" ? schema.title : "holds"} aria-label={`${label} holds`} name={nameInput(`${label} holds`)} value={chosenKey}

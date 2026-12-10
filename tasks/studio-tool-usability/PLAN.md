@@ -10,7 +10,7 @@ tools.
 |---|---|---|---|---|---|
 | 1 | The three picture tools start with example pictures that exist. | brush_photo, face_tour, film_reel | B1, gate 2 | Pick each in the Studio: the picture shows. | done, `f1f21e4` |
 | 2 | While you edit, the picture shows the moment where the thing you edit is on it. | all | A6, gate 8 | Matrix: click an item's box, the item is on the picture. | done: the cursor in a content box moves the picture to the last animation |
-| 3 | The panel shows the boxes you need first; the rest sit behind "More settings". | all | A4, gate 6 | Count the boxes shown on opening, for all 72. | pending |
+| 3 | The panel shows the boxes you need first; the rest sit behind "More settings". | all | A4, gate 6 | Count the boxes shown on opening, for all 72. | built; pie 34 to 14, geometry 116 to 60, gauge 28 to 19. Gate 6 (at most 5) is not met yet: lists of items and the action settings stay |
 | 4 | Double-click a text on the picture and type there. | all | A1, gate 3 | Pie: double-click "Search", type, the label changes. | pending |
 | 5 | A picked item has buttons on the picture on a desktop too (the phone's Remove and Open), then copy, move earlier, move later, add. Delete key too. | all that mark their items | A3, gate 5 | Pie, flowchart, tree. | pending |
 | 6 | Drag works in every tool that marks its items, the picture shows what can be dragged, and the other tools mark their items. | tree, mind_map, venn, dialogue, sankey, linked_list, hash_table, data_structure, cycle, function_plot, then the rest | A2, gate 4 | Drag in each. | pending |

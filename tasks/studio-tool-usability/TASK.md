@@ -22,6 +22,8 @@ push".
 
 - Tools are tried in a Studio of my own: port 8797, projects in `temp/studio-tool-usability/projects/`, log in
   `temp/studio-tool-usability/server.log`. Your projects are not opened.
+- Browser tests on this PC: 177 of 791 already failed before step 3 (old page parts and Windows). A change is judged by
+  the tests that newly fail, so a regression inside an already failing test is not seen.
 
 ## Objective
 

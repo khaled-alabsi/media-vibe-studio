@@ -179,6 +179,8 @@ describe("the transform plane tool in the studio", () => {
         await openProject(page, folder);
         await showPart("Tool");
         await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
+        // the settings the example leaves alone are behind "More settings": opened, every title is there
+        await details.locator("details.field-more").evaluateAll((list) => list.forEach((part) => { part.open = true; }));
         for (const title of ["Plane or space", "Shapes and arrows", "Speed of the movements", "Matrix letter",
                              "Look of the picture"]) {
           await details.getByText(title).first().waitFor({timeout: SEEN_LIMIT_MS}).catch(async (error) => {
