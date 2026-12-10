@@ -177,9 +177,8 @@ describe("the tool fixes", () => {
         const saved = waitForSave(page, (scene) => scene.data.kind === "quote");
         await details.getByLabel("Kind of card", {exact: true}).selectOption("quote");
         const scene = await saved;
-        assert.deepEqual(scene.animations.map((animation) => animation.events.map((event) => event.action)), [["show"], [], []]);
-        assert.equal(await animationTwoAction.count(), 0, "the myth card's stamp is gone from animation 2");
-        await page.getByRole("button", {name: "Add action to animation 2"}).click();
+        assert.deepEqual(scene.animations.map((animation) => animation.events.map((event) => event.action)), [["show"], ["author"]],
+                         "the myth card's stamp is gone, and the quote brings its own actions");
         assert.deepEqual(await animationTwoAction.locator("option").allInnerTexts(), ["show", "author"], "a quote offers its own actions");
         await shot("kind");
       });

@@ -16,6 +16,7 @@ import {chromium, devices} from "playwright";
 import * as model from "../web/src/project_model.js";
 import {expectNoSidewaysOverflow} from "./page_checks.mjs";
 import {openMoreSettings} from "./open_settings.mjs";
+import {withFullExample} from "./full_example.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SHOT_DIR = path.join(REPO_ROOT, "temp", "number-tools");
@@ -115,7 +116,7 @@ async function waitForSave(page, isDone) {
 // Make a project of one scene drawn with `toolName`, filled with the tool's own example, changed by `edit`.
 function makeToolProject(page, name, toolName, edit = () => {}) {
   return makeProject(page, name, (project) => {
-    const scene = model.buildSceneFromTemplate(findTool(toolName), "scene-1", name);
+    const scene = model.buildSceneFromTemplate(withFullExample(findTool(toolName)), "scene-1", name);
     edit(scene);
     project.scenes = [scene];
   });

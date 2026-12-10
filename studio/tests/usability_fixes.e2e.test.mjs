@@ -15,6 +15,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium, devices} from "playwright";
 import * as model from "../web/src/project_model.js";
+import {withFullExample} from "./full_example.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SHOT_DIR = path.join(REPO_ROOT, "temp", "usability-fixes");
@@ -362,7 +363,7 @@ describe("the usability fixes", () => {
         // Defect: the page's error showed only over the picture, with backticks, and the Problems list stayed empty.
         // Fix: it is also listed under Problems, worded "This scene cannot be drawn: ...", without the backticks.
         const folder = await makeProject(page, `Usability hash ${size.name}`, (project) => {
-          const scene = model.buildSceneFromTemplate(findTool("hash_table"), "scene-1", "Hash");
+          const scene = model.buildSceneFromTemplate(withFullExample(findTool("hash_table")), "scene-1", "Hash");
           delete scene.data.resize;
           project.scenes = [scene];
         });
