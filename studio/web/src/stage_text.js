@@ -9,6 +9,15 @@ export function normaliseText(text) {
   return String(text ?? "").replace(/\s+/g, " ").trim().toLowerCase();
 }
 
+// The words an element writes itself, without its parts' (a title's own words, apart from the line under it), or "".
+export function readOwnText(element) {
+  const nodeList = [...(element.childNodes || [])];
+  if (!nodeList.some((node) => node.nodeType === 1)) {
+    return "";
+  }
+  return nodeList.filter((node) => node.nodeType === 3).map((node) => node.textContent).join(" ").replace(/\s+/g, " ").trim();
+}
+
 // Give me the texts of what lies under the point (`x`, `y`) of a tool's page, in the page's own pixels, from the innermost thing to the
 // page's body: each thing's whole text, once. `pageDocument` is the document of the page's frame.
 export function listTextsAt(pageDocument, x, y) {
@@ -17,9 +26,10 @@ export function listTextsAt(pageDocument, x, y) {
     if (["HTML", "BODY"].includes(element.tagName)) {
       continue;
     }
-    const text = (element.textContent || "").replace(/\s+/g, " ").trim();
-    if (text !== "" && text.length <= MAX_TEXT_CHARS && !textList.includes(text)) {
-      textList.push(text);
+    for (const text of [(element.textContent || "").replace(/\s+/g, " ").trim(), readOwnText(element)]) {
+      if (text !== "" && text.length <= MAX_TEXT_CHARS && !textList.includes(text)) {
+        textList.push(text);
+      }
     }
   }
   return textList;

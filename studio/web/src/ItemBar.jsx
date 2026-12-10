@@ -24,7 +24,8 @@ function findAddButton(list) {
   return slot ? [...slot.querySelectorAll(":scope > button")].find((button) => !button.disabled && button.textContent.trim() === "+ Add") : null;
 }
 
-export function ItemBar({fieldPick, onMoved}) {
+export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, barHeight = 0}) {
+  const isAtBottom = itemTop !== undefined && itemTop < titleBottom + barHeight;     // under the title it would hide the picked thing
   const place = findPlace(fieldPick.field);
   const move = (direction) => {
     const button = findButton(fieldPick.field, direction < 0 ? " up" : " down");
@@ -45,7 +46,9 @@ export function ItemBar({fieldPick, onMoved}) {
     takeKeys();
   };
   return (
-    <div className="picture-item-bar" role="toolbar" aria-label={`${fieldPick.name} picked`} onClick={(event) => event.stopPropagation()}>
+    <div className="picture-item-bar" role="toolbar" aria-label={`${fieldPick.name} picked`} onClick={(event) => event.stopPropagation()}
+         style={isAtBottom ? {top: "auto", bottom: "calc(8px * var(--inverse-scale))", transformOrigin: "bottom center"}
+                           : {top: `calc(${titleBottom}px + 8px * var(--inverse-scale))`}}>
       <span className="picture-item-name">{fieldPick.name}</span>
       {place && <Button size="compact-md" variant="default" leftSection={<Icon name="up" />} onClick={() => move(-1)}>Move earlier</Button>}
       {place && <Button size="compact-md" variant="default" leftSection={<Icon name="down" />} onClick={() => move(1)}>Move later</Button>}

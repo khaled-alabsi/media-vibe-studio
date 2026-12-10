@@ -53,6 +53,7 @@ const STAGE_PAD_PX = 14;                           // the stage's space round th
 const SIDE_TOOLS_MIN_PX = 150;                     // the room beside the board that holds the add buttons in a column
 const PHONE_ADD_WORD = {chart: "Diagram", plot: "Drawn"};   // the words of the two long add buttons on a phone, where eight stand in two rows
 const DRAG_START_PX = 6;                           // a press that moves less than this is a click
+const BAR_HEIGHT_PX = 64;                          // the picked item's bar on the picture, with its room above and below, in screen pixels
 const TOUCH_DRAG_START_PX = 8;                     // a finger's tap wobbles more than a mouse press: a touch drag starts past this
 const SWIPE_PX = 60;                               // a sideways swipe on the stage this long changes the scene
 const SIZE_HANDLE_PX = 30;                         // the avatar's size handle on screen
@@ -948,7 +949,10 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
              style={{width: frameWidth, height: frameHeight, transform: `translate(-50%,-50%) scale(${scale})`, "--inverse-scale": 1 / scale}}>
           {pageFrames}
           {typing && <PictureTyping target={typing} onClose={() => setTyping(null)} />}
-          {!isPhone && fieldPick && !typing && !isPlaying && <ItemBar fieldPick={fieldPick} onMoved={onFieldMoved} />}
+          {!isPhone && fieldPick && !typing && !isPlaying && <ItemBar fieldPick={fieldPick} onMoved={onFieldMoved}
+                                                                  titleBottom={frameRef.current?.contentDocument?.querySelector(".d2v-header")?.getBoundingClientRect().bottom || 0}
+                                                                  itemTop={frameRef.current?.contentDocument?.querySelector(`[data-field="${fieldPick.field}"]`)?.getBoundingClientRect().top}
+                                                                  barHeight={BAR_HEIGHT_PX / scale} />}
           {dropBox && <div className="picture-drop-target" style={dropBox} />}
           <button type="button" className={`tool-layer${component === "tool" ? " chosen" : ""}${grabCursor ? ` ${grabCursor}` : ""}`}
                   aria-label={`The drawing: ${scene.template.replace(/_/g, " ")}`} onClick={onToolLayerClick} onKeyDown={onToolLayerKey}
