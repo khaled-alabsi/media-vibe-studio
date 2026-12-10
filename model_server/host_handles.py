@@ -1,6 +1,7 @@
 """What this machine can do for the server: one function per kind of model, set only for a kind the server serves. A kind
 left out has no route, and `GET /v1/models` does not list it. A model in `missing_model_name_list` is one the server
-serves but this machine has not installed: it is not listed, and a request naming it is answered HTTP 503."""
+serves but this machine has not installed: it is not listed unless the request says `installed=all`, and a request
+naming it is answered HTTP 503."""
 
 from __future__ import annotations
 
@@ -39,3 +40,5 @@ class HostHandles:
     music_model_name: str = ""                                                 # what `GET /v1/models` calls the music maker
     make_music: Callable[[str, float], tuple[np.ndarray, int]] | None = None   # a description and seconds to samples and rate
     missing_model_name_list: list[str] = field(default_factory=list)          # models it serves that this machine lacks
+    # a model's id to what is known of it (its name, maker, repository, licence, size, ...), None for an id it does not know
+    describe_model: Callable[[str], dict | None] | None = None

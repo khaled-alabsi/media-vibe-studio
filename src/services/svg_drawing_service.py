@@ -27,7 +27,9 @@ __all__ = ["UNLIMITED_SVG_MODEL", "draw_svg"]
 UNLIMITED_SVG_MODEL = ServerModelSpec(kind="svg-drawing", name="unlimited-svg", repository="Xylolabs/Unlimited-SVG-MLX-8bit",
                                       file_patterns=("*.json", "*.jinja", "*.safetensors", "unlimited_svg_mlx.py"),
                                       does="Redraws a picture as an SVG drawing in named parts a video can animate; "
-                                           "1 to 2.5 minutes a picture on the owner's Mac, Apple's MLX only")
+                                           "1 to 2.5 minutes a picture on the owner's Mac, Apple's MLX only",
+                                      full_name="Unlimited-SVG (8-bit copy for Apple's MLX)",
+                                      maker="Baidu; MLX copy by Xylolabs", licence="MIT")
 SCRIPT_NAME = "unlimited_svg_mlx.py"
 TEMPERATURE = 0.3
 # the largest whole drawing of the trial was 36.5 KB; a drawing that repeats itself runs to this limit and never closes,

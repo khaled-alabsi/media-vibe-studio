@@ -16,7 +16,8 @@ from model_server.route_reply import RouteReply
 from model_server.route_request import RouteRequest
 from model_server.video_job_registry import VideoJobRegistry
 
-MODELS_PATH = "/v1/models"
+MODELS_PATH = endpoint_replies.MODELS_PATH
+MODELS_PREFIX = MODELS_PATH + "/"                             # the path of one model: `/v1/models/<id>`
 SPEECH_PATH = "/v1/audio/speech"
 MUSIC_PATH = "/v1/audio/music"                                # a description and a length in, new music as a WAV out
 VOICES_PATH = "/v1/voices"                                    # the stock voices and the saved sounds: GET lists, POST saves one
@@ -117,7 +118,10 @@ def _build_route_dict(handles: HostHandles,
     """Give me the routes of the kinds `handles` serves, and the model list."""
 
     route_dict: dict[tuple[str, str], RouteFunction] = {
-        ("GET", MODELS_PATH): lambda request: endpoint_replies.build_models_reply(handles=handles, device=device)}
+        ("GET", MODELS_PATH): lambda request: endpoint_replies.build_models_reply(handles=handles, device=device,
+                                                                                  query=request.query),
+        ("GET", MODELS_PREFIX): lambda request: endpoint_replies.build_model_reply(
+            handles=handles, device=device, model_id=request.path[len(MODELS_PREFIX):])}
     if handles.speak is not None:
         route_dict[("POST", SPEECH_PATH)] = lambda request: endpoint_replies.build_speech_reply(
             request_body=request.body, speech_engine_name_list=handles.speech_engine_name_list, speak=handles.speak,

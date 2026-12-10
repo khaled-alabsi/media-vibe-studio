@@ -22,6 +22,7 @@ import config
 from models.server_model_spec import ServerModelSpec
 from services import background_removal_service
 from services import image_generation_service
+from services import model_facts_service
 from services import music_generation_service
 from services import pointing_service
 from services import presenter_service
@@ -104,7 +105,8 @@ def build_host_handles(device: HostDevice,
                        save_voice=saved_voice_service.save_voice,
                        voice_describing_model_name=velvet_speech_service.VELVETVOICE_MODEL.name,
                        describe_voice=_describe_voice,
-                       missing_model_name_list=missing_name_list)
+                       missing_model_name_list=missing_name_list,
+                       describe_model=model_facts_service.describe_model)
 
 
 def build_models_server(args: argparse.Namespace,

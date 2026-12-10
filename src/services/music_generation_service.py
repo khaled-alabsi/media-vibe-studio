@@ -22,7 +22,9 @@ __all__ = ["MAX_SECONDS", "MUSICGEN_MODEL", "make_music"]
 MUSICGEN_MODEL = ServerModelSpec(kind="music", name="musicgen-small", repository="facebook/musicgen-small",
                                  file_patterns=("*.json", "model.safetensors", "spiece.model"),
                                  does="Makes up to 30 seconds of new background music from a description of its style "
-                                      "and mood; 30 seconds of music in 40 seconds on the owner's Mac's graphics chip")
+                                      "and mood; 30 seconds of music in 40 seconds on the owner's Mac's graphics chip",
+                                 full_name="MusicGen small (300 million parameters)", maker="Meta AI",
+                                 licence="CC BY-NC 4.0 (the weights, non-commercial use only); MIT (the code)")
 MAX_SECONDS = 30.0                            # the most the model makes at once
 TOKENS_PER_SECOND = 50                        # the model writes 50 sound tokens a second
 EXTRA_TOKEN_COUNT = 10                        # it gives a little less than asked (9.9 s for 10 s): ask 0.2 s more, then cut

@@ -147,6 +147,28 @@ BEN3's background removal and, on a Mac, Molmo 3's pointing with what each does,
 the ones you name (`--list` shows them and downloads nothing). The server starts with whatever is installed, names each
 missing model in a warning line, and answers a request for one with HTTP 503 and the command that installs it.
 
+### Look at the models
+
+`GET /v1/models` lists the models this machine has. Each entry holds `id`, `object`, `owned_by`, `kind`, `device`,
+`installed`, `loaded` and `memory_control`. `GET /v1/models?installed=all` lists the models the server serves but this
+machine lacks as well, each with `"installed": false` (any other value of `installed` is HTTP 400). `GET /v1/models/{id}`
+answers the whole record of one model, installed or not (HTTP 404 `model_not_found` for an id the server does not serve):
+
+```bash
+curl -s http://127.0.0.1:8791/v1/models/kokoro
+# {"id": "kokoro", "object": "model", "owned_by": "media-vibe-studio", "kind": "speech", "device": "mlx",
+#  "installed": true, "loaded": false, "memory_control": "server", "name": "Kokoro-82M", "maker": "hexgrad",
+#  "repository": "hexgrad/Kokoro-82M", "huggingface_url": "https://huggingface.co/hexgrad/Kokoro-82M",
+#  "licence": "Apache 2.0", "does": "...", "size_on_disk_bytes": 120575669, "memory_gb": null,
+#  "seconds_per_item": null, "load_note": null, "details": {}}
+```
+
+The licence, the full name and the maker are read from each model's card on Hugging Face (`unknown` when the card does
+not settle it). `size_on_disk_bytes` is what the files in this machine's models folder take (`null` when the model is not
+there), `memory_gb` and `seconds_per_item` are measured values the program records (`null` when none is), and `details`
+holds what only one kind has: an image model's `side_px`, `steps`, `guidance`, `quality`, `draws` and `credit`, a music
+model's `max_seconds`.
+
 Background removal takes a picture as the form field `image` and answers it in the shape of `/v1/images/generations`,
 with the same picture as a PNG whose background is see-through in `data[0].b64_json`:
 

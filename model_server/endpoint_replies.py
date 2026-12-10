@@ -13,6 +13,7 @@ import io
 import json
 import threading
 import time
+import urllib.parse
 from typing import Callable
 
 import numpy as np
@@ -40,6 +41,7 @@ from services import speech_wire_service
 from services.saved_voice_service import SavedVoiceError
 
 JSON_TYPE = "application/json"
+MODELS_PATH = "/v1/models"
 OWNER_NAME = "media-vibe-studio"                              # `owned_by` of every model this server lists
 VIDEOS_PREFIX = "/v1/videos/"                                 # the path of one job: `/v1/videos/<id>`, `/v1/videos/<id>/content`
 SETUP_COMMAND = "mvs setup-model-server"                      # the command that installs a model this machine lacks
@@ -96,11 +98,10 @@ def _build_picture_item_reply(picture: Image.Image) -> RouteReply:
     return _build_json_reply({"created": int(time.time()), "data": [{"b64_json": encoded}]})
 
 
-def build_models_reply(handles: HostHandles,
-                       device: HostDevice) -> RouteReply:
-    """Give me the list of the models this server serves, as `GET /v1/models` answers it: every voice engine, every
-    image model, and the transcription, presenter, background removal, pointing and SVG drawing models when they are
-    served and installed."""
+def _list_installed_kind_by_name(handles: HostHandles) -> list[tuple[str, str]]:
+    """Give me `(id, kind)` of every model the server lists by default: every voice engine, every installed image model, and
+    the transcription, presenter, background removal, pointing, SVG drawing and music models when they are served (and,
+    for the last four, installed)."""
 
     kind_by_name_list = [(engine, "speech") for engine in handles.speech_engine_name_list]
     if handles.transcribe is not None:
@@ -116,10 +117,87 @@ def build_models_reply(handles: HostHandles,
         kind_by_name_list.append((handles.svg_drawing_model_name, "svg-drawing"))
     if handles.make_music is not None and handles.music_model_name not in handles.missing_model_name_list:
         kind_by_name_list.append((handles.music_model_name, "music"))
-    model_list = [{"id": name, "object": "model", "owned_by": OWNER_NAME, "kind": kind, "device": device.backend}
-                  for name, kind in kind_by_name_list]
 
-    return _build_json_reply({"object": "list", "data": model_list})
+    return kind_by_name_list
+
+
+def _describe_model(handles: HostHandles,
+                    model_id: str) -> dict | None:
+    """Give me what the host knows of the model `model_id`, or None when it describes no such model."""
+
+    return handles.describe_model(model_id) if handles.describe_model is not None else None
+
+
+def _build_model_entry(handles: HostHandles,
+                       device: HostDevice,
+                       model_id: str,
+                       kind: str,
+                       is_installed: bool) -> dict:
+    """Give me one model of the list: its id, kind, device, whether this machine has it, whether it is in memory now
+    (null when the server cannot tell) and who controls its memory."""
+
+    return {"id": model_id, "object": "model", "owned_by": OWNER_NAME, "kind": kind, "device": device.backend,
+            "installed": is_installed, "loaded": None, "memory_control": "other-program"}
+
+
+def _list_model_entry_list(handles: HostHandles,
+                           device: HostDevice,
+                           is_every_model_listed: bool) -> list[dict]:
+    """Give me the models of the list: the ones this machine has, and with `is_every_model_listed` the ones the server
+    serves but this machine lacks as well, each with `"installed": false`."""
+
+    entry_list = []
+    for model_id, kind in _list_installed_kind_by_name(handles=handles):
+        install_name = (_describe_model(handles=handles, model_id=model_id) or {}).get("install_name", model_id)
+        entry_list.append(_build_model_entry(handles=handles, device=device, model_id=model_id, kind=kind,
+                                             is_installed=install_name not in handles.missing_model_name_list))
+    if is_every_model_listed:
+        listed_id_list = [entry["id"] for entry in entry_list]
+        for name in handles.missing_model_name_list:
+            facts = _describe_model(handles=handles, model_id=name)
+            if facts is not None and name not in listed_id_list:
+                entry_list.append(_build_model_entry(handles=handles, device=device, model_id=name, kind=facts["kind"],
+                                                     is_installed=False))
+
+    return entry_list
+
+
+def build_models_reply(handles: HostHandles,
+                       device: HostDevice,
+                       query: str = "") -> RouteReply:
+    """Give me the list of the models this server serves, as `GET /v1/models` answers it: every voice engine, every
+    image model, and the transcription, presenter, background removal, pointing and SVG drawing models when they are
+    served and installed. The query `installed=all` lists the models this machine lacks too; any other value of
+    `installed` is refused."""
+
+    installed_value = urllib.parse.parse_qs(query).get("installed", [""])[0]
+    if installed_value not in ("", "all"):
+        return _build_bad_request_reply(message=f"installed must be 'all' to list the models this machine lacks too, "
+                                                f"not {installed_value!r}")
+    entry_list = _list_model_entry_list(handles=handles, device=device, is_every_model_listed=installed_value == "all")
+
+    return _build_json_reply({"object": "list", "data": entry_list})
+
+
+def build_model_reply(handles: HostHandles,
+                      device: HostDevice,
+                      model_id: str) -> RouteReply:
+    """Give me the whole record of the model `model_id` as `GET /v1/models/{id}` answers it, whether this machine has it or
+    not: the entry of the list and what the host knows of the model; HTTP 404 for an id the server does not serve."""
+
+    entry_list = _list_model_entry_list(handles=handles, device=device, is_every_model_listed=True)
+    entry = next((entry for entry in entry_list if entry["id"] == model_id), None)
+    if entry is None:
+        return build_error_reply(status=404, error_type="model_not_found",
+                                 message=f"no model {model_id!r}: GET {MODELS_PATH} lists the models of this server")
+    facts = _describe_model(handles=handles, model_id=model_id) or {}
+    record = {**entry,
+              "name": facts.get("name"), "maker": facts.get("maker"), "repository": facts.get("repository"),
+              "huggingface_url": facts.get("huggingface_url"), "licence": facts.get("licence"), "does": facts.get("does"),
+              "size_on_disk_bytes": facts.get("size_on_disk_bytes"), "memory_gb": facts.get("memory_gb"),
+              "seconds_per_item": facts.get("seconds_per_item"), "load_note": None, "details": facts.get("details", {})}
+
+    return _build_json_reply(record)
 
 
 def build_speech_reply(request_body: bytes,

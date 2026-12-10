@@ -142,7 +142,7 @@ By default nothing is sent and every line sounds as before. Three places can set
 
 ### Voices and sounds to copy
 
-`GET /v1/voices` lists the stock voices of ZONOS3-Mini and VelvetVoice (`kind` is `stock`) and every saved sound (`kind` is `saved`, with `engine_list` naming the models that can copy it). `POST /v1/voices` saves a sound: a form with a `name` field and a `file` part answers `{"id": "clone:<name>"}`, and a name that is used again replaces the sound.
+`GET /v1/voices` lists the built-in voices of Kokoro (its English voices, read from its voice table) and of Piper (one for each model file with its `.onnx.json` beside it), the stock voices of ZONOS3-Mini and VelvetVoice (`kind` is `stock`, `engine` names the model that speaks it) and every saved sound (`kind` is `saved`, with `engine_list` naming the models that can copy it). `POST /v1/voices` saves a sound: a form with a `name` field and a `file` part answers `{"id": "clone:<name>"}`, and a name that is used again replaces the sound.
 
 ```bash
 curl -s http://localhost:8791/v1/voices -F name=mum -F file=@mum.wav

@@ -22,7 +22,9 @@ __all__ = ["MOLMO3_MODEL", "find_points", "read_points"]
 MOLMO3_MODEL = ServerModelSpec(kind="pointing", name="molmo3", repository="VisualInference/Molmo3-8B-MLX-4bit",
                                file_patterns=("*.json", "*.jinja", "*.py", "*.safetensors"),
                                does="Points at what a sentence names in a picture (\"Point to each engine.\"), in the "
-                                    "picture's pixels; about 10 s a question on the owner's Mac, Apple's MLX only")
+                                    "picture's pixels; about 10 s a question on the owner's Mac, Apple's MLX only",
+                               full_name="Molmo3-8B (4-bit copy for Apple's MLX)",
+                               maker="Ai2 (Allen Institute for AI); MLX copy by VisualInference", licence="Apache 2.0")
 MAX_ANSWER_TOKENS = 128                       # a points answer took 30 to 60 tokens in the trial
 MLX_CACHE_LIMIT_BYTES = 512 * 1024 * 1024     # MLX keeps freed buffers for reuse; uncapped, a model of the trial grew past 11 GB
 

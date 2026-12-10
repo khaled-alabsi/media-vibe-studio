@@ -42,7 +42,8 @@ VELVETVOICE_MODEL = ServerModelSpec(
     file_patterns=(BUNDLE_FILE, NORMALIZER_FILE, REFERENCES_FILE, TRANSFORMS_FILE),
     does="Speaks English in 27 voices, or in a voice made from a sentence describing it; on the processor, about 0.18 s "
          "of work a second of speech on the owner's Mac",
-    helper_repository_list=(SENTENCE_READER, SOUND_CODER), helper_file_list=(WAVLM_FILE,))
+    helper_repository_list=(SENTENCE_READER, SOUND_CODER), helper_file_list=(WAVLM_FILE,),
+    full_name="VelvetVoice", maker="Yatharth Sharma", licence="CC BY 4.0 (the model); Apache 2.0 (the code)")
 CREDIT_LINE = "Voice: VelvetVoice by Yatharth Sharma, CC-BY 4.0"
 SEED = 101                                                    # the same line comes out the same, so the cache holds
 
