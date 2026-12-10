@@ -116,6 +116,7 @@
   const STEP_HEIGHT_PX = 250;
   const BRANCH_WIDTH_PX = 250;
   const BRANCH_HEIGHT_PX = 200;
+  const MIN_TITLE_PX = 22;                  // a name too wide for its card shrinks no further than this
   const ARROW_MIN_PX = 56;                  // the arrow between two steps is at least this long
   const BRANCH_GAP_PX = 24;                 // between two branch cards
   const DROP_PX = 120;                      // the arrow from a step down to its branch card
@@ -320,6 +321,27 @@
         gsap.set(label, {opacity: 0});
       }
       branchEntryOf.set(slot.branch.id, {card, path, head, label});
+    }
+
+    // A name wider than the room in its card ran into the card's edges: the names of one row shrink together until the
+    // widest fits, so they stay one size
+    const fitTitles = (cards) => {
+      const titles = cards.map((card) => card.querySelector(".pp-title"));
+      const rooms = cards.map((card) => {
+        const style = getComputedStyle(card);
+        return card.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      });
+      // a pixel at a time: letters do not narrow exactly with their size
+      let size = titles.length > 0 ? parseFloat(getComputedStyle(titles[0]).fontSize) : 0;
+      while (size > MIN_TITLE_PX && titles.some((title, index) => title.scrollWidth > rooms[index])) {
+        size -= 1;
+        titles.forEach((title) => { title.style.fontSize = `${size}px`; });
+      }
+    };
+    if (!isTall) {
+      await document.fonts.ready;          // the names' own weight loads only once they are on the page
+      fitTitles(stepCards);
+      fitTitles([...branchEntryOf.values()].map((branch) => branch.card));
     }
 
     const entryOf = new Map();
