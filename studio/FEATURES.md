@@ -127,6 +127,8 @@ same change that builds it, and each one names the test that covers it. The page
   copy it, move it up or down and delete it (the last scene stays); a scene added later fades in. The total length of
   the video shows under the list. A scene row carries no problem count: the scene's problems are listed in its Scene
   settings. On a phone the Scenes tab is two columns of larger pictures with the title under each, filling the tab.
+  Under the list a phone has "Add scene", which opens the same list of tools and ready-made scenes as a wide screen's
+  component bar (`tests/phone_add_scene.e2e.test.mjs`).
   A new scene is named by its tool ("Pie", then "Pie 2"), starts with the small avatar of the scene before it, and its
   row says "Example content" while it holds the tool's own example. A scene is dragged to another place (a line shows
   where it lands), in the list or by its title on the timeline, or moved with Alt and the up or down arrow key on its

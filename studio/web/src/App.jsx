@@ -734,6 +734,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                      onDelete={() => deleteSceneAt(selectedIndex)}
                      onMove={(direction) => { markUndo("Scene moved"); applyListChange(model.moveScene(project, selectedIndex, direction)); }}
                      onMoveTo={moveSceneTo} />
+          {isPhone && (      // the component bar, which adds a scene on a wide screen, is not on a phone
+            <Button className="plan-button" variant="default" leftSection={<Icon name="scenes" />} onClick={() => setPickMode("add")}>Add scene</Button>
+          )}
           <Button className="plan-button" variant="default" leftSection={<Icon name="draft" />} onClick={() => setIsPlanning(true)}>Draft for me</Button>
         </div>
         <div className="panel panel-view">
