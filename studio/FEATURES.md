@@ -236,7 +236,8 @@ same change that builds it, and each one names the test that covers it. The page
   animations, plus any later animation that holds words. A scene whose content is the person's own keeps its names and
   numbers when the new tool does the same job, in place of the example (`web/src/look_content.js`,
   `tests/look_content.test.mjs`): pie and funnel; flowchart, state machine, process path, board path and cycle; versus,
-  face-off and lineup; tree, mind map and breakdown; chapter and split title. Words are never cut: a name longer than the
+  face-off and lineup; tree, mind map and breakdown; chapter and split title; dialogue and retro dialogue (the speakers
+  and their lines, each line with an animation of its own). Words are never cut: a name longer than the
   new tool takes is listed as a problem of the scene. "All tools…" in the component bar adds a new scene with the picked tool
   after the chosen scene, and leaves the chosen scene as it was. The dialog's title and the line under it say which one
   it is: "Add a scene with this tool" ("It comes after scene N; this scene stays as it is.") or "Change this scene's

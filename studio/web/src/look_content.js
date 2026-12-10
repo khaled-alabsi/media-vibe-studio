@@ -6,8 +6,12 @@ const readBranches = (node) => (node.children || []).map((child) => ({label: chi
 
 const readSides = (data) => ({stake: data.stake, items: data.sides.map((side) => ({label: side.name, note: side.note, value: side.score}))});
 
+const readTalk = (data) => ({speakers: data.characters, items: data.lines});
+
 // tool -> its job and how its words are read
 const READERS = {
+  dialogue: ["talk", readTalk],
+  retro_dialogue: ["talk", readTalk],
   pie: ["chart", (data) => ({items: data.slices.map((slice) => ({label: slice.label, value: slice.value}))})],
   funnel: ["chart", (data) => ({items: data.levels.map((level) => ({label: level.name, value: level.value}))})],
   flowchart: ["steps", (data) => ({items: data.nodes.map((node) => ({label: node.label}))})],
@@ -83,6 +87,23 @@ function writeRooted(key, {heading, items}) {
   return {data: {[key]: root}, events: showAll(idList)};
 }
 
+// Two who talk: each keeps the id its lines name and takes the new tool's own way of standing or looking from the example's
+// speaker at its place. Every line comes with an animation of its own, after the one that brings the speakers in.
+function writeTalk(entry, {speakers, items}) {
+  const example = entry.example.data;
+  const limits = entry.dataSchema?.properties || {};
+  const written = speakers.slice(0, limits.characters?.maxItems ?? speakers.length).map((speaker, at) => {
+    const {id, name, ...ownWay} = example.characters[at] || example.characters[0];
+    return {...ownWay, id: speaker.id, name: speaker.name};
+  });
+  const characters = [...written, ...example.characters.slice(written.length, limits.characters?.minItems ?? written.length)];
+  const lines = items.filter((line) => written.some((one) => one.id === line.by))
+    .slice(0, limits.lines?.maxItems ?? items.length).map((line) => ({id: line.id, by: line.by, text: line.text}));
+  const events = [[{action: "enter", targets: characters.map((one) => one.id)}],
+                  ...lines.map((line) => [{action: "say", targets: [line.id]}])];
+  return {data: {characters, lines}, events};
+}
+
 // a list tool: the words go into `key`, the example's actions are fitted to them
 const listWriter = (key, makeFields, more = () => ({})) => (entry, content, eventsByAnimation) => {
   const list = writeList(entry, key, entry.example.data[key], content.items, makeFields);
@@ -93,7 +114,9 @@ const listWriter = (key, makeFields, more = () => ({})) => (entry, content, even
 const sideWriter = (makeFields) => listWriter("sides", makeFields, ({stake}) => ({stake}));
 
 const WRITERS = {
-  pie: listWriter("slices", (item, example) => ({label: item.label, value: item.value ?? example.value})),
+  dialogue: writeTalk,
+  retro_dialogue: writeTalk,
+  pie:listWriter("slices", (item, example) => ({label: item.label, value: item.value ?? example.value})),
   funnel: listWriter("levels", (item, example) => ({name: item.label, value: item.value ?? example.value})),
   process_path: listWriter("steps", (item) => ({title: item.label, note: item.note})),
   board_path: listWriter("stops", (item) => ({label: item.label, note: item.note}), () => ({})),
@@ -121,7 +144,7 @@ const WRITERS = {
 // setting of the look (or board_path's pieces, which its actions move) and is kept.
 const EXAMPLE_CONTENT = new Set(["slices", "levels", "nodes", "edges", "states", "transitions", "steps", "branches", "stops", "stages",
                                  "sides", "root", "centre", "whole", "parts", "label", "title", "subtitle", "part", "line", "stake",
-                                 "banner", "value_suffix"]);
+                                 "banner", "value_suffix", "characters", "lines", "badges"]);
 
 // Give me {data, eventsByAnimation} of the scene drawn with `entry`, holding the scene's own names and numbers, or null when
 // the two tools do not do the same job. `exampleData` and `eventsByAnimation` are the new tool's own, whose settings are kept.

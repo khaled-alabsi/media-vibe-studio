@@ -50,6 +50,20 @@ test("a tree and a mind map share their branches, and a section card its three l
   assert.deepEqual([split.data.part, split.data.title, split.data.line], ["Part 3", "Bread", "and butter"]);
 });
 
+test("a talk keeps its speakers and what each one says", () => {
+  const talk = {characters: [{id: "lea", name: "Lea", side: "left"}, {id: "tom", name: "Tom", side: "right"}],
+                lines: [{id: "l1", by: "lea", text: "Is it done?"}, {id: "l2", by: "tom", text: "Almost."},
+                        {id: "l3", by: "lea", text: "Good."}]};
+  const retro = change("dialogue", talk, "retro_dialogue");
+  assert.deepEqual(retro.data.characters.map((one) => one.name), ["Lea", "Tom"]);
+  assert.deepEqual(retro.data.lines.map((line) => [line.by, line.text]),
+                   [["lea", "Is it done?"], ["tom", "Almost."], ["lea", "Good."]]);
+  assert.deepEqual(eventTargets(retro), ["lea", "tom", "l1", "l2", "l3"]);
+  assert.equal(retro.animations.length, 4);
+  const back = change("retro_dialogue", retro.data, "dialogue");
+  assert.deepEqual(back.data.characters.map((one) => [one.name, one.side]), [["Lea", "left"], ["Tom", "right"]]);
+});
+
 test("two sides stay two, and a tool of another job shows its example", () => {
   const side = (id, name) => ({id, name, note: `${name} note`});
   const versus = change("lineup", {sides: [side("a", "Ann"), side("b", "Ben"), side("c", "Cem")]}, "versus");
