@@ -71,6 +71,11 @@
     canvas.height = FRAME_H;
     const context = canvas.getContext("2d");
     context.imageSmoothingQuality = "high";
+    // the dark over the rest of the photo is drawn on its own layer: the hole of light is cut out of that layer, never out of the photo
+    const shadeCanvas = document.createElement("canvas");
+    shadeCanvas.width = FRAME_W;
+    shadeCanvas.height = FRAME_H;
+    const shade = shadeCanvas.getContext("2d");
     const card = document.getElementById("card");
 
     // 2. The events in the order of their words, and the camera's and the light's state after each: where it looks, how close, which spot is lit.
@@ -140,10 +145,12 @@
       if (now.dim <= 0.001) {
         return;
       }
-      context.save();
-      context.fillStyle = `rgba(0, 0, 0, ${now.dim})`;
-      context.fillRect(0, 0, FRAME_W, FRAME_H);
-      context.globalCompositeOperation = "destination-out";
+      shade.save();
+      shade.globalCompositeOperation = "source-over";
+      shade.clearRect(0, 0, FRAME_W, FRAME_H);
+      shade.fillStyle = `rgba(0, 0, 0, ${now.dim})`;
+      shade.fillRect(0, 0, FRAME_W, FRAME_H);
+      shade.globalCompositeOperation = "destination-out";
       for (const [spot, weight] of [[now.lightFrom, 1 - (now.lightShare ?? 1)], [now.lightTo ?? now.spot, now.lightShare ?? 1]]) {
         if (!spot || weight <= 0) {
           continue;
@@ -152,13 +159,14 @@
         const radius = Math.max(box.width, box.height) * LIGHT_REACH / 2;
         const middleX = box.left + box.width / 2;
         const middleY = box.top + box.height / 2;
-        const light = context.createRadialGradient(middleX, middleY, radius * 0.45, middleX, middleY, radius);
+        const light = shade.createRadialGradient(middleX, middleY, radius * 0.45, middleX, middleY, radius);
         light.addColorStop(0, `rgba(0, 0, 0, ${weight})`);
         light.addColorStop(1, "rgba(0, 0, 0, 0)");
-        context.fillStyle = light;
-        context.fillRect(0, 0, FRAME_W, FRAME_H);
+        shade.fillStyle = light;
+        shade.fillRect(0, 0, FRAME_W, FRAME_H);
       }
-      context.restore();
+      shade.restore();
+      context.drawImage(shadeCanvas, 0, 0);
     };
     const placeCard = (camera, entry, time) => {
       const box = toScreenBox(camera, entry.spot);
