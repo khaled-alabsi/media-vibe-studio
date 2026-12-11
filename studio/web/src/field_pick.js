@@ -124,6 +124,9 @@ function buildNeighbour(data, picked, textKey, needed, schema, path, neighbours 
         made[key] = blank;
       }
     }
+    if (made[key] === undefined && picked && isRecord(picked[key])) {      // a part with parts of its own (a request's method and path): a copy the person changes
+      made[key] = structuredClone(picked[key]);
+    }
     if (made[key] === undefined && picked && ["string", "boolean"].includes(typeof picked[key])) {      // a kind, a file, a side the tool needs: the picked one's, which the person changes
       made[key] = picked[key];
     }
