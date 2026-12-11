@@ -169,7 +169,7 @@ test("a new flowchart box joins the last show that names one of the other boxes"
   // Defect: no action held every box together, so the new box was never drawn.
   const data = FLOW.example.data;
   const changed = model.changeSceneContent(FLOW, FLOW_SCENE(), {...data, nodes: [...data.nodes, {id: "done", label: "Done"}]});
-  assert.deepEqual(changed.animations[1].events[0].targets, ["check->session", "session", "check->retry", "retry", "retry->start", "done"]);
+  assert.deepEqual(changed.animations[1].events[0].targets, ["check->session", "session", "check->retry", "retry", "retry->start", "done", "retry->done"]);   // with the arrow that joins it
   assert.deepEqual(changed.animations[0].events[0].targets, ["start", "start->check", "check"]);
 });
 

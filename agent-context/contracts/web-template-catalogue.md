@@ -535,7 +535,7 @@ Ids:
 - edge: edges[].from->to
 
 Actions:
-- `show` (targets: node or edge ids): draws each named part in the order named Event settings, optional: `seconds` (how long it takes, 0.8 s without it), `step` (gap between the parts, 0.8 s without it).
+- `show` (targets: node or edge ids, or none for all): draws each named part in the order named Event settings, optional: `seconds` (how long it takes, 0.8 s without it), `step` (gap between the parts, 0.8 s without it).
 - `highlight` (targets: node or edge ids): lights the current step; the step lit before goes back
 - `send` (targets: edge ids in order): a dot travels along the named arrows over the animation
 

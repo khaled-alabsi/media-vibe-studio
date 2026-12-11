@@ -86,9 +86,11 @@
     for (const event of timeline.events) {
       const start = kit.findEventStart(timeline, event);
       if (event.action === "show") {
-        const stepSeconds = kit.readEventStep(event, Math.min(kit.DEFAULT_EVENT_SECONDS, (animationEnd(event.animation) - start) / event.targets.length));
+        // nothing named shows every box not yet drawn, in the order of the list, and the arrows between them
+        const targets = event.targets.length ? event.targets : timeline.data.nodes.map((node) => node.id).filter((id) => !drawnIds.has(id));
+        const stepSeconds = kit.readEventStep(event, Math.min(kit.DEFAULT_EVENT_SECONDS, (animationEnd(event.animation) - start) / Math.max(1, targets.length)));
         const drawSeconds = kit.readEventSeconds(event, kit.DEFAULT_EVENT_SECONDS);
-        event.targets.forEach((target, index) => {
+        targets.forEach((target, index) => {
           if (drawnIds.has(target)) {
             return;                             // an arrow drawn with its box before the events named it
           }

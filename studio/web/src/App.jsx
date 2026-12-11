@@ -140,7 +140,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     if (markedUndo.current && !model.isSameProject(project, next)) {
       const label = markedUndo.current;
       setUndoStepList((old) => model.addUndoStep(old, {label, project, selectedIndex, animationIndex}));
-      setNotice({label});
+      const emptied = model.sayEmptiedAnimations(project, next);
+      setNotice({label: emptied && !/action/i.test(label) ? `${label}. ${emptied}` : label});
     }
     markedUndo.current = "";
     setProject(next);

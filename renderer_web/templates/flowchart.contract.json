@@ -12,7 +12,7 @@
                     "hint": "In a tall video a chart too long to fit sideways is drawn top to bottom"},
       "nodes": {
         "title": "Boxes of the chart",
-        "type": "array", "minItems": 2, "maxItems": 10, "shown_text": "label",
+        "type": "array", "minItems": 2, "maxItems": 10, "shown_text": "label", "joined_by": "edges",
         "items": {
           "type": "object", "additionalProperties": false, "required": ["id", "label"],
           "properties": {
@@ -82,7 +82,7 @@
   },
   "ids": {"node": "nodes[].id", "edge": "edges[].from->to"},
   "actions": {
-    "show": {"menu_title": "Show boxes and arrows", "targets": "node or edge ids", "does": "draws each named part in the order named",
+    "show": {"menu_title": "Show boxes and arrows", "targets": "node or edge ids, or none for all", "does": "draws each named part in the order named",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.8},
                               "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 3, "default": 0.8}}},
     "highlight": {"menu_title": "Make it stand out", "targets": "node or edge ids", "does": "lights the current step; the step lit before goes back"},

@@ -1008,7 +1008,7 @@ function followAddedIds(entry, scene, oldData) {
 // (an action left with no target is removed) together with the items that chose it (a route cannot lose an end); an item added to a list
 // is added to the action that shows its siblings.
 export function changeSceneContent(entry, scene, changedData) {
-  const data = followCopiedLists(entry.dataSchema, scene.data, changedData);
+  const data = followJoinedItems(entry.dataSchema, scene.data, followCopiedLists(entry.dataSchema, scene.data, changedData));
   const kindActions = entry.example?.starts_by_kind?.[data?.kind];
   if (kindActions && data.kind !== scene.data?.kind) {
     return {...scene, data: fitMapKeys(entry.dataSchema, fillEmptyKind(entry, data)), animations: buildKindAnimations(scene.animations, kindActions)};
@@ -1029,6 +1029,49 @@ export function changeSceneContent(entry, scene, changedData) {
   };
   const followed = changeEventTargets(renamedTargets, (target) => renameCellPart(entry, renamed, target), isCellAction);
   return dropUnofferedEvents(entry, followed);
+}
+
+// A list whose items are joined by another ("joined_by": a flowchart's boxes by its arrows) joins one added item that
+// nothing joins yet after the item before it, so the chart stays one chart that fits the frame.
+function followJoinedItems(schema, oldData, data) {
+  let joined = data;
+  for (const [listKey, field] of Object.entries(schema?.properties || {})) {
+    const linkKey = field.joined_by;
+    const list = joined?.[listKey];
+    if (!linkKey || !Array.isArray(list) || list.length !== (oldData?.[listKey]?.length ?? 0) + 1) {
+      continue;
+    }
+    const oldIdSet = new Set((oldData[listKey] || []).map((item) => item.id));
+    const place = list.findIndex((item) => !oldIdSet.has(item.id));
+    const links = joined[linkKey] || [];
+    const id = list[place]?.id;
+    const most = schema.properties[linkKey]?.maxItems ?? Infinity;
+    if (place > 0 && id !== undefined && links.length < most && !links.some((link) => link.from === id || link.to === id)) {
+      joined = {...joined, [linkKey]: [...links, {from: list[place - 1].id, to: id}]};
+    }
+  }
+  return joined;
+}
+
+// Give me the words for the animations that had actions before a change and have none after it ("Animation 2 now does
+// nothing"), or "" for none. A removal takes the actions that named what went, which would otherwise pass unsaid.
+export function sayEmptiedAnimations(before, after) {
+  const oldScenes = new Map(before.scenes.map((scene) => [scene.id, scene]));
+  const places = [];
+  for (const scene of after.scenes) {
+    const old = oldScenes.get(scene.id);
+    if (old && old.template === scene.template) {
+      scene.animations.forEach((animation, at) => {
+        if ((old.animations[at]?.events || []).length > 0 && (animation.events || []).length === 0) {
+          places.push(at + 1);
+        }
+      });
+    }
+  }
+  if (places.length === 0) {
+    return "";
+  }
+  return places.length === 1 ? `Animation ${places[0]} now does nothing` : `Animations ${places.join(" and ")} now do nothing`;
 }
 
 // A kind of content the person has written nothing of yet starts from the contract's example of it (`example.by_kind`),
