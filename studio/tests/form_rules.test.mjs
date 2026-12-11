@@ -36,7 +36,20 @@ test("the app screen shows a box only for the kinds and the device its contract 
   assert.equal(isUrlShown({}), true, "a record with no device yet is the first choice, a browser");
 });
 
-test("a number box says its range in words and a number outside it is found", () => {
+test("a typed start of a decimal is held back while the box's least number would refuse it", () => {
+  const least = {minimum: 0.05};
+  assert.equal(rules.isTypedDecimalStart("0", least), true, "0 may become 0.6");
+  assert.equal(rules.isTypedDecimalStart("0.", least), true);
+  assert.equal(rules.isTypedDecimalStart("0.0", least), true);
+  assert.equal(rules.isTypedDecimalStart("0.6", least), false, "a number the box accepts is committed");
+  assert.equal(rules.isTypedDecimalStart("0.01", least), false, "0.01 cannot grow into a number the box accepts");
+  assert.equal(rules.isTypedDecimalStart("0", {minimum: 0}), false, "0 is accepted here");
+  assert.equal(rules.isTypedDecimalStart("0", {exclusiveMinimum: 0}), true, "0 is not more than 0, 0.5 is");
+  assert.equal(rules.isTypedDecimalStart("0", {}), false, "a box with no limits commits at once");
+  assert.equal(rules.isTypedDecimalStart("7", least), false);
+});
+
+test("a number boxsays its range in words and a number outside it is found", () => {
   assert.equal(rules.describeNumberRange({minimum: 1, maximum: 36}), "1 to 36");
   assert.equal(rules.describeNumberRange({minimum: 2}), "2 or more");
   assert.equal(rules.describeNumberRange({maximum: 50}), "up to 50");

@@ -229,6 +229,15 @@ export function isNumberOutside(schema, number) {
     || (schema.exclusiveMinimum !== undefined && number <= schema.exclusiveMinimum);
 }
 
+// Is what is typed only the start of a decimal ("0", "0.", "0.0") that the box's least number refuses now but a longer number
+// would pass ("0.6" in a box whose least is 0.05)? Such a text is not committed at once, or the picture dims at the first "0".
+export function isTypedDecimalStart(text, schema) {
+  if (!/^0*\.?0*$/.test(text) || text === "") {
+    return false;
+  }
+  return isNumberOutside(schema, Number(text)) && (schema.minimum > 0 || schema.exclusiveMinimum >= 0);
+}
+
 // Is a typed number too long for the place it stands in? A box's `fits_in` says its number must stay inside the content's number
 // `inside` (the content's `total`): `{with: "start", inside: "span"}` adds the box `start` beside it, `{sum_of: "groups[].count", inside:
 // "total"}` adds the same number of every item of a list (so every box of the list is red while the list runs past the total), and

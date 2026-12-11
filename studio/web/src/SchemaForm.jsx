@@ -15,7 +15,7 @@ import {
 } from "./project_model.js";
 import {
   applyMatchingRules, continueSeries, describeNumberRange, fillNewShownName, fillRequiredText, findFreePlace, findLoopFlows, findPlaceNames, findSharedPlaces,fitListsToRules, followGridEdit, followPlaces,followItemPlace, followTypedNumbers, listItemChoices,
-  findStrayKeys, followShownBoxes, isNumberOrTextSchema, isNumberOutside, isOverFit, isPairSchema, isRecord, isShownForRecord, isTextOutsideSchema, pickFieldsForValue,
+  findStrayKeys, followShownBoxes, isNumberOrTextSchema, isNumberOutside, isOverFit, isPairSchema, isRecord, isShownForRecord, isTextOutsideSchema, isTypedDecimalStart, pickFieldsForValue,
   listFreeChoices, readDefaultOf, readHintOf, readJsonBoxText, readKnownNames, readNumberOrText, resolveNumberLimits,
 } from "./schema_rules.js";
 import {makeFieldLabel} from "./form_problem.js";
@@ -125,8 +125,16 @@ export function NumberBox({label, ariaLabel, value, step, min, max, exclusiveMin
                    // a number half typed ("5." or "-") reads as empty: the value waits, so a pair does not refill its least number
                  } else if (text === "") {
                    onChange(undefined);
+                 } else if (isTypedDecimalStart(text, {minimum: min, exclusiveMinimum: exclusiveMin})) {
+                   // "0" of "0.6" in a box whose least is 0.05: the value waits for the next character
                  } else if (Number.isFinite(Number(text))) {
                    onChange(Number(text));
+                 }
+               }}
+               onBlur={(event) => {
+                 const text = event.currentTarget.value;
+                 if (text !== "" && isTypedDecimalStart(text, {minimum: min, exclusiveMinimum: exclusiveMin})) {
+                   onChange(Number(text));      // left as typed: the box shows red like any number outside
                  }
                }} />
   );
