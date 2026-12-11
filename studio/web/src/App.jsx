@@ -806,10 +806,13 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     picked={picked} onClearPick={() => { setPlacingKey(""); setPickedItem(null); }} isPhone={isPhone} boardAdd={boardAdd} pickedText={pickedText || (isPhone ? fieldText : null)}
                     fieldPick={!picked ? fieldPick : null}
                     onFieldMoved={(field) => setPickedField((old) => (old ? {...old, field, textField: old.textField && old.textField.replace(old.field, field)} : old))}
-                    onFieldReordered={sceneEntry ? (pick, targetField) => {   // a list's item dragged onto another takes its place
-                      const data = fieldPicking.moveFieldItem(scene.data, pick.field, targetField, sceneEntry.dataSchema);
-                      if (data) {
-                        markUndo("Order changed");
+                    onFieldReordered={sceneEntry ? (pick, targetField) => {   // a list's item dragged onto another takes its place;
+                      const joined = fieldPicking.joinFieldItems(scene.data, pick.field, targetField, sceneEntry.dataSchema);   // a box is joined to it
+                      const data = joined ?? fieldPicking.moveFieldItem(scene.data, pick.field, targetField, sceneEntry.dataSchema);
+                      if (data === scene.data) {
+                        setNotice({label: "No arrow was added: it is there already, or the chart holds no more", isUndone: true});
+                      } else if (data) {
+                        markUndo(joined ? "Arrow drawn" : "Order changed");
                         setPickedField(null);
                         changeScene(model.changeSceneContent(sceneEntry, scene, data));
                       }

@@ -185,6 +185,21 @@ export function findItemMark(schema, data, path) {
     ? {key: found[0], place, title: found[1].title, isMarked: data[found[0]] === place} : null;
 }
 
+// A box dropped on a box of a list that links join ("joined_by": a flowchart's boxes) gets an arrow to it. Give me the
+// data with that link, the data as it is when the link is there or no more fit, or null for a list nothing joins.
+export function joinFieldItems(data, path, targetPath, schema) {
+  const listPath = path.slice(0, path.lastIndexOf("."));
+  const linkKey = schema?.properties?.[listPath]?.joined_by;
+  const from = readFieldValue(data, path)?.id;
+  const to = readFieldValue(data, targetPath)?.id;
+  if (!linkKey || from === undefined || to === undefined || from === to) {
+    return null;
+  }
+  const links = data[linkKey] || [];
+  const isThere = links.some((link) => link.from === from && link.to === to);
+  return isThere || links.length >= (schema.properties[linkKey]?.maxItems ?? Infinity) ? data : {...data, [linkKey]: [...links, {from, to}]};
+}
+
 // Give me the data with the list item at the path ("choices.1") moved to the place of the one at `targetPath`, as it is
 // after as many Move earlier or later as lie between them, or null when the two are no two items of one list.
 export function moveFieldItem(data, path, targetPath, schema) {

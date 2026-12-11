@@ -5,6 +5,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {buildNewAction, changeSceneContent, sayEmptiedAnimations} from "../web/src/project_model.js";
+import {joinFieldItems} from "../web/src/field_pick.js";
 
 const contract = JSON.parse(readFileSync(new URL("../../renderer_web/templates/flowchart.contract.json", import.meta.url), "utf8"));
 const entry = {name: "flowchart", example: contract.example, dataSchema: contract.data_schema, actions: contract.actions, ids: contract.ids};
@@ -23,6 +24,14 @@ test("a new show action starts with nothing chosen, which shows everything defec
   // Defect: "+ Action" chose the first box alone, and a chart with nothing chosen was a black picture.
   assert.match(contract.actions.show.targets, /or none for all$/);
   assert.deepEqual(buildNewAction("show", contract.actions.show.targets, ["a", "b"]), {action: "show", targets: []});
+});
+
+test("a box dropped on a box draws an arrow between them and moves neither defect", () => {
+  // Defect: the drop reordered the list, which rearranged the whole chart, and nothing on the picture joined two boxes.
+  const three = {nodes: [...data.nodes, {id: "c", label: "Ship"}], edges: [{from: "a", to: "b"}]};
+  assert.deepEqual(joinFieldItems(three, "nodes.1", "nodes.2", contract.data_schema), {...three, edges: [{from: "a", to: "b"}, {from: "b", to: "c"}]});
+  assert.equal(joinFieldItems(three, "nodes.0", "nodes.1", contract.data_schema), three, "an arrow already there is not drawn twice");
+  assert.equal(joinFieldItems({slices: [{}, {}]}, "slices.0", "slices.1", {properties: {slices: {}}}), null, "a list nothing joins is reordered instead");
 });
 
 test("a removal that leaves an animation with nothing to do is said defect", () => {
