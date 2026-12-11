@@ -206,7 +206,9 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
 37. **Use max 1 brush circle in video.** The owner's rule, in his words. A ring painted by the brush round a face or
     a thing appears in one animation of the whole video at most; every other mark is a note, an underline or a camera
     move. Circle a face only when the view shows more than one face, so the circle says which one is meant. The
-    owner: "never circle a face if it's the only face in the view".
+    owner: "never circle a face if it's the only face in the view". Never write on a face: the owner's rule, in his
+    words: "Never write on people's faces. So when people's face [is the] background image, you don't write on top of
+    it, not with brush, not with anything."
 
 34. **Name a thing once on screen.** A place, a person or a year written on the picture is not written again beside it
     or in a list under it. **Why:** a globe wrote London on the map and again in a list under the globe, and the owner:
