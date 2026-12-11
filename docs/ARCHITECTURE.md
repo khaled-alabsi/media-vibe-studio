@@ -63,8 +63,8 @@ text its step is given (the levels' shared parts and the step's own parts), the 
 (`chain_dispatch_service.build_messages`). The Studio's "Draft for me" gives its planner the same compiled text.
 
 A step with no graph node (`node` empty in its `step.json`), such as who-is research, is not run by the program yet:
-in skill mode (`--profile harness`) the run's console lists it as the agent's step before the run, and in program mode
-the run is refused at the start, naming the step. A workflow that changes the order of the program's own steps is
+a run with `--profile harness` lists it in its console as the agent's step before the run, and in program mode the
+run is refused at the start, naming the step. In the skill the agent does every step itself, these included. A workflow that changes the order of the program's own steps is
 refused the same way, since the graph still runs them in the base order.
 
 ## How a scene is made
@@ -156,8 +156,10 @@ OpenRouter, and `harness`. The other models are not in this list. They fall into
 The providers that answer each kind, with a settings example, are in the settings page of the site.
 
 With the `harness` provider, the run writes each request to a file and waits. An agent outside the program reads it
-and sends its answer with `mvs answer`, and the program checks that answer like any model's answer. This is how
-the skill in `skill/media-vibe-studio/` works.
+and sends its answer with `mvs answer`, and the program checks that answer like any model's answer. The skill in
+`skill/media-vibe-studio/` does not work this way: there the agent makes the video. It takes the steps from `mvs
+workflow`, does each one itself, writes the result into a Studio project, gives the critics to fresh subagents, and
+calls `mvs build` to speak, render and join the video. The program never asks the agent anything.
 
 ## Speech, pictures and sound
 

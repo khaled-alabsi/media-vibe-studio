@@ -22,8 +22,8 @@ mistakes.
 ## For every worker
 
 - The video is tall (1080 x 1920) and uses the full length YouTube gives a Short: about 170 seconds, never 180
-  seconds or more, since YouTube counts a tall video as a Short only up to three minutes. Run it with
-  `--format shorts --about-duration 170`. **Why:** the owner: "There is a limit on YouTube video for the short format.
+  seconds or more, since YouTube counts a tall video as a Short only up to three minutes. The template is tall; write
+  words enough for about 170 seconds. **Why:** the owner: "There is a limit on YouTube video for the short format.
   So you should use the maximum of it."
 - When the person's life is a body of work (films, songs, books, games, buildings), one scene is their work board: a
   wall that fills up one piece at a time in the order they were made, each with its year, while the year line moves
