@@ -63,8 +63,9 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, barHeight
       )}
       {fieldPick.onAddUnder && <Button size="compact-md" variant="default" onClick={addUnder}>Add under</Button>}
       {fieldPick.onRemove && !isUnder && (      /* under a phone's picture, the line above has remove and Done */
-        <ActionIcon size={36} variant="default" color="red" aria-label={`Remove ${fieldPick.name}`} title={`Remove ${fieldPick.name}`}
-                    onClick={fieldPick.onRemove}><Icon name="trash" size={20} /></ActionIcon>
+        <ActionIcon size={36} variant="default" color="red" aria-label={`Remove ${fieldPick.name}`}
+                    title={fieldPick.fewest ? `The list keeps at least ${fieldPick.fewest}` : `Remove ${fieldPick.name}`}
+                    disabled={Boolean(fieldPick.fewest)} onClick={fieldPick.onRemove}><Icon name="trash" size={20} /></ActionIcon>
       )}
       {!isUnder && <Button size="compact-md" variant="subtle" onClick={fieldPick.onClear}>Done</Button>}
     </div>
