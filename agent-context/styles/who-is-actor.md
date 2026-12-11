@@ -11,6 +11,15 @@ Example and template: `agent-context/styles/examples/who-is-actor/` (`README.md`
 sample "Who is Patrick Stewart" (`studio/samples/who-is-patrick-stewart/`); read its `project.json` before you plan.
 Start a new video of this style as a copy of the folder's `template/` (constitution rule 39).
 
+Every video keeps two parts of the template: the opening on a photo of the actor, and the time rail, which shows every
+important event the research collected, sorted in time. The honour comes after the time rail. Every other scene of
+the template can be redesigned, enhanced and extended, and the brush is used only where it helps, never by default.
+The owner's words: "the time rail, so it should sort all the events ... we collected all the important events for this
+actor and we have to sort them and show them in this time rail. Then I think the honor come ... the time rail and the
+start image of the actor are the things that must be in the template. Another thing can be redesigned and enhanced and
+extended." And: "it doesn't need to always start with a brush ... We don't use brush so much ... but it need of course
+start with the person image."
+
 Follow the concept's rules for every worker first; this style adds only what is its own. Follow the part
 written for you. Read the other parts to know what the rest of the team is doing, so your work fits
 theirs.
