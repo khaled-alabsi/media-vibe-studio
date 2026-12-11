@@ -113,6 +113,14 @@ test("a new hash table entry is a word and a number in the same places defect", 
   assert.deepEqual(addBeside({entries: [["apple", 3], ["pear", 5]]}, "entries.0", "label").data.entries[1], ["New", 0]);
 });
 
+test("a new item whose words are New gets a name no other item has, so a typed name lands on the item clicked defect", () => {
+  // Defect: three Adds gave three layers named "New"; a name typed over the fifth row went into the first "New".
+  const data = {layers: [{id: "a", label: "Link"}, {id: "n1", label: "New"}, {id: "n2", label: "New 2"}]};
+  assert.equal(addBeside(data, "layers.0", "label").data.layers[1].label, "New 3");
+  assert.equal(addBeside({layers: [{id: "a", label: "Link"}]}, "layers.0", "label").data.layers[1].label, "New", "the first one is just New");
+  assert.deepEqual(addBeside({names: ["a", "New"]}, "names.0", "label").data.names, ["a", "New 2", "New"]);
+});
+
 test("Add under on the picture gives a tree's box a child of its own", () => {
   const tree = {root: {id: "site", label: "site", children: [{id: "src", label: "src"}]}};
   const underTop = addUnder(tree, "root", "label");

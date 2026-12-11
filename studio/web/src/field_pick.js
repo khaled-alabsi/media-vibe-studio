@@ -164,6 +164,25 @@ function blankLike(value, schema) {
   return undefined;
 }
 
+// Give me the new item with its "New" turned into "New 2", "New 3" ... when another item of the list already has that name, so each
+// item can be told apart (a name typed on the picture lands on the item that was clicked, not on the first "New").
+function makeNewNameUnique(item, key, list) {
+  const unique = (name, others) => {
+    let made = name;
+    for (let number = 2; others.includes(made); number += 1) {
+      made = `${name} ${number}`;
+    }
+    return made;
+  };
+  if (item === "New") {
+    return unique("New", list);
+  }
+  if (isRecord(item) && typeof key === "string" && !key.includes(".") && item[key] === "New") {
+    return {...item, [key]: unique("New", list.map((each) => (isRecord(each) ? each[key] : each)))};
+  }
+  return item;
+}
+
 // Give me the data with a new item after the list item at the path, as {data, field: the new item's path}, or null when the
 // path names no item of a list. A box of a flowchart ("nodes" joined by "edges") is also joined to the picked box.
 export function addBeside(data, path, textKey, schema) {
@@ -183,8 +202,9 @@ export function addBeside(data, path, textKey, schema) {
   if (isRecord(itemProps) && isRecord(list[place]) && !(String(key).split(".")[0] in itemProps)) {      // the item has no box for words (a map's route): the new one takes none
     key = null;
   }
-  const item = buildNeighbour(data, list[place], key, schema && (readFieldSchema(schema, path).required || []), schema, path,
+  const built = buildNeighbour(data, list[place], key, schema && (readFieldSchema(schema, path).required || []), schema, path,
                                {next: list[place + 1], previous: list[place - 1]});
+  const item = makeNewNameUnique(built, key, list);
   let added = changeAt(data, listPartList, (held) => [...held.slice(0, place + 1), item, ...held.slice(place + 1)]);
   if (listPartList.join(".") === "nodes" && Array.isArray(data.edges) && list[place].id !== undefined && item.id !== undefined) {
     added = {...added, edges: [...data.edges, makeLink(data.edges, list[place], item.id)]};
