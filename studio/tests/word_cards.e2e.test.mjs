@@ -114,7 +114,7 @@ test("on a phone the box under the picture stops at the answer's limit defect", 
   // four answers fill a quiz: Add is off, as is Move later on the last one, rather than doing nothing
   await added.getByRole("button", {name: "Move later"}).click();
   await added.getByRole("button", {name: "Move later"}).click();
-  await added.getByRole("button", {name: "Add", exact: true, disabled: true}).waitFor({timeout: SEEN_LIMIT_MS});
+  await added.getByRole("button", {name: "Add (list full)", exact: true, disabled: true}).waitFor({timeout: SEEN_LIMIT_MS});
   await added.getByRole("button", {name: "Move later", disabled: true}).waitFor({timeout: SEEN_LIMIT_MS});
   await context.close();
 });
