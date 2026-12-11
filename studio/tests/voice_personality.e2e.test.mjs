@@ -121,7 +121,7 @@ for (const [screenName, options, isNarrow] of SCREENS) {
       const buttons = page.getByRole("group", {name: "Mood tags for animation 1"}).getByRole("button");
       assert.deepEqual(await buttons.allTextContents(), MOOD_NAMES, "one button for each mood, in the voice's order");
       const moodMenu = page.getByLabel("Mood of animation 1");
-      assert.deepEqual(await moodMenu.locator("option").allTextContents(), MOOD_NAMES, "Custom: the moods alone");
+      assert.deepEqual(await moodMenu.locator("option").allTextContents(), ["neutral", ...MOOD_NAMES], "Custom: no mood, then the moods");
       await page.screenshot({path: path.join(SHOT_DIR, `1-custom-${screenName}.png`)});
     });
 

@@ -463,7 +463,7 @@ function TupleField({label, schema, value, onChange}) {
 
 // A pair whose places each have their own kind (`prefixItems`: a key as text or a number, then the bucket as a whole number): one row of
 // boxes, each named by its place's title and built from its own place's schema, so a number is a number and nothing swaps places.
-function PairField({label, schema, value, onChange}) {
+function PairField({label, schema, value, isStarred, onChange}) {
   const placeList = schema.prefixItems;
   const held = Array.isArray(value) ? value : [];
   const changePlace = (index, next) => onChange(placeList.map((place, at) => (at === index ? (next === undefined ? buildEmptyValue(place) : next) : held[at] ?? buildEmptyValue(place))));
@@ -473,7 +473,7 @@ function PairField({label, schema, value, onChange}) {
       <div className="tuple-row">
         {placeList.map((place, index) => (
           <SchemaField key={index} label={`${label} ${place.title || index + 1}`} shownLabel={place.title || String(index + 1)} schema={place}
-                       value={held[index]} isRequired={true} onChange={(next) => changePlace(index, next)} />
+                       value={held[index]} isRequired={true} isStarred={isStarred} onChange={(next) => changePlace(index, next)} />
         ))}
       </div>
       {typeof schema.hint === "string" && <FieldHint description={schema.hint} />}
@@ -1000,7 +1000,7 @@ export function SchemaField({label, shownLabel, fieldKey, schema, value, isRequi
     return <ObjectField label={label} schema={schema} value={value} onChange={onChange} isTop={isTop} example={example} />;
   }
   if (schema.type === "array" && isPairSchema(schema)) {
-    return <PairField label={label} schema={schema} value={value} onChange={onChange} />;
+    return <PairField label={label} schema={schema} value={value} isStarred={isStarred} onChange={onChange} />;
   }
   if (schema.type === "array" && isRecord(schema.grid_of)) {
     return <GridField label={label} schema={schema} value={value} onChange={onChange} />;

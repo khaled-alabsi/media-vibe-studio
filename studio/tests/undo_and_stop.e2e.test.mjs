@@ -298,7 +298,8 @@ describe("undo and stop", () => {
         assert.deepEqual((await readSaved()).scenes, before.scenes, "the piece is back");
       });
 
-      test("Stop ends a running full video, the dialog reads Stopped, and a new start makes the video", async () => {
+      const needsPipe = process.platform === "win32" && "holds the build on a named pipe (mkfifo), which Windows does not have";
+      test("Stop ends a running full video, the dialog reads Stopped, and a new start makes the video", {skip: needsPipe}, async () => {
         const project = await readSaved();
         project.scenes[0].avatar = {shape: "circle", corner: "top-right", size: "small"};
         assert.equal((await page.request.put(`${serverUrl}/api/projects/${folder}`, {data: project})).status(), 200);
