@@ -37,7 +37,7 @@ describe("the model picker", () => {
     const list = await openPicker(user, "Model");
     expect(within(list).getAllByRole("group").map((group) => group.getAttribute("aria-label"))).toEqual(["On disk", "Not installed"]);
     const missing = within(within(list).getByRole("group", {name: "Not installed"})).getAllByRole("option");
-    expect(missing).toHaveLength(3);
+    expect(missing).toHaveLength(4);
     for (const option of missing) {
       expect(option.disabled).toBe(true);
       expect(option.textContent).toContain("mvs setup-model-server");

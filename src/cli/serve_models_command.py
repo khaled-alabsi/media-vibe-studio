@@ -26,6 +26,7 @@ from models.image_model_spec import ImageModelSpec
 from models.server_model_spec import ServerModelSpec
 from services import background_removal_service
 from services import chatterbox_speech_service
+from services import ideogram_image_service
 from services import image_generation_service
 from services import ming_speech_service
 from services import model_facts_service
@@ -82,10 +83,13 @@ def _describe_voice(description: str) -> bytes:
 
 def _find_unavailable_reason(model_id: str,
                              backend: str) -> str | None:
-    """Give me why this machine cannot run the model `model_id`, or None: only a music model can need a chip or a program
-    this machine lacks, the presenter needs FlashHead's folder named in the settings, Pocket TTS Turkish its downloaded
-    model, Ming its program named in the settings and Nano its server running."""
+    """Give me why this machine cannot run the model `model_id`, or None: only a music model or Ideogram can need a chip or
+    a program this machine lacks, the presenter needs FlashHead's folder named in the settings, Pocket TTS Turkish its
+    downloaded model, Ming its program named in the settings and Nano its server running."""
 
+    ideogram_name_list = [spec.name for spec in image_generation_service.MODEL_LIST if spec.runner == "ideogram"]
+    if model_id in ideogram_name_list:
+        return ideogram_image_service.find_unavailable_reason(backend=backend)
     if model_id == presenter_wire_service.PRESENTER_MODEL:
         return presenter_service.find_flashhead_unavailable_reason()
     if model_id == pocket_speech_service.POCKET_ENGINE:
@@ -277,6 +281,7 @@ def cmd_serve_models(args: argparse.Namespace) -> int:
     """Serve until stopped with Ctrl-C; print the address to put in the container's settings, and one warning line per
     model this machine has not installed."""
 
+    ideogram_image_service.prepare_environment()            # before transformers loads
     device = device_service.detect_device()
     missing_model_list = server_model_service.list_missing_models(model_list=server_model_service.list_server_models())
     for model in missing_model_list:

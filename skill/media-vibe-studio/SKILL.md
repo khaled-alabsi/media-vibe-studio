@@ -38,7 +38,11 @@ the parent applies; where this file would contradict it, this file is wrong.
   style's order. **Why:** an agenda and abstract for a speed-test video were sent with a question as the opening and
   "a home PC" before the style was read, and the owner: "did you read the rule?"
 - **Before any video, a draft too, read the constitution whole, then the concept's and the style's files.** Do it
-  before the first action on the video, never from memory of an earlier video.
+  before the first action on the video, never from memory of an earlier video. The director's answer uses the scene
+  tools the style names (the actor style's film reel) and the picture kinds it asks for, whoever writes it: before it
+  goes out, read it against the style file and put back every tool the style names that it dropped. **Why:** an actor
+  video was planned with no film reel and with wide drawings sliding on backgrounds, and the owner, on its first
+  scenes: "Why then its look nothing like the last video".
 - **A `mvs build` asks no reviewer, so you run constitution rule 9 (`constitution-production.md`) yourself.** Before any version of a built project
   goes to the owner, a fresh critic subagent judges it (frames every 4 seconds, the script's words, the constitution,
   the concept, the style, the taste and the style's feedback register), you fix every fault it names, and this runs
@@ -50,14 +54,20 @@ the parent applies; where this file would contradict it, this file is wrong.
   the final version, after the owner's changes. **Why:** a draft was built in the copied voice, an hour for 13 lines,
   and the owner: "there is a rule to draft with a cheap voice ... why are you not reading instructions?"
 - **One JSON object per answer**, matching the JSON Schema at the end of the request, with nothing before or after it.
-- **The reviewer, the fact critic, the picture critic, the final critic, the casting worker and the creative worker are
-  each played by a fresh subagent when your harness has subagents.** A critic that did not write the work judges it with
-  fresh eyes, and the creative worker must see the script the scriptwriter wrote with eyes that did not write it. One
-  reviewer subagent may answer the reviewer requests of every scene of the same run, one casting subagent every
-  casting request and one picture critic subagent every picture critic request; the fact critic, the creative worker
-  and the final critic each get a new one. Without
+- **Only the critics are played by a subagent: the reviewer, the fact critic, the picture critic and the final critic.
+  Every other worker and every step is you, never a subagent** (the research steps, the planner, the scriptwriter, the
+  creative worker, the director, casting, the scene designer, the enhancer, the picture writer). The owner's words:
+  "All are you. All. Never sub-agent. Only the critic is subagent." `mvs workflow --style <style>` lists every step and
+  the workers each step asks; of those, the four critics above go to a subagent and the rest are yours. A step loops
+  until its checks and its critic pass (the script goes back to you after each refused check or major fact fault);
+  only the creative round runs once. A critic that did not write the work judges it
+  with fresh eyes. One reviewer subagent may answer the reviewer requests of every scene of the same run and one
+  picture critic subagent every picture critic request; the fact critic and the final critic each get a new one. Without
   subagents, judge the stills yourself after opening every image file. A helper script that answers a critic with a
-  ready-made accept is you judging, not a fresh critic. **Why:** the owner, after a run whose reviews the maker
+  ready-made accept is you judging, not a fresh critic. Never tell a critic to count a fault as minor: when the tool
+  cannot fix it (a wide picture left as a band in a tall frame), the scene changes its picture or its tool, and the
+  fault stays as the critic named it. **Why:** a coordinator told the reviewer that wide pictures in bands were minor,
+  the style calls them a fault, and a whole run of such scenes passed and went to the owner. **Why:** the owner, after a run whose reviews the maker
   answered itself: "I think the critic step is not being tough enough ... the critic need to be also in a sub agent."
 - **The mood worker is answered by you, never by a subagent.** A run made with `--personality <name>` (a file of
   `assets/voice-personalities/`) asks it once before the narration is spoken: for each spoken line, its kind and the mood
@@ -782,8 +792,8 @@ clips today).
    reads whole lines (`grep --line-buffered`) never sees it. Wait for a request with `mvs answer ... --wait`,
    which returns when the next request is written, or watch the request file's change time, never the console alone.
    **Why:** a run's final critic waited 26 minutes while its console watch, matching that line, stayed silent.
-5. **A critic's request** (reviewer, fact critic, final critic, casting). A reviewer, a final critic and a casting
-   request list their stills as `[image: .../image-01.png]`. Give the subagent the request's path and this task: read the instruction,
+5. **A critic's request** (reviewer, fact critic, picture critic, final critic). A casting request is yours, never a
+   subagent's. A reviewer, a final critic and a casting request list their stills as `[image: .../image-01.png]`. Give the subagent the request's path and this task: read the instruction,
    open every image (the final critic's request lists at most 24, a cut being one picture with both of its stills side
    by side, so a local model can open them all within its context and the hour it has), write the answer JSON to `.harness/answer.json` and say when it is written. Then send it with
    step 4 yourself. Copy your own last answer elsewhere before the subagent writes: the critic overwrites

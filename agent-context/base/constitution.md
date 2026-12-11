@@ -153,6 +153,9 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
 
 4. **Use the whole space.** Every scene fills the whole frame, wide or tall: no empty band above, below or beside the
    picture, and no margin beyond a thin equal edge in a wide frame. A full-frame design runs its colours edge to edge. Text and numbers are as large as the space allows, readable on a phone. No part covers another: a ribbon, pill or label never sits under or over a neighbour.
+   Never a picture on top of a picture. The owner's rule, in his words: "Never add image on top of image or sketch on
+   top of sketch, not one, not two, not three. We never add sketches on top of each other or sketch on image, we don't
+   stack images on top of each other and animating object has nothing to do with this concept."
 
 12. **The picture shows what the sentence says at that moment, whole.** A crop cuts on whole elements, never through a word or number. A number
     on screen is written as spoken (12.3 spoken is 12.3 shown). A dimmed part stays readable. A year written on a
@@ -164,7 +167,9 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     sentence's time, showing a common modern scene with nothing of that time or of the person, is never used: show the
     person at that age, or the place in that time, or leave the place out. **Why:** for "His story began in nineteen
     forty, in a small town in the north of England", the video showed a 2006 photo of a pub street in Mirfield with
-    cars, and the owner sent it back with "What is this", then on its cause: "Make also rule".
+    cars, and the owner sent it back with "What is this", then on its cause: "Make also rule". A drawing made for the
+    video shows an interesting moment, never an everyday one (someone walking, two people talking); the concept's
+    drawing step gives the details.
 
 13. **The video draws no icons and no drawn people.** A thing is a 3D object of the library (`object:mobile phone`), a
     photo, a `make:` drawing or the template's own drawing (a graphics card and a memory stick: the hardware tool's
@@ -203,7 +208,12 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
 37. **Use max 1 brush circle in video.** The owner's rule, in his words. A ring painted by the brush round a face or
     a thing appears in one animation of the whole video at most; every other mark is a note, an underline or a camera
     move. Circle a face only when the view shows more than one face, so the circle says which one is meant. The
-    owner: "never circle a face if it's the only face in the view".
+    owner: "never circle a face if it's the only face in the view". Never write on a face: the owner's rule, in his
+    words: "Never write on people's faces. So when people's face [is the] background image, you don't write on top of
+    it, not with brush, not with anything." No one tool is used too much in one video: the owner, in his words: "do
+    not use the brush too much. I see the video like brush everywhere, this brush effect and this brush writing. I
+    mean, as it's the only tool that we have. So, the rule in the constitution: never use the tool, one specific tool,
+    too much in one video."
 
 34. **Name a thing once on screen.** A place, a person or a year written on the picture is not written again beside it
     or in a list under it. **Why:** a globe wrote London on the map and again in a list under the globe, and the owner:

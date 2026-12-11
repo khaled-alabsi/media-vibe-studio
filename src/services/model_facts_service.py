@@ -96,7 +96,8 @@ def _build_image_facts(spec: ImageModelSpec) -> dict:
             "seconds_per_item": spec.seconds_per_picture,
             "details": {"side_px": spec.side_px, "steps": spec.steps, "guidance": spec.guidance, "quality": spec.quality,
                         "draws": list(spec.draws), "credit": spec.credit,
-                        "takes_reference_pictures": spec.can_take_reference_picture}}
+                        "takes_reference_pictures": spec.can_take_reference_picture,
+                        "follows_reference_size": spec.follows_reference_size, "conditions": spec.conditions or None}}
 
 
 def _build_setup_facts(spec: ServerModelSpec) -> dict:
@@ -147,6 +148,8 @@ def describe_model(model_id: str) -> dict | None:
         return None
     engine_facts = speech_engine_facts.ENGINE_FACT_DICT.get(model_id, {})
     repository = spec.repository if spec is not None else engine_facts["repository"]
+    if image_spec is not None:                    # the build this machine loads, not the Mac's
+        repository = image_generation_service.find_build_repository(spec=image_spec)
     file_patterns = spec.file_patterns if spec is not None else ALL_FILE_PATTERNS
     local_file_list = _list_local_files(model_id=model_id)
     helper_list = list(spec.helper_repository_list) if spec is not None else []

@@ -52,6 +52,11 @@ sdnq==0.2.9
 diffusers @ https://github.com/huggingface/diffusers/archive/396d7a4696bff6b0bc2baa7d9e41965b8383f017.tar.gz
 # Krea 2 Turbo's 8-bit weights come as one GGUF file
 gguf==0.19.0
+# Ideogram 4.6 dev (`ideogram`, weights under the Ideogram 4.6 Non-Commercial Model Agreement) runs through Ideogram's own
+# package (Apache 2.0), not on PyPI, so its source at the commit that was read. It brings peft, bitsandbytes (the nf4 build
+# on an NVIDIA card needs it; a macOS arm64 wheel exists), opencv-python-headless and sentencepiece, and needs the pinned
+# torch and transformers above (it asks for torch 2.11 or later and transformers 5.7 up to 5.39)
+ideogram-4-6 @ https://github.com/ideogram-oss/ideogram4.6/archive/8d4685de27e2ba222dee8c757842c923f4cbb67d.tar.gz
 
 # drawings: OmniSVG's drawing tokens turned into SVG (its own SVG library needs shapely and einops)
 shapely==2.2.0

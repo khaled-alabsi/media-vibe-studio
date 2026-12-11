@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import tempfile
 from pathlib import Path
 
@@ -99,17 +100,26 @@ def test_the_facts_of_an_image_model_equal_what_image_models_json_records():
         harness.check(f"{entry['name']} has facts", facts is not None)
         if facts is None:
             continue
+        # a model with a build for NVIDIA cards names that build's repository there; this test runs on a Mac or elsewhere
+        is_mac = sys.platform == "darwin"
+        repository = entry["repository"] if is_mac or not entry.get("cudaRepository") else entry["cudaRepository"]
         harness.check(f"{entry['name']}: licence, repository and measured memory and time are the file's",
                       (facts["licence"], facts["repository"], facts["memory_gb"], facts["seconds_per_item"])
-                      == (entry["licence"], entry["repository"], entry["gpuMemoryGb"], entry["secondsPerPicture"]),
+                      == (entry["licence"], repository, entry["gpuMemoryGb"], entry["secondsPerPicture"]),
                       str(facts))
-        harness.check(f"{entry['name']}: the details are the file's size, steps, guidance, quality, draws and credit",
+        harness.check(f"{entry['name']}: the details are the file's size, steps, guidance, quality, draws, credit, reference "
+                      f"pictures and conditions",
                       facts["details"] == {"side_px": entry["sidePx"], "steps": entry["steps"],
                                            "guidance": entry["guidance"], "quality": entry["quality"],
-                                           "draws": entry["draws"], "credit": entry["credit"]}, str(facts["details"]))
+                                           "draws": entry["draws"], "credit": entry["credit"],
+                                           "takes_reference_pictures": entry["canTakeReferencePicture"],
+                                           "follows_reference_size": entry.get("followsReferenceSize", False),
+                                           "conditions": entry.get("conditions") or None}, str(facts["details"]))
+        # the credit line is `Picture made by <name> (<maker>), <licence>`: the name and the maker are its first two parts
         harness.check(f"{entry['name']}: its full name and maker are read from the credit line",
-                      bool(facts["name"]) and bool(facts["maker"]) and entry["credit"].count(facts["name"]) == 1
-                      and entry["credit"].count(facts["maker"]) == 1, str((facts["name"], facts["maker"])))
+                      bool(facts["name"]) and bool(facts["maker"])
+                      and entry["credit"].startswith(f"Picture made by {facts['name']} ({facts['maker']}), "),
+                      str((facts["name"], facts["maker"])))
 
 
 def test_the_huggingface_address_is_the_repositorys_page():

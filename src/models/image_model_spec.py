@@ -5,7 +5,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-RUNNER_LIST = ("diffusers", "mflux")             # how a model is run: a diffusers pipeline, or Apple's MLX through mflux
+# how a model is run: a diffusers pipeline, Apple's MLX through mflux, or Ideogram's own `ideogram4` package
+RUNNER_LIST = ("diffusers", "mflux", "ideogram")
 DRAWS_LIST = ("one-thing", "scene")              # one thing on its own, or a whole scene with several things
 
 
@@ -25,15 +26,19 @@ class ImageModelSpec:
     steps: int
     guidance: float
     side_px: int                        # the square size it draws well at; smaller pictures are drawn at it and shrunk
-    gpu_memory_gb: float                # its peak memory on the GPU, measured
+    gpu_memory_gb: float | None         # its peak memory on the GPU, measured; None: not measured on the owner's Mac
     can_run_on_cpu: bool
-    seconds_per_picture: float          # measured on the owner's Mac at side_px, model load included
+    seconds_per_picture: float | None   # measured on the owner's Mac at side_px, model load included; None: not measured there
     quality: float                      # higher draws better; the best model a picture can use is tried first
     draws: tuple[str, ...]              # what it draws well, of DRAWS_LIST
     can_take_reference_picture: bool    # keeps a person or thing from a given picture in a new picture
     can_draw_transparent: bool          # gives a picture with a see-through background by itself
     licence: str
     credit: str                         # the line shown on screen under a picture it made
+    cuda_repository: str                # the repository of the build a machine with an NVIDIA card loads; empty: `repository`
+    conditions: str                     # what the licence asks beyond its name (a revenue limit, a notice); empty: none
+    is_gated: bool                      # Hugging Face hands its files only to a token whose owner accepted the licence
+    follows_reference_size: bool        # an edit asked with no size comes back at the size of the first reference picture
 
 
 @dataclass(frozen=True)

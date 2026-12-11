@@ -171,12 +171,12 @@ def _build_route_dict(handles: HostHandles,
         route_dict[("POST", IMAGES_PATH)] = lambda request: endpoint_replies.build_images_reply(
             request_body=request.body, picture_model_name_list=handles.picture_model_name_list,
             missing_model_name_list=handles.missing_model_name_list, draw_picture=handles.draw_picture,
-            model_lock=model_lock)
+            model_lock=model_lock, find_unavailable_reason=handles.find_unavailable_reason)
         route_dict[("POST", IMAGE_EDITS_PATH)] = functools.partial(
             endpoint_replies.build_image_edits_reply, picture_model_name_list=handles.picture_model_name_list,
             reference_model_name_list=handles.reference_model_name_list,
             missing_model_name_list=handles.missing_model_name_list, draw_picture=handles.draw_picture,
-            model_lock=model_lock)
+            model_lock=model_lock, find_unavailable_reason=handles.find_unavailable_reason)
     if handles.remove_background is not None:
         route_dict[("POST", BACKGROUND_REMOVAL_PATH)] = functools.partial(
             endpoint_replies.build_background_removal_reply, model_name=handles.background_removal_model_name,

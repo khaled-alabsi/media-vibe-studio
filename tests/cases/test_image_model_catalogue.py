@@ -54,8 +54,8 @@ def _find_listed_entry(name: str) -> dict:
 
 
 def test_the_model_list_file_reads_into_models_best_first():
-    harness.check("the file lists Z-Image, Iris-3B, klein and SDXS, the best quality first",
-                  [spec.name for spec in CATALOGUE] == ["zimage", "iris", "klein", "sdxs"],
+    harness.check("the file lists Z-Image, Iris-3B, klein, SDXS and Ideogram, the best quality first",
+                  [spec.name for spec in CATALOGUE] == ["zimage", "iris", "klein", "sdxs", "ideogram"],
                   str([s.name for s in CATALOGUE]))
     iris = next(spec for spec in CATALOGUE if spec.name == "iris")
     klein = next(spec for spec in CATALOGUE if spec.name == "klein")

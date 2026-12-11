@@ -84,6 +84,40 @@ describe("the Draw a picture tool", () => {
     expect(callList.some((call) => call.path === "/images/generations")).toBe(true);
   });
 
+  it("offers Ideogram the reference pictures, and an edit with them keeps the size of the first picture until a side is chosen", async () => {
+    const {callList} = installFakeFetch({modelOptions: {readyIdList: ["ideogram"]}});
+    renderInApp(<DrawTool />);
+    const user = userEvent.setup();
+    await screen.findByRole("button", {name: "Model: Ideogram 4.6 dev"});
+    expect(await screen.findByText("Reference pictures (0 of 4)")).toBeTruthy();
+    expect(screen.queryByRole("radio", {name: "Like picture 1"})).toBeNull();
+    await user.upload(document.getElementById("draw-references"), new File(["first"], "wall.png", {type: "image/png"}));
+    expect(await screen.findByText("Reference pictures (1 of 4)")).toBeTruthy();
+    expect(screen.getByRole("radio", {name: "Like picture 1"}).checked).toBe(true);
+    await user.type(screen.getByRole("textbox", {name: "Describe the picture"}), "paint a heron on the wall");
+    await user.click(screen.getByRole("button", {name: "Run"}));
+    await screen.findByRole("heading", {name: "Drawn picture"});
+    const sameSizeBody = callList.find((call) => call.path === "/images/edits").bodyText;
+    expect(sameSizeBody).toContain("paint a heron on the wall");
+    expect(sameSizeBody).not.toContain("name=\"size\"");
+    await user.click(screen.getByRole("radio", {name: "512"}));
+    await user.click(screen.getByRole("button", {name: "Run"}));
+    await waitFor(() => expect(callList.filter((call) => call.path === "/images/edits").length).toBe(2));
+    expect(callList.filter((call) => call.path === "/images/edits")[1].bodyText).toContain("name=\"size\"\n512x512");
+  });
+
+  it("draws with Ideogram from words at 1024 and offers no size like the first picture while it has no picture", async () => {
+    const {callList} = installFakeFetch({modelOptions: {readyIdList: ["ideogram"]}});
+    renderInApp(<DrawTool />);
+    const user = userEvent.setup();
+    await screen.findByRole("button", {name: "Model: Ideogram 4.6 dev"});
+    await user.type(await screen.findByRole("textbox", {name: "Describe the picture"}), "a poster that says OPEN");
+    await user.click(screen.getByRole("button", {name: "Run"}));
+    await screen.findByRole("heading", {name: "Drawn picture"});
+    expect(JSON.parse(callList.find((call) => call.path === "/images/generations").bodyText)).toEqual(
+      {model: "ideogram", prompt: "a poster that says OPEN", n: 1, size: "1024x1024"});
+  });
+
   it("shows no reference pictures for a model that draws from words only", async () => {
     installFakeFetch();
     renderInApp(<DrawTool />);

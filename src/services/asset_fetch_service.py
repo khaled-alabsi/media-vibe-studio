@@ -133,14 +133,16 @@ def _list_models_to_fetch(image_model_names: list[str] | None,
                           platform_name: str = sys.platform) -> list[tuple[str, tuple[str, ...]]]:
     """Give me the speech models and the image models to fetch: those named, or every one this machine may use;
     ValueError naming an image model that is not listed or not allowed. An mflux model draws on Apple's MLX only, so
-    off macOS it is not one this machine may use, and only a name given for it fetches it there."""
+    off macOS it is not one this machine may use, and only a name given for it fetches it there. A gated model
+    (Ideogram: 14 to 21 GB, weights under a licence with conditions) is fetched only when its name is given."""
 
     image_spec_list = [spec for spec in image_generation_service.MODEL_LIST
-                       if spec.runner != "mflux" or platform_name == "darwin"]
+                       if (spec.runner != "mflux" or platform_name == "darwin") and not spec.is_gated]
     if image_model_names is not None:
         image_spec_list = [image_generation_service.find_model(name=name) for name in image_model_names]
 
-    return [*SPEECH_MODELS, *((spec.repository, spec.file_patterns) for spec in image_spec_list)]
+    return [*SPEECH_MODELS, *((image_generation_service.find_build_repository(spec=spec, platform_name=platform_name),
+                               spec.file_patterns) for spec in image_spec_list)]
 
 
 def is_model_on_disk(repository: str,

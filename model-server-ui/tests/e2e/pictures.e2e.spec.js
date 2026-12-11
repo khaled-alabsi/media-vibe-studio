@@ -41,6 +41,20 @@ test.describe("the picture tools", () => {
     await expect(page.getByText("Reference pictures (1 of 4)")).toBeVisible();
   });
 
+  test("edits a picture with Ideogram from one reference picture and leaves the size out, so the edit keeps the picture's size", async ({page}, testInfo) => {
+    const server = await openApp(page, "draw", {modelOptions: {readyIdList: ["ideogram"]}});
+    await waitForModels(page);
+    await expect(page.getByRole("radio", {name: "Like picture 1"})).toHaveCount(0);
+    await page.locator("#draw-references").setInputFiles([FIXTURE_PATH_DICT.picture]);
+    await expect(page.getByRole("img", {name: "Reference picture 1"})).toBeVisible();
+    await expect(page.getByRole("radio", {name: "Like picture 1"})).toBeChecked();
+    await checkAndShoot(page, testInfo, "draw-ideogram-edit");
+    await drawACup(page);
+    const bodyText = server.callList.find((call) => call.key === "POST /v1/images/edits").bodyText;
+    expect(bodyText.split("name=\"image[]\"").length - 1).toBe(1);
+    expect(bodyText).not.toContain("name=\"size\"");
+  });
+
   test("carries a drawn picture on to Cut out, shows the cut-out beside the original, and the slider moves the line", async ({page}, testInfo) => {
     const server = await openApp(page, "draw");
     await waitForModels(page);

@@ -288,8 +288,8 @@ def build_model_change_reply(request: RouteRequest,
     """Give me the answer of `PATCH /v1/models/{id}`: with `{"loaded": true}` the model is loaded after the other loaded
     models of its kind are freed (not with `"keep_others": true`), with `{"loaded": false}` it is freed, all while no other
     request holds a model; the answer is the model's record with `"unloaded"`, the ids that were freed. HTTP 404 for an id
-    the server does not serve, 400 for a wrong body, 503 for a model this machine lacks, 409 for a model whose memory the
-    server does not control."""
+    the server does not serve, 400 for a wrong body, 503 for a model this machine lacks or cannot run (to load it), 409 for
+    a model whose memory the server does not control."""
 
     entry = _find_model_entry(handles=handles, device=device, model_id=model_id)
     if entry is None:
@@ -306,6 +306,10 @@ def build_model_change_reply(request: RouteRequest,
                                  message=f"the memory of {model_id!r} is not the server's to control "
                                          f"({residency.memory_control if residency else OTHER_PROGRAM_CONTROL}): "
                                          f"it cannot be loaded or freed here")
+    if is_loaded_wanted and not entry["available"]:
+        return build_error_reply(status=503, error_type="model_not_available",
+                                 message=f"the {entry['kind']} model {model_id!r} cannot run on this machine: "
+                                         f"{entry['unavailable_reason']}")
     unloaded_list = []
     with model_lock:
         if is_loaded_wanted:
@@ -453,25 +457,48 @@ def build_transcription_reply(request: RouteRequest,
     return _build_json_reply(answer)
 
 
+def _build_unavailable_picture_reply(model: str,
+                                     find_unavailable_reason: Callable[[str], str | None] | None) -> RouteReply | None:
+    """Give me the refusal of a picture request for an image model this machine cannot run (HTTP 503 `model_not_available`
+    with the reason), or None when it can."""
+
+    host_reason = find_unavailable_reason(model) if find_unavailable_reason is not None else None
+    if host_reason is None:
+        return None
+
+    return build_error_reply(status=503, error_type="model_not_available",
+                             message=f"the image model {model!r} cannot run on this machine: {host_reason}")
+
+
 def build_images_reply(request_body: bytes,
                        picture_model_name_list: list[str],
                        missing_model_name_list: list[str],
                        draw_picture: Callable[[PictureRequest], Image.Image],
-                       model_lock: threading.Lock) -> RouteReply:
+                       model_lock: threading.Lock,
+                       find_unavailable_reason: Callable[[str], str | None] | None = None) -> RouteReply:
     """Give me the picture a `POST /v1/images/generations` body asks for, drawn by `draw_picture` while no other request
-    holds a model; a body that is not JSON, names no served model or misses a field is refused."""
+    holds a model; a body that is not JSON, names no served model or misses a field is refused, a size the model refuses
+    is HTTP 400, and a model this machine cannot run (`find_unavailable_reason` gives its reason) is HTTP 503
+    `model_not_available` with the reason."""
 
     try:
         request = image_wire_service.read_picture_request_body(body=_parse_json_object(request_body=request_body))
     except (ValueError, PictureRequestRefusedError) as refused:
         return _build_bad_request_reply(message=str(refused))
-    if request.model in missing_model_name_list:
-        return build_missing_model_reply(kind="image", model=request.model)
-    if request.model not in picture_model_name_list:
+    if request.model not in picture_model_name_list and request.model not in missing_model_name_list:
         return build_error_reply(status=404, error_type="model_not_found",
                                  message=f"no model {request.model!r}: the image models are {picture_model_name_list}")
-    with model_lock:
-        picture = draw_picture(request)
+    unavailable_reply = _build_unavailable_picture_reply(model=request.model, find_unavailable_reason=find_unavailable_reason)
+    if unavailable_reply is not None:
+        return unavailable_reply
+    if request.model in missing_model_name_list:
+        return build_missing_model_reply(kind="image", model=request.model)
+    try:
+        with model_lock:
+            picture = draw_picture(request)
+    except ValueError as refused:
+        # the model refuses a size it cannot draw with a ValueError whose message says so
+        return _build_bad_request_reply(message=str(refused))
 
     return _build_picture_item_reply(picture=picture)
 
@@ -481,10 +508,12 @@ def build_image_edits_reply(request: RouteRequest,
                             reference_model_name_list: list[str],
                             missing_model_name_list: list[str],
                             draw_picture: Callable[[PictureRequest], Image.Image],
-                            model_lock: threading.Lock) -> RouteReply:
+                            model_lock: threading.Lock,
+                            find_unavailable_reason: Callable[[str], str | None] | None = None) -> RouteReply:
     """Give me the picture a `POST /v1/images/edits` form asks for, drawn from its words and the reference pictures it
     carries as `image[]`, while no other request holds a model; a model that takes no reference pictures is refused,
-    naming the ones that do."""
+    naming the ones that do, and a model this machine cannot run (`find_unavailable_reason` gives its reason) is HTTP 503
+    `model_not_available` with the reason."""
 
     try:
         form = read_multipart_form(content_type=request.content_type, body=request.body)
@@ -493,11 +522,15 @@ def build_image_edits_reply(request: RouteRequest,
         picture_request = image_wire_service.read_picture_form(field_dict=form.field_dict, reference_list=reference_list)
     except (MultipartFormRefusedError, PictureRequestRefusedError) as refused:
         return _build_bad_request_reply(message=str(refused))
-    if picture_request.model in missing_model_name_list:
-        return build_missing_model_reply(kind="image", model=picture_request.model)
-    if picture_request.model not in picture_model_name_list:
+    if picture_request.model not in picture_model_name_list and picture_request.model not in missing_model_name_list:
         return build_error_reply(status=404, error_type="model_not_found",
                                  message=f"no model {picture_request.model!r}: the image models are {picture_model_name_list}")
+    unavailable_reply = _build_unavailable_picture_reply(model=picture_request.model,
+                                                         find_unavailable_reason=find_unavailable_reason)
+    if unavailable_reply is not None:
+        return unavailable_reply
+    if picture_request.model in missing_model_name_list:
+        return build_missing_model_reply(kind="image", model=picture_request.model)
     if picture_request.model not in reference_model_name_list:
         return _build_bad_request_reply(message=f"{picture_request.model!r} draws from words only: the models that take "
                                                 f"reference pictures are {reference_model_name_list}")

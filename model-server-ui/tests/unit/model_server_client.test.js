@@ -11,7 +11,7 @@ describe("the model server client", () => {
     expect(callList.map((call) => call.path)).toEqual(["/models", "/models"]);
     expect(everything.length).toBeGreaterThan(installed.length);
     expect(installed.every((model) => model.installed === true)).toBe(true);
-    expect(everything.filter((model) => model.installed === false).map((model) => model.id)).toEqual(["iris", "klein", "sdxs", "magenta-realtime-2-small", "stable-audio-3-medium"]);
+    expect(everything.filter((model) => model.installed === false).map((model) => model.id)).toEqual(["iris", "klein", "sdxs", "ideogram", "magenta-realtime-2-small", "stable-audio-3-medium"]);
   });
 
   it("gives installed true and loaded null for a model of an older server that sends neither", async () => {
