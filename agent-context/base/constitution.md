@@ -13,10 +13,17 @@ before it answers, however often it has read it before. The owner: "Force every 
 never done." **Why:** critics passed a fact said twice and a recording cut hard, faults the constitution already
 named.
 
-The rules are grouped by subject in the sections below. A rule keeps its number wherever it sits, so "rule 19" always
-means the same rule. A new rule takes the next free number and goes into the section of its subject. Two groups stand in
-files of their own and reach only the workers they concern: recordings of a game or an app (rules 16, 22, 26), and how
-a version is made, judged and published (rules 9, 14, 15, 21, 30).
+The rules are grouped by subject in the sections below, each section with one focus written under its heading. A rule
+keeps its number wherever it sits, so "rule 19" always means the same rule. Two groups stand in files of their own and
+reach only the workers they concern: recordings of a game or an app (rules 16, 22, 26), and how a version is made,
+judged and published (rules 9, 14, 15, 21, 30).
+
+**Before you add a rule, read the whole section of its subject, and fold the new rule into the rule there that already
+covers it.** A new rule makes the old one more exact; it is never a second rule on the same subject. Only when no rule
+of the section covers its subject does it take the next free number, at the end of that section. The owner: "before
+add any constitution rule you should read the whole section and try to integrate the new rule in the section to avoid
+constitution exploding." **Why:** a rule against cutting an inserted voice off was added as a new rule while rule 36
+already forbade every hard cut.
 
 ## Content
 
@@ -87,6 +94,11 @@ What the narration says and what facts appear.
       prompt"), never "a reviewer plays it and films it". **Why:** the owner, on a setup line about filming the games:
       "This is not relevant for the viewer. Our internal process ... not important to the viewer."
 
+38. **Never give the voice a shortened name.** The owner's note, in his words: "when you have text with shortcut, like
+    T I or George W, I don't know the rest of the name, the voice most of the time don't read it well, doesn't know
+    when to stop and how to stop." The narration writes every name and word out in full, never initials or a
+    shortened name ("George W. Bush", "George H. W. Bush").
+
 ## Animation and timing
 
 When each part of a scene appears or moves, tied to the spoken word.
@@ -106,11 +118,34 @@ When each part of a scene appears or moves, tied to the spoken word.
 11. **On a screen full of text or numbers, the part being spoken is highlighted** with a frame or whatever fits the design, and the rest dims.
     Or the scene is split, or trimmed to what the narration reads.
 
+## Sound
+
+What the viewer hears besides the narrator: recordings, clips and music, and how they start and stop.
+
 36. **Hard cut off is forbidden.** The owner's rule: "Hard cut off should be forbidden in constitution." No sound and
-    no picture starts or stops abruptly: a recording fades in and out (rule 33), and after the video's last words the
-    last picture holds for about 3 seconds and fades out together with the sound; a video never stops on its last
-    word. **Why:** a video stopped under 2 seconds after its closing question, and the owner: "The end of the video
-    feel like hard cut off".
+    no picture starts or stops abruptly. After the video's last words the last picture holds for about 3 seconds and
+    fades out together with the sound; a video never stops on its last word. An inserted voice or clip is never cut
+    off at the words we want: the owner, "even if what we want to show is done we can let the character continue
+    talking in the audio or the video after that but starting when the point is done we reduce the volume and fade it
+    out". Choose the cut where the words you want end. A voice of the request (`recording:
+    resource:<file>@<from>-<to>`) fades in, and plays on for 3 seconds after `<to>`, fading out under the next line,
+    by itself. A film clip on a TV (`layout` tv) turns its sound down over the scene's last 1.5 seconds, so let the
+    clip play on about 3 seconds past the words you want, and the turning down falls after them. **Why:** a video
+    stopped under 2 seconds after its closing question, and the owner: "The end of the video feel like hard cut off";
+    then an inserted voice stopped at its last chosen word: "there is a hard cut off always".
+
+33. **Summarize and introduce a recorded sound before it plays.** When the video plays a recording from an interview
+    (the person's own voice), the narration first says what it is about, then who speaks and where, and only then the
+    recording plays. The recording comes and goes without a hard cut (rule 36), and its words show as subtitles in
+    quotation marks, as the person's own words. **Why:** Caine's 2010 BBC interview played straight after "the
+    director called him back", and the owner: "You want to use the sound, recorded sound, for interview. You have to
+    summarize it then introduce it because now it look very weird, make no sense." The next cut of it started and
+    stopped at full sound, and the owner: "The audio recordings is hard cutet, it should have under title".
+
+41. **Every video has background music that fits the subject, made new for it.** The owner's words: "We need also some
+    background's music. Something fit to his best known works ( clone to avoid copy write problems)", then "Make it a
+    rule". The music is in the spirit of the subject's best-known work (for an actor, the feel of his best-known films
+    or stage work), never a copy of that work's music: it is made new, so it carries no copyright problem.
 
 ## Picture and layout
 
@@ -124,6 +159,12 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     picture is the year the voice says over it, never the date the photo was taken: under "In nineteen ninety-six he
     got a star" a photo of the star from 2009 is labelled 1996. The owner, on that 2009 label: "Which year?", then "Add
     quality gate rule": the final check sends such a video back.
+
+40. **A picture shows the time and the subject the sentence speaks of.** A photo of a place taken decades after the
+    sentence's time, showing a common modern scene with nothing of that time or of the person, is never used: show the
+    person at that age, or the place in that time, or leave the place out. **Why:** for "His story began in nineteen
+    forty, in a small town in the north of England", the video showed a 2006 photo of a pub street in Mirfield with
+    cars, and the owner sent it back with "What is this", then on its cause: "Make also rule".
 
 13. **The video draws no icons and no drawn people.** A thing is a 3D object of the library (`object:mobile phone`), a
     photo, a `make:` drawing or the template's own drawing (a graphics card and a memory stick: the hardware tool's
@@ -159,45 +200,10 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     short, fetch more before the video is made. **Why:** a draft showed the same plaque photo in five scenes, and the
     owner: "general rule, let's not use same resources in multiple scene as it possible."
 
-29. **Use only legal resources, and collect every resource you use for the video's description.** The owner's words:
-    "never use non-legal resources, and also collect all used resources to be used in the detail of the video when
-    it's published." A photo, a drawing, a piece of music or a sound is used only when its licence allows it; a scene
-    or a poster of a film under copyright is never used. Each one the video uses is listed with its source, author and
-    licence for the description. The owner: "never write a credit on the screen": the program draws no credit line in
-    any scene, and a scene's credits stay in its data (`credits` in its `timeline.json`) for the description.
-
-33. **Summarize and introduce a recorded sound before it plays.** When the video plays a recording from an interview
-    (the person's own voice), the narration first says what it is about, then who speaks and where, and only then the
-    recording plays. The recording fades in and fades out, never starting or stopping at full sound, and its words show
-    as subtitles in quotation marks, as the person's own words. **Why:** Caine's 2010 BBC interview played straight after "the
-    director called him back", and the owner: "You want to use the sound, recorded sound, for interview. You have to
-    summarize it then introduce it because now it look very weird, make no sense." The next cut of it started and
-    stopped at full sound, and the owner: "The audio recordings is hard cutet, it should have under title".
-
 37. **Use max 1 brush circle in video.** The owner's rule, in his words. A ring painted by the brush round a face or
     a thing appears in one animation of the whole video at most; every other mark is a note, an underline or a camera
     move. Circle a face only when the view shows more than one face, so the circle says which one is meant. The
     owner: "never circle a face if it's the only face in the view".
-
-38. **Never give the voice a shortened name.** The owner's note, in his words: "when you have text with shortcut, like
-    T I or George W, I don't know the rest of the name, the voice most of the time don't read it well, doesn't know
-    when to stop and how to stop." The narration writes every name and word out in full, never initials or a
-    shortened name ("George W. Bush", "George H. W. Bush").
-
-39. **Keep every video as a sample.** The owner's rule, in his words: "each video you create should be as a sample in
-    the git repository and commit and push everything." It holds for a video made in the Studio and for one made by a
-    CLI run (`mvs run`) alike.
-
-40. **A picture shows the time and the subject the sentence speaks of.** A photo of a place taken decades after the
-    sentence's time, showing a common modern scene with nothing of that time or of the person, is never used: show the
-    person at that age, or the place in that time, or leave the place out. **Why:** for "His story began in nineteen
-    forty, in a small town in the north of England", the video showed a 2006 photo of a pub street in Mirfield with
-    cars, and the owner sent it back with "What is this", then on its cause: "Make also rule".
-
-41. **Every video has background music that fits the subject, made new for it.** The owner's words: "We need also some
-    background's music. Something fit to his best known works ( clone to avoid copy write problems)", then "Make it a
-    rule". The music is in the spirit of the subject's best-known work (for an actor, the feel of his best-known films
-    or stage work), never a copy of that work's music: it is made new, so it carries no copyright problem.
 
 34. **Name a thing once on screen.** A place, a person or a year written on the picture is not written again beside it
     or in a list under it. **Why:** a globe wrote London on the map and again in a list under the globe, and the owner:
@@ -217,6 +223,21 @@ How the camera moves.
     on Caine, moved to Christian Bale with the card "The Dark Knight", then came back to Caine, and the owner: "Why the
     fuck you zoom in? You put the name, you change to another character, you give it a wrong name, the Dark Knight, then
     you go back to the character again. Why just zoom in, go away and go back ... Never do that."
+
+## Resources and samples
+
+Where pictures, music and sounds come from, how they are credited, and what is kept of every video.
+
+29. **Use only legal resources, and collect every resource you use for the video's description.** The owner's words:
+    "never use non-legal resources, and also collect all used resources to be used in the detail of the video when
+    it's published." A photo, a drawing, a piece of music or a sound is used only when its licence allows it; a scene
+    or a poster of a film under copyright is never used. Each one the video uses is listed with its source, author and
+    licence for the description. The owner: "never write a credit on the screen": the program draws no credit line in
+    any scene, and a scene's credits stay in its data (`credits` in its `timeline.json`) for the description.
+
+39. **Keep every video as a sample.** The owner's rule, in his words: "each video you create should be as a sample in
+    the git repository and commit and push everything." It holds for a video made in the Studio and for one made by a
+    CLI run (`mvs run`) alike.
 
 ## Shorts
 

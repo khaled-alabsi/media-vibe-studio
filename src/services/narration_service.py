@@ -38,10 +38,11 @@ MAX_SILENT_S = 15.0                                           # the longest an a
 RECORDING_PREFIX = "resource:"                                # an animation's `recording`: a cut of the request's own file
 MAX_RECORDING_S = 20.0                                        # the longest cut of a real voice one animation plays
 RECORDING_LOUDNESS_FILTER = "loudnorm=I=-18:TP=-1.5:LRA=11"   # brings an interview's level near the narrator's
-# a cut of a real recording fades in and out: a cut that started and stopped at full sound was heard as hard cut
-# (the owner: "The audio recordings is hard cutet")
+# a cut of a real recording fades in, and after its last chosen word the person goes on talking while the sound fades
+# out under the next line: a cut that stopped at the last word was heard as a hard cut (the owner: "there is a hard cut
+# off always ... we let it talk and we reduce the sound")
 RECORDING_FADE_IN_S = 0.25
-RECORDING_FADE_OUT_S = 0.6
+RECORDING_TAIL_S = 3.0                                        # how long the person goes on, fading, after the chosen words
 RECORDING_TIMEOUT_S = 120
 
 
@@ -68,10 +69,10 @@ def _to_rate(samples: np.ndarray,
 
 def _write_recording_audio(recording: str,
                            output_root: Path,
-                           animation_path: Path) -> None:
+                           animation_path: Path) -> np.ndarray:
     """Write the animation's WAV as the cut of the request's sound or video file that `recording` names
     (`resource:<file>@<from>-<to>`), at the narrator's loudness, so the real person's own voice plays in place of a
-    spoken line."""
+    spoken line. Give me what the person says after it, fading out over `RECORDING_TAIL_S`, to lay under what follows."""
 
     name, span = recording[len(RECORDING_PREFIX):].rsplit("@", 1)
     start_text, end_text = span.split("-", 1)
@@ -82,14 +83,25 @@ def _write_recording_audio(recording: str,
     if not 0 < end_s - start_s <= MAX_RECORDING_S:
         raise ValueError(f"the recording `{recording}` lasts {end_s - start_s:.1f} s; a cut lasts more than 0 and at most "
                          f"{MAX_RECORDING_S:.0f} s")
-    fade_out_start_s = max(0.0, end_s - start_s - RECORDING_FADE_OUT_S)
+    # 1. The chosen words and what follows them, in one cut, so both have one loudness: full until the last chosen word,
+    #    then fading out
+    cut_s = end_s - start_s
     audio_filter = (f"{RECORDING_LOUDNESS_FILTER},afade=t=in:d={RECORDING_FADE_IN_S},"
-                    f"afade=t=out:st={fade_out_start_s:.3f}:d={RECORDING_FADE_OUT_S}")
-    arguments = ["ffmpeg", "-v", "error", "-y", "-ss", f"{start_s:.3f}", "-to", f"{end_s:.3f}", "-i", str(source),
-                 "-vn", "-ac", "1", "-af", audio_filter, str(animation_path)]
+                    f"afade=t=out:st={cut_s:.3f}:d={RECORDING_TAIL_S}")
+    whole_path = animation_path.with_name(f"{animation_path.stem}-with-tail.wav")
+    arguments = ["ffmpeg", "-v", "error", "-y", "-ss", f"{start_s:.3f}", "-to", f"{end_s + RECORDING_TAIL_S:.3f}",
+                 "-i", str(source), "-vn", "-ac", "1", "-af", audio_filter, str(whole_path)]
     completed = subprocess.run(arguments, capture_output=True, text=True, timeout=RECORDING_TIMEOUT_S)
     if completed.returncode != 0:
         raise RuntimeError(f"ffmpeg could not cut the recording `{recording}`: {completed.stderr.strip()[:600]}")
+
+    # 2. The animation is the chosen words; what follows is given back to be laid under the next line
+    samples, rate = _read_wav(whole_path)
+    whole_path.unlink()
+    split_at = int(round(cut_s * rate))
+    soundfile.write(animation_path, samples[:split_at], rate, subtype="PCM_16")
+
+    return samples[split_at:]
 
 
 def _speak_piece(text: str,
@@ -359,6 +371,7 @@ def _narrate_checked_scene(scene: dict,
     narrator_voice = speakers.voices.get("narrator")
     rate = _find_scene_rate(animation_list=animations, language=language, narrator_voice=narrator_voice, silent_rate=silent_rate)
     gap_s = narration.animation_gap_s
+    tail_list: list[tuple[float, np.ndarray]] = []           # (second the person's words end, what they say after, fading)
     for index, animation in enumerate(animations, start=1):
         speaker = animation.get("speaker") or "narrator"
         animation_path = scene_dir / f"animation-{index:02d}.wav"
@@ -370,7 +383,9 @@ def _narrate_checked_scene(scene: dict,
             check_result = None
         elif animation.get("recording"):
             # the real person's own voice: no voice model speaks it, and there is no saying to check
-            _write_recording_audio(recording=animation["recording"], output_root=output_root, animation_path=animation_path)
+            tail_samples = _write_recording_audio(recording=animation["recording"],
+                                                  output_root=output_root,
+                                                  animation_path=animation_path)
             check_result = None
         else:
             check_result = _write_checked_animation_audio(animation=animation, language=animation_language,
@@ -381,6 +396,10 @@ def _narrate_checked_scene(scene: dict,
         if sample_rate != rate:
             samples = _to_rate(samples=samples, from_rate=sample_rate, to_rate=rate)
             soundfile.write(animation_path, samples, rate, subtype="PCM_16")
+        # the person goes on talking after the chosen words, laid from their end under what follows, fading out
+        if animation.get("recording") and not silent_seconds:
+            words_end_s = cursor + (gap_s if index > 1 else 0.0) + len(samples) / rate
+            tail_list.append((words_end_s, _to_rate(samples=tail_samples, from_rate=sample_rate, to_rate=rate)))
         repeat = max(1, int(animation.get("repeat") or 1))
         if animation_language != language or repeat > 1:
             samples = _apply_gain_and_repeat(samples=samples, rate=rate, repeat=repeat,
@@ -419,6 +438,11 @@ def _narrate_checked_scene(scene: dict,
         cursor += seconds
     pieces.append(np.zeros(int(round(narration.tail_s * rate)), dtype=np.float32))
     scene_samples = np.concatenate(pieces)
+    for words_end_s, tail_samples in tail_list:
+        start = int(round(words_end_s * rate))
+        length = max(0, min(len(tail_samples), len(scene_samples) - start))
+        scene_samples[start:start + length] += tail_samples[:length]
+    scene_samples = np.clip(scene_samples, -1.0, 1.0)
     scene_path = scene_dir / SCENE_AUDIO_FILE
     soundfile.write(scene_path, scene_samples, rate, subtype="PCM_16")
     duration = len(scene_samples) / rate                      # the scene lasts exactly as long as its audio

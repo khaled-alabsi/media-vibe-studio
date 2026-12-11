@@ -1,7 +1,8 @@
 {
   "steps": [
-    {"add": "research", "before": "enumerate"},
-    {"add": "content", "after": "research"},
-    {"add": "picture-search", "after": "content"}
+    {"add": "timeline-research", "before": "enumerate"},
+    {"add": "research-enhancement", "after": "timeline-research"},
+    {"add": "media-gap-filling", "after": "research-enhancement"},
+    {"add": "content", "after": "media-gap-filling"}
   ]
 }

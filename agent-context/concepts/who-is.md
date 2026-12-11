@@ -7,9 +7,11 @@ The person is named in the request. When the request names nobody, the agent sug
 line on why now (in the news, a date, a surprising story), and the owner picks one. The person is asked or suggested
 again for every video.
 
-Every video of this concept is made by its workflow (`who-is.workflow.json`): research, content and pictures with
-sources come before the usual steps (planner, scriptwriter, critics, director, voice, assembly). What each of these
-three steps is told is under its own heading at the end of this file. `mvs workflow --concept who-is` prints the steps.
+Every video of this concept is made by its workflow (`who-is.workflow.json`): timeline research, research
+enhancement, media gap filling and content come before the usual steps (planner, scriptwriter, critics, director,
+voice, assembly). Each of the three research steps is its own session, started fresh, reading only what the step
+before it wrote. What each step is told is under its own heading at the end of this file. `mvs workflow --concept
+who-is` prints the steps.
 
 Every video of this concept:
 
@@ -172,12 +174,19 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - ZONOS3-Mini's voice Savannah, spoken at 1.1 times its own pace (profile `harness-zonos3`). **Why:** the owner chose
   her from eleven samples, then asked: "make the sound a little bit faster".
 
-## Research
+## Timeline research
 
-- Facts come from known sources only: the person's Wikipedia and Britannica pages, their own site, large newspapers,
-  their own interviews and books.
-- They go into one research note, one fact per line, each with its source link. What is only reported is said to be
-  reported. Never an invented fact, quote, date or number about a real person.
+- Search everything about the person that is on the internet: their whole story, from birth to now. Facts come from
+  known sources only: the person's Wikipedia and Britannica pages, their own site, large newspapers, their own
+  interviews and books.
+- Sort every event in time order into one research note: one event per line with its year and place, then its facts,
+  each with its source link. What is only reported is said to be reported. Never an invented fact, quote, date or
+  number about a real person.
+- While you search, collect for each event everything that shows it: text, photos, videos, audio, pages of newspapers
+  that report the fact, and pictures of the person's work (a film's poster or set, a stage, a book cover). Write each
+  item into the media list under its event, with its link, its source and its licence as the source states it.
+- Collect first, judge later: an item whose licence is unclear or forbids reuse is still listed, marked so; the next
+  step decides what is usable.
 
 ## Content
 
@@ -185,10 +194,22 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   (character, habits, a failure and what came next), and the most surprising facts.
 - Every line is a fact from the note; the fact critic checks each one against it.
 
-## Pictures with sources
+## Research enhancement
 
-- Photos of the person, the places and the things in the story, searched on Wikimedia Commons and Openverse, each
-  with its source and licence written in the research note. The credits go in the published video's description,
-  never on the video (the owner's rule for every credit).
-- Legal video clips of the person, and public voices and interviews, are searched too (the rules under "Every
-  worker").
+- Read the research note and the media list, and find each event with little or no usable media.
+- For those events, search only for media whose licence allows reuse with credit: Wikimedia Commons and Openverse
+  first, then the person's own free channels, public archives and press kits. Legal video clips of the person, and
+  public voices and interviews, are searched too (the rules under "Every worker").
+- Mark every item of the media list usable or not usable, with the reason (its licence, a watermark, too small). The
+  credits of the usable ones go in the published video's description, never on the video (the owner's rule for every
+  credit).
+
+## Media gap filling
+
+- For each event that still has no usable media, have a picture model draw it: a sketch or a doodle of the moment,
+  drawn from the facts of the research note.
+- A drawing is never copied from a protected photo or video frame: no protected picture is given to the model as a
+  reference, and no prompt asks for a known shot of a film or a photographer's picture. Only a usable item may be a
+  reference.
+- Never a realistic fake photo of the person: the drawing reads at once as a drawing.
+- Mark each drawing as an illustration in the media list, with the event it shows and the facts it was drawn from.
