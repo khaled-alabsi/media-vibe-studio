@@ -1224,7 +1224,10 @@ def _check_tall_scene(template: str,
     width_share, height_share = _measure_drawn_box(frame_list[-1], TALL_FREE_AREA)
     text_list = json.loads(layout_path.read_text(encoding="utf-8"))["snapshots"][-1]["texts"]
     title_id = "title" if template in BOARD_TITLE_TEMPLATES else "header"   # a board writes its own title
-    header_box = next(text["box"] for text in text_list if text["id"] == title_id)
+    header_box = next((text["box"] for text in text_list if text["id"] == title_id), None)
+    if header_box is None:
+        return [(f"{template}: the layout report holds the scene's title", False,
+                 f"no text `{title_id}` among {[text['id'] for text in text_list]}; {frame_list[-1]}")]
     word_list = [text for text in text_list if text["id"] not in (title_id, "header") and text["text"]
                  and text["box"][3] > text["box"][1]]
     small_list = [f"{text['text'][:20]!r} {text['screenLineHeightPx'] / 1.2:.0f} px" for text in word_list
@@ -1297,6 +1300,29 @@ def test_a_tall_template_whose_render_fails_is_one_failed_check_and_the_others_a
                       "pie: the picture fills the part of the screen the presenter leaves free",
                       "pie: every word stands at a size a phone reads", "pie: no word climbs into the title"],
                   str(name_list))
+
+
+def test_a_tall_template_whose_report_names_no_title_is_one_failed_check_and_the_others_are_still_checked_defect():
+    # Defect: a template whose layout report held no title stopped the whole tall check (StopIteration), so every template
+    # after it went unchecked. Fix: that is the template's own failed check, and the loop goes on.
+    def render_scene(spec: dict,
+                     animations: list[dict],
+                     duration: float,
+                     resolution: tuple[int, int],
+                     presenter_face: dict,
+                     layout_only: bool) -> Path:
+        scene_dir = Path(tempfile.mkdtemp())
+        (scene_dir / "keyframes").mkdir()
+        Image.new("RGB", (1080, 1920), (32, 32, 32)).save(scene_dir / "keyframes" / "t0001.png")
+        texts = [{"id": "header", "text": "Pie", "box": [80, 40, 400, 100], "screenLineHeightPx": 60}]
+        (scene_dir / scene_validator.LAYOUT_REPORT_FILE).write_text(
+            json.dumps({"snapshots": [{"texts": [] if spec["template"] == "funnel" else texts}]}), encoding="utf-8")
+
+        return scene_dir
+
+    name_list = [name for name, _, _ in _check_tall_templates(template_list=["funnel", "pie"], render_scene=render_scene)]
+    harness.check("the template with no title is one failed check, the one after it keeps its three",
+                  name_list[0] == "funnel: the layout report holds the scene's title" and len(name_list) == 4, str(name_list))
 
 
 ACCENT_RGB = (250, 204, 21)                                   # the dark look's accent (#facc15): a lit bucket
