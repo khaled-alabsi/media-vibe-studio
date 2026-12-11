@@ -30,9 +30,11 @@ When you make or suggest a voice effect for a narrator, make the voice more plea
 sounds, even loudness, warmth, clarity), never a character sound (radio, robot, megaphone): the owner, asked to
 judge character effects on his own voice, answered "it should make the voice more pleasant to hear".
 
-## A draft speaks Kokoro at the final voice's pace
+## A draft speaks Velvet's Jane, or Kokoro at the final voice's pace
 
-A draft (the Studio's fast preview) uses the fastest voice, Kokoro; only the full video gets the expensive voice. A voice that speaks the same words slower or faster than Kokoro would make the draft last a different time from the video, so the draft's Kokoro voice is sped up or slowed down by the final voice's pace: the times as long the final voice speaks the same words as Kokoro at speed 1.0. The preview speaks at `1 / pace`.
+An English draft (the Studio's fast preview, and a draft a skill builds with `mvs build`) speaks VelvetVoice's Jane (`velvet:jane`) by default: it was the fastest voice measured, about 10 seconds of work per minute of speech against 11 for Kokoro and 15.5 for ZONOS3. A project whose own voice is a VelvetVoice voice drafts in that voice. Jane speaks at its own pace, so a Velvet draft does not take the final voice's pace. The Studio's "Draft voice" choice switches a draft to Kokoro, and a draft in another language always speaks Kokoro (Velvet speaks English only). Velvet's licence is CC BY 4.0: a published video spoken by it carries the credit "Voice: VelvetVoice by Yatharth Sharma, CC-BY 4.0".
+
+A Kokoro draft is timed to the final voice, as below; only the full video gets the expensive voice. A voice that speaks the same words slower or faster than Kokoro would make the draft last a different time from the video, so the draft's Kokoro voice is sped up or slowed down by the final voice's pace: the times as long the final voice speaks the same words as Kokoro at speed 1.0. The preview speaks at `1 / pace`.
 
 The paces are saved in `assets/voices/draft-paces.json`, which git keeps. The program writes it; each entry holds the voice, its engine, the Kokoro stand-in, the pace, the speed the voice spoke at, the number of lines measured and the run they came from. A new clone or a new voice changes the timing, so a voice is measured when it is new, and never again after:
 

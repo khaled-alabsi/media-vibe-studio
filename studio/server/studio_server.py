@@ -583,7 +583,7 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             request = self._read_json()
             job = preview_video_service.start_preview(project=project, projects_dir=self.projects_dir,
                                                       scene_id=str(request.get("sceneId") or ""),
-                                                      draft_engine=str(request.get("draftVoice") or preview_video_service.DEFAULT_DRAFT_ENGINE))
+                                                      draft_engine=str(request.get("draftVoice") or ""))
             self._send_json(status=HTTPStatus.OK, body=job)
             return
         if way == "preview-video" and method == "GET" and not rest:

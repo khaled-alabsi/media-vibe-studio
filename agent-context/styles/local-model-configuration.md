@@ -67,7 +67,7 @@ One idea per scene; every sentence that names a part of the picture is its own a
 ## Voice
 
 - The final version speaks the owner's copied voice (`chatterbox-copy`) at 1.25 speed with no effect.
-- Every draft speaks Kokoro Isabella (`bf_isabella`) at the copied voice's pace (1 / 1.109, `docs/voice-models.md`).
+- Every draft speaks VelvetVoice's Jane (`velvet:jane`, `docs/voice-models.md`).
 
 ## Assembly
 

@@ -92,18 +92,20 @@ export function canDescribeVoices(model, speechModels) {
   return (speechModels || []).some((one) => one.engine === model && one.describesVoices);
 }
 
-// The voice the Fast preview speaks in: Kokoro (the default, the fast voice at the final voice's pace) or VelvetVoice. The value is
-// the engine's name, which the server reads as `draftVoice`.
-export const DEFAULT_DRAFT_VOICE = "kokoro";
+// The voice the Fast preview speaks in: VelvetVoice's Jane (the default for English, the owner's choice: "Make the velvet jane
+// default for drafting for any video") or Kokoro (the fast voice at the final voice's pace, and the only one for other languages).
+// The value is the engine's name, which the server reads as `draftVoice`.
 const VELVET_ENGINE = "velvet";
+const KOKORO_ENGINE = "kokoro";
+export const DEFAULT_DRAFT_VOICE = VELVET_ENGINE;
 const ENGLISH = "en";
 
 // Give me the draft voices the Fast preview offers, as {value, label}: Kokoro always, and VelvetVoice when the server lists it and the
 // project is in English, which is the only language it speaks. One choice is no choice: the dialog shows the menu for two.
 export function listDraftVoices(speechModels, language) {
-  const kokoro = {value: DEFAULT_DRAFT_VOICE, label: "Kokoro"};
+  const kokoro = {value: KOKORO_ENGINE, label: "Kokoro"};
   const velvet = (speechModels || []).find((model) => model.engine === VELVET_ENGINE);
-  return velvet && language === ENGLISH ? [kokoro, {value: VELVET_ENGINE, label: velvet.label}] : [kokoro];
+  return velvet && language === ENGLISH ? [{value: VELVET_ENGINE, label: velvet.label}, kokoro] : [kokoro];
 }
 
 // Give me the voices `model` offers, as {value, label}, each value written with the model in front: its own stock voices

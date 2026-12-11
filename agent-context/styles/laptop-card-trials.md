@@ -50,7 +50,7 @@ Plan these parts in order, every one on the `laptop_xray` tool unless a part nee
 
 ## Voice
 
-- Every draft speaks Kokoro Isabella (`bf_isabella`).
+- Every draft speaks VelvetVoice's Jane (`velvet:jane`).
 
 ## Assembly
 
