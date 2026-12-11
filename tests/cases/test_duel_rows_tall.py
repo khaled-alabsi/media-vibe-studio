@@ -21,6 +21,22 @@ READ_SCRIPT = """
 """
 
 
+def test_fourteen_rows_in_a_tall_video_stay_readable_defect():
+    # Defect: with the most rows a duel takes, the names and numbers were 20 px letters on a 1080 px wide screen.
+    data = {"left": {"name": "Tea"}, "right": {"name": "Coffee"},
+            "rows": [{"id": f"r{at}", "label": f"Measure number {at + 1}", "left_value": 40 + at, "right_value": 95 - at,
+                      "left_text": f"{40 + at} mg", "right_text": f"{95 - at} mg"} for at in range(14)]}
+    script = """
+      const size = (selector) => Math.min(...[...document.querySelectorAll(selector)].map((one) => parseFloat(getComputedStyle(one).fontSize)));
+    """ + READ_SCRIPT.replace("return {", "return {label: size('.dr-label'), number: size('.dr-text'), ")
+    found = probe([make_case("duel_rows", data, SHOWN, script, time=8.5, resolution=TALL)])[0]
+    if found is None:
+        return
+    harness.check("names and numbers have letters of 28 px or more", found["label"] >= 28 and found["number"] >= 28, str(found))
+    harness.check("no name, bar or number lies on another or past the screen",
+                  found["covered"] == 0 and found["outside"] == 0, str(found))
+
+
 def test_a_tall_duel_fills_the_screen_defect():
     # Defect: a tall video shrank the wide layout into a narrow column with bars a few pixels long. Fix: the tall layout
     # puts each row's name above its bars.
