@@ -65,6 +65,18 @@ test("a new Venn circle is named by the circle's own words and a new thing is in
   assert.notEqual(thing.data.items[1].in, data.items[0].in, "the circles are a copy of their own");
 });
 
+test("a new case, period or group gets the parts its tool needs, shaped like the picked one's, with zeros defect", () => {
+  // Defect: Add on a bar chart's case, a racing bars period or a scatter group made an item with no numbers or no dots, and
+  // the picture went dim ("'values' is a required property").
+  const schemaOf = (tool) => JSON.parse(readFileSync(new URL(`../../renderer_web/templates/${tool}.contract.json`, import.meta.url), "utf8")).data_schema;
+  const bars = {series: [{id: "a", title: "A"}, {id: "b", title: "B"}], cases: [{id: "rent", title: "Rent", values: [900, 950]}]};
+  assert.deepEqual(addBeside(bars, "cases.0", "title", schemaOf("bar_panels")).data.cases[1].values, [0, 0]);
+  const race = {items: [{id: "x", name: "X"}, {id: "y", name: "Y"}], periods: [{label: "2000", values: {x: 5, y: 7}}]};
+  assert.deepEqual(addBeside(race, "periods.0", "label", schemaOf("racing_bars")).data.periods[1].values, {x: 0, y: 0});
+  const dots = {groups: [{id: "g", label: "G", points: [[1, 2], [3, 4]]}]};
+  assert.deepEqual(addBeside(dots, "groups.0", "label", schemaOf("scatter")).data.groups[1].points, []);
+});
+
 test("Add under on the picture gives a tree's box a child of its own", () => {
   const tree = {root: {id: "site", label: "site", children: [{id: "src", label: "src"}]}};
   const underTop = addUnder(tree, "root", "label");

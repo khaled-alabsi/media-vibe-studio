@@ -113,7 +113,38 @@ function buildNeighbour(data, picked, textKey, needed, schema, path, neighbours 
     cells[Number(cellPlace)] = "New";
     return {...id, [listKey]: cells, ...numberDict};
   }
-  return {...id, [textKey]: "New", ...numberDict, ...listDict, ...copyDict};
+  const made = {...id, [textKey]: "New", ...numberDict, ...listDict, ...copyDict};
+  for (const key of needed || []) {      // a part the tool needs and the picked one has (a case's numbers): the same shape with every number 0
+    if (made[key] === undefined && picked && picked[key] !== undefined) {
+      const blank = blankLike(picked[key], schema && readFieldSchema(schema, `${path}.${key}`));
+      if (blank !== undefined) {
+        made[key] = blank;
+      }
+    }
+    if (made[key] === undefined && picked && ["string", "boolean"].includes(typeof picked[key])) {      // a kind, a file, a side the tool needs: the picked one's, which the person changes
+      made[key] = picked[key];
+    }
+  }
+  return made;
+}
+
+// Give me a part shaped like `value` with every number 0: numbers of one list stay as many, a list of other things keeps one entry when the
+// tool needs one, a record of numbers keeps its keys. Nothing for a text, which no neighbour can guess.
+function blankLike(value, schema) {
+  if (typeof value === "number") {
+    return 0;
+  }
+  if (Array.isArray(value)) {
+    if (value.every((each) => typeof each === "number")) {
+      return value.map(() => 0);
+    }
+    const first = value.length > 0 ? blankLike(value[0], schema?.items) : undefined;
+    return (schema?.minItems || 0) > 0 && first !== undefined ? [first] : [];
+  }
+  if (isRecord(value) && Object.values(value).every((each) => typeof each === "number")) {
+    return Object.fromEntries(Object.keys(value).map((key) => [key, 0]));
+  }
+  return undefined;
 }
 
 // Give me the data with a new item after the list item at the path, as {data, field: the new item's path}, or null when the
