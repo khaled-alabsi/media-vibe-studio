@@ -13,7 +13,7 @@
     background: color-mix(in srgb, var(--panel-colour) 7%, var(--background));
   }
   /* --bp-min is the least a case name, a unit line or a note is high: 3% of a wide frame's height; in a tall frame every word's least (the page sets it) */
-  .bp-head { padding: 14px calc(10px + var(--bp-right-gap, 0px)) 10px 10px; text-align: center; color: #fff; background: var(--panel-colour); border-radius: 14px 14px 0 0; }
+  .bp-head { padding: 14px calc(10px + var(--bp-right-gap, 0px)) 10px 10px; text-align: center; color: var(--head-text, #fff); background: var(--panel-colour); border-radius: 14px 14px 0 0; }
   .bp-title { font-size: max(var(--bp-min, 0px), 38px); font-weight: 700; line-height: 1.1; }
   .bp-unit { margin-top: 4px; font-size: max(var(--bp-min, 0px), 24px); opacity: 0.92; }
   .bp-label { position: absolute; font-size: max(var(--bp-min, 0px), 32px); font-weight: 700; color: var(--text); text-align: right; white-space: nowrap; }
@@ -176,6 +176,18 @@
     stage.style.setProperty("--bp-right-gap", `${rightGap}px`);
     const accent = css.getPropertyValue("--accent").trim();
     const colourOf = (name) => css.getPropertyValue(`--stroke-${name || "primary"}`).trim() || accent;
+    // the words of a legend or a head: white or near black, whichever stands out more from the colour behind them
+    const findTextOn = (colour) => {
+      const probe = document.body.appendChild(document.createElement("span"));
+      probe.style.color = colour;
+      const [red, green, blue] = getComputedStyle(probe).color.match(/[0-9.]+/g).map(Number).map((channel) => {
+        const unit = channel / 255;
+        return unit <= 0.03928 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4;
+      });
+      probe.remove();
+      const light = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+      return 1.05 / (light + 0.05) >= (light + 0.05) / 0.0556 ? "#fff" : "#111";
+    };
     // what was held the same in the comparison: one line (wrapping when it is long) under the panels, which then take the room left
     const noteText = (timeline.data.note || "").trim();
     let noteElement = null;
@@ -354,6 +366,7 @@
       const panel = document.createElement("div");
       panel.className = "bp-panel";
       panel.style.setProperty("--panel-colour", accent);
+      panel.style.setProperty("--head-text", findTextOn(accent));
       Object.assign(panel.style, {left: `${area.left}px`, top: `${area.top}px`, width: `${area.width}px`, height: `${area.height}px`});
       panel.innerHTML = `<div class="bp-head" style="height: ${headHeight}px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0 ${10 + rightGap}px 0 10px"><div class="bp-legend"></div></div>`;
       const legend = panel.querySelector(".bp-legend");
@@ -458,6 +471,7 @@
       const panel = document.createElement("div");
       panel.className = "bp-panel";
       panel.style.setProperty("--panel-colour", colour);
+      panel.style.setProperty("--head-text", findTextOn(colour));
       Object.assign(panel.style, {left: `${left}px`, top: `${panelTop}px`, width: `${panelWidth}px`, height: `${panelHeight}px`});
       panel.innerHTML = `<div class="bp-head"><div class="bp-title"></div>${measure.unit ? '<div class="bp-unit"></div>' : ""}</div>`;
       panel.querySelector(".bp-title").textContent = measure.title;

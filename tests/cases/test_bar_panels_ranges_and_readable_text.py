@@ -280,6 +280,29 @@ def test_bar_panels_a_legend_of_three_long_measures_stays_in_its_band_defect():
         harness.check(f"{name}: every bar is thick enough to see", found["thinnest_bar"] >= 8, str(found))
 
 
+HEAD_CONTRAST_SCRIPT = """
+  const parse = (text) => text.match(/[0-9]*\\.?[0-9]+/g).map(Number).slice(0, 3);
+  const light = (channels) => { const [r, g, b] = channels.map((value) => { const unit = value / 255; return unit <= 0.03928 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4; });
+                                return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (first, second) => { const [high, low] = [light(first), light(second)].sort((a, b) => b - a); return (high + 0.05) / (low + 0.05); };
+  return {contrasts: [...document.querySelectorAll(".bp-head")].map((head) =>
+    ratio(parse(getComputedStyle(head).color), parse(getComputedStyle(head).backgroundColor)))};
+"""
+
+
+def test_bar_panels_legend_words_stand_out_from_the_legends_colour_in_every_look_defect():
+    # Defect: the legend's words were white whatever its colour, so on a bright yellow accent they could hardly be read.
+    # Fix: they are dark on a light legend and white on a dark one, at least 4.5 to 1 in every look.
+    names = ["dark", "blueprint", "whiteboard", "chalkboard", "neon"]
+    found_list = probe([make_case("bar_panels", data, EVENTS, HEAD_CONTRAST_SCRIPT, style={**theme.STYLES[name], "NAME": name})
+                        for name in names for data in (SINGLE_DATA, {**SINGLE_DATA, "grouped": False})])
+    if not all(found_list):
+        return
+    for name, found in zip([f"{name}, {kind}" for name in names for kind in ("one diagram", "a panel per measure")], found_list):
+        harness.check(f"{name}: the legend's words have a contrast of at least {MIN_CONTRAST} to 1",
+                      bool(found["contrasts"]) and min(found["contrasts"]) >= MIN_CONTRAST, str(found["contrasts"]))
+
+
 SCORE_DATA = {"players": [{"id": "start", "name": "Where I started"}, {"id": "best", "name": "Best setup"}],
               "rows": [{"id": "write", "label": "Writing",
                         "values": [{"range": [24.8, 32.8], "fill": 0.4, "fill_from": 0.3}, {"text": "72.6", "fill": 0.8, "best": True}]},
