@@ -153,7 +153,9 @@
     const isInsideLabel = !isTall && (labelLook.label_place ?? "outside") === "inside";
     const writeShare = (slice) => {
       const percentValue = slice.value / total * 100;
-      const percent = `${percentDecimals === 0 ? Math.round(percentValue) : kit.formatNumber(percentValue, percentDecimals)}%`;
+      const smallest = 10 ** -percentDecimals;      // a slice there is, never read as nothing
+      const percent = percentValue < smallest / 2 ? `<${smallest}%`
+        : `${percentDecimals === 0 ? Math.round(percentValue) : kit.formatNumber(percentValue, percentDecimals)}%`;
       const number = `${kit.formatNumber(slice.value)}${unitSeparator}${unit}`;
 
       return hasNumber && hasPercent ? `${number} · ${percent}` : hasNumber ? number : percent;

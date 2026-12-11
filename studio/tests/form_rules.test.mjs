@@ -236,7 +236,7 @@ test("a number that must be more than a least is told in words, found red and sa
   const gantt = readEntry("gantt");
   const tasks = [...gantt.example.data.tasks, {id: "x", name: "X", start: 0, length: 0}];
   assert.equal(problem.sayFormProblem(gantt, {...gantt.example.data, tasks}, {code: "SPEC_SCHEMA", detail: "gantt: tasks/3/length: 0 is less than or equal to the minimum of 0"}),
-               "How long it takes (Tasks of the plan 4) must be more than 0, not 0");
+               "How long it takes (Tasks of the plan: X) must be more than 0, not 0");   // a named task is named, not numbered
 });
 
 // Defect: a task that starts at 8 and lasts 5 in a timeline of 10 days was told only after the picture failed. Fix: a number

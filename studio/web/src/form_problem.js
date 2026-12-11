@@ -189,7 +189,9 @@ export function sayFormProblem(entry, data, finding, animationList = []) {
       labelList = [...labelList, schema.title || `place ${Number(part) + 1}`];
       value = (value || [])[Number(part)];
     } else if (schema.type === "array" && /^\d+$/.test(part)) {
-      labelList = [...labelList.slice(0, -1), `${labelList[labelList.length - 1]} ${Number(part) + 1}`];
+      const own = (value || [])[Number(part)]?.[schema.shown_text];      // an item with words of its own is named by them, as its card is
+      labelList = [...labelList.slice(0, -1), typeof own === "string" && own.trim() !== ""
+        ? `${labelList[labelList.length - 1]}: ${own}` : `${labelList[labelList.length - 1]} ${Number(part) + 1}`];
       schema = schema.items || {};
       value = (value || [])[Number(part)];
     } else if ((ruled.properties || {})[part]) {
