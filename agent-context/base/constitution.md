@@ -251,6 +251,9 @@ Where pictures, music and sounds come from, how they are credited, and what is k
     **Each style must have a template and an example.** The owner's rule, in his words: "Each style must have template
     and example. Those will be created when the style is created." A taste can use its style's template and overwrite
     part of it, or have its own. A style file names its template and its example, and a video starts from the template.
+    A template is guidance: the style names the parts every video must keep, and every other part can be redesigned,
+    enhanced and extended. The owner's words: "the time rail and the start image of the actor are the things that must
+    be in the template. Another thing can be redesigned and enhanced and extended."
 
 ## Shorts
 

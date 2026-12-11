@@ -7,7 +7,9 @@ data, its spoken words and its events, and its `media/` shows what each picture 
 **The template** is `template/`: the same 11 scenes, tools, events and brush spots, with every photo a grey card that
 names what goes there, every spoken line a sentence that says what it tells, and the interview a grey placeholder clip.
 A new video of this style starts as a copy of `template/` in `output/studio-projects/<name>/`: put the person's photos
-into `media/`, write the words, and keep each scene's tool unless the story needs another one the style names.
+into `media/` and write the words. The opening on the actor's photo and the time rail (every important event, sorted in
+time) are kept in every video; every other scene is guidance and can be redesigned, enhanced and extended (the style,
+"Every video keeps two parts of the template").
 
 | Scene | Tool | What it holds |
 |---|---|---|
