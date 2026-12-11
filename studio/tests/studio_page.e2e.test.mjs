@@ -166,12 +166,13 @@ for (const [kindName, options, width] of SIZE_LIST) {
         await page.getByRole("button", {name: "Make the video"}).click();
         await page.getByRole("menuitem", {name: "Full video"}).waitFor();   // the menu opens with a short fade
         assert.deepEqual(await page.getByRole("menuitem").allTextContents(),
-                         ["Export for the agent", "Fast preview", "Full video", "Make a Short from this video", "Keep as a sample"]);
+                         ["Export for the agent", "Fast preview", "Full video", "Check the facts", "Make a Short from this video", "Keep as a sample",
+                          "Upload to YouTube"]);
         await expectNoSidewaysOverflow(page, "the Make menu");
         await page.getByRole("menuitem", {name: "Export for the agent"}).click();
         const exportDialog = page.getByRole("dialog", {name: "Export for the agent"});
         await exportDialog.getByTestId("export-command").waitFor();
-        assert.match(await exportDialog.getByTestId("export-path").textContent(), new RegExp(`${folder}/request$`));
+        assert.match(await exportDialog.getByTestId("export-path").textContent(), new RegExp(`${folder}[\\\\/]request$`));     // Windows writes the path with backslashes
         assert.match(await exportDialog.getByTestId("export-command").textContent(), /mvs run --request /);
         assert.match(await exportDialog.textContent(), /1 scene saved\./);
         const zipAddress = await exportDialog.getByRole("link", {name: "Download as a zip"}).getAttribute("href");
