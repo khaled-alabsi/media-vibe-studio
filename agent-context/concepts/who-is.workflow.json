@@ -1,0 +1,7 @@
+{
+  "steps": [
+    {"add": "research", "before": "enumerate"},
+    {"add": "content", "after": "research"},
+    {"add": "picture-search", "after": "content"}
+  ]
+}

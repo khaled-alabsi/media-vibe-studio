@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Checks the links between concepts, styles and tastes in agent-context/ and prints every broken one.
+"""Checks the links between concepts, styles and tastes in agent-context/ and prints every broken one, and every
+concept, style and taste whose workflow cannot be built from the step packet (`agent-context/steps/`).
 
 Usage: python scripts/check_concepts.py
 Prints one line per problem and nothing when all is well; the exit code is 1 when there is a problem.
@@ -12,6 +13,9 @@ import sys
 from pathlib import Path
 
 CONTEXT = Path(__file__).resolve().parent.parent / "agent-context"
+sys.path.insert(0, str(CONTEXT.parent / "src"))  # the program's own modules, for the workflow compiler
+
+from services import workflow_compile_service  # noqa: E402  (found through the program's `src/` folder added above)
 
 
 def headings(text: str) -> set[str]:
@@ -50,6 +54,7 @@ def find_problems() -> list[str]:
                 problems.append(f"{taste_path.relative_to(CONTEXT)} has no `Changes:` line")
             for part in sorted(headings(taste) - style_headings):
                 problems.append(f"{taste_path.relative_to(CONTEXT)} changes the part `{part}`, which its style does not have")
+    problems.extend(workflow_compile_service.find_workflow_problems(context_dir=CONTEXT))
     return problems
 
 

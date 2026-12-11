@@ -1,0 +1,7 @@
+{
+  "does": "Takes in the owner's game recording, cuts its picture, game sound and voice where the game ends, and writes down the voice's words with their times (`mvs import-recording`).",
+  "runner": "program",
+  "reads": ["request"],
+  "writes": ["recording", "words"],
+  "parts": ["Import"]
+}

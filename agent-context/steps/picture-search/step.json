@@ -1,0 +1,8 @@
+{
+  "does": "Searches openly licensed photos and clips of the people, places and things in the research note, and writes each one's source and licence into it.",
+  "runner": "tools",
+  "tools": ["image-search", "web-search", "write-file"],
+  "reads": ["research-note"],
+  "writes": ["picture-list"],
+  "parts": ["Pictures with sources"]
+}

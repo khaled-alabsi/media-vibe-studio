@@ -38,6 +38,7 @@ from cli import setup_commands
 from cli import skill_mode_setup_command
 from cli import step_command
 from cli import tall_check_command
+from cli import workflow_command
 from cli import voice_sample_command
 from models import output_kind
 
@@ -62,6 +63,7 @@ HANDLERS = {
     "serve-nano": serve_nano_command.cmd_serve_nano,  # the MOSS-TTS Nano voice (the owner's) on port 8793
     "voice-from-recording": voice_sample_command.cmd_voice_from_recording,  # a saved voice made from a long recording of one voice
     "import-recording": recording_import_command.cmd_import_recording,  # the owner's game recording: cut to the game, with its words
+    "workflow": workflow_command.cmd_workflow,  # the steps a video in a concept, style and taste is made by
 }
 """Command name -> handler. Each handler is given the parsed arguments and returns an exit code."""
 
@@ -265,6 +267,11 @@ def build_parser() -> argparse.ArgumentParser:
                                                   "down the words of the voice with their times, and keep the four files "
                                                   "in a Studio project's media folder")
     recording_import_command.add_import_recording_arguments(import_recording)
+    workflow = subparsers.add_parser("workflow", parents=[COMMON],
+                                     help="print the workflow a video in a concept, style and taste is made by: the "
+                                          "step packet's base steps changed by each level, each step with its "
+                                          "settings and the text it is given")
+    workflow_command.add_workflow_arguments(workflow)
 
     return parser
 

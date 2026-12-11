@@ -1,0 +1,7 @@
+{
+  "does": "Makes the owner's spoken words clearer, keeping his points and their order and the time he said each line.",
+  "runner": "worker",
+  "reads": ["words"],
+  "writes": ["enhanced-words"],
+  "parts": ["Enhance"]
+}

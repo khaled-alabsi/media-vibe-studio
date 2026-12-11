@@ -1,0 +1,8 @@
+{
+  "does": "Writes the whole content the video is made from, every line taken from the research note.",
+  "runner": "worker",
+  "workers": ["content"],
+  "reads": ["research-note"],
+  "writes": ["content"],
+  "parts": ["Content"]
+}

@@ -40,6 +40,26 @@ GIF, and an image is one scene saved as a PNG.
 Redoing work: `--item <scene>` runs phase 5 for one scene, `--phase 6` joins the scenes again, and
 `render-scene` draws one scene again from its spec file with no model call.
 
+## Workflows: the steps of a video
+
+The six phases above are the **base workflow**, the steps every video starts from. A concept, a style or a taste can
+change them, and the program builds one workflow per video from these files:
+
+| File | What it holds |
+|---|---|
+| `agent-context/steps/<step>/step.json` | One step of the packet: what it does, who runs it (`program`, `worker`, or `tools` for a worker that needs tools such as web search), the graph node that runs it, the `context_map.json` entries of the workers it asks, its tools, the run files it reads and writes, the headings of its part in a level's text, whether a taste may add it (`design`), and its settings with their defaults. |
+| `agent-context/steps/base.workflow.json` | The base steps in order, the files a run starts with (`request`) and every tool a step may name. |
+| `<concept, style or taste>.workflow.json` | Beside the level's `.md`: only the level's changes to its parent's steps (add, remove, replace, move) and the settings it changes. |
+| `<concept, style or taste>.md` | The level's text: a shared part for every step, and one part per step under the step's heading. |
+
+`mvs workflow --style <style> [--taste <taste>]` prints the compiled workflow: the base steps, changed by the concept,
+then the style, then the taste, each step with its settings and the text it is given. `agent-context/concepts/README.md`,
+part "Workflows", says how a level writes its changes. What each worker is told stays in `context_map.json`; a step
+names those entries and adds the levels' text.
+
+Today `mvs run` still runs the base workflow's six steps whatever the style; running the compiled workflow (and a
+concept's own steps, such as who-is research) is the next part of the work.
+
 ## How a scene is made
 
 1. The scene designer's answer is a spec: a template name, its data, and events per animation (`show`, `hide`,
@@ -157,6 +177,8 @@ scene passes the same checks as in a run. A project can be exported as a request
 |---|---|
 | A new command | one module in `src/cli/`, one row in the command table in `src/cli/__init__.py` |
 | What a model is told | `agent-context/`, then the `contract_coherence` test |
+| A new step any workflow can use | a folder in `agent-context/steps/` with its `step.json`, then `python scripts/check_concepts.py` |
+| The steps of one concept, style or taste | its `<name>.workflow.json` beside its `.md`, then `python scripts/check_concepts.py` |
 | A new check | the validator of its phase, with a test that makes it fire |
 | A new template | its renderer or page and contract file, its actions, the catalogue text, a test |
 | A new settings key | `src/config.py` and `playbook.default.json` |

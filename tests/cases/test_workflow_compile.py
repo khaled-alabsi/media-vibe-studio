@@ -1,0 +1,265 @@
+"""A video's workflow is built from the step packet, then its concept, its style and its taste, each writing only what it
+changes: these tests build small levels in a copy of `agent-context/` and read the compiled workflow."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import tempfile
+from pathlib import Path
+
+from support import harness
+import config
+from graph.graph_assembly import build_graph_for_inspection
+from models.workflow_errors import WorkflowRefused
+from services import workflow_compile_service
+
+BASE_STEPS = ["enumerate", "script", "narrate", "direct", "work", "finalize"]  # the program's six steps before workflows
+
+
+def _make_context() -> Path:
+    """A copy of the real step packet, with one concept, one style and one taste of the tests' own."""
+
+    context_dir = Path(tempfile.mkdtemp()) / "agent-context"
+    shutil.copytree(src=config.AGENT_CONTEXT_DIR / "steps",
+                    dst=context_dir / "steps")
+    for folder in ("concepts", "styles", "tastes/demo-style"):
+        (context_dir / folder).mkdir(parents=True)
+    (context_dir / "steps" / "research").mkdir(exist_ok=True)  # the copy's own research step, given the tests' settings
+    (context_dir / "steps" / "research" / "step.json").write_text(json.dumps({
+        "does": "Finds the facts.", "runner": "tools", "tools": ["web-search"], "reads": ["request"],
+        "writes": ["research-note"], "parts": ["Research"], "settings": {"sources": 5, "language": "en"}}),
+        encoding="utf-8")
+    (context_dir / "steps" / "clip-search").mkdir()
+    (context_dir / "steps" / "clip-search" / "step.json").write_text(json.dumps({
+        "does": "Finds clips.", "runner": "tools", "tools": ["web-search"], "reads": ["research-note"],
+        "writes": ["clips"], "parts": ["Clips"]}), encoding="utf-8")
+    (context_dir / "steps" / "facts").mkdir()
+    (context_dir / "steps" / "facts" / "step.json").write_text(json.dumps({
+        "does": "Reads the facts from the request.", "runner": "worker", "reads": ["request"],
+        "writes": ["research-note"]}), encoding="utf-8")
+    (context_dir / "steps" / "cutout").mkdir()
+    (context_dir / "steps" / "cutout" / "step.json").write_text(json.dumps({
+        "does": "Cuts the background out.", "runner": "program", "reads": ["scenes"], "writes": ["cutouts"],
+        "design": True}), encoding="utf-8")
+    _write_level(context_dir=context_dir,
+                 relative="concepts/demo",
+                 markdown="# Concept: demo\n\nEvery video of this concept tells one story.\n\n"
+                          "## For every worker\n\n- Facts only.\n\n## Planner\n\n- Concept planner rule.\n",
+                 workflow={"steps": [{"add": "research", "before": "enumerate"}],
+                           "settings": {"research": {"sources": 8}}})
+    _write_level(context_dir=context_dir,
+                 relative="styles/demo-style",
+                 markdown="# Style: demo-style\n\nConcept: `demo`.\n\n## Planner\n\n- Style planner rule.\n\n"
+                          "## Research (replaces)\n\n- Style research rule.\n",
+                 workflow={"steps": [{"add": "clip-search", "after": "research"}],
+                           "settings": {"research": {"language": "de"}}})
+    _write_level(context_dir=context_dir,
+                 relative="tastes/demo-style/neon",
+                 markdown="# Taste: neon\n\nStyle: `demo-style`.\nChanges: neon colours.\n\n"
+                          "## Planner\n\n- Taste planner rule.\n",
+                 workflow={"steps": [{"add": "cutout", "after": "work"}],
+                           "settings": {"design": {"colours": "neon"}}})
+
+    return context_dir
+
+
+def _write_level(context_dir: Path,
+                 relative: str,
+                 markdown: str,
+                 workflow: dict | None) -> None:
+
+    (context_dir / f"{relative}.md").write_text(markdown, encoding="utf-8")
+    workflow_path = context_dir / f"{relative}.workflow.json"
+    if workflow is None:
+        workflow_path.unlink(missing_ok=True)
+    else:
+        workflow_path.write_text(json.dumps(workflow), encoding="utf-8")
+
+
+def _step_ids(workflow) -> list[str]:
+    return [step.id for step in workflow.steps]
+
+
+def _refusal(context_dir: Path,
+             **names: str) -> str:
+    """The message the compiler refuses with, or "" when it builds the workflow."""
+
+    try:
+        workflow_compile_service.compile_workflow(context_dir=context_dir, **names)
+    except WorkflowRefused as refusal:
+        return str(refusal)
+
+    return ""
+
+
+def test_the_base_workflow_is_the_programs_six_steps_in_order():
+    workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR)
+    harness.check("the base workflow holds the six steps in order", _step_ids(workflow) == BASE_STEPS,
+                  str(_step_ids(workflow)))
+    rendered = build_graph_for_inspection().get_graph().draw_mermaid()
+    for step in workflow.steps:
+        harness.check(f"step {step.id}'s node {step.node!r} is in the program's graph", step.node in rendered)
+
+
+def test_every_worker_a_step_asks_has_its_entry_in_the_context_map():
+    phases = json.loads((config.AGENT_CONTEXT_DIR / config.CONTEXT_MAPPING_FILE).read_text(encoding="utf-8"))["phases"]
+    workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR)
+    for step in workflow.steps:
+        for worker in step.workers:
+            harness.check(f"step {step.id}'s worker {worker!r} is in context_map.json", worker in phases)
+
+
+def test_a_style_adds_a_step_without_writing_its_concepts_steps():
+    context_dir = _make_context()
+    concept = workflow_compile_service.compile_workflow(context_dir=context_dir, concept="demo")
+    harness.check("the concept adds research before the planner", _step_ids(concept) == ["research", *BASE_STEPS],
+                  str(_step_ids(concept)))
+    style = workflow_compile_service.compile_workflow(context_dir=context_dir, style="demo-style")
+    harness.check("the style adds clip search after research and keeps the concept's steps",
+                  _step_ids(style) == ["research", "clip-search", *BASE_STEPS], str(_step_ids(style)))
+    harness.check("the style's concept is read from its Concept line", style.concept == "demo", style.concept)
+
+
+def test_remove_replace_and_move_change_the_parents_list():
+    context_dir = _make_context()
+    _write_level(context_dir=context_dir,
+                 relative="styles/demo-style",
+                 markdown="# Style: demo-style\n\nConcept: `demo`.\n",
+                 workflow={"steps": [{"add": "clip-search", "after": "research"},
+                                     {"remove": "finalize"},
+                                     {"replace": "research", "with": "facts"},
+                                     {"move": "clip-search", "after": "script"}]})
+    workflow = workflow_compile_service.compile_workflow(context_dir=context_dir, style="demo-style")
+    harness.check("finalize removed, research replaced by facts, clip search moved after the script",
+                  _step_ids(workflow) == ["facts", "enumerate", "script", "clip-search", "narrate", "direct", "work"],
+                  str(_step_ids(workflow)))
+
+
+def test_a_child_sets_only_the_settings_it_changes():
+    context_dir = _make_context()
+    workflow = workflow_compile_service.compile_workflow(context_dir=context_dir, taste="neon", style="demo-style")
+    research = next(step for step in workflow.steps if step.id == "research")
+    harness.check("the concept's sources and the style's language, over the step's defaults",
+                  research.settings == {"sources": 8, "language": "de"}, str(research.settings))
+    harness.check("the taste's design settings", workflow.design == {"colours": "neon"}, str(workflow.design))
+    _write_level(context_dir=context_dir,
+                 relative="styles/demo-style",
+                 markdown="# Style: demo-style\n\nConcept: `demo`.\n",
+                 workflow={"settings": {"research": {"sources": None}}})
+    reset = workflow_compile_service.compile_workflow(context_dir=context_dir, style="demo-style")
+    research = next(step for step in reset.steps if step.id == "research")
+    harness.check("a setting set to null goes back to the step's default", research.settings["sources"] == 5,
+                  str(research.settings))
+
+
+def test_a_childs_part_is_added_after_its_parents_and_replaces_only_when_it_says_so():
+    context_dir = _make_context()
+    workflow = workflow_compile_service.compile_workflow(context_dir=context_dir, style="demo-style", taste="neon")
+    planner = next(step for step in workflow.steps if step.id == "enumerate")
+    planner_text = [part.text for part in planner.parts]
+    harness.check("the planner gets the concept's, the style's and the taste's parts, parent first",
+                  planner_text == ["- Concept planner rule.", "- Style planner rule.", "- Taste planner rule."],
+                  str(planner_text))
+    research = next(step for step in workflow.steps if step.id == "research")
+    harness.check("a part marked (replaces) is the only part of its step",
+                  [part.text for part in research.parts] == ["- Style research rule."], str(research.parts))
+    shared_text = [part.text for part in planner.shared]
+    harness.check("every step gets the concept's text before its first part and its shared part",
+                  "Every video of this concept tells one story." in shared_text and "- Facts only." in shared_text,
+                  str(shared_text))
+
+
+def test_a_taste_that_changes_the_flow_is_refused():
+    context_dir = _make_context()
+    _write_level(context_dir=context_dir,
+                 relative="tastes/demo-style/neon",
+                 markdown="# Taste: neon\n\nStyle: `demo-style`.\nChanges: neon.\n",
+                 workflow={"steps": [{"remove": "narrate"}]})
+    harness.check("a taste removing a step is refused", "taste" in _refusal(context_dir=context_dir,
+                                                                            style="demo-style",
+                                                                            taste="neon"))
+    _write_level(context_dir=context_dir,
+                 relative="tastes/demo-style/neon",
+                 markdown="# Taste: neon\n\nStyle: `demo-style`.\nChanges: neon.\n",
+                 workflow={"steps": [{"add": "research", "after": "work"}]})
+    harness.check("a taste adding a step that is not a design step is refused",
+                  "design" in _refusal(context_dir=context_dir, style="demo-style", taste="neon"))
+    _write_level(context_dir=context_dir,
+                 relative="tastes/demo-style/neon",
+                 markdown="# Taste: neon\n\nStyle: `demo-style`.\nChanges: neon.\n",
+                 workflow={"settings": {"research": {"sources": 2}}})
+    harness.check("a taste setting a setting of a step that is not a design step is refused",
+                  "design" in _refusal(context_dir=context_dir, style="demo-style", taste="neon"))
+
+
+def test_a_step_reading_what_no_earlier_step_wrote_is_refused():
+    context_dir = _make_context()
+    _write_level(context_dir=context_dir,
+                 relative="styles/demo-style",
+                 markdown="# Style: demo-style\n\nConcept: `demo`.\n",
+                 workflow={"steps": [{"move": "clip-search", "before": "research"}, {"add": "clip-search"}]})
+    harness.check("adding a step not in the list as a move is refused, by name",
+                  "clip-search" in _refusal(context_dir=context_dir, style="demo-style"))
+    _write_level(context_dir=context_dir,
+                 relative="styles/demo-style",
+                 markdown="# Style: demo-style\n\nConcept: `demo`.\n",
+                 workflow={"steps": [{"add": "clip-search", "before": "research"}]})
+    refusal = _refusal(context_dir=context_dir, style="demo-style")
+    harness.check("clip search before research reads a note nobody wrote yet",
+                  "research-note" in refusal and "clip-search" in refusal, refusal)
+
+
+def test_unknown_steps_tools_settings_and_parts_are_refused_by_name():
+    context_dir = _make_context()
+    _write_level(context_dir=context_dir,
+                 relative="styles/demo-style",
+                 markdown="# Style: demo-style\n\nConcept: `demo`.\n",
+                 workflow={"steps": [{"add": "no-such-step"}]})
+    harness.check("a step no packet holds", "no-such-step" in _refusal(context_dir=context_dir, style="demo-style"))
+    _write_level(context_dir=context_dir,
+                 relative="styles/demo-style",
+                 markdown="# Style: demo-style\n\nConcept: `demo`.\n",
+                 workflow={"settings": {"research": {"no_such_setting": 1}}})
+    harness.check("a setting the step does not have",
+                  "no_such_setting" in _refusal(context_dir=context_dir, style="demo-style"))
+    (context_dir / "steps" / "research" / "step.json").write_text(json.dumps({
+        "does": "Finds the facts.", "runner": "tools", "tools": ["telepathy"], "reads": ["request"],
+        "writes": ["research-note"], "settings": {"sources": 5}}), encoding="utf-8")
+    harness.check("a tool the base does not know", "telepathy" in _refusal(context_dir=context_dir, concept="demo"))
+    context_dir = _make_context()
+    _write_level(context_dir=context_dir,
+                 relative="styles/demo-style",
+                 markdown="# Style: demo-style\n\nConcept: `demo`.\n\n## Clips\n\n- Clip rule.\n",
+                 workflow=None)
+    refusal = _refusal(context_dir=context_dir, style="demo-style")
+    harness.check("a part for a step the workflow does not hold", "Clips" in refusal, refusal)
+
+
+def test_a_style_and_a_concept_that_do_not_match_are_refused():
+    context_dir = _make_context()
+    _write_level(context_dir=context_dir,
+                 relative="concepts/other",
+                 markdown="# Concept: other\n",
+                 workflow=None)
+    harness.check("a style named with another concept than its own",
+                  "demo" in _refusal(context_dir=context_dir, concept="other", style="demo-style"))
+    harness.check("a taste with no style", "style" in _refusal(context_dir=context_dir, taste="neon"))
+
+
+def test_who_is_and_recording_run_their_own_steps():
+    who_is = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style="who-is-actor")
+    harness.check("who-is researches, writes the content and finds pictures before the usual steps",
+                  _step_ids(who_is) == ["research", "content", "picture-search", *BASE_STEPS], str(_step_ids(who_is)))
+    research = next(step for step in who_is.steps if step.id == "research")
+    harness.check("the research step is given the concept's research part",
+                  any("Wikipedia" in part.text for part in research.parts), str(research.parts))
+    recording = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, concept="recording")
+    harness.check("recording replaces the usual steps with its own",
+                  _step_ids(recording) == ["import-recording", "enhance-words", "cloned-voice", "avatar",
+                                           "recording-video"], str(_step_ids(recording)))
+
+
+def test_every_concept_style_and_taste_of_the_repository_compiles():
+    problem_list = workflow_compile_service.find_workflow_problems(context_dir=config.AGENT_CONTEXT_DIR)
+    harness.check("every level compiles", problem_list == [], "\n".join(problem_list))

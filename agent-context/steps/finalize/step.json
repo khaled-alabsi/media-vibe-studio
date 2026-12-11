@@ -1,0 +1,9 @@
+{
+  "does": "Joins the scenes, the voice and the music into the finished video, and has it reviewed.",
+  "runner": "program",
+  "node": "finalize",
+  "workers": ["final-review", "review"],
+  "reads": ["scenes", "narration"],
+  "writes": ["video"],
+  "parts": ["Assembly", "Reviewers and final critic", "Reviewers"]
+}

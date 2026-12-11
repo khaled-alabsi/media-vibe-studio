@@ -1,0 +1,9 @@
+{
+  "does": "Chooses the cast and one shot for every animation.",
+  "runner": "worker",
+  "node": "direct",
+  "workers": ["direct", "casting", "creative"],
+  "reads": ["script", "narration"],
+  "writes": ["direction"],
+  "parts": ["Director and casting", "Director and design"]
+}

@@ -1,0 +1,338 @@
+"""The workflow of one video, built from the step packet (`agent-context/steps/`), then its concept, its style and its
+taste. Each level writes only what it changes: its `<name>.workflow.json` adds, removes, replaces or moves steps and
+sets settings, and its `<name>.md` gives every step shared text and each step its own part. A level's parent comes from
+its `.md` file (`Concept:` in a style, the folder of a taste), never from the JSON file."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+from pydantic import ValidationError
+
+from models.workflow_errors import WorkflowRefused
+from models.workflow_spec import BaseWorkflowSpec
+from models.workflow_spec import CompiledStepSpec
+from models.workflow_spec import CompiledWorkflowSpec
+from models.workflow_spec import InstructionPartSpec
+from models.workflow_spec import LevelWorkflowSpec
+from models.workflow_spec import StepSpec
+from models.workflow_spec import WorkflowChangeSpec
+
+STEPS_FOLDER = "steps"                                        # the packet: one folder per step, and the base workflow
+BASE_FILE = "base.workflow.json"                              # the shared steps every video starts from
+STEP_FILE = "step.json"                                       # a step's own file inside its folder
+WORKFLOW_SUFFIX = ".workflow.json"                            # a level's workflow file, beside its `.md`
+DESIGN_SETTINGS = "design"                                    # the settings key of the look every step shares
+REPLACES_MARK = " (replaces)"                                 # a heading ending so replaces its parents' part
+CONCEPT_LINE = re.compile(r"^Concept: `([a-z0-9-]+)`", re.M)  # a style's line naming its concept
+
+
+def _read_json(path: Path) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+    except json.JSONDecodeError as error:
+        raise WorkflowRefused(f"{path.name} is not valid JSON: {error}") from error
+
+
+def _read_packet(context_dir: Path) -> dict[str, StepSpec]:
+    """Give me every step of the packet by its folder's name."""
+
+    step_dict: dict[str, StepSpec] = {}
+    for step_file in sorted((context_dir / STEPS_FOLDER).glob(f"*/{STEP_FILE}")):
+        try:
+            step = StepSpec.model_validate(_read_json(path=step_file))
+        except ValidationError as error:
+            raise WorkflowRefused(f"steps/{step_file.parent.name}/{STEP_FILE}: {error}") from error
+        step_dict[step_file.parent.name] = step.model_copy(update={"id": step_file.parent.name})
+
+    return step_dict
+
+
+def _map_part_headings(packet: dict[str, StepSpec]) -> dict[str, str]:
+    """Give me the step each part heading belongs to; a heading two steps claim is refused."""
+
+    heading_dict: dict[str, str] = {}
+    for step in packet.values():
+        for heading in step.parts:
+            if heading in heading_dict:
+                raise WorkflowRefused(f"the part heading {heading!r} is claimed by the steps "
+                                      f"{heading_dict[heading]!r} and {step.id!r}: give it to one")
+            heading_dict[heading] = step.id
+
+    return heading_dict
+
+
+def _find_level_files(context_dir: Path,
+                      concept: str,
+                      style: str,
+                      taste: str) -> list[tuple[str, Path]]:
+    """Give me the `.md` file of each level the names reach, parent first, as (level, path)."""
+
+    if taste and not style:
+        raise WorkflowRefused(f"the taste {taste!r} needs its style: a taste lives in its style's folder")
+    level_list: list[tuple[str, Path]] = []
+    style_path = context_dir / "styles" / f"{style}.md"
+    if style:
+        if not style_path.is_file():
+            raise WorkflowRefused(f"there is no style {style!r} (styles/{style}.md)")
+        concept_line = CONCEPT_LINE.search(style_path.read_text(encoding="utf-8"))
+        if not concept_line:
+            raise WorkflowRefused(f"styles/{style}.md has no `Concept:` line")
+        if concept and concept != concept_line.group(1):
+            raise WorkflowRefused(f"the style {style!r} belongs to the concept {concept_line.group(1)!r}, "
+                                  f"not {concept!r}")
+        concept = concept_line.group(1)
+    if concept:
+        concept_path = context_dir / "concepts" / f"{concept}.md"
+        if not concept_path.is_file():
+            raise WorkflowRefused(f"there is no concept {concept!r} (concepts/{concept}.md)")
+        level_list.append(("concept", concept_path))
+    if style:
+        level_list.append(("style", style_path))
+    if taste:
+        taste_path = context_dir / "tastes" / style / f"{taste}.md"
+        if not taste_path.is_file():
+            raise WorkflowRefused(f"the style {style!r} has no taste {taste!r} (tastes/{style}/{taste}.md)")
+        level_list.append(("taste", taste_path))
+
+    return level_list
+
+
+def _read_level_workflow(path: Path,
+                         source: str) -> LevelWorkflowSpec:
+    """Give me what a level changes; a level with no workflow file changes no step and no setting."""
+
+    workflow_path = path.with_name(f"{path.stem}{WORKFLOW_SUFFIX}")
+    if not workflow_path.is_file():
+        return LevelWorkflowSpec()
+    try:
+        return LevelWorkflowSpec.model_validate(_read_json(path=workflow_path))
+    except ValidationError as error:
+        raise WorkflowRefused(f"{source}{WORKFLOW_SUFFIX}: {error}") from error
+
+
+def _find_place(step_list: list[str],
+                change: WorkflowChangeSpec,
+                source: str) -> int:
+    """Give me where an added or moved step goes in the list: before or after its anchor, or at the end."""
+
+    anchor = change.before or change.after
+    if not anchor:
+        return len(step_list)
+    if anchor not in step_list:
+        raise WorkflowRefused(f"{source}: {change.verb} {change.step!r} names {anchor!r}, which the workflow does "
+                              f"not hold there: {', '.join(step_list)}")
+
+    return step_list.index(anchor) + (1 if change.after else 0)
+
+
+def _apply_change(step_list: list[str],
+                  change: WorkflowChangeSpec,
+                  packet: dict[str, StepSpec],
+                  source: str) -> list[str]:
+    """Give me the list of steps after one change of a level."""
+
+    new_step = change.with_step if change.verb == "replace" else change.step
+    if new_step not in packet:
+        raise WorkflowRefused(f"{source}: there is no step {new_step!r} in the packet (steps/{new_step}/)")
+    if change.verb == "add":
+        if change.step in step_list:
+            raise WorkflowRefused(f"{source}: the step {change.step!r} is in the workflow already; move it instead")
+        place = _find_place(step_list=step_list, change=change, source=source)
+        return [*step_list[:place], change.step, *step_list[place:]]
+    if change.step not in step_list:
+        raise WorkflowRefused(f"{source}: {change.verb} {change.step!r}, which the workflow does not hold there: "
+                              f"{', '.join(step_list)}")
+    if change.verb == "remove":
+        return [step for step in step_list if step != change.step]
+    if change.verb == "replace":
+        if change.with_step in step_list:
+            raise WorkflowRefused(f"{source}: the step {change.with_step!r} is in the workflow already")
+        return [change.with_step if step == change.step else step for step in step_list]
+    remaining_list = [step for step in step_list if step != change.step]
+    place = _find_place(step_list=remaining_list, change=change, source=source)
+
+    return [*remaining_list[:place], change.step, *remaining_list[place:]]
+
+
+def _check_taste(level_workflow: LevelWorkflowSpec,
+                 packet: dict[str, StepSpec],
+                 source: str) -> None:
+    """Refuse a taste that changes the flow: it may only add a design step and set design settings."""
+
+    for change in level_workflow.steps:
+        if change.verb != "add":
+            raise WorkflowRefused(f"{source}: a taste never changes the flow, so it cannot {change.verb} "
+                                  f"{change.step!r}; that change belongs in the style")
+        if not packet[change.step].is_design:
+            raise WorkflowRefused(f"{source}: a taste adds only a design step, and {change.step!r} is not one "
+                                  f"(its step.json has no \"design\": true)")
+    for key in level_workflow.settings:
+        if key != DESIGN_SETTINGS and not (key in packet and packet[key].is_design):
+            raise WorkflowRefused(f"{source}: a taste sets only the design settings and a design step's settings, "
+                                  f"not {key!r}")
+
+
+def _merge_settings(settings_dict: dict[str, dict[str, Any]],
+                    level_settings: dict[str, dict[str, Any]],
+                    step_list: list[str],
+                    packet: dict[str, StepSpec],
+                    source: str) -> None:
+    """Merge a level's settings into the workflow's, key by key; a key set to null goes back to the step's default."""
+
+    for key, value_dict in level_settings.items():
+        if key != DESIGN_SETTINGS and key not in step_list:
+            raise WorkflowRefused(f"{source}: sets settings of {key!r}, which the workflow does not hold there")
+        target = settings_dict.setdefault(key, {})
+        for name, value in value_dict.items():
+            if key != DESIGN_SETTINGS and name not in packet[key].settings:
+                raise WorkflowRefused(f"{source}: the step {key!r} has no setting {name!r}; its settings are "
+                                      f"{', '.join(packet[key].settings) or 'none'}")
+            if value is None:
+                target.pop(name, None)
+            else:
+                target[name] = value
+
+
+def _split_parts(text: str) -> list[tuple[str, str]]:
+    """Give me a level's `.md` text as (heading, text) parts; the text before the first heading has the heading ""."""
+
+    part_list: list[tuple[str, str]] = []
+    heading = ""
+    line_list: list[str] = []
+    for line in text.splitlines():
+        if line.startswith("## "):
+            part_list.append((heading, "\n".join(line_list).strip()))
+            heading = line[3:].strip()
+            line_list = []
+        elif not line.startswith("# "):
+            line_list.append(line)
+    part_list.append((heading, "\n".join(line_list).strip()))
+
+    return [(heading, text) for heading, text in part_list if text]
+
+
+def _check_reads(step_list: list[str],
+                 packet: dict[str, StepSpec],
+                 base: BaseWorkflowSpec) -> None:
+    """Refuse a workflow where a step reads a file no earlier step wrote, or names a tool the base does not know."""
+
+    written_set = set(base.inputs)
+    for step_id in step_list:
+        step = packet[step_id]
+        for tool in step.tools:
+            if tool not in base.tools:
+                raise WorkflowRefused(f"the step {step_id!r} names the tool {tool!r}; the tools are "
+                                      f"{', '.join(base.tools)}")
+        for read in step.reads:
+            if read not in written_set:
+                raise WorkflowRefused(f"the step {step_id!r} reads {read!r}, which no step before it writes: "
+                                      f"move it after the step that writes it, or add that step")
+        written_set.update(step.writes)
+
+
+def _compile_step(step: StepSpec,
+                  settings: dict[str, Any],
+                  shared_list: list[InstructionPartSpec],
+                  part_list: list[InstructionPartSpec]) -> CompiledStepSpec:
+
+    return CompiledStepSpec(id=step.id,
+                            does=step.does,
+                            runner=step.runner,
+                            node=step.node,
+                            workers=step.workers,
+                            tools=step.tools,
+                            reads=step.reads,
+                            writes=step.writes,
+                            settings={**step.settings, **settings},
+                            shared=shared_list,
+                            parts=part_list)
+
+
+def compile_workflow(context_dir: Path,
+                     concept: str = "",
+                     style: str = "",
+                     taste: str = "") -> CompiledWorkflowSpec:
+    """Give me the workflow of a video made in this concept, style and taste: the base steps changed by each level in
+    turn, with each step's settings and every text it is given. A workflow that cannot be built is refused by name."""
+
+    # 1. The packet, the base workflow and the levels, parent first.
+    packet = _read_packet(context_dir=context_dir)
+    heading_dict = _map_part_headings(packet=packet)
+    base = BaseWorkflowSpec.model_validate(_read_json(path=context_dir / STEPS_FOLDER / BASE_FILE))
+    level_list = _find_level_files(context_dir=context_dir, concept=concept, style=style, taste=taste)
+    step_list = list(base.steps)
+    for step_id in step_list:
+        if step_id not in packet:
+            raise WorkflowRefused(f"steps/{BASE_FILE} names {step_id!r}, which has no folder in steps/")
+    settings_dict: dict[str, dict[str, Any]] = {key: dict(value) for key, value in base.settings.items()}
+    shared_list: list[InstructionPartSpec] = []
+    part_dict: dict[str, list[InstructionPartSpec]] = {}
+
+    # 2. Each level's step changes, settings and text, in turn.
+    for level, path in level_list:
+        source = str(path.relative_to(context_dir).with_suffix(""))
+        level_workflow = _read_level_workflow(path=path, source=source)
+        if level == "taste":
+            for change in level_workflow.steps:
+                if change.step not in packet:
+                    raise WorkflowRefused(f"{source}: there is no step {change.step!r} in the packet")
+            _check_taste(level_workflow=level_workflow, packet=packet, source=source)
+        for change in level_workflow.steps:
+            step_list = _apply_change(step_list=step_list, change=change, packet=packet, source=source)
+        _merge_settings(settings_dict=settings_dict,
+                        level_settings=level_workflow.settings,
+                        step_list=step_list,
+                        packet=packet,
+                        source=source)
+        for heading, text in _split_parts(text=path.read_text(encoding="utf-8")):
+            part_heading = heading.removesuffix(REPLACES_MARK)
+            part = InstructionPartSpec(source=f"{source}.md", heading=heading, text=text)
+            if part_heading not in heading_dict:
+                shared_list.append(part)
+                continue
+            step_id = heading_dict[part_heading]
+            if step_id not in step_list:
+                raise WorkflowRefused(f"{source}.md has the part {heading!r} for the step {step_id!r}, which its "
+                                      f"workflow does not hold")
+            if heading.endswith(REPLACES_MARK):
+                part_dict[step_id] = []
+            part_dict.setdefault(step_id, []).append(part)
+
+    # 3. The order is checked, and each step gets its settings and its text.
+    _check_reads(step_list=step_list, packet=packet, base=base)
+    compiled_list = [_compile_step(step=packet[step_id],
+                                   settings=settings_dict.get(step_id, {}),
+                                   shared_list=shared_list,
+                                   part_list=part_dict.get(step_id, []))
+                     for step_id in step_list]
+    level_names = [str(path.relative_to(context_dir)) for _, path in level_list]
+    concept_name = next((path.stem for level, path in level_list if level == "concept"), "")
+
+    return CompiledWorkflowSpec(concept=concept_name,
+                                style=style,
+                                taste=taste,
+                                levels=[f"{STEPS_FOLDER}/{BASE_FILE}", *level_names],
+                                steps=compiled_list,
+                                design=settings_dict.get(DESIGN_SETTINGS, {}))
+
+
+def find_workflow_problems(context_dir: Path) -> list[str]:
+    """Give me one line per concept, style or taste whose workflow cannot be built; none when all build."""
+
+    problem_list: list[str] = []
+    name_list = [{"concept": path.stem} for path in sorted((context_dir / "concepts").glob("*.md"))
+                 if path.stem != "README"]
+    name_list += [{"style": path.stem} for path in sorted((context_dir / "styles").glob("*.md"))]
+    name_list += [{"style": path.parent.name, "taste": path.stem}
+                  for path in sorted((context_dir / "tastes").glob("*/*.md"))]
+    for names in name_list:
+        try:
+            compile_workflow(context_dir=context_dir, **names)
+        except WorkflowRefused as refusal:
+            problem_list.append(f"{' / '.join(names.values())}: {refusal}")
+
+    return problem_list

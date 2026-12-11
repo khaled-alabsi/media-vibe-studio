@@ -3,24 +3,13 @@
 Fits: a video that tells the viewer who an interesting public figure is (XXX stands for the person's name) and how
 they became who they are, like a short biography. Not for a news event about the person (`news-report`).
 
-Every video of this concept is made in these five steps, in this order:
+The person is named in the request. When the request names nobody, the agent suggests five people, each with one
+line on why now (in the news, a date, a surprising story), and the owner picks one. The person is asked or suggested
+again for every video.
 
-1. **Who.** The person is named in the request. When the request names nobody, the agent suggests five people, each
-   with one line on why now (in the news, a date, a surprising story), and the owner picks one. The person is asked
-   or suggested again for every video.
-2. **Research.** Facts come from known sources only: the person's Wikipedia and Britannica pages, their own site,
-   large newspapers, their own interviews and books. They go into one research note, one fact per line, each with
-   its source link. What is only reported is said to be reported. Never an invented fact, quote, date or number about
-   a real person.
-3. **Content.** From the note, the story: where and when it started, the turning point and how it happened, how the
-   person grew (character, habits, a failure and what came next), and the most surprising facts. Every line is a
-   fact from the note; the fact critic checks each one against it.
-4. **Images with sources.** Photos of the person, the places and the things in the story, searched on Wikimedia
-   Commons and Openverse, each with its source and licence written in the research note; the credits go in the published video's
-   description, never on the video (the owner's rule for every credit).
-   Legal video clips of the person and public voices and interviews are searched too (below).
-5. **Video.** The usual steps of the media-vibe-studio skill: planner, scriptwriter, critics, director, voice,
-   assembly.
+Every video of this concept is made by its workflow (`who-is.workflow.json`): research, content and pictures with
+sources come before the usual steps (planner, scriptwriter, critics, director, voice, assembly). What each of these
+three steps is told is under its own heading at the end of this file. `mvs workflow --concept who-is` prints the steps.
 
 Every video of this concept:
 
@@ -55,7 +44,7 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 
 - One narrator voice tells the whole video, in English. No host and no talking face on screen. **Why:** the owner:
   "let's use narrator voice, no talking host, and English only".
-- Facts only, each from the research note (step 2 above). Never an invented fact, quote, date or number
+- Facts only, each from the research note (the research step). Never an invented fact, quote, date or number
   about a real person.
 - Every picture of the person or of a real place is a photo, its source and licence kept for the description
   (never credited on the video).
@@ -182,3 +171,24 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Never Qwen3-TTS. **Why:** the owner: "Dont use qwen".
 - ZONOS3-Mini's voice Savannah, spoken at 1.1 times its own pace (profile `harness-zonos3`). **Why:** the owner chose
   her from eleven samples, then asked: "make the sound a little bit faster".
+
+## Research
+
+- Facts come from known sources only: the person's Wikipedia and Britannica pages, their own site, large newspapers,
+  their own interviews and books.
+- They go into one research note, one fact per line, each with its source link. What is only reported is said to be
+  reported. Never an invented fact, quote, date or number about a real person.
+
+## Content
+
+- From the note, the story: where and when it started, the turning point and how it happened, how the person grew
+  (character, habits, a failure and what came next), and the most surprising facts.
+- Every line is a fact from the note; the fact critic checks each one against it.
+
+## Pictures with sources
+
+- Photos of the person, the places and the things in the story, searched on Wikimedia Commons and Openverse, each
+  with its source and licence written in the research note. The credits go in the published video's description,
+  never on the video (the owner's rule for every credit).
+- Legal video clips of the person, and public voices and interviews, are searched too (the rules under "Every
+  worker").

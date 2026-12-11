@@ -1,0 +1,6 @@
+{
+  "steps": ["enumerate", "script", "narrate", "direct", "work", "finalize"],
+  "inputs": ["request"],
+  "tools": ["web-search", "image-search", "read-file", "write-file"],
+  "settings": {}
+}

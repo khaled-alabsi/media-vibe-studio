@@ -252,7 +252,10 @@ clips today).
    is the general kind of video (`teaching`, `news-report`, `review`, `benchmarking`, `game-benchmarking`, `conversation`) and its file lists its styles; a **style** is the flow
    of the video and the guidelines for designing its scenes, and names its concept on its `Concept:` line; a **taste**
    (`agent-context/tastes/<style>/<taste>.md`) is a variant of the style with a new design (colours, theme, voice, music,
-   and other tools for some scenes), keeps the style's flow and writes only what it changes. After a change to any of them, run
+   and other tools for some scenes), keeps the style's flow and writes only what it changes. Each level can also change
+   the video's steps in a `<name>.workflow.json` beside its `.md` (concepts README, part "Workflows"): before the
+   first answer, run `mvs workflow --style <style> [--taste <taste>]` and read its steps in order, each with the parts
+   of the levels it is given. After a change to any of them, run
    `python scripts/check_concepts.py`: it must print nothing. Read the style's
    concept first, then the style, then the taste the request names; where a taste differs from its style, the taste
    wins. Before you send each answer, go through every bullet of the concept, of your worker's part in the style and

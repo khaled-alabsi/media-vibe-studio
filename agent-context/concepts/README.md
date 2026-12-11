@@ -17,11 +17,60 @@ A video can be made at three levels of detail, each one inside the one above it:
 A video names at most one style and one taste. Without a taste, the style is used as it is written. Without a style,
 the video is made by the workers' own instructions, and the concept only helps the planner choose a style.
 
+## Workflows
+
+Every video is made by a workflow: steps in order, taken from one packet of steps (`agent-context/steps/`). The base
+workflow (`steps/base.workflow.json`) holds the steps every video shares. Each level changes its parent's workflow and
+writes only what it changes, never its parent's steps again.
+
+Each level has two files, side by side:
+
+| File | Holds |
+|---|---|
+| `<name>.md` | The text: before the first heading and under `## For every worker`, what every step is told; under a step's heading (`## Planner`), what that step is told. |
+| `<name>.workflow.json` | Only the steps and settings this level changes. A level that changes none has no such file. |
+
+A level's parent is the one its `.md` names (`Concept:` in a style, the folder of a taste), never written again in the
+JSON file. An example: the concept `demo` adds a research step before the planner, and its style adds only a clip
+search after it.
+
+```json
+{"steps": [{"add": "research", "before": "enumerate"}], "settings": {"research": {"sources": 8}}}
+```
+
+```json
+{"steps": [{"add": "clip-search", "after": "research"}]}
+```
+
+- **Steps:** each change is `{"add": S, "before": T}` (or `"after"`, or neither for the end), `{"remove": S}`,
+  `{"replace": S, "with": T}` or `{"move": S, "before": T}`, applied in order to the parent's list.
+- **Settings:** keyed by step, each holding only the keys this level changes; a key set to `null` goes back to the
+  step's default. The key `design` holds the look every step shares (colours, theme, voice, music).
+- **Text:** a level's part for a step is added after its parent's part. A heading ending in `(replaces)`
+  (`## Planner (replaces)`) replaces the parents' parts for that step. The constitution and the workers' own
+  instructions (`context_map.json`) are never replaced.
+- **A taste** adds only a step whose `step.json` says `"design": true` (a background cut-out, a redraw as SVG), and
+  sets only `design` and a design step's settings. Removing, replacing or moving a step is refused: it changes the
+  flow, which belongs to the style.
+- **Checks:** every step a change names is in the packet, every file a step reads is written by an earlier step (or is
+  the request), every tool is known, every part heading belongs to a step the workflow holds.
+
+The headings each step reads are in its `step.json` (`parts`): `enumerate` reads `Planner`, `script` reads
+`Scriptwriter` and `Fact critic`, `narrate` reads `Voice`, `direct` reads `Director and casting`, `work` reads
+`Scene designer` and `Tools`, `finalize` reads `Assembly` and `Reviewers and final critic`. Any other heading is given
+to every step.
+
+`mvs workflow --style <style> [--taste <taste>]` prints a video's compiled workflow. A new step goes into the packet
+as `steps/<step>/step.json`; a step one concept needs (who-is research) is a step there too, added by that concept's
+workflow file.
+
 ## One place for every fact
 
 | What | Where it is written (and only there) |
 |---|---|
 | What every video of a kind does | `concepts/<concept>.md` |
+| A step any workflow can use | `steps/<step>/step.json` |
+| The steps and settings a level changes | `<level>/<name>.workflow.json`, beside the level's `.md` |
 | The flow and the scene-design guidelines, including anti-patterns | `styles/<style>.md` |
 | A variant look, voice, music or tool choice for some scenes | `tastes/<style>/<taste>.md` |
 | What the owner said about a video | the style's part of the worker it concerns, and a row in `audits/<style>-feedback.md` |
@@ -37,8 +86,9 @@ its styles on its `Styles:` list, a taste names its style on its `Style:` line.
   the kind (it goes in the concept). Write it at that level in the same turn.
 - When a taste needs something its style forbids, or a style bullet contradicts a concept bullet, the conflict is
   resolved in the same turn: the owner's latest word decides, the loser is rewritten or deleted where it stands.
-- After any change to a concept, a style or a taste, run `python scripts/check_concepts.py`. It prints every broken
-  link between the levels and every taste part with no matching part in its style; it must print nothing.
+- After any change to a concept, a style, a taste or a step, run `python scripts/check_concepts.py`. It prints every
+  broken link between the levels, every taste part with no matching part in its style, and every level whose workflow
+  cannot be built; it must print nothing.
 
 When the owner asks for a new design, `agent-context/design-brief.md` says what he means by it and holds all his feedback on
 designs so far; it is read first and kept up to date.
@@ -56,7 +106,8 @@ designs so far; it is read first and kept up to date.
 - `teaching`: styles `language-lesson`, `software-explainer`, `chalkboard-lesson`.
 - `news-report`: style `news`.
 - `who-is`: who an interesting public figure is and how they became that, a short biography made in five steps
-  (who, research, content, images with sources, video); styles `who-is-actor` and `who-is-politician`.
+  (who, research, content, images with sources, video), the middle three its own steps in `who-is.workflow.json`;
+  styles `who-is-actor` and `who-is-politician`.
 - `review`: someone who checked a thing tells the viewer how good it is, with a verdict, the evidence, the good and the bad,
   and a score card; style `app-review`.
 - `benchmarking`: several contenders given the same task and checked the same way, ranked with the evidence for each,
