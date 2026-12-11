@@ -52,6 +52,19 @@ test("a new scatter dot is a pair of numbers between the picked dot and the next
   assert.deepEqual(addBeside({groups: [{points: [[5, 5]]}]}, "groups.0.points.0", "label").data.groups[0].points[1], [5, 5]);
 });
 
+test("a new Venn circle is named by the circle's own words and a new thing is in the circles of the picked one defect", () => {
+  // Defect: Add on a circle made {id, label: "New"}: no name, and the scene refused the unknown "label"; Add on a thing made
+  // a thing in no circle, and the whole picture went dim.
+  const schema = JSON.parse(readFileSync(new URL("../../renderer_web/templates/venn.contract.json", import.meta.url), "utf8")).data_schema;
+  const data = {sets: [{id: "a", name: "Cats"}, {id: "b", name: "Dogs"}], items: [{id: "purr", text: "Purr", in: ["a", "b"]}]};
+  const circle = addBeside(data, "sets.0", "label", schema);
+  assert.deepEqual(circle.data.sets[1], {id: "item", name: "New"});
+  assert.equal(circle.textKey, "name", "the words typed next go into the circle's name");
+  const thing = addBeside(data, "items.0", "text", schema);
+  assert.deepEqual(thing.data.items[1], {id: "item", text: "New", in: ["a", "b"]});
+  assert.notEqual(thing.data.items[1].in, data.items[0].in, "the circles are a copy of their own");
+});
+
 test("Add under on the picture gives a tree's box a child of its own", () => {
   const tree = {root: {id: "site", label: "site", children: [{id: "src", label: "src"}]}};
   const underTop = addUnder(tree, "root", "label");

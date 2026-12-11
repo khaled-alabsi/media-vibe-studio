@@ -103,6 +103,9 @@ function buildNeighbour(data, picked, textKey, needed, schema, path, neighbours 
         || (nestedNeeded.includes(name) && typeof value === "string")).map(([name, value]) => [name, typeof value === "string" ? "New" : value]));
       return [key, [entry]];
     }));
+  // a list of names it needs (a Venn thing's circles) is a copy of the picked one's: a thing in no circle is no picture
+  const copyDict = Object.fromEntries((needed || []).filter((key) => Array.isArray(picked?.[key]) && picked[key].length > 0
+    && picked[key].every((value) => typeof value === "string")).map((key) => [key, [...picked[key]]]));
   const id = picked && picked.id !== undefined ? {id: makeFreeId([...takenSet], "item")} : {};
   const [listKey, cellPlace] = String(textKey).split(".");
   if (cellPlace !== undefined && Array.isArray(picked?.[listKey])) {      // the words are one cell of a list of cells (a table row): one empty cell for each of the picked row's
@@ -110,7 +113,7 @@ function buildNeighbour(data, picked, textKey, needed, schema, path, neighbours 
     cells[Number(cellPlace)] = "New";
     return {...id, [listKey]: cells, ...numberDict};
   }
-  return {...id, [textKey]: "New", ...numberDict, ...listDict};
+  return {...id, [textKey]: "New", ...numberDict, ...listDict, ...copyDict};
 }
 
 // Give me the data with a new item after the list item at the path, as {data, field: the new item's path}, or null when the
@@ -123,13 +126,18 @@ export function addBeside(data, path, textKey, schema) {
   if (typeof place !== "number" || !Array.isArray(list) || place >= list.length) {
     return null;
   }
-  const item = buildNeighbour(data, list[place], textKey, schema && (readFieldSchema(schema, path).required || []), schema, path,
+  // the words typed next go where the list shows its items by (a Venn circle's "name") when the picked item has no box of the asked name
+  const shownKey = schema ? readFieldSchema(schema, listPartList.join(".")).shown_text : undefined;
+  const ownKey = String(textKey).split(".")[0];
+  const key = isRecord(list[place]) && typeof shownKey === "string" && /^\w+$/.test(shownKey) && !(ownKey in list[place]) && shownKey in list[place]
+    ? shownKey : textKey;
+  const item = buildNeighbour(data, list[place], key, schema && (readFieldSchema(schema, path).required || []), schema, path,
                                {next: list[place + 1], previous: list[place - 1]});
   let added = changeAt(data, listPartList, (held) => [...held.slice(0, place + 1), item, ...held.slice(place + 1)]);
   if (listPartList.join(".") === "nodes" && Array.isArray(data.edges) && list[place].id !== undefined && item.id !== undefined) {
     added = {...added, edges: [...data.edges, makeLink(data.edges, list[place], item.id)]};
   }
-  return {data: added, field: [...listPartList, place + 1].join(".")};
+  return {data: added, field: [...listPartList, place + 1].join("."), textKey: key};
 }
 
 // Give me the data with a new child under the item at the path (a tree's or a mind map's box), as {data, field}, or null
