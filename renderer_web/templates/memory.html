@@ -336,7 +336,8 @@
       } else if (event.action === "push") {
         const frameIndex = stackOrder.indexOf(targets[0]);
         if (frameIndex !== topIndex + 1) {
-          throw new Error(`push ${targets[0]}: frames are pushed in the order listed, the next is ${stackOrder[topIndex + 1]}`);
+          const nextName = stackOrder[topIndex + 1];
+          throw new Error(`push ${targets[0]}: frames are pushed in the order they are listed, and ${nextName === undefined ? "no frame is left to push" : `the next one to push is ${nextName}`}. Move ${targets[0]} back to its place in the list or change the push action.`);
         }
         showPart(targets[0], start);
         topIndex = frameIndex;
