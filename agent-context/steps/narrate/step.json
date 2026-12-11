@@ -1,0 +1,9 @@
+{
+  "does": "Speaks the narration with the local voice and measures how long every animation lasts.",
+  "runner": "program",
+  "node": "narrate",
+  "workers": ["mood"],
+  "reads": ["script"],
+  "writes": ["narration"],
+  "parts": ["Voice"]
+}

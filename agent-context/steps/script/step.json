@@ -1,0 +1,9 @@
+{
+  "does": "Writes the narration of every scene in animations, and has every fact in it checked.",
+  "runner": "worker",
+  "node": "script",
+  "workers": ["script", "creative", "fact-check"],
+  "reads": ["outline"],
+  "writes": ["script"],
+  "parts": ["Scriptwriter", "Fact critic"]
+}
