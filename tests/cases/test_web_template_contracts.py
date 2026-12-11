@@ -1194,7 +1194,7 @@ TALL_MIN_WORD_PX = 44                                         # the smallest wor
 WORKER_DRAWN_TEMPLATES = {"motion"}                           # laid out by a worker for the frame it is told
 WIDE_ONLY_TEMPLATES = {"screen_recording", "lineup", "breakdown", "process_path", "board_mock", "bar_panels", "hardware_stack", "score_screen", "retro_dialogue"}                  # a wide recording fills about a third of a tall frame's height; a tall run does not offer it
 BOARD_TITLE_TEMPLATES = {"chalkboard", "arcade_machine"}      # hide the kit's title row and write the title themselves
-COVERED_TITLE_TEMPLATES = {"face_off"}                      # their halves cover the whole screen, the kit's title with them
+COVERED_TITLE_TEMPLATES = {"face_off", "laptop_xray"}      # their pictures take the whole screen: no kit title is drawn
 
 
 def _build_example_spec(template: str) -> tuple[dict, list[dict]]:
@@ -1226,15 +1226,15 @@ def _check_tall_scene(template: str,
     text_list = json.loads(layout_path.read_text(encoding="utf-8"))["snapshots"][-1]["texts"]
     title_id = "title" if template in BOARD_TITLE_TEMPLATES else "header"   # a board writes its own title
     header_box = next((text["box"] for text in text_list if text["id"] == title_id), None)
-    if header_box is None:
+    if header_box is None and template not in COVERED_TITLE_TEMPLATES:
         return [(f"{template}: the layout report holds the scene's title", False,
                  f"no text `{title_id}` among {[text['id'] for text in text_list]}; {frame_list[-1]}")]
     word_list = [text for text in text_list if text["id"] not in (title_id, "header") and text["text"]
                  and text["box"][3] > text["box"][1]]
     small_list = [f"{text['text'][:20]!r} {text['screenLineHeightPx'] / 1.2:.0f} px" for text in word_list
                   if text["screenLineHeightPx"] / 1.2 < TALL_MIN_WORD_PX - 0.5]
-    on_title_list = [text["id"] for text in word_list
-                     if template not in COVERED_TITLE_TEMPLATES and text["box"][1] < header_box[3]]
+    title_bottom = None if template in COVERED_TITLE_TEMPLATES else header_box[3]
+    on_title_list = [text["id"] for text in word_list if title_bottom is not None and text["box"][1] < title_bottom]
 
     return [(f"{template}: the picture fills the part of the screen the presenter leaves free",
              width_share >= TALL_MIN_FILL_SHARE and height_share >= TALL_MIN_FILL_SHARE,
