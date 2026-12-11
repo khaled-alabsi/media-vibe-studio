@@ -3,6 +3,7 @@
 import {collectAnimationNumbers, isLoopWith, isRecord, isShownForRecord, readChoicePaths, readDataNumber, scaleToFrame} from "./schema_rules.js";
 import {stripMoodTags} from "./mood_tags.js";
 import {carryContent} from "./look_content.js";
+import {makeLink} from "./links.js";
 
 export const WORDS_PER_SECOND = 3.1;     // copy of studio/server/animation_timing_service.py: the voice's median pace
 export const ANIMATION_GAP_SECONDS = 0.63;    // copy of the same file: the pause between two animations
@@ -1047,7 +1048,7 @@ function followJoinedItems(schema, oldData, data) {
     const id = list[place]?.id;
     const most = schema.properties[linkKey]?.maxItems ?? Infinity;
     if (place > 0 && id !== undefined && links.length < most && !links.some((link) => link.from === id || link.to === id)) {
-      joined = {...joined, [linkKey]: [...links, {from: list[place - 1].id, to: id}]};
+      joined = {...joined, [linkKey]: [...links, makeLink(links, list[place - 1], id)]};
     }
   }
   return joined;

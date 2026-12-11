@@ -4,6 +4,7 @@
 // Give me the parts of a dotted path, list places as numbers: "nodes.2.label" is ["nodes", 2, "label"].
 import {followItemPlace, followPlaces, followTypedNumbers} from "./schema_rules.js";
 import {collectIdFields, makeFreeId} from "./project_model.js";
+import {makeLink} from "./links.js";
 
 function splitPath(path) {
   return String(path).split(".").filter((part) => part !== "").map((part) => (/^\d+$/.test(part) ? Number(part) : part));
@@ -105,7 +106,7 @@ export function addBeside(data, path, textKey, schema) {
   const item = buildNeighbour(data, list[place], textKey, schema && (readFieldSchema(schema, path).required || []));
   let added = changeAt(data, listPartList, (held) => [...held.slice(0, place + 1), item, ...held.slice(place + 1)]);
   if (listPartList.join(".") === "nodes" && Array.isArray(data.edges) && list[place].id !== undefined && item.id !== undefined) {
-    added = {...added, edges: [...data.edges, {from: list[place].id, to: item.id}]};
+    added = {...added, edges: [...data.edges, makeLink(data.edges, list[place], item.id)]};
   }
   return {data: added, field: [...listPartList, place + 1].join(".")};
 }
@@ -197,7 +198,7 @@ export function joinFieldItems(data, path, targetPath, schema) {
   }
   const links = data[linkKey] || [];
   const isThere = links.some((link) => link.from === from && link.to === to);
-  return isThere || links.length >= (schema.properties[linkKey]?.maxItems ?? Infinity) ? data : {...data, [linkKey]: [...links, {from, to}]};
+  return isThere || links.length >= (schema.properties[linkKey]?.maxItems ?? Infinity) ? data : {...data, [linkKey]: [...links, makeLink(links, readFieldValue(data, path), to)]};
 }
 
 // Give me the data with the list item at the path ("choices.1") moved to the place of the one at `targetPath`, as it is

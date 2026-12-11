@@ -34,6 +34,15 @@ test("a box dropped on a box draws an arrow between them and moves neither defec
   assert.equal(joinFieldItems({slices: [{}, {}]}, "slices.0", "slices.1", {properties: {slices: {}}}), null, "a list nothing joins is reordered instead");
 });
 
+test("an arrow drawn from a decision starts as its yes, the next as its no defect", () => {
+  // Defect: both ways out of a decision were bare grey arrows, so the chart did not say which was which.
+  const chart = {nodes: [{id: "q", label: "Paid?", shape: "decision"}, {id: "a", label: "Ship"}, {id: "b", label: "Remind"}], edges: []};
+  const yes = joinFieldItems(chart, "nodes.0", "nodes.1", contract.data_schema);
+  assert.deepEqual(yes.edges, [{from: "q", to: "a", label: "yes", colour: "success"}]);
+  const both = joinFieldItems(yes, "nodes.0", "nodes.2", contract.data_schema);
+  assert.deepEqual(both.edges[1], {from: "q", to: "b", label: "no", colour: "danger", dashed: true});
+});
+
 test("a removal that leaves an animation with nothing to do is said defect", () => {
   const before = {...scene, animations: [{words: "", events: [{action: "show", targets: ["a"]}]}, {words: "", events: [{action: "show", targets: ["b"]}]}]};
   const after = {...before, animations: [before.animations[0], {words: "", events: []}]};
