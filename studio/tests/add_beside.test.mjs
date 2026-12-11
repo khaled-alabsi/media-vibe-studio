@@ -94,6 +94,11 @@ test("a new map route is a copy with no words the route cannot hold defect", () 
   assert.equal(made.textKey, null, "no box of the new route takes the words typed next");
 });
 
+test("a new plain number in a list is a number, so the scene still draws defect", () => {
+  // Defect: Add on an atom's shell (a plain number) made {label: "New"}, which is no number.
+  assert.deepEqual(addBeside({shells: [2, 8, 1]}, "shells.1", "label").data.shells, [2, 8, 8, 1]);
+});
+
 test("Add under on the picture gives a tree's box a child of its own", () => {
   const tree = {root: {id: "site", label: "site", children: [{id: "src", label: "src"}]}};
   const underTop = addUnder(tree, "root", "label");

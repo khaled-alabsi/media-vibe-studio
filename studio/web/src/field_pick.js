@@ -87,6 +87,9 @@ function buildNeighbour(data, picked, textKey, needed, schema, path, neighbours 
   if (typeof picked === "string") {
     return "New";
   }
+  if (typeof picked === "number") {      // a plain number in a list (an atom's electrons in a shell): the same number, which the person changes
+    return picked;
+  }
   if (Array.isArray(picked) && picked.every((value) => typeof value === "number")) {      // a dot [across, up]: where the line of dots goes on
     return picked.map((value, place) => (neighbours.next ? (value + neighbours.next[place]) / 2
       : neighbours.previous ? value + (value - neighbours.previous[place]) : value));
