@@ -254,7 +254,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
     test("adds, copies, moves and deletes scenes, with the total length", async () => {
       await showPanel(page, isPhone, "Scenes");
       const list = page.getByRole("navigation", {name: "Scenes"});
-      await (await openComponentBar(page, isPhone)).getByRole("button", {name: "Add text card"}).click();   // the scene list has no "add" button: a scene comes from the component bar
+      await (await openComponentBar(page, isPhone)).getByRole("button", {name: "Add word card"}).click();   // the scene list has no "add" button: a scene comes from the component bar
       await showPanel(page, isPhone, "Scenes");
       await list.getByRole("button", {name: "Copy"}).click();
       await showPanel(page, isPhone, "Scenes");
@@ -262,7 +262,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
       await list.getByRole("button", {name: "Move scene up"}).click();
       await showPanel(page, isPhone, "Scenes");
       const titles = await list.locator(".scene-text strong").allTextContents();
-      assert.deepEqual(titles, [`Heart ${screenName}`, "Text card", "Text card"]);   // round 16: a new scene is named by its tool
+      assert.deepEqual(titles, [`Heart ${screenName}`, "Word card", "Word card"]);   // round 16: a new scene is named by its tool
       await list.getByRole("button", {name: "Delete"}).click();
       await showPanel(page, isPhone, "Scenes");
       assert.equal(await list.getByRole("listitem").count(), 2);

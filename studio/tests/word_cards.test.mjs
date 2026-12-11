@@ -3,7 +3,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {buildSceneFromTemplate, changeSceneContent, makeDefaultSceneTitle} from "../web/src/project_model.js";
+import {buildSceneFromTemplate, changeSceneContent, makeDefaultSceneTitle, sayToolName} from "../web/src/project_model.js";
 import {isShownForRecord, pickFieldsForValue} from "../web/src/schema_rules.js";
 import {listKindEntries} from "../web/src/tool_families.js";
 
@@ -34,6 +34,11 @@ test("changing the kind of card to an empty kind starts from that kind's example
   const back = changeSceneContent(entry, changeSceneContent(entry, own, {...own.data, kind: "quiz"}),
                                   {...own.data, kind: "quote"});
   assert.deepEqual([back.data.text, back.data.author], ["Mine", "Me"], "a kind that has words keeps them");
+});
+
+test("the text card is called a word card everywhere, as its card in the picker is defect", () => {
+  assert.equal(sayToolName("text_card"), "word card");
+  assert.equal(sayToolName("scene_3d"), "scene 3d");
 });
 
 test("a kind's form shows no box of another kind defect", () => {

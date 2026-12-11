@@ -109,12 +109,12 @@ for (const size of SIZE_LIST) {
         await page.getByRole("tablist", {name: "Panels"}).getByRole("tab", {name: "View"}).click();
         await page.getByRole("button", {name: "Add a part or a scene"}).click();   // round 15: on a phone the bar is in a sheet behind the "+" button
       }
-      await page.getByRole("toolbar", {name: "Components"}).getByRole("button", {name: "Add text card"}).click();
+      await page.getByRole("toolbar", {name: "Components"}).getByRole("button", {name: "Add word card"}).click();
       if (size.name === "phone") {
         await page.getByRole("tablist", {name: "Panels"}).getByRole("tab", {name: "Scenes"}).click();
       }
       const listText = await page.getByRole("navigation", {name: "Scenes"}).innerText();
-      assert.match(listText, /text card ·/);
+      assert.match(listText, /word card ·/);
       assert.doesNotMatch(listText, /text_card/);
     });
 

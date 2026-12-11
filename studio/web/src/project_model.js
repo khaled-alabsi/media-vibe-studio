@@ -74,9 +74,12 @@ export function estimateProjectSeconds(project) {
   return project.scenes.reduce((total, scene) => total + estimateSceneSeconds(scene), 0);
 }
 
+// a tool the page calls otherwise than its code does
+const TOOL_NAMES = {text_card: "word card"};
+
 // Give me a tool's name as the page shows it: "scene 3d" for "scene_3d".
 export function sayToolName(name) {
-  return String(name).replace(/_/g, " ");
+  return TOOL_NAMES[name] || String(name).replace(/_/g, " ");
 }
 
 export const SHORT_TEXT_CHARS = 120;     // a tool's help is shown this long before its More button

@@ -28,14 +28,14 @@ test("a new scene is named by its tool, numbered when the name is taken, and mar
   let {project} = model.addScene(buildProject(), PIE, 0);
   ({project} = model.addScene(project, PIE, 1));
   ({project} = model.addScene(project, CARD, 2));
-  assert.deepEqual(project.scenes.map((scene) => scene.title), ["Intro", "Pie chart", "Pie chart 2", "Text card"]);
+  assert.deepEqual(project.scenes.map((scene) => scene.title), ["Intro", "Pie chart", "Pie chart 2", "Word card"]);
   assert.deepEqual(project.scenes.map((scene) => scene.titleIsDefault === true), [false, true, true, true]);
 });
 
 test("a scene still named by its tool takes the name of the tool it is changed to, one the person named keeps its name", () => {
   const {project} = model.addScene(buildProject(), PIE, 0);
   const changed = model.changeSceneTemplate(project.scenes[1], CARD, RESOLUTION, project);
-  assert.equal(changed.title, "Text card");
+  assert.equal(changed.title, "Word card");
   assert.equal(changed.titleIsDefault, true);
   const named = experience.renameScene(project.scenes[1], "Visits by city");
   assert.equal(named.titleIsDefault, undefined);
@@ -73,7 +73,7 @@ test("the check before the video lists a default title, an example and silent an
   const added = model.addScene(project, CARD, 1).project;
   const lines = experience.listUnfinishedScenes(added, [PIE, CARD]);
   assert.deepEqual(lines.map((line) => [line.index, line.kind]), [[1, "words"], [2, "title"], [2, "example"], [2, "words"]]);
-  assert.match(lines[1].text, /^Scene 3 \(Text card\) still has the name the studio gave it/);
+  assert.match(lines[1].text, /^Scene 3 \(Word card\) still has the name the studio gave it/);
   assert.match(lines[3].text, /has 1 of its 1 animations with no words/);
   assert.deepEqual(experience.listUnfinishedScenes({...added, scenes: added.scenes.slice(0, 1)}, [PIE, CARD]), []);
 });
@@ -151,7 +151,7 @@ test("a plan builds scenes of the tools it names with its titles and words, and 
   assert.equal(pie.titleIsDefault, undefined, "a planned title is the person's own");
   assert.deepEqual(pie.animations.map((animation) => [animation.words, animation.events.map((event) => event.action)]), [["First.", ["show"]], ["Second.", ["highlight"]], ["", ["highlight"]]],
                    "the animations the example's actions need stay, the words fill them in order");
-  assert.equal(card.title, "Text card");
+  assert.equal(card.title, "Word card");
   assert.equal(card.titleIsDefault, true, "a plan without a title gives the tool's name, not printed");
   assert.deepEqual(card.animations.map((animation) => animation.words), ["A card sentence.", "Another.", "A third."]);
   assert.deepEqual(pie.data, JSON.parse(JSON.stringify(PIE.example.data)), "the example content, to be replaced");

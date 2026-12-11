@@ -145,7 +145,7 @@ describe("the round 16 experience fixes", () => {
           await page.getByRole("tablist", {name: "Panels"}).getByRole("tab", {name: "View"}).tap();
           await page.getByRole("button", {name: "Add a part or a scene"}).tap();
         }
-        await page.getByRole("toolbar", {name: "Components"}).getByRole("button", {name: "Add text card"}).click();
+        await page.getByRole("toolbar", {name: "Components"}).getByRole("button", {name: "Add word card"}).click();
       };
       const showPart = async (partName) => {
         await showPanel("Details");
@@ -179,14 +179,14 @@ describe("the round 16 experience fixes", () => {
         await showPanel("Scenes");
         const titles = await readTitles();
         assert.equal(titles.length, 2);
-        assert.equal(titles[1], "Text card", "the new scene is named by its tool, not 'New scene'");
+        assert.equal(titles[1], "Word card", "the new scene is named by its tool, not 'New scene'");
         assert.equal(await sceneList().locator(".scene-example").count(), 1, "only the new scene says it holds the example");
         assert.equal(await sceneList().locator(".scene-example").textContent(), "Example content");
         await showPanel("View");
         await waitForHeader(page, "");
         assert.match(await page.locator(".example-note").textContent(), /^Example: replace with your own/);
         await showPart("Tool");
-        assert.equal(await page.getByRole("textbox", {name: "Scene title"}).inputValue(), "Text card");
+        assert.equal(await page.getByRole("textbox", {name: "Scene title"}).inputValue(), "Word card");
         await page.getByText("Not shown in the video until you change it.").waitFor({timeout: SEEN_LIMIT_MS});
         await page.getByText("This is the tool's example: change it to your own.").waitFor({timeout: SEEN_LIMIT_MS});
         await shot("new-scene-example");

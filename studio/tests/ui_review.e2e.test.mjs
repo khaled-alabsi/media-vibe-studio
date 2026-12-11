@@ -107,7 +107,7 @@ for (const size of SIZE_LIST) {
         await showPanel("View");
         await click(page.getByRole("button", {name: "Add a part or a scene"}));
       }
-      await click(page.getByRole("toolbar", {name: "Components"}).getByRole("button", {name: "Add text card"}));
+      await click(page.getByRole("toolbar", {name: "Components"}).getByRole("button", {name: "Add word card"}));
     };
     const readTitles = async () => {
       await showPanel("Scenes");

@@ -22,7 +22,7 @@ export function shortUse(text) {
 }
 
 function ToolCard({entry, isCurrent, look, onPick}) {
-  const item = {scene: buildSceneFromTemplate(entry, "example", entry.name, look.resolution), resolution: look.resolution,
+  const item = {scene: buildSceneFromTemplate(entry, "example", "", look.resolution), resolution: look.resolution,
                 style: look.style, colours: look.colours};
   return (
     <li>
@@ -38,7 +38,7 @@ function ToolCard({entry, isCurrent, look, onPick}) {
 
 // tools that do the same job: one card with the picture of one of them, and each of them as a style under it
 function FamilyCard({entry, family, memberList, current, look, onPick}) {
-  const item = {scene: buildSceneFromTemplate(entry, "example", entry.name, look.resolution), resolution: look.resolution,
+  const item = {scene: buildSceneFromTemplate(entry, "example", "", look.resolution), resolution: look.resolution,
                 style: look.style, colours: look.colours};
   return (
     <li className={family.tools.includes(current) ? "tool-row tool-family chosen" : "tool-row tool-family"}>
@@ -57,7 +57,7 @@ function FamilyCard({entry, family, memberList, current, look, onPick}) {
 
 // a tool of several kinds: one card with each kind as a button under it, which picks the tool starting as that kind
 function KindCard({entry, kindList, isCurrent, look, onPick}) {
-  const item = {scene: buildSceneFromTemplate(kindList[0].entry, "example", entry.name, look.resolution), resolution: look.resolution,
+  const item = {scene: buildSceneFromTemplate(kindList[0].entry, "example", "", look.resolution), resolution: look.resolution,
                 style: look.style, colours: look.colours};
   return (
     <li className={isCurrent ? "tool-row tool-family chosen" : "tool-row tool-family"}>
