@@ -98,6 +98,27 @@ def test_a_state_machine_told_left_to_right_holds_it_in_a_tall_frame_when_it_fit
         harness.check("three states told left to right run sideways in a tall frame", across > down, f"across {across}, down {down}")
 
 
+WORD_HEIGHTS_SCRIPT = """
+  return [...document.querySelectorAll(".graph-label, .graph-edge-label")].map((element) => {
+    const range = document.createRange(); range.selectNodeContents(element); const box = range.getBoundingClientRect();
+    return {text: element.textContent, x: box.left + box.width / 2, y: box.top + box.height / 2, px: box.height / 1.2};});
+"""
+TALL_MIN_WORD_PX = 44                          # a tall frame: a word a phone reads
+
+
+def test_the_state_machines_own_example_has_words_a_phone_reads_in_a_tall_frame_defect():
+    # Defect: the example, told left to right, was squeezed side by side with boxes built for a downward chain: its
+    # names stood 31 px high in a Short and its events 24 px. Fix: side by side the boxes fit their words, and a chart
+    # whose words would still be small is drawn top to bottom.
+    example = json.loads((config.WEB_TEMPLATES_DIR / "state_machine.contract.json").read_text(encoding="utf-8"))["example"]
+    events = [(event["animation"], {key: value for key, value in event.items() if key != "animation"}) for event in example["events"]]
+    words = probe([make_case("state_machine", example["data"], events, WORD_HEIGHTS_SCRIPT, resolution=TALL)])[0]
+    harness.check("the state machine page draws its words", bool(words), str(words))
+    if words:
+        harness.check(f"every word is at least {TALL_MIN_WORD_PX} px high",
+                      all(word["px"] >= TALL_MIN_WORD_PX - 0.5 for word in words), str(words))
+
+
 def test_a_state_machine_too_long_for_the_tall_frame_is_drawn_top_to_bottom():
     # eight states (the most a machine holds) with long names do not fit sideways in a tall frame
     machine, events = _machine(8, "Awaiting payment")

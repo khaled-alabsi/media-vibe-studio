@@ -40,6 +40,9 @@
   // a tall frame's small graph is drawn at most this much larger: at 1.8 a chain of three states filled half the free
   // part's width
   const MAX_TALL_SCALE = 2.4;
+  const MIN_TALL_WORD_PX = 40;             // side by side in a tall frame, a smaller word is hard to read on a phone
+  const SIDEWAYS_NARROW_GAP_PX = 24;       // there the narrowest space tried between two layers: an arrow's name widens it
+  const SIDEWAYS_BOXES = {minNodeWidth: 160, paddingX: 18};      // and boxes that hold their words closely
   // the words' sizes: a node label as theme.py LABEL_SIZE at Manim's size, an edge label as theme.py SMALL_SIZE; a
   // tall frame lays the graph out with words a phone reads, and with the wide sizes only when a graph that large
   // would not fit at all
@@ -116,7 +119,7 @@
   // `boxFactor`: a template's `box_size` (0.75, 1 or 1.35) scales the room round the words and the box's least size
   function calculateNodeSize(node, fonts, boxFactor = 1) {
     const label = measureLabel(node.label, fonts.label);
-    let width = label.width + 2 * NODE_PADDING_X * boxFactor;
+    let width = label.width + 2 * (fonts.paddingX ?? NODE_PADDING_X) * boxFactor;
     let height = label.height + 2 * NODE_PADDING_Y * boxFactor;
     if (node.shape === "decision") {      // a diamond needs room around the text at its corners
       width = width * 1.5;
@@ -174,21 +177,23 @@
   }
 
   // A graph told left to right in a tall frame: tried with the tall frame's words and with the wide ones, each with the
-  // space between layers narrowed step by step; the layout whose words come out largest on the screen wins, as long as
-  // it is drawn at MIN_SCALE or more. A chain of three short boxes fits at phone-size words; ten boxes do not, and
-  // the answer is null (the caller then draws top to bottom).
+  // space between layers narrowed step by step; the layout whose smallest words come out largest on the screen wins, as
+  // long as they are ones a phone reads. A chain of three short boxes fits so; ten boxes do not, and the answer is null
+  // (the caller then draws top to bottom).
   async function layoutSidewaysInTallFrame(data, box) {
     const widest = WIDE_LAYER_GAP_PX * (data.spacingFactor || 1);
-    const gapList = [widest, ...WIDE_LAYER_GAP_STEPS_PX.filter((step) => step < widest)];
+    const gapList = [widest, ...WIDE_LAYER_GAP_STEPS_PX.filter((step) => step < widest), SIDEWAYS_NARROW_GAP_PX];
     let best = null;
-    // a template's tall least box width is for a chain running down the frame; side by side it would push the chart out
+    // the tall least box widths are for a chain running down the frame; side by side they would push the chart out, so
+    // here a box is as wide as its words ask
     const sidewaysData = {...data, tallMinNodeWidth: 0};
+    const hasEdgeWords = data.edges.some((edge) => edge.label);
     for (const fonts of [TALL_FONTS, WIDE_FONTS]) {
       for (const layerGap of gapList) {
-        const layout = await layoutGraphWithLayerGap(sidewaysData, layerGap, fonts);
+        const layout = await layoutGraphWithLayerGap(sidewaysData, layerGap, {...fonts, ...SIDEWAYS_BOXES});
         const scale = findScale(layout, box);
-        const wordPx = layout.fonts.label * scale;
-        if (scale >= MIN_SCALE && (!best || wordPx > best.wordPx + 0.5)) {
+        const wordPx = Math.min(layout.fonts.label, hasEdgeWords ? layout.fonts.edgeLabel : layout.fonts.label) * scale;
+        if (wordPx >= MIN_TALL_WORD_PX && (!best || wordPx > best.wordPx + 0.5)) {
           best = {layout, wordPx};
         }
       }
