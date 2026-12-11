@@ -728,7 +728,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     if (!made) {
       return;
     }
-    const textField = fieldItem.textField === fieldItem.field ? made.field : `${made.field}.${made.textKey ?? textKey}`;
+    const textField = fieldItem.textField === fieldItem.field || made.textKey === null ? made.field : `${made.field}.${made.textKey ?? textKey}`;
     markUndo(`Added ${place} ${fieldName}`);
     changeScene(model.changeSceneContent(sceneEntry, scene, made.data));
     setPickedField({field: made.field, textField, sceneId: scene.id});

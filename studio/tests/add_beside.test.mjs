@@ -85,6 +85,15 @@ test("a new jump or shaded interval has the size or the end its tool needs defec
   assert.equal(addBeside(data, "intervals.0", "label", schema).data.intervals[1].from, -1);
 });
 
+test("a new map route is a copy with no words the route cannot hold defect", () => {
+  // Defect: Add on a route made {from, to, label: "New"}, and the scene refused the unknown "label".
+  const schema = JSON.parse(readFileSync(new URL("../../renderer_web/templates/map.contract.json", import.meta.url), "utf8")).data_schema;
+  const data = {places: [{id: "a", name: "A", lon: 1, lat: 2}, {id: "b", name: "B", lon: 3, lat: 4}], routes: [{id: "r", from: "a", to: "b"}]};
+  const made = addBeside(data, "routes.0", "label", schema);
+  assert.deepEqual(made.data.routes[1], {id: "item", from: "a", to: "b"});
+  assert.equal(made.textKey, null, "no box of the new route takes the words typed next");
+});
+
 test("Add under on the picture gives a tree's box a child of its own", () => {
   const tree = {root: {id: "site", label: "site", children: [{id: "src", label: "src"}]}};
   const underTop = addUnder(tree, "root", "label");

@@ -113,7 +113,7 @@ function buildNeighbour(data, picked, textKey, needed, schema, path, neighbours 
     cells[Number(cellPlace)] = "New";
     return {...id, [listKey]: cells, ...numberDict};
   }
-  const made = {...id, [textKey]: "New", ...numberDict, ...listDict, ...copyDict};
+  const made = {...id, ...(textKey === null ? {} : {[textKey]: "New"}), ...numberDict, ...listDict, ...copyDict};
   for (const key of needed || []) {      // a part the tool needs and the picked one has (a case's numbers): the same shape with every number 0
     if (made[key] === undefined && picked && picked[key] !== undefined) {
       const blank = blankLike(picked[key], schema && readFieldSchema(schema, `${path}.${key}`));
@@ -168,8 +168,12 @@ export function addBeside(data, path, textKey, schema) {
   // the words typed next go where the list shows its items by (a Venn circle's "name") when the picked item has no box of the asked name
   const shownKey = schema ? readFieldSchema(schema, listPartList.join(".")).shown_text : undefined;
   const ownKey = String(textKey).split(".")[0];
-  const key = isRecord(list[place]) && typeof shownKey === "string" && /^\w+$/.test(shownKey) && !(ownKey in list[place]) && shownKey in list[place]
+  const itemProps = schema ? readFieldSchema(schema, path).properties : undefined;
+  let key = isRecord(list[place]) && typeof shownKey === "string" && /^\w+$/.test(shownKey) && !(ownKey in list[place]) && shownKey in list[place]
     ? shownKey : textKey;
+  if (isRecord(itemProps) && isRecord(list[place]) && !(String(key).split(".")[0] in itemProps)) {      // the item has no box for words (a map's route): the new one takes none
+    key = null;
+  }
   const item = buildNeighbour(data, list[place], key, schema && (readFieldSchema(schema, path).required || []), schema, path,
                                {next: list[place + 1], previous: list[place - 1]});
   let added = changeAt(data, listPartList, (held) => [...held.slice(0, place + 1), item, ...held.slice(place + 1)]);
