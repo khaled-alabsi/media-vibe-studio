@@ -11,13 +11,21 @@
   #backdrop { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover;
               filter: blur(34px) brightness(0.45) saturate(0.85); transform: scale(1.15); }
   #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
-  #card { position: absolute; padding: 18px 30px; border-radius: 14px; background: rgba(8, 8, 10, 0.78); color: #fff;
-          font: 700 56px/1.1 "Inter", system-ui, sans-serif; white-space: nowrap; border-left: 10px solid var(--accent, #f6c453);
-          box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55); opacity: 0; }
+  /* the card is a documentary caption in a band of the frame, never a box on the photo: a thin gold line, the place in small spaced
+     capitals, the year or the number large and light; a soft dark gradient behind the band keeps it readable on any photo */
+  #scrim { position: absolute; left: 0; width: 100%; height: 34%; pointer-events: none; opacity: 0; }
+  #scrim.at-bottom { bottom: 12%; background: linear-gradient(to top, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.62) 45%, rgba(0, 0, 0, 0) 100%); }
+  #scrim.at-top { top: 8%; background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.62) 45%, rgba(0, 0, 0, 0) 100%); }
+  #card { position: absolute; color: #fff; white-space: nowrap; opacity: 0; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7); }
+  #card .rule { width: 96px; height: 4px; background: var(--accent, #d9b25f); transform-origin: left center; margin-bottom: 22px; }
+  #card .kicker { font: 600 34px/1.1 "Inter", system-ui, sans-serif; letter-spacing: 0.32em; text-transform: uppercase; color: rgba(255, 255, 255, 0.86); }
+  #card .big { font: 300 112px/1.0 "Georgia", "Times New Roman", serif; letter-spacing: 0.02em; margin-top: 10px; }
+  #card .line { overflow: hidden; }
+  #card .line > div { will-change: transform; }
 </style>
 </head>
 <body>
-<div id="stage"><div id="room"><img id="backdrop" alt=""><canvas id="photoCanvas"></canvas><div id="card"></div></div></div>
+<div id="stage"><div id="room"><img id="backdrop" alt=""><canvas id="photoCanvas"></canvas><div id="scrim"></div><div id="card"></div></div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script>
@@ -77,6 +85,7 @@
     shadeCanvas.height = FRAME_H;
     const shade = shadeCanvas.getContext("2d");
     const card = document.getElementById("card");
+    const scrim = document.getElementById("scrim");
 
     // 2. The events in the order of their words, and the camera's and the light's state after each: where it looks, how close, which spot is lit.
     const spotById = new Map((data.spots || []).map((spot) => [spot.id, spot]));
@@ -168,18 +177,49 @@
       shade.restore();
       context.drawImage(shadeCanvas, 0, 0);
     };
+    // the note "Los Angeles, 2026" is set as a small spaced line (the place) over a large line (the year); a note with no comma is one large line
+    const fillCard = (note) => {
+      if (card.dataset.note === note) {
+        return;
+      }
+      card.dataset.note = note;
+      const cut = note.lastIndexOf(",");
+      const kicker = cut > 0 ? note.slice(0, cut).trim() : "";
+      const big = cut > 0 ? note.slice(cut + 1).trim() : note.trim();
+      card.innerHTML = "";
+      const rule = Object.assign(document.createElement("div"), {className: "rule"});
+      card.append(rule);
+      for (const [className, text] of [["kicker", kicker], ["big", big]]) {
+        if (!text) {
+          continue;
+        }
+        const line = Object.assign(document.createElement("div"), {className: "line"});
+        line.append(Object.assign(document.createElement("div"), {className, textContent: text}));
+        card.append(line);
+      }
+    };
+    // the card stands in one of two bands of the frame, the one the part's box covers less: the low band above the subtitles, or the high band
+    const overlapHeight = (box, top, bottom) => Math.max(0, Math.min(box.top + box.height, bottom) - Math.max(box.top, top));
     const placeCard = (camera, entry, time) => {
       const box = toScreenBox(camera, entry.spot);
-      card.textContent = entry.spot.note || "";
+      fillCard(entry.spot.note || "");
       const cardW = card.offsetWidth;
       const cardH = card.offsetHeight;
-      const below = box.top + box.height + CARD_GAP_PX;
-      const top = below + cardH <= cardWindow.bottom ? below : Math.max(cardWindow.top, box.top - CARD_GAP_PX - cardH);
-      const left = clamp(box.left + box.width / 2 - cardW / 2, cardWindow.left, cardWindow.right - cardW);
+      const lowTop = cardWindow.bottom - cardH;
+      const highTop = cardWindow.top + CARD_GAP_PX;
+      const isLow = overlapHeight(box, lowTop, lowTop + cardH) <= overlapHeight(box, highTop, highTop + cardH);
+      const top = isLow ? lowTop : highTop;
+      const left = cardWindow.left + CARD_GAP_PX;
       const comeIn = smoothstep((time - entry.start) / CARD_SECONDS);
       const goOut = entry.endAt === Infinity ? 1 : 1 - smoothstep((time - entry.endAt) / CARD_SECONDS);
       const shown = Math.min(comeIn, goOut);
-      Object.assign(card.style, {left: `${left}px`, top: `${top + (1 - comeIn) * 40}px`, opacity: String(shown)});
+      // the gold line draws from the left first, then each line rises out of its own mask, the large line a moment after the small one
+      const rise = (delay) => smoothstep((time - entry.start - delay) / CARD_SECONDS);
+      card.querySelector(".rule").style.transform = `scaleX(${rise(0)})`;
+      card.querySelectorAll(".line > div").forEach((element, number) => { element.style.transform = `translateY(${(1 - rise(0.18 + 0.12 * number)) * 110}%)`; });
+      Object.assign(card.style, {left: `${left}px`, top: `${top}px`, opacity: String(goOut)});
+      scrim.className = isLow ? "at-bottom" : "at-top";
+      scrim.style.opacity = String(shown);
 
       return {left, top, width: cardW, height: cardH, shown};
     };
@@ -199,6 +239,7 @@
       const cardBox = cardEntry ? placeCard(camera, cardEntry, time) : null;
       if (!cardEntry) {
         card.style.opacity = "0";
+        scrim.style.opacity = "0";
       }
       // what a test or a reviewer reads off the page: where the photo, each spot's box and the card are on the screen now
       const spotBoxList = {};
