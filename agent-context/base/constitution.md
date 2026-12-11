@@ -153,6 +153,9 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
 
 4. **Use the whole space.** Every scene fills the whole frame, wide or tall: no empty band above, below or beside the
    picture, and no margin beyond a thin equal edge in a wide frame. A full-frame design runs its colours edge to edge. Text and numbers are as large as the space allows, readable on a phone. No part covers another: a ribbon, pill or label never sits under or over a neighbour.
+   Never a picture on top of a picture. The owner's rule, in his words: "Never add image on top of image or sketch on
+   top of sketch, not one, not two, not three. We never add sketches on top of each other or sketch on image, we don't
+   stack images on top of each other and animating object has nothing to do with this concept."
 
 12. **The picture shows what the sentence says at that moment, whole.** A crop cuts on whole elements, never through a word or number. A number
     on screen is written as spoken (12.3 spoken is 12.3 shown). A dimmed part stays readable. A year written on a
