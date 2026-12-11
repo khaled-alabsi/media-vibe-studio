@@ -79,5 +79,6 @@ def test_the_storm_fills_the_desk_then_one_sketch_stays_then_the_tape_stops_on_i
     harness.check("in the storm several sketches are on the screen at once", storm["onScreen"] >= 2, str(storm))
     harness.check("after the pin the named sketch stays", pinned["pinned"] == "two", str(pinned))
     harness.check("the tape races at its start", racing["tapeSpeed"] > 0, str(racing))
+    harness.check("the tape shows sketches from its first moment, never an empty frame", racing["tapeVisible"] > 0, str(racing))
     harness.check("the tape stands still on its named sketch at its end", stopped["tapeSpeed"] == 0 and stopped["pinned"] == "four", str(stopped))
     harness.check("after the clear the desk is empty", cleared["onScreen"] == 0 and cleared["pinned"] is None, str(cleared))

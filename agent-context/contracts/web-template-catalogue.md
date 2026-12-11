@@ -1633,7 +1633,7 @@ Actions:
 
 ## `sketch_storm`
 
-Use for: the opening of a biography, or the moment right after it, that sweeps over the person's best known roles and scenes as watercolour sketches: on a dark desk the sketches fly across the frame like papers in the wind and every third lands and sticks a moment with tape before it peels away (`storm`); one can land large and stay (`pin`); or a film tape of all the sketches races down the frame and slows to stop on one (`tape`); `clear` blows away what stays. Needs four to ten sketches among the request's pictures (`resource:<file>`), drawn for the video by the image model with generic faces and generic scenes: the prompts never name the person, a character, a film, a ship, a uniform or a logo. For photos told one after another in time use `film_reel`.
+Use for: the opening of a biography, or the moment right after it, that sweeps over the person's best known roles and scenes as watercolour sketches: on a dark desk the sketches fly across the frame like papers in the wind and every third lands and sticks a moment with tape before it peels away (`storm`); one can land large and stay (`pin`); or a film tape of all the sketches races up the frame and slows to stop on one (`tape`); `clear` blows away what stays. Needs four to ten sketches among the request's pictures (`resource:<file>`), drawn for the video by the image model with generic faces and generic scenes: the prompts never name the person, a character, a film, a ship, a uniform or a logo. For photos told one after another in time use `film_reel`.
 
 `web_data` shape:
 
@@ -1647,7 +1647,7 @@ Ids:
 Actions:
 - `storm` (targets: none): every sketch flies across the frame twice, turning like a paper in the wind, one after another and overlapping; every third lands on the desk with tape, stays a moment and peels away. Put it on the opening words that sweep over the person's work Event settings, optional: `seconds` (how long the storm lasts, 4 s without it).
 - `pin` (targets: one sketch id): the named sketch flies up from below and lands large in the middle of the frame with tape on its corners, and stays until the next event. Put it on the words that name that role Event settings, optional: `seconds` (how long it takes to land, 0.7 s without it).
-- `tape` (targets: one sketch id): a film tape of every sketch, four times over, races down the middle of the frame, blurred by its speed, and slows to stop with the named sketch in the middle; it stays until the next event Event settings, optional: `seconds` (how long until it stops, 3 s without it).
+- `tape` (targets: one sketch id): a film tape of every sketch, four times over, enters from the bottom and races up the middle of the frame, blurred by its speed, and slows to stop with the named sketch in the middle; it stays until the next event Event settings, optional: `seconds` (how long until it stops, 3 s without it).
 - `clear` (targets: none): the sketch that stays flies away: the scene's last words, or before the next storm
 
 ```json

@@ -1,7 +1,7 @@
 {
   "template": "sketch_storm",
   "hint": "A storm of sketches of the person's best known roles: they fly across, some stick, one lands and stays",
-  "use_for": "the opening of a biography, or the moment right after it, that sweeps over the person's best known roles and scenes as watercolour sketches: on a dark desk the sketches fly across the frame like papers in the wind and every third lands and sticks a moment with tape before it peels away (`storm`); one can land large and stay (`pin`); or a film tape of all the sketches races down the frame and slows to stop on one (`tape`); `clear` blows away what stays. Needs four to ten sketches among the request's pictures (`resource:<file>`), drawn for the video by the image model with generic faces and generic scenes: the prompts never name the person, a character, a film, a ship, a uniform or a logo. For photos told one after another in time use `film_reel`",
+  "use_for": "the opening of a biography, or the moment right after it, that sweeps over the person's best known roles and scenes as watercolour sketches: on a dark desk the sketches fly across the frame like papers in the wind and every third lands and sticks a moment with tape before it peels away (`storm`); one can land large and stay (`pin`); or a film tape of all the sketches races up the frame and slows to stop on one (`tape`); `clear` blows away what stays. Needs four to ten sketches among the request's pictures (`resource:<file>`), drawn for the video by the image model with generic faces and generic scenes: the prompts never name the person, a character, a film, a ship, a uniform or a logo. For photos told one after another in time use `film_reel`",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -56,7 +56,7 @@
       "hint": "A film tape of the sketches races and stops on one",
       "targets": "one sketch id",
       "target_ids": "sketch",
-      "does": "a film tape of every sketch, four times over, races down the middle of the frame, blurred by its speed, and slows to stop with the named sketch in the middle; it stays until the next event",
+      "does": "a film tape of every sketch, four times over, enters from the bottom and races up the middle of the frame, blurred by its speed, and slows to stop with the named sketch in the middle; it stays until the next event",
       "event_fields": {
         "seconds": {"title": "How long until it stops", "type": "number", "minimum": 1.5, "maximum": 6, "default": 3}
       }

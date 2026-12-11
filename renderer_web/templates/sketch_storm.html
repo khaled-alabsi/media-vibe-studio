@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="../kit/page_kit.css">
 <style>
   /* A storm of sketches on a dark desk: sketches fly across the frame like papers in the wind, some land and stick for a moment with
-     tape, then peel away; one can land large and stay; or a film tape of the sketches races down the frame and slows to stop on one. */
+     tape, then peel away; one can land large and stay; or a film tape of the sketches races up the frame and slows to stop on one. */
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden;
           background: radial-gradient(ellipse at 50% 42%, #2b241d 0%, #16120e 62%, #0b0907 100%); }
   .sheet { position: absolute; left: 0; top: 0; background: #fbf8f1; padding: 18px; box-sizing: border-box; will-change: transform;
@@ -31,7 +31,7 @@
 <script>
   // data: {sketches: [{id, src}]}.
   // events: storm (none: every sketch flies across, every third lands and sticks a moment), pin (one sketch: it lands large and stays),
-  // tape (one sketch: a film tape of every sketch races down and slows to stop on it), clear (none: whatever stays flies away).
+  // tape (one sketch: a film tape of every sketch races up and slows to stop on it), clear (none: whatever stays flies away).
   const FLIGHT_SECONDS = 1.05;             // a sketch crosses the frame in this long
   const STICK_SECONDS = 0.75;              // a sketch that sticks stays this long before it peels away
   const LAND_SECONDS = 0.42;               // a sketch flies to its place, or away from it, in this long
@@ -220,9 +220,10 @@
       let tapeSpeed = 0;
       if (tapeEntry && time >= tapeEntry.start - 0.3 && time < tapeEnd + 0.5) {
         const share = clamp((time - tapeEntry.start) / tapeEntry.duration, 0, 1);
-        const travel = (stopIndex - 1) * framePitch + FRAME_H;
-        const offset = stopOffset - travel * (1 - easeOutCubic(share));
-        tapeSpeed = 3 * travel * Math.pow(1 - share, 2) / tapeEntry.duration;
+        // the tape's top enters at the frame's bottom and the tape races up until the named sketch stands in the middle
+        const startOffset = FRAME_H;
+        const offset = mix(startOffset, stopOffset, easeOutCubic(share));
+        tapeSpeed = 3 * Math.abs(stopOffset - startOffset) * Math.pow(1 - share, 2) / tapeEntry.duration;
         const fadeIn = smoothstep((time - tapeEntry.start + 0.3) / 0.3);
         const fadeOut = 1 - smoothstep((time - tapeEnd) / 0.5);
         Object.assign(strip.style, {opacity: String(Math.min(fadeIn, fadeOut)), transform: `translateY(${offset}px)`,
@@ -234,7 +235,12 @@
         strip.style.opacity = "0";
       }
       // what a test or a reviewer reads off the page
-      window.stormState = {time, onScreen, pinned, tapeSpeed, flightCount: flightList.length, frame: {width: FRAME_W, height: FRAME_H}};
+      // how many of the tape's frames stand inside the frame now
+      const tapeVisible = strip.style.opacity === "0" ? 0 : [...strip.querySelectorAll("img")].filter((image) => {
+        const box = image.getBoundingClientRect();
+        return box.bottom > 0 && box.top < FRAME_H;
+      }).length;
+      window.stormState = {time, onScreen, pinned, tapeSpeed, tapeVisible, flightCount: flightList.length, frame: {width: FRAME_W, height: FRAME_H}};
     };
     kit.onSeek(drawMoment);
     drawMoment(0);
