@@ -49,7 +49,7 @@
   // would not fit at all; `minNodeWidth` is a box's least width (tall: a chain of three short states filled 40% of
   // the free part's width)
   const WIDE_FONTS = {label: 34, edgeLabel: 26, minNodeWidth: 160};
-  const TALL_FONTS = {label: 48, edgeLabel: 44, minNodeWidth: 300};
+  const TALL_FONTS = {label: 48, edgeLabel: 47, minNodeWidth: 300};   // a drawing fitted 4% smaller keeps an arrow's name at 44
   const NODE_PADDING_X = 34;
   const NODE_PADDING_Y = 22;
   const ROUGH_SEED = 7;                    // a fixed seed draws the same wobble in every frame and every render
