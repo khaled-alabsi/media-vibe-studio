@@ -1,0 +1,7 @@
+{
+  "does": "Makes the owner's avatar picture talk to the new voice.",
+  "runner": "program",
+  "reads": ["narration"],
+  "writes": ["avatar-clips"],
+  "parts": ["Avatar"]
+}

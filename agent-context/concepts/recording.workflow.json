@@ -1,0 +1,10 @@
+{
+  "steps": [
+    {"replace": "enumerate", "with": "import-recording"},
+    {"replace": "script", "with": "enhance-words"},
+    {"replace": "narrate", "with": "cloned-voice"},
+    {"replace": "direct", "with": "avatar"},
+    {"replace": "finalize", "with": "recording-video"},
+    {"remove": "work"}
+  ]
+}

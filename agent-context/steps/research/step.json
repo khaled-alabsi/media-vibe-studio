@@ -1,0 +1,8 @@
+{
+  "does": "Finds the facts of the video's subject in known sources and writes them into one research note, one fact per line with its source link.",
+  "runner": "tools",
+  "tools": ["web-search", "write-file"],
+  "reads": ["request"],
+  "writes": ["research-note"],
+  "parts": ["Research"]
+}

@@ -25,7 +25,7 @@ def _make_context() -> Path:
                     dst=context_dir / "steps")
     for folder in ("concepts", "styles", "tastes/demo-style"):
         (context_dir / folder).mkdir(parents=True)
-    (context_dir / "steps" / "research").mkdir()
+    (context_dir / "steps" / "research").mkdir(exist_ok=True)  # the copy's own research step, given the tests' settings
     (context_dir / "steps" / "research" / "step.json").write_text(json.dumps({
         "does": "Finds the facts.", "runner": "tools", "tools": ["web-search"], "reads": ["request"],
         "writes": ["research-note"], "parts": ["Research"], "settings": {"sources": 5, "language": "en"}}),
@@ -245,6 +245,19 @@ def test_a_style_and_a_concept_that_do_not_match_are_refused():
     harness.check("a style named with another concept than its own",
                   "demo" in _refusal(context_dir=context_dir, concept="other", style="demo-style"))
     harness.check("a taste with no style", "style" in _refusal(context_dir=context_dir, taste="neon"))
+
+
+def test_who_is_and_recording_run_their_own_steps():
+    who_is = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style="who-is-actor")
+    harness.check("who-is researches, writes the content and finds pictures before the usual steps",
+                  _step_ids(who_is) == ["research", "content", "picture-search", *BASE_STEPS], str(_step_ids(who_is)))
+    research = next(step for step in who_is.steps if step.id == "research")
+    harness.check("the research step is given the concept's research part",
+                  any("Wikipedia" in part.text for part in research.parts), str(research.parts))
+    recording = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, concept="recording")
+    harness.check("recording replaces the usual steps with its own",
+                  _step_ids(recording) == ["import-recording", "enhance-words", "cloned-voice", "avatar",
+                                           "recording-video"], str(_step_ids(recording)))
 
 
 def test_every_concept_style_and_taste_of_the_repository_compiles():
