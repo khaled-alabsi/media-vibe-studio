@@ -1192,7 +1192,7 @@ def test_every_agenda_look_fills_a_tall_frame_with_its_own_picture_and_names_a_p
 
 TALL_MIN_WORD_PX = 44                                         # the smallest words a phone reads, as drawn on the screen
 WORKER_DRAWN_TEMPLATES = {"motion"}                           # laid out by a worker for the frame it is told
-WIDE_ONLY_TEMPLATES = {"screen_recording", "lineup", "breakdown", "process_path", "board_mock", "bar_panels", "hardware_stack", "score_screen", "retro_dialogue"}                  # a wide recording fills about a third of a tall frame's height; a tall run does not offer it
+WIDE_ONLY_TEMPLATES = {"screen_recording", "lineup", "breakdown", "process_path", "board_mock", "board_path", "bar_panels","hardware_stack", "score_screen", "retro_dialogue"}                  # a wide recording fills about a third of a tall frame's height; a tall run does not offer it
 BOARD_TITLE_TEMPLATES = {"chalkboard", "arcade_machine"}      # hide the kit's title row and write the title themselves
 COVERED_TITLE_TEMPLATES = {"face_off", "laptop_xray"}      # their pictures take the whole screen: no kit title is drawn
 
