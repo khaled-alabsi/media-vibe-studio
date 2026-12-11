@@ -7,6 +7,10 @@ current one to actors."
 
 Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: none yet (`agent-context/tastes/who-is-actor/`).
 
+Example and template: `agent-context/styles/examples/who-is-actor/` (`README.md` lists them). The example is the Studio
+sample "Who is Patrick Stewart" (`studio/samples/who-is-patrick-stewart/`); read its `project.json` before you plan.
+Start a new video of this style as a copy of the folder's `template/` (constitution rule 39).
+
 Follow the concept's rules for every worker first; this style adds only what is its own. Follow the part
 written for you. Read the other parts to know what the rest of the team is doing, so your work fits
 theirs.
