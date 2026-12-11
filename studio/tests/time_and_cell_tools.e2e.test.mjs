@@ -278,7 +278,7 @@ describe("the round 5 tool fixes", () => {
         const start = eventOf(2, 1);
         // round 14: the stage is one choice box of its own (a stage's words), so it can only hold one stage
         const stage = start.getByLabel(/^Stage of/);
-        assert.deepEqual(await stage.locator("option").allInnerTexts(), ["plan", "do", "check", "act"]);
+        assert.deepEqual(await stage.locator("option").allInnerTexts(), ["Plan", "Do", "Check", "Act"]);
         assert.equal(await stage.inputValue(), "plan");
         const saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets[0] === "check");
         await stage.selectOption("check");
@@ -425,7 +425,7 @@ describe("the round 5 tool fixes", () => {
         await openTool(cycle);
         saved = waitForSave(page, (scene) => scene.data.stages.length === 5);
         await details.getByRole("button", {name: "Add Stages of the cycle", exact: true}).click();
-        assert.deepEqual((await saved).data.stages[4], {id: "stage", name: "Act"});
+        assert.deepEqual((await saved).data.stages[4], {id: "stage", name: "Act 2"});     // no two stages show one name
         const stage = details.getByLabel("Name of the stage", {exact: true}).nth(4);
         await stage.fill("");
         assert.equal(await stage.getAttribute("aria-invalid"), "true");
