@@ -456,6 +456,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
       await page.getByRole("button", {name: "The words of this animation"}).click();
       assert.equal((await readChosenPart(page)).trim(), "Voice");
       await showPanel(page, isPhone, "View");
+      await page.locator("iframe[title='Scene page']").first().waitFor({state: "attached", timeout: 30000});   // a tap lands on a drawn picture
       await page.getByRole("button", {name: /^The drawing/}).click();
       assert.equal((await readChosenPart(page)).trim(), "Tool");
       if (isPhone) {
