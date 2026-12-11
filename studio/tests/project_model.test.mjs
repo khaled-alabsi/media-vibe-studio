@@ -50,6 +50,28 @@ test("removing an item takes away the actions that cannot do without its name de
   assert.deepEqual(withoutTask.animations[0].events, [{action: "today", targets: [4]}]);
 });
 
+// Defect: a smaller branch added under a branch that had none, and every one added after it, was in the form and never in the
+// video. Fix: it joins the animation that shows the other smaller branches, or else the one that shows its branch.
+test("a mind map's first smaller branch under a branch is shown by an animation defect", () => {
+  const mind = readEntry("mind_map");
+  const data = mind.example.data;
+  const scene = {id: "s", template: "mind_map", data, animations: [
+    {words: "", events: [{action: "show", targets: ["web", "html", "css", "js"]}]},
+    {words: "", events: [{action: "show", targets: ["tags", "layout", "clicks"]}]}]};
+  const bare = {id: "db", label: "Databases"};
+  const withBranch = model.changeSceneContent(mind, scene, {centre: {...data.centre, children: [...data.centre.children, bare]}});
+  const branches = withBranch.data.centre.children;
+  const withChild = model.changeSceneContent(mind, withBranch,
+    {centre: {...data.centre, children: [...branches.slice(0, 3), {...bare, children: [{id: "sql", label: "SQL"}]}]}});
+  assert.deepEqual(withChild.animations[1].events[0].targets, ["tags", "layout", "clicks", "sql"]);
+
+  const alone = {id: "s", template: "mind_map", data: {centre: {id: "c", label: "C", children: [{id: "a", label: "A"}, {id: "b", label: "B"}]}},
+                 animations: [{words: "", events: [{action: "show", targets: ["c", "a", "b"]}]}]};
+  const grown = model.changeSceneContent(mind, alone,
+    {centre: {id: "c", label: "C", children: [{id: "a", label: "A", children: [{id: "a1", label: "A1"}]}, {id: "b", label: "B"}]}});
+  assert.deepEqual(grown.animations[0].events[0].targets, ["c", "a", "b", "a1"]);
+});
+
 test("a model's draft of words goes into the animations that are still there and adds no animation defect", () => {
   // Defect: an animation removed after the model wrote its draft made "Use these words" add a last animation with no mood and no
   // actions. Fix: a draft sentence whose animation is gone is left out.

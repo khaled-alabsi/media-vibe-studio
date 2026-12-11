@@ -909,6 +909,29 @@ function followChangedArrowIds(entry, scene, data) {
   return renameMap.size === 0 ? scene : changeEventTargets(scene, (target) => renameMap.get(String(target)) ?? target);
 }
 
+// Give me the ids a nested list's first items appear beside: the old items as deep as its own (its cousins), or, when there
+// is none, the id of the item that holds the list.
+function listNestedAnchors(data, idPath, itemList, oldSet) {
+  const [startPath, key] = idPath.split("..");
+  const found = [];     // {list, holder, depth}
+  const walk = (value, holder, depth) => {
+    if (Array.isArray(value)) {
+      found.push({list: value, holder, depth});
+      value.forEach((item) => walk(item, holder, depth));
+    } else if (isPlainRecord(value)) {
+      Object.values(value).forEach((part) => walk(part, value, depth + 1));
+    }
+  };
+  walk(collectValues(data, startPath)[0], null, 0);
+  const own = found.find((entry) => entry.list === itemList);
+  if (!own) {
+    return [];
+  }
+  const cousinList = found.filter((entry) => entry.depth === own.depth).flatMap((entry) => entry.list.map((item) => String(item?.[key])))
+    .filter((id) => oldSet.has(id));
+  return cousinList.length > 0 ? cousinList : own.holder && isIdValue(own.holder[key]) ? [String(own.holder[key])] : [];
+}
+
 // Give me the lists of the content that hold the items of an id path, each as {key, itemList}: `places[].id` the one list `places`,
 // `frames[].slots[].id` each frame's `slots`, `centre..id` every list of branches below the centre. `key` is the box that holds the
 // item's id (null for a plain list whose values are the ids).
@@ -968,7 +991,10 @@ function followAddedIds(entry, scene, oldData) {
       const idList = itemList.map(readId).filter(isIdValue).map(String);
       const addedList = idList.filter((id) => !oldSet.has(id));
       const siblingList = idList.filter((id) => oldSet.has(id));
-      if (addedList.length === 0 || siblingList.length === 0) {
+      // the first items of a nested list have no sibling: they go where its cousins appear, or else its parent
+      const anchorList = siblingList.length > 0 || addedList.length === 0 || !idPath.includes("..")
+        ? siblingList : listNestedAnchors(scene.data, idPath, itemList, oldSet);
+      if (addedList.length === 0 || anchorList.length === 0) {
         continue;
       }
       // an action that picks out items already on the screen (a highlight, a dim, a laser pen's point, a zoom) never takes a
@@ -983,9 +1009,9 @@ function followAddedIds(entry, scene, oldData) {
           return Array.isArray(event.targets) && !isLightOnly(event.action) && !isOneAfterAnother(event.action) && !addedList.some((id) => event.targets.map(String).includes(id))
             && !(typeof maxTargets === "number" && event.targets.length + addedList.length > maxTargets);
         });
-      const namesAll = ({event}) => siblingList.every((id) => event.targets.map(String).includes(id));
+      const namesAll = ({event}) => siblingList.length > 0 && siblingList.every((id) => event.targets.map(String).includes(id));
       // an action that makes things appear (show, draw, place, enter) takes a new sibling of a thing it names
-      const namesOne = ({event}) => /^(show|draw|place|enter|appear)$/.test(event.action) && siblingList.some((id) => event.targets.map(String).includes(id));
+      const namesOne = ({event}) => /^(show|draw|place|enter|appear)$/.test(event.action) && anchorList.some((id) => event.targets.map(String).includes(id));
       const spot = spotList.find(namesAll) || spotList.filter(namesOne).pop();
       if (spot) {
         animationList = animationList.map((animation, animationPlace) => (animationPlace !== spot.animationPlace ? animation : {...animation,
