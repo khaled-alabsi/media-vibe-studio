@@ -110,6 +110,35 @@ test("on a phone the box under the picture stops at the answer's limit defect", 
   await context.close();
 });
 
+test("a double-click on the FACT word types that word, not the statement beside it defect", async () => {
+  const context = await browser.newContext({viewport: {width: 1440, height: 900}});
+  const page = await context.newPage();
+  await page.goto(serverUrl);
+  await page.getByLabel("User name").fill("admin");
+  await page.getByLabel("Password").fill("admin");
+  await page.getByRole("button", {name: "Log in"}).click();
+  await page.getByRole("button", {name: "Create project"}).waitFor();
+  const catalogue = await (await page.request.get(`${serverUrl}/api/templates`)).json();
+  const made = await (await page.request.post(`${serverUrl}/api/projects`, {data: {name: "Fact word", kind: "long"}})).json();
+  const project = await (await page.request.get(`${serverUrl}/api/projects/${made.folder}`)).json();
+  const entry = catalogue.templates.find((one) => one.name === "text_card");
+  project.scenes = [model.buildSceneFromTemplate(listKindEntries(entry).find((kind) => kind.title === "Myth and fact").entry, "scene-1", "Myth")];
+  assert.equal((await page.request.put(`${serverUrl}/api/projects/${made.folder}`, {data: project})).status(), 200);
+  await page.goto(`${serverUrl}/#/project/${made.folder}`);
+  await page.reload();
+  await page.getByTitle(/^Animation 3/).click();
+  const label = page.frameLocator("iframe[title='Scene page']").getByText("FACT", {exact: true});
+  await label.waitFor({timeout: SEEN_LIMIT_MS});
+  const spot = await label.boundingBox();
+  await page.mouse.dblclick(spot.x + spot.width / 2, spot.y + spot.height / 2);
+  const typing = page.getByRole("textbox", {name: "Type on the picture"});
+  await typing.waitFor({timeout: SEEN_LIMIT_MS});
+  await page.keyboard.type("TRUTH");
+  await page.keyboard.press("Enter");
+  await page.frameLocator("iframe[title='Scene page']").locator(".fact-label").filter({hasText: /^TRUTH$/}).waitFor({timeout: SEEN_LIMIT_MS});
+  await context.close();
+});
+
 test("a quiz is added from the Word cards as a quiz", async () => {
   const context = await browser.newContext({viewport: {width: 1440, height: 900}});
   const page = await context.newPage();

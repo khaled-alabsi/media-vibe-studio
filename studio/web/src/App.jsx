@@ -656,7 +656,10 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        onStart: () => markUndo(`Changed ${picked.name}`)}   // typing in the box over the board is one Undo step
     : null;
   // on a phone, an item of another tool tapped on its drawing: it counts on its own scene while the scene still holds it
-  const fieldItem = pickedField && sceneEntry && pickedField.sceneId === scene.id && fieldPicking.readScenePath(scene, pickedField.field) !== undefined
+  // a text the scene holds no value for yet (the card's own "FACT") counts too: it reads as empty, ready to be typed
+  const readPickedValue = (path) => fieldPicking.readScenePath(scene, path)
+    ?? (fieldPicking.readFieldSchema(sceneEntry.dataSchema, path).type === "string" ? "" : undefined);
+  const fieldItem = pickedField && sceneEntry && pickedField.sceneId === scene.id && readPickedValue(pickedField.field) !== undefined
     ? pickedField : null;
   // values a tap or a drag on the drawing changed, by path: the data's follow into the actions, a step's ("animations.1.events.0.at_x") are written as given
   const writePicked = (valueByPath) => {
@@ -667,7 +670,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       ? model.changeSceneContent(sceneEntry, scene, fieldPicking.writeScenePaths(scene, dataValues).data) : scene;
     return fieldPicking.writeScenePaths(followed, stepValues);
   };
-  const fieldWords = fieldItem && fieldItem.textField ? fieldPicking.readScenePath(scene, fieldItem.textField) : undefined;
+  const fieldWords = fieldItem && fieldItem.textField ? readPickedValue(fieldItem.textField) : undefined;
   const fieldName = typeof fieldWords === "string" && fieldWords.trim() !== "" ? fieldWords : "This item";
   const fieldText = fieldItem && typeof fieldWords === "string"
     ? {key: fieldItem.field, value: fieldWords, isNew: false, isFormula: false,

@@ -787,11 +787,17 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
   // What the form shows at once: what the tool needs, its lists, and what the scene already sets. A setting left alone waits
   // behind "More settings". The keys set when the form opened stay shown, so a box typed empty does not move away.
   const [firstKeys] = useState(() => new Set(Object.keys(record)));
+  // a box that stood behind the fold stays there once it has a value: moved out, it would be built anew and the typing in it,
+  // or on the picture into it, would stop after the first letter
+  const [foldedKeys] = useState(() => new Set());
   const isShownAtOnce = ([key, child]) => required.has(key) || oneOfKeyList.includes(key) || child.type === "array"
-    || firstKeys.has(key) || record[key] !== undefined;
+    || firstKeys.has(key) || (record[key] !== undefined && !foldedKeys.has(key));
   const restList = shownEntryList.filter((entry) => !isShownAtOnce(entry));
   // nothing to show at once (a group opened to be set), or one setting alone: no fold, which would save nothing
   const isFolded = restList.length > 1 && restList.length < shownEntryList.length;
+  if (isFolded) {
+    restList.forEach(([key]) => foldedKeys.add(key));
+  }
   const makeSlot = ([key, child]) => {
     const isOptionalObject = child.type === "object" && Array.isArray(child.required) && child.required.length > 0 && !required.has(key)
       && !oneOfKeyList.includes(key);

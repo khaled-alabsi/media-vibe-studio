@@ -153,9 +153,10 @@
       stamp.textContent = data.myth_word || mythWord;
       card.appendChild(stamp);
       kit.registerText("stamp", stamp);
+      kit.markField(stamp, "myth_word", "myth_word");     // the two words are typed where they stand
       gsap.set(stamp, {opacity: 0});
       parts.stamp = [stamp];
-      parts.fact = [add("fact-label", data.fact_word || factWord, "fact-label"), add("fact", data.fact, "fact", "fact")];
+      parts.fact = [add("fact-label", data.fact_word || factWord, "fact-label", "fact_word"), add("fact", data.fact, "fact", "fact")];
     } else if (data.kind === "quiz") {
       parts.show = [add("question", data.question, "question", "question")];
       const choices = document.createElement("div");
