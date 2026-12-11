@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>depth_photo</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* One photo of a person in two layers: the photo itself behind, and the person cut out of it in front. At the words the background
+     blurs, darkens and drifts back while the person comes forward with a soft shadow, so the flat photo gains depth. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #050505; }
+  #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="photoCanvas"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {src, cutout: {src}, face: {x, y, w, h}}; the cut-out is the person cut out of `src`, the same size, its background clear.
+  // events: pop (none: the background goes back and the person comes forward), settle (none: both layers go back to the flat photo).
+  const MAX_PIXEL_SIZE = 1.25;             // the most screen pixels one photo pixel is drawn over: past it the photo shows its pixels
+  const PERSON_FORWARD = 0.07;             // the person is this much larger once forward
+  const BACK_SHRINK = 0.03;                // and the background this much smaller, as if further away
+  const BACK_BLUR_PX = 16;                 // how soft the background goes
+  const BACK_DARK = 0.5;                   // how dark the background goes
+  const DRIFT_SHARE = 0.025;               // after the pop the background drifts one way and the person the other, this share of the frame's width
+  const SECONDS = {pop: 1.6, settle: 1.2};
+  const MIN_SECONDS = {pop: 0.6, settle: 0.6};
+  const MAX_SECONDS = {pop: 3, settle: 3};
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const smoothstep = (value) => {
+    const share = clamp(value, 0, 1);
+
+    return share * share * (3 - 2 * share);
+  };
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    kit.fadeToBlack();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+
+    // 1. The photo and its cut-out, placed alike: filling the frame around the face, the person's larger size still sharp.
+    const image = new Image();
+    image.src = toPictureUrl(data.src);
+    const person = new Image();
+    person.src = toPictureUrl(data.cutout.src);
+    await Promise.all([image.decode(), person.decode()]);
+    const photoW = image.naturalWidth;
+    const photoH = image.naturalHeight;
+    const canvas = document.getElementById("photoCanvas");
+    canvas.width = FRAME_W;
+    canvas.height = FRAME_H;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    const baseScale = Math.min(Math.max(FRAME_W / photoW, FRAME_H / photoH), MAX_PIXEL_SIZE / (1 + PERSON_FORWARD));
+    const face = data.face || {x: 0.3, y: 0.15, w: 0.4, h: 0.4};
+    const faceMiddleX = (face.x + face.w / 2) * photoW;
+    const faceMiddleY = (face.y + face.h / 2) * photoH;
+    // where a layer drawn at `scale` stands, its face's middle held where the base placement puts it, moved by `shiftX` pixels
+    const along = (size, frameSize, middle, scale) => (size >= frameSize ? clamp(frameSize / 2 - middle * scale, frameSize - size, 0) : (frameSize - size) / 2);
+    const baseLeft = along(photoW * baseScale, FRAME_W, faceMiddleX, baseScale);
+    const baseTop = along(photoH * baseScale, FRAME_H, faceMiddleY, baseScale);
+    const anchorX = baseLeft + faceMiddleX * baseScale;
+    const anchorY = baseTop + faceMiddleY * baseScale;
+    const placeLayer = (scale, shiftX) => ({left: anchorX - faceMiddleX * scale + shiftX, top: anchorY - faceMiddleY * scale,
+                                            width: photoW * scale, height: photoH * scale});
+
+    const readDuration = (event) => clamp(kit.readEventSeconds(event, SECONDS[event.action]), MIN_SECONDS[event.action], MAX_SECONDS[event.action]);
+    const eventList = timeline.events.filter((event) => event.action in SECONDS)
+      .map((event) => ({event, start: kit.findEventStart(timeline, event), duration: readDuration(event)})).sort((one, other) => one.start - other.start);
+    const pop = eventList.find((entry) => entry.event.action === "pop") || null;
+    const settle = eventList.find((entry) => entry.event.action === "settle") || null;
+
+    // 2. Drawing one moment: the background, softened and pushed back by the depth reached, then the person in front with a shadow.
+    const drawMoment = (time) => {
+      const forward = pop ? smoothstep((time - pop.start) / pop.duration) : 0;
+      const back = settle ? smoothstep((time - settle.start) / settle.duration) : 0;
+      const depth = forward * (1 - back);
+      const drift = pop ? clamp((time - pop.start) / Math.max(0.1, sceneEnd - pop.start), 0, 1) * depth : 0;
+      const backLayer = placeLayer(baseScale * (1 - BACK_SHRINK * depth), -DRIFT_SHARE * FRAME_W * drift);
+      const personLayer = placeLayer(baseScale * (1 + PERSON_FORWARD * depth), DRIFT_SHARE * FRAME_W * 0.5 * drift);
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, FRAME_W, FRAME_H);
+      context.filter = `blur(${BACK_BLUR_PX * depth}px) brightness(${1 - BACK_DARK * depth})`;
+      context.drawImage(image, backLayer.left, backLayer.top, backLayer.width, backLayer.height);
+      context.filter = "none";
+      context.save();
+      context.shadowColor = `rgba(0, 0, 0, ${0.75 * depth})`;
+      context.shadowBlur = 60 * depth;
+      context.shadowOffsetY = 24 * depth;
+      context.drawImage(person, personLayer.left, personLayer.top, personLayer.width, personLayer.height);
+      context.restore();
+      // what a test or a reviewer reads off the page
+      window.depthState = {time, depth, personScale: personLayer.width / photoW, backScale: backLayer.width / photoW, maxPixelSize: MAX_PIXEL_SIZE,
+                           frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`depth_photo: ${photoW}x${photoH} drawn at ${baseScale.toFixed(3)}, ${eventList.length} events`);
+
+    // 3. The layout report looks at the picture once each event's change is done.
+    for (const {event, start, duration} of eventList) {
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + duration + 0.1));
+    }
+    if (eventList.length === 0) {
+      kit.addLayoutMoment(timeline.animations[0].index, Math.min(sceneEnd - 0.1, 0.3));
+    }
+  });
+</script>
+</body>
+</html>

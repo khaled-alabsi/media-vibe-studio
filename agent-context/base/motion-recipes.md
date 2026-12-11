@@ -95,6 +95,33 @@ template for an action its entry lacks. A video with no motion (a still picture)
 - **Pitfalls:** all stops at once is a table. A `run` across many hours in a short animation is a blur. A stop that
   arrives before the voice says its date spoils the date.
 
+## One photo that stays while the voice keeps talking
+
+- **For:** keeping one photo alive (a portrait of the person, a place, a thing) while the voice says more than the photo
+  can, so the viewer never looks at a still picture for long.
+- **Use when:** a scene holds one photo for more than about 6 seconds. Pick one technique below by what the words say at
+  that moment, and give the next such scene a different one, so no technique becomes the video's only way. A style's
+  template shows what a video must have, never how each scene must look: you still pick the technique.
+- **Made by:**
+  - Brush: `brush_photo` paints the photo in and draws on it at the words, a circle round a face, a line under a name, a
+    short note beside it.
+  - Spotlight: `spotlight_photo` brings the photo up out of the dark, glides the camera to the part the words name under
+    a soft light while the rest dims, and raises a caption with a place and a year. It fits a portrait the voice stays
+    on, closing in from the face to the eyes.
+  - Face tour: `face_tour` visits each face of a group photo the words name, with one small name card at a time.
+  - Memorial: `memorial_photo` turns the photo black and white into a framed portrait at the words of the person's
+    death, with the name, the years and the place under it. Once in a video, only for the video's own person.
+  - Newspaper clipping: `clipping_photo` drops a yellowed clipping onto the photo with the paper's name, the year and
+    the words the press wrote, when the voice quotes a newspaper or a magazine about the person.
+  - Depth pop: `depth_photo` cuts the person out of the photo, so the person stands forward while the background drifts
+    back and blurs, when the voice names who the person is or what made them known.
+- **Numbers:** one change on the photo about every 3 to 4 seconds of narration.
+- **Pitfalls:** the brush takes at most ten percent of a video's time, and two brush scenes never follow each other
+  (constitution rule 37). Two scenes in a row with the same technique read as a template copied. The owner, on why this
+  card exists: "if we have more spoken text as the scene where the scene is a single image like a person image we use
+  technique to make it more interesting to the viewer than solid image ... in this way brush will be not the only way
+  to go and zoom in will be also not the only way to go and the worker can pick one each time."
+
 ## A camera move to a detail
 
 - **For:** pulling the eye into one small part so its words can be read, then back out to the whole.

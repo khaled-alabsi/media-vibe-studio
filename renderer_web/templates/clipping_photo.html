@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>clipping_photo</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* One photo of the person, pushing in slowly, and a newspaper clipping that drops onto it with what the press wrote: the paper's name,
+     the year and the quoted words, on yellowed paper with torn edges. The clipping lies in the part of the frame the face leaves free. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #070605; }
+  #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  #clipping { position: absolute; width: 800px; padding: 46px 54px 54px; color: #231d14; opacity: 0;
+              background: radial-gradient(ellipse at 30% 20%, #f3ead6 0%, #eadcbc 70%, #dccb9f 100%);
+              box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55), 0 4px 10px rgba(0, 0, 0, 0.35);
+              clip-path: polygon(0% 2%, 6% 0%, 13% 1.5%, 21% 0.2%, 30% 1.8%, 39% 0.4%, 47% 2%, 56% 0.3%, 64% 1.6%, 73% 0%, 81% 1.7%, 90% 0.5%,
+                                 100% 1.5%, 99% 25%, 100% 52%, 98.8% 77%, 100% 98%, 92% 100%, 83% 98.4%, 74% 100%, 65% 98.2%, 55% 99.8%,
+                                 46% 98.3%, 37% 100%, 27% 98.5%, 18% 99.9%, 9% 98.2%, 0% 99.6%, 1% 74%, 0% 49%, 1.2% 24%); }
+  #clipping .paper { font: 700 40px/1.1 "Georgia", "Times New Roman", serif; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; }
+  #clipping .rules { height: 9px; margin: 18px 0 12px; border-top: 3px solid #231d14; border-bottom: 1px solid #231d14; }
+  #clipping .year { font: 500 28px/1.2 "Georgia", "Times New Roman", serif; letter-spacing: 0.22em; text-align: center; color: #4a3f2c; }
+  #clipping .quote { font: italic 400 62px/1.18 "Georgia", "Times New Roman", serif; margin-top: 34px; text-align: left; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="photoCanvas"></canvas>
+  <div id="clipping"><div class="paper"></div><div class="rules"></div><div class="year"></div><div class="quote"></div></div>
+</div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {src, face: {x, y, w, h}, paper, year, quote}; the face box is shares of the photo's width and height.
+  // events: clip_in (none: the clipping drops onto the photo and the photo dims a little), clip_out (none: the clipping slides away).
+  const MAX_PIXEL_SIZE = 1.25;             // the most screen pixels one photo pixel is drawn over: past it the photo shows its pixels
+  const PUSH_IN_SHARE = 0.06;              // the photo is this much larger at the scene's end than at its start
+  const DIM_LEVEL = 0.38;                  // how dark the photo goes while the clipping lies on it
+  const TILT_DEGREES = -3.5;               // the clipping lies a little crooked, as a cut-out laid down by hand
+  const BAND_GAP_PX = 60;                  // between the face and the clipping, and the clipping and the frame's edges
+  const SUBTITLE_TOP_SHARE = 0.865;        // the burned-in subtitles start below this share of the frame's height
+  const SECONDS = {clip_in: 0.9, clip_out: 0.7};
+  const MIN_SECONDS = {clip_in: 0.4, clip_out: 0.4};
+  const MAX_SECONDS = {clip_in: 2, clip_out: 2};
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const smoothstep = (value) => {
+    const share = clamp(value, 0, 1);
+
+    return share * share * (3 - 2 * share);
+  };
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    kit.fadeToBlack();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+
+    // 1. The photo, filling the frame around the face, never drawn over 1.25 screen pixels per photo pixel.
+    const image = new Image();
+    image.src = toPictureUrl(data.src);
+    await image.decode();
+    const photoW = image.naturalWidth;
+    const photoH = image.naturalHeight;
+    const canvas = document.getElementById("photoCanvas");
+    canvas.width = FRAME_W;
+    canvas.height = FRAME_H;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    const baseScale = Math.min(Math.max(FRAME_W / photoW, FRAME_H / photoH), MAX_PIXEL_SIZE / (1 + PUSH_IN_SHARE));
+    const face = data.face || {x: 0.3, y: 0.15, w: 0.4, h: 0.4};
+    const faceMiddleX = (face.x + face.w / 2) * photoW;
+    const faceMiddleY = (face.y + face.h / 2) * photoH;
+    const placePhoto = (scale) => {
+      const width = photoW * scale;
+      const height = photoH * scale;
+      const along = (size, frameSize, middle) => (size >= frameSize ? clamp(frameSize / 2 - middle * scale, frameSize - size, 0) : (frameSize - size) / 2);
+
+      return {left: along(width, FRAME_W, faceMiddleX), top: along(height, FRAME_H, faceMiddleY), width, height};
+    };
+
+    // 2. The clipping's words, and its place: in the band above or below the face, whichever is taller, clear of the subtitles.
+    const clipping = document.getElementById("clipping");
+    clipping.querySelector(".paper").textContent = data.paper;
+    clipping.querySelector(".year").textContent = data.year ? String(data.year) : "";
+    clipping.querySelector(".quote").textContent = `“${data.quote}”`;
+    const clippingW = clipping.offsetWidth;
+    const clippingH = clipping.offsetHeight;
+    const photoAtStart = placePhoto(baseScale);
+    const faceTop = photoAtStart.top + face.y * photoAtStart.height;
+    const faceBottom = photoAtStart.top + (face.y + face.h) * photoAtStart.height;
+    const roomAbove = faceTop - BAND_GAP_PX;
+    const roomBelow = FRAME_H * SUBTITLE_TOP_SHARE - faceBottom - BAND_GAP_PX;
+    const isBelow = roomBelow >= roomAbove;
+    const restTop = isBelow ? clamp(FRAME_H * SUBTITLE_TOP_SHARE - BAND_GAP_PX - clippingH, BAND_GAP_PX, FRAME_H) : Math.max(BAND_GAP_PX * 2, roomAbove - clippingH);
+    const restLeft = (FRAME_W - clippingW) / 2;
+
+    const readDuration = (event) => clamp(kit.readEventSeconds(event, SECONDS[event.action]), MIN_SECONDS[event.action], MAX_SECONDS[event.action]);
+    const eventList = timeline.events.filter((event) => event.action in SECONDS)
+      .map((event) => ({event, start: kit.findEventStart(timeline, event), duration: readDuration(event)})).sort((one, other) => one.start - other.start);
+    const clipIn = eventList.find((entry) => entry.event.action === "clip_in") || null;
+    const clipOut = eventList.find((entry) => entry.event.action === "clip_out") || null;
+
+    // 3. Drawing one moment: the photo pushing in, dimmed while the clipping lies on it; the clipping dropping in, then sliding away.
+    const drawMoment = (time) => {
+      const scale = baseScale * (1 + PUSH_IN_SHARE * clamp(time / sceneEnd, 0, 1));
+      const photo = placePhoto(scale);
+      const comeIn = clipIn ? smoothstep((time - clipIn.start) / clipIn.duration) : 0;
+      const goOut = clipOut ? smoothstep((time - clipOut.start) / clipOut.duration) : 0;
+      const lying = comeIn * (1 - goOut);
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, FRAME_W, FRAME_H);
+      context.drawImage(image, photo.left, photo.top, photo.width, photo.height);
+      if (lying > 0) {
+        context.fillStyle = `rgba(0, 0, 0, ${DIM_LEVEL * lying})`;
+        context.fillRect(0, 0, FRAME_W, FRAME_H);
+      }
+      const dropScale = 1 + 0.12 * (1 - comeIn);
+      const tilt = TILT_DEGREES + 4 * (1 - comeIn) + 6 * goOut;
+      const slide = goOut * (FRAME_W * 0.9);
+      Object.assign(clipping.style, {left: `${restLeft + slide}px`, top: `${restTop}px`, opacity: String(Math.min(comeIn * 1.6, 1) * (1 - goOut * 0.3)),
+                                     transform: `rotate(${tilt}deg) scale(${dropScale})`});
+      const box = clipping.getBoundingClientRect();
+      // what a test or a reviewer reads off the page
+      window.clippingState = {time, lying, scaleNow: scale, maxPixelSize: MAX_PIXEL_SIZE, isBelow,
+                              clippingBox: {left: box.left, top: box.top, width: box.width, height: box.height},
+                              faceBox: {left: photo.left + face.x * photo.width, top: photo.top + face.y * photo.height,
+                                        width: face.w * photo.width, height: face.h * photo.height},
+                              frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`clipping_photo: ${photoW}x${photoH} drawn at ${baseScale.toFixed(3)}, the clipping ${isBelow ? "below" : "above"} the face`);
+
+    // 4. The layout report looks at the picture once each event's change is done.
+    for (const {event, start, duration} of eventList) {
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + duration + 0.1));
+    }
+    if (eventList.length === 0) {
+      kit.addLayoutMoment(timeline.animations[0].index, Math.min(sceneEnd - 0.1, 0.3));
+    }
+  });
+</script>
+</body>
+</html>

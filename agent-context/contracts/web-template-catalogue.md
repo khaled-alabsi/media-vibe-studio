@@ -301,6 +301,26 @@ Actions:
 {"template":"chapter","header":"Chapter","web_data":{"label":"Part 2","title":"Partitions","subtitle":"how one topic is split across brokers"},"animations":[{"animation":1,"events":[{"action":"show","targets":["card"]}]},{"animation":2,"events":[{"action":"show","targets":["subtitle"]}]}]}
 ```
 
+## `clipping_photo`
+
+Use for: the moment the voice quotes a newspaper or a magazine about the person: a photo of the person fills the tall frame and pushes in slowly, and at the words (`clip_in`) a yellowed clipping with torn edges drops onto it, a little crooked, with the paper's name, the year and the quoted words, in the part of the frame the face leaves free, while the photo dims a little; `clip_out` slides it away and the photo comes back to full light. Needs a photo of the person as one of the request's pictures (`resource:<file>`), the box of the face, which you read off the photo yourself, and the press's own words. For a quote someone said aloud, with their face, use `text_card` of kind `quote`.
+
+`web_data` shape:
+
+```json
+{"required":["src","face","paper","quote"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person"},"face":{"required":["x","y","w","h"],"description":"the box of the person's face in the photo; the clipping never lies on it","properties":{"x":{"type":"number","minimum":0,"maximum":1,"description":"the box's left edge, as a share of the photo's width"},"y":{"type":"number","minimum":0,"maximum":1,"description":"the box's top edge, as a share of the photo's height"},"w":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's width, as a share of the photo's width"},"h":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's height, as a share of the photo's height"}}},"paper":{"type":"string","maxLength":32,"description":"the newspaper or the magazine, as the voice names it"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the words were printed, as the voice says it"},"quote":{"type":"string","maxLength":90,"description":"the press's own words, as the voice quotes them, with no quotation marks (the clipping adds them)"}}}
+```
+
+Ids:
+
+Actions:
+- `clip_in` (targets: none): the clipping drops onto the photo, a little crooked, in the part of the frame the face leaves free, and the photo dims a little. Put it on the words that name the paper Event settings, optional: `seconds` (how long it takes, 0.9 s without it).
+- `clip_out` (targets: none): the clipping slides off the frame and the photo comes back to full light: the words after the quote Event settings, optional: `seconds` (how long it takes, 0.7 s without it).
+
+```json
+{"template":"clipping_photo","header":"Clipping photo","web_data":{"src":"sample:example-photo.jpg","face":{"x":0.395,"y":0.16,"w":0.115,"h":0.21},"paper":"The Daily Example","year":1971,"quote":"a newcomer nobody had heard of"},"animations":[{"animation":1,"events":[{"action":"clip_in","targets":[]}]},{"animation":2,"events":[{"action":"clip_out","targets":[]}]}]}
+```
+
 ## `clock`
 
 Use for: time passing: a clock whose hands run from one time to another (a day in seconds), or a countdown or stopwatch ring that empties or fills with the time in the middle (a timeout, a time to live, a deadline); labels pop up at moments.
@@ -399,6 +419,26 @@ Actions:
 
 ```json
 {"template":"data_structure","header":"Data structure","web_data":{"kind":"array","values":[2,5,8,12,16,23],"show_indexes":true,"counters":[{"id":"looks","label":"Looks","value":0}]},"animations":[{"animation":1,"events":[{"action":"show"},{"action":"point","targets":["mid",2]}]},{"animation":2,"events":[{"action":"compare","targets":[2]},{"action":"count","targets":["looks",1]}]},{"animation":3,"events":[{"action":"cross_out","targets":[0,1,2]},{"action":"point","targets":["mid",4]}]},{"animation":4,"events":[{"action":"count","targets":["looks",2]},{"action":"done","targets":[4]}]}]}
+```
+
+## `depth_photo`
+
+Use for: one photo of a person held while the voice names who the person is or what made them known, with no brush: the photo fills the tall frame, and at the words (`pop`) the background blurs, darkens and drifts back while the person, cut out of the same photo, comes forward with a soft shadow, so the flat photo gains depth; `settle` brings both back to the flat photo. Needs the photo and the person cut out of it (the model server's background removal, `POST /v1/images/background-removal`, the same size with its background clear), both among the request's pictures, and the box of the face, which you read off the photo yourself. Fits a portrait with some background around the person; for a camera move to a part of the photo use `spotlight_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["src","cutout","face"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person"},"cutout":{"required":["src"],"description":"the person cut out of the photo, the same size as the photo, its background clear","properties":{"src":{"type":"string","description":"`resource:<file>`: the PNG the background removal gave back for this very photo"}}},"face":{"required":["x","y","w","h"],"description":"the box of the person's face in the photo; the frame stays centred on it","properties":{"x":{"type":"number","minimum":0,"maximum":1,"description":"the box's left edge, as a share of the photo's width"},"y":{"type":"number","minimum":0,"maximum":1,"description":"the box's top edge, as a share of the photo's height"},"w":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's width, as a share of the photo's width"},"h":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's height, as a share of the photo's height"}}}}}
+```
+
+Ids:
+
+Actions:
+- `pop` (targets: none): the background blurs, darkens and grows a little smaller as if further away, while the person comes forward with a soft shadow; after it the two layers drift slowly apart to the scene's end. Put it on the words that name the person or what made them known Event settings, optional: `seconds` (how long it takes, 1.6 s without it).
+- `settle` (targets: none): the background comes back sharp and the person goes back into it: the words that leave the person for something else Event settings, optional: `seconds` (how long it takes, 1.2 s without it).
+
+```json
+{"template":"depth_photo","header":"Depth photo","web_data":{"src":"sample:example-photo.jpg","cutout":{"src":"sample:example-photo.jpg"},"face":{"x":0.395,"y":0.16,"w":0.115,"h":0.21}},"animations":[{"animation":1,"events":[{"action":"pop","targets":[]}]}]}
 ```
 
 ## `dialogue`

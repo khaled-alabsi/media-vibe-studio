@@ -4,7 +4,7 @@
 published on YouTube. Open its `project.json` before you plan a video of this style: it shows every scene's tool, its
 data, its spoken words and its events, and its `media/` shows what each picture is.
 
-**The template** is `template/`: the same 11 scenes, tools, events and brush spots, with every photo a grey card that
+**The template** is `template/`: the sample's 11 scenes, tools, events and brush spots, and a 12th, the memorial, with every photo a grey card that
 names what goes there, every spoken line a sentence that says what it tells, and the interview a grey placeholder clip.
 A new video of this style starts as a copy of `template/` in `output/studio-projects/<name>/`: put the person's photos
 into `media/` and write the words. The opening on the actor's photo and the time rail (every important event, sorted in
@@ -23,7 +23,8 @@ time) are kept in every video; every other scene is guidance and can be redesign
 | 8 Reel: the famous years | `film_reel` | the famous role's years, what came after, the return |
 | 9 The second famous role | `brush_photo` with two `photos` | the second role, then a line with a co-star |
 | 10 Reel: honours | `film_reel` | the awards and honours, each with its year |
-| 11 Closing: the tribute | `brush_photo` | a colleague's words about the person, then the name and the years of the life |
+| 11 Closing: the tribute | `brush_photo` | a colleague's words about the person, then what the person leaves behind |
+| 12 The death | `memorial_photo` | only when the person died: the photo turns black and white into a framed portrait, with the name, the years and the place; the voice says both years |
 
 `internal/works/who-is-actor-template/make_template.py` made the template from the sample. When the style changes, or
 a new video of it becomes the owner's approved sample, make the template again from that sample in the same change.

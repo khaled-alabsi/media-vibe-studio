@@ -1,0 +1,81 @@
+{
+  "template": "depth_photo",
+  "hint": "One photo of a person gains depth: the background goes soft and back, the person comes forward",
+  "use_for": "one photo of a person held while the voice names who the person is or what made them known, with no brush: the photo fills the tall frame, and at the words (`pop`) the background blurs, darkens and drifts back while the person, cut out of the same photo, comes forward with a soft shadow, so the flat photo gains depth; `settle` brings both back to the flat photo. Needs the photo and the person cut out of it (the model server's background removal, `POST /v1/images/background-removal`, the same size with its background clear), both among the request's pictures, and the box of the face, which you read off the photo yourself. Fits a portrait with some background around the person; for a camera move to a part of the photo use `spotlight_photo`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "cutout", "face"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "Choose where the photo comes from, then name it",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, a photo of the person"
+      },
+      "cutout": {
+        "title": "The person cut out",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["src"],
+        "description": "the person cut out of the photo, the same size as the photo, its background clear",
+        "properties": {
+          "src": {
+            "title": "The cut-out picture",
+            "type": "string",
+            "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+            "description": "`resource:<file>`: the PNG the background removal gave back for this very photo"
+          }
+        }
+      },
+      "face": {
+        "title": "The face",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["x", "y", "w", "h"],
+        "description": "the box of the person's face in the photo; the frame stays centred on it",
+        "properties": {
+          "x": {"title": "Left edge", "type": "number", "minimum": 0, "maximum": 1, "description": "the box's left edge, as a share of the photo's width"},
+          "y": {"title": "Top edge", "type": "number", "minimum": 0, "maximum": 1, "description": "the box's top edge, as a share of the photo's height"},
+          "w": {"title": "Width", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's width, as a share of the photo's width"},
+          "h": {"title": "Height", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's height, as a share of the photo's height"}
+        }
+      }
+    }
+  },
+  "ids": {},
+  "actions": {
+    "pop": {
+      "hint": "The background goes back and the person comes forward",
+      "targets": "none",
+      "does": "the background blurs, darkens and grows a little smaller as if further away, while the person comes forward with a soft shadow; after it the two layers drift slowly apart to the scene's end. Put it on the words that name the person or what made them known",
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.6, "maximum": 3, "default": 1.6}
+      }
+    },
+    "settle": {
+      "hint": "Both go back to the flat photo",
+      "targets": "none",
+      "does": "the background comes back sharp and the person goes back into it: the words that leave the person for something else",
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.6, "maximum": 3, "default": 1.2}
+      }
+    }
+  },
+  "design_notes": [
+    "Make the cut-out before the scene: send the photo to the model server's background removal and save the PNG it gives back among the request's pictures. Look at it on a coloured background first: a cut-out that lost an ear or kept a stranger is no cut-out.",
+    "Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed.",
+    "The depth shows best on a photo with a room, a crowd or a stage behind the person; on a plain black background only the person's step forward shows."
+  ],
+  "example": {
+    "data": {
+      "src": "sample:example-photo.jpg",
+      "cutout": {"src": "sample:example-photo.jpg"},
+      "face": {"x": 0.395, "y": 0.16, "w": 0.115, "h": 0.21}
+    },
+    "events": [
+      {"animation": 1, "action": "pop", "targets": []}
+    ]
+  }
+}
