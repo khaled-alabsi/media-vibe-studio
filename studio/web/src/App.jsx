@@ -239,6 +239,15 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     setPickError("");
     api.listSceneTemplates().then(setReadyScenes).catch(() => setReadyScenes([]));
   }, [pickMode]);
+  useEffect(() => {      // the form's mark follows the item picked on the picture to its new place, and goes with the pick
+    const frame = requestAnimationFrame(() => {      // once the form has drawn the list in its new order
+      const panel = document.querySelector(".panel-details");
+      if (panel) {
+        stageText.markPickedItem(panel, pickedField?.field || "");
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pickedField?.field]);
   useEffect(() => {      // work moved to another box of the form ends the pick on the picture
     if (!pickedField) {
       return undefined;
