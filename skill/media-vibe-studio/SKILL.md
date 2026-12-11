@@ -41,7 +41,8 @@ the parent applies; where this file would contradict it, this file is wrong.
   before the first action on the video, never from memory of an earlier video. The director's answer uses the scene
   tools the style names (the actor style's film reel) and the picture kinds it asks for, whoever writes it: before it
   goes out, set its list of tools beside the last video of the same style the owner approved, and put back every tool
-  the style names that it dropped. **Why:** a remake of an approved actor video was planned with no film reel and with
+  the style names that it dropped. A remake of a video starts from a contact sheet of the approved version, looked at
+  before the story is written, and its story keeps tall photos where that version had them. **Why:** a remake of an approved actor video was planned with no film reel and with
   wide drawings sliding on backgrounds, and the owner, on its first scenes: "Why then its look nothing like the last
   video".
 - **A `mvs build` asks no reviewer, so you run constitution rule 9 (`constitution-production.md`) yourself.** Before any version of a built project
