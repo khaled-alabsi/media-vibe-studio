@@ -35,7 +35,8 @@
                        "hint": "A number, or [smallest, biggest] for a value measured more than once: the bar runs to the biggest and the part from the smallest is hatched, and the number reads 24.8–32.8",
                        "items": {"anyOf": [{"title": "A number", "type": "number", "minimum": 0},
                                            {"title": "Smallest and biggest", "type": "array", "minItems": 2, "maxItems": 2,
-                                            "items": {"title": "A measured number", "type": "number", "minimum": 0}}]}}
+                                            "prefixItems": [{"title": "Smallest", "type": "number", "minimum": 0},
+                                                            {"title": "Biggest", "type": "number", "minimum": 0}]}]}}
           }
         }
       },

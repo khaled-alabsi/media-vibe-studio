@@ -19,6 +19,7 @@ import {
   listFreeChoices, readDefaultOf, readHintOf, readJsonBoxText, readKnownNames, readNumberOrText, resolveNumberLimits,
 } from "./schema_rules.js";
 import {makeFieldLabel} from "./form_problem.js";
+import {carryNumbers, nameKind} from "./value_kinds.js";
 
 // Give me the empty value a schema asks for, to add a new item to a list.
 export function buildEmptyValue(schema) {
@@ -894,23 +895,6 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
   return <fieldset className="field-object"><legend>{label}</legend>{groupChooser}{chooser}{fieldList}{strayList}</fieldset>;
 }
 
-// What a value of one JSON type is called when a field may hold several kinds.
-function nameKind(schema) {
-  if (schema.type === "string") {
-    return "a name";
-  }
-  if (schema.type === "number" || schema.type === "integer") {
-    return "a number";
-  }
-  if (schema.type === "boolean") {
-    return "on or off";
-  }
-  if (schema.type === "array") {
-    return (schema.items || {}).type === "number" ? "coordinates" : "a list";
-  }
-  return "settings";
-}
-
 // Does a value fit one of the kinds a field may hold?
 function isKindOf(value, schema) {
   if (schema.type === "array") {
@@ -933,10 +917,11 @@ function UnionField({label, fieldKey, schema, value, isRequired, onChange}) {
   const chosenIndex = foundIndex >= 0 ? foundIndex : 0;
   const nameList = kindList.map(nameKind);
   const optionList = kindList.map((kind, index) => ({value: String(index), label: nameList[index]}));
+  const chooseKind = (kind) => onChange(carryNumbers(value, kind) ?? buildEmptyValue(kind));
   return (
     <fieldset className="field-union">
       <NativeSelect label={`${label} is`} aria-label={`${label} kind`} name={nameInput(`${label} kind`)} value={String(chosenIndex)} data={optionList}
-                    onChange={(event) => onChange(buildEmptyValue(kindList[Number(event.currentTarget.value)]))} />
+                    onChange={(event) => chooseKind(kindList[Number(event.currentTarget.value)])} />
       <SchemaField label={label} fieldKey={fieldKey} schema={kindList[chosenIndex]} value={value} isRequired={isRequired} onChange={onChange} />
     </fieldset>
   );
