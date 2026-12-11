@@ -376,10 +376,10 @@ describe("the round 4 tool fixes", () => {
         const show = eventOf(1, 1);
         await targetButtons(show).first().waitFor({timeout: SEEN_LIMIT_MS});
         assert.deepEqual(await targetButtons(show).allInnerTexts(),
-                         ["Welcome back (heading)", "Email (input)", "Sign in (button)", "Signed in (notice)", "Cancel (button)"]);
-        assert.equal(await show.getByRole("button", {name: "Sign in (button)", exact: true}).getAttribute("title"), "go");
+                         ["1 Welcome back (heading)", "2 sam@example.com (input)", "3 Sign in (button)", "Signed in (notice)", "Cancel (button)"]);     // the chosen ones carry their place in the play order
+        assert.equal(await show.getByRole("button", {name: "3 Sign in (button)", exact: true}).getAttribute("title"), "go");
         const type = eventOf(2, 1);
-        assert.deepEqual(await targetButtons(type).allInnerTexts(), ["Email (input)"], "type offers inputs only");
+        assert.deepEqual(await targetButtons(type).allInnerTexts(), ["sam@example.com (input)"], "type offers inputs only");
         const click = eventOf(3, 1);
         assert.deepEqual(await targetButtons(click).allInnerTexts(), ["Sign in (button)", "Cancel (button)"], "click offers buttons only");
         const saved = waitForSave(page, (scene) => scene.animations[2].events[0].targets[0] === "cancel");
