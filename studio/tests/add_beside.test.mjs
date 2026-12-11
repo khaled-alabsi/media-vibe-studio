@@ -2,7 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 
-import {addBeside, addUnder} from "../web/src/field_pick.js";
+import {addBeside, addUnder, clampToLimits} from "../web/src/field_pick.js";
 
 test("Add on the picture puts a new thing beside the picked one, with none of the example's words defect", () => {
   // Defect: "Add" put a box with the example's words at the end of the list, joined to nothing. Fix: the new thing follows
@@ -119,6 +119,15 @@ test("a new item whose words are New gets a name no other item has, so a typed n
   assert.equal(addBeside(data, "layers.0", "label").data.layers[1].label, "New 3");
   assert.equal(addBeside({layers: [{id: "a", label: "Link"}]}, "layers.0", "label").data.layers[1].label, "New", "the first one is just New");
   assert.deepEqual(addBeside({names: ["a", "New"]}, "names.0", "label").data.names, ["a", "New 2", "New"]);
+});
+
+test("a thing dragged on its drawing keeps its place inside the limits of its boxes defect", () => {
+  // Defect: dragging a device of an isometric scene with 8 devices wrote column 6 where the box takes 0 to 5, and the picture went dim.
+  const schema = {properties: {tiles: {type: "array", items: {type: "object", properties: {
+    column: {type: "number", minimum: 0, maximum: 5}, row: {type: "number", minimum: 0, maximum: 5}}}}}};
+  assert.deepEqual(clampToLimits(schema, {"tiles.3.column": 6, "tiles.3.row": -2}), {"tiles.3.column": 5, "tiles.3.row": 0});
+  assert.deepEqual(clampToLimits(schema, {"tiles.3.column": 4}), {"tiles.3.column": 4}, "a value inside the limits is kept");
+  assert.deepEqual(clampToLimits(schema, {"animations.0.x": 99}), {"animations.0.x": 99}, "a path with no limits is kept");
 });
 
 test("Add under on the picture gives a tree's box a child of its own", () => {

@@ -164,6 +164,20 @@ function blankLike(value, schema) {
   return undefined;
 }
 
+// Give me the values a drag wrote ({path: number}) with each number held inside the `minimum` and `maximum` of its box in the schema,
+// so a thing dragged past the grid's edge stays on the grid instead of breaking the picture. A value with no limits stays as it is.
+export function clampToLimits(schema, valueByPath) {
+  return Object.fromEntries(Object.entries(valueByPath).map(([path, value]) => {
+    if (typeof value !== "number" || /^animations\./.test(path)) {
+      return [path, value];
+    }
+    const box = schema ? readFieldSchema(schema, path) : undefined;
+    const least = typeof box?.minimum === "number" ? box.minimum : -Infinity;
+    const most = typeof box?.maximum === "number" ? box.maximum : Infinity;
+    return [path, Math.min(most, Math.max(least, value))];
+  }));
+}
+
 // Give me the new item with its "New" turned into "New 2", "New 3" ... when another item of the list already has that name, so each
 // item can be told apart (a name typed on the picture lands on the item that was clicked, not on the first "New").
 function makeNewNameUnique(item, key, list) {

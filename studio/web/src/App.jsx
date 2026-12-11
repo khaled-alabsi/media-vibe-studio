@@ -847,7 +847,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     onFieldDragged={sceneEntry ? (pick, values) => {      // a thing of another tool dragged on its drawing: the page gave the new values
                       const words = pick.textField ? fieldPicking.readScenePath(scene, pick.textField) : undefined;
                       markUndo(`Moved ${typeof words === "string" && words !== "" ? words : "on the drawing"}`);
-                      changeScene(writePicked(values));
+                      changeScene(writePicked(fieldPicking.clampToLimits(sceneEntry.dataSchema, values)));
                     } : null}
                     onOpenPicked={() => openPickedCard(picked, picked.textList || [])} isShown={!isPhone || phoneTab !== "scenes"}
                     pickSheet={isPhone && picked && boardAdd
