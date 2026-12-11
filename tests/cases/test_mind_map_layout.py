@@ -137,6 +137,29 @@ def test_a_branch_label_stands_clear_of_a_long_centre_label_defect():
                           f"{visible_px:.0f} px of it shows, at least {MIN_BRANCH_PX} wanted; {still}")
 
 
+def test_a_map_of_two_branches_in_a_tall_video_keeps_each_smaller_branch_by_its_own_defect():
+    # Defect: a tall map of two branches stood them left and right, where three names have no room beside each other, so
+    # both branches were pushed to the bottom and their smaller branches to the top. Fix: the first branch stands above
+    # the centre and the second under it, each smaller branch beyond its own.
+    for kids in ([["tags"], ["layout"]], [["tags"], []], [[], []]):
+        branches = [{"id": f"b{branch}", "label": label,
+                     "children": [{"id": f"s{branch}{small}", "label": text} for small, text in enumerate(kids[branch])]}
+                    for branch, label in enumerate(["HTML", "CSS"])]
+        id_list = ["web"] + [idea["id"] for branch in branches for idea in [branch] + branch["children"]]
+        spec = {"template": "mind_map", "header": "Two parts",
+                "web_data": {"centre": {"id": "web", "label": "A web page", "children": branches}},
+                "animations": [{"animation": 1, "events": [{"action": "show", "targets": id_list}]}]}
+        box_dict, still = render_mind_map(spec=spec, format_name=video_format.SHORTS, work_dir=Path(tempfile.mkdtemp()))
+        middle_of = {idea_id: (box[1] + box[3]) / 2 for idea_id, box in box_dict.items()}
+        harness.check(f"{kids}: the first branch stands above the centre, the second under it",
+                      middle_of["b0"] < middle_of["web"] < middle_of["b1"], f"{middle_of}; {still}")
+        for idea_id in (idea_id for idea_id in middle_of if idea_id.startswith("s")):
+            branch_id = f"b{idea_id[1]}"
+            harness.check(f"{kids}: `{idea_id}` stands beyond its own branch",
+                          (middle_of[idea_id] - middle_of[branch_id]) * (middle_of[branch_id] - middle_of["web"]) > 0,
+                          f"{middle_of}; {still}")
+
+
 def test_a_full_map_in_a_tall_video_keeps_every_label_apart_and_readable_defect():
     # Defect: a map filled to its limits (6 branches, 4 smaller ones each) in a tall video drew "Databases and storage"
     # over "JavaScript behaviour", and its smaller branches stood too small to read on a phone. Fix: a tall map that

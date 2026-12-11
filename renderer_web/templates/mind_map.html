@@ -383,7 +383,9 @@
                                      : WIDE_HEIGHT_SHARE;
       const placeList = [...parts.values()].map((part) => {
         const radius = RINGS[part.node.depth];
-        const angle = part.node.x - Math.PI / 2;
+        // two branches stand left and right of a wide frame's centre; a tall frame has no width for that, so there
+        // the first stands above the centre and the second under it
+        const angle = part.node.x - (isTallFrame && timeline.data.centre.children.length === 2 ? Math.PI : Math.PI / 2);
 
         return {part, x: centre.x + radius * ringScaleX * Math.cos(angle), y: centre.y + radius * ringScaleY * Math.sin(angle),
                 width: part.label.offsetWidth, height: part.label.offsetHeight, isFixed: part.node.depth === 0};
