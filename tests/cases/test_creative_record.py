@@ -135,11 +135,7 @@ def test_the_creative_answer_schema_is_json_the_harness_can_show():
                   all(f'"{name}"' in schema for name in ("area", "scene", "animation", "idea", "why", "stage")), schema[:200])
 
 
-def test_the_skill_lists_the_creative_worker_by_its_first_words_and_says_a_fresh_subagent_plays_it():
-    skill_text = (config.PLAYBOOK_ROOT / "skill" / "media-vibe-studio" / "SKILL.md").read_text(encoding="utf-8")
+def test_the_creative_worker_is_known_by_its_instructions_first_words():
     marker = next(first for first, role in harness_chat_client.WORKER_MARKERS.items() if role == "creative")
-    harness.check("the table row opens with the instruction's first words", f'| "{marker}" | creative |' in skill_text, marker)
     harness.check("the first words are the instruction's own", (config.PLAYBOOK_ROOT / "agent-context" / "instructions"
                                                                   / "creative.md").read_text(encoding="utf-8").count(marker) == 1)
-    harness.check("the skill says the creative worker is played by a fresh subagent, like the critics",
-                  "the casting worker and the creative worker are\n  each played by a fresh subagent" in skill_text)

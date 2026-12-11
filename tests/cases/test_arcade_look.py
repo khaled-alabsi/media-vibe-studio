@@ -25,8 +25,7 @@ PAGE_SCRIPT = """
           headerFont: header.fontFamily, headerCase: header.textTransform, headerShadow: header.textShadow,
           headerSize: header.fontSize};
 """
-LOOK_LISTS = ("agent-context/instructions/direct.md", "skill/media-vibe-studio/SKILL.md", "site/pages/what-a-video-can-show.md",
-              "site/pages/how-it-works.md")
+LOOK_LISTS = ("agent-context/instructions/direct.md", "site/pages/what-a-video-can-show.md", "site/pages/how-it-works.md")
 
 
 def _find_luminance(colour: str) -> float:

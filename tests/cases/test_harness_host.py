@@ -362,12 +362,12 @@ def test_a_second_skill_mode_run_uses_its_own_request_folder_when_one_is_set():
                   printed.stdout + printed.stderr)
 
 
-def test_the_skill_names_the_variable_that_sets_a_runs_request_folder_defect():
-    # Defect: the skill told an agent to start a second skill-mode run with `D2V_HARNESS_DIR`, but the program reads
-    # `MVS_HARNESS_DIR`; the run ignored it and wrote its request over the first run's. Fix: the skill names the
-    # variable the program reads, and no other.
+def test_the_skill_never_starts_a_run_that_waits_for_the_agents_answers_defect():
+    # Defect: the skill had the agent start `mvs run --profile harness` and answer the requests the program wrote, so
+    # the program decided what the agent read and never gave it the style's example. Fix: the agent drives the steps
+    # and calls the program as a tool; the skill names the waiting commands only to forbid them.
     skill_text = (config.PLAYBOOK_ROOT / "skill" / "media-vibe-studio" / "SKILL.md").read_text(encoding="utf-8")
-    harness.check("the skill names the variable the program reads", config.HARNESS_DIR_ENV_VAR in skill_text,
-                  f"{config.HARNESS_DIR_ENV_VAR} is not in the skill")
-    harness.check("the skill names no variable the program ignores", "D2V_HARNESS_DIR" not in skill_text,
-                  "D2V_HARNESS_DIR is still in the skill")
+    harness.check("the skill tells the agent to print the video's steps", "mvs workflow --style" in skill_text)
+    harness.check("the skill builds the video as a Studio project", "mvs build --project" in skill_text)
+    harness.check("the skill names a waiting command only in the line that forbids it",
+                  skill_text.count("--profile harness") == 1 and skill_text.count("mvs answer") == 1, skill_text[:200])

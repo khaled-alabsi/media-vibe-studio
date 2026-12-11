@@ -18,7 +18,7 @@ PAGE_SCRIPT = """
           success: style.getPropertyValue("--stroke-success").trim(), danger: style.getPropertyValue("--cross-out").trim(),
           grid: document.body.dataset.grid, drawnOn: document.body.dataset.drawnOn, name: document.body.dataset.style};
 """
-LOOK_LISTS = ("agent-context/instructions/direct.md", "skill/media-vibe-studio/SKILL.md", "internal/.claude/skills/media-vibe-studio/SKILL.md")
+LOOK_LISTS = ("agent-context/instructions/direct.md",)
 
 
 def _find_luminance(colour: str) -> float:
