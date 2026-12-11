@@ -108,9 +108,10 @@ test("a new request and answer is a copy with its request and no stray words def
   assert.deepEqual(made.request, {method: "POST", path: "/orders"});
 });
 
-test("a new hash table entry is a word and a number in the same places defect", () => {
-  // Defect: Add on an entry (a pair of a word and a number) made {label: "New"}, which is no pair.
-  assert.deepEqual(addBeside({entries: [["apple", 3], ["pear", 5]]}, "entries.0", "label").data.entries[1], ["New", 0]);
+test("a new hash table entry is a word and the picked entry's bucket defect", () => {
+  // Defect: Add on an entry (a pair of a word and a number) made {label: "New"}, which is no pair; then the new key went to
+  // bucket 0 instead of the bucket of the key it was added beside.
+  assert.deepEqual(addBeside({entries: [["apple", 3], ["pear", 5]]}, "entries.0", "label").data.entries[1], ["New", 3]);
 });
 
 test("a new item whose words are New gets a name no other item has, so a typed name lands on the item clicked defect", () => {
