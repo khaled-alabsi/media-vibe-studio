@@ -108,6 +108,11 @@ test("a new request and answer is a copy with its request and no stray words def
   assert.deepEqual(made.request, {method: "POST", path: "/orders"});
 });
 
+test("a new hash table entry is a word and a number in the same places defect", () => {
+  // Defect: Add on an entry (a pair of a word and a number) made {label: "New"}, which is no pair.
+  assert.deepEqual(addBeside({entries: [["apple", 3], ["pear", 5]]}, "entries.0", "label").data.entries[1], ["New", 0]);
+});
+
 test("Add under on the picture gives a tree's box a child of its own", () => {
   const tree = {root: {id: "site", label: "site", children: [{id: "src", label: "src"}]}};
   const underTop = addUnder(tree, "root", "label");

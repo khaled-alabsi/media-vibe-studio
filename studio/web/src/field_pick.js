@@ -94,6 +94,9 @@ function buildNeighbour(data, picked, textKey, needed, schema, path, neighbours 
     return picked.map((value, place) => (neighbours.next ? (value + neighbours.next[place]) / 2
       : neighbours.previous ? value + (value - neighbours.previous[place]) : value));
   }
+  if (Array.isArray(picked)) {      // a pair of a word and a number (a hash table's entry): "New" and 0 in the same places
+    return picked.map((value) => (typeof value === "number" ? 0 : typeof value === "string" ? "New" : value));
+  }
   const takenSet = new Set();
   collectIdFields(data, takenSet);
   const numberDict = Object.fromEntries(Object.entries(picked || {})
