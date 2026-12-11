@@ -71,7 +71,9 @@
   const SWEEPS = {three_quarters: Math.PI * 0.75, half: Math.PI * 0.5, full: Math.PI * 0.995};
   let START_ANGLE = -SWEEPS.three_quarters;
   let END_ANGLE = SWEEPS.three_quarters;
-  const SCALE_LABEL_GAP_PX = 36;          // a number on the scale stands this far outside the arc's edge
+  const TALL_SIDE_PX = 120;               // a tall frame's player covers this much of each side
+  const MIN_VALUE_PX = 60;               // the reading never shrinks under this
+  const SCALE_LABEL_GAP_PX = 36;         // a number on the scale stands this far outside the arc's edge
   const TICK_STEPS = {few: 4, many: 10};  // the marks run from the lowest to the highest value in this many steps
   // a bar's height in each frame: thin, normal (today's), thick
   const BAR_HEIGHTS = {wide: {thin: 24, normal: 40, thick: 64}, tall: {thin: 40, normal: 64, thick: 96}};
@@ -217,6 +219,24 @@
         } else {
           throw new Error(`the dial has no action ${event.action}; it knows show and set`);
         }
+      }
+      // the reading shrinks until the longest number it will show fits the frame (a 7-digit number was cut at both edges of a tall one)
+      if (look.show_value !== false) {
+        const fitReading = () => {
+          const kept = valueText.textContent;
+          const shown = [minimum, maximum, ...timeline.events.filter((event) => event.action === "set").map((event) => event.targets[0])].map(formatValue);
+          valueText.textContent = shown.reduce((longest, text) => (text.length > longest.length ? text : longest), "");
+          let valueSize = parseFloat(getComputedStyle(valueText).fontSize);
+          const frameWidth = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--frame-w")) || (content.isTall ? 1080 : 1920);
+          const room = content.isTall ? frameWidth - 2 * TALL_SIDE_PX : frameWidth * 0.9;      // a tall frame's player covers its sides
+          while (valueText.offsetWidth > room && valueSize > MIN_VALUE_PX) {
+            valueSize -= 6;
+            valueText.style.fontSize = `${valueSize}px`;
+          }
+          valueText.textContent = kept;
+        };
+        fitReading();
+        document.fonts.ready.then(fitReading);      // the bold face loads when its words are first drawn: measure again after it
       }
       // the needle and the written value follow the reading on every frame
       kit.onSeek(() => {

@@ -364,6 +364,21 @@ def test_a_tall_gauge_reading_with_a_long_unit_stays_on_one_line_above_the_capti
                   f"reading box {box_dict['value']}, caption box {box_dict['caption']}")
 
 
+def test_a_tall_gauge_reading_of_seven_digits_and_a_long_unit_fits_between_the_players_sides_defect():
+    # Defect: a tall gauge reading "1234567 km/h" was cut at both edges of the frame.
+    # Fix: the reading shrinks until its longest value fits between the sides the player covers.
+    spec = {"template": "gauge", "header": "Speed",
+            "web_data": {"kind": "dial", "min": 0, "max": 2000000, "unit": "km/h", "caption": "Speed of light"},
+            "animations": [{"animation": 1, "events": [{"action": "show"}, {"action": "set", "targets": [1234567]}]}]}
+    work_dir = Path(tempfile.mkdtemp())
+    screen = _render_on_tall_screen(spec=spec, work_dir=work_dir)
+    harness.check("the gauge with a seven-digit reading renders for the tall scene", isinstance(screen, Path), str(screen))
+    report = json.loads((work_dir / "layout-report.json").read_text(encoding="utf-8"))
+    box = [text["box"] for text in report["snapshots"][-1]["texts"] if text["id"] == "value"][0]
+    harness.check("the reading is no wider than the frame between the player's sides (840 px)", box[2] - box[0] <= 841,
+                  f"reading box {box}")
+
+
 def test_a_tall_chapter_title_of_one_long_word_stands_on_one_line_defect():
     # Defect: a tall chapter card titled "Thunderstorm" broke the word in two lines ("Thunderstor", "m"): only the card's
     # height was fitted, and its width was measured before the bold font loaded. Fix: the title waits for the font and is
