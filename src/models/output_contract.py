@@ -22,6 +22,8 @@ ITEMS_DIR_NAME = "items"
 CALLS_DIR_NAME = "calls"
 # What the run was asked: the topic or the document's paragraphs, the duration, the language and the output video.
 INPUT_FILE = "00_input.json"
+# The workflow the run is made by: its steps from the concept, style and taste, each with its settings and its text.
+WORKFLOW_FILE = "00_workflow.json"
 # Phase 1, the planner's outline. Its `items` are the scenes, so it is also the enumeration every later phase loops over.
 LOOP_ITEMS_FILE = "01_outline.json"
 # Phase 2, the scriptwriter's narration in animations, one entry per scene.

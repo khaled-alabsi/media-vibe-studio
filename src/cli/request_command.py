@@ -66,7 +66,7 @@ def build_draft_run_args(args: argparse.Namespace,
     return argparse.Namespace(
         topic_text=args.topic_text if is_new else None, target_file=None,
         request_folder=folder if is_from_request else None,
-        output_kind="", duration_s=None, about_duration_s=args.about_duration_s, video_format=args.video_format,
+        concept_name="", style_name="", taste_name="", output_kind="", duration_s=None, about_duration_s=args.about_duration_s, video_format=args.video_format,
         presenter=args.presenter, has_captions=True, language=args.language, output_file=output_file,
         only_phase=None if is_first_part else last_phase, from_phase=None,
         to_phase=last_phase if is_first_part else None, item_slugs=[], redo_reason="", is_dry_run=False,

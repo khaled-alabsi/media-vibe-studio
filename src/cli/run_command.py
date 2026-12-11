@@ -34,6 +34,7 @@ from models.run_errors import BadTarget, ModelUnavailable
 from models.run_identity import RunIdentity
 from models.run_input_request import RunInputRequest
 from models.run_paths import RunPaths
+from models.workflow_errors import WorkflowRefused
 from services import call_log_service
 from services import chat_model_service
 from services import cli_log_service
@@ -51,6 +52,7 @@ from services import run_resume_service
 from services import run_store_service
 from services import studio_project_service
 from services import voice_personality_service
+from services import workflow_compile_service
 from utils import display_path_utils
 from utils import output_kind_utils
 
@@ -477,6 +479,27 @@ def _report_run(ctx: RunContext,
     return 0
 
 
+def _prepare_workflow(paths: RunPaths,
+                      args: argparse.Namespace,
+                      model: object | None) -> list[str]:
+    """Build the run's workflow from `--concept`, `--style` and `--taste` and keep it in the run folder, where every
+    worker reads its step's text; a resumed run named none keeps the one it has. Give me the lines the console prints
+    for the steps the agent does before the run (skill mode)."""
+
+    names = {"concept": args.concept_name, "style": args.style_name, "taste": args.taste_name}
+    workflow = workflow_compile_service.read_run_workflow(output_root=paths.output_root)
+    if any(names.values()) or workflow is None:
+        workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, **names)
+    is_agent_answering = model is None and config.settings.resolve_model_for("default").spec.startswith("harness:")
+    agent_line_list = workflow_compile_service.check_program_steps(context_dir=config.AGENT_CONTEXT_DIR,
+                                                                   workflow=workflow,
+                                                                   is_agent_answering=is_agent_answering)
+    workflow_compile_service.write_run_workflow(output_root=paths.output_root, workflow=workflow)
+    level_names = ", ".join(workflow.levels[1:]) or "the base steps only"
+
+    return [f"workflow : {' -> '.join(step.id for step in workflow.steps)} ({level_names})", *agent_line_list]
+
+
 def cmd_run(args: argparse.Namespace,
             model: object | None = None) -> int:
     """Run the phases the line selects; `model`, a test's fake, answers every worker instead of the configured ones."""
@@ -486,6 +509,7 @@ def cmd_run(args: argparse.Namespace,
         paths = resolve_paths(args)
         selection = build_phase_request(args)
         run_input, kind_reason = _resolve_run_input(paths, args)
+        workflow_line_list = _prepare_workflow(paths=paths, args=args, model=model)
         store = _open_run(paths, args)
         if run_input["isStudioProject"] and not args.is_resuming:
             _record_followed_plan(paths=paths, store=store)
@@ -494,7 +518,7 @@ def cmd_run(args: argparse.Namespace,
         # the configured hosts are asked only when their models answer: a given model is no host's
         is_host_asked = not args.is_dry_run and model is None
         capability_lines = model_capability_service.check_role_capabilities() if is_host_asked else []
-    except (BadTarget, ModelUnavailable, MissingModelCapability) as exc:
+    except (BadTarget, ModelUnavailable, MissingModelCapability, WorkflowRefused) as exc:
         args.logger.error(str(exc))
 
         return 2
@@ -532,6 +556,8 @@ def cmd_run(args: argparse.Namespace,
             ctx.log.info(f"  request : {display_path_utils.render_path(Path(owner_request['folder']))}  "
                          f"(sections: {', '.join(filled)}; pictures: {len(owner_request['resources'])})")
         ctx.log.info(f"  kind    : {run_input['outputKind']} ({kind_reason})")
+        for line in workflow_line_list:
+            ctx.log.info(f"  {line}")
         ctx.log.info(f"  output  : {display_path_utils.render_path(Path(run_input['outputFile']))}")
         ctx.log.info(f"  folder  : {display_path_utils.render_path(ctx.paths.output_root)}")
         ctx.log.info(f"  cli log: {display_path_utils.render_path(cli_log.baseFilename)}")

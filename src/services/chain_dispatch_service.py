@@ -22,6 +22,7 @@ from typing import Any, Callable
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import BaseMessage
+from langchain_core.messages import SystemMessage
 from pydantic import BaseModel
 
 from chains import structured_chain_runner
@@ -59,6 +60,7 @@ from services import chat_model_service
 from services import phase_file_service
 from services import record_file_service
 from services import spec_edit_service
+from services import workflow_compile_service
 from utils import chain_response_utils
 from utils import json_store_utils
 from utils import message_content_utils
@@ -222,6 +224,9 @@ def _apply_spec_edits(request: AttemptRequest,
     return record_file_service.write_record(request.paths, slug, edited)
 
 
+# A job kind whose `context_map.json` entry, which a workflow's step names among its workers, has another name.
+PHASE_BY_JOB_KIND = {"outline": "enumerate", "visualize": "work"}
+
 # kind -> request -> the messages of one call. In phase order. Each row is one dispatch site in
 # `graph/nodes/`, and a test may register a kind of its own to drive the loop with no phase behind it.
 MESSAGE_BUILDERS: dict[str, Callable[[AttemptRequest], list[BaseMessage]]] = {
@@ -307,9 +312,20 @@ def _read_reply(reply: dict[str, Any],
 
 
 def build_messages(request: AttemptRequest) -> list[BaseMessage]:
-    """The messages of one attempt, rendered from the request and nothing else."""
+    """The messages of one attempt, rendered from the request, with the text the run's workflow gives its step (the
+    concept's, the style's and the taste's parts) at the end of the system message."""
 
-    return _get_kind_row(MESSAGE_BUILDERS, request.job_kind, "message builder")(request)
+    message_list = _get_kind_row(MESSAGE_BUILDERS, request.job_kind, "message builder")(request)
+    workflow = workflow_compile_service.read_run_workflow(output_root=request.paths.output_root)
+    if workflow is None or not message_list or not isinstance(message_list[0], SystemMessage):
+        return message_list
+    phase = PHASE_BY_JOB_KIND.get(request.job_kind, request.job_kind)
+    guidance = workflow_compile_service.render_step_guidance(workflow=workflow, phase=phase)
+    if not guidance:
+        return message_list
+    system_message = SystemMessage(content=f"{message_list[0].content}\n\n{guidance}")
+
+    return [system_message, *message_list[1:]]
 
 
 def write_record(request: AttemptRequest,

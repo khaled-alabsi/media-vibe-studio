@@ -1,16 +1,20 @@
 """The kinds of video "Draft for me" can plan in: the program's video styles (`agent-context/styles/<name>.md`), each with
-the line that says what it fits and the parts of it the planner and the scriptwriter follow. A paused style is left out."""
+the line that says what it fits and what its workflow tells the planner and the scriptwriter. A paused style is left
+out."""
 
 from __future__ import annotations
 
 import re
+import sys
 
 import repo_paths
 
-STYLES_DIR = repo_paths.D2V_DIR / "agent-context" / "styles"
-PLAN_SECTION_NAMES = ("For every worker", "Planner", "Scriptwriter")   # the parts that shape the scenes and their words
-MAX_GUIDANCE_CHARS = 6000                                  # the style's parts sent to the model, cut after this
-SECTION_HEAD = re.compile(r"^## (.+?)\s*$", re.MULTILINE)
+sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
+from services import workflow_compile_service  # noqa: E402  (found through the program's `src/` folder added just above)
+
+CONTEXT_DIR = repo_paths.D2V_DIR / "agent-context"         # the concepts, styles, tastes and steps a workflow is built from
+STYLES_DIR = CONTEXT_DIR / "styles"
+PLAN_STEP_IDS = ["enumerate", "script"]                    # the steps whose text shapes the scenes and their words
 
 
 def _read_fits(text: str) -> str:
@@ -38,19 +42,14 @@ def list_video_styles() -> list[dict]:
 
 
 def read_plan_guidance(name: str) -> str:
-    """Give me what the style tells the planner and the scriptwriter (its parts for every worker, the planner and the
-    scriptwriter), cut to `MAX_GUIDANCE_CHARS`; "" for no style. An unknown or paused style is a `ValueError`."""
+    """Give me what the style's workflow tells the planner and the scriptwriter: the concept's and the style's parts for
+    every step, then their planner and scriptwriter parts; "" for no style. An unknown or paused style is a
+    `ValueError`."""
 
     if not name:
         return ""
     if name not in {style["name"] for style in list_video_styles()}:
         raise ValueError(f"There is no kind of video named {name!r}.")
-    text = (STYLES_DIR / f"{name}.md").read_text(encoding="utf-8")
-    head_list = list(SECTION_HEAD.finditer(text))
-    part_list = []
-    for index, head in enumerate(head_list):
-        if head.group(1) in PLAN_SECTION_NAMES:
-            end = head_list[index + 1].start() if index + 1 < len(head_list) else len(text)
-            part_list.append(text[head.start():end].strip())
+    workflow = workflow_compile_service.compile_workflow(context_dir=CONTEXT_DIR, style=name)
 
-    return "\n\n".join(part_list)[:MAX_GUIDANCE_CHARS]
+    return workflow_compile_service.render_guidance_for_steps(workflow=workflow, step_id_list=PLAN_STEP_IDS)

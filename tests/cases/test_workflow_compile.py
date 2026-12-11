@@ -8,11 +8,18 @@ import shutil
 import tempfile
 from pathlib import Path
 
+from langchain_core.messages import HumanMessage
+from langchain_core.messages import SystemMessage
+
 from support import harness
 import config
 from graph.graph_assembly import build_graph_for_inspection
+from models.attempt_request import AttemptRequest
+from models.run_paths import RunPaths
 from models.workflow_errors import WorkflowRefused
+from services import chain_dispatch_service
 from services import workflow_compile_service
+from services.ignore_list_service import IgnoreList
 
 BASE_STEPS = ["enumerate", "script", "narrate", "direct", "work", "finalize"]  # the program's six steps before workflows
 
@@ -258,6 +265,66 @@ def test_who_is_and_recording_run_their_own_steps():
     harness.check("recording replaces the usual steps with its own",
                   _step_ids(recording) == ["import-recording", "enhance-words", "cloned-voice", "avatar",
                                            "recording-video"], str(_step_ids(recording)))
+
+
+def test_a_run_keeps_its_workflow_and_a_worker_reads_its_steps_text_from_it():
+    run_root = Path(tempfile.mkdtemp())
+    workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style="news")
+    workflow_compile_service.write_run_workflow(output_root=run_root, workflow=workflow)
+    kept = workflow_compile_service.read_run_workflow(output_root=run_root)
+    harness.check("the run folder keeps the compiled workflow", kept == workflow)
+    planner_text = workflow_compile_service.render_step_guidance(workflow=kept, phase="enumerate")
+    harness.check("the planner is told the style's planner part", "Plan the scenes as the seven parts" in planner_text,
+                  planner_text[:300])
+    harness.check("the planner is told the style's part for every worker", "Big Ears News" in planner_text)
+    harness.check("the planner is not told the scriptwriter's part", "Write it as spoken TV news" not in planner_text)
+    harness.check("a run with no workflow file tells nothing more",
+                  workflow_compile_service.read_run_workflow(output_root=Path(tempfile.mkdtemp())) is None)
+
+
+def test_a_workers_prompt_ends_with_its_steps_text_from_the_runs_workflow():
+    run_root = Path(tempfile.mkdtemp())
+    paths = RunPaths(repository=run_root, module="m", output_root_override=run_root)
+    request = AttemptRequest(job_kind="outline", attempt=1, repository=run_root, module="m", paths=paths,
+                             ignore=IgnoreList())
+    original = chain_dispatch_service.MESSAGE_BUILDERS["outline"]
+    chain_dispatch_service.MESSAGE_BUILDERS["outline"] = _build_probe_messages
+    try:
+        before = chain_dispatch_service.build_messages(request)[0].content
+        workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style="news")
+        workflow_compile_service.write_run_workflow(output_root=run_root, workflow=workflow)
+        after = chain_dispatch_service.build_messages(request)[0].content
+    finally:
+        chain_dispatch_service.MESSAGE_BUILDERS["outline"] = original
+    harness.check("with no workflow file, the system text is the builder's own", before == "probe system text", before)
+    harness.check("with one, the planner's system text ends with the style's planner part",
+                  after.startswith("probe system text") and "Plan the scenes as the seven parts" in after, after[:200])
+
+
+def _build_probe_messages(request) -> list:
+    return [SystemMessage(content="probe system text"), HumanMessage(content="probe")]
+
+
+def test_program_mode_refuses_a_workflow_with_steps_it_cannot_run():
+    workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style="who-is-actor")
+    refusal = ""
+    try:
+        workflow_compile_service.check_program_steps(context_dir=config.AGENT_CONTEXT_DIR,
+                                                     workflow=workflow,
+                                                     is_agent_answering=False)
+    except WorkflowRefused as error:
+        refusal = str(error)
+    harness.check("program mode names the steps only an agent does today", "research" in refusal, refusal)
+    agent_line_list = workflow_compile_service.check_program_steps(context_dir=config.AGENT_CONTEXT_DIR,
+                                                                   workflow=workflow,
+                                                                   is_agent_answering=True)
+    harness.check("skill mode is told which steps are its own before the run",
+                  any("research" in line for line in agent_line_list), str(agent_line_list))
+    base = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style="news")
+    harness.check("a workflow of the program's own steps runs in program mode",
+                  workflow_compile_service.check_program_steps(context_dir=config.AGENT_CONTEXT_DIR,
+                                                               workflow=base,
+                                                               is_agent_answering=False) == [])
 
 
 def test_every_concept_style_and_taste_of_the_repository_compiles():

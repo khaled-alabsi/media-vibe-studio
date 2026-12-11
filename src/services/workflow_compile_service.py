@@ -12,6 +12,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
+from models import output_contract
 from models.workflow_errors import WorkflowRefused
 from models.workflow_spec import BaseWorkflowSpec
 from models.workflow_spec import CompiledStepSpec
@@ -318,6 +319,83 @@ def compile_workflow(context_dir: Path,
                                 levels=[f"{STEPS_FOLDER}/{BASE_FILE}", *level_names],
                                 steps=compiled_list,
                                 design=settings_dict.get(DESIGN_SETTINGS, {}))
+
+
+def _render_part(part: InstructionPartSpec) -> str:
+    heading = part.heading or "Introduction"
+
+    return f"## {heading} ({part.source})\n\n{part.text}"
+
+
+def write_run_workflow(output_root: Path,
+                       workflow: CompiledWorkflowSpec) -> Path:
+    """Keep the run's workflow in its folder, so every worker of the run reads the same one."""
+
+    path = output_root / output_contract.WORKFLOW_FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"{workflow.model_dump_json(by_alias=True, indent=2)}\n", encoding="utf-8")
+
+    return path
+
+
+def read_run_workflow(output_root: Path) -> CompiledWorkflowSpec | None:
+    """Give me the workflow the run keeps; None for a run made before workflows."""
+
+    path = output_root / output_contract.WORKFLOW_FILE
+    if not path.is_file():
+        return None
+
+    return CompiledWorkflowSpec.model_validate(_read_json(path=path))
+
+
+def render_step_guidance(workflow: CompiledWorkflowSpec,
+                         phase: str) -> str:
+    """Give me the text of the concept, style and taste for the worker `phase` names: every step's shared parts, then
+    its own step's parts; "" when the workflow gives it none."""
+
+    step_id_list = [step.id for step in workflow.steps if phase in step.workers][:1]
+
+    return render_guidance_for_steps(workflow=workflow, step_id_list=step_id_list)
+
+
+def render_guidance_for_steps(workflow: CompiledWorkflowSpec,
+                              step_id_list: list[str]) -> str:
+    """Give me the text of the concept, style and taste for one worker who does these steps: the shared parts once,
+    then each step's own parts; "" when the workflow gives them none."""
+
+    step_list = [step for step in workflow.steps if step.id in step_id_list]
+    if not step_list or not (step_list[0].shared or any(step.parts for step in step_list)):
+        return ""
+    level_names = ", ".join(workflow.levels[1:])
+    block_list = [f"# The concept, style and taste of this video\n\nEvery step of this video follows these parts "
+                  f"({level_names}). Where a later file and an earlier one differ, the later one wins."]
+    block_list += [_render_part(part=part) for part in step_list[0].shared]
+    for step in step_list:
+        if step.parts:
+            block_list.append(f"# Your step's part: {step.does}")
+            block_list += [_render_part(part=part) for part in step.parts]
+
+    return "\n\n".join(block_list)
+
+
+def check_program_steps(context_dir: Path,
+                        workflow: CompiledWorkflowSpec,
+                        is_agent_answering: bool) -> list[str]:
+    """Give me one line per step the run itself does not do, for the agent to do before the run (skill mode). In
+    program mode such a step is refused by name, and so is a workflow that changes the order of the program's own
+    steps, which the run cannot follow yet."""
+
+    base_node_list = [step.node for step in compile_workflow(context_dir=context_dir).steps]
+    node_list = [step.node for step in workflow.steps if step.node]
+    if node_list != base_node_list:
+        raise WorkflowRefused(f"this workflow changes the program's own steps ({' -> '.join(node_list)} instead of "
+                              f"{' -> '.join(base_node_list)}), which `mvs run` cannot follow yet")
+    outside_list = [step for step in workflow.steps if not step.node]
+    if outside_list and not is_agent_answering:
+        raise WorkflowRefused(f"the steps {', '.join(step.id for step in outside_list)} have no program step yet: "
+                              f"make this video in skill mode (`--profile harness`), where the agent does them")
+
+    return [f"the agent's step before the run: {step.id}: {step.does}" for step in outside_list]
 
 
 def find_workflow_problems(context_dir: Path) -> list[str]:
