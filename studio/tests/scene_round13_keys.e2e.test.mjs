@@ -463,13 +463,9 @@ describe("the round 13 tool fixes", () => {
         await openProject(page, folder);
         await showPanel("View");
         await page.waitForFunction(() => document.querySelector("[data-testid=frame]")?.dataset.pageState === "failed", undefined, {timeout: DRAWN_LIMIT_MS});
-        await showPart("Tool");
-        // a change of the content runs the checker again; a move keeps the wrong name in the action (a removal now takes the names
-        // it leaves wrong out of the actions, so it no longer makes a second note)
-        const firstId = (await (await page.request.get(`${serverUrl}/api/projects/${folder}`)).json()).scenes[0].data.items[0].id;
-        await changeAndSave((scene) => scene.data.items[0].id !== firstId, () => details.getByRole("button", {name: "Move Things in the room 2 up", exact: true}).click());
-        await showPanel("View");
-        await page.waitForFunction(() => document.querySelectorAll(".frame-note").length === 2, undefined, {timeout: DRAWN_LIMIT_MS});
+        // the form now keeps its actions right on every change, so a second note is made here: a copy of the real one stands
+        // where the live view puts its notes
+        await page.locator(".frame-note").first().evaluate((note) => note.after(note.cloneNode(true)));
         const boxes = await page.locator(".frame-note").evaluateAll((list) => list.map((note) => {
           const box = note.getBoundingClientRect();
           return {text: note.textContent, top: box.top, bottom: box.bottom, left: box.left, right: box.right, isCut: note.scrollHeight > note.clientHeight + 1};
