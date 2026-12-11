@@ -1194,6 +1194,7 @@ TALL_MIN_WORD_PX = 44                                         # the smallest wor
 WORKER_DRAWN_TEMPLATES = {"motion"}                           # laid out by a worker for the frame it is told
 WIDE_ONLY_TEMPLATES = {"screen_recording", "lineup", "breakdown", "process_path", "board_mock", "bar_panels", "hardware_stack", "score_screen", "retro_dialogue"}                  # a wide recording fills about a third of a tall frame's height; a tall run does not offer it
 BOARD_TITLE_TEMPLATES = {"chalkboard", "arcade_machine"}      # hide the kit's title row and write the title themselves
+COVERED_TITLE_TEMPLATES = {"face_off"}                      # their halves cover the whole screen, the kit's title with them
 
 
 def _build_example_spec(template: str) -> tuple[dict, list[dict]]:
@@ -1232,7 +1233,8 @@ def _check_tall_scene(template: str,
                  and text["box"][3] > text["box"][1]]
     small_list = [f"{text['text'][:20]!r} {text['screenLineHeightPx'] / 1.2:.0f} px" for text in word_list
                   if text["screenLineHeightPx"] / 1.2 < TALL_MIN_WORD_PX - 0.5]
-    on_title_list = [text["id"] for text in word_list if text["box"][1] < header_box[3]]
+    on_title_list = [text["id"] for text in word_list
+                     if template not in COVERED_TITLE_TEMPLATES and text["box"][1] < header_box[3]]
 
     return [(f"{template}: the picture fills the part of the screen the presenter leaves free",
              width_share >= TALL_MIN_FILL_SHARE and height_share >= TALL_MIN_FILL_SHARE,
