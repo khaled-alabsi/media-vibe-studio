@@ -14,7 +14,7 @@
                "items": {"type": "object", "additionalProperties": false, "required": ["id", "cells"],
                          "properties": {
                            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
-                           "cells": {"title": "Cells, one per column", "type": "array", "minItems": 1, "maxItems": 6,
+                           "cells": {"title": "Cells, one per column", "type": "array", "minItems": 1, "maxItems": 6, "follows_places": "columns",
                                      "items": {"type": "string", "maxLength": 48}},
                            "flagged": {"title": "Flag it as a failure", "type": "boolean",
                                        "hint": "A red mark on its first cell: a broken branch or a failed model"}

@@ -804,11 +804,12 @@ export function findFreePlace(itemList, itemSchema, distinct) {
 // "row" or "column", `edit` is {kind: "add"} (a new last one, its numbers zeros), {kind: "remove", index} or {kind: "move", index,
 // direction} (the one at `index` swapped with its neighbour). `columnCount` is the number of columns the grid has after the change.
 // A part that is no list is left as it is.
-export function followGridEdit(grid, axis, edit, columnCount) {
+// `fill` is what a new place holds (0 for a grid of numbers, "" for cells of words).
+export function followGridEdit(grid, axis, edit, columnCount, fill = 0) {
   const rowList = Array.isArray(grid) ? grid : [];
   const changeList = (list) => {
     if (edit.kind === "add") {
-      return [...list, 0];
+      return [...list, fill];
     }
     if (edit.kind === "remove") {
       return list.filter((_, place) => place !== edit.index);
@@ -837,11 +838,32 @@ export function followPlaces(schema, data, key, edit) {
     if (childList.length === 0 || !Array.isArray(followed[listKey])) {
       continue;
     }
+    const fillOf = (child) => (child.items?.type === "string" ? "" : 0);      // cells of words start empty, numbers at 0
     followed = {...followed, [listKey]: followed[listKey].map((item) => childList.reduce(
-      (changed, [childKey]) => (Array.isArray(changed[childKey]) ? {...changed, [childKey]: followGridEdit([changed[childKey]], "column", edit)[0]}
-        : changed), item))};
+      (changed, [childKey, child]) => (Array.isArray(changed[childKey])
+        ? {...changed, [childKey]: followGridEdit([changed[childKey]], "column", edit, 0, fillOf(child))[0]} : changed), item))};
   }
-  return followed;
+  return fitNewItemPlaces(schema, followed, key, edit);
+}
+
+// Give me the content with the new last item of the list `key` holding one place for each item of the list its places follow
+// (a new table row has one empty cell for each column title), when `edit` added that item.
+function fitNewItemPlaces(schema, data, key, edit) {
+  const field = schema?.properties?.[key];
+  if (edit.kind !== "add" || !Array.isArray(data[key]) || data[key].length === 0) {
+    return data;
+  }
+  const last = data[key].length - 1;
+  let item = data[key][last];
+  for (const [childKey, child] of Object.entries(field.items?.properties || {})) {
+    const placeCount = Array.isArray(data[child.follows_places]) ? data[child.follows_places].length : undefined;
+    if (placeCount === undefined || !isRecord(item) || !Array.isArray(item[childKey]) || item[childKey].length >= placeCount) {
+      continue;
+    }
+    const fill = child.items?.type === "string" ? "" : 0;
+    item = {...item, [childKey]: [...item[childKey], ...Array.from({length: placeCount - item[childKey].length}, () => fill)]};
+  }
+  return {...data, [key]: data[key].map((each, place) => (place === last ? item : each))};
 }
 
 // Give me the names that head the items of a list following another list's places (`follows_places`): the other list's
@@ -850,6 +872,9 @@ export function findPlaceNames(listSchema, schema, data) {
   const key = listSchema.follows_places;
   const followed = key ? (data || {})[key] : undefined;
   const shownKey = key ? schema?.properties?.[key]?.shown_text : undefined;
+  if (Array.isArray(followed) && !shownKey && followed.every((item) => typeof item === "string")) {
+    return followed.map((item) => item || undefined);      // a list of words (a table's column titles) names its places itself
+  }
   if (!Array.isArray(followed) || !shownKey) {
     return undefined;
   }

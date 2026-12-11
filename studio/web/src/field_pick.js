@@ -2,7 +2,7 @@
 // read its words, write them, or remove the item, each giving new data and leaving the old as it was.
 
 // Give me the parts of a dotted path, list places as numbers: "nodes.2.label" is ["nodes", 2, "label"].
-import {followItemPlace, followPlaces, followTypedNumbers} from "./schema_rules.js";
+import {followItemPlace, followPlaces, followTypedNumbers, isRecord} from "./schema_rules.js";
 import {collectIdFields, makeFreeId} from "./project_model.js";
 import {makeLink} from "./links.js";
 
@@ -82,7 +82,8 @@ export function writeScenePaths(scene, valueByPath) {
 // A new item like the one picked: a free id when it has one, "New" for its words (the first letter typed replaces it) and
 // the numbers the tool needs of it (a slice's value), so the picture shows it at once and none of its words come from the
 // tool's example. A number it may do without starts empty. `needed` is the item's required keys, all numbers kept without it.
-function buildNeighbour(data, picked, textKey, needed) {
+// A list it needs (a block's numbers) starts with one entry like the picked one's first: its numbers kept, the words it needs "New".
+function buildNeighbour(data, picked, textKey, needed, schema, path) {
   if (typeof picked === "string") {
     return "New";
   }
@@ -90,7 +91,15 @@ function buildNeighbour(data, picked, textKey, needed) {
   collectIdFields(data, takenSet);
   const numberDict = Object.fromEntries(Object.entries(picked || {})
     .filter(([key, value]) => key !== "id" && typeof value === "number" && (!needed || needed.includes(key))));
-  return {...(picked && picked.id !== undefined ? {id: makeFreeId([...takenSet], "item")} : {}), [textKey]: "New", ...numberDict};
+  const listDict = Object.fromEntries((needed || []).filter((key) => Array.isArray(picked?.[key]) && isRecord(picked[key][0]))
+    .map((key) => {
+      const first = picked[key][0];
+      const nestedNeeded = (schema && readFieldSchema(schema, `${path}.${key}.0`).required) || [];
+      const entry = Object.fromEntries(Object.entries(first).filter(([name, value]) => typeof value === "number"
+        || (nestedNeeded.includes(name) && typeof value === "string")).map(([name, value]) => [name, typeof value === "string" ? "New" : value]));
+      return [key, [entry]];
+    }));
+  return {...(picked && picked.id !== undefined ? {id: makeFreeId([...takenSet], "item")} : {}), [textKey]: "New", ...numberDict, ...listDict};
 }
 
 // Give me the data with a new item after the list item at the path, as {data, field: the new item's path}, or null when the
@@ -103,7 +112,7 @@ export function addBeside(data, path, textKey, schema) {
   if (typeof place !== "number" || !Array.isArray(list) || place >= list.length) {
     return null;
   }
-  const item = buildNeighbour(data, list[place], textKey, schema && (readFieldSchema(schema, path).required || []));
+  const item = buildNeighbour(data, list[place], textKey, schema && (readFieldSchema(schema, path).required || []), schema, path);
   let added = changeAt(data, listPartList, (held) => [...held.slice(0, place + 1), item, ...held.slice(place + 1)]);
   if (listPartList.join(".") === "nodes" && Array.isArray(data.edges) && list[place].id !== undefined && item.id !== undefined) {
     added = {...added, edges: [...data.edges, makeLink(data.edges, list[place], item.id)]};

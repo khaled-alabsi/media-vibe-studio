@@ -1,5 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 
 import {addBeside, addUnder} from "../web/src/field_pick.js";
 
@@ -26,6 +27,14 @@ test("a new row starts with no copy of the picked row's numbers defect", () => {
   assert.deepEqual(rows.data.rows[1], {label: "New"});
   const pie = addBeside({slices: [{label: "Rent", value: 40}]}, "slices.0", "label", schema);
   assert.deepEqual(pie.data.slices[1], {label: "New", value: 40}, "a number the tool needs is still given");
+});
+
+test("a new stat block comes with one number to type, so the scene still draws defect", () => {
+  // Defect: Add on a block made a block with no numbers, and the whole picture went dim with "The numbers is needed".
+  const schema = JSON.parse(readFileSync(new URL("../../renderer_web/templates/stat_blocks.contract.json", import.meta.url), "utf8")).data_schema;
+  const data = {blocks: [{id: "short", label: "1,000 tokens", numbers: [{value: 715, decimals: 1, unit: "tokens a second"}, {value: 3, unit: "x"}]}]};
+  const made = addBeside(data, "blocks.0", "label", schema);
+  assert.deepEqual(made.data.blocks[1], {id: "item", label: "New", numbers: [{value: 715, decimals: 1, unit: "New"}]});
 });
 
 test("Add under on the picture gives a tree's box a child of its own", () => {

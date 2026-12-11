@@ -216,6 +216,49 @@
       }
     }
 
+    // a tall block's label, numbers and units must fit its height: a unit that wraps to two lines would otherwise run into the next
+    // block's label, so the big numbers shrink (never under the least size a phone reads) until the block holds its words
+    const VALUE_LEAST_TALL_PX = 72;
+    for (const place of blocks.filter(() => isTall)) {
+      const style = getComputedStyle(place.element);
+      const label = place.element.querySelector(".sb-label");
+      const row = place.element.querySelector(".sb-numbers");
+      const room = () => place.element.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      const used = () => (label ? label.offsetHeight + parseFloat(style.rowGap || 0) : 0) + row.offsetHeight;
+      for (let step = 0; step < 40 && used() > room(); step += 1) {
+        const sizes = place.numbers.map((entry) => parseFloat(getComputedStyle(entry.value).fontSize));
+        if (Math.max(...sizes) <= VALUE_LEAST_TALL_PX) {
+          break;
+        }
+        place.numbers.forEach((entry, index) => { entry.value.style.fontSize = `${Math.max(VALUE_LEAST_TALL_PX, sizes[index] - 4)}px`; });
+      }
+    }
+
+    // a tall frame's BEST tag stands at the right of the label's line: every label stays left of it (all labels take the one size the
+    // longest needs, never under the least a phone reads), so the tag never covers the end of a label
+    const LABEL_LEAST_TALL_PX = 46;
+    const LABEL_STAR_GAP_PX = 24;
+    const labelBlocks = blocks.filter((place) => isTall && place.element.querySelector(".sb-label"));
+    if (labelBlocks.length > 0) {
+      const measureWidth = (label) => {
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        return range.getBoundingClientRect().width;
+      };
+      const roomOf = (place) => {
+        const style = getComputedStyle(place.element);
+        return place.element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - place.star.offsetWidth - LABEL_STAR_GAP_PX;
+      };
+      let labelSize = Math.min(...labelBlocks.map((place) => parseFloat(getComputedStyle(place.element.querySelector(".sb-label")).fontSize)));
+      const setLabels = () => labelBlocks.forEach((place) => { place.element.querySelector(".sb-label").style.fontSize = `${labelSize}px`; });
+      setLabels();
+      while (labelSize > LABEL_LEAST_TALL_PX
+             && labelBlocks.some((place) => measureWidth(place.element.querySelector(".sb-label")) > roomOf(place))) {
+        labelSize -= 2;
+        setLabels();
+      }
+    }
+
     const frame = make(stage, "div", "sb-focus");
     // the frame stands this far outside the words it marks, its 8 px border included, so the words never touch it
     const FRAME_SIDE_PX = 26;
