@@ -37,6 +37,13 @@ test("a new stat block comes with one number to type, so the scene still draws d
   assert.deepEqual(made.data.blocks[1], {id: "item", label: "New", numbers: [{value: 715, decimals: 1, unit: "New"}]});
 });
 
+test("a new table row has one cell for each column, its first cell New, so the scene still draws defect", () => {
+  // Defect: Add on a row made {id, "0": "New"} with no cells, and the picture said "Cells, one per column is needed".
+  const data = {columns: ["Model", "Works", "Broken"], rows: [{id: "haiku", cells: ["Claude Haiku", "13", "0"]}]};
+  const made = addBeside(data, "rows.0", "cells.0");
+  assert.deepEqual(made.data.rows[1], {id: "item", cells: ["New", "", ""]});
+});
+
 test("Add under on the picture gives a tree's box a child of its own", () => {
   const tree = {root: {id: "site", label: "site", children: [{id: "src", label: "src"}]}};
   const underTop = addUnder(tree, "root", "label");

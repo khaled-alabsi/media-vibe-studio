@@ -99,7 +99,14 @@ function buildNeighbour(data, picked, textKey, needed, schema, path) {
         || (nestedNeeded.includes(name) && typeof value === "string")).map(([name, value]) => [name, typeof value === "string" ? "New" : value]));
       return [key, [entry]];
     }));
-  return {...(picked && picked.id !== undefined ? {id: makeFreeId([...takenSet], "item")} : {}), [textKey]: "New", ...numberDict, ...listDict};
+  const id = picked && picked.id !== undefined ? {id: makeFreeId([...takenSet], "item")} : {};
+  const [listKey, cellPlace] = String(textKey).split(".");
+  if (cellPlace !== undefined && Array.isArray(picked?.[listKey])) {      // the words are one cell of a list of cells (a table row): one empty cell for each of the picked row's
+    const cells = picked[listKey].map(() => "");
+    cells[Number(cellPlace)] = "New";
+    return {...id, [listKey]: cells, ...numberDict};
+  }
+  return {...id, [textKey]: "New", ...numberDict, ...listDict};
 }
 
 // Give me the data with a new item after the list item at the path, as {data, field: the new item's path}, or null when the

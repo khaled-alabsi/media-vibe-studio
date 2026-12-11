@@ -721,7 +721,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const removedFieldData = fieldItem && fieldPicking.readAnimationPlace(fieldItem.field) < 0 ? fieldPicking.removeFieldItem(scene.data, fieldItem.field, sceneEntry.dataSchema) : null;
   // a new thing beside or under the picked one: picked in its place, so typing on the picture names it
   const addNeighbour = (build, place) => {
-    const textKey = String(fieldItem.textField || "label").split(".").pop();
+    const textPath = String(fieldItem.textField || "label");
+    const ownPath = textPath.startsWith(`${fieldItem.field}.`) ? textPath.slice(fieldItem.field.length + 1) : "";
+    const textKey = /^\w+\.\d+$/.test(ownPath) ? ownPath : textPath.split(".").pop();      // a cell of a row ("cells.0") keeps its place
     const made = build(scene.data, fieldItem.field, textKey, sceneEntry.dataSchema);
     if (!made) {
       return;
