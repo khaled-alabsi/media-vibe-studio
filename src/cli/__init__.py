@@ -101,6 +101,14 @@ def _add_target(parser: argparse.ArgumentParser) -> None:
     subject.add_argument("--request", dest="request_folder", type=Path, default=None,
                          help="a request folder from `new-request`: request.md's idea is the subject, each of its "
                               "sections goes to its worker, and resources/ holds the pictures")
+    parser.add_argument("--concept", dest="concept_name", default="",
+                        help="the concept the video is made in (agent-context/concepts/NAME.md); read from the style "
+                             "when a style is given")
+    parser.add_argument("--style", dest="style_name", default="",
+                        help="the style the video is made in (agent-context/styles/NAME.md): its workflow's steps and "
+                             "each step's part of its text reach the workers")
+    parser.add_argument("--taste", dest="taste_name", default="",
+                        help="the taste of the style (agent-context/tastes/STYLE/NAME.md)")
     parser.add_argument("--kind", dest="output_kind", choices=output_kind.OUTPUT_KINDS, default="",
                         help="what to make: video (narrated, the default), silent (no voice), animation (one scene, "
                              "no voice) or image (one PNG); without it, the --output ending and then the topic's "

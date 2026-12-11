@@ -1259,8 +1259,9 @@ same change that builds it, and each one names the test that covers it. The page
   who watches, what they know, what to keep or leave out), and "How many scenes to draft": "The whole video (as many
   scenes as it needs)", which the model sizes to the topic (usually 4 to 12, at most 20), or 1 to 20 scenes. A project with more than one scene starts at 1 scene, an empty one at the whole video.
   "Kind of video" offers the program's video styles (news, a language lesson, hardware speed research and the rest,
-  a paused style left out), each with the line that says what it fits; the chosen style's parts for every worker, the
-  planner and the scriptwriter go to the model with the idea, so the draft follows that kind's order and wording. "Any
+  a paused style left out), each with the line that says what it fits; the chosen style's workflow gives the model, with
+  the idea, its concept's and its own parts for every step and their planner and scriptwriter parts, so the draft
+  follows that kind's order and wording. "Any
   (the model decides)" sends none.
   (3) "Draft the scenes" asks the language model (the host of "Write with the model") for each scene's tool, title and
   words; the model is told the scenes the video already has and where the new ones go, and the context is given to it

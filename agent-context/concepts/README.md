@@ -60,7 +60,9 @@ The headings each step reads are in its `step.json` (`parts`): `enumerate` reads
 `Scene designer` and `Tools`, `finalize` reads `Assembly` and `Reviewers and final critic`. Any other heading is given
 to every step.
 
-`mvs workflow --style <style> [--taste <taste>]` prints a video's compiled workflow. A new step goes into the packet
+`mvs workflow --style <style> [--taste <taste>]` prints a video's compiled workflow, and `mvs run --style <style>
+[--taste <taste>]` keeps it in the run folder and gives each worker its step's text, in skill mode and program mode
+alike (`docs/ARCHITECTURE.md`, "Workflows"). A new step goes into the packet
 as `steps/<step>/step.json`; a step one concept needs (who-is research) is a step there too, added by that concept's
 workflow file.
 

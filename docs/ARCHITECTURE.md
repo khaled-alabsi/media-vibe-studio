@@ -57,8 +57,15 @@ then the style, then the taste, each step with its settings and the text it is g
 part "Workflows", says how a level writes its changes. What each worker is told stays in `context_map.json`; a step
 names those entries and adds the levels' text.
 
-Today `mvs run` still runs the base workflow's six steps whatever the style; running the compiled workflow (and a
-concept's own steps, such as who-is research) is the next part of the work.
+`mvs run --style <style> [--taste <taste>]` (or `--concept`) builds the run's workflow and keeps it in the run folder as
+`00_workflow.json`; a resumed run that names none keeps the one it has. Every worker's system prompt then ends with the
+text its step is given (the levels' shared parts and the step's own parts), the same in skill mode and program mode
+(`chain_dispatch_service.build_messages`). The Studio's "Draft for me" gives its planner the same compiled text.
+
+A step with no graph node (`node` empty in its `step.json`), such as who-is research, is not run by the program yet:
+in skill mode (`--profile harness`) the run's console lists it as the agent's step before the run, and in program mode
+the run is refused at the start, naming the step. A workflow that changes the order of the program's own steps is
+refused the same way, since the graph still runs them in the base order.
 
 ## How a scene is made
 

@@ -311,7 +311,8 @@ The page's one `package.json` is the repository's root one. The sources are in `
 - `api_client.js` is one function per API call; an error carries the answer's status, and a 401 makes the page show
   `LoginScreen.jsx`.
 - `DraftDialog.jsx` is "Draft for me": an idea, a context, a scene count and a kind of video (a style the catalogue's
-  `videoStyles` lists, read by `video_style_service.py` from `agent-context/styles/`) go to the plan route, the drafted scenes are
+  `videoStyles` lists, read by `video_style_service.py` from `agent-context/styles/`, whose planner and scriptwriter text
+  comes from the style's compiled workflow, `src/services/workflow_compile_service.py`) go to the plan route, the drafted scenes are
   rows the person changes, and `addPlannedScenes` (in `experience_model.js`) puts them after the chosen scene as one
   Undo step. `PushToTalk.jsx` is the microphone button of its two boxes (MediaRecorder while the button is held, the
   recording posted to `/api/transcribe/<language>`, the text added to the box); `microphone_words.js` says in plain
