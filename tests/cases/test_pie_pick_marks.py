@@ -61,8 +61,9 @@ def test_the_pie_marks_each_slice_and_its_label():
                       shapes == ["slices.0", "slices.1", "slices.2"], str(found["fields"]))
         harness.check(f"each slice's label is marked by its place in the data, {frame_name} frame",
                       labels == ["slices.0", "slices.1", "slices.2"], str(found["fields"]))
-        harness.check(f"each mark names the field of the slice's words, {frame_name} frame",
-                      all(entry["text"] == f"{entry['path']}.label" for entry in found["fields"]), str(found["fields"]))
+        harness.check(f"each mark names the field of the slice's words, and a percentage the field of its size, {frame_name} frame",
+                      all(entry["text"] == f"{entry['path']}.{'value' if entry['tag'] == 'span' else 'label'}" for entry in found["fields"]),
+                      str(found["fields"]))
         words = {entry["path"]: entry["words"] for entry in found["fields"] if entry["tag"] == "div"}
         harness.check(f"each label holds its own slice's name, {frame_name} frame",
                       all(name in words.get(f"slices.{index}", "") for index, name in enumerate(("Search", "Social", "Direct"))), str(words))
