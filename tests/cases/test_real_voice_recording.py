@@ -105,6 +105,64 @@ def test_a_line_with_a_recording_plays_that_cut_and_the_voice_speaks_the_others(
                   recorded.get("isRecording") is True and "isRecording" not in timing["animations"][0], str(timing))
 
 
+def _measure_tone_level(samples: np.ndarray,
+                        rate: int,
+                        from_s: float,
+                        to_s: float,
+                        frequency: float) -> float:
+    """How loud one tone is in a stretch of the sound: its share at `frequency`, whatever else plays over it."""
+
+    window = samples[int(from_s * rate):int(to_s * rate)]
+    times = np.arange(len(window)) / rate
+    sine_part = float(np.mean(window * np.sin(2 * np.pi * frequency * times)))
+    cosine_part = float(np.mean(window * np.cos(2 * np.pi * frequency * times)))
+
+    return 2 * float(np.hypot(sine_part, cosine_part))
+
+
+def test_a_recording_goes_on_after_its_words_and_fades_out_under_the_next_line_defect():
+    # Defect: an inserted voice stopped hard at the last word chosen, though the person went on talking ("I like to play
+    # football" cut before "and I played football in many other countries"). Fix: the recording plays on after its
+    # words, at full sound at the last word, and fades out under the narrator's next line.
+    tone_voice = _ToneVoice()
+    old_engine, old_cache_dir = tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR
+    tts_service.ENGINES["chatterbox"] = tone_voice
+    tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
+    output_root = Path(tempfile.mkdtemp())
+    _write_interview(output_root / request_sections.RUN_RESOURCES_DIR / "interview.wav")
+    scene = {"id": "s01-a", "animations": [
+        {"text": "I like to play football.", "cue": "a photo", "mood": "neutral",
+         "recording": "resource:interview.wav@0.5-2.0"},
+        {"text": "He played it all his life.", "cue": "a photo", "mood": "neutral"}]}
+    speech_server = model_server_fakes.serving_speech_engines()
+    speech_server.__enter__()
+    try:
+        timing = narration_service.narrate_scene(scene=scene, language="en", output_root=output_root)
+    finally:
+        speech_server.__exit__(None, None, None)
+        tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
+    recorded, next_line = timing["animations"]
+    harness.check("the recorded line still lasts only its chosen words", abs(recorded["seconds"] - 1.5) < 0.05,
+                  str(recorded))
+    cut, cut_rate = soundfile.read(output_root / recorded["audio"], dtype="float32")
+    edge = int(0.05 * cut_rate)
+    last_level = float(np.sqrt(np.mean(cut[-edge:] ** 2)))
+    middle_level = float(np.sqrt(np.mean(cut[len(cut) // 2:len(cut) // 2 + edge] ** 2)))
+    harness.check("the recording is at full sound at its last chosen word, not faded to nothing",
+                  last_level > 0.7 * middle_level, f"last {last_level:.4f}, middle {middle_level:.4f}")
+    scene_audio, scene_rate = soundfile.read(output_root / timing["audio"], dtype="float32")
+    in_cut = _measure_tone_level(samples=scene_audio, rate=scene_rate, from_s=recorded["start"] + 0.5,
+                                 to_s=recorded["start"] + 1.0, frequency=300)
+    just_after = _measure_tone_level(samples=scene_audio, rate=scene_rate, from_s=recorded["end"],
+                                     to_s=recorded["end"] + 0.4, frequency=300)
+    under_next = _measure_tone_level(samples=scene_audio, rate=scene_rate, from_s=next_line["start"] + 0.5,
+                                     to_s=next_line["start"] + 0.9, frequency=300)
+    harness.check("the person goes on talking right after the chosen words", just_after > 0.3 * in_cut,
+                  f"in the cut {in_cut:.4f}, just after {just_after:.4f}")
+    harness.check("the person is quieter under the next line, fading out", 0 < under_next < just_after,
+                  f"just after {just_after:.4f}, under the next line {under_next:.4f}")
+
+
 def test_a_recording_that_is_missing_too_long_or_badly_written_is_refused():
     output_root = Path(tempfile.mkdtemp())
     _write_interview(output_root / request_sections.RUN_RESOURCES_DIR / "interview.wav")
@@ -128,21 +186,23 @@ def test_a_recording_that_is_missing_too_long_or_badly_written_is_refused():
 
 def test_a_recording_fades_in_and_out_and_its_subtitles_are_quoted_defect():
     # Defect: a cut of an interview started and stopped at full sound, heard as a hard cut, and its subtitles read as
-    # the narrator's words. Fix: the cut fades in and out, and its subtitles stand in quotation marks.
+    # the narrator's words. Fix: the cut fades in, what the person says after it fades out (the test below lays it
+    # under the next line), and its subtitles stand in quotation marks.
     output_root = Path(tempfile.mkdtemp())
     _write_interview(output_root / request_sections.RUN_RESOURCES_DIR / "interview.wav")
     cut_path = output_root / "cut.wav"
-    narration_service._write_recording_audio(recording="resource:interview.wav@0.5-3.5", output_root=output_root,
-                                             animation_path=cut_path)
+    tail = narration_service._write_recording_audio(recording="resource:interview.wav@0.5-1.0",
+                                                    output_root=output_root,
+                                                    animation_path=cut_path)
     samples, rate = soundfile.read(cut_path, dtype="float32")
     edge = int(0.02 * rate)
     first_level = float(np.sqrt(np.mean(samples[:edge] ** 2)))
     middle_level = float(np.sqrt(np.mean(samples[len(samples) // 2:len(samples) // 2 + edge] ** 2)))
-    last_level = float(np.sqrt(np.mean(samples[-edge:] ** 2)))
+    last_level = float(np.sqrt(np.mean(tail[-edge:] ** 2)))
     harness.check("the cut starts far quieter than its middle", first_level < 0.2 * middle_level,
                   f"first {first_level:.4f}, middle {middle_level:.4f}")
-    harness.check("the cut ends far quieter than its middle", last_level < 0.2 * middle_level,
-                  f"last {last_level:.4f}, middle {middle_level:.4f}")
+    harness.check("what the person says after the cut ends far quieter than the cut's middle",
+                  len(tail) > 0 and last_level < 0.2 * middle_level, f"last {last_level:.4f}, middle {middle_level:.4f}")
     animations = [{"start": 0.0, "end": 2.0, "text": "He said it himself."},
                   {"start": 2.0, "end": 9.0, "isRecording": True,
                    "text": "You don't look like a cockney to me. You look like one of those upper crust officers."}]

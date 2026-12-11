@@ -199,6 +199,14 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     rule". The music is in the spirit of the subject's best-known work (for an actor, the feel of his best-known films
     or stage work), never a copy of that work's music: it is made new, so it carries no copyright problem.
 
+42. **An inserted voice or clip is never cut off hard at the words we want.** The owner's words: "there is a hard cut off
+    always ... even if what we want to show is done we can let the character continue talking in the audio or the
+    video after that but starting when the point is done we reduce the volume and fade it out". Choose the cut where
+    the words you want end; the person then goes on talking and fades out under what follows. A voice of the request
+    (`recording: resource:<file>@<from>-<to>`) does this by itself: it plays on for 3 seconds after `<to>`, fading
+    under the next line. A film clip on a TV (`layout` tv) turns its sound down over the scene's last 1.5 seconds, so
+    let the clip play on about 3 seconds past the words you want, and the turning down falls after them.
+
 34. **Name a thing once on screen.** A place, a person or a year written on the picture is not written again beside it
     or in a list under it. **Why:** a globe wrote London on the map and again in a list under the globe, and the owner:
     "this undertitle where you write London, that is not needed. Why you are showing London two times?"
