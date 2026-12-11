@@ -96,7 +96,7 @@
                                          "on": {"title": "Line it is on", "type": "string", "hint": "Left empty: the first line; or a zoom's name"}}}},
       "intervals": {"title": "Shaded intervals", "type": "array", "maxItems": 6, "shown_text": "label",
                     "hint": "An interval shows once a Shade action names it",
-                    "items": {"type": "object", "additionalProperties": false, "required": ["id"],
+                    "items": {"type": "object", "additionalProperties": false, "required": ["id"], "anyOf": [{"required": ["from"]}, {"required": ["to"]}],
                               "properties": {"id": {"title": "Name to refer to it", "type": "string"},
                                              "from": {"title": "Left end", "type": ["number", "null"], "hint": "Empty for one that runs on to the left (x < 4)",
                                                       "description": "null for an interval that runs on to the left (x < 4)"},

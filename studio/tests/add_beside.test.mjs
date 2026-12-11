@@ -77,6 +77,14 @@ test("a new case, period or group gets the parts its tool needs, shaped like the
   assert.deepEqual(addBeside(dots, "groups.0", "label", schemaOf("scatter")).data.groups[1].points, []);
 });
 
+test("a new jump or shaded interval has the size or the end its tool needs defect", () => {
+  // Defect: Add on a number line's jump or interval made one with no size and no end; the picture went dim.
+  const schema = JSON.parse(readFileSync(new URL("../../renderer_web/templates/number_line.contract.json", import.meta.url), "utf8")).data_schema;
+  const data = {jumps: [{id: "up5", from: -3, by: 5}], intervals: [{id: "between", from: -1, to: 4, closed: [true, false]}]};
+  assert.equal(addBeside(data, "jumps.0", "label", schema).data.jumps[1].by, 5);
+  assert.equal(addBeside(data, "intervals.0", "label", schema).data.intervals[1].from, -1);
+});
+
 test("Add under on the picture gives a tree's box a child of its own", () => {
   const tree = {root: {id: "site", label: "site", children: [{id: "src", label: "src"}]}};
   const underTop = addUnder(tree, "root", "label");

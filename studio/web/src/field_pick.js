@@ -125,6 +125,14 @@ function buildNeighbour(data, picked, textKey, needed, schema, path, neighbours 
       made[key] = picked[key];
     }
   }
+  // an item that needs one of several parts (a jump's size or landing, an interval's end): the first the picked one has, copied
+  const alternatives = schema ? readFieldSchema(schema, path).anyOf : undefined;
+  if (Array.isArray(alternatives) && picked && !alternatives.some((each) => (each.required || []).every((key) => made[key] !== undefined))) {
+    const found = alternatives.find((each) => (each.required || []).every((key) => picked[key] !== undefined));
+    for (const key of found ? found.required : []) {
+      made[key] = picked[key];
+    }
+  }
   return made;
 }
 
