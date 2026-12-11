@@ -28,6 +28,16 @@ test("the everyday word for a kind of picture finds the tools that draw it defec
   assert.equal(searchWordsOf("pie_that_is_not_there"), "");
 });
 
+// Defect: "pie" listed the board-game path and the laptop X-ray, whose descriptions only say "pieces". Fix: a typed word of
+// up to three letters counts in a description only as a whole word, or its plural; a name still matches inside a word.
+test("a short word does not match inside a longer word of a description defect", () => {
+  const found = (description, search) => rankToolMatch({name: "Board path", description}, search);
+  assert.equal(found("pieces that walk along the road", "pie"), 0);
+  assert.equal(found("shares as a pie chart", "pie"), 1);
+  assert.equal(found("two maps side by side", "map"), 1);
+  assert.equal(rankToolMatch({name: "Chalkboard", description: ""}, "board"), 2);
+});
+
 test("spaces and capitals do not count, and an empty search shows every tool", () => {
   assert.equal(rankToolMatch(mindMap, "mindmap"), 2);
   assert.equal(rankToolMatch(mindMap, "MIND MAP"), 2);

@@ -33,6 +33,13 @@ function holdsWords(text, search) {
   return squash(text).includes(squash(search)) || (wordList.length > 0 && wordList.every((word) => lower.includes(stemOf(word))));
 }
 
+// a typed word of up to three letters must be a whole word of the description (or its plural): "pie" is not in "pieces"
+function describesWords(text, search) {
+  const textWords = text.toLowerCase().split(/[^\p{L}\p{N}]+/u);
+  const shortWords = search.toLowerCase().split(/\s+/).filter((word) => word !== "" && word.length <= 3);
+  return holdsWords(text, search) && shortWords.every((word) => textWords.some((textWord) => textWord === word || stemOf(textWord) === word));
+}
+
 export function rankToolMatch({name, description, words = ""}, search) {
   if (search.trim() === "") {
     return 1;
@@ -40,5 +47,5 @@ export function rankToolMatch({name, description, words = ""}, search) {
   if (holdsWords(name, search) || (words !== "" && holdsWords(words, search))) {
     return 2;
   }
-  return holdsWords(`${name} ${description}`, search) ? 1 : 0;
+  return describesWords(`${name} ${description}`, search) ? 1 : 0;
 }
