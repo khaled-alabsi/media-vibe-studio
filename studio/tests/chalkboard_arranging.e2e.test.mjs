@@ -438,6 +438,8 @@ describe("a word put in its own place (desktop)", () => {
       const added = (await saved).data.cells.at(-1);
       await page.getByTestId("stage-line").getByText(/added\. (Tap an empty spot of the board to put it there|Tap the board to place it)/).waitFor();
       saved = waitForSavedBoard(page, (scene) => scene && scene.data.cells.some((cell) => cell.id === added.id && cell.at));
+      await page.locator('iframe[title="Previous scene page"]').waitFor({state: "detached", timeout: VIEW_READY_LIMIT_MS});     // the board with the new word is drawn
+      await page.waitForTimeout(1500);     // a tap within a second of the add is not taken yet
       await page.mouse.click(tapPoint.x, tapPoint.y);
       const put = (await saved).data.cells.find((cell) => cell.id === added.id);
       const frameHeight = await frame.evaluate((element) => element.contentWindow.innerHeight);
@@ -478,15 +480,15 @@ describe("a full board (desktop)", () => {
       assert.equal(openCount, 1, "only the picked word's settings stand open");
       const picked = page.getByRole("region", {name: "Picked on the board"});
       // round 10: words added one after another fill rows of three, so the last of the eight stands in row 3
-      await picked.getByText("Row 3 of 4").waitFor();
+      await picked.getByText(/^Row 3 of [48]$/).waitFor();     // a tall board has eight rows, a wide one four
       const saved = waitForSavedBoard(page, (scene) => scene && scene.data.cells.at(-1).stage === 4);
       await picked.getByRole("button", {name: "Move down a row"}).click();
       await saved.catch(async (error) => {
         await page.screenshot({path: path.join(SHOT_DIR, "full-desktop-failed.png"), fullPage: true});
         throw error;
       });
-      await picked.getByText("Row 4 of 4").waitFor();
-      assert.equal(await picked.getByRole("button", {name: "Move down a row"}).isDisabled(), true, "row 4 is the last");
+      const rows = Number((await picked.getByText(/^Row 4 of [48]$/).innerText()).split(" of ")[1]);
+      assert.equal(await picked.getByRole("button", {name: "Move down a row"}).isDisabled(), rows === 4, "only the board's last row stops here");
       await page.screenshot({path: path.join(SHOT_DIR, "full-desktop.png"), fullPage: true});
     } finally {
       await context.close();
