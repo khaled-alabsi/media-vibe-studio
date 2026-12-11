@@ -1591,6 +1591,29 @@ Actions:
 {"template":"split_title","header":"Split title","web_data":{"part":"Part 2","title":"The full detail","line":"What each model built, and how its app behaves"},"animations":[{"animation":1,"events":[{"action":"show"}]}]}
 ```
 
+## `spotlight_photo`
+
+Use for: one photo that stays on the screen while the voice says more than the photo shows, with no brush: the photo fills the tall frame and comes up out of the dark as a projector's lamp warms (`light_up`), then at the words that name a part of it (a face, a medal, a sign, a hand) the camera glides towards that part and a soft round light falls on it while the rest of the photo dims (`focus`); a short card with a year, a place or an age slides in beside the part (`label`), never over a face; `wide` brings the camera back to the whole photo in even light. The photo never stands still: it pushes in slowly the whole time. It is never drawn over 1.25 screen pixels per photo pixel, so a small photo moves less and shows its blurred copy around it. Needs the photo as one of the request's pictures (`resource:<file>`) and the box of each part you focus on, which you read off the photo yourself. Fits the opening of a biography on the person's face, a portrait held while the voice tells who the person is, a photo of a place or a thing with two or three details the words name. For a group photo toured name by name use `face_tour`; for photos told one after another in time use `film_reel`; for a hand drawing on the photo use `brush_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["src"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures; the spot boxes are read off this very picture"},"spots":{"type":"array","maxItems":6,"description":"the parts of the photo the camera and the light can move to, each with its box in the photo; the events choose the order","items":{"required":["id","x","y","w","h"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"x":{"type":"number","minimum":0,"maximum":1,"description":"the box's left edge, as a share of the photo's width"},"y":{"type":"number","minimum":0,"maximum":1,"description":"the box's top edge, as a share of the photo's height"},"w":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's width, as a share of the photo's width"},"h":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's height, as a share of the photo's height"},"person":{"type":"boolean","description":"true when the box is a face: a card never stands on it"},"note":{"type":"string","maxLength":28,"description":"the few words a `label` event shows beside the box: a year, a place or an age the voice does not say at that moment"}}}}}}
+```
+
+Ids:
+- spot: spots[].id
+
+Actions:
+- `light_up` (targets: none): the photo comes up from black to full light, as a projector's lamp warms, while the camera already pushes in. Put it on the scene's first words; without it the photo is on from the first moment Event settings, optional: `seconds` (how long it takes, 1.4 s without it).
+- `focus` (targets: one spot id): the camera glides towards the named box and closes in on it as far as the photo stays sharp, and a soft round light falls on it while the rest of the photo dims. Put it on the words that name the part Event settings, optional: `seconds` (how long the move takes, 1.2 s without it).
+- `label` (targets: one spot id): a small card with the spot's `note` slides in beside its box (below it, or above it when there is no room), never over a face; a new card takes the one before it away. Put it where the voice does not say the card's words
+- `wide` (targets: none): the card goes and the camera pulls back to the whole photo in even light: the words that sum the photo up, or the scene's last words Event settings, optional: `seconds` (how long the move takes, 1.2 s without it).
+
+```json
+{"template":"spotlight_photo","header":"Spotlight photo","web_data":{"src":"sample:example-photo.jpg","spots":[{"id":"face","x":0.395,"y":0.16,"w":0.115,"h":0.21,"person":true,"note":"age 38"},{"id":"title","x":0.16,"y":0.545,"w":0.385,"h":0.078,"note":"1971"}]},"animations":[{"animation":1,"events":[{"action":"light_up","targets":[]}]},{"animation":2,"events":[{"action":"focus","targets":["face"]},{"action":"label","targets":["face"]}]},{"animation":3,"events":[{"action":"focus","targets":["title"]}]},{"animation":4,"events":[{"action":"wide","targets":[]}]}]}
+```
+
 ## `stat_blocks`
 
 Use for: measured values that must be read on a phone: a few colour blocks fill the whole screen one above the other (side by side in a wide frame), each with its label and one to three huge numbers that count up, the unit written under every number, the scene's title on top and a BEST tag on the block that wins: the speed of one model at three prompt sizes, the working time of two models, any 2 to 5 groups of 1 to 3 numbers (a wide frame fits five blocks with one number each best). The scene's title is written once at the top, with the blocks under it, so the viewer knows what the numbers are for; a heading in the data takes its place. Use it instead of a bar chart when the numbers matter more than the bars' lengths.

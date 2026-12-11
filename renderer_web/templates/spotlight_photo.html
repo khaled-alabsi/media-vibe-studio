@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>spotlight_photo</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* One photo held on the screen with no brush: it comes up out of the dark, pushes in slowly, and at the words the camera glides to a part
+     of it while a soft round light falls on that part and the rest dims. A short card slides in beside a part, never over a face. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #050403; }
+  #backdrop { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover;
+              filter: blur(34px) brightness(0.45) saturate(0.85); transform: scale(1.15); }
+  #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  #card { position: absolute; padding: 18px 30px; border-radius: 14px; background: rgba(8, 8, 10, 0.78); color: #fff;
+          font: 700 56px/1.1 "Inter", system-ui, sans-serif; white-space: nowrap; border-left: 10px solid var(--accent, #f6c453);
+          box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55); opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><img id="backdrop" alt=""><canvas id="photoCanvas"></canvas><div id="card"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {src, spots: [{id, x, y, w, h, person, note}]}; x, y, w, h are shares of the photo's width and height, the box of a part of the photo.
+  // events: light_up (none: the photo comes up out of the dark), focus (one spot: the camera and the light move to it), label (one spot: a card
+  // with its note slides in beside it), wide (none: the camera goes back to the whole photo in even light).
+  const MAX_PIXEL_SIZE = 1.25;             // the most screen pixels one photo pixel is drawn over: past it the photo shows its pixels
+  const PUSH_IN_SHARE = 0.05;              // the photo is this much larger at the scene's end than at its start, on top of every move
+  const FOCUS_HEIGHT_SHARE = 0.42;         // a part the camera focuses on stands this share of the frame's height, when the photo stays sharp
+  const DIM_LEVEL = 0.55;                  // how dark the rest of the photo goes while the light is on a part
+  const LIGHT_REACH = 1.7;                 // the light's radius, as a share of the larger side of the part's box on the screen
+  const CARD_GAP_PX = 28;                  // between a part's box and its card
+  const CARD_SECONDS = 0.45;                // a card slides in or goes in this long
+  const SECONDS = {light_up: 1.4, focus: 1.2, wide: 1.2, label: CARD_SECONDS};
+  const MIN_SECONDS = {light_up: 0.4, focus: 0.4, wide: 0.4, label: CARD_SECONDS};
+  const MAX_SECONDS = {light_up: 3, focus: 3, wide: 3, label: CARD_SECONDS};
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const smoothstep = (value) => {
+    const share = clamp(value, 0, 1);
+
+    return share * share * (3 - 2 * share);
+  };
+  const mix = (from, to, share) => from + (to - from) * share;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    kit.fadeToBlack();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    // the part of the frame a card stays inside, whole: clear of the frame's edges and the captions below
+    const cardWindow = {left: FRAME_W * 0.06, top: FRAME_H * 0.135, right: FRAME_W * 0.94, bottom: FRAME_H * 0.78};
+    const accent = kit.resolveColour("accent", "#f6c453");
+    document.documentElement.style.setProperty("--accent", accent);
+
+    // 1. The photo and its blurred copy, for the part of the frame a small photo leaves.
+    const image = new Image();
+    image.src = toPictureUrl(data.src);
+    const backdrop = document.getElementById("backdrop");
+    backdrop.src = toPictureUrl(data.src);
+    await Promise.all([image.decode(), backdrop.decode()]);
+    const photoW = image.naturalWidth;
+    const photoH = image.naturalHeight;
+    const coverScale = Math.max(FRAME_W / photoW, FRAME_H / photoH);
+    const baseScale = Math.min(MAX_PIXEL_SIZE / (1 + PUSH_IN_SHARE), coverScale);       // the whole photo's size, the push-in still sharp
+    const maxZoom = MAX_PIXEL_SIZE / (baseScale * (1 + PUSH_IN_SHARE));
+    backdrop.style.opacity = baseScale < coverScale ? "1" : "0";
+    const canvas = document.getElementById("photoCanvas");
+    canvas.width = FRAME_W;
+    canvas.height = FRAME_H;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    const card = document.getElementById("card");
+
+    // 2. The events in the order of their words, and the camera's and the light's state after each: where it looks, how close, which spot is lit.
+    const spotById = new Map((data.spots || []).map((spot) => [spot.id, spot]));
+    const readDuration = (event) => clamp(kit.readEventSeconds(event, SECONDS[event.action]), MIN_SECONDS[event.action], MAX_SECONDS[event.action]);
+    const eventList = timeline.events.filter((event) => event.action in SECONDS)
+      .map((event) => ({event, start: kit.findEventStart(timeline, event), duration: readDuration(event)})).sort((one, other) => one.start - other.start);
+    const wideState = {x: 0.5, y: 0.5, zoom: 1, dim: 0, spot: null};
+    const focusStateOf = (spot) => {
+      const zoom = clamp(FOCUS_HEIGHT_SHARE * FRAME_H / (spot.h * photoH * baseScale), 1, Math.max(1, maxZoom));
+
+      return {x: spot.x + spot.w / 2, y: spot.y + spot.h / 2, zoom, dim: DIM_LEVEL, spot};
+    };
+    const moveList = [];                     // each camera move: from the state before to its own, over its time
+    const cardList = [];                     // each card: its spot, from when, until when
+    const lightUp = eventList.find((entry) => entry.event.action === "light_up") || null;
+    let state = wideState;
+    for (const entry of eventList) {
+      const kind = entry.event.action;
+      if (kind === "focus" || kind === "wide") {
+        const target = kind === "focus" ? focusStateOf(spotById.get(entry.event.targets[0])) : wideState;
+        moveList.push({start: entry.start, duration: entry.duration, from: state, to: target});
+        state = target;
+        cardList.filter((one) => one.endAt === Infinity && (kind === "wide" || one.spot.id !== target.spot.id)).forEach((one) => { one.endAt = entry.start; });
+      } else if (kind === "label") {
+        cardList.filter((one) => one.endAt === Infinity).forEach((one) => { one.endAt = entry.start; });
+        cardList.push({spot: spotById.get(entry.event.targets[0]), start: entry.start, endAt: Infinity});
+      }
+    }
+
+    // 3. The camera at one moment: the state between the last move's start and end, eased, with the slow push-in on top.
+    // The photo covers the frame whenever it is large enough, so the camera's middle is held back from the photo's edges.
+    const stateAt = (time) => {
+      let now = wideState;
+      for (const move of moveList) {
+        if (time < move.start) {
+          break;
+        }
+        const share = smoothstep((time - move.start) / move.duration);
+        now = {x: mix(move.from.x, move.to.x, share), y: mix(move.from.y, move.to.y, share), zoom: mix(move.from.zoom, move.to.zoom, share),
+               dim: mix(move.from.dim, move.to.dim, share), spot: share < 0.5 ? move.from.spot : move.to.spot,
+               lightFrom: move.from.spot, lightTo: move.to.spot, lightShare: share};
+      }
+
+      return now;
+    };
+    const cameraAt = (time) => {
+      const now = stateAt(time);
+      const scale = baseScale * now.zoom * (1 + PUSH_IN_SHARE * clamp(time / sceneEnd, 0, 1));
+      const shownW = photoW * scale;
+      const shownH = photoH * scale;
+      const placeAxis = (frameSize, shownSize, middleShare) => {
+        const wanted = frameSize / 2 - middleShare * shownSize;
+
+        return shownSize >= frameSize ? clamp(wanted, frameSize - shownSize, 0) : (frameSize - shownSize) / 2;
+      };
+
+      return {now, scale, left: placeAxis(FRAME_W, shownW, now.x), top: placeAxis(FRAME_H, shownH, now.y), width: shownW, height: shownH};
+    };
+    const toScreenBox = (camera, spot) => ({left: camera.left + spot.x * camera.width, top: camera.top + spot.y * camera.height,
+                                            width: spot.w * camera.width, height: spot.h * camera.height});
+
+    // 4. Drawing one moment: the photo, the dark of the rest with a soft hole of light on the lit spot, the lamp warming, and the card.
+    // The frame's picture depends only on the time, so a seek to any second draws the same.
+    const drawLight = (camera) => {
+      const {now} = camera;
+      if (now.dim <= 0.001) {
+        return;
+      }
+      context.save();
+      context.fillStyle = `rgba(0, 0, 0, ${now.dim})`;
+      context.fillRect(0, 0, FRAME_W, FRAME_H);
+      context.globalCompositeOperation = "destination-out";
+      for (const [spot, weight] of [[now.lightFrom, 1 - (now.lightShare ?? 1)], [now.lightTo ?? now.spot, now.lightShare ?? 1]]) {
+        if (!spot || weight <= 0) {
+          continue;
+        }
+        const box = toScreenBox(camera, spot);
+        const radius = Math.max(box.width, box.height) * LIGHT_REACH / 2;
+        const middleX = box.left + box.width / 2;
+        const middleY = box.top + box.height / 2;
+        const light = context.createRadialGradient(middleX, middleY, radius * 0.45, middleX, middleY, radius);
+        light.addColorStop(0, `rgba(0, 0, 0, ${weight})`);
+        light.addColorStop(1, "rgba(0, 0, 0, 0)");
+        context.fillStyle = light;
+        context.fillRect(0, 0, FRAME_W, FRAME_H);
+      }
+      context.restore();
+    };
+    const placeCard = (camera, entry, time) => {
+      const box = toScreenBox(camera, entry.spot);
+      card.textContent = entry.spot.note || "";
+      const cardW = card.offsetWidth;
+      const cardH = card.offsetHeight;
+      const below = box.top + box.height + CARD_GAP_PX;
+      const top = below + cardH <= cardWindow.bottom ? below : Math.max(cardWindow.top, box.top - CARD_GAP_PX - cardH);
+      const left = clamp(box.left + box.width / 2 - cardW / 2, cardWindow.left, cardWindow.right - cardW);
+      const comeIn = smoothstep((time - entry.start) / CARD_SECONDS);
+      const goOut = entry.endAt === Infinity ? 1 : 1 - smoothstep((time - entry.endAt) / CARD_SECONDS);
+      const shown = Math.min(comeIn, goOut);
+      Object.assign(card.style, {left: `${left}px`, top: `${top + (1 - comeIn) * 40}px`, opacity: String(shown)});
+
+      return {left, top, width: cardW, height: cardH, shown};
+    };
+    const drawMoment = (time) => {
+      const camera = cameraAt(time);
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, FRAME_W, FRAME_H);
+      context.drawImage(image, camera.left, camera.top, camera.width, camera.height);
+      drawLight(camera);
+      const lamp = lightUp ? smoothstep((time - lightUp.start) / lightUp.duration) : 1;
+      if (lamp < 1) {
+        context.fillStyle = `rgba(0, 0, 0, ${1 - lamp})`;
+        context.fillRect(0, 0, FRAME_W, FRAME_H);
+      }
+      backdrop.style.filter = `blur(34px) brightness(${0.45 * lamp}) saturate(0.85)`;
+      const cardEntry = cardList.filter((one) => one.start <= time && time < one.endAt + CARD_SECONDS).pop();
+      const cardBox = cardEntry ? placeCard(camera, cardEntry, time) : null;
+      if (!cardEntry) {
+        card.style.opacity = "0";
+      }
+      // what a test or a reviewer reads off the page: where the photo, each spot's box and the card are on the screen now
+      const spotBoxList = {};
+      for (const spot of spotById.values()) {
+        spotBoxList[spot.id] = toScreenBox(camera, spot);
+      }
+      window.spotlightState = {time, lamp, photoRect: {left: camera.left, top: camera.top, width: camera.width, height: camera.height},
+                               scaleNow: camera.scale, maxPixelSize: MAX_PIXEL_SIZE, litSpot: camera.now.spot ? camera.now.spot.id : null,
+                               dim: camera.now.dim, card: cardBox ? {...cardBox, spot: cardEntry.spot.id, text: cardEntry.spot.note} : null,
+                               spotBoxList, frame: {width: FRAME_W, height: FRAME_H}, cardWindow};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`spotlight_photo: ${photoW}x${photoH} drawn at ${baseScale.toFixed(3)} screen px per photo px, ${moveList.length} moves, ${cardList.length} cards`);
+
+    // 5. The layout report looks at the picture once each event's change is done.
+    for (const {event, start, duration} of eventList) {
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + duration + 0.1));
+    }
+    if (eventList.length === 0) {
+      kit.addLayoutMoment(timeline.animations[0].index, Math.min(sceneEnd - 0.1, 0.3));
+    }
+  });
+</script>
+</body>
+</html>
