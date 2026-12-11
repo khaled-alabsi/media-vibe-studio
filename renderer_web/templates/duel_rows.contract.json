@@ -9,10 +9,10 @@
     "properties": {
       "left": {"title": "Left contender", "type": "object", "additionalProperties": false, "required": ["name"],
                "properties": {"name": {"title": "Name", "type": "string", "minLength": 1, "maxLength": 20},
-                              "colour": {"title": "Colour", "type": "string", "maxLength": 9, "hint": "#rrggbb; left empty, blue"}}},
+                              "colour": {"title": "Colour", "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "colour": {}, "hint": "Left empty, blue"}}},
       "right": {"title": "Right contender", "type": "object", "additionalProperties": false, "required": ["name"],
                 "properties": {"name": {"title": "Name", "type": "string", "minLength": 1, "maxLength": 20},
-                               "colour": {"title": "Colour", "type": "string", "maxLength": 9, "hint": "#rrggbb; left empty, orange"}}},
+                               "colour": {"title": "Colour", "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "colour": {}, "hint": "Left empty, orange"}}},
       "rows": {"title": "The rows", "type": "array", "minItems": 1, "maxItems": 14, "shown_text": "label",
                "items": {"type": "object", "additionalProperties": false, "required": ["id", "label"],
                          "properties": {
