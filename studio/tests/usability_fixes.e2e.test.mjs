@@ -269,7 +269,7 @@ describe("the usability fixes", () => {
         // Defect: no line said that a kept picture shows in the video only when a picture box of the tool takes it, and the list wrote the code word
         // "resource:" before each picture's name. Fix: one hint above the list that names the choice "A picture you made"; each picture shows its name and a small picture.
         await showPart("Picture");
-        const list = page.getByRole("list", {name: "Pictures of this project"});
+        const list = page.getByRole("list", {name: "Pictures and recordings of this project"});
         await list.waitFor({timeout: SEEN_LIMIT_MS});
         assert.match(await page.locator(".panel-details").innerText(), /choose "A picture you made" in a picture box of the tool/);
         const text = await list.innerText();

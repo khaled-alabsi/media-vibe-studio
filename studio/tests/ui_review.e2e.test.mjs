@@ -252,7 +252,7 @@ for (const size of SIZE_LIST) {
     test("the words line under the stage has room above it", async () => {
       await showPanel("View");
       const strip = page.locator(".words-strip");
-      await strip.waitFor();
+      await strip.waitFor({state: "attached"});     // a phone's View tab hides the strip, its margin still reads
       const margin = await strip.evaluate((element) => parseFloat(getComputedStyle(element).marginTop));
       assert.ok(margin >= 8, `room above the words line: ${margin} px`);
     });
