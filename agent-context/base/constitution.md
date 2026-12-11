@@ -235,9 +235,12 @@ Where pictures, music and sounds come from, how they are credited, and what is k
     licence for the description. The owner: "never write a credit on the screen": the program draws no credit line in
     any scene, and a scene's credits stay in its data (`credits` in its `timeline.json`) for the description.
 
-39. **Keep every video as a sample.** The owner's rule, in his words: "each video you create should be as a sample in
-    the git repository and commit and push everything." It holds for a video made in the Studio and for one made by a
-    CLI run (`mvs run`) alike.
+39. **Keep every video as a sample, and never delete its research.** The owner's rule, in his words: "each video you
+    create should be as a sample in the git repository and commit and push everything." It holds for a video made in
+    the Studio and for one made by a CLI run (`mvs run`) alike. The research behind a video (the research note, the
+    media list, the downloaded media, the sources, an earlier research of the same person) is never removed or
+    replaced: a new research goes into a new folder beside it. The owner: "Don't ever remove or delete any research
+    details material. It's very likely it will be reused."
 
 ## Shorts
 
