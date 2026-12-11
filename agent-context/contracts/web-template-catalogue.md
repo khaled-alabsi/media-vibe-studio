@@ -1647,7 +1647,7 @@ Ids:
 Actions:
 - `storm` (targets: none): every sketch flies across the frame twice, turning like a paper in the wind, one after another and overlapping; every third lands on the desk with tape, stays a moment and peels away. Put it on the opening words that sweep over the person's work Event settings, optional: `seconds` (how long the storm lasts, 4 s without it).
 - `pin` (targets: one sketch id): the named sketch flies up from below and lands large in the middle of the frame with tape on its corners, and stays until the next event. Put it on the words that name that role Event settings, optional: `seconds` (how long it takes to land, 0.7 s without it).
-- `tape` (targets: one sketch id): a film tape of every sketch, four times over, enters from the bottom and races up the middle of the frame, blurred by its speed, and slows to stop with the named sketch in the middle; it stays until the next event Event settings, optional: `seconds` (how long until it stops, 3 s without it).
+- `tape` (targets: one sketch id): a film tape of the sketches in a loop fills the middle of the frame and moves up at a pace the eye can follow (about two and a half sketches a second, so a longer tape passes more sketches, never faster), slowing to stop with the named sketch in the middle; it stays until the next event Event settings, optional: `seconds` (how long until it stops, 3 s without it).
 - `clear` (targets: none): the sketch that stays flies away: the scene's last words, or before the next storm
 
 ```json
