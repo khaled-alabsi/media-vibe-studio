@@ -47,12 +47,14 @@ def _write_pictures(width: int,
 
 def _read_pages(template: str,
                 photo_size: tuple[int, int],
-                time_list: list[float]) -> list[dict | None]:
+                time_list: list[float],
+                face: dict | None = None) -> list[dict | None]:
     """Compile a scene of `template` over a photo of `photo_size`, its two actions on two 4 second animations, open the page, seek to each
-    of `time_list` and give me the page's state at each."""
+    of `time_list` and give me the page's state at each; `face` replaces the data's face box."""
 
     animation_list = [{"index": 1, "start": 0.0, "end": 4.0}, {"index": 2, "start": 4.0, "end": 8.0}]
-    spec = {"template": template, "header": "Photo", "web_data": DATA_BY_TEMPLATE[template],
+    data = {**DATA_BY_TEMPLATE[template], **({"face": face} if face else {})}
+    spec = {"template": template, "header": "Photo", "web_data": data,
             "animations": [{"animation": number, "events": [{"action": action, "targets": []}]}
                            for number, action in enumerate(EVENTS_BY_TEMPLATE[template], start=1)]}
     plan = ScenePlanRequest(template=template, cast_dict={}, on_screen_dict={}, resource_dir=_write_pictures(*photo_size))
@@ -91,17 +93,21 @@ def test_each_contract_and_example_hold_together_and_every_tool_list_knows_them(
 
 
 def test_the_clipping_lies_clear_of_the_face_and_the_subtitles_then_slides_away():
-    lying, gone = _read_pages(template="clipping_photo", photo_size=(2400, 3000), time_list=[3.0, 7.5])
-    harness.check("the clipping lies on the dimmed photo", lying["lying"] == 1, str(lying))
-    clipping = lying["clippingBox"]
-    face = lying["faceBox"]
-    is_apart = (clipping["top"] + clipping["height"] <= face["top"] + EDGE_PX or face["top"] + face["height"] <= clipping["top"] + EDGE_PX)
-    harness.check("the clipping covers no part of the face", is_apart, f"clipping {clipping}, face {face}")
-    harness.check("the clipping ends above the subtitles", clipping["top"] + clipping["height"] <= SUBTITLE_TOP_SHARE * lying["frame"]["height"], str(clipping))
-    harness.check("after clip_out the clipping is gone and the photo is back in full light", gone["lying"] == 0, str(gone))
-    for name, state in (("lying", lying), ("gone", gone)):
-        harness.check(f"{name}: the photo is drawn at most 1.25 screen pixels per photo pixel", state["scaleNow"] <= state["maxPixelSize"] + SCALE_TOLERANCE,
-                      str(state["scaleNow"]))
+    # the second face fills the frame from top to bottom: the photo must glide up and grow smaller to leave the clipping room
+    for face in (FACE, {"x": 0.15, "y": 0.04, "w": 0.7, "h": 0.74}):
+        lying, gone = _read_pages(template="clipping_photo", photo_size=(1300, 1700), time_list=[3.0, 7.5], face=face)
+        harness.check(f"face {face}: the clipping lies on the dimmed photo", lying["lying"] == 1, str(lying))
+        clipping = lying["clippingBox"]
+        face_box = lying["faceBox"]
+        is_apart = (clipping["top"] + clipping["height"] <= face_box["top"] + EDGE_PX or face_box["top"] + face_box["height"] <= clipping["top"] + EDGE_PX)
+        harness.check(f"face {face}: the clipping covers no part of the face", is_apart, f"clipping {clipping}, face {face_box}")
+        harness.check(f"face {face}: the face stays inside the frame", face_box["top"] >= 0, str(face_box))
+        harness.check(f"face {face}: the clipping ends above the subtitles",
+                      clipping["top"] + clipping["height"] <= SUBTITLE_TOP_SHARE * lying["frame"]["height"], str(clipping))
+        harness.check(f"face {face}: after clip_out the clipping is gone and the photo is back in full light", gone["lying"] == 0, str(gone))
+        for name, state in (("lying", lying), ("gone", gone)):
+            harness.check(f"face {face}: {name}, the photo is drawn at most 1.25 screen pixels per photo pixel",
+                          state["scaleNow"] <= state["maxPixelSize"] + SCALE_TOLERANCE, str(state["scaleNow"]))
 
 
 def test_the_depth_photo_brings_the_person_forward_and_pushes_the_background_back():
