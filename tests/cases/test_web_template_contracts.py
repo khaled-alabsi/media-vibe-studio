@@ -1134,6 +1134,7 @@ TALL_MIN_NAME_HEIGHT_PX = 52                                  # a name's box at 
 TALL_MIN_FILL_SHARE = 0.7                                     # the drawing reaches across this share of the free area
 # a photo, a drawing, two stacked circles and a stack of words keep their own proportions: one side fills the area
 OWN_PROPORTION_TEMPLATES = {"face_tour", "svg_drawing", "venn", "kinetic_text"}
+OWN_MIN_WORD_PX = {"laptop_xray": 28}      # its words sit on a drawn laptop's deck (test_laptop_xray_template.py)
 TALL_MIN_LOOK_DIFFERENCE = 0.03                               # this share of pixels differs between two looks' pictures
 
 
@@ -1194,7 +1195,7 @@ def test_every_agenda_look_fills_a_tall_frame_with_its_own_picture_and_names_a_p
 
 TALL_MIN_WORD_PX = 44                                         # the smallest words a phone reads, as drawn on the screen
 WORKER_DRAWN_TEMPLATES = {"motion"}                           # laid out by a worker for the frame it is told
-WIDE_ONLY_TEMPLATES = {"screen_recording", "lineup", "breakdown", "process_path", "board_mock", "board_path", "bar_panels","hardware_stack", "score_screen", "retro_dialogue"}                  # a wide recording fills about a third of a tall frame's height; a tall run does not offer it
+WIDE_ONLY_TEMPLATES = {"screen_recording", "lineup", "breakdown", "process_path", "board_mock", "board_path", "pc_build", "bar_panels", "hardware_stack", "score_screen", "retro_dialogue"}                  # a wide recording fills about a third of a tall frame's height; a tall run does not offer it
 OWN_TITLE_IDS = {"chalkboard": "title", "arcade_machine": "title", "stat_blocks": "heading"}   # they write their title themselves
 COVERED_TITLE_TEMPLATES = {"face_off", "laptop_xray"}      # their pictures take the whole screen: no kit title is drawn
 
@@ -1234,7 +1235,7 @@ def _check_tall_scene(template: str,
     word_list = [text for text in text_list if text["id"] not in (title_id, "header") and text["text"]
                  and text["box"][3] > text["box"][1]]
     small_list = [f"{text['text'][:20]!r} {text['screenLineHeightPx'] / 1.2:.0f} px" for text in word_list
-                  if text["screenLineHeightPx"] / 1.2 < TALL_MIN_WORD_PX - 0.5]
+                  if text["screenLineHeightPx"] / 1.2 < OWN_MIN_WORD_PX.get(template, TALL_MIN_WORD_PX) - 0.5]
     title_bottom = None if template in COVERED_TITLE_TEMPLATES else header_box[3]
     on_title_list = [text["id"] for text in word_list if title_bottom is not None and text["box"][1] < title_bottom]
 
