@@ -127,6 +127,8 @@
     keys: {rows: 5, cols: 14, w: 68, gap: 9, h: 44, pitch: 56},
     picture: {hayNeedle: 32, hayPitch: 38, result: 34, resultHeight: 52, boxFont: 34, stepFont: 30, scoreFont: 36, stampRoom: 140},
   };
+  const TITLE_INK = "#1f2933";
+  const TITLE_GAP = 20;             // between a tall frame's title and the picture under it
   const TALL = {
     width: 1080, height: 1920, isTall: true,
     file: {x: 120, y: 240, w: 840, h: 230}, fileBar: {x: 30, y: 116, w: 780, h: 42},
@@ -147,7 +149,23 @@
     const data = timeline.data;
     const stage = document.getElementById("lx");
     const {width: FRAME_W, height: FRAME_H} = kit.frame();
-    const L = FRAME_W < FRAME_H * 1.3 ? TALL : WIDE;
+    // a title stands over the picture in dark ink (the page under the laptop is light in every theme), and a tall frame's
+    // picture then starts under it
+    const header = document.querySelector(".d2v-header");
+    const isTitled = Boolean(header && header.textContent.trim());
+    if (isTitled) {
+      for (const element of [header, ...header.querySelectorAll("*")]) {
+        element.style.color = TITLE_INK;
+        element.style.textShadow = "none";
+      }
+    }
+    const isTallFrame = FRAME_W < FRAME_H * 1.3;
+    const drop = isTallFrame && isTitled ? Math.max(0, header.offsetTop + header.offsetHeight + TITLE_GAP - TALL.file.y) : 0;
+    const moveDown = (box) => ({...box, y: box.y + drop});
+    const L = !isTallFrame ? WIDE
+      : {...TALL, file: moveDown(TALL.file), lid: moveDown(TALL.lid), screen: moveDown(TALL.screen), xray: moveDown(TALL.xray),
+         inner: moveDown(TALL.inner), dial: moveDown(TALL.dial),
+         deck: {...TALL.deck, top: TALL.deck.top + drop, bottom: TALL.deck.bottom + drop}};
     const scale = Math.min(FRAME_W / L.width, FRAME_H / L.height);
     stage.style.width = `${L.width}px`;
     stage.style.height = `${L.height}px`;
