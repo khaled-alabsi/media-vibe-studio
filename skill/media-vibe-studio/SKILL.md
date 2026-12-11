@@ -906,6 +906,19 @@ asking the model to write it.
 Use it when a clear layout matters and a plain description would leave the model guessing. Skip it when the user
 wants a photo of a real place or person, or a free picture with no layout to keep.
 
+#### Cut out the background, then redraw the picture as SVG
+
+When a picture needs a see-through background (a logo to lay on any colour, a thing to place in a scene), send it to
+the model server's background removal (`POST /v1/images/background-removal`, BEN3): a cut-out PNG comes back in
+seconds, with clean edges. When the user wants the picture as an editable drawing, send that cut-out on to the SVG
+model (`POST /v1/images/svg`, Unlimited SVG), which redraws it in named parts in a few minutes.
+
+These steps chain with the one above into one pipeline: a web page drawn by hand, a picture model that refines it,
+the cut-out, then the SVG. Take only the steps the request needs. Look at each result on a checkered background,
+where a see-through part shows. The SVG model keeps big shapes (rings, buildings) and loses fine detail (thin lines,
+map coastlines), and it can put a white square behind the drawing, which you delete from the SVG when the picture
+must stay see-through.
+
 ## Edge cases
 
 - **The run stopped part-way**: resume it with the same profile and the same `--output` file, `mvs run --profile
