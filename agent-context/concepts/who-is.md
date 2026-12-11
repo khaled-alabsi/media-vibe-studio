@@ -208,6 +208,9 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 
 - For each event that still has no usable media, have a picture model draw it: a sketch or a doodle of the moment,
   drawn from the facts of the research note.
+- A drawing has the shape of the video it is for: tall (9:16) for a Short, wide (16:9) for a wide video, so it fills
+  the frame. **Why:** 41 drawings for a tall Short were drawn wide, and every scene showed a band of drawing between
+  blurred empty areas; the owner: "Why its not short format".
 - A drawing is never copied from a protected photo or video frame: no protected picture is given to the model as a
   reference, and no prompt asks for a known shot of a film or a photographer's picture. Only a usable item may be a
   reference.
