@@ -303,6 +303,25 @@ def test_bar_panels_legend_words_stand_out_from_the_legends_colour_in_every_look
                       bool(found["contrasts"]) and min(found["contrasts"]) >= MIN_CONTRAST, str(found["contrasts"]))
 
 
+NUMBER_MARK_SCRIPT = """
+  return {marks: [...document.querySelectorAll(".bp-value")].map((value) => [value.getAttribute("data-field"), value.getAttribute("data-field-text")])};
+"""
+
+
+def test_bar_panels_a_number_is_marked_with_its_case_and_its_place_so_it_can_be_typed_on_the_picture_defect():
+    # Defect: a bar's number carried no mark, so on a phone a tap on it opened the form instead of a box under the picture.
+    # Fix: it is marked as its case, its words being that measure's number; a smallest and biggest value is typed in the form.
+    found_list = probe([make_case("bar_panels", data, EVENTS, NUMBER_MARK_SCRIPT)
+                        for data in (RANGE_DATA, {**RANGE_DATA, "grouped": False})])
+    if not all(found_list):
+        return
+    wanted = {"one diagram": [["cases.0", "cases.0.values.0"], ["cases.0", None], ["cases.1", None], ["cases.1", "cases.1.values.1"]],
+              "a panel per measure": [["cases.0", "cases.0.values.0"], ["cases.1", None], ["cases.0", None], ["cases.1", "cases.1.values.1"]]}
+    for (name, marks), found in zip(wanted.items(), found_list):
+        harness.check(f"{name}: each number is marked with its case, and a single number with its place", found["marks"] == marks,
+                      str(found["marks"]))
+
+
 SCORE_DATA = {"players": [{"id": "start", "name": "Where I started"}, {"id": "best", "name": "Best setup"}],
               "rows": [{"id": "write", "label": "Writing",
                         "values": [{"range": [24.8, 32.8], "fill": 0.4, "fill_from": 0.3}, {"text": "72.6", "fill": 0.8, "best": True}]},

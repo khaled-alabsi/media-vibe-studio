@@ -1154,6 +1154,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
           <TextInput key={pickedText.key} ref={pickedTextRef} className="stage-text-box" aria-label="Write the picked thing" name="picked-thing-words"
                      placeholder={pickedText.isFormula ? "Write the formula here, or tap a key below" : "Write it here"}
                      value={pickedText.value} autoFocus={pickedText.isNew} maxLength={pickedText.maxLength}
+                     inputMode={pickedText.isNumber ? "decimal" : undefined}
                      description={pickedText.maxLength && <TextCount length={pickedText.value.length} maxLength={pickedText.maxLength} />}
                      onChange={(event) => pickedText.onChange(event.currentTarget.value)} />
         )}

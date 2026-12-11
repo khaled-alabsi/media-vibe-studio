@@ -23,6 +23,7 @@ import {DraftDialog} from "./DraftDialog.jsx";
 import * as experience from "./experience_model.js";
 import * as stageText from "./stage_text.js";
 import * as fieldPicking from "./field_pick.js";
+import {readTypedNumber} from "./picture_typing.js";
 import * as chalkboard from "./chalkboard_model.js";
 import {sayCutPaste} from "./paste_limit.js";
 import {isMovableKind, keepRowMatesInPlace, setItemPlace} from "./board_move.js";
@@ -76,6 +77,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const [focusRequest, setFocusRequest] = useState(null);           // {label} or {textList} of a box the cursor goes to once it is drawn
   const [pickedItem, setPickedItem] = useState(null);               // the thing tapped on the board: {sceneId, kind, id, isDrawn}
   const [pickedField, setPickedField] = useState(null);             // on a phone, the item of another tool tapped on its drawing: {sceneId, field, textField}
+  const [typedNumber, setTypedNumber] = useState(null);             // what is typed under the picture into a picked number: {field, text}
   const typedFieldRef = useRef("");                                 // the picked item whose words are being typed under the drawing: one Undo step
   const [placingKey, setPlacingKey] = useState("");                 // the thing just added, which a tap on an empty spot of the board puts there
   const [addedKey, setAddedKey] = useState("");                     // the thing the row under the board added last ("cell:word"): its box gets the cursor
@@ -686,16 +688,34 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     return fieldPicking.writeScenePaths(followed, stepValues);
   };
   const fieldWords = fieldItem && fieldItem.textField ? readPickedValue(fieldItem.textField) : undefined;
-  const fieldName = typeof fieldWords === "string" && fieldWords.trim() !== "" ? fieldWords : "This item";
-  const fieldText = fieldItem && typeof fieldWords === "string"
-    ? {key: fieldItem.field, value: fieldWords, isNew: false, isFormula: false,
+  const isNumberPicked = typeof fieldWords === "number";
+  // a picked number is named by its item's title (a bar chart's case)
+  const itemWords = isNumberPicked ? readPickedValue(`${fieldItem.field}.title`) : fieldWords;
+  const fieldName = typeof itemWords === "string" && itemWords.trim() !== "" ? itemWords : "This item";
+  // the box keeps what is typed while it is no number yet ("", "12."), the picture keeping the number before it
+  const readShownNumber = () => {
+    const isTypedCurrent = typedNumber?.field === fieldItem.textField
+      && [null, String(fieldWords)].includes(readTypedNumber(typedNumber.text));
+    return isTypedCurrent ? typedNumber.text : String(fieldWords);
+  };
+  const fieldText = fieldItem && (typeof fieldWords === "string" || isNumberPicked)
+    ? {key: fieldItem.textField, value: isNumberPicked ? readShownNumber() : fieldWords, isNew: false, isFormula: false, isNumber: isNumberPicked,
        maxLength: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).maxLength,   // the form box's own limit
        onChange: (text) => {
-         if (typedFieldRef.current !== fieldItem.field) {
-           typedFieldRef.current = fieldItem.field;
-           markUndo(`Words of ${fieldName} changed`);
+         if (isNumberPicked) {
+           setTypedNumber({field: fieldItem.textField, text});
          }
-         changeScene(writePicked(fieldPicking.listTypedValues(sceneEntry.dataSchema, scene.data, fieldItem.textField, text)));
+         const typed = isNumberPicked ? readTypedNumber(text) : text;
+         if (typed === null) {
+           return;
+         }
+         if (typedFieldRef.current !== fieldItem.textField) {
+           typedFieldRef.current = fieldItem.textField;
+           markUndo(`${isNumberPicked ? "Number" : "Words"} of ${fieldName} changed`);
+         }
+         const written = isNumberPicked ? {[fieldItem.textField]: Number(typed)}
+           : fieldPicking.listTypedValues(sceneEntry.dataSchema, scene.data, fieldItem.textField, typed);
+         changeScene(writePicked(written));
        }}
     : null;
   const removedFieldData = fieldItem && fieldPicking.readAnimationPlace(fieldItem.field) < 0 ? fieldPicking.removeFieldItem(scene.data, fieldItem.field, sceneEntry.dataSchema) : null;
