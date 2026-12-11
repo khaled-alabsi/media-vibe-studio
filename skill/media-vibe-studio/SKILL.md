@@ -57,7 +57,10 @@ the parent applies; where this file would contradict it, this file is wrong.
 - **Only the critics are played by a subagent: the reviewer, the fact critic, the picture critic and the final critic.
   Every other worker and every step is you, never a subagent** (the research steps, the planner, the scriptwriter, the
   creative worker, the director, casting, the scene designer, the enhancer, the picture writer). The owner's words:
-  "All are you. All. Never sub-agent. Only the critic is subagent." A critic that did not write the work judges it
+  "All are you. All. Never sub-agent. Only the critic is subagent." `mvs workflow --style <style>` lists every step and
+  the workers each step asks; of those, the four critics above go to a subagent and the rest are yours. A step loops
+  until its checks and its critic pass (the script goes back to you after each refused check or major fact fault);
+  only the creative round runs once. A critic that did not write the work judges it
   with fresh eyes. One reviewer subagent may answer the reviewer requests of every scene of the same run and one
   picture critic subagent every picture critic request; the fact critic and the final critic each get a new one. Without
   subagents, judge the stills yourself after opening every image file. A helper script that answers a critic with a

@@ -9,8 +9,8 @@ again for every video.
 
 Every video of this concept is made by its workflow (`who-is.workflow.json`): timeline research, research
 enhancement, media gap filling and content come before the usual steps (planner, scriptwriter, critics, director,
-voice, assembly). Each of the three research steps is its own session, started fresh, reading only what the step
-before it wrote. What each step is told is under its own heading at the end of this file. `mvs workflow --concept
+voice, assembly). You do the three research steps yourself, one after the other, each reading only what the step
+before it wrote; only the critics are played by a subagent. What each step is told is under its own heading at the end of this file. `mvs workflow --concept
 who-is` prints the steps.
 
 Every video of this concept:
