@@ -445,13 +445,15 @@ describe("D6: the start screen", () => {
     await page.goto(serverUrl);
     await page.getByRole("button", {name: "Create project"}).waitFor();
     const form = await page.locator("form.new-project").boundingBox();
-    const tiles = page.locator(".project-tile");
+    const tiles = page.locator('section[aria-label="Your projects"] .project-tile');     // the samples are tiles too, below
     await tiles.first().waitFor();
     const first = await tiles.first().boundingBox();
     assert.ok(form.y + form.height <= first.y, "New project is above the projects");
     assert.ok(form.width >= 600, `the New project card is large: ${Math.round(form.width)} px wide`);
     assert.match(await tiles.first().getAttribute("aria-label"), /Newest of all/, "the project made last is the first card");
+    await tiles.first().scrollIntoViewIfNeeded();     // a card below the fold has its picture drawn once it is seen
     await waitThumbs(page);
+    await tiles.first().locator(".thumb img").waitFor({timeout: THUMB_LIMIT_MS});
     assert.ok(await tiles.first().locator(".thumb img").evaluate((image) => image.complete && image.naturalWidth > 0), "a card shows its first scene");
     await page.request.delete(`${serverUrl}/api/projects/${folder}`);
     await context.close();
@@ -649,7 +651,7 @@ describe("D12: the component bar names its groups and puts the most used tools f
     const bar = page.locator(".component-bar");
     assert.match(await bar.innerText(), /In this scene/);
     assert.match(await bar.innerText(), /New scene/);
-    const tools = await bar.getByRole("button", {name: /^Add (?!Words|Picture|Avatar)/}).evaluateAll((list) => list.map((button) => button.getAttribute("aria-label")));
+    const tools = await bar.getByRole("button", {name: /^Add (?!Voice|Picture|Avatar)/}).evaluateAll((list) => list.map((button) => button.getAttribute("aria-label")));
     assert.equal(tools[0], "Add pie", `the tool used three times is first: ${tools}`);
     assert.ok(await bar.locator(".component-chip svg").count() >= 3, "the parts of the scene have icons");
     await context.close();
