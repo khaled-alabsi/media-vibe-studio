@@ -248,6 +248,9 @@ Where pictures, music and sounds come from, how they are credited, and what is k
 39. **Keep every video as a sample.** The owner's rule, in his words: "each video you create should be as a sample in
     the git repository and commit and push everything." It holds for a video made in the Studio and for one made by a
     CLI run (`mvs run`) alike.
+    **Each style must have a template and an example.** The owner's rule, in his words: "Each style must have template
+    and example. Those will be created when the style is created." A taste can use its style's template and overwrite
+    part of it, or have its own. A style file names its template and its example, and a video starts from the template.
 
 ## Shorts
 
