@@ -53,9 +53,9 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, barHeight
                         : isAtBottom ? {top: "auto", bottom: "calc(8px * var(--inverse-scale))", transformOrigin: "bottom center"}
                                      : {top: `calc(${titleBottom}px + 8px * var(--inverse-scale))`}}>
       {!isUnder && <span className="picture-item-name">{fieldPick.name}</span>}
-      {place && <Button size="compact-md" variant="default" leftSection={<Icon name="up" />} onClick={() => move(-1)}>Move earlier</Button>}
-      {place && <Button size="compact-md" variant="default" leftSection={<Icon name="down" />} onClick={() => move(1)}>Move later</Button>}
-      {place && <Button size="compact-md" variant="default" onClick={add}>Add</Button>}
+      {place && <Button size="compact-md" variant="default" leftSection={<Icon name="up" />} disabled={fieldPick.isFirst} onClick={() => move(-1)}>Move earlier</Button>}
+      {place && <Button size="compact-md" variant="default" leftSection={<Icon name="down" />} disabled={fieldPick.isLast} onClick={() => move(1)}>Move later</Button>}
+      {place && <Button size="compact-md" variant="default" disabled={fieldPick.isFull} title={fieldPick.isFull ? "The list is full" : undefined} onClick={add}>Add</Button>}
       {fieldPick.mark && (
         <Button size="compact-md" variant={fieldPick.mark.isMarked ? "light" : "default"} disabled={fieldPick.mark.isMarked} onClick={fieldPick.mark.onMark}>
           {fieldPick.mark.isMarked ? `This is the ${fieldPick.mark.title}` : `Mark as the ${fieldPick.mark.title}`}

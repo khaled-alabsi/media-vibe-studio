@@ -699,9 +699,13 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     requestFocus({field: made.field, textField, isRevealOnly: isPhoneLayout()});
   };
   const itemMark = fieldItem && sceneEntry ? fieldPicking.findItemMark(sceneEntry.dataSchema, scene.data, fieldItem.field) : null;
+  const listLimits = fieldItem && sceneEntry ? fieldPicking.findListLimits(sceneEntry.dataSchema, scene.data, fieldItem.field) : {};
   const fieldPick = fieldItem
     ? {name: fieldName,
        field: fieldItem.field,
+       ...listLimits,
+       // Delete at the fewest the list takes says why nothing went
+       onKeptRemove: listLimits.fewest ? () => setNotice({label: `This list keeps at least ${listLimits.fewest}`, isUndone: true}) : null,
        mark: itemMark && {title: itemMark.title.toLowerCase(), isMarked: itemMark.isMarked, onMark: () => {
          markUndo(`${itemMark.title} set to ${fieldName}`);
          changeScene(model.changeSceneContent(sceneEntry, scene, {...scene.data, [itemMark.key]: itemMark.place}));

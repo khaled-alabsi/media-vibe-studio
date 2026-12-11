@@ -93,6 +93,8 @@ test("on a phone the box under the picture stops at the answer's limit defect", 
     input.dispatchEvent(new ClipboardEvent("paste", {clipboardData: clipboard, bubbles: true}));
   });
   await page.getByText("17 characters of what you pasted did not fit").waitFor({timeout: SEEN_LIMIT_MS});
+  // the second of three can move both ways
+  assert.equal(await page.getByRole("toolbar", {name: "Mercury picked"}).getByRole("button", {name: "Move earlier"}).isDisabled(), false);
   // and the answer is moved and another added from under the picture, with no trip to the form
   const bar = page.getByRole("toolbar", {name: "Mercury picked"});
   if (process.env.MVS_SHOT_DIR) {
@@ -107,6 +109,11 @@ test("on a phone the box under the picture stops at the answer's limit defect", 
   const added = page.getByRole("toolbar", {name: / picked$/});
   await added.getByRole("button", {name: "Mark as the right answer"}).click();
   await added.getByRole("button", {name: "This is the right answer"}).waitFor({timeout: SEEN_LIMIT_MS});
+  // four answers fill a quiz: Add is off, as is Move later on the last one, rather than doing nothing
+  await added.getByRole("button", {name: "Move later"}).click();
+  await added.getByRole("button", {name: "Move later"}).click();
+  await added.getByRole("button", {name: "Add", exact: true, disabled: true}).waitFor({timeout: SEEN_LIMIT_MS});
+  await added.getByRole("button", {name: "Move later", disabled: true}).waitFor({timeout: SEEN_LIMIT_MS});
   await context.close();
 });
 

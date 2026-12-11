@@ -162,6 +162,20 @@ export function removeFieldItem(data, path, schema) {
   return followIndexes(schema, followed, partList[0], place);
 }
 
+// Give me where the picked item at `path` stands in its list, for the bar's buttons: {isFirst, isLast, isFull, fewest},
+// `fewest` the number the list may not go under; an item of no list stands nowhere (all false, 0).
+export function findListLimits(schema, data, path) {
+  const partList = splitPath(path);
+  const place = partList.pop();
+  const list = readFieldValue(data, partList.join("."));
+  if (typeof place !== "number" || !Array.isArray(list)) {
+    return {isFirst: false, isLast: false, isFull: false, fewest: 0};
+  }
+  const {maxItems, minItems = 0} = readFieldSchema(schema, partList.join("."));
+  return {isFirst: place === 0, isLast: place === list.length - 1, isFull: maxItems !== undefined && list.length >= maxItems,
+          fewest: list.length <= minItems ? minItems : 0};
+}
+
 // Give me the mark the picked item at `path` ("choices.1") can be given, where a number names one item of its list
 // (`index_of`: a quiz's right answer), as {key, place, title, isMarked}; or null where its list has none.
 export function findItemMark(schema, data, path) {

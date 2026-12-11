@@ -606,9 +606,9 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       onRemovePicked();
       return;
     }
-    if ((event.key === "Delete" || event.key === "Backspace") && !picked && fieldPick && fieldPick.onRemove) {
+    if ((event.key === "Delete" || event.key === "Backspace") && !picked && fieldPick && (fieldPick.onKeptRemove || fieldPick.onRemove)) {
       event.preventDefault();
-      fieldPick.onRemove();
+      (fieldPick.onKeptRemove || fieldPick.onRemove)();
       return;
     }
     if (event.key === "Escape" && !picked && fieldPick) {
