@@ -125,7 +125,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
                           onOpenAdd, playToken, isPlayingAll, onPlayAll, onSceneEnded, onStopPlay, watchVideo, onCloseVideo, stagePicture = null, onCloseStagePicture,
                           onEditWords, onEditText, isExample, onMoveScene, picked, onClearPick, onPlacePicked, isPlacing, onPickItem, onOpenPicked, isPhone,
                           boardAdd, pickedText, onJoinPicked, onJoinCells, onRemovePicked, isShown = true, pickSheet = null, onMoveDrawing,
-                          fieldPick = null, onFieldDragged = null, onFieldMoved = null}) {
+                          fieldPick = null, onFieldDragged = null, onFieldMoved = null, onFieldReordered = null}) {
   const boxRef = useRef(null);
   const frameRef = useRef(null);
   const pickedTextRef = useRef(null);   // the box under a phone's board that writes the picked thing; the maths keys write in it
@@ -723,6 +723,19 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     }
     return null;
   };
+  // the other item of the dragged one's list under the point, as {field, box}, or null; the dragged item may still lie there
+  const findReorderTarget = (pageDocument, field, left, top) => {
+    const list = field.slice(0, field.lastIndexOf(".") + 1);
+    for (const element of pageDocument.elementsFromPoint(left, top)) {
+      const marked = element.closest("[data-field]");
+      const other = marked ? marked.getAttribute("data-field") : "";
+      if (other && other !== field && other.startsWith(list) && /^\d+$/.test(other.slice(list.length))) {
+        const rect = marked.getBoundingClientRect();
+        return {field: other, box: {left: rect.left, top: rect.top, width: rect.width, height: rect.height}};
+      }
+    }
+    return null;
+  };
   const endGrab = () => {
     setGrabCursor("");
     setDropBox(null);
@@ -738,12 +751,15 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     // another tool's page that lets its marked things move (`kit.onDrag`): the thing under the press follows the pointer, and
     // at the let-go the page says which values of the data the move changes
     const pageKit = pageDocument.defaultView && pageDocument.defaultView.D2V;
-    if (pageDocument.querySelector("[data-piece]") === null && pageKit && typeof pageKit.canDrag === "function" && pageKit.canDrag()) {
+    // an item of a list that the page itself does not let move is dragged onto another of the list to take its place
+    if (pageDocument.querySelector("[data-piece]") === null && pageKit && typeof pageKit.canDrag === "function") {
       const fieldPick = findFieldAt(pageDocument, point.left, point.top, scale);
-      if (fieldPick) {
+      const isPageDrag = pageKit.canDrag() && fieldPick && pageKit.canDragField(fieldPick.field);
+      const isReorder = !isPageDrag && event.pointerType !== "touch" && Boolean(onFieldReordered) && /\.\d+$/.test(fieldPick?.field || "");
+      if (fieldPick && (pageKit.canDrag() || isReorder)) {
         const elementList = [...pageDocument.querySelectorAll("[data-field]")].filter((element) => element.getAttribute("data-field") === fieldPick.field);
         layerDragRef.current = {x: event.clientX, y: event.clientY, pointerId: event.pointerId, startPx, fieldPick, elementList, start: point,
-                                isMoving: false, isDone: false};
+                                isReorder, isMoving: false, isDone: false};
       }
       return;
     }
@@ -793,7 +809,10 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     if (drag.fieldPick) {
       const pageDocument = frameRef.current && frameRef.current.contentDocument;
       const pageKit = pageDocument && pageDocument.defaultView && pageDocument.defaultView.D2V;
-      if (pageKit && typeof pageKit.canDragField === "function" && pageKit.canDragField(drag.fieldPick.field)) {
+      if (drag.isReorder) {
+        setGrabCursor("grabbing");
+        setDropBox(findReorderTarget(pageDocument, drag.fieldPick.field, drag.start.left + dx, drag.start.top + dy)?.box || null);
+      } else if (pageKit && typeof pageKit.canDragField === "function" && pageKit.canDragField(drag.fieldPick.field)) {
         setGrabCursor("grabbing");
         const x = drag.start.left + dx;
         const y = drag.start.top + dy;
@@ -818,6 +837,13 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       const dy = (event.clientY - drag.y) / scale;
       const pageDocument = frameRef.current && frameRef.current.contentDocument;
       const pageKit = pageDocument && pageDocument.defaultView && pageDocument.defaultView.D2V;
+      if (drag.isReorder) {
+        const target = pageDocument && findReorderTarget(pageDocument, drag.fieldPick.field, drag.start.left + dx, drag.start.top + dy);
+        if (target) {
+          onFieldReordered(drag.fieldPick, target.field);
+        }
+        return;
+      }
       const values = pageKit ? pageKit.readDrag(drag.fieldPick.field, {dx, dy, x: drag.start.left + dx, y: drag.start.top + dy}) : null;
       if (values && onFieldDragged) {
         onFieldDragged(drag.fieldPick, values);

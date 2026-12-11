@@ -171,6 +171,39 @@ export function findItemMark(schema, data, path) {
     ? {key: found[0], place, title: found[1].title, isMarked: data[found[0]] === place} : null;
 }
 
+// Give me the data with the list item at the path ("choices.1") moved to the place of the one at `targetPath`, as it is
+// after as many Move earlier or later as lie between them, or null when the two are no two items of one list.
+export function moveFieldItem(data, path, targetPath, schema) {
+  const partList = splitPath(path);
+  const targetList = splitPath(targetPath);
+  const from = partList.pop();
+  const to = targetList.pop();
+  const listPath = partList.join(".");
+  if (typeof from !== "number" || typeof to !== "number" || from === to || listPath !== targetList.join(".")
+      || !Array.isArray(readFieldValue(data, listPath))) {
+    return null;
+  }
+  const direction = Math.sign(to - from);
+  let moved = data;
+  for (let place = from; place !== to; place += direction) {
+    moved = changeAt(moved, partList, (held) => {
+      const next = [...held];
+      [next[place], next[place + direction]] = [next[place + direction], next[place]];
+      return next;
+    });
+    if (partList.length === 1) {      // only a list of the content itself is followed by place
+      const edit = {kind: "move", index: place, direction};
+      moved = followPlaces(schema, moved, partList[0], edit);
+      for (const [key, field] of Object.entries(schema?.properties || {})) {
+        if (field.index_of === partList[0] && typeof moved[key] === "number") {
+          moved = {...moved, [key]: followItemPlace(moved[key], edit, readFieldValue(moved, listPath).length)};
+        }
+      }
+    }
+  }
+  return moved;
+}
+
 // Give me the data with every number that is the place of one of this list's items (`index_of`: a quiz's right answer)
 // following its item; the number of the removed item goes with it, so no other item takes its meaning unasked.
 function followIndexes(schema, data, listKey, removedPlace) {

@@ -207,6 +207,16 @@ test("a quiz is added from the Word cards as a quiz", async () => {
   await page.getByRole("textbox", {name: "The question"}).click();
   await page.getByTestId("picked-outline").waitFor({state: "hidden", timeout: SEEN_LIMIT_MS});
   assert.equal(await page.getByRole("toolbar", {name: "Mercury picked"}).count(), 0);
+  // an answer dragged onto another takes its place, and stays the right one
+  const stage = page.frameLocator("iframe[title='Scene page']");
+  const from = await stage.getByText("Mercury").boundingBox();
+  const to = await stage.getByText("Venus").boundingBox();
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, {steps: 8});
+  await page.mouse.up();
+  await stage.locator('[data-field="choices.0"]').filter({hasText: "Mercury"}).waitFor({state: "attached", timeout: SEEN_LIMIT_MS});
+  await stage.locator('[data-field="choices.1"]').filter({hasText: "Venus"}).waitFor({state: "attached", timeout: SEEN_LIMIT_MS});
   if (process.env.MVS_SHOT_DIR) {
     await page.waitForTimeout(3000);
     await page.screenshot({path: path.join(process.env.MVS_SHOT_DIR, "word-cards-quiz.png")});

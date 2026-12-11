@@ -792,6 +792,14 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     picked={picked} onClearPick={() => { setPlacingKey(""); setPickedItem(null); }} isPhone={isPhone} boardAdd={boardAdd} pickedText={pickedText || (isPhone ? fieldText : null)}
                     fieldPick={!picked ? fieldPick : null}
                     onFieldMoved={(field) => setPickedField((old) => (old ? {...old, field, textField: old.textField && old.textField.replace(old.field, field)} : old))}
+                    onFieldReordered={sceneEntry ? (pick, targetField) => {   // a list's item dragged onto another takes its place
+                      const data = fieldPicking.moveFieldItem(scene.data, pick.field, targetField, sceneEntry.dataSchema);
+                      if (data) {
+                        markUndo("Order changed");
+                        setPickedField(null);
+                        changeScene(model.changeSceneContent(sceneEntry, scene, data));
+                      }
+                    } : null}
                     onFieldDragged={sceneEntry ? (pick, values) => {      // a thing of another tool dragged on its drawing: the page gave the new values
                       const words = pick.textField ? fieldPicking.readScenePath(scene, pick.textField) : undefined;
                       markUndo(`Moved ${typeof words === "string" && words !== "" ? words : "on the drawing"}`);
