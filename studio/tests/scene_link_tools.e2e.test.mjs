@@ -298,14 +298,15 @@ describe("the round 6 tool fixes", () => {
         await showPanel("View");
         const note = page.getByRole("alert");
         await note.waitFor({timeout: PREVIEW_LIMIT_MS});
-        assert.equal(await note.innerText(), "This scene cannot be drawn: task build runs from 8 to 13, outside 0 to 10");
+        const said = "Build runs from day 8 to 13 but the timeline ends at day 10. Make the timeline longer or Build shorter.";
+        assert.equal(await note.innerText(), `This scene cannot be drawn: ${said}`);
         assert.match(await page.locator("[data-testid=frame]").getAttribute("class"), /dimmed/, "the picture is dimmed");
         await frame.getByText("Ship", {exact: true}).waitFor({timeout: DRAWN_LIMIT_MS});
         await shot("page-error");
         await showPart("Scene");
         const problems = details.getByRole("list", {name: "Problems"});
         await problems.getByText("More", {exact: true}).first().click();
-        assert.ok(await problems.getByText("task build runs from 8 to 13, outside 0 to 10", {exact: true}).count() >= 1, "the raw text is under More");
+        assert.ok(await problems.getByText(said, {exact: true}).count() >= 1, "the raw text is under More");
         const long = await makeToolProject(page, `Long ${size.name}`, "flowchart", (scene) => {
           scene.data.edges.push({from: "start", to: "no_such_box_with_a_name_that_cannot_break_anywhere_0123456789"});
           return scene;
