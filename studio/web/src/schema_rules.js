@@ -844,6 +844,18 @@ export function followPlaces(schema, data, key, edit) {
   return followed;
 }
 
+// Give me the names that head the items of a list following another list's places (`follows_places`): the other list's
+// shown texts, undefined for an item of it with none yet. undefined when the list follows no list the content holds.
+export function findPlaceNames(listSchema, schema, data) {
+  const key = listSchema.follows_places;
+  const followed = key ? (data || {})[key] : undefined;
+  const shownKey = key ? schema?.properties?.[key]?.shown_text : undefined;
+  if (!Array.isArray(followed) || !shownKey) {
+    return undefined;
+  }
+  return followed.map((item) => (item && item[shownKey] ? String(item[shownKey]) : undefined));
+}
+
 const WHOLE_NUMBER_TEXT = /^-?\d+$/;
 const DECIMAL_NUMBER_TEXT = /^-?\d+(\.\d+)?$/;
 

@@ -14,7 +14,7 @@ import {
   findStartBetween, listChoicesFrom, makeFreeId, makeHintLine, sayIdWordOfKey, sayItemByChoices,
 } from "./project_model.js";
 import {
-  applyMatchingRules, continueSeries, describeNumberRange, fillNewShownName, fillRequiredText, findFreePlace, findLoopFlows, findSharedPlaces, fitListsToRules, followGridEdit, followPlaces,followItemPlace, followTypedNumbers, listItemChoices,
+  applyMatchingRules, continueSeries, describeNumberRange, fillNewShownName, fillRequiredText, findFreePlace, findLoopFlows, findPlaceNames, findSharedPlaces,fitListsToRules, followGridEdit, followPlaces,followItemPlace, followTypedNumbers, listItemChoices,
   findStrayKeys, followShownBoxes, isNumberOrTextSchema, isNumberOutside, isOverFit, isPairSchema, isRecord, isShownForRecord, isTextOutsideSchema, pickFieldsForValue,
   listFreeChoices, readDefaultOf, readHintOf, readJsonBoxText, readKnownNames, readNumberOrText, resolveNumberLimits,
 } from "./schema_rules.js";
@@ -578,9 +578,14 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   // an item's words: its own when the list shows its items by a text, else the words of the items it names ("Salary → Rent")
   const wordsOfItem = (index) => (isRecord(itemList[index]) && shownKey && itemList[index][shownKey] ? String(itemList[index][shownKey])
     : sayItemByChoices(itemList[index], itemSchema, contentContext.schema, contentContext.data));
-  const nameOfItem = (index) => wordsOfItem(index) ?? `${label} ${index + 1}`;
+  // the numbers of a bar chart's case are headed by their measures' names; once each measure has its number, the
+  // measures alone add, move and remove them
+  const placeNameList = findPlaceNames(schema, contentContext.schema, contentContext.data);
+  const isPlaceList = placeNameList !== undefined && placeNameList.length === itemList.length;
+  const nameOfItem = (index) => wordsOfItem(index) ?? placeNameList?.[index] ?? `${label} ${index + 1}`;
   // an item is headed by its words ("Boxes of the chart: Create session", "Flows between boxes: Salary → Rent"), else by its place
-  const headingOfItem = (index) => (wordsOfItem(index) !== undefined ? `${label}: ${wordsOfItem(index)}` : `${label} ${index + 1}`);
+  const headingOfItem = (index) => placeNameList?.[index]
+    ?? (wordsOfItem(index) !== undefined ? `${label}: ${wordsOfItem(index)}` : `${label} ${index + 1}`);
   // a new item takes the cursor in its first text box, its words selected, so typing replaces the example's words
   const fieldsetRef = useRef(null);
   const newItemPlaceRef = useRef(-1);
@@ -625,21 +630,23 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
           {loopList.filter((loop) => loop.index === index).map((loop) => (
             <Text key="loop" size="xs" c="red">{endLabelOf("from", loop.fromId)} to {endLabelOf("to", loop.toId)} closes a loop: a flow cannot lead back to where it started.</Text>
           ))}
-          <div className="item-buttons">
-            {index > 0 && (
-              <ItemIconButton icon="up" label={`Move ${label} ${index + 1} up`} onClick={() => moveItem(index, -1)} />
-            )}
-            {index < itemList.length - 1 && (
-              <ItemIconButton icon="down" label={`Move ${label} ${index + 1} down`} onClick={() => moveItem(index, 1)} />
-            )}
-            {canRemove && (
-              <RemoveButton label={`Remove ${label} ${index + 1}`}
-                            onClick={() => { markUndo(`Removed ${nameOfItem(index)}`); onChange(itemList.filter((_, place) => place !== index), {kind: "remove", index}); }} />
-            )}
-          </div>
+          {!isPlaceList && (
+            <div className="item-buttons">
+              {index > 0 && (
+                <ItemIconButton icon="up" label={`Move ${label} ${index + 1} up`} onClick={() => moveItem(index, -1)} />
+              )}
+              {index < itemList.length - 1 && (
+                <ItemIconButton icon="down" label={`Move ${label} ${index + 1} down`} onClick={() => moveItem(index, 1)} />
+              )}
+              {canRemove && (
+                <RemoveButton label={`Remove ${label} ${index + 1}`}
+                              onClick={() => { markUndo(`Removed ${nameOfItem(index)}`); onChange(itemList.filter((_, place) => place !== index), {kind: "remove", index}); }} />
+              )}
+            </div>
+          )}
         </div>
       ))}
-      {canAdd && (
+      {canAdd && !isPlaceList && (
         <Button size="compact-md" variant="default" aria-label={`Add ${label}`}
                 onClick={() => {
                   markUndo(`Added to ${label}`);
@@ -648,7 +655,7 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
                 }}>+ Add</Button>
       )}
       {/* a full list keeps its Add in sight, greyed, and says why nothing more can be added */}
-      {!canAdd && (
+      {!canAdd && !isPlaceList && (
         <Button size="compact-md" variant="default" disabled aria-label={`${label}: no more can be added`}>
           {freeChoiceList !== undefined && freeChoiceList.length === 0 ? "+ Add (every choice is in)" : `+ Add (${schema.maxItems} at most)`}
         </Button>
