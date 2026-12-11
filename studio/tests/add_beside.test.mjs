@@ -130,6 +130,15 @@ test("a thing dragged on its drawing keeps its place inside the limits of its bo
   assert.deepEqual(clampToLimits(schema, {"animations.0.x": 99}), {"animations.0.x": 99}, "a path with no limits is kept");
 });
 
+test("a thing dragged to the frame's edge keeps its whole picture inside the frame defect", () => {
+  // Defect: dragging a motion thing on a phone set its middle to 1080 where the box takes 150 to 930 for a 300 wide picture.
+  const schema = {properties: {items: {type: "array", items: {type: "object", properties: {
+    width: {type: "number"}, x: {type: "number", frame_range: {axis: "x", half_of: "width"}}}}}}};
+  const data = {items: [{width: 300, x: 500}]};
+  assert.deepEqual(clampToLimits(schema, {"items.0.x": 1080}, [1080, 1920], data), {"items.0.x": 930});
+  assert.deepEqual(clampToLimits(schema, {"items.0.x": 20}, [1080, 1920], data), {"items.0.x": 150});
+});
+
 test("Add under on the picture gives a tree's box a child of its own", () => {
   const tree = {root: {id: "site", label: "site", children: [{id: "src", label: "src"}]}};
   const underTop = addUnder(tree, "root", "label");

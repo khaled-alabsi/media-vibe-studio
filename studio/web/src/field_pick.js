@@ -2,7 +2,7 @@
 // read its words, write them, or remove the item, each giving new data and leaving the old as it was.
 
 // Give me the parts of a dotted path, list places as numbers: "nodes.2.label" is ["nodes", 2, "label"].
-import {followItemPlace, followPlaces, followTypedNumbers, isRecord} from "./schema_rules.js";
+import {followItemPlace, followPlaces, followTypedNumbers, isRecord, readFrameRange} from "./schema_rules.js";
 import {collectIdFields, makeFreeId} from "./project_model.js";
 import {makeLink} from "./links.js";
 
@@ -166,14 +166,18 @@ function blankLike(value, schema) {
 
 // Give me the values a drag wrote ({path: number}) with each number held inside the `minimum` and `maximum` of its box in the schema,
 // so a thing dragged past the grid's edge stays on the grid instead of breaking the picture. A value with no limits stays as it is.
-export function clampToLimits(schema, valueByPath) {
+// A box with a `frame_range` (a motion thing's middle) stays inside the project's `frame` with the picture beside it (`data`).
+export function clampToLimits(schema, valueByPath, frame, data) {
   return Object.fromEntries(Object.entries(valueByPath).map(([path, value]) => {
     if (typeof value !== "number" || /^animations\./.test(path)) {
       return [path, value];
     }
     const box = schema ? readFieldSchema(schema, path) : undefined;
-    const least = typeof box?.minimum === "number" ? box.minimum : -Infinity;
-    const most = typeof box?.maximum === "number" ? box.maximum : Infinity;
+    const parentPath = path.includes(".") ? path.slice(0, path.lastIndexOf(".")) : "";
+    const frameRange = box && data ? readFrameRange(box, frame, readFieldValue(data, parentPath)) : undefined;
+    const limits = frameRange ?? box;
+    const least = typeof limits?.minimum === "number" ? limits.minimum : -Infinity;
+    const most = typeof limits?.maximum === "number" ? limits.maximum : Infinity;
     return [path, Math.min(most, Math.max(least, value))];
   }));
 }
