@@ -8,6 +8,7 @@
     "required": ["items", "periods"],
     "properties": {
       "items": {"title": "Things that race", "type": "array", "minItems": 2, "maxItems": 12, "shown_text": "name",
+                "hint": "The race shows the biggest 8 at each moment; \"Number of bars shown\" below changes that, up to 10",
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"],
                           "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "name": {"title": "Name of the bar", "type": "string", "minLength": 1, "maxLength": 16},
                                          "style": {"title": "Colour of the bar", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
