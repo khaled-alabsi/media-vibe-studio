@@ -137,7 +137,11 @@ for (const [kindName, options, width] of SIZE_LIST) {
 
         // the build stops at the face until the test says go
         const pipe = path.join(workDir, `hold-${width}`);
-        assert.equal(spawnSync("mkfifo", [pipe]).status, 0);
+        if (process.platform === "win32") {
+          writeFileSync(pipe, "");     // no named pipes here: the stand-in waits until the file holds something
+        } else {
+          assert.equal(spawnSync("mkfifo", [pipe]).status, 0);
+        }
         writeFileSync(modeFile, `hold ${pipe}`);
         const dialog = await openFullVideo(page);
         await dialog.getByRole("button", {name: "Make the video"}).click();

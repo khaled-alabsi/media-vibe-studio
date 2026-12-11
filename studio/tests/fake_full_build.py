@@ -14,6 +14,7 @@ the build knows when to do it and can check that both programs ended."""
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 BUILD_LINES = [
@@ -82,7 +83,9 @@ def main() -> int:
             if len(mode_list) > 3:
                 hold_with_helper(release_pipe=mode_list[1], held_pipe=mode_list[2], process_file=mode_list[3],
                                  run_clips=run_clips)
-            Path(mode_list[1]).read_text(encoding="utf-8")          # blocks until the test writes to the pipe
+            # blocks until the test writes to the pipe; Windows has no named pipes, so there it is a file read until it is filled
+            while not Path(mode_list[1]).read_text(encoding="utf-8") and os.name == "nt":
+                time.sleep(0.05)
     run_clips.mkdir(parents=True, exist_ok=True)
     (run_clips / CLIP_NAME).write_bytes(b"talking clip")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"testsrc=s=64x64:r=10:d={VIDEO_SECONDS}",
