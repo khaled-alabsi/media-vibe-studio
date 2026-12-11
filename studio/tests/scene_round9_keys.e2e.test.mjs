@@ -252,11 +252,18 @@ describe("the round 9 tool fixes", () => {
         // form never marked the typed target.
         // Fix: the form checks each place of an action (`findMissingTargets`): the choice shows "(not in the list)" in red and the live view
         // says `Action 1 of animation 2: Stops at layer is "transport", which the content does not hold`.
-        const folder = await makeToolProject(page, `Lost ${size.name}`, "layer_stack");
-        await openDrawn(folder);
+        const removing = await makeToolProject(page, `Removed ${size.name}`, "layer_stack");
+        await openDrawn(removing);
         const saved = waitForSave(page, (scene) => scene.data.layers.length === 3);
         await details.getByRole("button", {name: "Remove Layers of the stack 2", exact: true}).click();
-        await saved;
+        const followed = (await saved).animations;
+        assert.equal(JSON.stringify(followed).includes('"transport"'), false, "removing a layer in the form takes its name out of the actions");
+        // a scene that still names a layer it does not hold (written so) is marked, and said in the form's words
+        const folder = await makeToolProject(page, `Lost ${size.name}`, "layer_stack", (scene) => {
+          scene.data.layers = scene.data.layers.filter((layer) => layer.id !== "transport");
+        });
+        await openProject(page, folder);
+        await showPart("Tool");
         const layerBox = eventOf(2, 1).getByLabel("Stops at layer of action 1 of animation 2", {exact: true});
         assert.equal(await layerBox.getAttribute("aria-invalid"), "true", "the choice is marked");
         assert.ok((await optionList(layerBox)).some(([value, label]) => value === "transport" && label === "transport (not in the list)"));
