@@ -208,6 +208,11 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 
 - For each event that still has no usable media, have a picture model draw it: a sketch or a doodle of the moment,
   drawn from the facts of the research note.
+- Draw only interesting moments. The owner's words: "When you are sketching, drawing some images to enrich content,
+  do not sketch non-interesting images, like showing someone walking on the street or showing that some kids have
+  some issue with father or mother or someone is talking to someone. No, we sketch interesting stuff like in a scene,
+  like a murder scene, a scene in some spaceship, a scene in a film. You know, it have to be interesting." An event
+  with no interesting moment to draw stays without a drawing.
 - A drawing has the shape of the video it is for: tall (9:16) for a Short, wide (16:9) for a wide video, so it fills
   the frame. **Why:** 41 drawings for a tall Short were drawn wide, and every scene showed a band of drawing between
   blurred empty areas; the owner: "Why its not short format".
