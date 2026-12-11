@@ -79,20 +79,22 @@ export function writeScenePaths(scene, valueByPath) {
 }
 
 // A new item like the one picked: a free id when it has one, "New" for its words (the first letter typed replaces it) and
-// the same numbers (a slice's value), so the picture shows it at once and none of its words come from the tool's example.
-function buildNeighbour(data, picked, textKey) {
+// the numbers the tool needs of it (a slice's value), so the picture shows it at once and none of its words come from the
+// tool's example. A number it may do without starts empty. `needed` is the item's required keys, all numbers kept without it.
+function buildNeighbour(data, picked, textKey, needed) {
   if (typeof picked === "string") {
     return "New";
   }
   const takenSet = new Set();
   collectIdFields(data, takenSet);
-  const numberDict = Object.fromEntries(Object.entries(picked || {}).filter(([key, value]) => key !== "id" && typeof value === "number"));
+  const numberDict = Object.fromEntries(Object.entries(picked || {})
+    .filter(([key, value]) => key !== "id" && typeof value === "number" && (!needed || needed.includes(key))));
   return {...(picked && picked.id !== undefined ? {id: makeFreeId([...takenSet], "item")} : {}), [textKey]: "New", ...numberDict};
 }
 
 // Give me the data with a new item after the list item at the path, as {data, field: the new item's path}, or null when the
 // path names no item of a list. A box of a flowchart ("nodes" joined by "edges") is also joined to the picked box.
-export function addBeside(data, path, textKey) {
+export function addBeside(data, path, textKey, schema) {
   const partList = splitPath(path);
   const place = partList[partList.length - 1];
   const listPartList = partList.slice(0, -1);
@@ -100,7 +102,7 @@ export function addBeside(data, path, textKey) {
   if (typeof place !== "number" || !Array.isArray(list) || place >= list.length) {
     return null;
   }
-  const item = buildNeighbour(data, list[place], textKey);
+  const item = buildNeighbour(data, list[place], textKey, schema && (readFieldSchema(schema, path).required || []));
   let added = changeAt(data, listPartList, (held) => [...held.slice(0, place + 1), item, ...held.slice(place + 1)]);
   if (listPartList.join(".") === "nodes" && Array.isArray(data.edges) && list[place].id !== undefined && item.id !== undefined) {
     added = {...added, edges: [...data.edges, {from: list[place].id, to: item.id}]};

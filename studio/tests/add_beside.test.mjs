@@ -18,6 +18,16 @@ test("Add on the picture puts a new thing beside the picked one, with none of th
   assert.equal(addBeside(chart, "title", "label"), null, "a text that is no item of a list takes no neighbour");
 });
 
+test("a new row starts with no copy of the picked row's numbers defect", () => {
+  // Defect: a new duel row showed the same bars as the one above, as if they were its own.
+  const schema = {properties: {rows: {items: {required: ["label"], properties: {label: {type: "string"}, left_value: {type: "number"}}}},
+                               slices: {items: {required: ["label", "value"]}}}};
+  const rows = addBeside({rows: [{label: "Tests", left_value: 13}]}, "rows.0", "label", schema);
+  assert.deepEqual(rows.data.rows[1], {label: "New"});
+  const pie = addBeside({slices: [{label: "Rent", value: 40}]}, "slices.0", "label", schema);
+  assert.deepEqual(pie.data.slices[1], {label: "New", value: 40}, "a number the tool needs is still given");
+});
+
 test("Add under on the picture gives a tree's box a child of its own", () => {
   const tree = {root: {id: "site", label: "site", children: [{id: "src", label: "src"}]}};
   const underTop = addUnder(tree, "root", "label");

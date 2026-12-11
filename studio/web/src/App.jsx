@@ -687,7 +687,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   // a new thing beside or under the picked one: picked in its place, so typing on the picture names it
   const addNeighbour = (build) => {
     const textKey = String(fieldItem.textField || "label").split(".").pop();
-    const made = build(scene.data, fieldItem.field, textKey);
+    const made = build(scene.data, fieldItem.field, textKey, sceneEntry.dataSchema);
     if (!made) {
       return;
     }
@@ -695,7 +695,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     markUndo(`Added beside ${fieldName}`);
     changeScene(model.changeSceneContent(sceneEntry, scene, made.data));
     setPickedField({field: made.field, textField, sceneId: scene.id});
-    requestFocus({field: made.field, textField, isRevealOnly: true});
+    // a desktop's cursor goes into the new thing's box with its word selected; a phone types under the picture
+    requestFocus({field: made.field, textField, isRevealOnly: isPhoneLayout()});
   };
   const itemMark = fieldItem && sceneEntry ? fieldPicking.findItemMark(sceneEntry.dataSchema, scene.data, fieldItem.field) : null;
   const fieldPick = fieldItem
