@@ -41,9 +41,9 @@ test("only VelvetVoice offers the box that makes a voice from a sentence, and it
   assert.equal(canCopyVoices("velvet", SPEECH_MODELS), true);
 });
 
-test("the draft voice choice is Kokoro, the default, and VelvetVoice when the server offers it and the project speaks English", () => {
-  assert.equal(DEFAULT_DRAFT_VOICE, "kokoro");
-  assert.deepEqual(listDraftVoices(SPEECH_MODELS, "en"), [{value: "kokoro", label: "Kokoro"}, {value: "velvet", label: "VelvetVoice"}]);
+test("the draft voice choice is VelvetVoice first, the default, when the server offers it and the project speaks English, and Kokoro", () => {
+  assert.equal(DEFAULT_DRAFT_VOICE, "velvet");
+  assert.deepEqual(listDraftVoices(SPEECH_MODELS, "en"), [{value: "velvet", label: "VelvetVoice"}, {value: "kokoro", label: "Kokoro"}]);
   assert.deepEqual(listDraftVoices(SPEECH_MODELS, "de"), [{value: "kokoro", label: "Kokoro"}], "VelvetVoice speaks English only");
   assert.deepEqual(listDraftVoices(SPEECH_MODELS.filter((model) => model.engine !== "velvet"), "en"), [{value: "kokoro", label: "Kokoro"}],
     "a server without VelvetVoice offers Kokoro alone");
@@ -73,13 +73,13 @@ test("a voice is described to the studio with the project it is spoken in, its n
     body: {folder: "my-video", name: "calm man", description: "A calm older man, slow and warm."}}]);
 });
 
-test("the fast preview is started with the draft voice, Kokoro unless another is chosen, and with the scene when one is named", async () => {
-  const kokoro = await askApi(() => api.startPreview("my-video"));
-  const velvet = await askApi(() => api.startPreview("my-video", "", "velvet"));
-  const oneScene = await askApi(() => api.startPreview("my-video", "scene-2", "velvet"));
+test("the fast preview is started with the draft voice, VelvetVoice unless another is chosen, and with the scene when one is named", async () => {
+  const velvet = await askApi(() => api.startPreview("my-video"));
+  const kokoro = await askApi(() => api.startPreview("my-video", "", "kokoro"));
+  const oneScene = await askApi(() => api.startPreview("my-video", "scene-2", "kokoro"));
 
-  assert.deepEqual(kokoro.map((call) => call.body), [{draftVoice: "kokoro"}]);
   assert.deepEqual(velvet.map((call) => call.body), [{draftVoice: "velvet"}]);
-  assert.deepEqual(oneScene.map((call) => call.body), [{sceneId: "scene-2", draftVoice: "velvet"}]);
-  assert.equal(kokoro[0].address, "api/projects/my-video/preview-video");
+  assert.deepEqual(kokoro.map((call) => call.body), [{draftVoice: "kokoro"}]);
+  assert.deepEqual(oneScene.map((call) => call.body), [{sceneId: "scene-2", draftVoice: "kokoro"}]);
+  assert.equal(velvet[0].address, "api/projects/my-video/preview-video");
 });

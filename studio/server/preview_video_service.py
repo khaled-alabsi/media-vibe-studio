@@ -45,7 +45,8 @@ TIMELINE_FPS = 30                                         # the rate d2v compile
 KOKORO_ENGINE = "kokoro"
 VELVET_ENGINE = "velvet"
 DRAFT_ENGINES = (KOKORO_ENGINE, VELVET_ENGINE)            # the voices a draft can be spoken in: the page's "Draft voice" choice
-DEFAULT_DRAFT_ENGINE = KOKORO_ENGINE
+DEFAULT_DRAFT_ENGINE = VELVET_ENGINE                      # the owner: "Make the velvet jane default for drafting for any video"
+VELVET_DRAFT_VOICE = "jane"                               # the VelvetVoice voice a draft speaks when the project's own voice is not one
 KOKORO_LANGUAGE = "en"
 KOKORO_MIN_SPEED = 0.5                                    # the speeds kokoro_onnx accepts (it raises ValueError outside them)
 KOKORO_MAX_SPEED = 2.0
@@ -92,7 +93,7 @@ class Speaker:
         from services import tts_service                      # imported when the first preview starts, not at server start
 
         from models import voice_line_check_result
-        from services import mood_director_service, narration_service, stock_voice_service, voice_line_check_service, voice_personality_service
+        from services import mood_director_service, narration_service, voice_line_check_service, voice_personality_service
 
         self.mood_director_service = mood_director_service
         # a real personality gives the moods and its own settings; none, or Custom, speaks the tags the person wrote
@@ -109,12 +110,10 @@ class Speaker:
         project_engine, project_voice_name = self.tts_service.split_engine_voice(voice)
         self.narrator_engine = KOKORO_ENGINE                  # the engine that speaks the narrator; the other people always speak in Kokoro
         if draft_engine == VELVET_ENGINE and language == KOKORO_LANGUAGE:
-            # VelvetVoice drafts the narrator in the project's own VelvetVoice voice, or in the first of its voices when the
-            # project's voice is another one, at its own pace: no pace of a Kokoro stand-in applies to it
+            # VelvetVoice drafts the narrator in the project's own VelvetVoice voice, or in Jane when the project's voice is
+            # another one, at its own pace: no pace of a Kokoro stand-in applies to it
             self.narrator_engine = VELVET_ENGINE
-            draft_voice = project_voice_name
-            if project_engine != VELVET_ENGINE:
-                draft_voice = stock_voice_service.list_stock_voices(engine=VELVET_ENGINE)[0]["id"]
+            draft_voice = project_voice_name if project_engine == VELVET_ENGINE else VELVET_DRAFT_VOICE
             final_pace = 1.0
             kokoro_voice = ""                                 # the other people's Kokoro voices are picked as if no narrator voice were set
         elif language == KOKORO_LANGUAGE:
@@ -480,7 +479,7 @@ def make_preview(project: dict,
                  draft_engine: str = DEFAULT_DRAFT_ENGINE) -> dict:
     """Make the project's fast preview, written as `video_name` in its preview folder, and give back how it went: the
     video's path, its length, the seconds the work took. `report(phase, done, total, message)` tells the page how far it is.
-    `draft_engine` is the voice the English narrator drafts in: Kokoro (the default) or VelvetVoice. A scene d2v's checks refuse
+    `draft_engine` is the voice the English narrator drafts in: VelvetVoice's Jane (the default) or Kokoro. A scene d2v's checks refuse
     stops the preview with the reason, never a guess."""
 
     started = time.monotonic()
@@ -602,14 +601,24 @@ def _run_job(job: dict,
             job.update({"status": "failed", "message": str(error) or error.__class__.__name__})
 
 
+def find_default_draft_engine(language: str) -> str:
+    """Give me the voice a draft speaks in when the person chose none: VelvetVoice for English, Kokoro for every other language,
+    since VelvetVoice speaks English only."""
+
+    return DEFAULT_DRAFT_ENGINE if language == KOKORO_LANGUAGE else KOKORO_ENGINE
+
+
 def start_preview(project: dict,
                   projects_dir: Path,
                   scene_id: str = "",
-                  draft_engine: str = DEFAULT_DRAFT_ENGINE) -> dict:
+                  draft_engine: str = "") -> dict:
     """Start the project's fast preview in the background and give back its job; with a `scene_id`, the preview is that
-    scene alone, and `draft_engine` is the voice the English narrator drafts in (Kokoro or VelvetVoice). A preview of this
-    project that is still running is handed back as it is, never started twice."""
+    scene alone, and `draft_engine` is the voice the English narrator drafts in (Kokoro or VelvetVoice; empty for the
+    default of the project's language). A preview of this project that is still running is handed back as it is, never
+    started twice."""
 
+    if not draft_engine:
+        draft_engine = find_default_draft_engine(language=project.get("language") or KOKORO_LANGUAGE)
     if draft_engine not in DRAFT_ENGINES:
         raise StudioRequestError(f"The studio has no draft voice {draft_engine!r}. Choose Kokoro or VelvetVoice.")
     if draft_engine == VELVET_ENGINE and (project.get("language") or KOKORO_LANGUAGE) != KOKORO_LANGUAGE:

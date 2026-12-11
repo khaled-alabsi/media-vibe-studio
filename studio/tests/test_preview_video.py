@@ -376,7 +376,7 @@ def _make_checked_speaker(monkeypatch, tmp_path, heard_by_speed):
     monkeypatch.setattr(model_endpoint_client, "find_endpoints", lambda kind: ["http://fake-transcription"])
     monkeypatch.setattr(transcription_wire_service, "get_transcription", fake_transcribe)
 
-    return preview_video_service.Speaker(language="en", voice="af_heart"), pace_list
+    return preview_video_service.Speaker(language="en", voice="af_heart", draft_engine="kokoro"), pace_list
 
 
 def test_a_line_whose_words_were_skipped_is_spoken_again_and_the_preview_names_it_when_it_stays_wrong_defect(tmp_path, monkeypatch):
@@ -446,7 +446,7 @@ def _make_pace_speaker(monkeypatch, tmp_path, final_voice, measured_pace=1.109):
     monkeypatch.setattr(tts_service, "speak_with_engine", fake_speak)
     monkeypatch.setattr(model_endpoint_client, "find_endpoints", lambda kind: [])
 
-    return preview_video_service.Speaker(language="en", voice=final_voice), asked_list
+    return preview_video_service.Speaker(language="en", voice=final_voice, draft_engine="kokoro"), asked_list
 
 
 def test_the_draft_speaks_kokoro_at_the_pace_of_the_voice_the_full_video_gets(tmp_path, monkeypatch):
@@ -548,14 +548,15 @@ def test_a_draft_in_velvetvoice_of_a_voice_made_from_words_is_spoken_in_that_voi
     assert asked_list == [("velvet", "clone:calm man", 1.0)]
 
 
-def test_a_draft_in_velvetvoice_for_another_final_voice_speaks_alba_and_is_not_slowed_to_the_final_voices_pace(tmp_path, monkeypatch):
+def test_a_draft_in_velvetvoice_for_another_final_voice_speaks_jane_and_is_not_slowed_to_the_final_voices_pace(tmp_path, monkeypatch):
     # The file of draft paces holds chatterbox-copy at 1.109; a Kokoro draft would be slowed to 1 / 1.109. VelvetVoice has its own pace.
+    # The owner chose Jane: "Make the velvet jane default for drafting for any video".
     speaker, asked_list = _make_draft_engine_speaker(monkeypatch=monkeypatch, tmp_path=tmp_path, project_voice="chatterbox-copy",
                                                      draft_engine="velvet")
 
     speaker.speak("Hello there.", "calm")
 
-    assert asked_list == [("velvet", "alba", 1.0)]
+    assert asked_list == [("velvet", "jane", 1.0)]
 
 
 def test_a_draft_in_velvetvoice_speaks_only_the_narrator_and_the_other_people_stay_in_kokoro(tmp_path, monkeypatch):
@@ -581,17 +582,20 @@ def test_the_kokoro_draft_is_the_default_and_a_velvetvoice_project_is_drafted_in
     assert asked_list == [("kokoro", speaker.tts_service.find_voice("en")[1], 1.0)]
 
 
-def test_the_default_draft_engine_is_kokoro_and_a_kokoro_project_is_drafted_as_before(tmp_path, monkeypatch):
+def test_the_default_draft_is_velvetvoices_jane_and_a_kokoro_project_drafted_with_kokoro_chosen_is_as_before(tmp_path, monkeypatch):
     speaker, asked_list = _make_draft_engine_speaker(monkeypatch=monkeypatch, tmp_path=tmp_path, project_voice="af_heart",
                                                      draft_engine=preview_video_service.DEFAULT_DRAFT_ENGINE)
-
     speaker.speak("Hello there.", "calm")
+    kokoro_speaker, kokoro_asked_list = _make_draft_engine_speaker(monkeypatch=monkeypatch, tmp_path=tmp_path, project_voice="af_heart",
+                                                                   draft_engine="kokoro")
+    kokoro_speaker.speak("Hello there.", "calm")
 
-    assert preview_video_service.DEFAULT_DRAFT_ENGINE == "kokoro"
-    assert asked_list == [("kokoro", "af_heart", 1.0)]
+    assert preview_video_service.DEFAULT_DRAFT_ENGINE == "velvet"
+    assert asked_list == [("velvet", "jane", 1.0)]
+    assert kokoro_asked_list == [("kokoro", "af_heart", 1.0)]
 
 
-def test_the_preview_is_started_with_the_draft_voice_the_page_chose_and_kokoro_when_it_chose_none(tmp_path, monkeypatch):
+def test_the_preview_is_started_with_the_draft_voice_the_page_chose_and_velvetvoice_when_it_chose_none(tmp_path, monkeypatch):
     project = _make_two_scene_project(projects_dir=tmp_path)
     seen_list = []
 
@@ -604,10 +608,12 @@ def test_the_preview_is_started_with_the_draft_voice_the_page_chose_and_kokoro_w
 
     preview_video_service.start_preview(project=project, projects_dir=tmp_path)
     preview_video_service.wait_for_job(project_folder=project["folder"])
-    preview_video_service.start_preview(project=project, projects_dir=tmp_path, draft_engine="velvet")
+    preview_video_service.start_preview(project=project, projects_dir=tmp_path, draft_engine="kokoro")
+    preview_video_service.wait_for_job(project_folder=project["folder"])
+    preview_video_service.start_preview(project={**project, "language": "de"}, projects_dir=tmp_path)
     preview_video_service.wait_for_job(project_folder=project["folder"])
 
-    assert seen_list == ["kokoro", "velvet"]
+    assert seen_list == ["velvet", "kokoro", "kokoro"], "no choice: VelvetVoice in English, Kokoro in another language"
 
 
 def test_a_draft_voice_the_studio_does_not_know_and_velvetvoice_for_another_language_are_refused_before_a_preview_starts(tmp_path, monkeypatch):

@@ -26,7 +26,8 @@ export function PreviewDialog({project, onSaveNow, onClose, onWatch, entryList =
   const [isStarting, setIsStarting] = useState(false);
   const [draftVoice, setDraftVoice] = useState(DEFAULT_DRAFT_VOICE);
   const draftVoiceList = listDraftVoices(speechModels, project.language);
-  const chosenDraftVoice = draftVoiceList.some((choice) => choice.value === draftVoice) ? draftVoice : DEFAULT_DRAFT_VOICE;   // a language change takes VelvetVoice away
+  // a language change, or a machine without VelvetVoice, takes VelvetVoice away: the first voice offered is chosen then
+  const chosenDraftVoice = draftVoiceList.some((choice) => choice.value === draftVoice) ? draftVoice : draftVoiceList[0].value;
   const [version, setVersion] = useState(0);   // a new preview is a new address for the player, so it is not cached
   const timer = useRef(null);
   const isCurrent = useRef(true);

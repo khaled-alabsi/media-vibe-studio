@@ -33,6 +33,7 @@
   // events: storm (none: every sketch flies across, every third lands and sticks a moment), pin (one sketch: it lands large and stays),
   // tape (one sketch: a film tape of every sketch races up and slows to stop on it), clear (none: whatever stays flies away).
   const FLIGHT_SECONDS = 1.05;             // a sketch crosses the frame in this long
+  const STEP_TO_FLIGHT = 4;                // with a `step`, a sketch crosses in this many steps, so about four are in the air at once
   const STICK_SECONDS = 0.75;              // a sketch that sticks stays this long before it peels away
   const LAND_SECONDS = 0.42;               // a sketch flies to its place, or away from it, in this long
   const STICK_EVERY = 3;                   // every third sketch of a storm lands and sticks
@@ -109,15 +110,19 @@
     for (const entry of eventList) {
       const kind = entry.event.action;
       if (kind === "storm") {
+        // `step` slows the storm: the next sketch follows `step` seconds later, and each takes longer to cross with it; a slowed
+        // storm keeps sending sketches until the next event starts, so the desk never stands empty before it
+        const step = Number(entry.event.step) || 0;
+        const flightSeconds = step > 0 ? clamp(step * STEP_TO_FLIGHT, FLIGHT_SECONDS, 3) : FLIGHT_SECONDS;
+        const stormEnd = Math.min(nextStartAfter(entry), sceneEnd);
+        const flightCount = step > 0 ? Math.max(sketchList.length, Math.ceil((stormEnd - entry.start - flightSeconds * 0.5) / step))
+                                     : sketchList.length * STORM_ROUNDS;
         const order = [];
-        for (let round = 0; round < STORM_ROUNDS; round += 1) {
-          const list = [...sketchList];
-          if (round % 2 === 1) {
-            list.reverse();
-          }
-          order.push(...list);
+        for (let round = 0; order.length < flightCount; round += 1) {
+          const list = round % 2 === 1 ? [...sketchList].reverse() : [...sketchList];
+          order.push(...list.slice(0, flightCount - order.length));
         }
-        const gap = Math.max(0.12, (entry.duration - FLIGHT_SECONDS) / Math.max(1, order.length - 1));
+        const gap = step > 0 ? step : Math.max(0.12, (entry.duration - flightSeconds) / Math.max(1, order.length - 1));
         order.forEach((sketch, number) => {
           const enter = entry.start + number * gap;
           const side = Math.floor(random() * 4);
@@ -128,7 +133,7 @@
           const land = {x: mix(safe.left, safe.right - width, random()), y: mix(safe.top, safe.bottom - width, random())};
           flightList.push({sheet: makeSheet(sketch, width), sketch, width, enter, from, to, land, isStuck,
                            turnFrom: -40 + 80 * random(), turnTo: -40 + 80 * random(), landTurn: -8 + 16 * random(),
-                           leave: isStuck ? enter + LAND_SECONDS + STICK_SECONDS : enter, kind});
+                           leave: isStuck ? enter + LAND_SECONDS + STICK_SECONDS : enter, kind, flightSeconds});
           if (isStuck) {
             addTape(flightList[flightList.length - 1].sheet);
           }
@@ -176,12 +181,13 @@
       let y;
       let turn;
       let shown = 1;
-      if (time < flight.enter || time > Math.max(flight.leave, flight.enter) + FLIGHT_SECONDS + 0.1) {
+      const flightSeconds = flight.flightSeconds || FLIGHT_SECONDS;
+      if (time < flight.enter || time > Math.max(flight.leave, flight.enter) + flightSeconds + 0.1) {
         sheet.style.opacity = "0";
         return false;
       }
       if (!flight.isStuck) {
-        const share = (time - flight.enter) / FLIGHT_SECONDS;
+        const share = (time - flight.enter) / flightSeconds;
         const eased = mix(share, smoothstep(share), 0.4);
         x = mix(flight.from.x, flight.to.x, eased);
         y = mix(flight.from.y, flight.to.y, eased) - Math.sin(share * Math.PI) * FRAME_H * 0.06;

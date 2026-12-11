@@ -52,9 +52,11 @@ the parent applies; where this file would contradict it, this file is wrong.
   register), you fix every fault it names, and this runs three rounds. Before you send any video, a draft too, a fresh
   helper checks it against the constitution and the task's quality gate. **Why:** two drafts built with `mvs build`
   went to the owner with no critic, and both came back "Bad".
-- **A draft never speaks the expensive final voice.** Every draft speaks Kokoro at the final voice's measured pace
-  (`docs/voice-models.md`, "A draft speaks Kokoro at the final voice's pace"). The copied or cloned voice is made only
-  for the final version, after the user's changes.
+- **A draft never speaks the expensive final voice.** Every English draft speaks VelvetVoice's Jane: a draft you build
+  with `mvs build` sets the project's voice to `velvet:jane`, and the Studio's preview drafts in it by default
+  (`docs/voice-models.md`, "A draft speaks Velvet's Jane, or Kokoro at the final voice's pace"). A draft in another
+  language speaks Kokoro. The final voice is set back, and a copied or cloned voice made, only for the final version,
+  after the user's changes.
 - **A video is a Studio project, so the user sees and edits it in the Studio.** Its scenes, words, pictures and
   settings are its `project.json` under the Studio's projects folder (`output/studio-projects/<name>/`), and the
   program builds it from there.

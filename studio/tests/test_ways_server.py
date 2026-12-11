@@ -114,7 +114,7 @@ def test_the_preview_call_takes_the_draft_voice_and_refuses_one_the_studio_does_
         assert status == 200
     unknown_status, unknown = _call(url=url, method="POST", body={"draftVoice": "piper"}, cookie=cookie)
 
-    assert draft_engine_list == ["kokoro", "velvet", "kokoro"]
+    assert draft_engine_list == ["velvet", "velvet", "kokoro"]        # an English project drafts in Velvet's Jane by default
     assert unknown_status == 400 and "Kokoro or VelvetVoice" in unknown["error"]
 
 
