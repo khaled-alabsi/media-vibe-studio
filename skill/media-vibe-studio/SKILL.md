@@ -850,7 +850,15 @@ as the user wants, and approved before the next one is drafted:
 **Never:** write `project.json` yourself, approve a step the user has not approved, or draft the next step before the
 user's word. A change of an earlier step marks the later ones `redo`; they are drafted again when their turn comes.
 
-## A storyboard: the whole video as one picture, before anything costly is made
+## Techniques
+
+Ways of working that gave good results before, of any kind. Each is a hint, never a default or the only way: use one
+when the request's concept, style and needs call for it, mix it with others, or leave it out. When you find a new
+technique that worked, add it under the part of its kind (planning, characters, design), or start a new part.
+
+### Planning techniques
+
+#### A storyboard: the whole video as one picture, before anything costly is made
 
 **Trigger:** the user asks for a storyboard, a design draft, a quick draft to see the scenes, or "what will the video
 look like" before it is made.
@@ -871,11 +879,45 @@ look like" before it is made.
 
 **Never:** load an image model, a voice or an avatar for a storyboard, or send a text draft in its place.
 
-## Making a signature character
+### Character techniques
+
+#### Making a signature character
 
 When the user asks for a new talking character or avatar ("a smart donkey", "an anime teacher"), read
 `references/signature-characters.md`: tips on the picture prompt that the talking-head model can animate, the image
 model, a voice with feelings, a quick speaking test, and how to add the character to the program's presenters.
+
+### Design techniques
+
+#### Draw a design simply as a web page, then let a picture model refine it
+
+When the user wants a designed picture (a logo, a channel banner, a title card, an object a scene needs), you can
+first draw it yourself as a small web page with SVG shapes, saved by a browser screenshot. It takes seconds and no
+model, every shape, colour and word sits exactly where you put it, and the SVG stays editable later in Inkscape,
+Figma or Illustrator.
+
+When the user wants more than flat shapes (realistic, 3D, engraved metal, a painted look), give that screenshot to a
+picture model that takes a reference picture (`canTakeReferencePicture` in `image-models.json`, such as FLUX.2 klein)
+through the model server's `POST /v1/images/edits`, one picture at a time, with words that name the look wanted and
+the layout to keep. The model keeps the composition and redraws the surface. Look at each result before you show it.
+A model draws text poorly, so put a name or a tagline on the model's picture afterwards, in the web page, rather than
+asking the model to write it.
+
+Use it when a clear layout matters and a plain description would leave the model guessing. Skip it when the user
+wants a photo of a real place or person, or a free picture with no layout to keep.
+
+#### Cut out the background, then redraw the picture as SVG
+
+When a picture needs a see-through background (a logo to lay on any colour, a thing to place in a scene), send it to
+the model server's background removal (`POST /v1/images/background-removal`, BEN3): a cut-out PNG comes back in
+seconds, with clean edges. When the user wants the picture as an editable drawing, send that cut-out on to the SVG
+model (`POST /v1/images/svg`, Unlimited SVG), which redraws it in named parts in a few minutes.
+
+These steps chain with the one above into one pipeline: a web page drawn by hand, a picture model that refines it,
+the cut-out, then the SVG. Take only the steps the request needs. Look at each result on a checkered background,
+where a see-through part shows. The SVG model keeps big shapes (rings, buildings) and loses fine detail (thin lines,
+map coastlines), and it can put a white square behind the drawing, which you delete from the SVG when the picture
+must stay see-through.
 
 ## Edge cases
 
