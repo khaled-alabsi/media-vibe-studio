@@ -110,13 +110,15 @@ PINS = "() => [...document.querySelectorAll('#stage svg circle')].filter((circle
 PIN_SCALES = "() => [...document.querySelectorAll('#stage svg circle')].filter((circle) => circle.getAttribute('r') === '13').map((circle) => Number(gsap.getProperty(circle.parentNode, 'scale')))"
 ROUTE_OFFSETS = "() => [...document.querySelectorAll('#stage svg path')].filter((path) => path.style.strokeDasharray).map((path) => parseFloat(path.style.strokeDashoffset) || 0)"
 FILLS = "() => [...document.querySelectorAll('#stage svg path')].map((path) => getComputedStyle(path).fill)"
-# the fills the countries have taken on: every fill but the one most paths rest at
+# the colours the countries have taken on, each with how much of it shows (a country fades into its colour): every fill
+# but the one most paths rest at
 SHADED_FILLS = """() => {
-  const fills = [...document.querySelectorAll('#stage svg path')].map((path) => getComputedStyle(path).fill);
+  const paths = [...document.querySelectorAll('#stage svg path')].map((path) => getComputedStyle(path));
   const counts = {};
-  fills.forEach((fill) => { counts[fill] = (counts[fill] || 0) + 1; });
+  paths.forEach(({fill}) => { counts[fill] = (counts[fill] || 0) + 1; });
   const resting = Object.keys(counts).sort((first, second) => counts[second] - counts[first])[0];
-  return fills.filter((fill) => fill !== resting);
+  return paths.filter(({fill, fillOpacity}) => fill !== resting && Number(fillOpacity) > 0)
+    .map(({fill, fillOpacity}) => `${fill} at ${Number(fillOpacity).toFixed(2)}`);
 }"""
 MIND_JS_SCALE = ("() => { const label = [...document.querySelectorAll('.mind-label')].find((element) => element.textContent.includes('JavaScript'));"
                  " return Number(gsap.getProperty(label, 'scale')); }")
