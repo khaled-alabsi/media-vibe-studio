@@ -1,0 +1,8 @@
+{
+  "does": "Searches everything about the subject, sorts every event in time order into the research note, and collects each event's facts, text, images, videos, audio, newspaper pages and pictures of the subject's work, each with its source and licence.",
+  "runner": "tools",
+  "tools": ["web-search", "image-search", "write-file"],
+  "reads": ["request"],
+  "writes": ["research-note", "media-list"],
+  "parts": ["Timeline research"]
+}

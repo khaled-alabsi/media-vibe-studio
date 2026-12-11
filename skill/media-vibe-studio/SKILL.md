@@ -257,7 +257,8 @@ clips today).
    first answer, run `mvs workflow --style <style> [--taste <taste>]` and read its steps in order, each with the parts
    of the levels it is given. Start the run with the same `--style` and `--taste`: each request then ends with its
    step's text, and the console's "the agent's step before the run" lines name the steps you do yourself before it
-   (who-is research, content and picture search). After a change to any of them, run
+   (who-is: timeline research, research enhancement, media gap filling, content; each research step a fresh session
+   that reads only what the step before it wrote). After a change to any of them, run
    `python scripts/check_concepts.py`: it must print nothing. Read the style's
    concept first, then the style, then the taste the request names; where a taste differs from its style, the taste
    wins. Before you send each answer, go through every bullet of the concept, of your worker's part in the style and

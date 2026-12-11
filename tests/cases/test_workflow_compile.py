@@ -256,11 +256,15 @@ def test_a_style_and_a_concept_that_do_not_match_are_refused():
 
 def test_who_is_and_recording_run_their_own_steps():
     who_is = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style="who-is-actor")
-    harness.check("who-is researches, writes the content and finds pictures before the usual steps",
-                  _step_ids(who_is) == ["research", "content", "picture-search", *BASE_STEPS], str(_step_ids(who_is)))
-    research = next(step for step in who_is.steps if step.id == "research")
-    harness.check("the research step is given the concept's research part",
+    harness.check("who-is researches the timeline, finds more legal media, draws the gaps and writes the content first",
+                  _step_ids(who_is) == ["timeline-research", "research-enhancement", "media-gap-filling", "content",
+                                        *BASE_STEPS], str(_step_ids(who_is)))
+    research = next(step for step in who_is.steps if step.id == "timeline-research")
+    harness.check("the timeline research step is given the concept's timeline research part",
                   any("Wikipedia" in part.text for part in research.parts), str(research.parts))
+    gap_filling = next(step for step in who_is.steps if step.id == "media-gap-filling")
+    harness.check("the gap filling step is told never to copy a protected picture",
+                  any("never copied" in part.text for part in gap_filling.parts), str(gap_filling.parts))
     recording = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, concept="recording")
     harness.check("recording replaces the usual steps with its own",
                   _step_ids(recording) == ["import-recording", "enhance-words", "cloned-voice", "avatar",
@@ -314,12 +318,12 @@ def test_program_mode_refuses_a_workflow_with_steps_it_cannot_run():
                                                      is_agent_answering=False)
     except WorkflowRefused as error:
         refusal = str(error)
-    harness.check("program mode names the steps only an agent does today", "research" in refusal, refusal)
+    harness.check("program mode names the steps only an agent does today", "timeline-research" in refusal, refusal)
     agent_line_list = workflow_compile_service.check_program_steps(context_dir=config.AGENT_CONTEXT_DIR,
                                                                    workflow=workflow,
                                                                    is_agent_answering=True)
     harness.check("skill mode is told which steps are its own before the run",
-                  any("research" in line for line in agent_line_list), str(agent_line_list))
+                  any("timeline-research" in line for line in agent_line_list), str(agent_line_list))
     base = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style="news")
     harness.check("a workflow of the program's own steps runs in program mode",
                   workflow_compile_service.check_program_steps(context_dir=config.AGENT_CONTEXT_DIR,
