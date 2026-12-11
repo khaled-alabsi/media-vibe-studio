@@ -213,7 +213,10 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     it, not with brush, not with anything." No one tool is used too much in one video: the owner, in his words: "do
     not use the brush too much. I see the video like brush everywhere, this brush effect and this brush writing. I
     mean, as it's the only tool that we have. So, the rule in the constitution: never use the tool, one specific tool,
-    too much in one video."
+    too much in one video." The brush is one option, never a must-have: it takes at most ten percent of a video's time,
+    and two brush scenes never follow each other. The owner, in his words: "I don't want the brush to be the must-have
+    in these videos. As I say, it's option, it's not the only option. And you use it two times after each other. So
+    reduce the usage of it of ten percent of the time of the videos."
 
 34. **Name a thing once on screen.** A place, a person or a year written on the picture is not written again beside it
     or in a list under it. **Why:** a globe wrote London on the map and again in a list under the globe, and the owner:

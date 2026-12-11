@@ -198,6 +198,7 @@
             "jump",
             "label",
             "light",
+            "light_up",
             "look",
             "marquee",
             "matrix",
@@ -275,6 +276,7 @@
             "visit",
             "walk",
             "wave",
+            "wide",
             "zoom"
           ],
           "title": "Action",

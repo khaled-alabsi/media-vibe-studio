@@ -50,7 +50,7 @@ mistakes.
   "This double text annoys"): it lights up before the voice names the thing, or it shows what the voice leaves out
   (the year, the place), and it never stands over the scene as a title. In the tall frame the reel takes portrait or
   near-square photos only: it shows a landscape photo whole, a band a third of the screen high over its blurred copy,
-  so a landscape photo goes to a `brush_photo` (which fills the frame) or is left out. **Why:** a scene of four
+  so a landscape photo goes to a `spotlight_photo` (which fills the frame) or is left out. **Why:** a scene of four
   landscape photos in the reel was sent back six times for photos filling a third of the screen.
 - Most photos of the video show the person; a street, a building or a thing comes only beside photos of him, never in
   place of them. The owner: "A video that has all only generic photos or images is not accepted. I mean most of the
@@ -72,7 +72,7 @@ mistakes.
 - The opening scene shows one photo of the person, tall enough to fill the screen, never the same photo twice at two
   sizes (a small sharp copy over a big one). The owner: "I'm not sure why the introduction scene should have the same
   picture in two sizes inside each other. Redesign it please." A landscape photo in a `motion` scene as both the
-  scenery and an object makes exactly that; use a portrait photo in a `brush_photo`.
+  scenery and an object makes exactly that; use a portrait photo in a `spotlight_photo` that lights up out of the dark.
 - When a quote is quoted from someone, or from the person himself, show it in a quote design with the face of the
   person who says it. The owner: "when a quote is quoted from someone or from the character itself, you should show
   it in a quote textual design with the face of the person who says it ... There is standard design for quoting more
@@ -97,8 +97,15 @@ mistakes.
   the face tour in one scene and showed four cast photos whole, and the owner: "The zoom in effect in images wirh
   muliple people i asked for is gone".
 
-- When the narration stays on one photo for more than about 6 seconds (more words than the photo can say), the scene is a
-  `brush_photo`: the request's own photo held, filling the tall frame and pushing in slowly, while a brush draws on it at the
+- When the narration stays on one photo for more than about 6 seconds (more words than the photo can say), the scene is
+  a `spotlight_photo` by default: the photo lights up out of the dark, the camera glides to the part the words name
+  under a soft light while the rest dims, and a short card (a year, a place, an age) slides in beside it. The brush is
+  one option beside it, never the default: brush scenes take at most ten percent of the video's time, and two brush
+  scenes never follow each other (constitution rule 37). The owner: "I don't want the brush to be the must-have in
+  these videos. As I say, it's option, it's not the only option. And you use it two times after each other. So reduce
+  the usage of it of ten percent of the time of the videos." And: "can't be brush is the only creative way to buy time
+  in a scene that has only one image."
+  A `brush_photo` scene, when chosen: the request's own photo held, filling the tall frame and pushing in slowly, while a brush draws on it at the
   words, so something is always being drawn. Mark things that stand near each other in the photo, so the photo stays large. List text burned into the photo (a film's credit
   line) in `keep`, so the camera never crops it at an edge. When the voice moves on to another photo inside the scene
   (Zulu, then The Ipcress File, then Alfie), give `photos` instead of `src`: each photo starts at the animation where the voice moves on (`from_animation`), is cut in or

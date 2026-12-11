@@ -169,6 +169,14 @@
 - An interview, a talk or a film clip (never a game or an app) plays on a TV with `layout` tv: the TV stands in a dark room lit by its own screen, the clip whole on its screen. At the first `play` the TV's volume bar shows on the screen and fills, and the clip's sound rises from silent to full with it over 1.5 seconds; over the scene's last 1.5 seconds the bar empties and the sound goes down to silent with it, so the next scene comes after the TV was turned down and never cuts the clip off. Give the clip `film_sound` true, start it at the start of a sentence, let it play on about 3 seconds past the last words you want so the turning down falls after them and the person is never cut off, and let the scene's wordless animations last as long as the clip plays.
 - The camera follows the words in a wide video: in a Short a zoom leaves the whole film as it is and the circle or the arrow on the place does the pointing. `zoom` onto the place the words name, `zoom` onto the next place as the words move on, `zoom` with no target when the words need the whole picture. The scene's last 2 seconds hold the whole recording still; when the last event left the view zoomed in, the scene zooms back out by itself before them.
 
+## `spotlight_photo`
+
+- Open the photo's file and look at it before you write a box: every box is read off the picture, never guessed. `x` and `y` are the box's top left corner, `w` and `h` its width and height, all as shares of the whole photo.
+- Put `light_up` on the scene's first animation when the photo is new to the video; leave it out when the scene follows straight on from one that showed the same person.
+- Give the photo a change about every 3 to 4 seconds of narration: a `focus` on each part the words name, a `label` for a year or a place the voice leaves out, a `wide` to end. A scene of one sentence needs only `light_up`.
+- A card never repeats a word the voice says at that moment (the subtitles already show it), and never stands on a face.
+- This tool draws nothing on the photo: it is the choice when a video must not use the brush more (the brush takes at most ten percent of a video's time).
+
 ## `transform_plane`
 
 - One idea per animation, one event per sentence of the voice, in the order the voice says it. The eigenvector lesson is six animations: show the fan (many arrows of one length), apply the matrix (nearly every arrow turns off its line), eigen (two lines light up and the arrows on them have not turned), eigenvalues (×3 and ×0.5 stand at their tips), equation (A v = λ v), equation numbers (A v1 = 3 v1 and A v2 = 0.5 v2). A step takes at most 3.2 seconds, so give an animation 4 seconds or more.

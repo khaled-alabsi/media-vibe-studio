@@ -1,0 +1,118 @@
+{
+  "template": "spotlight_photo",
+  "hint": "One photo that lights up out of the dark, then a soft light and the camera move to what the words name",
+  "use_for": "one photo that stays on the screen while the voice says more than the photo shows, with no brush: the photo fills the tall frame and comes up out of the dark as a projector's lamp warms (`light_up`), then at the words that name a part of it (a face, a medal, a sign, a hand) the camera glides towards that part and a soft round light falls on it while the rest of the photo dims (`focus`); a short card with a year, a place or an age slides in beside the part (`label`), never over a face; `wide` brings the camera back to the whole photo in even light. The photo never stands still: it pushes in slowly the whole time. It is never drawn over 1.25 screen pixels per photo pixel, so a small photo moves less and shows its blurred copy around it. Needs the photo as one of the request's pictures (`resource:<file>`) and the box of each part you focus on, which you read off the photo yourself. Fits the opening of a biography on the person's face, a portrait held while the voice tells who the person is, a photo of a place or a thing with two or three details the words name. For a group photo toured name by name use `face_tour`; for photos told one after another in time use `film_reel`; for a hand drawing on the photo use `brush_photo`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "src"
+    ],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "Choose where the photo comes from, then name it",
+        "prefix_choices": [
+          {
+            "value": "resource:",
+            "title": "A picture you gave"
+          }
+        ],
+        "description": "`resource:<file>`: one of the request's pictures; the spot boxes are read off this very picture"
+      },
+      "spots": {
+        "title": "The parts the light falls on",
+        "type": "array",
+        "maxItems": 6,
+        "shown_text": "id",
+        "description": "the parts of the photo the camera and the light can move to, each with its box in the photo; the events choose the order",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "x",
+            "y",
+            "w",
+            "h"
+          ],
+          "properties": {
+            "id": {
+              "title": "Name for the animations",
+              "type": "string",
+              "pattern": "^[a-z0-9_-]+$",
+              "maxLength": 24
+            },
+            "x": {"title": "Left edge", "type": "number", "minimum": 0, "maximum": 1, "description": "the box's left edge, as a share of the photo's width"},
+            "y": {"title": "Top edge", "type": "number", "minimum": 0, "maximum": 1, "description": "the box's top edge, as a share of the photo's height"},
+            "w": {"title": "Width", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's width, as a share of the photo's width"},
+            "h": {"title": "Height", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's height, as a share of the photo's height"},
+            "person": {"title": "It is a face", "type": "boolean", "description": "true when the box is a face: a card never stands on it"},
+            "note": {"title": "Words on the card", "type": "string", "maxLength": 28, "hint": "Mirfield, 1940", "description": "the few words a `label` event shows beside the box: a year, a place or an age the voice does not say at that moment"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {
+    "spot": "spots[].id"
+  },
+  "actions": {
+    "light_up": {
+      "hint": "The photo comes up out of the dark",
+      "targets": "none",
+      "does": "the photo comes up from black to full light, as a projector's lamp warms, while the camera already pushes in. Put it on the scene's first words; without it the photo is on from the first moment",
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.4, "maximum": 3, "default": 1.4}
+      }
+    },
+    "focus": {
+      "hint": "The camera and a soft light move to a part of the photo",
+      "targets": "one spot id",
+      "target_ids": "spot",
+      "does": "the camera glides towards the named box and closes in on it as far as the photo stays sharp, and a soft round light falls on it while the rest of the photo dims. Put it on the words that name the part",
+      "event_fields": {
+        "seconds": {"title": "How long the move takes", "type": "number", "minimum": 0.4, "maximum": 3, "default": 1.2}
+      }
+    },
+    "label": {
+      "hint": "A short card slides in beside a part",
+      "targets": "one spot id",
+      "target_ids": "spot",
+      "does": "a small card with the spot's `note` slides in beside its box (below it, or above it when there is no room), never over a face; a new card takes the one before it away. Put it where the voice does not say the card's words",
+      "event_fields": {}
+    },
+    "wide": {
+      "hint": "The camera goes back to the whole photo",
+      "targets": "none",
+      "does": "the card goes and the camera pulls back to the whole photo in even light: the words that sum the photo up, or the scene's last words",
+      "event_fields": {
+        "seconds": {"title": "How long the move takes", "type": "number", "minimum": 0.4, "maximum": 3, "default": 1.2}
+      }
+    }
+  },
+  "design_notes": [
+    "Open the photo's file and look at it before you write a box: every box is read off the picture, never guessed. `x` and `y` are the box's top left corner, `w` and `h` its width and height, all as shares of the whole photo.",
+    "Put `light_up` on the scene's first animation when the photo is new to the video; leave it out when the scene follows straight on from one that showed the same person.",
+    "Give the photo a change about every 3 to 4 seconds of narration: a `focus` on each part the words name, a `label` for a year or a place the voice leaves out, a `wide` to end. A scene of one sentence needs only `light_up`.",
+    "A card never repeats a word the voice says at that moment (the subtitles already show it), and never stands on a face.",
+    "This tool draws nothing on the photo: it is the choice when a video must not use the brush more (the brush takes at most ten percent of a video's time)."
+  ],
+  "example": {
+    "data": {
+      "src": "sample:example-photo.jpg",
+      "spots": [
+        {"id": "face", "x": 0.395, "y": 0.16, "w": 0.115, "h": 0.21, "person": true, "note": "age 38"},
+        {"id": "title", "x": 0.16, "y": 0.545, "w": 0.385, "h": 0.078, "note": "1971"}
+      ]
+    },
+    "events": [
+      {"animation": 1, "action": "light_up", "targets": []},
+      {"animation": 2, "action": "focus", "targets": ["face"]},
+      {"animation": 2, "action": "label", "targets": ["face"]},
+      {"animation": 3, "action": "focus", "targets": ["title"]},
+      {"animation": 4, "action": "wide", "targets": []}
+    ]
+  }
+}
