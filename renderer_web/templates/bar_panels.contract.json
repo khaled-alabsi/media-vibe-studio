@@ -1,6 +1,6 @@
 {
   "template": "bar_panels",
-  "hint": "One bar diagram: each case a row, the measures' bars (reading, writing) under each other, grown to their numbers",
+  "hint": "A bar chart: one row per case, with two or three numbers of each as bars under each other",
   "use_for": "one set of cases measured in two or three ways, such as the speed of a model at four prompt sizes, reading and writing in the same diagram: one row per case with the reading bar over the writing bar, a legend with each measure's colour and unit, grown to their numbers (each number stands whole from the bar's first frame, only the bar grows; a value measured more than once is `[smallest, biggest]`: the bar runs to the biggest, the part from the smallest is hatched, and the number reads `24.8–32.8`), measures that name the same `scale` on one shared scale (so 78 GB and 50 GB are drawn 78 to 50), every other measure on its own (reading and writing speeds stay each readable); an optional `note` says what was held the same (`grouped: false` gives one panel per measure instead). Set `arcade` for the 8-bit look, wide video only",
   "data_schema": {
     "type": "object",
