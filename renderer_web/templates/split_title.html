@@ -12,6 +12,12 @@
   .st-part { margin-bottom: 18px; line-height: 1.2; font-size: calc(44px * var(--text-scale, 1)); font-weight: 700; letter-spacing: 4px; color: #64748b; text-transform: uppercase; }
   .st-title { font-size: calc(130px * var(--text-scale, 1)); font-weight: 700; color: #0f172a; line-height: 1.25; }
   .st-line { font-size: calc(44px * var(--text-scale, 1)); font-weight: 600; color: #475569; margin-top: 10px; }
+  /* a tall video: the two halves stand in the part of the screen left free, at their own size, never shrunk into it */
+  .st-frame { position: absolute; overflow: hidden; }
+  .st-frame .st-band { padding-left: 30px; padding-right: 30px; }
+  .st-frame .st-title { font-size: calc(120px * var(--text-scale, 1)); }
+  .st-frame .st-line { font-size: calc(48px * var(--text-scale, 1)); }
+  .st-frame .st-part { font-size: calc(48px * var(--text-scale, 1)); }
 </style>
 </head>
 <body>
@@ -27,11 +33,19 @@
     const make = (cls, parent, text) => { const e = document.createElement("div"); e.className = cls; if (text !== undefined) { e.textContent = text; } parent.appendChild(e); return e; };
     // a line of the band, which a click in the studio's live view picks and types over
     const writeLine = (id, cls, parent) => { const e = make(cls, parent, data[id]); kit.registerText(id, e); kit.markField(e, id, id); };
-    const left = make("st-half is-left", stage);
-    const right = make("st-half is-right", stage);
+    const frame = kit.frame();
+    let host = stage;
+    if (frame.width / frame.height < 1.3) {
+      const free = kit.findLargestFreeArea(timeline.presenterBox);
+      host = make("st-frame", stage);
+      Object.assign(host.style, {left: `${free.left}px`, top: `${free.top}px`, width: `${free.right - free.left}px`,
+                                 height: `${free.bottom - free.top}px`});
+    }
+    const left = make("st-half is-left", host);
+    const right = make("st-half is-right", host);
     left.style.background = data.left_colour || "#2563eb";
     right.style.background = data.right_colour || "#ea580c";
-    const band = make("st-band", stage);
+    const band = make("st-band", host);
     if (data.part) { writeLine("part", "st-part", band); }
     writeLine("title", "st-title", band);
     if (data.line) { writeLine("line", "st-line", band); }
