@@ -258,12 +258,13 @@ describe("the actions editor and the content form of the details panel", () => {
     try {
       await openNewProject(page, serverUrl, "Stale form");
       await showSettings(page, false, "Tool");
+      const readForm = async () => [await page.getByLabel("Title of the chapter", {exact: true}).inputValue(),
+                                    await page.getByLabel("Small line above the title", {exact: true}).inputValue()];
+      const held = await readForm();
       await pickTool(page, "chalkboard");
       await pickTool(page, "chapter");
-      const catalogue = await page.evaluate(async () => (await fetch("api/templates")).json());
-      const example = catalogue.templates.find((entry) => entry.name === "chapter").example.data;
-      assert.equal(await page.getByLabel("Title of the chapter", {exact: true}).inputValue(), example.title);
-      assert.equal(await page.getByLabel("Small line above the title", {exact: true}).inputValue(), example.label);
+      // back in the tool it was changed away from, the scene holds what it held there, and the form says the same
+      assert.deepEqual(await readForm(), held);
       assert.equal(await page.getByRole("textbox", {name: "Scene title"}).inputValue(), "Stale form", "the scene's own title stays");
     } finally {
       await context.close();
