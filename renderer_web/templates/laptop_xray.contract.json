@@ -70,6 +70,10 @@
       "title",
       "kind"
      ],
+     "allOf": [
+      {"if": {"properties": {"kind": {"const": "card"}}}, "then": {"required": ["gb"]}},
+      {"if": {"properties": {"kind": {"const": "ram"}}}, "then": {"required": ["gb"]}}
+     ],
      "properties": {
       "id": {
        "title": "Name to refer to it",

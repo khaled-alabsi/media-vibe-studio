@@ -139,6 +139,15 @@ test("a thing dragged to the frame's edge keeps its whole picture inside the fra
   assert.deepEqual(clampToLimits(schema, {"items.0.x": 20}, [1080, 1920], data), {"items.0.x": 150});
 });
 
+test("a new part of a kind that needs a size has its size, the way the kind's rule asks defect", () => {
+  // Defect: Add on the x-ray's graphics card made a card with no memory size ("a card needs its size in gb") though the form showed 32.
+  const schema = JSON.parse(readFileSync(new URL("../../renderer_web/templates/laptop_xray.contract.json", import.meta.url), "utf8")).data_schema;
+  const data = {blocks: [{id: "gpu", title: "RTX A2000", kind: "card", gb: 4}]};
+  const made = addBeside(data, "blocks.0", "title", schema).data.blocks[1];
+  assert.equal(made.kind, "card");
+  assert.equal(made.gb, 4);
+});
+
 test("Add under on the picture gives a tree's box a child of its own", () => {
   const tree = {root: {id: "site", label: "site", children: [{id: "src", label: "src"}]}};
   const underTop = addUnder(tree, "root", "label");
