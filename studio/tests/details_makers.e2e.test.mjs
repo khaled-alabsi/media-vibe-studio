@@ -153,7 +153,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
       await made.waitFor({timeout: MAKE_LIMIT_MS});
       await page.waitForFunction(() => [...document.images].some((image) => image.alt.startsWith("Made picture") && image.naturalWidth > 0));
       await page.getByRole("button", {name: "Keep in this scene"}).click();
-      const list = page.getByRole("list", {name: "Pictures of this project"});
+      const list = page.getByRole("list", {name: "Pictures and recordings of this project"});
       await list.getByText("a red heart on a wooden table").waitFor();
       assert.equal(await list.getByRole("button", {name: "In this scene"}).getAttribute("aria-pressed"), "true");
       await expectNoSidewaysScroll(page, "the picture part");
@@ -185,7 +185,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
       await page.reload();
       await page.getByRole("button", {name: "All projects"}).waitFor();
       await showSettings(page, isPhone, "Picture");
-      await page.getByRole("list", {name: "Pictures of this project"}).getByText("a red heart on a wooden table").waitFor();
+      await page.getByRole("list", {name: "Pictures and recordings of this project"}).getByText("a red heart on a wooden table").waitFor();
       await page.waitForFunction(() => [...document.images].some((image) => image.alt === "a red heart on a wooden table" && image.naturalWidth > 0));
     });
   });

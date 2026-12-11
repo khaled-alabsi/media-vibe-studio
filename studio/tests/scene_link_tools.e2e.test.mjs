@@ -265,7 +265,8 @@ describe("the round 6 tool fixes", () => {
         await openTool(dialogue);
         const say = eventOf(2, 1);
         await targetButtons(say).first().waitFor({timeout: SEEN_LIMIT_MS});
-        assert.deepEqual(await targetButtons(say).evaluateAll((list) => list.map((button) => button.title)), ["q", "a"], "only the lines");
+        assert.deepEqual(await targetButtons(say).evaluateAll((list) => list.map((button) => button.title)),
+                         ["Why is the site slow on Mondays? (q)", "Everyone logs in at nine. (a)"], "only the lines");
         const saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets.includes("a"));
         await targetButtons(say).nth(1).click();
         assert.deepEqual((await saved).animations[1].events[0].targets, ["a"], "one line: the second choice replaces the first");
@@ -322,11 +323,12 @@ describe("the round 6 tool fixes", () => {
       test("a missing target is said in the form's words in the live view defect", async () => {
         // Defect: with a person removed, the live view said the checker's "dialogue: `enter` names sam".
         // Fix: it names the action and the animation as the form does: "Action 1 of animation 1 names sam, which the content no longer holds".
-        const folder = await makeToolProject(page, `Gone ${size.name}`, "dialogue");
-        await openTool(folder);
-        const previewed = waitForPreview(page, (scene) => scene.data.characters.length === 1);
-        await details.getByRole("button", {name: "Remove People in the talk 2", exact: true}).click();
-        assert.equal((await previewed).timeline, null, "d2v refuses an action that names a person who is gone");
+        // removing a person in the form takes their name out of the actions, so the project is made with the name left behind
+        const folder = await makeToolProject(page, `Gone ${size.name}`, "dialogue", (scene) => {
+          scene.data.characters.splice(1, 1);
+          scene.data.lines = scene.data.lines.map((line) => ({...line, by: "mia"}));
+        });
+        await openProject(page, folder);
         await showPanel("View");
         const note = page.getByRole("alert");
         await note.waitFor({timeout: PREVIEW_LIMIT_MS});
@@ -339,15 +341,15 @@ describe("the round 6 tool fixes", () => {
         // Fix: the typed box stays and the buttons go; the hint says it in words.
         const folder = await makeToolProject(page, `Pairs ${size.name}`, "gantt");
         await openTool(folder);
-        const progress = eventOf(3, 2);
+        const progress = eventOf(2, 2);
         await progress.getByText(/^Share done/).first().waitFor({timeout: SEEN_LIMIT_MS});
         // round 14: each place of the pair has a box of its own kind (a task choice, a number), so no typed line is left
-        for (const [animation, number] of [[3, 1], [3, 2], [4, 1]]) {
+        for (const [animation, number] of [[2, 1], [2, 2], [4, 1]]) {
           assert.equal(await typedBox(eventOf(animation, number)).count(), 0, `animation ${animation} action ${number}: no typed line`);
           assert.equal(await targetButtons(eventOf(animation, number)).count(), 0, `animation ${animation} action ${number}: no task button`);
         }
         await eventOf(4, 1).getByText(/^Days longer/).first().waitFor({timeout: SEEN_LIMIT_MS});
-        await eventOf(3, 1).getByText(/^Day\b/).first().waitFor({timeout: SEEN_LIMIT_MS});
+        await eventOf(2, 1).getByText(/^Day\b/).first().waitFor({timeout: SEEN_LIMIT_MS});
         await shot("gantt-pairs");
       });
 
@@ -387,7 +389,7 @@ describe("the round 6 tool fixes", () => {
         await openMore(details, 1).fill("make");
         const task = await taskSaved;
         assert.deepEqual(task.data.tasks.map((item) => item.after), [undefined, ["plan"], ["make"]], "ship now waits for make");
-        assert.deepEqual(task.animations[2].events.map((event) => event.targets), [[4], ["make", 0.4]], "a typed pair's task follows, its number stays");
+        assert.deepEqual(task.animations[1].events.map((event) => event.targets), [[4], ["make", 0.4]], "a typed pair's task follows, its number stays");
       });
 
       test("switching a funnel to a pyramid drops the pour and no longer offers it defect", async () => {
@@ -474,7 +476,7 @@ describe("the round 6 tool fixes", () => {
         // a colour is a row of swatches in the look's own colours, each named in words
         const colour = details.getByRole("radiogroup", {name: "Colour of the box", exact: true}).first();
         assert.deepEqual(await colour.getByRole("radio").evaluateAll((list) => list.map((swatch) => swatch.getAttribute("aria-label"))),
-                         ["automatic (the default)", "Main colour", "Second colour", "Green", "Orange", "Quiet grey", "A colour of my own"]);
+                         ["automatic (the default)", "Main colour", "Second colour", "Green", "Orange", "Quiet grey", "Red", "A colour of my own"]);
         const saved = waitForSave(page, (scene) => scene.data.nodes[0].shape === "io");
         await shape.selectOption({label: "Input or output (slanted)"});
         assert.equal((await saved).data.nodes[0].shape, "io");

@@ -262,7 +262,8 @@ The page's one `package.json` is the repository's root one. The sources are in `
   entries, `followCopiedLists`), `index_of` (a whole number that is the place of an item of another list is a choice of that list's words, and
   `followItemPlace` keeps it on its item when an item is removed or moved), `sets_number` (a words box whose first number sets
   the number field it names, so a duel row's bar follows "12 of 14" typed in the form or on the picture, `followTypedNumbers`), `joined_by` (the list of links that joins a list's items: one added item nothing joins is joined after the
-  one before it, `followJoinedItems`), a `distinct` over a pair key (`readPlaceOf` flattens a pair into its
+  one before it, `followJoinedItems`), `held_by` (a fixed choice offered only while that list holds it, beside the start value: a
+  hologram floats to a host in the studio), a `distinct` over a pair key (`readPlaceOf` flattens a pair into its
   two numbers), a `start_between` with one or two keys, its list as a text or a list of texts and an optional `step` (a place a step from the
   part the key names), a tool's and an action's `hint` (one everyday sentence the page shows in place of the models' `use_for` and `does`, which
   carry code words; the server's catalogue gives `hint` beside `useFor`), an action's `menu_title` (the words its action menu shows, "Writes" for
@@ -393,7 +394,9 @@ The page's one `package.json` is the repository's root one. The sources are in `
   Circles it); d2v's event model keeps it, so it reaches the board's page. The dot has one small size. The schema form shared by every tool reads a pair of numbers as one row of boxes, a value of several kinds as
   a choice of the kind and its box, and a map of names as rows; a list has move buttons (`SchemaForm.jsx`). A text whose
   contract has a `colour` map and a `pattern` of the names and `#rrggbb` is a colour box (`ColourControl.jsx`): a choice of
-  the look's colours and "A colour of my own" (the chalkboard's own form uses the same box for every chalk); the pages read
+  the look's colours and "A colour of my own" (the chalkboard's own form uses the same box for every chalk), drawn as
+  swatches of what each colour word paints in the scene's look (`styleColours` of `/api/templates`, passed on by
+  `SceneDetails.jsx`); the pages read
   a name or a `#rrggbb` through `kit.resolveColour`. Every tool whose page reads `text_size` (small, normal, large) draws its
   words through one scale (`kit.applyTextScale`), and an action that moves reads `seconds` and, where it brings in parts one
   by one, `step` from its event (`kit.readEventSeconds`, `kit.readEventStep`), both set in the Details panel by the action's

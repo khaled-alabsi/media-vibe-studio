@@ -21,7 +21,12 @@ const SIZE_LIST = [["phone", devices["iPhone 13"]], ["desktop", {viewport: {widt
 const WIDTH_LIST = [320, 390, 768, 1100, 1440];
 const PYTHON_PATH = process.platform === "win32" ? ".venv/Scripts/python.exe" : ".venv/bin/python";
 const SHOT_DIR = process.env.MVS_SHOT_DIR || "";   // a folder for the screenshots this test takes to be looked at; none by default
-const SAMPLE_TITLE_LIST = ["Qwen Flash speed lab", "Qwen Flash speed lab (Short)"];   // the two samples the repository keeps
+const SAMPLE_TITLE_LIST = ["Qwen Flash speed lab", "Qwen Flash speed lab (Short)"];   // two of the samples the repository keeps
+// every sample's picture, loaded now: a tile off the screen would otherwise wait until it is scrolled to
+const arePicturesDrawn = () => [...document.querySelectorAll("img.sample-thumb")].every((image) => {
+  image.loading = "eager";
+  return image.complete && image.naturalWidth > 0;
+});
 
 let serverUrl;
 let serverProcess;
@@ -65,7 +70,7 @@ before(async () => {
 after(async () => {
   await browser?.close();
   serverProcess?.kill();
-  rmSync(workDir, {recursive: true, force: true});
+  rmSync(workDir, {recursive: true, force: true, maxRetries: 10, retryDelay: 200});     // Windows holds the files a moment after the server ends
 });
 
 // Log in and wait for the start screen's New project form.
@@ -119,8 +124,8 @@ for (const [kindName, options] of SIZE_LIST) {
           await section.getByRole("button", {name: `Start from ${title}`, exact: true}).waitFor();
         }
         const pictureList = section.getByRole("img");
-        assert.equal(await pictureList.count(), SAMPLE_TITLE_LIST.length);
-        await page.waitForFunction(() => [...document.querySelectorAll("img.sample-thumb")].every((image) => image.complete && image.naturalWidth > 0));
+        assert.equal(await pictureList.count(), await section.getByRole("button").count(), "each sample has its picture");
+        await page.waitForFunction(arePicturesDrawn);
         await takeShot(page, `start-${kindName}`);
         const before = readSampleFiles();
 
@@ -205,7 +210,7 @@ describe("the row of samples fits every screen", () => {
         await openStartScreen(page);
         const section = page.getByRole("region", {name: "Start from a sample"});
         await section.waitFor();
-        await page.waitForFunction(() => [...document.querySelectorAll("img.sample-thumb")].every((image) => image.complete && image.naturalWidth > 0));
+        await page.waitForFunction(arePicturesDrawn);
         await expectNoSidewaysOverflow(page, `the start screen's samples at ${width} px`);
         for (const tile of await section.getByRole("button").all()) {
           const box = await tile.boundingBox();

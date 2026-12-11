@@ -166,12 +166,13 @@ for (const [kindName, options, width] of SIZE_LIST) {
         await page.getByRole("button", {name: "Make the video"}).click();
         await page.getByRole("menuitem", {name: "Full video"}).waitFor();   // the menu opens with a short fade
         assert.deepEqual(await page.getByRole("menuitem").allTextContents(),
-                         ["Export for the agent", "Fast preview", "Full video", "Make a Short from this video", "Keep as a sample"]);
+                         ["Export for the agent", "Fast preview", "Full video", "Check the facts", "Make a Short from this video", "Keep as a sample",
+                          "Upload to YouTube"]);
         await expectNoSidewaysOverflow(page, "the Make menu");
         await page.getByRole("menuitem", {name: "Export for the agent"}).click();
         const exportDialog = page.getByRole("dialog", {name: "Export for the agent"});
         await exportDialog.getByTestId("export-command").waitFor();
-        assert.match(await exportDialog.getByTestId("export-path").textContent(), new RegExp(`${folder}/request$`));
+        assert.match(await exportDialog.getByTestId("export-path").textContent(), new RegExp(`${folder}[\\\\/]request$`));     // Windows writes the path with backslashes
         assert.match(await exportDialog.getByTestId("export-command").textContent(), /mvs run --request /);
         assert.match(await exportDialog.textContent(), /1 scene saved\./);
         const zipAddress = await exportDialog.getByRole("link", {name: "Download as a zip"}).getAttribute("href");
@@ -401,6 +402,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
       await showSettings(page, isPhone, "Scene");   // round 16: a scene added keeps the open part; only the Scene part gives way to Tool
       const bar = await openComponentBar(page, isPhone);
       await bar.getByRole("button", {name: "Add terminal"}).click();
+      await showPanel(page, isPhone, "Details");     // a phone stays on the View tab, which shows the new scene
       assert.equal((await readChosenPart(page)).trim(), "Tool");
       await page.getByRole("complementary", {name: "Scene details"}).getByText("terminal", {exact: true}).waitFor();
       await showPanel(page, isPhone, "View");
@@ -413,6 +415,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
       const barForTools = await openComponentBar(page, isPhone);
       await barForTools.getByRole("button", {name: "All tools…"}).click();
       await page.getByRole("dialog", {name: "Add a scene with this tool"}).getByRole("button", {name: "Tool pie"}).click();
+      await showPanel(page, isPhone, "Details");
       assert.equal((await readChosenPart(page)).trim(), "Avatar");   // round 16: a scene added keeps the part that was open
     });
 
@@ -453,15 +456,18 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
       await page.getByRole("button", {name: "The avatar"}).click();
       assert.equal((await readChosenPart(page)).trim(), "Avatar");
       await showPanel(page, isPhone, "View");
-      await page.getByRole("button", {name: "The words of this animation"}).click();
-      assert.equal((await readChosenPart(page)).trim(), "Voice");
-      await showPanel(page, isPhone, "View");
+      if (!isPhone) {     // a phone's View tab holds no words strip
+        await page.getByRole("button", {name: "The words of this animation"}).click();
+        assert.equal((await readChosenPart(page)).trim(), "Voice");
+        await showPanel(page, isPhone, "View");
+      }
       await page.locator("iframe[title='Scene page']").first().waitFor({state: "attached", timeout: 30000});   // a tap lands on a drawn picture
       await page.getByRole("button", {name: /^The drawing/}).click();
-      assert.equal((await readChosenPart(page)).trim(), "Tool");
       if (isPhone) {
-        assert.equal(await page.getByRole("tablist", {name: "Panels"}).getByRole("tab", {name: "Details", selected: true}).count(), 1,
-                     "on a phone a tap on the scene opens the Details tab");
+        assert.equal(await page.getByRole("tablist", {name: "Panels"}).getByRole("tab", {name: "View", selected: true}).count(), 1,
+                     "on a phone a tap on the drawing keeps it in sight, the tapped item's controls under it");
+      } else {
+        assert.equal((await readChosenPart(page)).trim(), "Tool");
       }
     });
 

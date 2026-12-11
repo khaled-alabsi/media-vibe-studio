@@ -90,7 +90,8 @@ async function createProject(page, name) {
 async function openFullVideo(page) {
   await page.getByRole("button", {name: "Make the video"}).click();
   await page.getByRole("menuitem").first().waitFor();   // round 15: the menu fades in, so its items are there a moment after the click
-  assert.deepEqual(await page.getByRole("menuitem").allTextContents(), ["Export for the agent", "Fast preview", "Full video"]);
+  assert.deepEqual(await page.getByRole("menuitem").allTextContents(), ["Export for the agent", "Fast preview", "Full video", "Check the facts",
+                    "Make a Short from this video", "Keep as a sample", "Upload to YouTube"]);
   await page.getByRole("menuitem", {name: "Full video"}).click();
   return page.getByRole("dialog", {name: "Full video"});
 }
@@ -136,11 +137,15 @@ for (const [kindName, options, width] of SIZE_LIST) {
 
         // the build stops at the face until the test says go
         const pipe = path.join(workDir, `hold-${width}`);
-        assert.equal(spawnSync("mkfifo", [pipe]).status, 0);
+        if (process.platform === "win32") {
+          writeFileSync(pipe, "");     // no named pipes here: the stand-in waits until the file holds something
+        } else {
+          assert.equal(spawnSync("mkfifo", [pipe]).status, 0);
+        }
         writeFileSync(modeFile, `hold ${pipe}`);
         const dialog = await openFullVideo(page);
         await dialog.getByRole("button", {name: "Make the video"}).click();
-        await dialog.getByRole("progressbar").waitFor();
+        await dialog.getByRole("progressbar").waitFor({state: "attached"});     // at 0% the bar has no width yet
         await dialog.getByTestId("full-video-message").filter({hasText: FACE_MESSAGE}).waitFor({timeout: FACE_LIMIT_MS});
         assert.match(await dialog.getByTestId("full-video-elapsed").textContent(), /^Running for \d+ s\.$|^Running for \d+ min/);
         await expectNoSidewaysOverflow(page, "the full video dialog while the face is made");

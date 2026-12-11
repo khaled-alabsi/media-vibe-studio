@@ -143,7 +143,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
           await page.getByRole("button", {name: "Add a part or a scene"}).click();
         }
         await page.getByRole("button", {name: "Add chalkboard"}).click();
-        await showPanel(page, isPhone, "Details");
+        await showPanel(page, width <= 820, "Details");     // up to 820 px the panels are tabs
         await page.getByRole("tablist", {name: "Part of the scene"}).getByRole("tab", {name: "Tool"}).click();
         await text("Word 1").waitFor();
 

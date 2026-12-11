@@ -295,7 +295,7 @@ describe("the tool fixes", () => {
         const scene = await saved;
         assert.deepEqual(scene.animations.map((animation) => animation.events.map((event) => event.targets)), [[["intro"]], [["p2"]]]);
         assert.equal(await details.getByRole("button", {name: /\(missing\)/}).count(), 0, "no red missing chip");
-        assert.equal(await eventOf(1, 1).locator("button[title='intro']").getAttribute("aria-pressed"), "true", "a phrase's button shows its words, its id is in the tooltip");
+        assert.equal(await eventOf(1, 1).locator("button[title$='(intro)']").getAttribute("aria-pressed"), "true", "a phrase's button shows its words, its id is in the tooltip");
         saved = waitForSave(page, (changed) => changed.data.phrases.length === 3);
         await details.getByRole("button", {name: "Add Phrases that move", exact: true}).click();
         assert.deepEqual((await saved).data.phrases.map((phrase) => phrase.id), ["intro", "p2", "phrase"]);
@@ -316,9 +316,9 @@ describe("the tool fixes", () => {
         await page.getByRole("button", {name: "Add action to animation 1"}).click();
         const added = eventOf(1, 2);
         assert.deepEqual((await saved).animations[0].events[1], {action: "say", targets: ["p1"]});
-        assert.equal(await added.locator("button[title='p1']").getAttribute("aria-pressed"), "true", "a phrase's button shows its words, its id is in the tooltip");
+        assert.equal(await added.locator("button[title$='(p1)']").getAttribute("aria-pressed"), "true", "a phrase's button shows its words, its id is in the tooltip");
         assert.equal(await added.getByText("none chosen: all").count(), 0);
-        await added.locator("button[title='p1']").click();
+        await added.locator("button[title$='(p1)']").click();
         const warning = added.getByText("Choose at least one.");
         await warning.waitFor({timeout: SEEN_LIMIT_MS});
         const [red, green, blue] = await warning.evaluate((element) => getComputedStyle(element).color.match(/\d+/g).map(Number));
@@ -368,7 +368,7 @@ describe("the tool fixes", () => {
         const kinetic = await makeToolProject(page, `Boxes kinetic ${size.name}`, "kinetic_text");
         await openTool(kinetic);
         assert.equal(await details.getByRole("textbox", {name: "Targets, typed"}).count(), 0, "buttons hold the targets");
-        assert.ok(await details.locator("button[title='p1']").count() > 0, "a phrase's button shows its words, its id is in the tooltip");
+        assert.ok(await details.locator("button[title$='(p1)']").count() > 0,"a phrase's button shows its words, its id is in the tooltip");
       });
 
       test("a field's help shows as one line under its box (defect)", async () => {

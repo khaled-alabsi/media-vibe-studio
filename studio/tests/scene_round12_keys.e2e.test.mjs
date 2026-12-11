@@ -234,7 +234,13 @@ describe("the round 12 tool fixes", () => {
         assert.deepEqual(idle.data.moves[1].to, [-1, 1.5], "Omar's walk keeps its place");
         assert.equal(await placeBoxes.count(), 1);
         const removed = await changeAndSave((scene) => scene.data.people.length === 1, () => details.getByRole("button", {name: "Remove People in the scene 2", exact: true}).click());
-        assert.equal(removed.data.moves.some((move) => move.who === "omar"), true, "Omar's moves stay in the data");
+        assert.equal(removed.data.moves.some((move) => move.who === "omar"), false, "Omar's moves go with Omar");
+        // a scene that still names a person it does not hold (written so) is said in the form's words
+        const broken = await makeToolProject(page, `Lost person ${size.name}`, "scene_3d", {edit: (scene) => {
+          scene.data.people = scene.data.people.filter((person) => person.id !== "omar");
+          scene.animations.forEach((animation) => animation.events.forEach((event) => { event.targets = (event.targets || []).filter((target) => target !== "omar"); }));
+        }});
+        await openTool(broken);
         const lost = who.nth(1);
         assert.equal(await lost.inputValue(), "omar", "a lost person stays chosen");
         assert.equal(await lost.getAttribute("aria-invalid"), "true", "and is marked");
@@ -255,7 +261,7 @@ describe("the round 12 tool fixes", () => {
         // Fix: a new person takes a free place, a name and an id of its own, the box is ticked as the page draws it, and an animation stays inside the scene's.
         const folder = await makeToolProject(page, `People ${size.name}`, "scene_3d");
         await openDrawn(folder);
-        const visible = details.getByRole("checkbox", {name: "Visible from the start", exact: true});
+        const visible = details.getByLabel("Visible from the start", {exact: true});     // the thing's box stands under its More settings
         assert.equal(await visible.count(), 3, "two people and one thing");
         assert.deepEqual(await visible.evaluateAll((list) => list.map((box) => box.checked)), [true, true, true], "each is visible, so each box is ticked");
         const added = await changeAndSave((scene) => scene.data.people.length === 3, () => details.getByRole("button", {name: "Add People in the scene", exact: true}).click());
@@ -266,8 +272,8 @@ describe("the round 12 tool fixes", () => {
         assert.ok(others.every((other) => other.id !== person.id), "and an id of its own");
         assert.equal(await waitForNewPicture(), "drawn");
         await showPart("Tool");
-        assert.equal(await details.getByRole("checkbox", {name: "Visible from the start", exact: true}).count(), 4);
-        assert.deepEqual(await details.getByRole("checkbox", {name: "Visible from the start", exact: true}).evaluateAll((list) => list.map((box) => box.checked)), [true, true, true, true]);
+        assert.equal(await visible.count(), 4);
+        assert.deepEqual(await visible.evaluateAll((list) => list.map((box) => box.checked)), [true, true, true, true]);
         const animation = details.getByLabel("Animation it happens in", {exact: true}).first();
         assert.equal(await animation.getAttribute("max"), "2", "a move's animation stops at the scene's last animation");
         await animation.fill("9");
@@ -341,14 +347,14 @@ describe("the round 12 tool fixes", () => {
         await openDrawn(folder);
         const firstAction = details.getByRole("combobox", {name: "Action 1 of animation 1", exact: true});
         let options = await optionTexts(firstAction);
-        assert.equal(options.includes("curve"), false, `no curve in the content, so no "curve": ${JSON.stringify(options)}`);
-        assert.equal(options.includes("trend"), true, "the trend line is worked out from the dots");
+        assert.equal(options.includes("Draw the bell curve"), false, `no curve in the content, so no curve: ${JSON.stringify(options)}`);
+        assert.equal(options.includes("Draw the trend line"), true, "the trend line is worked out from the dots");
         await details.getByRole("checkbox", {name: "Set Line of the trend", exact: true}).check();
         const curve = details.getByRole("checkbox", {name: "Set Bell curve", exact: true});
         const withCurve = await changeAndSave((scene) => scene.data.curve !== undefined, () => curve.check());
         assert.deepEqual(withCurve.data.curve, {mean: 50, deviation: 15, height: 60}, "a bell with a height that shows");
         options = await optionTexts(firstAction);
-        assert.equal(options.includes("curve"), true, "now a curve can be drawn");
+        assert.equal(options.includes("Draw the bell curve"), true, "now a curve can be drawn");
         const without = await changeAndSave((scene) => scene.data.trend === undefined, () => details.getByRole("checkbox", {name: "Set Line of the trend", exact: true}).uncheck());
         assert.equal(without.animations.some((animation) => animation.events.some((event) => event.action === "trend")), true, "the line is still drawn, worked out from the dots");
         assert.equal(await waitForNewPicture(), "drawn", "and the scene still draws");
@@ -398,7 +404,7 @@ describe("the round 12 tool fixes", () => {
         assert.equal(await show.getByRole("group", {name: "States"}).count(), 1, "a group of states");
         assert.equal(await show.getByRole("group", {name: "Moves"}).count(), 1, "and a group of moves");
         const texts = (await buttonTexts(show)).filter((text) => /^\d/.test(text));
-        assert.deepEqual(texts.sort(), ["1 New", "2 New → Paid", "3 Paid", "4 Paid → Shipped", "5 Shipped"], "numbered in the order they are drawn");
+        assert.deepEqual(texts.sort(), ["1 New (start)", "2 New → Paid", "3 Paid", "4 Paid → Shipped", "5 Shipped (end)"], "numbered in the order they are drawn");
         const hints = await hintTexts();
         assert.ok(hints.some((hint) => hint.startsWith("A state shows once an action under Actions on each animation names it")), `the states' list says it: ${JSON.stringify(hints)}`);
         assert.ok(hints.some((hint) => hint.startsWith("A move shows once an action under Actions on each animation names it")), `and the moves' list: ${JSON.stringify(hints)}`);

@@ -210,6 +210,13 @@ describe("the strip under a phone's chalkboard", () => {
 
       // a short tap on another word still picks it
       const other = await findPiecePoint(page, "cell:wir");
+      // the picked word's many settings under the board leave the board itself half the screen
+      const board = await page.locator(".live-view > .frame-box").boundingBox();
+      assert.ok(board.height >= page.viewportSize().height * 0.45, `the board keeps its height beside a picked word's settings: ${Math.round(board.height)} px`);
+      // the test browser sends no click for the first tap after a drag made through its touch events (a bare page with one
+      // button does the same), so that tap is spent first
+      await page.touchscreen.tap(other.x, other.y);
+      await page.waitForTimeout(600);     // past the double tap's time, which the board reads as one tap
       await page.touchscreen.tap(other.x, other.y);
       await page.getByTestId("stage-line").filter({hasText: /^Word: wir picked/}).waitFor({timeout: SEEN_LIMIT_MS});
     } finally {

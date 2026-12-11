@@ -278,10 +278,12 @@ describe("the round 16 experience fixes", () => {
         await openProject(page, folder);
         await showPanel("View");
         await waitForHeader(page, "Hearts of glass");
-        await page.getByRole("button", {name: "The words of this animation"}).click();
-        await page.waitForFunction(() => document.activeElement && document.activeElement.getAttribute("aria-label") === "What the voice says in animation 1",
-                                   undefined, {timeout: SEEN_LIMIT_MS});
-        await showPanel("View");
+        if (size.name !== "phone") {     // a phone's View tab holds no words strip
+          await page.getByRole("button", {name: "The words of this animation"}).click();
+          await page.waitForFunction(() => document.activeElement && document.activeElement.getAttribute("aria-label") === "What the voice says in animation 1",
+                                     undefined, {timeout: SEEN_LIMIT_MS});
+          await showPanel("View");
+        }
         await page.waitForFunction(() => document.querySelector("[data-testid=frame]")?.dataset.pageState === "drawn", undefined, {timeout: SEEN_LIMIT_MS});
         await waitForHeader(page, "Hearts of glass");
         // the stage is measured again when its tab is shown: wait until it has its real size, and one more frame for the page to take it

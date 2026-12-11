@@ -294,11 +294,11 @@ describe("the round 14 fixes", () => {
         await openTool(tree);
         await changeAndSave((scene) => scene.animations[0].events.length === 2, () => details.getByRole("button", {name: "Add action to animation 1"}).click());
         const added = await changeAndSave((scene) => scene.animations[0].events[1].action === "walk",
-                                          () => details.getByLabel("Action 2 of animation 1", {exact: true}).selectOption({label: "walk"}));
+                                          () => details.getByLabel("Action 2 of animation 1", {exact: true}).selectOption({label: "Walk a path down the tree"}));
         assert.equal(added.animations[0].events[1].targets[0], "site", "a new walk starts at the top node");
         // animation 2's action shows the nodes "app" and "index"; changed to a walk it must still begin at the top
         const changed = await changeAndSave((scene) => scene.animations[1].events[0].action === "walk",
-                                            () => details.getByLabel("Action 1 of animation 2", {exact: true}).selectOption({label: "walk"}));
+                                            () => details.getByLabel("Action 1 of animation 2", {exact: true}).selectOption({label: "Walk a path down the tree"}));
         assert.deepEqual(changed.animations[1].events[0].targets, ["site", "app", "index"], "an action changed to a walk starts with the top node");
       });
 

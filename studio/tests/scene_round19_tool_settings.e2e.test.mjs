@@ -51,9 +51,16 @@ const TOOL_LIST = [
   },
   {
     tool: "data_structure",
-    titles: ["Number the cells from", "Show queue end words", "Word under the first cell", "Word under the last cell", "Where the counters stand",
+    titles: ["Number the cells from", "Where the counters stand",
              "Starting cell colours", "Size of the words", "Look of the cells", "Size of the cells", "Space between the cells", "Corners of the cells",
              "Colour of a lit cell", "Colour of a finished cell", "Colour of the cross-out", "Width of the cross-out"],
+    change: {title: "Corners of the cells", value: "square", saved: (data) => data.look.corners === "square"},
+    last: "Width of the cross-out",
+  },
+  {     // a queue has its own three boxes, and an array does not show them
+    tool: "data_structure", name: "queue", edit: (scene) => { scene.data = {...scene.data, kind: "queue", show_indexes: undefined, index_from: undefined};
+                                                              scene.animations.forEach((animation) => { animation.events = []; }); },
+    titles: ["Show queue end words", "Word under the first cell", "Word under the last cell", "Corners of the cells", "Width of the cross-out"],
     change: {title: "Corners of the cells", value: "square", saved: (data) => data.look.corners === "square"},
     last: "Width of the cross-out",
   },
@@ -165,9 +172,10 @@ async function waitForSave(page, isDone) {
 }
 
 // Make a project of one scene drawn with `toolName`, filled with the tool's own example.
-function makeToolProject(page, name, toolName) {
+function makeToolProject(page, name, toolName, edit = () => {}) {
   return makeProject(page, name, "long", (project) => {
     project.scenes = [model.buildSceneFromTemplate(findTool(toolName), "scene-1", name, project.resolution)];
+    edit(project.scenes[0]);
   });
 }
 
@@ -214,8 +222,9 @@ describe("the round 19 settings of seven tools", () => {
       afterEach(async () => page.waitForLoadState("networkidle", {timeout: 120000}));
 
       for (const entry of TOOL_LIST) {
-        test(`the ${entry.tool} form shows each new setting under a plain title, saves a change and reaches its last box by touch`, async () => {
-          const folder = await makeToolProject(page, `${entry.tool} ${size.name}`, entry.tool);
+        const label = entry.name || entry.tool;
+        test(`the ${label} form shows each new setting under a plain title, saves a change and reaches its last box by touch`, async () => {
+          const folder = await makeToolProject(page, `${label} ${size.name}`, entry.tool, entry.edit);
           await openProject(page, folder);
           await showPart("Tool");
           await find(entry.titles[0]).first().waitFor({timeout: SEEN_LIMIT_MS});
