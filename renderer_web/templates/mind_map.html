@@ -38,7 +38,9 @@
   //         highlight targets: ids lit as the current ones; the ones lit before go back; seconds?: how long it takes (0.4)
   // The rings are ellipses around the centre. A wide frame draws them 0.82 as high as wide; a tall frame draws them
   // as high and as wide as the free part of its content area allows (beside the presenter when there is one), and the
-  // labels are then moved apart where two would touch and in where one would leave that part.
+  // labels are then moved apart where two would touch and in where one would leave that part. A tall map still crowded
+  // with smaller labels is drawn as an outline instead: the centre on top, the branches one under the other on the
+  // left, each one's smaller branches in rows to its right.
   const TALL_RATIO = 1.3;                 // a frame narrower than 1.3 : 1 is tall
   const CENTRE_DROP = 20;                 // the centre sits this far under the frame's middle
   const RINGS = [0, 260, 510];            // distance from the centre of each level, in pixels
@@ -48,7 +50,14 @@
   // it beside the presenter, so its leaves stood 18 px high in the top half of the screen
   const TALL_FONT_PX = [64, 52, 44];
   const TALL_FONT_SHRINK = 0.92;          // when the labels cannot stand apart, all of them get this much smaller
-  const TALL_MIN_FONT_SCALE = 0.6;        // and never smaller than this share of their tall size
+  const TALL_MIN_FONT_SCALE = 0.6;        // still crowded at this share of their tall size, the map becomes an outline
+  const OUTLINE_FONT_PX = [60, 46, 40];   // outline: label size of each level
+  const OUTLINE_MIN_FONT_SCALE = 0.4;     // and never smaller than this share of it
+  const OUTLINE_FONT_SHRINK = 0.96;       // when the outline does not fit, all its labels get this much smaller
+  const OUTLINE_INDENT = 40;              // each level starts this much further right; its line runs in that room
+  const OUTLINE_ROW_GAP = 10;             // between two labels of a branch
+  const OUTLINE_BLOCK_GAP = 26;           // between two branches, and under the centre
+  const OUTLINE_EXTRA_GAP = 50;           // spare height widens the gap between two branches by this much at most
   const EDGE_MARGIN = 40;                 // a label keeps this far from the frame's sides and bottom
   const TOP_LIMIT = 142;                  // and below the header: the content region's top (page_kit.css)
   const LABEL_GAP = 10;                   // two labels keep at least this far apart
@@ -174,6 +183,81 @@
         labels.forEach((label) => { label[axis] = middle + (label[axis] - middle) * factor; });
       }
     }
+  }
+
+  // A name of two or more words on two lines, broken where the longer line is shortest: a branch's name on one line
+  // takes the width its smaller branches need.
+  function breakInTwo(text) {
+    const wordList = text.split(" ");
+    const lineList = wordList.slice(1).map((_, cut) => [wordList.slice(0, cut + 1).join(" "),
+                                                        wordList.slice(cut + 1).join(" ")]);
+    const measure = (lines) => Math.max(...lines.map((line) => line.length));
+
+    return lineList.length ? lineList.reduce((best, lines) => (measure(lines) < measure(best) ? lines : best)).join("\n")
+                           : text;
+  }
+
+  // The outline of a map in `bounds`: {placeList, isFitting}. Each place holds the label's middle {x, y} and, under the
+  // centre, `route`, the line from its parent: down a rail, then across into the label. The branches stand one under
+  // the other on the left; each one's smaller branches flow into rows to its right.
+  function buildOutline(partList, bounds) {
+    const sizeOf = (part) => ({part, width: part.label.offsetWidth, height: part.label.offsetHeight});
+    const centre = sizeOf(partList.find((part) => part.node.depth === 0));
+    const branchList = partList.filter((part) => part.node.depth === 1).map(sizeOf);
+    const roomWidth = bounds.right - bounds.left;
+    const branchWidth = Math.max(...branchList.map((branch) => branch.width));
+    const childLeft = OUTLINE_INDENT + branchWidth + OUTLINE_INDENT;   // from the outline's left edge
+    let isFitting = true;
+    // each branch as a block: its label and its smaller branches, placed from the block's own top
+    const blockList = branchList.map((branch) => {
+      const childList = [];
+      let left = childLeft;
+      let top = 0;
+      let rowHeight = 0;
+      for (const child of partList.filter((item) => item.node.parent === branch.part.node).map(sizeOf)) {
+        if (left > childLeft && left + child.width > roomWidth) {
+          left = childLeft;
+          top += rowHeight + OUTLINE_ROW_GAP;
+          rowHeight = 0;
+        }
+        childList.push({...child, left, top});
+        left += child.width + OUTLINE_ROW_GAP;
+        rowHeight = Math.max(rowHeight, child.height);
+      }
+      // the branch stands level with its first row of smaller branches
+      const middle = Math.max(branch.height, ...childList.slice(0, 1).map((child) => child.height)) / 2;
+
+      return {branch, childList, middle, height: Math.max(branch.height, top + rowHeight)};
+    });
+    const outlineWidth = Math.max(centre.width, OUTLINE_INDENT + branchWidth,
+                                  ...blockList.flatMap((block) => block.childList.map((child) => child.left + child.width)));
+    const totalHeight = blockList.reduce((sum, block) => sum + block.height + OUTLINE_BLOCK_GAP, centre.height);
+    const spareHeight = bounds.bottom - bounds.top - totalHeight;
+    isFitting = spareHeight >= 0 && outlineWidth <= roomWidth;
+    const extraGap = Math.max(0, Math.min(OUTLINE_EXTRA_GAP, spareHeight / blockList.length));
+    const outlineLeft = bounds.left + Math.max(0, roomWidth - outlineWidth) / 2;
+    const centreX = (bounds.left + bounds.right) / 2;
+    const centreTop = bounds.top + Math.max(0, spareHeight - extraGap * blockList.length) / 2;
+    const jogY = centreTop + centre.height + OUTLINE_BLOCK_GAP / 2;
+    const railX = outlineLeft + OUTLINE_INDENT / 2;
+    const childRailX = outlineLeft + childLeft - OUTLINE_INDENT / 2;
+    const placeList = [{...centre, x: centreX, y: centreTop + centre.height / 2}];
+    let blockTop = centreTop + centre.height + OUTLINE_BLOCK_GAP;
+    for (const {branch, childList, middle, height} of blockList) {
+      const branchY = blockTop + middle;
+      placeList.push({...branch, x: outlineLeft + OUTLINE_INDENT + branch.width / 2, y: branchY,
+                      route: `M ${centreX} ${centreTop + centre.height} V ${jogY} H ${railX} V ${branchY} `
+                             + `H ${outlineLeft + OUTLINE_INDENT}`});
+      for (const child of childList) {
+        const childY = blockTop + child.top + child.height / 2;
+        placeList.push({...child, x: outlineLeft + child.left + child.width / 2, y: childY,
+                        route: `M ${outlineLeft + OUTLINE_INDENT + branch.width} ${branchY} H ${childRailX} `
+                               + `V ${childY} H ${outlineLeft + child.left}`});
+      }
+      blockTop += height + OUTLINE_BLOCK_GAP + extraGap;
+    }
+
+    return {placeList, isFitting};
   }
 
   // Moves the labels (each {x, y, width, height, isFixed}, x and y the label's middle) apart, and inside `bounds`
@@ -327,10 +411,26 @@
       }
       placeList = placeLabels();
     }
-    if (isTallFrame) {
+    const isOutline = isTallFrame && hasTouchingLabels(placeList);
+    if (isOutline) {
+      for (const part of parts.values()) {
+        if (part.node.depth === 1) {
+          part.label.textContent = breakInTwo(part.node.data.label);
+          part.label.style.textAlign = "center";
+        }
+      }
+      let outline = null;
+      for (let scale = 1; !(outline && outline.isFitting) && scale >= OUTLINE_MIN_FONT_SCALE; scale *= OUTLINE_FONT_SHRINK) {
+        for (const part of parts.values()) {
+          part.label.style.fontSize = `${OUTLINE_FONT_PX[part.node.depth] * scale}px`;
+        }
+        outline = buildOutline([...parts.values()], bounds);
+      }
+      placeList = outline.placeList;
+    } else if (isTallFrame) {
       stretchToBounds(placeList, bounds);
     }
-    const positionOfPart = new Map(placeList.map((place) => [place.part, {x: place.x, y: place.y}]));
+    const positionOfPart = new Map(placeList.map((place) => [place.part, {x: place.x, y: place.y, route: place.route}]));
 
     // 3. The branches, from where each parent ended up, and the labels at their places.
     for (const part of parts.values()) {
@@ -341,10 +441,13 @@
         const from = positionOfPart.get(parts.get(node.parent.data.id));
         const control = buildBranchControl(from, position);
         branch = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        branch.setAttribute("d", `M ${from.x} ${from.y} Q ${control.x} ${control.y} ${position.x} ${position.y}`);
+        branch.setAttribute("d", position.route
+                                 || `M ${from.x} ${from.y} Q ${control.x} ${control.y} ${position.x} ${position.y}`);
         branch.setAttribute("fill", "none");
-        branch.setAttribute("stroke", colour);
-        branch.setAttribute("stroke-width", node.depth === 1 ? "8" : "4");
+        // an outline's branches share the line from the centre, so it is drawn in the centre's colour
+        branch.setAttribute("stroke", position.route && node.depth === 1 ? branchColourOf(parts.get(node.parent.data.id).node)
+                                                                         : colour);
+        branch.setAttribute("stroke-width", node.depth === 1 && !position.route ? "8" : "4");
         branch.setAttribute("stroke-linecap", "round");
         svg.appendChild(branch);
         const length = branch.getTotalLength();

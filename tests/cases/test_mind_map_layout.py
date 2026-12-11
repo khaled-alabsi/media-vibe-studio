@@ -19,6 +19,7 @@ from services import video_format_service
 ANIMATION_S = 2.5                                                  # long enough for the last label to have faded in
 LABEL_GAP = 10                                                # the page keeps two labels at least this far apart
 MIN_BRANCH_PX = 40                                            # a branch line shorter than this reads as a stub
+MIN_FULL_PILL_PX = 62                     # a tall video's label lower than this (in a 1920 frame) is hard to read
 # The layout report boxes a label's words; its pill adds the page's padding and border (mind_map.html's CSS) around them,
 # scaled by the zoom the page kit gives a tall scene: the centre label's drawn word box over its unscaled line height.
 CENTRE_PILL_PAD = (38 + 3, 22 + 3)
@@ -134,6 +135,36 @@ def test_a_branch_label_stands_clear_of_a_long_centre_label_defect():
             visible_px = measure_visible_branch(centre_box=centre_box, label_box=label_box)
             harness.check(f"{format_name}: `{idea_id}`'s branch line shows", visible_px >= MIN_BRANCH_PX,
                           f"{visible_px:.0f} px of it shows, at least {MIN_BRANCH_PX} wanted; {still}")
+
+
+def test_a_full_map_in_a_tall_video_keeps_every_label_apart_and_readable_defect():
+    # Defect: a map filled to its limits (6 branches, 4 smaller ones each) in a tall video drew "Databases and storage"
+    # over "JavaScript behaviour", and its smaller branches stood too small to read on a phone. Fix: a tall map that
+    # cannot stand around its centre is drawn as an outline, one branch under the other with its smaller ones indented.
+    branch_name_list = ["HTML structure basic", "CSS styles and looks", "JavaScript behaviour",
+                        "Databases and stores", "Servers and hosting", "Testing and quality"]
+    branch_list = [{"id": f"b{branch}", "label": name,
+                    "children": [{"id": f"s{branch}{small}", "label": f"small idea {branch * 4 + small + 1}"}
+                                 for small in range(4)]}
+                   for branch, name in enumerate(branch_name_list)]
+    id_list = ["web"] + [idea["id"] for branch in branch_list for idea in [branch] + branch["children"]]
+    spec = {"template": "mind_map", "header": "A full map",
+            "web_data": {"centre": {"id": "web", "label": "A web page", "children": branch_list}},
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": id_list}]}]}
+    box_dict, still = render_mind_map(spec=spec, format_name=video_format.SHORTS, work_dir=Path(tempfile.mkdtemp()))
+
+    harness.check("all 31 ideas are drawn", len(box_dict) == 31, f"{sorted(box_dict)}; {still}")
+    idea_list = sorted(box_dict)
+    for first_index, first in enumerate(idea_list):
+        one = box_dict[first]
+        harness.check(f"`{first}` is readable on a phone", one[3] - one[1] >= MIN_FULL_PILL_PX,
+                      f"its pill is {one[3] - one[1]:.0f} px high, at least {MIN_FULL_PILL_PX} wanted; {still}")
+        for second in idea_list[first_index + 1:]:
+            other = box_dict[second]
+            overlap_x = min(one[2], other[2]) - max(one[0], other[0])
+            overlap_y = min(one[3], other[3]) - max(one[1], other[1])
+            harness.check(f"`{first}` and `{second}` stand apart",
+                          overlap_x <= 0 or overlap_y <= 0, f"{one} and {other} overlap; {still}")
 
 
 def test_a_branch_named_executive_functions_holds_its_four_skills_defect():
