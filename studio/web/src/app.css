@@ -60,8 +60,8 @@ small { font-size: var(--mantine-font-size-xs); }
 .project-name { flex: 1 1 8rem; min-width: 0; max-width: 24rem; }
 .project-name input { font-weight: 600; }
 .save-problem { flex: 1 1 100%; }
-.undo-notice { position: fixed; left: 12px; bottom: 12px; z-index: 300; display: flex;
-               align-items: center; gap: 12px; max-width: calc(100vw - 24px); padding: 8px 12px; border-radius: 8px;
+.undo-notice { position: fixed; right: 12px; bottom: 12px; z-index: 300; display: flex;   /* over the details' foot, clear of the timeline */
+               align-items: center; gap: 12px; max-width: min(356px, calc(100vw - 24px)); padding: 8px 12px; border-radius: 8px;
                background: var(--mantine-color-body); border: 1px solid var(--mantine-color-default-border); }
 .undo-notice button { flex: none; }
 .make-dialog-body { min-width: 0; }
@@ -466,6 +466,11 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 
 /* the tool picker */
 .tool-groups { margin-top: 10px; }
+/* on a phone the kinds are one row to swipe: wrapped, they filled the screen before the first tool */
+@media (max-width: 820px) {
+  .chips.tool-groups { flex-wrap: nowrap; overflow-x: auto; flex: none; padding-bottom: 4px; }
+  .tool-groups > button { flex: none; }
+}
 /* one scroll area: the dialog itself does not scroll, the list of tools under the search box does */
 .mantine-Modal-content.tool-picker-content { display: flex; flex-direction: column; overflow: hidden; }
 .tool-picker-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }

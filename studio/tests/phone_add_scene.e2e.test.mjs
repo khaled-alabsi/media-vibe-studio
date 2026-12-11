@@ -81,6 +81,12 @@ test("on a phone the Scenes tab adds a scene", async () => {
   }
   await page.getByRole("button", {name: "Add scene", exact: true}).click({timeout: SEEN_LIMIT_MS});
   const picker = page.getByRole("dialog", {name: "Add a scene with this tool"});
+  // the kinds of tool are one row to swipe, so the tools themselves are in sight when the list opens
+  const kinds = await picker.getByRole("group", {name: "Kinds of tool"}).boundingBox();
+  assert.ok(kinds.height < 60, `the kinds take ${kinds.height} px`);
+  if (process.env.MVS_SHOT_DIR) {
+    await page.screenshot({path: path.join(process.env.MVS_SHOT_DIR, "phone-picker.png")});
+  }
   await picker.getByLabel("Search tools").fill("chapter");
   await picker.getByRole("button", {name: "Tool chapter", exact: true}).click({timeout: SEEN_LIMIT_MS});
   await picker.waitFor({state: "hidden", timeout: SEEN_LIMIT_MS});
