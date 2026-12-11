@@ -29,6 +29,9 @@
   /* grouped (the default): one diagram, each case a row with its measures' bars under each other */
   .bp-legend { display: flex; justify-content: center; gap: 36px; flex-wrap: wrap; }
   .bp-key { display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 700; line-height: 1.1; }
+  /* a legend too high for its band at its smallest words: its keys stand closer */
+  .bp-legend.bp-tight { row-gap: 6px; }
+  #stage.bp-tall .bp-tight .bp-key-unit { margin-top: 2px; }
   .bp-swatch { width: 34px; height: 34px; border: 3px solid rgba(0,0,0,0.35); border-radius: 6px; flex: none; }
   .bp-key-unit { font-size: 22px; font-weight: 400; opacity: 0.92; }
   .bp-note { position: absolute; box-sizing: border-box; text-align: center; font-weight: 600; line-height: 1.3; color: var(--text); }
@@ -130,6 +133,10 @@
   const TALL_RIGHT_BAND_SHARE = 1 / 6;
   const RANGE_DASH = "–";              // "24.8–32.8"
   const MAX_HEAD_SHARE = 0.3;               // the legend's band grows with its words, at most to this share of the drawing area's height
+  const TALL_MAX_HEAD_SHARE = 0.38;         // ... in a tall frame to this share, three measures with units need it
+  const TIGHT_KEY_MIN_PX = {arcade: 26, plain: 34};   // a legend still too high there shrinks its words to this, never under
+  const CROWDED_ROW_FILL_SHARE = 0.96;      // a crowded case fills this share of its row, its bars close together
+  const CROWDED_BAR_GAP_PX = 4;
 
   // a value is a number or [min, max]: the biggest and the smallest of it
   const highOf = (value) => (Array.isArray(value) ? Math.max(...value) : value || 0);
@@ -278,6 +285,22 @@
           }
         }
       };
+      // a legend still too high for the band's most stands closer and shrinks under the smallest words, so it never runs out
+      const tightenLegend = (legend, bandHeight) => {
+        if (legend.offsetHeight <= bandHeight - 16) {
+          return;
+        }
+        legend.classList.add("bp-tight");
+        for (let keyFont = minTextPx; legend.offsetHeight > bandHeight - 16 && keyFont >= TIGHT_KEY_MIN_PX[sizeKind]; keyFont -= 2) {
+          for (const key of legend.children) {
+            for (const words of [key, key.querySelector(".bp-key-unit")]) {
+              if (words) {
+                words.style.fontSize = `${keyFont}px`;
+              }
+            }
+          }
+        }
+      };
       // the band is as high as the legend needs at its smallest words: a wide frame's unit lines are big, and the band grows to hold them
       const probeLegend = document.createElement("div");
       probeLegend.className = "bp-legend";
@@ -286,7 +309,7 @@
       stage.appendChild(probeLegend);
       fitLegend(probeLegend, headHeight);
       // a tall band keeps more room around its stacked keys: with 16 px the first name touched the band's top edge
-      headHeight = Math.round(Math.min(Math.max(headHeight, probeLegend.offsetHeight + (isTall ? 28 : 16)),Math.max(headHeight, area.height * MAX_HEAD_SHARE)));
+      headHeight = Math.round(Math.min(Math.max(headHeight, probeLegend.offsetHeight + (isTall ? 28 : 16)),Math.max(headHeight, area.height * (isTall ? TALL_MAX_HEAD_SHARE : MAX_HEAD_SHARE))));
       probeLegend.remove();
       const bodyHeight = area.height - headHeight - 2 * BODY_PAD_PX - 2 * PANEL_BORDER_PX;
       const rowHeight = bodyHeight / cases.length;
@@ -321,12 +344,13 @@
       // a tall frame with so many cases that a bar and its gap are thinner than a number: a case's numbers stand side by side on
       // its name's line instead of beside their bars, and the bars take the whole width
       const isCrowded = isTall && seriesCount > 1 && barHeight + barGap < valueFont;
-      const labelBand = isCrowded ? Math.max(labelBandOf(labelFont), Math.round(valueFont * 1.2)) : labelBandOf(labelFont);
+      const labelBand = isCrowded ? Math.round(Math.max(labelFont, valueFont) * 1.15) : labelBandOf(labelFont);
+      const caseBarGap = isCrowded ? CROWDED_BAR_GAP_PX : barGap;
       if (isCrowded) {
-        barHeight = (innerHeight - labelBand - barGap * (seriesCount - 1)) / seriesCount;
+        barHeight = (rowHeight * CROWDED_ROW_FILL_SHARE - labelBand - caseBarGap * (seriesCount - 1)) / seriesCount;
         valueRoom = 0;
       }
-      const contentHeight = labelBand + seriesCount * barHeight + (seriesCount - 1) * barGap;
+      const contentHeight = labelBand + seriesCount * barHeight + (seriesCount - 1) * caseBarGap;
       const panel = document.createElement("div");
       panel.className = "bp-panel";
       panel.style.setProperty("--panel-colour", accent);
@@ -338,6 +362,7 @@
       gsap.set(panel, {opacity: 0});
       panelList.push(panel);
       fitLegend(legend, headHeight);
+      tightenLegend(legend, headHeight);
       const barRoom = innerWidth - labelRoom - valueRoom;
       const maxOf = scaleMaxOf;
       const barLeft = area.left + PANEL_BORDER_PX + SIDE_PAD_PX + labelRoom;
@@ -366,7 +391,7 @@
           return left;
         }).reverse();
         series.forEach((measure, seriesIndex) => {
-          const y = contentTop + labelBand + seriesIndex * (barHeight + barGap);
+          const y = contentTop + labelBand + seriesIndex * (barHeight + caseBarGap);
           const value = item.values[seriesIndex];
           const length = Math.max(8, barRoom * highOf(value) / maxOf[seriesIndex]);
           const bar = document.createElement("div");

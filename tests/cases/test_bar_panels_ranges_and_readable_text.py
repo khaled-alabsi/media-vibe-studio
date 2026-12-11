@@ -249,6 +249,37 @@ def test_bar_panels_six_cases_in_a_tall_frame_keep_their_numbers_apart_defect():
     harness.check("no number lies on a bar or a name", not found["onOthers"], str(found["onOthers"]))
 
 
+FULL_LEGEND_DATA = {"series": [{"id": "load", "title": "Loading it first", "unit": "seconds until the first word", "colour": "primary"},
+                               {"id": "read", "title": "Reading a prompt", "unit": "tokens a second on one card", "colour": "success"},
+                               {"id": "write", "title": "Writing answers", "unit": "tokens a second on one card", "colour": "warning"}],
+                    "cases": [{"id": f"c{number}", "title": f"Model number {number}", "values": [number, 100 + 70 * number, 137 + 70 * number]}
+                              for number in range(1, 7)]}
+FULL_LEGEND_EVENTS = [(1, {"action": "show", "targets": [case["id"] for case in FULL_LEGEND_DATA["cases"]]})]
+FULL_LEGEND_SCRIPT = """
+  const head = document.querySelector(".bp-head").getBoundingClientRect();
+  const words = [...document.querySelectorAll(".bp-key-title, .bp-key-unit, .bp-swatch")].map((word) => word.getBoundingClientRect());
+  const labels = [...document.querySelectorAll(".bp-label")].map((label) => label.getBoundingClientRect());
+  return {head: [head.top, head.bottom], words: [Math.min(...words.map((box) => box.top)), Math.max(...words.map((box) => box.bottom))],
+          first_name_top: Math.min(...labels.map((box) => box.top)),
+          thinnest_bar: Math.min(...[...document.querySelectorAll(".bp-bar")].map((bar) => parseFloat(bar.style.height)))};
+"""
+
+
+def test_bar_panels_a_legend_of_three_long_measures_stays_in_its_band_defect():
+    # Defect: three measures with long names and units made a legend taller than its band was allowed to grow, so it ran out of
+    # the band and over the first case's name. Fix: the band is as high as the legend needs.
+    cases = [("tall", TALL, False), ("tall arcade", TALL, True), ("wide", WIDE, False)]
+    found_list = probe([make_case("bar_panels", {**FULL_LEGEND_DATA, "arcade": is_arcade, "note": SHORT_NOTE}, FULL_LEGEND_EVENTS,
+                                  FULL_LEGEND_SCRIPT, resolution=resolution) for _, resolution, is_arcade in cases])
+    if not all(found_list):
+        return
+    for (name, _, _), found in zip(cases, found_list):
+        harness.check(f"{name}: the legend stays inside its band",
+                      found["words"][0] >= found["head"][0] - 1 and found["words"][1] <= found["head"][1] + 1, str(found))
+        harness.check(f"{name}: the first case name stands under the legend", found["first_name_top"] >= found["words"][1], str(found))
+        harness.check(f"{name}: every bar is thick enough to see", found["thinnest_bar"] >= 8, str(found))
+
+
 SCORE_DATA = {"players": [{"id": "start", "name": "Where I started"}, {"id": "best", "name": "Best setup"}],
               "rows": [{"id": "write", "label": "Writing",
                         "values": [{"range": [24.8, 32.8], "fill": 0.4, "fill_from": 0.3}, {"text": "72.6", "fill": 0.8, "best": True}]},
