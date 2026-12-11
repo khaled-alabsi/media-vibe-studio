@@ -2,7 +2,7 @@
 // read its words, write them, or remove the item, each giving new data and leaving the old as it was.
 
 // Give me the parts of a dotted path, list places as numbers: "nodes.2.label" is ["nodes", 2, "label"].
-import {followItemPlace, followPlaces, followTypedNumbers, isRecord, readFrameRange} from "./schema_rules.js";
+import {followItemPlace, followPlaces, followTypedNumbers, isRecord, pickFieldsForValue, readFrameRange} from "./schema_rules.js";
 import {collectIdFields, makeFreeId} from "./project_model.js";
 import {makeLink} from "./links.js";
 
@@ -220,8 +220,11 @@ export function addBeside(data, path, textKey, schema) {
   if (isRecord(itemProps) && isRecord(list[place]) && !(String(key).split(".")[0] in itemProps)) {      // the item has no box for words (a map's route): the new one takes none
     key = null;
   }
-  const built = buildNeighbour(data, list[place], key, schema && (readFieldSchema(schema, path).required || []), schema, path,
-                               {next: list[place + 1], previous: list[place - 1]});
+  // the parts the item's schema needs, and those its kind's rule needs besides (a card of the x-ray needs its size in gb)
+  const itemSchema = schema ? readFieldSchema(schema, path) : undefined;
+  const ruledRequired = itemSchema && isRecord(list[place]) ? [...pickFieldsForValue(itemSchema, list[place]).requiredKeySet] : [];
+  const needed = itemSchema ? [...new Set([...(itemSchema.required || []), ...ruledRequired])] : undefined;
+  const built = buildNeighbour(data, list[place], key, needed, schema, path, {next: list[place + 1], previous: list[place - 1]});
   const item = makeNewNameUnique(built, key, list);
   let added = changeAt(data, listPartList, (held) => [...held.slice(0, place + 1), item, ...held.slice(place + 1)]);
   if (listPartList.join(".") === "nodes" && Array.isArray(data.edges) && list[place].id !== undefined && item.id !== undefined) {
