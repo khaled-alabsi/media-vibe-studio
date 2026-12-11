@@ -169,6 +169,14 @@ model, a voice with feelings, a quick speaking test, and how to add the characte
 
 ### Design techniques
 
+#### Pick a technique for one photo that stays while the voice keeps talking
+
+When a scene holds one photo (a portrait of the person, a place, a thing) for more words than the photo can say, you
+design it as the scene designer does: read the card "One photo that stays while the voice keeps talking" in
+`agent-context/base/motion-recipes.md`, the scene designer step's recipe page, and pick one of its techniques (the
+brush, the spotlight, the face tour, the memorial, the newspaper clipping, the depth pop), a different one for the next
+such scene. When you build a new technique as a tool, add it to that card, never here.
+
 #### Draw a design simply as a web page, then let a picture model refine it
 
 When the user wants a designed picture (a logo, a channel banner, a title card, an object a scene needs), you can

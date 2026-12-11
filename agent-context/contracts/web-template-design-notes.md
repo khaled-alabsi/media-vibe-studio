@@ -50,6 +50,18 @@
 - A board may be bigger than the screen: `parts` lists its parts from left to right (`["rules", "plural"]`, at most 4), each one screen wide and laid out like a board of its own, with its own stages from 1. Put `part` on every cell and sentence to say where it stands. Use parts only when the lesson already uses them or the scene teaches two groups that should not share a screen. Every scene of the lesson lists the same `parts` in the same order, and `starts_on` names the part the previous scene ended on (leave it out for the first part). The scene's title is written at the top of the part it starts on, and every other part gets a heading at its top: give it in `part_titles` (`{"plural": "Mehrzahl"}`, the lesson's own words), else the part's name is written. A part with only one or two stages gets larger words and spreads its stages over the screen by itself. The camera rests with a slight drift, so keep the words clear of the screen's edge.
 - Move the camera with the event `go` and a part name when the lesson moves to the other part: `{"animation": 3, "action": "go", "targets": ["plural"]}`, put before the `write` of the animation that teaches there. A `write`, `arrow` or `mark` of something on another part makes the glide by itself, so a `go` is for moving the camera without writing, or to move while the voice still speaks about the part before. The glide takes about 3 s and the hand waits for it, so give the animation that moves the camera at least 4 s of speech.
 
+## `clipping_photo`
+
+- Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed.
+- The quote is the press's own words from the research note, never words of your own: a clipping shows what was printed.
+- The year on the clipping is the year the voice says over it.
+
+## `depth_photo`
+
+- Make the cut-out before the scene: send the photo to the model server's background removal and save the PNG it gives back among the request's pictures. Look at it on a coloured background first: a cut-out that lost an ear or kept a stranger is no cut-out.
+- Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed.
+- The depth shows best on a photo with a room, a crowd or a stage behind the person; on a plain black background only the person's step forward shows.
+
 ## `face_tour`
 
 - Open the photo's file and look at it before you write a box: every face box is read off the picture, never guessed. `x` and `y` are the top left corner of the head, `w` and `h` its width and height, all as shares of the whole photo (0.5 is half way). A head is the hair, the face and the chin, and a face box that holds a neighbour's shoulder or a wall makes the camera zoom on the wrong thing and the card stand beside it.
@@ -116,6 +128,13 @@
 - Every number on the laptop shows the value the voice says, at once: the big number and the sizes in the keys never count up through values between. A screen leaves before the next one comes, and a highlight ends when the next event starts.
 - A speed that changes (a spill, the dial) replaces the one big number: give it in `spills[].speed` or in the dial position's `speed`; the screen with the number is shown by itself when it is not up.
 - Tall: the file sits on top, the laptop under it, the stack of blocks inside the deck and the dial under that, all inside the area a phone's player leaves free.
+
+## `memorial_photo`
+
+- Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed. `x` and `y` are the box's top left corner, `w` and `h` its width and height, all as shares of the whole photo.
+- Choose a photo of the person late in life, facing the camera, with the head and shoulders in it; the portrait is cut around the face.
+- Every year on the screen is a year the voice says in this scene: give `born` only when the death line says the year of birth too ("He was born in nineteen forty. He died ... in twenty twenty-six.").
+- Use it once in a video, for the death of the video's own person, and never with the brush: it is the scene's only change.
 
 ## `number_line`
 

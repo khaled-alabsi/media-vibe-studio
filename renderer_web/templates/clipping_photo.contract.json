@@ -1,0 +1,72 @@
+{
+  "template": "clipping_photo",
+  "hint": "A newspaper clipping drops onto a photo of the person with what the press wrote",
+  "use_for": "the moment the voice quotes a newspaper or a magazine about the person: a photo of the person fills the tall frame and pushes in slowly, and at the words (`clip_in`) a yellowed clipping with torn edges drops onto it, a little crooked, with the paper's name, the year and the quoted words, in the part of the frame the face leaves free, while the photo dims a little; `clip_out` slides it away and the photo comes back to full light. Needs a photo of the person as one of the request's pictures (`resource:<file>`), the box of the face, which you read off the photo yourself, and the press's own words. For a quote someone said aloud, with their face, use `text_card` of kind `quote`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "face", "paper", "quote"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "Choose where the photo comes from, then name it",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, a photo of the person"
+      },
+      "face": {
+        "title": "The face",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["x", "y", "w", "h"],
+        "description": "the box of the person's face in the photo; the clipping never lies on it",
+        "properties": {
+          "x": {"title": "Left edge", "type": "number", "minimum": 0, "maximum": 1, "description": "the box's left edge, as a share of the photo's width"},
+          "y": {"title": "Top edge", "type": "number", "minimum": 0, "maximum": 1, "description": "the box's top edge, as a share of the photo's height"},
+          "w": {"title": "Width", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's width, as a share of the photo's width"},
+          "h": {"title": "Height", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's height, as a share of the photo's height"}
+        }
+      },
+      "paper": {"title": "The paper's name", "type": "string", "maxLength": 32, "hint": "Los Angeles Times", "description": "the newspaper or the magazine, as the voice names it"},
+      "year": {"title": "The year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the words were printed, as the voice says it"},
+      "quote": {"title": "The words printed", "type": "string", "maxLength": 90, "hint": "an unknown British Shakespearean actor", "description": "the press's own words, as the voice quotes them, with no quotation marks (the clipping adds them)"}
+    }
+  },
+  "ids": {},
+  "actions": {
+    "clip_in": {
+      "hint": "The clipping drops onto the photo",
+      "targets": "none",
+      "does": "the clipping drops onto the photo, a little crooked, in the part of the frame the face leaves free, and the photo dims a little. Put it on the words that name the paper",
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.4, "maximum": 2, "default": 0.9}
+      }
+    },
+    "clip_out": {
+      "hint": "The clipping slides away",
+      "targets": "none",
+      "does": "the clipping slides off the frame and the photo comes back to full light: the words after the quote",
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.4, "maximum": 2, "default": 0.7}
+      }
+    }
+  },
+  "design_notes": [
+    "Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed.",
+    "The quote is the press's own words from the research note, never words of your own: a clipping shows what was printed.",
+    "The year on the clipping is the year the voice says over it."
+  ],
+  "example": {
+    "data": {
+      "src": "sample:example-photo.jpg",
+      "face": {"x": 0.395, "y": 0.16, "w": 0.115, "h": 0.21},
+      "paper": "The Daily Example",
+      "year": 1971,
+      "quote": "a newcomer nobody had heard of"
+    },
+    "events": [
+      {"animation": 1, "action": "clip_in", "targets": []},
+      {"animation": 2, "action": "clip_out", "targets": []}
+    ]
+  }
+}

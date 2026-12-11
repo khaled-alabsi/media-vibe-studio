@@ -1,9 +1,6 @@
 {
-  "folder": "who-is-actor-template",
   "name": "Who is actor: template",
   "kind": "short",
-  "owner": "admin",
-  "sharedWith": [],
   "resolution": [
     1080,
     1920
@@ -11,8 +8,6 @@
   "language": "en",
   "face": "young-woman",
   "style": "dark",
-  "createdAt": "2026-12-09T17:17:25+01:00",
-  "updatedAt": "2026-12-09T22:11:50+01:00",
   "scenes": [
     {
       "id": "scene-1",
@@ -95,7 +90,7 @@
           ]
         },
         {
-          "words": "The second fact: the age, the death, or what happens now.",
+          "words": "The second fact: the age, or what the person does now.",
           "mood": "calm",
           "events": [
             {
@@ -764,7 +759,7 @@
           ]
         },
         {
-          "words": "The full name, and the years of the life.",
+          "words": "What the person leaves behind, in one sentence.",
           "mood": "calm",
           "events": []
         }
@@ -778,9 +773,48 @@
       "pictures": [
         "template-scene-11-1.jpg"
       ]
+    },
+    {
+      "id": "scene-12",
+      "title": "The death, only when the person died",
+      "template": "memorial_photo",
+      "data": {
+        "src": "resource:template-scene-12-1.jpg",
+        "face": {
+          "x": 0.23,
+          "y": 0.1,
+          "w": 0.56,
+          "h": 0.52
+        },
+        "name": "Full Name",
+        "born": 1900,
+        "died": 2000,
+        "place": "City"
+      },
+      "animations": [
+        {
+          "words": "The year of birth, then where and when the person died, both years said aloud.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "remember",
+              "targets": [],
+              "at": 0.3
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": false,
+      "pictures": [
+        "template-scene-12-1.jpg"
+      ]
     }
   ],
-  "revision": 1,
   "voice": "velvet:jane",
   "music": "space-adventure-strings-loop",
   "pictures": [
@@ -883,6 +917,13 @@
       "file": "template-scene-11-1.jpg",
       "prompt": "template placeholder",
       "credit": ""
+    },
+    {
+      "file": "template-scene-12-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
     }
-  ]
+  ],
+  "folder": "who-is-actor-template",
+  "revision": 1
 }

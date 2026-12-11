@@ -301,6 +301,26 @@ Actions:
 {"template":"chapter","header":"Chapter","web_data":{"label":"Part 2","title":"Partitions","subtitle":"how one topic is split across brokers"},"animations":[{"animation":1,"events":[{"action":"show","targets":["card"]}]},{"animation":2,"events":[{"action":"show","targets":["subtitle"]}]}]}
 ```
 
+## `clipping_photo`
+
+Use for: the moment the voice quotes a newspaper or a magazine about the person: a photo of the person fills the tall frame and pushes in slowly, and at the words (`clip_in`) a yellowed clipping with torn edges drops onto it, a little crooked, with the paper's name, the year and the quoted words, in the part of the frame the face leaves free, while the photo dims a little; `clip_out` slides it away and the photo comes back to full light. Needs a photo of the person as one of the request's pictures (`resource:<file>`), the box of the face, which you read off the photo yourself, and the press's own words. For a quote someone said aloud, with their face, use `text_card` of kind `quote`.
+
+`web_data` shape:
+
+```json
+{"required":["src","face","paper","quote"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person"},"face":{"required":["x","y","w","h"],"description":"the box of the person's face in the photo; the clipping never lies on it","properties":{"x":{"type":"number","minimum":0,"maximum":1,"description":"the box's left edge, as a share of the photo's width"},"y":{"type":"number","minimum":0,"maximum":1,"description":"the box's top edge, as a share of the photo's height"},"w":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's width, as a share of the photo's width"},"h":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's height, as a share of the photo's height"}}},"paper":{"type":"string","maxLength":32,"description":"the newspaper or the magazine, as the voice names it"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the words were printed, as the voice says it"},"quote":{"type":"string","maxLength":90,"description":"the press's own words, as the voice quotes them, with no quotation marks (the clipping adds them)"}}}
+```
+
+Ids:
+
+Actions:
+- `clip_in` (targets: none): the clipping drops onto the photo, a little crooked, in the part of the frame the face leaves free, and the photo dims a little. Put it on the words that name the paper Event settings, optional: `seconds` (how long it takes, 0.9 s without it).
+- `clip_out` (targets: none): the clipping slides off the frame and the photo comes back to full light: the words after the quote Event settings, optional: `seconds` (how long it takes, 0.7 s without it).
+
+```json
+{"template":"clipping_photo","header":"Clipping photo","web_data":{"src":"sample:example-photo.jpg","face":{"x":0.395,"y":0.16,"w":0.115,"h":0.21},"paper":"The Daily Example","year":1971,"quote":"a newcomer nobody had heard of"},"animations":[{"animation":1,"events":[{"action":"clip_in","targets":[]}]},{"animation":2,"events":[{"action":"clip_out","targets":[]}]}]}
+```
+
 ## `clock`
 
 Use for: time passing: a clock whose hands run from one time to another (a day in seconds), or a countdown or stopwatch ring that empties or fills with the time in the middle (a timeout, a time to live, a deadline); labels pop up at moments.
@@ -399,6 +419,26 @@ Actions:
 
 ```json
 {"template":"data_structure","header":"Data structure","web_data":{"kind":"array","values":[2,5,8,12,16,23],"show_indexes":true,"counters":[{"id":"looks","label":"Looks","value":0}]},"animations":[{"animation":1,"events":[{"action":"show"},{"action":"point","targets":["mid",2]}]},{"animation":2,"events":[{"action":"compare","targets":[2]},{"action":"count","targets":["looks",1]}]},{"animation":3,"events":[{"action":"cross_out","targets":[0,1,2]},{"action":"point","targets":["mid",4]}]},{"animation":4,"events":[{"action":"count","targets":["looks",2]},{"action":"done","targets":[4]}]}]}
+```
+
+## `depth_photo`
+
+Use for: one photo of a person held while the voice names who the person is or what made them known, with no brush: the photo fills the tall frame, and at the words (`pop`) the background blurs, darkens and drifts back while the person, cut out of the same photo, comes forward with a soft shadow, so the flat photo gains depth; `settle` brings both back to the flat photo. Needs the photo and the person cut out of it (the model server's background removal, `POST /v1/images/background-removal`, the same size with its background clear), both among the request's pictures, and the box of the face, which you read off the photo yourself. Fits a portrait with some background around the person; for a camera move to a part of the photo use `spotlight_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["src","cutout","face"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person"},"cutout":{"required":["src"],"description":"the person cut out of the photo, the same size as the photo, its background clear","properties":{"src":{"type":"string","description":"`resource:<file>`: the PNG the background removal gave back for this very photo"}}},"face":{"required":["x","y","w","h"],"description":"the box of the person's face in the photo; the frame stays centred on it","properties":{"x":{"type":"number","minimum":0,"maximum":1,"description":"the box's left edge, as a share of the photo's width"},"y":{"type":"number","minimum":0,"maximum":1,"description":"the box's top edge, as a share of the photo's height"},"w":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's width, as a share of the photo's width"},"h":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's height, as a share of the photo's height"}}}}}
+```
+
+Ids:
+
+Actions:
+- `pop` (targets: none): the background blurs, darkens and grows a little smaller as if further away, while the person comes forward with a soft shadow; after it the two layers drift slowly apart to the scene's end. Put it on the words that name the person or what made them known Event settings, optional: `seconds` (how long it takes, 1.6 s without it).
+- `settle` (targets: none): the background comes back sharp and the person goes back into it: the words that leave the person for something else Event settings, optional: `seconds` (how long it takes, 1.2 s without it).
+
+```json
+{"template":"depth_photo","header":"Depth photo","web_data":{"src":"sample:example-photo.jpg","cutout":{"src":"sample:example-photo.jpg"},"face":{"x":0.395,"y":0.16,"w":0.115,"h":0.21}},"animations":[{"animation":1,"events":[{"action":"pop","targets":[]}]}]}
 ```
 
 ## `dialogue`
@@ -1122,6 +1162,25 @@ Actions:
 {"template":"matrix","header":"Matrix","web_data":{"x_axis":{"name":"Effort","low":"Small","high":"Large"},"y_axis":{"name":"Value","low":"Low","high":"High"},"quadrants":{"top_left":"Quick wins","top_right":"Big bets"},"items":[{"id":"cache","text":"Add a cache","x":0.2,"y":0.8}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"place"}]},{"animation":3,"events":[{"action":"highlight","targets":["top_left"]}]}]}
 ```
 
+## `memorial_photo`
+
+Use for: the moment the voice tells that the person the video is about died: at the words of the death the colour photo that fills the tall frame drains to black and white and draws back into a framed portrait on a dark wall (`remember`), and under it the name, a thin line, the years (born to died) and the place rise in one line after the other, as on a memorial page. Needs one photo of the person as one of the request's pictures (`resource:<file>`) and the box of the face, which you read off the photo yourself. Fits only the death of the video's own person, once in a video, never a birth, an honour or another person's death; for a date or a place beside a living person use `spotlight_photo`'s `label`.
+
+`web_data` shape:
+
+```json
+{"required":["src","face","name","died"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person; the face box is read off this very picture"},"face":{"required":["x","y","w","h"],"description":"the box of the person's face in the photo, from hairline to chin and ear to ear; the portrait is cut around it","properties":{"x":{"type":"number","minimum":0,"maximum":1,"description":"the box's left edge, as a share of the photo's width"},"y":{"type":"number","minimum":0,"maximum":1,"description":"the box's top edge, as a share of the photo's height"},"w":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's width, as a share of the photo's width"},"h":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's height, as a share of the photo's height"}}},"name":{"type":"string","maxLength":26,"description":"the person's name as the video calls them"},"born":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person was born; give it only when the voice says that year in this scene (a year on the screen is a year the voice says over it)"},"died":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person died, as the voice says it in this scene"},"place":{"type":"string","maxLength":28,"description":"where the person died, when the voice says it"}}}
+```
+
+Ids:
+
+Actions:
+- `remember` (targets: none): the colour photo that fills the frame around the face drains to black and white and draws back into a framed print of the head and shoulders on a dark wall; then the name, a thin line, the years and the place rise in under it one after the other, and stay to the scene's end. Put it on the words of the death; before it the photo fills the frame around the face, still Event settings, optional: `seconds` (how long the photo takes to draw back, 2.6 s without it).
+
+```json
+{"template":"memorial_photo","header":"Memorial photo","web_data":{"src":"sample:example-photo.jpg","face":{"x":0.395,"y":0.16,"w":0.115,"h":0.21},"name":"Ada Example","born":1931,"died":2019,"place":"Lisbon"},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]}]}
+```
+
 ## `memory`
 
 Use for: how a program uses memory: stack frames of function calls with their variables, objects on the heap, pointers from variables to objects, a call returning, an object freed; colour the object two pointers share (aliasing) or an object that is leaked, set the names above the two areas for a video in another language, and under `areas` hide the stack for a lesson on objects only, or the heap for a lesson on calls only.
@@ -1593,12 +1652,12 @@ Actions:
 
 ## `spotlight_photo`
 
-Use for: one photo that stays on the screen while the voice says more than the photo shows, with no brush: the photo fills the tall frame and comes up out of the dark as a projector's lamp warms (`light_up`), then at the words that name a part of it (a face, a medal, a sign, a hand) the camera glides towards that part and a soft round light falls on it while the rest of the photo dims (`focus`); a short card with a year, a place or an age slides in beside the part (`label`), never over a face; `wide` brings the camera back to the whole photo in even light. The photo never stands still: it pushes in slowly the whole time. It is never drawn over 1.25 screen pixels per photo pixel, so a small photo moves less and shows its blurred copy around it. Needs the photo as one of the request's pictures (`resource:<file>`) and the box of each part you focus on, which you read off the photo yourself. Fits the opening of a biography on the person's face, a portrait held while the voice tells who the person is, a photo of a place or a thing with two or three details the words name. For a group photo toured name by name use `face_tour`; for photos told one after another in time use `film_reel`; for a hand drawing on the photo use `brush_photo`.
+Use for: one photo that stays on the screen while the voice says more than the photo shows, with no brush: the photo fills the tall frame and comes up out of the dark as a projector's lamp warms (`light_up`), then at the words that name a part of it (a face, a medal, a sign, a hand) the camera glides towards that part and a soft round light falls on it while the rest of the photo dims (`focus`); a documentary caption with a place and a year rises in a band low in the frame, or high when the face fills the low band (`label`); `wide` brings the camera back to the whole photo in even light. The photo never stands still: it pushes in slowly the whole time. It is never drawn over 1.25 screen pixels per photo pixel, so a small photo moves less and shows its blurred copy around it. Needs the photo as one of the request's pictures (`resource:<file>`) and the box of each part you focus on, which you read off the photo yourself. Fits the opening of a biography on the person's face, a portrait held while the voice tells who the person is, a photo of a place or a thing with two or three details the words name. For a group photo toured name by name use `face_tour`; for photos told one after another in time use `film_reel`; for a hand drawing on the photo use `brush_photo`.
 
 `web_data` shape:
 
 ```json
-{"required":["src"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures; the spot boxes are read off this very picture"},"spots":{"type":"array","maxItems":6,"description":"the parts of the photo the camera and the light can move to, each with its box in the photo; the events choose the order","items":{"required":["id","x","y","w","h"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"x":{"type":"number","minimum":0,"maximum":1,"description":"the box's left edge, as a share of the photo's width"},"y":{"type":"number","minimum":0,"maximum":1,"description":"the box's top edge, as a share of the photo's height"},"w":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's width, as a share of the photo's width"},"h":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's height, as a share of the photo's height"},"person":{"type":"boolean","description":"true when the box is a face: a card never stands on it"},"note":{"type":"string","maxLength":28,"description":"the few words a `label` event shows beside the box: a year, a place or an age the voice does not say at that moment"}}}}}}
+{"required":["src"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures; the spot boxes are read off this very picture"},"spots":{"type":"array","maxItems":6,"description":"the parts of the photo the camera and the light can move to, each with its box in the photo; the events choose the order","items":{"required":["id","x","y","w","h"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"x":{"type":"number","minimum":0,"maximum":1,"description":"the box's left edge, as a share of the photo's width"},"y":{"type":"number","minimum":0,"maximum":1,"description":"the box's top edge, as a share of the photo's height"},"w":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's width, as a share of the photo's width"},"h":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's height, as a share of the photo's height"},"person":{"type":"boolean","description":"true when the box is a face: a card never stands on it"},"note":{"type":"string","maxLength":28,"description":"the few words a `label` event shows as a caption: `place, year` sets the place in small spaced capitals over the year in large numerals (\"Los Angeles, 2026\"); words with no comma show as one large line"}}}}}}
 ```
 
 Ids:
@@ -1607,7 +1666,7 @@ Ids:
 Actions:
 - `light_up` (targets: none): the photo comes up from black to full light, as a projector's lamp warms, while the camera already pushes in. Put it on the scene's first words; without it the photo is on from the first moment Event settings, optional: `seconds` (how long it takes, 1.4 s without it).
 - `focus` (targets: one spot id): the camera glides towards the named box and closes in on it as far as the photo stays sharp, and a soft round light falls on it while the rest of the photo dims. Put it on the words that name the part Event settings, optional: `seconds` (how long the move takes, 1.2 s without it).
-- `label` (targets: one spot id): a small card with the spot's `note` slides in beside its box (below it, or above it when there is no room), never over a face; a new card takes the one before it away. Put it where the voice does not say the card's words
+- `label` (targets: one spot id): the spot's `note` rises in as a documentary caption, a thin gold line, then the place in small spaced capitals and the year large, over a soft dark gradient, at the frame's left in the low band above the subtitles, or in the high band when the spot's box fills the low band more; it stays while the camera stays close, and a new caption takes the one before it away. Put it where the voice does not say the card's words
 - `wide` (targets: none): the card goes and the camera pulls back to the whole photo in even light: the words that sum the photo up, or the scene's last words Event settings, optional: `seconds` (how long the move takes, 1.2 s without it).
 
 ```json
