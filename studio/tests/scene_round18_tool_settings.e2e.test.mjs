@@ -58,7 +58,7 @@ const TOOL_LIST = [
              "Value of the middle colour", "Number of the lowest colour", "Number of the highest colour", "Colour bar under the grid", "Gap between the cells",
              "Corners of the cells", "Line round each cell", "Decimals in the cells", "Colour of the highlight frame", "Thickness of the highlight frame",
              "Show row names", "Show column names"],
-    change: {title: "Colour of the middle numbers", value: "success", saved: (data) => data.look.middle_colour === "success"},
+    change: {title: "Colour of the middle numbers", value: "success", swatch: "Green", saved: (data) => data.look.middle_colour === "success"},
     last: "Show column names",
   },
   {
@@ -244,7 +244,8 @@ describe("the round 18 settings of seven tools", () => {
           await box.scrollIntoViewIfNeeded();
           await shot(`${label.replace(" ", "-")}-form`);
           const saved = waitForSave(page, (scene) => entry.change.saved(scene.data));
-          await box.selectOption(entry.change.value);
+          await (entry.change.swatch ? box.getByRole("radio", {name: entry.change.swatch, exact: true}).click()
+            : box.selectOption(entry.change.value));
           assert.ok(entry.change.saved((await saved).data), `choosing "${entry.change.value}" in "${entry.change.title}" is saved under the key the page reads`);
           const lastBox = details.getByLabel(entry.last, {exact: true}).first();
           await lastBox.scrollIntoViewIfNeeded();

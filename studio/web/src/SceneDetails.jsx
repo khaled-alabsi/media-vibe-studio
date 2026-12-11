@@ -609,7 +609,7 @@ function Section({title, children, isOpen = true}) {
   );
 }
 
-function ToolSettings({scene, entry, frame, knownNames, madePictures, animationIndex, onAnimationIndex, onChange, onPickTool}) {
+function ToolSettings({scene, entry, frame, knownNames, lookColours, madePictures, animationIndex, onAnimationIndex, onChange, onPickTool}) {
   return (
     <>
       <Section title="Scene title">
@@ -643,7 +643,8 @@ function ToolSettings({scene, entry, frame, knownNames, madePictures, animationI
         }}>
           <ContentForm key={`${scene.id}-${scene.template}`} schema={entry.dataSchema} value={scene.data}
                        idWordByList={listIdWordByList(entry)} exampleData={entry.example.data} animationCount={scene.animations.length} frame={frame}
-                       knownNames={knownNames} madePictures={madePictures} onChange={(data) => onChange(changeSceneContent(entry, scene, data))}>
+                       knownNames={knownNames} lookColours={lookColours} madePictures={madePictures}
+                       onChange={(data) => onChange(changeSceneContent(entry, scene, data))}>
             {entry.name === "chalkboard" && <ChalkboardForm scene={scene} entry={entry} frame={frame} animationIndex={animationIndex} onChange={onChange} />}
           </ContentForm>
         </div>
@@ -862,8 +863,12 @@ export function SceneDetails({project, scene, catalogue, findings, component, on
   if (!entry) {
     return <aside className="details"><Text c="red">The tool {scene.template} is not one of the studio's tools.</Text></aside>;
   }
+  // what each colour word draws in the scene's look, so a colour box shows swatches of the drawing's own colours
+  const look = (catalogue.styleColours || {})[scene.style || project.style];
+  const accent = (project.styleColours || {}).accent;
+  const lookColours = look ? {text: look.text, ...look.strokes, ...(accent ? {accent} : {})} : null;
   const settingsByComponent = {
-    tool: () => <ToolSettings scene={scene} entry={entry} frame={project.resolution} knownNames={catalogue.knownNames}
+    tool: () => <ToolSettings scene={scene} entry={entry} frame={project.resolution} knownNames={catalogue.knownNames} lookColours={lookColours}
                               madePictures={{folder: project.folder, pictureList: project.pictures || [], keepOwn: async (file) => {
                                 // an own picture added from a box of the tool joins the project and this scene, as one added on the Picture tab does
                                 const kept = await api.keepOwnPicture(project.folder, file.name, await readFileAsBase64(file));

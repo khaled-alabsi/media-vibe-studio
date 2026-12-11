@@ -393,7 +393,9 @@ The page's one `package.json` is the repository's root one. The sources are in `
   Circles it); d2v's event model keeps it, so it reaches the board's page. The dot has one small size. The schema form shared by every tool reads a pair of numbers as one row of boxes, a value of several kinds as
   a choice of the kind and its box, and a map of names as rows; a list has move buttons (`SchemaForm.jsx`). A text whose
   contract has a `colour` map and a `pattern` of the names and `#rrggbb` is a colour box (`ColourControl.jsx`): a choice of
-  the look's colours and "A colour of my own" (the chalkboard's own form uses the same box for every chalk); the pages read
+  the look's colours and "A colour of my own" (the chalkboard's own form uses the same box for every chalk), drawn as
+  swatches of what each colour word paints in the scene's look (`styleColours` of `/api/templates`, passed on by
+  `SceneDetails.jsx`); the pages read
   a name or a `#rrggbb` through `kit.resolveColour`. Every tool whose page reads `text_size` (small, normal, large) draws its
   words through one scale (`kit.applyTextScale`), and an action that moves reads `seconds` and, where it brings in parts one
   by one, `step` from its event (`kit.readEventSeconds`, `kit.readEventStep`), both set in the Details panel by the action's

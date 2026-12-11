@@ -296,7 +296,7 @@ describe("the round 7 tool fixes", () => {
         await showPanel("View");
         const note = page.getByRole("alert");
         await note.waitFor({timeout: PREVIEW_LIMIT_MS});
-        assert.match(await note.innerText(), /^This scene cannot be drawn: task build runs from 8 to 13/);
+        assert.match(await note.innerText(), /^This scene cannot be drawn: Build runs from day 8 to 13/);
         await showPart("Tool");
         const fixedPreview = waitForPreview(page, (scene) => scene.data.tasks[1].start === 2);
         await details.getByLabel("When it starts", {exact: true}).nth(1).fill("2");
@@ -440,9 +440,9 @@ describe("the round 7 tool fixes", () => {
         assert.deepEqual(await zoneColour.getByRole("radio").evaluateAll((list) => list.map((swatch) => swatch.getAttribute("aria-label"))),
                          ["Main colour", "Second colour", "Green", "Orange", "Quiet grey", "Red", "A colour of my own"], "colours in words");
         const setEvent = eventOf(1, 2);
-        await typedBox(setEvent).waitFor({timeout: SEEN_LIMIT_MS});
-        assert.equal(await typedBox(setEvent).inputValue(), "35");
-        await setEvent.getByText("A number for a dial, or a bar and then a number for bars", {exact: true}).waitFor({timeout: SEEN_LIMIT_MS});
+        const needle = setEvent.getByLabel(/^Needle value of /);     // each place of the action has a box of its own
+        await needle.waitFor({timeout: SEEN_LIMIT_MS});
+        assert.equal(await needle.inputValue(), "35");
         await shot("gauge-dial");
 
         const previewed = waitForPreview(page, (scene) => scene.data.kind === "bars");
@@ -459,9 +459,9 @@ describe("the round 7 tool fixes", () => {
 
         const barSaved = waitForSave(page, (scene) => (scene.data.bars || []).length === 1);
         await details.getByRole("button", {name: "Add Bars that fill up", exact: true}).click();
-        assert.deepEqual((await barSaved).data.bars, [{id: "bar", label: ""}], "the tool's example holds no bar to copy a name from");
+        assert.deepEqual((await barSaved).data.bars, [{id: "bar", label: "Bar 1"}], "a new bar starts with a numbered name");
         const name = details.getByLabel("Name of the bar", {exact: true});
-        assert.equal(await name.getAttribute("aria-invalid"), "true", "a bar with no name is red");
+        assert.notEqual(await name.getAttribute("aria-invalid"), "true", "a bar with its name is not red");
         assert.equal(await details.getByRole("button", {name: "Remove Bars that fill up 1", exact: true}).count(), 0, "the last bar cannot be removed");
         const named = waitForSave(page, (scene) => scene.data.bars[0].label === "Disk");
         const drawn = waitForPreview(page, (scene) => (scene.data.bars || [])[0]?.label === "Disk");
@@ -478,9 +478,10 @@ describe("the round 7 tool fixes", () => {
         });
         await openTool(barsFolder);
         const barSet = eventOf(1, 2);
-        await typedBox(barSet).waitFor({timeout: SEEN_LIMIT_MS});
-        assert.equal(await typedBox(barSet).inputValue(), "disk, 35");
-        assert.equal(await targetButtons(barSet).count(), 0, "a typed pair: no bar button");
+        await barSet.getByLabel(/^Bar value of /).waitFor({timeout: SEEN_LIMIT_MS});
+        assert.equal(await barSet.getByLabel(/^Bar value of /).inputValue(), "35");
+        assert.equal(await barSet.getByLabel(/^Bar of /).inputValue(), "disk", "the bar is chosen from the scene's bars");
+        assert.equal(await targetButtons(barSet).count(), 0, "a pair: no bar button");
         assert.deepEqual(await buttonTexts(eventOf(2, 1)), ["Disk", "Network"], "highlight offers the bars by their names");
         const highlighted = waitForSave(page, (scene) => scene.animations[1].events[0].targets.join() === "net,disk");
         await eventOf(2, 1).getByRole("button", {name: "Disk", exact: true}).click();
