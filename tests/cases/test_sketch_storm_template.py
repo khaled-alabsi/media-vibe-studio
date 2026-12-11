@@ -74,6 +74,29 @@ def test_the_storm_contract_and_example_hold_together_and_every_tool_list_knows_
     harness.check("the tool index names sketch_storm", "- `sketch_storm`:" in tool_index_service.TOOL_INDEX_FILE.read_text(encoding="utf-8"))
 
 
+def test_a_slowed_storm_keeps_the_desk_full_until_the_next_event():
+    # a storm slowed by `step` over a long first animation ran out of sketches seconds before the pin, leaving an empty desk
+    animation_list = [{"index": 1, "start": 0.0, "end": 9.0}, {"index": 2, "start": 9.0, "end": 12.0}]
+    spec = {"template": "sketch_storm", "header": "Roles",
+            "web_data": {"sketches": [{"id": sketch_id, "src": f"resource:{sketch_id}.png"} for sketch_id in SKETCH_ID_LIST]},
+            "animations": [{"animation": 1, "events": [{"action": "storm", "targets": [], "seconds": 4, "step": 0.42}]},
+                           {"animation": 2, "events": [{"action": "pin", "targets": ["two"]}]}]}
+    plan = ScenePlanRequest(template="sketch_storm", cast_dict={}, on_screen_dict={}, resource_dir=_write_sketches())
+    timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
+                                                                 {"slug": "s01-roles", "duration": 12.6, "animations": animation_list},
+                                                                 page_probe.TALL, 15, plan)
+    harness.check("the slowed storm scene compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
+    placed = page_probe.event_timing.place_event_starts(timeline=timeline)
+    page_probe.theme.apply_style(page_probe.STYLE_NAME)
+    look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
+    look["NAME"] = page_probe.STYLE_NAME
+    look["HEADER"] = page_probe.theme.find_header_colour()
+    state_list = page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": time,
+                                    "expression": f"async () => {{{READ_SCRIPT}}}"} for time in (2.0, 5.0, 7.5, 8.7)])
+    for time, state in zip((2.0, 5.0, 7.5, 8.7), state_list):
+        harness.check(f"at {time} s the desk holds a sketch", state["onScreen"] >= 1, str(state))
+
+
 def test_the_storm_fills_the_desk_then_one_sketch_stays_then_the_tape_stops_on_its_sketch():
     storm, pinned, racing, stopped, cleared = _read_pages(time_list=[2.0, 6.5, 8.6, 11.8, 15.5])
     harness.check("in the storm several sketches are on the screen at once", storm["onScreen"] >= 2, str(storm))

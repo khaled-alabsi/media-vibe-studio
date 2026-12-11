@@ -40,7 +40,8 @@
       "targets": "none",
       "does": "every sketch flies across the frame twice, turning like a paper in the wind, one after another and overlapping; every third lands on the desk with tape, stays a moment and peels away. Put it on the opening words that sweep over the person's work",
       "event_fields": {
-        "seconds": {"title": "How long the storm lasts", "type": "number", "minimum": 2, "maximum": 10, "default": 4}
+        "seconds": {"title": "How long the storm lasts", "type": "number", "minimum": 2, "maximum": 10, "default": 4},
+        "step": {"title": "Seconds between two sketches", "type": "number", "minimum": 0.12, "maximum": 0.8, "description": "a slower storm: the next sketch follows this long after the one before, and each takes four of these to cross (at least 1.05 s); left out, the sketches spread over the storm's time"}
       }
     },
     "pin": {
