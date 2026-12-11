@@ -218,6 +218,37 @@ def test_bar_panels_in_a_tall_frame_have_34_px_letters_and_words_clear_of_the_ri
         harness.check(f"{name}: every word stands between x {TALL_LEFTMOST_PX} and x {TALL_RIGHTMOST_PX}", bool(found["places"]) and not outside, str(outside))
 
 
+CROWDED_DATA = {"series": SINGLE_DATA["series"],
+                "cases": [{"id": f"c{number}", "title": f"Model number {number}", "values": [100 + 70 * number, 137 + 70 * number]}
+                          for number in range(1, 7)]}
+CROWDED_EVENTS = [(1, {"action": "show", "targets": [case["id"] for case in CROWDED_DATA["cases"]]})]
+CROWDED_SCRIPT = """
+  const boxesOf = (selector) => [...document.querySelectorAll(selector)].map((element) => { const box = element.getBoundingClientRect();
+    return {text: element.textContent.trim(), left: box.left, right: box.right, top: box.top, bottom: box.bottom}; });
+  // two boxes lie on each other when they share more than 2 px both ways
+  const isOn = (one, other) => Math.min(one.right, other.right) - Math.max(one.left, other.left) > 2
+    && Math.min(one.bottom, other.bottom) - Math.max(one.top, other.top) > 2;
+  const values = boxesOf(".bp-value");
+  const others = [...boxesOf(".bp-bar"), ...boxesOf(".bp-label")];
+  return {count: values.length,
+          onEachOther: values.flatMap((value, place) => values.slice(place + 1).filter((other) => isOn(value, other)).map((other) => `${value.text} on ${other.text}`)),
+          onOthers: values.filter((value) => others.some((other) => isOn(value, other))).map((value) => value.text)};
+"""
+
+
+def test_bar_panels_six_cases_in_a_tall_frame_keep_their_numbers_apart_defect():
+    # Defect: with six cases of two measures in a tall frame the bars were thinner than the smallest number size, so a case's two
+    # numbers lay on each other and on the bars. Fix: there the numbers stand side by side on the name's line, in their measures'
+    # colours, and the bars take the whole width.
+    found_list = probe([make_case("bar_panels", {**CROWDED_DATA, "note": SHORT_NOTE}, CROWDED_EVENTS, CROWDED_SCRIPT, resolution=TALL)])
+    if not all(found_list):
+        return
+    found = found_list[0]
+    harness.check("every case has its two numbers", found["count"] == 12, str(found["count"]))
+    harness.check("no number lies on another", not found["onEachOther"], str(found["onEachOther"]))
+    harness.check("no number lies on a bar or a name", not found["onOthers"], str(found["onOthers"]))
+
+
 SCORE_DATA = {"players": [{"id": "start", "name": "Where I started"}, {"id": "best", "name": "Best setup"}],
               "rows": [{"id": "write", "label": "Writing",
                         "values": [{"range": [24.8, 32.8], "fill": 0.4, "fill_from": 0.3}, {"text": "72.6", "fill": 0.8, "best": True}]},

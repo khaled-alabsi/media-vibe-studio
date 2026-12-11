@@ -318,7 +318,14 @@
         }
         fontScale *= FONT_SHRINK_STEP;
       }
-      const labelBand = labelBandOf(labelFont);
+      // a tall frame with so many cases that a bar and its gap are thinner than a number: a case's numbers stand side by side on
+      // its name's line instead of beside their bars, and the bars take the whole width
+      const isCrowded = isTall && seriesCount > 1 && barHeight + barGap < valueFont;
+      const labelBand = isCrowded ? Math.max(labelBandOf(labelFont), Math.round(valueFont * 1.2)) : labelBandOf(labelFont);
+      if (isCrowded) {
+        barHeight = (innerHeight - labelBand - barGap * (seriesCount - 1)) / seriesCount;
+        valueRoom = 0;
+      }
       const contentHeight = labelBand + seriesCount * barHeight + (seriesCount - 1) * barGap;
       const panel = document.createElement("div");
       panel.className = "bp-panel";
@@ -350,6 +357,14 @@
         stage.appendChild(label);
         gsap.set(label, {opacity: 0});
         entry.labels.push(label);
+        // a crowded case's numbers end at the right edge of its name's line, the first measure leftmost
+        let numberEnd = barLeft + innerWidth;
+        const numberLeftList = series.map((_, seriesIndex) => series.length - 1 - seriesIndex).map((seriesIndex) => {
+          numberEnd -= measureTextWidth(writeAmount(item.values[seriesIndex]), "bp-value", valueFont);
+          const left = numberEnd;
+          numberEnd -= VALUE_GAP_PX;
+          return left;
+        }).reverse();
         series.forEach((measure, seriesIndex) => {
           const y = contentTop + labelBand + seriesIndex * (barHeight + barGap);
           const value = item.values[seriesIndex];
@@ -363,14 +378,15 @@
           gsap.set(bar, {opacity: 0, scaleX: 0});
           const number = document.createElement("div");
           number.className = "bp-value";
-          Object.assign(number.style, {fontSize: `${valueFont}px`, lineHeight: "1", left: `${barLeft + length + VALUE_GAP_PX}px`,
-                                       top: `${y + (barHeight - valueFont) / 2}px`});
+          Object.assign(number.style, {fontSize: `${valueFont}px`, lineHeight: "1",
+                                       ...(isCrowded ? {left: `${numberLeftList[seriesIndex]}px`, top: `${contentTop}px`, color: colourOf(measure.colour)}
+                                                     : {left: `${barLeft + length + VALUE_GAP_PX}px`, top: `${y + (barHeight - valueFont) / 2}px`})});
           number.textContent = writeAmount(value);
           kit.registerText(`value:${item.id}:${measure.id}`, number);
           stage.appendChild(number);
           gsap.set(number, {opacity: 0});
           entry.bars.push(bar);
-          entry.values.push({element: number, length});
+          entry.values.push({element: number, length: isCrowded ? 0 : length});     // a number on the name's line does not ride with its bar
         });
         const ring = document.createElement("div");
         ring.className = "bp-ring";
