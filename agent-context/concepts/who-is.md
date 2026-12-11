@@ -212,4 +212,7 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   reference, and no prompt asks for a known shot of a film or a photographer's picture. Only a usable item may be a
   reference.
 - Never a realistic fake photo of the person: the drawing reads at once as a drawing.
+- Before a drawing is kept, count each person's hands, arms, legs and feet, and look for lettering: a body with a
+  part too many or too few, or garbled text, is drawn again. **Why:** the owner, of a sketch of a man in a wheelchair:
+  "this image by the way has 3 feet".
 - Mark each drawing as an illustration in the media list, with the event it shows and the facts it was drawn from.
