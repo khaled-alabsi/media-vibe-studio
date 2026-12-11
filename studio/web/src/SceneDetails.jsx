@@ -25,7 +25,8 @@ import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {TextCount} from "./TextCount.jsx";
 import {isSectionOpen, writeSectionState} from "./section_memory.js";
 import {sayTargetChange} from "./undo_words.js";
-import {FaceMaker, PictureMaker, VoiceMaker, WordsMaker, findFaceUrl, listMadeFaceOptions, sayFace} from "./MakerParts.jsx";
+import * as api from "./api_client.js";
+import {FaceMaker, PictureMaker, VoiceMaker, WordsMaker, findFaceUrl, listMadeFaceOptions, readFileAsBase64, sayFace} from "./MakerParts.jsx";
 import {
   MAX_TAKE, MAX_TITLE_CHARS, MAX_TITLE_LINE_CHARS, MIN_TAKE, addAnimation, buildNewAction, changeEventAction, changeSceneContent, changeSlotTarget, collectTargetChoices,
   changeAnimationTake, completeEvent, describeTargetRule, estimateAnimationSeconds, findTargetNumberRule, formatTargetText, hasOwnTake, listActionTargetIds,
@@ -863,7 +864,13 @@ export function SceneDetails({project, scene, catalogue, findings, component, on
   }
   const settingsByComponent = {
     tool: () => <ToolSettings scene={scene} entry={entry} frame={project.resolution} knownNames={catalogue.knownNames}
-                              madePictures={{folder: project.folder, pictureList: project.pictures || []}} animationIndex={animationIndex} onAnimationIndex={onAnimationIndex}
+                              madePictures={{folder: project.folder, pictureList: project.pictures || [], keepOwn: async (file) => {
+                                // an own picture added from a box of the tool joins the project and this scene, as one added on the Picture tab does
+                                const kept = await api.keepOwnPicture(project.folder, file.name, await readFileAsBase64(file));
+                                onProjectChange({...project, pictures: [...(project.pictures || []), {file: kept.file, prompt: kept.prompt}],
+                                                 scenes: project.scenes.map((old) => (old.id === scene.id ? {...old, pictures: [...(scene.pictures || []), kept.file]} : old))});
+                                return kept.file;
+                              }}} animationIndex={animationIndex} onAnimationIndex={onAnimationIndex}
                               onChange={onChange} onPickTool={onPickTool} />,
     words: () => <WordsSettings project={project} scene={scene} catalogue={catalogue} moods={catalogue.moods} music={catalogue.music} voiceEffects={catalogue.voiceEffects} soundSets={catalogue.soundSets} animationIndex={animationIndex}
                                 onAnimationIndex={onAnimationIndex} onChange={onChange} onProjectChange={onProjectChange} />,

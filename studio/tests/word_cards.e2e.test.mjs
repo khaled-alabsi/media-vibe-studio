@@ -139,6 +139,34 @@ test("a double-click on the FACT word types that word, not the statement beside 
   await context.close();
 });
 
+test("a quote's face is uploaded from the box that asks for it defect", async () => {
+  // Defect: the box took a file name typed by hand, and a file could only be added on the Picture tab.
+  const context = await browser.newContext({viewport: {width: 1440, height: 900}});
+  const page = await context.newPage();
+  await page.goto(serverUrl);
+  await page.getByLabel("User name").fill("admin");
+  await page.getByLabel("Password").fill("admin");
+  await page.getByRole("button", {name: "Log in"}).click();
+  await page.getByRole("button", {name: "Create project"}).waitFor();
+  const catalogue = await (await page.request.get(`${serverUrl}/api/templates`)).json();
+  const made = await (await page.request.post(`${serverUrl}/api/projects`, {data: {name: "Face", kind: "long"}})).json();
+  const project = await (await page.request.get(`${serverUrl}/api/projects/${made.folder}`)).json();
+  const entry = catalogue.templates.find((one) => one.name === "text_card");
+  project.scenes = [model.buildSceneFromTemplate(listKindEntries(entry).find((kind) => kind.title === "Quote").entry, "scene-1", "Quote")];
+  assert.equal((await page.request.put(`${serverUrl}/api/projects/${made.folder}`, {data: project})).status(), 200);
+  await page.goto(`${serverUrl}/#/project/${made.folder}`);
+  await page.reload();
+  await page.getByRole("tablist", {name: "Part of the scene"}).getByRole("tab", {name: "Tool"}).click();
+  await page.getByRole("checkbox", {name: "Face of who said it"}).or(page.getByRole("switch", {name: "Face of who said it"})).click();
+  const picture = {name: "face.png", mimeType: "image/png",
+                   buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64")};
+  const chosen = page.waitForEvent("filechooser", {timeout: SEEN_LIMIT_MS});
+  await page.getByRole("button", {name: /^Upload a picture for/}).click();
+  await (await chosen).setFiles(picture);
+  await page.frameLocator("iframe[title='Scene page']").locator("img.quote-face[src*='face']").waitFor({state: "attached", timeout: SEEN_LIMIT_MS});
+  await context.close();
+});
+
 test("a quiz is added from the Word cards as a quiz", async () => {
   const context = await browser.newContext({viewport: {width: 1440, height: 900}});
   const page = await context.newPage();

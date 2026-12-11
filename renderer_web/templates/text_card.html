@@ -131,6 +131,7 @@
         face.className = "quote-face";
         face.src = data.face.src.startsWith("/") && location.protocol === "file:" ? `file://${data.face.src}` : data.face.src;
         face.style.objectPosition = `50% ${data.face.focus ?? 30}%`;
+        face.onerror = () => face.remove();     // a photo still to be found, or one that is gone, leaves the card without it
         card.appendChild(face);
         gsap.set(face, {opacity: 0});
         parts.show.push(face);

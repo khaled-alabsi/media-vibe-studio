@@ -2,7 +2,7 @@
 // gets its own form with no form written by hand. A value that is one of several kinds, a pair of numbers, a list that
 // can be reordered and a map of names each get their own control; a part the form cannot draw is edited as JSON in place.
 import {createContext, useContext, useEffect, useId, useRef, useState} from "react";
-import {Button, Checkbox, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
+import {Button, Checkbox, FileButton, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
 import {nameInput} from "./input_name.js";
 import {isRecordingFile} from "./own_files.js";
 import {useUndoMark} from "./undo_mark.js";
@@ -208,6 +208,26 @@ function PrefixedTextField({label, name, schema, value, onChange}) {
     onChange(words === "" || isOther ? (isOther ? text : "") : `${kindList[index].value}${words}`);
   };
   const isMade = prefix === MADE_PICTURE_PREFIX;
+  // an own picture is added right here: the file is kept in the project, and the box takes it once the project holds it
+  const canUpload = !isRecordingBox && Boolean(allMade.keepOwn) && schema.prefix_choices.some((kind) => kind.value === MADE_PICTURE_PREFIX);
+  const [awaited, setAwaited] = useState("");
+  const [uploadProblem, setUploadProblem] = useState("");
+  useEffect(() => {
+    if (awaited && allMade.pictureList.some((picture) => picture.file === awaited)) {
+      setAwaited("");
+      onChange(`${MADE_PICTURE_PREFIX}${awaited}`);
+    }
+  }, [awaited, allMade.pictureList]);
+  const upload = async (file) => {
+    if (file) {
+      setUploadProblem("");
+      try {
+        setAwaited(await allMade.keepOwn(file));
+      } catch (error) {
+        setUploadProblem(error.message);
+      }
+    }
+  };
   const madeOne = isMade ? madePictures.pictureList.find((picture) => picture.file === words) : undefined;
   const madeOptionList = [{value: "", label: isRecordingBox ? "Choose a recording" : "Choose a picture"}, ...(words !== "" && madeOne === undefined ? [{value: words, label: `${words} (not in this project)`}] : []),
                           ...madePictures.pictureList.map((picture) => ({value: picture.file, label: picture.prompt || picture.file}))];
@@ -228,6 +248,12 @@ function PrefixedTextField({label, name, schema, value, onChange}) {
                    onChange={(event) => onChange(event.currentTarget.value === "" ? "" : `${prefix}${event.currentTarget.value}`)} />
       )}
       {nameList !== undefined && <datalist id={listId}>{nameList.names.map((entry) => <option key={entry} value={entry} />)}</datalist>}
+      {canUpload && (
+        <FileButton accept="image/png,image/jpeg" onChange={upload}>
+          {(props) => <Button {...props} size="compact-sm" variant="default" loading={awaited !== ""} aria-label={`Upload a picture for ${label}`}>Upload a picture</Button>}
+        </FileButton>
+      )}
+      {uploadProblem && <Text size="sm" c="red" role="alert">{uploadProblem}</Text>}
       <FieldHint description={schema.hint ?? schema.description} />
     </fieldset>
   );
