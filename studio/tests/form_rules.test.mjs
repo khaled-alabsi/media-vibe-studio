@@ -184,6 +184,19 @@ test("a checker's sentence about the data is said with the form's labels", () =>
                "Browser or phone is needed");
 });
 
+// Defect: a negative number in a bar chart said "bar_panels: cases/0/values/0: -5 is not valid under any of the given
+// schemas". Fix: the form's words, from the kind the value is, named by its measure.
+test("a wrong number of a field of several kinds is said in the form's words, by its measure's name", () => {
+  const bars = readEntry("bar_panels");
+  const data = {series: [{id: "r", title: "Reading"}, {id: "w", title: "Writing"}],
+                cases: [{id: "a", title: "Mistral", values: [-5, 137]}, {id: "b", title: "Llama", values: [3, [-1, 9]]}]};
+  const say = (detail) => problem.sayFormProblem(bars, data, {code: "SPEC_SCHEMA", detail});
+  assert.equal(say("bar_panels: cases/0/values/0: -5 is not valid under any of the given schemas"),
+               "Reading (The cases, one bar each in every panel: Mistral) must be 0 or more, not -5");
+  assert.equal(say("bar_panels: cases/1/values/1: [-1, 9] is not valid under any of the given schemas"),
+               "Smallest (The cases, one bar each in every panel: Llama, Writing) must be 0 or more, not -1");
+});
+
 // Defect: the live view said "Cannot show this scene yet: data_structure: values/6: {} is not of type 'string', 'number'", and
 // for a stack of 11 cells the checker's own "11 items, at most 10 allowed". Fix: the form's words, from the schema the record's
 // own kind makes.

@@ -1,7 +1,7 @@
 // The checker's sentence about a scene's content ("agenda: stops/3/label: '' should be non-empty") said in the words of the
 // content form: the labels of its boxes, a list's items counted from 1. The live view shows these words; the checker's own
 // sentence stays in the Scene part's Problems list.
-import {applyMatchingRules, describeNumberRange, isNumberOutside, isPairSchema, isRecord, pickFieldsForValue} from "./schema_rules.js";
+import {applyMatchingRules, describeNumberRange, findPlaceNames, isNumberOutside,isPairSchema, isRecord, pickFieldsForValue} from "./schema_rules.js";
 import {makeHintLine, removeBackticks} from "./project_model.js";
 import {findMissingTargets, sayMissingTarget} from "./target_check.js";
 
@@ -90,6 +90,13 @@ function describeFault(schema, value) {
     return schema.maxItems !== undefined && value.length > schema.maxItems ? `holds at most ${schema.maxItems} items` : "";
   }
   return "";
+}
+
+// Give me the kind a value is, of a schema that takes one of several (`anyOf`, `oneOf`): the first whose type the value
+// has. The schema itself when it takes one kind, or none of them fits.
+function pickKind(schema, value) {
+  const kindList = schema.anyOf || schema.oneOf || [];
+  return kindList.find((kind) => kind.type !== undefined && isOfSchemaType(value, [kind.type].flat())) ?? schema;
 }
 
 // Give me "the field (the list item it is in)" for the labels of the path: the last label first, the ones it stands in after it.
@@ -193,10 +200,11 @@ export function sayFormProblem(entry, data, finding, animationList = []) {
       value = (value || [])[Number(part)];
     } else if (schema.type === "array" && /^\d+$/.test(part)) {
       const own = (value || [])[Number(part)]?.[schema.shown_text];      // an item with words of its own is named by them, as its card is
-      labelList = [...labelList.slice(0, -1), typeof own === "string" && own.trim() !== ""
-        ? `${labelList[labelList.length - 1]}: ${own}` : `${labelList[labelList.length - 1]} ${Number(part) + 1}`];
-      schema = schema.items || {};
+      const placeName = findPlaceNames(schema, entry.dataSchema, data)?.[Number(part)];      // a case's number is named by its measure
+      labelList = [...labelList.slice(0, -1), placeName ?? (typeof own === "string" && own.trim() !== ""
+        ? `${labelList[labelList.length - 1]}: ${own}` : `${labelList[labelList.length - 1]} ${Number(part) + 1}`)];
       value = (value || [])[Number(part)];
+      schema = pickKind(schema.items || {}, value);
     } else if ((ruled.properties || {})[part]) {
       schema = ruled.properties[part];
       labelList = [...labelList, labelOf(part, schema)];
@@ -212,5 +220,12 @@ export function sayFormProblem(entry, data, finding, animationList = []) {
     return `${nameField([...labelList, labelOf(missingKey, (schema.properties || {})[missingKey] || {})])} is needed`;
   }
   const fault = describeFault(schema, value);
+  if (fault === "" && isPairSchema(schema) && Array.isArray(value)) {       // the checker names the pair: say its wrong place
+    const place = schema.prefixItems.findIndex((placeSchema, index) => describeFault(placeSchema, value[index]) !== "");
+    if (place >= 0) {
+      const placeLabel = schema.prefixItems[place].title || `place ${place + 1}`;
+      return `${nameField([...labelList, placeLabel])} ${describeFault(schema.prefixItems[place], value[place])}`;
+    }
+  }
   return labelList.length > 0 && fault ? `${nameField(labelList)} ${fault}` : "";
 }
