@@ -10,8 +10,20 @@ const DETAIL_LABEL_DICT = {
   quality: "Quality",
   draws: "What it draws",
   credit: "Credit",
+  credit_line: "Credit line",
+  conditions: "Licence conditions",
+  takes_reference_pictures: "Takes reference pictures",
+  follows_reference_size: "An edit keeps the size of the first picture",
   max_seconds: "Longest music in seconds",
 };
+
+// Give me a detail the way a person reads it: yes or no for a switch, the text for the rest.
+function formatDetail(value) {
+  if (typeof value === "boolean") {
+    return value ? "yes" : "no";
+  }
+  return String(value);
+}
 
 function buildFactList(model) {
   const factList = [];
@@ -32,7 +44,7 @@ function buildFactList(model) {
     add("Source", <Anchor href={model.huggingface_url || `https://huggingface.co/${model.repository}`} target="_blank" rel="noreferrer">{model.repository || model.huggingface_url}</Anchor>);
   }
   for (const [key, value] of Object.entries(model.details ?? {})) {
-    add(DETAIL_LABEL_DICT[key] ?? key, String(value));
+    add(DETAIL_LABEL_DICT[key] ?? key, value === null ? null : formatDetail(value));
   }
   return factList;
 }

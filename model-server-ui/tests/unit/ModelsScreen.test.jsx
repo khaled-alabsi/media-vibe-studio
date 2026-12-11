@@ -94,4 +94,19 @@ describe("the models screen", () => {
     expect(facts.textContent).toContain("Stability AI Community License");
     expect(facts.textContent).toContain("Longest music in seconds120");
   });
+
+  it("lists Ideogram 4.6 dev as not installed and shows its licence conditions and credit line in its facts", async () => {
+    installFakeFetch();
+    renderInApp(<ModelsScreen />);
+    const user = userEvent.setup();
+    expect(within(await rowOf("Ideogram 4.6 dev")).getAllByRole("cell")[2].textContent).toBe("Not installed");
+    await user.click(await screen.findByRole("button", {name: "About Ideogram 4.6 dev"}));
+    const facts = await screen.findByTestId("model-info-ideogram");
+    expect(facts.textContent).toContain("Ideogram 4.6 Non-Commercial Model Agreement");
+    expect(facts.textContent).toContain("Licence conditionsfree for non-commercial use; commercial use only while you and your affiliates stay under US$1,000,000");
+    expect(facts.textContent).toContain("Credit");
+    expect(facts.textContent).toContain("Takes reference picturesyes");
+    expect(facts.textContent).toContain("An edit keeps the size of the first pictureyes");
+    expect(facts.textContent).not.toContain("null");
+  });
 });

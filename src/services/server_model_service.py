@@ -36,9 +36,15 @@ DRAWS_WORDS_DICT = {"one-thing": "one thing on its own, cut out", "scene": "whol
 
 def _describe_image_model(spec: ImageModelSpec) -> str:
     draws_text = " and ".join(DRAWS_WORDS_DICT.get(draws, draws) for draws in spec.draws)
+    if spec.can_take_reference_picture:
+        draws_text += "; edits pictures from reference pictures"
+    if spec.gpu_memory_gb is None or spec.seconds_per_picture is None:
+        measured_text = "memory and time not measured on the owner's Mac"
+    else:
+        measured_text = (f"{spec.gpu_memory_gb:g} GB of graphics memory, about {spec.seconds_per_picture:g} s a picture "
+                         f"on the owner's Mac")
 
-    return (f"Draws pictures: {draws_text}; {spec.gpu_memory_gb:g} GB of graphics memory, about "
-            f"{spec.seconds_per_picture:g} s a picture on the owner's Mac")
+    return f"Draws pictures: {draws_text}; {measured_text}"
 
 
 def list_server_models(platform_name: str = sys.platform) -> list[ServerModelSpec]:
@@ -49,8 +55,11 @@ def list_server_models(platform_name: str = sys.platform) -> list[ServerModelSpe
 
     is_mac = platform_name == "darwin"
     image_spec_list = [spec for spec in image_generation_service.MODEL_LIST if spec.runner != "mflux" or is_mac]
-    image_model_list = [ServerModelSpec(kind="image", name=spec.name, repository=spec.repository,
-                                        file_patterns=spec.file_patterns, does=_describe_image_model(spec=spec))
+    image_model_list = [ServerModelSpec(kind="image", name=spec.name,
+                                        repository=image_generation_service.find_build_repository(spec=spec,
+                                                                                                  platform_name=platform_name),
+                                        file_patterns=spec.file_patterns, does=_describe_image_model(spec=spec),
+                                        is_gated=spec.is_gated)
                         for spec in image_spec_list]
     mlx_model_list = [pointing_service.MOLMO3_MODEL, svg_drawing_service.UNLIMITED_SVG_MODEL] if is_mac else []
 

@@ -168,8 +168,9 @@ curl -s http://127.0.0.1:8791/v1/models/kokoro
 The licence, the full name and the maker are read from each model's card on Hugging Face (`unknown` when the card does
 not settle it). `size_on_disk_bytes` is what the files in this machine's models folder take (`null` when the model is not
 there), `memory_gb` and `seconds_per_item` are measured values the program records (`null` when none is), and `details`
-holds what only one kind has: an image model's `side_px`, `steps`, `guidance`, `quality`, `draws` and `credit`, a music
-model's `max_seconds`, `conditions` and `credit_line`.
+holds what only one kind has: an image model's `side_px`, `steps`, `guidance`, `quality`, `draws`, `credit`,
+`takes_reference_pictures`, `follows_reference_size` and `conditions`, a music model's `max_seconds`, `conditions` and
+`credit_line`.
 
 `available` is `false` when the model cannot be used on this machine, and `unavailable_reason` says why in plain words:
 `not installed: run \`mvs setup-model-server\` on the machine that runs the server.` (with `Its licence must be accepted
@@ -211,6 +212,27 @@ A model whose credit line is not "none" asks for that line in the description of
 Only ACE-Step 1.5 has been run on the owner's Mac (10 seconds of music in about 20 seconds after a 3 minute first load
 from a disk; it holds up to 30.9 GB in memory while it works). The other four have runner code written from the makers'
 instructions and show as not available until their program folder is set and their weights are installed.
+
+### Ideogram 4.6 dev
+
+`ideogram` draws pictures (`POST /v1/images/generations`, a square `size`) and edits them from up to four reference pictures
+(`POST /v1/images/edits`, the pictures as `image[]` parts): describe one change and it keeps the rest. An edit that names no
+`size` comes back at the size of the first reference picture. The words go to the model as written: no magic prompt and no
+Hive screening, so nothing leaves the machine.
+
+- **Weights.** The fp8 build (`ideogram-ai/Ideogram-4.6-dev-fp8`, 21 GB with an adapter the server does not fetch) on a Mac, the
+  nf4 build (`ideogram-ai/Ideogram-4.6-dev-nf4`, 14 GB, NVIDIA cards only) on every other machine. Both are gated: accept the
+  licence on each model page on Hugging Face, then run `mvs setup-model-server --models ideogram` with `HF_TOKEN` set or after
+  `hf auth login`. `mvs fetch-assets` fetches it only when `--image-models ideogram` names it. The files go to the models
+  folder (`modelsDir` in `playbook.local.json`, or `MVS_MODELS_DIR`).
+- **Program.** `pip install -e ".[host]"` installs Ideogram's `ideogram4` package. A machine with no NVIDIA card and no Apple
+  chip, or without the package, lists the model as `available: false` and answers HTTP 503 `model_not_available`.
+- **Small cards.** On an NVIDIA card with under 12 GiB the text model waits in main memory and comes onto the card only to
+  read a prompt; measured on an RTX 3070 Ti with 8 GB at 1376 by 768 pixels: 59.5 to 75.1 s a picture, 62.8 s to load.
+- **Licence.** The weights come under the Ideogram 4.6 Non-Commercial Model Agreement: free for non-commercial use, commercial
+  use only while you and your affiliates stay under US$1,000,000 a year in revenue, and offering the model to others as a
+  model service for commercial use needs a separate agreement with Ideogram. Credit line: `Picture made by Ideogram 4.6 dev
+  (Ideogram), Ideogram 4.6 Non-Commercial Model Agreement`. The studio's own pictures never choose it; ask for it by name.
 
 Background removal takes a picture as the form field `image` and answers it in the shape of `/v1/images/generations`,
 with the same picture as a PNG whose background is see-through in `data[0].b64_json`:

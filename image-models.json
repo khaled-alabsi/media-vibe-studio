@@ -1,7 +1,10 @@
 {
   "_comment": [
     "The image models d2v can draw a picture with, kept in git. A machine uses the ones it holds; `image.models` in playbook.local.json names the ones it may use (empty: all). `mvs fetch-assets` downloads them.",
-    "runner: diffusers (a diffusers pipeline, on the GPU or the CPU) or mflux (Apple's MLX, through the named command).",
+    "runner: diffusers (a diffusers pipeline, on the GPU or the CPU), mflux (Apple's MLX, through the named command) or ideogram (Ideogram's own `ideogram4` package, on Apple's GPU or an NVIDIA card).",
+    "repository is the build a Mac (and any machine with no cudaRepository) loads; cudaRepository, when given, is the build a machine that is not a Mac loads.",
+    "conditions: what the licence asks beyond its name; followsReferenceSize: an edit with no size comes back at the size of its first reference picture; isGated: Hugging Face hands the files only to a token whose owner accepted the licence.",
+    "gpuMemoryGb and secondsPerPicture are null when the model was not measured on that Mac.",
     "draws: one-thing (one object on its own, cut out of a green screen) and/or scene (a whole picture with several things).",
     "quality: higher draws better; the best model that can draw what a picture needs and fits the free GPU is used.",
     "gpuMemoryGb and secondsPerPicture are measured on a Mac with 32 GB of memory (M1 Pro)."
@@ -92,6 +95,29 @@
       "licence": "OpenRAIL++",
       "credit": "Picture made by SDXS-512 DreamShaper (IDKiro), OpenRAIL++",
       "_note": "8 s a picture on the CPU. Right for one common thing (27 of 48 objects good); never hands, diagrams, symbols or text; draws a subject twice above 512 px. Its green screen is grey, so the key fails on some of its pictures."
+    },
+    {
+      "name": "ideogram",
+      "runner": "ideogram",
+      "repository": "ideogram-ai/Ideogram-4.6-dev-fp8",
+      "cudaRepository": "ideogram-ai/Ideogram-4.6-dev-nf4",
+      "filePatterns": ["transformer/*", "vae/*", "text_encoder/*", "tokenizer/*"],
+      "steps": 12,
+      "guidance": 0.0,
+      "sidePx": 1024,
+      "gpuMemoryGb": null,
+      "canRunOnCpu": false,
+      "secondsPerPicture": null,
+      "quality": 0.5,
+      "draws": ["scene"],
+      "canTakeReferencePicture": true,
+      "followsReferenceSize": true,
+      "isGated": true,
+      "canDrawTransparent": false,
+      "licence": "Ideogram 4.6 Non-Commercial Model Agreement",
+      "credit": "Picture made by Ideogram 4.6 dev (Ideogram), Ideogram 4.6 Non-Commercial Model Agreement",
+      "conditions": "free for non-commercial use; commercial use only while you and your affiliates stay under US$1,000,000 a year in revenue; offering the model to others as a model service for commercial use needs a separate agreement with Ideogram; passing the model on needs the agreement's notice text with it; the weights are gated on Hugging Face",
+      "_note": "Edits a picture from up to 4 reference pictures and draws text in a picture; no magic prompt, no Hive screening, nothing leaves the machine. Quality 0.5 keeps the studio's own pictures (`make:` and scenes) from choosing it: its weights are non-commercial, so it is picked by name. fp8 build (21 GB with the magic-prompt adapter, which is not fetched) on a Mac, nf4 build (14 GB, CUDA only) on an NVIDIA machine; on a card under 16 GB the text model waits in main memory while the transformer draws. Not measured on the owner's Mac. Measured on an RTX 3070 Ti 8 GB (nf4): 59.5 to 75.1 s a picture at 1376 x 768, 62.8 s to load."
     }
   ]
 }

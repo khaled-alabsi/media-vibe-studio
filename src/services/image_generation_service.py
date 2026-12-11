@@ -9,9 +9,9 @@ asked of the model server `providers.image.url` names, which lists the models it
 listed model that draws what the picture needs is asked (a picture with no server named is a PictureNotMadeError that
 names the setting).
 
-`synthesize_picture` and what it calls (the diffusers pipelines and mflux) are the host side: the code `mvs serve-models`
-answers `POST /v1/images/generations` with, on the machine that holds the models. Their packages (torch, diffusers,
-huggingface_hub) are imported there, when the first picture comes, so the program starts without them.
+`synthesize_picture` and what it calls (the diffusers pipelines, mflux and Ideogram's package) are the host side: the
+code `mvs serve-models` answers `POST /v1/images/generations` with, on the machine that holds the models. Their packages
+(torch, diffusers, huggingface_hub) are imported there, when the first picture comes, so the program starts without them.
 """
 
 from __future__ import annotations
@@ -34,6 +34,7 @@ from PIL import Image
 
 import config  # first: it points the Hugging Face cache at the repository's models folder
 from models.image_generation_errors import PictureNotMadeError
+from models.ideogram_draw_request import IdeogramDrawRequest
 from models.image_model_spec import GeneratedPictureResult
 from models.image_model_spec import ImageModelSpec
 from models.image_model_spec import PictureNeedRequest
@@ -41,6 +42,7 @@ from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint_errors import ModelEndpointError
 from models.picture_request import PictureRequest
 from services import chroma_key_service
+from services import ideogram_image_service
 from services import image_cutout_service
 from services import image_model_catalogue_service
 from services import image_wire_service
@@ -48,8 +50,8 @@ from services import memory_release_service
 from services import model_endpoint_client
 
 __all__ = ["CACHE_DIR", "CATALOGUE", "MAKE_NEED", "MODEL_LIST", "SCENE_NEED", "build_generated_cutout", "build_generated_scene",
-           "find_model", "is_image_model_loaded", "keep_image_model", "list_installed_model_names", "load_image_model",
-           "release_image_model", "set_picture_describer", "set_picture_maker", "synthesize_picture"]
+           "find_build_repository", "find_model", "is_image_model_loaded", "keep_image_model", "list_installed_model_names",
+           "load_image_model", "release_image_model", "set_picture_describer", "set_picture_maker", "synthesize_picture"]
 
 SEED = 7                                         # the same words make the same picture
 IMAGES_PATH = "images/generations"               # where a model server is asked for a picture, under its `/v1`
@@ -97,6 +99,17 @@ def _find_mflux_command(spec: ImageModelSpec) -> Path:
     return Path(sys.executable).parent / spec.mflux_command
 
 
+def find_build_repository(spec: ImageModelSpec,
+                          platform_name: str = sys.platform) -> str:
+    """Give me the Hugging Face repository of the build a machine of `platform_name` loads: a Mac loads `repository`, any
+    other machine `cuda_repository` when the model lists one."""
+
+    if spec.cuda_repository and platform_name != "darwin":
+        return spec.cuda_repository
+
+    return spec.repository
+
+
 def _is_model_installed(spec: ImageModelSpec) -> bool:
     # host side only: the program's own start needs no model package. A server without huggingface_hub (a voice-only
     # machine, one set up for skill mode's `least` or `voice`) holds no image model, and still serves its voices
@@ -109,12 +122,21 @@ def _is_model_installed(spec: ImageModelSpec) -> bool:
     if spec.runner == "mflux" and not _find_mflux_command(spec=spec).is_file():
         return False                              # mflux itself is not installed in this Python
     try:
-        huggingface_hub.snapshot_download(spec.repository, allow_patterns=list(spec.file_patterns),
+        huggingface_hub.snapshot_download(find_build_repository(spec=spec), allow_patterns=list(spec.file_patterns),
                                           local_files_only=True)
     except not_found_error:              # not in the models folder: `mvs fetch-assets` fetches it
         return False
 
     return True
+
+
+def _find_weights_dir(spec: ImageModelSpec) -> str:
+    """Give me the folder of the weights of the model's build in the models folder; never downloads."""
+
+    huggingface_hub = importlib.import_module("huggingface_hub")
+
+    return huggingface_hub.snapshot_download(find_build_repository(spec=spec), allow_patterns=list(spec.file_patterns),
+                                             local_files_only=True)
 
 
 def list_installed_model_names() -> frozenset[str]:
@@ -175,6 +197,11 @@ def _load_pipeline(spec: ImageModelSpec,
     if (spec.name, device) in _loaded:
         return _loaded[(spec.name, device)]
     _release_unpinned_image_models()              # one image model at a time, but the ones kept stay
+    if spec.runner == "ideogram":                 # Ideogram's own package loads its weights from the folder, not diffusers
+        pipeline = ideogram_image_service.load_pipeline(weights_dir=_find_weights_dir(spec=spec), device=device)
+        _loaded[(spec.name, device)] = pipeline
+
+        return pipeline
     # imported here, against the rule of imports at the top: torch and diffusers take seconds to import, and every
     # run and test that never makes a picture imports this module
     torch = importlib.import_module("torch")
@@ -257,16 +284,19 @@ def _draw_picture_through_server(spec: ImageModelSpec,
 def synthesize_picture(request: PictureRequest,
                        device: str) -> Image.Image:
     """Give me the picture a request asks for, drawn on this machine (never through a server): what a model server that
-    answers `POST /v1/images/generations` runs. The request's own size, seed, steps and guidance replace the model's."""
+    answers `POST /v1/images/generations` runs. The request's own size, seed, steps and guidance replace the model's;
+    an edit that names no size is drawn at the first reference picture's size by a model that keeps it (Ideogram)."""
 
     spec = find_model(name=request.model)
+    # an edit with no size of a model that keeps the first picture's size (Ideogram) is drawn at that size
+    is_following_reference = bool(spec.follows_reference_size and request.reference_list and request.side_px is None)
     spec = dataclasses.replace(spec,
                                side_px=request.side_px or spec.side_px,
                                steps=request.steps or spec.steps,
                                guidance=spec.guidance if request.guidance is None else request.guidance)
 
     return _draw_picture(spec=spec, device=device, prompt=request.prompt, seed=SEED if request.seed is None else request.seed,
-                         reference_list=request.reference_list)
+                         reference_list=request.reference_list, is_following_reference=is_following_reference)
 
 
 def _open_reference_list(reference_list: tuple[bytes, ...]) -> list[Image.Image]:
@@ -286,10 +316,12 @@ def _draw_picture(spec: ImageModelSpec,
                   device: str,
                   prompt: str,
                   seed: int = SEED,
-                  reference_list: tuple[bytes, ...] = ()) -> Image.Image:
+                  reference_list: tuple[bytes, ...] = (),
+                  is_following_reference: bool = False) -> Image.Image:
     """Give me one square picture of the model's own size for the prompt, the same every time for the same words and
-    pictures. With reference pictures, the model keeps the person, thing or look they show (only a model whose
-    `can_take_reference_picture` is true is given them)."""
+    pictures, or with `is_following_reference` one the size of the first reference picture. With reference pictures,
+    the model keeps the person, thing or look they show (only a model whose `can_take_reference_picture` is true is
+    given them)."""
 
     if device == SERVER_DEVICE:
         return _draw_picture_through_server(spec=spec, prompt=prompt)
@@ -299,6 +331,11 @@ def _draw_picture(spec: ImageModelSpec,
         return _draw_with_mflux(spec=spec, prompt=prompt, seed=seed)
     reference_picture_list = _open_reference_list(reference_list=reference_list)
     pipeline = _load_pipeline(spec=spec, device=device)
+    if spec.runner == "ideogram":
+        side_px = None if is_following_reference else spec.side_px
+        request = IdeogramDrawRequest(prompt=prompt, seed=seed, steps=spec.steps, side_px=side_px,
+                                      reference_picture_list=reference_picture_list)
+        return ideogram_image_service.draw_picture(pipeline=pipeline, request=request)
     torch = importlib.import_module("torch")
     generator = torch.Generator(device="cpu").manual_seed(seed)
     reference_argument_dict = {"image": reference_picture_list} if reference_picture_list else {}

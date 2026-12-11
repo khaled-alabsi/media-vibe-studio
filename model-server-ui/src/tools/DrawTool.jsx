@@ -1,5 +1,6 @@
 // Draw a picture: a description in, a square PNG picture out (POST /v1/images/generations). A model that takes reference
-// pictures (klein) also gets up to four pictures to keep a person, thing or look from (POST /v1/images/edits).
+// pictures (klein, Ideogram) also gets up to four pictures to keep a person, thing or look from (POST /v1/images/edits). A
+// model whose edit keeps the size of the first picture (Ideogram) also offers that size, and uses it until one is chosen.
 import {useState} from "react";
 import {SegmentedControl, Stack, Textarea} from "@mantine/core";
 import {NumberField} from "../components/NumberField.jsx";
@@ -19,13 +20,15 @@ import {useOpenedEntry, useWorkbench} from "../workbench_context.jsx";
 
 const TOOL = findTool("draw");
 const SIZE_LIST = ["512", "768", "1024"];
+const DEFAULT_SIDE = "1024";
+const SAME_SIZE = "same";   // the edit's size is left out, so the model gives the size of the first reference picture
 
 export function DrawTool() {
   const choice = useModelChoice(TOOL.kind);
   const {status} = useModels();
   const {saveResult} = useWorkbench();
   const request = useRequest();
-  const [form, setForm] = useSavedForm("form.draw", {prompt: "", side: "1024", seed: "", steps: "", guidance: ""});
+  const [form, setForm] = useSavedForm("form.draw", {prompt: "", side: "", seed: "", steps: "", guidance: ""});
   const [result, setResult] = useState(null);
   const change = (field, value) => setForm((before) => ({...before, [field]: value}));
   const model = choice.selected;
@@ -34,6 +37,11 @@ export function DrawTool() {
   // pictures stay chosen when the model changes, and go with the drawing only to a model that takes them
   const [pictureList, setPictureList] = useState([]);
   const sentPictureList = takesPictures ? pictureList : [];
+  // the side chosen, or the one a model without a choice uses: the first picture's size when the edit keeps it, else 1024
+  const followsPictureSize = details.follows_reference_size === true && sentPictureList.length > 0;
+  const sizeList = followsPictureSize ? [{value: SAME_SIZE, label: "Like picture 1"}, ...SIZE_LIST] : SIZE_LIST;
+  const isChosenSideOffered = form.side === SAME_SIZE ? followsPictureSize : SIZE_LIST.includes(form.side);
+  const side = isChosenSideOffered ? form.side : (followsPictureSize ? SAME_SIZE : DEFAULT_SIDE);
   const canRun = !findToolBlock({status, kind: TOOL.kind, choice}) && Boolean(model) && form.prompt.trim() !== "" && !choice.switching;
 
   useOpenedEntry(TOOL.id, (entry) => {
@@ -43,14 +51,14 @@ export function DrawTool() {
   });
 
   const run = async () => {
-    const fields = {model: model.id, prompt: form.prompt.trim(), size: `${form.side}x${form.side}`, seed: form.seed,
-                    steps: form.steps, guidance: form.guidance};
+    const fields = {model: model.id, prompt: form.prompt.trim(), size: side === SAME_SIZE ? "" : `${side}x${side}`,
+                    seed: form.seed, steps: form.steps, guidance: form.guidance};
     const blob = await request.run((signal) => (sentPictureList.length > 0
       ? client.drawFromPictures({...fields, pictureList: sentPictureList, signal})
       : client.drawPicture({...fields, signal})));
     if (blob) {
       setResult({blob});
-      saveResult({tool: TOOL.id, model: model.id, request: {...form, prompt: form.prompt.trim()},
+      saveResult({tool: TOOL.id, model: model.id, request: {...form, side, prompt: form.prompt.trim()},
                   inputList: sentPictureList.map((picture) => ({field: "image[]", name: picture.name, blob: picture})),
                   result: {kind: "picture", mime: "image/png", blob}});
     }
@@ -75,7 +83,7 @@ export function DrawTool() {
         )}
         <div>
           <span className="field-label" id="draw-size-label">Side of the square picture, in pixels</span>
-          <SegmentedControl fullWidth data={SIZE_LIST} value={form.side} onChange={(value) => change("side", value)}
+          <SegmentedControl fullWidth data={sizeList} value={side} onChange={(value) => change("side", value)}
                             aria-labelledby="draw-size-label" classNames={{label: "mono-label"}} />
         </div>
         <MoreSettings>
