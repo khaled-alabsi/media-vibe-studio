@@ -38,7 +38,12 @@ the parent applies; where this file would contradict it, this file is wrong.
   style's order. **Why:** an agenda and abstract for a speed-test video were sent with a question as the opening and
   "a home PC" before the style was read, and the owner: "did you read the rule?"
 - **Before any video, a draft too, read the constitution whole, then the concept's and the style's files.** Do it
-  before the first action on the video, never from memory of an earlier video.
+  before the first action on the video, never from memory of an earlier video. The director's answer uses the scene
+  tools the style names (the actor style's film reel) and the picture kinds it asks for, whoever writes it: before it
+  goes out, set its list of tools beside the last video of the same style the owner approved, and put back every tool
+  the style names that it dropped. **Why:** a remake of an approved actor video was planned with no film reel and with
+  wide drawings sliding on backgrounds, and the owner, on its first scenes: "Why then its look nothing like the last
+  video".
 - **A `mvs build` asks no reviewer, so you run constitution rule 9 (`constitution-production.md`) yourself.** Before any version of a built project
   goes to the owner, a fresh critic subagent judges it (frames every 4 seconds, the script's words, the constitution,
   the concept, the style, the taste and the style's feedback register), you fix every fault it names, and this runs
