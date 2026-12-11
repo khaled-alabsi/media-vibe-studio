@@ -58,7 +58,7 @@
     const data = timeline.data;
     const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
     // the part of the frame a card stays inside, whole: clear of the frame's edges and the captions below
-    const cardWindow = {left: FRAME_W * 0.06, top: FRAME_H * 0.135, right: FRAME_W * 0.94, bottom: FRAME_H * 0.78};
+    const cardWindow = {left: FRAME_W * 0.06, top: FRAME_H * 0.135, right: FRAME_W * 0.94, bottom: FRAME_H * 0.865};   // the low band ends just above the burned-in subtitles
     const accent = kit.resolveColour("accent", "#f6c453");
     document.documentElement.style.setProperty("--accent", accent);
 
