@@ -34,8 +34,21 @@ export function findTypingTarget(panel, pageDocument, x, y, scale) {
   return {box, rect: {left: middle.left - width / 2, top: middle.top - fontSize, width, height: fontSize * 2}, fontSize};
 }
 
-// Put `value` into a box of the form as a person typing it would: the page hears an input event and saves it.
+// Give me the number a person's words say, as a number box takes it, or null when they are no number: "1,200" and "1 200"
+// are 1200, "2,5" (a comma before one or two digits) is 2.5.
+export function readTypedNumber(text) {
+  const typed = String(text).trim();
+  const plain = /^-?\d{1,3}([, ]\d{3})+(\.\d+)?$/.test(typed) ? typed.replace(/[, ]/g, "") : typed.replace(/^(-?\d+),(\d{1,2})$/, "$1.$2");
+  return /^-?(\d+(\.\d+)?|\.\d+)$/.test(plain) ? plain : null;
+}
+
+// Put `value` into a box of the form as a person typing it would: the page hears an input event and saves it. A number box
+// keeps its number while the words typed are none.
 export function writeIntoBox(box, value) {
-  Object.getOwnPropertyDescriptor(Object.getPrototypeOf(box), "value").set.call(box, value);
+  const written = box.type === "number" ? readTypedNumber(value) : value;
+  if (written === null) {
+    return;
+  }
+  Object.getOwnPropertyDescriptor(Object.getPrototypeOf(box), "value").set.call(box, written);
   box.dispatchEvent(new Event("input", {bubbles: true}));
 }
