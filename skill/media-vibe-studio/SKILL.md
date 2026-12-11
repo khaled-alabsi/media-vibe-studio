@@ -854,9 +854,11 @@ user's word. A change of an earlier step marks the later ones `redo`; they are d
 
 Ways of working that gave good results before, of any kind. Each is a hint, never a default or the only way: use one
 when the request's concept, style and needs call for it, mix it with others, or leave it out. When you find a new
-technique that worked, add it here as its own subsection.
+technique that worked, add it under the part of its kind (planning, characters, design), or start a new part.
 
-### A storyboard: the whole video as one picture, before anything costly is made
+### Planning techniques
+
+#### A storyboard: the whole video as one picture, before anything costly is made
 
 **Trigger:** the user asks for a storyboard, a design draft, a quick draft to see the scenes, or "what will the video
 look like" before it is made.
@@ -877,13 +879,17 @@ look like" before it is made.
 
 **Never:** load an image model, a voice or an avatar for a storyboard, or send a text draft in its place.
 
-### Making a signature character
+### Character techniques
+
+#### Making a signature character
 
 When the user asks for a new talking character or avatar ("a smart donkey", "an anime teacher"), read
 `references/signature-characters.md`: tips on the picture prompt that the talking-head model can animate, the image
 model, a voice with feelings, a quick speaking test, and how to add the character to the program's presenters.
 
-### Draw a design simply as a web page, then let a picture model refine it
+### Design techniques
+
+#### Draw a design simply as a web page, then let a picture model refine it
 
 When the user wants a designed picture (a logo, a channel banner, a title card, an object a scene needs), you can
 first draw it yourself as a small web page with SVG shapes, saved by a browser screenshot. It takes seconds and no
