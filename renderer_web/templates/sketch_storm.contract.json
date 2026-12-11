@@ -57,7 +57,7 @@
       "hint": "A film tape of the sketches races and stops on one",
       "targets": "one sketch id",
       "target_ids": "sketch",
-      "does": "a film tape of the sketches in a loop fills the middle of the frame and moves up at a pace the eye can follow (about two and a half sketches a second, so a longer tape passes more sketches, never faster), slowing to stop with the named sketch in the middle; it stays until the next event",
+      "does": "a film tape of the sketches in a loop fills the middle of the frame and moves up at a pace the eye can follow (about two sketches a second, so a longer tape passes more sketches, never faster), slowing to stop with the named sketch in the middle; it stays until the next event",
       "event_fields": {
         "seconds": {"title": "How long until it stops", "type": "number", "minimum": 1.5, "maximum": 6, "default": 3}
       }
