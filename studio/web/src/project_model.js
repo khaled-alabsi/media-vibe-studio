@@ -872,7 +872,14 @@ function followRemovedIds(entry, scene, data) {
   }
   const heldSet = new Set(Object.values(entry.ids || {}).filter(isReadableIdPath).flatMap((idPath) => collectIds(current, idPath).map(String)));
   const isGone = (id) => lostSet.has(String(id)) && !heldSet.has(String(id));
-  const followed = changeEventTargets({...scene, data: current}, (target) => (isGone(target) ? undefined : target));
+  // an action whose box for a removed name may not be left empty (a bar to set, a task to delay) goes whole: its other values
+  // (the 35, the 2 days) mean nothing without the name
+  const needsGone = (event) => Array.isArray(event.targets) && listTargetSlots(entry, event.action, current)
+    .some((slot, place) => readSlotKind(slot) === "ids" && slot.optional === undefined && isGone(event.targets[place]));
+  const kept = {...scene, data: current,
+                animations: scene.animations.map((animation) => (animation.events === undefined ? animation
+                  : {...animation, events: animation.events.filter((event) => !needsGone(event))}))};
+  const followed = changeEventTargets(kept, (target) => (isGone(target) ? undefined : target));
   // an action the removal left with fewer targets than it needs (a compare of two points, now one) goes too
   const untouchedSet = new Set(scene.animations.flatMap((animation) => animation.events || []));
   const isTooFew = (event) => !untouchedSet.has(event) && Array.isArray(event.targets)

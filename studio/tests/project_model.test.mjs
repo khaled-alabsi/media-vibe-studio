@@ -31,6 +31,25 @@ function buildProject() {
   return {name: "P", scenes: [model.buildSceneFromTemplate(CARD, "scene-1", "One")]};
 }
 
+// Defect: removing a gauge's bar left "set 35" with no bar, and removing a gantt task left "progress 0.4" and "delay 1" with no
+// task, so the scene could not be drawn. Fix: an action whose box for the removed name is needed goes with it.
+test("removing an item takes away the actions that cannot do without its name defect", () => {
+  const gauge = readEntry("gauge");
+  const bars = [{id: "disk", label: "Disk"}, {id: "net", label: "Net"}];
+  const gaugeScene = {id: "s", template: "gauge", data: {kind: "bars", min: 0, max: 100, bars},
+                      animations: [{words: "", events: [{action: "show"}, {action: "set", targets: ["disk", 35]},
+                                                        {action: "set", targets: ["net", 60]}]}]};
+  const withoutBar = model.changeSceneContent(gauge, gaugeScene, {...gaugeScene.data, bars: [bars[1]]});
+  assert.deepEqual(withoutBar.animations[0].events, [{action: "show"}, {action: "set", targets: ["net", 60]}]);
+
+  const gantt = readEntry("gantt");
+  const events = [{action: "progress", targets: ["build", 0.4]}, {action: "delay", targets: ["build", 1]}, {action: "today", targets: [4]}];
+  const ganttScene = {id: "s", template: "gantt", data: gantt.example.data, animations: [{words: "", events}]};
+  const tasks = gantt.example.data.tasks.filter((task) => task.id !== "build");
+  const withoutTask = model.changeSceneContent(gantt, ganttScene, {...gantt.example.data, tasks});
+  assert.deepEqual(withoutTask.animations[0].events, [{action: "today", targets: [4]}]);
+});
+
 test("a model's draft of words goes into the animations that are still there and adds no animation defect", () => {
   // Defect: an animation removed after the model wrote its draft made "Use these words" add a last animation with no mood and no
   // actions. Fix: a draft sentence whose animation is gone is left out.
