@@ -9,10 +9,15 @@ A video can be made at three levels of detail, each one inside the one above it:
    and which designs are anti-patterns. It has a part for every worker (`styles/language-lesson.md`). Its `Concept:`
    line names its parent. A video made in a style follows the concept and the style.
 3. **A taste** is a variant of one style with a new design: other colours and theme, another voice and music, and where
-   the owner asks, other tools and components for some scenes (`tastes/language-lesson/signature-cast.md`). It keeps the
-   style's flow: the same scenes in the same order. It writes only what it changes, under the part of the worker it
-   concerns; everything it does not name comes from its style. Where a taste and its style differ in a part the taste
-   names, the taste wins. A taste never changes the flow.
+   the owner asks, other tools and components for some scenes (`tastes/language-lesson/signature-cast.md`). It writes
+   only what it changes, under the part of the worker it concerns; everything it does not name comes from its style.
+   Where a taste and its style differ, the taste wins, the steps included.
+
+The levels work like classes that extend each other. The owner's words: "Each step has own instruction and the concept
+or the style or any other orchestrator class can add more instruction to this step or override them. So we have on the
+left hand steps, on the right hand we have orchestrators. The orchestrators from top to bottom. Top is concept, then
+style, and the bottom that overrides all is taste. It's like the concept in Java where a class inherits another class
+or extends it and overrides its method."
 
 A video names at most one style and one taste. Without a taste, the style is used as it is written. Without a style,
 the video is made by the workers' own instructions, and the concept only helps the planner choose a style.
@@ -49,9 +54,8 @@ search after it.
 - **Text:** a level's part for a step is added after its parent's part. A heading ending in `(replaces)`
   (`## Planner (replaces)`) replaces the parents' parts for that step. The constitution and the workers' own
   instructions (`context_map.json`) are never replaced.
-- **A taste** adds only a step whose `step.json` says `"design": true` (a background cut-out, a redraw as SVG), and
-  sets only `design` and a design step's settings. Removing, replacing or moving a step is refused: it changes the
-  flow, which belongs to the style.
+- **A taste** changes steps and settings as a style does: it is the lowest level, so its changes win over every level
+  above it.
 - **Checks:** every step a change names is in the packet, every file a step reads is written by an earlier step (or is
   the request), every tool is known, every part heading belongs to a step the workflow holds.
 
