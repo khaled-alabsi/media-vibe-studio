@@ -90,6 +90,8 @@ test("on a phone the Scenes tab adds a scene", async () => {
   await picker.getByLabel("Search tools").fill("chapter");
   await picker.getByRole("button", {name: "Tool chapter", exact: true}).click({timeout: SEEN_LIMIT_MS});
   await picker.waitFor({state: "hidden", timeout: SEEN_LIMIT_MS});
+  // the new scene is shown first, not its settings
+  await page.getByRole("tablist", {name: "Panels"}).getByRole("tab", {name: "View", selected: true}).waitFor({timeout: SEEN_LIMIT_MS});
   await page.getByRole("tab", {name: "Scenes"}).click();
   assert.equal(await page.locator(".panel-scenes .scene-card").count(), 2);
   // a part (words, a picture, the avatar, a tool) is added from the View tab, beside Play

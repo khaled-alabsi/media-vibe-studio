@@ -178,6 +178,9 @@
       }
       stage.appendChild(label);
       kit.markField(label, `slices.${index}`, `slices.${index}.label`);          // a tap on the label picks the slice in the studio
+      if (label.querySelector(".share")) {
+        kit.markField(label.querySelector(".share"), `slices.${index}`, `slices.${index}.value`);   // its percentage types the size
+      }
       return {arc, slice, colour, label};
     });
 

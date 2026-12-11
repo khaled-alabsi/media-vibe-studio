@@ -847,6 +847,12 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       const values = pageKit ? pageKit.readDrag(drag.fieldPick.field, {dx, dy, x: drag.start.left + dx, y: drag.start.top + dy}) : null;
       if (values && onFieldDragged) {
         onFieldDragged(drag.fieldPick, values);
+      } else if (!values && onFieldReordered && event.pointerType !== "touch") {
+        // a drag the page makes nothing of (a pie's legend line) moves the item to the place of the one it is let go on
+        const target = pageDocument && findReorderTarget(pageDocument, drag.fieldPick.field, drag.start.left + dx, drag.start.top + dy);
+        if (target) {
+          onFieldReordered(drag.fieldPick, target.field);
+        }
       }
       return;
     }

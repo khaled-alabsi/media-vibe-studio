@@ -111,6 +111,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const undoRef = useRef(null);
   const typedBoxRef = useRef(null);                         // the box being typed in: its typing is one Undo step until the cursor leaves it
   const deleteSceneRef = useRef(null);
+  const toolContentRef = useRef(new Map());   // what each scene held in a tool it was changed away from, so changing back within the visit brings it again
   const isPhone = Boolean(useMediaQuery(PHONE_QUERY, false, {getInitialValueInEffect: false}));
   const scene = project.scenes[selectedIndex];
 
@@ -299,7 +300,10 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   };
   const changeTool = (entry) => {
     markUndo("Tool changed");
-    changeScene(model.changeSceneTemplate(scene, entry, project.resolution, project, {keepsContent: !isExampleScene}));
+    const changed = model.changeSceneTemplate(scene, entry, project.resolution, project, {keepsContent: !isExampleScene});
+    toolContentRef.current.set(`${scene.id}:${scene.template}`, {data: scene.data, animations: scene.animations});
+    const held = toolContentRef.current.get(`${scene.id}:${entry.name}`);
+    changeScene(held ? {...changed, ...held} : changed);
     setAnimationIndex(0);
     setPickMode("");
     chooseComponent("tool");
@@ -311,6 +315,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     applyListChange(model.addScene(project, entry, selectedIndex));
     setPickMode("");
     chooseComponent(component === "scene" ? "tool" : component);
+    setPhoneTab("view");      // on a phone the new scene is seen first: its picture is where it is changed
   };
   // a kept picture shown on the stage for a look; on a phone the stage is the View tab, so that tab opens
   const showPictureOnStage = (shown) => {

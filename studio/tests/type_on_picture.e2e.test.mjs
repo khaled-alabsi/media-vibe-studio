@@ -92,4 +92,11 @@ test("a double-click on a text of the picture opens a box there, and what is typ
   await page.frameLocator("iframe[title='Scene page']").getByText("Google", {exact: true}).first().waitFor({timeout: SEEN_LIMIT_MS});
   const saved = await (await page.request.get(`${serverUrl}/api/projects/${made.folder}`)).json();
   assert.equal(saved.scenes[0].data.slices[0].label, "Google");
+  // a double-click on a slice's percentage types its size, not its name
+  const share = page.frameLocator("iframe[title='Scene page']").getByText(/^\d+%$/).first();
+  await share.waitFor({timeout: SEEN_LIMIT_MS});
+  const spot = await share.boundingBox();
+  await page.mouse.dblclick(spot.x + spot.width / 2, spot.y + spot.height / 2);
+  await typing.waitFor({timeout: SEEN_LIMIT_MS});
+  assert.equal(await typing.inputValue(), String(saved.scenes[0].data.slices[0].value));
 });
