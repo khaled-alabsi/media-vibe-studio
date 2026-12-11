@@ -47,7 +47,7 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  /* --rt-min is the least a row's name or the note is high: 3% of a wide frame's height (the page sets it; a tall frame sets 0) */
+  /* --rt-min is the least a row's name or the note is high (the page sets it for each frame's shape) */
   .results-cell.is-name {
     font-weight: 600;
     font-size: max(var(--rt-min, 0px), 1em);
@@ -80,7 +80,7 @@
   /* a tall video is read on a phone: the column titles and the note stay near the cells' size, and the cells sit closer
      so four columns fit its width */
   .results.is-tall { align-content: stretch; }
-  .results.is-tall .results-head { font-size: 0.9em; }
+  .results.is-tall .results-head { font-size: max(var(--rt-min, 0px), 0.9em); }
   /* the note wraps inside the table's width: its own length never widens the columns, which would shrink the table */
   .results.is-tall .results-note { font-size: 0.95em; padding: 0 16px; width: 0; min-width: 100%; box-sizing: border-box; }
   .results.is-tall .results-cell { padding: 0 16px; }
@@ -126,6 +126,7 @@
   const MAX_ROW_HEIGHT_PX = 118;
   const TALL_MAX_ROW_HEIGHT_PX = 280;        // a tall video's rows share the phone's height, so the table fills it
   const TALL_CELL_SIZE_PX = 56;             // while its words stay at this size: four columns must fit the phone's width
+  const TALL_MIN_TEXT_PX = 46;              // a tall video's row names and note are never smaller: a longer name takes two lines
   const MIN_ROW_HEIGHT_PX = 60;
   const CELL_SIZE_SHARE = 0.4;               // the words' size as a share of a row's height
   const MAX_TABLE_WIDTH_PX = 1560;           // a wide table of two columns stretched to the frame's edges read as two islands
@@ -175,8 +176,9 @@
     Object.assign(table.style, {left: `${free.left + (free.right - free.left - width) / 2}px`, top: `${free.top}px`,
                                 width: `${width}px`, height: `${free.bottom - free.top}px`});
     table.style.setProperty("--row-height", `${rowHeight}px`);
-    // a wide frame: a row's name and the note are at least 3% of the frame's height; a tall frame keeps its own sizes
-    const minTextPx = content.isTall ? 0 : Math.ceil(window.innerHeight * MIN_TEXT_SHARE);
+    // a row's name and the note are at least 3% of a wide frame's height, and as large as a phone reads in a tall one
+    // (the 8-bit letters are twice as wide there, so they keep their own sizes)
+    const minTextPx = content.isTall ? (isArcade ? 0 : TALL_MIN_TEXT_PX) : Math.ceil(window.innerHeight * MIN_TEXT_SHARE);
     table.style.setProperty("--rt-min", `${minTextPx}px`);
     let cellSize = Math.round(content.isTall ? TALL_CELL_SIZE_PX : rowHeight * CELL_SIZE_SHARE);
     table.style.setProperty("--cell-size", `${cellSize}px`);
