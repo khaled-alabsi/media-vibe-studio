@@ -54,12 +54,12 @@ the parent applies; where this file would contradict it, this file is wrong.
   the final version, after the owner's changes. **Why:** a draft was built in the copied voice, an hour for 13 lines,
   and the owner: "there is a rule to draft with a cheap voice ... why are you not reading instructions?"
 - **One JSON object per answer**, matching the JSON Schema at the end of the request, with nothing before or after it.
-- **The reviewer, the fact critic, the picture critic, the final critic, the casting worker and the creative worker are
-  each played by a fresh subagent when your harness has subagents.** A critic that did not write the work judges it with
-  fresh eyes, and the creative worker must see the script the scriptwriter wrote with eyes that did not write it. One
-  reviewer subagent may answer the reviewer requests of every scene of the same run, one casting subagent every
-  casting request and one picture critic subagent every picture critic request; the fact critic, the creative worker
-  and the final critic each get a new one. Without
+- **Only the critics are played by a subagent: the reviewer, the fact critic, the picture critic and the final critic.
+  Every other worker and every step is you, never a subagent** (the research steps, the planner, the scriptwriter, the
+  creative worker, the director, casting, the scene designer, the enhancer, the picture writer). The owner's words:
+  "All are you. All. Never sub-agent. Only the critic is subagent." A critic that did not write the work judges it
+  with fresh eyes. One reviewer subagent may answer the reviewer requests of every scene of the same run and one
+  picture critic subagent every picture critic request; the fact critic and the final critic each get a new one. Without
   subagents, judge the stills yourself after opening every image file. A helper script that answers a critic with a
   ready-made accept is you judging, not a fresh critic. Never tell a critic to count a fault as minor: when the tool
   cannot fix it (a wide picture left as a band in a tall frame), the scene changes its picture or its tool, and the
@@ -789,8 +789,8 @@ clips today).
    reads whole lines (`grep --line-buffered`) never sees it. Wait for a request with `mvs answer ... --wait`,
    which returns when the next request is written, or watch the request file's change time, never the console alone.
    **Why:** a run's final critic waited 26 minutes while its console watch, matching that line, stayed silent.
-5. **A critic's request** (reviewer, fact critic, final critic, casting). A reviewer, a final critic and a casting
-   request list their stills as `[image: .../image-01.png]`. Give the subagent the request's path and this task: read the instruction,
+5. **A critic's request** (reviewer, fact critic, picture critic, final critic). A casting request is yours, never a
+   subagent's. A reviewer, a final critic and a casting request list their stills as `[image: .../image-01.png]`. Give the subagent the request's path and this task: read the instruction,
    open every image (the final critic's request lists at most 24, a cut being one picture with both of its stills side
    by side, so a local model can open them all within its context and the hour it has), write the answer JSON to `.harness/answer.json` and say when it is written. Then send it with
    step 4 yourself. Copy your own last answer elsewhere before the subagent writes: the critic overwrites
