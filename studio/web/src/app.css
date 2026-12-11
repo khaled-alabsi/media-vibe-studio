@@ -595,7 +595,9 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
   .frame-box { touch-action: pan-y; }
   /* the stage keeps most of the screen, so a finger can tap and drag a word on the board; the stepper, the words and the
      timeline under it scroll */
-  .live-view { overflow-y: auto; grid-template-rows: minmax(0, 1fr) auto auto auto auto auto; }   /* the board takes what is left, so nothing needs a scroll */
+  /* the board takes what is left, so nothing needs a scroll, and never less than half the screen: a picked word's settings
+     under it scroll instead of squeezing the board away */
+  .live-view { overflow-y: auto; grid-template-rows: minmax(50dvh, 1fr) auto auto auto auto auto; }
   /* Play and Play all stay pinned right under the board (the board is 50dvh high), whatever is scrolled */
   .live-view > .animation-bar { position: sticky; top: 50dvh; z-index: 5; background: var(--mantine-color-body); }
   /* the details tab keeps the picture on top, so what is typed shows on it; the controls under it stay on the view tab */
