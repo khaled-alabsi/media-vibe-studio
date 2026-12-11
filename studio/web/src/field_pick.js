@@ -83,9 +83,13 @@ export function writeScenePaths(scene, valueByPath) {
 // the numbers the tool needs of it (a slice's value), so the picture shows it at once and none of its words come from the
 // tool's example. A number it may do without starts empty. `needed` is the item's required keys, all numbers kept without it.
 // A list it needs (a block's numbers) starts with one entry like the picked one's first: its numbers kept, the words it needs "New".
-function buildNeighbour(data, picked, textKey, needed, schema, path) {
+function buildNeighbour(data, picked, textKey, needed, schema, path, neighbours = {}) {
   if (typeof picked === "string") {
     return "New";
+  }
+  if (Array.isArray(picked) && picked.every((value) => typeof value === "number")) {      // a dot [across, up]: where the line of dots goes on
+    return picked.map((value, place) => (neighbours.next ? (value + neighbours.next[place]) / 2
+      : neighbours.previous ? value + (value - neighbours.previous[place]) : value));
   }
   const takenSet = new Set();
   collectIdFields(data, takenSet);
@@ -119,7 +123,8 @@ export function addBeside(data, path, textKey, schema) {
   if (typeof place !== "number" || !Array.isArray(list) || place >= list.length) {
     return null;
   }
-  const item = buildNeighbour(data, list[place], textKey, schema && (readFieldSchema(schema, path).required || []), schema, path);
+  const item = buildNeighbour(data, list[place], textKey, schema && (readFieldSchema(schema, path).required || []), schema, path,
+                               {next: list[place + 1], previous: list[place - 1]});
   let added = changeAt(data, listPartList, (held) => [...held.slice(0, place + 1), item, ...held.slice(place + 1)]);
   if (listPartList.join(".") === "nodes" && Array.isArray(data.edges) && list[place].id !== undefined && item.id !== undefined) {
     added = {...added, edges: [...data.edges, makeLink(data.edges, list[place], item.id)]};

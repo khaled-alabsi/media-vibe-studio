@@ -44,6 +44,14 @@ test("a new table row has one cell for each column, its first cell New, so the s
   assert.deepEqual(made.data.rows[1], {id: "item", cells: ["New", "", ""]});
 });
 
+test("a new scatter dot is a pair of numbers between the picked dot and the next one defect", () => {
+  // Defect: Add on a dot made {label: "New"}, and the picture said it is not of type array.
+  const data = {groups: [{id: "a", points: [[10, 20], [30, 60], [90, 100]]}]};
+  assert.deepEqual(addBeside(data, "groups.0.points.0", "label").data.groups[0].points[1], [20, 40]);
+  assert.deepEqual(addBeside(data, "groups.0.points.2", "label").data.groups[0].points[3], [150, 140], "after the last one it goes on the way the line ran");
+  assert.deepEqual(addBeside({groups: [{points: [[5, 5]]}]}, "groups.0.points.0", "label").data.groups[0].points[1], [5, 5]);
+});
+
 test("Add under on the picture gives a tree's box a child of its own", () => {
   const tree = {root: {id: "site", label: "site", children: [{id: "src", label: "src"}]}};
   const underTop = addUnder(tree, "root", "label");
