@@ -116,7 +116,7 @@ def test_chatterbox_loads_from_the_copy_on_disk_without_asking_the_hub_defect():
         _write_snapshot(cache_folder=cache_folder, name="complete", file_list=every_file)
         _FakeChatterbox.loaded_list = []
         chatterbox_speech_service._load_chatterbox_from(model_class=_FakeChatterbox, device="cpu",
-                                                        cache_folder=cache_folder,
+                                                        cache_folder_list=[cache_folder],
                                                         file_list=chatterbox_speech_service.MULTILINGUAL_CORE_FILES)
         loaded_from_disk = list(_FakeChatterbox.loaded_list)
     with tempfile.TemporaryDirectory() as folder:
@@ -124,20 +124,29 @@ def test_chatterbox_loads_from_the_copy_on_disk_without_asking_the_hub_defect():
         _write_snapshot(cache_folder=cache_folder, name="old-weights", file_list=every_file[:3])
         _FakeChatterbox.loaded_list = []
         chatterbox_speech_service._load_chatterbox_from(model_class=_FakeChatterbox, device="cpu",
-                                                        cache_folder=cache_folder,
+                                                        cache_folder_list=[cache_folder],
                                                         file_list=chatterbox_speech_service.MULTILINGUAL_CORE_FILES)
         loaded_without_weights = list(_FakeChatterbox.loaded_list)
     with tempfile.TemporaryDirectory() as folder:
         _FakeChatterbox.loaded_list = []
         chatterbox_speech_service._load_chatterbox_from(model_class=_FakeChatterbox, device="cpu",
-                                                        cache_folder=Path(folder),
+                                                        cache_folder_list=[Path(folder)],
                                                         file_list=chatterbox_speech_service.MULTILINGUAL_CORE_FILES)
         loaded_with_empty_cache = list(_FakeChatterbox.loaded_list)
+    with tempfile.TemporaryDirectory() as main_folder, tempfile.TemporaryDirectory() as extra_folder:
+        _write_snapshot(cache_folder=Path(extra_folder), name="complete", file_list=every_file)
+        _FakeChatterbox.loaded_list = []
+        chatterbox_speech_service._load_chatterbox_from(model_class=_FakeChatterbox, device="cpu",
+                                                        cache_folder_list=[Path(main_folder), Path(extra_folder)],
+                                                        file_list=chatterbox_speech_service.MULTILINGUAL_CORE_FILES)
+        loaded_from_second_folder = list(_FakeChatterbox.loaded_list)
     harness.check("a complete copy on disk is loaded with no download", loaded_from_disk == ["local complete"],
                   str(loaded_from_disk))
     harness.check("a copy missing this version's weights file is downloaded", loaded_without_weights == ["download"],
                   str(loaded_without_weights))
     harness.check("an empty cache downloads", loaded_with_empty_cache == ["download"], str(loaded_with_empty_cache))
+    harness.check("a complete copy in the second models folder is loaded with no download",
+                  loaded_from_second_folder == ["local complete"], str(loaded_from_second_folder))
 
 
 class _FakeSpokenLine:

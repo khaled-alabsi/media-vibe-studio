@@ -6,14 +6,13 @@ loads a model or reaches the network: a size is read from the files this machine
 from __future__ import annotations
 
 import fnmatch
-import os
 import re
 from pathlib import Path
 
-import config  # first: it points the Hugging Face cache at the repository's models folder
 from models.image_model_spec import ImageModelSpec
 from models.server_model_spec import ServerModelSpec
 from services import image_generation_service
+from services import models_folder_service
 from services import music_generation_service
 from services import server_model_service
 from services import speech_engine_facts
@@ -31,14 +30,12 @@ INSTALL_NAME_DICT = {"velvet": velvet_speech_service.VELVETVOICE_MODEL.name}
 CREDIT_PATTERN = re.compile(r"^Picture made by (?P<name>.+) \((?P<maker>[^()]+)\), (?P<licence>.+)$")
 
 
-def find_size_on_disk_bytes(repository: str,
-                            file_patterns: tuple[str, ...],
-                            cache_dir: Path | None = None) -> int | None:
-    """Give me how many bytes the files of `repository` that match `file_patterns` take in the models folder (or in
-    `cache_dir`), each file once however many copies of the repository's versions hold it, or None when none of them is
-    there. It reads the folder only, and never asks the network."""
+def _find_size_in_cache_bytes(cache_dir: Path,
+                              repository: str,
+                              file_patterns: tuple[str, ...]) -> int | None:
+    """Give me how many bytes the files of `repository` that match `file_patterns` take in the Hugging Face folder
+    `cache_dir`, each file once however many versions hold it, or None when none of them is there."""
 
-    cache_dir = cache_dir or Path(os.environ.get("HF_HUB_CACHE") or config.MODELS_DIR / "huggingface")
     snapshot_root = cache_dir / ("models--" + repository.replace("/", "--")) / "snapshots"
     size_by_file_dict = {}
     for snapshot_dir in snapshot_root.glob("*"):
@@ -48,6 +45,22 @@ def find_size_on_disk_bytes(repository: str,
                 size_by_file_dict[path.resolve()] = path.stat().st_size
 
     return sum(size_by_file_dict.values()) if size_by_file_dict else None
+
+
+def find_size_on_disk_bytes(repository: str,
+                            file_patterns: tuple[str, ...],
+                            cache_dir: Path | None = None) -> int | None:
+    """Give me how many bytes the files of `repository` that match `file_patterns` take in the first models folder that
+    holds any (or in `cache_dir` alone), each file once however many copies of the repository's versions hold it, or None
+    when none of them is there. It reads the folders only, and never asks the network."""
+
+    cache_dir_list = [cache_dir] if cache_dir else models_folder_service.list_hub_cache_dirs()
+    for folder in cache_dir_list:
+        size_bytes = _find_size_in_cache_bytes(cache_dir=folder, repository=repository, file_patterns=file_patterns)
+        if size_bytes is not None:
+            return size_bytes
+
+    return None
 
 
 def find_files_size_bytes(path_list: list[Path]) -> int | None:

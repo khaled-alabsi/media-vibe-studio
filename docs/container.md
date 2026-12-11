@@ -224,7 +224,8 @@ Hive screening, so nothing leaves the machine.
   nf4 build (`ideogram-ai/Ideogram-4.6-dev-nf4`, 14 GB, NVIDIA cards only) on every other machine. Both are gated: accept the
   licence on each model page on Hugging Face, then run `mvs setup-model-server --models ideogram` with `HF_TOKEN` set or after
   `hf auth login`. `mvs fetch-assets` fetches it only when `--image-models ideogram` names it. The files go to the models
-  folder (`modelsDir` in `playbook.local.json`, or `MVS_MODELS_DIR`).
+  folder (`modelsDir` in `playbook.local.json`, or `MVS_MODELS_DIR`); a build already in a folder listed in
+  `extraModelsDirs` is found there.
 - **Program.** `pip install -e ".[host]"` installs Ideogram's `ideogram4` package. A machine with no NVIDIA card and no Apple
   chip, or without the package, lists the model as `available: false` and answers HTTP 503 `model_not_available`.
 - **Small cards.** On an NVIDIA card with under 12 GiB the text model waits in main memory and comes onto the card only to

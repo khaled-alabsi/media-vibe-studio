@@ -323,7 +323,7 @@ def test_a_fetch_without_a_name_never_downloads_ideogram_and_a_fetch_with_its_na
                   ("ideogram-ai/Ideogram-4.6-dev-nf4", patterns) in named_on_windows, str(named_on_windows))
 
 
-def test_the_weights_folder_is_found_in_the_models_folder_only_and_nothing_is_downloaded_to_find_it():
+def test_the_weights_folder_is_found_in_the_models_folders_only_and_nothing_is_downloaded_to_find_it():
     if not harness.has_model_packages("huggingface_hub"):
         return
     import huggingface_hub
@@ -337,10 +337,13 @@ def test_the_weights_folder_is_found_in_the_models_folder_only_and_nothing_is_do
     finally:
         huggingface_hub.snapshot_download = real_snapshot_download
     harness.check("the folder is the one the library found", folder == WEIGHTS_DIR, folder)
-    harness.check("it asked for this machine's build, its four folders, and local files only",
-                  call_list == [((image_generation_service.find_build_repository(spec=spec),),
-                                 {"allow_patterns": ["transformer/*", "vae/*", "text_encoder/*", "tokenizer/*"],
-                                  "local_files_only": True})], str(call_list))
+    repository = image_generation_service.find_build_repository(spec=spec)
+    wanted_patterns = ["transformer/*", "vae/*", "text_encoder/*", "tokenizer/*"]
+    harness.check("it asked the library for this machine's build and for nothing else",
+                  len(call_list) > 0 and all(args == (repository,) for args, _ in call_list), str(call_list))
+    harness.check("it asked for the four folders, and for local files only, so nothing is downloaded",
+                  all(keywords["allow_patterns"] == wanted_patterns and keywords["local_files_only"] is True
+                      for _, keywords in call_list), str(call_list))
 
 
 # ---------------------------------------------------------------- the installed, missing and installed-by-setup states

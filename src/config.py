@@ -585,6 +585,9 @@ class Settings(BaseSettings):
     # the folder every downloaded model lives in, on this machine: set in playbook.local.json (not in git), so
     # `mvs serve-models` needs no MVS_MODELS_DIR; empty for the repository's own assets/downloaded/models
     models_dir: str = ""
+    # more models folders on this machine, searched after `models_dir` for a model already downloaded (the Hugging Face
+    # models, in each folder's `huggingface` folder); downloads go to `models_dir` only. Set in playbook.local.json.
+    extra_models_dirs: list[str] = Field(default_factory=list)
 
     def resolve_model_for(self,
                           role: str) -> ModelSettings:
@@ -736,3 +739,10 @@ settings = Settings(**LOCAL_OVERRIDES)
 MODELS_DIR = Path(os.environ.get("MVS_MODELS_DIR") or settings.models_dir
                   or PLAYBOOK_ROOT / "assets" / "downloaded" / "models").expanduser()
 os.environ.setdefault("HF_HUB_CACHE", str(MODELS_DIR / "huggingface"))
+
+# More folders that hold downloaded models on this machine, from `extraModelsDirs` in playbook.local.json: a model that
+# is not in MODELS_DIR is looked for in each of these, in this order (`services/models_folder_service.py`). A download
+# always goes to MODELS_DIR, never to one of these. A folder repeated, or equal to MODELS_DIR, counts once.
+extra_models_dir_candidate_list = [Path(entry).expanduser() for entry in settings.extra_models_dirs]
+EXTRA_MODELS_DIRS = tuple(folder for index, folder in enumerate(extra_models_dir_candidate_list)
+                          if folder != MODELS_DIR and folder not in extra_models_dir_candidate_list[:index])

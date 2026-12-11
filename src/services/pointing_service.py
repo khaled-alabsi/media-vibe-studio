@@ -12,11 +12,11 @@ them.
 from __future__ import annotations
 
 import importlib
-from pathlib import Path
 
 from models.server_model_spec import ServerModelSpec
 from services import background_removal_service  # imports config, which points the Hugging Face cache at the models folder
 from services import memory_release_service
+from services import models_folder_service
 
 __all__ = ["MOLMO3_MODEL", "find_points", "is_molmo3_loaded", "load_molmo3", "read_points", "release_molmo3"]
 
@@ -35,13 +35,11 @@ _loaded: dict[str, tuple[object, object]] = {}  # the one Molmo 3 held: its mode
 def _load_molmo3() -> tuple[object, object]:
     if not _loaded:
         # host side only: these packages come with the model server's requirements on a Mac
-        huggingface_hub = importlib.import_module("huggingface_hub")
         mlx_core = importlib.import_module("mlx.core")
         mlx_vlm = importlib.import_module("mlx_vlm")
         mlx_core.set_cache_limit(MLX_CACHE_LIMIT_BYTES)
-        folder = Path(huggingface_hub.snapshot_download(MOLMO3_MODEL.repository,
-                                                        allow_patterns=list(MOLMO3_MODEL.file_patterns),
-                                                        local_files_only=True))
+        folder = models_folder_service.find_snapshot_dir(repository=MOLMO3_MODEL.repository,
+                                                         file_patterns=MOLMO3_MODEL.file_patterns)
         _loaded["molmo3"] = mlx_vlm.load(str(folder), trust_remote_code=False)
 
     return _loaded["molmo3"]

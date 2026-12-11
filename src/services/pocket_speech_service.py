@@ -11,12 +11,13 @@ from pathlib import Path
 import numpy as np
 
 from services import memory_release_service
+from services import models_folder_service
 
 MODEL_REPOSITORY = "wite-tech/pocket-tts-turkish"            # the Hugging Face repository of the voice and of its voice recordings
 VOICE_FILES = "voices/*.wav"                                  # the model's own recordings, one per voice
 MODEL_FILE_LIST = ["config.yaml", "model.safetensors", "tokenizer.model"]   # what the model needs besides its recordings
 POCKET_ENGINE = "pocket"                                      # the engine name this voice is spoken under
-HUB_CACHE_DIR: str | None = None                              # the folder the repository was downloaded into; None is the models folder
+HUB_CACHE_DIR: str | None = None                              # the one folder to look in; None is every models folder
 SEED = 7                                                    # the same animation comes out the same, so the cache holds
 # the voice knows five emotions (calm, happy, surprised, sad, angry); an animation's other moods take the nearest one
 NEAREST_EMOTIONS = {"neutral": "calm", "warm": "happy", "excited": "happy", "serious": "calm", "curious": "surprised", "unsure": "sad"}
@@ -27,18 +28,19 @@ class PocketUnavailable(RuntimeError):
 
 
 def _find_model_folder() -> Path | None:
-    """Give me the folder of the downloaded Turkish Pocket model, or None when it is not in the models folder. Nothing is
+    """Give me the folder of the downloaded Turkish Pocket model, or None when it is in no models folder. Nothing is
     downloaded."""
 
     try:
-        huggingface_hub = importlib.import_module("huggingface_hub")      # a model package, which only the model server's computer has
+        importlib.import_module("huggingface_hub")            # a model package, which only the model server's computer has
     except ModuleNotFoundError:                               # a machine with no model packages holds no model
         return None
     not_found_error = importlib.import_module("huggingface_hub.errors").LocalEntryNotFoundError
+    cache_dir_list = [Path(HUB_CACHE_DIR)] if HUB_CACHE_DIR else None
     try:
-        model_folder = Path(huggingface_hub.snapshot_download(repo_id=MODEL_REPOSITORY,
-                                                              allow_patterns=[*MODEL_FILE_LIST, VOICE_FILES],
-                                                              cache_dir=HUB_CACHE_DIR, local_files_only=True))
+        model_folder = models_folder_service.find_snapshot_dir(repository=MODEL_REPOSITORY,
+                                                               file_patterns=[*MODEL_FILE_LIST, VOICE_FILES],
+                                                               cache_dir_list=cache_dir_list)
     except not_found_error:                                   # the model is not downloaded
         return None
     if not all((model_folder / name).is_file() for name in MODEL_FILE_LIST):

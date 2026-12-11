@@ -33,6 +33,7 @@ import config  # first: it points the Hugging Face cache at the repository's mod
 from models.music_job import MusicJobSpec
 from models.server_model_errors import MusicNotMadeError
 from models.server_model_spec import ServerModelSpec
+from services import models_folder_service
 
 __all__ = ["ACE_STEP_MODEL", "HEARTMULA_MODEL", "MAGENTA_MODEL", "MAX_SECONDS_DICT", "MUSIC_MODEL_LIST",
            "STABLE_AUDIO_MEDIUM_MODEL", "STABLE_AUDIO_SMALL_MODEL", "find_unavailable_reason", "make_music"]
@@ -136,16 +137,30 @@ def find_unavailable_reason(model: str,
 
 def _find_checkpoint_dir(repository: str,
                          file_patterns: tuple[str, ...]) -> Path:
-    """Give me the folder of `repository` in the models folder; MusicNotMadeError when it is not there."""
+    """Give me the folder of `repository` in the models folders; MusicNotMadeError when it is not there."""
 
     # host side only: the package comes with the model server's requirements
-    huggingface_hub = importlib.import_module("huggingface_hub")
     not_found_error = importlib.import_module("huggingface_hub.errors").LocalEntryNotFoundError
     try:
-        return Path(huggingface_hub.snapshot_download(repository, allow_patterns=list(file_patterns), local_files_only=True))
+        return models_folder_service.find_snapshot_dir(repository=repository, file_patterns=file_patterns)
     except not_found_error as missing:
         raise MusicNotMadeError(f"the weights of {repository} are not in the models folder: install them with "
                                 f"`mvs setup-model-server`") from missing
+
+
+def _build_hub_environment(model: ServerModelSpec) -> dict[str, str]:
+    """Give me the setting that points a program, which finds `model`'s weights by name, at the models folder that holds
+    them; MusicNotMadeError when no models folder does."""
+
+    # host side only: the package comes with the model server's requirements
+    not_found_error = importlib.import_module("huggingface_hub.errors").LocalEntryNotFoundError
+    try:
+        cache_dir = models_folder_service.find_hub_cache_dir(repository=model.repository, file_patterns=model.file_patterns)
+    except not_found_error as missing:
+        raise MusicNotMadeError(f"the weights of {model.repository} are not in the models folder: install them with "
+                                f"`mvs setup-model-server`") from missing
+
+    return {"HF_HUB_CACHE": str(cache_dir)}
 
 
 def _run_music_program(command: list[str],
@@ -193,7 +208,7 @@ def _build_magenta_job(description: str,
     command = [str(_find_python(program=program).parent / "mrt"), "mlx", "generate", "--prompt", description,
                "--duration", f"{seconds:g}", "--model", "mrt2_small"]
 
-    return MusicJobSpec(command=command, output_path=None, environment={})
+    return MusicJobSpec(command=command, output_path=None, environment=_build_hub_environment(model=MAGENTA_MODEL))
 
 
 def _build_heartmula_job(description: str,
@@ -227,14 +242,16 @@ def _build_stable_audio_job(model: str,
                             seconds: float,
                             work_folder: Path) -> MusicJobSpec:
     """Give me the run of Stable Audio 3 through this program's entry script, which reads the weights from the Hugging Face
-    cache of the models folder."""
+    cache of the models folder that holds them."""
 
     program, _ = _find_program_settings(model=model)
+    stable_audio_model = STABLE_AUDIO_SMALL_MODEL if model == STABLE_AUDIO_SMALL_MODEL.name else STABLE_AUDIO_MEDIUM_MODEL
     output_path = work_folder / "music.wav"
     command = [str(_find_python(program=program)), str(STABLE_AUDIO_ENTRY_PATH), "--model-key", STABLE_AUDIO_KEY_DICT[model],
                "--description", description, "--seconds", f"{seconds:g}", "--output", str(output_path)]
 
-    return MusicJobSpec(command=command, output_path=output_path, environment={})
+    return MusicJobSpec(command=command, output_path=output_path,
+                        environment=_build_hub_environment(model=stable_audio_model))
 
 
 def _build_job(model: str,

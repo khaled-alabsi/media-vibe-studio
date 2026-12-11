@@ -11,7 +11,6 @@ the 30,000-token limit and closed no drawing) and MLX's buffer cache capped at 5
 
 from __future__ import annotations
 
-import importlib
 import subprocess
 import sys
 import tempfile
@@ -21,6 +20,7 @@ from xml.etree import ElementTree
 from models.server_model_errors import SvgNotMadeError
 from models.server_model_spec import ServerModelSpec
 from services import background_removal_service  # imports config, which points the Hugging Face cache at the models folder
+from services import models_folder_service
 
 __all__ = ["UNLIMITED_SVG_MODEL", "draw_svg"]
 
@@ -43,12 +43,8 @@ CACHE_CAPPED_RUNNER = ("import runpy, sys; import mlx.core as mx; mx.set_cache_l
 
 
 def _find_model_folder() -> Path:
-    # host side only: the package comes with the model server's requirements
-    huggingface_hub = importlib.import_module("huggingface_hub")
-
-    return Path(huggingface_hub.snapshot_download(UNLIMITED_SVG_MODEL.repository,
-                                                  allow_patterns=list(UNLIMITED_SVG_MODEL.file_patterns),
-                                                  local_files_only=True))
+    return models_folder_service.find_snapshot_dir(repository=UNLIMITED_SVG_MODEL.repository,
+                                                   file_patterns=UNLIMITED_SVG_MODEL.file_patterns)
 
 
 def _run_drawing_script(picture_path: Path,
