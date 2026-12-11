@@ -47,8 +47,8 @@ def _make_context() -> Path:
         "writes": ["research-note"]}), encoding="utf-8")
     (context_dir / "steps" / "cutout").mkdir()
     (context_dir / "steps" / "cutout" / "step.json").write_text(json.dumps({
-        "does": "Cuts the background out.", "runner": "program", "reads": ["scenes"], "writes": ["cutouts"],
-        "design": True}), encoding="utf-8")
+        "does": "Cuts the background out.", "runner": "program", "reads": ["scenes"], "writes": ["cutouts"]}),
+        encoding="utf-8")
     _write_level(context_dir=context_dir,
                  relative="concepts/demo",
                  markdown="# Concept: demo\n\nEvery video of this concept tells one story.\n\n"
@@ -177,27 +177,21 @@ def test_a_childs_part_is_added_after_its_parents_and_replaces_only_when_it_says
                   str(shared_text))
 
 
-def test_a_taste_that_changes_the_flow_is_refused():
+def test_a_taste_overrides_steps_and_settings_like_a_style_defect():
+    # Defect: the compiler refused a taste that removed a step or set a step's settings, while the owner's levels are
+    # like subclasses: "the bottom that overrides all ... is taste". Fix: a taste changes steps and settings as a
+    # style does.
     context_dir = _make_context()
     _write_level(context_dir=context_dir,
                  relative="tastes/demo-style/neon",
                  markdown="# Taste: neon\n\nStyle: `demo-style`.\nChanges: neon.\n",
-                 workflow={"steps": [{"remove": "narrate"}]})
-    harness.check("a taste removing a step is refused", "taste" in _refusal(context_dir=context_dir,
-                                                                            style="demo-style",
-                                                                            taste="neon"))
-    _write_level(context_dir=context_dir,
-                 relative="tastes/demo-style/neon",
-                 markdown="# Taste: neon\n\nStyle: `demo-style`.\nChanges: neon.\n",
-                 workflow={"steps": [{"add": "research", "after": "work"}]})
-    harness.check("a taste adding a step that is not a design step is refused",
-                  "design" in _refusal(context_dir=context_dir, style="demo-style", taste="neon"))
-    _write_level(context_dir=context_dir,
-                 relative="tastes/demo-style/neon",
-                 markdown="# Taste: neon\n\nStyle: `demo-style`.\nChanges: neon.\n",
-                 workflow={"settings": {"research": {"sources": 2}}})
-    harness.check("a taste setting a setting of a step that is not a design step is refused",
-                  "design" in _refusal(context_dir=context_dir, style="demo-style", taste="neon"))
+                 workflow={"steps": [{"remove": "clip-search"}], "settings": {"research": {"sources": 2}}})
+    workflow = workflow_compile_service.compile_workflow(context_dir=context_dir, style="demo-style", taste="neon")
+    harness.check("the taste removes the step its style added", "clip-search" not in _step_ids(workflow),
+                  str(_step_ids(workflow)))
+    research = next(step for step in workflow.steps if step.id == "research")
+    harness.check("the taste's setting wins over the concept's", research.settings["sources"] == 2,
+                  str(research.settings))
 
 
 def test_a_step_reading_what_no_earlier_step_wrote_is_refused():

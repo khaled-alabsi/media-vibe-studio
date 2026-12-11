@@ -159,24 +159,6 @@ def _apply_change(step_list: list[str],
     return [*remaining_list[:place], change.step, *remaining_list[place:]]
 
 
-def _check_taste(level_workflow: LevelWorkflowSpec,
-                 packet: dict[str, StepSpec],
-                 source: str) -> None:
-    """Refuse a taste that changes the flow: it may only add a design step and set design settings."""
-
-    for change in level_workflow.steps:
-        if change.verb != "add":
-            raise WorkflowRefused(f"{source}: a taste never changes the flow, so it cannot {change.verb} "
-                                  f"{change.step!r}; that change belongs in the style")
-        if not packet[change.step].is_design:
-            raise WorkflowRefused(f"{source}: a taste adds only a design step, and {change.step!r} is not one "
-                                  f"(its step.json has no \"design\": true)")
-    for key in level_workflow.settings:
-        if key != DESIGN_SETTINGS and not (key in packet and packet[key].is_design):
-            raise WorkflowRefused(f"{source}: a taste sets only the design settings and a design step's settings, "
-                                  f"not {key!r}")
-
-
 def _merge_settings(settings_dict: dict[str, dict[str, Any]],
                     level_settings: dict[str, dict[str, Any]],
                     step_list: list[str],
@@ -277,12 +259,7 @@ def compile_workflow(context_dir: Path,
     for level, path in level_list:
         source = str(path.relative_to(context_dir).with_suffix(""))
         level_workflow = _read_level_workflow(path=path, source=source)
-        if level == "taste":
-            for change in level_workflow.steps:
-                if change.step not in packet:
-                    raise WorkflowRefused(f"{source}: there is no step {change.step!r} in the packet")
-            _check_taste(level_workflow=level_workflow, packet=packet, source=source)
-        for change in level_workflow.steps:
+        for change in level_workflow.steps:      # a taste changes steps as a style does: the lowest level overrides all
             step_list = _apply_change(step_list=step_list, change=change, packet=packet, source=source)
         _merge_settings(settings_dict=settings_dict,
                         level_settings=level_workflow.settings,

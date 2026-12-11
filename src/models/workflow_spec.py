@@ -30,7 +30,6 @@ class StepSpec(_WorkflowFile):
     reads: list[str] = Field(default_factory=list)            # the run files it takes
     writes: list[str] = Field(default_factory=list)           # the run files it gives
     parts: list[str] = Field(default_factory=list)            # the headings of its part in a concept, style or taste file
-    is_design: bool = Field(default=False, alias="design")    # a taste may add it: it changes the look, never the flow
     settings: dict[str, Any] = Field(default_factory=dict)    # its settings with their defaults
 
     @model_validator(mode="after")

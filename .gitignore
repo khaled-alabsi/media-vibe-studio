@@ -17,6 +17,8 @@ tasks/youtube-upload-from-telegram/**/*.mp4
 media/
 # the pictures a sample's scenes show are part of the sample
 !studio/samples/*/media/
+# so are the placeholder pictures of a style's template
+!agent-context/styles/examples/*/template/media/
 input/*
 !input/.gitkeep
 # the instructions for an image, a silent video or an animation are a folder named output too

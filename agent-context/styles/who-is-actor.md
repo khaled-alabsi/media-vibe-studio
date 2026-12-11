@@ -7,6 +7,10 @@ current one to actors."
 
 Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: none yet (`agent-context/tastes/who-is-actor/`).
 
+Example and template: `agent-context/styles/examples/who-is-actor/` (`README.md` lists them). The example is the Studio
+sample "Who is Patrick Stewart" (`studio/samples/who-is-patrick-stewart/`); read its `project.json` before you plan.
+Start a new video of this style as a copy of the folder's `template/` (constitution rule 39).
+
 Follow the concept's rules for every worker first; this style adds only what is its own. Follow the part
 written for you. Read the other parts to know what the rest of the team is doing, so your work fits
 theirs.
@@ -18,8 +22,8 @@ mistakes.
 ## For every worker
 
 - The video is tall (1080 x 1920) and uses the full length YouTube gives a Short: about 170 seconds, never 180
-  seconds or more, since YouTube counts a tall video as a Short only up to three minutes. Run it with
-  `--format shorts --about-duration 170`. **Why:** the owner: "There is a limit on YouTube video for the short format.
+  seconds or more, since YouTube counts a tall video as a Short only up to three minutes. The template is tall; write
+  words enough for about 170 seconds. **Why:** the owner: "There is a limit on YouTube video for the short format.
   So you should use the maximum of it."
 - When the person's life is a body of work (films, songs, books, games, buildings), one scene is their work board: a
   wall that fills up one piece at a time in the order they were made, each with its year, while the year line moves
