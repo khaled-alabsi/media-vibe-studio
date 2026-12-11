@@ -117,6 +117,13 @@
 - A speed that changes (a spill, the dial) replaces the one big number: give it in `spills[].speed` or in the dial position's `speed`; the screen with the number is shown by itself when it is not up.
 - Tall: the file sits on top, the laptop under it, the stack of blocks inside the deck and the dial under that, all inside the area a phone's player leaves free.
 
+## `memorial_photo`
+
+- Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed. `x` and `y` are the box's top left corner, `w` and `h` its width and height, all as shares of the whole photo.
+- Choose a photo of the person late in life, facing the camera, with the head and shoulders in it; the portrait is cut around the face.
+- Every year on the screen is a year the voice says in this scene: give `born` only when the death line says the year of birth too ("He was born in nineteen forty. He died ... in twenty twenty-six.").
+- Use it once in a video, for the death of the video's own person, and never with the brush: it is the scene's only change.
+
 ## `number_line`
 
 - One scene is one picture that the voice builds up: `show` first, then one event per sentence. Everything a later event draws is laid out when the scene loads, so nothing moves when it arrives.

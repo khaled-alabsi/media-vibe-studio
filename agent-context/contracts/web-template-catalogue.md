@@ -1122,6 +1122,25 @@ Actions:
 {"template":"matrix","header":"Matrix","web_data":{"x_axis":{"name":"Effort","low":"Small","high":"Large"},"y_axis":{"name":"Value","low":"Low","high":"High"},"quadrants":{"top_left":"Quick wins","top_right":"Big bets"},"items":[{"id":"cache","text":"Add a cache","x":0.2,"y":0.8}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"place"}]},{"animation":3,"events":[{"action":"highlight","targets":["top_left"]}]}]}
 ```
 
+## `memorial_photo`
+
+Use for: the moment the voice tells that the person the video is about died: at the words of the death the colour photo that fills the tall frame drains to black and white and draws back into a framed portrait on a dark wall (`remember`), and under it the name, a thin line, the years (born to died) and the place rise in one line after the other, as on a memorial page. Needs one photo of the person as one of the request's pictures (`resource:<file>`) and the box of the face, which you read off the photo yourself. Fits only the death of the video's own person, once in a video, never a birth, an honour or another person's death; for a date or a place beside a living person use `spotlight_photo`'s `label`.
+
+`web_data` shape:
+
+```json
+{"required":["src","face","name","died"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person; the face box is read off this very picture"},"face":{"required":["x","y","w","h"],"description":"the box of the person's face in the photo, from hairline to chin and ear to ear; the portrait is cut around it","properties":{"x":{"type":"number","minimum":0,"maximum":1,"description":"the box's left edge, as a share of the photo's width"},"y":{"type":"number","minimum":0,"maximum":1,"description":"the box's top edge, as a share of the photo's height"},"w":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's width, as a share of the photo's width"},"h":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's height, as a share of the photo's height"}}},"name":{"type":"string","maxLength":26,"description":"the person's name as the video calls them"},"born":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person was born; give it only when the voice says that year in this scene (a year on the screen is a year the voice says over it)"},"died":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person died, as the voice says it in this scene"},"place":{"type":"string","maxLength":28,"description":"where the person died, when the voice says it"}}}
+```
+
+Ids:
+
+Actions:
+- `remember` (targets: none): the colour photo that fills the frame around the face drains to black and white and draws back into a framed print of the head and shoulders on a dark wall; then the name, a thin line, the years and the place rise in under it one after the other, and stay to the scene's end. Put it on the words of the death; before it the photo fills the frame around the face, still Event settings, optional: `seconds` (how long the photo takes to draw back, 2.6 s without it).
+
+```json
+{"template":"memorial_photo","header":"Memorial photo","web_data":{"src":"sample:example-photo.jpg","face":{"x":0.395,"y":0.16,"w":0.115,"h":0.21},"name":"Ada Example","born":1931,"died":2019,"place":"Lisbon"},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]}]}
+```
+
 ## `memory`
 
 Use for: how a program uses memory: stack frames of function calls with their variables, objects on the heap, pointers from variables to objects, a call returning, an object freed; colour the object two pointers share (aliasing) or an object that is leaked, set the names above the two areas for a video in another language, and under `areas` hide the stack for a lesson on objects only, or the heap for a lesson on calls only.

@@ -1,0 +1,99 @@
+"""The `memorial_photo` web template: its contract and example hold together, every tool list knows it, and a scene compiles with the
+photo as a file. On the page the photo fills the frame in colour before the death's words, and after them it is a black and white portrait
+smaller than the frame, never drawn over 1.25 screen pixels per photo pixel, with the name and the years under it, clear of the subtitles."""
+
+import tempfile
+from functools import lru_cache
+from pathlib import Path
+
+from PIL import Image
+
+from support import harness
+from support import page_probe
+
+import config
+from models.scene_plan_request import ScenePlanRequest
+from models.validation_report import ValidationReport
+from schemas.visual_spec import VisualSpec
+from services import timeline_compile_service
+from services import tool_index_service
+from services import web_template_contract_service
+
+PAGE = config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "memorial_photo.html"
+SCALE_TOLERANCE = 0.002                                       # a drawn scale may pass the limit by this much (rounding)
+SUBTITLE_TOP_SHARE = 0.885                                    # the burned-in subtitles start this far down the tall frame
+DATA = {"src": "resource:photo.png", "face": {"x": 0.35, "y": 0.15, "w": 0.3, "h": 0.3}, "name": "Ada Example", "born": 1931, "died": 2019,
+        "place": "Lisbon"}
+READ_SCRIPT = "return window.memorialState;"
+
+
+@lru_cache(maxsize=None)
+def _write_photo(width: int,
+                 height: int) -> Path:
+    """Give me a folder that holds `photo.png`, a picture of `width` by `height` pixels."""
+
+    folder = Path(tempfile.mkdtemp())
+    Image.new(mode="RGB", size=(width, height), color=(120, 90, 160)).save(folder / "photo.png")
+
+    return folder
+
+
+def _compile(photo_size: tuple[int, int]) -> tuple[dict | None, ValidationReport]:
+    """Compile a `memorial_photo` scene of one 9 second animation over a photo of `photo_size`, `remember` a third of the way in."""
+
+    animation_list = [{"index": 1, "start": 0.0, "end": 9.0}]
+    spec = {"template": "memorial_photo", "header": "In memory", "web_data": DATA,
+            "animations": [{"animation": 1, "events": [{"action": "remember", "targets": [], "at": 0.33}]}]}
+    plan = ScenePlanRequest(template="memorial_photo", cast_dict={}, on_screen_dict={}, resource_dir=_write_photo(*photo_size))
+
+    return timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec), {"slug": "s01-memorial", "duration": 9.6, "animations": animation_list},
+                                                     page_probe.TALL, 15, plan)
+
+
+def _read_pages(photo_size: tuple[int, int],
+                time_list: list[float]) -> list[dict | None]:
+    """Open the page on a scene over a photo of `photo_size`, seek to each of `time_list` and give me the page's state at each."""
+
+    timeline, report = _compile(photo_size=photo_size)
+    harness.check(f"the memorial scene over a {photo_size[0]} x {photo_size[1]} photo compiles", report.ok,
+                  str([finding.as_dict() for finding in report.findings]))
+    placed = page_probe.event_timing.place_event_starts(timeline=timeline)
+    page_probe.theme.apply_style(page_probe.STYLE_NAME)
+    look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
+    look["NAME"] = page_probe.STYLE_NAME
+    look["HEADER"] = page_probe.theme.find_header_colour()
+
+    return page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": time,
+                              "expression": f"async () => {{{READ_SCRIPT}}}"} for time in time_list])
+
+
+def test_the_memorial_contract_and_example_hold_together_and_every_tool_list_knows_it():
+    contract = web_template_contract_service.load_web_template_contracts()["memorial_photo"]
+    report = ValidationReport(subject="memorial_photo")
+    web_template_contract_service.check_scene(template="memorial_photo", scene_data=contract.example["data"], events=contract.example["events"], report=report)
+    harness.check("the example passes the contract", report.ok, str([finding.as_dict() for finding in report.findings]))
+    harness.check("the contract's one action is remember", sorted(contract.actions) == ["remember"], str(sorted(contract.actions)))
+    harness.check("the page has a branch for remember", '"remember"' in PAGE.read_text(encoding="utf-8"))
+    use_case_list = tool_index_service.load_use_cases()
+    harness.check("memorial_photo is the home of one use case", tool_index_service.find_tools_with_two_homes(use_case_list) == []
+                  and "memorial_photo" not in tool_index_service.find_tools_without_home(use_case_list))
+    harness.check("memorial_photo is offered in a tall video", "memorial_photo" in config.settings.render.tall_templates)
+    harness.check("the tool index names memorial_photo", "- `memorial_photo`:" in tool_index_service.TOOL_INDEX_FILE.read_text(encoding="utf-8"))
+
+
+def test_the_photo_fills_the_frame_in_colour_then_becomes_a_black_and_white_portrait_with_the_name_and_years():
+    for photo_size in ((2400, 3000), (500, 400)):
+        before, after = _read_pages(photo_size=photo_size, time_list=[1.0, 8.5])
+        harness.check(f"{photo_size}: before the death's words the photo fills the frame in colour, or as much of it as stays sharp",
+                      before["grey"] == 0 and (before["photoRect"]["w"] >= before["frame"]["width"] - 1
+                                               or abs(before["scaleNow"] - before["maxPixelSize"]) <= SCALE_TOLERANCE), str(before))
+        harness.check(f"{photo_size}: after them it is black and white and smaller than the frame",
+                      after["grey"] == 1 and after["photoRect"]["w"] < 0.7 * after["frame"]["width"], str(after))
+        for name, state in (("before", before), ("after", after)):
+            harness.check(f"{photo_size}: {name}, the photo is drawn at most 1.25 screen pixels per photo pixel",
+                          state["scaleNow"] <= state["maxPixelSize"] + SCALE_TOLERANCE, str(state["scaleNow"]))
+        harness.check(f"{photo_size}: the years read born to died", after["yearsText"] == "1931 – 2019", after["yearsText"])
+        words = after["wordsBox"]
+        harness.check(f"{photo_size}: the words stand under the portrait and end above the subtitles",
+                      words["top"] >= after["photoRect"]["y"] + after["photoRect"]["h"]
+                      and words["top"] + words["height"] <= SUBTITLE_TOP_SHARE * after["frame"]["height"], f"words {words}, photo {after['photoRect']}")

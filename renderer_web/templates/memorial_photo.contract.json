@@ -1,0 +1,76 @@
+{
+  "template": "memorial_photo",
+  "hint": "The person's death: the photo turns black and white into a framed portrait, with the name, the years and the place",
+  "use_for": "the moment the voice tells that the person the video is about died: at the words of the death the colour photo that fills the tall frame drains to black and white and draws back into a framed portrait on a dark wall (`remember`), and under it the name, a thin line, the years (born to died) and the place rise in one line after the other, as on a memorial page. Needs one photo of the person as one of the request's pictures (`resource:<file>`) and the box of the face, which you read off the photo yourself. Fits only the death of the video's own person, once in a video, never a birth, an honour or another person's death; for a date or a place beside a living person use `spotlight_photo`'s `label`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "src",
+      "face",
+      "name",
+      "died"
+    ],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "Choose where the photo comes from, then name it",
+        "prefix_choices": [
+          {
+            "value": "resource:",
+            "title": "A picture you gave"
+          }
+        ],
+        "description": "`resource:<file>`: one of the request's pictures, a photo of the person; the face box is read off this very picture"
+      },
+      "face": {
+        "title": "The face",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["x", "y", "w", "h"],
+        "description": "the box of the person's face in the photo, from hairline to chin and ear to ear; the portrait is cut around it",
+        "properties": {
+          "x": {"title": "Left edge", "type": "number", "minimum": 0, "maximum": 1, "description": "the box's left edge, as a share of the photo's width"},
+          "y": {"title": "Top edge", "type": "number", "minimum": 0, "maximum": 1, "description": "the box's top edge, as a share of the photo's height"},
+          "w": {"title": "Width", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's width, as a share of the photo's width"},
+          "h": {"title": "Height", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's height, as a share of the photo's height"}
+        }
+      },
+      "name": {"title": "The name", "type": "string", "maxLength": 26, "hint": "Patrick Stewart", "description": "the person's name as the video calls them"},
+      "born": {"title": "Year of birth", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the person was born; give it only when the voice says that year in this scene (a year on the screen is a year the voice says over it)"},
+      "died": {"title": "Year of death", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the person died, as the voice says it in this scene"},
+      "place": {"title": "Place", "type": "string", "maxLength": 28, "hint": "Los Angeles", "description": "where the person died, when the voice says it"}
+    }
+  },
+  "ids": {},
+  "actions": {
+    "remember": {
+      "hint": "The photo turns into a black and white portrait and the name and years rise",
+      "targets": "none",
+      "does": "the colour photo that fills the frame around the face drains to black and white and draws back into a framed print of the head and shoulders on a dark wall; then the name, a thin line, the years and the place rise in under it one after the other, and stay to the scene's end. Put it on the words of the death; before it the photo fills the frame around the face, still",
+      "event_fields": {
+        "seconds": {"title": "How long the photo takes to draw back", "type": "number", "minimum": 1.2, "maximum": 5, "default": 2.6}
+      }
+    }
+  },
+  "design_notes": [
+    "Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed. `x` and `y` are the box's top left corner, `w` and `h` its width and height, all as shares of the whole photo.",
+    "Choose a photo of the person late in life, facing the camera, with the head and shoulders in it; the portrait is cut around the face.",
+    "Every year on the screen is a year the voice says in this scene: give `born` only when the death line says the year of birth too (\"He was born in nineteen forty. He died ... in twenty twenty-six.\").",
+    "Use it once in a video, for the death of the video's own person, and never with the brush: it is the scene's only change."
+  ],
+  "example": {
+    "data": {
+      "src": "sample:example-photo.jpg",
+      "face": {"x": 0.395, "y": 0.16, "w": 0.115, "h": 0.21},
+      "name": "Ada Example",
+      "born": 1931,
+      "died": 2019,
+      "place": "Lisbon"
+    },
+    "events": [
+      {"animation": 1, "action": "remember", "targets": []}
+    ]
+  }
+}

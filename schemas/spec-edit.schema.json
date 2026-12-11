@@ -227,6 +227,7 @@
             "rank",
             "recover",
             "release",
+            "remember",
             "remove",
             "rename",
             "reply",

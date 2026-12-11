@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>memorial_photo</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* The death of the person the video is about: the colour photo that fills the frame drains to black and white and draws back into a
+     framed portrait on a dark wall, and under it the name, a thin line, the years and the place rise in one after the other. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #0a0a0b; }
+  #backdrop { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0;
+              filter: blur(40px) grayscale(1) brightness(0.32); transform: scale(1.2); }
+  #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  #words { position: absolute; left: 0; width: 100%; text-align: center; color: #f4f1ea; }
+  #words .line { overflow: hidden; }
+  #words .line > div { will-change: transform; }
+  #words .name { font: 400 76px/1.15 "Georgia", "Times New Roman", serif; letter-spacing: 0.14em; text-transform: uppercase; }
+  #words .rule { width: 120px; height: 2px; margin: 34px auto 30px; background: rgba(244, 241, 234, 0.7); transform-origin: center; }
+  #words .years { font: 300 62px/1.15 "Georgia", "Times New Roman", serif; letter-spacing: 0.06em; }
+  #words .place { font: 500 30px/1.2 "Inter", system-ui, sans-serif; letter-spacing: 0.34em; text-transform: uppercase;
+                  color: rgba(244, 241, 234, 0.7); margin-top: 22px; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><img id="backdrop" alt=""><canvas id="photoCanvas"></canvas><div id="words"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {src, face: {x, y, w, h}, name, born, died, place}; the face box is shares of the photo's width and height.
+  // events: remember (none: the photo turns black and white and draws back into a framed portrait, then the words rise in).
+  const MAX_PIXEL_SIZE = 1.25;             // the most screen pixels one photo pixel is drawn over: past it the photo shows its pixels
+  const PORTRAIT_W_SHARE = 0.6;            // the framed portrait's width, as a share of the frame's width
+  const PORTRAIT_RATIO = 1.25;             // the portrait's height over its width (a 4 by 5 print)
+  const PORTRAIT_TOP_SHARE = 0.15;         // the portrait's top edge, as a share of the frame's height
+  const HEAD_SHARE = 0.55;                 // the face box stands this share of the portrait's height: the head and the shoulders show
+  const MAT_PX = 16;                       // the light paper edge around the print
+  const WORDS_GAP_PX = 80;                 // between the portrait and the name
+  const SHRINK_SHARE = 0.62;               // the share of `remember`'s time the photo takes to draw back; the words rise after it
+  const WORD_SECONDS = 0.7;                // each line of words rises this long
+  const WORD_STAGGER = 0.35;               // and starts this long after the line before
+  const SECONDS = {remember: 2.6};
+  const MIN_SECONDS = {remember: 1.2};
+  const MAX_SECONDS = {remember: 5};
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const smoothstep = (value) => {
+    const share = clamp(value, 0, 1);
+
+    return share * share * (3 - 2 * share);
+  };
+  const mix = (from, to, share) => from + (to - from) * share;
+  const mixRect = (from, to, share) => ({x: mix(from.x, to.x, share), y: mix(from.y, to.y, share), w: mix(from.w, to.w, share), h: mix(from.h, to.h, share)});
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    kit.fadeToBlack();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+
+    // 1. The photo, and its blurred black and white copy for the wall behind the portrait.
+    const image = new Image();
+    image.src = toPictureUrl(data.src);
+    const backdrop = document.getElementById("backdrop");
+    backdrop.src = toPictureUrl(data.src);
+    await Promise.all([image.decode(), backdrop.decode()]);
+    const photoW = image.naturalWidth;
+    const photoH = image.naturalHeight;
+    const canvas = document.getElementById("photoCanvas");
+    canvas.width = FRAME_W;
+    canvas.height = FRAME_H;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+
+    // 2. Where the photo starts and ends. It starts filling the frame around the face, as the scene before left it; it ends as a print
+    // of the head and shoulders, never drawn over 1.25 screen pixels per photo pixel (a small photo shows more around the head instead).
+    const face = data.face;
+    const faceMiddleX = (face.x + face.w / 2) * photoW;
+    const faceMiddleY = (face.y + face.h / 2) * photoH;
+    const fitInside = (width, height, middleX, middleY) => {
+      const scale = Math.min(1, photoW / width, photoH / height);
+      const w = width * scale;
+      const h = height * scale;
+
+      return {x: clamp(middleX - w / 2, 0, photoW - w), y: clamp(middleY - h / 2, 0, photoH - h), w, h};
+    };
+    const fillScale = Math.min(MAX_PIXEL_SIZE, Math.max(FRAME_W / photoW, FRAME_H / photoH) * 1.6);
+    const startSource = fitInside(FRAME_W / fillScale, FRAME_H / fillScale, faceMiddleX, faceMiddleY);
+    const startRect = {x: 0, y: 0, w: FRAME_W, h: FRAME_H};
+    const portraitW = FRAME_W * PORTRAIT_W_SHARE;
+    const portraitH = portraitW * PORTRAIT_RATIO;
+    const endRect = {x: (FRAME_W - portraitW) / 2, y: FRAME_H * PORTRAIT_TOP_SHARE, w: portraitW, h: portraitH};
+    const cropH = Math.max(face.h * photoH / HEAD_SHARE, portraitH / MAX_PIXEL_SIZE);
+    const endSource = fitInside(cropH / PORTRAIT_RATIO, cropH, faceMiddleX, faceMiddleY + face.h * photoH * 0.18);
+    // a photo too small for a place is drawn smaller there, around the same middle, so it stays sharp; its blurred copy fills the rest
+    const keepSharp = (rect, source) => {
+      const scale = Math.min(rect.w / source.w, rect.h / source.h, MAX_PIXEL_SIZE);
+      const w = source.w * scale;
+      const h = source.h * scale;
+
+      return {x: rect.x + (rect.w - w) / 2, y: rect.y + (rect.h - h) / 2, w, h};
+    };
+    Object.assign(startRect, keepSharp(startRect, startSource));
+    Object.assign(endRect, keepSharp(endRect, endSource));
+    const isStartSmall = startRect.w < FRAME_W - 1 || startRect.h < FRAME_H - 1;
+
+    // 3. The words under the portrait: the name, a thin line, the years, the place; each rises out of its own mask.
+    const words = document.getElementById("words");
+    const yearsText = [data.born, data.died].filter((year) => year !== undefined && year !== null).join(" – ");
+    const lineList = [];
+    for (const [className, text] of [["name", data.name], ["rule", ""], ["years", yearsText], ["place", data.place || ""]]) {
+      if (className === "rule") {
+        const rule = Object.assign(document.createElement("div"), {className: "rule"});
+        words.append(rule);
+        lineList.push(rule);
+        continue;
+      }
+      if (!text) {
+        continue;
+      }
+      const line = Object.assign(document.createElement("div"), {className: "line"});
+      const inner = Object.assign(document.createElement("div"), {className, textContent: text});
+      line.append(inner);
+      words.append(line);
+      lineList.push(inner);
+    }
+    words.style.top = `${endRect.y + endRect.h + MAT_PX + WORDS_GAP_PX}px`;
+
+    const readDuration = (event) => clamp(kit.readEventSeconds(event, SECONDS[event.action]), MIN_SECONDS[event.action], MAX_SECONDS[event.action]);
+    const remember = timeline.events.filter((event) => event.action === "remember")
+      .map((event) => ({event, start: kit.findEventStart(timeline, event), duration: readDuration(event)}))[0] || null;
+
+    // 4. Drawing one moment: the photo between where it starts and its print, its colour draining, the paper edge, the wall, the words.
+    const drawMoment = (time) => {
+      const passed = remember ? (time - remember.start) / remember.duration : 0;
+      const shrink = smoothstep(passed / SHRINK_SHARE);
+      const grey = smoothstep(passed / (SHRINK_SHARE * 0.8));
+      const source = mixRect(startSource, endSource, shrink);
+      const rect = mixRect(startRect, endRect, shrink);
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, FRAME_W, FRAME_H);
+      if (shrink > 0) {
+        context.fillStyle = `rgba(236, 232, 223, ${shrink})`;
+        context.fillRect(rect.x - MAT_PX * shrink, rect.y - MAT_PX * shrink, rect.w + 2 * MAT_PX * shrink, rect.h + 2 * MAT_PX * shrink);
+      }
+      context.filter = `grayscale(${grey}) contrast(${1 + 0.08 * grey})`;
+      context.drawImage(image, source.x, source.y, source.w, source.h, rect.x, rect.y, rect.w, rect.h);
+      context.filter = "none";
+      backdrop.style.opacity = String(isStartSmall ? 1 : shrink);
+      backdrop.style.filter = `blur(40px) grayscale(${grey}) brightness(${mix(0.45, 0.32, shrink)})`;
+      const wordStart = remember ? remember.start + remember.duration * SHRINK_SHARE : Infinity;
+      lineList.forEach((element, number) => {
+        const rise = smoothstep((time - wordStart - WORD_STAGGER * number) / WORD_SECONDS);
+        element.style.transform = element.classList.contains("rule") ? `scaleX(${rise})` : `translateY(${(1 - rise) * 110}%)`;
+        element.style.opacity = element.classList.contains("rule") ? String(rise) : "1";
+      });
+      const wordsBox = words.getBoundingClientRect();
+      // what a test or a reviewer reads off the page
+      window.memorialState = {time, shrink, grey, photoRect: rect, scaleNow: rect.w / source.w, maxPixelSize: MAX_PIXEL_SIZE,
+                              wordsBox: {left: wordsBox.left, top: wordsBox.top, width: wordsBox.width, height: wordsBox.height},
+                              yearsText, frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`memorial_photo: ${photoW}x${photoH}, portrait crop ${Math.round(endSource.w)}x${Math.round(endSource.h)}, ${lineList.length} lines`);
+
+    // 5. The layout report looks at the picture once the words are all in.
+    if (remember) {
+      kit.addLayoutMoment(remember.event.animation,
+                          Math.min(sceneEnd - 0.1, remember.start + remember.duration * SHRINK_SHARE + WORD_STAGGER * lineList.length + WORD_SECONDS + 0.1));
+    } else {
+      kit.addLayoutMoment(timeline.animations[0].index, Math.min(sceneEnd - 0.1, 0.3));
+    }
+  });
+</script>
+</body>
+</html>
