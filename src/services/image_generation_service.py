@@ -21,6 +21,7 @@ import hashlib
 import importlib
 import io
 import json
+import os
 import re
 import subprocess
 import sys
@@ -48,6 +49,7 @@ from services import image_model_catalogue_service
 from services import image_wire_service
 from services import memory_release_service
 from services import model_endpoint_client
+from services import models_folder_service
 
 __all__ = ["CACHE_DIR", "CATALOGUE", "MAKE_NEED", "MODEL_LIST", "SCENE_NEED", "build_generated_cutout", "build_generated_scene",
            "find_build_repository", "find_model", "is_image_model_loaded", "keep_image_model", "list_installed_model_names",
@@ -114,29 +116,23 @@ def _is_model_installed(spec: ImageModelSpec) -> bool:
     # host side only: the program's own start needs no model package. A server without huggingface_hub (a voice-only
     # machine, one set up for skill mode's `least` or `voice`) holds no image model, and still serves its voices
     try:
-        huggingface_hub = importlib.import_module("huggingface_hub")
+        importlib.import_module("huggingface_hub")
     except ModuleNotFoundError:
         return False
-    not_found_error = importlib.import_module("huggingface_hub.errors").LocalEntryNotFoundError
 
     if spec.runner == "mflux" and not _find_mflux_command(spec=spec).is_file():
         return False                              # mflux itself is not installed in this Python
-    try:
-        huggingface_hub.snapshot_download(find_build_repository(spec=spec), allow_patterns=list(spec.file_patterns),
-                                          local_files_only=True)
-    except not_found_error:              # not in the models folder: `mvs fetch-assets` fetches it
-        return False
 
-    return True
+    # in no models folder: `mvs fetch-assets` fetches it
+    return models_folder_service.is_snapshot_on_disk(repository=find_build_repository(spec=spec),
+                                                     file_patterns=spec.file_patterns)
 
 
 def _find_weights_dir(spec: ImageModelSpec) -> str:
-    """Give me the folder of the weights of the model's build in the models folder; never downloads."""
+    """Give me the folder of the weights of the model's build in the models folders; never downloads."""
 
-    huggingface_hub = importlib.import_module("huggingface_hub")
-
-    return huggingface_hub.snapshot_download(find_build_repository(spec=spec), allow_patterns=list(spec.file_patterns),
-                                             local_files_only=True)
+    return str(models_folder_service.find_snapshot_dir(repository=find_build_repository(spec=spec),
+                                                       file_patterns=spec.file_patterns))
 
 
 def list_installed_model_names() -> frozenset[str]:
@@ -214,7 +210,9 @@ def _load_pipeline(spec: ImageModelSpec,
     if spec.extra_module:
         importlib.import_module(spec.extra_module)
     dtype = getattr(torch, spec.gpu_dtype) if device == "mps" else torch.float32
+    cache_dir = models_folder_service.find_hub_cache_dir(repository=spec.repository, file_patterns=spec.file_patterns)
     pipeline = getattr(diffusers, spec.pipeline_class).from_pretrained(spec.repository,
+                                                                       cache_dir=cache_dir,
                                                                        dtype=dtype,
                                                                        local_files_only=True)
     if hasattr(pipeline, "safety_checker"):
@@ -232,6 +230,9 @@ def _draw_with_mflux(spec: ImageModelSpec,
     """Give me one picture drawn by the model's mflux command, in a process of its own on Apple's GPU."""
 
     _release_unpinned_image_models()              # one image model at a time: a held diffusers pipeline goes first
+    # mflux reads its weights from the folder HF_HUB_CACHE names: the models folder that holds this model
+    cache_dir = models_folder_service.find_hub_cache_dir(repository=spec.repository, file_patterns=spec.file_patterns)
+    mflux_environment = {**os.environ, "HF_HUB_CACHE": str(cache_dir)}
     with tempfile.TemporaryDirectory() as work_folder:
         output_path = Path(work_folder) / "picture.png"
         finished = subprocess.run([str(_find_mflux_command(spec=spec)),
@@ -246,6 +247,7 @@ def _draw_with_mflux(spec: ImageModelSpec,
                                    "--output", str(output_path)],
                                   capture_output=True,
                                   text=True,
+                                  env=mflux_environment,
                                   timeout=MFLUX_TIMEOUT_S)
         if finished.returncode != 0 or not output_path.is_file():
             last_line = (finished.stderr or finished.stdout).strip().splitlines()[-1:] or ["no output"]

@@ -1,0 +1,84 @@
+"""The `sketch_storm` web template: its contract and example hold together, every tool list knows it, and a scene compiles with its
+sketches as files. On the page the storm shows several sketches at once, a pin leaves one named sketch large in the frame, the tape races
+and then stands still on its named sketch, and a clear leaves the desk empty."""
+
+import tempfile
+from functools import lru_cache
+from pathlib import Path
+
+from PIL import Image
+
+from support import harness
+from support import page_probe
+
+import config
+from models.scene_plan_request import ScenePlanRequest
+from models.validation_report import ValidationReport
+from schemas.visual_spec import VisualSpec
+from services import timeline_compile_service
+from services import tool_index_service
+from services import web_template_contract_service
+
+SKETCH_ID_LIST = ["one", "two", "three", "four", "five", "six"]
+READ_SCRIPT = "return window.stormState;"
+
+
+@lru_cache(maxsize=None)
+def _write_sketches() -> Path:
+    """Give me a folder that holds one square picture per sketch id, each its own colour."""
+
+    folder = Path(tempfile.mkdtemp())
+    for number, sketch_id in enumerate(SKETCH_ID_LIST):
+        Image.new(mode="RGB", size=(512, 512), color=(40 * number, 120, 200 - 30 * number)).save(folder / f"{sketch_id}.png")
+
+    return folder
+
+
+def _read_pages(time_list: list[float]) -> list[dict | None]:
+    """Compile a scene of four 4 second animations (storm, pin "two", tape on "four", clear), open the page, seek to each of
+    `time_list` and give me the page's state at each."""
+
+    event_list = [("storm", []), ("pin", ["two"]), ("tape", ["four"]), ("clear", [])]
+    animation_list = [{"index": number, "start": 4.0 * (number - 1), "end": 4.0 * number} for number in range(1, 5)]
+    spec = {"template": "sketch_storm", "header": "Roles",
+            "web_data": {"sketches": [{"id": sketch_id, "src": f"resource:{sketch_id}.png"} for sketch_id in SKETCH_ID_LIST]},
+            "animations": [{"animation": number, "events": [{"action": action, "targets": targets}]}
+                           for number, (action, targets) in enumerate(event_list, start=1)]}
+    plan = ScenePlanRequest(template="sketch_storm", cast_dict={}, on_screen_dict={}, resource_dir=_write_sketches())
+    timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
+                                                                 {"slug": "s01-roles", "duration": 16.6, "animations": animation_list},
+                                                                 page_probe.TALL, 15, plan)
+    harness.check("the storm scene compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
+    placed = page_probe.event_timing.place_event_starts(timeline=timeline)
+    page_probe.theme.apply_style(page_probe.STYLE_NAME)
+    look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
+    look["NAME"] = page_probe.STYLE_NAME
+    look["HEADER"] = page_probe.theme.find_header_colour()
+
+    return page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": time,
+                              "expression": f"async () => {{{READ_SCRIPT}}}"} for time in time_list])
+
+
+def test_the_storm_contract_and_example_hold_together_and_every_tool_list_knows_it():
+    contract = web_template_contract_service.load_web_template_contracts()["sketch_storm"]
+    report = ValidationReport(subject="sketch_storm")
+    web_template_contract_service.check_scene(template="sketch_storm", scene_data=contract.example["data"], events=contract.example["events"], report=report)
+    harness.check("the example passes the contract", report.ok, str([finding.as_dict() for finding in report.findings]))
+    harness.check("the actions are storm, pin, tape and clear", sorted(contract.actions) == ["clear", "pin", "storm", "tape"], str(sorted(contract.actions)))
+    page_text = (config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "sketch_storm.html").read_text(encoding="utf-8")
+    harness.check("the page has a branch for each action", all(f'"{action}"' in page_text for action in contract.actions))
+    use_case_list = tool_index_service.load_use_cases()
+    harness.check("sketch_storm is the home of one use case", tool_index_service.find_tools_with_two_homes(use_case_list) == []
+                  and "sketch_storm" not in tool_index_service.find_tools_without_home(use_case_list))
+    harness.check("sketch_storm is offered in a tall video", "sketch_storm" in config.settings.render.tall_templates)
+    harness.check("the tool index names sketch_storm", "- `sketch_storm`:" in tool_index_service.TOOL_INDEX_FILE.read_text(encoding="utf-8"))
+
+
+def test_the_storm_fills_the_desk_then_one_sketch_stays_then_the_tape_stops_on_its_sketch():
+    storm, pinned, racing, stopped, cleared = _read_pages(time_list=[2.0, 6.5, 8.6, 11.8, 15.5])
+    harness.check("in the storm several sketches are on the screen at once", storm["onScreen"] >= 2, str(storm))
+    harness.check("after the pin the named sketch stays", pinned["pinned"] == "two", str(pinned))
+    harness.check("the tape races at its start", racing["tapeSpeed"] > 0, str(racing))
+    harness.check("the tape shows sketches from its first moment, never an empty frame", racing["tapeVisible"] > 0, str(racing))
+    harness.check("the tape stands still on its named sketch at its end", stopped["tapeSpeed"] == 0 and stopped["pinned"] == "four", str(stopped))
+    harness.check("after the clear the desk is empty", cleared["onScreen"] == 0 and cleared["pinned"] is None, str(cleared))

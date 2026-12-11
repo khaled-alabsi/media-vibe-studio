@@ -19,6 +19,7 @@ import certifi
 import config  # first: it points the Hugging Face cache at the repository's models folder
 from services import icon_library_service
 from services import image_generation_service
+from services import models_folder_service
 
 ASSET_ROOT = config.PLAYBOOK_ROOT / "assets" / "downloaded"  # gitignored; `fetch-assets` fills it
 DOWNLOAD_TIMEOUT_S = 600                                      # the biggest file is ~92 MB
@@ -147,16 +148,10 @@ def _list_models_to_fetch(image_model_names: list[str] | None,
 
 def is_model_on_disk(repository: str,
                      file_patterns: tuple[str, ...]) -> bool:
-    """Is every file of `repository` that `file_patterns` name already in the models folder? Nothing is downloaded."""
+    """Is every file of `repository` that `file_patterns` name already in a models folder (`modelsDir` or one of
+    `extraModelsDirs`)? Nothing is downloaded."""
 
-    huggingface_hub = importlib.import_module("huggingface_hub")      # a model package: only the model server's computer has it
-
-    try:
-        huggingface_hub.snapshot_download(repository, allow_patterns=list(file_patterns), local_files_only=True)
-    except Exception:                                           # not in the folder yet: the answer is no
-        return False
-
-    return True
+    return models_folder_service.is_snapshot_on_disk(repository=repository, file_patterns=file_patterns)
 
 
 def fetch_model(repository: str,

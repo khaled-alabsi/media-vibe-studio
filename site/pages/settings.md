@@ -23,7 +23,8 @@ with `__` between the parts, like `PB_PROVIDERS__IMAGE__URL`. This is how a cont
 | `models.default` | The model every role uses unless the role has its own entry | LM Studio, `qwen3.6-35b-a3b-mtp` |
 | `models.<role>` | One role's model, like `reviewer` or `director` | The default entry |
 | `lmstudioBaseUrl`, `llamacppBaseUrl` | Where each local host listens | `localhost`, ports 1234, 8080 |
-| `modelsDir` | The folder that holds the downloaded models on this machine, such as an external drive; set it in `playbook.local.json` | `assets/downloaded/models` |
+| `modelsDir` | The folder that holds the downloaded models on this machine, such as an external drive; every download goes there; set it in `playbook.local.json` | `assets/downloaded/models` |
+| `extraModelsDirs` | More folders that already hold downloaded models, searched in this order after `modelsDir`, such as a model kept on the computer's own disk while the rest sit on an external drive; each holds its Hugging Face models in a `huggingface` folder; set it in `playbook.local.json` | `[]` |
 | `modelServer.idleMinutes` | Minutes a model may stay in the model server's memory unused before the server frees it, for every model; 0 never frees one | `30` |
 | `modelServer.idleMinutesByModel` | A model's own idle minutes by its id, such as `{"zimage": 10, "kokoro": 0}`; it replaces `idleMinutes` for that model | `{}` |
 | `video.defaultFormat` | The shape of a new video, `shorts` for tall or `landscape` for wide | `shorts` |

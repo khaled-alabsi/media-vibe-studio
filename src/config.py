@@ -465,7 +465,7 @@ class RenderSettings(_Overlayable):
         "racing_bars", "request_response", "sankey", "scatter", "scene_3d", "tree", "unit_chart", "venn", "log",
         "picture", "hosts", "chalkboard", "custom", "function_plot", "number_line", "geometry",
         "transform_plane", "versus", "results_table", "screen_recording", "process_path", "breakdown", "hardware_stack", "bar_panels", "score_screen", "pixel_fx", "face_off", "stat_blocks", "game_cabinet", "arcade_machine", "laptop_xray",
-        "svg_drawing", "film_reel", "face_tour", "brush_photo", "spotlight_photo", "memorial_photo", "clipping_photo", "depth_photo", "split_title"])
+        "svg_drawing", "film_reel", "face_tour", "brush_photo", "spotlight_photo", "memorial_photo", "clipping_photo", "depth_photo", "sketch_storm", "split_title"])
 
 
 class ImageSettings(_Overlayable):
@@ -585,6 +585,9 @@ class Settings(BaseSettings):
     # the folder every downloaded model lives in, on this machine: set in playbook.local.json (not in git), so
     # `mvs serve-models` needs no MVS_MODELS_DIR; empty for the repository's own assets/downloaded/models
     models_dir: str = ""
+    # more models folders on this machine, searched after `models_dir` for a model already downloaded (the Hugging Face
+    # models, in each folder's `huggingface` folder); downloads go to `models_dir` only. Set in playbook.local.json.
+    extra_models_dirs: list[str] = Field(default_factory=list)
 
     def resolve_model_for(self,
                           role: str) -> ModelSettings:
@@ -736,3 +739,10 @@ settings = Settings(**LOCAL_OVERRIDES)
 MODELS_DIR = Path(os.environ.get("MVS_MODELS_DIR") or settings.models_dir
                   or PLAYBOOK_ROOT / "assets" / "downloaded" / "models").expanduser()
 os.environ.setdefault("HF_HUB_CACHE", str(MODELS_DIR / "huggingface"))
+
+# More folders that hold downloaded models on this machine, from `extraModelsDirs` in playbook.local.json: a model that
+# is not in MODELS_DIR is looked for in each of these, in this order (`services/models_folder_service.py`). A download
+# always goes to MODELS_DIR, never to one of these. A folder repeated, or equal to MODELS_DIR, counts once.
+extra_models_dir_candidate_list = [Path(entry).expanduser() for entry in settings.extra_models_dirs]
+EXTRA_MODELS_DIRS = tuple(folder for index, folder in enumerate(extra_models_dir_candidate_list)
+                          if folder != MODELS_DIR and folder not in extra_models_dir_candidate_list[:index])

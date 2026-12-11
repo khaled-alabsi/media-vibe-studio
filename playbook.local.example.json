@@ -4,6 +4,9 @@
     "It overrides playbook.default.json; leave out any key you do not need."
   ],
   "lmstudioBaseUrl": "http://localhost:1234/v1",
+  "_comment_models": "modelsDir is the folder every download goes to (empty: assets/downloaded/models in the repository). extraModelsDirs lists more folders that already hold downloaded models, searched in order after it, such as a model kept on this computer's own disk while the rest sit on an external drive; each holds its Hugging Face models in a `huggingface` folder.",
+  "modelsDir": "",
+  "extraModelsDirs": [],
   "providers": {
     "_comment": "Every model the program uses is a model server named by URL: `mvs serve-models` on the computer that has the models, or any server that speaks the same requests. A kind with no URL is refused by name. The presenter takes a list, tried in order.",
     "speech": {"url": "http://localhost:8791/v1"},

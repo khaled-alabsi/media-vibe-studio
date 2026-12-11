@@ -13,6 +13,7 @@ import numpy as np
 
 import config  # first: it points the Hugging Face cache at the repository's models folder
 from services import memory_release_service
+from services import models_folder_service
 
 MODEL_REPOSITORY = "n4ze3m/tiny-voca"
 # pinned: the checkpoint speaks only with the phonemizer code it was trained with (requirements.txt pins that code)
@@ -23,18 +24,19 @@ PHONEMIZER_DATA_VARIABLE = "DIZIONE_DATA"                       # where tiny-voc
 
 
 def _find_model_folder() -> Path:
-    """Give me tiny-voca's folder in the models folder, downloaded (about 24 MB) the first time an animation needs it."""
+    """Give me tiny-voca's folder in the models folders, downloaded (about 24 MB) into the models folder the first time an
+    animation needs it and no models folder holds it."""
 
     huggingface_hub = importlib.import_module("huggingface_hub")      # a model package: only the model server's computer has it
-    snapshot_download = huggingface_hub.snapshot_download
     not_found_error = importlib.import_module("huggingface_hub.errors").LocalEntryNotFoundError
 
     try:
-        folder = snapshot_download(MODEL_REPOSITORY, revision=MODEL_REVISION, allow_patterns=MODEL_FILES,
-                                   local_files_only=True)
-    except not_found_error:                           # not in the models folder yet: fetched once, as Chatterbox is
+        folder = models_folder_service.find_snapshot_dir(repository=MODEL_REPOSITORY,
+                                                         file_patterns=MODEL_FILES,
+                                                         revision=MODEL_REVISION)
+    except not_found_error:                           # in no models folder yet: fetched once, as Chatterbox is
         print(f"note: downloading the tiny-voca voice (about 24 MB) into {config.MODELS_DIR.name}/")
-        folder = snapshot_download(MODEL_REPOSITORY, revision=MODEL_REVISION, allow_patterns=MODEL_FILES)
+        folder = huggingface_hub.snapshot_download(MODEL_REPOSITORY, revision=MODEL_REVISION, allow_patterns=MODEL_FILES)
 
     return Path(folder)
 

@@ -19,6 +19,7 @@ from PIL import Image
 import config  # first: it points the Hugging Face cache at the repository's models folder
 from models.server_model_spec import ServerModelSpec
 from services import memory_release_service
+from services import models_folder_service
 
 __all__ = ["BEN3_MODEL", "RENAMED_CHECKPOINT_PATH", "is_ben3_loaded", "load_ben3", "read_picture", "release_ben3",
            "remove_background"]
@@ -38,11 +39,7 @@ _loaded: dict[str, object] = {}                               # the one BEN3 hel
 
 
 def _find_model_folder() -> Path:
-    # host side only: the package comes with the model server's requirements
-    huggingface_hub = importlib.import_module("huggingface_hub")
-
-    return Path(huggingface_hub.snapshot_download(BEN3_MODEL.repository, allow_patterns=list(BEN3_MODEL.file_patterns),
-                                                  local_files_only=True))
+    return models_folder_service.find_snapshot_dir(repository=BEN3_MODEL.repository, file_patterns=BEN3_MODEL.file_patterns)
 
 
 def _load_ben3_code(folder: Path):

@@ -82,12 +82,14 @@ class _Seams:
         self.saved_music = config.settings.music
         self.saved_program = music_generation_service._run_music_program
         self.saved_finder = music_generation_service._find_checkpoint_dir
+        self.saved_hub_environment_builder = music_generation_service._build_hub_environment
         self.weights_root = Path(tempfile.mkdtemp())
         program_settings = config.MusicProgramSettings(directory=directory, python=python)
         config.settings.music = config.MusicSettings(ace_step=program_settings, magenta_rt=program_settings,
                                                      heartmula=program_settings, stable_audio=program_settings)
         music_generation_service._run_music_program = program
         music_generation_service._find_checkpoint_dir = self._find_weights
+        music_generation_service._build_hub_environment = lambda model: {"HF_HUB_CACHE": str(self.weights_root)}
 
     def _find_weights(self,
                       repository: str,
@@ -106,6 +108,7 @@ class _Seams:
         config.settings.music = self.saved_music
         music_generation_service._run_music_program = self.saved_program
         music_generation_service._find_checkpoint_dir = self.saved_finder
+        music_generation_service._build_hub_environment = self.saved_hub_environment_builder
 
 
 def _make(model: str,

@@ -20,6 +20,7 @@ import soundfile
 import config
 from models.server_model_spec import ServerModelSpec
 from services import memory_release_service
+from services import models_folder_service
 from services import saved_voice_service
 from services import stock_voice_service
 
@@ -59,7 +60,7 @@ class VelvetUnavailable(RuntimeError):
 def _find_file(file_name: str) -> str:
     huggingface_hub = importlib.import_module("huggingface_hub")
     try:
-        return huggingface_hub.hf_hub_download(VELVETVOICE_MODEL.repository, file_name, local_files_only=True)
+        return models_folder_service.find_file_path(repository=VELVETVOICE_MODEL.repository, file_name=file_name)
     except huggingface_hub.errors.LocalEntryNotFoundError as missing:
         raise VelvetUnavailable(f"VelvetVoice is not installed on this machine ({file_name} is missing): "
                                 f"`mvs setup-model-server` installs it") from missing

@@ -188,6 +188,13 @@
 - An interview, a talk or a film clip (never a game or an app) plays on a TV with `layout` tv: the TV stands in a dark room lit by its own screen, the clip whole on its screen. At the first `play` the TV's volume bar shows on the screen and fills, and the clip's sound rises from silent to full with it over 1.5 seconds; over the scene's last 1.5 seconds the bar empties and the sound goes down to silent with it, so the next scene comes after the TV was turned down and never cuts the clip off. Give the clip `film_sound` true, start it at the start of a sentence, let it play on about 3 seconds past the last words you want so the turning down falls after them and the person is never cut off, and let the scene's wordless animations last as long as the clip plays.
 - The camera follows the words in a wide video: in a Short a zoom leaves the whole film as it is and the circle or the arrow on the place does the pointing. `zoom` onto the place the words name, `zoom` onto the next place as the words move on, `zoom` with no target when the words need the whole picture. The scene's last 2 seconds hold the whole recording still; when the last event left the view zoomed in, the scene zooms back out by itself before them.
 
+## `sketch_storm`
+
+- Draw the sketches before the scene, one per best known role or scene, in one style (a quick ink drawing with loose watercolour washes). Write each prompt as a generic scene: "an older bald man in a plain dark uniform of an invented design on the command deck of an invented starship", never the person's name, a character's, a film's or a logo.
+- Look at every sketch before you use it: a sketch with letters, a logo or a known face is drawn again with another seed.
+- A storm needs about 0.3 s a sketch to read as a storm: eight sketches fill a 4 s storm.
+- End on one sketch (`pin` or `tape`) at the words that name the role the person is best known for.
+
 ## `spotlight_photo`
 
 - Open the photo's file and look at it before you write a box: every box is read off the picture, never guessed. `x` and `y` are the box's top left corner, `w` and `h` its width and height, all as shares of the whole photo.

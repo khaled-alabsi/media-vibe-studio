@@ -15,6 +15,7 @@ import numpy as np
 import soundfile
 
 from services import memory_release_service
+from services import models_folder_service
 from services import pocket_english_speech_service
 
 FRAME_S = 0.05                  # the sound is judged in frames of 50 ms
@@ -173,25 +174,29 @@ def _find_device(torch) -> str:
     return "cpu"
 
 
-def _find_cached_chatterbox_folder(cache_folder: Path,
+def _find_cached_chatterbox_folder(cache_folder_list: list[Path],
                                    file_list: tuple[str, ...]) -> Path | None:
-    """Give me the newest downloaded copy of Chatterbox in the model cache that holds every file of `file_list`, or None."""
+    """Give me the newest downloaded copy of Chatterbox that holds every file of `file_list`, from the first of the model
+    caches `cache_folder_list` that has one, or None."""
 
-    snapshot_list = sorted((cache_folder / CHATTERBOX_CACHE_NAME / "snapshots").glob("*"),
-                           key=lambda folder: folder.stat().st_mtime, reverse=True)
-    complete_list = [folder for folder in snapshot_list
-                     if all((folder / file_name).is_file() for file_name in file_list)]
+    for cache_folder in cache_folder_list:
+        snapshot_list = sorted((cache_folder / CHATTERBOX_CACHE_NAME / "snapshots").glob("*"),
+                               key=lambda folder: folder.stat().st_mtime, reverse=True)
+        complete_list = [folder for folder in snapshot_list
+                         if all((folder / file_name).is_file() for file_name in file_list)]
+        if complete_list:
+            return complete_list[0]
 
-    return complete_list[0] if complete_list else None
+    return None
 
 
 def _load_chatterbox_from(model_class,
                           device: str,
-                          cache_folder: Path,
+                          cache_folder_list: list[Path],
                           file_list: tuple[str, ...]):
     """Give me Chatterbox from the copy already on disk, and download it only when no copy holds every file."""
 
-    cached_folder = _find_cached_chatterbox_folder(cache_folder=cache_folder, file_list=file_list)
+    cached_folder = _find_cached_chatterbox_folder(cache_folder_list=cache_folder_list, file_list=file_list)
     if cached_folder is not None:
         try:
             return model_class.from_local(ckpt_dir=cached_folder, device=device)
@@ -207,7 +212,6 @@ def _load_chatterbox(is_english_model: bool):
     # imported here, against the rule of imports at the top: importing Chatterbox and torch takes about 8 s, and every
     # run and test that speaks with Kokoro or Piper imports this module and would pay it for nothing
     torch = importlib.import_module("torch")
-    hub_constants = importlib.import_module("huggingface_hub.constants")
     if is_english_model:
         model_class = importlib.import_module("chatterbox.tts").ChatterboxTTS
         file_list = ENGLISH_CORE_FILES
@@ -217,7 +221,7 @@ def _load_chatterbox(is_english_model: bool):
 
     return _load_chatterbox_from(model_class=model_class,
                                  device=_find_device(torch=torch),
-                                 cache_folder=Path(hub_constants.HF_HUB_CACHE),
+                                 cache_folder_list=models_folder_service.list_hub_cache_dirs(),
                                  file_list=file_list)
 
 
