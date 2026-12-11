@@ -56,7 +56,8 @@ def _make_project(animation_list: list[dict]) -> dict:
 
 
 def _speak_scene(script_scene: dict,
-                 tone_voice: _ToneVoice) -> dict:
+                 tone_voice: _ToneVoice,
+                 next_scene_list: tuple[dict, ...] = ()) -> dict:
     old_engine, old_cache_dir = tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR
     tts_service.ENGINES["chatterbox"] = tone_voice
     tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
@@ -64,7 +65,7 @@ def _speak_scene(script_scene: dict,
     speech_server.__enter__()
     output_root = Path(tempfile.mkdtemp())
     try:
-        timing = narration_service.narrate_script(script={"schemaVersion": 1, "characters": [], "scenes": [script_scene]},
+        timing = narration_service.narrate_script(script={"schemaVersion": 1, "characters": [], "scenes": [script_scene, *next_scene_list]},
                                                   language="en", output_root=output_root)
     finally:
         speech_server.__exit__(None, None, None)
@@ -160,3 +161,29 @@ def test_a_scene_that_opens_on_a_silent_animation_is_spoken_at_the_rate_of_its_f
     harness.check("the scene is at the tone voice's rate", timing["scenes"][0]["sampleRate"] == RATE, str(timing["scenes"][0]["sampleRate"]))
     harness.check("the silent opening lasts its seconds and the line follows", abs(silent["seconds"] - 2.5) < 0.01 and line["start"] > silent["end"],
                   str((silent["seconds"], line["start"])))
+
+
+def test_a_music_only_opening_scene_lasts_its_own_seconds_and_nothing_more_defect():
+    # Defect: an opening scene of one silent animation of 2 s, music only, lasted 5.8 s: the video's 2 s lead-in before its
+    # first word was put before it, and the 1.8 s pause after a scene after it. Fix: a silent animation is its own silence;
+    # the lead-in moves to nothing when the first animation has no words, and a scene ending on a silent animation adds no
+    # pause. A scene that ends on a spoken line keeps both.
+    tone_voice = _ToneVoice()
+    opening = {"id": "s01-tape", "animations": [_build_script_animation("", silentSeconds=2.0)]}
+    spoken = {"id": "s02-hook", "animations": [_build_script_animation("Who was he?")]}
+
+    timing = _speak_scene(script_scene=opening, tone_voice=tone_voice, next_scene_list=(spoken,))
+
+    opening_timing, spoken_timing = timing["scenes"]
+    harness.check("the music-only opening starts at once", opening_timing["animations"][0]["start"] == 0.0,
+                  str(opening_timing["animations"][0]))
+    harness.check("the music-only opening lasts its 2 s", abs(opening_timing["duration"] - 2.0) < 0.01, str(opening_timing["duration"]))
+    narration = config.settings.narration
+    harness.check("a scene ending on a spoken line keeps its pause after it",
+                  abs(spoken_timing["duration"] - (spoken_timing["animations"][-1]["end"] + narration.tail_s)) < 0.01,
+                  str(spoken_timing["duration"]))
+
+    first_spoken = _speak_scene(script_scene=spoken, tone_voice=_ToneVoice())
+    harness.check("a video that opens on a word keeps its lead-in",
+                  abs(first_spoken["scenes"][0]["animations"][0]["start"] - narration.lead_in_s) < 0.01,
+                  str(first_spoken["scenes"][0]["animations"][0]))

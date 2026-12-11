@@ -365,6 +365,11 @@ def _narrate_checked_scene(scene: dict,
     if scene.get("announcer"):
         return _narrate_announcer_scene(scene=scene, language=language, output_root=output_root, speakers=speakers,
                                         scene_path=scene_dir / SCENE_AUDIO_FILE, lead_in_s=lead_in_s, run_state=run_state)
+    # an animation with no words is a silence of its own length: the video's lead-in before a first word, and the pause after
+    # a scene's last animation, are never added beside it (a music-only opening asked for 2 s lasted 5.8 s)
+    if animations and _find_silent_seconds(animations[0]):
+        lead_in_s = 0.0
+    scene_tail_s = 0.0 if animations and _find_silent_seconds(animations[-1]) else narration.tail_s
     pieces, timed_animations, cursor = [], [], lead_in_s
     # every scene is at the narrator's rate, whoever speaks first: a scene that opened on a character's line took that
     # voice's 16000 Hz, and the video could not be joined with the other scenes at 22050 Hz
@@ -436,7 +441,7 @@ def _narrate_checked_scene(scene: dict,
         timed_animations.append(timed_animation)
         pieces.append(samples)
         cursor += seconds
-    pieces.append(np.zeros(int(round(narration.tail_s * rate)), dtype=np.float32))
+    pieces.append(np.zeros(int(round(scene_tail_s * rate)), dtype=np.float32))
     scene_samples = np.concatenate(pieces)
     for words_end_s, tail_samples in tail_list:
         start = int(round(words_end_s * rate))
