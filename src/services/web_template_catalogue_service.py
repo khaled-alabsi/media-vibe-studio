@@ -142,14 +142,15 @@ def _is_word_of_the_studios_form(
     starts half way between (`start_between`), the list whose ids a map's keys follow (`keys_from`), the two boxes of a flow that
     may not lead back (`no_loops`), how a new item's text or number goes on from the items before it (`series`), the list that
     gets a copy of every key a list gets (`copies_into`), the list whose items a number is the place of (`index_of`), the list
-    whose places an item's own list follows (`follows_places`), the kind of the
+    whose places an item's own list follows (`follows_places`), the list that must hold a fixed choice for the box to offer it
+    (`held_by`), the kind of the
     owner's own files a box lists (`media`: "recording" lists the recordings, else the pictures) or the look's named
     colours a colour box offers, by the words each is shown with (`colour`)? A field that is named like one
     has a schema (a dict) for its value, so it is told apart by the value's kind. The words each choice is shown by
     (`enum_titles`) and the sentence each choice shows when chosen (`enum_hints`) are told apart by the schema they sit in, in
     `_is_enum_titles_of_a_field`."""
 
-    if key in ("title", "hint", "shown_text", "kind_field", "less_than", "value_prefix", "keys_from", "series", "copies_into", "index_of", "follows_places", "sets_number", "joined_by"):
+    if key in ("title", "hint", "shown_text", "kind_field", "less_than", "value_prefix", "keys_from", "series", "copies_into", "index_of", "follows_places", "sets_number", "joined_by", "held_by"):
         return isinstance(child, str)
     if key == "media":
         return child == "recording"

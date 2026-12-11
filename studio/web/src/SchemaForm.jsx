@@ -287,7 +287,11 @@ function PrimitiveField({label, shownLabel, fieldKey, schema, value, isRequired,
   }
   if (schema.enum) {
     const titleDict = schema.enum_titles || {};
-    const optionList = schema.enum.map((option) => ({value: String(option), label: String(titleDict[option] ?? option)}));
+    // `held_by` names a list of the content: a fixed choice is offered only while that list holds it (a hologram floats to a host
+    // who is in the studio), beside the start value (the middle) and the one chosen now
+    const heldList = typeof schema.held_by === "string" ? listChoicesFrom(contentContext.schema, contentContext.data, schema.held_by).map((choice) => String(choice.id)) : null;
+    const offeredList = heldList === null ? schema.enum : schema.enum.filter((option) => heldList.includes(String(option)) || option === schema.default || option === value);
+    const optionList = offeredList.map((option) => ({value: String(option), label: String(titleDict[option] ?? option)}));
     const hasStart = typeof schema.default === "string" && schema.enum.map(String).includes(schema.default);     // a choice with a start (a move) has no "(none)": it is always one of its kinds
     return (
       <>

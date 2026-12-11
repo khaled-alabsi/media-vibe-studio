@@ -422,7 +422,8 @@ describe("the round 8 tool fixes", () => {
         let saved = waitForSave(page, (scene) => scene.data.cast.join() === "ada,milo");
         await details.getByRole("button", {name: "Add Hosts in the studio", exact: true}).click();
         assert.deepEqual((await saved).data.cast, ["ada", "milo"], "the new host is the one the list does not hold");
-        assert.equal(await details.getByRole("button", {name: "Add Hosts in the studio", exact: true}).count(), 0, "no host left to add");
+        // the studio holds up to three of the seven hosts: with two, one more can still be added
+        assert.equal(await details.getByRole("button", {name: "Add Hosts in the studio", exact: true}).count(), 1, "a third host can come");
 
         const animationBox = details.getByLabel("Animation it happens in", {exact: true}).first();
         await animationBox.fill("9");
