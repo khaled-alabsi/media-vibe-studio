@@ -1132,6 +1132,8 @@ TALL_PRESENTER_FACE = presenter_place_service.find_scene_presenter_face(presente
 TALL_FREE_AREA = (99, TALL_PRESENTER_FACE["contentTop"], 981, 1650)   # the tall content area: left, top, right, bottom
 TALL_MIN_NAME_HEIGHT_PX = 52                                  # a name's box at a 44 px font, the least a phone reads
 TALL_MIN_FILL_SHARE = 0.7                                     # the drawing reaches across this share of the free area
+# a photo, a drawing, two stacked circles and a stack of words keep their own proportions: one side fills the area
+OWN_PROPORTION_TEMPLATES = {"face_tour", "svg_drawing", "venn", "kinetic_text"}
 TALL_MIN_LOOK_DIFFERENCE = 0.03                               # this share of pixels differs between two looks' pictures
 
 
@@ -1193,7 +1195,7 @@ def test_every_agenda_look_fills_a_tall_frame_with_its_own_picture_and_names_a_p
 TALL_MIN_WORD_PX = 44                                         # the smallest words a phone reads, as drawn on the screen
 WORKER_DRAWN_TEMPLATES = {"motion"}                           # laid out by a worker for the frame it is told
 WIDE_ONLY_TEMPLATES = {"screen_recording", "lineup", "breakdown", "process_path", "board_mock", "board_path", "bar_panels","hardware_stack", "score_screen", "retro_dialogue"}                  # a wide recording fills about a third of a tall frame's height; a tall run does not offer it
-BOARD_TITLE_TEMPLATES = {"chalkboard", "arcade_machine"}      # hide the kit's title row and write the title themselves
+OWN_TITLE_IDS = {"chalkboard": "title", "arcade_machine": "title", "stat_blocks": "heading"}   # they write their title themselves
 COVERED_TITLE_TEMPLATES = {"face_off", "laptop_xray"}      # their pictures take the whole screen: no kit title is drawn
 
 
@@ -1224,7 +1226,7 @@ def _check_tall_scene(template: str,
         return [(f"{template}: the tall render wrote its keyframe and layout report", False, str(scene_dir))]
     width_share, height_share = _measure_drawn_box(frame_list[-1], TALL_FREE_AREA)
     text_list = json.loads(layout_path.read_text(encoding="utf-8"))["snapshots"][-1]["texts"]
-    title_id = "title" if template in BOARD_TITLE_TEMPLATES else "header"   # a board writes its own title
+    title_id = OWN_TITLE_IDS.get(template, "header")
     header_box = next((text["box"] for text in text_list if text["id"] == title_id), None)
     if header_box is None and template not in COVERED_TITLE_TEMPLATES:
         return [(f"{template}: the layout report holds the scene's title", False,
@@ -1236,8 +1238,10 @@ def _check_tall_scene(template: str,
     title_bottom = None if template in COVERED_TITLE_TEMPLATES else header_box[3]
     on_title_list = [text["id"] for text in word_list if title_bottom is not None and text["box"][1] < title_bottom]
 
+    filled_share = (max if template in OWN_PROPORTION_TEMPLATES else min)(width_share, height_share)
+
     return [(f"{template}: the picture fills the part of the screen the presenter leaves free",
-             width_share >= TALL_MIN_FILL_SHARE and height_share >= TALL_MIN_FILL_SHARE,
+             filled_share >= TALL_MIN_FILL_SHARE,
              f"width {width_share:.2f}, height {height_share:.2f}; {frame_list[-1]}"),
             (f"{template}: every word stands at a size a phone reads", not small_list, str(small_list)),
             (f"{template}: no word climbs into the title", not on_title_list, str(on_title_list))]
