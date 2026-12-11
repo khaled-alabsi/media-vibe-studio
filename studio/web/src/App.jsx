@@ -700,14 +700,14 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     : null;
   const removedFieldData = fieldItem && fieldPicking.readAnimationPlace(fieldItem.field) < 0 ? fieldPicking.removeFieldItem(scene.data, fieldItem.field, sceneEntry.dataSchema) : null;
   // a new thing beside or under the picked one: picked in its place, so typing on the picture names it
-  const addNeighbour = (build) => {
+  const addNeighbour = (build, place) => {
     const textKey = String(fieldItem.textField || "label").split(".").pop();
     const made = build(scene.data, fieldItem.field, textKey, sceneEntry.dataSchema);
     if (!made) {
       return;
     }
     const textField = fieldItem.textField === fieldItem.field ? made.field : `${made.field}.${textKey}`;
-    markUndo(`Added beside ${fieldName}`);
+    markUndo(`Added ${place} ${fieldName}`);
     changeScene(model.changeSceneContent(sceneEntry, scene, made.data));
     setPickedField({field: made.field, textField, sceneId: scene.id});
     // a desktop's cursor goes into the new thing's box with its word selected; a phone types under the picture
@@ -725,8 +725,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
          markUndo(`${itemMark.title} set to ${fieldName}`);
          changeScene(model.changeSceneContent(sceneEntry, scene, {...scene.data, [itemMark.key]: itemMark.place}));
        }},
-       onAdd: () => addNeighbour(fieldPicking.addBeside),
-       onAddUnder: /(^|\.)(root|centre)$|\.children\.\d+$/.test(fieldItem.field) ? () => addNeighbour(fieldPicking.addUnder) : null,
+       onAdd: () => addNeighbour(fieldPicking.addBeside, "beside"),
+       onAddUnder: /(^|\.)(root|centre)$|\.children\.\d+$/.test(fieldItem.field) ? () => addNeighbour(fieldPicking.addUnder, "under") : null,
        onOpen:() => { setPickedField(null); chooseComponent("tool"); requestFocus({field: fieldItem.field, textField: fieldItem.textField}); },
        onRemove: removedFieldData ? () => {
          markUndo(`Removed ${fieldName}`);
