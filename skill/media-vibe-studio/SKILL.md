@@ -61,7 +61,10 @@ the parent applies; where this file would contradict it, this file is wrong.
   casting request and one picture critic subagent every picture critic request; the fact critic, the creative worker
   and the final critic each get a new one. Without
   subagents, judge the stills yourself after opening every image file. A helper script that answers a critic with a
-  ready-made accept is you judging, not a fresh critic. **Why:** the owner, after a run whose reviews the maker
+  ready-made accept is you judging, not a fresh critic. Never tell a critic to count a fault as minor: when the tool
+  cannot fix it (a wide picture left as a band in a tall frame), the scene changes its picture or its tool, and the
+  fault stays as the critic named it. **Why:** a coordinator told the reviewer that wide pictures in bands were minor,
+  the style calls them a fault, and a whole run of such scenes passed and went to the owner. **Why:** the owner, after a run whose reviews the maker
   answered itself: "I think the critic step is not being tough enough ... the critic need to be also in a sub agent."
 - **The mood worker is answered by you, never by a subagent.** A run made with `--personality <name>` (a file of
   `assets/voice-personalities/`) asks it once before the narration is spoken: for each spoken line, its kind and the mood
