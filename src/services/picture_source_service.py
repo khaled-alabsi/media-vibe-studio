@@ -539,7 +539,8 @@ def _resolve_sample(name: str,
     known = sorted(path.name for path in SAMPLES_DIR.iterdir() if path.is_file()) if SAMPLES_DIR.is_dir() else []
     if name in known:
         return str(SAMPLES_DIR / name)
-    report.add("SAMPLE_UNKNOWN", f"`{SAMPLE_PREFIX}{name}` names no sample the program ships",
+    report.add("SAMPLE_UNKNOWN", f"`{SAMPLE_PREFIX}{name}` names no sample the program ships; for your own recording, add it under "
+                                 f"Picture, Add your own pictures and recordings, and choose A recording you added",
                fix=f"name one exactly: {', '.join(SAMPLE_PREFIX + item for item in known)}")
 
     return None

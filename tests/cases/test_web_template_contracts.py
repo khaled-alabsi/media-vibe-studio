@@ -136,6 +136,17 @@ def test_no_tool_field_is_named_like_the_scene_title_boxes_defect():
     harness.check("no tool field has the title of a scene title box", clashes == [], str(clashes))
 
 
+def test_an_unknown_sample_recording_says_how_to_use_a_recording_of_ones_own_defect():
+    # Defect: "sample:my-video.mp4" was refused with a list of the program's samples and no word on where a person's own
+    # recording goes. Fix: the refusal also says to add it under Picture and choose A recording you added.
+    report = ValidationReport(subject="sample")
+    found = picture_source_service._resolve_sample(name="my-video.mp4", report=report)
+    summary = report.render_summary()
+    harness.check("an unknown sample is refused", found is None and not report.ok, summary)
+    harness.check("the refusal says where an own recording is added", "Add your own pictures and recordings" in summary
+                  and "A recording you added" in summary, summary)
+
+
 def test_a_station_or_a_stage_with_no_name_is_refused_defect():
     # Defect: a conveyor's station or a cycle's stage added with an empty name was accepted and drawn as an empty box.
     # Fix: the contract wants at least one character in each name.
