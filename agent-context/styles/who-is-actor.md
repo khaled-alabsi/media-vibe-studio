@@ -63,6 +63,9 @@ mistakes.
 
 - Take from the example the words of its hook, of one scene of the life and of its closing question, for the tone
   (plain, one fact to a sentence), the length of a sentence, and how the hook comes to the person's name; never a question that asks who.
+- Hint, not a rule: the closing question asks for the viewer's favourite film of the actor, named the way people say
+  it: "What is your favourite Patrick Stewart film?". The owner: "What is your favorite movie ... for the main
+  character? ... the main character is a part of the film so we don't say from it."
 - Never take a fact, a name, a year or a sentence from the example. The template's placeholder sentence of a scene
   says only what that scene must tell: replace it with sentences from the research note.
 
