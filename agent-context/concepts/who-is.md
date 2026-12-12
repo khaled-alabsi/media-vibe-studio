@@ -118,8 +118,14 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 
 ## Scriptwriter
 
-- The hook's first sentence is the surprising fact itself, said in under 3 seconds ("He was fired from the company he
-  started."), then "Who is XXX?". Never a greeting first.
+- The video's first words name what the person is best known for: an actor by his most famous role ("Captain
+  Jean-Luc Picard of Star Trek"), a singer by her biggest song. The owner: "You start the video for the character with
+  what the character is known for. I mean the spoken text ... Like Captain Picard, Captain I don't know, what is the
+  most contribution for this character." The surprising fact comes in the same sentence or the next, said in under 3
+  seconds, then "Who is XXX?". Never a greeting first. Good: "Captain Jean-Luc Picard was once called an unknown
+  British Shakespearean actor. Who was Patrick Stewart?" Bad: a first sentence that leaves the best-known role for
+  later ("In 1987 a newspaper called him an unknown actor."), since a viewer who knows only the role does not know
+  yet who this is. **Why:** a draft opened on a newspaper's words and named Picard only in its third sentence.
 - Write only the words. Never a tool, an action word or a picture file in a cue: where the program asks for a cue,
   write what the viewer sees in plain words ("the paratrooper photo"). The scene plan decides every picture and move
   after the voice exists.
@@ -136,7 +142,7 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Part 2 goes on from the hook and never says its fact again (constitution rule 35), and the hook ends on "Who is
   XXX?" and one line of who they are, never on a filler such as "Here is his story". **Why:** an opening said "before
   he played Batman's butler", part 2 said it again, and the owner: "You fucked up the introductory".
-- The first scene holds the surprising fact and "Who is XXX?" and nothing more: who they are, their dates and their
+- The first scene holds the best-known role, the surprising fact and "Who is XXX?" and nothing more: their dates and their other
   roles go to part 2. The owner: "Specially the first scene, where too much talking in one scene." A reviewer
   refuses a first scene with more than that as `major`.
 - Tell where the person came from as plain facts with their year and place (the anti-pattern "Never humiliate
@@ -145,6 +151,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 ## Fact critic
 
 - Check every date, number, name and quote against the research note; a line the note does not support is refused.
+- Refuse as `major` a script whose first sentence does not name what the person is best known for (the scriptwriter's
+  first rule).
 - What a newspaper reported is told as "the Guardian reported", never as plain fact.
 - A line that breaks one of the concept's anti-patterns ("from Rotherhithe to two Oscars" is a climb from a low
   start) is a `major` issue, never a minor one, so the script goes back. **Why:** a fact critic filed such a line as
