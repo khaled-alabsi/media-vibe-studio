@@ -23,7 +23,8 @@ extended." And: "it doesn't need to always start with a brush ... We don't use b
 start with the person image."
 
 The time rail is the reel. The owner's words: "When you start working on the reel, you don't leave it until the video
-is finished."
+is finished." And: "for the time rail, when you enter it you never leave it ... you leave it only when you will never
+come back to it ... But you are allowed to zoom in in images you are showing it if you want to."
 
 Follow the concept's rules for every worker first; this style adds only what is its own. Follow the part
 written for you (the style has parts for the scene plan, the scene designer and assembly; the concept has the others). Read the other parts to know what the rest of the team is doing, so your work fits
