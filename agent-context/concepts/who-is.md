@@ -275,7 +275,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   stand-in presented as the real thing); a picture or a word that comes in before the word that names it; a picture
   that stays more than about 6 seconds with no change; a group photo shown whole with no zoom on a face; the same
   photo, tool or technique as the scene before it; a sketch ordered for a dull moment; a word on screen that the voice
-  says at the same time; a title.
+  says at the same time; a title; a caption that names something the picture does not show or the sentence does not
+  say (constitution rule 40): read every caption beside its picture and its sentence.
 - **Part 2, enhance it.** For each marked sentence take the smallest fix that works, in this order: another usable
   picture; a sketch ordered for the moment (add it to the sketch list); another motion from the scene designer's
   recipe "One photo that stays while the voice keeps talking"; a long sentence split into two changes; another tool;

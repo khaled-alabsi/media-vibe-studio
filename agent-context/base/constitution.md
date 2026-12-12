@@ -212,7 +212,8 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     forty, in a small town in the north of England", the video showed a 2006 photo of a pub street in Mirfield with
     cars, and the owner sent it back with "What is this", then on its cause: "Make also rule". A drawing made for the
     video shows an interesting moment, never an everyday one (someone walking, two people talking); the concept's
-    drawing step gives the details.
+    drawing step gives the details. A caption on a picture names only what that picture shows and what the voice
+    says while it shows: a place name over a print of a play, while the voice speaks of a teacher, is never written.
 
 42. **A drawn picture goes into a video only after a fresh critic accepts it.** The owner's words: "generated photos
     are not automatically accepted". A picture an image model made is shown to a critic that has seen nothing of the
