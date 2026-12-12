@@ -496,7 +496,7 @@ def _assemble_two_scenes(root: Path,
 def test_the_music_goes_out_with_the_last_picture_and_not_before_it_defect():
     # Defect: the music faded out over the 8 seconds before the last scene's end, so a video was silent under a second after its
     # last word while its last picture still stood: the end felt like a hard cut.
-    # Fix: the music lasts until the picture is black, and the two go out together.
+    # Fix: the music lasts until the picture is black, and the two go out together; its slow fade of 8 seconds stays.
     samples = _assemble_two_scenes(root=Path(tempfile.mkdtemp()), is_film_sound_on=False)
     scenes_end_s = 7.0
     video_end_s = scenes_end_s + video_assembly_service.ENDING_HOLD_S

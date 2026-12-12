@@ -21,7 +21,8 @@ DUCK_RATIO = 6                                                 # about 8 dB more
 SETTLE_AFTER_S = 6                                             # a settling track plays at its opening level this long
 SETTLE_FADE_S = 8                                              # then fades down over this many seconds
 FADE_IN_S = 2.0
-FADE_OUT_S = 3.0                                               # starts about where the last word ends: the video's last picture is held for about 3 s after it
+FADE_OUT_S = 8.0                                               # the owner's choice: the music of every video fades out slowly
+FADE_OUT_CURVE = "qsin"                                        # goes down slowly at first, so the music is still heard while the last picture is held
 QUIET_FADE_S = 0.5                                             # the music fades out this long before a quiet window and back in this long after it
 FFMPEG_TIMEOUT_S = 600
 
@@ -235,7 +236,7 @@ def build_music_mix_command(request: MusicMixRequest) -> list[str]:
     graph = (f"[0:a]aformat=sample_fmts=fltp:channel_layouts=mono,{voice_filters}asplit=2[voice][key];"
              f"{music_source}atrim=0:{seconds:.3f},asetpts=N/SR/TB,"
              f"volume={level_db}dB,{settle_filter}{build_quiet_filter(window_list=request.quiet_window_list)}afade=t=in:d={FADE_IN_S},"
-             f"afade=t=out:st={fade_out_start:.3f}:d={FADE_OUT_S}[music];"
+             f"afade=t=out:st={fade_out_start:.3f}:d={FADE_OUT_S}:curve={FADE_OUT_CURVE}[music];"
              f"[music][key]sidechaincompress=threshold={DUCK_THRESHOLD}:ratio={DUCK_RATIO}:attack=20:release=400[ducked];"
              f"[voice][ducked]amix=inputs=2:duration=first:normalize=0[out]")
 

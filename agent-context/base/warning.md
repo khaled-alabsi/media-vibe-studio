@@ -19,6 +19,9 @@ when it is relevant to your work. The constitution's opening says what this file
   bottom, and that is a reason workers in many sessions moved them up to about 70% of the height; the owner asked for
   the bottom ten times. Never move them up for any reason: the build of a Short now refuses subtitles above the bottom
   fifth of the picture.
+- The music at a video's end fades out over 8 seconds: the owner asked that it "should fade out slowly". A session
+  that heard silence after the last word made the fade shorter, which takes that choice back. When the end sounds cut,
+  check first that the music lasts as long as the held last picture, and leave the 8 seconds.
 - The photo tools that fill their frame (`film_reel`, `spotlight_photo`, `memorial_photo`, `brush_photo`,
   `clipping_photo`) refuse a photo they must enlarge more than 2 times: a small archive photo may not fit a frame, so
   check its size before you plan it.
