@@ -126,7 +126,11 @@ mistakes.
   nice photo to show, a real photo, a published photo. If we don't have, we don't open it", and "What you are showing
   are not films posters or scene from it". The camera stays wide and slow, the actor's portrait hangs framed above the
   shelf, and the shelf is a fine dark wood cabinet. The owner, of a first try: "The image position of main character
-  is silly / The speed it too much", "We can move slower but with wider zoom", "The shelf is ugly". The owner: "the boxes don't open, they just stay where they are, and we put the film name and
+  is silly / The speed it too much", "We can move slower but with wider zoom", "The shelf is ugly". Of the redesign,
+  a cabinet and cans drawn by the tool itself: "Bad / Cheap"; of FLUX.2 klein's pictures of the same shelf: "They look
+  better than yours, but they're still bad. The boxes of the film are not good ... maybe you'll try another model", and
+  "Or ask it to make videotapes. Maybe videotapes can do better on a regular shelf. Don't give it any reference images,
+  only the movie names." So the shelf is a picture model's picture, asked with words only. The owner: "the boxes don't open, they just stay where they are, and we put the film name and
   the year. This is a good solution to solve the image problem since we don't have images to show ... We walk through
   it ... a little bit fast because we don't have a lot of time in the short video." He liked the other designs too and
   kept them for later videos: `film_cans` (the cans open and a photo of each role rises), `video_shelf` and

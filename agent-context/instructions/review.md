@@ -34,6 +34,10 @@ country name and no border is "a grey shape with no country name", not a country
   about a second between moves, a quick zoom from far to close and back) is `other` and `major`: the move is made
   slower and wider. The owner, of a shelf toured can by can: "The speed it too much ... We can move slower but with
   wider zoom".
+- A real-world setting or object built from flat drawn shapes (a cabinet of coloured boxes, a can made of gradients,
+  a room of plain panels), shown in a video of real photos, is `other` and `major`: it looks cheap. The setting comes
+  from a photo or a picture model's picture of it, and the tool writes the video's own words on it. The owner, of a
+  film shelf drawn that way: "Bad / Cheap".
 - `overlap`: text drawn over other text or over a shape so that it cannot be read.
 - `cut_off`: a label or shape cut by the edge of the picture.
 - `unreadable`: text too small, too faint, or in a colour that vanishes on the background.
