@@ -224,6 +224,10 @@ def _build_script_animation(animation: dict,
     for field in ANNOUNCER_ANIMATION_FIELDS:                # a line of an announcer opening: its kind, the name to shout, how it is spelled
         if animation.get(field):
             script_animation[field] = animation[field]
+    # the real person's own voice in place of a spoken line (`resource:<file>@<from>-<to>`): its words become the
+    # subtitles, in quotation marks, and no voice model speaks them
+    if animation.get("recording"):
+        script_animation["recording"] = str(animation["recording"])
 
     return script_animation
 
