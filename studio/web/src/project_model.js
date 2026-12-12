@@ -1209,14 +1209,14 @@ export function describeTargetNeed(targetsText) {
   if (text.startsWith("[")) {
     return "values";
   }
-  return /^anything\b/.test(text) || /(\bor|;) none\b/.test(text) ? "optional" : "required";
+  return /^anything\b/.test(text) || /(\bor|[;,]) none\b/.test(text) ? "optional" : "required";
 }
 
 // Give me what an action with no target chosen does, in the contract's own words: "or none for the critical path" gives
 // "the critical path", "or none (back to the whole recording)" gives "back to the whole recording"; without such words, "all".
 // A zoom with no place read "none chosen: all" where it goes back to the whole recording.
 export function sayNoneMeaning(targetsText) {
-  const found = /(?:\bor|;) none (?:for (.+)|\((.+)\))$/.exec(String(targetsText || "").trim());
+  const found = /(?:\bor|[;,]) none (?:for (.+)|\((.+)\))$/.exec(String(targetsText || "").trim());
   return found ? (found[1] ?? found[2]).trim() : "all";
 }
 

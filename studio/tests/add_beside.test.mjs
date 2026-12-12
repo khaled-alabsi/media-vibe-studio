@@ -57,6 +57,21 @@ test("a new part of a figure copies the picked part's own settings, so the pictu
   assert.notEqual(made.data.parts[1].id, "tri");
 });
 
+test("a new contender of a score screen gets a value in every row, and a new row one value for each contender defect", () => {
+  // Defect: Add on a contender or a row left the rows short of values and the picture went dim ("row score has 2 values for 3 players").
+  const schema = JSON.parse(readFileSync(new URL("../../renderer_web/templates/score_screen.contract.json", import.meta.url), "utf8")).data_schema;
+  const data = {players: [{id: "a", name: "A"}, {id: "b", name: "B"}],
+                rows: [{id: "r", label: "Score", values: [{text: "14", fill: 1}, {text: "12", fill: 0.8}]}]};
+  const player = addBeside(data, "players.0", "name", schema);
+  assert.equal(player.data.players.length, 3);
+  assert.equal(player.data.rows[0].values.length, 3, "one value more for the new contender");
+  assert.deepEqual(player.data.rows[0].values[0], {text: "14", fill: 1}, "the values of the others keep their places");
+  assert.deepEqual(player.data.rows[0].values[2], {text: "12", fill: 0.8});
+  const row = addBeside(data, "rows.0", "label", schema);
+  assert.equal(row.data.rows[1].values.length, 2, "the new row has one value for each contender");
+  assert.ok(row.data.rows[1].values.every((value) => typeof value.text === "string" && value.text !== ""));
+});
+
 test("a new stat block comes with one number to type, so the scene still draws defect", () => {
   // Defect: Add on a block made a block with no numbers, and the whole picture went dim with "The numbers is needed".
   const schema = JSON.parse(readFileSync(new URL("../../renderer_web/templates/stat_blocks.contract.json", import.meta.url), "utf8")).data_schema;

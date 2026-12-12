@@ -118,6 +118,9 @@ test("an action with no target chosen says what it then does, in the contract's 
   // Defect: the face-off's result action ("side ids; none for both") asked for a side in red in the untouched example.
   assert.equal(model.describeTargetNeed("side ids; none for both"), "optional");
   assert.equal(model.sayNoneMeaning("side ids; none for both"), "both");
+  // Defect: the PC build's show action ("block ids and the model's id, none for all") asked for a part in red in the untouched example.
+  assert.equal(model.describeTargetNeed("block ids and the model's id, none for all"), "optional");
+  assert.equal(model.sayNoneMeaning("block ids and the model's id, none for all"), "all");
 });
 
 test("no face in any scene takes the face off every scene, and a scene added after it comes without a face", () => {

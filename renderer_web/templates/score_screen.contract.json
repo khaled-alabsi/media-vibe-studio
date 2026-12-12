@@ -82,6 +82,7 @@
             },
             "values": {
               "title": "The value of each player",
+              "follows_places": "players",
               "hint": "One value for each player, in the players' order",
               "type": "array",
               "minItems": 2,

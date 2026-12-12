@@ -2,7 +2,7 @@
 // read its words, write them, or remove the item, each giving new data and leaving the old as it was.
 
 // Give me the parts of a dotted path, list places as numbers: "nodes.2.label" is ["nodes", 2, "label"].
-import {followItemPlace, followPlaces, followTypedNumbers, isRecord, pickFieldsForValue, readFrameRange} from "./schema_rules.js";
+import {followAddedPlace, followItemPlace, followPlaces, followTypedNumbers, isRecord, pickFieldsForValue, readFrameRange} from "./schema_rules.js";
 import {collectIdFields, makeFreeId} from "./project_model.js";
 import {makeLink} from "./links.js";
 
@@ -241,6 +241,9 @@ export function addBeside(data, path, textKey, schema) {
   let added = changeAt(data, listPartList, (held) => [...held.slice(0, place + 1), item, ...held.slice(place + 1)]);
   if (listPartList.join(".") === "nodes" && Array.isArray(data.edges) && list[place].id !== undefined && item.id !== undefined) {
     added = {...added, edges: [...data.edges, makeLink(data.edges, list[place], item.id)]};
+  }
+  if (schema && listPartList.length === 1) {      // lists that follow this list's places (a score screen's values of each player)
+    added = followAddedPlace(schema, added, listPartList[0], place + 1);
   }
   return {data: added, field: [...listPartList, place + 1].join("."), textKey: key};
 }

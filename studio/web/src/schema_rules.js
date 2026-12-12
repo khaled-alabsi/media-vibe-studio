@@ -818,7 +818,7 @@ export function followGridEdit(grid, axis, edit, columnCount, fill = 0) {
   const rowList = Array.isArray(grid) ? grid : [];
   const changeList = (list) => {
     if (edit.kind === "add") {
-      return [...list, fill];
+      return [...list, structuredClone(fill)];
     }
     if (edit.kind === "remove") {
       return list.filter((_, place) => place !== edit.index);
@@ -847,7 +847,7 @@ export function followPlaces(schema, data, key, edit) {
     if (childList.length === 0 || !Array.isArray(followed[listKey])) {
       continue;
     }
-    const fillOf = (child) => (child.items?.type === "string" ? "" : 0);      // cells of words start empty, numbers at 0
+    const fillOf = fillForPlace;
     followed = {...followed, [listKey]: followed[listKey].map((item) => childList.reduce(
       (changed, [childKey, child]) => (Array.isArray(changed[childKey])
         ? {...changed, [childKey]: followGridEdit([changed[childKey]], "column", edit, 0, fillOf(child))[0]} : changed), item))};
@@ -855,22 +855,62 @@ export function followPlaces(schema, data, key, edit) {
   return fitNewItemPlaces(schema, followed, key, edit);
 }
 
+// What a new place of a list that follows another list's places holds: "" for words, {text: "-"} for a value with a text (a score
+// screen's value of a player), else 0.
+function fillForPlace(child) {
+  if (child.items?.type === "string") {
+    return "";
+  }
+  if (child.items?.type === "object") {
+    return child.items.properties?.text ? {text: "-"} : {};
+  }
+  return 0;
+}
+
+// Give me the content after a new item was put at `index` of the list `key` (the picture's Add beside the picked one): every list
+// that follows the places of `key` gets a new place at `index`, and the new item, when it has such lists itself, gets one place
+// for each item of the list its places follow.
+export function followAddedPlace(schema, data, key, index) {
+  let followed = data;
+  for (const [listKey, field] of Object.entries(schema?.properties || {})) {
+    const childList = Object.entries(field.items?.properties || {}).filter(([, child]) => child.follows_places === key);
+    if (childList.length === 0 || !Array.isArray(followed[listKey]) || listKey === key) {
+      continue;
+    }
+    followed = {...followed, [listKey]: followed[listKey].map((item) => childList.reduce(
+      (changed, [childKey, child]) => (Array.isArray(changed[childKey])
+        ? {...changed, [childKey]: [...changed[childKey].slice(0, index), fillForPlace(child), ...changed[childKey].slice(index)]} : changed), item))};
+  }
+  // the new item's own lists of places: one fresh place for each item of the list followed, not a copy of the picked item's
+  const own = schema?.properties?.[key]?.items?.properties || {};
+  if (Array.isArray(followed[key]) && isRecord(followed[key][index])) {
+    let item = followed[key][index];
+    for (const [childKey, child] of Object.entries(own)) {
+      const count = child.follows_places && Array.isArray(followed[child.follows_places]) ? followed[child.follows_places].length : undefined;
+      if (count !== undefined && Array.isArray(item[childKey])) {
+        item = {...item, [childKey]: Array.from({length: count}, () => fillForPlace(child))};
+      }
+    }
+    followed = {...followed, [key]: followed[key].map((each, place) => (place === index ? item : each))};
+  }
+  return followed;
+}
+
 // Give me the content with the new last item of the list `key` holding one place for each item of the list its places follow
 // (a new table row has one empty cell for each column title), when `edit` added that item.
-function fitNewItemPlaces(schema, data, key, edit) {
+function fitNewItemPlaces(schema, data, key, edit, at = undefined) {
   const field = schema?.properties?.[key];
   if (edit.kind !== "add" || !Array.isArray(data[key]) || data[key].length === 0) {
     return data;
   }
-  const last = data[key].length - 1;
+  const last = at ?? data[key].length - 1;
   let item = data[key][last];
   for (const [childKey, child] of Object.entries(field.items?.properties || {})) {
     const placeCount = Array.isArray(data[child.follows_places]) ? data[child.follows_places].length : undefined;
     if (placeCount === undefined || !isRecord(item) || !Array.isArray(item[childKey]) || item[childKey].length >= placeCount) {
       continue;
     }
-    const fill = child.items?.type === "string" ? "" : 0;
-    item = {...item, [childKey]: [...item[childKey], ...Array.from({length: placeCount - item[childKey].length}, () => fill)]};
+    item = {...item, [childKey]: [...item[childKey], ...Array.from({length: placeCount - item[childKey].length}, () => fillForPlace(child))]};
   }
   return {...data, [key]: data[key].map((each, place) => (place === last ? item : each))};
 }
