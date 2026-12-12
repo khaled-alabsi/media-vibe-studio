@@ -22,6 +22,11 @@ worker made wrong (a caption naming a place the picture does not show): run the 
 what to decide and a critic refuses it. "When the critic agent find a critic that are correct and they do agree to the
 constitution and the workflow rules, then you also activate the feedback protocol."
 
+**`warning.md`, beside this constitution, holds the things that can potentially waste time and cause issues, but not
+inevitably, not always.** The owner's words: "It is things that need to be considered if they are relevant only. So
+that is the definition of this file." Read it, and act on an entry only when it is relevant to your work. The feedback
+protocol updates it.
+
 Every step reads this constitution whole before it works and checks its work against each numbered rule, one by one,
 before it answers, however often it has read it before. The owner: "Force every step to read the constitution as if it
 never done." **Why:** critics passed a fact said twice and a recording cut hard, faults the constitution already
