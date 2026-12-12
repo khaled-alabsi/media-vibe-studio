@@ -76,6 +76,11 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   constitution's rules 18 and 27). Never a title card. **Why:** the owner, of a draft that opened on a title card with
   no photo of the actor for 20 seconds: "the most boring PowerPoint slide ... We are speaking about someone that we
   didn't show his face in the introduction."
+- The video starts with the photo of the person. The owner's words: "We start the scene with the photo. I mean we pick
+  the photo for the start of the scene that is the most recent known photo for the character." The photo to look for
+  is a close-up portrait, head and shoulders: a tall photo, the face large and sharp in its upper half, looking at or
+  near the camera, calm, on a plain dark or blurred background with nothing else that draws the eye, big enough to fill
+  the tall frame. Of several such photos, the newest wins.
 - The eight parts, in this order:
   1. **Hook** (the first 3 seconds): the most surprising true fact, over the best photo of the person, then "Who is
      XXX?".
