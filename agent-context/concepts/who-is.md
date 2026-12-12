@@ -182,8 +182,11 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   the sentence names, is never planned as if it were the right one. **Why:** a line about 1966 was planned over a
   newspaper photo of 1976, and a line about a father over a stock photo of paratroopers, because the plan named no
   picture and nobody compared the words with it.
-- When a sentence has no usable picture, order a sketch only for an interesting moment of the gap list (the rule under
-  "Draw sketches"). Otherwise hold the nearest true photo with a move, or show the person's photo.
+- When a sentence has no usable picture, look first for a generic real photo from the internet of its moment (a
+  1940s weaving mill, a 1950s newsroom, a Shakespeare stage), legal to use and true to its time (constitution rule 40).
+  The owner's words: "I prefer generic real photo from the internet from self-sketched photo from the model in the
+  time rail." Order a sketch only when no such photo exists, and only for an interesting moment of the gap list (the
+  rule under "Draw sketches"). Otherwise hold the nearest true photo with a move, or show the person's photo.
 - Every picture or word on screen comes in at the word that names it, never before (constitution rule 3). A sentence
   the voice needs more than about 6 seconds for gets a second change on screen: another picture, or a new move on the
   same one.
