@@ -57,7 +57,7 @@
                                       "hint": "What is pointed at, in a few words: \"No approval step asked\""}
                           }}},
       "clips": {"title": "Recordings that follow (a montage)", "type": "array", "maxItems": 6, "shown_text": "id",
-                "hint": "Each comes in over the one before, at a Next event: it fills the video's film area (a wide video: it slides in from its side; a Short: a dip through black in the film's own place), or stands in the frame when the layout is framed",
+                "hint": "Each comes in over the one before, at a Next event: it fills the video's film area (a wide video: it slides in from its side; a Short: a dip through black in the film's own place), stands in the frame when the layout is framed, or plays on the TV's screen",
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "src"],
                           "properties": {
                             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
@@ -111,7 +111,7 @@
               "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.5}}},
     "text": {"targets": "text ids", "target_ids": "text", "does": "each named words come in over the recording with their effect (pop, slide or type-on) at the word that names them, and stay",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.5}}},
-    "next": {"targets": "clip ids, or none (the next clip not shown yet)", "target_ids": "clip", "does": "the named recording comes in over the one showing, filling the film's place, and plays from its start second on: in a wide video it slides in from its side; in a tall video (a Short) it never moves, the film showing goes dark and the clip comes up in its place (the clip's `from` is not used), so a half-cut film or two screens over each other are never in view", "hint": "Changes to the next recording",
+    "next": {"targets": "clip ids, or none (the next clip not shown yet)", "target_ids": "clip", "does": "the named recording comes in over the one showing, filling the film's place, and plays from its start second on: in a wide video it slides in from its side; in a tall video (a Short) it never moves, the film showing goes dark and the clip comes up in its place (the clip's `from` is not used), so a half-cut film or two screens over each other are never in view; on a TV (`layout` tv) it comes up the same way on the TV's own screen. A `pause` after it holds the named recording on its picture, and the next `play` lets it go on: to introduce a person's clip, give `next` and `pause` together at the sentence that leads in, and `play` at the sentence that carries its sound", "hint": "Changes to the next recording",
              "event_fields": {"seconds": {"title": "How long the change takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.6}}}
   },
   "design_notes": [

@@ -924,9 +924,9 @@ def test_two_clips_are_joined_under_their_narration_frame_exact():
     result = video_assembly_service.assemble_video(clips, {"language": "en", "scenes": scenes}, root, root / "out.mp4",
                                                    AssemblySettings(is_burning_captions=False))
     facts = media_probe_service.probe_media(root / "out.mp4")
-    harness.check("2.5 s long", abs(facts["duration"] - 2.5) < 0.05, str(facts))
+    harness.check("4 s long: the scenes' 2.5 s and the last picture held for 1.5 s", abs(facts["duration"] - 4.0) < 0.05, str(facts))
     harness.check("one AAC track as long as the picture",
-                  len(facts["audioStreams"]) == 1 and abs(facts["audioStreams"][0]["duration"] - 2.5) < 0.1, str(facts))
+                  len(facts["audioStreams"]) == 1 and abs(facts["audioStreams"][0]["duration"] - 4.0) < 0.1, str(facts))
     harness.check("the second scene starts where the first ends", result["scenes"][1]["start"] == 1.0, str(result))
     harness.check("subtitles written", (root / "out.srt").read_text(encoding="utf-8").count("-->") == 2)
     harness.check("decodes cleanly", media_probe_service.decode_whole(root / "out.mp4") == "")

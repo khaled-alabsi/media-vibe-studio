@@ -21,7 +21,7 @@ DUCK_RATIO = 6                                                 # about 8 dB more
 SETTLE_AFTER_S = 6                                             # a settling track plays at its opening level this long
 SETTLE_FADE_S = 8                                              # then fades down over this many seconds
 FADE_IN_S = 2.0
-FADE_OUT_S = 8.0
+FADE_OUT_S = 3.0                                               # starts about where the last word ends: the video's last picture is held for about 3 s after it
 QUIET_FADE_S = 0.5                                             # the music fades out this long before a quiet window and back in this long after it
 FFMPEG_TIMEOUT_S = 600
 

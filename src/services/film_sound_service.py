@@ -100,17 +100,23 @@ def _is_number(candidate: object) -> bool:
     return isinstance(candidate, (int, float)) and not isinstance(candidate, bool)
 
 
-def _list_playing_stretches(timeline: dict,
+def _list_play_changes(timeline: dict,
+                       first_event_index: int = 0) -> list[tuple[float, dict]]:
+    """Give me (scene second, event) for the `play` and `pause` events from `first_event_index` on, in the order of the seconds."""
+
+    return sorted(((_find_event_start_s(timeline=timeline, event=event), event) for event in timeline["events"][first_event_index:]
+                   if event["action"] in ("play", "pause")), key=lambda change: change[0])
+
+
+def _list_playing_stretches(film: dict,
+                            change_list: list[tuple[float, dict]],
                             end_s: float) -> list[tuple[float, float, float]]:
     """Give me (scene second it starts, scene second it ends, the recording's second at its start) for every stretch the
-    scene's own recording plays, the way the page's recording clock follows the `play` and `pause` events; it stands at
-    `clip_start` until the first play, and runs at `speed` while it plays."""
+    recording `film` (the scene's own or a clip) plays, the way the page's recording clock follows its plays and pauses; it
+    stands at `clip_start` until the first play, and runs at `speed` while it plays."""
 
-    data = timeline["data"]
-    speed = float(data.get("speed") or 1.0)
-    change_list = sorted(((_find_event_start_s(timeline=timeline, event=event), event) for event in timeline["events"]
-                          if event["action"] in ("play", "pause")), key=lambda change: change[0])
-    position = float(data.get("clip_start") or 0.0)
+    speed = float(film.get("speed") or 1.0)
+    position = float(film.get("clip_start") or 0.0)
     playing_since = None
     piece_list = []                                           # (scene second, the recording's second there, whether it plays)
     for start, event in change_list:
@@ -131,16 +137,15 @@ def _list_playing_stretches(timeline: dict,
     return stretch_list
 
 
-def _list_clip_arrivals(timeline: dict) -> tuple[list[tuple[float, str]], dict[str, float]]:
-    """Give me (scene second, id of the clip on top then) for every `next` event in the order of the seconds, and the
-    second each clip slid in, the way the page counts `next` with and without a target."""
+def _list_clip_arrivals(timeline: dict) -> list[tuple[float, str, int]]:
+    """Give me (scene second, id of the clip on top then, the event's place in the list) for every `next` event in the order
+    of the seconds, the way the page counts `next` with and without a target."""
 
     clip_list = timeline["data"].get("clips") or []
     clip_id_list = [clip["id"] for clip in clip_list]
     next_index = 0
-    arrival_list: list[tuple[float, str]] = []
-    start_by_clip: dict[str, float] = {}
-    for event in timeline["events"]:
+    arrival_list: list[tuple[float, str, int]] = []
+    for event_index, event in enumerate(timeline["events"]):
         if event["action"] != "next":
             continue
         start = _find_event_start_s(timeline=timeline, event=event)
@@ -150,11 +155,10 @@ def _list_clip_arrivals(timeline: dict) -> tuple[list[tuple[float, str]], dict[s
             shown_list = clip_id_list[next_index:next_index + 1]
         for clip_id in shown_list:
             next_index = max(next_index, clip_id_list.index(clip_id) + 1)
-            start_by_clip[clip_id] = start
         if shown_list:
-            arrival_list.append((start, shown_list[-1]))
+            arrival_list.append((start, shown_list[-1], event_index))
 
-    return sorted(arrival_list, key=lambda arrival: arrival[0]), start_by_clip
+    return sorted(arrival_list, key=lambda arrival: arrival[0])
 
 
 def find_scene_segment_list(timeline: dict,
@@ -167,14 +171,15 @@ def find_scene_segment_list(timeline: dict,
     if timeline.get("template") != FILM_SOUND_TOOL or data.get("film_sound") is not True or not data.get("src"):
         return []
     level_db = float(data.get("film_sound_level_db") or 0.0)
-    arrival_list, start_by_clip = _list_clip_arrivals(timeline=timeline)
+    arrival_list = _list_clip_arrivals(timeline=timeline)
     first_clip_s = arrival_list[0][0] if arrival_list else scene_seconds
     is_tv = data.get("layout") == TV_LAYOUT
     sound_end_s = scene_seconds - TV_CLOSING_FADE_S if is_tv else scene_seconds
     segment_list = []
     # 1. the scene's own recording, until the first clip slides in over it; on a TV it rises at its first play and goes
     # down to silent by the scene's closing fade
-    stretch_list = _list_playing_stretches(timeline=timeline, end_s=min(sound_end_s, first_clip_s))
+    stretch_list = _list_playing_stretches(film=data, change_list=_list_play_changes(timeline=timeline),
+                                           end_s=min(sound_end_s, first_clip_s))
     for index, (start, end, film_second) in enumerate(stretch_list):
         stood_paused = start > TV_PAUSED_START_S
         fade_in_s = (TV_PLAY_PRESS_FADE_S if stood_paused else TV_VOLUME_RAMP_S) if is_tv and index == 0 else 0.0
@@ -184,17 +189,21 @@ def find_scene_segment_list(timeline: dict,
                                                  speed=float(data.get("speed") or 1.0), level_db=level_db,
                                                  fade_in_s=fade_in_s, fade_out_s=fade_out_s))
 
-    # 2. each clip from its slide-in until the next one slides in, or the scene ends
+    # 2. each clip from its slide-in until the next one slides in, or the scene ends; it plays at once, and the plays and
+    # pauses after its `next` hold it and let it go on; on a TV its sound comes in and goes down as the first recording's does
     clip_by_id = {clip["id"]: clip for clip in data.get("clips") or []}
-    for index, (start, clip_id) in enumerate(arrival_list):
-        end = arrival_list[index + 1][0] if index + 1 < len(arrival_list) else scene_seconds
+    for arrival_index, (arrival, clip_id, event_index) in enumerate(arrival_list):
+        is_last_clip = arrival_index + 1 == len(arrival_list)
+        clip_end = sound_end_s if is_last_clip else arrival_list[arrival_index + 1][0]
         clip = clip_by_id[clip_id]
-        clip_speed = float(clip.get("speed") or 1.0)
-        film_second = float(clip.get("clip_start") or 0.0) + max(0.0, start - start_by_clip[clip_id]) * clip_speed
-        if end > start:
-            segment_list.append(FilmSoundSegmentSpec(video_start_s=scene_start_s + start, video_end_s=scene_start_s + end,
-                                                     film_file=Path(clip["src"]), film_start_s=film_second,
-                                                     speed=clip_speed, level_db=level_db))
+        change_list = [(arrival, {"action": "play"}), *_list_play_changes(timeline=timeline, first_event_index=event_index)]
+        stretch_list = _list_playing_stretches(film=clip, change_list=change_list, end_s=clip_end)
+        for index, (start, end, film_second) in enumerate(stretch_list):
+            segment_list.append(FilmSoundSegmentSpec(
+                video_start_s=scene_start_s + start, video_end_s=scene_start_s + end, film_file=Path(clip["src"]),
+                film_start_s=film_second, speed=float(clip.get("speed") or 1.0), level_db=level_db,
+                fade_in_s=TV_PLAY_PRESS_FADE_S if is_tv else 0.0,
+                fade_out_s=TV_VOLUME_RAMP_S if is_tv and is_last_clip and index == len(stretch_list) - 1 else 0.0))
 
     return segment_list
 

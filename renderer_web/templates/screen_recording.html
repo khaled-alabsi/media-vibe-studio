@@ -69,6 +69,8 @@
     border-radius: 6px;
     box-shadow: 0 0 0 3px #050506;
   }
+  body[data-layout="tv"] .rec-clip,
+  body[data-layout="tv"] .rec-dip { border-radius: 6px; }
   /* the TV's own volume bar, shown on its screen while the volume goes up or down */
   .rec-tv-volume {
     position: absolute;
@@ -702,10 +704,10 @@
       kit.keepWholeFrame();
     }
     const isFramedLayout = data.layout === "framed";
-    // a clip fills the band the film is fitted into (the whole video where the film has no strips); in a tall video it is put in
-    // with a dip through black in that place, and in a wide video it slides in from its side
-    const clipArea = isFull ? filmBand : {left: 0, top: 0, width: stageBox.width, height: stageBox.height};
-    const isDip = !isFramedLayout && Boolean(tallArea.isTall);
+    // a clip fills the band the film is fitted into (the whole video where the film has no strips; on a TV, the TV's screen); in a
+    // tall video and on a TV it is put in with a dip through black in that place, and in a wide video it slides in from its side
+    const clipArea = isFull ? filmBand : isTv ? frameBox : {left: 0, top: 0, width: stageBox.width, height: stageBox.height};
+    const isDip = isTv || (!isFramedLayout && Boolean(tallArea.isTall));
     const clipById = new Map();
     for (const clipData of clipList) {
       const clipFrame = document.createElement("div");
@@ -746,9 +748,9 @@
       Object.assign(clipVideo.style, {left: `${Math.round((clipFrameBox.width - clipWidth) / 2)}px`, top: `${Math.round((clipFrameBox.height - clipHeight) / 2)}px`,
                                       width: `${clipWidth}px`, height: `${clipHeight}px`, objectFit: "fill",
                                       objectViewBox: buildCropInset(clipCrop, {left: 0, top: 0, right: 1, bottom: 1})});
-      kit.registerFilm(`clip:${clipData.id}`, clipVideo, Boolean(clipData.crop), null, !isFramedLayout, hasStrips && !isFramedLayout);
+      kit.registerFilm(`clip:${clipData.id}`, clipVideo, Boolean(clipData.crop), null, !isFramedLayout && !isTv, hasStrips && !isFramedLayout);
       let clipBackdropVideo = null;
-      if (isClipWhole) {
+      if (isClipWhole && !isTv) {            // a TV shows a film of another shape between black bands, as a TV does
         clipBackdropVideo = kit.buildFilmBackdrop(clipFrame, toVideoAddress(clipData.src), buildCropInset(clipCrop, {left: 0, top: 0, right: 1, bottom: 1}));
         await waitForEvent(clipBackdropVideo, "loadeddata", LOAD_LIMIT_MS, `the recording ${clipData.src} did not load`);
       }
@@ -1042,6 +1044,7 @@
         const shownList = targets.length > 0 ? targets.map(findClip) : [findClip(clipList[nextClipIndex].id)];
         shownList.forEach((found) => {
           nextClipIndex = Math.max(nextClipIndex, clipList.indexOf(found.data) + 1);
+          found.firstChangeIndex = playChangeList.length;      // the plays and pauses from here on move this clip
           if (isDip) {
             // dark over the first half, the clip put in at the darkest moment, clear over the second half: the old film and the
             // clip are never in view together, and nothing crosses the frame
@@ -1103,6 +1106,13 @@
 
     // on each seek the words follow the zoom, and the recording moves to its second; the seek answers once that picture
     // is there, so a frame of the video always shows the recording's own picture of that moment
+    // a clip stands at its start second until its `next`, plays from there at its own speed, and follows the plays and pauses after it
+    for (const found of clipById.values()) {
+      const clipChangeList = found.startScene === undefined ? [] : [{start: found.startScene, action: "play"},
+        ...playChangeList.slice(found.firstChangeIndex).map((change) => ({...change, start: Math.max(change.start, found.startScene)}))];
+      clipChangeList.sort((first, second) => first.start - second.start);
+      found.findSecond = buildRecordingClock(clipChangeList, found.data.clip_start ?? 0, found.data.speed ?? 1);
+    }
     playChangeList.sort((first, second) => first.start - second.start);
     const firstPlay = playChangeList.find((change) => change.action === "play");
     if (tvSet && firstPlay) {
@@ -1134,11 +1144,9 @@
         element.currentTime = goal;
         return arrived;
       };
-      // a clip stands at its start second until its `next`, then plays at its own speed
       const clipSeekList = [...clipById.values()].map((found) => {
-        const playedSeconds = found.startScene === undefined ? 0 : Math.max(0, sceneSecond - found.startScene);
         const clipLastSecond = Math.max(0, found.video.duration - LAST_FRAME_MARGIN_S);
-        const clipGoal = Math.min(clipLastSecond, (found.data.clip_start ?? 0) + playedSeconds * (found.data.speed ?? 1));
+        const clipGoal = Math.min(clipLastSecond, found.findSecond(sceneSecond));
 
         return Promise.all([seekTo(found.video, clipGoal), found.backdropVideo ? seekTo(found.backdropVideo, clipGoal) : Promise.resolve()]);
       });

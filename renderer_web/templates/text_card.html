@@ -32,6 +32,18 @@
   /* the face of who said the words, round, over them */
   .quote-face { width: 260px; height: 260px; flex: none; align-self: center; border-radius: 50%; object-fit: cover;
                 border: 6px solid var(--accent); }
+  /* a tall video's quote with a large photo of who said it: the photo fills the frame, then the upper half, and the
+     words stand under it (the script sets the rows); `--soft-edge` is how far its lower edge melts into the background */
+  .card.is-photo { left: 0; right: 0; top: 0; bottom: 0; width: auto; height: auto; padding: 0; border: none;
+                   border-radius: 0; background: none; display: block; }
+  .quote-photo { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; --soft-edge: 0px;
+                 -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--soft-edge)), transparent);
+                 mask-image: linear-gradient(to bottom, #000 calc(100% - var(--soft-edge)), transparent); }
+  .quote-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .quote-words { position: absolute; left: 90px; right: 90px; display: flex; flex-direction: column;
+                 justify-content: center; gap: 34px; }
+  .quote-words .quote-mark { height: 70px; }
+  .quote-words .quote-text { line-height: 1.22; }
   .term { font-size: 88px; font-weight: 700; color: var(--accent); }
   .term-kind { font-size: 30px; font-style: italic; color: var(--text-muted); }
   .meaning { font-size: 46px; line-height: 1.35; color: var(--text); }
@@ -86,15 +98,52 @@
   //   quiz:       {kind: "quiz", question, choices: [..], answer: index} events: show (question and choices),
   //                                                                              "think" (a bar runs down), "reveal"
   // Each event's action is the part it brings in; "show" brings the card and its first part, and a quote's face comes
-  // with the card at the scene's start, before its words. A part fades in over
+  // with the card at the scene's start, before its words. In a tall video that photo fills the frame and moves up as the
+  // words come in under it; a photo too small for that, and every wide video, has it round on the card. A part fades in over
   // `seconds` (0.5), the parts of one action `step` apart (0.15); the stamp lands over `seconds` (0.35), the quiz's
   // bar runs `seconds` (the animation's 0.9) and its reveal takes `seconds` (0.4).
   // The myth_fact stamp and the label of the true statement are written in the video's language; the data can name
   // them (myth_word, fact_word) for a language this table lacks.
   const MYTH_FACT_WORDS = {en: ["MYTH", "FACT"], de: ["MYTHOS", "FAKT"], tr: ["EFSANE", "GERÇEK"],
                            fr: ["MYTHE", "FAIT"], es: ["MITO", "HECHO"], ar: ["خرافة", "حقيقة"]};
-  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+  // A tall quote's photo: it keeps this share of the frame's height once the words stand under it, its lower edge melts over this
+  // many pixels, it moves there in this long, and it grows by this much over the scene, so it is never a still picture.
+  const PHOTO_SHARE = 0.53;
+  const PHOTO_SOFT_EDGE_PX = 240;
+  const PHOTO_MOVE_SECONDS = 0.9;
+  const PHOTO_GROWTH = 1.07;
+  // the words' size by how many letters they have: the first row whose limit they stay under
+  const QUOTE_SIZE_LIST = [[60, 84], [110, 68], [Infinity, 56]];
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+
+  // The quote's photo, loaded, with the height it starts at: the whole frame, or only the part it keeps when it would have to be
+  // enlarged too much to fill the frame. Nothing when the photo is too small for that part, or cannot be loaded.
+  async function loadQuotePhoto(face, kit) {
+    const {width, height} = kit.frame();
+    const image = new Image();
+    image.src = toPictureUrl(face.src);
+    try {
+      await image.decode();
+    } catch {
+      return null;                                          // a photo still to be found: the card stands without it
+    }
+    const canCover = (areaHeight) => {
+      try {
+        kit.findCoverScale(image.naturalWidth, image.naturalHeight, width, areaHeight, face.src);
+        return true;
+      } catch {
+        return false;                                       // the kit refuses a photo it must enlarge more than twice
+      }
+    };
+    const endHeight = Math.round(height * PHOTO_SHARE);
+
+    return canCover(endHeight) ? {image, endHeight, startHeight: canCover(height) ? height : endHeight} : null;
+  }
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
+    const hasPhotoRoom = data.kind === "quote" && data.face && kit.contentArea().isTall && !timeline.presenterBox;
+    const photo = hasPhotoRoom ? await loadQuotePhoto(data.face, kit) : null;
     const [mythWord, factWord] = MYTH_FACT_WORDS[String(timeline.language || "en").split("-")[0].toLowerCase()]
                                  || MYTH_FACT_WORDS.en;
     const stage = document.getElementById("stage");
@@ -102,7 +151,24 @@
     const card = document.createElement("div");
     card.className = "card";
     stage.appendChild(card);
-    if (kit.contentArea().isTall) {
+    let wordsParent = card;
+    if (photo) {
+      kit.keepWholeFrame();
+      stage.classList.add("is-tall");
+      card.classList.add("is-photo");
+      const frame = document.createElement("div");
+      frame.className = "quote-photo";
+      frame.style.height = `${photo.startHeight}px`;
+      photo.image.style.objectPosition = `50% ${data.face.focus ?? 30}%`;
+      photo.image.style.transformOrigin = `50% ${data.face.focus ?? 30}%`;
+      frame.append(photo.image);
+      wordsParent = document.createElement("div");
+      wordsParent.className = "quote-words";
+      Object.assign(wordsParent.style, {top: `${photo.endHeight}px`,
+                                        height: `${kit.contentArea().bottom - photo.endHeight}px`});
+      card.append(frame, wordsParent);
+      photo.frame = frame;
+    } else if (kit.contentArea().isTall) {
       const free = kit.findLargestFreeArea(timeline.presenterBox);
       stage.classList.add("is-tall");
       const inset = 24;                                     // clear of the area's edge, where the fit shrank it by 1.05
@@ -114,7 +180,7 @@
       const element = document.createElement("div");
       element.className = className;
       element.textContent = text;
-      card.appendChild(element);
+      wordsParent.appendChild(element);
       if (registerId) {
         kit.registerText(registerId, element);
       }
@@ -127,10 +193,10 @@
     const parts = {};
     if (data.kind === "quote") {
       parts.show = [];
-      if (data.face) {
+      if (data.face && !photo) {
         const face = document.createElement("img");
         face.className = "quote-face";
-        face.src = data.face.src.startsWith("/") && location.protocol === "file:" ? `file://${data.face.src}` : data.face.src;
+        face.src = toPictureUrl(data.face.src);
         face.style.objectPosition = `50% ${data.face.focus ?? 30}%`;
         face.onerror = () => face.remove();     // a photo still to be found, or one that is gone, leaves the card without it
         card.appendChild(face);
@@ -138,6 +204,10 @@
         parts.face = face;                      // the face comes with the card, before the words, so the viewer sees who speaks
       }
       parts.show.push(add("quote-mark", "“"), add("quote-text", data.text, "text", "text"));
+      if (photo) {
+        const [, size] = QUOTE_SIZE_LIST.find(([limit]) => data.text.length <= limit);
+        parts.show[1].style.fontSize = `${size}px`;
+      }
       parts.author = [add("quote-author", `— ${data.author}`, "author", "author")];
     } else if (data.kind === "definition") {
       parts.show = [add("term", data.term, "term", "term")];
@@ -194,8 +264,16 @@
     // the card comes with its "show" event, never as an empty box before it; a quote with a face comes at the scene's
     // start with the face alone, and its words follow at "show"
     const showEvent = timeline.events.find((event) => event.action === "show");
-    const cardStart = parts.face || !showEvent ? 0 : kit.findEventStart(timeline, showEvent);
-    masterTimeline.fromTo(card, {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.5}, cardStart);
+    const cardStart = parts.face || photo || !showEvent ? 0 : kit.findEventStart(timeline, showEvent);
+    masterTimeline.fromTo(card, {opacity: 0, y: photo ? 0 : 30}, {opacity: 1, y: 0, duration: 0.5}, cardStart);
+    if (photo) {
+      // the photo stands alone while the voice leads into the quote, then moves up and the words come in under it
+      const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((animation) => animation.end));
+      masterTimeline.fromTo(photo.image, {scale: 1}, {scale: PHOTO_GROWTH, duration: sceneEnd, ease: "none"}, 0);
+      masterTimeline.to(photo.frame, {height: photo.endHeight, "--soft-edge": `${PHOTO_SOFT_EDGE_PX}px`,
+                                      duration: PHOTO_MOVE_SECONDS, ease: "power2.inOut"},
+                        showEvent ? kit.findEventStart(timeline, showEvent) : 0);
+    }
     if (parts.face) {
       masterTimeline.to(parts.face, {opacity: 1, duration: 0.5}, cardStart + 0.3);
     }
@@ -225,7 +303,8 @@
       } else if (parts[event.action]) {
         masterTimeline.to(parts[event.action], {opacity: 1, y: 0, duration: kit.readEventSeconds(event, 0.5),
                                                 stagger: kit.readEventStep(event, 0.15),
-                                                startAt: {y: 18}}, start + (event.action === "show" ? 0.3 : 0));
+                                                startAt: {y: 18}},
+                          start + (event.action === "show" ? (photo ? PHOTO_MOVE_SECONDS * 0.7 : 0.3) : 0));
       } else {
         throw new Error(`the ${data.kind} card has no action ${event.action}`);
       }

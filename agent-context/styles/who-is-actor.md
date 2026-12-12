@@ -114,7 +114,9 @@ mistakes.
   show that you are turning the volume down and then switching to the next scene." A clip that stands paused on the TV
   while the narrator introduces it starts with its play button pressed, not with the volume going up (the tool does
   this when the first `play` comes after the scene's start). The owner: "it was paused and then the volume turned up but
-  we didn't unpause it ... we just need to unpause it and press play button." When the clip's words end the scene, the
+  we didn't unpause it ... we just need to unpause it and press play button." The paused picture stands for one sentence
+  at most. When the narrator leads in with two, the TV stands on a picture of another free film for the first one, a
+  moment that shows what that sentence names, and changes to the clip with `next` and `pause` at the second. When the clip's words end the scene, the
   program lets the person speak on past the cut at full sound for 1.5 seconds, then fades him out over 1.5 seconds, so
   the scene never stops on a hard cut and he is clearly heard going on; the words chosen still end at the end of a
   sentence. The owner: "it was hard cut off so let him speak this video let's just play a bit and reduce it. Give it
@@ -148,7 +150,9 @@ mistakes.
 - When a quote is quoted from someone, or from the person himself, show it in a quote design with the face of the
   person who says it. The owner: "when a quote is quoted from someone or from the character itself, you should show
   it in a quote textual design with the face of the person who says it ... There is standard design for quoting more
-  or less." The scene is a `text_card` of kind `quote`: the exact words, who said them, and their face photo.
+  or less." The scene is a `text_card` of kind `quote`: the exact words, who said them, and their face photo. In the
+  tall frame that photo fills the screen while the voice leads into the quote, so give a tall one, head and shoulders,
+  with the face in its upper half, and put `show` on the quote's first word.
 - Every video of this style has at least one `spotlight_photo` scene: the photo darkens, a light falls on the face, and
   the camera zooms in at the same time. The owner: "I do like this zooming and spotlight with zooming. It's very nice.
   Where you make the image darker and you drop a light on the face and you zoom at the same time. I like this. I want

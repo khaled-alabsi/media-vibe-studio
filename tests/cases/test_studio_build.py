@@ -261,6 +261,34 @@ def test_a_tv_clip_that_plays_under_the_voice_or_out_of_step_is_refused_defect()
     harness.check("a clip that plays its sound twice is refused", any("twice" in line for line in two_sound_list), str(two_sound_list))
 
 
+def test_a_tv_clip_that_follows_another_picture_is_checked_by_its_own_start_second_defect():
+    # Defect: a TV scene that stood on a still of one film, then changed to the film of the person speaking, was refused: the
+    # check read the start second of the scene's first film, not of the film on screen when the person speaks.
+    # Fix: the check reads the film the last `next` brought in.
+    scene = _make_tv_scene(play_animation=3, clip_start=58.5)
+    scene["data"]["src"] = "resource:chickens.mp4"
+    scene["data"]["clips"] = [{"id": "talk", "src": "resource:talk.mp4", "clip_start": 61.2}]
+    scene["animations"][1]["events"] = [{"action": "next", "targets": ["talk"]}, {"action": "pause", "targets": []}]
+    good_refusal_list = studio_project_service.list_recording_scene_refusals({"scenes": [scene]})
+    harness.check("the second film, played from its sound's second, passes", good_refusal_list == [], str(good_refusal_list))
+    scene["animations"][1]["events"][0]["targets"] = []
+    unnamed_list = studio_project_service.list_recording_scene_refusals({"scenes": [scene]})
+    harness.check("a `next` that names no clip brings in the next one", unnamed_list == [], str(unnamed_list))
+    scene["data"]["clips"][0]["clip_start"] = 52.0
+    out_of_step_list = studio_project_service.list_recording_scene_refusals({"scenes": [scene]})
+    harness.check("the second film out of step with its sound is refused", any("61.2" in line and "52" in line for line in out_of_step_list),
+                  str(out_of_step_list))
+    scene["data"]["clips"][0]["clip_start"] = 61.2
+    scene["animations"][1]["events"][1] = {"action": "play", "targets": []}
+    under_voice_list = studio_project_service.list_recording_scene_refusals({"scenes": [scene]})
+    harness.check("the second film playing under the voice is refused", any("while the voice speaks" in line for line in under_voice_list),
+                  str(under_voice_list))
+    scene["animations"][1]["events"].pop()
+    unpaused_list = studio_project_service.list_recording_scene_refusals({"scenes": [scene]})
+    harness.check("a `next` with no pause plays the film too, so it is refused under the voice",
+                  any("while the voice speaks" in line for line in unpaused_list), str(unpaused_list))
+
+
 def test_a_drawn_picture_no_fresh_critic_accepted_is_refused_defect():
     # Defect: a video's drawings went out checked only by the agent that ordered them: the owner recognised one role of
     # fourteen, and a drawing of the person's mother wore a headscarf a viewer reads as a religious veil.

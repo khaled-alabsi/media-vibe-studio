@@ -694,6 +694,46 @@ def test_a_clip_comes_into_a_tall_video_in_the_films_own_place_with_never_two_sc
 
 
 FILM_LAYOUT = "() => window.D2V.measureLayout()"
+TV_CLIP_STATE = ("() => { const box = (element) => { const rect = element.getBoundingClientRect(); return [rect.left, rect.top, rect.right, rect.bottom]; }; "
+                 "const clip = document.querySelector('.rec-clip'); "
+                 "return {screen: box(document.querySelector('.rec-frame')), clip: box(clip), opacity: parseFloat(getComputedStyle(clip).opacity), "
+                 "clipCorner: getComputedStyle(clip).borderRadius, screenCorner: getComputedStyle(document.querySelector('.rec-frame')).borderRadius, "
+                 "copies: document.querySelectorAll('.d2v-film-backdrop').length, second: clip.querySelector('video').currentTime, "
+                 "layout: window.D2V.measureLayout()}; }")
+
+
+def test_a_recording_that_follows_on_a_tv_plays_on_the_tvs_screen_defect() -> None:
+    # The defect: on a TV (`layout` tv) the film brought in by `next` left the TV: it lay over the whole video with blurred copies
+    # of itself above and below, and the scene was refused for a film too small. The fix puts it on the TV's own screen, whole,
+    # with no copy behind it, changed there by the dip through black in a wide video and in a Short alike.
+    example = _read_example()
+    wide = {"src": example["data"]["src"], "layout": "tv", "recording_width": 1280, "recording_height": 720}
+    clip = {"id": "second", "src": "sample:screen-recording.mp4", "clip_start": 1}
+    job_list = [_build_job(data={**wide, "clips": [followed]}, events=MONTAGE_EVENTS, seek=5.9, expression=TV_CLIP_STATE, resolution=frame)
+                for frame in (TALL_FRAME, RESOLUTION) for followed in (clip, {**clip, "crop": PHONE_CROP})]
+
+    for state in _probe(job_list):
+        assert all(abs(left - right) <= 1 for left, right in zip(state["clip"], state["screen"])), f"the film stands on the TV's screen: {state}"
+        assert state["opacity"] == 1 and state["copies"] == 0, f"it is in view with no blurred copy: {state}"
+        assert state["clipCorner"] == state["screenCorner"], f"its corners are the screen's: {state}"
+        assert _check_films(state["layout"], code="FILM_TOO_SMALL") == [], "a film on a TV is small on purpose"
+
+
+def test_a_pause_holds_the_recording_that_follows_until_the_next_play_defect() -> None:
+    # The defect: a film brought in by `next` ran on from that second whatever `pause` and `play` said, so a person on a TV moved
+    # his lips under the narrator and was seconds ahead of his own voice when it came. The fix lets the plays and pauses after
+    # the `next` move that film: held at its start second, it starts at the `play`.
+    example = _read_example()
+    data = {"src": example["data"]["src"], "layout": "tv", "recording_width": 1280, "recording_height": 720,
+            "clips": [{"id": "second", "src": "sample:screen-recording.mp4", "clip_start": 1}]}
+    events = [{"animation": 1, "action": "pause"}, {"animation": 2, "action": "next", "targets": ["second"], "at": 0},
+              {"animation": 2, "action": "pause", "at": 0}, {"animation": 3, "action": "play"}]
+
+    held, playing = _probe([_build_job(data=data, events=events, seek=seek, expression=TV_CLIP_STATE, resolution=TALL_FRAME)
+                            for seek in (5.5, 8.0)])
+
+    assert held["opacity"] == 1 and abs(held["second"] - 1) < 0.1, f"it stands on its first picture while it is paused: {held['second']}"
+    assert abs(playing["second"] - (1 + 2.0)) < 0.15, f"it plays from its start second at the play: {playing['second']}"
 
 
 def _check_films(layout: dict, code: str = "FILM_CUT") -> list:

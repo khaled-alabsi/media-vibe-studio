@@ -54,7 +54,8 @@ country name and no border is "a grey shape with no country name", not a country
 - `cut_off`: a label or shape cut by the edge of the picture.
 - `unreadable`: text too small, too faint, or in a colour that vanishes on the background.
 - `empty`: the still shows nothing at all. An intro whose opening picture is a blank page is `empty` and `major`: a
-  blank page stands for no topic.
+  blank page stands for no topic. A card, a board or a frame that stands blank while the voice speaks, its words or its
+  picture coming only in a later animation, is `empty` and `major` too, also when a small picture stands beside it.
 - `mismatch`: the picture contradicts the narration, or lacks a thing the animation's words or its planned picture name (a
   parcel the words call delivered, a clock for "twenty minutes late", a person the words say walks in), or shows a
   speech bubble holding a word nobody would say aloud. A name card in a face tour that stands beside a wall, a

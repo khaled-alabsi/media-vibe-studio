@@ -122,6 +122,31 @@ def test_a_clip_that_slides_in_brings_its_own_sound_and_takes_the_recordings_ove
                                                     (OTHER_FILM, 8.0, 10.0, 0.0, 2.0)], str(_segment_tuples(segment_list)))
 
 
+def test_a_pause_holds_the_sound_of_the_recording_that_follows_until_the_next_play_defect():
+    # The defect: the sound of a film brought in by `next` ran on through a `pause`, as its picture did. The fix: the plays and
+    # pauses after the `next` move that film's sound as they move its picture.
+    data = {"clips": [{"id": "b", "src": CLIP_FILM, "clip_start": 1.0}]}
+    timeline = _build_timeline([{"animation": 1, "action": "pause", "start": 0.0},
+                                {"animation": 2, "action": "next", "start": 4.0},
+                                {"animation": 2, "action": "pause", "start": 4.0},
+                                {"animation": 3, "action": "play", "start": 7.0}], data=data)
+    segment_list = film_sound_service.find_scene_segment_list(timeline=timeline, scene_start_s=0.0, scene_seconds=10.0)
+    harness.check("the film that follows is heard from the play on, from its start second",
+                  _segment_tuples(segment_list) == [(CLIP_FILM, 7.0, 10.0, 1.0, 1.0)], str(_segment_tuples(segment_list)))
+
+
+def test_a_recording_that_follows_on_a_tv_goes_quiet_with_the_tvs_volume_bar_defect():
+    # The defect: only the first film of a TV scene rose and went down with the TV's volume; one that followed stopped at full
+    # sound as the scene ended. The fix fades it in at its play button and down to silent before the scene's closing fade.
+    data = {"layout": "tv", "clips": [{"id": "b", "src": CLIP_FILM}]}
+    timeline = _build_timeline([{"animation": 2, "action": "next", "start": 4.0}, {"animation": 2, "action": "pause", "start": 4.0},
+                                {"animation": 3, "action": "play", "start": 7.0}], data=data)
+    segment = film_sound_service.find_scene_segment_list(timeline=timeline, scene_start_s=0.0, scene_seconds=10.0)[-1]
+    harness.check("it ends with the bar, half a second before the scene", segment.video_end_s == 9.5, str(segment))
+    harness.check("it comes in with the play button and goes down over 1.5 s",
+                  (segment.fade_in_s, segment.fade_out_s) == (0.15, 1.5), str(segment))
+
+
 def test_the_other_scenes_and_a_scene_that_does_not_ask_have_no_segment():
     off = _build_timeline([{"animation": 1, "action": "play", "start": 0.0}], data={"film_sound": False})
     absent = _build_timeline([{"animation": 1, "action": "play", "start": 0.0}])
@@ -406,7 +431,7 @@ def test_a_film_whose_sound_has_gaps_keeps_each_sound_at_its_own_second_defect()
 
 def test_the_music_fades_out_round_the_window_and_the_film_sound_is_laid_in_a_real_mix():
     folder = Path(tempfile.mkdtemp())
-    seconds = 30                                              # the music's own 8 s fade out starts at second 22, after every reading below
+    seconds = 30                                              # the music's own fade out starts after every reading below
     rate = 24000
     voice = np.zeros(seconds * rate, dtype=np.float32)
     voice_file = folder / "voice.wav"
@@ -466,6 +491,21 @@ def _assemble_two_scenes(root: Path,
                    check=True, timeout=120)
 
     return soundfile.read(wav_file, dtype="float32")[0]
+
+
+def test_the_music_goes_out_with_the_last_picture_and_not_before_it_defect():
+    # Defect: the music faded out over the 8 seconds before the last scene's end, so a video was silent under a second after its
+    # last word while its last picture still stood: the end felt like a hard cut.
+    # Fix: the music lasts until the picture is black, and the two go out together.
+    samples = _assemble_two_scenes(root=Path(tempfile.mkdtemp()), is_film_sound_on=False)
+    scenes_end_s = 7.0
+    video_end_s = scenes_end_s + video_assembly_service.ENDING_HOLD_S
+    middle = _rms(samples[int(4.0 * 24000):int(5.0 * 24000)])
+    held = _rms(samples[int(scenes_end_s * 24000):int((scenes_end_s + 0.6) * 24000)])
+    closing = _rms(samples[int((video_end_s - 0.15) * 24000):int(video_end_s * 24000)])
+    harness.check("the music is still heard while the last picture is held", held > 0.1 * middle, f"{held:.5f} against {middle:.5f}")
+    harness.check("it is gone as the picture is black", closing < 0.05 * middle, f"{closing:.5f} against {middle:.5f}")
+    harness.check("the sound is as long as the picture", abs(len(samples) / 24000 - video_end_s) < 0.1, f"{len(samples) / 24000:.2f}")
 
 
 def _find_tone_share(samples: np.ndarray,

@@ -401,9 +401,23 @@ def _list_tv_clip_faults(scene: dict) -> list[str]:
     """Give me what is wrong in one TV clip scene: a clip that plays under the voice, out of step with its sound, or twice heard."""
 
     data = scene.get("data") or {}
+    waiting_clip_list = list(data.get("clips") or [])
+    clip_start = float(data.get("clip_start") or 0)
     fault_list = []
     for animation in scene.get("animations", []):
-        is_played = any(event.get("action") == "play" for event in animation.get("events", []))
+        # a `next` brings in the clip it names (none: the next one waiting), which plays from its own second unless a pause holds it
+        is_played = False
+        for event in animation.get("events", []):
+            if event.get("action") == "next" and waiting_clip_list:
+                target_list = event.get("targets") or [waiting_clip_list[0].get("id")]
+                shown_clip = next((clip for clip in waiting_clip_list if clip.get("id") == target_list[0]), waiting_clip_list[0])
+                waiting_clip_list.remove(shown_clip)
+                clip_start = float(shown_clip.get("clip_start") or 0)
+                is_played = True
+            elif event.get("action") == "play":
+                is_played = True
+            elif event.get("action") == "pause":
+                is_played = False
         recording = str(animation.get("recording") or "")
         if is_played and str(animation.get("words") or "").strip() and not recording and not data.get("film_sound"):
             fault_list.append(f"the clip plays at {animation.get('words')!r}, while the voice speaks: the person on the TV "
@@ -411,7 +425,6 @@ def _list_tv_clip_faults(scene: dict) -> list[str]:
         if recording and data.get("film_sound"):
             fault_list.append("the clip's sound is heard twice, from `film_sound` and from the sentence's recording: keep one")
         recording_start = _find_recording_start(recording)
-        clip_start = float(data.get("clip_start") or 0)
         if is_played and recording_start is not None and abs(recording_start - clip_start) > RECORDING_STEP_TOLERANCE_SECONDS:
             fault_list.append(f"the clip's picture starts at second {clip_start:g} and its sound at second {recording_start:g}: "
                               f"start the picture where the sound starts (`clip_start` {recording_start:g})")

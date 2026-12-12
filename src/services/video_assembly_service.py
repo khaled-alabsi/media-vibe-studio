@@ -41,8 +41,7 @@ EDGE_BLUR = 100                                               # softens those ro
 # a video never stops on its last word (constitution rule 36): its last picture holds, then fades to black with the sound
 # (the owner, of a video that stopped 1.8 s after its last word: "The end of the video feel like hard cut off")
 ENDING_HOLD_S = 1.5                                           # the last picture held after the last scene ends
-ENDING_PICTURE_FADE_S = 2.0                                   # the picture fades to black over the video's last seconds
-ENDING_SOUND_FADE_S = 1.5                                     # the sound fades out over the last scene's quiet end
+ENDING_FADE_S = 2.0                                           # the picture fades to black over the video's last seconds, and the sound with it
 
 
 def _run_ffmpeg(arguments: list[str]) -> None:
@@ -162,11 +161,12 @@ def _add_tall_canvas(steps: list[str],
     last = "base"
     route = _build_route(output_root, placed, video, work_dir)
     if route is not None:
-        # the route's pictures last as long as the video, and its marker slides from stop to stop
+        # the route's pictures last a little longer than the scenes (`shortest` ends them with the film), since a picture that
+        # ends on the film's very last frame makes FFmpeg drop the held last picture; the marker slides from stop to stop
         first_number = len(input_files)
         label_path_list = [label.path for label in route.label_picture_list]
         for picture in (route.map_path, route.marker_path, *label_path_list):
-            input_prefix[picture] = ["-loop", "1", "-framerate", str(video.fps), "-t", f"{seconds:.3f}"]
+            input_prefix[picture] = ["-loop", "1", "-framerate", str(video.fps), "-t", f"{seconds + ENDING_HOLD_S:.3f}"]
         steps.append(f"[{last}][{first_number}:v]overlay=0:{route.band_top}:"
                      f"enable='gte(t,{route.start_seconds:.3f})':shortest=1[mapped]")
         steps.append(f"[mapped][{first_number + 1}:v]overlay=x='{route.marker_x_expression}':"
@@ -295,6 +295,8 @@ def assemble_video(scene_clips: list[dict],
         placed.append({"slug": clip["slug"], "start": round(offset, 3), "seconds": round(clip_seconds, 3),
                        "isFallback": clip.get("isFallback", False)})
         offset += clip_seconds
+    total_seconds = offset + ENDING_HOLD_S                    # the scenes, then the last picture held
+    ending_fade_start = max(0.0, total_seconds - ENDING_FADE_S)
 
     # STEP 2: join the clips, and write the narration track and the subtitle file
     list_file = work_dir / "clips.txt"
@@ -314,7 +316,8 @@ def assemble_video(scene_clips: list[dict],
     loudness_report: dict = {}                                # what the loudness step measured, for the report; none for a silent video
     if is_voiced:
         narration_file = work_dir / "narration.wav"
-        voice_track = np.concatenate(narration)
+        # the held last picture has its sound too, so the music lasts until the picture is black
+        voice_track = np.concatenate([*narration, np.zeros(int(ENDING_HOLD_S * rate), dtype=np.float32)])
         voice_only_track = voice_track                            # the narration alone: a recording's own sound ducks under it
         # the director's choices for this video: its music, its voice's treatment and its set of sound effects
         direction_file = output_root / output_contract.DIRECTION_FILE
@@ -351,7 +354,7 @@ def assemble_video(scene_clips: list[dict],
             scene_list=film_sound_service.read_scene_list(scene_clips=scene_clips, placed=placed))
         if music_track:
             track_file = music_bed_service.find_music_track(music_track)
-            mix_request = MusicMixRequest(narration_file=narration_file, track_file=track_file, seconds=offset,
+            mix_request = MusicMixRequest(narration_file=narration_file, track_file=track_file, seconds=total_seconds,
                                           output_file=work_dir / "narration-music.wav",
                                           level_db=music_bed_service.find_music_level(music_track),
                                           settle_db=music_bed_service.find_music_settle(music_track),
@@ -378,8 +381,7 @@ def assemble_video(scene_clips: list[dict],
             loudness_report = {"beforeLufs": None if is_silent else measured.integrated_lufs,
                                "beforeTruePeakDb": None if is_silent else measured.true_peak_db,
                                "targetLufs": video.loudness_target_lufs, "truePeakLimitDb": video.loudness_true_peak_db}
-        sound_ending = (f"afade=t=out:st={max(0.0, offset - ENDING_SOUND_FADE_S):.3f}:d={ENDING_SOUND_FADE_S},"
-                        f"apad=pad_dur={ENDING_HOLD_S}")
+        sound_ending = f"afade=t=out:st={ending_fade_start:.3f}:d={ENDING_FADE_S},apad=whole_dur={total_seconds:.3f}"
         audio_options = ["-map", f"{len(input_files)}:a", "-af", sound_ending, "-c:a", "aac", "-b:a", "160k",
                          "-ar", str(video.audio_rate)]
         input_files.append(narration_file)
@@ -433,10 +435,8 @@ def assemble_video(scene_clips: list[dict],
             last = "picture"
             input_files.append(overlay)
     # STEP 4: the last picture holds and fades to black, so the video never stops on its last word
-    total_seconds = offset + ENDING_HOLD_S
-    picture_fade_start = max(0.0, total_seconds - ENDING_PICTURE_FADE_S)
     steps.append(f"[{last}]tpad=stop_mode=clone:stop_duration={ENDING_HOLD_S},"
-                 f"fade=t=out:st={picture_fade_start:.3f}:d={ENDING_PICTURE_FADE_S}[ending]")
+                 f"fade=t=out:st={ending_fade_start:.3f}:d={ENDING_FADE_S}[ending]")
     picture_options = ["-filter_complex", ";".join(steps), "-map", "[ending]", *encode_options]
     input_options = _build_input_options(input_files=input_files, input_prefix=input_prefix)
     part_file = output_file.with_name(f"{output_file.stem}.part{output_file.suffix}")   # a failed run never leaves a half video at the final name
