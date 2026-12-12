@@ -203,6 +203,9 @@ class VideoSettings(_Overlayable):
     # A script whose estimated narration passes it is sent back in phase 2, and phase 3 fails when the spoken narration
     # passes it; a wished length ("--about-duration") never moves it
     shorts_max_seconds: float = 180.0
+    # a tall video whose narration passes this many seconds is still built, with a warning that it is long for a Short.
+    # The owner: "The video builder for short should return warning if the video time is more then 90 seconds"
+    shorts_warning_seconds: float = 90.0
     # a tall video's scenes are drawn on the whole 1080 x 1920 screen: a photo or a background goes edge to edge, the
     # route strip and the captions lie over the scene, and each template keeps its title and words between them
     # (`theme.py`, `page_kit.js`). A smaller scene in the middle with its edges stretched and blurred to the screen's

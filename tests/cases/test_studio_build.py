@@ -292,6 +292,20 @@ def test_a_drawn_picture_no_fresh_critic_accepted_is_refused_defect():
     harness.check("the build's project check refuses the drawings", "mother.png" in refused_text, refused_text)
 
 
+def test_a_short_longer_than_90_seconds_is_built_with_a_warning():
+    # The owner: "The video builder for short should return warning if the video time is more then 90 seconds".
+    long_warning = build_command.find_long_short_warning(total_seconds=120.4,
+                                                         is_short=True)
+    harness.check("a Short of 120.4 s gets a warning naming its length and the 90 s",
+                  "120.4 s" in long_warning and "90 s" in long_warning, long_warning)
+    harness.check("a Short of 90 s or less gets none",
+                  build_command.find_long_short_warning(total_seconds=90.0, is_short=True) == "", "")
+    harness.check("a wide video of 300 s gets none",
+                  build_command.find_long_short_warning(total_seconds=300.0, is_short=False) == "", "")
+    harness.check("the length comes from the settings", config.settings.video.shorts_warning_seconds == 90.0,
+                  str(config.settings.video.shorts_warning_seconds))
+
+
 def test_music_under_a_video_whose_concept_has_none_is_refused_defect():
     # Defect: a who-is video went out with strings music under the narrator, though its concept says "no music and no
     # sound effects under the voice"; the project had kept the music its template was copied with. Fix: the concept's

@@ -22,6 +22,7 @@ from graph.nodes import finalize_run_node
 from graph.nodes import narrate_node
 from graph.nodes import work_one_node
 from models import output_contract
+from models import video_format
 from models.attempt_request import AttemptRequest
 from models.phase_request import PhaseRequest
 from models.run_context import RunContext
@@ -35,9 +36,11 @@ from services import run_store_service
 from services import scene_build_service
 from services import studio_project_service
 from services import validation_service
+from services import video_format_service
 from utils import display_path_utils
+from utils import json_store_utils
 
-__all__ = ["add_build_arguments", "cmd_build", "BUILD_PROFILE"]
+__all__ = ["add_build_arguments", "cmd_build", "find_long_short_warning", "BUILD_PROFILE"]
 
 BUILD_PROFILE = "studio-build"                                # Kokoro speaks English: the fast local voice, no GPU
 NARRATE_PHASE = output_contract.PHASE_NUMBERS["narrate"]
@@ -156,6 +159,30 @@ def _render_every_scene(ctx: RunContext,
     return refused_list
 
 
+def find_long_short_warning(total_seconds: float,
+                            is_short: bool) -> str:
+    """Give me the warning for a Short whose narration lasts longer than `video.shortsWarningSeconds`, "" for any other."""
+
+    limit_s = config.settings.video.shorts_warning_seconds
+    if not is_short or total_seconds <= limit_s:
+        return ""
+
+    return f"warning: this Short lasts {total_seconds:.1f} s, more than {limit_s:.0f} s; it is still built"
+
+
+def _warn_when_long_short(paths: RunPaths,
+                          logger) -> None:
+    """Say in the build's log when the spoken Short is longer than the warning length."""
+
+    run_input = json_store_utils.read_json(paths.output_root / output_contract.INPUT_FILE)
+    timing = json_store_utils.read_json(paths.output_root / output_contract.TIMING_FILE)
+    is_short = video_format_service.read_format(run_input) == video_format.SHORTS
+    warning = find_long_short_warning(total_seconds=float(timing["totalSeconds"]),
+                                      is_short=is_short)
+    if warning:
+        logger.warning(warning)
+
+
 def cmd_build(args: argparse.Namespace) -> int:
     """Make the video of the project: its voice, its scenes, its assembly. Every phase reads the files the project was
     written as, so each is the code every other run uses."""
@@ -192,6 +219,8 @@ def cmd_build(args: argparse.Namespace) -> int:
             store.set_status("failed")
 
             return 1
+        _warn_when_long_short(paths=paths,
+                              logger=args.logger)
         if getattr(args, "is_voice_only", False):
             args.logger.info("voice only: every animation is spoken; build again without --voice-only to draw it")
 
