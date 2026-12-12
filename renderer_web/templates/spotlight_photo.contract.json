@@ -5,9 +5,6 @@
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
-    "required": [
-      "src"
-    ],
     "properties": {
       "src": {
         "title": "The photo",
@@ -19,7 +16,36 @@
             "title": "A picture you gave"
           }
         ],
-        "description": "`resource:<file>`: one of the request's pictures; the spot boxes are read off this very picture"
+        "description": "the one photo of the whole scene, `resource:<file>`: one of the request's pictures; the spot boxes are read off this very picture. Give either `src` (one photo for the scene) or `photos` (several, one after another)"
+      },
+      "photos": {
+        "title": "Photos, one after another",
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 6,
+        "shown_text": "src",
+        "description": "use this in place of `src` to show several photos of the person one after another, each moving (several of the newest photos at a biography's opening): each photo starts at an animation, the first at animation 1, and comes up over the one before in a soft crossfade. Every photo fills the tall frame the way a single photo does, pushes in from its own start, and the camera starts wide on it. A spot's box is read off the photo that is on screen at the spot's `focus` or `label`",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["src", "from_animation"],
+          "properties": {
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "Choose where the photo comes from, then name it",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures; the boxes of the spots shown on it are read off this very picture"
+            },
+            "from_animation": {
+              "title": "Animation it starts at",
+              "type": "integer",
+              "minimum": 1,
+              "animation_number": true,
+              "hint": "1 for the first photo, then the animation where the next photo comes in"
+            }
+          }
+        }
       },
       "spots": {
         "title": "The parts the light falls on",

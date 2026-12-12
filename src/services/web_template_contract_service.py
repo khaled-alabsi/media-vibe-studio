@@ -300,32 +300,41 @@ def check_face_tour(scene_data: dict,
                        fix="name exactly one face id in each `visit`, and write one `visit` for each person the words name")
 
 
-def _check_brush_photo_list(scene_data: dict,
-                            animation_index_list: list[int],
-                            report: ValidationReport) -> None:
-    """Add to `report` a `brush_photo` scene that gives both `src` and `photos` or neither, and a `photos` list whose first photo does not start at the scene's first animation or whose photos do not start at higher and higher animations of the scene."""
+def _check_photo_list(scene_data: dict,
+                      animation_index_list: list[int],
+                      report: ValidationReport,
+                      template: str = "brush_photo") -> None:
+    """Add to `report` a scene of a photo tool (`template`: `brush_photo`, `spotlight_photo`) that gives both `src` and `photos` or neither, and a `photos` list whose first photo does not start at the scene's first animation or whose photos do not start at higher and higher animations of the scene."""
 
     photo_list = scene_data.get("photos")
     if photo_list is None:
         if not scene_data.get("src"):
-            report.add("BRUSH_PHOTO_MISSING", "brush_photo: the scene gives neither `src` (one photo) nor `photos` (several)",
+            report.add("BRUSH_PHOTO_MISSING", f"{template}: the scene gives neither `src` (one photo) nor `photos` (several)",
                        fix="give `src` for a scene of one photo, or `photos` with each photo's `src` and `from_animation`")
         return
     if scene_data.get("src") or scene_data.get("keep"):
-        report.add("BRUSH_PHOTOS_MIXED", "brush_photo: the scene gives `photos` and also `src` or `keep` at the top",
-                   fix="give `photos` alone, and each photo its own `keep`: or give `src` and `keep` alone for one photo")
+        report.add("BRUSH_PHOTOS_MIXED", f"{template}: the scene gives `photos` and also `src` or `keep` at the top",
+                   fix="give `photos` alone (in `brush_photo` each photo with its own `keep`), or `src` alone for one photo")
     start_list = [photo["from_animation"] for photo in photo_list]
     first_animation = min(animation_index_list)
     if start_list[0] != first_animation:
-        report.add("BRUSH_PHOTO_START", f"brush_photo: the first photo starts at animation {start_list[0]}, and the scene starts at animation {first_animation}",
+        report.add("BRUSH_PHOTO_START", f"{template}: the first photo starts at animation {start_list[0]}, and the scene starts at animation {first_animation}",
                    fix=f"make the first photo's `from_animation` {first_animation}, so a photo is on screen from the scene's first moment")
     if any(later <= earlier for earlier, later in zip(start_list, start_list[1:])):
-        report.add("BRUSH_PHOTO_START", f"brush_photo: the photos start at animations {start_list}, which do not rise",
+        report.add("BRUSH_PHOTO_START", f"{template}: the photos start at animations {start_list}, which do not rise",
                    fix="give each next photo a `from_animation` higher than the photo before: one photo starts at each animation at most")
     missing_list = [start for start in start_list if start not in animation_index_list]
     if missing_list:
-        report.add("BRUSH_PHOTO_START", f"brush_photo: a photo starts at animation {missing_list[0]}, which the scene does not have",
+        report.add("BRUSH_PHOTO_START", f"{template}: a photo starts at animation {missing_list[0]}, which the scene does not have",
                    fix=f"give each photo a `from_animation` that is one of the scene's animations ({animation_index_list[0]} to {animation_index_list[-1]})")
+
+
+def check_spotlight_photo(scene_data: dict,
+                          animation_index_list: list[int],
+                          report: ValidationReport) -> None:
+    """Add to `report` a `spotlight_photo` scene that gives both `src` and `photos` or neither, and photos that do not start at rising animations of the scene."""
+
+    _check_photo_list(scene_data=scene_data, animation_index_list=animation_index_list, report=report, template="spotlight_photo")
 
 
 def _find_photo_number(photo_list: list[dict] | None,
@@ -344,7 +353,7 @@ def check_brush_photo(scene_data: dict,
                       report: ValidationReport) -> None:
     """Add to `report` every `brush_photo` box (a spot's or a `keep` box) that leaves the photo, every spot's box that is too small to mark, every `scribble_note` of a spot with no word, every mark that does not name exactly one spot, a `paint_in` that is not the scene's first event (in a scene of `photos`: the first event of an animation where a photo starts), a scene that gives both `src` and `photos` or neither, photos that do not start at rising animations, and a spot marked on two photos. `animation_index_list` is the scene's animation numbers."""
 
-    _check_brush_photo_list(scene_data=scene_data, animation_index_list=animation_index_list, report=report)
+    _check_photo_list(scene_data=scene_data, animation_index_list=animation_index_list, report=report)
     photo_list = scene_data.get("photos")
     photo_start_list = [photo["from_animation"] for photo in photo_list or []]
     spot_dict = {spot["id"]: spot for spot in scene_data.get("spots") or []}

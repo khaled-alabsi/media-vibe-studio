@@ -80,7 +80,9 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   the photo for the start of the scene that is the most recent known photo for the character." The photo to look for
   is a close-up portrait, head and shoulders: a tall photo, the face large and sharp in its upper half, looking at or
   near the camera, calm, on a plain dark or blurred background with nothing else that draws the eye, big enough to fill
-  the tall frame. Of several such photos, the newest wins.
+  the tall frame. Of several such photos, the newest wins. The newest photos after it may follow in the same opening,
+  one after another, each moving (`spotlight_photo` with `photos`, one photo to a sentence): the owner, of a person's
+  four newest photos: "You can use all of them in animated way". A photo used there is not used again later (rule 28).
 - The eight parts, in this order:
   1. **Hook** (the first 3 seconds): the most surprising true fact, over the best photo of the person, then "Who is
      XXX?".

@@ -132,3 +132,60 @@ def test_a_small_photo_covers_the_frame_and_is_never_zoomed_past_what_covering_n
                       state is not None and state["scaleNow"] <= max(state["maxPixelSize"], cover_scale) * 1.06 + SCALE_TOLERANCE,
                       str(state and state["scaleNow"]))
     harness.check("the wide shot lights no spot", wide["litSpot"] is None, str(wide["litSpot"]))
+
+
+READ_CENTRE_COLOUR = """
+const state = window.spotlightState;
+const context = document.getElementById("photoCanvas").getContext("2d");
+const [red, green, blue] = context.getImageData(Math.round(state.frame.width / 2), Math.round(state.frame.height / 2), 1, 1).data;
+return {...state, red, green, blue};
+"""
+
+
+def _compile_photo_list(start_list: list[int]) -> tuple[dict | None, ValidationReport]:
+    """Compile a `spotlight_photo` scene of three 3 second animations over two photos (a red one, then a blue one), the photos
+    starting at the animations of `start_list`; the first animation lights up, the second focuses on the face, the third is wide."""
+
+    folder = Path(tempfile.mkdtemp())
+    Image.new(mode="RGB", size=(1200, 2000), color=(220, 30, 30)).save(folder / "red.png")
+    Image.new(mode="RGB", size=(1200, 2000), color=(30, 30, 220)).save(folder / "blue.png")
+    animation_list = [{"index": number, "start": 3.0 * (number - 1), "end": 3.0 * number} for number in range(1, 4)]
+    spec = {"template": "spotlight_photo", "header": "Portraits",
+            "web_data": {"photos": [{"src": "resource:red.png", "from_animation": start_list[0]},
+                                    {"src": "resource:blue.png", "from_animation": start_list[1]}], "spots": SPOT_LIST},
+            "animations": [{"animation": 1, "events": [{"action": "light_up", "targets": []}]},
+                           {"animation": 2, "events": [{"action": "focus", "targets": ["face"]}]},
+                           {"animation": 3, "events": [{"action": "wide", "targets": []}]}]}
+    plan = ScenePlanRequest(template="spotlight_photo", cast_dict={}, on_screen_dict={}, resource_dir=folder)
+
+    return timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
+                                                     {"slug": "s01-portraits", "duration": 9.6, "animations": animation_list},
+                                                     page_probe.TALL, 15, plan)
+
+
+def test_several_photos_come_up_one_after_another_each_filling_the_frame_and_moving():
+    # The owner, of a person's four newest photos: "You can use all of them in animated way". A spotlight scene of `photos` shows
+    # each from its animation, the next coming up over the one before, each filling the frame with its own camera.
+    timeline, report = _compile_photo_list(start_list=[1, 2])
+    harness.check("a scene of two photos compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
+    placed = page_probe.event_timing.place_event_starts(timeline=timeline)
+    page_probe.theme.apply_style(page_probe.STYLE_NAME)
+    look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
+    look["NAME"] = page_probe.STYLE_NAME
+    look["HEADER"] = page_probe.theme.find_header_colour()
+    first, crossing, second, closing = page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": time,
+                                                          "expression": f"async () => {{{READ_CENTRE_COLOUR}}}"} for time in (2.0, 3.3, 4.5, 8.8)])
+    harness.check("the first photo is on screen in the first animation", first["photoNumber"] == 1 and first["red"] > first["blue"], str(first))
+    harness.check("the second photo comes up over the first in a crossfade", 0 < crossing["crossShare"] < 1, str(crossing["crossShare"]))
+    harness.check("the second photo is on screen in its own animation", second["photoNumber"] == 2 and second["blue"] > second["red"], str(second))
+    for name, state in (("second", second), ("closing", closing)):
+        rect = state["photoRect"]
+        harness.check(f"the {name} photo covers the frame", rect["left"] <= 0 and rect["top"] <= 0 and rect["left"] + rect["width"] >= state["frame"]["width"]
+                      and rect["top"] + rect["height"] >= state["frame"]["height"], str(rect))
+    harness.check("the camera moves on the second photo (focus, then wide)", second["scaleNow"] != closing["scaleNow"], f"{second['scaleNow']} {closing['scaleNow']}")
+
+
+def test_photos_that_do_not_start_at_rising_animations_are_refused():
+    _, report = _compile_photo_list(start_list=[1, 1])
+    harness.check("two photos at one animation are refused", any(finding.code == "BRUSH_PHOTO_START" for finding in report.findings),
+                  str([finding.as_dict() for finding in report.findings]))
