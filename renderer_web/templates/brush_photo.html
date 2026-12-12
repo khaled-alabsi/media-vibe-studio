@@ -9,15 +9,12 @@
      The photo fills the tall frame as far as the marks let it and is never drawn larger than MAX_PIXEL_SIZE screen pixels per photo pixel; it pushes in slowly. */
   @font-face { font-family: "Caveat Brush"; src: url("../../assets/downloaded/fonts/CaveatBrush-Regular.ttf"); }
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #050403; }
-  /* the part of the frame the photo leaves is a blurred, darker copy of itself: one copy for each photo, the one on screen shown */
-  .backdrop { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover;
-              filter: blur(34px) brightness(0.45) saturate(0.85); transform: scale(1.15); }
-  #photoShadow { position: absolute; box-shadow: 0 0 60px rgba(0, 0, 0, 0.7); }
+  /* the part of the frame the photo leaves stays the room's plain dark colour: never a copy of the photo behind it (constitution rule 4: never a picture on top of a picture) */
   #photoCanvas, #markCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 </style>
 </head>
 <body>
-<div id="stage"><div id="room"><div id="photoShadow"></div><canvas id="photoCanvas"></canvas><canvas id="markCanvas"></canvas></div></div>
+<div id="stage"><div id="room"><canvas id="photoCanvas"></canvas><canvas id="markCanvas"></canvas></div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script src="../kit/brush_kit.js"></script>
@@ -33,7 +30,6 @@
   // The scene shows the photo from its first moment, unless a `paint_in` event is the first: then the photo is painted in at that event.
   const MAX_PIXEL_SIZE = 1.25;             // the most screen pixels one photo pixel is drawn over: past it the photo shows its pixels
   const PUSH_IN_SHARE = 0.06;              // the photo is this much larger at the end of its time than at its start
-  const LEAST_HEIGHT_SHARE = 0.62;         // the photo is at least this share of the frame's height, when it can be and the marks still fit
   const FIT_STEP = 0.01;                   // the photo's size is tried from the largest down by steps of this many screen pixels per photo pixel
   const MARKS_AT_ONCE = 2;                 // a third mark takes the oldest one away
   const MARK_FADE_SECONDS = 0.35;
@@ -64,23 +60,16 @@
     // the part of the frame text burned into the photo (the `keep` boxes) must stay whole inside: the same
     const keepWindow = {...markWindow};
 
-    // 1. The photos (one, or the scene's `photos`), the font and the brush. Each photo has its blurred copy for the part of the frame it leaves.
+    // 1. The photos (one, or the scene's `photos`), the font and the brush.
     const firstAnimation = Math.min(...timeline.animations.map((one) => one.index));
     const isSeveralPhotos = Boolean(data.photos);
     const photoSpecList = data.photos || [{src: data.src, from_animation: firstAnimation, keep: data.keep}];
-    const roomElement = document.getElementById("room");
-    const shadow = document.getElementById("photoShadow");
     const loadedList = await Promise.all(photoSpecList.map(async (photoSpec) => {
       const image = new Image();
       image.src = toPictureUrl(photoSpec.src);
-      const backdrop = document.createElement("img");
-      backdrop.className = "backdrop";
-      backdrop.alt = "";
-      backdrop.src = toPictureUrl(photoSpec.src);
-      roomElement.insertBefore(backdrop, shadow);
-      await Promise.all([image.decode(), backdrop.decode()]);
+      await image.decode();
 
-      return {image, backdrop};
+      return {image};
     }));
     await document.fonts.load(`${NOTE_FONT_PX}px "Caveat Brush"`);
     const accent = kit.resolveColour("accent", "#f6c453");
@@ -96,6 +85,7 @@
     };
     const photoContext = makeCanvas(document.getElementById("photoCanvas"));
     const markCanvas = document.getElementById("markCanvas");
+    const roomElement = document.getElementById("room");
     const markContext = makeCanvas(markCanvas);
     const scratchCanvas = document.createElement("canvas");
     const scratchContext = makeCanvas(scratchCanvas);
@@ -148,7 +138,7 @@
     // window and the photo never stands still. Give me the photo's `segment`: its size, where it stands, its marks and its painting.
     const buildSegment = (number) => {
       const photoSpec = photoSpecList[number];
-      const {image: photoImage, backdrop} = loadedList[number];
+      const {image: photoImage} = loadedList[number];
       const photoW = photoImage.naturalWidth;
       const photoH = photoImage.naturalHeight;
       const segmentEventList = eventList.filter((entry) => photoNumberOf(entry.event.animation) === number);
@@ -210,18 +200,17 @@
         }
 
         // where the photo stands: the marks' middle is the camera's centre and sits in the middle of the frame, as far as the photo's edges let it
-        // the push-in starts PUSH_IN_SHARE smaller, but a photo that can fill LEAST_HEIGHT_SHARE of the frame's height does so from its first moment
-        const leastScale = LEAST_HEIGHT_SHARE * FRAME_H / photoH;
-        const scaleAtStart = scale >= leastScale ? Math.max(scale / (1 + PUSH_IN_SHARE), leastScale) : scale / (1 + PUSH_IN_SHARE);
+        // the push-in starts PUSH_IN_SHARE smaller; `scale` is never below the frame's cover size times (1 + PUSH_IN_SHARE), so it covers from its first moment
+        const scaleAtStart = scale / (1 + PUSH_IN_SHARE);
         const startShare = scaleAtStart / scale;
         // `lowestNeed` and `highestNeed` are the farthest the photo may stand either way for the marks and the text to keep to stay in their windows
         const placeAxis = (frameSize, photoSize, middle, windowMiddle, lowestNeed, highestNeed) => {
           const lowest = frameSize - middle - (photoSize - middle) * startShare;      // the photo still covers the frame at the start of the push-in
           const highest = -middle * (1 - startShare);
-          // a photo smaller than the frame leaves a band on each side: the marks' middle may move it, but one band stays at least a third of the other
-          const room = frameSize - photoSize;
-          const isCovering = lowest <= highest;
-          const [low, high] = isCovering ? [lowest, highest] : [room * 0.25, room * 0.75];
+          // the photo always covers the frame (its scale is never below the cover size): at exactly that size the two limits meet,
+          // and rounding must not let them cross
+          const low = Math.min(lowest, highest);
+          const high = highest;
           const needLow = Math.max(low, lowestNeed);
           const needHigh = Math.min(high, highestNeed);
 
@@ -246,6 +235,7 @@
         const isInWindow = (edges, limits) => !edges || (edges.left + left >= limits.left && edges.right + left <= limits.right
                                                          && edges.top + top >= limits.top && edges.bottom + top <= limits.bottom);
         const fits = isInWindow(markExtent, markWindow) && isInWindow(keepExtent, keepWindow);
+        const isInFrame = isInWindow(markExtent, {left: 0, top: 0, right: FRAME_W, bottom: FRAME_H});
 
         // the marks standing when each starts, so a word knows whether a ring still stands on its spot
         scheduleMarks(list);
@@ -269,25 +259,32 @@
           mark.note = BrushKit.buildNote(spot.note, ringBox, noteBounds, avoidList, NOTE_FONT_PX, NOTE_GAP_PX + reach, noteContext);
         }
 
-        return {scale, scaleAtStart, startShare, list, extent, left, top, middleX, middleY, fits};
+        return {scale, scaleAtStart, startShare, list, extent, left, top, middleX, middleY, fits, isInFrame};
       };
 
-      // the largest size the marks fit at: from the cap down, never smaller than the photo shown whole in the frame
-      const containScale = Math.min(FRAME_W / photoW, FRAME_H / photoH);
-      const coverScale = Math.max(FRAME_W / photoW, FRAME_H / photoH);
+      // the largest size the marks fit at: from the cap down, never smaller than the photo covering the whole frame at the START of its
+      // push-in (rule 4: no empty band and no copy of the photo around it); marks that cannot all fit even then are framed at that size
+      const fillScale = kit.findCoverScale(photoW, photoH, FRAME_W, FRAME_H, photoSpec.src) * (1 + PUSH_IN_SHARE);
       const hasStrokeMark = segmentEventList.some((entry) => entry.event.action !== "paint_in") || keepList.length > 0;
       let built = null;
       if (!hasStrokeMark) {
-        built = buildMarks(Math.min(MAX_PIXEL_SIZE, Math.max(containScale, coverScale)));
+        built = buildMarks(fillScale);
       } else {
-        for (let scale = MAX_PIXEL_SIZE; scale >= Math.min(containScale, MAX_PIXEL_SIZE); scale -= FIT_STEP) {
+        for (let scale = Math.max(MAX_PIXEL_SIZE, fillScale); scale >= fillScale - 1e-9; scale -= FIT_STEP) {
           built = buildMarks(scale);
           if (built.fits) {
             break;
           }
         }
+        if (!built.fits) {
+          built = buildMarks(fillScale);
+        }
+        if (!built.isInFrame) {
+          throw new Error(`a mark on ${photoSpec.src} would be cut by the frame's edge, since the photo must cover the frame; `
+                          + "choose a spot farther from the photo's edge, or another photo");
+        }
       }
-      const segment = {number, photoSpec, image: photoImage, backdrop, photoW, photoH, spotList: segmentSpotList, keepList, start: startList[number], end: endList[number],
+      const segment = {number, photoSpec, image: photoImage, photoW, photoH, spotList: segmentSpotList, keepList, start: startList[number], end: endList[number],
                        scale: built.scale, scaleAtStart: built.scaleAtStart, startShare: built.startShare, markList: built.list, extent: built.extent,
                        photoLeft: built.left, photoTop: built.top, middleX: built.middleX, middleY: built.middleY,
                        photoLocalW: photoW * built.scale, photoLocalH: photoH * built.scale, paintMark: null};
@@ -335,29 +332,14 @@
         drawPhotoPlaced(before, cameraAt(before, before.end), alpha);
       }
     };
-    const showBackdrops = (segment, progress) => {
-      const isPaintingOver = segment.number > 0 && progress < 1;
-      for (const [number, {backdrop}] of loadedList.entries()) {
-        let opacity = 0;
-        if (number === segment.number) {
-          opacity = isPaintingOver ? smoothstep(0, 1, progress) : 1;
-        } else if (number === segment.number - 1 && isPaintingOver) {
-          opacity = 1;
-        }
-        backdrop.style.opacity = String(opacity);
-      }
-    };
     const drawPhoto = (time, segment, camera) => {
       photoContext.setTransform(1, 0, 0, 1, 0, 0);
       photoContext.clearRect(0, 0, FRAME_W, FRAME_H);
       const progress = paintProgressAt(segment, time);
-      showBackdrops(segment, progress);
       if (progress >= 1) {
         drawPhotoPlaced(segment, camera, 1);
-        shadow.style.opacity = "1";
         return progress;
       }
-      shadow.style.opacity = segment.number > 0 ? "1" : String(smoothstep(0, 0.25, progress));
       if (progress <= 0) {
         drawBeforePhoto(segment, 1);
         return progress;
@@ -426,7 +408,6 @@
     const drawMoment = (time) => {
       const segment = findSegment(time);
       const camera = cameraAt(segment, time);
-      Object.assign(shadow.style, {left: `${camera.photo.left}px`, top: `${camera.photo.top}px`, width: `${camera.photo.width}px`, height: `${camera.photo.height}px`});
       const paint = drawPhoto(time, segment, camera);
       const shownList = drawMarks(time, segment, camera);
       // what a test or a reviewer reads off the page: where the photo, each spot's box and each ring's head box are on the screen now
@@ -474,7 +455,7 @@
     kit.setBrushStrokes(brushStrokeList.sort((one, other) => one.begin - other.begin));
     kit.onSeek(drawMoment);
     drawMoment(0);
-    roomElement.dataset.photoScale =segmentList[0].scale.toFixed(4);
+    roomElement.dataset.photoScale = segmentList[0].scale.toFixed(4);
     for (const segment of segmentList) {
       console.log(`brush_photo: photo ${segment.number + 1} of ${segmentList.length}, ${segment.photoW}x${segment.photoH} drawn at ${segment.scaleAtStart.toFixed(3)} to ${segment.scale.toFixed(3)} screen px per photo px, `
                   + `${segment.markList.length} marks${segment.paintMark ? ", painted in" : ""}`);

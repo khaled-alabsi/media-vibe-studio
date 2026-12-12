@@ -26,17 +26,18 @@ from services import tool_index_service
 from services import web_template_contract_service
 
 PAGE = config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "brush_photo.html"
-PHOTO_SIZE = (2000, 1400)                                      # large enough to fill 60% of the tall frame's 1920 px height at the 1.25 cap
+PHOTO_SIZE = (1400, 2000)                                      # a tall photo that covers the tall frame (constitution rule 4) with room to push in
 SPOT_LIST = [{"id": "face", "x": 0.4, "y": 0.12, "w": 0.12, "h": 0.22, "person": True, "note": "age 38"},
              {"id": "sign", "x": 0.3, "y": 0.66, "w": 0.28, "h": 0.09, "note": "1971"},
              {"id": "car", "x": 0.58, "y": 0.4, "w": 0.14, "h": 0.16}]
-KEEP_BOX = {"x": 0.12, "y": 0.8, "w": 0.76, "h": 0.06}      # a line of text burned into the photo, three quarters of its width
+KEEP_BOX = {"x": 0.2, "y": 0.7, "w": 0.6, "h": 0.06}        # a line of text burned into the photo, high and narrow enough that a covering photo can hold it inside the caption-free window
 GROW_SIDE = 0.15                                              # a head is a face's box grown 15% to each side, 12% up and 35% down
 GROW_UP = 0.12
 GROW_DOWN = 0.35
 FRAME_HEIGHT = 1920
 LEAST_PHOTO_SHARE = 0.6                                        # the photo is at least this share of the tall frame's height when the source allows
-MAX_PIXEL_SIZE = 1.25                                          # screen pixels per photo pixel, never more
+MAX_PIXEL_SIZE = 1.25                                          # screen pixels per photo pixel, never more unless covering the frame needs more
+PUSH_IN_SHARE = 0.06                                           # the photo is this much larger at the end of its time than at its start
 SECONDS_PER_EVENT = 3.0
 EDGE_PX = 3                                                    # a mark may stand this far outside a box or the photo (anti-aliasing)
 NEAR_PX = 120                                                  # the part of the photo round a box where its circle's pixels are counted
@@ -45,7 +46,7 @@ MARK_MAX_SECONDS = 1.2
 NOTE_NEAR_PX = 48                                              # a word stands within 40 px of its spot's grown box (its box is read 4 px wider on each side)
 NOTE_LETTER_MIN_PX = 64                                       # a hand-written word's letters stand at least 64 px high in the tall frame, so a phone reads them
 NOTE_FONT_MAX_PX = 140                                        # and the word is still a quiet one beside its box, not a headline
-SCENE_PHOTO_SIZE_DICT = {"photo.png": (2000, 1400, (120, 90, 160)), "second.png": (1800, 1200, (60, 160, 90)), "third.png": (1100, 1500, (200, 120, 40))}
+SCENE_PHOTO_SIZE_DICT = {"photo.png": (1400, 2000, (120, 90, 160)), "second.png": (1300, 1900, (60, 160, 90)), "third.png": (1100, 1500, (200, 120, 40))}
 PHOTO_LIST = [{"src": "resource:photo.png", "from_animation": 1}, {"src": "resource:second.png", "from_animation": 3}, {"src": "resource:third.png", "from_animation": 4}]
 SECOND_SPOT_LIST = [{"id": "name", "x": 0.35, "y": 0.3, "w": 0.2, "h": 0.15, "person": True, "note": "1964"},
                     {"id": "wall", "x": 0.3, "y": 0.4, "w": 0.4, "h": 0.1, "note": "1966"}]
@@ -318,8 +319,19 @@ def test_a_circle_is_drawn_stroke_by_stroke_round_its_box_and_never_into_it():
 
 
 def test_a_ring_round_a_person_goes_round_the_whole_head_and_never_crosses_a_face_or_is_cut_off():
-    scene_list = {"a face in the middle of the photo": SPOT_LIST,
-                  "a face at the photo's top edge": [{**SPOT_LIST[0], "y": 0.02}] + SPOT_LIST[1:]}
+    # the photo must cover the frame (constitution rule 4), so it cannot move down to make room above a face at its very top edge:
+    # that ring would be cut by the frame's edge, and the page refuses it by name instead of drawing it cut
+    top_edge_list = [{**SPOT_LIST[0], "y": 0.02}] + SPOT_LIST[1:]
+    timeline, _ = _compile(event_list=SCENE_EVENT_LIST, spot_list=top_edge_list)
+    look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
+    look["NAME"] = page_probe.STYLE_NAME
+    look["HEADER"] = page_probe.theme.find_header_colour()
+    case = {"templatesDir": str(page_probe.PAGES), "timeline": page_probe.event_timing.place_event_starts(timeline=timeline),
+            "style": look, "seek": 1.0, "expression": "async () => 1"}
+    result = page_probe.probe_results([case])[0]
+    harness.check("a ring round a face at the photo's top edge, which the frame would cut, is refused, naming why",
+                  "value" not in result and "cut by the frame's edge" in str(result.get("error", "")), str(result)[:300])
+    scene_list = {"a face in the middle of the photo": SPOT_LIST}
     for name, spot_list in scene_list.items():
         answer = _read_page(event_list=SCENE_EVENT_LIST, time_list=[5.9], spot_list=spot_list)[0]
         face = _spot(answer, "face")
@@ -330,29 +342,34 @@ def test_a_ring_round_a_person_goes_round_the_whole_head_and_never_crosses_a_fac
         harness.check(f"{name}: the ring goes round the head's box on every side, so the chin, the hair and both ears are inside it",
                       bounds["left"] < head["left"] and bounds["right"] > head["right"] and bounds["top"] < head["top"] and bounds["bottom"] > head["bottom"],
                       f"{bounds} round {head}")
-        window = answer["state"]["markWindow"]
-        harness.check(f"{name}: the ring is whole, inside the window kept clear of the frame's edges and the captions",
-                      bounds["left"] >= window["left"] - EDGE_PX and bounds["right"] <= window["right"] + EDGE_PX
-                      and bounds["top"] >= window["top"] - EDGE_PX and bounds["bottom"] <= window["bottom"] + EDGE_PX, f"{bounds} in {window}")
+        harness.check(f"{name}: the ring is whole, not cut by the frame's edge",
+                      bounds["left"] > 0 and bounds["right"] < 1080 and bounds["top"] > 0 and bounds["bottom"] < FRAME_HEIGHT, str(bounds))
         harness.check(f"{name}: the ring is as thick as a finished ring is", face["near"] > 2500, str(face["near"]))
-    top_answer = _read_page(event_list=SCENE_EVENT_LIST, time_list=[5.9], spot_list=scene_list["a face at the photo's top edge"])[0]
-    harness.check("a ring round a head at the photo's top edge is drawn over the part above the photo, not cut by its edge",
-                  top_answer["bounds"]["top"] < top_answer["photo"]["top"], f"{top_answer['bounds']} {top_answer['photo']}")
 
 
-def test_the_photo_fills_at_least_60_percent_of_the_tall_frame_when_the_source_allows_never_passes_1_25_pixels_per_pixel_and_never_stands_still():
+def test_the_photo_covers_the_whole_tall_frame_at_every_moment_and_never_stands_still_defect():
+    # Defect: a photo smaller than the frame, or shrunk so its marks fit, left bands that a blurred copy of the photo
+    # filled, a picture on top of a picture (constitution rule 4). Fix: the photo always covers the whole frame, and
+    # a photo that would need more than double enlargement is refused.
     time_list = [0.0, 3.0, 6.0, 9.0, 12.0, 15.0]
     answer_list = _read_page(event_list=SCENE_EVENT_LIST, time_list=time_list)
+    for answer in answer_list:
+        photo = answer["photo"]
+        harness.check(f"at {answer['state']['time']:.1f} s the photo covers the whole frame",
+                      photo["left"] <= EDGE_PX and photo["top"] <= EDGE_PX and photo["left"] + photo["width"] >= 1080 - EDGE_PX
+                      and photo["top"] + photo["height"] >= FRAME_HEIGHT - EDGE_PX, str(photo))
     height_list = [answer["photo"]["height"] for answer in answer_list]
-    harness.check("the source allows it: 1.25 pixels per pixel of a photo 1400 px tall is more than 60% of 1920", PHOTO_SIZE[1] * MAX_PIXEL_SIZE >= LEAST_PHOTO_SHARE * FRAME_HEIGHT)
-    harness.check("the photo is at least 60% of the frame's height at every moment, from the first", min(height_list) >= LEAST_PHOTO_SHARE * FRAME_HEIGHT, str(height_list))
-    scale_list = [answer["state"]["scaleNow"] for answer in answer_list]
-    harness.check("the photo is never drawn over 1.25 screen pixels per photo pixel", max(scale_list) <= MAX_PIXEL_SIZE + 1e-6, str(scale_list))
     harness.check("the photo pushes in all the way: every moment it is larger than the one before", all(later > earlier for earlier, later in zip(height_list, height_list[1:])), str(height_list))
     harness.check("the push-in is slow: under 10% from the first moment to the last", height_list[-1] < 1.1 * height_list[0], str(height_list))
-    small = _read_page(event_list=[_mark("circle", "face")], time_list=[3.0], spot_list=[{**SPOT_LIST[0], "person": False}], photo_size=(600, 400))[0]
-    harness.check("a photo too small to fill the frame is drawn at the 1.25 cap and no more, never blown up past it",
-                  abs(small["state"]["scaleEnd"] - MAX_PIXEL_SIZE) < 1e-6 and small["state"]["scaleNow"] <= MAX_PIXEL_SIZE + 1e-6, str(small["state"]["scaleEnd"]))
+    timeline, _ = _compile(event_list=[_mark("circle", "face")], spot_list=[{**SPOT_LIST[0], "person": False}], photo_size=(600, 400))
+    look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
+    look["NAME"] = page_probe.STYLE_NAME
+    look["HEADER"] = page_probe.theme.find_header_colour()
+    case = {"templatesDir": str(page_probe.PAGES), "timeline": page_probe.event_timing.place_event_starts(timeline=timeline),
+            "style": look, "seek": 1.0, "expression": "async () => 1"}
+    result = page_probe.probe_results([case])[0]
+    harness.check("a photo that would need more than double enlargement to cover the frame is refused, naming why",
+                  "value" not in result and "enlarge it" in str(result.get("error", "")), str(result)[:300])
 
 
 def test_an_underline_stands_under_its_box_a_note_beside_it_and_the_note_has_tall_letters_and_the_words_given():
@@ -449,13 +466,14 @@ def test_text_listed_in_keep_stays_whole_inside_the_visible_window_at_every_mome
                       box["left"] >= window["left"] and box["left"] + box["width"] <= window["right"]
                       and box["top"] >= window["top"] and box["top"] + box["height"] <= window["bottom"], f"{box} in {window}")
     harness.check("the photo is shown no larger than 1.25 screen pixels per photo pixel while it keeps the text", all(answer["state"]["scaleNow"] <= MAX_PIXEL_SIZE + 1e-6 for answer in answer_list))
+    harness.check("the photo covers the frame while it keeps the text", all(answer["photo"]["top"] <= EDGE_PX and answer["photo"]["top"] + answer["photo"]["height"] >= FRAME_HEIGHT - EDGE_PX
+                                                                       for answer in answer_list), str([answer["photo"] for answer in answer_list]))
     harness.check("the photo still pushes in: it is larger at the end than at the start", answer_list[-1]["photo"]["width"] > answer_list[0]["photo"]["width"],
                   f"{answer_list[0]['photo']} {answer_list[-1]['photo']}")
-    # without `keep` the same scene is drawn larger and the box is cut at the frame's edge: the list is what keeps the text whole
-    free = _read_page(event_list=SCENE_EVENT_LIST, time_list=[15.0], keep_list=None)[0]["state"]
-    free_end = free["photoRect"]
-    box_end = {"left": free_end["left"] + KEEP_BOX["x"] * free_end["width"], "right": free_end["left"] + (KEEP_BOX["x"] + KEEP_BOX["w"]) * free_end["width"]}
-    harness.check("without a `keep` list the same box would be cut by the window", box_end["left"] < free["markWindow"]["left"] or box_end["right"] > free["markWindow"]["right"], f"{box_end} {free['markWindow']}")
+    # without `keep` the same scene is framed otherwise: the list is what moves the photo to hold the text
+    free_end = _read_page(event_list=SCENE_EVENT_LIST, time_list=[15.0], keep_list=None)[0]["state"]["photoRect"]
+    kept_end = answer_list[-1]["state"]["photoRect"]
+    harness.check("without a `keep` list the same scene is framed otherwise", any(abs(free_end[key] - kept_end[key]) > 1 for key in ("left", "top", "width")), f"{free_end} {kept_end}")
     _, outside_report = _compile(event_list=[_mark("circle", "face")], keep_list=[{**KEEP_BOX, "x": 0.5, "w": 0.6}])
     harness.check("a keep box that reaches past the photo's edge is refused", harness.codes(outside_report) == {"BRUSH_BOX_OUTSIDE"}, str(outside_report.findings))
 
@@ -559,8 +577,12 @@ def test_every_photo_fills_the_tall_frame_and_pushes_in_from_its_own_start_defec
         photo = start["photo"]
         harness.check(f"photo {number} is at least 60% of the frame's height and covers the frame's width at its first moment",
                       photo["height"] >= LEAST_PHOTO_SHARE * FRAME_HEIGHT and photo["width"] >= start["state"]["frame"]["width"] - 1e-6, str(photo))
-        harness.check(f"photo {number} is never drawn over 1.25 screen pixels per photo pixel", max(start["state"]["scaleNow"], end["state"]["scaleNow"]) <= MAX_PIXEL_SIZE + 1e-6,
-                      f"{start['state']['scaleNow']} {end['state']['scaleNow']}")
+        # covering the frame comes first (constitution rule 4): a photo that needs more than 1.25 to cover is drawn at its cover size through the push-in
+        width, height, _ = list(SCENE_PHOTO_SIZE_DICT.values())[number - 1]
+        cover_end = max(1080 / width, FRAME_HEIGHT / height) * (1 + PUSH_IN_SHARE)
+        harness.check(f"photo {number} is never drawn over 1.25 screen pixels per photo pixel, or over its cover size when covering needs more",
+                      max(start["state"]["scaleNow"], end["state"]["scaleNow"]) <= max(MAX_PIXEL_SIZE, cover_end) + 1e-6,
+                      f"{start['state']['scaleNow']} {end['state']['scaleNow']} {cover_end}")
         harness.check(f"photo {number} pushes in: it is larger at the end of its time than at its start, by under 10%",
                       start["photo"]["height"] < end["photo"]["height"] < 1.1 * start["photo"]["height"], f"{start['photo']} {end['photo']}")
 
@@ -619,8 +641,11 @@ def test_a_photo_with_no_mark_is_placed_on_its_focus_and_the_single_photo_form_r
     photo = answer["photo"]
     window = answer["state"]["markWindow"]
     focus_x = photo["left"] + 0.7 * photo["width"]
-    harness.check("the second photo has no mark and shows its focus point in the middle of the marks' window",
-                  abs(focus_x - (window["left"] + window["right"]) / 2) < 3, f"{focus_x} {photo} {window}")
+    # the focus goes to the window's middle as far as the photo still covers the frame: here its right edge stops it
+    window_middle = (window["left"] + window["right"]) / 2
+    centred_focus_x = (1080 - photo["width"]) / 2 + 0.7 * photo["width"]
+    harness.check("the second photo has no mark and moves its focus point toward the middle of the marks' window, as far as covering the frame lets it",
+                  abs(focus_x - window_middle) < abs(centred_focus_x - window_middle) - 50, f"{focus_x} {centred_focus_x} {photo} {window}")
     harness.check("the photo's own middle is not there: the focus moved the photo", abs(photo["left"] + photo["width"] / 2 - (window["left"] + window["right"]) / 2) > 100, str(photo))
     single = _read_page(event_list=SCENE_EVENT_LIST, time_list=[0.0])[0]["state"]
     harness.check("a scene of the single photo form reports one photo, the first", single["photoCount"] == 1 and single["photoIndex"] == 0, f"{single['photoCount']} {single['photoIndex']}")

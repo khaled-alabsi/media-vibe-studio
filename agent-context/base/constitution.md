@@ -3,7 +3,12 @@
 These hold for every role, step and style, and nothing else you read overrides them.
 
 Every rule here, and every rule of a style, is both an instruction to the worker who makes that part and a quality gate:
-a reviewer and the final critic refuse a scene or a video that breaks it, as `major`. The owner's feedback on a video
+a reviewer and the final critic refuse a scene or a video that breaks it, as `major`. Judge each rule from its own
+wording against what you see: a name the plan gives a scene ("the time rail"), an earlier round's weight, the way a
+tool usually draws, a share under a limit, or the example video never makes a break pass. **Why:** two critics saw a
+missing time rail, a brush scene the owner had ruled out and photos over blurred copies of themselves, and passed all
+three because the plan named reels "the time rail", a brush share was under ten percent, and the tools and the example
+drew that way. The owner's feedback on a video
 becomes such a rule, here when it holds for every video, in the style's file when it holds for that style only. The
 owner: "All my feedbacks are like quality gate and instruction, local or global, you have to decide", and "Okay, then
 make that clear in the constitution."
@@ -156,6 +161,10 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
    Never a picture on top of a picture. The owner's rule, in his words: "Never add image on top of image or sketch on
    top of sketch, not one, not two, not three. We never add sketches on top of each other or sketch on image, we don't
    stack images on top of each other and animating object has nothing to do with this concept."
+   A blurred, darkened or enlarged copy of a photo behind the photo itself is a picture on a picture, and so is a
+   newspaper clipping, a card holding a picture, or a sketch laid over a photo. A photo too small or too wide to fill
+   the frame is never padded out with a copy of itself: choose a photo that fills it, or show it where its shape fits
+   (a frame of a film reel).
 
 12. **The picture shows what the sentence says at that moment, whole.** A crop cuts on whole elements, never through a word or number. A number
     on screen is written as spoken (12.3 spoken is 12.3 shown). A dimmed part stays readable. A year written on a

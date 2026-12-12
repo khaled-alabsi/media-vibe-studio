@@ -956,6 +956,23 @@
     return typeof event.seconds === "number" && event.seconds > 0 ? event.seconds : fallback;
   }
 
+  // A photo that fills the frame is drawn at least this many screen pixels per photo pixel at most: past it the photo
+  // turns soft. A photo that needs more is refused, so the scene takes another photo (constitution rule 4).
+  const MAX_FILL_SCALE = 2.0;
+
+  // The scale at which a photo of `photoWidth` x `photoHeight` covers the whole `areaWidth` x `areaHeight` with no empty
+  // band, and never a copy of itself around it. Throws when that scale is over MAX_FILL_SCALE, naming the photo `name`.
+  function findCoverScale(photoWidth, photoHeight, areaWidth, areaHeight, name) {
+    const scale = Math.max(areaWidth / photoWidth, areaHeight / photoHeight);
+    if (scale > MAX_FILL_SCALE) {
+      throw new Error(`${name} is ${photoWidth} x ${photoHeight}: filling the ${areaWidth} x ${areaHeight} frame would `
+                      + `enlarge it ${scale.toFixed(2)} times (at most ${MAX_FILL_SCALE}); choose a larger photo of the `
+                      + "frame's shape, or show it in a frame of a film_reel");
+    }
+
+    return scale;
+  }
+
   // An event that names several parts brings them in one after the other, and the last one is in at most
   // ARRIVAL_WINDOW_SECONDS after the first: a sentence that names four cards shows all four while it is spoken, never the
   // last one two seconds after its words. A `step` the teacher gave is kept as given.
@@ -1118,6 +1135,7 @@
     resolveColour,
     applyTextScale,
     readEventSeconds,
+    findCoverScale,
     readEventStep,
     defineTemplate(templateBuilder) { buildScene = templateBuilder; },
     frame() { return {width: frameWidth, height: frameHeight}; },

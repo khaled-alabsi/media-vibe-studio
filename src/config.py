@@ -452,7 +452,9 @@ class RenderSettings(_Overlayable):
     # the templates a worker (the planner, the director) never chooses: only a person picks one, in the Studio or by
     # naming it in backticks in the owner's request (`title`). The owner, of the plain title card: "never use this in
     # any style ... Do not ever use by worker. If a human want to use it itself or ask for it, then be it"
-    worker_blocked_templates: list[str] = Field(default_factory=lambda: ["title"])
+    # `clipping_photo` lays a newspaper clipping over a photo, a picture on a picture (constitution rule 4): the owner,
+    # on such a hook, "why you are putting images on top of another images. The constitution said never do that."
+    worker_blocked_templates: list[str] = Field(default_factory=lambda: ["title", "clipping_photo"])
     # the templates that draw whole inside the tall frame (checked by rendering each one's own example at 1080 x 1040
     # and reading where its texts stand); a tall run offers the planner and the director only these. A template is
     # added here when it is made tall.

@@ -1,5 +1,5 @@
 {
-  "does": "For each scene, finds every sentence where the spoken words and the scene plan disagree, then fixes each one in the plan, the pictures, the moves or, last, the words; a fresh critic checks the changed sentences, for at most three rounds. It writes the list of sketches the checked plan still needs.",
+  "does": "For each scene, finds every sentence where the spoken words and the scene plan disagree, then fixes each one in the plan, the pictures, the moves or, last, the words. It writes the list of sketches the checked plan still needs.",
   "runner": "worker",
   "reads": ["script", "narration", "direction", "usable-media", "gap-list"],
   "writes": ["direction", "sketch-list"],

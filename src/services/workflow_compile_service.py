@@ -239,12 +239,14 @@ def _check_reads(step_list: list[str],
 
 
 def _compile_step(step: StepSpec,
+                  first: str,
                   settings: dict[str, Any],
                   read_list: list[str],
                   shared_list: list[InstructionPartSpec],
                   part_list: list[InstructionPartSpec]) -> CompiledStepSpec:
 
-    return CompiledStepSpec(id=step.id,
+    return CompiledStepSpec(first=first,
+                            id=step.id,
                             does=step.does,
                             runner=step.runner,
                             node=step.node,
@@ -310,6 +312,7 @@ def compile_workflow(context_dir: Path,
     # 3. The order is checked, and each step gets its settings and its text.
     _check_reads(step_list=step_list, packet=packet, base=base, extra_read_dict=extra_read_dict)
     compiled_list = [_compile_step(step=packet[step_id],
+                                   first=base.first,
                                    settings=settings_dict.get(step_id, {}),
                                    read_list=_list_reads(step=packet[step_id], extra_read_dict=extra_read_dict),
                                    shared_list=shared_list,
@@ -369,11 +372,14 @@ def render_guidance_for_steps(workflow: CompiledWorkflowSpec,
     then each step's own parts; "" when the workflow gives them none."""
 
     step_list = [step for step in workflow.steps if step.id in step_id_list]
-    if not step_list or not (step_list[0].shared or any(step.parts for step in step_list)):
+    if not step_list:
         return ""
+    first_block = [f"# Before anything else\n\n{step_list[0].first}"] if step_list[0].first else []
+    if not (step_list[0].shared or any(step.parts for step in step_list)):
+        return "\n\n".join(first_block)
     level_names = ", ".join(workflow.levels[1:])
-    block_list = [f"# The concept, style and taste of this video\n\nEvery step of this video follows these parts "
-                  f"({level_names}). Where a later file and an earlier one differ, the later one wins."]
+    block_list = first_block + [f"# The concept, style and taste of this video\n\nEvery step of this video follows these parts "
+                                f"({level_names}). Where a later file and an earlier one differ, the later one wins."]
     block_list += [_render_part(part=part) for part in step_list[0].shared]
     for step in step_list:
         if step.parts:

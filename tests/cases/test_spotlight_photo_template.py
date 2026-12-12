@@ -120,10 +120,15 @@ def test_the_photo_lights_up_then_the_focus_lights_the_face_and_the_card_stands_
                   and card["left"] + card["width"] <= labelled["frame"]["width"] and card["top"] + card["height"] <= labelled["frame"]["height"], str(card))
 
 
-def test_a_small_photo_is_never_drawn_past_its_sharp_size():
+def test_a_small_photo_covers_the_frame_and_is_never_zoomed_past_what_covering_needs_defect():
+    # Defect: a small photo was drawn smaller than the frame over a blurred copy of itself, a picture on top of a picture
+    # (constitution rule 4). Fix: it covers the whole frame, and the camera's focus zooms no closer than covering needs.
     event_list = [{"action": "focus", "targets": ["face"]}, {"action": "wide", "targets": []}]
-    focused, wide = _read_pages(photo_size=(500, 400), event_list=event_list, time_list=[2.5, 5.5])
+    photo_size = (700, 1100)
+    cover_scale = max(1080 / photo_size[0], 1920 / photo_size[1])
+    focused, wide = _read_pages(photo_size=photo_size, event_list=event_list, time_list=[2.5, 5.5])
     for name, state in (("focus", focused), ("wide", wide)):
-        harness.check(f"at the {name} the small photo is drawn at most 1.25 screen pixels per photo pixel",
-                      state is not None and state["scaleNow"] <= state["maxPixelSize"] + SCALE_TOLERANCE, str(state and state["scaleNow"]))
+        harness.check(f"at the {name} the small photo is drawn no larger than covering the frame and the slow push-in need",
+                      state is not None and state["scaleNow"] <= max(state["maxPixelSize"], cover_scale) * 1.06 + SCALE_TOLERANCE,
+                      str(state and state["scaleNow"]))
     harness.check("the wide shot lights no spot", wide["litSpot"] is None, str(wide["litSpot"]))

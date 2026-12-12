@@ -70,8 +70,9 @@ def make_case(template: str, data: dict, event_list: list[tuple[int, dict]], scr
             "seek": time, "expression": f"async () => {{{script}}}"}
 
 
-def probe(case_list: list[dict]) -> list[object]:
-    """Open each case's page and give me what its script read, in order; a case whose page failed gives None."""
+def probe_results(case_list: list[dict]) -> list[dict]:
+    """Open each case's page and give me, in order, `{"value": <what its script read>}` or `{"error": <why the page
+    failed>}`, so a test can check a page that must refuse its data."""
 
     with tempfile.TemporaryDirectory() as folder:
         jobs_path = Path(folder) / "jobs.json"
@@ -81,8 +82,15 @@ def probe(case_list: list[dict]) -> list[object]:
                              capture_output=True, text=True, timeout=600, cwd=str(config.PLAYBOOK_ROOT), check=False)
         if run.returncode != 0:
             harness.check("the page probe runs", False, run.stderr[-600:])
-            return [None] * len(case_list)
-        result_list = json.loads(output_path.read_text(encoding="utf-8"))
+            return [{"error": "the page probe did not run"}] * len(case_list)
+
+        return json.loads(output_path.read_text(encoding="utf-8"))
+
+
+def probe(case_list: list[dict]) -> list[object]:
+    """Open each case's page and give me what its script read, in order; a case whose page failed gives None."""
+
+    result_list = probe_results(case_list)
     harness.check("every page of the probe is built without an error", all("value" in result for result in result_list),
                   str([result.get("error") for result in result_list if "error" in result])[:600])
 

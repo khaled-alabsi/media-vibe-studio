@@ -43,6 +43,7 @@ class StepSpec(_WorkflowFile):
 class BaseWorkflowSpec(_WorkflowFile):
     """The workflow every video starts from: the shared steps in order, the files a run starts with, the known tools."""
 
+    first: str = ""                                           # the owner's sentence on top of every step's instructions
     steps: list[str]
     inputs: list[str]                                         # what a run is given before its first step (the request)
     tools: list[str]                                          # every tool a step may name
@@ -102,6 +103,7 @@ class InstructionPartSpec(_WorkflowFile):
 class CompiledStepSpec(_WorkflowFile):
     """One step of a video's workflow, with everything it is given."""
 
+    first: str = ""                                           # read before anything else of the step (the base workflow's `first`)
     id: str
     does: str
     runner: str
