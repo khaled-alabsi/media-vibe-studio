@@ -226,6 +226,14 @@ where a see-through part shows. The SVG model keeps big shapes (rings, buildings
 map coastlines), and it can put a white square behind the drawing, which you delete from the SVG when the picture
 must stay see-through.
 
+### Publishing techniques
+
+#### Publish a finished video on YouTube or TikTok
+
+When the user asks to upload a video, or asks when to publish it, read the platform's file first:
+`references/publish-on-youtube.md` or `references/publish-on-tiktok.md`. Each one holds the best hours, what brings
+views, the platform's limits, its rules on AI and on logos, and the script that uploads.
+
 ## Edge cases
 
 - **A build stopped part-way**: run `mvs build` again; the spoken lines and the scenes already drawn are taken from

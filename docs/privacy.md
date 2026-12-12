@@ -1,8 +1,8 @@
 # Privacy policy of the Media Vibe Studio uploader
 
 The uploader is the program's scripts for YouTube ([`scripts/youtube_upload.py`](../scripts/youtube_upload.py)) and for
-TikTok ([`scripts/tiktok_login.py`](../scripts/tiktok_login.py)). The owner of this project runs them on their own
-computers to publish videos to their own YouTube channels and TikTok account. They are not offered to other people as
+TikTok ([`scripts/tiktok_login.py`](../scripts/tiktok_login.py) and
+[`scripts/tiktok_upload.py`](../scripts/tiktok_upload.py)). The owner of this project runs them on their own computers to publish videos to their own YouTube channels and TikTok account. They are not offered to other people as
 a service.
 
 ## What it can reach

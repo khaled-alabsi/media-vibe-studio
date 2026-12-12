@@ -44,7 +44,7 @@ class TikTokLoginError(Exception):
     """The login could not be made, read or renewed; the text says why and what to do."""
 
 
-def _send(request: urllib.request.Request) -> dict:
+def send_request(request: urllib.request.Request) -> dict:
     """Give me TikTok's answer to a request, an error answer included."""
 
     context = ssl.create_default_context(cafile=certifi.where())
@@ -63,7 +63,7 @@ def _request_token(form: dict) -> dict:
                                      data=urllib.parse.urlencode(form).encode(),
                                      headers={"Content-Type": "application/x-www-form-urlencoded"})
 
-    return _send(request)
+    return send_request(request)
 
 
 def read_client(client_file: Path) -> dict:
@@ -157,7 +157,7 @@ def read_account_name(access_token: str) -> str:
 
     request = urllib.request.Request(url=f"{ACCOUNT_ADDRESS}?fields=open_id,display_name",
                                      headers={"Authorization": f"Bearer {access_token}"})
-    answer = _send(request)
+    answer = send_request(request)
     if answer.get("error", {}).get("code") != "ok":
         raise TikTokLoginError(f"TikTok did not give the account's name: {answer.get('error', {}).get('message')}")
 

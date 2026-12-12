@@ -1,0 +1,69 @@
+# Publish on TikTok
+
+Help for picking the hour, the caption and the settings of a video you send to TikTok, and for staying inside TikTok's
+limits. Send only a video the user asked you to send.
+
+## When to post
+
+The two large studies disagree, so no hour is certain. Start with Buffer's hours, in the local time of the viewers, and
+move to the account's own hours as soon as TikTok's analytics show when its followers are active.
+
+| Day       | [Buffer](https://buffer.com/resources/best-time-to-post-on-tiktok/), 7.1 million posts | [Sprout Social](https://sproutsocial.com/insights/best-times-to-post-on-tiktok/), 307,000 profiles |
+| --------- | ------------------- | -------------- |
+| Monday    | 13:00, 11:00, 8:00  | 15:00 to 17:00 |
+| Tuesday   | 6:00, 22:00, 7:00   | 14:00 to 18:00 |
+| Wednesday | 22:00, 6:00, 21:00  | 13:00 to 20:00 |
+| Thursday  | 13:00, 22:00, 6:00  | 13:00 to 17:00 |
+| Friday    | 18:00, 22:00, 20:00 | 15:00 to 17:00 |
+| Saturday  | 17:00, 16:00, 15:00 | no good hour   |
+| Sunday    | 9:00, 13:00, 12:00  | no good hour   |
+
+- **Best by Buffer:** Sunday at 9:00, and Saturday is its strongest day.
+- **Where both agree:** Thursday at 13:00.
+- **To find your own hour:** post at two different hours for a few weeks and compare the views.
+
+## What brings views
+
+- **Win the first 3 seconds.** TikTok's own advice is a question, a moving picture, or the result shown first.
+- **Keep people to the end.** Cut slow parts, since TikTok names the average watch time and the share of viewers who
+  finish as the numbers to look at.
+- **Go over 1 minute when the story holds.** TikTok's reward programme pays only for original videos longer than that.
+- **Write the subject's name in the caption's first words**, because people also find videos by search.
+- **Use 2 or 3 fitting hashtags.** Guides report that TikTok allows 5 in a post, which TikTok itself has not announced.
+
+## Limits of a video sent by the script
+
+| What           | Limit                                                                   |
+| -------------- | ----------------------------------------------------------------------- |
+| Waiting drafts | 5 in 24 hours; post or delete some before you send the next             |
+| Length         | 10 minutes; every account can post 3 minutes, some 5 or 10              |
+| File           | 4 GB, as mp4, mov or webm                                               |
+| Picture        | 360 to 4096 pixels on each side, 23 to 60 frames a second               |
+| Caption        | none is sent; guides report room for 4,000 characters in the app        |
+
+They come from TikTok's [upload page](https://developers.tiktok.com/doc/content-posting-api-reference-upload-video) and
+its [transfer guide](https://developers.tiktok.com/doc/content-posting-api-media-transfer-guide).
+
+## Rules that can cost the account
+
+- **Send the video without a logo, a watermark or a link in the picture.** TikTok's
+  [guidelines](https://developers.tiktok.com/doc/content-sharing-guidelines) forbid them on a video sent by a program,
+  and can delete the video or switch off the account.
+- **Switch on "AI-generated content" when AI made a picture, a voice or a scene that looks or sounds real.** TikTok
+  demands the label, can remove a video without it, and says the label does not lower the reach.
+- **Name the sources.** When the list of credits is too long for a caption, link the place that holds all of them.
+
+## How to send and post
+
+Make the login once with `scripts/tiktok_login.py login`, and send the video:
+
+```bash
+.venv/bin/python scripts/tiktok_upload.py upload film.mp4
+```
+
+The video lands in the account's inbox as a draft. Give the user the caption to copy, and these steps for the phone:
+
+1. Open TikTok, then **Inbox**, and tap the message about the video.
+2. Paste the caption and choose a cover.
+3. Under **More options**, switch on **AI-generated content** when the rule above asks for it.
+4. Post it, or schedule it for a good hour.
