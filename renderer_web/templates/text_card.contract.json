@@ -10,7 +10,7 @@
                "enum_titles": {"quote": "Quote", "definition": "Definition", "myth_fact": "Myth and fact", "quiz": "Quiz"}},
       "text": {"title": "Words of the quote", "type": "string", "maxLength": 180}, "author": {"title": "Who said it", "type": "string", "maxLength": 40},
       "face": {"title": "Face of who said it", "type": "object", "shown_for": {"kind": ["quote"]}, "additionalProperties": false, "required": ["src"],
-               "description": "quote: a round photo of the face of the person who said the words, shown above them; leave it out only when no free photo of that person exists",
+               "description": "quote: a round photo of the face of the person who said the words, shown above them; it comes with the card at the scene's start, before the words, so the voice can lead into the quote over the face; leave it out only when no free photo of that person exists",
                "properties": {"src": {"title": "The photo", "type": "string", "hint": "Choose where the photo comes from, then name it",
                                       "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}, {"value": "photo:", "title": "A photo of a real thing"}],
                                       "description": "`resource:<file>` (a picture of the request) or `photo:<the person's name>`; cropped to a circle"},
