@@ -52,7 +52,7 @@ MIN_SCENES_OF_ONE_TOOL = 2                                   # one tool builds a
 SCENES_PER_EXTRA_TOOL_USE = 8                                # ... or one scene for every this many scenes, in a long video
 MAX_BRUSH_CIRCLES = 1                                        # the brush paints at most this many circles in a whole video (rule 37)
 RECORDING_STEP_TOLERANCE_SECONDS = 0.1                       # a clip's picture and its sound start at most this far apart
-DRAWN_PICTURE_CREDIT = "Picture made by"                    # how a project's credit starts for a picture an image model made
+DRAWN_PICTURE_CREDITS = ("Picture made by", "Illustration made by")  # how a credit starts for a picture an image model made
 
 
 def read_project(project_file: Path) -> dict:
