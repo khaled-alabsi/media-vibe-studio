@@ -139,6 +139,12 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   has its own picture. Years are said as they are spoken ("in nineteen seventy-six").
 - Say how and when a thing started, with the year, never only that it happened.
 - A quote is word for word from the research note and said to be one ("he later said, quote, ...").
+- A quote comes right after the story it belongs to, in the same scene or the next, and the sentence before it says
+  what it is about, when and where he said it ("Years later, campaigning for women who flee violence at home, as his
+  mother had, he said: ..."). A quote whose story the video does not tell is left out. **Why:** a video told of the
+  father's violence in its time rail, then two scenes later showed a card "Violence is a choice" with nothing before
+  it, and the owner: "why you suddenly say that the main character said something about violence without any
+  context about it".
 - The ending asks the viewer one question they can answer in a comment ("Would you have quit?").
 - Say the person's biggest wins (an Oscar, a title, a record) with what each was for and the story the research note
   gives of it ("He won his first Oscar for Hannah and Her Sisters, and could not collect it: he was filming a shark
@@ -159,6 +165,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Refuse as `major` a script whose first sentence does not name what the person is best known for (the scriptwriter's
   first rule), and a question in it that the words before it already answered (constitution rule 5): read the words
   before each question and ask whether they already say what it asks.
+- Refuse as `major` a quote that does not come right after its story, or whose sentence before it does not say what
+  it is about and when it was said: read the sentence before each quote and ask whether a viewer knows why he says it.
 - What a newspaper reported is told as "the Guardian reported", never as plain fact.
 - A line that breaks one of the concept's anti-patterns ("from Rotherhithe to two Oscars" is a climb from a low
   start) is a `major` issue, never a minor one, so the script goes back. **Why:** a fact critic filed such a line as
