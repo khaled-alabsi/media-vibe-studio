@@ -21,7 +21,7 @@ country name and no border is "a grey shape with no country name", not a country
   (constitution rule 5, with its bad and good examples). The owner: "make the critic step put eye on smooth
   transition and reject none scene".
 - A caption on a picture that names something the picture does not show and the voice does not say then (a town's
-  name over an old print of a play) is `other` and `major` (constitution rule 40).
+  name over an old print of a play) is `other` and `major`.
 - A clip of a person speaking where the speaker is a small figure in a wide shot of a hall or a room (the face smaller
   than about a tenth of the picture's height) is `other` and `major`: the clip is cropped round the speaker (the
   recording tool's `crop`).
