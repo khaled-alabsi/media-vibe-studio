@@ -121,10 +121,12 @@ mistakes.
   in one place while it is asked, never a film poster. The owner: "when the speaker says which your favorite movie ...
   create a shelf ... films posters I know we cannot use films poster for legal stuff but maybe we find the internet
   some photo for his work ... that should be hint for next video also". He picked `film_archive`: closed film cans on a
-  shelf, each label the film's name and year, a photo of the actor on the shelf, the camera coming in from afar and
-  moving along it fast, and only a can with a real published photo of him in that work opening to show it. The owner:
-  "we open only the ones that we have a nice photo to show, a real photo, a published photo. If we don't have, we
-  don't open it." The owner: "the boxes don't open, they just stay where they are, and we put the film name and
+  shelf, each label the film's name and year, the camera coming in from afar and moving along it, and only a can with a real published photo of that work opening to show it: a scene of the work or
+  its poster, free to use, never a photo of a premiere or a festival. The owner: "we open only the ones that we have a
+  nice photo to show, a real photo, a published photo. If we don't have, we don't open it", and "What you are showing
+  are not films posters or scene from it". The camera stays wide and slow, the actor's portrait hangs framed above the
+  shelf, and the shelf is a fine dark wood cabinet. The owner, of a first try: "The image position of main character
+  is silly / The speed it too much", "We can move slower but with wider zoom", "The shelf is ugly". The owner: "the boxes don't open, they just stay where they are, and we put the film name and
   the year. This is a good solution to solve the image problem since we don't have images to show ... We walk through
   it ... a little bit fast because we don't have a lot of time in the short video." He liked the other designs too and
   kept them for later videos: `film_cans` (the cans open and a photo of each role rises), `video_shelf` and

@@ -72,11 +72,12 @@
 
 ## `film_archive`
 
-- Give a can a `photo` only when you have a real, published photo of that work (a stage, a set, a portrait in costume), never a film poster; a can with no photo stays shut and shows only its label. Choose photos of at least 450 x 560 pixels, portrait or near square: a landscape photo loses more than half of its width.
-- The scene is short, 6 to 8 seconds: visit a shut can for about half a second (its label is seen as the camera passes) and a can that opens for about 1.7 seconds, and keep the number of cans that open to 3 or fewer. With no `visit` events the camera tours the whole shelf by itself and shares the time the same way.
+- Give a can a `photo` only when you have a scene of that work or its poster that is free to use (a stage, a set, a portrait in costume), never a photo of a premiere, a festival or an interview; a can with no photo stays shut and shows only its label. Choose photos of at least 450 x 560 pixels, portrait or near square: a landscape photo loses more than half of its width.
+- The scene is slow on purpose: every camera move eases in and out over at least 0.8 seconds (1.6 by default) and the camera never comes close to one can. Plan 7 seconds for a descent to the first row and one opening, and 2.2 more seconds for each further can that opens in the same row, 3.8 more for one in the next row. Keep the cans that open to 3 or fewer.
+- Events: the first animation (the spoken question) gets a `visit` with the target `photo` at 0, so the scene opens on the portrait; the next animation gets a `visit` for each work the voice names. Events without `at` spread evenly over their animation; give `at` to start one later.
 - The labels are the only writing and they stay on the cans: write the name and the year the voice says in the words of that visit, or leave the year to the label and the name to the voice, but never write words the voice says at the same moment as a caption.
-- The cans fill the shelf from the top left in the order you give; the person's photo takes the middle place (4) unless `photo_place` says another, and the places left empty hold dim empty cans. Put the cans in the order the voice names them.
-- Use it once, as the closing of a biography in the tall frame; it keeps the bottom 420 pixels dark for the subtitles and draws no title. In a wide frame the shelf stands whole in the middle.
+- The cans fill the cabinet from the top left in the order you give, three in a row, and no empty can is drawn: a last row with fewer than three stands in the middle of its board. Put the cans in the order the voice names them.
+- Use it once, as the closing of a biography in the tall frame; it keeps the bottom 420 pixels dark for the subtitles and draws no title. In a wide frame the whole vault stands in the middle.
 
 ## `film_cans`
 
