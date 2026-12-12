@@ -118,10 +118,17 @@ mistakes.
   wears an old projected film (`old_film` true): grain, scratches, dust and a warm light that flickers. The owner liked
   this strip and asked for the old film's light faults and noise on it.
 - Hint, not a rule: when the closing question asks the viewer which of the actor's works to watch, show those works
-  in one place while it is asked, each a free photo of the role (never a film poster), with a number to answer with.
-  The tools made for it: `video_shelf`, `lobby_wall`, `film_cans`, `vote_cards`. The owner: "when the speaker says
-  which your favorite movie ... create a shelf ... films posters I know we cannot use films poster for legal stuff but
-  maybe we find the internet some photo for his work ... that should be hint for next video also".
+  in one place while it is asked, never a film poster. The owner: "when the speaker says which your favorite movie ...
+  create a shelf ... films posters I know we cannot use films poster for legal stuff but maybe we find the internet
+  some photo for his work ... that should be hint for next video also". He picked `film_archive`: closed film cans on a
+  shelf, each label the film's name and year, a photo of the actor on the shelf, the camera coming in from afar and
+  moving along it fast, and only a can with a real published photo of him in that work opening to show it. The owner:
+  "we open only the ones that we have a nice photo to show, a real photo, a published photo. If we don't have, we
+  don't open it." The owner: "the boxes don't open, they just stay where they are, and we put the film name and
+  the year. This is a good solution to solve the image problem since we don't have images to show ... We walk through
+  it ... a little bit fast because we don't have a lot of time in the short video." He liked the other designs too and
+  kept them for later videos: `film_cans` (the cans open and a photo of each role rises), `video_shelf` and
+  `lobby_wall`, each when there is a free photo of every role.
 - When a quote is quoted from someone, or from the person himself, show it in a quote design with the face of the
   person who says it. The owner: "when a quote is quoted from someone or from the character itself, you should show
   it in a quote textual design with the face of the person who says it ... There is standard design for quoting more

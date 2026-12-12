@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>film_archive</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* An archive shelf in film black, seen from far away: three boards of round brushed-steel film cans, each with a paper label (the film's name
+     and its year), and one framed photo of the person standing among them. The camera starts wide, then comes in and walks along the shelf
+     from can to can. A can that has a photo opens as the camera reaches it (the lid flies off, the photo rises out of the can); a can with
+     none stays shut and only shows its label. Every frame is drawn from the time alone. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #0a0a0a; }
+  #design { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; overflow: hidden; }
+  #world { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; will-change: transform; }
+  #wall { position: absolute; left: -1800px; top: -900px; width: 4680px; height: 3900px;
+          background: radial-gradient(ellipse 32% 22% at 50% 22%, #4a3a22 0%, #231a10 45%, #0e0b08 80%),
+                      repeating-linear-gradient(90deg, rgba(255, 240, 210, 0.014) 0 2px, transparent 2px 120px), #0a0a0a; }
+  #floor { position: absolute; left: -1800px; width: 4680px; bottom: -1000px;
+           background: radial-gradient(ellipse 30% 90% at 50% 0%, rgba(255, 214, 150, 0.1) 0%, transparent 72%),
+                       linear-gradient(to bottom, rgba(0, 0, 0, 0.6) 0%, #080706 28%, #0a0a0a 100%); }
+  .rack-post { position: absolute; width: 36px;
+               background-image: repeating-linear-gradient(to bottom, transparent 0 46px, rgba(0, 0, 0, 0.88) 46px 70px),
+                                 linear-gradient(90deg, #171615 0%, #55524d 20%, #8c8982 40%, #4a4844 64%, #1b1a18 100%);
+               background-size: 12px 100%, 100% 100%; background-position: 50% 0, 0 0; background-repeat: repeat-y, no-repeat;
+               box-shadow: 0 0 22px rgba(0, 0, 0, 0.8); }
+  .rack-foot { position: absolute; width: 56px; height: 14px; border-radius: 3px; background: linear-gradient(#6b6862, #24231f); }
+  .board-top { position: absolute; height: 20px;
+               background: radial-gradient(ellipse 60% 140% at 50% 0%, rgba(255, 232, 186, 0.2), transparent 70%),
+                           repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, rgba(0, 0, 0, 0.06) 1px 3px),
+                           linear-gradient(#4f4b44, #2f2d29); }
+  .board-front { position: absolute; height: 26px; border-top: 1px solid rgba(240, 235, 225, 0.3);
+                 background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.045) 0 1px, rgba(0, 0, 0, 0.05) 1px 3px),
+                             linear-gradient(#aaa69f 0%, #75726c 20%, #46443f 62%, #1c1b19 100%);
+                 box-shadow: 0 16px 30px rgba(0, 0, 0, 0.75); }
+  #glows { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none; }
+  /* the light of an open can falls on the rack and the wall behind it, under every can */
+  .can-glow { position: absolute; width: 1000px; height: 1000px; opacity: 0;
+              background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 222, 150, 0.5) 0%, rgba(255, 190, 90, 0.2) 36%, rgba(255, 170, 60, 0) 100%); }
+  #cans { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  .can { position: absolute; left: 0; top: 0; width: 452px; height: 280px; transform-origin: 226px 84px; }
+  .can svg { position: absolute; left: 0; top: 0; overflow: visible; }
+  .label-text { font-family: "American Typewriter", "Courier New", Courier, monospace; font-weight: 700; letter-spacing: 0.5px; }
+  /* the clip shows what is above the mouth's middle line and what is inside the mouth: the photo comes out of the can, never over its front */
+  .can-rise { position: absolute; left: 0; top: -1200px; width: 452px; height: 1344px; pointer-events: none; display: none;
+              clip-path: path("M0 0 H452 V1284 H430 A204 56 0 0 1 22 1284 H0 Z"); }
+  .can-card { position: absolute; left: 26px; top: 0; width: 400px; height: 500px; border-radius: 20px; overflow: hidden; background: #120f0b;
+              box-shadow: 0 0 0 2px rgba(201, 161, 74, 0.75), 0 0 36px rgba(255, 200, 110, 0.3); will-change: transform; }
+  .can-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+  .can-card .gloss { position: absolute; inset: 0; border-radius: 20px;
+                     background: linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0) 32%),
+                                 radial-gradient(ellipse 80% 75% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.42) 100%);
+                     box-shadow: inset 0 0 0 1.5px rgba(201, 161, 74, 0.55); }
+  .can-mouth-shade { position: absolute; left: 0; top: 1210px; width: 452px; height: 134px;
+                     background: linear-gradient(to bottom, rgba(6, 4, 3, 0) 0%, rgba(6, 4, 3, 0) 18%, rgba(6, 4, 3, 0.82) 100%); }
+  .can-lid { will-change: transform; }
+  /* the framed photo of the person leans on the board between the cans */
+  .stand { position: absolute; width: 300px; height: 368px; transform-origin: 50% 100%; transform: rotate(-3deg); }
+  .stand-frame { position: absolute; inset: 0; border-radius: 6px;
+                 background: linear-gradient(135deg, #5b4a2c 0%, #231b0f 55%, #3d3019 100%);
+                 box-shadow: 0 0 0 2px rgba(201, 161, 74, 0.75), 0 10px 26px rgba(0, 0, 0, 0.8), inset 0 0 0 5px rgba(0, 0, 0, 0.5); }
+  .stand-photo { position: absolute; left: 15px; top: 15px; width: 270px; height: 338px; overflow: hidden; background: #120f0b;
+                 box-shadow: 0 0 0 2px #0a0a0a, 0 0 0 3px rgba(201, 161, 74, 0.55); }
+  .stand-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .stand-photo .gloss { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 34%),
+                                                        radial-gradient(ellipse 80% 75% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.4) 100%); }
+  .stand-shadow { position: absolute; left: -30px; bottom: -14px; width: 360px; height: 40px;
+                  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0) 100%); }
+  #beam { position: absolute; mix-blend-mode: screen; pointer-events: none; filter: blur(26px);
+          clip-path: polygon(40% 0, 60% 0, 100% 80%, 0 80%);
+          background: linear-gradient(180deg, rgba(255, 224, 160, 0.55) 0%, rgba(255, 200, 120, 0.2) 55%, rgba(255, 190, 110, 0) 100%); }
+  #lamp { position: absolute; width: 1080px; height: 200px; pointer-events: none; }
+  #cable { position: absolute; width: 4px; background: #2a2926; }
+  #dust { position: absolute; inset: 0; pointer-events: none; }
+  .speck { position: absolute; border-radius: 50%; background: rgba(255, 236, 200, 0.9); }
+  #grain { position: absolute; inset: -20%; width: 140%; height: 140%; opacity: 0.08; pointer-events: none; mix-blend-mode: overlay; }
+  #vignette { position: absolute; inset: 0; pointer-events: none;
+              background: radial-gradient(ellipse 88% 62% at 50% 40%, transparent 52%, rgba(0, 0, 0, 0.72) 100%); }
+  /* nothing shows below row 1500: the burnt subtitles go there */
+  #bottom { position: absolute; left: 0; top: 1440px; width: 1080px; height: 480px; pointer-events: none;
+            background: linear-gradient(to bottom, rgba(10, 10, 10, 0) 0%, #0a0a0a 28%, #0a0a0a 100%); }
+  #flicker { position: absolute; inset: 0; background: #fff1d2; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><div id="design">
+  <div id="world"><div id="wall"></div><div id="floor"></div><div id="cable"></div><div id="beam"></div><div id="rack"></div><div id="glows"></div><div id="cans"></div><div id="lamp"></div></div>
+  <div id="dust"></div>
+  <svg id="grain" xmlns="http://www.w3.org/2000/svg"><filter id="fa-noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter>
+    <rect width="100%" height="100%" filter="url(#fa-noise)"/></svg>
+  <div id="vignette"></div><div id="bottom"></div><div id="flicker"></div>
+</div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {cans: [{id, name, year, photo?, focus?}], photo?: "resource:...", photo_focus?: 0 to 100, photo_place?: 0 to 8}
+  // events: visit (one can id, or `photo`: the camera moves to it; a can that has a `photo` opens as the camera arrives and goes home when the camera
+  // leaves), wide (none: the camera goes back out to the whole shelf). With no `visit` the camera walks the shelf by itself, can by can, over the
+  // scene. The shelf stands in a design of 1080 x 1920 pixels, scaled to the frame.
+  const DESIGN_W = 1080;
+  const DESIGN_H = 1920;
+  const CAN_W = 452;                       // the can's drawing: lid width
+  const MOUTH_X = 226;                     // the middle of the can's top in the drawing (the point the can is placed by)
+  const MOUTH_Y = 84;
+  const BODY_RX = 218;                     // the body's half width and the half height of its round top
+  const BODY_RY = 60;
+  const BODY_EDGE = 130;                   // the body's straight side, under the top
+  const CAN_SVG_H = 280;
+  const SLOT_SCALE = 0.95;                 // a can on the shelf is drawn this large, in the design's pixels
+  const SLOT_X = [70, 540, 1010];          // the shelf's three places in a row
+  const ROW_Y = [400, 830, 1260];          // the height of the can's top middle in each of the three rows
+  const BOARD_DROP = 170;                  // from a row's mouth height down to the board's top
+  const STAND_W = 300;                     // the framed photo, and the photo's inner size (4 by 5)
+  const STAND_H = 368;
+  const PHOTO_W = 270;
+  const PHOTO_H = 338;
+  const CARD_W = 400;                      // a can's photo in the can's drawing: 4 by 5
+  const CARD_H = 500;
+  const CARD_HIDDEN_TOP = 145;             // the photo's top edge while it lies deep in the can: below the mouth, out of the clip
+  const CARD_SHOWN_TOP = -386;             // and when it stands out: its bottom edge is 30 below the mouth's middle line
+  const DEFAULT_PHOTO_PLACE = 4;           // the middle of the shelf
+  const FILL_MIN_KEPT_SHARE = 0.45;        // a photo fills its 4 by 5 frame only when the crop keeps this share of it
+  const MAX_PHOTO_PIXEL_SIZE = 1.25;       // the camera never closes in on the person's photo past this many screen pixels per photo pixel
+  const VIEW_X = 540;                      // where the camera's point stands on the screen: in the part of the frame above row 1500
+  const VIEW_Y = 720;
+  const OPEN_MOUTH_Y = 1130;               // an opening can's mouth stands at this row on the screen: its photo reaches up to row 350, its bottom ends at 1445
+  const WIDE_ZOOM = 0.64;                  // the shelf small, away from the camera
+  const WIDE_PUSH = 0.08;                  // the first wide view comes this much closer while it waits for its first visit
+  const CAN_ZOOM = 2.0;                    // close on a shut can: its label's letters stand 45 screen pixels or more
+  const OPEN_ZOOM = 1.75;                  // close on a can that opens: its photo is 665 pixels wide
+  const PHOTO_ZOOM = 2.3;
+  const HOLD_PUSH = 0.04;                  // a held view comes this much closer over HOLD_PUSH_SECONDS
+  const HOLD_PUSH_SECONDS = 1.2;
+  const DIP_SHARE = 0.28;                  // a long move pulls back this much in its middle, so the walk reads as a walk
+  const MOVE_SECONDS = 0.75;
+  const MIN_SECONDS = 0.3;
+  const MAX_SECONDS = 2.5;
+  const WIDE_SECONDS = 1.1;
+  const OPEN_SECONDS = 1.3;                // a can opens (lid off, photo risen) in this long, starting as the camera is arriving
+  const OPEN_DELAY_SHARE = 0.35;           // of the camera's move to it
+  const CLOSE_SECONDS = 0.6;               // and goes home in this long, as the camera leaves
+  const LID_END = 0.45;                    // shares of the opening: the lid goes first, the photo rises over the rest
+  const PHOTO_START = 0.32;
+  const PUSH_IN_SHARE = 0.07;              // an open photo grows this much over 7 seconds
+  const PUSH_IN_SECONDS = 7;
+  const TOUR_START_SECONDS = 0.5;          // a scene with no `visit` waits this long on the wide shelf, then walks
+  const TOUR_END_SECONDS = 0.3;
+  const TOUR_SHUT_WEIGHT = 0.5;            // the share of the walk one shut can, one that opens and the person's photo take (relative)
+  const TOUR_OPEN_WEIGHT = 1.9;
+  const SPECK_COUNT = 34;
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const mix = (from, to, share) => from + (to - from) * share;
+  const smoothstep = (value) => {
+    const share = clamp(value, 0, 1);
+
+    return share * share * (3 - 2 * share);
+  };
+  const easeInOut = (value) => (value < 0.5 ? 4 * value ** 3 : 1 - ((-2 * value + 2) ** 3) / 2);
+  const easeOut = (value) => 1 - (1 - value) ** 3;
+  const easeIn = (value) => value * value;
+
+  // The y of a line on the can's body: `drop` below the body's top rim, at `across` from its middle; the line bows down in the middle.
+  const bodyLineY = (across, drop) => MOUTH_Y + drop + BODY_RY * Math.sqrt(1 - (across / BODY_RX) ** 2);
+  const bowPath = (halfWidth, drop) => `M ${MOUTH_X - halfWidth} ${bodyLineY(-halfWidth, drop)} A ${BODY_RX} ${BODY_RY} 0 0 0 ${MOUTH_X + halfWidth} ${bodyLineY(halfWidth, drop)}`;
+
+  // One can's drawing: the back (shadow, brushed-steel body, paper label with three lines of words set along the curve, the mouth), the light and
+  // the clip a photo comes out of, and the lid on its own so it can leave.
+  function drawCan(uid, isBlank) {
+    const root = document.createElement("div");
+    root.className = "can";
+    const labelTop = 20;
+    const labelBottom = 124;
+    const labelHalf = 190;
+    const labelPath = `M ${MOUTH_X - labelHalf} ${bodyLineY(-labelHalf, labelTop)} A ${BODY_RX} ${BODY_RY} 0 0 0 ${MOUTH_X + labelHalf} ${bodyLineY(labelHalf, labelTop)}`
+                      + ` L ${MOUTH_X + labelHalf} ${bodyLineY(labelHalf, labelBottom)} A ${BODY_RX} ${BODY_RY} 0 0 1 ${MOUTH_X - labelHalf} ${bodyLineY(-labelHalf, labelBottom)} Z`;
+    const bodyPath = `M 8 ${MOUTH_Y} V ${MOUTH_Y + BODY_EDGE} A ${BODY_RX} ${BODY_RY} 0 0 0 444 ${MOUTH_Y + BODY_EDGE} V ${MOUTH_Y} Z`;
+    const steelStops = `<stop offset="0" stop-color="#1f1f1d"/><stop offset="0.05" stop-color="#5f5d58"/><stop offset="0.16" stop-color="#aaa7a1"/>`
+      + `<stop offset="0.30" stop-color="#7d7b77"/><stop offset="0.48" stop-color="#5b5956"/><stop offset="0.66" stop-color="#8b8883"/>`
+      + `<stop offset="0.82" stop-color="#c4c1bb"/><stop offset="0.93" stop-color="#6d6b67"/><stop offset="1" stop-color="#1b1b1a"/>`;
+    const brushPattern = `<pattern id="brush-${uid}" width="8" height="10" patternUnits="userSpaceOnUse"><rect y="0.5" width="8" height="1" fill="rgba(255,255,255,0.09)"/>`
+      + `<rect y="3" width="8" height="1" fill="rgba(0,0,0,0.10)"/><rect y="5.5" width="8" height="0.7" fill="rgba(255,255,255,0.05)"/>`
+      + `<rect y="8" width="8" height="1" fill="rgba(0,0,0,0.07)"/></pattern>`;
+    const ridge = (drop) => `<path d="${bowPath(BODY_RX - 2, drop)}" fill="none" stroke="rgba(0,0,0,0.42)" stroke-width="2.6"/>`
+                            + `<path d="${bowPath(BODY_RX - 2, drop + 2.5)}" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.6"/>`;
+    const textLine = (name) => `<path id="${name}-${uid}" d="${bowPath(168, 70)}" fill="none" stroke="${isBlank ? "rgba(60,44,26,0.38)" : "none"}" stroke-width="3" stroke-linecap="round"/>`;
+    root.innerHTML = `
+      <svg width="${CAN_W}" height="${CAN_SVG_H}" viewBox="0 0 ${CAN_W} ${CAN_SVG_H}">
+        <defs>
+          <linearGradient id="steel-${uid}" x1="0" x2="1" y1="0" y2="0">${steelStops}</linearGradient>
+          <linearGradient id="bodyShade-${uid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0.2" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(0,0,0,0.5)"/></linearGradient>
+          <linearGradient id="paper-${uid}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#b6a47b"/><stop offset="0.2" stop-color="#e5d8b6"/>
+            <stop offset="0.5" stop-color="#f4ebd0"/><stop offset="0.8" stop-color="#e3d5b1"/><stop offset="1" stop-color="#b3a078"/></linearGradient>
+          <linearGradient id="inside-${uid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#050403"/><stop offset="1" stop-color="#1d1710"/></linearGradient>
+          <linearGradient id="rim-${uid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="rgba(255,255,255,0.28)"/><stop offset="1" stop-color="rgba(0,0,0,0.25)"/></linearGradient>
+          <radialGradient id="mouthGlow-${uid}" cx="0.5" cy="0.4" r="0.6"><stop offset="0" stop-color="rgba(255,236,180,0.95)"/><stop offset="1" stop-color="rgba(255,170,70,0.35)"/></radialGradient>
+          <radialGradient id="shadow-${uid}" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="rgba(0,0,0,0.75)"/><stop offset="0.6" stop-color="rgba(0,0,0,0.35)"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient>
+          ${brushPattern}
+        </defs>
+        <ellipse cx="${MOUTH_X}" cy="276" rx="268" ry="34" fill="url(#shadow-${uid})"/>
+        <path d="${bodyPath}" fill="url(#steel-${uid})"/>
+        <path d="${bodyPath}" fill="url(#brush-${uid})"/>
+        <path d="${bodyPath}" fill="url(#bodyShade-${uid})"/>
+        ${ridge(8)}${ridge(128)}
+        <path d="${labelPath}" fill="rgba(0,0,0,0.38)" transform="translate(3 5)"/>
+        <path d="${labelPath}" fill="url(#paper-${uid})" stroke="rgba(70,52,30,0.55)" stroke-width="1.2"/>
+        ${textLine("l1")}${textLine("l2")}${textLine("l3")}
+        <text class="label-text" fill="#2a2016"><textPath class="t1" href="#l1-${uid}" startOffset="50%" text-anchor="middle"></textPath></text>
+        <text class="label-text" fill="#2a2016"><textPath class="t2" href="#l2-${uid}" startOffset="50%" text-anchor="middle"></textPath></text>
+        <text class="label-text" fill="#7d2c1c"><textPath class="t3" href="#l3-${uid}" startOffset="50%" text-anchor="middle"></textPath></text>
+        <polygon points="12,146 70,128 78,152 20,170" fill="rgba(238,224,172,0.6)" stroke="rgba(170,150,96,0.45)" stroke-width="1"/>
+        <ellipse cx="${MOUTH_X}" cy="${MOUTH_Y}" rx="${BODY_RX}" ry="${BODY_RY}" fill="url(#steel-${uid})"/>
+        <ellipse cx="${MOUTH_X}" cy="${MOUTH_Y}" rx="${BODY_RX}" ry="${BODY_RY}" fill="url(#rim-${uid})" stroke="rgba(0,0,0,0.55)" stroke-width="1.5"/>
+        <ellipse cx="${MOUTH_X}" cy="${MOUTH_Y + 1}" rx="204" ry="55" fill="url(#inside-${uid})" stroke="rgba(0,0,0,0.8)" stroke-width="2"/>
+        <ellipse class="mouth-glow" cx="${MOUTH_X}" cy="${MOUTH_Y + 1}" rx="204" ry="55" fill="url(#mouthGlow-${uid})" opacity="0"/>
+      </svg>
+      <div class="can-rise"><div class="can-card"><img alt=""><div class="gloss"></div></div><div class="can-mouth-shade"></div></div>
+      <svg class="can-lid" width="${CAN_W}" height="162" viewBox="0 0 ${CAN_W} 162">
+        <defs>
+          <linearGradient id="lidShade-${uid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="rgba(255,255,255,0.1)"/><stop offset="1" stop-color="rgba(0,0,0,0.42)"/></linearGradient>
+          <radialGradient id="lidTop-${uid}" cx="0.36" cy="0.4" r="0.75"><stop offset="0" stop-color="#cfccc5"/><stop offset="0.55" stop-color="#97948e"/><stop offset="1" stop-color="#5c5a56"/></radialGradient>
+        </defs>
+        <path d="M 0 62 V 98 A 226 62 0 0 0 452 98 V 62 Z" fill="url(#steel-${uid})"/>
+        <path d="M 0 62 V 98 A 226 62 0 0 0 452 98 V 62 Z" fill="url(#brush-${uid})"/>
+        <path d="M 0 62 V 98 A 226 62 0 0 0 452 98 V 62 Z" fill="url(#lidShade-${uid})"/>
+        <path d="M 4 84 A 222 61 0 0 0 448 84" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="2"/>
+        <path d="M 4 86.5 A 222 61 0 0 0 448 86.5" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.4"/>
+        <path d="M 0 98 A 226 62 0 0 0 452 98" fill="none" stroke="rgba(0,0,0,0.7)" stroke-width="3"/>
+        <ellipse cx="226" cy="62" rx="226" ry="62" fill="url(#lidTop-${uid})"/>
+        <ellipse cx="226" cy="62" rx="226" ry="62" fill="url(#brush-${uid})"/>
+        <ellipse cx="226" cy="62" rx="225" ry="61" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.6"/>
+        <ellipse cx="226" cy="62" rx="206" ry="56" fill="none" stroke="rgba(0,0,0,0.3)" stroke-width="2.2"/>
+        <ellipse cx="226" cy="63.5" rx="206" ry="56" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.4"/>
+        <ellipse cx="226" cy="62" rx="120" ry="33" fill="none" stroke="rgba(0,0,0,0.22)" stroke-width="2"/>
+        <ellipse cx="226" cy="63.5" rx="120" ry="33" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+        <ellipse cx="226" cy="62" rx="30" ry="8" fill="rgba(0,0,0,0.2)"/>
+      </svg>`;
+
+    return {root, rise: root.querySelector(".can-rise"), card: root.querySelector(".can-card"), image: root.querySelector(".can-card img"),
+            lid: root.querySelector(".can-lid"), mouthGlow: root.querySelector(".mouth-glow"),
+            pathList: [1, 2, 3].map((number) => root.querySelector(`#l${number}-${uid}`)),
+            textList: [1, 2, 3].map((number) => root.querySelector(`.t${number}`))};
+  }
+
+  // The label's words: the film's name on one line when it fits at a size of 30 or more, else on two balanced lines, then the year in red.
+  // Each line is set at the size where it just fits the paper; the lines stand on the label's curve.
+  function setLabel(parts, name, year) {
+    const NAME_WIDTH = 330;
+    const fitLine = (textPath, text, start, min, maxWidth) => {
+      textPath.textContent = text;
+      let size = start;
+      textPath.parentNode.style.fontSize = `${size}px`;
+      while (textPath.getComputedTextLength() > maxWidth && size > min) {
+        size -= 1;
+        textPath.parentNode.style.fontSize = `${size}px`;
+      }
+
+      return size;
+    };
+    const place = (number, drop) => parts.pathList[number].setAttribute("d", bowPath(168, drop));
+    const [first, second, yearText] = parts.textList;
+    const upper = name.toUpperCase();
+    fitLine(first, upper, 40, 30, NAME_WIDTH);
+    if (first.getComputedTextLength() <= NAME_WIDTH) {
+      second.textContent = "";
+      place(0, 70);
+      place(2, 114);
+      fitLine(yearText, year, 38, 24, 300);
+
+      return;
+    }
+    const words = upper.split(" ");
+    let best = {cut: 1, width: Infinity};
+    for (let cut = 1; cut < words.length; cut++) {
+      const width = Math.max(words.slice(0, cut).join(" ").length, words.slice(cut).join(" ").length);
+      if (width < best.width) {
+        best = {cut, width};
+      }
+    }
+    const size = Math.min(fitLine(first, words.slice(0, best.cut).join(" "), 34, 20, NAME_WIDTH), fitLine(second, words.slice(best.cut).join(" "), 34, 20, NAME_WIDTH));
+    first.parentNode.style.fontSize = `${size}px`;
+    second.parentNode.style.fontSize = `${size}px`;
+    place(0, 48);
+    place(1, 82);
+    place(2, 116);
+    fitLine(yearText, year, 34, 24, 300);
+  }
+
+  // A picture file's size, or an error naming it when the browser cannot read it.
+  async function loadPicture(source) {
+    const image = new Image();
+    image.src = toPictureUrl(source);
+    try {
+      await image.decode();
+    } catch (error) {
+      throw new Error(`${source}: the browser cannot read this picture file`);
+    }
+
+    return image;
+  }
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    kit.fadeToBlack();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const random = kit.makeRandom(`film_archive:${data.cans.map((one) => one.id).join(",")}`);
+    document.documentElement.style.setProperty("--accent", kit.resolveColour("accent", "#c9a14a"));
+
+    // 1. The design, placed in the frame: a tall frame holds it as it is; any other frame holds it whole in its middle.
+    const designScale = Math.min(FRAME_W / DESIGN_W, FRAME_H / DESIGN_H);
+    document.getElementById("design").style.transform =
+      `translate(${(FRAME_W - DESIGN_W * designScale) / 2}px, ${(FRAME_H - DESIGN_H * designScale) / 2}px) scale(${designScale})`;
+
+    // 2. The nine places of the shelf (three rows of three), row by row: the cans in the order given, the person's photo at its place, and dim
+    // empty cans in the rest.
+    const slotList = [];
+    for (let row = 0; row < ROW_Y.length; row++) {
+      for (let column = 0; column < SLOT_X.length; column++) {
+        slotList.push({x: SLOT_X[column], y: ROW_Y[row], kind: "blank", spec: null, number: slotList.length});
+      }
+    }
+    const personPlace = data.photo ? clamp(data.photo_place ?? DEFAULT_PHOTO_PLACE, 0, slotList.length - 1) : -1;
+    let canNumber = 0;
+    for (const slot of slotList) {
+      if (slot.number === personPlace) {
+        slot.kind = "person";
+      } else if (canNumber < data.cans.length) {
+        slot.kind = "can";
+        slot.spec = data.cans[canNumber++];
+      }
+    }
+
+    // 3. The rack: two posts, a beam on top and a board under each row, the floor, the lamp and its light.
+    const rack = document.getElementById("rack");
+    const addBox = (className, style) => {
+      const box = Object.assign(document.createElement("div"), {className});
+      Object.assign(box.style, style);
+      rack.append(box);
+    };
+    const rackLeft = SLOT_X[0] - 220;
+    const rackRight = SLOT_X[2] + 220;
+    const rackTop = ROW_Y[0] - 260;
+    const rackBottom = ROW_Y[2] + BOARD_DROP + 20 + 26;
+    const rackWidth = rackRight - rackLeft;
+    for (const left of [rackLeft - 30, rackRight - 6]) {
+      addBox("rack-post", {left: `${left}px`, top: `${rackTop - 30}px`, height: `${rackBottom - rackTop + 30}px`});
+      addBox("rack-foot", {left: `${left - 10}px`, top: `${rackBottom - 6}px`});
+    }
+    addBox("board-front", {left: `${rackLeft - 20}px`, width: `${rackWidth + 40}px`, top: `${rackTop}px`});
+    ROW_Y.forEach((rowY) => {
+      addBox("board-top", {left: `${rackLeft - 20}px`, width: `${rackWidth + 40}px`, top: `${rowY + BOARD_DROP}px`});
+      addBox("board-front", {left: `${rackLeft - 20}px`, width: `${rackWidth + 40}px`, top: `${rowY + BOARD_DROP + 20}px`});
+    });
+    document.getElementById("floor").style.top = `${rackBottom - 20}px`;
+    const lampTop = rackTop - 360;
+    const lamp = document.getElementById("lamp");
+    Object.assign(lamp.style, {left: `${SLOT_X[1] - 540}px`, top: `${lampTop}px`});
+    lamp.innerHTML = `<svg width="1080" height="200" viewBox="0 0 1080 200">
+        <defs><linearGradient id="fa-shade" x1="0" x2="1"><stop offset="0" stop-color="#1c1b19"/><stop offset="0.3" stop-color="#8d8a83"/><stop offset="0.55" stop-color="#4d4b46"/><stop offset="1" stop-color="#171614"/></linearGradient>
+        <radialGradient id="fa-bulb"><stop offset="0" stop-color="#fff4d6"/><stop offset="0.4" stop-color="rgba(255,214,140,0.8)"/><stop offset="1" stop-color="rgba(255,190,100,0)"/></radialGradient></defs>
+        <ellipse cx="540" cy="132" rx="70" ry="42" fill="url(#fa-bulb)"/>
+        <path d="M 480 70 Q 540 56 600 70 L 650 124 Q 540 140 430 124 Z" fill="url(#fa-shade)"/>
+        <ellipse cx="540" cy="124" rx="110" ry="14" fill="rgba(255,226,160,0.85)"/></svg>`;
+    Object.assign(document.getElementById("cable").style, {left: `${SLOT_X[1] - 2}px`, top: `${lampTop - 900}px`, height: "960px"});
+    Object.assign(document.getElementById("beam").style, {left: `${SLOT_X[1] - 840}px`, top: `${lampTop + 120}px`, width: "1680px", height: `${rackBottom - lampTop}px`});
+
+    // 4. The cans and the person's photo. A can with a `photo` can open; the photo fills a 4 by 5 card, cropped round `focus`, never squeezed.
+    const cansLayer = document.getElementById("cans");
+    const glowLayer = document.getElementById("glows");
+    const itemList = [];
+    let fillerNumber = 0;
+    for (const slot of slotList) {
+      const item = {slot, baseLight: 1, kind: slot.kind, id: null, canOpen: false, keyList: [], startList: []};
+      if (slot.kind === "person") {
+        const image = await loadPicture(data.photo);
+        const ratio = image.naturalWidth / image.naturalHeight;
+        const keptShare = Math.min((PHOTO_W / PHOTO_H) / ratio, ratio / (PHOTO_W / PHOTO_H));
+        if (keptShare < FILL_MIN_KEPT_SHARE) {
+          throw new Error(`${data.photo} is ${image.naturalWidth} x ${image.naturalHeight}: filling the 4 by 5 frame would keep only ${Math.round(keptShare * 100)}% of it `
+                          + `(at least ${Math.round(FILL_MIN_KEPT_SHARE * 100)}%); choose a photo of a shape nearer the frame's`);
+        }
+        // the source pixels across the frame: a photo narrower than 4 by 5 is cropped in height and shows its whole width
+        const sourceAcross = ratio <= PHOTO_W / PHOTO_H ? image.naturalWidth : image.naturalHeight * (PHOTO_W / PHOTO_H);
+        item.maxZoom = MAX_PHOTO_PIXEL_SIZE * sourceAcross / (PHOTO_W * designScale);
+        if (item.maxZoom < 1.2) {
+          throw new Error(`${data.photo} is ${image.naturalWidth} x ${image.naturalHeight}: too small to stand on the shelf and be looked at close `
+                          + `(the camera may not enlarge it past ${MAX_PHOTO_PIXEL_SIZE} times)`);
+        }
+        const stand = Object.assign(document.createElement("div"), {className: "stand"});
+        stand.innerHTML = `<div class="stand-shadow"></div><div class="stand-frame"></div><div class="stand-photo"><div class="gloss"></div></div>`;
+        image.style.objectPosition = `50% ${data.photo_focus ?? 30}%`;
+        stand.querySelector(".stand-photo").prepend(image);
+        Object.assign(stand.style, {left: `${slot.x - STAND_W / 2}px`, top: `${slot.y + BOARD_DROP + 8 - STAND_H}px`});
+        cansLayer.append(stand);
+        kit.markField(stand, "photo", "photo");
+        Object.assign(item, {element: stand, id: "photo", focusX: slot.x, focusY: slot.y + BOARD_DROP + 8 - STAND_H / 2,
+                             focusZoom: Math.min(PHOTO_ZOOM, item.maxZoom / (1 + HOLD_PUSH))});
+      } else {
+        const parts = drawCan(`c${slot.number}`, slot.kind === "blank");
+        cansLayer.append(parts.root);
+        parts.root.style.transform = `translate(${slot.x - MOUTH_X}px, ${slot.y - MOUTH_Y}px) scale(${SLOT_SCALE})`;
+        Object.assign(item, {element: parts.root, parts});
+        if (slot.spec) {
+          const index = data.cans.indexOf(slot.spec);
+          setLabel(parts, slot.spec.name, slot.spec.year);
+          kit.markField(parts.root, `cans.${index}`, `cans.${index}.name`);
+          item.id = slot.spec.id;
+          item.canOpen = Boolean(slot.spec.photo);
+          if (item.canOpen) {
+            const image = parts.image;
+            const loaded = await loadPicture(slot.spec.photo);
+            image.src = loaded.src;
+            await image.decode();
+            const ratio = image.naturalWidth / image.naturalHeight;
+            const keptShare = Math.min((CARD_W / CARD_H) / ratio, ratio / (CARD_W / CARD_H));
+            if (keptShare < FILL_MIN_KEPT_SHARE) {
+              throw new Error(`${slot.spec.photo} is ${image.naturalWidth} x ${image.naturalHeight}: filling the 4 by 5 picture would keep only ${Math.round(keptShare * 100)}% of it `
+                              + `(at least ${Math.round(FILL_MIN_KEPT_SHARE * 100)}%); choose a photo of a shape nearer the picture's`);
+            }
+            kit.findCoverScale(image.naturalWidth, image.naturalHeight, Math.round(CARD_W * SLOT_SCALE * OPEN_ZOOM * designScale), Math.round(CARD_H * SLOT_SCALE * OPEN_ZOOM * designScale), slot.spec.photo);
+            const focus = slot.spec.focus ?? 30;
+            image.style.objectPosition = `50% ${focus}%`;
+            image.style.transformOrigin = `50% ${focus}%`;
+            item.glow = Object.assign(document.createElement("div"), {className: "can-glow"});
+            Object.assign(item.glow.style, {left: `${slot.x - 500}px`, top: `${slot.y - 500}px`});
+            glowLayer.append(item.glow);
+          }
+          Object.assign(item, {focusX: slot.x, focusY: item.canOpen ? slot.y - (OPEN_MOUTH_Y - VIEW_Y) / OPEN_ZOOM : slot.y + 85,
+                               focusZoom: item.canOpen ? OPEN_ZOOM : CAN_ZOOM});
+        } else {
+          item.baseLight = 0.5 + 0.12 * random();
+          fillerNumber++;
+        }
+        if (!item.canOpen) {
+          parts.rise.remove();
+          parts.mouthGlow.remove();
+        }
+      }
+      itemList.push(item);
+    }
+    const itemById = new Map(itemList.filter((item) => item.id).map((item) => [item.id, item]));
+    const walkList = itemList.filter((item) => item.id);
+
+    // 5. The camera: a point of the shelf and a zoom. It starts on the whole shelf and comes closer a little while it waits; each stop is a move to a
+    // can or the photo (a short pull back in the middle of a long move) and a hold that creeps closer; `wide` goes back out. A can that has a
+    // photo opens from the moment the camera is on its way in, and goes home when the next stop starts.
+    const wideState = {fx: (rackLeft + rackRight) / 2, fy: (rackTop + rackBottom) / 2 + 20, z: WIDE_ZOOM};
+    const stateOf = (item) => ({fx: item.focusX, fy: item.focusY, z: item.focusZoom});
+    const readDuration = (event, fallback) => clamp(kit.readEventSeconds(event, fallback), MIN_SECONDS, MAX_SECONDS);
+    let stopList = timeline.events.filter((event) => event.action === "visit" || event.action === "wide")
+      .map((event) => ({start: kit.findEventStart(timeline, event), event})).sort((one, other) => one.start - other.start)
+      .filter((one) => one.event.action === "wide" || itemById.has(one.event.targets[0]))
+      .map((one) => (one.event.action === "wide"
+                     ? {start: one.start, duration: readDuration(one.event, WIDE_SECONDS), to: wideState, isWide: true, item: null, openSeconds: 0}
+                     : {start: one.start, duration: readDuration(one.event, MOVE_SECONDS), to: stateOf(itemById.get(one.event.targets[0])), isWide: false,
+                        item: itemById.get(one.event.targets[0]), openSeconds: OPEN_SECONDS}));
+    const hasVisit = stopList.some((stop) => !stop.isWide);
+    if (!hasVisit) {
+      // no visit: the camera walks every can and the photo in the shelf's order, a can that opens taking longer, and stays on the last
+      const weightOf = (item) => (item.canOpen ? TOUR_OPEN_WEIGHT : TOUR_SHUT_WEIGHT);
+      const total = walkList.reduce((sum, item) => sum + weightOf(item), 0);
+      const scale = Math.min(1, (sceneEnd - TOUR_START_SECONDS - TOUR_END_SECONDS) / total);
+      let start = TOUR_START_SECONDS;
+      stopList = walkList.map((item) => {
+        const share = weightOf(item) * scale;
+        const duration = Math.min(MOVE_SECONDS, share * 0.9);
+        const stop = {start, duration, to: stateOf(item), isWide: false, item, openSeconds: Math.min(OPEN_SECONDS, Math.max(0.6, share - OPEN_DELAY_SHARE * duration))};
+        start += share;
+
+        return stop;
+      });
+    }
+    const firstStart = stopList.length ? stopList[0].start : sceneEnd;
+    const holdZoom = (stop, seconds) => stop.to.z * (1 + (stop.isWide ? 0 : HOLD_PUSH) * smoothstep(seconds / HOLD_PUSH_SECONDS));
+    const cameraAt = (time) => {
+      if (stopList.length === 0 || time < firstStart) {
+        return {...wideState, z: wideState.z * (1 + WIDE_PUSH * smoothstep(time / Math.max(0.8, firstStart)))};
+      }
+      let index = 0;
+      while (index + 1 < stopList.length && stopList[index + 1].start <= time) {
+        index++;
+      }
+      const stop = stopList[index];
+      const previous = stopList[index - 1];
+      const from = previous ? {...previous.to, z: holdZoom(previous, stop.start - previous.start - previous.duration)}
+                            : {...wideState, z: wideState.z * (1 + WIDE_PUSH)};
+      const share = clamp((time - stop.start) / stop.duration, 0, 1);
+      if (share >= 1) {
+        return {...stop.to, z: holdZoom(stop, time - stop.start - stop.duration)};
+      }
+      const eased = easeInOut(share);
+      const distance = Math.hypot(stop.to.fx - from.fx, stop.to.fy - from.fy);
+      const dip = DIP_SHARE * Math.sin(Math.PI * share) * clamp(distance / 500, 0, 1);
+
+      return {fx: mix(from.fx, stop.to.fx, eased), fy: mix(from.fy, stop.to.fy, eased), z: mix(from.z, stop.to.z, eased) * (1 - dip)};
+    };
+
+    // 5b. How open each can is over the scene, as (second, 0 to 1) points: it opens as the camera arrives and closes as the next stop starts.
+    const addPoint = (item, second, value) => {
+      const last = item.keyList.length ? item.keyList[item.keyList.length - 1][0] : -Infinity;
+      item.keyList.push([Math.max(second, last), value]);
+    };
+    let startCount = 0;
+    stopList.forEach((stop, index) => {
+      const item = stop.item;
+      if (!item || !item.canOpen) {
+        return;
+      }
+      const openAt = stop.start + OPEN_DELAY_SHARE * stop.duration;
+      addPoint(item, openAt, 0);
+      addPoint(item, openAt + stop.openSeconds, 1);
+      item.startList.push({second: openAt, count: startCount++});
+      if (index + 1 < stopList.length) {
+        const closeAt = Math.max(stopList[index + 1].start, openAt + stop.openSeconds);
+        addPoint(item, closeAt, 1);
+        addPoint(item, closeAt + CLOSE_SECONDS, 0);
+      }
+    });
+    const opennessAt = (item, time) => {
+      const list = item.keyList;
+      if (list.length === 0 || time <= list[0][0]) {
+        return 0;
+      }
+      for (let index = 0; index + 1 < list.length; index++) {
+        if (time < list[index + 1][0]) {
+          return mix(list[index][1], list[index + 1][1], (time - list[index][0]) / (list[index + 1][0] - list[index][0]));
+        }
+      }
+
+      return list[list.length - 1][1];
+    };
+
+    // 6. The room's life: the lamp's dust, the projector's flicker and the grain.
+    const dust = document.getElementById("dust");
+    const speckList = [];
+    for (let index = 0; index < SPECK_COUNT; index++) {
+      const size = 2 + random() * 4;
+      const speck = Object.assign(document.createElement("div"), {className: "speck"});
+      Object.assign(speck.style, {width: `${size}px`, height: `${size}px`});
+      dust.append(speck);
+      speckList.push({speck, x: 60 + random() * 960, y: 80 + random() * 1500, speed: 6 + random() * 18, sway: 12 + random() * 36, phase: random() * 6.28,
+                      rate: 0.4 + random() * 0.8, level: 0.15 + random() * 0.4});
+    }
+    const flickerOf = (time) => {
+      const noise = Math.sin(Math.floor(time * 16) * 12.9898) * 43758.5453;
+
+      return noise - Math.floor(noise);
+    };
+    const world = document.getElementById("world");
+    const beam = document.getElementById("beam");
+    const grain = document.getElementById("grain");
+    const flicker = document.getElementById("flicker");
+
+    // 7. Drawing one moment, from the time alone.
+    const drawMoment = (time) => {
+      const introShare = smoothstep(time / 0.3);
+      const camera = cameraAt(time);
+      world.style.transform = `translate(${(VIEW_X - camera.fx * camera.z).toFixed(2)}px, ${(VIEW_Y - camera.fy * camera.z).toFixed(2)}px) scale(${camera.z.toFixed(4)})`;
+      world.style.opacity = introShare.toFixed(3);
+      const openList = itemList.map((item) => opennessAt(item, time));
+      const openMost = Math.max(0, ...openList);
+      // the zoomed-in view lights the one it is on and leaves the rest of the shelf dim, the more so while a photo is out
+      const closeShare = smoothstep((camera.z - 0.9) / 0.6);
+      itemList.forEach((item, index) => {
+        const open = openList[index];
+        const distance = item.id ? Math.hypot(item.focusX - camera.fx, item.focusY - camera.fy) : 600;
+        const near = Math.max(1 - smoothstep((distance - 140) / 420), open);
+        const light = item.baseLight * mix(1, (0.55 + 0.45 * near) * (1 - 0.3 * openMost * (1 - open)), closeShare);
+        item.element.style.filter = light >= 0.999 ? "none" : `brightness(${light.toFixed(3)})`;
+        item.element.style.opacity = smoothstep((time - 0.02 * item.slot.number) / 0.3).toFixed(3);
+        item.element.style.zIndex = open > 0.001 ? "5" : "1";
+        if (!item.canOpen) {
+          return;
+        }
+        const {parts} = item;
+        const lidShare = clamp(open / LID_END, 0, 1);
+        const photo = easeOut(clamp((open - PHOTO_START) / (1 - PHOTO_START), 0, 1));
+        const lift = easeIn(lidShare);
+        parts.lid.style.transform = `translate(${(-170 * lift).toFixed(2)}px, ${(-1150 * lift).toFixed(2)}px) rotate(${(-28 * lift).toFixed(2)}deg)`;
+        parts.lid.style.display = lidShare >= 0.999 ? "none" : "block";
+        const glowShare = smoothstep(lidShare) * Math.min(1, 0.4 + photo);
+        item.glow.style.opacity = glowShare.toFixed(3);
+        parts.mouthGlow.setAttribute("opacity", (0.85 * glowShare).toFixed(3));
+        parts.rise.style.display = photo > 0 ? "block" : "none";
+        parts.card.style.transform = `translateY(${(1200 + mix(CARD_HIDDEN_TOP, CARD_SHOWN_TOP, photo)).toFixed(2)}px)`;
+        const latest = item.startList.filter((one) => one.second <= time).pop();
+        parts.image.style.transform = `scale(${(1 + PUSH_IN_SHARE * clamp((latest ? time - latest.second : 0) / PUSH_IN_SECONDS, 0, 1)).toFixed(4)})`;
+      });
+      beam.style.opacity = (0.17 * (0.9 + 0.1 * flickerOf(time))).toFixed(3);
+      flicker.style.opacity = (0.025 * flickerOf(time + 3.1)).toFixed(3);
+      const grainStep = Math.floor(time * 12);
+      grain.style.transform = `translate(${-(grainStep * 37 % 60)}px, ${-(grainStep * 23 % 40)}px)`;
+      for (const one of speckList) {
+        const travel = (one.y - one.speed * time) % 1500;
+        const top = 80 + (travel < 0 ? travel + 1500 : travel);
+        const twinkle = 0.55 + 0.45 * Math.sin(time * one.rate * 5 + one.phase);
+        Object.assign(one.speck.style, {left: `${(one.x + one.sway * Math.sin(time * one.rate + one.phase)).toFixed(1)}px`, top: `${top.toFixed(1)}px`,
+                                        opacity: (one.level * twinkle).toFixed(3)});
+      }
+      // what a test or a reviewer reads off the page: where the camera is, how big a label's letters are, how open each can is
+      window.filmArchiveState = {time, frame: {width: FRAME_W, height: FRAME_H}, designScale, camera, letterScale: SLOT_SCALE * camera.z * designScale,
+                                 cans: itemList.filter((item) => item.id && item.kind === "can").map((item) => ({id: item.id, open: openList[itemList.indexOf(item)]}))};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`film_archive: ${data.cans.length} cans (${walkList.filter((item) => item.canOpen).length} open), person ${data.photo ? `at place ${personPlace}` : "none"}, `
+                + `${stopList.length} camera stops${hasVisit ? "" : " (a walk of its own)"}`);
+
+    // 8. The layout report looks at the picture once each move has ended.
+    if (hasVisit) {
+      for (const event of timeline.events.filter((one) => one.action === "visit" || one.action === "wide")) {
+        kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, kit.findEventStart(timeline, event) + MOVE_SECONDS + 0.15));
+      }
+    } else {
+      kit.addLayoutMoment(timeline.animations[0].index, Math.min(sceneEnd - 0.1, 0.4));
+    }
+  });
+</script>
+</body>
+</html>

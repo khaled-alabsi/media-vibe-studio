@@ -70,6 +70,14 @@
 - The zoom is limited by the photo's own pixels, so a small or soft photo zooms little or not at all: that is right, never ask for a bigger zoom and never put the photo in another way to make it look larger. When the camera does not move, each card still fades in beside its face on the whole photo, one at a time.
 - Names are short: the person's first and last name as the words say them, at most 24 characters, and a `role` of at most 32 characters when the narration says who the person is (a character, a job). The card is small and quiet, so never put a sentence in it. More than eight people in one photo are two scenes, or the ones the narration names.
 
+## `film_archive`
+
+- Give a can a `photo` only when you have a real, published photo of that work (a stage, a set, a portrait in costume), never a film poster; a can with no photo stays shut and shows only its label. Choose photos of at least 450 x 560 pixels, portrait or near square: a landscape photo loses more than half of its width.
+- The scene is short, 6 to 8 seconds: visit a shut can for about half a second (its label is seen as the camera passes) and a can that opens for about 1.7 seconds, and keep the number of cans that open to 3 or fewer. With no `visit` events the camera tours the whole shelf by itself and shares the time the same way.
+- The labels are the only writing and they stay on the cans: write the name and the year the voice says in the words of that visit, or leave the year to the label and the name to the voice, but never write words the voice says at the same moment as a caption.
+- The cans fill the shelf from the top left in the order you give; the person's photo takes the middle place (4) unless `photo_place` says another, and the places left empty hold dim empty cans. Put the cans in the order the voice names them.
+- Use it once, as the closing of a biography in the tall frame; it keeps the bottom 420 pixels dark for the subtitles and draws no title. In a wide frame the shelf stands whole in the middle.
+
 ## `film_cans`
 
 - The photos are free photos of the roles (a stage, a set, a portrait in costume), never a film poster, and every one is 700 x 875 pixels on the screen: choose photos of at least 450 x 560 pixels, portrait or near square; a landscape photo loses more than half of its width.

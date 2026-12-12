@@ -1,0 +1,193 @@
+{
+  "template": "film_archive",
+  "hint": "A shelf of film cans seen from afar, then the camera walks along it; cans with a photo open",
+  "use_for": "the closing scene of a biography, an actor's or a director's life told in the roles or films they made, when only some of the works have a real photo to show: a dark archive shelf in film black, three boards of round brushed-steel film cans, each with a paper label that holds the film's or play's name and its year in big letters, and one framed photo of the person standing among the cans. The scene opens on the whole shelf small and far away, then the camera comes in and walks along it can by can, fairly fast (`visit`, one can or the photo at each words), and a last `wide` can take it back out. A can that has a `photo` (a real, published photo of that work) opens as the camera reaches it: it stays in its place, its lid flies off and the photo rises out of its mouth as a big round-cornered picture, then it closes and goes home as the camera moves on; a can with no photo never opens and only shows its label as the camera passes. With no `visit` events the camera walks the whole shelf by itself over the scene, taking longer on the cans that open. Made for the tall frame (1080 x 1920): nothing shows below row 1500 (the burnt subtitles go there), no title, and the labels are the only writing. Needs 1 to 8 cans, one photo for each can that opens and one for the person, all as pictures of the request (`resource:<file>`); a photo that would have to be enlarged more than 2 times, or whose shape the 4 by 5 picture would crop to less than 45% of it, is refused, and the person's photo is never looked at closer than 1.25 pixels on the screen for one of its own. Fits a closing question like 'which of his films would you watch first?', or a filmography of 3 to 8 works. For a shelf where every can opens use `film_cans`; for a life told photo by photo in years use `film_reel`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "cans"
+    ],
+    "properties": {
+      "cans": {
+        "title": "The film cans on the shelf",
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "shown_text": "name",
+        "description": "the cans in the order of the shelf, left to right and top to bottom (3 in a row, 3 rows; the person's photo takes one place); the events choose which the camera visits when. Each carries a paper label with the film's name and its year, and may carry a photo that it opens to show",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "year"
+          ],
+          "properties": {
+            "id": {
+              "title": "Name for the animations",
+              "type": "string",
+              "pattern": "^[a-z0-9_-]+$",
+              "maxLength": 24
+            },
+            "name": {
+              "title": "Film or play on the label",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "hint": "Star Trek: The Next Generation",
+              "description": "the name of the film, play or series written on the can's paper label, in capitals; a long name goes on two lines and a short one on one, so it stays readable"
+            },
+            "year": {
+              "title": "Year on the label",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 12,
+              "hint": "1987",
+              "description": "the year of the work, written in red under its name"
+            },
+            "photo": {
+              "title": "Photo the can opens to show",
+              "type": "string",
+              "hint": "resource: and the file's name; leave empty for a can that stays shut",
+              "description": "`resource:<file>`: a real, published photo of this work, never a film poster. A can with a photo opens when the camera visits it; a can without one never opens. The photo fills a 4 by 5 picture 665 pixels wide on the screen, cropped round `focus`, never squeezed"
+            },
+            "focus": {
+              "title": "Height to keep in view, in percent",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "which part of the can's photo stays in the picture when it is cropped: 0 its top, 50 its middle; left out, 30 (a face near the top)"
+            }
+          }
+        }
+      },
+      "photo": {
+        "title": "Photo of the person",
+        "type": "string",
+        "hint": "resource: and the file's name",
+        "description": "`resource:<file>`: one photo of the person the video is about, in a frame that leans on a board among the cans (its place is `photo_place`); the camera can visit it (`visit` with the target `photo`). Fills a 4 by 5 frame, cropped round `photo_focus`, never squeezed; the camera never closes in on it past 1.25 screen pixels for a photo pixel. Leave it out for a shelf of cans only"
+      },
+      "photo_focus": {
+        "title": "Height to keep in view of the person's photo",
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100,
+        "description": "which part of the person's photo stays in its frame: 0 its top, 50 its middle; left out, 30 (a face near the top)"
+      },
+      "photo_place": {
+        "title": "Place of the person's photo on the shelf",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 8,
+        "description": "which of the 9 places of the shelf (3 rows of 3, counted from 0 at the top left) holds the person's photo; the cans fill the other places in their order. Left out, 4: the middle of the shelf"
+      }
+    }
+  },
+  "ids": {
+    "can": "cans[].id"
+  },
+  "actions": {
+    "visit": {
+      "hint": "The camera moves to a can or to the person's photo and stays there",
+      "targets": "one can id, or photo",
+      "target_ids": "can",
+      "fixed_targets": [
+        "photo"
+      ],
+      "does": "the camera swings to the named can (or the person's framed photo) and closes in until its label reads, with a small pull back in the middle of a long move, then creeps a little closer while it holds. A can that has a `photo` opens as the camera arrives (its lid flies off and its photo rises out in about 1.3 seconds) and goes home as the next move starts; a can with no photo stays shut. The rest of the shelf dims while the camera is close. Put it on the words that name the film, one visit for each film, about half a second for a shut can and about 1.7 seconds for a can that opens",
+      "event_fields": {
+        "seconds": {
+          "title": "How long the camera takes to get there",
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 2.5,
+          "default": 0.75
+        }
+      }
+    },
+    "wide": {
+      "hint": "The camera goes back out to the whole shelf",
+      "targets": "none",
+      "does": "the open can goes home and the camera pulls back to the whole shelf, small and far away: the words that sum the works up, or the scene's last words",
+      "event_fields": {
+        "seconds": {
+          "title": "How long the camera takes",
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 2.5,
+          "default": 1.1
+        }
+      }
+    }
+  },
+  "design_notes": [
+    "Give a can a `photo` only when you have a real, published photo of that work (a stage, a set, a portrait in costume), never a film poster; a can with no photo stays shut and shows only its label. Choose photos of at least 450 x 560 pixels, portrait or near square: a landscape photo loses more than half of its width.",
+    "The scene is short, 6 to 8 seconds: visit a shut can for about half a second (its label is seen as the camera passes) and a can that opens for about 1.7 seconds, and keep the number of cans that open to 3 or fewer. With no `visit` events the camera tours the whole shelf by itself and shares the time the same way.",
+    "The labels are the only writing and they stay on the cans: write the name and the year the voice says in the words of that visit, or leave the year to the label and the name to the voice, but never write words the voice says at the same moment as a caption.",
+    "The cans fill the shelf from the top left in the order you give; the person's photo takes the middle place (4) unless `photo_place` says another, and the places left empty hold dim empty cans. Put the cans in the order the voice names them.",
+    "Use it once, as the closing of a biography in the tall frame; it keeps the bottom 420 pixels dark for the subtitles and draws no title. In a wide frame the shelf stands whole in the middle."
+  ],
+  "example": {
+    "data": {
+      "photo": "sample:example-photo.jpg",
+      "cans": [
+        {
+          "id": "captain",
+          "name": "The Voyage",
+          "year": "1966",
+          "photo": "sample:example-young.jpg"
+        },
+        {
+          "id": "professor",
+          "name": "The Professor",
+          "year": "1978"
+        },
+        {
+          "id": "king",
+          "name": "Kingdom of the North",
+          "year": "1991",
+          "photo": "sample:example-later.jpg"
+        }
+      ]
+    },
+    "events": [
+      {
+        "animation": 1,
+        "action": "visit",
+        "targets": [
+          "captain"
+        ]
+      },
+      {
+        "animation": 2,
+        "action": "visit",
+        "targets": [
+          "professor"
+        ]
+      },
+      {
+        "animation": 2,
+        "action": "visit",
+        "targets": [
+          "photo"
+        ],
+        "at": 0.5
+      },
+      {
+        "animation": 3,
+        "action": "visit",
+        "targets": [
+          "king"
+        ]
+      },
+      {
+        "animation": 3,
+        "action": "wide",
+        "targets": [],
+        "at": 0.8
+      }
+    ]
+  }
+}
