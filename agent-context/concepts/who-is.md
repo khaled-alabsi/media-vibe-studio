@@ -242,7 +242,9 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   person's best-known work (for an actor, the feel of his best-known films or stage work), never a copy of that work's
   music, so it carries no copyright problem. The owner: "We need also some background's music. Something fit to his
   best known works ( clone to avoid copy write problems)". The concept's workflow sets it (`settings.design.music`), and
-  the build refuses a video of this concept without it. No sound effects. The owner, of a video built with no music:
+  the build refuses a video of this concept without it. New music is made with ACE-Step 1.5, never with MusicGen, whose
+  licence is for non-commercial use only. The owner: "never use the music gen, use the other one in the next videos".
+  No sound effects. The owner, of a video built with no music:
   "No background's music", then "Its a muss in this concept", and that it belongs here, not in the constitution.
 - Never Qwen3-TTS. **Why:** the owner: "Dont use qwen".
 - ZONOS3-Mini's voice Savannah, spoken at 1.1 times its own pace (profile `harness-zonos3`). **Why:** the owner chose

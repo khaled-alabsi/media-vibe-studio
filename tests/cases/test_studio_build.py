@@ -315,10 +315,10 @@ def test_a_who_is_video_with_no_music_is_refused_defect():
     silent_project = {**project, "concept": "who-is", "music": "", "scenes": scene_list}
     refusal_list = studio_project_service.list_concept_design_refusals(silent_project)
     harness.check("the missing music is refused, naming the concept and its music",
-                  len(refusal_list) == 1 and "space-adventure-strings-loop" in refusal_list[0] and "who-is" in refusal_list[0],
+                  len(refusal_list) == 1 and "space-adventure-orchestra-loop" in refusal_list[0] and "who-is" in refusal_list[0],
                   str(refusal_list))
     harness.check("the same project with the concept's music passes",
-                  studio_project_service.list_concept_design_refusals({**silent_project, "music": "space-adventure-strings-loop"})
+                  studio_project_service.list_concept_design_refusals({**silent_project, "music": "space-adventure-orchestra-loop"})
                   == [], "")
     harness.check("a project the owner made in the studio, with no concept, may have no music",
                   studio_project_service.list_concept_design_refusals({**project, "music": ""}) == [], "")
@@ -341,7 +341,7 @@ def test_a_closing_question_asked_right_after_the_death_is_refused_defect():
     question_animation = {"words": "What is your favourite Patrick Stewart film?", "events": []}
     pause_animation = {"words": "", "seconds": 1.5, "events": []}
     shared_scene = {**last_scene, "animations": [death_animation, question_animation]}
-    shared_project = {**project, "concept": "who-is", "music": "space-adventure-strings-loop",
+    shared_project = {**project, "concept": "who-is", "music": "space-adventure-orchestra-loop",
                       "scenes": [*story_scene_list, shared_scene]}
     refusal_list = studio_project_service.list_closing_question_refusals(shared_project)
     harness.check("a question in the scene of the death is refused", len(refusal_list) == 1 and "own" in refusal_list[0],

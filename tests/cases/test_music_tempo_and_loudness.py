@@ -46,6 +46,24 @@ FIRST_PASS_REPORT = """[Parsed_loudnorm_0 @ 0x600001f1c000]
 SILENT_FIRST_PASS_REPORT = FIRST_PASS_REPORT.replace('"-23.54"', '"-inf"').replace('"-34.10"', '"-70.00"')
 
 
+def _list_non_commercial_sounds(sound_list: list[dict]) -> list[str]:
+    """Give me the id of every sound whose licence allows no commercial use."""
+
+    return [sound["id"] for sound in sound_list
+            if "-nc" in str(sound.get("licence")).lower() or "non-commercial" in str(sound.get("licence")).lower()]
+
+
+def test_no_sound_of_the_library_has_a_non_commercial_licence_defect():
+    # Defect: the library held music made with MusicGen small (CC BY-NC 4.0), and a public video went out with it; the owner:
+    # "never use the music gen, use the other one in the next videos".
+    # Fix: the track is out of the library, and no sound with such a licence can come back into it.
+    old_track = {"id": "old-track", "licence": "made new for this project; MusicGen small's weights are CC BY-NC 4.0"}
+    harness.check("the old track's licence is recognised", _list_non_commercial_sounds([old_track]) == ["old-track"], "")
+    sound_list = json.loads(music_bed_service.INDEX_FILE.read_text(encoding="utf-8"))["sounds"]
+    found_list = _list_non_commercial_sounds(sound_list)
+    harness.check("no sound of the library has a non-commercial licence", len(sound_list) > 0 and found_list == [], str(found_list))
+
+
 def _beats(count: int,
            gap: float = 0.5,
            first: float = 0.25) -> list[float]:
