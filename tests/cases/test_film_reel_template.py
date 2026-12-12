@@ -222,6 +222,46 @@ def test_every_photo_fills_its_frame_with_no_copy_of_itself_behind_it_defect():
                           f"photo {photo['rect']} in frame {cell['cell']}")
 
 
+LONG_REEL_FRAMES = 20                             # a whole life's events on one reel: the time rail the video never leaves (the actor style)
+READ_EACH_ROLL = """
+const answer = [];
+for (const [order, start] of ROLL_STARTS.entries()) {
+  const next = order + 1 < ROLL_STARTS.length ? ROLL_STARTS[order + 1] : start + 1.2;
+  await D2V.seek(start + 0.9 * (next - start));
+  const cells = [...document.querySelectorAll('#reel .fr-frame')].filter((cell) => cell.querySelector('img'));
+  answer.push(cells.map((cell) => Number(getComputedStyle(cell.querySelector('.fr-art')).opacity) > 0.5));
+}
+return answer;
+"""
+
+
+def test_one_reel_holds_every_event_of_a_life_and_shows_each_photo_at_its_word_defect():
+    # Defect: a reel took at most 8 photos, so a life's events were cut into several reels with other tools between them, and
+    # the video left the time rail and came back to it. Fix: one reel takes up to 30 photos, each rolled in at its own word.
+    path_dict = _make_pictures()
+    frame_list = [{"id": f"life{number}", "year": str(1940 + 4 * number)} for number in range(LONG_REEL_FRAMES)]
+    data = {"frames": [{**frame, "src": STAND_IN_SOURCE} for frame in frame_list]}
+    # the probe's scene has 3 sentences: the 20 rolls are spread over them, each at its own share of its sentence
+    animation_count = 3
+    per_sentence = -(-LONG_REEL_FRAMES // animation_count)
+    group_list = [list(range(LONG_REEL_FRAMES))[part * per_sentence:(part + 1) * per_sentence] for part in range(animation_count)]
+    event_list = [(part + 1, {"action": "roll", "targets": [frame_list[index]["id"]], "at": round(place / len(group), 3)})
+                  for part, group in enumerate(group_list) for place, index in enumerate(group)]
+    case = page_probe.make_case("film_reel", data, event_list, "", resolution=page_probe.TALL)
+    for frame in case["timeline"]["data"]["frames"]:
+        frame["src"] = path_dict["tallbig"]
+    roll_start_list = [event["start"] for event in case["timeline"]["events"] if event["action"] == "roll"]
+    case["expression"] = f"async () => {{{READ_EACH_ROLL.replace('ROLL_STARTS', json.dumps(roll_start_list))}}}"
+    harness.check(f"the reel's contract takes {LONG_REEL_FRAMES} photos",
+                  json.loads((config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "film_reel.contract.json").read_text())["data_schema"]["properties"]["frames"]["maxItems"] >= LONG_REEL_FRAMES)
+    result = page_probe.probe_results([case])[0]
+    harness.check("a reel of 20 photos is built", "value" in result, str(result)[:300])
+    shown_list = result.get("value") or []
+    harness.check(f"at each of the {LONG_REEL_FRAMES} words the photo it names, and only that one, is in the light",
+                  len(shown_list) == LONG_REEL_FRAMES and all(row == [index == position for index in range(LONG_REEL_FRAMES)] for position, row in enumerate(shown_list)),
+                  str(shown_list[:3]))
+
+
 def test_a_photo_that_cannot_fill_its_frame_is_refused_defect():
     # Defect: a landscape photo and a small photo were shown whole in the tall frame over a blurred copy of themselves. Fix: the
     # page refuses a photo whose shape the frame would crop too far, or that it would have to enlarge more than twice, and names it.
