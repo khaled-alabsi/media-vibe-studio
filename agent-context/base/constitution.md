@@ -328,7 +328,9 @@ Where pictures, music and sounds come from, how they are credited, and what is k
     - An opening that is a plain title card (a name and a line of words over a backdrop): it is a slide, and only the
       owner asks for one.
     - A badge, label or setting the voice names that flashes and is gone before the scene ends: it stays on screen,
-      laid out beside the others, so the scene fills up as the voice names them.
+      laid out beside the others, so the scene fills up as the voice names them. A label that belongs to one picture
+      of a strip of pictures (a sign over one frame of a film reel) leaves with that picture, never staying over the
+      next: the owner, of a name sign left over a later photo, "This sir xxx stuck on next image".
     - A medal, icon or picture drawn empty (a plain white circle, a blank box): it shows its thing, or it is left out.
     - A drawing that takes a small part of the frame, with tiny words and an empty side (rule 4).
     - A model named without every part of its name: the title and the first sentence give the full name
