@@ -29,6 +29,13 @@
       radial-gradient(ellipse 70% 38% at 50% var(--glow-y, 42%), rgba(150, 175, 220, 0.30) 0%, rgba(40, 50, 70, 0.10) 55%, rgba(0, 0, 0, 0) 75%),
       linear-gradient(to bottom, #161a23 0%, #0d1016 62%, #08090d 100%);
   }
+  /* in the look "black" the room is the film's black, lit by the screen's warm white light, with no blue in it */
+  body[data-style="black"] .rec-tv-room {
+    background:
+      radial-gradient(ellipse 70% 38% at 50% var(--glow-y, 42%), rgba(235, 225, 205, 0.16) 0%, rgba(60, 55, 48, 0.08) 55%, rgba(0, 0, 0, 0) 75%),
+      linear-gradient(to bottom, #121212 0%, #0a0a0a 62%, #050505 100%);
+  }
+  body[data-style="black"] .rec-tv-set { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 40px 80px rgba(0, 0, 0, 0.75), 0 0 120px rgba(235, 225, 205, 0.10); }
   .rec-tv-cabinet {
     position: absolute;
     border-radius: 10px 10px 4px 4px;
@@ -162,6 +169,26 @@
     box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
     opacity: 0;
   }
+  /* look "underline": the words alone in white, a soft shadow, and a thin line in the accent colour under them */
+  .rec-text.look-underline { background: none; border-left: none; box-shadow: none; padding: 6px 4px 14px;
+                             text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85); }
+  .rec-text.look-underline::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 0; height: 4px;
+                                    border-radius: 2px; background: var(--accent); }
+  /* look "glass": a rounded pane of dark frosted glass with a fine light edge, the words centred */
+  .rec-text.look-glass { border-left: none; border-radius: 999px; padding: 16px 44px; text-align: center;
+                         background: rgba(18, 18, 18, 0.55); border: 1.5px solid rgba(255, 255, 255, 0.28);
+                         backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  /* look "film_title": an old film's title card: serif capitals, wide letters, a thin rule above and below. It comes in
+     as one line that grows from its middle, splits into the two rules that open a space, and the words appear between
+     them; it goes as the words fade, the rules close into one line, and that line shrinks to nothing */
+  .rec-text.look-film_title { background: none; border-left: none; box-shadow: none; border-radius: 0; padding: 16px 10px;
+                              font-family: Georgia, "Times New Roman", serif; font-weight: 400; text-transform: uppercase;
+                              letter-spacing: 0.18em; font-size: calc(48px * var(--text-scale, 1)); color: #f4ecd8;
+                              text-align: center; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8); }
+  .rec-text.look-film_title .film-rule { position: absolute; left: 0; right: 0; height: 2px; background: rgba(244, 236, 216, 0.75); }
+  .rec-text.look-film_title .film-rule.top { top: 0; }
+  .rec-text.look-film_title .film-rule.bottom { bottom: 0; }
+  .rec-text.look-film_title .film-words { display: block; }
   /* everything that zooms with the recording: the video and the circles and arrows drawn on it */
   .rec-view {
     position: absolute;
@@ -245,13 +272,14 @@
   // `next` brings the named clip (none: the next one) in over the one showing, and it plays from its start second on: in a wide
   // video it slides in from its side; in a tall video it never moves, the film showing dips through black in the band and the clip
   // is put in while it is dark (a clip crossing a Short from its side was half cut by the frame, or stood over the old film).
-  // `texts`: words laid over the recording [{id, text, place?, effect?: pop|slide|type}], off until
+  // `texts`: words laid over the recording [{id, text, place?, effect?: pop|slide|type, look?: plate|underline|glass|film_title}], off until
   // a `text` event brings them in with their effect; `clear` with text ids takes those words away. In `full` the scene's
   // title is off until a `title` event brings it in; in a tall video it stands in its strip to the scene's end, and a scene with
   // no `title` event has no title strip.
   const TEXT_AREA_SHARE = 0.9;              // the widest the words of a text are, as a share of the frame's width (corner places: half)
   const TEXT_SLIDE_PX = 160;                  // how far a text slides in from
   const TEXT_TYPE_SECONDS_PER_LETTER = 0.045;
+  const FILM_TITLE_MIN_SECONDS = 1.4;         // the film title's line grows, splits and lets the words in over at least this long, and goes in this long
   const CLIP_SLIDE_SECONDS = 0.6;
   const CLIP_SHADOW_BLEED_PX = 90;          // a framed clip waits this far past the video's side, so its shadow is off the screen too
   const TITLE_BAND_PAD_PX = 40;            // the dark band, or a tall video's title strip, reaches this far under the title
@@ -712,8 +740,21 @@
     const textById = new Map();
     for (const textData of textList) {
       const element = document.createElement("div");
-      element.className = "rec-text";
-      element.textContent = textData.text;
+      const look = textData.look || "plate";
+      element.className = look === "plate" ? "rec-text" : `rec-text look-${look}`;
+      let film = null;      // the film title's two rules and its words, which come in and go one after the other
+      if (look === "film_title") {
+        const makePart = (className, text) => {
+          const part = document.createElement("span");
+          part.className = className;
+          part.textContent = text;
+          return part;
+        };
+        film = {top: makePart("film-rule top", ""), words: makePart("film-words", textData.text), bottom: makePart("film-rule bottom", "")};
+        element.replaceChildren(film.top, film.words, film.bottom);
+      } else {
+        element.textContent = textData.text;
+      }
       const place = textData.place ?? "bottom";
       const isCorner = place.includes("_");
       element.style.maxWidth = `${Math.round(stageBox.width * (isCorner ? 0.5 : TEXT_AREA_SHARE))}px`;
@@ -728,8 +769,36 @@
       const topPx = isTop ? textArea.top : isBottom ? textArea.bottom - elementHeight : (stageBox.height - elementHeight) / 2;
       Object.assign(element.style, {left: `${Math.round(leftPx)}px`, top: `${Math.round(topPx)}px`});
       kit.registerText(`text:${textData.id}`, element);
-      textById.set(textData.id, {data: textData, element, slide: {x: isRight ? TEXT_SLIDE_PX : -TEXT_SLIDE_PX, y: 0}});
+      textById.set(textData.id, {data: textData, element, film, halfHeight: elementHeight / 2 - 1,
+                                 slide: {x: isRight ? TEXT_SLIDE_PX : -TEXT_SLIDE_PX, y: 0}});
     }
+    // the film title: one line grows from its middle, splits into two rules that open a space, then the words appear
+    const enterFilmTitle = (found, start, seconds) => {
+      const {film, element, halfHeight} = found;
+      const total = Math.max(seconds, FILM_TITLE_MIN_SECONDS);
+      masterTimeline.set(element, {opacity: 0}, 0);
+      masterTimeline.set([film.top, film.bottom], {scaleX: 0}, 0);
+      masterTimeline.set(film.top, {y: halfHeight}, 0);
+      masterTimeline.set(film.bottom, {y: -halfHeight}, 0);
+      masterTimeline.set(film.words, {opacity: 0}, 0);
+      // every step names where it starts and ends, since the renderer seeks to any frame in any order
+      masterTimeline.set(element, {opacity: 1}, start);
+      masterTimeline.fromTo([film.top, film.bottom], {scaleX: 0}, {scaleX: 1, duration: total * 0.3, ease: "power2.out", immediateRender: false}, start);
+      masterTimeline.fromTo(film.top, {y: halfHeight}, {y: 0, duration: total * 0.35, ease: "power2.inOut", immediateRender: false}, start + total * 0.3);
+      masterTimeline.fromTo(film.bottom, {y: -halfHeight}, {y: 0, duration: total * 0.35, ease: "power2.inOut", immediateRender: false}, start + total * 0.3);
+      masterTimeline.fromTo(film.words, {opacity: 0, letterSpacing: "0.3em"}, {opacity: 1, letterSpacing: "0.18em", duration: total * 0.35, ease: "power1.out", immediateRender: false},
+                            start + total * 0.65);
+    };
+    // and it goes the other way: the words fade, the rules close into one line, and that line shrinks to nothing
+    const leaveFilmTitle = (found, start) => {
+      const {film, element, halfHeight} = found;
+      const total = FILM_TITLE_MIN_SECONDS;
+      masterTimeline.fromTo(film.words, {opacity: 1}, {opacity: 0, duration: total * 0.3, ease: "power1.in", immediateRender: false}, start);
+      masterTimeline.fromTo(film.top, {y: 0}, {y: halfHeight, duration: total * 0.35, ease: "power2.inOut", immediateRender: false}, start + total * 0.3);
+      masterTimeline.fromTo(film.bottom, {y: 0}, {y: -halfHeight, duration: total * 0.35, ease: "power2.inOut", immediateRender: false}, start + total * 0.3);
+      masterTimeline.fromTo([film.top, film.bottom], {scaleX: 1}, {scaleX: 0, duration: total * 0.35, ease: "power2.in", immediateRender: false}, start + total * 0.65);
+      masterTimeline.set(element, {opacity: 0}, start + total);
+    };
     const findText = (id) => {
       const found = textById.get(id);
       if (!found) {
@@ -908,7 +977,7 @@
         if (targets.length === 0) {
           takeMarksAway(start);
         } else {
-          targets.map(findText).forEach((found) => masterTimeline.to(found.element, {opacity: 0, duration: 0.3}, start));
+          targets.map(findText).forEach((found) => found.film ? leaveFilmTitle(found, start) : masterTimeline.to(found.element, {opacity: 0, duration: 0.3}, start));
         }
       } else if (event.action === "title") {
         const seconds = kit.readEventSeconds(event, 0.5);
@@ -918,7 +987,7 @@
         }
       } else if (event.action === "text") {
         const seconds = kit.readEventSeconds(event, 0.5);
-        targets.map(findText).forEach((found) => enterText(found, start, seconds));
+        targets.map(findText).forEach((found) => found.film ? enterFilmTitle(found, start, seconds) : enterText(found, start, seconds));
       } else if (event.action === "next") {
         const seconds = kit.readEventSeconds(event, CLIP_SLIDE_SECONDS);
         if (targets.length === 0 && nextClipIndex >= clipList.length) {

@@ -18,14 +18,30 @@
   /* look "negative": a frame of colour negative film held up to a bright light: light and dark turned around, the film's
      amber base over everything, soft and with little detail */
   #room.negative img { filter: invert(1) sepia(0.6) saturate(2.4) hue-rotate(-14deg) contrast(0.82) brightness(1.08) blur(1.2px); }
+  /* "old_film": the wear of an old projected film laid over everything: moving grain, thin scratches, dust specks, a
+     warm light that flickers and now and then flares, and darker edges */
+  #wear { position: absolute; inset: 0; pointer-events: none; display: none; }
+  #wear.on { display: block; }
+  #wear svg, #wear canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #wear .grain { mix-blend-mode: overlay; opacity: 0.5; }
+  #wear .vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.62) 100%); }
+  #wear .flare { position: absolute; inset: 0; mix-blend-mode: screen; opacity: 0;
+                 background: radial-gradient(ellipse at var(--flare-x, 20%) var(--flare-y, 30%), rgba(255, 196, 120, 0.55), transparent 60%); }
 </style>
 </head>
 <body>
-<div id="stage"><div id="room"><div id="strip"></div></div></div>
+<div id="stage"><div id="room"><div id="strip"></div></div>
+  <div id="wear">
+    <svg class="grain" xmlns="http://www.w3.org/2000/svg"><filter id="grain-noise"><feTurbulence id="grain-turbulence" type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="1"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#grain-noise)"/></svg>
+    <canvas class="marks"></canvas>
+    <div class="flare"></div>
+    <div class="vignette"></div>
+  </div>
+</div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script>
-  // data: {look: "paper" | "negative", sketches: [{id, src}]}.
+  // data: {look: "paper" | "negative", old_film?: bool, sketches: [{id, src}]}.
   // events: run (one sketch: the strip of every sketch runs up and slows to stop on it).
   const FRAME_WIDTH_SHARE = 0.72;          // a film frame of the strip is this share of the frame's width
   // the strip passes this many film frames a second on average, whatever its seconds, so each sketch can be seen going by: a
@@ -42,6 +58,53 @@
     return share * share * (3 - 2 * share);
   };
   const mix = (from, to, share) => from + (to - from) * share;
+  // the old film's wear changes 24 times a second, like a projector's frames; each frame's wear comes from its number
+  // alone, so a frame renders the same every time
+  const WEAR_FRAMES_PER_SECOND = 24;
+  const SCRATCH_MAX = 3;                    // thin lines down the film at most at once
+  const DUST_MAX = 7;                       // specks at most at once
+  const FLARE_CHANCE = 0.06;                // share of film frames on which the light flares
+  const randomOf = (frame, salt) => {       // a number from 0 to 1, the same for the same film frame and salt
+    const value = Math.sin(frame * 12.9898 + salt * 78.233) * 43758.5453;
+
+    return value - Math.floor(value);
+  };
+
+  // Lay the wear of film frame `frame` over the scene: grain, scratches, dust, the flicker and a flare now and then.
+  function drawFilmWear(wear, frame) {
+    wear.querySelector("#grain-turbulence").setAttribute("seed", String(frame % 997 + 1));
+    const canvas = wear.querySelector("canvas");
+    const context = canvas.getContext("2d");
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    const scratchCount = Math.floor(randomOf(frame, 1) * (SCRATCH_MAX + 1));
+    for (let index = 0; index < scratchCount; index += 1) {
+      // a scratch stays at its place for a few frames, as it runs down the film, then moves
+      const place = Math.floor(frame / 6) * 7 + index;
+      const x = randomOf(place, 2) * canvas.width;
+      context.strokeStyle = randomOf(place, 3) < 0.5 ? "rgba(255, 250, 235, 0.35)" : "rgba(20, 16, 12, 0.45)";
+      context.lineWidth = 1 + randomOf(place, 4) * 2;
+      context.beginPath();
+      context.moveTo(x, 0);
+      context.lineTo(x + (randomOf(place, 5) - 0.5) * 40, canvas.height);
+      context.stroke();
+    }
+    const dustCount = Math.floor(randomOf(frame, 6) * (DUST_MAX + 1));
+    for (let index = 0; index < dustCount; index += 1) {
+      context.fillStyle = randomOf(frame * 31 + index, 7) < 0.6 ? "rgba(15, 12, 10, 0.7)" : "rgba(255, 248, 230, 0.6)";
+      context.beginPath();
+      context.ellipse(randomOf(frame * 31 + index, 8) * canvas.width, randomOf(frame * 31 + index, 9) * canvas.height,
+                      2 + randomOf(frame * 31 + index, 10) * 6, 1 + randomOf(frame * 31 + index, 11) * 3,
+                      randomOf(frame * 31 + index, 12) * Math.PI, 0, 2 * Math.PI);
+      context.fill();
+    }
+    const room = document.getElementById("room");
+    room.style.filter = `brightness(${(0.88 + randomOf(frame, 13) * 0.2).toFixed(3)}) sepia(0.18)`;
+    const flare = wear.querySelector(".flare");
+    const isFlaring = randomOf(frame, 14) < FLARE_CHANCE;
+    flare.style.opacity = isFlaring ? (0.5 + randomOf(frame, 15) * 0.5).toFixed(2) : "0";
+    flare.style.setProperty("--flare-x", `${Math.round(randomOf(frame, 16) * 100)}%`);
+    flare.style.setProperty("--flare-y", `${Math.round(randomOf(frame, 17) * 100)}%`);
+  }
 
   D2V.defineTemplate(async ({timeline, kit}) => {
     kit.keepWholeFrame();
@@ -49,7 +112,10 @@
     const {width: FRAME_W, height: FRAME_H} = kit.frame();
     const data = timeline.data;
     const room = document.getElementById("room");
-    room.classList.toggle("negative", data.look === "negative");
+    room.classList.toggle("negative", (data.look || "paper") === "negative");
+    const wear = document.getElementById("wear");
+    wear.classList.toggle("on", Boolean(data.old_film));
+    Object.assign(wear.querySelector("canvas"), {width: FRAME_W, height: FRAME_H});
     const sketchList = data.sketches || [];
     const safe = {top: FRAME_H * 0.12, bottom: FRAME_H * 0.82};   // the stop's middle stays clear of the subtitles
     const readDuration = (event) => clamp(kit.readEventSeconds(event, SECONDS[event.action]), MIN_SECONDS[event.action], MAX_SECONDS[event.action]);
@@ -110,6 +176,9 @@
         const box = image.getBoundingClientRect();
         return box.bottom > 0 && box.top < FRAME_H;
       }).length;
+      if (data.old_film) {
+        drawFilmWear(wear, Math.floor(time * WEAR_FRAMES_PER_SECOND));
+      }
       window.stripState = {time, stopped, speed, visible, frame: {width: FRAME_W, height: FRAME_H}};
     };
     kit.onSeek(drawMoment);

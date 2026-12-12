@@ -15,6 +15,12 @@
         "default": "paper",
         "description": "`paper` shows each picture as it is; `negative` shows each as a frame of colour negative film held up to a bright light: light and dark turned around, the film's amber colour, soft, with little detail, so any picture reads as a memory"
       },
+      "old_film": {
+        "title": "Old film wear",
+        "type": "boolean",
+        "hint": "Grain, scratches, dust and a flickering warm light over the strip",
+        "description": "lays the wear of an old projected film over the whole scene: moving grain, thin scratches running down, dust specks, a warm light that flickers and now and then flares, and darker edges"
+      },
       "sketches": {
         "title": "The sketches",
         "type": "array",

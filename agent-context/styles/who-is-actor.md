@@ -108,6 +108,9 @@ mistakes.
   sizes (a small sharp copy over a big one). The owner: "I'm not sure why the introduction scene should have the same
   picture in two sizes inside each other. Redesign it please." A landscape photo in a `motion` scene as both the
   scenery and an object makes exactly that; use a portrait photo in a `spotlight_photo` that lights up out of the dark.
+- A strip of drawings of the actor's roles (`sketch_strip`, look `negative`) that rolls past before the photo opening
+  wears an old projected film (`old_film` true): grain, scratches, dust and a warm light that flickers. The owner liked
+  this strip and asked for the old film's light faults and noise on it.
 - When a quote is quoted from someone, or from the person himself, show it in a quote design with the face of the
   person who says it. The owner: "when a quote is quoted from someone or from the character itself, you should show
   it in a quote textual design with the face of the person who says it ... There is standard design for quoting more
@@ -122,7 +125,11 @@ mistakes.
   have anything blue, so it should be also a better color."
 - Words laid over a recording (`texts` of `screen_recording`, such as "In his own words") are never drawn with the
   yellow bar on their left. The owner: "I hate this tool with yellow bar for text ... Never use this tool in this style
-  again." Leave them out, or use a look the owner approved from the examples he was sent.
+  again." Give such words the look `film_title`, the one the owner picked: one line grows, splits into two lines that
+  open a space, the words appear between them, and at a `clear` event the words fade, the lines close and the line
+  shrinks away. The owner: "the third one is good ... we start when we show it with one line, then the line split in
+  two and then make space for the text. Then the text appear, then the close again and the line disappear." Bring the
+  words in as the clip starts and take them out with a `clear` while it still plays.
 - On a photo of a group of people, zoom in on the faces and move the camera to show each person, with one small name card
   at a time (no arrow, no ring), and zoom only as far as the photo stays sharp. The scene is a `face_tour`: the request's own
   photo, one visit for each person the narration names at the word that names them, and a last overview of the whole

@@ -87,7 +87,11 @@
                                       "enum_titles": {"bottom": "Bottom, in the middle", "top": "Top, in the middle", "middle": "The middle of the video",
                                                       "top_left": "Top left", "top_right": "Top right", "bottom_left": "Bottom left", "bottom_right": "Bottom right"}},
                             "effect": {"title": "How it comes in", "enum": ["pop", "slide", "type"], "default": "pop",
-                                       "enum_titles": {"pop": "Pops up", "slide": "Slides in from the side", "type": "Typed letter by letter"}}
+                                       "enum_titles": {"pop": "Pops up", "slide": "Slides in from the side", "type": "Typed letter by letter"}},
+                            "look": {"title": "How the words look", "enum": ["plate", "underline", "glass", "film_title"], "default": "plate",
+                                     "enum_titles": {"plate": "Dark plate with a bar on its left", "underline": "White words over a thin line",
+                                                     "glass": "A rounded pane of frosted glass", "film_title": "An old film's title in serif capitals"},
+                                     "description": "film_title comes in as one thin line that grows from its middle and splits into a rule above and a rule below, opening a space where the words then appear; at a clear event the words fade, the rules close into one line and that line shrinks to nothing; its effect is not used"}
                           }}},
       "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal"}
     }
