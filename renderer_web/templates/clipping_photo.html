@@ -8,8 +8,6 @@
   /* One photo of the person, pushing in slowly, and a newspaper clipping that drops onto it with what the press wrote: the paper's name,
      the year and the quoted words, on yellowed paper with torn edges. The clipping lies in the part of the frame the face leaves free. */
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #070605; }
-  #backdrop { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0;
-              filter: blur(38px) brightness(0.4) saturate(0.8); transform: scale(1.15); }
   #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
   #clipping { position: absolute; width: 800px; padding: 46px 54px 54px; color: #231d14; opacity: 0;
               background: radial-gradient(ellipse at 30% 20%, #f3ead6 0%, #eadcbc 70%, #dccb9f 100%);
@@ -24,7 +22,7 @@
 </style>
 </head>
 <body>
-<div id="stage"><div id="room"><img id="backdrop" alt=""><canvas id="photoCanvas"></canvas>
+<div id="stage"><div id="room"><canvas id="photoCanvas"></canvas>
   <div id="clipping"><div class="paper"></div><div class="rules"></div><div class="year"></div><div class="quote"></div></div>
 </div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
@@ -67,7 +65,7 @@
     canvas.height = FRAME_H;
     const context = canvas.getContext("2d");
     context.imageSmoothingQuality = "high";
-    const baseScale = Math.min(Math.max(FRAME_W / photoW, FRAME_H / photoH), MAX_PIXEL_SIZE / (1 + PUSH_IN_SHARE));
+    const baseScale = kit.findCoverScale(photoW, photoH, FRAME_W, FRAME_H, data.src);   // the photo always covers the frame (rule 4)
     const face = data.face || {x: 0.3, y: 0.15, w: 0.4, h: 0.4};
     const faceMiddleX = (face.x + face.w / 2) * photoW;
     const faceMiddleY = (face.y + face.h / 2) * photoH;
@@ -80,7 +78,7 @@
     };
 
     // 2. The clipping's words, and its place: in the band above or below the face, whichever is taller, clear of the subtitles.
-    // When neither band holds it, the clipping lies low and the photo glides up and grows smaller above it, over its blurred copy.
+    // When neither band holds it, the clipping lies low and the photo glides up and grows smaller above it, on the plain dark room.
     const clipping = document.getElementById("clipping");
     clipping.querySelector(".paper").textContent = data.paper;
     clipping.querySelector(".year").textContent = data.year ? String(data.year) : "";
@@ -109,8 +107,6 @@
 
       return {scale, left: FRAME_W / 2 - faceMiddleX * scale, top: lowTop - BAND_GAP_PX - (face.y + face.h) * height, width, height};
     })();
-    const backdrop = document.getElementById("backdrop");
-    backdrop.src = toPictureUrl(data.src);
 
     const readDuration = (event) => clamp(kit.readEventSeconds(event, SECONDS[event.action]), MIN_SECONDS[event.action], MAX_SECONDS[event.action]);
     const eventList = timeline.events.filter((event) => event.action in SECONDS)
@@ -129,7 +125,6 @@
                                                  width: full.width + (restPhoto.width * push - full.width) * lying,
                                                  height: full.height + (restPhoto.height * push - full.height) * lying};
       const scale = photo.width / photoW;
-      backdrop.style.opacity = String(restPhoto === null ? 0 : lying);
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(0, 0, FRAME_W, FRAME_H);
       context.drawImage(image, photo.left, photo.top, photo.width, photo.height);

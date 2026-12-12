@@ -111,6 +111,20 @@ def test_the_base_workflow_is_the_programs_six_steps_in_order():
         harness.check(f"step {step.id}'s node {step.node!r} is in the program's graph", step.node in rendered)
 
 
+def test_every_step_starts_with_the_owners_sentence_to_read_the_constitution_first_defect():
+    # Defect: workers and the agent did steps of a video without reading the constitution or the whole workflow first, and
+    # the video broke three of its rules. Fix: the owner's sentence stands first in every compiled step and on top of the
+    # text every worker is given for its step.
+    sentence = "Read the fucking constitution, the concept and the style, and understand the whole workflow before you do anything."
+    workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style="who-is-actor")
+    for step in workflow.steps:
+        harness.check(f"step {step.id} starts with the owner's sentence",
+                      list(step.model_dump())[0] == "first" and step.first == sentence, step.first)
+        guidance = workflow_compile_service.render_guidance_for_steps(workflow=workflow, step_id_list=[step.id])
+        harness.check(f"the text given for step {step.id} opens with the owner's sentence",
+                      guidance.startswith(f"# Before anything else\n\n{sentence}"), guidance[:120])
+
+
 def test_every_worker_a_step_asks_has_its_entry_in_the_context_map():
     phases = json.loads((config.AGENT_CONTEXT_DIR / config.CONTEXT_MAPPING_FILE).read_text(encoding="utf-8"))["phases"]
     workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR)
@@ -301,9 +315,10 @@ def test_who_is_actor_makes_its_eleven_steps_in_order():
                   "sketch-list" in reads["draw-sketches"], str(reads["draw-sketches"]))
     harness.check("assembly reads the scene review", "scene-review" in reads["finalize"], str(reads["finalize"]))
     part_dict = {step.id: " ".join(part.text for part in step.parts) for step in who_is.steps}
-    harness.check("the plan check has a find part, an enhance part and at most three critic rounds",
-                  all(text in part_dict["words-against-plan"]
-                      for text in ("Part 1, find the issue", "Part 2, enhance it", "at most three rounds")),
+    # the owner removed the plan check's own critic: "Remove this plan critic. It's not part of the style or the flow."
+    harness.check("the plan check has a find part and an enhance part, and no critic of its own",
+                  all(text in part_dict["words-against-plan"] for text in ("Part 1, find the issue", "Part 2, enhance it"))
+                  and "subagent" not in part_dict["words-against-plan"] and "critic" not in part_dict["words-against-plan"],
                   part_dict["words-against-plan"][:300])
     harness.check("the scene plan, the sketch step and the scene review are each given their own part",
                   all(part_dict[step_id] for step_id in ("scene-plan", "draw-sketches", "scene-review")),

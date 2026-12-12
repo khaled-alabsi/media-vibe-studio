@@ -8,8 +8,6 @@
   /* One photo held on the screen with no brush: it comes up out of the dark, pushes in slowly, and at the words the camera glides to a part
      of it while a soft round light falls on that part and the rest dims. A short card slides in beside a part, never over a face. */
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #050403; }
-  #backdrop { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover;
-              filter: blur(34px) brightness(0.45) saturate(0.85); transform: scale(1.15); }
   #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
   /* the card is a documentary caption in a band of the frame, never a box on the photo: a thin gold line, the place in small spaced
      capitals, the year or the number large and light; a soft dark gradient behind the band keeps it readable on any photo */
@@ -25,7 +23,7 @@
 </style>
 </head>
 <body>
-<div id="stage"><div id="room"><img id="backdrop" alt=""><canvas id="photoCanvas"></canvas><div id="scrim"></div><div id="card"></div></div></div>
+<div id="stage"><div id="room"><canvas id="photoCanvas"></canvas><div id="scrim"></div><div id="card"></div></div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script>
@@ -62,18 +60,15 @@
     const accent = kit.resolveColour("accent", "#f6c453");
     document.documentElement.style.setProperty("--accent", accent);
 
-    // 1. The photo and its blurred copy, for the part of the frame a small photo leaves.
+    // 1. The photo. It always covers the whole frame (constitution rule 4: no empty band, and never a copy of the photo behind
+    // it); a photo that would have to be enlarged past MAX_FILL_SCALE to cover it is refused, so another photo is chosen.
     const image = new Image();
     image.src = toPictureUrl(data.src);
-    const backdrop = document.getElementById("backdrop");
-    backdrop.src = toPictureUrl(data.src);
-    await Promise.all([image.decode(), backdrop.decode()]);
+    await image.decode();
     const photoW = image.naturalWidth;
     const photoH = image.naturalHeight;
-    const coverScale = Math.max(FRAME_W / photoW, FRAME_H / photoH);
-    const baseScale = Math.min(MAX_PIXEL_SIZE / (1 + PUSH_IN_SHARE), coverScale);       // the whole photo's size, the push-in still sharp
+    const baseScale = kit.findCoverScale(photoW, photoH, FRAME_W, FRAME_H, data.src);
     const maxZoom = MAX_PIXEL_SIZE / (baseScale * (1 + PUSH_IN_SHARE));
-    backdrop.style.opacity = baseScale < coverScale ? "1" : "0";
     const canvas = document.getElementById("photoCanvas");
     canvas.width = FRAME_W;
     canvas.height = FRAME_H;
@@ -234,7 +229,6 @@
         context.fillStyle = `rgba(0, 0, 0, ${1 - lamp})`;
         context.fillRect(0, 0, FRAME_W, FRAME_H);
       }
-      backdrop.style.filter = `blur(34px) brightness(${0.45 * lamp}) saturate(0.85)`;
       const cardEntry = cardList.filter((one) => one.start <= time && time < one.endAt + CARD_SECONDS).pop();
       const cardBox = cardEntry ? placeCard(camera, cardEntry, time) : null;
       if (!cardEntry) {

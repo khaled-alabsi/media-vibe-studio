@@ -42,18 +42,20 @@ MIN_LONG_DWELL_GROWTH = 0.05                      # ... at least this share over
 MIN_SECOND_HALF_GROWTH = 0.02                     # ... and this share between the middle and the end
 TOLERANCE_PX = 1.5
 
-PICTURE_SIZES = {"wide": (1500, 1000), "tall": (700, 1000), "tallbig": (1200, 1900), "narrow": (320, 560)}
-PICTURE_OF_FRAME = {"a": "wide", "b": "tall", "c": "tallbig", "d": "narrow", "e": "wide", "g": "tall"}
+PICTURE_SIZES = {"wide": (1500, 1000), "tall": (700, 1000), "tallbig": (1200, 1900), "narrow": (600, 1050), "tiny": (320, 560),
+                 "square": (1024, 1024)}
+PICTURE_OF_FRAME = {"a": "square", "b": "tall", "c": "tallbig", "d": "narrow", "e": "tall", "g": "tall", "w": "wide", "t": "tiny"}
 # (scene name, its frames, the second each frame's roll starts (the animations start at 0, 3 and 6), its sign if any, whether the
-# scene has a title: the "Who is Michael Caine" scenes have none)
+# scene has a title: the "Who is Michael Caine" scenes have none); `fill` is read and changes nothing, as older projects carry it
 SCENES = [("mixed", [{"id": "a", "year": "1950", "caption": "First"}, {"id": "b", "year": "1960"}, {"id": "c", "fill": True, "focus": 30}],
            {"a": 0.0, "b": 3.0, "c": 6.0}, None, False),
-          # a cropped narrow photo (near the frame's shape), and a wide photo the worker asked to crop, which the tall frame shows whole
-          ("small", [{"id": "d", "year": "1970", "fill": True, "focus": 20}, {"id": "e", "year": "1980", "caption": "Wide one", "fill": True, "focus": 40}],
+          ("small", [{"id": "d", "year": "1970", "fill": True, "focus": 20}, {"id": "e", "year": "1980", "caption": "Tall one", "focus": 40}],
            {"d": 0.0, "e": 3.0}, None, False),
           ("sign", [{"id": "g", "year": "1990", "caption": "Under a sign"}], {"g": 0.0}, {"top": "Knighted", "name": "Sir Test"}, False),
           ("titled", [{"id": "g", "year": "1990", "caption": "Under a title"}], {"g": 0.0}, None, True)]
-WHOLE_DESPITE_FILL = {"e"}                        # frames whose `fill` the page does not follow: a crop would cut most of the photo
+# frames the page must refuse: a landscape photo the tall frame would crop below the share it keeps, and a photo it would have
+# to enlarge more than twice
+REFUSED_FRAMES = [("w", "keep only"), ("t", "enlarge it")]
 
 READ_EVERY_MOMENT = f"""
 const effectiveOpacity = (element) => {{
@@ -150,9 +152,9 @@ def _find_settled_samples(value: dict, roll_dict: dict[str, float]) -> list[tupl
 
 
 def _find_photo(cell: dict) -> dict:
-    """Give me the sharp photo of a frame: the picture that is not its blurred copy."""
+    """Give me the photo of a frame: its one picture."""
 
-    return [image for image in cell["images"] if not image["isBlurred"]][0]
+    return cell["images"][0]
 
 
 def _measure_content(image: dict) -> tuple[float, float, float]:
@@ -201,33 +203,32 @@ def test_only_the_frame_in_the_light_shows_its_photo_defect():
             harness.check(f"{scene_name}: frame {position} shows no photo before its roll starts at {start} s", early_list == [], str(early_list[:3]))
 
 
-def test_a_whole_photo_is_never_cut_at_the_frame_edges_defect():
-    # Defect: the slow push-in grew a photo past its frame, so a credit in a film title and a man's head at the right edge were cut.
-    # Fix: a whole photo starts a little smaller and grows to its full size, never past it, over a blurred copy that fills the rest;
-    # a `fill` the tall frame's shape would crop away most of (a landscape photo) is shown whole as well.
+def test_every_photo_fills_its_frame_with_no_copy_of_itself_behind_it_defect():
+    # Defect: a photo whose shape left part of its frame free was shown whole over a blurred, enlarged copy of itself, a picture
+    # on top of a picture, which the constitution forbids. Fix: every photo fills its frame, cropped round its `focus`, and the
+    # frame holds no other picture.
     scene_dict = _read_scenes()
-    for scene_name, frame_list, roll_dict, _, _ in SCENES:
+    for scene_name, _, roll_dict, _, _ in SCENES:
         for position, sample in _find_settled_samples(scene_dict[scene_name], roll_dict):
             cell = sample["cells"][position]
-            if _find_photo(cell)["fit"] == "cover":
-                harness.check(f"{scene_name}: frame {position} is cropped only where the worker asked for `fill`", frame_list[position].get("fill") is True
-                              and frame_list[position]["id"] not in WHOLE_DESPITE_FILL, frame_list[position]["id"])
-                continue
-            content_width, content_height, _ = _measure_content(_find_photo(cell))
-            cell_width = cell["cell"][2] - cell["cell"][0]
-            cell_height = cell["cell"][3] - cell["cell"][1]
-            harness.check(f"{scene_name}: at {sample['second']:.1f} s the whole photo lies inside its frame",
-                          content_width <= cell_width + TOLERANCE_PX and content_height <= cell_height + TOLERANCE_PX,
-                          f"photo {content_width:.0f} x {content_height:.0f} in {cell_width:.0f} x {cell_height:.0f}")
-            blur_list = [image for image in cell["images"] if image["isBlurred"]]
+            harness.check(f"{scene_name}: at {sample['second']:.1f} s frame {position} holds one picture and no blurred copy",
+                          len(cell["images"]) == 1 and not cell["images"][0]["isBlurred"], str(cell["images"]))
+            photo = _find_photo(cell)
             left, top, right, bottom = cell["cell"]
-            harness.check(f"{scene_name}: at {sample['second']:.1f} s a blurred copy of the photo fills the frame, so no band is empty",
-                          len(blur_list) == 1 and blur_list[0]["rect"][0] <= left + TOLERANCE_PX and blur_list[0]["rect"][1] <= top + TOLERANCE_PX
-                          and blur_list[0]["rect"][2] >= right - TOLERANCE_PX and blur_list[0]["rect"][3] >= bottom - TOLERANCE_PX,
-                          str(blur_list))
-    for frame_id in WHOLE_DESPITE_FILL:
-        sample = [sample for _, sample in _find_settled_samples(scene_dict["small"], SCENES[1][2])][-1]
-        harness.check(f"the landscape photo {frame_id} the worker asked to fill is shown whole in the tall frame", _find_photo(sample["cells"][1])["fit"] == "contain")
+            harness.check(f"{scene_name}: at {sample['second']:.1f} s photo {position} is cropped to fill its frame", photo["fit"] == "cover", photo["fit"])
+            harness.check(f"{scene_name}: at {sample['second']:.1f} s photo {position} covers its whole frame",
+                          photo["rect"][0] <= left + TOLERANCE_PX and photo["rect"][1] <= top + TOLERANCE_PX
+                          and photo["rect"][2] >= right - TOLERANCE_PX and photo["rect"][3] >= bottom - TOLERANCE_PX,
+                          f"photo {photo['rect']} in frame {cell['cell']}")
+
+
+def test_a_photo_that_cannot_fill_its_frame_is_refused_defect():
+    # Defect: a landscape photo and a small photo were shown whole in the tall frame over a blurred copy of themselves. Fix: the
+    # page refuses a photo whose shape the frame would crop too far, or that it would have to enlarge more than twice, and names it.
+    case_list = [_make_case([{"id": frame_id, "year": "2000"}], {frame_id: 0.0}, None, False) for frame_id, _ in REFUSED_FRAMES]
+    for (frame_id, words), result in zip(REFUSED_FRAMES, page_probe.probe_results(case_list)):
+        error = str(result.get("error", ""))
+        harness.check(f"the {PICTURE_OF_FRAME[frame_id]} photo is refused, naming why", "value" not in result and words in error, error[:300])
 
 
 def test_the_film_frame_fills_the_tall_frame_and_the_photo_fills_the_film_frame_defect():
@@ -327,7 +328,7 @@ def test_a_photo_moves_slowly_while_its_frame_stays_in_the_light_and_is_never_pi
                               second_half_growth >= MIN_SECOND_HALF_GROWTH, f"{second_half_growth:.3f}")
 
 
-def test_the_contract_tells_workers_the_photo_is_whole_and_the_other_frames_are_empty():
+def test_the_contract_tells_workers_the_photo_fills_its_frame_and_the_other_frames_are_empty():
     # The instruction a worker reads must match the page: a worker told "cropped at its edges" or "the others lie dim" plans for
     # the page's old look.
     contract_text = (config.WEB_TEMPLATES_DIR / "film_reel.contract.json").read_text(encoding="utf-8")
@@ -335,4 +336,6 @@ def test_the_contract_tells_workers_the_photo_is_whole_and_the_other_frames_are_
     harness.check("the contract no longer says a photo is cropped at its edges", "cropped at its edges" not in contract_text)
     harness.check("the contract no longer says the other frames lie dim", "lie dim" not in contract_text)
     harness.check("the contract says every other frame is an empty cell", "empty" in contract["use_for"], contract["use_for"])
-    harness.check("the contract says a photo is shown whole", "shown whole" in contract["data_schema"]["properties"]["frames"]["items"]["properties"]["src"]["description"])
+    source_text = contract["data_schema"]["properties"]["frames"]["items"]["properties"]["src"]["description"]
+    harness.check("the contract says a photo fills its frame and a landscape photo is refused",
+                  "fills its frame" in source_text and "refused" in source_text and "blurred" not in contract_text, source_text)

@@ -1,7 +1,7 @@
 {
   "template": "film_reel",
-  "hint": "A life told as a strip of film: whole photos, each with its year, rolling under a projector's light",
-  "use_for": "a person's life or a body of work told photo by photo as a strip of 35 mm film running down the frame under a projector's light: each frame of the strip is one whole photo (never cut out) with its year printed on it and a short caption, the strip rolls the next frame into the light at the word that names it, only the frame in the light shows its photo (it moves slowly until the next roll) and every other frame is an empty dark cell until its word; a theatre sign with chasing bulbs can drop in over the strip for an honour or a title (a knighthood, an award). Fits a biography, an actor's films, an artist's works in their years. For pictures moving about a place use motion",
+  "hint": "A life as a strip of film: each photo fills its frame and shows its year",
+  "use_for": "a person's life or a body of work told photo by photo as a strip of 35 mm film running down the frame under a projector's light: each frame of the strip is one photo filling it (portrait or near-square photos; a landscape photo is refused) with its year printed on it and a short caption, the strip rolls the next frame into the light at the word that names it, only the frame in the light shows its photo (it moves slowly until the next roll) and every other frame is an empty dark cell until its word; a theatre sign with chasing bulbs can drop in over the strip for an honour or a title (a knighthood, an award). Fits a biography, an actor's films, an artist's works in their years. For pictures moving about a place use motion",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -47,7 +47,7 @@
                   "title": "A photo of a place"
                 }
               ],
-              "description": "`resource:<file>` (a picture of the request, shown whole), `scenery:<2 to 5 plain words>` (a whole photo of a real place, searched) or `photo:<words>`; the photo is shown whole, as large as its shape allows, over a blurred copy of itself"
+              "description": "`resource:<file>` (a picture of the request), `scenery:<2 to 5 plain words>` (a photo of a real place, searched) or `photo:<words>`; the photo fills its frame, cropped round `focus`; a photo whose shape the frame would crop below half of it (a landscape photo in a tall frame) is refused"
             },
             "year": {
               "title": "Year printed on the frame",
@@ -67,13 +67,13 @@
               "type": "number",
               "minimum": 0,
               "maximum": 100,
-              "description": "with `fill`: which part of a tall photo stays in the frame (the focus): 0 its top, 50 its middle, 20 a face near the top"
+              "description": "which part of the photo stays in the frame when the frame crops it (the focus): 0 its top, 50 its middle, 20 a face near the top"
             },
             "fill": {
               "title": "Fill the frame",
               "type": "boolean",
-              "default": false,
-              "description": "true crops the photo to fill its frame (keep `focus` in view), only when the picture is a face or a detail whose edges can go (a photo whose shape the frame would crop away most of is shown whole anyway); left out, the photo is shown whole over a blurred copy of itself, so no text or face at its edges is cut"
+              "default": true,
+              "description": "changes nothing: every photo fills its frame, cropped round `focus`, and a photo whose shape the frame would crop below half of it is refused; kept so older projects still open"
             }
           }
         }

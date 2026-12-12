@@ -82,16 +82,19 @@ def test_the_memorial_contract_and_example_hold_together_and_every_tool_list_kno
 
 
 def test_the_photo_fills_the_frame_in_colour_then_becomes_a_black_and_white_portrait_with_the_name_and_years():
-    for photo_size in ((2400, 3000), (500, 400)):
+    # a small photo covers the frame too (constitution rule 4: never padded with a blurred copy of itself), drawn no larger
+    # than covering needs
+    for photo_size in ((2400, 3000), (1000, 1300)):
+        cover_scale = max(1080 / photo_size[0], 1920 / photo_size[1])
         before, after = _read_pages(photo_size=photo_size, time_list=[1.0, 8.5])
-        harness.check(f"{photo_size}: before the death's words the photo fills the frame in colour, or as much of it as stays sharp",
-                      before["grey"] == 0 and (before["photoRect"]["w"] >= before["frame"]["width"] - 1
-                                               or abs(before["scaleNow"] - before["maxPixelSize"]) <= SCALE_TOLERANCE), str(before))
+        harness.check(f"{photo_size}: before the death's words the photo fills the whole frame in colour",
+                      before["grey"] == 0 and before["photoRect"]["w"] >= before["frame"]["width"] - 1
+                      and before["photoRect"]["h"] >= before["frame"]["height"] - 1, str(before))
         harness.check(f"{photo_size}: after them it is black and white and smaller than the frame",
                       after["grey"] == 1 and after["photoRect"]["w"] < 0.7 * after["frame"]["width"], str(after))
         for name, state in (("before", before), ("after", after)):
-            harness.check(f"{photo_size}: {name}, the photo is drawn at most 1.25 screen pixels per photo pixel",
-                          state["scaleNow"] <= state["maxPixelSize"] + SCALE_TOLERANCE, str(state["scaleNow"]))
+            harness.check(f"{photo_size}: {name}, the photo is drawn at most 1.25 screen pixels per photo pixel, or as covering needs",
+                          state["scaleNow"] <= max(state["maxPixelSize"], cover_scale) + SCALE_TOLERANCE, str(state["scaleNow"]))
         harness.check(f"{photo_size}: the years read born to died", after["yearsText"] == "1931 – 2019", after["yearsText"])
         words = after["wordsBox"]
         harness.check(f"{photo_size}: the words stand under the portrait and end above the subtitles",

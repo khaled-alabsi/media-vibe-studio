@@ -1,4 +1,5 @@
 {
+  "first": "Read the fucking constitution, the concept and the style, and understand the whole workflow before you do anything.",
   "steps": ["enumerate", "script", "narrate", "direct", "work", "finalize"],
   "inputs": ["request"],
   "tools": ["web-search", "image-search", "picture-model", "read-file", "write-file"],

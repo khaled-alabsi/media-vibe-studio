@@ -6,13 +6,15 @@
 <link rel="stylesheet" href="../kit/page_kit.css">
 <style>
   /* A life told as a strip of 35 mm film under a projector's light: the strip runs down the frame, each of its frames a
-     whole photo with its year printed on it, and it rolls to the next frame on the spoken word. Only the frame in the light
+     photo filling it with its year printed on it, and it rolls to the next frame on the spoken word. Only the frame in the light
      shows its photo; every other frame is an empty dark film cell until its word comes. */
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden;
           background: radial-gradient(ellipse 70% 45% at 50% var(--gate-share, 50%), #3a2a1a 0%, #140d08 55%, #070504 100%); }
   #beam { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
           background: radial-gradient(ellipse 55% 30% at 50% var(--gate-share, 50%), rgba(255, 214, 150, 0.22) 0%, transparent 70%); }
   #reel { position: absolute; left: 0; top: 0; will-change: transform; }
+  /* the whole strip stands centred in a tall frame until a sign drops in, then glides down under it */
+  #reelShift { position: absolute; inset: 0; will-change: transform; }
   .fr-strip { position: absolute; background: linear-gradient(to right, #0d0906 0%, #1f1610 6%, #1a120c 94%, #0d0906 100%);
               box-shadow: 0 0 60px rgba(0, 0, 0, 0.8); }
   .fr-holes { position: absolute; top: 0; bottom: 0; width: 34px; background-repeat: repeat-y;
@@ -21,13 +23,10 @@
   .fr-frame { position: absolute; overflow: hidden; background: linear-gradient(#0f0a07, #070504); border-radius: 6px;
               box-shadow: inset 0 0 0 3px #000, 0 0 0 2px #2b2016; }
   .fr-frame::before { content: ""; position: absolute; inset: 18px; border: 2px solid rgba(243, 230, 200, 0.09); border-radius: 4px; }
-  /* the photo of a frame, with its blurred copy: shown only while the frame is the one in the light */
+  /* the photo of a frame, filling it: shown only while the frame is the one in the light */
   .fr-art { position: absolute; inset: 0; opacity: 0; }
   .fr-photo { position: absolute; inset: 0; }
-  .fr-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-  /* a photo is shown whole: the part of the frame it leaves is a blurred, darker copy of itself */
-  .fr-art img.fr-blur { object-fit: cover; filter: blur(26px) brightness(0.8) saturate(1.05); transform: scale(1.15); }
-  .fr-art img.is-fill { object-fit: cover; }
+  .fr-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .fr-leader { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
                background: radial-gradient(circle, #2a2118 0%, #0b0806 75%); }
   .fr-leader::before { content: ""; position: absolute; width: 58%; aspect-ratio: 1; border-radius: 50%; border: 6px solid rgba(243, 230, 200, 0.25); }
@@ -62,7 +61,7 @@
 </style>
 </head>
 <body>
-<div id="stage"><div id="room"><div id="beam"></div><div id="reel"></div>
+<div id="stage"><div id="room"><div id="beam"></div><div id="reelShift"><div id="reel"></div></div>
   <svg id="grain" xmlns="http://www.w3.org/2000/svg"><filter id="fr-noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter>
     <rect width="100%" height="100%" filter="url(#fr-noise)"/></svg>
   <div id="dust"></div><div id="flicker"></div><div id="vignette"></div><div id="marquee"></div></div></div>
@@ -73,12 +72,12 @@
   // events: roll (one frame id: the strip rolls that frame into the light), caption (frame ids: their caption comes in),
   // marquee (none: the theatre sign drops in over the strip), rename (none: the sign's name flips to its `then` name). The first frame stands in the light from the first moment.
   // Only the frame in the light shows its picture: a frame's photo comes in as the roll to it starts (at its word) and goes as
-  // the roll to the next frame starts, so every other frame is an empty dark cell. A photo is shown whole (never cropped) over
-  // a blurred copy of itself; `fill` crops it to the frame, keeping `focus` in view, only where the crop keeps most of the photo
-  // (a tall frame keeps a landscape photo whole). A tall frame's film frame fills the screen, with a thin sliver of the cell
-  // before it at the top edge and of the cell after it at the bottom edge. Until the next roll the photo moves slowly:
-  // a whole photo grows from a little under its full size to its full size (it never grows past what shows it whole), a cropped
-  // photo pushes in, never beyond 1.25 output pixels for a source pixel, and pans instead where the push has no room.
+  // the roll to the next frame starts, so every other frame is an empty dark cell. Every photo fills its frame, cropped round
+  // `focus`, never over a copy of itself (constitution rule 4); a photo whose shape the frame would crop below
+  // FILL_MIN_KEPT_SHARE is refused. `fill` is read and changes nothing: older projects carry it. A tall frame's film frame
+  // fills the screen, with a thin sliver of the cell before it at the top edge and of the cell after it at the bottom edge.
+  // Until the next roll the photo pushes in, never beyond 1.25 output pixels for a source pixel, and pans instead where the
+  // push has no room.
   const FRAME_GAP_PX = 44;
   const STRIP_SIDE_PX = 78;            // the strip's dark edge on each side of a frame, where the holes run
   const HOLE_INSET_PX = 22;            // the holes' distance from the strip's outer edge
@@ -86,8 +85,7 @@
   const TALL_SLIVER_PX = 70;           // in a tall frame the cells before and after the frame in the light show this much at the top and bottom edges
   const TALL_SIGN_TOP_PX = 250;        // a tall frame's sign stands this far down when the scene has no title: under the player's top bar
   const SIGN_GAP_PX = 30;              // between the sign and the frame in the light
-  const FILL_MIN_KEPT_SHARE = 0.75;    // `fill` crops only when the crop keeps this share of the photo; a frame whose shape would cut more shows the photo whole
-  const SETTLE_START_SCALE = 0.93;     // a whole photo starts at this share of its full size and grows to it over its time
+  const FILL_MIN_KEPT_SHARE = 0.5;     // a photo fills its frame only when the crop keeps this share of it (a square photo keeps 55% in the tall frame); a photo whose shape would lose more is refused
   const FILL_PUSH_SCALE = 1.08;        // a cropped photo pushes in this far over its time
   const MAX_SOURCE_MAGNIFICATION = 1.25;   // a push never draws a source pixel larger than this many output pixels
   const FILL_PUSH_MIN_SCALE = 1.02;    // a push smaller than this is no motion: the photo pans instead
@@ -207,38 +205,37 @@
       }
     }
     const frameById = new Map();
-    const sizeList = await Promise.all(data.frames.map((frame) => (frame.fill ? loadSourceSize(toPictureUrl(frame.src)) : null)));
+    const sizeList = await Promise.all(data.frames.map((frame) => loadSourceSize(toPictureUrl(frame.src))));
     data.frames.forEach((frame, order) => {
       const box = addSlot(order + 1);
       // the frame's picture group is hidden until the strip rolls the frame into the light (see the rolls below)
       const art = document.createElement("div");
       art.className = "fr-art";
       box.appendChild(art);
-      // a `fill` photo is cropped only where the crop keeps most of it (the size is known and the frame's shape is near the photo's)
+      // every photo fills its frame, cropped round `focus` (constitution rule 4: never a copy of the photo behind it, no
+      // empty band); a photo whose shape would lose too much to the crop, or that would be enlarged too far, is refused
       const size = sizeList[order];
-      const isCropped = Boolean(frame.fill && size
-                                && Math.min(frameWidth / frameHeight / (size.width / size.height),
-                                            (size.width / size.height) / (frameWidth / frameHeight)) >= FILL_MIN_KEPT_SHARE);
-      if (!isCropped) {
-        const blur = document.createElement("img");
-        blur.className = "fr-blur";
-        blur.src = toPictureUrl(frame.src);
-        art.appendChild(blur);
+      if (!size) {
+        throw new Error(`${frame.src}: the browser cannot read this picture file`);
       }
+      const keptShare = Math.min(frameWidth / frameHeight / (size.width / size.height),
+                                 (size.width / size.height) / (frameWidth / frameHeight));
+      if (keptShare < FILL_MIN_KEPT_SHARE) {
+        throw new Error(`${frame.src} is ${size.width} x ${size.height}: filling the ${Math.round(frameWidth)} x `
+                        + `${Math.round(frameHeight)} film frame would keep only ${Math.round(keptShare * 100)}% of it `
+                        + `(at least ${Math.round(FILL_MIN_KEPT_SHARE * 100)}%); choose a photo of the frame's shape`);
+      }
+      kit.findCoverScale(size.width, size.height, Math.round(frameWidth), Math.round(frameHeight), frame.src);
       const photo = document.createElement("div");
       photo.className = "fr-photo";
       art.appendChild(photo);
       const picture = document.createElement("img");
       picture.src = toPictureUrl(frame.src);
       photo.appendChild(picture);
-      let motion = {kind: "settle"};
-      if (isCropped) {
-        const focus = frame.focus === undefined ? 50 : frame.focus;
-        picture.classList.add("is-fill");
-        picture.style.objectPosition = `50% ${focus}%`;
-        photo.style.transformOrigin = `50% ${focus}%`;
-        motion = findFillMotion(size, frameWidth, frameHeight, focus);
-      }
+      const focus = frame.focus === undefined ? 50 : frame.focus;
+      picture.style.objectPosition = `50% ${focus}%`;
+      photo.style.transformOrigin = `50% ${focus}%`;
+      const motion = findFillMotion(size, frameWidth, frameHeight, focus);
       const entry = {frame, box, art, photo, picture, motion, moveCount: 0, slot: order + 1, year: null, caption: null, firstCaption: null};
       if (frame.year) {
         entry.year = document.createElement("div");
@@ -288,9 +285,7 @@
       entry.moveCount += 1;
       const move = entry.motion;
       const timing = {duration: seconds, ease: "none", immediateRender: startsFresh};
-      if (move.kind === "settle") {
-        masterTimeline.fromTo(entry.photo, {scale: SETTLE_START_SCALE}, {scale: 1, ...timing}, arriveAt);
-      } else if (move.kind === "push") {
+      if (move.kind === "push") {
         masterTimeline.fromTo(entry.photo, {scale: 1}, {scale: move.scale, ...timing}, arriveAt);
       } else if (move.kind === "pan") {
         const place = (share) => (move.isVertical ? `50% ${share}%` : `${share}% 50%`);
@@ -420,6 +415,12 @@
       }
       const at = kit.findEventStart(timeline, marqueeEvent);
       masterTimeline.fromTo(sign, {opacity: 0, y: -160}, {opacity: 1, y: 0, duration: 0.7, ease: "bounce.out"}, at);
+      // until the sign comes, its room above the frame is no empty band: the strip stands centred in the tall frame, and
+      // glides down under the sign as it drops in (constitution rule 4)
+      if (area.isTall && at > 0) {
+        const shift = FRAME_H / 2 - gateCentre;
+        masterTimeline.fromTo(document.getElementById("reelShift"), {y: shift}, {y: 0, duration: 0.7, ease: "power2.inOut", immediateRender: true}, at);
+      }
       const flashes = Math.max(1, Math.floor((sceneEnd - at) / 0.35));
       masterTimeline.to(odd, {opacity: 1, duration: 0.01, repeat: flashes, yoyo: true, repeatDelay: 0.34}, at);
       masterTimeline.to(even, {opacity: 0.25, duration: 0.01, repeat: flashes, yoyo: true, repeatDelay: 0.34}, at);

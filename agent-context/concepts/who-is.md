@@ -251,11 +251,6 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   recipe "One photo that stays while the voice keeps talking"; a long sentence split into two changes; another tool;
   and only last another word. A changed word goes back to the voice for that animation alone. Write the new plan for
   the sentence and one line on what was wrong and what you did.
-- **The critic.** After you have fixed a scene, give a fresh subagent the scene's words with their seconds, the
-  plan, the usable media lines, this part, the constitution and the style, never your own view of the work. It runs
-  part 1 again on every sentence you changed and on every third sentence of the rest, and answers each with ok or a
-  fault. Fix each fault and ask a fresh critic again, at most three rounds. A fault left after the third round is
-  written in the plan's notes and told to the owner.
 - **The sketch list.** When the whole video is checked, write the list of sketches the plan still orders: for each
   one the sentence it is for and the moment to draw.
 - Never draw, render or build in this step.
@@ -279,6 +274,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   reference, and no prompt asks for a known shot of a film or a photographer's picture. Only a usable item may be a
   reference.
 - Never a realistic fake photo of the person: the drawing reads at once as a drawing.
+- Every person in a generated picture is seen from the back. The owner's words: "all the character inside it shows
+  from back, never from front, because we don't want to show faces."
 - Before a drawing is kept, count each person's hands, arms, legs and feet, and look for lettering: a body with a
   part too many or too few, or garbled text, is drawn again. **Why:** the owner, of a sketch of a man in a wheelchair:
   "this image by the way has 3 feet".

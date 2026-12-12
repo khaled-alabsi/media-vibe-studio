@@ -22,6 +22,10 @@ start image of the actor are the things that must be in the template. Another th
 extended." And: "it doesn't need to always start with a brush ... We don't use brush so much ... but it need of course
 start with the person image."
 
+The time rail is the reel. The owner's words: "When you start working on the reel, you don't leave it until the video
+is finished." And: "for the time rail, when you enter it you never leave it ... you leave it only when you will never
+come back to it ... But you are allowed to zoom in in images you are showing it if you want to."
+
 Follow the concept's rules for every worker first; this style adds only what is its own. Follow the part
 written for you (the style has parts for the scene plan, the scene designer and assembly; the concept has the others). Read the other parts to know what the rest of the team is doing, so your work fits
 theirs.
@@ -79,8 +83,9 @@ mistakes.
   an honour. The subtitles are burned in, so a sign never shows the words the voice says at that moment (the owner:
   "This double text annoys"): it lights up before the voice names the thing, or it shows what the voice leaves out
   (the year, the place), and it never stands over the scene as a title. In the tall frame the reel takes portrait or
-  near-square photos only: it shows a landscape photo whole, a band a third of the screen high over its blurred copy,
-  so a landscape photo goes to a `spotlight_photo` (which fills the frame) or is left out. **Why:** a scene of four
+  near-square photos only: each frame is filled by its photo, so a landscape photo loses most of its sides there,
+  and a landscape photo goes to a `spotlight_photo` (which fills the frame) or is left out. No tool pads a photo with a
+  copy of itself (constitution rule 4). **Why:** a scene of four
   landscape photos in the reel was sent back six times for photos filling a third of the screen.
 - Most photos of the video show the person; a street, a building or a thing comes only beside photos of him, never in
   place of them. The owner: "A video that has all only generic photos or images is not accepted. I mean most of the
@@ -146,8 +151,13 @@ mistakes.
 
 ## Scene review
 
+- Check every scene against the constitution and the owner's remarks first; the example comes after them and never
+  excuses a fault. A part of the example that breaks a rule (a brush scene where the owner asked for none, a copy of a
+  photo behind the photo, a clipping over a photo) is a fault in the new video too, never the look to reach. **Why:**
+  a critic told to take the example as its bar passed a brush scene and photos over their blurred copies, because the
+  example had both.
 - Give the critic the example's scene of the same role (its entry in the example's `project.json` and its pictures)
-  beside each new scene's pictures, as the quality bar. A new scene that is plainer or less alive than the example's is
+  beside each new scene's pictures, as the bar for how alive a scene is. A new scene that is plainer or less alive than the example's is
   a `major` fault. A new scene that looks the same as the example's while its words call for another picture is a
   fault of copying. The critic judges the new scene's words and pictures against each other, never against the
   example's facts.

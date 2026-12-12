@@ -8,8 +8,6 @@
   /* The death of the person the video is about: the colour photo that fills the frame drains to black and white and draws back into a
      framed portrait on a dark wall, and under it the name, a thin line, the years and the place rise in one after the other. */
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #0a0a0b; }
-  #backdrop { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0;
-              filter: blur(40px) grayscale(1) brightness(0.32); transform: scale(1.2); }
   #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
   #words { position: absolute; left: 0; width: 100%; text-align: center; color: #f4f1ea; }
   #words .line { overflow: hidden; }
@@ -22,7 +20,7 @@
 </style>
 </head>
 <body>
-<div id="stage"><div id="room"><img id="backdrop" alt=""><canvas id="photoCanvas"></canvas><div id="words"></div></div></div>
+<div id="stage"><div id="room"><canvas id="photoCanvas"></canvas><div id="words"></div></div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script>
@@ -59,14 +57,14 @@
     const data = timeline.data;
     const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
 
-    // 1. The photo, and its blurred black and white copy for the wall behind the portrait.
+    // 1. The photo. The wall behind the portrait is the room's plain dark colour, never a copy of the photo (constitution
+    // rule 4), and the photo must be large enough to fill the frame at the start, or it is refused.
     const image = new Image();
     image.src = toPictureUrl(data.src);
-    const backdrop = document.getElementById("backdrop");
-    backdrop.src = toPictureUrl(data.src);
-    await Promise.all([image.decode(), backdrop.decode()]);
+    await image.decode();
     const photoW = image.naturalWidth;
     const photoH = image.naturalHeight;
+    const coverScale = kit.findCoverScale(photoW, photoH, FRAME_W, FRAME_H, data.src);
     const canvas = document.getElementById("photoCanvas");
     canvas.width = FRAME_W;
     canvas.height = FRAME_H;
@@ -85,7 +83,7 @@
 
       return {x: clamp(middleX - w / 2, 0, photoW - w), y: clamp(middleY - h / 2, 0, photoH - h), w, h};
     };
-    const fillScale = Math.min(MAX_PIXEL_SIZE, Math.max(FRAME_W / photoW, FRAME_H / photoH) * 1.6);
+    const fillScale = Math.max(coverScale, Math.min(MAX_PIXEL_SIZE, coverScale * 1.6));
     const startSource = fitInside(FRAME_W / fillScale, FRAME_H / fillScale, faceMiddleX, faceMiddleY);
     const startRect = {x: 0, y: 0, w: FRAME_W, h: FRAME_H};
     // in a wide frame the portrait is capped by the frame's height, so the words rise in under it, inside the frame
@@ -94,7 +92,8 @@
     const endRect = {x: (FRAME_W - portraitW) / 2, y: FRAME_H * PORTRAIT_TOP_SHARE, w: portraitW, h: portraitH};
     const cropH = Math.max(face.h * photoH / HEAD_SHARE, portraitH / MAX_PIXEL_SIZE);
     const endSource = fitInside(cropH / PORTRAIT_RATIO, cropH, faceMiddleX, faceMiddleY + face.h * photoH * 0.18);
-    // a photo too small for a place is drawn smaller there, around the same middle, so it stays sharp; its blurred copy fills the rest
+    // a photo too small for the portrait is drawn smaller there, around the same middle, so it stays sharp; the frame at the
+    // start is always filled
     const keepSharp = (rect, source) => {
       const scale = Math.min(rect.w / source.w, rect.h / source.h, MAX_PIXEL_SIZE);
       const w = source.w * scale;
@@ -102,9 +101,7 @@
 
       return {x: rect.x + (rect.w - w) / 2, y: rect.y + (rect.h - h) / 2, w, h};
     };
-    Object.assign(startRect, keepSharp(startRect, startSource));
     Object.assign(endRect, keepSharp(endRect, endSource));
-    const isStartSmall = startRect.w < FRAME_W - 1 || startRect.h < FRAME_H - 1;
 
     // 3. The words under the portrait: the name, a thin line, the years, the place; each rises out of its own mask.
     const words = document.getElementById("words");
@@ -148,8 +145,6 @@
       context.filter = `grayscale(${grey}) contrast(${1 + 0.08 * grey})`;
       context.drawImage(image, source.x, source.y, source.w, source.h, rect.x, rect.y, rect.w, rect.h);
       context.filter = "none";
-      backdrop.style.opacity = String(isStartSmall ? 1 : shrink);
-      backdrop.style.filter = `blur(40px) grayscale(${grey}) brightness(${mix(0.45, 0.32, shrink)})`;
       const wordStart = remember ? remember.start + remember.duration * SHRINK_SHARE : Infinity;
       lineList.forEach((element, number) => {
         const rise = smoothstep((time - wordStart - WORD_STAGGER * number) / WORD_SECONDS);
