@@ -87,7 +87,10 @@ mistakes.
   of a strip that rolls under a projector's light, each with its year, and a theatre sign of bulbs for a new name or
   an honour. The subtitles are burned in, so a sign never shows the words the voice says at that moment (the owner:
   "This double text annoys"): it lights up before the voice names the thing, or it shows what the voice leaves out
-  (the year, the place), and it never stands over the scene as a title. In the tall frame the reel takes portrait or
+  (the year, the place), and it never stands over the scene as a title. A sign belongs to the one photo it drops in
+  over, so give it at that photo's event (the knighthood): it leaves as the next photo rolls in, and its board is as
+  tall as its words. The owner, of a name sign over a later photo: "This sir xxx stuck on next image", and of its
+  board: "It has 2 lines spacing, but it have only one line". In the tall frame the reel takes portrait or
   near-square photos only: each frame is filled by its photo, so a landscape photo loses most of its sides there,
   and a landscape photo goes to a `spotlight_photo` (which fills the frame) or is left out. No tool pads a photo with a
   copy of itself (constitution rule 4). **Why:** a scene of four
