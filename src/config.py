@@ -210,7 +210,11 @@ class VideoSettings(_Overlayable):
     shorts_scene_width: int = 1080
     shorts_scene_height: int = 1920
     shorts_route_band_px: int = 0
-    shorts_caption_top_px: int = 1690                        # a caption's top row over the scene, above the feeds' buttons
+    # a caption's top row over the scene: the bottom of the picture. The owner, after captions were moved up to row 1364
+    # to stay clear of the YouTube app's buttons: "The subtitles are always in the bottom, not in the middle ... this is
+    # not the first time I say this instruction", and of row 1364: "It is number ten that I ask for fix it". Never move
+    # them up for any reason; test_tall_burnt_captions.py keeps them in the bottom fifth
+    shorts_caption_top_px: int = 1690
     # a tall video's narration written on the picture, line by line while it is spoken (a Short is watched with the
     # sound off); on by default; `--no-captions` leaves them out of a run either way
     shorts_burn_captions: bool = True

@@ -72,10 +72,13 @@ def test_each_spoken_line_is_a_caption_timed_to_its_audio_in_a_later_scene():
                   [cue["end"] for cue in cue_list] == [33.9, 36.5], str([cue["end"] for cue in cue_list]))
 
 
-def test_a_tall_caption_lies_in_the_bottom_band_and_leaves_the_middle_free():
+def test_a_tall_caption_lies_at_the_bottom_of_the_picture_defect():
+    # Defect: the captions were moved up to row 1364, about 70% of the height, to keep clear of the YouTube app's buttons,
+    # and the owner, sending a screenshot: "It is number ten that I ask for fix it ... The subtitles are always in the
+    # bottom". Fix: the captions start in the bottom fifth of the picture, and this test fails the moment they move up.
     video = config.settings.video
     band_bottom = video.shorts_caption_top_px + 2 * video.shorts_caption_px * 1.25 + 2 * 18   # two lines, with padding
-    harness.check("the caption band starts under the middle of the screen",
+    harness.check("the caption band starts in the bottom fifth of the screen",
                   video.shorts_caption_top_px >= video.shorts_height * 0.8, str(video.shorts_caption_top_px))
     harness.check("a two-line caption stays inside the screen", band_bottom <= video.shorts_height, str(band_bottom))
 
