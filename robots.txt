@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://khaled-alabsi.github.io/media-vibe-studio/sitemap.xml
