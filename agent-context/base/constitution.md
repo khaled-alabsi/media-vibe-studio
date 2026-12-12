@@ -13,6 +13,15 @@ becomes such a rule, here when it holds for every video, in the style's file whe
 owner: "All my feedbacks are like quality gate and instruction, local or global, you have to decide", and "Okay, then
 make that clear in the constitution."
 
+**Before you fix a fault, decide whether it is a tooling fault or an instruction fault.** The owner's words: "Because
+tooling issue, you fix them directly and they will never happen again. If they are instruction issue or workflow
+issue, a kind of a lesson learned for future videos for the current style or any other style or concept, then you
+activate, in this case, the feedback protocol." A tooling fault is one the tool makes whatever it is told (a template
+that draws an empty card, a frame too small): fix the tool, with a test. An instruction or workflow fault is a choice a
+worker made wrong (a caption naming a place the picture does not show): run the feedback protocol, so the maker is told
+what to decide and a critic refuses it. "When the critic agent find a critic that are correct and they do agree to the
+constitution and the workflow rules, then you also activate the feedback protocol."
+
 Every step reads this constitution whole before it works and checks its work against each numbered rule, one by one,
 before it answers, however often it has read it before. The owner: "Force every step to read the constitution as if it
 never done." **Why:** critics passed a fact said twice and a recording cut hard, faults the constitution already
