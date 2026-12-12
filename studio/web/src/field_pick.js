@@ -119,6 +119,11 @@ function buildNeighbour(data, picked, textKey, needed, schema, path, neighbours 
   // a list of names it needs (a Venn thing's circles) is a copy of the picked one's: a thing in no circle is no picture
   const copyDict = Object.fromEntries((needed || []).filter((key) => Array.isArray(picked?.[key]) && picked[key].length > 0
     && picked[key].every((value) => typeof value === "string")).map((key) => [key, [...picked[key]]]));
+  // an item of a kind (a figure's polygon, angle or circle) needs the parts its kind needs, which only the page knows: a copy of the
+  // picked one's, which the person changes, so the picture still draws
+  const kindCopy = picked && typeof picked.kind === "string"
+    ? Object.fromEntries(Object.entries(picked).filter(([key]) => !["id", "text", "label", String(textKey)].includes(key)).map(([key, value]) => [key, structuredClone(value)]))
+    : {};
   const id = picked && picked.id !== undefined ? {id: makeFreeId([...takenSet], "item")} : {};
   const [listKey, cellPlace] = String(textKey).split(".");
   if (cellPlace !== undefined && Array.isArray(picked?.[listKey])) {      // the words are one cell of a list of cells (a table row): one empty cell for each of the picked row's
@@ -126,7 +131,7 @@ function buildNeighbour(data, picked, textKey, needed, schema, path, neighbours 
     cells[Number(cellPlace)] = "New";
     return {...id, [listKey]: cells, ...numberDict};
   }
-  const made = {...id, ...(textKey === null ? {} : {[textKey]: "New"}), ...numberDict, ...listDict, ...copyDict};
+  const made = {...kindCopy, ...id, ...(textKey === null ? {} : {[textKey]: "New"}), ...numberDict, ...listDict, ...copyDict};
   for (const key of needed || []) {      // a part the tool needs and the picked one has (a case's numbers): the same shape with every number 0
     if (made[key] === undefined && picked && picked[key] !== undefined) {
       const blank = blankLike(picked[key], schema && readFieldSchema(schema, `${path}.${key}`));

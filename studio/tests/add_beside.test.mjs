@@ -47,6 +47,16 @@ test("a new curve of a function plot copies the picked curve's formula, so the p
   assert.equal(made.data.curves[1].label, "New");
 });
 
+test("a new part of a figure copies the picked part's own settings, so the picture still draws defect", () => {
+  // Defect: Add on a geometry triangle made a polygon with no corner points and the picture went dim.
+  const schema = JSON.parse(readFileSync(new URL("../../renderer_web/templates/geometry.contract.json", import.meta.url), "utf8")).data_schema;
+  const data = {points: [{id: "A", at: [0, 0]}, {id: "B", at: [8, 0]}, {id: "C", at: [4, 5]}], parts: [{id: "tri", kind: "polygon", points: ["A", "B", "C"]}]};
+  const made = addBeside(data, "parts.0", "id", schema);
+  assert.deepEqual(made.data.parts[1].points, ["A", "B", "C"]);
+  assert.equal(made.data.parts[1].kind, "polygon");
+  assert.notEqual(made.data.parts[1].id, "tri");
+});
+
 test("a new stat block comes with one number to type, so the scene still draws defect", () => {
   // Defect: Add on a block made a block with no numbers, and the whole picture went dim with "The numbers is needed".
   const schema = JSON.parse(readFileSync(new URL("../../renderer_web/templates/stat_blocks.contract.json", import.meta.url), "utf8")).data_schema;
