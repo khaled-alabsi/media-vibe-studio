@@ -275,6 +275,19 @@ def _compile_step(step: StepSpec,
                             parts=part_list)
 
 
+def list_concept_styles(context_dir: Path,
+                        concept: str) -> list[str]:
+    """Give me the names of the concept's styles, the ones whose file names it as their concept."""
+
+    name_list = []
+    for style_path in sorted((context_dir / "styles").glob("*.md")):
+        concept_line = CONCEPT_LINE.search(style_path.read_text(encoding="utf-8"))
+        if concept_line and concept_line.group(1) == concept:
+            name_list.append(style_path.stem)
+
+    return name_list
+
+
 def compile_workflow(context_dir: Path,
                      concept: str = "",
                      style: str = "",

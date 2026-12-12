@@ -14,6 +14,6 @@
     "finalize": ["scene-review"]
   },
   "settings": {
-    "design": {"background_music_required": true, "closing_question_scene": true}
+    "design": {"background_music_required": true, "closing_question_scene": true, "video_style_named": true}
   }
 }

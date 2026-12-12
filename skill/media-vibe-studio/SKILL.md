@@ -121,8 +121,9 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
    - **A `tools` step** is yours with the tools it names (a web search, an image search, writing files): write what it
      `writes` where the concept says.
    - **A `worker` step** is yours, except its critic workers (`fact-check`, `picture-critique`, `review`,
-     `final-review`), which go to a fresh subagent. Write the step's result into the Studio project: the scenes and
-     their order, each scene's `context` (what the viewer already knows when it starts, and the earlier scene it follows
+     `final-review`), which go to a fresh subagent. Write the step's result into the Studio project: its `concept`
+     and its `videoStyle` (the style's name, so the build checks the parts every video of that style keeps), the scenes
+     and their order, each scene's `context` (what the viewer already knows when it starts, and the earlier scene it follows
      from; the build refuses a project with `concept` set and a scene without it, constitution rule 43), each scene's tool (`template`) and its `data`, each animation's `words`, `mood` and `events`, and the
      pictures in `media/` with their credits in `pictures`. Each tool's data and actions are in the template catalogue
      (`agent-context/contracts/web-template-catalogue.md`, `agent-context/contracts/template-catalogue.md`; the index

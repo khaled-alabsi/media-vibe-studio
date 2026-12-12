@@ -9,12 +9,18 @@ Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: none yet (`agent
 
 Example and template: `agent-context/styles/examples/who-is-actor/` (`README.md` lists them). The example is the Studio
 sample "Who was Patrick Stewart" (`studio/samples/who-is-patrick-stewart-v4/`); read its `project.json` before you plan.
-Start a new video of this style as a copy of the folder's `template/` (constitution rule 39). Six steps take something
+Start a new video of this style as a copy of the folder's `template/` (constitution rule 39). Seven steps take something
 from them again, each as its own part below says: the planner, the scriptwriter, the scene plan, the words-against-plan
-check, the scene designer and the scene review. The other steps take nothing from them.
+check, the drawing of the strip's pictures, the scene designer and the scene review. The other steps take nothing from them.
 
-Every video keeps two parts of the template: the opening on a photo of the actor, and the time rail, which shows every
-important event the research collected, sorted in time. The honour comes after the time rail. Every other scene of
+Every video keeps three parts of the template: the opening film strip of the actor's best known roles, then the opening
+on a photo of the actor, and the time rail, which shows every important event the research collected, sorted in time.
+The honour comes after the time rail. The strip is about 4 seconds long and stands before the face, which the concept
+asks for in the first second: in this style the face comes right after the strip. The owner, of a video that started on
+the photo: "we forgot the intro that we used in the last film, which is a strip of film ... I need to figure out the
+problem for future film to come with it and how to create it, because you know you need to generate images." A project of
+this style names it (`"videoStyle": "who-is-actor"`, which the template already holds), and the build refuses an
+actor's video that does not open on the strip. Every other scene of
 the template can be redesigned, enhanced and extended, and the brush is used only where it helps, never by default.
 The owner's words: "the time rail, so it should sort all the events ... we collected all the important events for this
 actor and we have to sort them and show them in this time rail. Then I think the honor come ... the time rail and the
@@ -50,13 +56,14 @@ mistakes.
 
 ## Planner
 
-- Take the template's scene list (the table in the example's README) as a menu, never as the plan. Keep the two parts
-  every video keeps: the opening on one photo of the actor, and the time rail with every event of the note, sorted in
-  time, with the honour after it. For every other scene of the template, ask whether the actor's life has events
+- Take the template's scene list (the table in the example's README) as a menu, never as the plan. Keep the three
+  parts every video keeps: the film strip of his roles as the first scene, the opening on one photo of the actor, and
+  the time rail with every event of the note, sorted in time, with the honour after it. Plan the strip's 4 seconds into
+  the length, and list six to eight of his roles for it from the note, the best known one last. For every other scene of the template, ask whether the actor's life has events
   behind it: keep the scene when it has, leave it out when it has not, and add the scenes this life needs.
 - Take from the example, in its `project.json`, how many words each part speaks, and size the parts of the plan for
   about 170 seconds from that.
-- The number of scenes, their order (except the two parts above) and their first-guess `kind` are never copied from the
+- The number of scenes, their order (except the three parts above) and their first-guess `kind` are never copied from the
   template.
 
 ## Scriptwriter
@@ -126,9 +133,12 @@ mistakes.
   sizes (a small sharp copy over a big one). The owner: "I'm not sure why the introduction scene should have the same
   picture in two sizes inside each other. Redesign it please." A landscape photo in a `motion` scene as both the
   scenery and an object makes exactly that; use a portrait photo in a `spotlight_photo` that lights up out of the dark.
-- A strip of drawings of the actor's roles (`sketch_strip`, look `negative`) that rolls past before the photo opening
-  wears an old projected film (`old_film` true): grain, scratches, dust and a warm light that flickers. The owner liked
-  this strip and asked for the old film's light faults and noise on it.
+- The first scene is always the strip of drawings of the actor's roles (`sketch_strip`, look `negative`), rolling past
+  before the photo opening, with no words and only the music: one animation with `words` "" and `seconds` 4, and one
+  `run` of 4 seconds that stops on his best known role. It wears an old projected film (`old_film` true): grain,
+  scratches, dust and a warm light that flickers. The owner liked this strip and asked for the old film's light faults
+  and noise on it. Order its pictures here: six to eight "new sketch:" lines, one role each, with the sign a viewer knows
+  the role by. No photo in the usable media replaces them, and a research note with no gap does not cancel them.
 - Hint, not a rule: when the closing question asks the viewer which of the actor's works to watch, show those works
   in one place while it is asked, never a film poster. The owner: "when the speaker says which your favorite movie ...
   create a shelf ... films posters I know we cannot use films poster for legal stuff but maybe we find the internet
@@ -207,14 +217,42 @@ mistakes.
 
 ## Words against plan
 
-- Add to the check of each scene: the plan keeps the two parts of the style (the opening on one photo of the actor; the
-  time rail with every event of the note sorted in time, the honour after it). A missing one is a fault.
+- Add to the check of each scene: the plan keeps the three parts of the style (the film strip of his roles as the
+  first scene; the opening on one photo of the actor; the time rail with every event of the note sorted in time, the
+  honour after it). A missing one is a fault.
+- Put the strip's six to eight drawings on the sketch list, whatever the gap list says. An empty sketch list is a fault
+  in this style.
 - Add this fault: a scene whose tool, layout or marks equal those of the template's or the example's scene of the same
   role while its own words and pictures call for another. Look at the example for this check only, never to take its
   pictures or words.
 
+## Draw sketches
+
+The film strip's pictures are always drawn, never replaced by photos: free photos of an actor's roles hardly exist, and a
+film's own pictures are protected. Make them in this order:
+
+1. Write one description per role: "Seen strictly from behind, <the man or woman, the clothes of the role>, <the place>,
+   <the one sign a viewer knows the role by>; no other people, we see only the back." For a role in a dinosaur film the
+   sign is the tyrannosaur, for a captain the starship's bridge. Never name the actor, a character, a film or a ship, and
+   never ask for a logo or letters.
+2. Add the same look to the end of each: "Seen as a frame of old colour negative film held up against a bright white
+   light: the orange-amber film base glowing through, soft and blurred with very little detail, coarse film grain, a faint
+   glow at the frame's edges, no text, no letters, no numbers, no logos, no faces."
+3. Draw each one square, 1024 x 1024, with a model whose licence allows a published video: `klein`, or `zimage` for one
+   `klein` fails twice. The model server draws them one at a time (`mvs serve-models`, `POST /v1/images/generations`
+   with `model`, `prompt`, `size` and `seed`).
+4. Put each through the picture gate of the concept's drawing part. Draw a refused one again with another description,
+   then with the other model. Leave a role out when both fail, and keep at least six pictures.
+5. Save the accepted ones in the project's `media/`, each with its `pictures` entry: `file`, `prompt`, `credit` ("Picture
+   made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0" or "Picture made by Z-Image (Tongyi-MAI), Apache 2.0"),
+   `"drawn": true` and `review`. Name them in the first scene's `sketches`, the best known role last.
+
+The example's `project.json` holds eight such pictures with their entries.
+
 ## Scene review
 
+- Refuse as `major` a video whose first scene is not the film strip of the actor's roles, a strip of fewer than six
+  pictures, and a strip that does not stop on his best known role.
 - Check every scene against the constitution and the owner's remarks first; the example comes after them and never
   excuses a fault. A part of the example that breaks a rule (a brush scene where the owner asked for none, a copy of a
   photo behind the photo, a clipping over a photo) is a fault in the new video too, never the look to reach. **Why:**

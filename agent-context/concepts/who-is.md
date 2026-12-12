@@ -39,6 +39,9 @@ Styles:
 - `who-is-actor`: a tall YouTube Short of up to three minutes, in eight parts.
 - `who-is-politician`: the same for a politician; empty until the first politician video.
 
+A project of this concept names its style in `videoStyle` (`"videoStyle": "who-is-actor"`), beside `concept`. The build
+refuses one without it, since it checks there which parts every video of that style keeps.
+
 # For every worker of every style
 
 Each style of this concept adds only what is its own (its format, the person's world); everything below holds for

@@ -9,6 +9,7 @@
   "face": "young-woman",
   "style": "black",
   "concept": "who-is",
+  "videoStyle": "who-is-actor",
   "voice": "zonos3:default_de4d191ca7574982",
   "music": "",
   "pictures": [
@@ -209,7 +210,7 @@
       },
       "animations": [
         {
-          "words": "Hook. The best known role, by its name, in one short sentence.",
+          "words": "",
           "seconds": 4,
           "events": [
             {
@@ -232,7 +233,7 @@
     {
       "id": "s01-opening",
       "title": "Opening: the person's photo",
-      "context": "After the roles: the person's face, with the surprising fact and the name.",
+      "context": "After the roles: the person's face, with the best known role, the surprising fact and the name.",
       "template": "spotlight_photo",
       "data": {
         "photos": [
@@ -278,7 +279,7 @@
       },
       "animations": [
         {
-          "words": "The most surprising true fact about the person.",
+          "words": "Hook. The best known role, by its name, in one short sentence.",
           "mood": "neutral",
           "events": [
             {
@@ -296,7 +297,7 @@
           ]
         },
         {
-          "words": "The person's full name, and one line of who they are.",
+          "words": "The most surprising true fact about the person.",
           "mood": "neutral",
           "events": [
             {
@@ -309,7 +310,7 @@
           ]
         },
         {
-          "words": "Born: the year and the place.",
+          "words": "The person's full name, and nothing more.",
           "mood": "neutral",
           "events": [
             {

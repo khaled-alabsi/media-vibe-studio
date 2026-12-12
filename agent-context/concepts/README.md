@@ -50,7 +50,10 @@ search after it.
 - **Steps:** each change is `{"add": S, "before": T}` (or `"after"`, or neither for the end), `{"remove": S}`,
   `{"replace": S, "with": T}` or `{"move": S, "before": T}`, applied in order to the parent's list.
 - **Settings:** keyed by step, each holding only the keys this level changes; a key set to `null` goes back to the
-  step's default. The key `design` holds the look every step shares (colours, theme, voice, music).
+  step's default. The key `design` holds the look every step shares (colours, theme, voice, music), and what the
+  build checks on every project of the level: `background_music_required`, `closing_question_scene` (the closing
+  question has its own last scene), `video_style_named` (the project names its style in `videoStyle`) and
+  `opening_film_strip` (the first scene is a `sketch_strip`).
 - **Reads:** `"reads": {"<step>": ["<run file>", ...]}` adds run files to what a step reads, for a level whose earlier
   steps write files the shared step does not know (who-is research reaches the planner and the scriptwriter this
   way). The step must be in the workflow, and each file must be written by an earlier step.

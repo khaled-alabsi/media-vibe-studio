@@ -457,6 +457,47 @@ def test_a_workflow_scene_with_no_context_is_refused_defect():
                   refused_text)
 
 
+def test_an_actor_video_with_no_film_strip_opening_is_refused_defect():
+    # Defect: an actor's video opened straight on his photo, with no film strip of his roles before it; the owner: "we
+    # forgot the intro that we used in the last film, which is a strip of film". The strip stood in the style's template,
+    # and nothing said that every video keeps it.
+    # Fix: the style's workflow asks for it, a project names its style, and the build refuses an actor video without it.
+    project, _ = _make_project(kind="short",
+                               avatar={"shape": "none"})
+    photo_scene = {**project["scenes"][0], "template": "spotlight_photo"}
+    strip_scene = {**project["scenes"][0], "id": "tape", "template": "sketch_strip"}
+    actor_project = {**project, "concept": "who-is", "videoStyle": "who-is-actor", "scenes": [photo_scene]}
+    refusal_list = studio_project_service.list_video_style_refusals(actor_project)
+    harness.check("an actor video that opens on the photo is refused, naming the strip's tool",
+                  len(refusal_list) == 1 and "sketch_strip" in refusal_list[0], str(refusal_list))
+    late_project = {**actor_project, "scenes": [photo_scene, strip_scene]}
+    harness.check("a strip that comes after the photo is refused too",
+                  len(studio_project_service.list_video_style_refusals(late_project)) == 1, "")
+    whole_project = {**actor_project, "scenes": [strip_scene, photo_scene]}
+    harness.check("the strip, then the photo, passes",
+                  studio_project_service.list_video_style_refusals(whole_project) == [], "")
+    nameless_list = studio_project_service.list_video_style_refusals({**actor_project, "videoStyle": ""})
+    harness.check("a who-is video that does not name its style is refused, naming the field and the actor style",
+                  len(nameless_list) == 1 and "videoStyle" in nameless_list[0] and "who-is-actor" in nameless_list[0],
+                  str(nameless_list))
+    unknown_list = studio_project_service.list_video_style_refusals({**actor_project, "videoStyle": "who-is-nobody"})
+    harness.check("a style that does not exist is refused by its name",
+                  len(unknown_list) == 1 and "who-is-nobody" in unknown_list[0], str(unknown_list))
+    harness.check("a politician's video needs no strip",
+                  studio_project_service.list_video_style_refusals({**actor_project, "videoStyle": "who-is-politician"}) == [], "")
+    harness.check("a project the owner made in the studio, with no concept, is free",
+                  studio_project_service.list_video_style_refusals(project) == [], "")
+    try:
+        studio_project_service.check_project(actor_project)
+        refused_text = ""
+    except BadTarget as error:
+        refused_text = str(error)
+    harness.check("the build's project check refuses the video with no strip", "sketch_strip" in refused_text, refused_text)
+    template_file = config.AGENT_CONTEXT_DIR / "styles" / "examples" / "who-is-actor" / "template" / "project.json"
+    harness.check("the style's template, which a new actor video is copied from, names its style and opens on the strip",
+                  studio_project_service.list_video_style_refusals(_read_json(template_file)) == [], "")
+
+
 def test_a_scene_with_the_name_the_studio_gave_it_has_no_headline_defect():
     # Defect: every new scene of a studio project was called "New scene" and the video printed it as the scene's headline.
     # Fix: a scene marked titleIsDefault has an empty header in its spec; a scene whose title the owner changed, or one saved
