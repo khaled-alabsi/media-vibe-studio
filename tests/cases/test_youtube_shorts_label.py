@@ -100,6 +100,17 @@ def test_a_description_over_youtubes_limit_is_refused_before_it_is_sent_defect()
     harness.check("a description of 5,000 characters goes through", at_limit == "", at_limit)
 
 
+def test_a_tall_video_of_three_minutes_or_more_is_refused_since_it_would_not_be_a_short_defect():
+    # Defect: a tall video of 182 s went up as a normal video; the owner wanted to see it as a Short.
+    upload_script = _load_script("youtube_upload")
+    long_tall = _find_refusal(upload_script.require_short_length, width=1080, height=1920, seconds=182.2)
+    short_tall = _find_refusal(upload_script.require_short_length, width=1080, height=1920, seconds=177.7)
+    long_wide = _find_refusal(upload_script.require_short_length, width=1920, height=1080, seconds=600.0)
+    harness.check("a tall video of 182 s is refused", "182.2" in long_tall, long_tall)
+    harness.check("a tall video of 177.7 s and a wide video of 10 minutes go through", short_tall == "" and long_wide == "",
+                  short_tall + long_wide)
+
+
 def test_an_upload_with_a_shorts_label_is_refused_before_it_reaches_youtube_defect():
     # The defect: an upload sent "#Shorts" in the title and the description and "Shorts" among the tags, which only takes
     # space. The fix: the upload is refused with a message before the script asks YouTube for anything.

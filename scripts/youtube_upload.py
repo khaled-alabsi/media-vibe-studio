@@ -124,6 +124,31 @@ def require_no_shorts_label(title: str,
                          "3 minutes a Short by itself, so the label only takes space; take it out.")
 
 
+SHORT_MAX_SECONDS = 180.0                                          # YouTube makes a tall video a Short only under 3 minutes
+
+
+def _read_video_shape(video: Path) -> tuple[int, int, float]:
+    """Give me the video's width, height and length in seconds."""
+
+    output = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                             "stream=width,height:format=duration", "-of", "csv=p=0:s=,", str(video)],
+                            capture_output=True, text=True, check=True).stdout.split()
+    width, height = (int(value) for value in output[0].split(",")[:2])
+
+    return width, height, float(output[-1].split(",")[-1])
+
+
+def require_short_length(width: int,
+                         height: int,
+                         seconds: float) -> None:
+    """Refuse a tall video of 3 minutes or more: YouTube puts it up as a normal video, not a Short. The owner, after a
+    Short went up at 182 s: "Useless shit. So how the fuck should I test it"."""
+
+    if height > width and seconds >= SHORT_MAX_SECONDS:
+        raise SystemExit(f"refused: the tall video lasts {seconds:.1f} s; YouTube makes it a Short only under "
+                         f"{SHORT_MAX_SECONDS:.0f} s, so it would go up as a normal video. Make it shorter.")
+
+
 def _require_checked_description(title: str,
                                  description: str) -> None:
     """The owner's rule: nothing goes up before its description, disclaimer and legal lines were read. Without
@@ -234,6 +259,7 @@ def upload(video: Path, title: str, description: str, privacy: str, publish_at: 
     require_no_shorts_label(title=title,
                             description=description,
                             tag_list=TAGS)
+    require_short_length(*_read_video_shape(video))
     _require_checked_description(title=title,
                                  description=description)
     youtube = build("youtube", "v3", credentials=read_credentials())
