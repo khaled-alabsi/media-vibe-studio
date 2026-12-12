@@ -77,6 +77,17 @@ def test_the_negative_look_shows_every_picture_as_film_held_to_the_light_and_pap
     harness.check("with no look given every picture is shown as it is", bool(plain_list) and all(one == "none" for one in plain_list), str(plain_list[:2]))
 
 
+READ_SHOWN_TAPES = "return [...document.querySelectorAll('#room .sheet .tape')].filter((tape) => getComputedStyle(tape).display !== 'none').length;"
+
+
+def test_a_negative_frame_is_held_to_the_light_never_taped_to_a_wall():
+    # The owner, of a pinned picture in the negative look: "Why it has this effect that is pinned on a wall or something
+    # with a tape?" A film frame held up to the light has no tape strips; the paper look keeps them.
+    negative_count, paper_count = _read_pages(time_list=[5.0], look="negative", script=READ_SHOWN_TAPES) + _read_pages(time_list=[5.0], script=READ_SHOWN_TAPES)
+    harness.check("the pinned negative frame shows no tape strip", negative_count == 0, str(negative_count))
+    harness.check("the pinned paper sketch keeps its tape strips", (paper_count or 0) >= 2, str(paper_count))
+
+
 def test_the_storm_contract_and_example_hold_together_and_every_tool_list_knows_it():
     contract = web_template_contract_service.load_web_template_contracts()["sketch_storm"]
     report = ValidationReport(subject="sketch_storm")
