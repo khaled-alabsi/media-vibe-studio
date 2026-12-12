@@ -79,6 +79,12 @@ export function writeScenePaths(scene, valueByPath) {
     : {...changed, data: writeFieldValue(changed.data, path, value)}), scene);
 }
 
+// Is the number `key` of the item at `path` one step of a series the tool draws as one shape (a funnel's levels, `series`
+// in the contract)? Its new item keeps the picked one's number, since a shape with a step missing is no picture.
+function isSeriesKey(schema, path, key) {
+  return Boolean(schema && readFieldSchema(schema, `${path}.${key}`)?.series);
+}
+
 // A new item like the one picked: a free id when it has one, "New" for its words (the first letter typed replaces it) and
 // the numbers the tool needs of it (a slice's value), so the picture shows it at once and none of its words come from the
 // tool's example. A number it may do without starts empty. `needed` is the item's required keys, all numbers kept without it.
@@ -100,7 +106,8 @@ function buildNeighbour(data, picked, textKey, needed, schema, path, neighbours 
   const takenSet = new Set();
   collectIdFields(data, takenSet);
   const numberDict = Object.fromEntries(Object.entries(picked || {})
-    .filter(([key, value]) => key !== "id" && typeof value === "number" && (!needed || needed.includes(key))));
+    .filter(([key, value]) => key !== "id" && typeof value === "number"
+      && (!needed || needed.includes(key) || isSeriesKey(schema, path, key))));
   const listDict = Object.fromEntries((needed || []).filter((key) => Array.isArray(picked?.[key]) && isRecord(picked[key][0]))
     .map((key) => {
       const first = picked[key][0];

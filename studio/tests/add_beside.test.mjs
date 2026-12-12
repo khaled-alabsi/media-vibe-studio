@@ -29,6 +29,15 @@ test("a new row starts with no copy of the picked row's numbers defect", () => {
   assert.deepEqual(pie.data.slices[1], {label: "New", value: 40}, "a number the tool needs is still given");
 });
 
+test("a new funnel level keeps the picked level's number, so the pour still draws defect", () => {
+  // Defect: Add on a funnel level made a level with no number and the picture went dim with "pour needs a funnel whose every level has a value".
+  const schema = JSON.parse(readFileSync(new URL("../../renderer_web/templates/funnel.contract.json", import.meta.url), "utf8")).data_schema;
+  const data = {shape: "funnel", levels: [{id: "a", name: "Visited", value: 1000}, {id: "b", name: "Paid", value: 90}]};
+  const made = addBeside(data, "levels.0", "name", schema);
+  assert.equal(made.data.levels[1].name, "New");
+  assert.equal(made.data.levels[1].value, 1000);
+});
+
 test("a new stat block comes with one number to type, so the scene still draws defect", () => {
   // Defect: Add on a block made a block with no numbers, and the whole picture went dim with "The numbers is needed".
   const schema = JSON.parse(readFileSync(new URL("../../renderer_web/templates/stat_blocks.contract.json", import.meta.url), "utf8")).data_schema;
