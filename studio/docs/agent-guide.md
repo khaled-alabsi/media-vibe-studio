@@ -44,7 +44,8 @@ scene or move; the page keeps the last 30.
 
 - **Login.** User name and password. Nobody can use the studio before this; ask the person to log in.
 - **Start screen.** The "New project" card (Name, an optional "What is the video about?", Short or Long, and a button that makes
-  the project), then a row "Start from a sample" (a picture of a finished video and its title: one click makes the person's
+  the project), then a row "Start from a template" (a video style's template: one click makes the person's own project with
+  every scene of the style, grey cards where the pictures go), then a row "Start from a sample" (a picture of a finished video and its title: one click makes the person's
   own project from it and opens it; the sample itself never changes), then the person's projects, then the ones shared with
   them. A project tile opens a project.
 - **Editor.** Three panels and a top bar. On a phone the three panels are tabs (Scenes, View, Details).
@@ -80,7 +81,7 @@ ones the page shows (Scene 1, Animation 1). Start with `get_status`, then:
 
 | To do | Tools |
 |---|---|
-| Find or start a project | `list_projects`, `open_project`, `create_project` (`presenter: false` for a video with no face in any scene), `close_project`, `make_short_from_project` (a new tall Short that keeps the scenes you number, in your order, with the project's settings; the project stays as it is), `list_samples`, `start_from_sample` (the person's own new project from a sample, which stays as it was), `save_as_sample` (keep the open project as a sample for every user; its full video must be done, and keeping it again replaces the sample) |
+| Find or start a project | `list_projects`, `open_project`, `create_project` (`presenter: false` for a video with no face in any scene), `close_project`, `make_short_from_project` (a new tall Short that keeps the scenes you number, in your order, with the project's settings; the project stays as it is), `list_video_templates`, `start_from_video_template` (the person's own new project with every scene of a video style, ready for pictures and words), `list_samples`, `start_from_sample` (the person's own new project from a sample, which stays as it was), `save_as_sample` (keep the open project as a sample for every user; its full video must be done, and keeping it again replaces the sample) |
 | Learn what exists | `get_studio_guide` (this guide), `get_status`, `list_tools`, `get_tool`, `get_options` |
 | Read the project | `get_project`, `get_scene`, `check_project`, `check_scene` |
 | Build scenes | `add_scene`, `change_tool`, `set_scene_content`, `set_scene_title`, `delete_scene`, `duplicate_scene`, `move_scene`, `select_scene`, `add_recording` (an .mp4 of your own, fetched from an address the page reaches; its `source` goes in a tool's recording field) |

@@ -49,6 +49,7 @@ import transcription_service
 import youtube_upload_job_service
 import user_store
 import video_style_service
+import video_template_store
 import voice_library_service
 import voice_server_service
 from studio_errors import StudioAccessError, StudioHostError, StudioLoginError, StudioRequestError
@@ -481,6 +482,17 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
                                                      samples_dir=self.samples_dir,
                                                      folder_name=part_list[1],
                                                      user_name=user_name)
+            self._send_json(status=HTTPStatus.CREATED, body=project)
+            return
+
+        # 2a-2. The video styles' templates: the list, and a new project of the user's own made from one.
+        if part_list == ["video-templates"] and method == "GET":
+            self._send_json(status=HTTPStatus.OK, body=video_template_store.list_templates())
+            return
+        if len(part_list) == 3 and part_list[0] == "video-templates" and part_list[2] == "start" and method == "POST":
+            project = video_template_store.start_from_template(projects_dir=self.projects_dir,
+                                                               style_name=part_list[1],
+                                                               user_name=user_name)
             self._send_json(status=HTTPStatus.CREATED, body=project)
             return
 

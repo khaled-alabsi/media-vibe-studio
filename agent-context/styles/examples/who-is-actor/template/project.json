@@ -149,6 +149,11 @@
       "credit": ""
     },
     {
+      "file": "template-s03-own-words-clip.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
       "file": "template-s05-tribute-1.jpg",
       "prompt": "template placeholder",
       "credit": ""
@@ -167,7 +172,7 @@
   "scenes": [
     {
       "id": "s00-tape",
-      "title": "Opening: a film strip of drawings of the best known roles",
+      "title": "Opening: a film strip of the best known roles",
       "context": "The video's first seconds: the roles a viewer may know the person from roll past before the face.",
       "template": "sketch_strip",
       "data": {
@@ -332,7 +337,7 @@
     },
     {
       "id": "s02-time-rail",
-      "title": "The time rail: every event of the life, in time order",
+      "title": "The time rail: every event, in time order",
       "context": "The life from its start, each event with its year and place, in time order.",
       "template": "film_reel",
       "data": {

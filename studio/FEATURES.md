@@ -83,6 +83,19 @@ same change that builds it, and each one names the test that covers it. The page
 - **Tests:** `tests/test_samples.py` (the folder's files, the 640 px still, keeping again, no video, no access, starting
   and an unchanged sample, a long name counts up defect, the routes and the login), `tests/webmcp_tools.test.mjs`.
 
+## Start from a video style's template
+
+- **What it does:** above the samples the start screen shows a row "Start from a template": each template's first scene,
+  its title, its kind and scene count. One click makes the user's own new project with every scene of the style, with
+  grey cards where the pictures go and sentences that say what each line tells, and opens it; the template never
+  changes. A style brings a template by keeping one in `agent-context/styles/examples/<style>/template/`, and it then
+  shows in the row with no other change. The first one is "Who is actor". An agent does the same with the tools
+  `list_video_templates` and `start_from_video_template {template}`.
+- **Involved components:** `web/src/StartScreen.jsx` (`TemplateSection`), `web/src/api_client.js`,
+  `web/src/webmcp_tools.js`, `server/video_template_store.py`, `server/thumbnail_service.py` (the `videoTemplate` of a
+  small picture), `server/studio_server.py` (`GET /api/video-templates`, `POST /api/video-templates/<style>/start`).
+- **Tests:** `tests/test_video_templates.py`, `tests/webmcp_tools.test.mjs`, `tests/samples.e2e.test.mjs`.
+
 ## Open a project again
 
 - **What it does:** under New project and the row of samples the start screen lists every project as a card with a picture of its first scene,

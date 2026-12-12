@@ -1,5 +1,5 @@
 // The first screen: a large card to make a new project (Short or Long, its name, and the tool of its first scene) at the top,
-// then a row of samples to start from (a picture of the finished video and its title), then the projects made before as cards with
+// then a row of the video styles' templates and a row of samples to start from (a picture of the finished video and its title), then the projects made before as cards with
 // a picture of their first scene, the one changed last first.
 import {useEffect, useRef, useState} from "react";
 import {Button, Radio, Stack, Text, TextInput, Title, UnstyledButton} from "@mantine/core";
@@ -26,6 +26,7 @@ export function StartScreen({user, catalogue, onOpen, onLogOut}) {
   const [hasPresenter, setHasPresenter] = useState(true);   // false: no scene of the new project shows a face
   const [projectList, setProjectList] = useState([]);
   const [sampleList, setSampleList] = useState([]);   // the finished videos kept as samples, which any user can start from
+  const [templateList, setTemplateList] = useState([]);   // the templates the video styles bring, which any user can start from
   const [search, setSearch] = useState("");
   const [problem, setProblem] = useState("");
   const [isPickingTool, setIsPickingTool] = useState(false);   // the tool picker for the first scene is open
@@ -33,6 +34,7 @@ export function StartScreen({user, catalogue, onOpen, onLogOut}) {
   useEffect(() => {
     api.listProjects().then(setProjectList).catch((error) => setProblem(error.message));
     api.listSamples().then(setSampleList).catch((error) => setProblem(error.message));
+    api.listVideoTemplates().then(setTemplateList).catch((error) => setProblem(error.message));
   }, []);
 
   // `isDraft`: the project opens with the "Draft for me" dialog, the topic written in it and nothing drafted yet.
@@ -71,12 +73,19 @@ export function StartScreen({user, catalogue, onOpen, onLogOut}) {
     }
   };
 
-  // the user's own project is made from the sample at once and opens; the sample stays as it was
-  const startFromSample = async (folder) => {
+  // `startProjectFrom` (a sample's or a template's call) makes the user's own project at once, and it opens; what it was made
+  // from stays as it was
+  const openNewFrom = async (startProjectFrom, name) => {
+    if (isCreating.current) {
+      return;
+    }
+    isCreating.current = true;
     try {
-      onOpen(await api.startFromSample(folder));
+      onOpen(await startProjectFrom(name));
     } catch (error) {
       setProblem(error.message);
+    } finally {
+      isCreating.current = false;
     }
   };
 
@@ -136,7 +145,8 @@ export function StartScreen({user, catalogue, onOpen, onLogOut}) {
                     title="Create the project, then tell the model your idea, by typing or by speaking, and it drafts the scenes">Draft for me</Button>
           </div>
         </form>
-        <SampleSection sampleList={sampleList} onStart={startFromSample} />
+        <TemplateSection templateList={templateList} onStart={(styleName) => openNewFrom(api.startFromVideoTemplate, styleName)} />
+        <SampleSection sampleList={sampleList} onStart={(folder) => openNewFrom(api.startFromSample, folder)} />
         {projectList.length >= SEARCH_FROM_COUNT && (
           <TextInput type="search" id="search-projects" name="search-projects" aria-label="Search projects" placeholder="Search your projects" value={search}
                      onChange={(event) => setSearch(event.currentTarget.value)} />
@@ -151,6 +161,35 @@ export function StartScreen({user, catalogue, onOpen, onLogOut}) {
                                     onPick={(entry) => { setIsPickingTool(false); create(false, entry); }}
                                     onClose={() => setIsPickingTool(false)} />}
     </main>
+  );
+}
+
+// The templates of the video styles: a picture of each one's first scene, its title, and a click makes the user's own project
+// with every scene of the style, ready for the user's pictures and words.
+function TemplateSection({templateList, onStart}) {
+  if (templateList.length === 0) {
+    return null;
+  }
+  return (
+    <section aria-label="Start from a template">
+      <Title order={2} size="h4">Start from a template</Title>
+      <Text size="sm" c="dimmed" mb="sm">You get every scene of the video. Put your pictures in place of the grey cards and write your words.</Text>
+      <ul className="project-grid">
+        {templateList.map((template) => (
+          <li key={template.styleName}>
+            <UnstyledButton className="project-tile" aria-label={`Start from the template ${template.title}`} onClick={() => onStart(template.styleName)}>
+              <span className="project-thumb-box">
+                <Thumb className="project-thumb" label={`First scene of the template ${template.title}`}
+                       item={{scene: template.firstScene, resolution: template.resolution, style: template.firstScene.style || template.style,
+                              colours: template.styleColours, videoTemplate: template.styleName}} />
+              </span>
+              <Text fw={600} className="project-tile-name">{template.title}</Text>
+              <Text size="sm" c="dimmed">{template.kind === "short" ? "Short" : "Long"} · {template.sceneCount} scene{template.sceneCount === 1 ? "" : "s"}</Text>
+            </UnstyledButton>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

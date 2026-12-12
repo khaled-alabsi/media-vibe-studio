@@ -39,6 +39,9 @@ export const keepAsSample = (folder) => callApi("POST", `projects/${encodeURICom
 export const listSamples = () => callApi("GET", "samples");
 export const startFromSample = (folder) => callApi("POST", `samples/${encodeURIComponent(folder)}/start`, {});
 export const sampleThumbnailAddress = (folder) => `api/samples/${encodeURIComponent(folder)}/thumbnail.jpg`;
+// The templates the video styles bring: a project with every scene of the style and grey cards where the pictures go.
+export const listVideoTemplates = () => callApi("GET", "video-templates");
+export const startFromVideoTemplate = (styleName) => callApi("POST", `video-templates/${encodeURIComponent(styleName)}/start`, {});
 export const loadProject = async (folder) => upgradeRetiredNames(await callApi("GET", `projects/${encodeURIComponent(folder)}`));   // a project saved with an old name still opens
 export const saveProject = (project) => callApi("PUT", `projects/${encodeURIComponent(project.folder)}`, project);
 // `folder` is the scene's project, so a picture the project keeps (made or uploaded) is drawn in the scene

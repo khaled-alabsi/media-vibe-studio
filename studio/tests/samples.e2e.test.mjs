@@ -17,6 +17,7 @@ import {expectNoSidewaysOverflow} from "./page_checks.mjs";
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SERVER_READY_LIMIT_MS = 180000;   // the server imports d2v first: 37 s measured on a busy Mac
 const STEP_LIMIT_MS = 20000;            // one step of the page: a button drawn, a project opened
+const DRAW_LIMIT_MS = 120000;           // a scene's small picture: the server starts a browser to draw it
 const SIZE_LIST = [["phone", devices["iPhone 13"]], ["desktop", {viewport: {width: 1440, height: 900}}]];
 const WIDTH_LIST = [320, 390, 768, 1100, 1440];
 const PYTHON_PATH = process.platform === "win32" ? ".venv/Scripts/python.exe" : ".venv/bin/python";
@@ -142,6 +143,39 @@ for (const [kindName, options] of SIZE_LIST) {
         await context.close();
       }
     });
+  });
+}
+
+for (const [kindName, options] of SIZE_LIST) {
+  test(`the actor template stands on the start screen, and one press opens a project whose every scene is drawn (${kindName})`, async () => {
+    const context = await browser.newContext(options);
+    const page = await newPage(context);
+    try {
+      await openStartScreen(page);
+      const section = page.getByRole("region", {name: "Start from a template"});
+      const tile = section.getByRole("button", {name: "Start from the template Who is actor", exact: true});
+      await tile.waitFor();
+      await tile.scrollIntoViewIfNeeded();   // a scene's small picture is drawn once it is on the screen
+      await tile.locator('[data-thumb-state="drawn"]').waitFor({timeout: DRAW_LIMIT_MS});
+      await takeShot(page, `template-${kindName}`);
+
+      await (kindName === "phone" ? tile.tap() : tile.click());
+      const project = await readOpenedProject(page);
+
+      const template = JSON.parse(readFileSync(path.join(REPO_ROOT, "agent-context/styles/examples/who-is-actor/template/project.json"), "utf8"));
+      assert.match(project.name, /^Who is actor( \d+)?$/);
+      assert.deepEqual(project.scenes, template.scenes);
+      for (const scene of project.scenes) {
+        const answer = await page.request.post(`${serverUrl}/api/preview`, {data: {scene, resolution: project.resolution, style: scene.style || project.style,
+                                                                                  colours: project.styleColours || {}, folder: project.folder}});
+        const preview = await answer.json();
+        assert.ok(preview.timeline, `the Studio draws the scene "${scene.title}": ${JSON.stringify(preview.findings)}`);
+        assert.deepEqual(preview.findings, [], `the Studio finds nothing wrong in the scene "${scene.title}"`);
+      }
+      await takeShot(page, `template-opened-${kindName}`);
+    } finally {
+      await context.close();
+    }
   });
 }
 

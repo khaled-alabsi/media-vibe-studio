@@ -60,6 +60,8 @@ The server (`server/`, Python, standard library only, plus d2v's own packages):
   owner nor shared on it.
 - `sample_store.py` keeps a finished project as a sample, lists the samples and makes a user's own project from one (see
   "The samples").
+- `video_template_store.py` lists the templates the video styles bring and makes a user's own project from one (see "The
+  templates of the video styles").
 - `user_store.py` holds the users and passwords, checks a login and signs the session cookie (`mvs_session`, the user's
   name and an HMAC of it). The signing key is made once and kept in `<projects folder>/.session-key`, so a session
   stays valid across server restarts with no list of sessions; the browser keeps the cookie for 30 days.
@@ -166,7 +168,8 @@ The page's one `package.json` is the repository's root one. The sources are in `
   top bar's Undo, the notice's Undo and Ctrl+Z or Cmd+Z (not inside a text box, which keeps its own) put the newest
   one back and save it.
 - `StartScreen.jsx`, `LoginScreen.jsx`, `SceneList.jsx`, `LiveView.jsx`, `SceneDetails.jsx` are the screens and the three
-  panels. The start screen shows, between the New project card and the project lists, a row "Start from a sample" (each
+  panels. The start screen shows, between the New project card and the project lists, a row "Start from a template" (each
+  style's template by its first scene) and a row "Start from a sample" (each
   sample's still and title; one click makes the user's own project and opens it). The start screen's New project card chooses the first scene's tool: "Create project" keeps the server's title
   card, while "Chalkboard" and "Another tool" (the `ToolPicker`) make the project, swap its title card for the tool's scene
   with `startWithTool` (`first_scene_model.js`: a chalkboard comes empty with one empty animation and the presenter's
@@ -563,6 +566,16 @@ and keeps the `youtube` link. Every logged-in user sees every sample: `GET /api/
 (`POST /api/samples/<folder>/start`, the tool `start_from_sample`) makes the user's own project from its content, with
 `owner` the user, a free name (the sample's title, else "<title> 2", "<title> 3") and its made files copied into the new
 project's `media/`; the sample never changes.
+
+## The templates of the video styles
+
+A video style can bring a template, `agent-context/styles/examples/<style>/template/`: a `project.json` with every scene of
+the style and a `media/` folder of grey cards. It is the same folder the skill copies for a new video, so the page and the
+agent start from one file. `GET /api/video-templates` reads every such folder on each call, and the start screen's "Start
+from a template" row draws each one's first scene with the small-picture service, which finds the template's pictures by
+the item's `videoTemplate`. Picking one (`POST /api/video-templates/<style>/start`, the tool `start_from_video_template`)
+makes the user's own project the way a sample does, named without the ending ": template". A ready-made scene
+(`studio/scene_templates/`) is another thing: one scene put into an open project.
 
 ## The live view
 

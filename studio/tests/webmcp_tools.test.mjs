@@ -72,6 +72,8 @@ function buildPage({isLoggedIn = true, isOpen = true} = {}) {
     listSamples: async () => [{folder: "qwen-speed", title: "Qwen speed", kind: "long", sceneCount: 17, youtube: ""},
                               {folder: "qwen-speed-short", title: "Qwen speed (Short)", kind: "short", sceneCount: 6, youtube: "https://youtu.be/abc"}],
     startFromSample: async (folder) => { callList.push(`startFromSample:${folder}`); return {...page.project, folder: "qwen-speed-2", name: "Qwen speed 2", owner: "ahmed"}; },
+    listVideoTemplates: async () => [{styleName: "who-is-actor", title: "Who is actor", kind: "short", sceneCount: 8, firstScene: {id: "s00"}, resolution: [1080, 1920]}],
+    startFromVideoTemplate: async (styleName) => { callList.push(`startFromVideoTemplate:${styleName}`); return {...page.project, folder: "who-is-actor", name: "Who is actor", owner: "ahmed"}; },
     keepAsSample: async (folder) => { callList.push(`keepAsSample:${folder}`); return {folder, title: "Heart", kind: "short", sceneCount: 2, youtube: ""}; },
     checkScene: async () => ({findings: [{code: "TEXT_TOO_LONG", detail: "too long"}]}),
     buildPreview: async (scene) => page.refusedScenes.includes(scene.id) ? {timeline: null, timing: null, findings: [{code: "SCHEMA", detail: "stages.1.name: too long"}]}
@@ -394,6 +396,22 @@ test("start_from_sample asks for the named sample, opens the person's new projec
   assert.equal(summary.owner, "ahmed");
   assert.deepEqual(page.callList.filter((line) => /^(startFromSample|open)/.test(line)), ["startFromSample:qwen-speed", "open:qwen-speed-2:"]);
   assert.match((await buildPage({isLoggedIn: false}).call("start_from_sample", {sample: "qwen-speed"})).problem, /Nobody is logged in/);
+});
+
+test("list_video_templates names each template, and start_from_video_template opens the person's new project made from it", async () => {
+  const {page, call, byName} = buildPage({isOpen: false});
+  assert.equal(byName.list_video_templates.annotations.readOnlyHint, true);
+  assert.deepEqual(byName.start_from_video_template.inputSchema.required, ["template"]);
+
+  const templates = await call("list_video_templates");
+  const summary = await call("start_from_video_template", {template: templates[0].template});
+
+  assert.deepEqual(templates, [{template: "who-is-actor", title: "Who is actor", kind: "short", scenes: 8}]);
+  assert.equal(summary.folder, "who-is-actor");
+  assert.deepEqual(page.callList.filter((line) => /^(startFromVideoTemplate|open)/.test(line)), ["startFromVideoTemplate:who-is-actor", "open:who-is-actor:"]);
+  for (const [tool, input] of [["list_video_templates", {}], ["start_from_video_template", {template: "who-is-actor"}]]) {
+    assert.match((await buildPage({isLoggedIn: false}).call(tool, input)).problem, /Nobody is logged in/);
+  }
 });
 
 test("save_as_sample saves the open project, keeps it as a sample and leaves the page's project as it is", async () => {
