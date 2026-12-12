@@ -29,8 +29,15 @@ the parent applies; where this file would contradict it, this file is wrong.
 - **Before any video, a draft too, read the constitution whole, then the concept, the style, the taste, the style's
   example and its template.** Do it before the first action on the video, never from memory of an earlier video. Every
   style names its example and its template (constitution rule 39); a style that names none is a gap you report to the
-  user before you start. **Why:** an actor video was planned without its style's example, with no film reel and with
-  wide drawings, and the owner: "Why then its look nothing like the last video".
+  user before you start. This first reading is the overview: it shows the video's shape, its look and what it must keep.
+  At each step you read again, from the files, only what that step's own text names from the template and the example
+  (its part in the concept, the style or the taste says it); a step whose text names nothing takes nothing from them.
+  **Why:** an actor video was planned without its style's example, with no film reel and with wide drawings, and the
+  owner: "Why then its look nothing like the last video".
+- **The template says what a video must keep, never how a scene looks; the example shows how good a finished scene is,
+  never a layout to copy.** A scene is designed from its own words and pictures, and a template or example scene is
+  never copied into a scene whose words call for another picture. **Why:** the owner: "using the template some kind
+  disables your ability to design. So I don't want that."
 - **Every word of a video you show the user outside the finished video follows the same files.** An agenda, a title or
   a script draft sent in chat is written only after reading the constitution, the concept, the style, the taste, the
   style's feedback register (`agent-context/audits/<style>-feedback.md`, when there is one) and `docs/voice-models.md`,
@@ -96,9 +103,15 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
    tools it may use, what it reads and writes, and the text each level gives it (`shared` for every step, `parts` for
    this step). This is your plan. Read it whole before the first step.
 3. **Read the files of step 1 of the Constitution**: the constitution, the concept, the style, the taste, the style's
-   example and its template, each to its last line.
+   example and its template, each to its last line. This is the overview. Each step's own text says what to take from
+   the template and the example again: in general the planner takes the template's scene list and the parts the style
+   says must stay, the scriptwriter takes the example's words for tone and length, the steps that choose a scene's
+   tool and build it take the example's scenes for tools and the shape of their data, and the scene review takes the
+   example's look as the quality bar. The style's own parts give the details.
 4. **Start the video's Studio project as a copy of the style's template** (`agent-context/styles/examples/<style>/template/`)
-   in `output/studio-projects/<name>/`, its `folder` and `name` set to the new video. A style without a template is
+   in `output/studio-projects/<name>/`, its `folder` and `name` set to the new video. The copy is the project's shell
+   (its folder, its `media/` and its placeholder scenes): the planner decides which template scenes stay, and every
+   scene the plan does not use is deleted from the project. A style without a template is
    started from its example's `project.json` with its words and pictures cleared, and the missing template is reported.
 5. **Do each step, in the order the workflow prints, until its checks and its critic pass.**
    - **Read the step's text**: its `shared` and `parts` from the workflow, and the instruction of each worker it names

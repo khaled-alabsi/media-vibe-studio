@@ -9,7 +9,9 @@ Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: none yet (`agent
 
 Example and template: `agent-context/styles/examples/who-is-actor/` (`README.md` lists them). The example is the Studio
 sample "Who is Patrick Stewart" (`studio/samples/who-is-patrick-stewart/`); read its `project.json` before you plan.
-Start a new video of this style as a copy of the folder's `template/` (constitution rule 39).
+Start a new video of this style as a copy of the folder's `template/` (constitution rule 39). Six steps take something
+from them again, each as its own part below says: the planner, the scriptwriter, the scene plan, the words-against-plan
+check, the scene designer and the scene review. The other steps take nothing from them.
 
 Every video keeps two parts of the template: the opening on a photo of the actor, and the time rail, which shows every
 important event the research collected, sorted in time. The honour comes after the time rail. Every other scene of
@@ -42,8 +44,33 @@ mistakes.
 - A recording of the actor's own voice is introduced before it plays (rule 33): "He told the BBC in 2010 how
   he got the part."
 
+## Planner
+
+- Take the template's scene list (the table in the example's README) as a menu, never as the plan. Keep the two parts
+  every video keeps: the opening on one photo of the actor, and the time rail with every event of the note, sorted in
+  time, with the honour after it. For every other scene of the template, ask whether the actor's life has events
+  behind it: keep the scene when it has, leave it out when it has not, and add the scenes this life needs.
+- Take from the example, in its `project.json`, how many words each part speaks, and size the parts of the plan for
+  about 170 seconds from that.
+- The number of scenes, their order (except the two parts above) and their first-guess `kind` are never copied from the
+  template.
+
+## Scriptwriter
+
+- Take from the example the words of its hook, of one scene of the life and of its closing question, for the tone
+  (plain, one fact to a sentence), the length of a sentence, and how the hook turns into "Who is XXX?".
+- Never take a fact, a name, a year or a sentence from the example. The template's placeholder sentence of a scene
+  says only what that scene must tell: replace it with sentences from the research note.
+
 ## Scene plan
 
+- For each scene you plan, look at the example's scene of the same role (the hook, who he is, a reel of the early
+  years, the break, the actor's own voice on a TV, the honours, the closing, the death): its tool, what it holds, and
+  when something changes in it. It shows a level of design to reach and tools that worked. It never sets the tool: choose
+  by the sentence's words and the pictures you have, and take the example's tool only when your sentences call for it.
+- The template's grey placeholder cards show only what a scene holds. Never keep a template scene's tool, layout or
+  marks because the template has them. **Why:** the owner: "using the template some kind disables your ability to
+  design. So I don't want that."
 - The actor's world is film: the life is a reel of film, drawn by the `film_reel` tool, his photos as whole frames
   of a strip that rolls under a projector's light, each with its year, and a theatre sign of bulbs for a new name or
   an honour. The subtitles are burned in, so a sign never shows the words the voice says at that moment (the owner:
@@ -106,8 +133,27 @@ mistakes.
   the usage of it of ten percent of the time of the videos." And: "can't be brush is the only creative way to buy time
   in a scene that has only one image."
 
+## Words against plan
+
+- Add to the check of each scene: the plan keeps the two parts of the style (the opening on one photo of the actor; the
+  time rail with every event of the note sorted in time, the honour after it). A missing one is a fault.
+- Add this fault: a scene whose tool, layout or marks equal those of the template's or the example's scene of the same
+  role while its own words and pictures call for another. Look at the example for this check only, never to take its
+  pictures or words.
+
+## Scene review
+
+- Give the critic the example's scene of the same role (its entry in the example's `project.json` and its pictures)
+  beside each new scene's pictures, as the quality bar. A new scene that is plainer or less alive than the example's is
+  a `major` fault. A new scene that looks the same as the example's while its words call for another picture is a
+  fault of copying. The critic judges the new scene's words and pictures against each other, never against the
+  example's facts.
+
 ## Scene designer
 
+- Take from the example the data of a scene of the same tool (how its `spots`, `frames`, marks and events are written
+  and timed in `project.json`) as a model of the care, and copy no value: every box, year, caption and event comes from
+  your photo and your sentence. The template's grey placeholder cards hold no design to keep.
 - Build each scene as its checked scene plan says. A `brush_photo` scene, when the plan chose it: the request's own photo held, filling the tall frame and pushing in slowly, while a brush draws on it at the
   words, so something is always being drawn. Mark things that stand near each other in the photo, so the photo stays large. List text burned into the photo (a film's credit
   line) in `keep`, so the camera never crops it at an edge. When the voice moves on to another photo inside the scene
