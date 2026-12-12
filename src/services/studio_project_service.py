@@ -54,6 +54,7 @@ MIN_SCENES_OF_ONE_TOOL = 2                                   # one tool builds a
 SCENES_PER_EXTRA_TOOL_USE = 8                                # ... or one scene for every this many scenes, in a long video
 MAX_BRUSH_CIRCLES = 1                                        # the brush paints at most this many circles in a whole video (rule 37)
 RECORDING_STEP_TOLERANCE_SECONDS = 0.1                       # a clip's picture and its sound start at most this far apart
+RESOURCE_PREFIX = "resource:"                                  # how a scene names a file of its project, with or without seconds after `@`
 DRAWN_PICTURE_CREDITS = ("Picture made by", "Illustration made by")  # how a credit starts for a picture an image model made
 CLOSING_QUESTION_SETTING = "closing_question_scene"           # a concept's design setting: its closing question has its own last scene after a pause
 
@@ -349,12 +350,12 @@ def _write_plan_files(project: dict,
 def check_project(project: dict) -> None:
     """Refuse by name what no video can follow: a tool d2v lacks, an animation with no words, a Short's tool that does not
     fit the tall frame, an avatar shape, corner or size that does not exist, a drawn picture no fresh critic accepted, a
-    workflow's scene with no context, a setting (the music) its concept sets otherwise."""
+    workflow's scene with no context, a setting (the music) its concept sets otherwise, a file with no credit."""
 
     _check_scenes(project)
     refusal_list = list_tall_template_refusals(project) + list_tool_use_refusals(project) + list_drawn_picture_refusals(project) \
         + list_recording_scene_refusals(project) + list_scene_context_refusals(project) + list_concept_design_refusals(project) \
-        + list_closing_question_refusals(project)
+        + list_closing_question_refusals(project) + list_missing_credit_refusals(project)
     if refusal_list:
         raise BadTarget("; ".join(refusal_list))
     for scene in project["scenes"]:
@@ -457,6 +458,33 @@ def list_drawn_picture_refusals(project: dict) -> list[str]:
                             "a fresh critic accepts it (constitution rule 42)")
 
     return refusal_list
+
+
+def _list_resource_files(value: object) -> list[str]:
+    """Give me the name of every file `value` (a scene, a list, a text) shows or plays as `resource:<file>`, in order."""
+
+    if isinstance(value, dict):
+        return [name for part in value.values() for name in _list_resource_files(part)]
+    if isinstance(value, list):
+        return [name for part in value for name in _list_resource_files(part)]
+    if isinstance(value, str) and value.startswith(RESOURCE_PREFIX):
+        return [value.removeprefix(RESOURCE_PREFIX).partition("@")[0]]
+
+    return []
+
+
+def list_missing_credit_refusals(project: dict) -> list[str]:
+    """Give me every file a scene of a workflow's project shows or plays with no credit in its `pictures` (constitution rule
+    29), one sentence each: the video's description names its credits from there."""
+
+    if not project.get("concept"):
+        return []
+    credited_set = {picture.get("file") for picture in project.get("pictures") or [] if str(picture.get("credit") or "").strip()}
+    used_file_list = list(dict.fromkeys(_list_resource_files(project["scenes"])))
+
+    return [f"the file {name!r} has no credit: add it to the project's `pictures` with its author, licence and source link, "
+            "since the published video's description must name it (constitution rule 29)"
+            for name in used_file_list if name not in credited_set]
 
 
 def list_scene_context_refusals(project: dict) -> list[str]:

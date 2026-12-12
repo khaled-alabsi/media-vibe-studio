@@ -366,6 +366,35 @@ def test_a_closing_question_asked_right_after_the_death_is_refused_defect():
     harness.check("the build's project check refuses the question in the death's scene", "own" in refused_text, refused_text)
 
 
+def test_a_photo_with_no_credit_is_refused_defect():
+    # Defect: a new last scene showed a photo the project's credits never named, so the video nearly went up without naming
+    # its photographer; it was found only by comparing the description with every file by hand.
+    # Fix: the build refuses a workflow's project whose scene shows or plays a file with no credit in `pictures`.
+    project, _ = _make_project(kind="short",
+                               avatar={"shape": "none"})
+    first_scene, *other_scene_list = [{**scene, "context": "The viewer knows the story so far."} for scene in project["scenes"]]
+    photo_scene = {**first_scene, "data": {"src": "resource:memoir-evening.jpg"},
+                   "animations": [{"words": "He spoke.", "recording": "resource:talk.mp4@61.2-68.9", "events": []}]}
+    credited_list = [{"file": "memoir-evening.jpg", "credit": "Raph_PH | CC BY 2.0 | https://example.org/photo"},
+                     {"file": "talk.mp4", "credit": "Cambridge Union | CC BY 3.0 | https://example.org/talk"}]
+    credited_project = {**project, "concept": "who-is", "scenes": [photo_scene, *other_scene_list], "pictures": credited_list}
+    harness.check("a project whose files all have a credit passes",
+                  studio_project_service.list_missing_credit_refusals(credited_project) == [], "")
+    bare_project = {**credited_project, "pictures": [{"file": "memoir-evening.jpg", "credit": " "}]}
+    refusal_list = studio_project_service.list_missing_credit_refusals(bare_project)
+    harness.check("the photo with an empty credit and the recording with none are both refused by name",
+                  len(refusal_list) == 2 and "memoir-evening.jpg" in refusal_list[0] and "talk.mp4'" in refusal_list[1],
+                  str(refusal_list))
+    harness.check("a project the owner made in the studio, with no concept, is free",
+                  studio_project_service.list_missing_credit_refusals({**bare_project, "concept": ""}) == [], "")
+    try:
+        studio_project_service.check_project(bare_project)
+        refused_text = ""
+    except BadTarget as error:
+        refused_text = str(error)
+    harness.check("the build's project check refuses the photo with no credit", "memoir-evening.jpg" in refused_text, refused_text)
+
+
 def test_a_workflow_scene_with_no_context_is_refused_defect():
     # Defect: a card of the person's words on violence came two scenes after the story it belonged to, with nothing before
     # it, and the owner: "It was just out of context". No scene said what the viewer had to know before it.
