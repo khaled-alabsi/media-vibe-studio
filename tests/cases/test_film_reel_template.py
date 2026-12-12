@@ -45,8 +45,8 @@ MAX_SIGN_SPACE_DIFFERENCE_PX = 16                 # the room above a sign's word
 MAX_SIGN_SPACE_PX = 70                            # and neither is larger: a board with room for a line it does not hold is too tall
 
 PICTURE_SIZES = {"wide": (1500, 1000), "tall": (700, 1000), "tallbig": (1200, 1900), "narrow": (600, 1050), "tiny": (320, 560),
-                 "square": (1024, 1024)}
-PICTURE_OF_FRAME = {"a": "square", "b": "tall", "c": "tallbig", "d": "narrow", "e": "tall", "g": "tall", "w": "wide", "t": "tiny"}
+                 "square": (1024, 1024), "slightlywide": (1940, 1400)}
+PICTURE_OF_FRAME = {"a": "square", "b": "tall", "c": "tallbig", "d": "narrow", "e": "tall", "g": "tall", "w": "wide", "t": "tiny", "s": "slightlywide"}
 # (scene name, its frames, the second each frame's roll starts (the animations start at 0, 3 and 6), its sign if any, whether the
 # scene has a title: the "Who is Michael Caine" scenes have none); `fill` is read and changes nothing, as older projects carry it
 SCENES = [("mixed", [{"id": "a", "year": "1950", "caption": "First"}, {"id": "b", "year": "1960"}, {"id": "c", "fill": True, "focus": 30}],
@@ -278,6 +278,24 @@ def test_a_photo_that_cannot_fill_its_frame_is_refused_defect():
         harness.check(f"the {PICTURE_OF_FRAME[frame_id]} photo is refused, naming why", "value" not in result and words in error, error[:300])
 
 
+def test_a_photo_a_little_wider_than_tall_gets_a_shorter_frame_defect():
+    # Defect: every frame of a reel with a sign was as short as the sign's room, and once each frame had its own height a photo
+    # a little wider than tall (2907 x 2096) was refused in the full frame. Fix: such a photo gets a frame as tall as it can fill
+    # keeping half of itself, at least 75% of the full height, standing in the middle of the tall frame.
+    case = _make_case([{"id": "s", "year": "1959"}], {"s": 0.0}, None, False)
+    result = page_probe.probe_results([case])[0]
+    harness.check("the slightly wide photo is drawn, not refused", "value" in result, str(result.get("error", ""))[:300])
+    if "value" not in result:
+        return
+    value = {**result["value"], "signStart": None}
+    height = value["frame"]["height"]
+    _, sample = _find_settled_samples(value, {"s": 0.0})[-1]
+    left, top, right, bottom = sample["cells"][0]["cell"]
+    harness.check("its frame is shorter than the full frame and at least 60% of the screen", 0.6 * height <= bottom - top < MIN_FRAME_HEIGHT_SHARE * height,
+                  f"{bottom - top:.0f} of {height}")
+    harness.check("its frame stands in the middle of the screen", abs((top + bottom) / 2 - height / 2) <= TOLERANCE_PX, f"{(top + bottom) / 2:.0f}")
+
+
 def test_the_film_frame_fills_the_tall_frame_and_the_photo_fills_the_film_frame_defect():
     # Defect: the film frame stood narrow between wide dark strip edges and a photo filled less of it than its shape allows, so the
     # tall frame showed a small photo among dark cells. Fix: the strip's edges are narrower, the film frame is as tall as the tall
@@ -339,8 +357,6 @@ def test_no_large_empty_dark_area_is_left_and_the_cells_beside_the_frame_show_as
                           empty_run <= MAX_EMPTY_DARK_SHARE * height, f"{empty_run:.0f} of {height}")
             if is_sign_shown or has_title:
                 continue
-            if sign is not None:
-                continue                                  # the sign has left: the frame keeps the size it had under it, centred
             above_list = [box for box in sample["allBoxes"] if box != cell_box and box[3] <= cell_box[1] + TOLERANCE_PX]
             below_list = [box for box in sample["allBoxes"] if box != cell_box and box[1] >= cell_box[3] - TOLERANCE_PX]
             sliver_above = max(above_list, key=lambda box: box[3])[3] if above_list else 0

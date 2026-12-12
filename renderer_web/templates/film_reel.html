@@ -88,6 +88,7 @@
   const TALL_SIGN_TOP_PX = 250;        // a tall frame's sign stands this far down when the scene has no title: under the player's top bar
   const SIGN_GAP_PX = 30;              // between the sign and the frame in the light
   const MARQUEE_HEIGHTS_PX = {one: 180, two: 250};   // the sign's height with a name alone, and with a line over the name
+  const FRAME_MIN_HEIGHT_SHARE = 0.75;   // in a tall frame, a photo too wide or too small for the full height gets a frame at least this share of it, or is refused
   const FILL_MIN_KEPT_SHARE = 0.5;     // a photo fills its frame only when the crop keeps this share of it (a square photo keeps 55% in the tall frame); a photo whose shape would lose more is refused
   const FILL_PUSH_SCALE = 1.08;        // a cropped photo pushes in this far over its time
   const MAX_SOURCE_MAGNIFICATION = 1.25;   // a push never draws a source pixel larger than this many output pixels
@@ -153,34 +154,69 @@
     // A tall frame: it fills the screen from the sliver of the cell before it at the top edge to the sliver of the cell after it
     // at the bottom edge (a scene with a title keeps its title clear, and a sign stands above the frame, which shrinks by the
     // sign's height). Its year and caption stay inside the content area, away from the player's bars.
+    // In a tall frame each film frame has its own height: the frames in the light while the sign stands are as short as the
+    // sign leaves room for, every other one fills the screen, or is as tall as its photo can fill.
     const marqueeHeight = hasMarquee ? MARQUEE_HEIGHTS_PX[data.marquee.top ? "two" : "one"] : 0;
     const header = document.querySelector(".d2v-header");
     const hasTitle = Boolean(header) && getComputedStyle(header).display !== "none";
     const signTop = hasTitle ? area.top : Math.min(area.top, TALL_SIGN_TOP_PX);
     const sliverRoom = TALL_SLIVER_PX + FRAME_GAP_PX;
-    let gateTop = area.top + (hasMarquee ? marqueeHeight + 40 : 10);
-    let gateBottom = area.bottom - 10;
-    if (area.isTall) {
-      gateTop = hasMarquee ? signTop + marqueeHeight + SIGN_GAP_PX : (hasTitle ? area.top + 10 : sliverRoom);
-      gateBottom = FRAME_H - sliverRoom;
-    }
-    const frameHeight = Math.round(gateBottom - gateTop);
-    const frameWidth = Math.min(FRAME_W - 2 * STRIP_SIDE_PX, Math.round(frameHeight * 1.05));
-    const gateCentre = (gateTop + gateBottom) / 2;
+    const openGate = area.isTall ? {top: hasTitle ? area.top + 10 : sliverRoom, bottom: FRAME_H - sliverRoom}
+                                 : {top: area.top + 10, bottom: area.bottom - 10};
+    const signGate = area.isTall ? {top: signTop + marqueeHeight + SIGN_GAP_PX, bottom: FRAME_H - sliverRoom}
+                                 : {top: area.top + marqueeHeight + 40, bottom: area.bottom - 10};
+    const centreOf = (gate) => (gate.top + gate.bottom) / 2;
+    const heightOf = (gate) => Math.round(gate.bottom - gate.top);
+    const openHeight = heightOf(openGate);
+    const signHeight = hasMarquee ? heightOf(signGate) : openHeight;
+    const frameWidth = Math.min(FRAME_W - 2 * STRIP_SIDE_PX, Math.round(signHeight * 1.05));
     const rootStyle = document.documentElement.style;
-    rootStyle.setProperty("--gate-share", `${(100 * gateCentre / FRAME_H).toFixed(1)}%`);
-    rootStyle.setProperty("--year-top", `${Math.max(22, area.top + 12 - gateTop)}px`);
-    rootStyle.setProperty("--caption-bottom", `${Math.max(26, gateBottom - (area.bottom - 26))}px`);
-    const pitch = frameHeight + FRAME_GAP_PX;
+
+    // The rolls, and when the sign stands: from its event (or after a new name) until the next roll, or to the scene's end.
+    const rollStartList = timeline.events.filter((event) => event.action === "roll" && data.frames.some((one) => one.id === event.targets[0]))
+      .map((event) => ({id: event.targets[0], at: kit.findEventStart(timeline, event)})).sort((one, other) => one.at - other.at);
+    const signAt = hasMarquee ? kit.findEventStart(timeline, marqueeEvent) : sceneEnd;
+    const renameEvent = timeline.events.find((event) => event.action === "rename");
+    const renameAt = hasMarquee && renameEvent && data.marquee.then ? kit.findEventStart(timeline, renameEvent) : signAt;
+    const signLeaveAt = hasMarquee
+      ? (rollStartList.map((one) => one.at).find((at) => at > Math.max(signAt, renameAt) + 0.8) ?? sceneEnd) : sceneEnd;
+    // the frame in the light over time, the countdown leader ("leader") until a first roll that comes after the first words
+    const lightList = rollStartList.length > 0 && rollStartList[0].at >= 0.5 ? [{id: "leader", at: 0}] : [];
+    for (const roll of (rollStartList.length > 0 ? rollStartList : [{id: data.frames[0].id, at: 0}])) {
+      lightList.push({id: roll.id, at: lightList.length === 0 ? 0 : roll.at});
+    }
+    const underSignIds = new Set(lightList.filter((one, order) => hasMarquee && one.at < signLeaveAt
+      && (order + 1 < lightList.length ? lightList[order + 1].at : sceneEnd) > signAt).map((one) => one.id));
+    // the height of the film frame that holds a photo of `size`, and the gate it stands in
+    const findFrameGate = (id, size) => {
+      if (underSignIds.has(id) || !area.isTall) {
+        return {gate: hasMarquee ? signGate : openGate, height: signHeight};
+      }
+      const aspect = size ? size.width / size.height : 0;
+      const photoHeight = size ? Math.floor(Math.min(openHeight, frameWidth / (FILL_MIN_KEPT_SHARE * aspect), 2 * size.height)) : openHeight;
+      const height = photoHeight >= FRAME_MIN_HEIGHT_SHARE * openHeight ? photoHeight : openHeight;   // too small: refused below
+      return {gate: openGate, height};
+    };
+    const pitch = signHeight + FRAME_GAP_PX;
 
     // 2. The strip: a dark leader frame above and below the photos, the holes down both edges.
     const reel = document.getElementById("reel");
     const slotCount = data.frames.length + 2;
     const stripLeft = (FRAME_W - frameWidth) / 2 - STRIP_SIDE_PX;
+    const sizeList = await Promise.all(data.frames.map((frame) => loadSourceSize(toPictureUrl(frame.src))));
+    const leaderGate = underSignIds.has("leader") ? {gate: signGate, height: signHeight} : {gate: openGate, height: openHeight};
+    const gateBySlot = new Map([[-1, leaderGate], [0, leaderGate], [slotCount - 1, leaderGate], [slotCount, leaderGate]]);
+    data.frames.forEach((frame, order) => gateBySlot.set(order + 1, findFrameGate(frame.id, sizeList[order])));
+    const topBySlot = new Map([[-1, -(leaderGate.height + FRAME_GAP_PX)]]);
+    for (let slot = 0; slot <= slotCount; slot++) {
+      topBySlot.set(slot, topBySlot.get(slot - 1) + gateBySlot.get(slot - 1).height + FRAME_GAP_PX);
+    }
     const strip = document.createElement("div");
     strip.className = "fr-strip";
-    Object.assign(strip.style, {left: `${stripLeft}px`, width: `${frameWidth + 2 * STRIP_SIDE_PX}px`, top: `${-pitch}px`,
-                                height: `${(slotCount + 2) * pitch}px`});
+    const stripTop = topBySlot.get(-1) - pitch;
+    const stripBottom = topBySlot.get(slotCount) + gateBySlot.get(slotCount).height + pitch;
+    Object.assign(strip.style, {left: `${stripLeft}px`, width: `${frameWidth + 2 * STRIP_SIDE_PX}px`, top: `${stripTop}px`,
+                                height: `${stripBottom - stripTop}px`});
     for (const side of ["left", "right"]) {
       const holes = document.createElement("div");
       holes.className = "fr-holes";
@@ -188,12 +224,17 @@
       strip.appendChild(holes);
     }
     reel.appendChild(strip);
-    const slotTop = (slot) => slot * pitch;
     const addSlot = (slot) => {
       const box = document.createElement("div");
       box.className = "fr-frame";
-      Object.assign(box.style, {left: `${stripLeft + STRIP_SIDE_PX}px`, top: `${slotTop(slot)}px`, width: `${frameWidth}px`,
-                                height: `${frameHeight}px`});
+      const {gate, height} = gateBySlot.get(slot);
+      const top = centreOf(gate) - height / 2;
+      const bottom = centreOf(gate) + height / 2;
+      Object.assign(box.style, {left: `${stripLeft + STRIP_SIDE_PX}px`, top: `${topBySlot.get(slot)}px`, width: `${frameWidth}px`,
+                                height: `${height}px`});
+      // its year and caption stay inside the content area, away from the player's bars
+      box.style.setProperty("--year-top", `${Math.max(22, area.top + 12 - top)}px`);
+      box.style.setProperty("--caption-bottom", `${Math.max(26, bottom - (area.bottom - 26))}px`);
       reel.appendChild(box);
       return box;
     };
@@ -208,9 +249,9 @@
       }
     }
     const frameById = new Map();
-    const sizeList = await Promise.all(data.frames.map((frame) => loadSourceSize(toPictureUrl(frame.src))));
     data.frames.forEach((frame, order) => {
       const box = addSlot(order + 1);
+      const frameHeight = gateBySlot.get(order + 1).height;
       // the frame's picture group is hidden until the strip rolls the frame into the light (see the rolls below)
       const art = document.createElement("div");
       art.className = "fr-art";
@@ -260,7 +301,11 @@
         .forEach(([element, key]) => kit.markField(element, at, `${at}.${key}`));
       frameById.set(frame.id, entry);
     });
-    const reelYFor = (entry) => gateCentre - (slotTop(entry.slot) + frameHeight / 2);
+    const reelYFor = (entry) => {
+      const {gate, height} = gateBySlot.get(entry.slot);
+      return centreOf(gate) - (topBySlot.get(entry.slot) + height / 2);
+    };
+    const findGateShare = (entry) => `${(100 * centreOf(gateBySlot.get(entry.slot).gate) / FRAME_H).toFixed(1)}%`;
 
     // 3. The rolls: the first frame named (or the first frame) stands in the light from the scene's first moment.
     const rollList = timeline.events.filter((event) => event.action === "roll")
@@ -272,6 +317,7 @@
     const firstEntry = rollList.length > 0 && rollList[0].at < 0.5 ? rollList[0].entry
                        : (rollList.length > 0 ? leaderEntry : frameById.get(data.frames[0].id));
     gsap.set(reel, {y: reelYFor(firstEntry)});
+    rootStyle.setProperty("--gate-share", findGateShare(firstEntry));   // the light falls where the frame stands
     if (firstEntry.art) {
       gsap.set(firstEntry.art, {opacity: 1});     // the frame in the light at the first moment shows its photo from the start
     }
@@ -301,6 +347,7 @@
       if (order > 0) {
         const before = stops[order - 1].entry;
         masterTimeline.to(reel, {y: reelYFor(stop.entry), duration: seconds, ease: "power3.inOut"}, stop.at);
+        masterTimeline.to(document.documentElement, {"--gate-share": findGateShare(stop.entry), duration: seconds, ease: "power3.inOut"}, stop.at);
         masterTimeline.to(reel, {filter: "blur(7px)", duration: seconds / 2, ease: "power1.in"}, stop.at);
         masterTimeline.to(reel, {filter: "blur(0px)", duration: seconds / 2, ease: "power1.out"}, stop.at + seconds / 2);
         if (before.art) {
@@ -418,31 +465,30 @@
       }
       const at = kit.findEventStart(timeline, marqueeEvent);
       masterTimeline.fromTo(sign, {opacity: 0, y: -160}, {opacity: 1, y: 0, duration: 0.7, ease: "bounce.out"}, at);
-      // until the sign comes, its room above the frame is no empty band: the strip stands centred in the tall frame, and
+      // until the sign comes, its room above its frame is no empty band: that frame stands centred in the tall frame, and
       // glides down under the sign as it drops in (constitution rule 4)
-      if (area.isTall && at > 0) {
-        const shift = FRAME_H / 2 - gateCentre;
-        masterTimeline.fromTo(document.getElementById("reelShift"), {y: shift}, {y: 0, duration: 0.7, ease: "power2.inOut", immediateRender: true}, at);
-      }
-      // the sign belongs to the frame it drops in over: it lifts away as the next frame rolls in (after a rename, when there is
-      // one), and the strip glides back to the middle of the tall frame, so no empty band stays where it stood
-      const renameStart = timeline.events.some((event) => event.action === "rename") && data.marquee.then
-        ? kit.findEventStart(timeline, timeline.events.find((event) => event.action === "rename")) : at;
-      const leaveAt = timeline.events.filter((event) => event.action === "roll").map((event) => kit.findEventStart(timeline, event))
-        .filter((start) => start > Math.max(at, renameStart) + 0.8).sort((first, second) => first - second)[0];
-      const shownUntil = leaveAt === undefined ? sceneEnd : leaveAt;
-      if (leaveAt !== undefined) {
-        masterTimeline.to(sign, {opacity: 0, y: -160, duration: 0.6, ease: "power2.in"}, leaveAt);
-        if (area.isTall) {
-          masterTimeline.to(document.getElementById("reelShift"), {y: FRAME_H / 2 - gateCentre, duration: 0.7, ease: "power2.inOut"}, leaveAt);
+      const signFrameAt = lightList.filter((one) => one.at <= at).map((one) => one.at).pop() ?? 0;
+      if (area.isTall && at - signFrameAt > 0) {
+        const shift = centreOf(openGate) - centreOf(signGate);
+        const reelShift = document.getElementById("reelShift");
+        if (signFrameAt > 0 && at - signFrameAt > ROLL_SECONDS) {
+          masterTimeline.to(reelShift, {y: shift, duration: ROLL_SECONDS, ease: "power3.inOut"}, signFrameAt);
+        }
+        if (signFrameAt === 0) {
+          masterTimeline.fromTo(reelShift, {y: shift}, {y: 0, duration: 0.7, ease: "power2.inOut", immediateRender: true}, at);
+        } else if (at - signFrameAt > ROLL_SECONDS) {
+          masterTimeline.to(reelShift, {y: 0, duration: 0.7, ease: "power2.inOut"}, at);
         }
       }
-      const flashes = Math.max(1, Math.floor((shownUntil - at) / 0.35));
+      // the sign belongs to the frame it drops in over: it lifts away as the next frame rolls in, which fills the screen again
+      if (signLeaveAt < sceneEnd) {
+        masterTimeline.to(sign, {opacity: 0, y: -160, duration: 0.6, ease: "power2.in"}, signLeaveAt);
+      }
+      const flashes = Math.max(1, Math.floor((signLeaveAt - at) / 0.35));
       masterTimeline.to(odd, {opacity: 1, duration: 0.01, repeat: flashes, yoyo: true, repeatDelay: 0.34}, at);
       masterTimeline.to(even, {opacity: 0.25, duration: 0.01, repeat: flashes, yoyo: true, repeatDelay: 0.34}, at);
       kit.addLayoutMoment(marqueeEvent.animation, Math.min(sceneEnd, at + 0.8));
       // a new name: the old name flips away, the bulbs all flash, and the new name flips in where it stood
-      const renameEvent = timeline.events.find((event) => event.action === "rename");
       if (renameEvent && data.marquee.then) {
         const next = document.createElement("div");
         next.className = "fr-marquee-name";
@@ -478,7 +524,7 @@
       speck.className = "fr-speck";
       const size = 2 + random() * 5;
       Object.assign(speck.style, {width: `${size}px`, height: `${size}px`, left: `${random() * FRAME_W}px`,
-                                  top: `${gateTop + random() * (gateBottom - gateTop)}px`});
+                                  top: `${openGate.top + random() * (openGate.bottom - openGate.top)}px`});
       dust.appendChild(speck);
       const start = random() * Math.max(1, sceneEnd - 2);
       const life = 1.5 + random() * 3;
