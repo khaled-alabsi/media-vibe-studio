@@ -17,8 +17,9 @@ heading in this file. `mvs workflow --concept who-is` prints the steps.
 
 Every video of this concept:
 
-- Opens on the person's face, moving from the first second, with the most surprising true fact about them, then asks
-  "Who is XXX?".
+- Opens on the person's face, moving from the first second, with what they are best known for and the most surprising
+  true fact about them. It never asks who: the owner's words, "Never ask who, fuck who, don't ask who", and "the video is the
+  answer of who, so we don't ask who."
 - Hooks the viewer with what the person is best known for (an actor's most famous role, a singer's biggest song),
   named and shown in the first seconds, so a viewer who knows only that recognises them. The owner: "this person for
   me is only known from Batman. So it ... can be used as a hook to people remember or recognize this person."
@@ -84,8 +85,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   one after another, each moving (`spotlight_photo` with `photos`, one photo to a sentence): the owner, of a person's
   four newest photos: "You can use all of them in animated way". A photo used there is not used again later (rule 28).
 - The eight parts, in this order:
-  1. **Hook** (the first 3 seconds): the most surprising true fact, over the best photo of the person, then "Who is
-     XXX?".
+  1. **Hook** (the first 3 seconds): what the person is best known for and the most surprising true fact, over the
+     best photo of the person. Never a question that asks who.
   2. **Who they are now**: what the person does today, with name, born year and place.
   3. **Where it started**: childhood or origin, with the place and the year.
   4. **The turning point**: how and when the big thing began.
@@ -123,14 +124,15 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - The video's first words name what the person is best known for: an actor by his most famous role ("Captain
   Jean-Luc Picard of Star Trek"), a singer by her biggest song. The owner: "You start the video for the character with
   what the character is known for. I mean the spoken text ... Like Captain Picard, Captain I don't know, what is the
-  most contribution for this character." The role is named as the role the viewer knows him by, never as who he is,
-  so the question after it asks what the role leaves open: the person behind it. Good: "You know him as Captain
-  Jean-Luc Picard of Star Trek. But who was the man behind the captain?" Then part 2 gives the name and the surprising
-  fact. Bad: "Star Trek's Captain Jean-Luc Picard was called an unknown actor ... Who was Patrick Stewart?": it says
-  who he is, then asks it (the constitution's rule 5, a question the words before it answered). Bad: a first sentence
-  that leaves the best-known role for later ("In 1987 a newspaper called him an unknown actor."). Never a greeting
-  first. **Why:** a draft opened on a newspaper's words and named Picard only in its third sentence; its next draft
-  named him, then asked who he was, and the owner: "Why the fuck you define a person then you ask who is this?"
+  most contribution for this character." Never ask who: the owner's words, "Never ask who, fuck who, don't ask who."
+  The opening names the role, gives the surprising fact, then the name; a question, when there is one, asks what the
+  video tells (how or why), never who. Good: "You know him as Captain Jean-Luc Picard of Star Trek. In nineteen
+  eighty-seven, a newspaper called the man who got the part an unknown British Shakespearean actor. His name was
+  Patrick Stewart." Bad: "Who was Patrick Stewart?" and "But who was the man behind the captain?": each asks who.
+  Bad: a first sentence that leaves the best-known role for later ("In 1987 a newspaper called him an unknown
+  actor."). Never a greeting first. **Why:** a draft named Picard, then asked who he was; its next draft asked "who was
+  the man behind the captain?", and the owner: "Why the fuck you define a person then you ask who is this?", then
+  "Never ask who, fuck who, don't ask who."
 - Write only the words. Never a tool, an action word or a picture file in a cue: where the program asks for a cue,
   write what the viewer sees in plain words ("the paratrooper photo"). The scene plan decides every picture and move
   after the voice exists.
@@ -150,10 +152,11 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   gives of it ("He won his first Oscar for Hannah and Her Sisters, and could not collect it: he was filming a shark
   movie."). A script made shorter, or made again, never drops them. **Why:** a remake kept only "He won two Oscars",
   and the owner: "You removed the information about winning".
-- Part 2 goes on from the hook and never says its fact again (constitution rule 35), and the hook ends on "Who is
-  XXX?" and one line of who they are, never on a filler such as "Here is his story". **Why:** an opening said "before
+- Part 2 goes on from the hook and never says its fact again (constitution rule 35), and the hook ends on the
+  person's name and one line of who they are, never on a question that asks who and never on a filler such as "Here
+  is his story". **Why:** an opening said "before
   he played Batman's butler", part 2 said it again, and the owner: "You fucked up the introductory".
-- The first scene holds the best-known role, the surprising fact and "Who is XXX?" and nothing more: their dates and their other
+- The first scene holds the best-known role, the surprising fact and the person's name, and nothing more: their dates and their other
   roles go to part 2. The owner: "Specially the first scene, where too much talking in one scene." A reviewer
   refuses a first scene with more than that as `major`.
 - Tell where the person came from as plain facts with their year and place (the anti-pattern "Never humiliate
@@ -163,8 +166,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 
 - Check every date, number, name and quote against the research note; a line the note does not support is refused.
 - Refuse as `major` a script whose first sentence does not name what the person is best known for (the scriptwriter's
-  first rule), and a question in it that the words before it already answered (constitution rule 5): read the words
-  before each question and ask whether they already say what it asks.
+  first rule), a question in it that the words before it already answered (constitution rule 5), and any question
+  that asks who ("Who was ...?", "who was the man behind ...?"): read every question of the script for the word who.
 - Refuse as `major` a quote that does not come right after its story, or whose sentence before it does not say what
   it is about and when it was said: read the sentence before each quote and ask whether a viewer knows why he says it.
 - What a newspaper reported is told as "the Guardian reported", never as plain fact.

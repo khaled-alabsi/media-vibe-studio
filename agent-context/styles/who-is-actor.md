@@ -62,7 +62,7 @@ mistakes.
 ## Scriptwriter
 
 - Take from the example the words of its hook, of one scene of the life and of its closing question, for the tone
-  (plain, one fact to a sentence), the length of a sentence, and how the hook turns into "Who is XXX?".
+  (plain, one fact to a sentence), the length of a sentence, and how the hook comes to the person's name; never a question that asks who.
 - Never take a fact, a name, a year or a sentence from the example. The template's placeholder sentence of a scene
   says only what that scene must tell: replace it with sentences from the research note.
 
