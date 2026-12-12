@@ -46,6 +46,10 @@ country name and no border is "a grey shape with no country name", not a country
   breath is `other` and `major`: the question gets its own scene, a short pause with no words over a new picture first.
   The owner: "you say the main character is dead and then you ask directly ... that doesn't look right ... just make a
   new scene and ask".
+- A sign, a name board or a label that stays on screen over the next picture, after the picture it belongs to has
+  gone, is `other` and `major`. So is a board with room for a line it does not hold (an empty band under one line).
+  The owner, of a name sign over a later photo: "This sir xxx stuck on next image", and of the board: "It has 2 lines
+  spacing, but it have only one line".
 - `overlap`: text drawn over other text or over a shape so that it cannot be read.
 - `cut_off`: a label or shape cut by the edge of the picture.
 - `unreadable`: text too small, too faint, or in a colour that vanishes on the background.

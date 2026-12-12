@@ -46,7 +46,9 @@
   #vignette { position: absolute; inset: 0; pointer-events: none;
               background: radial-gradient(ellipse 80% 70% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.75) 100%); }
   /* a theatre sign over the strip: a dark board with a ring of bulbs that chase round it and the words in light */
-  #marquee { position: absolute; left: 70px; right: 70px; border-radius: 26px; padding: 34px 40px 30px;
+  /* the board is as tall as the lines it holds (MARQUEE_HEIGHTS_PX), and they stand in its middle */
+  #marquee { position: absolute; left: 70px; right: 70px; border-radius: 26px; padding: 0 40px;
+             display: flex; flex-direction: column; justify-content: center;
              background: linear-gradient(#2a1208, #120704); border: 6px solid #b8892e; text-align: center; opacity: 0;
              box-shadow: 0 0 0 4px #000, 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 90px rgba(246, 196, 83, 0.25); }
   .fr-bulbs { position: absolute; inset: 10px; pointer-events: none; }
@@ -85,6 +87,7 @@
   const TALL_SLIVER_PX = 70;           // in a tall frame the cells before and after the frame in the light show this much at the top and bottom edges
   const TALL_SIGN_TOP_PX = 250;        // a tall frame's sign stands this far down when the scene has no title: under the player's top bar
   const SIGN_GAP_PX = 30;              // between the sign and the frame in the light
+  const MARQUEE_HEIGHTS_PX = {one: 180, two: 250};   // the sign's height with a name alone, and with a line over the name
   const FILL_MIN_KEPT_SHARE = 0.5;     // a photo fills its frame only when the crop keeps this share of it (a square photo keeps 55% in the tall frame); a photo whose shape would lose more is refused
   const FILL_PUSH_SCALE = 1.08;        // a cropped photo pushes in this far over its time
   const MAX_SOURCE_MAGNIFICATION = 1.25;   // a push never draws a source pixel larger than this many output pixels
@@ -150,7 +153,7 @@
     // A tall frame: it fills the screen from the sliver of the cell before it at the top edge to the sliver of the cell after it
     // at the bottom edge (a scene with a title keeps its title clear, and a sign stands above the frame, which shrinks by the
     // sign's height). Its year and caption stay inside the content area, away from the player's bars.
-    const marqueeHeight = hasMarquee ? 250 : 0;
+    const marqueeHeight = hasMarquee ? MARQUEE_HEIGHTS_PX[data.marquee.top ? "two" : "one"] : 0;
     const header = document.querySelector(".d2v-header");
     const hasTitle = Boolean(header) && getComputedStyle(header).display !== "none";
     const signTop = hasTitle ? area.top : Math.min(area.top, TALL_SIGN_TOP_PX);
@@ -421,7 +424,20 @@
         const shift = FRAME_H / 2 - gateCentre;
         masterTimeline.fromTo(document.getElementById("reelShift"), {y: shift}, {y: 0, duration: 0.7, ease: "power2.inOut", immediateRender: true}, at);
       }
-      const flashes = Math.max(1, Math.floor((sceneEnd - at) / 0.35));
+      // the sign belongs to the frame it drops in over: it lifts away as the next frame rolls in (after a rename, when there is
+      // one), and the strip glides back to the middle of the tall frame, so no empty band stays where it stood
+      const renameStart = timeline.events.some((event) => event.action === "rename") && data.marquee.then
+        ? kit.findEventStart(timeline, timeline.events.find((event) => event.action === "rename")) : at;
+      const leaveAt = timeline.events.filter((event) => event.action === "roll").map((event) => kit.findEventStart(timeline, event))
+        .filter((start) => start > Math.max(at, renameStart) + 0.8).sort((first, second) => first - second)[0];
+      const shownUntil = leaveAt === undefined ? sceneEnd : leaveAt;
+      if (leaveAt !== undefined) {
+        masterTimeline.to(sign, {opacity: 0, y: -160, duration: 0.6, ease: "power2.in"}, leaveAt);
+        if (area.isTall) {
+          masterTimeline.to(document.getElementById("reelShift"), {y: FRAME_H / 2 - gateCentre, duration: 0.7, ease: "power2.inOut"}, leaveAt);
+        }
+      }
+      const flashes = Math.max(1, Math.floor((shownUntil - at) / 0.35));
       masterTimeline.to(odd, {opacity: 1, duration: 0.01, repeat: flashes, yoyo: true, repeatDelay: 0.34}, at);
       masterTimeline.to(even, {opacity: 0.25, duration: 0.01, repeat: flashes, yoyo: true, repeatDelay: 0.34}, at);
       kit.addLayoutMoment(marqueeEvent.animation, Math.min(sceneEnd, at + 0.8));

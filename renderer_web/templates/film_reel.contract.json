@@ -141,7 +141,7 @@
     },
     "marquee": {
       "targets": "none",
-      "does": "the theatre sign drops in over the strip and its bulbs chase round it until the scene ends"
+      "does": "the theatre sign drops in over the frame in the light and its bulbs chase round it; it lifts away as the next frame rolls in, so give it at the frame it names"
     },
     "rename": {
       "targets": "none",

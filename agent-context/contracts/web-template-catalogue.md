@@ -591,7 +591,7 @@ Ids:
 Actions:
 - `roll` (targets: one frame id): the strip rolls the named frame into the light, with a blur and a flicker as it runs, and its photo appears as the roll starts, at the word, never before; the frame left behind becomes an empty cell; its year comes in as it stops. A roll on the scene's first words puts that frame in the light from the first moment; with no roll the first frame stands there
 - `caption` (targets: frame ids): the named frames' captions come in on their photos; with `text`, a caption already shown changes to these words (a second fact said over the same photo), or a frame with no caption gets them Event settings, optional: `seconds` (how long it takes, 0.5 s without it).
-- `marquee` (targets: none): the theatre sign drops in over the strip and its bulbs chase round it until the scene ends
+- `marquee` (targets: none): the theatre sign drops in over the frame in the light and its bulbs chase round it; it lifts away as the next frame rolls in, so give it at the frame it names
 - `rename` (targets: none): the sign's name flips away, its bulbs flash, and its new name flips in where it stood: a person who took a new name, a film retitled
 
 ```json

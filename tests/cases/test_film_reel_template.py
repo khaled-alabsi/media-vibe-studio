@@ -41,6 +41,8 @@ LONG_DWELL_SECONDS = 4.5                          # a photo that stays this long
 MIN_LONG_DWELL_GROWTH = 0.05                      # ... at least this share over the whole time ...
 MIN_SECOND_HALF_GROWTH = 0.02                     # ... and this share between the middle and the end
 TOLERANCE_PX = 1.5
+MAX_SIGN_SPACE_DIFFERENCE_PX = 16                 # the room above a sign's words and below them differ by at most this
+MAX_SIGN_SPACE_PX = 70                            # and neither is larger: a board with room for a line it does not hold is too tall
 
 PICTURE_SIZES = {"wide": (1500, 1000), "tall": (700, 1000), "tallbig": (1200, 1900), "narrow": (600, 1050), "tiny": (320, 560),
                  "square": (1024, 1024)}
@@ -52,6 +54,9 @@ SCENES = [("mixed", [{"id": "a", "year": "1950", "caption": "First"}, {"id": "b"
           ("small", [{"id": "d", "year": "1970", "fill": True, "focus": 20}, {"id": "e", "year": "1980", "caption": "Tall one", "focus": 40}],
            {"d": 0.0, "e": 3.0}, None, False),
           ("sign", [{"id": "g", "year": "1990", "caption": "Under a sign"}], {"g": 0.0}, {"top": "Knighted", "name": "Sir Test"}, False),
+          ("namesign", [{"id": "c", "year": "1990", "caption": "Under a one-line sign"}], {"c": 0.0}, {"name": "Sir Test Name"}, False),
+          ("signleaves", [{"id": "c", "year": "2010", "caption": "Knighted"}, {"id": "a", "year": "2013", "caption": "Later"}],
+           {"c": 0.0, "a": 3.0}, {"name": "Sir Test Name"}, False),
           ("titled", [{"id": "g", "year": "1990", "caption": "Under a title"}], {"g": 0.0}, None, True)]
 # frames the page must refuse: a landscape photo the tall frame would crop below the share it keeps, and a photo it would have
 # to enlarge more than twice
@@ -73,7 +78,9 @@ const samples = [];
 for (let second = 0; second < {SCENE_SECONDS - 0.2}; second += {SAMPLE_STEP_SECONDS}) {{
   await D2V.seek(second);
   const cells = [...document.querySelectorAll('#reel .fr-frame')];
-  samples.push({{second, allBoxes: cells.map(box), sign: {{box: box(sign), opacity: effectiveOpacity(sign)}}, title: hasTitle ? box(title) : null,
+  const signLines = [...sign.querySelectorAll('.fr-marquee-top, .fr-marquee-name')].filter((line) => getComputedStyle(line).position !== 'absolute');
+  samples.push({{second, allBoxes: cells.map(box), sign: {{box: box(sign), opacity: effectiveOpacity(sign), lines: signLines.map(box)}},
+    title: hasTitle ? box(title) : null,
     cells: cells.filter((cell) => cell.querySelector('img')).map((cell) => ({{
       cell: box(cell),
       images: [...cell.querySelectorAll('img')].map((image) => {{
@@ -302,18 +309,27 @@ def test_no_large_empty_dark_area_is_left_and_the_cells_beside_the_frame_show_as
     # below it, 40% of the screen, were dead dark space. Fix: the frame in the light runs from a sliver of the cell before it at the
     # top edge to a sliver of the cell after it at the bottom edge, and a sign stands above it, so no stretch of the frame's height
     # holds neither a photo nor the sign for more than 15%.
+    # The sign belongs to the frame it drops in over, and lifts away as the next frame rolls in: the owner, of a name sign left
+    # over a later photo, "This sir xxx stuck on next image".
     scene_dict = _read_scenes()
     height = scene_dict["mixed"]["frame"]["height"]
     for scene_name, frame_list, roll_dict, sign, has_title in SCENES:
+        sign_start = scene_dict[scene_name]["signStart"]
+        later_roll_list = [start for start in roll_dict.values() if sign is not None and start > sign_start]
+        sign_end = later_roll_list[0] if later_roll_list else SCENE_SECONDS
         for position, sample in _find_settled_samples(scene_dict[scene_name], roll_dict):
-            if sign is not None and sample["second"] < scene_dict[scene_name]["signStart"] + SETTLE_SECONDS:
+            if sign is not None and sample["second"] < sign_start + SETTLE_SECONDS:
                 continue                                  # the sign is still dropping in
+            is_sign_shown = sign is not None and sample["second"] < sign_end
+            if sign is not None and not is_sign_shown:
+                harness.check(f"{scene_name}: at {sample['second']:.1f} s, over the next frame, the sign is gone",
+                              sample["sign"]["opacity"] <= HIDDEN_OPACITY, str(sample["sign"]["opacity"]))
             cell_box = sample["cells"][position]["cell"]
             covered_list = [(cell_box[1], cell_box[3])]
             harness.check(f"{scene_name}: at {sample['second']:.1f} s the page shows a title exactly when the scene has one", (sample["title"] is not None) == has_title)
             if has_title:
                 covered_list.append((sample["title"][1], sample["title"][3]))
-            if sign is not None:
+            if is_sign_shown:
                 harness.check(f"{scene_name}: at {sample['second']:.1f} s the sign is shown", sample["sign"]["opacity"] >= SHOWN_OPACITY, str(sample["sign"]["opacity"]))
                 harness.check(f"{scene_name}: at {sample['second']:.1f} s the sign stands above the frame", sample["sign"]["box"][3] <= cell_box[1] + TOLERANCE_PX,
                               f"sign ends at {sample['sign']['box'][3]:.0f}, frame starts at {cell_box[1]:.0f}")
@@ -321,8 +337,10 @@ def test_no_large_empty_dark_area_is_left_and_the_cells_beside_the_frame_show_as
             empty_run = _find_largest_empty_run(height, covered_list)
             harness.check(f"{scene_name}: at {sample['second']:.1f} s no stretch of the frame's height is empty dark over {MAX_EMPTY_DARK_SHARE:.0%}",
                           empty_run <= MAX_EMPTY_DARK_SHARE * height, f"{empty_run:.0f} of {height}")
-            if sign is not None or has_title:
+            if is_sign_shown or has_title:
                 continue
+            if sign is not None:
+                continue                                  # the sign has left: the frame keeps the size it had under it, centred
             above_list = [box for box in sample["allBoxes"] if box != cell_box and box[3] <= cell_box[1] + TOLERANCE_PX]
             below_list = [box for box in sample["allBoxes"] if box != cell_box and box[1] >= cell_box[3] - TOLERANCE_PX]
             sliver_above = max(above_list, key=lambda box: box[3])[3] if above_list else 0
@@ -331,6 +349,29 @@ def test_no_large_empty_dark_area_is_left_and_the_cells_beside_the_frame_show_as
                           MIN_SLIVER_PX <= sliver_above <= MAX_SLIVER_PX, f"{sliver_above:.0f}")
             harness.check(f"{scene_name}: at {sample['second']:.1f} s the cell after the frame shows {MIN_SLIVER_PX} to {MAX_SLIVER_PX} px at the bottom edge",
                           MIN_SLIVER_PX <= sliver_below <= MAX_SLIVER_PX, f"{sliver_below:.0f}")
+
+
+def test_the_sign_is_as_tall_as_its_lines_defect():
+    # Defect: a sign with only a name kept the height of a sign with two lines, so its name sat at the top and an empty band
+    # filled the board under it; the owner: "It has 2 lines spacing, but it have only one line". Fix: the board is as tall as
+    # the lines it holds, and they stand in its middle.
+    scene_dict = _read_scenes()
+    for scene_name, _, roll_dict, sign, _ in SCENES:
+        if sign is None:
+            continue
+        value = scene_dict[scene_name]
+        sample = [sample for _, sample in _find_settled_samples(value, roll_dict) if sample["second"] >= value["signStart"] + SETTLE_SECONDS][-1]
+        board_top, board_bottom = sample["sign"]["box"][1], sample["sign"]["box"][3]
+        line_list = sample["sign"]["lines"]
+        lines_top = min(line[1] for line in line_list)
+        lines_bottom = max(line[3] for line in line_list)
+        above = lines_top - board_top
+        below = board_bottom - lines_bottom
+        harness.check(f"{scene_name}: the sign draws {len([key for key in ('top', 'name') if key in sign])} lines", len(line_list) == len(sign), str(line_list))
+        harness.check(f"{scene_name}: the room above and below the sign's words is the same, within {MAX_SIGN_SPACE_DIFFERENCE_PX} px",
+                      abs(above - below) <= MAX_SIGN_SPACE_DIFFERENCE_PX, f"above {above:.0f} px, below {below:.0f} px")
+        harness.check(f"{scene_name}: the sign keeps at most {MAX_SIGN_SPACE_PX} px of room above and below its words",
+                      max(above, below) <= MAX_SIGN_SPACE_PX, f"above {above:.0f} px, below {below:.0f} px")
 
 
 def test_a_photo_moves_slowly_while_its_frame_stays_in_the_light_and_is_never_pixelated_defect():
