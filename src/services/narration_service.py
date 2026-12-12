@@ -43,6 +43,7 @@ RECORDING_LOUDNESS_FILTER = "loudnorm=I=-18:TP=-1.5:LRA=11"   # brings an interv
 # off always ... we let it talk and we reduce the sound")
 RECORDING_FADE_IN_S = 0.25
 RECORDING_TAIL_S = 3.0                                        # how long the person goes on, fading, after the chosen words
+RECORDING_END_TAIL_S = 2.0                                    # when those words end the scene, it goes on this long while the voice fades out
 RECORDING_TIMEOUT_S = 120
 
 
@@ -445,6 +446,14 @@ def _narrate_checked_scene(scene: dict,
     scene_samples = np.concatenate(pieces)
     for words_end_s, tail_samples in tail_list:
         start = int(round(words_end_s * rate))
+        room = len(scene_samples) - start
+        if room < len(tail_samples):
+            # the person's words end the scene: the scene goes on for the tail's first seconds while the voice fades to
+            # silence, never stopping hard (the owner: "it was hard cut off ... let him speak ... Give it one or two seconds")
+            keep = max(room, int(round(RECORDING_END_TAIL_S * rate)))
+            tail_samples = tail_samples[:keep] * np.linspace(1.0, 0.0, keep, dtype=np.float32)
+            if start + keep > len(scene_samples):
+                scene_samples = np.concatenate([scene_samples, np.zeros(start + keep - len(scene_samples), dtype=scene_samples.dtype)])
         length = max(0, min(len(tail_samples), len(scene_samples) - start))
         scene_samples[start:start + length] += tail_samples[:length]
     scene_samples = np.clip(scene_samples, -1.0, 1.0)

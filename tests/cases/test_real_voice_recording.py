@@ -163,6 +163,36 @@ def test_a_recording_goes_on_after_its_words_and_fades_out_under_the_next_line_d
                   f"just after {just_after:.4f}, under the next line {under_next:.4f}")
 
 
+def test_a_recording_that_ends_its_scene_goes_on_and_fades_out_instead_of_stopping_hard_defect():
+    # Defect: an interview clip was the scene's last line, and its sound stopped hard where the scene ended; the owner:
+    # "it was hard cut off ... let him speak ... play a bit and reduce it. Give it one or two seconds." Fix: the scene
+    # goes on for the tail's first seconds while the voice fades to silence.
+    old_engine, old_cache_dir = tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR
+    tts_service.ENGINES["chatterbox"] = _ToneVoice()
+    tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
+    output_root = Path(tempfile.mkdtemp())
+    _write_interview(output_root / request_sections.RUN_RESOURCES_DIR / "interview.wav")
+    scene = {"id": "s01-a", "animations": [{"text": "I was never a fighter.", "cue": "a photo", "mood": "neutral",
+                                            "recording": "resource:interview.wav@0.5-1.5"}]}
+    speech_server = model_server_fakes.serving_speech_engines()
+    speech_server.__enter__()
+    try:
+        timing = narration_service.narrate_scene(scene=scene, language="en", output_root=output_root)
+    finally:
+        speech_server.__exit__(None, None, None)
+        tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
+    recorded = timing["animations"][0]
+    scene_audio, scene_rate = soundfile.read(output_root / timing["audio"], dtype="float32")
+    after_s = timing["duration"] - recorded["end"]
+    early_tail = _measure_tone_level(samples=scene_audio, rate=scene_rate, from_s=recorded["end"],
+                                     to_s=recorded["end"] + 0.3, frequency=300)
+    last_edge = float(np.abs(scene_audio[-int(0.02 * scene_rate):]).max())
+    harness.check("the scene goes on one to two seconds after the person's chosen words", 1.0 <= after_s <= 2.1,
+                  f"{after_s:.2f} s")
+    harness.check("the person goes on talking right after the words, and is silent at the scene's very end",
+                  early_tail > 0.01 and last_edge < 0.01, f"tail {early_tail:.4f}, end {last_edge:.4f}")
+
+
 def test_a_recording_that_is_missing_too_long_or_badly_written_is_refused():
     output_root = Path(tempfile.mkdtemp())
     _write_interview(output_root / request_sections.RUN_RESOURCES_DIR / "interview.wav")

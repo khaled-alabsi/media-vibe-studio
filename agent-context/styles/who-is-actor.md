@@ -106,7 +106,10 @@ mistakes.
   show that you are turning the volume down and then switching to the next scene." A clip that stands paused on the TV
   while the narrator introduces it starts with its play button pressed, not with the volume going up (the tool does
   this when the first `play` comes after the scene's start). The owner: "it was paused and then the volume turned up but
-  we didn't unpause it ... we just need to unpause it and press play button."
+  we didn't unpause it ... we just need to unpause it and press play button." When the clip's words end the scene, the
+  program lets the person speak on for 2 seconds past the cut while the sound fades out, so the scene never stops on a
+  hard cut; the words chosen still end at the end of a sentence. The owner: "it was hard cut off so let him speak this
+  video let's just play a bit and reduce it. Give it one or two seconds."
 - The opening scene shows one photo of the person, tall enough to fill the screen, never the same photo twice at two
   sizes (a small sharp copy over a big one). The owner: "I'm not sure why the introduction scene should have the same
   picture in two sizes inside each other. Redesign it please." A landscape photo in a `motion` scene as both the
