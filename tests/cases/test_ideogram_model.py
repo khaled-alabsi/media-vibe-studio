@@ -571,7 +571,7 @@ def test_a_generations_request_for_a_model_the_server_does_not_serve_is_still_40
 
 
 def _build_draw_request() -> IdeogramDrawRequest:
-    return IdeogramDrawRequest(prompt="a cat", seed=1, steps=12, side_px=512)
+    return IdeogramDrawRequest(prompt="a cat", seed=1, steps=12, width_px=512, height_px=512)
 
 
 def test_which_cards_need_the_text_model_to_wait_in_main_memory():

@@ -62,7 +62,8 @@ def test_klein_draws_from_words_and_every_reference_picture_in_the_order_sent():
     harness.check("the drawing gets both pictures, in the order sent",
                   request is not None and request.reference_list == (b"first", b"second"), str(request)[:200])
     harness.check("the form's text fields arrive as numbers",
-                  request is not None and (request.side_px, request.seed, request.steps, request.guidance) == (512, 7, 4, 1.5))
+                  request is not None and (request.width_px, request.height_px, request.seed, request.steps,
+                                           request.guidance) == (512, 512, 7, 4, 1.5))
 
 
 def test_a_model_that_draws_from_words_only_is_refused_naming_the_ones_that_take_pictures():

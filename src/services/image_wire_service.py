@@ -2,13 +2,16 @@
 the server that answers, so both sides keep the same fields.
 
 The picture's fields are OpenAI's (`model`, `prompt`, `n`, `size`, `response_format`) and three of ours that a provider
-that does not know them ignores: `seed`, `steps` and `guidance`. A picture drawn from reference pictures is asked with
-OpenAI's `POST /v1/images/edits`: the same fields as form text, and the pictures as file parts named `image[]`.
+that does not know them ignores: `seed`, `steps` and `guidance`. `size` is `WIDTHxHEIGHT` (`720x1280` is a tall picture,
+`512x512` a square), each side a multiple of 16; a body with no `size` is drawn at the model's own square. A picture drawn
+from reference pictures is asked with OpenAI's `POST /v1/images/edits`: the same fields as form text, and the pictures as
+file parts named `image[]`.
 """
 
 from __future__ import annotations
 
 import dataclasses
+import re
 
 from models.picture_request import PictureRequest
 from models.picture_request_errors import PictureRequestRefusedError
@@ -17,6 +20,10 @@ RESPONSE_FORMAT = "b64_json"                                  # the one way a ma
 # the most pictures one edits request may give the model to keep a person, a thing or a look from
 MAX_REFERENCE_PICTURES = 4
 REFERENCE_FILE_NAMES = ("image[]", "image")                   # OpenAI's names for the pictures of an edits form
+SIZE_PATTERN = re.compile(r"(?P<width>[0-9]+)x(?P<height>[0-9]+)")   # a `size`: width and height in pixels, as OpenAI writes it
+# a side of a `size` is a multiple of this: Z-Image and FLUX.2 klein (diffusers: the VAE's 8 times their 2x2 patches), Ideogram
+# 4.6 (its package: "height and width must be multiples of 16") and mflux (its config: "should be multiples of 16") need 16
+SIZE_MULTIPLE_PX = 16
 
 
 def _read_text_field(body: dict,
@@ -39,23 +46,30 @@ def _read_integer_field(body: dict,
     return value
 
 
-def _read_size(body: dict) -> int | None:
+def _read_size(body: dict) -> tuple[int | None, int | None]:
+    """Give me the (width, height) of the body's `size` of the form `WIDTHxHEIGHT`, or (None, None) when it has none."""
+
     size = body.get("size")
     if size is None:
-        return None
-    width, _, height = str(size).partition("x")
-    if not (width.isdigit() and width == height and int(width) > 0):
-        raise PictureRequestRefusedError(f"'size' must be a square such as '512x512', not {size!r}")
+        return None, None
+    match = SIZE_PATTERN.fullmatch(size) if isinstance(size, str) else None
+    if match is None or int(match["width"]) == 0 or int(match["height"]) == 0:
+        raise PictureRequestRefusedError(f"'size' must be WIDTHxHEIGHT in whole pixels above zero, such as '720x1280', not "
+                                         f"{size!r}")
+    width, height = int(match["width"]), int(match["height"])
+    if width % SIZE_MULTIPLE_PX or height % SIZE_MULTIPLE_PX:
+        raise PictureRequestRefusedError(f"'size' sides must be multiples of {SIZE_MULTIPLE_PX}, such as '720x1280', not "
+                                         f"{size!r}: the image models cannot draw other sizes, and this server never rounds one")
 
-    return int(width)
+    return width, height
 
 
 def build_picture_request_body(request: PictureRequest) -> dict:
     """Give me the JSON body that asks a server for `request`."""
 
     body = {"model": request.model, "prompt": request.prompt, "n": 1, "response_format": RESPONSE_FORMAT}
-    if request.side_px is not None:
-        body["size"] = f"{request.side_px}x{request.side_px}"
+    if request.width_px is not None:
+        body["size"] = f"{request.width_px}x{request.height_px}"
     if request.seed is not None:
         body["seed"] = request.seed
     if request.steps is not None:
@@ -77,10 +91,12 @@ def read_picture_request_body(body: dict) -> PictureRequest:
     guidance = body.get("guidance")
     if guidance is not None and (isinstance(guidance, bool) or not isinstance(guidance, (int, float))):
         raise PictureRequestRefusedError(f"'guidance' must be a number, not {guidance!r}")
+    width_px, height_px = _read_size(body=body)
 
     return PictureRequest(model=_read_text_field(body=body, field="model"),
                           prompt=_read_text_field(body=body, field="prompt"),
-                          side_px=_read_size(body=body),
+                          width_px=width_px,
+                          height_px=height_px,
                           seed=_read_integer_field(body=body, field="seed"),
                           steps=_read_integer_field(body=body, field="steps"),
                           guidance=None if guidance is None else float(guidance))

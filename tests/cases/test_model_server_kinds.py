@@ -271,7 +271,7 @@ class _StandInPainter:
                  request: PictureRequest) -> Image.Image:
         self.request_list.append(request)
 
-        return Image.new("RGB", (request.side_px or 64, request.side_px or 64), (104, 195, 107))
+        return Image.new("RGB", (request.width_px or 64, request.height_px or 64), (104, 195, 107))
 
 
 class _PictureSeams:
@@ -316,8 +316,8 @@ def test_a_scene_is_drawn_by_the_image_url_with_the_model_the_server_lists_and_k
     harness.check("the request names the first listed model that draws scenes and carries the scene prompt",
                   request.model == scene_spec.name and "a quiet harbour" in request.prompt, str(request))
     harness.check("the request carries the model's own size, steps and guidance",
-                  (request.side_px, request.steps, request.guidance) == (scene_spec.side_px, scene_spec.steps,
-                                                                           scene_spec.guidance), str(request))
+                  (request.width_px, request.height_px, request.steps, request.guidance)
+                  == (scene_spec.side_px, scene_spec.side_px, scene_spec.steps, scene_spec.guidance), str(request))
     harness.check("the picture is a file and the same words asked twice are one drawing",
                   Path(made.path).is_file() and made.path == again.path and len(first_painter.request_list) == 2,
                   str(len(first_painter.request_list)))
@@ -327,13 +327,14 @@ def test_a_scene_is_drawn_by_the_image_url_with_the_model_the_server_lists_and_k
 
 
 def test_the_picture_body_is_written_and_read_by_one_pair_of_functions_and_a_bad_body_is_refused_by_field():
-    request = PictureRequest(model="klein", prompt="a red ball", side_px=512, seed=3, steps=4, guidance=1.5)
+    request = PictureRequest(model="klein", prompt="a red ball", width_px=512, height_px=512, seed=3, steps=4, guidance=1.5)
     body = image_wire_service.build_picture_request_body(request=request)
     harness.check("what one side writes the other reads back whole",
                   image_wire_service.read_picture_request_body(body=json.loads(json.dumps(body))) == request, str(body))
     bare = image_wire_service.read_picture_request_body(body={"model": "klein", "prompt": "a ball"})
     harness.check("a body with only a model and words has no size, seed, steps or guidance of its own",
-                  (bare.side_px, bare.seed, bare.steps, bare.guidance) == (None, None, None, None), str(bare))
+                  (bare.width_px, bare.height_px, bare.seed, bare.steps, bare.guidance) == (None, None, None, None, None),
+                  str(bare))
     for name, broken, field in (("no words", {**body, "prompt": ""}, "prompt"), ("no model", {**body, "model": None}, "model"),
                                 ("a text seed", {**body, "seed": "seven"}, "seed"),
                                 ("a text guidance", {**body, "guidance": "high"}, "guidance"),
@@ -398,7 +399,8 @@ def test_the_server_refuses_a_picture_request_for_a_model_it_does_not_serve_and_
         for name, body, status, wanted in (("an unserved model", {**good, "model": "sdxs"}, 404, "'sdxs'"),
                                            ("two pictures", {**good, "n": 2}, 400, "n"),
                                            ("a URL answer", {**good, "response_format": "url"}, 400, "response_format"),
-                                           ("a size that is not square", {**good, "size": "128x64"}, 400, "size")):
+                                           ("a size with a side that is no multiple of 16", {**good, "size": "128x70"}, 400,
+                                            "size")):
             refused = _find_refusal(lambda: model_endpoint_client.send_json(endpoint=endpoint, path="images/generations",
                                                                             body=body))
             harness.check(f"{name} is HTTP {status} naming {wanted!r}", refused is not None and refused.status == status
@@ -406,7 +408,7 @@ def test_the_server_refuses_a_picture_request_for_a_model_it_does_not_serve_and_
     item = answer["data"][0]
     picture = Image.open(io.BytesIO(base64.b64decode(item["b64_json"])))
     harness.check("a good request is drawn once, with its seed and size, and answers the picture as base64",
-                  [(r.model, r.seed, r.side_px) for r in painter.request_list] == [("klein", 5, 128)]
+                  [(r.model, r.seed, r.width_px, r.height_px) for r in painter.request_list] == [("klein", 5, 128, 128)]
                   and picture.size == (128, 128), str(painter.request_list))
 
 
