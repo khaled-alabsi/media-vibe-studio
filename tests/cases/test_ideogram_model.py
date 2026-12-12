@@ -11,12 +11,14 @@ import contextlib
 import dataclasses
 import functools
 import http.client
+import importlib.util
 import io
 import json
 import logging
 import os
 import sys
 import types
+from pathlib import Path
 
 from PIL import Image
 
@@ -102,6 +104,41 @@ class _StandInPipeline:
         return [Image.new("RGB", size, "blue")]
 
 
+class _StandInTensor:
+    """Stands in for a torch tensor of numbers on a device named by text (`mps`, `cpu`): it moves between devices and keeps
+    its numbers."""
+
+    def __init__(self, value_list: list[float], device: str) -> None:
+        self.value_list = value_list
+        self.device = device
+
+    def to(self, device: str) -> "_StandInTensor":
+        return _StandInTensor(value_list=self.value_list, device=device)
+
+
+class _StandInSchedule:
+    """Stands in for Ideogram's `LogitNormalSchedule`: it doubles each number, and, as the real one does on Apple's GPU,
+    refuses a tensor that is not on the CPU, because it asks for float64 there and MPS has none."""
+
+    def __init__(self) -> None:
+        self.call_list: list[_StandInTensor] = []
+
+    def __call__(self, t: _StandInTensor) -> _StandInTensor:
+        self.call_list.append(t)
+        if t.device != "cpu":
+            raise TypeError(f"Cannot convert a {t.device.upper()} Tensor to float64 dtype as the MPS framework doesn't "
+                            "support float64. Please use float32 instead.")
+
+        return _StandInTensor(value_list=[2 * value for value in t.value_list], device=t.device)
+
+
+def _build_stand_in_schedule(image_resolution: tuple[int, int],
+                             known_mean: float = 1.0) -> _StandInSchedule:
+    """Stands in for the package's `get_schedule_for_resolution`."""
+
+    return _StandInSchedule()
+
+
 class _StandInPackage:
     """Stands in for the `ideogram4` package and its pipeline module, and keeps every load and every drawing it is given."""
 
@@ -113,6 +150,8 @@ class _StandInPackage:
         self.pipeline_module = types.ModuleType("ideogram4.pipeline_ideogram4_6")
         self.pipeline_module._load_qwen3_vl = self._load_text_model
         self.original_loader = self.pipeline_module._load_qwen3_vl
+        self.pipeline_module.get_schedule_for_resolution = _build_stand_in_schedule
+        self.original_schedule_builder = self.pipeline_module.get_schedule_for_resolution
         self.module = types.ModuleType("ideogram4")
         self.module.Ideogram4_6PipelineConfig = types.SimpleNamespace
         self.module.Ideogram4_6Pipeline = types.SimpleNamespace(from_pretrained=self._load_pipeline)
@@ -611,6 +650,61 @@ def test_on_a_24_gib_card_and_on_a_mac_nothing_is_swapped():
         harness.check(f"on {device} the text model stays where it was loaded and no module moves",
                       event_list == [f"the text model is loaded onto {device}", "the text model reads the prompt"],
                       str(event_list))
+
+
+def test_on_a_mac_the_schedule_is_worked_out_on_the_cpu_and_given_back_on_the_tensors_own_device_defect():
+    # Defect: on a Mac Ideogram loaded and then failed at its first step with "Cannot convert a MPS Tensor to float64
+    # dtype", because the package's schedule asks for float64, which Apple's GPU has none of. Fix: when the package loads
+    # onto "mps", its schedule is called with the tensor moved to the CPU and its answer moved back to the tensor's device.
+    package = _StandInPackage()
+    on_mac_tensor = _StandInTensor(value_list=[0.25, 0.5], device="mps")
+    with _package_ready_to_draw(package):
+        ideogram_image_service.load_pipeline(weights_dir=WEIGHTS_DIR, device="mps")
+        mac_schedule = package.pipeline_module.get_schedule_for_resolution((1280, 720), known_mean=1.25)
+        answer = mac_schedule(on_mac_tensor)
+        ideogram_image_service.load_pipeline(weights_dir=WEIGHTS_DIR, device="mps")
+        wrapper_after_two_loads = package.pipeline_module.get_schedule_for_resolution
+    stand_in_schedule = mac_schedule.keywords["schedule"]
+    seen_device_list = [seen.device for seen in stand_in_schedule.call_list]
+    harness.check("the package's schedule saw the numbers on the CPU only, never on the Mac's GPU",
+                  seen_device_list == ["cpu"], str(seen_device_list))
+    harness.check("the answer is on the tensor's own device and holds the schedule's numbers",
+                  (answer.device, answer.value_list) == ("mps", [0.5, 1.0]), str((answer.device, answer.value_list)))
+    harness.check("the schedule the package gets is the package's own, wrapped once however often the pipeline loads",
+                  wrapper_after_two_loads.func is ideogram_image_service._build_schedule_on_cpu
+                  and wrapper_after_two_loads.keywords["original"] is package.original_schedule_builder,
+                  str(wrapper_after_two_loads))
+
+
+def test_on_a_card_and_on_the_cpu_the_schedule_stays_the_packages_own():
+    for device in ("cuda", "cpu"):
+        package = _StandInPackage()
+        with _package_ready_to_draw(package):
+            ideogram_image_service.load_pipeline(weights_dir=WEIGHTS_DIR, device=device)
+            builder = package.pipeline_module.get_schedule_for_resolution
+        harness.check(f"on {device} the package's schedule builder is not wrapped", builder is package.original_schedule_builder,
+                      str(builder))
+
+
+def test_the_schedule_on_the_cpu_gives_the_same_numbers_as_the_packages_own():
+    if not harness.has_model_packages("torch", "ideogram4"):
+        return
+    # the package's scheduler.py alone: it needs only torch, and `ideogram4` itself imports the whole pipeline
+    scheduler_path = Path(importlib.util.find_spec("ideogram4").submodule_search_locations[0]) / "scheduler.py"
+    spec = importlib.util.spec_from_file_location("ideogram_scheduler_alone", scheduler_path)
+    scheduler = importlib.util.module_from_spec(spec)
+    with _swapped_modules({"ideogram_scheduler_alone": scheduler}):       # its dataclass looks its own module up by name
+        spec.loader.exec_module(scheduler)
+    schedule = scheduler.get_schedule_for_resolution((1280, 720), known_mean=1.25, std=2.25, alpha=0.25)
+    step_interval_array = scheduler.make_step_intervals(12)
+    wrapped = ideogram_image_service._build_schedule_on_cpu((1280, 720), known_mean=1.25, std=2.25, alpha=0.25,
+                                                            original=scheduler.get_schedule_for_resolution)
+    for step_interval in step_interval_array[1:-1]:
+        own = schedule(step_interval.unsqueeze(0))
+        given = wrapped(step_interval.unsqueeze(0))
+        harness.check(f"at {step_interval.item():.4f} the wrapped schedule answers the package's own float32 number",
+                      given.dtype == own.dtype and given.device == own.device and given.item() == own.item(),
+                      f"{given.item()} {own.item()}")
 
 
 def test_the_environment_variable_is_set_when_it_is_unset_and_a_value_the_owner_set_stays():
