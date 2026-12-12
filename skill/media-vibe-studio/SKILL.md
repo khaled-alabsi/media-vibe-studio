@@ -26,14 +26,16 @@ the parent applies; where this file would contradict it, this file is wrong.
   definitions true"), never here. The owner's words: "The skill never tells you the step for creating a video. It gives
   you guidance, but the detail of the steps are in the concept and the style and the taste. So you have high level to
   bottom level."
-- **Before any video, a draft too, read the constitution whole, then the concept, the style, the taste, the style's
-  example and its template.** Do it before the first action on the video, never from memory of an earlier video. Every
-  style names its example and its template (constitution rule 39); a style that names none is a gap you report to the
-  user before you start. This first reading is the overview: it shows the video's shape, its look and what it must keep.
-  At each step you read again, from the files, only what that step's own text names from the template and the example
+- **Before any video, a draft too, read the constitution whole, then the concept, the style and the taste.** Do it
+  before the first action on the video, never from memory of an earlier video. Read the style's template and example
+  only at the first step whose own text names them (the planner, in most styles), never before: the research steps
+  find the person's facts and take nothing from the template or the example. Every style names its example and its
+  template (constitution rule 39); a style that names none is a gap you report to the user before you start. At each
+  later step you read again, from the files, only what that step's own text names from the template and the example
   (its part in the concept, the style or the taste says it); a step whose text names nothing takes nothing from them.
   **Why:** an actor video was planned without its style's example, with no film reel and with wide drawings, and the
-  owner: "Why then its look nothing like the last video".
+  owner: "Why then its look nothing like the last video". Then the template and example were read before research, and
+  the owner: "The research has nothing to do with the template or the last example".
 - **The template says what a video must keep, never how a scene looks; the example shows how good a finished scene is,
   never a layout to copy.** A scene is designed from its own words and pictures, and a template or example scene is
   never copied into a scene whose words call for another picture. **Why:** the owner: "using the template some kind
@@ -102,9 +104,9 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
    It prints every step in order: what it does, who does it (`tools`, `worker`, `program`), the workers it has, the
    tools it may use, what it reads and writes, and the text each level gives it (`shared` for every step, `parts` for
    this step). This is your plan. Read it whole before the first step.
-3. **Read the files of step 1 of the Constitution**: the constitution, the concept, the style, the taste, the style's
-   example and its template, each to its last line. This is the overview. Each step's own text says what to take from
-   the template and the example again: in general the planner takes the template's scene list and the parts the style
+3. **Read the files of step 1 of the Constitution**: the constitution, the concept, the style and the taste, each to
+   its last line. The style's example and template are read at the first step that names them, after the research.
+   Each step's own text says what to take from the template and the example: in general the planner takes the template's scene list and the parts the style
    says must stay, the scriptwriter takes the example's words for tone and length, the steps that choose a scene's
    tool and build it take the example's scenes for tools and the shape of their data, and the scene review takes the
    example's look as the quality bar. The style's own parts give the details.
