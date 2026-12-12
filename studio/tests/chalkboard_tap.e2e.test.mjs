@@ -322,7 +322,7 @@ for (const [kindName, options] of SIZE_LIST) {
         assert.equal(await card.getAttribute("data-selected"), "true", "the tint stays when the cursor leaves the card");
         await showView(page, isPhone);
         assert.equal(await stageLine.innerText(), isPhone ? `Word: ${word.text} picked. Drag it to move it.`
-                     : `Word: ${word.text} picked. Drag it to move it, or use the arrow keys. Tap an empty spot to let go. Delete removes it.`);
+                     : `Word: ${word.text} picked. Drag it to move it, or press Tab to reach its handle and use the arrow keys. Tap an empty spot to let go. Delete removes it.`);
         const box = await page.getByTestId("pick-box").boundingBox();
         const wordNow = await findPiecePoint(page, `cell:${word.id}`);
         assert.ok(box && wordNow.x > box.x && wordNow.x < box.x + box.width && wordNow.y > box.y && wordNow.y < box.y + box.height,

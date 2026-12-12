@@ -114,7 +114,7 @@ test("the line under the board says what the picked thing can do (defect)", () =
   // arrow or a heading would not move.
   // Fix: the line says how to move a word, formula, diagram or sentence, and why an arrow, a heading or the title stays.
   assert.equal(sayPickedLine({name: "Word: du", kind: "cell", isDrawn: true}),
-               "Word: du picked. Drag it to move it, or use the arrow keys. Tap an empty spot to let go.");
+               "Word: du picked. Drag it to move it, or press Tab to reach its handle and use the arrow keys. Tap an empty spot to let go.");
   assert.equal(sayPickedLine({name: "Arrow: ich to du", kind: "arrow", isDrawn: true}),
                "Arrow: ich to du picked. An arrow follows the two things it joins: move one of them.");
   assert.equal(sayPickedLine({name: "Title", kind: "board", isDrawn: false}),
