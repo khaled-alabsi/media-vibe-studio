@@ -1,0 +1,845 @@
+{
+ "name": "Who was Sam Neill",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "music": "wonder-adventure-orchestra-loop",
+ "pictures": [
+  {
+   "file": "2022-knighthood-portrait.jpg",
+   "prompt": "Sir Sam Neill, 11 October 2022",
+   "credit": "New Zealand Government | CC0 | https://commons.wikimedia.org/wiki/File:Sir_Sam_Neill_2022.jpg"
+  },
+  {
+   "file": "2009-daybreakers-tall.jpg",
+   "prompt": "Sam Neill at the Daybreakers premiere, Toronto, 2009",
+   "credit": "Josh Jensen | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Sam_Neill_cropped.jpg"
+  },
+  {
+   "file": "1954-christchurch-cathedral-square-aerial.jpg",
+   "prompt": "Cathedral Square, Christchurch, from the air, before 1954",
+   "credit": "K E Niven and Co | Public domain | https://commons.wikimedia.org/wiki/File:Aerial_view_of_Cathedral_Square,_Christchurch_(pre-1954).jpg"
+  },
+  {
+   "file": "2011-case-of-you-smile.jpg",
+   "prompt": "Sam Neill in his tasting room, a still of his winery's film A Case of You, 2011",
+   "credit": "Two Paddocks | CC BY 3.0 | https://www.youtube.com/watch?v=uJRmjjoZ508"
+  },
+  {
+   "file": "1974-landfall-young-portrait.jpg",
+   "prompt": "Sam Neill in Landfall, 1974",
+   "credit": "Archives New Zealand | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Sam_Neill-_Landfall_-_A_Film_About_Ourselves_(1974)_(20937182478)_(cropped).jpg"
+  },
+  {
+   "file": "1969-ngaio-marsh-1940s-photo.jpg",
+   "prompt": "Ngaio Marsh, 1940s",
+   "credit": "Unknown author | Public domain | https://commons.wikimedia.org/wiki/File:Ngaio_Marsh,_1940s.jpg"
+  },
+  {
+   "file": "1974-landfall-film-crew.jpg",
+   "prompt": "The crew filming Landfall, 1974",
+   "credit": "Archives New Zealand | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Sam_Neill-_Landfall_-_A_Film_About_Ourselves_(1974)_(20503244844).jpg"
+  },
+  {
+   "file": "1980-my-brilliant-career-drawing.jpg",
+   "prompt": "Theatre advertisement for My Brilliant Career, 15 February 1980, cropped",
+   "credit": "Analysis Film Releasing Corporation | Public domain | https://commons.wikimedia.org/wiki/File:My_Brilliant_Career_ad_-_15_February_1980.jpg"
+  },
+  {
+   "file": "2011-burghound-asia-singapore.jpg",
+   "prompt": "Sam Neill at Burghound Asia, Singapore",
+   "credit": "David Seow | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Sam_Neill_at_Burghound_Asia_in_Singapore.jpg"
+  },
+  {
+   "file": "1987-timothy-dalton.jpg",
+   "prompt": "Timothy Dalton, Amsterdam, July 1987",
+   "credit": "Bart Molendijk / Anefo | CC BY-SA 3.0 nl | https://commons.wikimedia.org/wiki/File:Timothy_Dalton_1987.jpg"
+  },
+  {
+   "file": "1989-nicole-kidman-2018-photo.jpg",
+   "prompt": "Nicole Kidman, 2018",
+   "credit": "Gage Skidmore | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Nicole_Kidman_by_Gage_Skidmore.jpg"
+  },
+  {
+   "file": "1993-steven-spielberg-portrait.jpg",
+   "prompt": "Steven Spielberg, Venice, 7 September 1993",
+   "credit": "GianAngelo Pistoia | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Steven_Spielberg_portrait.jpg"
+  },
+  {
+   "file": "1992-hurricane-iniki-satellite.jpg",
+   "prompt": "Hurricane Iniki near Kauai, 11 September 1992",
+   "credit": "NOAA and NASA | Public domain | https://commons.wikimedia.org/wiki/File:Iniki_1992-09-11_1931Z.jpg"
+  },
+  {
+   "file": "1993-jeff-goldblum-2017-photo.jpg",
+   "prompt": "Jeff Goldblum, 2017",
+   "credit": "Gage Skidmore | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Jeff_Goldblum_by_Gage_Skidmore.jpg"
+  },
+  {
+   "file": "1993-laura-dern-2009-photo.jpg",
+   "prompt": "Laura Dern, December 2009",
+   "credit": "Angela George | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:LauraDernDec09.jpg"
+  },
+  {
+   "file": "2011-case-of-you-looking-down.jpg",
+   "prompt": "Sam Neill in his tasting room, a still of his winery's film A Case of You, 2011",
+   "credit": "Two Paddocks | CC BY 3.0 | https://www.youtube.com/watch?v=uJRmjjoZ508"
+  },
+  {
+   "file": "2013-conservation-vineyard.jpg",
+   "prompt": "Sam Neill at his vineyard, a still of the Conservation Week film, 2013",
+   "credit": "Department of Conservation | CC BY 3.0 | https://www.youtube.com/watch?v=shZpAYo2vrU"
+  },
+  {
+   "file": "2017-government-house-face.jpg",
+   "prompt": "Sam Neill at Government House, 2017, cropped",
+   "credit": "New Zealand Government | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Whetu_Fala_and_Sam_Neill.jpg"
+  },
+  {
+   "file": "2022-knighthood-day.jpg",
+   "prompt": "Sir Sam Neill, Government House, Auckland, 11 October 2022, cropped",
+   "credit": "New Zealand Government | CC0 | https://commons.wikimedia.org/wiki/File:Sam_Neill_and_Cindy_Kiro_2022.jpg"
+  },
+  {
+   "file": "2010-vancouver-portrait.jpg",
+   "prompt": "Sam Neill, Vancouver, 2010",
+   "credit": "sean.koo | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Sam_Neill_2010_(cropped_and_rotated).jpg"
+  },
+  {
+   "file": "2011-two-paddocks-hello-chook.mp4",
+   "prompt": "Sam Neill on his farm, his winery's film about his chickens, 2011",
+   "credit": "Two Paddocks | CC BY 3.0 | https://www.youtube.com/watch?v=n2I2_GBawWI"
+  },
+  {
+   "file": "2011-two-paddocks-pigs-tale.mp4",
+   "prompt": "Sam Neill on his farm, his winery's film about the pig Angelica, 2011",
+   "credit": "Two Paddocks | CC BY 3.0 | https://www.youtube.com/watch?v=ygt8_qT3QDE"
+  },
+  {
+   "file": "2026-laura-dern-venice-face.jpg",
+   "prompt": "Laura Dern, Venice, 2 September 2026, cropped",
+   "credit": "LucaFazPhoto | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Laura_Dern_at_the_83rd_Venice_FILM_festival-30.jpg"
+  },
+  {
+   "file": "2022-knighthood-second-portrait.jpg",
+   "prompt": "Sir Sam Neill, 2022",
+   "credit": "New Zealand Government | CC0 | https://commons.wikimedia.org/wiki/File:Sam_Neill_in_2022.jpg"
+  },
+  {
+   "file": "2022-arts-foundation-tall.jpg",
+   "prompt": "Sam Neill at the Arts Foundation awards, 14 December 2022",
+   "credit": "New Zealand Government | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Sam_Neill_2022_(cropped).jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-opening",
+   "title": "His face, and who he was",
+   "context": "The video's first seconds: the voice starts from the role the viewer knows him by, Doctor Alan Grant.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:2022-knighthood-portrait.jpg",
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.25,
+      "y": 0.1,
+      "w": 0.55,
+      "h": 0.52,
+      "person": true
+     },
+     {
+      "id": "mouth",
+      "x": 0.35,
+      "y": 0.4,
+      "w": 0.35,
+      "h": 0.2,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as Doctor Alan Grant, of Jurassic Park.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "As a child he had a stammer, and often hoped nobody would talk to him.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "mouth"
+       ],
+       "at": 0.25
+      }
+     ]
+    },
+    {
+     "words": "His name was Sam Neill.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-time-rail",
+   "title": "The reel: his life from 1947 to 2022",
+   "context": "The opening named him; his life is now told from his birth, in time order.",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "birth",
+      "src": "resource:2009-daybreakers-tall.jpg",
+      "focus": 40,
+      "caption": "County Tyrone"
+     },
+     {
+      "id": "christchurch",
+      "src": "resource:1954-christchurch-cathedral-square-aerial.jpg",
+      "year": "1954",
+      "caption": "Christchurch"
+     },
+     {
+      "id": "sam",
+      "src": "resource:2011-case-of-you-smile.jpg",
+      "focus": 30,
+      "caption": "Nigel John Dermot Neill"
+     },
+     {
+      "id": "student",
+      "src": "resource:1974-landfall-young-portrait.jpg",
+      "focus": 30
+     },
+     {
+      "id": "marsh",
+      "src": "resource:1969-ngaio-marsh-1940s-photo.jpg",
+      "focus": 25
+     },
+     {
+      "id": "crew",
+      "src": "resource:1974-landfall-film-crew.jpg",
+      "focus": 45,
+      "caption": "Landfall, 1974"
+     },
+     {
+      "id": "career",
+      "src": "resource:1980-my-brilliant-career-drawing.jpg",
+      "year": "1979",
+      "focus": 35
+     },
+     {
+      "id": "omen",
+      "src": "resource:2011-burghound-asia-singapore.jpg",
+      "year": "1981",
+      "focus": 45,
+      "caption": "The Final Conflict"
+     },
+     {
+      "id": "dalton",
+      "src": "resource:1987-timothy-dalton.jpg",
+      "year": "1987",
+      "focus": 30
+     },
+     {
+      "id": "kidman",
+      "src": "resource:1989-nicole-kidman-2018-photo.jpg",
+      "year": "1989",
+      "focus": 15
+     },
+     {
+      "id": "spielberg",
+      "src": "resource:1993-steven-spielberg-portrait.jpg",
+      "focus": 30,
+      "caption": "Jurassic Park, 1993"
+     },
+     {
+      "id": "hurricane",
+      "src": "resource:1992-hurricane-iniki-satellite.jpg",
+      "caption": "Hurricane Iniki"
+     },
+     {
+      "id": "goldblum",
+      "src": "resource:1993-jeff-goldblum-2017-photo.jpg",
+      "focus": 25
+     },
+     {
+      "id": "dern",
+      "src": "resource:1993-laura-dern-2009-photo.jpg",
+      "focus": 30
+     },
+     {
+      "id": "worried",
+      "src": "resource:2011-case-of-you-looking-down.jpg",
+      "focus": 30
+     },
+     {
+      "id": "vineyard",
+      "src": "resource:2013-conservation-vineyard.jpg",
+      "focus": 30,
+      "caption": "Two Paddocks"
+     },
+     {
+      "id": "refused",
+      "src": "resource:2017-government-house-face.jpg",
+      "year": "2009",
+      "focus": 20
+     },
+     {
+      "id": "knight",
+      "src": "resource:2022-knighthood-day.jpg",
+      "year": "2022",
+      "focus": 25
+     }
+    ],
+    "marquee": {
+     "name": "Sir Sam Neill"
+    }
+   },
+   "animations": [
+    {
+     "words": "His story began in nineteen forty-seven, in Omagh, in Northern Ireland.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "birth"
+       ],
+       "at": 0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "birth"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "In nineteen fifty-four his family moved to New Zealand.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "christchurch"
+       ],
+       "at": 0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "christchurch"
+       ],
+       "at": 0.75
+      }
+     ]
+    },
+    {
+     "words": "At school several boys were named Nigel, and he was one of them, so he called himself Sam.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "sam"
+       ],
+       "at": 0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "sam"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "At university he failed his first year of law, but he was acting, and the crime writer Ngaio Marsh directed him in Shakespeare.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "student"
+       ],
+       "at": 0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "marsh"
+       ],
+       "at": 0.58
+      }
+     ]
+    },
+    {
+     "words": "In the seventies he directed films for the National Film Unit.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "crew"
+       ],
+       "at": 0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "crew"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "In nineteen seventy-nine My Brilliant Career, with Judy Davis, was a hit around the world.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "career"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen eighty-one Hollywood cast him as the devil's son, in an Omen film.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "omen"
+       ],
+       "at": 0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "omen"
+       ],
+       "at": 0.75
+      }
+     ]
+    },
+    {
+     "words": "He was nearly James Bond, but in nineteen eighty-seven the part went to Timothy Dalton.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "dalton"
+       ],
+       "at": 0.33
+      }
+     ]
+    },
+    {
+     "words": "In nineteen eighty-nine he made Dead Calm with Nicole Kidman, who stayed his friend for life.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "kidman"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "Then Steven Spielberg chose him for his dinosaur film.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "spielberg"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "spielberg"
+       ],
+       "at": 0.65
+      }
+     ]
+    },
+    {
+     "words": "In Hawaii, a hurricane nearly stopped the filming.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "hurricane"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "hurricane"
+       ],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "Beside Jeff Goldblum and Laura Dern, he worried whether he was good enough.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "goldblum"
+       ],
+       "at": 0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "dern"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "worried"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "In the nineties he also planted a vineyard in New Zealand.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "vineyard"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "vineyard"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "In two thousand nine he could have become Sir Sam, and said no, because it was far too grand.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "refused"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "In twenty twenty-two he accepted it, and received the medal in Auckland.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "knight"
+       ],
+       "at": 0
+      },
+      {
+       "action": "marquee",
+       "targets": [],
+       "at": 0.4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-his-words",
+   "title": "It would annoy me",
+   "context": "The reel ended in 2022, the year of his knighthood; that same year he fell ill, and these are his words about it a year later.",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "I'm not afraid to die, but it would annoy me.",
+    "author": "Sam Neill, 2023",
+    "face": {
+     "src": "resource:2010-vancouver-portrait.jpg",
+     "focus": 2
+    }
+   },
+   "animations": [
+    {
+     "words": "That year he was treated for blood cancer, and wrote his memoir. When it came out, he said on his farm, quote: I'm not afraid to die, but it would annoy me.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.68
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.92
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-own-voice",
+   "title": "His own voice: a pig called Angelica",
+   "context": "The quote before was said on his farm; this scene stays on that farm and shows him there in his own voice.",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2011-two-paddocks-hello-chook.mp4",
+    "recording_width": 1280,
+    "recording_height": 720,
+    "layout": "tv",
+    "clip_start": 58.5,
+    "speed": 1,
+    "film_sound": false,
+    "clips": [
+     {
+      "id": "pig",
+      "src": "resource:2011-two-paddocks-pigs-tale.mp4",
+      "clip_start": 18
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "On that farm he named the animals after film friends, so Laura Dern was a chicken.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "In twenty eleven, in a film for his winery, he introduced his pig.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "next",
+       "targets": [
+        "pig"
+       ],
+       "at": 0
+      },
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "Probably the most important is a pig called Angelica. He's actually a bloke pig, but he was a little girl's pet and she wanted a pig called Angelica, so Angelica is what he is.",
+     "mood": "neutral",
+     "recording": "resource:2011-two-paddocks-pigs-tale.mp4@18.0-34.4",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-tribute",
+   "title": "What Laura Dern said of him",
+   "context": "The reel and the farm named Laura Dern, his partner in Jurassic Park; she now says what he was like.",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "A true and noble gentleman.",
+    "author": "Laura Dern, 2026",
+    "face": {
+     "src": "resource:2026-laura-dern-venice-face.jpg",
+     "focus": 8
+    }
+   },
+   "animations": [
+    {
+     "words": "The real Laura Dern called him, quote, a true and noble gentleman.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.45
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.8
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-death",
+   "title": "Ending",
+   "context": "He was treated for cancer in 2022; this is how it went on, and the end of his life.",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:2022-knighthood-second-portrait.jpg",
+    "face": {
+     "x": 0.2,
+     "y": 0.08,
+     "w": 0.6,
+     "h": 0.63
+    },
+    "name": "Sam Neill",
+    "died": 2026,
+    "place": "Sydney"
+   },
+   "animations": [
+    {
+     "words": "In April twenty twenty-six he said a scan had found no cancer. Three months later, on the thirteenth of July, he died in Sydney with his family around him, aged seventy-eight.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "His ashes were scattered on his farm.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-question",
+   "title": "The question to the viewer",
+   "context": "After his death, a pause on a last good photo of him, then the closing question about his films.",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:2022-arts-foundation-tall.jpg"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "What is your favourite Sam Neill film?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}
