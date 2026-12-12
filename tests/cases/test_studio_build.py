@@ -230,6 +230,34 @@ def test_a_video_that_uses_one_tool_too_much_is_refused_defect():
                   str(studio_project_service.list_tool_use_refusals(json.loads(template_file.read_text()))))
 
 
+def test_a_drawn_picture_no_fresh_critic_accepted_is_refused_defect():
+    # Defect: a video's drawings went out checked only by the agent that ordered them: the owner recognised one role of
+    # fourteen, and a drawing of the person's mother wore a headscarf a viewer reads as a religious veil.
+    # Fix: a drawn picture is used only with a fresh critic's accepted review in the project (constitution rule 42).
+    accepted_review = {"critic_saw": "a starship captain on his bridge", "accepted": True}
+    picture_list = [{"file": "photo.jpg", "credit": "Photo by someone, CC BY-SA 4.0"},
+                    {"file": "bridge.png", "credit": "Picture made by FLUX.2 klein", "drawn": True, "review": accepted_review},
+                    {"file": "mother.png", "credit": "Picture made by FLUX.2 klein", "drawn": True,
+                     "review": {"critic_saw": "a veiled woman at a loom", "accepted": False}},
+                    {"file": "reporter.png", "credit": "Picture made by FLUX.2 klein", "drawn": True},
+                    {"file": "unmarked.png", "credit": "Picture made by FLUX.2 klein"},
+                    {"file": "silent.png", "credit": "", "drawn": True, "review": {"critic_saw": "", "accepted": True}}]
+    refusal_list = studio_project_service.list_drawn_picture_refusals({"pictures": picture_list})
+    refused_file_list = [file for file in ("photo.jpg", "bridge.png", "mother.png", "reporter.png", "unmarked.png", "silent.png")
+                         if any(file in line for line in refusal_list)]
+    harness.check("a rejected, an unreviewed, an unmarked and a silent drawing are refused; a photo and an accepted one pass",
+                  refused_file_list == ["mother.png", "reporter.png", "unmarked.png", "silent.png"], str(refusal_list))
+    harness.check("the refusal names the rule", all("rule 42" in line for line in refusal_list), str(refusal_list))
+    project, _ = _make_project(kind="long",
+                               avatar={"shape": "none"})
+    try:
+        studio_project_service.check_project({**project, "pictures": picture_list})
+        refused_text = ""
+    except BadTarget as error:
+        refused_text = str(error)
+    harness.check("the build's project check refuses the drawings", "mother.png" in refused_text, refused_text)
+
+
 def test_a_scene_with_the_name_the_studio_gave_it_has_no_headline_defect():
     # Defect: every new scene of a studio project was called "New scene" and the video printed it as the scene's headline.
     # Fix: a scene marked titleIsDefault has an empty header in its spec; a scene whose title the owner changed, or one saved

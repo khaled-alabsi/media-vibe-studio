@@ -182,6 +182,18 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     video shows an interesting moment, never an everyday one (someone walking, two people talking); the concept's
     drawing step gives the details.
 
+42. **A drawn picture goes into a video only after a fresh critic accepts it.** The owner's words: "generated photos
+    are not automatically accepted". A picture an image model made is shown to a critic that has seen nothing of the
+    video, without its sentence. The critic says what the picture shows and what a viewer would name it as. The picture
+    is accepted only when that name is the sentence's moment: a role is named as that role (a starship captain, a
+    king with a dagger), a time as that time. It is rejected when a viewer would read in it a religion, a culture, a
+    country or a time the person did not have, when a face shows, when a body has a part too many or too few, or when
+    it holds letters. A rejected picture is drawn again from a new description, or the sentence goes without a
+    drawing. The project records each drawn picture's review (`pictures`: `drawn`, `review`), and the build refuses a
+    drawn picture with no accepted review. **Why:** the drawings of a whole video went out checked only by the agent
+    who ordered them; the owner recognised one of fourteen roles, and the drawing of the person's mother showed a
+    headscarf that a viewer reads as a religious veil: "They are all wrong. I need some quality gate".
+
 13. **The video draws no icons and no drawn people.** A thing is a 3D object of the library (`object:mobile phone`), a
     photo, a `make:` drawing or the template's own drawing (a graphics card and a memory stick: the hardware tool's
     `gpu` and `ram`); a person is a 3D person picture (`object:<who> <tone> skin`, such as `object:woman office worker

@@ -278,9 +278,22 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 
 - Draw only the sketches on the sketch list, one for each sentence that has no usable picture and an interesting
   moment. Before you draw, describe each one in full detail and give the description to a fresh picture critic; draw
-  only an accepted description. After drawing, look at each drawing next to its sentence and draw it again when it
-  does not show what the sentence says. Mark each drawing as an illustration, with the sentence it is for and the
-  facts it was drawn from.
+  only an accepted description. Mark each drawing as an illustration, with the sentence it is for and the facts it
+  was drawn from.
+- Every drawing passes the picture gate (constitution rule 42) before a scene names it, the drawings of the opening
+  strip as much as those of the time rail. Give each drawing alone to a fresh critic, one that has seen nothing of
+  the video, and ask it two things only: what the picture shows, and what a viewer would call it in a few words. Then
+  compare that name with the drawing's sentence or role yourself. Keep the drawing only when the critic named the
+  sentence's moment or the role without being told ("a starship captain on his bridge" for Picard, "Scrooge with a
+  candle and a ghost"), and nothing in it reads as a religion, a culture, a country or a time the person did not have.
+  Clothing true to its time that reads otherwise today is left out of the description: a 1940s mill woman's headscarf
+  reads today as a religious veil. Write the result into the project's `pictures` entry of that file: `"drawn": true`
+  and `"review": {"critic_saw": "<the critic's words>", "accepted": true}`. A rejected drawing is drawn again from a
+  new description, at most twice; after that the sentence goes without a drawing.
+- A drawing that stands for one of the person's roles shows the sign a viewer knows that role by: the starship's
+  bridge, the wheelchair and the school of gifted pupils, the skull, the dagger. A picture of the stage or of an actor
+  bowing stands for no role and is never drawn. **Why:** of fourteen role drawings in one opening strip, the owner
+  recognised one; three stood for no role at all.
 - Draw only interesting moments. The owner's words: "When you are sketching, drawing some images to enrich content,
   do not sketch non-interesting images, like showing someone walking on the street or showing that some kids have
   some issue with father or mother or someone is talking to someone. No, we sketch interesting stuff like in a scene,

@@ -51,6 +51,7 @@ MAX_OPENING_SHARE = 0.9                                      # an action with no
 MIN_SCENES_OF_ONE_TOOL = 2                                   # one tool builds at most this many scenes of a video (constitution rule 37) ...
 SCENES_PER_EXTRA_TOOL_USE = 8                                # ... or one scene for every this many scenes, in a long video
 MAX_BRUSH_CIRCLES = 1                                        # the brush paints at most this many circles in a whole video (rule 37)
+DRAWN_PICTURE_CREDIT = "Picture made by"                     # how a project's credit starts for a picture an image model made
 
 
 def read_project(project_file: Path) -> dict:
@@ -342,10 +343,10 @@ def _write_plan_files(project: dict,
 
 def check_project(project: dict) -> None:
     """Refuse by name what no video can follow: a tool d2v lacks, an animation with no words, a Short's tool that does not
-    fit the tall frame, an avatar shape, corner or size that does not exist."""
+    fit the tall frame, an avatar shape, corner or size that does not exist, a drawn picture no fresh critic accepted."""
 
     _check_scenes(project)
-    refusal_list = list_tall_template_refusals(project) + list_tool_use_refusals(project)
+    refusal_list = list_tall_template_refusals(project) + list_tool_use_refusals(project) + list_drawn_picture_refusals(project)
     if refusal_list:
         raise BadTarget("; ".join(refusal_list))
     for scene in project["scenes"]:
@@ -371,6 +372,36 @@ def list_tool_use_refusals(project: dict) -> list[str]:
     if circle_count > MAX_BRUSH_CIRCLES:
         refusal_list.append(f"the brush paints {circle_count} circles: at most {MAX_BRUSH_CIRCLES} in a whole video "
                             "(constitution rule 37)")
+
+    return refusal_list
+
+
+def _is_drawn(picture: dict) -> bool:
+    """Tell me whether an image model made the project's picture `picture`: it says so, or its credit names a model."""
+
+    return bool(picture.get("drawn")) or str(picture.get("credit") or "").startswith(DRAWN_PICTURE_CREDIT)
+
+
+def list_drawn_picture_refusals(project: dict) -> list[str]:
+    """Give me every drawn picture of the project that no fresh critic accepted (constitution rule 42), one sentence each."""
+
+    refusal_list = []
+    for picture in project.get("pictures") or []:
+        review = picture.get("review") or {}
+        if not _is_drawn(picture):
+            continue
+        if not picture.get("drawn"):
+            fault = "is not marked `drawn: true`, though its credit names an image model"
+        elif not review:
+            fault = "has no review"
+        elif not str(review.get("critic_saw") or "").strip():
+            fault = "has a review with no words of what the critic saw"
+        elif review.get("accepted") is not True:
+            fault = f"was rejected by its critic, who saw {review.get('critic_saw')!r}"
+        else:
+            continue
+        refusal_list.append(f"the drawn picture {picture.get('file')!r} {fault}: a drawn picture goes into a video only after "
+                            "a fresh critic accepts it (constitution rule 42)")
 
     return refusal_list
 
