@@ -152,6 +152,31 @@ def test_turkish_number_words_and_digits_are_the_same_word():
                       f"{_build_numbers(spoken, 'tr')} vs {_build_numbers(written, 'tr')}")
 
 
+def test_years_said_in_pairs_ordinals_and_ages_are_the_same_word_as_their_digits_defect():
+    # Defect: "twenty eleven" was read as the two numbers 20 and 11, and "twenty-eighth" as 20 and a word, so a line the
+    # voice said right failed against "2011" and "28" in what the speech-to-text server wrote.
+    # Fix: a year said in two parts may end in a teen, and an English ordinal word or its digits ("28th") is its number.
+    case_list = [("twenty eleven", "2011"), ("twenty ten", "2010"), ("twenty fourteen", "2014"), ("nineteen eleven", "1911"),
+                 ("nineteen eighty-seven", "1987"), ("twenty twenty-six", "2026"), ("two thousand nine", "2009"),
+                 ("eighty-six", "86"), ("the twenty-eighth", "the 28"), ("the twenty-eighth", "the 28th"),
+                 ("the first", "the 1st"), ("the second", "the 2nd"), ("the third", "the 3rd"), ("the twentieth", "the 20th"),
+                 ("the thirty-first", "the 31st"), ("one hundred and first", "101st"), ("the eleventh", "the 11th")]
+    for spoken, written in case_list:
+        harness.check(f"{spoken!r} and {written!r} are one value",
+                      _build_numbers(spoken, "en") == _build_numbers(written, "en"),
+                      f"{_build_numbers(spoken, 'en')} vs {_build_numbers(written, 'en')}")
+    harness.check("an ordinal ends its number", _build_numbers("the eleventh twenty", "en") == ["the", "11", "20"],
+                  str(_build_numbers("the eleventh twenty", "en")))
+    harness.check("a countdown of teens is not a year", _build_numbers("twelve eleven ten", "en") == ["12", "11", "10"],
+                  str(_build_numbers("twelve eleven ten", "en")))
+    harness.check("a teen after a small number is not a year", _build_numbers("eleven twelve", "en") == ["11", "12"],
+                  str(_build_numbers("eleven twelve", "en")))
+    harness.check("a unit after a digit stays a word", _build_numbers("5 stars", "en") == ["5", "stars"],
+                  str(_build_numbers("5 stars", "en")))
+    harness.check("the ordinal ending is left only in English", _build_numbers("5th", "de") == ["5", "th"],
+                  str(_build_numbers("5th", "de")))
+
+
 def test_a_run_of_number_words_is_one_number_and_other_words_are_kept():
     harness.check("number words join into one value",
                   spoken_number_utils.build_number_word_list(word_list=["one", "hundred", "and", "five", "pages"],
@@ -166,7 +191,7 @@ def test_a_run_of_number_words_is_one_number_and_other_words_are_kept():
 def test_a_line_heard_whole_matches_in_full():
     script = _build_numbers(LINE, "en")
     result = spoken_word_match_utils.measure_word_match(script_word_list=script, heard_word_list=list(script),
-                                                        tolerated_word_set=frozenset())
+                                                        tolerated_word_set=frozenset(), skippable_word_set=frozenset())
     harness.check("every word is heard, nothing extra", (result.match_share, result.extra_share) == (1.0, 0.0),
                   str(result))
 
@@ -175,13 +200,13 @@ def test_a_skipped_sentence_and_a_line_said_twice_are_told_apart():
     script = _build_numbers(LINE, "en")
     skipped = spoken_word_match_utils.measure_word_match(
         script_word_list=script, heard_word_list=_build_numbers("An eigenvector keeps its direction.", "en"),
-        tolerated_word_set=frozenset())
+        tolerated_word_set=frozenset(), skippable_word_set=frozenset())
     harness.check("half the words missing is a match share under one half", skipped.match_share < 0.5, str(skipped))
     harness.check("the missed words are named, in order",
                   skipped.missed_word_list == ("its", "eigenvalue", "says", "how", "much", "it", "stretches"),
                   str(skipped.missed_word_list))
     said_twice = spoken_word_match_utils.measure_word_match(script_word_list=script, heard_word_list=script + script,
-                                                            tolerated_word_set=frozenset())
+                                                            tolerated_word_set=frozenset(), skippable_word_set=frozenset())
     harness.check("a line said twice has every word and as many extra words", (said_twice.match_share, said_twice.extra_share)
                   == (1.0, 1.0), str(said_twice))
 
@@ -189,7 +214,8 @@ def test_a_skipped_sentence_and_a_line_said_twice_are_told_apart():
 def test_the_match_follows_the_order_of_the_words():
     script = _build_numbers("one two three four five six", "en")
     shuffled = spoken_word_match_utils.measure_word_match(
-        script_word_list=script, heard_word_list=list(reversed(script)), tolerated_word_set=frozenset())
+        script_word_list=script, heard_word_list=list(reversed(script)), tolerated_word_set=frozenset(),
+        skippable_word_set=frozenset())
     harness.check("words heard in the reverse order are mostly not heard in order", shuffled.match_share <= 0.5, str(shuffled))
 
 
@@ -197,11 +223,11 @@ def test_a_slightly_different_spelling_still_matches_and_a_garbled_word_does_not
     script = _build_numbers("Its eigenvalue says how much it stretches.", "en")
     near = spoken_word_match_utils.measure_word_match(
         script_word_list=script, heard_word_list=_build_numbers("Its eigenvalue says how much it stretch.", "en"),
-        tolerated_word_set=frozenset())
+        tolerated_word_set=frozenset(), skippable_word_set=frozenset())
     harness.check("stretch for stretches is heard", near.match_share == 1.0, str(near))
     garbled = spoken_word_match_utils.measure_word_match(
         script_word_list=script, heard_word_list=_build_numbers("Its eigenvalue sees ow much it stretches.", "en"),
-        tolerated_word_set=frozenset())
+        tolerated_word_set=frozenset(), skippable_word_set=frozenset())
     harness.check("two words said as other words are two misses", garbled.match_share < 0.75 and garbled.extra_share == 0.0,
                   str(garbled))
 
@@ -210,20 +236,48 @@ def test_a_tolerated_word_heard_as_other_words_costs_nothing():
     script = _build_numbers("Today we meet the eigenvector, which keeps its direction.", "en")
     heard = _build_numbers("Today we meet the eye gun vector which keeps its direction.", "en")
     strict = spoken_word_match_utils.measure_word_match(script_word_list=script, heard_word_list=heard,
-                                                        tolerated_word_set=frozenset())
+                                                        tolerated_word_set=frozenset(),
+                                                        skippable_word_set=frozenset())
     tolerant = spoken_word_match_utils.measure_word_match(script_word_list=script, heard_word_list=heard,
-                                                          tolerated_word_set=frozenset({"eigenvector"}))
+                                                          tolerated_word_set=frozenset({"eigenvector"}),
+                                                          skippable_word_set=frozenset())
     harness.check("without the tolerance the garbled term is a miss and three extra words",
                   strict.match_share < 1.0 and strict.extra_share > 0.0, str(strict))
     harness.check("with it the line matches in full", (tolerant.match_share, tolerant.extra_share) == (1.0, 0.0), str(tolerant))
 
 
+def test_a_skippable_word_is_never_missed_but_another_word_is_and_an_extra_one_still_counts():
+    script = _build_numbers("A grant took him to the school.", "en")
+    skippable = spoken_word_match_utils.find_skippable_words(language="en")
+    no_article = spoken_word_match_utils.measure_word_match(
+        script_word_list=script, heard_word_list=_build_numbers("Grant took him to school.", "en"),
+        tolerated_word_set=frozenset(), skippable_word_set=skippable)
+    harness.check("a line without its articles matches in full", (no_article.match_share, no_article.extra_share) == (1.0, 0.0),
+                  str(no_article))
+    no_content = spoken_word_match_utils.measure_word_match(
+        script_word_list=script, heard_word_list=_build_numbers("A took him to the school.", "en"),
+        tolerated_word_set=frozenset(), skippable_word_set=skippable)
+    harness.check("a line without a content word misses it", no_content.missed_word_list == ("grant",), str(no_content))
+    strict = spoken_word_match_utils.measure_word_match(
+        script_word_list=script, heard_word_list=_build_numbers("Grant took him to school.", "en"),
+        tolerated_word_set=frozenset(), skippable_word_set=frozenset())
+    harness.check("without the skippable words the missing articles are misses", strict.missed_word_list == ("a", "the"),
+                  str(strict))
+    added = spoken_word_match_utils.measure_word_match(
+        script_word_list=_build_numbers("Grant took him.", "en"),
+        heard_word_list=_build_numbers("The grant took him of the.", "en"), tolerated_word_set=frozenset(),
+        skippable_word_set=skippable)
+    harness.check("small words heard beyond the line are extra words", added.extra_share > 0.0, str(added))
+    harness.check("German has no list", spoken_word_match_utils.find_skippable_words(language="de") == frozenset())
+
+
 def test_an_empty_line_matches_whatever_is_heard_and_nothing_heard_misses_everything():
     harness.check("a line of no words has nothing to miss",
                   spoken_word_match_utils.measure_word_match(script_word_list=[], heard_word_list=["hello"],
-                                                             tolerated_word_set=frozenset()).match_share == 1.0)
+                                                             tolerated_word_set=frozenset(),
+                                                             skippable_word_set=frozenset()).match_share == 1.0)
     silent = spoken_word_match_utils.measure_word_match(script_word_list=["hello", "there"], heard_word_list=[],
-                                                        tolerated_word_set=frozenset())
+                                                        tolerated_word_set=frozenset(), skippable_word_set=frozenset())
     harness.check("nothing heard misses every word", (silent.match_share, silent.extra_share) == (0.0, 0.0), str(silent))
 
 
@@ -282,6 +336,57 @@ def test_a_number_said_in_words_passes_against_the_digits_of_the_script():
             audio_path=_write_recording(), text="Der Test dauerte 40 Sekunden.", term="", language="de",
             run_state=VoiceCheckRunState())
     harness.check("the same in German", german.state == voice_line_check_result.STATE_PASSED, str(german))
+
+
+def _check_heard(text: str,
+                 heard: str) -> voice_line_check_result.VoiceLineCheckResult:
+    """Give me the English check's result for `text` when the server writes down `heard`."""
+
+    with _serving_transcriber(_Transcriber([heard])):
+        return voice_line_check_service.check_voice_line(
+            audio_path=_write_recording(), text=text, term="", language="en", run_state=VoiceCheckRunState())
+
+
+def test_a_line_spoken_right_passes_when_the_server_writes_its_numbers_and_small_words_its_own_way_defect():
+    # Defect: a real build failed lines the voice said right, e.g. "words not heard: 20, 11" for "twenty eleven" written
+    # "2011", and "words not heard: the" for a dropped "the"; the numbers were not read by value and a small word cost a miss.
+    # Fix: years in two parts, ordinals and plain numbers are one value in either spelling, and a dropped article or "of" is no miss.
+    case_list = [
+        ("In twenty eleven, at the Cambridge Union, he told how that evening went.",
+         "In 2011 at the Cambridge Union, he told how that evening went."),
+        ("In twenty ten he was knighted at Buckingham Palace.", "In 2010, he was knighted at Buckingham Palace."),
+        ("In twenty fourteen he and Ian McKellen played Waiting for Godot on Broadway.",
+         "In 2014, he and Ian McKellen played Waiting for Godot on Broadway."),
+        ("He died at his home in Los Angeles on the twenty-eighth of October, twenty twenty-six, aged eighty-six.",
+         "He died at his home in Los Angeles on 28 October 2026, aged 86."),
+        ("A grant took him to the Bristol Old Vic Theatre School.", "A grant took him to Bristol Old Vic Theatre School."),
+        ("He joined the company in nineteen eighty-seven and left soon after.",
+         "He joined the company in 1987 and left soon after."),
+        ("The house was built in two thousand nine by a local firm.", "The house was built in 2009 by a local firm."),
+        ("He died on the twenty-eighth of October.", "He died on the 28th of October.")]
+    for text, heard in case_list:
+        result = _check_heard(text=text, heard=heard)
+        harness.check(f"{heard!r} passes against {text!r}", result.state == voice_line_check_result.STATE_PASSED, str(result))
+
+
+def test_a_wrong_year_and_a_dropped_content_word_still_fail():
+    wrong_year = _check_heard(text="In twenty twelve he was knighted at Buckingham Palace.",
+                              heard="In 2011, he was knighted at Buckingham Palace.")
+    harness.check("twenty twelve heard as 2011 fails and names the year",
+                  wrong_year.state == voice_line_check_result.STATE_FAILED and "2012" in wrong_year.detail, str(wrong_year))
+    wrong_day = _check_heard(text="He died on the twenty-eighth of October, aged eighty-six.",
+                             heard="He died on 27 October, aged 86.")
+    harness.check("the twenty-eighth heard as 27 fails and names the day",
+                  wrong_day.state == voice_line_check_result.STATE_FAILED and "28" in wrong_day.detail, str(wrong_day))
+    dropped = _check_heard(text="A grant took him to the Bristol Old Vic Theatre School.",
+                           heard="A took him to the Bristol Old Vic Theatre School.")
+    harness.check("a dropped content word fails and is named",
+                  dropped.state == voice_line_check_result.STATE_FAILED and "grant" in dropped.detail, str(dropped))
+    dropped_with_small_word = _check_heard(text="A grant took him to the Bristol Old Vic Theatre School.",
+                                           heard="A took him to Bristol Old Vic Theatre School.")
+    harness.check("a dropped content word fails also when a small word is dropped beside it",
+                  dropped_with_small_word.state == voice_line_check_result.STATE_FAILED
+                  and dropped_with_small_word.detail == "words not heard: grant", str(dropped_with_small_word))
 
 
 def test_a_server_that_does_not_answer_is_not_run_in_one_line_and_never_passed():

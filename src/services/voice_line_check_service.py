@@ -133,9 +133,11 @@ def check_voice_line(audio_path: Path,
     script_word_list = spoken_word_match_utils.build_word_list(text=text, language=language)
     heard_word_list = spoken_word_match_utils.build_word_list(text=heard_text, language=language)
     tolerated_word_set = find_tolerated_words(text=text, term=term, language=language)
+    skippable_word_set = spoken_word_match_utils.find_skippable_words(language=language)
     match = spoken_word_match_utils.measure_word_match(script_word_list=script_word_list,
                                                        heard_word_list=heard_word_list,
-                                                       tolerated_word_set=tolerated_word_set)
+                                                       tolerated_word_set=tolerated_word_set,
+                                                       skippable_word_set=skippable_word_set)
     settings = config.settings.narration.voice_line_check
     is_heard_right = match.match_share >= settings.min_match_share and match.extra_share <= settings.max_extra_share
     state = voice_line_check_result.STATE_PASSED if is_heard_right else voice_line_check_result.STATE_FAILED

@@ -15,6 +15,12 @@ from utils import spoken_number_utils
 WORD_PATTERN = re.compile(r"\d+(?:[.,]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?|[^\W\d_]+(?:'[^\W\d_]+)*")
 # the word for a percent sign: said in another place in each language ("yuzde 40" in Turkish), so it is left out of both
 UNCOUNTED_WORD_SET = frozenset({"percent", "prozent", "yuzde"})
+# the English ending of a number written as a place in a row ("28th", "1st"): taken off, so "28th" and "twenty-eighth" are 28
+ENGLISH_ORDINAL_ENDING_PATTERN = re.compile(r"(?<=\d)(?:st|nd|rd|th)\b")
+# the small words the speech-to-text server drops or adds around a date or a name ("on the twenty-eighth of October" is
+# written "on 28 October", "to the Bristol Old Vic" is written "to Bristol Old Vic"); a line that drops one is not counted
+# missed (seen in a real build's 03_timing.json: "words not heard: the" on a line the voice said right). Languages not listed have none.
+SKIPPABLE_WORD_DICT = {"en": frozenset({"the", "a", "an", "of"})}
 SAME_WORD_RATIO = 0.8                                         # two spellings this alike are one word ("stretch", "stretches")
 MIN_SPELLING_LENGTH = 4                                       # a shorter word is the same word only when spelt the same
 TOLERATED_WORD_ALLOWANCE = 4                                  # the words a tolerated word may be heard as ("eye gun vector")
@@ -78,23 +84,36 @@ def build_folded_text(text: str) -> str:
 def build_word_list(text: str,
                     language: str) -> list[str]:
     """Give me the words of a line in the spelling the comparison reads: punctuation gone, the percent word left out, and
-    every number as digits ("forty", "40" and, in German, "vierzig" are all "40")."""
+    every number as digits ("forty", "40" and, in German, "vierzig" are all "40"; in English "twenty-eighth" and "28th" are
+    "28", and "twenty eleven" and "2011" are "2011")."""
 
-    word_list = [word for word in WORD_PATTERN.findall(build_folded_text(text)) if word not in UNCOUNTED_WORD_SET]
+    folded_text = build_folded_text(text)
+    if language == "en":
+        folded_text = ENGLISH_ORDINAL_ENDING_PATTERN.sub("", folded_text)
+    word_list = [word for word in WORD_PATTERN.findall(folded_text) if word not in UNCOUNTED_WORD_SET]
 
     return spoken_number_utils.build_number_word_list(word_list=word_list, language=language)
 
 
+def find_skippable_words(language: str) -> frozenset[str]:
+    """Give me the small words of the language that a line may lose when it is written down again ("the", "of" in English);
+    none for a language with no list."""
+
+    return SKIPPABLE_WORD_DICT.get(language, frozenset())
+
+
 def measure_word_match(script_word_list: list[str],
                        heard_word_list: list[str],
-                       tolerated_word_set: frozenset[str]) -> WordMatchResult:
+                       tolerated_word_set: frozenset[str],
+                       skippable_word_set: frozenset[str]) -> WordMatchResult:
     """Give me how many of the line's words were heard in order, and how many words were heard beyond the line. A tolerated
-    word (a name, a new term) is never counted missed, and its place in what was heard may hold up to four words."""
+    word (a name, a new term) is never counted missed, and its place in what was heard may hold up to four words; a
+    skippable word (an article) is never counted missed either, and an extra one heard is counted like any extra word."""
 
     pair_list = _find_matched_pairs(script_word_list=script_word_list, heard_word_list=heard_word_list)
     matched_position_set = {script_position for script_position, _ in pair_list}
     counted_position_list = [position for position, word in enumerate(script_word_list)
-                             if word not in tolerated_word_set]
+                             if word not in tolerated_word_set and word not in skippable_word_set]
     missed_position_list = [position for position in counted_position_list if position not in matched_position_set]
     match_share = 1.0 if not counted_position_list else 1.0 - len(missed_position_list) / len(counted_position_list)
 
