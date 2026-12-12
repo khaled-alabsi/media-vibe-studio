@@ -1631,27 +1631,24 @@ Actions:
 {"template":"screen_recording","header":"Screen recording","web_data":{"src":"sample:screen-recording.mp4","clip_start":0,"speed":1,"marks":[{"id":"title-box","x":0.74,"y":0.18,"width":0.255,"height":0.09,"shape":"circle","kind":"strength","label":"The title counts its letters"},{"id":"make","x":0.88,"y":0.012,"width":0.083,"height":0.035,"shape":"arrow","kind":"fault","label":"Make sits far from the scenes"}],"texts":[{"id":"verdict","text":"Clear at first sight","place":"bottom_left","effect":"slide"}]},"animations":[{"animation":1,"events":[{"action":"title"},{"action":"play"}]},{"animation":2,"events":[{"action":"point","targets":["title-box"]},{"action":"zoom","targets":["title-box"]}]},{"animation":3,"events":[{"action":"zoom"},{"action":"point","targets":["make"]},{"action":"text","targets":["verdict"]}]}]}
 ```
 
-## `sketch_storm`
+## `sketch_strip`
 
-Use for: the opening of a biography, or the moment right after it, that sweeps over the person's best known roles and scenes as sketches (watercolour, charcoal or another hand-drawn look): on a dark desk the sketches fly across the frame like papers in the wind and every third lands and sticks a moment with tape before it peels away (`storm`); one can land large and stay (`pin`); or a film tape of all the sketches races up the frame and slows to stop on one (`tape`); `clear` blows away what stays. Needs three to twenty sketches among the request's pictures (`resource:<file>`), drawn for the video by the image model with generic faces and generic scenes: the prompts never name the person, a character, a film, a ship, a uniform or a logo. For photos told one after another in time use `film_reel`.
+Use for: the opening of a biography, or the moment right after it, that runs over the person's best known roles and scenes as sketches: a film strip of all the sketches runs up the frame and slows to stop on one (`run`). Needs three to twenty sketches among the request's pictures (`resource:<file>`), drawn for the video by the image model with every person seen from the back and generic scenes: the prompts never name the person, a character, a film, a ship, a uniform or a logo. For photos told one after another in time use `film_reel`.
 
 `web_data` shape:
 
 ```json
-{"required":["sketches"],"properties":{"look":{"type":"string","enum":["paper","negative"],"description":"`paper` shows each picture as it is; `negative` shows each as a frame of colour negative film held up to a bright light: light and dark turned around, the film's amber colour, soft, with little detail, so any picture reads as a memory and no face can be made out"},"sketches":{"type":"array","minItems":3,"maxItems":20,"description":"the sketches in the order the storm and the tape show them","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a sketch drawn for this video"}}}}}}
+{"required":["sketches"],"properties":{"look":{"type":"string","enum":["paper","negative"],"description":"`paper` shows each picture as it is; `negative` shows each as a frame of colour negative film held up to a bright light: light and dark turned around, the film's amber colour, soft, with little detail, so any picture reads as a memory"},"sketches":{"type":"array","minItems":3,"maxItems":20,"description":"the sketches in the order the strip shows them","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a sketch drawn for this video"}}}}}}
 ```
 
 Ids:
 - sketch: sketches[].id
 
 Actions:
-- `storm` (targets: none): every sketch flies across the frame twice, turning like a paper in the wind, one after another and overlapping; every third lands on the desk with tape, stays a moment and peels away. Put it on the opening words that sweep over the person's work Event settings, optional: `seconds` (how long the storm lasts, 4 s without it).
-- `pin` (targets: one sketch id): the named sketch flies up from below and lands large in the middle of the frame with tape on its corners, and stays until the next event. Put it on the words that name that role Event settings, optional: `seconds` (how long it takes to land, 0.7 s without it).
-- `tape` (targets: one sketch id): a film tape of the sketches in a loop fills the middle of the frame and moves up at a pace the eye can follow (about two sketches a second, so a longer tape passes more sketches, never faster), slowing to stop with the named sketch in the middle; it stays until the next event Event settings, optional: `seconds` (how long until it stops, 3 s without it).
-- `clear` (targets: none): the sketch that stays flies away: the scene's last words, or before the next storm
+- `run` (targets: one sketch id): a film strip of the sketches in a loop fills the middle of the frame and moves up at a pace the eye can follow (about two sketches a second, so a longer run passes more sketches, never faster), slowing to stop with the named sketch in the middle; it stays until the scene ends Event settings, optional: `seconds` (how long until it stops, 3 s without it).
 
 ```json
-{"template":"sketch_storm","header":"Sketch storm","web_data":{"sketches":[{"id":"one","src":"sample:example-photo.jpg"},{"id":"two","src":"sample:example-photo.jpg"},{"id":"three","src":"sample:example-photo.jpg"},{"id":"four","src":"sample:example-photo.jpg"}]},"animations":[{"animation":1,"events":[{"action":"storm","targets":[]}]},{"animation":2,"events":[{"action":"pin","targets":["two"]}]},{"animation":3,"events":[{"action":"tape","targets":["three"]}]},{"animation":4,"events":[{"action":"clear","targets":[]}]}]}
+{"template":"sketch_strip","header":"Sketch strip","web_data":{"sketches":[{"id":"one","src":"sample:example-photo.jpg"},{"id":"two","src":"sample:example-photo.jpg"},{"id":"three","src":"sample:example-photo.jpg"},{"id":"four","src":"sample:example-photo.jpg"}]},"animations":[{"animation":1,"events":[{"action":"run","targets":["three"]}]}]}
 ```
 
 ## `split_title`

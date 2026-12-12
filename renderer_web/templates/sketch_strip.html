@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sketch_strip</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A film strip of sketches on a dark ground: the strip runs up the frame and slows to stop with one sketch in the middle. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden;
+          background: radial-gradient(ellipse at 50% 42%, #2b241d 0%, #16120e 62%, #0b0907 100%); }
+  #strip { position: absolute; top: 0; will-change: transform; opacity: 0;
+           background: #121212; border-left: 54px solid #121212; border-right: 54px solid #121212; }
+  #strip::before, #strip::after { content: ""; position: absolute; top: 0; bottom: 0; width: 26px;
+           background: repeating-linear-gradient(to bottom, transparent 0 22px, #e9e2d0 22px 52px, transparent 52px 74px); }
+  #strip::before { left: -40px; }
+  #strip::after { right: -40px; }
+  #strip img { display: block; object-fit: cover; margin-bottom: 26px; }
+  /* look "negative": a frame of colour negative film held up to a bright light: light and dark turned around, the film's
+     amber base over everything, soft and with little detail */
+  #room.negative img { filter: invert(1) sepia(0.6) saturate(2.4) hue-rotate(-14deg) contrast(0.82) brightness(1.08) blur(1.2px); }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><div id="strip"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {look: "paper" | "negative", sketches: [{id, src}]}.
+  // events: run (one sketch: the strip of every sketch runs up and slows to stop on it).
+  const FRAME_WIDTH_SHARE = 0.72;          // a film frame of the strip is this share of the frame's width
+  // the strip passes this many film frames a second on average, whatever its seconds, so each sketch can be seen going by: a
+  // strip that ran four rounds of eight sketches in 2 s was "too fast" (the owner), and 2.5 a second was still "a bit" fast
+  const FRAMES_PER_SECOND = 1.8;
+  const SECONDS = {run: 3};
+  const MIN_SECONDS = {run: 1.5};
+  const MAX_SECONDS = {run: 6};
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const smoothstep = (value) => {
+    const share = clamp(value, 0, 1);
+
+    return share * share * (3 - 2 * share);
+  };
+  const mix = (from, to, share) => from + (to - from) * share;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    kit.fadeToBlack();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const room = document.getElementById("room");
+    room.classList.toggle("negative", data.look === "negative");
+    const sketchList = data.sketches || [];
+    const safe = {top: FRAME_H * 0.12, bottom: FRAME_H * 0.82};   // the stop's middle stays clear of the subtitles
+    const readDuration = (event) => clamp(kit.readEventSeconds(event, SECONDS[event.action]), MIN_SECONDS[event.action], MAX_SECONDS[event.action]);
+    const eventList = timeline.events.filter((event) => event.action in SECONDS)
+      .map((event) => ({event, start: kit.findEventStart(timeline, event), duration: readDuration(event)})).sort((one, other) => one.start - other.start);
+
+    // 1. The strip: the sketches in a loop, moving up at a pace the eye can follow and slowing to stop with the named
+    // sketch in the middle. How far it travels comes from its seconds, so a short run passes fewer sketches, never faster.
+    const strip = document.getElementById("strip");
+    const runEntry = eventList[0] || null;
+    const frameSide = FRAME_W * FRAME_WIDTH_SHARE;
+    const framePitch = frameSide + 26;
+    const targetIndex = runEntry ? Math.max(0, sketchList.findIndex((sketch) => sketch.id === runEntry.event.targets[0])) : 0;
+    const travelFrames = runEntry ? Math.max(2, Math.round(runEntry.duration * FRAMES_PER_SECOND)) : 0;
+    let stopIndex = targetIndex;
+    while (stopIndex < travelFrames + 1) {           // two sketches stand above the middle at the start: the frame is full
+      stopIndex += sketchList.length;
+    }
+    const stripOrder = [];
+    while (stripOrder.length < stopIndex + 3) {
+      stripOrder.push(...sketchList);
+    }
+    if (runEntry) {
+      strip.style.left = `${(FRAME_W - frameSide) / 2 - 54}px`;
+      for (const sketch of stripOrder) {
+        const image = Object.assign(document.createElement("img"), {src: toPictureUrl(sketch.src)});
+        Object.assign(image.style, {width: `${frameSide}px`, height: `${frameSide}px`});
+        strip.append(image);
+      }
+    }
+    const stopOffset = (safe.top + safe.bottom) / 2 - (stopIndex * framePitch + frameSide / 2);
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    await Promise.all([...room.querySelectorAll("img")].map((image) => image.decode().catch(() => null)));
+
+    // 2. Drawing one moment.
+    const drawMoment = (time) => {
+      let stopped = null;
+      let speed = 0;
+      if (runEntry && time >= runEntry.start - 0.3 && time < sceneEnd + 0.5) {
+        const share = clamp((time - runEntry.start) / runEntry.duration, 0, 1);
+        // the strip is already on the frame when it starts, so it moves from the first second instead of rising into an
+        // empty frame, and it runs up until the named sketch stands in the middle
+        const startOffset = stopOffset + travelFrames * framePitch;
+        const offset = mix(startOffset, stopOffset, 1 - Math.pow(1 - share, 2));
+        speed = 2 * Math.abs(stopOffset - startOffset) * (1 - share) / runEntry.duration;
+        const fadeIn = smoothstep((time - runEntry.start + 0.3) / 0.3);
+        Object.assign(strip.style, {opacity: String(fadeIn), transform: `translateY(${offset}px)`,
+                                    filter: `blur(${clamp(speed / 900, 0, 6)}px)`});
+        if (share >= 1) {
+          stopped = runEntry.event.targets[0];
+        }
+      } else {
+        strip.style.opacity = "0";
+      }
+      // what a test or a reviewer reads off the page: the sketch the strip stopped on, its speed, and how many of its
+      // frames stand inside the frame now
+      const visible = strip.style.opacity === "0" ? 0 : [...strip.querySelectorAll("img")].filter((image) => {
+        const box = image.getBoundingClientRect();
+        return box.bottom > 0 && box.top < FRAME_H;
+      }).length;
+      window.stripState = {time, stopped, speed, visible, frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`sketch_strip: ${sketchList.length} sketches, ${runEntry ? "a run" : "no run"}`);
+
+    // 3. The layout report looks at the picture when the run has stopped.
+    if (runEntry) {
+      kit.addLayoutMoment(runEntry.event.animation, Math.min(sceneEnd - 0.1, runEntry.start + runEntry.duration + 0.1));
+    } else {
+      kit.addLayoutMoment(timeline.animations[0].index, Math.min(sceneEnd - 0.1, 0.3));
+    }
+  });
+</script>
+</body>
+</html>
