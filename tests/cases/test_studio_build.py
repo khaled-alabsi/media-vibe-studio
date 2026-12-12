@@ -230,6 +230,37 @@ def test_a_video_that_uses_one_tool_too_much_is_refused_defect():
                   str(studio_project_service.list_tool_use_refusals(json.loads(template_file.read_text()))))
 
 
+def _make_tv_scene(play_animation: int,
+                   clip_start: float,
+                   film_sound: bool = False) -> dict:
+    """A TV clip scene of two sentences of the voice and one of the clip's own sound, playing from `play_animation`."""
+
+    animation_list = [{"words": "He was found at a reading.", "events": []},
+                      {"words": "He told how that evening went.", "events": []},
+                      {"words": "We have found the captain.", "recording": "resource:talk.mp4@61.2-68.9", "events": []}]
+    animation_list[play_animation - 1]["events"] = [{"action": "play", "targets": []}]
+
+    return {"title": "his own voice", "template": "screen_recording", "animations": animation_list,
+            "data": {"src": "resource:talk.mp4", "layout": "tv", "clip_start": clip_start, "film_sound": film_sound}}
+
+
+def test_a_tv_clip_that_plays_under_the_voice_or_out_of_step_is_refused_defect():
+    # Defect: a TV clip of a talk started playing while the voice spoke, so the man on the TV talked with no sound, and its
+    # sound came later from another second of the talk than the picture showed: picture and sound were out of step.
+    # Fix: the clip plays only once the voice is done, at the sentence that carries its sound, from that sound's second.
+    good_refusal_list = studio_project_service.list_recording_scene_refusals({"scenes": [_make_tv_scene(play_animation=3, clip_start=61.2)]})
+    harness.check("a clip that plays with its own sound, from its sound's second, passes", good_refusal_list == [], str(good_refusal_list))
+    under_voice_list = studio_project_service.list_recording_scene_refusals({"scenes": [_make_tv_scene(play_animation=1, clip_start=61.2)]})
+    harness.check("a clip that plays while the voice speaks is refused", any("while the voice speaks" in line for line in under_voice_list),
+                  str(under_voice_list))
+    out_of_step_list = studio_project_service.list_recording_scene_refusals({"scenes": [_make_tv_scene(play_animation=3, clip_start=52.0)]})
+    harness.check("a clip whose picture starts at another second than its sound is refused",
+                  any("61.2" in line and "52" in line for line in out_of_step_list), str(out_of_step_list))
+    two_sound_list = studio_project_service.list_recording_scene_refusals({"scenes": [_make_tv_scene(play_animation=3, clip_start=61.2,
+                                                                                                    film_sound=True)]})
+    harness.check("a clip that plays its sound twice is refused", any("twice" in line for line in two_sound_list), str(two_sound_list))
+
+
 def test_a_drawn_picture_no_fresh_critic_accepted_is_refused_defect():
     # Defect: a video's drawings went out checked only by the agent that ordered them: the owner recognised one role of
     # fourteen, and a drawing of the person's mother wore a headscarf a viewer reads as a religious veil.

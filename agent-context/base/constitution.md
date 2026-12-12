@@ -148,6 +148,13 @@ What the viewer hears besides the narrator: recordings, clips and music, and how
     director called him back", and the owner: "You want to use the sound, recorded sound, for interview. You have to
     summarize it then introduce it because now it look very weird, make no sense." The next cut of it started and
     stopped at full sound, and the owner: "The audio recordings is hard cutet, it should have under title".
+    A recording that shows a person speaking plays only when the narration is done: while the narration speaks, the
+    recording holds still on its first picture, and it starts at the sentence that carries its own sound. Its picture
+    starts at the same second of the recording as its sound, and its sound is heard once. The build refuses a clip
+    that plays under the narration, a picture and sound that start at different seconds, and a sound heard twice.
+    **Why:** a talk on a TV played under the narration, so the man on screen spoke with no sound, and its sound came
+    later from another second than the picture showed; the owner: "the audio of the video and the video are not in
+    sync ... So you show the video or you play it only when the speaker is done speaking."
 
 41. **Every video has background music that fits the subject, made new for it.** The owner's words: "We need also some
     background's music. Something fit to his best known works ( clone to avoid copy write problems)", then "Make it a

@@ -51,7 +51,8 @@ MAX_OPENING_SHARE = 0.9                                      # an action with no
 MIN_SCENES_OF_ONE_TOOL = 2                                   # one tool builds at most this many scenes of a video (constitution rule 37) ...
 SCENES_PER_EXTRA_TOOL_USE = 8                                # ... or one scene for every this many scenes, in a long video
 MAX_BRUSH_CIRCLES = 1                                        # the brush paints at most this many circles in a whole video (rule 37)
-DRAWN_PICTURE_CREDIT = "Picture made by"                     # how a project's credit starts for a picture an image model made
+RECORDING_STEP_TOLERANCE_SECONDS = 0.1                       # a clip's picture and its sound start at most this far apart
+DRAWN_PICTURE_CREDIT = "Picture made by"                    # how a project's credit starts for a picture an image model made
 
 
 def read_project(project_file: Path) -> dict:
@@ -346,7 +347,8 @@ def check_project(project: dict) -> None:
     fit the tall frame, an avatar shape, corner or size that does not exist, a drawn picture no fresh critic accepted."""
 
     _check_scenes(project)
-    refusal_list = list_tall_template_refusals(project) + list_tool_use_refusals(project) + list_drawn_picture_refusals(project)
+    refusal_list = list_tall_template_refusals(project) + list_tool_use_refusals(project) + list_drawn_picture_refusals(project) \
+        + list_recording_scene_refusals(project)
     if refusal_list:
         raise BadTarget("; ".join(refusal_list))
     for scene in project["scenes"]:
@@ -372,6 +374,51 @@ def list_tool_use_refusals(project: dict) -> list[str]:
     if circle_count > MAX_BRUSH_CIRCLES:
         refusal_list.append(f"the brush paints {circle_count} circles: at most {MAX_BRUSH_CIRCLES} in a whole video "
                             "(constitution rule 37)")
+
+    return refusal_list
+
+
+def _find_recording_start(recording: str) -> float | None:
+    """Give me the second a sentence's recording (`resource:<file>@<from>-<to>`) starts at in its file, None when it names none."""
+
+    _, _, seconds_text = recording.partition("@")
+    start_text = seconds_text.partition("-")[0]
+    try:
+        return float(start_text)
+    except ValueError:
+        return None
+
+
+def _list_tv_clip_faults(scene: dict) -> list[str]:
+    """Give me what is wrong in one TV clip scene: a clip that plays under the voice, out of step with its sound, or twice heard."""
+
+    data = scene.get("data") or {}
+    fault_list = []
+    for animation in scene.get("animations", []):
+        is_played = any(event.get("action") == "play" for event in animation.get("events", []))
+        recording = str(animation.get("recording") or "")
+        if is_played and str(animation.get("words") or "").strip() and not recording and not data.get("film_sound"):
+            fault_list.append(f"the clip plays at {animation.get('words')!r}, while the voice speaks: the person on the TV "
+                              "talks with no sound; play it at the sentence that carries its own sound")
+        if recording and data.get("film_sound"):
+            fault_list.append("the clip's sound is heard twice, from `film_sound` and from the sentence's recording: keep one")
+        recording_start = _find_recording_start(recording)
+        clip_start = float(data.get("clip_start") or 0)
+        if is_played and recording_start is not None and abs(recording_start - clip_start) > RECORDING_STEP_TOLERANCE_SECONDS:
+            fault_list.append(f"the clip's picture starts at second {clip_start:g} and its sound at second {recording_start:g}: "
+                              f"start the picture where the sound starts (`clip_start` {recording_start:g})")
+
+    return fault_list
+
+
+def list_recording_scene_refusals(project: dict) -> list[str]:
+    """Give me every TV clip that plays while the voice speaks, or whose picture and sound are out of step (constitution rule 33)."""
+
+    refusal_list = []
+    for scene in project["scenes"]:
+        if scene.get("template") != "screen_recording" or (scene.get("data") or {}).get("layout") != "tv":
+            continue
+        refusal_list += [f"scene {scene.get('title')!r}: {fault} (constitution rule 33)" for fault in _list_tv_clip_faults(scene)]
 
     return refusal_list
 
