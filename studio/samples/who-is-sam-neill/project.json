@@ -9,9 +9,90 @@
  "face": "young-woman",
  "style": "black",
  "concept": "who-is",
+ "videoStyle": "who-is-actor",
  "voice": "zonos3:default_de4d191ca7574982",
  "music": "wonder-adventure-orchestra-loop",
  "pictures": [
+  {
+   "file": "strip-long-neck-dinosaurs.png",
+   "prompt": "film negative: a man in a straw hat above a valley of long-necked dinosaurs, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic:Doctor Grant seeing the dinosaurs' valley, Jurassic Park; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-piano-beach.png",
+   "prompt": "film negative: a Victorian gentleman beside a piano on a wild beach, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic:The piano on the beach, The Piano; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-spy-platform.png",
+   "prompt": "film negative: a spy in a bowler hat at a steam train in the fog, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic:An old-time spy at a steam train, Reilly, Ace of Spies; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-wizard-dragon.png",
+   "prompt": "film negative: a wizard raising his staff before a dragon, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic:The wizard Merlin before a dragon and a castle; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-yacht-storm.png",
+   "prompt": "film negative: a man at a yacht's wheel nearing a black drifting ship, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic:A yacht nearing a lone black ship at sea, Dead Calm; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-devils-son.png",
+   "prompt": "film negative: a man in a black suit among daggers in a ruined abbey, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic:The devil's son among the daggers in an abbey, the Omen film; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-submarine-deck.png",
+   "prompt": "film negative: a naval officer in a fur hat on a submarine's tower, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic:A Soviet submarine officer at sea, The Hunt for Red October; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-tyrannosaur-rain.png",
+   "prompt": "film negative: a man in a hat holding a flare before a tyrannosaur in the rain, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic:Doctor Grant and the tyrannosaur, Jurassic Park; no human face, no letters.",
+    "accepted": true
+   }
+  },
   {
    "file": "2022-knighthood-portrait.jpg",
    "prompt": "Sir Sam Neill, 11 October 2022",
@@ -140,9 +221,74 @@
  ],
  "scenes": [
   {
+   "id": "s00-tape",
+   "title": "A film strip of his best known roles",
+   "context": "The first seconds: the viewer knows nothing yet, so his roles pass by before his face is shown.",
+   "template": "sketch_strip",
+   "data": {
+    "look": "negative",
+    "old_film": true,
+    "sketches": [
+     {
+      "id": "piano-beach",
+      "src": "resource:strip-piano-beach.png"
+     },
+     {
+      "id": "spy-platform",
+      "src": "resource:strip-spy-platform.png"
+     },
+     {
+      "id": "dinosaur-valley",
+      "src": "resource:strip-long-neck-dinosaurs.png"
+     },
+     {
+      "id": "devils-son",
+      "src": "resource:strip-devils-son.png"
+     },
+     {
+      "id": "yacht",
+      "src": "resource:strip-yacht-storm.png"
+     },
+     {
+      "id": "wizard-dragon",
+      "src": "resource:strip-wizard-dragon.png"
+     },
+     {
+      "id": "submarine",
+      "src": "resource:strip-submarine-deck.png"
+     },
+     {
+      "id": "tyrannosaur",
+      "src": "resource:strip-tyrannosaur-rain.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [
+        "tyrannosaur"
+       ],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
    "id": "s01-opening",
    "title": "His face, and who he was",
-   "context": "The video's first seconds: the voice starts from the role the viewer knows him by, Doctor Alan Grant.",
+   "context": "After the strip of his roles, the voice starts from the role the viewer knows him by, Doctor Alan Grant.",
    "template": "spotlight_photo",
    "data": {
     "src": "resource:2022-knighthood-portrait.jpg",
