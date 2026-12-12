@@ -30,6 +30,10 @@ country name and no border is "a grey shape with no country name", not a country
 - A scene that shows or says something the viewer has no context for (constitution rule 43): a quote card, a clip or
   a picture whose story no earlier sentence told, or a first sentence that does not give the scene's `context`, is
   `other` and `major`, at its first animation, and the scene is rejected.
+- A camera that moves so fast the viewer cannot take in what passes (a name, a year or a photo on screen for under
+  about a second between moves, a quick zoom from far to close and back) is `other` and `major`: the move is made
+  slower and wider. The owner, of a shelf toured can by can: "The speed it too much ... We can move slower but with
+  wider zoom".
 - `overlap`: text drawn over other text or over a shape so that it cannot be read.
 - `cut_off`: a label or shape cut by the edge of the picture.
 - `unreadable`: text too small, too faint, or in a colour that vanishes on the background.
