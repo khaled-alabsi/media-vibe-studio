@@ -34,10 +34,18 @@ country name and no border is "a grey shape with no country name", not a country
   about a second between moves, a quick zoom from far to close and back) is `other` and `major`: the move is made
   slower and wider. The owner, of a shelf toured can by can: "The speed it too much ... We can move slower but with
   wider zoom".
+- A recording of a person (a talk, an interview, a film clip) that ends its scene and stops, or goes quiet at once,
+  where the chosen words end is `other` and `major`: the person must be heard going on at full sound for a moment,
+  then fade out. Listen to the second after the last chosen word. The owner: "The embedded video has a hard cut I said
+  let it speak a little bit ... fade it out by reduce the sound".
 - A real-world setting or object built from flat drawn shapes (a cabinet of coloured boxes, a can made of gradients,
   a room of plain panels), shown in a video of real photos, is `other` and `major`: it looks cheap. The setting comes
   from a photo or a picture model's picture of it, and the tool writes the video's own words on it. The owner, of a
   film shelf drawn that way: "Bad / Cheap".
+- A question to the viewer asked right after news that ends a story (a death, a farewell) in the same scene and
+  breath is `other` and `major`: the question gets its own scene, a short pause with no words over a new picture first.
+  The owner: "you say the main character is dead and then you ask directly ... that doesn't look right ... just make a
+  new scene and ask".
 - `overlap`: text drawn over other text or over a shape so that it cannot be read.
 - `cut_off`: a label or shape cut by the edge of the picture.
 - `unreadable`: text too small, too faint, or in a colour that vanishes on the background.

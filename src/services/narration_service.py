@@ -42,8 +42,8 @@ RECORDING_LOUDNESS_FILTER = "loudnorm=I=-18:TP=-1.5:LRA=11"   # brings an interv
 # out under the next line: a cut that stopped at the last word was heard as a hard cut (the owner: "there is a hard cut
 # off always ... we let it talk and we reduce the sound")
 RECORDING_FADE_IN_S = 0.25
-RECORDING_TAIL_S = 3.0                                        # how long the person goes on, fading, after the chosen words
-RECORDING_END_TAIL_S = 2.0                                    # when those words end the scene, it goes on this long while the voice fades out
+RECORDING_TAIL_S = 3.0                                        # how long the person goes on after the chosen words
+RECORDING_END_TAIL_HOLD_S = 1.5                             # when those words end the scene, he speaks on at full sound this long, then fades
 RECORDING_TIMEOUT_S = 120
 
 
@@ -73,7 +73,7 @@ def _write_recording_audio(recording: str,
                            animation_path: Path) -> np.ndarray:
     """Write the animation's WAV as the cut of the request's sound or video file that `recording` names
     (`resource:<file>@<from>-<to>`), at the narrator's loudness, so the real person's own voice plays in place of a
-    spoken line. Give me what the person says after it, fading out over `RECORDING_TAIL_S`, to lay under what follows."""
+    spoken line. Give me what the person says after it, `RECORDING_TAIL_S` long and not yet faded, to lay under what follows."""
 
     name, span = recording[len(RECORDING_PREFIX):].rsplit("@", 1)
     start_text, end_text = span.split("-", 1)
@@ -84,11 +84,10 @@ def _write_recording_audio(recording: str,
     if not 0 < end_s - start_s <= MAX_RECORDING_S:
         raise ValueError(f"the recording `{recording}` lasts {end_s - start_s:.1f} s; a cut lasts more than 0 and at most "
                          f"{MAX_RECORDING_S:.0f} s")
-    # 1. The chosen words and what follows them, in one cut, so both have one loudness: full until the last chosen word,
-    #    then fading out
+    # 1. The chosen words and what follows them, in one cut, so both have one loudness; what follows is faded where it is
+    #    laid (`narrate_scene`), since it fades one way under a next line and another way at the scene's end
     cut_s = end_s - start_s
-    audio_filter = (f"{RECORDING_LOUDNESS_FILTER},afade=t=in:d={RECORDING_FADE_IN_S},"
-                    f"afade=t=out:st={cut_s:.3f}:d={RECORDING_TAIL_S}")
+    audio_filter = f"{RECORDING_LOUDNESS_FILTER},afade=t=in:d={RECORDING_FADE_IN_S}"
     whole_path = animation_path.with_name(f"{animation_path.stem}-with-tail.wav")
     arguments = ["ffmpeg", "-v", "error", "-y", "-ss", f"{start_s:.3f}", "-to", f"{end_s + RECORDING_TAIL_S:.3f}",
                  "-i", str(source), "-vn", "-ac", "1", "-af", audio_filter, str(whole_path)]
@@ -448,12 +447,17 @@ def _narrate_checked_scene(scene: dict,
         start = int(round(words_end_s * rate))
         room = len(scene_samples) - start
         if room < len(tail_samples):
-            # the person's words end the scene: the scene goes on for the tail's first seconds while the voice fades to
-            # silence, never stopping hard (the owner: "it was hard cut off ... let him speak ... Give it one or two seconds")
-            keep = max(room, int(round(RECORDING_END_TAIL_S * rate)))
-            tail_samples = tail_samples[:keep] * np.linspace(1.0, 0.0, keep, dtype=np.float32)
-            if start + keep > len(scene_samples):
-                scene_samples = np.concatenate([scene_samples, np.zeros(start + keep - len(scene_samples), dtype=scene_samples.dtype)])
+            # the person's words end the scene: he speaks on at full sound for a moment, then fades to silence, and the
+            # scene lasts the whole tail (the owner: "let it speak a little bit ... fade it out by reduce the sound")
+            hold = min(len(tail_samples), int(round(RECORDING_END_TAIL_HOLD_S * rate)))
+            fade = np.linspace(1.0, 0.0, len(tail_samples) - hold, dtype=np.float32)
+            tail_samples = tail_samples * np.concatenate([np.ones(hold, dtype=np.float32), fade])
+            if start + len(tail_samples) > len(scene_samples):
+                scene_samples = np.concatenate([scene_samples,
+                                                np.zeros(start + len(tail_samples) - len(scene_samples), dtype=scene_samples.dtype)])
+        else:
+            # the next line speaks over it: it fades out from the chosen words on
+            tail_samples = tail_samples * np.linspace(1.0, 0.0, len(tail_samples), dtype=np.float32)
         length = max(0, min(len(tail_samples), len(scene_samples) - start))
         scene_samples[start:start + length] += tail_samples[:length]
     scene_samples = np.clip(scene_samples, -1.0, 1.0)

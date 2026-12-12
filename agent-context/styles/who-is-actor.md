@@ -76,7 +76,9 @@ mistakes.
   when something changes in it. It shows a level of design to reach and tools that worked. It never sets the tool: choose
   by the sentence's words and the pictures you have, and take the example's tool only when your sentences call for it.
 - When the actor died, the death is the last event of the time line: the `memorial_photo` scene comes after every
-  other dated event, and nothing told after it is dated later (only the closing question may follow). The owner: "Make
+  other dated event, and nothing told after it is dated later. Only the closing question follows it, in its own scene
+  (the concept's part 8): a pause on the actor's last good photo, such as Patrick Stewart in 2023 in a blue chair at his
+  memoir evening, painted in by the brush, then "What is your favourite Patrick Stewart film?". The owner: "Make
   sure the dying scene is last in time line as i said before".
 - The template's grey placeholder cards show only what a scene holds. Never keep a template scene's tool, layout or
   marks because the template has them. **Why:** the owner: "using the template some kind disables your ability to
@@ -110,9 +112,11 @@ mistakes.
   while the narrator introduces it starts with its play button pressed, not with the volume going up (the tool does
   this when the first `play` comes after the scene's start). The owner: "it was paused and then the volume turned up but
   we didn't unpause it ... we just need to unpause it and press play button." When the clip's words end the scene, the
-  program lets the person speak on for 2 seconds past the cut while the sound fades out, so the scene never stops on a
-  hard cut; the words chosen still end at the end of a sentence. The owner: "it was hard cut off so let him speak this
-  video let's just play a bit and reduce it. Give it one or two seconds."
+  program lets the person speak on past the cut at full sound for 1.5 seconds, then fades him out over 1.5 seconds, so
+  the scene never stops on a hard cut and he is clearly heard going on; the words chosen still end at the end of a
+  sentence. The owner: "it was hard cut off so let him speak this video let's just play a bit and reduce it. Give it
+  one or two seconds", then, of a fade that started at once: "The embedded video has a hard cut I said let it speak a
+  little bit even if what it say is out of the context ... fade it out by reduce the sound".
 - The opening scene shows one photo of the person, tall enough to fill the screen, never the same photo twice at two
   sizes (a small sharp copy over a big one). The owner: "I'm not sure why the introduction scene should have the same
   picture in two sizes inside each other. Redesign it please." A landscape photo in a `motion` scene as both the

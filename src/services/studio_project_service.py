@@ -55,6 +55,7 @@ SCENES_PER_EXTRA_TOOL_USE = 8                                # ... or one scene 
 MAX_BRUSH_CIRCLES = 1                                        # the brush paints at most this many circles in a whole video (rule 37)
 RECORDING_STEP_TOLERANCE_SECONDS = 0.1                       # a clip's picture and its sound start at most this far apart
 DRAWN_PICTURE_CREDITS = ("Picture made by", "Illustration made by")  # how a credit starts for a picture an image model made
+CLOSING_QUESTION_SETTING = "closing_question_scene"           # a concept's design setting: its closing question has its own last scene after a pause
 
 
 def read_project(project_file: Path) -> dict:
@@ -352,7 +353,8 @@ def check_project(project: dict) -> None:
 
     _check_scenes(project)
     refusal_list = list_tall_template_refusals(project) + list_tool_use_refusals(project) + list_drawn_picture_refusals(project) \
-        + list_recording_scene_refusals(project) + list_scene_context_refusals(project) + list_concept_design_refusals(project)
+        + list_recording_scene_refusals(project) + list_scene_context_refusals(project) + list_concept_design_refusals(project) \
+        + list_closing_question_refusals(project)
     if refusal_list:
         raise BadTarget("; ".join(refusal_list))
     for scene in project["scenes"]:
@@ -487,6 +489,31 @@ def list_concept_design_refusals(project: dict) -> list[str]:
                     for name, wanted in workflow.design.items() if name in project and project[name] != wanted]
 
     return refusal_list
+
+
+def list_closing_question_refusals(project: dict) -> list[str]:
+    """Give me why the video's closing question has no scene of its own after a pause, when its concept asks for one
+    (`closing_question_scene` in its workflow's design settings), one sentence each."""
+
+    concept = str(project.get("concept") or "")
+    if not concept:
+        return []
+    workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR,
+                                                         concept=concept)
+    if not workflow.design.get(CLOSING_QUESTION_SETTING):
+        return []
+    last_scene = project["scenes"][-1]
+    animation_list = last_scene.get("animations", [])
+    spoken_list = [str(animation.get("words") or "").strip() for animation in animation_list]
+    said_list = [words for words in spoken_list if words]
+    if not said_list or any(not words.endswith("?") for words in said_list):
+        return [f"the last scene {last_scene.get('id')!r} says {said_list!r}: the closing question gets its own last scene, "
+                f"holding only the question, never asked in the scene before it (the {concept} concept, part 8)"]
+    if spoken_list[0]:
+        return [f"the last scene {last_scene.get('id')!r} asks its question at once: open it with a wordless animation, a "
+                f"pause over the new photo before the question (the {concept} concept, part 8)"]
+
+    return []
 
 
 def find_project_file(request_folder: Path) -> Path | None:

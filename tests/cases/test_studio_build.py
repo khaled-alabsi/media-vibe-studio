@@ -330,6 +330,42 @@ def test_a_who_is_video_with_no_music_is_refused_defect():
     harness.check("the build's project check refuses the video without music", "who-is" in refused_text, refused_text)
 
 
+def test_a_closing_question_asked_right_after_the_death_is_refused_defect():
+    # Defect: a who-is video said the person died and asked "What is your favourite Patrick Stewart film?" in the same breath;
+    # the owner: "The last question should have some time before it ... just make a new scene and ask".
+    # Fix: the concept sets the question's own last scene, and the build refuses a question with no own scene or no pause.
+    project, _ = _make_project(kind="short",
+                               avatar={"shape": "none"})
+    *story_scene_list, last_scene = [{**scene, "context": "The viewer knows the story so far."} for scene in project["scenes"]]
+    death_animation = {"words": "He died in 2026, aged eighty-six.", "events": []}
+    question_animation = {"words": "What is your favourite Patrick Stewart film?", "events": []}
+    pause_animation = {"words": "", "seconds": 1.5, "events": []}
+    shared_scene = {**last_scene, "animations": [death_animation, question_animation]}
+    shared_project = {**project, "concept": "who-is", "music": "space-adventure-strings-loop",
+                      "scenes": [*story_scene_list, shared_scene]}
+    refusal_list = studio_project_service.list_closing_question_refusals(shared_project)
+    harness.check("a question in the scene of the death is refused", len(refusal_list) == 1 and "own" in refusal_list[0],
+                  str(refusal_list))
+    death_scene = {**last_scene, "animations": [death_animation]}
+    rushed_scene = {**last_scene, "id": "question", "animations": [question_animation]}
+    rushed_project = {**shared_project, "scenes": [*story_scene_list, death_scene, rushed_scene]}
+    rushed_refusal_list = studio_project_service.list_closing_question_refusals(rushed_project)
+    harness.check("a question scene with no pause before the question is refused",
+                  len(rushed_refusal_list) == 1 and "pause" in rushed_refusal_list[0], str(rushed_refusal_list))
+    own_scene = {**rushed_scene, "animations": [pause_animation, question_animation]}
+    own_project = {**shared_project, "scenes": [*story_scene_list, death_scene, own_scene]}
+    harness.check("a question in its own last scene after a pause passes",
+                  studio_project_service.list_closing_question_refusals(own_project) == [], "")
+    harness.check("a project the owner made in the studio, with no concept, is free",
+                  studio_project_service.list_closing_question_refusals({**shared_project, "concept": ""}) == [], "")
+    try:
+        studio_project_service.check_project(shared_project)
+        refused_text = ""
+    except BadTarget as error:
+        refused_text = str(error)
+    harness.check("the build's project check refuses the question in the death's scene", "own" in refused_text, refused_text)
+
+
 def test_a_workflow_scene_with_no_context_is_refused_defect():
     # Defect: a card of the person's words on violence came two scenes after the story it belonged to, with nothing before
     # it, and the owner: "It was just out of context". No scene said what the viewer had to know before it.

@@ -98,6 +98,12 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   8. **Ending**: what the person left behind, and one question to the viewer for the comments. Its title and words
      never rank a person's worth ("why he matters", "an important man"): every person matters. **Why:** the owner, of
      an ending titled "Why he matters": "Every human is matter".
+     The question has its own last scene: a pause of about 1.5 seconds with no words over a new photo of the person (the
+     last good photo of them, not used before in the video), then the question alone. Never ask it in the scene that
+     tells the death or the legacy, right after it. The build refuses a who-is video whose last scene holds other words
+     or asks at once. The owner: "The last question should have some time before it ... you say the main character is
+     dead and then you ask directly ... that doesn't look right at least show a new photo from him last known good
+     photo from him ... just make a new scene and ask what you your favorite for him".
 
 ## Planner
 
@@ -107,7 +113,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Beside each scene's year and place, list the events of the note it tells, by their ids, so the scriptwriter and the
   fact critic can check each sentence against them.
 - A scene's `kind` is a first guess at its tool. The scene plan chooses the tool after the voice exists.
-- Plan the eight parts above as scenes, in that order; part 6 is two or three scenes, every other part one.
+- Plan the eight parts above as scenes, in that order; part 6 is two or three scenes, part 8 two (what the person left
+  behind, then the question's own scene), every other part one.
 - Give the most time to parts 3, 4 and 5, the life story: about 30 seconds each. The hook stays under 5 seconds, the
   ending about 15 seconds.
 - Name the year and the place of every scene from part 3 on, so the life is told in time order.

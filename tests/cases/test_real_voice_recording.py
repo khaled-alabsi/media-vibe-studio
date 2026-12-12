@@ -165,15 +165,17 @@ def test_a_recording_goes_on_after_its_words_and_fades_out_under_the_next_line_d
 
 def test_a_recording_that_ends_its_scene_goes_on_and_fades_out_instead_of_stopping_hard_defect():
     # Defect: an interview clip was the scene's last line, and its sound stopped hard where the scene ended; the owner:
-    # "it was hard cut off ... let him speak ... play a bit and reduce it. Give it one or two seconds." Fix: the scene
-    # goes on for the tail's first seconds while the voice fades to silence.
+    # "it was hard cut off ... let him speak ... play a bit and reduce it. Give it one or two seconds." A first fix faded
+    # him out from the first moment over 2 s, faded twice, so he was barely heard: "The embedded video has a hard cut I
+    # said let it speak a little bit ... fade it out by reduce the sound". Fix: he speaks on at full sound for a moment,
+    # then fades, and the scene lasts the whole 3 s of what he says after the words.
     old_engine, old_cache_dir = tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR
     tts_service.ENGINES["chatterbox"] = _ToneVoice()
     tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
     output_root = Path(tempfile.mkdtemp())
     _write_interview(output_root / request_sections.RUN_RESOURCES_DIR / "interview.wav")
     scene = {"id": "s01-a", "animations": [{"text": "I was never a fighter.", "cue": "a photo", "mood": "neutral",
-                                            "recording": "resource:interview.wav@0.5-1.5"}]}
+                                            "recording": "resource:interview.wav@0.2-1.0"}]}
     speech_server = model_server_fakes.serving_speech_engines()
     speech_server.__enter__()
     try:
@@ -184,13 +186,16 @@ def test_a_recording_that_ends_its_scene_goes_on_and_fades_out_instead_of_stoppi
     recorded = timing["animations"][0]
     scene_audio, scene_rate = soundfile.read(output_root / timing["audio"], dtype="float32")
     after_s = timing["duration"] - recorded["end"]
-    early_tail = _measure_tone_level(samples=scene_audio, rate=scene_rate, from_s=recorded["end"],
-                                     to_s=recorded["end"] + 0.3, frequency=300)
+    words_level = _measure_tone_level(samples=scene_audio, rate=scene_rate, from_s=recorded["end"] - 0.3,
+                                      to_s=recorded["end"], frequency=300)
+    held_level = _measure_tone_level(samples=scene_audio, rate=scene_rate, from_s=recorded["end"] + 0.8,
+                                     to_s=recorded["end"] + 1.2, frequency=300)
     last_edge = float(np.abs(scene_audio[-int(0.02 * scene_rate):]).max())
-    harness.check("the scene goes on one to two seconds after the person's chosen words", 1.0 <= after_s <= 2.1,
+    harness.check("the scene goes on about 3 seconds after the person's chosen words", 2.9 <= after_s <= 3.1,
                   f"{after_s:.2f} s")
-    harness.check("the person goes on talking right after the words, and is silent at the scene's very end",
-                  early_tail > 0.01 and last_edge < 0.01, f"tail {early_tail:.4f}, end {last_edge:.4f}")
+    harness.check("a second after the words he still speaks at nearly the words' sound",
+                  held_level > 0.8 * words_level, f"words {words_level:.4f}, a second later {held_level:.4f}")
+    harness.check("he is silent at the scene's very end", last_edge < 0.01, f"end {last_edge:.4f}")
 
 
 def test_a_recording_that_is_missing_too_long_or_badly_written_is_refused():
@@ -231,8 +236,8 @@ def test_a_recording_fades_in_and_out_and_its_subtitles_are_quoted_defect():
     last_level = float(np.sqrt(np.mean(tail[-edge:] ** 2)))
     harness.check("the cut starts far quieter than its middle", first_level < 0.2 * middle_level,
                   f"first {first_level:.4f}, middle {middle_level:.4f}")
-    harness.check("what the person says after the cut ends far quieter than the cut's middle",
-                  len(tail) > 0 and last_level < 0.2 * middle_level, f"last {last_level:.4f}, middle {middle_level:.4f}")
+    harness.check("what the person says after the cut is given back whole, faded only where it is laid",
+                  len(tail) > 0 and last_level > 0.5 * middle_level, f"last {last_level:.4f}, middle {middle_level:.4f}")
     animations = [{"start": 0.0, "end": 2.0, "text": "He said it himself."},
                   {"start": 2.0, "end": 9.0, "isRecording": True,
                    "text": "You don't look like a cockney to me. You look like one of those upper crust officers."}]

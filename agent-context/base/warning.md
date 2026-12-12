@@ -9,6 +9,12 @@ when it is relevant to your work. The constitution's opening says what this file
   ("Didn't I tell you don't add any?") as "no music", removed the background music from the concept and the project,
   and the owner: "This is background music. It was always there." Never remove a video's background music unless the
   owner names the music itself.
+- A fix to how an inserted voice ends can still sound like a hard cut: a tail faded twice, or faded from its first
+  moment, is barely heard. The owner had to give the same feedback twice. Listen to the second after the chosen words
+  in the built video, not only in a test: the person must be heard clearly going on before the fade.
+- A who-is video's closing question came right after the death, in the same scene, although the owner had asked before
+  for a pause and a new photo before it. It now has its own last scene and the build refuses it otherwise; keep that scene when
+  words are cut to fit a Short's length.
 - Subtitles in a tall video stay at the bottom of the picture. The YouTube app lays its title and buttons over the
   bottom, and that is a reason workers in many sessions moved them up to about 70% of the height; the owner asked for
   the bottom ten times. Never move them up for any reason: the build of a Short now refuses subtitles above the bottom
