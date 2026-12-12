@@ -198,6 +198,7 @@ const MADE_PICTURE_PREFIX = "resource:";
 function PrefixedTextField({label, name, schema, value, onChange}) {
   const knownNames = useContext(KnownNamesContext);
   const allMade = useContext(MadePictureContext);
+  const markUndo = useUndoMark();
   // a recording box (`media: "recording"`) lists the project's recordings, a picture box its pictures
   const isRecordingBox = schema.media === "recording";
   const madePictures = {...allMade, pictureList: allMade.pictureList.filter((picture) => isRecordingFile(picture.file) === isRecordingBox)};
@@ -229,6 +230,7 @@ function PrefixedTextField({label, name, schema, value, onChange}) {
   useEffect(() => {
     if (awaited && allMade.pictureList.some((picture) => picture.file === awaited)) {
       setAwaited("");
+      markUndo("Picture put in the box");      // the box taking the uploaded picture is a step Undo takes back, not the scene's
       onChange(`${MADE_PICTURE_PREFIX}${awaited}`);
     }
   }, [awaited, allMade.pictureList]);
