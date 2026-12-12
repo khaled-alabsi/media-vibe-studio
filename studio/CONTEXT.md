@@ -483,7 +483,7 @@ font; the d2v template pages in the frame are not restyled.
   url, prompt}`, a picture or a 512 x 512 face from the picture model; `POST /api/make/cut-out` with `{folder, file}`:
   `{file, url, prompt}`, the kept picture's subject as a new picture; `POST /api/make/points` with `{folder, file, words}`:
   `{words, points: [{number, x, y}]}`. `GET /api/projects/<folder>/media/<file>` serves
-  what was made (`voice-`, `picture-` or `face-` and 16 hex digits). All need a login and a project the user may open.
+  a picture, sound or film (wav, png, jpg, mp4) of the project's media folder by its plain name, never a path. All need a login and a project the user may open.
   A model host that is not set or does not answer gives 503 with the message the page shows beside the button.
   `POST /api/make/plan` with `{folder, topic, language}` and optionally `{context, sceneCount, sceneTitles, afterIndex}`:
   `{scenes}`, each `{tool, title, words}` (words: one sentence for each animation) and, for a tool that takes plain content
