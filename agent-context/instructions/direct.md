@@ -268,7 +268,9 @@ Leave `partner` as `""` in every shot. A speaker who has no face stays out of th
 # The look of the video
 
 Pick one `style` for the whole video: `dark` (navy background, bright lines; for systems, data and anything
-technical), `whiteboard` (cream paper, black marker lines, a red pen for what matters; for a story, a habit, an
+technical), `black` (a film's black with no blue in it, white lines, an old gold for what matters; for a video told in
+photos and film, such as a person's life, so its cards and screens match the black of its film reel), `whiteboard`
+(cream paper, black marker lines, a red pen for what matters; for a story, a habit, an
 everyday idea or a light-hearted topic), `chalkboard` (green slate, chalk-white lines, yellow chalk; for a lesson:
 maths, science, history, how something works at school level), `blueprint` (deep blue grid paper, white lines; for
 engineering: machines, buildings, circuits, how a device is built), `neon` (near-black blue, cyan and magenta lines
@@ -307,7 +309,7 @@ code walk-through):
 
 # What to return
 
-`style`: `dark`, `whiteboard`, `chalkboard`, `blueprint`, `neon` or `arcade`. `screen_filter`: `old_screen` or `""`. `sound_set`: `standard`, `arcade`, `game`, `fight` or `""`. `music`: a track id from the list above, or `""`. `cast`:
+`style`: `dark`, `black`, `whiteboard`, `chalkboard`, `blueprint`, `neon` or `arcade`. `screen_filter`: `old_screen` or `""`. `sound_set`: `standard`, `arcade`, `game`, `fight` or `""`. `music`: a track id from the list above, or `""`. `cast`:
 every cast member once, each with `id`, `label`, `style`, `shape`, `stands_for` and `icon` (always `""`). `scenes`: one
 entry per outline scene, in outline order, each with its `id` copied unchanged, its `template` and its `shots`.
 

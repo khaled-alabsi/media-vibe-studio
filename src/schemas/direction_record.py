@@ -53,8 +53,10 @@ class SceneDirection(BaseModel):
 class DirectionRecord(BaseModel):
     """The director's whole answer: the video's look, the cast, then one entry per outline scene, in outline order."""
 
-    style: Literal["dark", "whiteboard", "chalkboard", "blueprint", "neon", "arcade"] = Field(
-        default="dark", description="the look of the whole video: `dark` (navy, bright lines), `whiteboard` (cream "
+    style: Literal["dark", "black", "whiteboard", "chalkboard", "blueprint", "neon", "arcade"] = Field(
+        default="dark", description="the look of the whole video: `dark` (navy, bright lines), `black` (a film's black "
+                                    "with no blue, white lines, old gold: for a video told in photos and film, such as "
+                                    "a person's life, so cards and screens match its film reel), `whiteboard` (cream "
                                     "paper, marker lines), `chalkboard` (green slate, chalk lines), `blueprint` "
                                     "(deep blue grid paper, white lines), `neon` (near-black blue, cyan and magenta "
                                     "lines, a retro arcade) or `arcade` (a light candy arcade for a video about "

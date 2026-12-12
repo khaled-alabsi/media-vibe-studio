@@ -112,6 +112,17 @@ mistakes.
   person who says it. The owner: "when a quote is quoted from someone or from the character itself, you should show
   it in a quote textual design with the face of the person who says it ... There is standard design for quoting more
   or less." The scene is a `text_card` of kind `quote`: the exact words, who said them, and their face photo.
+- Every video of this style has at least one `spotlight_photo` scene: the photo darkens, a light falls on the face, and
+  the camera zooms in at the same time. The owner: "I do like this zooming and spotlight with zooming. It's very nice.
+  Where you make the image darker and you drop a light on the face and you zoom at the same time. I like this. I want
+  it also always to be in this style."
+- The whole video is in the look `black` (the project's `style`), so the TV scene's room and the quote card stand on
+  the same black as the film reel, with no blue anywhere. The owner: "The background color of the scene where you show
+  the video should be black as the theme itself. And also the scene where you show the quotation, it's blue. We don't
+  have anything blue, so it should be also a better color."
+- Words laid over a recording (`texts` of `screen_recording`, such as "In his own words") are never drawn with the
+  yellow bar on their left. The owner: "I hate this tool with yellow bar for text ... Never use this tool in this style
+  again." Leave them out, or use a look the owner approved from the examples he was sent.
 - On a photo of a group of people, zoom in on the faces and move the camera to show each person, with one small name card
   at a time (no arrow, no ring), and zoom only as far as the photo stays sharp. The scene is a `face_tour`: the request's own
   photo, one visit for each person the narration names at the word that names them, and a last overview of the whole

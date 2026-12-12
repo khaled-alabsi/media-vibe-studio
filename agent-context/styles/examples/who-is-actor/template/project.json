@@ -7,7 +7,7 @@
   ],
   "language": "en",
   "face": "young-woman",
-  "style": "dark",
+  "style": "black",
   "concept": "who-is",
   "scenes": [
     {
@@ -403,15 +403,7 @@
         "layout": "tv",
         "clip_start": 0,
         "speed": 1,
-        "film_sound": true,
-        "texts": [
-          {
-            "id": "own",
-            "text": "In his own words",
-            "place": "top",
-            "effect": "slide"
-          }
-        ]
+        "film_sound": true
       },
       "animations": [
         {
@@ -419,10 +411,8 @@
           "mood": "calm",
           "events": [
             {
-              "action": "text",
-              "targets": [
-                "own"
-              ]
+              "action": "pause",
+              "targets": []
             }
           ]
         },

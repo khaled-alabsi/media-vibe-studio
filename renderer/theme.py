@@ -55,6 +55,13 @@ STYLES = {
     "dark": {"BACKGROUND": BACKGROUND, "TEXT": TEXT, "TEXT_MUTED": TEXT_MUTED, "NODE_FILL": NODE_FILL,
              "NODE_STROKE": NODE_STROKE, "GROUP_STROKE": GROUP_STROKE, "EDGE": EDGE, "ACCENT": ACCENT,
              "CROSS_OUT": CROSS_OUT, "STYLE_STROKES": dict(STYLE_STROKES), "GRID_SPACING": 0.0},
+    # a film's black: pure near-black with no blue in it, white and warm grey lines, an old-gold for what matters, for a
+    # video told in photos and film (a person's life), so its cards and screens match the black of its film reel
+    "black": {"BACKGROUND": "#0a0a0a", "TEXT": "#f2f2f0", "TEXT_MUTED": "#a8a6a1", "NODE_FILL": "#161616",
+              "NODE_STROKE": "#d8d4cc", "GROUP_STROKE": "#5c5a56", "EDGE": "#bdbab3", "ACCENT": "#c9a14a",
+              "CROSS_OUT": "#e46a5f", "GRID_SPACING": 0.0,
+              "STYLE_STROKES": {"primary": "#d8d4cc", "secondary": "#c9a14a", "success": "#8fbf7a",
+                                "warning": "#d99a4e", "muted": "#5c5a56"}},
     # an engineer's drawing: deep blue paper with a faint grid, white lines, a warm yellow for what matters
     "blueprint": {"BACKGROUND": "#0d3b66", "TEXT": "#f8fafc", "TEXT_MUTED": "#bcd4ec", "NODE_FILL": "#0d3b66",
                   "NODE_STROKE": "#f8fafc", "GROUP_STROKE": "#7fa7cf", "EDGE": "#e2ecf7", "ACCENT": "#fcd34d",
