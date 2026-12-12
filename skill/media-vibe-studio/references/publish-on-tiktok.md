@@ -47,6 +47,25 @@ TikTok's website takes a video of up to 60 minutes and 30 GB, with a caption of 
 They come from TikTok's [upload page](https://developers.tiktok.com/doc/content-posting-api-reference-upload-video) and
 its [transfer guide](https://developers.tiktok.com/doc/content-posting-api-media-transfer-guide).
 
+## Earning money
+
+TikTok pays for views through its Creator Rewards Program. These are the conditions on its
+[support page](https://www.tiktok.com/support/faq_detail?id=7581821550694013452&category=web_monetization):
+
+| What     | Condition                                                                              |
+| -------- | -------------------------------------------------------------------------------------- |
+| Account  | personal, with a real name and birth date, owned by someone who is 18 or older         |
+| Reach    | 10,000 followers, and 100,000 video views in the last 30 days                          |
+| Video    | original, at least 1 minute long, and uploaded after you joined                        |
+| Payment  | starts when a video has 1,000 views from the "For You" feed, each longer than 5 seconds |
+
+Apply in the TikTok app: **Profile**, the menu, **TikTok Studio**, then **Creator Rewards Program**. TikTok answers in
+about 3 days. To hear when an account qualifies, switch on the notice at the end of the program list on the
+[monetization page](https://www.tiktok.com/tiktokstudio/monetization).
+
+TikTok does not pay for a video that only shows photos, or that joins other people's pictures and clips without new
+ideas of your own. A film made from archive photos therefore needs its own story, drawings and animation.
+
 ## Rules that can cost the account
 
 - **Send the video without a logo, a watermark or a link in the picture.** TikTok's
