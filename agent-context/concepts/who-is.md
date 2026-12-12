@@ -261,8 +261,12 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - For every usable item write one line on what it really shows: who is in it, the year it was taken, what happens in
   it, and what it stands in for when it is a stand-in (a street of the same area). The scene plan names pictures
   only by this line. **Why:** words and pictures cannot be compared when only a file name is known.
-- End with the gap list: each event that still has no usable media, with the one moment of it worth a sketch (from
-  the facts of the note), or "no interesting moment". Draw nothing in this step: the sketches are drawn after the
+- Before an event goes on the gap list, search the internet for a generic real photo of its moment (a 1940s weaving
+  mill for "his mother was a weaver", a 1950s newsroom for "he became a reporter"), legal to use and taken in that time,
+  and add the one you find to the usable media with its line. The owner prefers it to a drawing: "I prefer generic real
+  photo from the internet from self-sketched photo from the model in the time rail."
+- End with the gap list: each event that still has no usable media after that search, with the photo searches you
+  made, and the one moment of it worth a sketch (from the facts of the note), or "no interesting moment". Draw nothing in this step: the sketches are drawn after the
   scene plan is checked, so only the ones the words need are drawn.
 
 ## Words against plan
@@ -274,7 +278,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   a thing the words name that is not shown; a picture that shows another person, place or year than the words (a
   stand-in presented as the real thing); a picture or a word that comes in before the word that names it; a picture
   that stays more than about 6 seconds with no change; a group photo shown whole with no zoom on a face; the same
-  photo, tool or technique as the scene before it; a sketch ordered for a dull moment; a word on screen that the voice
+  photo, tool or technique as the scene before it; a sketch ordered for a dull moment; a sketch ordered for an event whose gap list line names no search
+  for a generic real photo, or where such a photo was found; a word on screen that the voice
   says at the same time; a title.
 - **Part 2, enhance it.** For each marked sentence take the smallest fix that works, in this order: another usable
   picture; a sketch ordered for the moment (add it to the sketch list); another motion from the scene designer's
