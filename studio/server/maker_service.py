@@ -43,7 +43,8 @@ LANGUAGE_NAMES = {"en": "English", "de": "German", "tr": "Turkish"}   # the lang
 DEFAULT_VOICE = "bf_emma"                                 # d2v's English narrator, a British woman
 PRESENTER_CREDITS = repo_paths.PRESENTERS_DIR / "credits.json"   # each face's own Kokoro voice (`voice_id`)
 MEDIA_DIR_NAME = "media"                                  # a project's made voices, pictures and faces
-MEDIA_FILE_PATTERN = re.compile(r"^(voice|picture|face|recording)-[0-9a-f]{16}\.(wav|png|jpg|mp4)$")
+MEDIA_FILE_PATTERN = re.compile(r"^(voice|picture|face|recording)-[0-9a-f]{16}\.(wav|png|jpg|mp4)$")   # the names the Studio gives the files it makes
+KEPT_FILE_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\.(wav|png|jpg|mp4)$")   # any file kept in the media folder, by its plain name, never a path
 MEDIA_TYPES = {".wav": "audio/wav", ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4"}
 CONSTITUTION_FILE = repo_paths.D2V_DIR / "agent-context" / "base" / "constitution.md"   # the rules every worker of every step and mode is told
 MAX_CONTENT_CHARS = 3000                                  # the scene's content sent to the model, cut after this
@@ -614,11 +615,11 @@ def make_face(settings: MakerSettings,
 
 def find_media_file(project_dir: Path,
                     file_name: str) -> Path:
-    """Give me a made or kept file of the project (its media type is `MEDIA_TYPES[file.suffix]`); only a name this
-    service made is served."""
+    """Give me a picture, sound or film of the project's media folder by its plain file name, never by a path (its media
+    type is `MEDIA_TYPES[file.suffix]`)."""
 
     media_file = project_dir / MEDIA_DIR_NAME / file_name
-    if not MEDIA_FILE_PATTERN.match(file_name) or not media_file.is_file():
-        raise StudioRequestError(f"This project has no made file called \"{file_name}\". Make it again, or pick another one.")
+    if not KEPT_FILE_PATTERN.match(file_name) or not media_file.is_file():
+        raise StudioRequestError(f"This project has no file called \"{file_name}\". Make it again, or pick another one.")
 
     return media_file

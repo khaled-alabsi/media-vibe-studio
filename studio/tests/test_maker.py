@@ -246,7 +246,7 @@ def test_the_fast_voice_refuses_what_it_cannot_speak_in_plain_words(tmp_path):
         maker_service.make_voice(project_dir=tmp_path, text=" ", face="", voice="", language="en")
 
 
-def test_only_a_file_the_studio_made_is_served(tmp_path):
+def test_a_file_outside_the_media_folder_or_of_another_kind_is_not_served(tmp_path):
     media_dir = tmp_path / "media"
     media_dir.mkdir()
     (media_dir / "picture-0123456789abcdef.png").write_bytes(b"png")
@@ -255,6 +255,23 @@ def test_only_a_file_the_studio_made_is_served(tmp_path):
     assert maker_service.find_media_file(project_dir=tmp_path, file_name="picture-0123456789abcdef.png") == \
         media_dir / "picture-0123456789abcdef.png"
     for name in ("../project.json", "project.json", "picture-0123456789abcdef.gif", "picture-missing.png"):
+        with pytest.raises(StudioRequestError):
+            maker_service.find_media_file(project_dir=tmp_path, file_name=name)
+
+
+def test_a_photo_kept_under_its_own_name_is_served_to_the_live_view_defect(tmp_path):
+    # The defect: a scene naming `resource:2022-portrait.jpg` showed an empty live view ("This scene cannot be drawn"),
+    # because only names the Studio makes itself (`picture-<16 letters>.jpg`) were served from the media folder.
+    # The fix: every picture, sound and film of the media folder is served by its plain file name, never by a path.
+    media_dir = tmp_path / "media"
+    (media_dir / "deeper").mkdir(parents=True)
+    for name in ("2022-portrait.jpg", "1993_film.still.png", "pigs-tale.mp4", "notes.txt", ".hidden.jpg", "deeper/inner.jpg"):
+        (media_dir / name).write_bytes(b"content")
+    (tmp_path / "outside.jpg").write_bytes(b"content")
+
+    for name in ("2022-portrait.jpg", "1993_film.still.png", "pigs-tale.mp4"):
+        assert maker_service.find_media_file(project_dir=tmp_path, file_name=name) == media_dir / name
+    for name in ("../outside.jpg", "deeper/inner.jpg", "..\\outside.jpg", ".hidden.jpg", "notes.txt", ""):
         with pytest.raises(StudioRequestError):
             maker_service.find_media_file(project_dir=tmp_path, file_name=name)
 
