@@ -173,6 +173,11 @@
         showStart = start;
         showTiming = {nucleusSeconds: kit.readEventSeconds(event, 0.5), ringSeconds: kit.readEventSeconds(event, 0.4),
                       ringGap: kit.readEventStep(event, 0.4)};
+        // the symbol and numbers come in after the last shell: the gap shrinks so they are in before the animation's end
+        const roomForGaps = kit.findEventSpan(timeline, event) - 2 * showTiming.nucleusSeconds - 0.1;
+        if (shellCount * showTiming.ringGap > roomForGaps) {
+          showTiming.ringGap = Math.max(0, roomForGaps) / shellCount;
+        }
         masterTimeline.to(nucleus, {opacity: 1, duration: showTiming.nucleusSeconds}, start);
         rings.forEach((ring, index) => masterTimeline.to(ring, {opacity: 1, duration: showTiming.ringSeconds},
                                                          start + showTiming.nucleusSeconds + index * showTiming.ringGap));
@@ -193,7 +198,8 @@
       } else if (event.action === "add") {
         const shell = targets[0];
         if (!rings[shell - 1]) {
-          throw new Error(`add names shell ${shell}; the atom has shells 1 to ${shellCount}`);
+          throw new Error(shell === undefined ? `add needs the number of a shell to add an electron to, 1 to ${shellCount}`
+                                              : `add names shell ${shell}; the atom has shells 1 to ${shellCount}`);
         }
         const flySeconds = kit.readEventSeconds(event, FLY_SECONDS);
         electrons.push({shell, appearAt: start, leaveAt: Infinity, fliesIn: true, flySeconds, leaveSeconds: FLY_SECONDS});
@@ -203,7 +209,8 @@
         const leaving = electrons.filter((electron) => electron.shell === shell && electron.leaveAt === Infinity
                                          && electron.appearAt <= start).pop();
         if (!leaving) {
-          throw new Error(`remove names shell ${shell}, which has no electron at that moment`);
+          throw new Error(shell === undefined ? `remove needs the number of a shell to take an electron from, 1 to ${shellCount}`
+                                              : `remove names shell ${shell}, which has no electron at that moment`);
         }
         leaving.leaveAt = start;
         leaving.leaveSeconds = kit.readEventSeconds(event, FLY_SECONDS);
@@ -279,11 +286,14 @@
         dot.setAttribute("cy", String(centreY + distance * Math.sin(angle)));
         dot.setAttribute("opacity", String(isShown ? opacity : 0));
       });
-      const charge = chargeChanges.filter((change) => change.at <= time).reduce((sum, change) => sum + change.change, 0);
+      // the protons the shells do not balance (11 electrons around 17 protons) are a charge from the start
+      const startCharge = data.protons - data.shells.reduce((sum, count) => sum + count, 0);
+      const charge = startCharge + chargeChanges.filter((change) => change.at <= time).reduce((sum, change) => sum + change.change, 0);
       const chargeText = charge === 0 ? "neutral" : `${charge > 0 ? "+" : "−"}${Math.abs(charge) === 1 ? "" : Math.abs(charge)} ion`;
       const electronCount = electrons.filter((electron) => electron.leaveAt > time
         && electron.appearAt + (electron.fliesIn ? electron.flySeconds : 0) <= time).length;
-      facts.textContent = `${data.protons} protons\n${data.neutrons} neutrons\n${electronCount} electrons\n${chargeText}`;
+      const say = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+      facts.textContent = `${say(data.protons, "proton")}\n${say(data.neutrons, "neutron")}\n${say(electronCount, "electron")}\n${chargeText}`;
     });
   });
 </script>
