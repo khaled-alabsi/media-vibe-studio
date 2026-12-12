@@ -1,4 +1,5 @@
 {
+  "short": "the outline: what each scene tells",
   "does": "Plans the scenes of the video: the outline the script is written from.",
   "runner": "worker",
   "node": "enumerate",

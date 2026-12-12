@@ -1,4 +1,5 @@
 {
+  "short": "the spoken words, every fact checked",
   "does": "Writes the narration of every scene in animations, and has every fact in it checked.",
   "runner": "worker",
   "node": "script",

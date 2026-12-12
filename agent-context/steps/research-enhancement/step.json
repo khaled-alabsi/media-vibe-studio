@@ -1,4 +1,5 @@
 {
+  "short": "more usable media for each event, and the list of events still without any",
   "does": "Finds the events of the research note with little or no usable media, searches more media whose licence allows reuse, marks every item of the media list usable or not with the reason and one line on what it really shows, and lists the events that still have no usable media as the gap list.",
   "runner": "tools",
   "tools": ["web-search", "image-search", "write-file"],

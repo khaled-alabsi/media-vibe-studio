@@ -1,4 +1,5 @@
 {
+  "short": "scenes, voice and music joined into the video, then reviewed",
   "does": "Joins the scenes, the voice and the music into the finished video, and has it reviewed.",
   "runner": "program",
   "node": "finalize",

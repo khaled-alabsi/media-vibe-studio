@@ -22,6 +22,7 @@ class StepSpec(_WorkflowFile):
     """One step of the packet: what it does, who runs it, what it may use, what it reads and writes, its settings."""
 
     id: str = ""                                              # the step's folder name, filled in when it is read
+    short: str = ""                                           # a few words a person reads in the list of all steps
     does: str                                                 # one line a person reads
     runner: str                                               # one of RUNNERS
     node: str = ""                                            # the program's graph node that runs it; "" while no node does
@@ -104,7 +105,9 @@ class CompiledStepSpec(_WorkflowFile):
     """One step of a video's workflow, with everything it is given."""
 
     first: str = ""                                           # read before anything else of the step (the base workflow's `first`)
+    map: list[str] = Field(default_factory=list)              # every step of the workflow with its short line, this one marked
     id: str
+    short: str = ""
     does: str
     runner: str
     node: str

@@ -1,4 +1,5 @@
 {
+  "short": "the avatar picture talks with the new voice",
   "does": "Makes the owner's avatar picture talk to the new voice.",
   "runner": "program",
   "reads": ["narration"],

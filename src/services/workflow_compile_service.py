@@ -28,6 +28,7 @@ STEP_FILE = "step.json"                                       # a step's own fil
 WORKFLOW_SUFFIX = ".workflow.json"                            # a level's workflow file, beside its `.md`
 DESIGN_SETTINGS = "design"                                    # the settings key of the look every step shares
 REPLACES_MARK = " (replaces)"                                 # a heading ending so replaces its parents' part
+YOU_ARE_HERE = "  <- you are here"                            # the mark of a step's own line in its list of all steps
 CONCEPT_LINE = re.compile(r"^Concept: `([a-z0-9-]+)`", re.M)  # a style's line naming its concept
 
 
@@ -238,15 +239,30 @@ def _check_reads(step_list: list[str],
         written_set.update(step.writes)
 
 
+def _build_step_map(step_list: list[StepSpec],
+                    current_id: str) -> list[str]:
+    """Give me every step of the workflow in order, one line each with its short line, the step `current_id` marked."""
+
+    line_list = []
+    for number, step in enumerate(step_list, start=1):
+        mark = YOU_ARE_HERE if step.id == current_id else ""
+        line_list.append(f"{number}. {step.id}: {step.short}{mark}")
+
+    return line_list
+
+
 def _compile_step(step: StepSpec,
                   first: str,
+                  step_map: list[str],
                   settings: dict[str, Any],
                   read_list: list[str],
                   shared_list: list[InstructionPartSpec],
                   part_list: list[InstructionPartSpec]) -> CompiledStepSpec:
 
     return CompiledStepSpec(first=first,
+                            map=step_map,
                             id=step.id,
+                            short=step.short,
                             does=step.does,
                             runner=step.runner,
                             node=step.node,
@@ -311,8 +327,10 @@ def compile_workflow(context_dir: Path,
 
     # 3. The order is checked, and each step gets its settings and its text.
     _check_reads(step_list=step_list, packet=packet, base=base, extra_read_dict=extra_read_dict)
+    ordered_step_list = [packet[step_id] for step_id in step_list]
     compiled_list = [_compile_step(step=packet[step_id],
                                    first=base.first,
+                                   step_map=_build_step_map(step_list=ordered_step_list, current_id=step_id),
                                    settings=settings_dict.get(step_id, {}),
                                    read_list=_list_reads(step=packet[step_id], extra_read_dict=extra_read_dict),
                                    shared_list=shared_list,
@@ -375,6 +393,8 @@ def render_guidance_for_steps(workflow: CompiledWorkflowSpec,
     if not step_list:
         return ""
     first_block = [f"# Before anything else\n\n{step_list[0].first}"] if step_list[0].first else []
+    if step_list[0].map:
+        first_block.append("# All the steps of this video\n\n" + "\n".join(step_list[0].map))
     if not (step_list[0].shared or any(step.parts for step in step_list)):
         return "\n\n".join(first_block)
     level_names = ", ".join(workflow.levels[1:])

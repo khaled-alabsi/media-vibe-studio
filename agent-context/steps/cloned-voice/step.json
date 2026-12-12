@@ -1,4 +1,5 @@
 {
+  "short": "every line spoken in the owner's cloned voice",
   "does": "Speaks each enhanced line in the owner's cloned voice at the time he said it.",
   "runner": "program",
   "reads": ["enhanced-words"],

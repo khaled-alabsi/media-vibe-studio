@@ -1,4 +1,5 @@
 {
+  "short": "a fresh critic judges every rendered scene against its words",
   "does": "Has a fresh critic judge every rendered scene with a picture taken at the start of each sentence next to the words spoken then; a fault goes back to the scene plan, the plan check or the scene's build.",
   "runner": "worker",
   "workers": ["review"],

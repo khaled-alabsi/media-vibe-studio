@@ -1,4 +1,5 @@
 {
+  "short": "the narration spoken and every animation timed",
   "does": "Speaks the narration with the local voice and measures how long every animation lasts.",
   "runner": "program",
   "node": "narrate",

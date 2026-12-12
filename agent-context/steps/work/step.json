@@ -1,4 +1,5 @@
 {
+  "short": "every scene designed and rendered",
   "does": "Designs and renders every scene, one at a time, with the pictures it needs.",
   "runner": "worker",
   "node": "work_one",

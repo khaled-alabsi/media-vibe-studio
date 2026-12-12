@@ -125,6 +125,25 @@ def test_every_step_starts_with_the_owners_sentence_to_read_the_constitution_fir
                       guidance.startswith(f"# Before anything else\n\n{sentence}"), guidance[:120])
 
 
+def test_every_step_lists_all_steps_under_the_first_line_and_marks_where_you_are_defect():
+    # Defect: a step's worker knew only its own step, so a rule was put into earlier steps than the one that makes the
+    # choice. Fix: under the first line every step lists all the workflow's steps, each with a short line, and marks its
+    # own with "you are here" (the owner's request).
+    workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, concept="who-is")
+    step_count = len(workflow.steps)
+    for number, step in enumerate(workflow.steps, start=1):
+        harness.check(f"step {step.id} lists all {step_count} steps right after its first line",
+                      list(step.model_dump())[1] == "map" and len(step.map) == step_count, str(step.map))
+        marked_list = [line for line in step.map if line.endswith(workflow_compile_service.YOU_ARE_HERE)]
+        harness.check(f"step {step.id} marks itself, and only itself, as where you are",
+                      marked_list == [step.map[number - 1]] and step.short in marked_list[0], str(marked_list))
+        harness.check(f"every line of step {step.id}'s map has a short line",
+                      all(line.split(": ", 1)[1].strip() for line in step.map), str(step.map))
+        guidance = workflow_compile_service.render_guidance_for_steps(workflow=workflow, step_id_list=[step.id])
+        harness.check(f"the text given for step {step.id} shows the map under the first line",
+                      guidance.split("\n\n")[2].startswith("# All the steps") and step.map[number - 1] in guidance, guidance[:400])
+
+
 def test_every_worker_a_step_asks_has_its_entry_in_the_context_map():
     phases = json.loads((config.AGENT_CONTEXT_DIR / config.CONTEXT_MAPPING_FILE).read_text(encoding="utf-8"))["phases"]
     workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR)

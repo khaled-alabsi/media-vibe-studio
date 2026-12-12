@@ -1,4 +1,5 @@
 {
+  "short": "each sentence's picture checked against its words, and the list of drawings still needed",
   "does": "For each scene, finds every sentence where the spoken words and the scene plan disagree, then fixes each one in the plan, the pictures, the moves or, last, the words. It writes the list of sketches the checked plan still needs.",
   "runner": "worker",
   "reads": ["script", "narration", "direction", "usable-media", "gap-list"],

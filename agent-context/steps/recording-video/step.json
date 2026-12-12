@@ -1,4 +1,5 @@
 {
+  "short": "the talking avatar laid over the game film",
   "does": "Lays the talking avatar over the game film, with the game's own sound under the new voice.",
   "runner": "program",
   "reads": ["recording", "narration", "avatar-clips"],

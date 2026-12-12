@@ -1,4 +1,5 @@
 {
+  "short": "the cast and one shot for every animation",
   "does": "Chooses the cast and one shot for every animation.",
   "runner": "worker",
   "node": "direct",
