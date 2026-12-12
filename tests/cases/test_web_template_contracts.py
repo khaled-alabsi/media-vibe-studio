@@ -124,6 +124,18 @@ def test_a_split_title_colour_that_is_no_hex_colour_is_refused_defect():
                       report.render_summary())
 
 
+def test_no_tool_field_is_named_like_the_scene_title_boxes_defect():
+    # Defect: a split title's own line was called "Line under the title", as the scene title's line is, so a person typed in the
+    # wrong one of two boxes with one name.
+    taken = {"Scene title", "Line under the title", "Name in the scene list"}
+    clashes = []
+    for template, contract in web_template_contract_service.load_web_template_contracts().items():
+        for name, field in contract.data_schema.get("properties", {}).items():
+            if isinstance(field, dict) and field.get("title") in taken:
+                clashes.append((template, name, field["title"]))
+    harness.check("no tool field has the title of a scene title box", clashes == [], str(clashes))
+
+
 def test_a_station_or_a_stage_with_no_name_is_refused_defect():
     # Defect: a conveyor's station or a cycle's stage added with an empty name was accepted and drawn as an empty box.
     # Fix: the contract wants at least one character in each name.
