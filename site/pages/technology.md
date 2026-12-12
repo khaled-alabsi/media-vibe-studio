@@ -45,6 +45,7 @@ from scratch for that reason.
 | LaTeX, BasicTeX or MacTeX (LPPL and others)                        | The `equation` and `plot` templates (plot writes its axis numbers with it)   |
 | Tabler Icons (MIT)                                                 | The 5,203 line icons of the `icon:` pictures                                  |
 | U^2-Net `silueta` weights, as rembg publishes them (Apache-2.0)    | Cutting a photo's subject out of its background on onnxruntime, without rembg itself |
+| YuNet face detector, as OpenCV's model zoo publishes it (MIT)      | Finding the faces in a photo, so the camera never zooms in on a face that already fills the picture |
 | Openverse API (no key, each photo keeps its own Creative Commons license) | The `picture` template and the objects of a moving scene, with the author and license shown under the photo |
 | Wikimedia Commons API (no key, only CC0, public domain, CC BY, and CC BY-SA photos) | The background of a moving scene (`scenery:`), searched first because Commons files photos under the place's own name |
 | Qwen3.6-35B-A3B GGUF (Apache-2.0 for the Qwen open models, and the card of the exact GGUF you download decides) | The default model for every role, which also reads images and can be the reviewer |

@@ -152,11 +152,18 @@ mistakes.
   it in a quote textual design with the face of the person who says it ... There is standard design for quoting more
   or less." The scene is a `text_card` of kind `quote`: the exact words, who said them, and their face photo. In the
   tall frame that photo fills the screen while the voice leads into the quote, so give a tall one, head and shoulders,
-  with the face in its upper half, and put `show` on the quote's first word.
+  with the face in its upper half, and put `show` on the quote's first word. Keep this large photo in every video of
+  the style. The owner, of the first quote made this way: "much better than the last video. The last video just used a
+  very tiny image, but now ... half screen image which is much nicer. I want it in the future video as well." A photo
+  too small for it falls back to the tiny round face, so check its size when you pick it: it needs at least 540 pixels
+  in width and 960 in height to fill the screen.
 - Every video of this style has at least one `spotlight_photo` scene: the photo darkens, a light falls on the face, and
   the camera zooms in at the same time. The owner: "I do like this zooming and spotlight with zooming. It's very nice.
   Where you make the image darker and you drop a light on the face and you zoom at the same time. I like this. I want
-  it also always to be in this style."
+  it also always to be in this style." Take a photo with room for the zoom (head to chest or waist). The opening's
+  close-up portrait has none: there the light and the dark change with each sentence and the camera stays. The owner, of
+  an opening that zoomed from such a portrait to the mouth: "you cannot zoom in it because it already zoomed ... You
+  don't need to zoom in those cases."
 - The whole video is in the look `black` (the project's `style`), so the TV scene's room and the quote card stand on
   the same black as the film reel, with no blue anywhere. The owner: "The background color of the scene where you show
   the video should be black as the theme itself. And also the scene where you show the quotation, it's blue. We don't
@@ -213,6 +220,8 @@ mistakes.
   photo behind the photo, a clipping over a photo) is a fault in the new video too, never the look to reach. **Why:**
   a critic told to take the example as its bar passed a brush scene and photos over their blurred copies, because the
   example had both.
+- A quote whose speaker shows as a small round face on the card, where a large photo could fill the screen, is a `major`
+  fault: the quote keeps the large photo the owner chose for every video of this style.
 - Give the critic the example's scene of the same role (its entry in the example's `project.json` and its pictures)
   beside each new scene's pictures, as the bar for how alive a scene is. A new scene that is plainer or less alive than the example's is
   a `major` fault. A new scene that looks the same as the example's while its words call for another picture is a

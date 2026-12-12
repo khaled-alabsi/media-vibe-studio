@@ -17,9 +17,9 @@ The whole video is in the look `black` (film black, no blue).
 | Scene | Tool | What it holds |
 |---|---|---|
 | 1 Opening: the roles | `sketch_strip` (look `negative`, `old_film`) | drawings of the best known roles rolling past on an old film, under the hook naming the best known role |
-| 2 Opening: the person | `spotlight_photo` with `photos` | the newest photos of the person, one to a sentence, the light falling on the face as the camera zooms in: the surprising fact, the name, the birth |
+| 2 Opening: the person | `spotlight_photo` with `photos` | the newest photos of the person, one to a sentence, the light falling on the face as the camera zooms in (a photo whose face already fills the screen gets the light and no zoom): the surprising fact, the name, the birth |
 | 3 The time rail | `film_reel` | every event of the life on one reel, in time order, each frame with its year, the theatre sign for a title or an honour |
-| 4 A quote | `text_card` (kind `quote`) | the person's words with their face, right after the story they belong to |
+| 4 A quote | `text_card` (kind `quote`) | the person's words right after the story they belong to: a tall photo of them fills the screen, then moves to the upper half and the words come in large under it (kept in every video) |
 | 5 In their own words | `screen_recording` (`layout` tv) | an interview clip on a TV in a dark room, introduced while it stands paused, started with its play button |
 | 6 The tribute | `spotlight_photo` | a photo of the person with a friend, the light on each face in turn as the friend's words are told |
 | 7 The death | `memorial_photo` | only when the person died: the photo turns black and white into a framed portrait, with the name, the years and the place |

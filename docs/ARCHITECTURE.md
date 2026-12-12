@@ -151,6 +151,8 @@ OpenRouter, and `harness`. The other models are not in this list. They fall into
    not answer or gives no picture (one warning line says why), U^2-Net `silueta` cuts it out: about 4 MB, on the
    processor through `onnxruntime`, so it sits in the program and in the container image. Its weights are part of
    the base kit (`mvs fetch-assets`); without them and without an answering server a photo stays framed.
+   The faces in a photo are found inside the program too (`photo_face_service`): OpenCV's YuNet, 0.2 MB in
+   `assets/vision/`. The spotlight tool reads them and never zooms in on a face that already fills the picture.
 3. **The presenter, a video model (`providers.presenter`).** It is a video job, "portrait and speech in, a video of
    the face speaking out", in the shape of OpenAI's `/v1/videos` request. It stays a server because it needs a
    graphics card, and it is optional. `mvs serve-models` answers it on such a computer, and

@@ -33,9 +33,13 @@
   // events: light_up (none: the photo comes up out of the dark), focus (one spot: the camera and the light move to it), label (one spot: a card
   // with its note slides in beside it), wide (none: the camera goes back to the whole photo in even light).
   const MAX_PIXEL_SIZE = 1.25;             // the most screen pixels one photo pixel is drawn over: past it the photo shows its pixels
-  const PUSH_IN_SHARE = 0.05;              // a photo is this much larger at its end than at its start, on top of every move
+  const PUSH_IN_SHARE = 0.05;              // a photo is this much larger at its end than at its start, on top of every move; one that is already close, this much smaller
   const FOCUS_HEIGHT_SHARE = 0.42;         // a part the camera focuses on stands this share of the frame's height, when the photo stays sharp
-  const DIM_LEVEL = 0.55;                  // how dark the rest of the photo goes while the light is on a part
+  // A face this share of the frame's height or more already fills the picture, and a zoom on it would end on the mouth (the owner: "you
+  // cannot zoom in it because it already zoomed"). Measured on the actor videos' photos, brow to chin: head-and-shoulders portraits
+  // 0.36 to 0.62, photos that show the chest or more 0.11 to 0.32.
+  const CLOSE_FACE_SHARE = 0.35;
+  const DIM_LEVEL = 0.55;                 // how dark the rest of the photo goes while the light is on a part
   const LIGHT_REACH = 1.7;                 // the light's radius, as a share of the larger side of the part's box on the screen
   const CARD_GAP_PX = 28;                  // between a part's box and its card
   const CARD_SECONDS = 0.45;               // a card slides in or goes in this long
@@ -75,7 +79,12 @@
       image.src = toPictureUrl(photoSpec.src);
       await image.decode();
       const baseScale = kit.findCoverScale(image.naturalWidth, image.naturalHeight, FRAME_W, FRAME_H, photoSpec.src);
-      segmentList.push({image, photoW: image.naturalWidth, photoH: image.naturalHeight, baseScale, src: photoSpec.src,
+      // the faces of the photo: the ones the program found, else (a drawing, a face turned away) the boxes the scene calls a face
+      const foundEntry = (data.photo_faces || []).find((one) => one.src === photoSpec.src);
+      const foundList = foundEntry ? foundEntry.faces : [];
+      const faceList = foundList.length > 0 || photoSpecList.length > 1 ? foundList : (data.spots || []).filter((spot) => spot.person);
+      const isClose = faceList.some((face) => face.h * image.naturalHeight * baseScale >= CLOSE_FACE_SHARE * FRAME_H);
+      segmentList.push({image, photoW: image.naturalWidth, photoH: image.naturalHeight, baseScale, src: photoSpec.src, faceList, isClose,
                         maxZoom: MAX_PIXEL_SIZE / (baseScale * (1 + PUSH_IN_SHARE)), start: number === 0 ? 0 : animationStartOf(photoSpec.from_animation),
                         moveList: []});
     }
@@ -101,8 +110,14 @@
     const eventList = timeline.events.filter((event) => event.action in SECONDS)
       .map((event) => ({event, start: kit.findEventStart(timeline, event), duration: readDuration(event)})).sort((one, other) => one.start - other.start);
     const wideState = {x: 0.5, y: 0.5, zoom: 1, dim: 0, spot: null};
+    // how close the camera goes to a part: not at all on a photo whose face already fills the frame, where only the light moves; and for
+    // a part of a face (the eyes, the mouth) only as close as the whole face
     const focusStateOf = (segment, spot) => {
-      const zoom = clamp(FOCUS_HEIGHT_SHARE * FRAME_H / (spot.h * segment.photoH * segment.baseScale), 1, Math.max(1, segment.maxZoom));
+      const middleX = spot.x + spot.w / 2;
+      const middleY = spot.y + spot.h / 2;
+      const face = segment.faceList.find((one) => middleX >= one.x && middleX <= one.x + one.w && middleY >= one.y && middleY <= one.y + one.h);
+      const wantedHeight = Math.max(spot.h, face ? face.h : 0);
+      const zoom = segment.isClose ? 1 : clamp(FOCUS_HEIGHT_SHARE * FRAME_H / (wantedHeight * segment.photoH * segment.baseScale), 1, Math.max(1, segment.maxZoom));
 
       return {x: spot.x + spot.w / 2, y: spot.y + spot.h / 2, zoom, dim: DIM_LEVEL, spot};
     };
@@ -145,7 +160,8 @@
     };
     const cameraAt = (segment, time) => {
       const now = stateAt(segment, time);
-      const pushShare = clamp((time - segment.start) / Math.max(0.1, segment.end + CROSSFADE_SECONDS - segment.start), 0, 1);
+      const timeShare = clamp((time - segment.start) / Math.max(0.1, segment.end + CROSSFADE_SECONDS - segment.start), 0, 1);
+      const pushShare = segment.isClose ? 1 - timeShare : timeShare;     // a photo that is already close draws back over its time
       const scale = segment.baseScale * now.zoom * (1 + PUSH_IN_SHARE * pushShare);
       const shownW = segment.photoW * scale;
       const shownH = segment.photoH * scale;

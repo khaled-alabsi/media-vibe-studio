@@ -106,8 +106,9 @@ template for an action its entry lacks. A video with no motion (a still picture)
   - Brush: `brush_photo` paints the photo in and draws on it at the words, a circle round a face, a line under a name, a
     short note beside it.
   - Spotlight: `spotlight_photo` brings the photo up out of the dark, glides the camera to the part the words name under
-    a soft light while the rest dims, and raises a caption with a place and a year. It fits a portrait the voice stays
-    on, closing in from the face to the eyes.
+    a soft light while the rest dims, and raises a caption with a place and a year. Zoom only on a photo with room
+    around the face (head to chest or waist). On a portrait whose face already fills the frame only the light and the
+    dark move, and the camera draws back; never plan a move to the eyes or the mouth.
   - Face tour: `face_tour` visits each face of a group photo the words name, with one small name card at a time.
   - Memorial: `memorial_photo` turns the photo black and white into a framed portrait at the words of the person's
     death, with the name, the years and the place under it. Once in a video, only for the video's own person.

@@ -34,6 +34,10 @@ country name and no border is "a grey shape with no country name", not a country
   about a second between moves, a quick zoom from far to close and back) is `other` and `major`: the move is made
   slower and wider. The owner, of a shelf toured can by can: "The speed it too much ... We can move slower but with
   wider zoom".
+- A camera that zooms in on a photo whose face already fills the picture, so the view ends on a mouth, an eye or a nose,
+  is `other` and `major`. Compare the scene's first still with its last: when the face stood large in the first, it must
+  not stand larger in the last. The owner: "you cannot zoom in it because it already zoomed ... You need to detect such
+  a situation".
 - A recording of a person (a talk, an interview, a film clip) that ends its scene and stops, or goes quiet at once,
   where the chosen words end is `other` and `major`: the person must be heard going on at full sound for a moment,
   then fade out. Listen to the second after the last chosen word. The owner: "The embedded video has a hard cut I said

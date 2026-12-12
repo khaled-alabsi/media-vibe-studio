@@ -224,6 +224,7 @@
 - Open the photo's file and look at it before you write a box: every box is read off the picture, never guessed. `x` and `y` are the box's top left corner, `w` and `h` its width and height, all as shares of the whole photo.
 - Put `light_up` on the scene's first animation when the photo is new to the video; leave it out when the scene follows straight on from one that showed the same person.
 - Give the photo a change about every 3 to 4 seconds of narration: a `focus` on each part the words name, a `label` for a year or a place the voice leaves out, a `wide` to end. A scene of one sentence needs only `light_up`.
+- Box the whole face, from hairline to chin, never the eyes or the mouth alone: nobody looks at a mouth while a life is told. On a close portrait give each sentence one change of light: `light_up`, then `focus` on the face so the rest goes dark, then `wide` so it is light again.
 - A card never repeats a word the voice says at that moment (the subtitles already show it), and never stands on a face.
 - This tool draws nothing on the photo: it is the choice when a video must not use the brush more (the brush takes at most ten percent of a video's time).
 
