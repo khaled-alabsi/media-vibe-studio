@@ -11,7 +11,7 @@ Edit:   .venv/Scripts/python scripts/youtube_upload.py update <video id> "<title
 Privacy: .venv/Scripts/python scripts/youtube_upload.py privacy <video id> public|unlisted|private
 Archive: .venv/Scripts/python scripts/youtube_upload.py archive <video id> <video.mp4>
   Every upload also copies the video, with a metadata.json (id, link, title, description, tags, privacy, publish
-  time), into the owner's Nextcloud: media archive/youtube/<date>-<title words>/. The login is
+  time), into the owner's Nextcloud: media archive/youtube/<date>-<title words>-<id>/. The login is
   ~/.agents/skills/_secrets/nextcloud-agents.env; `archive` does the same for a video already on YouTube.
 An upload takes the video's tags from YT_TAGS ("word, word", or two, speed or old for the lists in
 scripts/youtube_description.py) and is refused when YT_TAGS is missing or empty.
@@ -191,11 +191,21 @@ def read_nextcloud_login() -> dict[str, str]:
     return login
 
 
+def build_archive_folder(video_id: str,
+                         title: str,
+                         published_at: str) -> str:
+    """Give me the video's own Nextcloud folder: its upload day, its title's words and its YouTube id, since the same
+    film can go up on two channels under one title."""
+
+    words = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:60]
+
+    return f"{NEXTCLOUD_FOLDER}/{published_at[:10]}-{words}-{video_id}"
+
+
 def archive(video_id: str, video: Path) -> None:
     """Copy the video and its metadata (read back from YouTube) into the owner's Nextcloud, one folder per video."""
 
     import json
-    import re
     import subprocess
     import tempfile
     from urllib.parse import quote
@@ -203,8 +213,9 @@ def archive(video_id: str, video: Path) -> None:
     youtube = build("youtube", "v3", credentials=read_credentials())
     item = youtube.videos().list(part="snippet,status", id=video_id).execute()["items"][0]
     snippet, status = item["snippet"], item["status"]
-    words = re.sub(r"[^a-z0-9]+", "-", snippet["title"].lower()).strip("-")[:60]
-    folder = f"{NEXTCLOUD_FOLDER}/{snippet['publishedAt'][:10]}-{words}"
+    folder = build_archive_folder(video_id=video_id,
+                                  title=snippet["title"],
+                                  published_at=snippet["publishedAt"])
     metadata = {"youtube_id": video_id, "link": f"https://www.youtube.com/watch?v={video_id}",
                 "title": snippet["title"], "description": snippet["description"], "tags": snippet.get("tags", []),
                 "privacy": status["privacyStatus"], "publish_at": status.get("publishAt"),

@@ -505,7 +505,7 @@ whole video.
 - A video is never labelled "Shorts" in its title, its description or its tags. The owner: "when we want to publish a video we add tags. But one of the tags is short, which I find is stupid. Because if we're publishing the video as a short, why we need to tag it as a short? It takes a place." YouTube makes a tall video under 3 minutes a Short by itself. `youtube_upload.py` refuses an `upload` or an `update` whose title or description holds `#Shorts` (any capitals) or whose tags hold `Shorts`, and the Short titles and descriptions `youtube_description.py` writes carry no such label; their other hashtags stay.
 - Every video uploaded to YouTube is also kept in the owner's Nextcloud: the same video file and a `metadata.json`
   (YouTube id, link, title, description, tags, privacy, publish time) in one folder per video,
-  `media archive/youtube/<upload date>-<title words>/`. `youtube_upload.py upload` does it by itself after the
+  `media archive/youtube/<upload date>-<title words>-<YouTube id>/`. `youtube_upload.py upload` does it by itself after the
   upload; `youtube_upload.py archive <video id> <video file>` does it for a video uploaded another way. The login
   is `~/.agents/skills/_secrets/nextcloud-agents.env` (user `agents`, home network only).
 - Every description carries a CREDITS part and a disclaimer that fit this video. CREDITS names what the video
