@@ -20,6 +20,7 @@ import soundfile
 
 from support import harness
 
+import config
 from models.assembly_settings import AssemblySettings
 from models.film_sound_plan import FilmSoundPlanSpec
 from models.film_sound_plan import FilmSoundSegmentSpec
@@ -288,8 +289,22 @@ def test_a_recording_played_faster_is_read_that_much_longer_and_stretched_to_the
     harness.check("the stretched sound fills the 4 s of video", len(track) == 4 * RATE and float(np.abs(track[-RATE:]).max()) > 0.0)
 
 
+def test_a_clip_on_a_tv_that_stood_paused_comes_in_at_once_with_its_play_button():
+    # the owner: "it was paused and then the volume turned up but we didn't unpause it ... we don't need the volume up in
+    # this case, we just need to unpause it and press play button"
+    timeline = _build_timeline([{"animation": 1, "action": "play", "start": 3.0}], data={"layout": "tv"})
+    segment_list = film_sound_service.find_scene_segment_list(timeline=timeline, scene_start_s=0.0, scene_seconds=10.0)
+    harness.check("a TV clip first played at second 3 comes in at once, as its play button is pressed, and still goes down at the end",
+                  [(segment.video_start_s, segment.fade_in_s, segment.fade_out_s) for segment in segment_list]
+                  == [(3.0, film_sound_service.TV_PLAY_PRESS_FADE_S, film_sound_service.TV_VOLUME_RAMP_S)], str(segment_list))
+    page_text = (config.WEB_TEMPLATES_DIR / "screen_recording.html").read_text(encoding="utf-8")
+    harness.check("the page presses the play button at the same second the sound comes in",
+                  f"const TV_PAUSED_START_S = {film_sound_service.TV_PAUSED_START_S};" in page_text
+                  and "animateTvPlayPress(masterTimeline, tvSet, firstPlay.start)" in page_text)
+
+
 def test_a_clip_on_a_tv_is_turned_up_at_its_first_play_and_down_to_silent_before_the_scenes_closing_fade():
-    timeline = _build_timeline([{"animation": 1, "action": "play", "start": 1.0}], data={"layout": "tv"})
+    timeline = _build_timeline([{"animation": 1, "action": "play", "start": 0.0}], data={"layout": "tv"})
     segment_list = film_sound_service.find_scene_segment_list(timeline=timeline, scene_start_s=0.0, scene_seconds=10.0)
     ramp_s = film_sound_service.TV_VOLUME_RAMP_S
     harness.check("on a TV the sound ends before the scene's closing fade, rising at its start and falling at its end",
@@ -302,7 +317,7 @@ def test_a_clip_on_a_tv_is_turned_up_at_its_first_play_and_down_to_silent_before
                   str(framed_list))
     plan = FilmSoundPlanSpec(segment_list=tuple(segment_list), quiet_window_list=((0.0, 10.0),))
     track = _build_track_with_film(film_amplitude=0.05, plan=plan, voice=np.zeros(10 * RATE, dtype=np.float32))
-    turning_up = _rms(track[int(1.0 * RATE):int(1.3 * RATE)])
+    turning_up = _rms(track[int(0.0 * RATE):int(0.3 * RATE)])
     full = _rms(track[int(4.0 * RATE):int(6.0 * RATE)])
     turning_down = _rms(track[int(9.2 * RATE):int(9.5 * RATE)])
     harness.check("the sound is low while the TV is turned up, full after, low again while it is turned down, then silent",

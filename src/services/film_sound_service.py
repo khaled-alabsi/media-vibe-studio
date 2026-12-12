@@ -43,6 +43,10 @@ PROBE_TIMEOUT_S = 60
 TV_LAYOUT = "tv"
 TV_VOLUME_RAMP_S = 1.5
 TV_CLOSING_FADE_S = 0.5
+# a recording that stood paused on the TV before its first play starts with its play button pressed, not with the volume
+# going up: its sound comes in at once (`TV_PAUSED_START_S` and `TV_PLAY_PRESS_FADE_S` in screen_recording.html too)
+TV_PAUSED_START_S = 0.05
+TV_PLAY_PRESS_FADE_S = 0.15
 
 
 def has_audio_track(film_file: Path) -> bool:
@@ -172,7 +176,8 @@ def find_scene_segment_list(timeline: dict,
     # down to silent by the scene's closing fade
     stretch_list = _list_playing_stretches(timeline=timeline, end_s=min(sound_end_s, first_clip_s))
     for index, (start, end, film_second) in enumerate(stretch_list):
-        fade_in_s = TV_VOLUME_RAMP_S if is_tv and index == 0 else 0.0
+        stood_paused = start > TV_PAUSED_START_S
+        fade_in_s = (TV_PLAY_PRESS_FADE_S if stood_paused else TV_VOLUME_RAMP_S) if is_tv and index == 0 else 0.0
         fade_out_s = TV_VOLUME_RAMP_S if is_tv and index == len(stretch_list) - 1 else 0.0
         segment_list.append(FilmSoundSegmentSpec(video_start_s=scene_start_s + start, video_end_s=scene_start_s + end,
                                                  film_file=Path(data["src"]), film_start_s=film_second,

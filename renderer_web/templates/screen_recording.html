@@ -101,6 +101,23 @@
     letter-spacing: 0.08em;
     color: #fff;
   }
+  /* the TV's play button, pressed in the middle of its screen when a paused recording starts */
+  .rec-tv-play {
+    position: absolute;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.58);
+    border: 4px solid rgba(255, 255, 255, 0.9);
+    box-sizing: border-box;
+    opacity: 0;
+  }
+  .rec-tv-play svg {
+    fill: #fff;
+    margin-left: 8%;
+  }
   .rec-title-band {
     position: absolute;
     left: 0;
@@ -318,6 +335,10 @@
   const TV_VOLUME_BAR_COUNT = 20;
   const TV_VOLUME_LEVEL = 14;                 // bars lit at full volume
   const TV_VOLUME_HOLD_S = 0.8;               // the full bar stays this long before it goes
+  // a recording that stood paused before its first play starts with its play button pressed, and no volume bar going up
+  // (film_sound_service.py `TV_PAUSED_START_S` and `TV_PLAY_PRESS_FADE_S` hold the same seconds for the sound)
+  const TV_PAUSED_START_S = 0.05;
+  const TV_PLAY_PRESS_S = 0.9;                // the button shows, is pressed at the first play, and goes in this long
 
   const toVideoAddress = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
 
@@ -463,18 +484,43 @@
     Object.assign(volume.style, {left: `${Math.round(screen.left + screen.width * 0.05)}px`,
                                  top: `${Math.round(screen.top + screen.height * 0.93 - volume.offsetHeight)}px`});
 
-    return {volume, barList};
+    // the play button, in the middle of the screen, pressed when a paused recording starts
+    const playButton = document.createElement("div");
+    playButton.className = "rec-tv-play";
+    const buttonSize = Math.round(screen.height * 0.24);
+    playButton.innerHTML = `<svg width="${Math.round(buttonSize * 0.42)}" height="${Math.round(buttonSize * 0.42)}" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>`;
+    Object.assign(playButton.style, {width: `${buttonSize}px`, height: `${buttonSize}px`,
+                                     left: `${Math.round(screen.left + (screen.width - buttonSize) / 2)}px`,
+                                     top: `${Math.round(screen.top + (screen.height - buttonSize) / 2)}px`});
+    stage.appendChild(playButton);
+
+    return {volume, barList, playButton};
   }
 
-  // The TV's volume going up from `start` (the bar fills to its level) and going down to nothing by `downEnd`.
-  function animateTvVolume(masterTimeline, tvSet, upStart, downEnd) {
+  // The TV's play button: it shows over the paused picture, is pressed down at `start` as the recording plays, and goes.
+  function animateTvPlayPress(masterTimeline, tvSet, start) {
+    const button = tvSet.playButton;
+    const showStart = Math.max(0, start - TV_PLAY_PRESS_S * 0.45);
+    masterTimeline.set(button, {opacity: 0, scale: 1}, 0);
+    masterTimeline.fromTo(button, {opacity: 0, scale: 1.12}, {opacity: 1, scale: 1, duration: TV_PLAY_PRESS_S * 0.25, ease: "power2.out", immediateRender: false}, showStart);
+    masterTimeline.fromTo(button, {scale: 1}, {scale: 0.84, duration: TV_PLAY_PRESS_S * 0.15, ease: "power2.in", immediateRender: false}, start - TV_PLAY_PRESS_S * 0.15);
+    masterTimeline.fromTo(button, {scale: 0.84, opacity: 1}, {scale: 1.1, opacity: 0, duration: TV_PLAY_PRESS_S * 0.4, ease: "power2.out", immediateRender: false}, start);
+  }
+
+  // The TV's volume going up from `start` (the bar fills to its level) and going down to nothing by `downEnd`; with
+  // `isUp` false the volume is already up when the recording starts (its play button was pressed) and only goes down.
+  function animateTvVolume(masterTimeline, tvSet, upStart, downEnd, isUp) {
     const step = TV_VOLUME_RAMP_S / TV_VOLUME_LEVEL;
     const litList = tvSet.barList.slice(0, TV_VOLUME_LEVEL);
     masterTimeline.set(tvSet.volume, {opacity: 0}, 0);
     masterTimeline.set(tvSet.barList, {opacity: 0.18}, 0);
-    masterTimeline.to(tvSet.volume, {opacity: 1, duration: 0.15}, upStart);
-    litList.forEach((bar, index) => masterTimeline.set(bar, {opacity: 1}, upStart + (index + 1) * step));
-    masterTimeline.to(tvSet.volume, {opacity: 0, duration: 0.3}, upStart + TV_VOLUME_RAMP_S + TV_VOLUME_HOLD_S);
+    if (isUp) {
+      masterTimeline.to(tvSet.volume, {opacity: 1, duration: 0.15}, upStart);
+      litList.forEach((bar, index) => masterTimeline.set(bar, {opacity: 1}, upStart + (index + 1) * step));
+      masterTimeline.to(tvSet.volume, {opacity: 0, duration: 0.3}, upStart + TV_VOLUME_RAMP_S + TV_VOLUME_HOLD_S);
+    } else {
+      masterTimeline.set(litList, {opacity: 1}, 0);
+    }
     const downStart = downEnd - TV_VOLUME_RAMP_S;
     if (downStart <= upStart + TV_VOLUME_RAMP_S + TV_VOLUME_HOLD_S + 0.3) {
       return;
@@ -1060,7 +1106,11 @@
     playChangeList.sort((first, second) => first.start - second.start);
     const firstPlay = playChangeList.find((change) => change.action === "play");
     if (tvSet && firstPlay) {
-      animateTvVolume(masterTimeline, tvSet, firstPlay.start, timeline.duration - TV_CLOSING_FADE_S);
+      const stoodPaused = firstPlay.start > TV_PAUSED_START_S;
+      if (stoodPaused) {
+        animateTvPlayPress(masterTimeline, tvSet, firstPlay.start);
+      }
+      animateTvVolume(masterTimeline, tvSet, firstPlay.start, timeline.duration - TV_CLOSING_FADE_S, !stoodPaused);
     }
     const findRecordingSecond = buildRecordingClock(playChangeList, data.clip_start ?? 0, data.speed ?? 1);
     const lastSecond = Math.max(0, video.duration - LAST_FRAME_MARGIN_S);

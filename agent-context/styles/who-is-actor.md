@@ -103,7 +103,10 @@ mistakes.
   videos that we embed, make it look as if it's a cinema or the TV playing some video." "When you start the
   recording, you show that you are turning the volume up, and the volume of the video should at the same time be from
   low to high." "When you're leaving the scene of the playing video, if you are putting the video inside the TV, you
-  show that you are turning the volume down and then switching to the next scene."
+  show that you are turning the volume down and then switching to the next scene." A clip that stands paused on the TV
+  while the narrator introduces it starts with its play button pressed, not with the volume going up (the tool does
+  this when the first `play` comes after the scene's start). The owner: "it was paused and then the volume turned up but
+  we didn't unpause it ... we just need to unpause it and press play button."
 - The opening scene shows one photo of the person, tall enough to fill the screen, never the same photo twice at two
   sizes (a small sharp copy over a big one). The owner: "I'm not sure why the introduction scene should have the same
   picture in two sizes inside each other. Redesign it please." A landscape photo in a `motion` scene as both the
@@ -128,8 +131,9 @@ mistakes.
   again." Give such words the look `film_title`, the one the owner picked: one line grows, splits into two lines that
   open a space, the words appear between them, and at a `clear` event the words fade, the lines close and the line
   shrinks away. The owner: "the third one is good ... we start when we show it with one line, then the line split in
-  two and then make space for the text. Then the text appear, then the close again and the line disappear." Bring the
-  words in as the clip starts and take them out with a `clear` while it still plays.
+  two and then make space for the text. Then the text appear, then the close again and the line disappear." Use such
+  words only where the scene needs them: the TV scene of the actor's own voice needs none, since the narrator already
+  introduces the clip. The owner: "it's nice, but I think we don't need it at all in this scene. So keep the tool."
 - On a photo of a group of people, zoom in on the faces and move the camera to show each person, with one small name card
   at a time (no arrow, no ring), and zoom only as far as the photo stays sharp. The scene is a `face_tour`: the request's own
   photo, one visit for each person the narration names at the word that names them, and a last overview of the whole
