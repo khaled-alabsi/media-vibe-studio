@@ -292,6 +292,31 @@ def test_a_drawn_picture_no_fresh_critic_accepted_is_refused_defect():
     harness.check("the build's project check refuses the drawings", "mother.png" in refused_text, refused_text)
 
 
+def test_music_under_a_video_whose_concept_has_none_is_refused_defect():
+    # Defect: a who-is video went out with strings music under the narrator, though its concept says "no music and no
+    # sound effects under the voice"; the project had kept the music its template was copied with. Fix: the concept's
+    # workflow sets the music its videos have, and the build refuses a project of that concept with other music.
+    project, _ = _make_project(kind="short",
+                               avatar={"shape": "none"})
+    scene_list = [{**scene, "context": "The viewer knows the story so far."} for scene in project["scenes"]]
+    musical_project = {**project, "concept": "who-is", "music": "space-adventure-strings-loop", "scenes": scene_list}
+    refusal_list = studio_project_service.list_concept_design_refusals(musical_project)
+    harness.check("the music is refused by name, with the concept that has none",
+                  len(refusal_list) == 1 and "space-adventure-strings-loop" in refusal_list[0] and "who-is" in refusal_list[0],
+                  str(refusal_list))
+    harness.check("the same project with no music passes",
+                  studio_project_service.list_concept_design_refusals({**musical_project, "music": ""}) == [], "")
+    harness.check("a project the owner made in the studio, with no concept, keeps any music",
+                  studio_project_service.list_concept_design_refusals({**project, "music": "space-adventure-strings-loop"})
+                  == [], "")
+    try:
+        studio_project_service.check_project(musical_project)
+        refused_text = ""
+    except BadTarget as error:
+        refused_text = str(error)
+    harness.check("the build's project check refuses the music", "space-adventure-strings-loop" in refused_text, refused_text)
+
+
 def test_a_workflow_scene_with_no_context_is_refused_defect():
     # Defect: a card of the person's words on violence came two scenes after the story it belonged to, with nothing before
     # it, and the owner: "It was just out of context". No scene said what the viewer had to know before it.

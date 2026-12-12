@@ -12,5 +12,8 @@
     "script": ["research-note", "usable-media"],
     "work": ["usable-media", "sketches"],
     "finalize": ["scene-review"]
+  },
+  "settings": {
+    "design": {"music": ""}
   }
 }

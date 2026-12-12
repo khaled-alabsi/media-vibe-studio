@@ -30,6 +30,7 @@ from services import run_input_service
 from services import subtitle_image_service
 from services import video_format_service
 from services import voice_personality_service
+from services import workflow_compile_service
 from utils import json_store_utils
 from utils import mood_tag_utils
 
@@ -347,11 +348,11 @@ def _write_plan_files(project: dict,
 def check_project(project: dict) -> None:
     """Refuse by name what no video can follow: a tool d2v lacks, an animation with no words, a Short's tool that does not
     fit the tall frame, an avatar shape, corner or size that does not exist, a drawn picture no fresh critic accepted, a
-    workflow's scene with no context."""
+    workflow's scene with no context, a setting (the music) its concept sets otherwise."""
 
     _check_scenes(project)
     refusal_list = list_tall_template_refusals(project) + list_tool_use_refusals(project) + list_drawn_picture_refusals(project) \
-        + list_recording_scene_refusals(project) + list_scene_context_refusals(project)
+        + list_recording_scene_refusals(project) + list_scene_context_refusals(project) + list_concept_design_refusals(project)
     if refusal_list:
         raise BadTarget("; ".join(refusal_list))
     for scene in project["scenes"]:
@@ -468,6 +469,22 @@ def list_scene_context_refusals(project: dict) -> list[str]:
             refusal_list.append(f"the scene {scene.get('id')!r} has no context: say what the viewer already knows when it "
                                 "starts that makes it make sense, and the earlier scene it follows from (constitution "
                                 "rule 43)")
+
+    return refusal_list
+
+
+def list_concept_design_refusals(project: dict) -> list[str]:
+    """Give me every setting of the project (its music, its voice) that goes against what its concept's workflow sets for
+    every video of it, one sentence each; a project with no concept sets its own."""
+
+    concept = str(project.get("concept") or "")
+    if not concept:
+        return []
+    workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR,
+                                                         concept=concept)
+    refusal_list = [f"the project's {name} is {project[name]!r}, while every video of the concept {concept} has "
+                    f"{wanted!r} (its workflow's design settings): set it to {wanted!r}"
+                    for name, wanted in workflow.design.items() if name in project and project[name] != wanted]
 
     return refusal_list
 
