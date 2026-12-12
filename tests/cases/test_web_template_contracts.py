@@ -3,6 +3,7 @@
 import copy
 import json
 import math
+import re
 import subprocess
 import tempfile
 from collections.abc import Callable
@@ -99,6 +100,16 @@ def test_a_board_path_piece_colour_the_hint_does_not_list_is_refused_defect():
         data["pieces"][0]["colour"] = colour
         report = _check_example("board_path", data=data, events=example["events"])
         harness.check(f"a piece coloured {colour} is {'accepted' if is_right else 'refused'}", report.ok == is_right, report.render_summary())
+
+
+def test_a_brush_photo_place_hint_says_it_is_an_example_defect():
+    # Defect: the grey line under a box holding 0.395 read "0.12 is 12% from the photo's left edge", as if it described the box.
+    # Fix: each such line first says the box takes a number from 0 to 1, then gives its example.
+    text = (config.WEB_TEMPLATES_DIR / "brush_photo.contract.json").read_text(encoding="utf-8")
+    hint_list = re.findall(r'"hint": "([^"]*\d%[^"]*)"', text)
+    harness.check("the brush photo has place hints with an example", len(hint_list) > 0, str(len(hint_list)))
+    harness.check("each place hint starts by saying the box takes a number from 0 to 1",
+                  all(hint.startswith("A number from 0 to 1: ") for hint in hint_list), str(hint_list))
 
 
 def test_a_station_or_a_stage_with_no_name_is_refused_defect():
