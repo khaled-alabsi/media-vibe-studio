@@ -49,7 +49,7 @@ change them, and the program builds one workflow per video from these files:
 |---|---|
 | `agent-context/steps/<step>/step.json` | One step of the packet: what it does, who runs it (`program`, `worker`, or `tools` for a worker that needs tools such as web search), the graph node that runs it, the `context_map.json` entries of the workers it asks, its tools, the run files it reads and writes, the headings of its part in a level's text, whether a taste may add it (`design`), and its settings with their defaults. |
 | `agent-context/steps/base.workflow.json` | The base steps in order, the files a run starts with (`request`) and every tool a step may name. |
-| `<concept, style or taste>.workflow.json` | Beside the level's `.md`: only the level's changes to its parent's steps (add, remove, replace, move) and the settings it changes. |
+| `<concept, style or taste>.workflow.json` | Beside the level's `.md`: only the level's changes to its parent's steps (add, remove, replace, move), the settings it changes, and the run files it adds to a step's `reads` (`"reads": {"<step>": [...]}`). |
 | `<concept, style or taste>.md` | The level's text: a shared part for every step, and one part per step under the step's heading. |
 
 `mvs workflow --style <style> [--taste <taste>]` prints the compiled workflow: the base steps, changed by the concept,
@@ -65,7 +65,10 @@ text its step is given (the levels' shared parts and the step's own parts), the 
 A step with no graph node (`node` empty in its `step.json`), such as who-is research, is not run by the program yet:
 a run with `--profile harness` lists it in its console as the agent's step before the run, and in program mode the
 run is refused at the start, naming the step. In the skill the agent does every step itself, these included. A workflow that changes the order of the program's own steps is
-refused the same way, since the graph still runs them in the base order.
+refused the same way, since the graph still runs them in the base order. The who-is concept does this: its eleven steps
+(timeline research, research enhancement, planner, scriptwriter, voice, scene plan, words-against-plan check, draw
+sketches, scene designer, scene review, assembly) replace the director's step with the agent's scene plan, so `mvs run`
+refuses a who-is video and the skill makes it (`mvs workflow --style who-is-actor`, then `mvs build`).
 
 ## How a scene is made
 

@@ -1,6 +1,6 @@
 """The workflow of one video, built from the step packet (`agent-context/steps/`), then its concept, its style and its
-taste. Each level writes only what it changes: its `<name>.workflow.json` adds, removes, replaces or moves steps and
-sets settings, and its `<name>.md` gives every step shared text and each step its own part. A level's parent comes from
+taste. Each level writes only what it changes: its `<name>.workflow.json` adds, removes, replaces or moves steps, sets
+settings and adds run files to a step's reads, and its `<name>.md` gives every step shared text and each step its own part. A level's parent comes from
 its `.md` file (`Concept:` in a style, the folder of a taste), never from the JSON file."""
 
 from __future__ import annotations
@@ -180,6 +180,19 @@ def _merge_settings(settings_dict: dict[str, dict[str, Any]],
                 target[name] = value
 
 
+def _merge_reads(extra_read_dict: dict[str, list[str]],
+                 level_reads: dict[str, list[str]],
+                 step_list: list[str],
+                 source: str) -> None:
+    """Add a level's extra reads to the workflow's, step by step, each file once and in the order they were added."""
+
+    for step_id, read_list in level_reads.items():
+        if step_id not in step_list:
+            raise WorkflowRefused(f"{source}: adds reads to {step_id!r}, which the workflow does not hold there")
+        target = extra_read_dict.setdefault(step_id, [])
+        target.extend(read for read in read_list if read not in target)
+
+
 def _split_parts(text: str) -> list[tuple[str, str]]:
     """Give me a level's `.md` text as (heading, text) parts; the text before the first heading has the heading ""."""
 
@@ -198,9 +211,17 @@ def _split_parts(text: str) -> list[tuple[str, str]]:
     return [(heading, text) for heading, text in part_list if text]
 
 
+def _list_reads(step: StepSpec,
+                extra_read_dict: dict[str, list[str]]) -> list[str]:
+    """Give me every run file a step reads: its own, then the ones its levels added."""
+
+    return [*step.reads, *(read for read in extra_read_dict.get(step.id, []) if read not in step.reads)]
+
+
 def _check_reads(step_list: list[str],
                  packet: dict[str, StepSpec],
-                 base: BaseWorkflowSpec) -> None:
+                 base: BaseWorkflowSpec,
+                 extra_read_dict: dict[str, list[str]]) -> None:
     """Refuse a workflow where a step reads a file no earlier step wrote, or names a tool the base does not know."""
 
     written_set = set(base.inputs)
@@ -210,7 +231,7 @@ def _check_reads(step_list: list[str],
             if tool not in base.tools:
                 raise WorkflowRefused(f"the step {step_id!r} names the tool {tool!r}; the tools are "
                                       f"{', '.join(base.tools)}")
-        for read in step.reads:
+        for read in _list_reads(step=step, extra_read_dict=extra_read_dict):
             if read not in written_set:
                 raise WorkflowRefused(f"the step {step_id!r} reads {read!r}, which no step before it writes: "
                                       f"move it after the step that writes it, or add that step")
@@ -219,6 +240,7 @@ def _check_reads(step_list: list[str],
 
 def _compile_step(step: StepSpec,
                   settings: dict[str, Any],
+                  read_list: list[str],
                   shared_list: list[InstructionPartSpec],
                   part_list: list[InstructionPartSpec]) -> CompiledStepSpec:
 
@@ -228,7 +250,7 @@ def _compile_step(step: StepSpec,
                             node=step.node,
                             workers=step.workers,
                             tools=step.tools,
-                            reads=step.reads,
+                            reads=read_list,
                             writes=step.writes,
                             settings={**step.settings, **settings},
                             shared=shared_list,
@@ -252,6 +274,7 @@ def compile_workflow(context_dir: Path,
         if step_id not in packet:
             raise WorkflowRefused(f"steps/{BASE_FILE} names {step_id!r}, which has no folder in steps/")
     settings_dict: dict[str, dict[str, Any]] = {key: dict(value) for key, value in base.settings.items()}
+    extra_read_dict: dict[str, list[str]] = {}
     shared_list: list[InstructionPartSpec] = []
     part_dict: dict[str, list[InstructionPartSpec]] = {}
 
@@ -266,6 +289,10 @@ def compile_workflow(context_dir: Path,
                         step_list=step_list,
                         packet=packet,
                         source=source)
+        _merge_reads(extra_read_dict=extra_read_dict,
+                     level_reads=level_workflow.reads,
+                     step_list=step_list,
+                     source=source)
         for heading, text in _split_parts(text=path.read_text(encoding="utf-8")):
             part_heading = heading.removesuffix(REPLACES_MARK)
             part = InstructionPartSpec(source=f"{source}.md", heading=heading, text=text)
@@ -281,9 +308,10 @@ def compile_workflow(context_dir: Path,
             part_dict.setdefault(step_id, []).append(part)
 
     # 3. The order is checked, and each step gets its settings and its text.
-    _check_reads(step_list=step_list, packet=packet, base=base)
+    _check_reads(step_list=step_list, packet=packet, base=base, extra_read_dict=extra_read_dict)
     compiled_list = [_compile_step(step=packet[step_id],
                                    settings=settings_dict.get(step_id, {}),
+                                   read_list=_list_reads(step=packet[step_id], extra_read_dict=extra_read_dict),
                                    shared_list=shared_list,
                                    part_list=part_dict.get(step_id, []))
                      for step_id in step_list]

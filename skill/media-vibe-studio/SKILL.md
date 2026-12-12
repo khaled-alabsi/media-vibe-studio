@@ -36,8 +36,8 @@ the parent applies; where this file would contradict it, this file is wrong.
   style's feedback register (`agent-context/audits/<style>-feedback.md`, when there is one) and `docs/voice-models.md`,
   and each line is checked against them before it is sent. Every correction the user gives is written, in the turn it
   is given, at the level it belongs to: the concept, the style, the taste, or the step's own instruction.
-- **Only the critics are played by a subagent: the reviewer, the fact critic, the picture critic and the final
-  critic.** Every other step and worker is you, never a subagent. The owner's words: "All are you. All. Never
+- **Only the critics are played by a subagent: the reviewer, the fact critic, the picture critic, the plan critic of
+  a step that checks words against a plan, and the final critic.** Every other step and worker is you, never a subagent. The owner's words: "All are you. All. Never
   sub-agent. Only the critic is subagent." A critic that did not write the work judges it with fresh eyes. Give it the
   work, the files it judges against (the constitution, the concept, the style, the taste, the example, the step's
   critic instruction) and the frames or text to judge, never your own view of the work. Never tell a critic to count a
@@ -106,7 +106,8 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
    - **A `tools` step** is yours with the tools it names (a web search, an image search, writing files): write what it
      `writes` where the concept says.
    - **A `worker` step** is yours, except its critic workers (`fact-check`, `picture-critique`, `review`,
-     `final-review`), which go to a fresh subagent. Write the step's result into the Studio project: the scenes and
+     `final-review`), which go to a fresh subagent, and the critic its own text names (the plan critic in who-is's
+     "Words against plan"). Write the step's result into the Studio project: the scenes and
      their order, each scene's tool (`template`) and its `data`, each animation's `words`, `mood` and `events`, and the
      pictures in `media/` with their credits in `pictures`. Each tool's data and actions are in the template catalogue
      (`agent-context/contracts/web-template-catalogue.md`, `agent-context/contracts/template-catalogue.md`; the index

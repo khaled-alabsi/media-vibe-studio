@@ -21,7 +21,7 @@ extended." And: "it doesn't need to always start with a brush ... We don't use b
 start with the person image."
 
 Follow the concept's rules for every worker first; this style adds only what is its own. Follow the part
-written for you. Read the other parts to know what the rest of the team is doing, so your work fits
+written for you (the style has parts for the scene plan, the scene designer and assembly; the concept has the others). Read the other parts to know what the rest of the team is doing, so your work fits
 theirs.
 
 This file is a living blueprint: every piece of the owner's feedback on a video made in this style is written into the
@@ -42,7 +42,7 @@ mistakes.
 - A recording of the actor's own voice is introduced before it plays (rule 33): "He told the BBC in 2010 how
   he got the part."
 
-## Director and casting
+## Scene plan
 
 - The actor's world is film: the life is a reel of film, drawn by the `film_reel` tool, his photos as whole frames
   of a strip that rolls under a projector's light, each with its year, and a theatre sign of bulbs for a new name or
@@ -55,9 +55,9 @@ mistakes.
 - Most photos of the video show the person; a street, a building or a thing comes only beside photos of him, never in
   place of them. The owner: "A video that has all only generic photos or images is not accepted. I mean most of the
   video are photos of street and building."
-- Hint, not a rule (no critic checks it): to find photos, look at the text at each moment. The owner: "look at the
-  text at this moment. What is the speaker says? Maybe the text already mention things that can be shown. Some other
-  character, some things."
+- To find the picture of a sentence, look at its words. The owner: "look at the text at this moment. What is the
+  speaker says? Maybe the text already mention things that can be shown. Some other character, some things." The step
+  "Words against plan" checks every sentence for it.
 - The video holds an interview video, a known film scene or audio from an interview of the person (free to use, with
   its credit). The owner: "There are no interviews videos or some known filems scenes or audios from some interviews.
   Videos should have been rejected."
@@ -105,7 +105,10 @@ mistakes.
   these videos. As I say, it's option, it's not the only option. And you use it two times after each other. So reduce
   the usage of it of ten percent of the time of the videos." And: "can't be brush is the only creative way to buy time
   in a scene that has only one image."
-  A `brush_photo` scene, when chosen: the request's own photo held, filling the tall frame and pushing in slowly, while a brush draws on it at the
+
+## Scene designer
+
+- Build each scene as its checked scene plan says. A `brush_photo` scene, when the plan chose it: the request's own photo held, filling the tall frame and pushing in slowly, while a brush draws on it at the
   words, so something is always being drawn. Mark things that stand near each other in the photo, so the photo stays large. List text burned into the photo (a film's credit
   line) in `keep`, so the camera never crops it at an edge. When the voice moves on to another photo inside the scene
   (Zulu, then The Ipcress File, then Alfie), give `photos` instead of `src`: each photo starts at the animation where the voice moves on (`from_animation`), is cut in or

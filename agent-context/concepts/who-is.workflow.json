@@ -2,7 +2,15 @@
   "steps": [
     {"add": "timeline-research", "before": "enumerate"},
     {"add": "research-enhancement", "after": "timeline-research"},
-    {"add": "media-gap-filling", "after": "research-enhancement"},
-    {"add": "content", "after": "media-gap-filling"}
-  ]
+    {"replace": "direct", "with": "scene-plan"},
+    {"add": "words-against-plan", "after": "scene-plan"},
+    {"add": "draw-sketches", "after": "words-against-plan"},
+    {"add": "scene-review", "before": "finalize"}
+  ],
+  "reads": {
+    "enumerate": ["research-note", "usable-media", "gap-list"],
+    "script": ["research-note", "usable-media"],
+    "work": ["usable-media", "sketches"],
+    "finalize": ["scene-review"]
+  }
 }

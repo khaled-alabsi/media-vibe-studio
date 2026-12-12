@@ -88,6 +88,7 @@ class LevelWorkflowSpec(_WorkflowFile):
 
     steps: list[WorkflowChangeSpec] = Field(default_factory=list)
     settings: dict[str, dict[str, Any]] = Field(default_factory=dict)
+    reads: dict[str, list[str]] = Field(default_factory=dict)  # run files this level adds to a step's own reads, by step
 
 
 class InstructionPartSpec(_WorkflowFile):

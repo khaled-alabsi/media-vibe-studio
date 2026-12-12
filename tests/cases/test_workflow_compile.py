@@ -22,6 +22,8 @@ from services import workflow_compile_service
 from services.ignore_list_service import IgnoreList
 
 BASE_STEPS = ["enumerate", "script", "narrate", "direct", "work", "finalize"]  # the program's six steps before workflows
+WHO_IS_STEPS = ["timeline-research", "research-enhancement", "enumerate", "script", "narrate", "scene-plan",
+                "words-against-plan", "draw-sketches", "work", "scene-review", "finalize"]  # the owner's eleven, in order
 
 
 def _make_context() -> Path:
@@ -211,6 +213,36 @@ def test_a_step_reading_what_no_earlier_step_wrote_is_refused():
                   "research-note" in refusal and "clip-search" in refusal, refusal)
 
 
+def test_a_level_adds_reads_to_a_step_and_each_one_must_be_written_before_it():
+    context_dir = _make_context()
+    _write_level(context_dir=context_dir,
+                 relative="styles/demo-style",
+                 markdown="# Style: demo-style\n\nConcept: `demo`.\n",
+                 workflow={"reads": {"script": ["research-note", "research-note"], "enumerate": ["research-note"]}})
+    workflow = workflow_compile_service.compile_workflow(context_dir=context_dir, style="demo-style")
+    read_dict = {step.id: step.reads for step in workflow.steps}
+    harness.check("the step keeps its own reads and gains the level's, once each",
+                  read_dict["script"] == ["outline", "research-note"], str(read_dict["script"]))
+    harness.check("another step gains the level's read too, after its own",
+                  read_dict["enumerate"] == ["request", "research-note"], str(read_dict["enumerate"]))
+    harness.check("a step the level does not name keeps its own reads", read_dict["narrate"] == ["script"],
+                  str(read_dict["narrate"]))
+    _write_level(context_dir=context_dir,
+                 relative="styles/demo-style",
+                 markdown="# Style: demo-style\n\nConcept: `demo`.\n",
+                 workflow={"reads": {"script": ["no-such-file"]}})
+    refusal = _refusal(context_dir=context_dir, style="demo-style")
+    harness.check("an added read no earlier step writes is refused, naming the step and the file",
+                  "script" in refusal and "no-such-file" in refusal, refusal)
+    _write_level(context_dir=context_dir,
+                 relative="styles/demo-style",
+                 markdown="# Style: demo-style\n\nConcept: `demo`.\n",
+                 workflow={"reads": {"no-such-step": ["research-note"]}})
+    refusal = _refusal(context_dir=context_dir, style="demo-style")
+    harness.check("an added read for a step the workflow does not hold is refused by name",
+                  "no-such-step" in refusal, refusal)
+
+
 def test_unknown_steps_tools_settings_and_parts_are_refused_by_name():
     context_dir = _make_context()
     _write_level(context_dir=context_dir,
@@ -248,17 +280,50 @@ def test_a_style_and_a_concept_that_do_not_match_are_refused():
     harness.check("a taste with no style", "style" in _refusal(context_dir=context_dir, taste="neon"))
 
 
+def test_who_is_actor_makes_its_eleven_steps_in_order():
+    who_is = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style="who-is-actor")
+    harness.check("who-is researches, enhances the research, plans, writes, speaks, plans each scene sentence by sentence, "
+                  "checks the words against the plan, draws the sketches, builds, reviews and joins",
+                  _step_ids(who_is) == WHO_IS_STEPS, str(_step_ids(who_is)))
+    harness.check("the director, the content step and the gap filling step are gone from who-is",
+                  not {"direct", "content", "media-gap-filling"} & set(_step_ids(who_is)), str(_step_ids(who_is)))
+    reads = {step.id: step.reads for step in who_is.steps}
+    harness.check("the planner reads the research the steps before it wrote",
+                  {"research-note", "usable-media", "gap-list"} <= set(reads["enumerate"]), str(reads["enumerate"]))
+    harness.check("the scriptwriter reads the research note and the usable media",
+                  {"research-note", "usable-media"} <= set(reads["script"]), str(reads["script"]))
+    harness.check("the scene designer reads the usable media and the drawn sketches",
+                  {"usable-media", "sketches"} <= set(reads["work"]), str(reads["work"]))
+    harness.check("the scene plan comes after the voice and writes the direction the later steps read",
+                  "narration" in reads["scene-plan"] and "direction" in reads["words-against-plan"]
+                  and "direction" in reads["work"], str(reads))
+    harness.check("the sketches are drawn after the plan check that orders them",
+                  "sketch-list" in reads["draw-sketches"], str(reads["draw-sketches"]))
+    harness.check("assembly reads the scene review", "scene-review" in reads["finalize"], str(reads["finalize"]))
+    part_dict = {step.id: " ".join(part.text for part in step.parts) for step in who_is.steps}
+    harness.check("the plan check has a find part, an enhance part and at most three critic rounds",
+                  all(text in part_dict["words-against-plan"]
+                      for text in ("Part 1, find the issue", "Part 2, enhance it", "at most three rounds")),
+                  part_dict["words-against-plan"][:300])
+    harness.check("the scene plan, the sketch step and the scene review are each given their own part",
+                  all(part_dict[step_id] for step_id in ("scene-plan", "draw-sketches", "scene-review")),
+                  str({step_id: bool(text) for step_id, text in part_dict.items()}))
+    harness.check("the scriptwriter is told to write only the words", "Write only the words" in part_dict["script"],
+                  part_dict["script"][:200])
+
+
 def test_who_is_and_recording_run_their_own_steps():
     who_is = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style="who-is-actor")
-    harness.check("who-is researches the timeline, finds more legal media, draws the gaps and writes the content first",
-                  _step_ids(who_is) == ["timeline-research", "research-enhancement", "media-gap-filling", "content",
-                                        *BASE_STEPS], str(_step_ids(who_is)))
     research = next(step for step in who_is.steps if step.id == "timeline-research")
     harness.check("the timeline research step is given the concept's timeline research part",
                   any("Wikipedia" in part.text for part in research.parts), str(research.parts))
-    gap_filling = next(step for step in who_is.steps if step.id == "media-gap-filling")
-    harness.check("the gap filling step is told never to copy a protected picture",
-                  any("never copied" in part.text for part in gap_filling.parts), str(gap_filling.parts))
+    sketches = next(step for step in who_is.steps if step.id == "draw-sketches")
+    harness.check("the sketch step is told never to copy a protected picture",
+                  any("never copied" in part.text for part in sketches.parts), str(sketches.parts))
+    enhancement = next(step for step in who_is.steps if step.id == "research-enhancement")
+    harness.check("research enhancement writes one line on what each item shows and the gap list",
+                  "what it really shows" in " ".join(part.text for part in enhancement.parts)
+                  and "gap-list" in enhancement.writes, str(enhancement.writes))
     recording = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, concept="recording")
     harness.check("recording replaces the usual steps with its own",
                   _step_ids(recording) == ["import-recording", "enhance-words", "cloned-voice", "avatar",
@@ -303,21 +368,39 @@ def _build_probe_messages(request) -> list:
     return [SystemMessage(content="probe system text"), HumanMessage(content="probe")]
 
 
-def test_program_mode_refuses_a_workflow_with_steps_it_cannot_run():
-    workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style="who-is-actor")
-    refusal = ""
+def _check_program_steps_refusal(context_dir: Path,
+                                 workflow,
+                                 is_agent_answering: bool) -> str:
+    """The message `check_program_steps` refuses with, or "" when it lets the workflow run."""
+
     try:
-        workflow_compile_service.check_program_steps(context_dir=config.AGENT_CONTEXT_DIR,
+        workflow_compile_service.check_program_steps(context_dir=context_dir,
                                                      workflow=workflow,
-                                                     is_agent_answering=False)
+                                                     is_agent_answering=is_agent_answering)
     except WorkflowRefused as error:
-        refusal = str(error)
-    harness.check("program mode names the steps only an agent does today", "timeline-research" in refusal, refusal)
-    agent_line_list = workflow_compile_service.check_program_steps(context_dir=config.AGENT_CONTEXT_DIR,
+        return str(error)
+
+    return ""
+
+
+def test_program_mode_refuses_a_workflow_with_steps_it_cannot_run():
+    context_dir = _make_context()
+    workflow = workflow_compile_service.compile_workflow(context_dir=context_dir, style="demo-style")
+    refusal = _check_program_steps_refusal(context_dir=context_dir, workflow=workflow, is_agent_answering=False)
+    harness.check("program mode names the steps only an agent does today", "research" in refusal, refusal)
+    agent_line_list = workflow_compile_service.check_program_steps(context_dir=context_dir,
                                                                    workflow=workflow,
                                                                    is_agent_answering=True)
     harness.check("skill mode is told which steps are its own before the run",
-                  any("timeline-research" in line for line in agent_line_list), str(agent_line_list))
+                  any("research" in line for line in agent_line_list), str(agent_line_list))
+    who_is = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style="who-is-actor")
+    for is_agent_answering in (False, True):
+        refusal = _check_program_steps_refusal(context_dir=config.AGENT_CONTEXT_DIR,
+                                               workflow=who_is,
+                                               is_agent_answering=is_agent_answering)
+        harness.check(f"a who-is video replaces the director's step, which `mvs run` cannot follow "
+                      f"(agent answering: {is_agent_answering})",
+                      "changes the program's own steps" in refusal, refusal)
     base = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style="news")
     harness.check("a workflow of the program's own steps runs in program mode",
                   workflow_compile_service.check_program_steps(context_dir=config.AGENT_CONTEXT_DIR,
