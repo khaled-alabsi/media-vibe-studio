@@ -2,6 +2,11 @@
 
 These hold for every role, step and style, and nothing else you read overrides them.
 
+**What goes here and what goes in a step's quality gate.** The owner's words: "Distinguish what goes in the
+constitution and what goes in the step or quality gate. We do not slop the constitution, we do not spam it with known
+facts. If the model did a mistake with a known fact, with something obvious, that means the model is stupid. It's not
+the problem of the constitution. We do not spam it."
+
 Every rule here, and every rule of a style, is both an instruction to the worker who makes that part and a quality gate:
 a reviewer and the final critic refuse a scene or a video that breaks it, as `major`. Judge each rule from its own
 wording against what you see: a name the plan gives a scene ("the time rail"), an earlier round's weight, the way a
