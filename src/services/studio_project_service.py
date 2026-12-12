@@ -56,6 +56,7 @@ MAX_BRUSH_CIRCLES = 1                                        # the brush paints 
 RECORDING_STEP_TOLERANCE_SECONDS = 0.1                       # a clip's picture and its sound start at most this far apart
 RESOURCE_PREFIX = "resource:"                                  # how a scene names a file of its project, with or without seconds after `@`
 DRAWN_PICTURE_CREDITS = ("Picture made by", "Illustration made by")  # how a credit starts for a picture an image model made
+BACKGROUND_MUSIC_SETTING = "background_music_required"         # a concept's design setting: every video of it has background music, each its own track
 CLOSING_QUESTION_SETTING = "closing_question_scene"           # a concept's design setting: its closing question has its own last scene after a pause
 
 
@@ -504,8 +505,8 @@ def list_scene_context_refusals(project: dict) -> list[str]:
 
 
 def list_concept_design_refusals(project: dict) -> list[str]:
-    """Give me every setting of the project (its music, its voice) that goes against what its concept's workflow sets for
-    every video of it, one sentence each; a project with no concept sets its own."""
+    """Give me every setting of the project (its voice, its missing music) that goes against what its concept's workflow
+    sets for every video of it, one sentence each; a project with no concept sets its own."""
 
     concept = str(project.get("concept") or "")
     if not concept:
@@ -515,6 +516,9 @@ def list_concept_design_refusals(project: dict) -> list[str]:
     refusal_list = [f"the project's {name} is {project[name]!r}, while every video of the concept {concept} has "
                     f"{wanted!r} (its workflow's design settings): set it to {wanted!r}"
                     for name, wanted in workflow.design.items() if name in project and project[name] != wanted]
+    if workflow.design.get(BACKGROUND_MUSIC_SETTING) and not project.get("music"):
+        refusal_list.append(f"the project has no background music, while every video of the concept {concept} has music that "
+                            f"fits its person: set the project's music to a track of the sound library, or make a new one")
 
     return refusal_list
 
