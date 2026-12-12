@@ -17,6 +17,8 @@ def build_fact_check_messages(request: AttemptRequest) -> list[BaseMessage]:
 
     outline = request.inputs["outline"]
     goal_dict = {item["slug"]: item["goal"] for item in outline["items"]}
+    # the critic reads each scene's context, so it can refuse a scene whose first words do not give it (constitution rule 43)
+    context_dict = {item["slug"]: item.get("context") or "none given" for item in outline["items"]}
     refs_dict = {item["slug"]: item.get("sourceRefs") or [] for item in outline["items"]}
     paragraph_dict = request.inputs.get("paragraphs") or {}
     # an animation a character says names its speaker, and the language when the character speaks another than the video's
@@ -31,7 +33,8 @@ def build_fact_check_messages(request: AttemptRequest) -> list[BaseMessage]:
     for scene in request.inputs["script"]["scenes"]:
         is_agenda_scene = scene["id"] in agenda_slug_set
         scene_label = " (the agenda scene)" if is_agenda_scene else ""
-        lines = [f"\nScene {scene['id']}{scene_label}. Goal: {goal_dict.get(scene['id'], '')}"]
+        lines = [f"\nScene {scene['id']}{scene_label}. Goal: {goal_dict.get(scene['id'], '')}. "
+                 f"Context: {context_dict.get(scene['id'], 'none given')}"]
         for number, animation in enumerate(scene["animations"], start=1):
             mood_label = f" (mood {animation.get('mood') or 'calm'})" if is_agenda_scene else ""
             # the critic checks that each worked step is held before the next: a critic told to check the pauses

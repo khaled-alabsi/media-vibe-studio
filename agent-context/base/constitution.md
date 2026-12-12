@@ -81,11 +81,16 @@ What the narration says and what facts appear.
 
 25. **Say a fact only while the screen shows it.** A fact with no picture in the video is left out, however true.
 
-43. **A quote comes with its story.** A person's words are shown or played right after the story they belong to, and
-    the sentence before them says what they are about and when they were said. A quote that stands alone, with
-    nothing before it that tells why the person says it, is left out. **Why:** a card of the person's words on
-    violence came two scenes after the story they belonged to, with nothing before it, and the owner: "It was just out
-    of context ... Help me create a rule against that for all future videos."
+43. **Every scene comes with its context, and a quote with its story.** Each scene carries a `context` line: what
+    the viewer already knows when the scene starts that makes it make sense, and the earlier sentence or scene it
+    follows from. The scene's first words give that link before anything new. A person's words are shown or played
+    right after the story they belong to, and the sentence before them says what they are about and when they were
+    said. A scene or a quote that stands alone, with nothing before it that tells why it comes now, is left out. The
+    program refuses to build a workflow's project with a scene whose `context` is empty. The owner's words: "I want a
+    field that shows the context and quality gate for the context ... Similar cases should be avoided and detected."
+    **Why:** a card of the person's words on violence came two scenes after the story they belonged to, with nothing
+    before it, and the owner: "It was just out of context ... Help me create a rule against that for all future
+    videos."
 
 35. **Say each fact once in the whole video.** A fact the voice said in one scene is never said again in a later
     scene, in other words or as a reminder; the next scene goes on with something new. The opening's hook counts: a

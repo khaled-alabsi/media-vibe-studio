@@ -120,7 +120,10 @@ An issue is `major` only when the viewer would learn something false or could no
 issue goes back to the scriptwriter with your `fix`; a minor one is only written down, so report one only when you are
 sure of it and it is worth the record. An animation
 that points back at something no earlier animation said ("remember the salt workers?" when no scene named them) is a
-`missing_step` and `major`: the viewer cannot remember what they never heard. These are
+`missing_step` and `major`: the viewer cannot remember what they never heard. A scene whose first animation does not
+give its context (constitution rule 43: what the viewer already knows that makes the scene make sense), and a quote
+whose story no animation before it tells, is a `missing_step` and `major`: read each scene's first animation and each
+quote and ask whether a viewer knows why it comes now. These are
 never issues: a simplification that stays true ("the rail holds the tickets"), wording you would choose
 differently, a detail left out on purpose for a short video.
 

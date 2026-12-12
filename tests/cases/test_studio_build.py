@@ -292,6 +292,32 @@ def test_a_drawn_picture_no_fresh_critic_accepted_is_refused_defect():
     harness.check("the build's project check refuses the drawings", "mother.png" in refused_text, refused_text)
 
 
+def test_a_workflow_scene_with_no_context_is_refused_defect():
+    # Defect: a card of the person's words on violence came two scenes after the story it belonged to, with nothing before
+    # it, and the owner: "It was just out of context". No scene said what the viewer had to know before it.
+    # Fix: every scene of a project a workflow made carries a `context`, and the build refuses one without (rule 43).
+    project, _ = _make_project(kind="long",
+                               avatar={"shape": "none"})
+    first_scene, *other_scene_list = project["scenes"]
+    scene_list = [{**first_scene, "context": "The opening: the viewer knows nothing yet."},
+                  *({**scene, "context": " "} for scene in other_scene_list)]
+    workflow_project = {**project, "concept": "who-is", "scenes": scene_list}
+    refusal_list = studio_project_service.list_scene_context_refusals(workflow_project)
+    harness.check("each scene with an empty context is refused, the one with a context passes",
+                  len(refusal_list) == len(other_scene_list) and not any(repr(first_scene["id"]) in line for line in refusal_list),
+                  str(refusal_list))
+    harness.check("the refusal names the rule", all("rule 43" in line for line in refusal_list), str(refusal_list))
+    harness.check("a project the owner made in the studio, with no concept, is not asked for a context",
+                  studio_project_service.list_scene_context_refusals(project) == [], "")
+    try:
+        studio_project_service.check_project(workflow_project)
+        refused_text = ""
+    except BadTarget as error:
+        refused_text = str(error)
+    harness.check("the build's project check refuses the scene with no context", "has no context" in refused_text,
+                  refused_text)
+
+
 def test_a_scene_with_the_name_the_studio_gave_it_has_no_headline_defect():
     # Defect: every new scene of a studio project was called "New scene" and the video printed it as the scene's headline.
     # Fix: a scene marked titleIsDefault has an empty header in its spec; a scene whose title the owner changed, or one saved

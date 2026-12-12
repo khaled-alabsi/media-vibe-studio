@@ -134,7 +134,8 @@ def _check_scenes(report: ValidationReport,
     report.mark_ran("OUTLINE_SLUG")
     report.mark_ran("OUTLINE_KIND")
     report.mark_ran("LABEL_TOO_LONG")
-    paragraph_ids = {paragraph["id"] for paragraph in run_input.get("paragraphs", [])}
+    report.mark_ran("OUTLINE_CONTEXT")
+    paragraph_ids ={paragraph["id"] for paragraph in run_input.get("paragraphs", [])}
     for position, item in enumerate(items, start=1):
         slug = str(item.get("slug", ""))
         if not SCENE_ID.match(slug) or slug[1:3] != f"{position:02d}":
@@ -143,6 +144,11 @@ def _check_scenes(report: ValidationReport,
         if item.get("kind") not in allowed:
             report.add("OUTLINE_KIND", f"`{slug}` asks for visual_kind {item.get('kind')!r}",
                        fix=f"use one of {', '.join(allowed)}")
+        # the scenes of a followed studio project are the owner's, and the build checks their context itself
+        if not run_input.get("isStudioProject") and not str(item.get("context") or "").strip():
+            report.add("OUTLINE_CONTEXT", f"`{slug}` has no context",
+                       fix="give the scene a `context`: what the viewer already knows when it starts that makes it make "
+                           "sense, and the earlier scene it follows from (constitution rule 43)")
         if len(str(item.get("title", ""))) > MAX_TITLE_CHARS:
             report.add("LABEL_TOO_LONG", f"`{slug}` title has {len(item['title'])} characters",
                        fix=f"keep scene titles under {MAX_TITLE_CHARS} characters")

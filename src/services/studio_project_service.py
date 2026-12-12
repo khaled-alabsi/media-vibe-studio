@@ -193,7 +193,8 @@ def _build_outline(project: dict,
     item_list = [{"slug": slug, "index": position,
                   "role": (_choose_followed_role(scene["template"]) if is_followed
                            else _choose_role(position, len(scene_list), scene["template"])),
-                  "title": scene["title"], "goal": scene["title"], "kind": scene["template"],
+                  "title": scene["title"], "goal": scene["title"], "context": scene.get("context") or "",
+                  "kind": scene["template"],
                   "targetSeconds": _estimate_seconds(scene), "keyTerms": [], "sourceRefs": []}
                  for position, (slug, scene) in enumerate(zip(slug_list, scene_list), start=1)]
 
@@ -344,11 +345,12 @@ def _write_plan_files(project: dict,
 
 def check_project(project: dict) -> None:
     """Refuse by name what no video can follow: a tool d2v lacks, an animation with no words, a Short's tool that does not
-    fit the tall frame, an avatar shape, corner or size that does not exist, a drawn picture no fresh critic accepted."""
+    fit the tall frame, an avatar shape, corner or size that does not exist, a drawn picture no fresh critic accepted, a
+    workflow's scene with no context."""
 
     _check_scenes(project)
     refusal_list = list_tall_template_refusals(project) + list_tool_use_refusals(project) + list_drawn_picture_refusals(project) \
-        + list_recording_scene_refusals(project)
+        + list_recording_scene_refusals(project) + list_scene_context_refusals(project)
     if refusal_list:
         raise BadTarget("; ".join(refusal_list))
     for scene in project["scenes"]:
@@ -449,6 +451,22 @@ def list_drawn_picture_refusals(project: dict) -> list[str]:
             continue
         refusal_list.append(f"the drawn picture {picture.get('file')!r} {fault}: a drawn picture goes into a video only after "
                             "a fresh critic accepts it (constitution rule 42)")
+
+    return refusal_list
+
+
+def list_scene_context_refusals(project: dict) -> list[str]:
+    """Give me every scene of a project a workflow made (it names its `concept`) that has no context (constitution rule
+    43), one sentence each."""
+
+    if not project.get("concept"):
+        return []
+    refusal_list = []
+    for scene in project["scenes"]:
+        if not str(scene.get("context") or "").strip():
+            refusal_list.append(f"the scene {scene.get('id')!r} has no context: say what the viewer already knows when it "
+                                "starts that makes it make sense, and the earlier scene it follows from (constitution "
+                                "rule 43)")
 
     return refusal_list
 

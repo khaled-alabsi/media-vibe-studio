@@ -102,7 +102,7 @@ def _write_outline(request: AttemptRequest,
     """The planner's answer as phase 1's file: the scenes become the items every later phase loops over."""
 
     items = [{"slug": scene["id"], "index": position, "role": scene["role"], "title": scene["title"],
-              "goal": scene["goal"], "kind": scene["visual_kind"], "targetSeconds": scene["target_seconds"],
+              "goal": scene["goal"], "context": scene.get("context") or "", "kind": scene["visual_kind"], "targetSeconds": scene["target_seconds"],
               "keyTerms": scene.get("key_terms", []), "sourceRefs": scene.get("source_refs", [])}
              for position, scene in enumerate(parsed["scenes"], start=1)]
     payload = {"schemaVersion": output_contract.LOOP_ITEMS_SCHEMA_VERSION, "title": parsed["title"],

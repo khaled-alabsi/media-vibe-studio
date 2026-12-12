@@ -628,7 +628,8 @@ def _build_scene(number: int,
                  role: str,
                  target_seconds: float) -> dict:
     return {"id": f"s{number:02d}-order-path", "title": "The order's path", "role": role,
-            "goal": "The viewer sees the order's path.", "visual_kind": "diagram", "target_seconds": target_seconds}
+            "goal": "The viewer sees the order's path.", "context": "After the scene before it, the order goes on.",
+            "visual_kind": "diagram", "target_seconds": target_seconds}
 
 
 def _calculate_role_seconds(role: str) -> float:
@@ -772,6 +773,27 @@ def test_a_face_the_planner_names_must_be_one_the_program_can_find():
     report = outline_validator.validate_outline_file(paths, run_input, ["diagram", "title", "bullets", "agenda"])
     harness.check("the refusal names the faces to choose from", "young-man-finn" in report.findings[0].fix,
                   report.findings[0].fix)
+
+
+def test_a_planned_scene_with_no_context_is_refused_defect():
+    # Defect: a quote card came two scenes after its story with nothing before it, and the owner: "It was just out of
+    # context". The plan never said what the viewer had to know before each scene.
+    # Fix: every planned scene gives its `context`, and the plan is refused with a scene that has none (rule 43).
+    roles = ["intro", "body", "summary"]
+    scenes = [_build_scene(number=number, role=role, target_seconds=_calculate_role_seconds(role))
+              for number, role in enumerate(roles, start=1)]
+    scenes[1] = {**scenes[1], "context": ""}
+    paths = _build_outline_folder(kind="video",
+                                  scenes=scenes,
+                                  duration_s=35.0)
+    run_input = run_input_service.read_run_input(paths.output_root)
+    report = outline_validator.validate_outline_file(paths, run_input, ["diagram", "title", "bullets", "agenda"])
+    context_finding_list = [finding for finding in report.findings if finding.code == "OUTLINE_CONTEXT"]
+    harness.check("only the scene with no context is refused for it",
+                  [finding.detail for finding in context_finding_list] == ["`s02-order-path` has no context"],
+                  report.render_summary())
+    harness.check("the fix names the rule", "rule 43" in context_finding_list[0].fix if context_finding_list else False,
+                  report.render_summary())
 
 
 def test_an_outline_of_more_than_three_slides_is_refused_defect():

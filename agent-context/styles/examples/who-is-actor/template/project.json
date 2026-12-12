@@ -8,10 +8,12 @@
   "language": "en",
   "face": "young-woman",
   "style": "dark",
+  "concept": "who-is",
   "scenes": [
     {
       "id": "opening",
       "title": "Opening: the person's photo",
+      "context": "The opening: the viewer knows nothing yet, so it starts from the role the person is best known for.",
       "template": "spotlight_photo",
       "titleIsDefault": false,
       "data": {
@@ -72,6 +74,7 @@
     {
       "id": "time-rail",
       "title": "The time rail: every event of the life, in time order",
+      "context": "After the opening named the person, the life is told from the start, in time order.",
       "template": "film_reel",
       "titleIsDefault": false,
       "data": {
@@ -391,6 +394,7 @@
     {
       "id": "scene-6",
       "title": "In their own words: the clip on a TV",
+      "context": "The time rail told the moment the clip is about; the sentence before the clip says what it is and when it was recorded.",
       "template": "screen_recording",
       "data": {
         "src": "resource:template-scene-6-clip.mp4",
@@ -453,6 +457,7 @@
     {
       "id": "tribute",
       "title": "Closing: the tribute",
+      "context": "After the life is told, the people who knew the person say what they meant to them.",
       "template": "spotlight_photo",
       "titleIsDefault": false,
       "data": {
@@ -503,6 +508,7 @@
     {
       "id": "scene-12",
       "title": "The death, only when the person died",
+      "context": "The end of the life the video told, after the tribute.",
       "template": "memorial_photo",
       "data": {
         "src": "resource:template-scene-12-1.jpg",

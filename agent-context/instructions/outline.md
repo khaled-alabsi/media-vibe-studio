@@ -31,6 +31,10 @@ You have no tools. Everything you need is in the message.
   such a situation comes from, and who keeps it so.
 - **Each scene's goal says why it is there.** Its `goal` names what the viewer learns and what that adds to the scene
   before it, so the narration can tell the viewer where they are.
+- **Each scene's `context` says what the viewer already knows when it starts** (constitution rule 43): the earlier
+  scene or fact it follows from and why it comes now, in one sentence. Good: "After his father's violence at home,
+  this scene gives his later words against it." Bad: "His words on violence." (no link) and "" (none). A scene you
+  cannot give a context for is moved to where its story is told, or left out.
 - **Every part the request names gets a scene of its own.** Read the topic as a list of what it asks for ("in 1D, 2D,
   3D and beyond", "how to do it and what it means") and give each item its scene, with its own worked case; an item
   folded into another scene's last sentence is a part the viewer never sees.
@@ -277,6 +281,8 @@ writes after you, so the choice is yours and is made now, in the plan.
   `summary` last, `body` between), `goal` (one sentence: what the viewer understands after
   it; never a worked result the script will compute, such as "the key goes to slot 4": the scriptwriter chooses the
   example's numbers, and a goal that fixes them first can contradict the narration; the one exception is a scene that
-  teaches a calculation, whose goal names its worked example and result, as the bullet above says), `visual_kind`, `target_seconds`, `key_terms`, and `source_refs` for a document.
+  teaches a calculation, whose goal names its worked example and result, as the bullet above says), `context` (one
+  sentence: what the viewer already knows that makes this scene make sense, and the earlier scene it follows from),
+  `visual_kind`, `target_seconds`, `key_terms`, and `source_refs` for a document.
 
 Decide each field once and move on; do not re-plan the whole outline after it is written.

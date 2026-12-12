@@ -20,6 +20,8 @@ class OutlineScene(BaseModel):
     role: Literal["intro", "agenda", "body", "summary"] = Field(description="intro first, agenda (if any) right after it, "
                                                                             "summary last, body between")
     goal: str = Field(description="what the viewer understands after this scene, one sentence")
+    context: str = Field(default="", description="what the viewer already knows when this scene starts that makes it "
+                                                 "make sense, and the earlier scene it follows from, one sentence")
     visual_kind: VisualKind = Field(description="the template that shows it best")
     target_seconds: float = Field(description="how long the scene should speak, in seconds")
     key_terms: list[str] = Field(default_factory=list, description="terms this scene introduces")
