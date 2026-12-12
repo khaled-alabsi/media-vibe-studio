@@ -19,6 +19,14 @@ test("a marked box whose words are not the ones drawn there gives way to the box
   assert.equal(chooseTypingBox(drawnBox, otherBox, ["Title"]), drawnBox);
 });
 
+test("a box that holds a part as JSON is never typed into defect", () => {
+  // Defect: a double-click on a place's words of a screen recording opened the place's JSON box and typing wrote over its code.
+  const json = {value: '{"id": "a"}', classList: {contains: (name) => name === "json-input"}};
+  assert.equal(chooseTypingBox(null, json, ["words"]), null);
+  const plain = {value: "words"};
+  assert.equal(chooseTypingBox(plain, json, ["words"]), plain);
+});
+
 test("no drawn text: the marked item's box, and null when there is none", () => {
   const markedBox = {value: "x"};
   assert.equal(chooseTypingBox(null, markedBox, []), markedBox);

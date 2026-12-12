@@ -112,6 +112,18 @@ def test_a_brush_photo_place_hint_says_it_is_an_example_defect():
                   all(hint.startswith("A number from 0 to 1: ") for hint in hint_list), str(hint_list))
 
 
+def test_a_split_title_colour_that_is_no_hex_colour_is_refused_defect():
+    # Defect: a right colour typed half ("#12") was accepted ("Right colour changed.") and the right half of the card went blank.
+    # Fix: the contract takes #rrggbb or nothing, as its hint says.
+    example = web_template_contract_service.load_web_template_contracts()["split_title"].example
+    for colour, is_right in (("#12", False), ("#2563eb", True), ("", True), ("red", False)):
+        data = copy.deepcopy(example["data"])
+        data["right_colour"] = colour
+        report = _check_example("split_title", data=data, events=example["events"])
+        harness.check(f"a right colour of {colour!r} is {'accepted' if is_right else 'refused'}", report.ok == is_right,
+                      report.render_summary())
+
+
 def test_a_station_or_a_stage_with_no_name_is_refused_defect():
     # Defect: a conveyor's station or a cycle's stage added with an empty name was accepted and drawn as an empty box.
     # Fix: the contract wants at least one character in each name.

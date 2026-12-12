@@ -15,7 +15,7 @@ import {
 } from "./project_model.js";
 import {
   applyMatchingRules, continueSeries, describeNumberRange, fillNewShownName, fillRequiredText, findFreePlace, findLoopFlows, findPlaceNames, findSharedPlaces,fitListsToRules, followGridEdit, followPlaces,followItemPlace, followTypedNumbers, listItemChoices,
-  findStrayKeys, followShownBoxes, isNumberOrTextSchema, isNumberOutside, isOverFit, isPairSchema, isRecord, isShownForRecord, isTextOutsideSchema, isTypedDecimalStart, pickFieldsForValue,
+  findStrayKeys, followShownBoxes, isNumberOrTextSchema, isNumberOutside, isOverFit, isPairSchema, isRecord, isJsonTextOutdated, isShownForRecord, isTextOutsideSchema, isTypedDecimalStart, pickFieldsForValue,
   listFreeChoices, readDefaultOf, readHintOf, readJsonBoxText, readKnownNames, readNumberOrText, resolveNumberLimits,
 } from "./schema_rules.js";
 import {makeFieldLabel} from "./form_problem.js";
@@ -82,6 +82,11 @@ function findBaseLabel(label) {
 export function JsonField({label, value, isRequired = true, onChange}) {
   const [text, setText] = useState(value === undefined && !isRequired ? "" : JSON.stringify(value ?? null, null, 1));
   const [problem, setProblem] = useState("");
+  // a change made elsewhere (a place dragged, added or removed on the picture) shows in the box, unless its text is half typed
+  const shown = value === undefined && !isRequired ? "" : JSON.stringify(value ?? null, null, 1);
+  if (problem === "" && isJsonTextOutdated(text, value)) {
+    setText(shown);
+  }
   const onInput = (event) => {
     const typed = event.currentTarget.value;
     setText(typed);

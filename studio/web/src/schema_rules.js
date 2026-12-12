@@ -374,6 +374,22 @@ export function readJsonBoxText(text, isRequired) {
   }
 }
 
+// Does a JSON box's text say something other than `value`, the part it shows (it was changed elsewhere)? A text that is no JSON yet
+// is half typed and never outdated; an empty text is the same as a part left out.
+export function isJsonTextOutdated(text, value) {
+  if (text.trim() === "") {
+    return value !== undefined;
+  }
+  try {
+    return JSON.stringify(JSON.parse(text)) !== JSON.stringify(value ?? null);
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) {
+      throw error;
+    }
+    return false;
+  }
+}
+
 // Give me the start a box's contract names (`default`) as the text its box shows empty (a number box's "8"); empty for a box with none, and for a
 // tick box, whose start is its tick.
 export function readDefaultOf(schema) {

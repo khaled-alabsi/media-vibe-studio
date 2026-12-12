@@ -11,6 +11,10 @@ const LEAST_SCREEN_LETTER_PX = 16;
 // Which box is typed into: the box of the marked item under the point when it holds the words drawn there (two cells with the
 // same value are told apart by their marks), else the first box whose value is a text drawn there, else the marked item's box.
 export function chooseTypingBox(textBox, fieldBox, textList) {
+  const isCode = (box) => Boolean(box?.classList?.contains("json-input"));      // a part typed as JSON is no place for a word
+  if (isCode(textBox) || isCode(fieldBox)) {
+    return [textBox, fieldBox].find((box) => box && !isCode(box)) ?? null;
+  }
   const drawn = textList.map(normaliseText);
   if (fieldBox && typeof fieldBox.value === "string" && drawn.includes(normaliseText(fieldBox.value))) {
     return fieldBox;

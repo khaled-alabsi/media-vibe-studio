@@ -1661,7 +1661,7 @@ Use for: a card between the parts of a video on the split screen of two contende
 `web_data` shape:
 
 ```json
-{"required":["title"],"properties":{"part":{"type":"string","maxLength":24},"title":{"type":"string","minLength":1,"maxLength":32},"line":{"type":"string","maxLength":60},"left_colour":{"type":"string","maxLength":9},"right_colour":{"type":"string","maxLength":9}}}
+{"required":["title"],"properties":{"part":{"type":"string","maxLength":24},"title":{"type":"string","minLength":1,"maxLength":32},"line":{"type":"string","maxLength":60},"left_colour":{"type":"string","maxLength":9,"pattern":"^(#[0-9a-fA-F]{6})?$"},"right_colour":{"type":"string","maxLength":9,"pattern":"^(#[0-9a-fA-F]{6})?$"}}}
 ```
 
 Ids:
