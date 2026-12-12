@@ -8,12 +8,24 @@ const LETTER_SHARE_OF_HEIGHT = 0.75;     // a line of text is this much letter, 
 const LEAST_WIDTH_LETTERS = 8;           // a short word's box is still wide enough to type a longer one
 const LEAST_SCREEN_LETTER_PX = 16;
 
+// Which box is typed into: the box of the marked item under the point when it holds the words drawn there (two cells with the
+// same value are told apart by their marks), else the first box whose value is a text drawn there, else the marked item's box.
+export function chooseTypingBox(textBox, fieldBox, textList) {
+  const drawn = textList.map(normaliseText);
+  if (fieldBox && typeof fieldBox.value === "string" && drawn.includes(normaliseText(fieldBox.value))) {
+    return fieldBox;
+  }
+  return textBox || fieldBox || null;
+}
+
 // Give me what to type into at the point (`x`, `y`, in the page's own pixels): {box, rect, fontSize}, or null where the point
 // names no text box of the form under `panel`.
 export function findTypingTarget(panel, pageDocument, x, y, scale) {
   const textList = listTextsAt(pageDocument, x, y);
   const fieldPick = findFieldAt(pageDocument, x, y, scale);
-  const box = (textList.length > 0 && findFormBox(panel, {textList})) || (fieldPick && fieldPick.textField && findFormBox(panel, fieldPick));
+  const textBox = textList.length > 0 ? findFormBox(panel, {textList}) : null;
+  const fieldBox = fieldPick && fieldPick.textField ? findFormBox(panel, fieldPick) : null;
+  const box = chooseTypingBox(textBox, fieldBox, textList);
   if (!box || !box.matches(TYPED_BOXES)) {
     return null;
   }

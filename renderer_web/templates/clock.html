@@ -101,11 +101,19 @@
 
     // a clock's time is minutes after midnight; the others count seconds
     const parseTime = (value) => {
+      let time;
       if (!isClock) {
-        return Number(value);
+        time = Number(value);
+      } else {
+        const [hours, minutes] = String(value).split(":").map(Number);
+        time = hours * 60 + minutes;
       }
-      const [hours, minutes] = String(value).split(":").map(Number);
-      return hours * 60 + minutes;
+      if (Number.isNaN(time)) {
+        throw new Error(isClock
+          ? `${JSON.stringify(value)} is not a time of day such as 09:00; a clock starts and runs to times of day`
+          : `${JSON.stringify(value)} is not a number of seconds; a countdown or a stopwatch starts and runs to seconds`);
+      }
+      return time;
     };
     const startValue = parseTime(data.start);
     const make = (name, attributes) => {
