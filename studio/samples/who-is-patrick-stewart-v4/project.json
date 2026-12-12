@@ -375,17 +375,6 @@
        "at": 0.3
       }
      ]
-    },
-    {
-     "words": "He was also Professor Charles Xavier in the X-Men films.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "wide",
-       "targets": [],
-       "at": 0.3
-      }
-     ]
     }
    ],
    "avatar": {
@@ -397,7 +386,7 @@
   },
   {
    "id": "s02-time-rail",
-   "title": "The reel: his life from 1940 to 2014",
+   "title": "The reel: his life from 1940 to 2013",
    "context": "The opening named him; his life is now told from his birth, in time order.",
    "template": "film_reel",
    "data": {
@@ -504,7 +493,7 @@
      "events": []
     },
     {
-     "words": "In the war, his father, Alfred, was a regimental sergeant major in the Parachute Brigade.",
+     "words": "In the war, his father, Alfred, was a sergeant major in the Parachute Brigade.",
      "mood": "neutral",
      "events": [
       {
@@ -517,7 +506,7 @@
      ]
     },
     {
-     "words": "He said his father, a weekend alcoholic, could be abusive when drunk, mostly to his mother.",
+     "words": "He said his father could be abusive when drunk, mostly to his mother.",
      "mood": "neutral",
      "events": [
       {
@@ -543,12 +532,12 @@
      ]
     },
     {
-     "words": "He said Dormand was the first to suggest he become a professional actor.",
+     "words": "He said Dormand first suggested he become an actor.",
      "mood": "neutral",
      "events": []
     },
     {
-     "words": "In nineteen fifty-five, at fifteen, he left school and became a newspaper reporter.",
+     "words": "In nineteen fifty-five he left school and became a newspaper reporter.",
      "mood": "neutral",
      "events": [
       {
@@ -633,7 +622,7 @@
      ]
     },
     {
-     "words": "He said his years at the Royal Shakespeare Company were nothing but preparation for the captain's chair.",
+     "words": "He called his Royal Shakespeare years nothing but preparation for the captain's chair.",
      "mood": "neutral",
      "events": [
       {
@@ -697,7 +686,7 @@
      ]
     },
     {
-     "words": "In twenty fourteen he and Ian McKellen played Waiting for Godot on Broadway.",
+     "words": "In twenty thirteen he and Ian McKellen played Waiting for Godot on Broadway.",
      "mood": "neutral",
      "events": [
       {
@@ -740,7 +729,7 @@
    },
    "animations": [
     {
-     "words": "Because of what his mother lived through, he became a patron of Refuge, a charity for women who flee violence at home. In twenty thirteen in Houston, a fan thanked him for that work, and he said, quote: violence is never, ever a choice that a man should make.",
+     "words": "Because of what his mother lived through, he became a patron of Refuge, a charity for women who flee violence at home. In twenty thirteen in Houston, a fan thanked him for it, and he said, quote: violence is never, ever a choice that a man should make.",
      "mood": "neutral",
      "events": [
       {
@@ -854,7 +843,7 @@
    },
    "animations": [
     {
-     "words": "Ian McKellen, who played Magneto, became his close friend while they waited on the X-Men sets.",
+     "words": "Ian McKellen, Magneto in the X-Men films, became his close friend on their sets.",
      "mood": "neutral",
      "events": [
       {
@@ -923,7 +912,7 @@
      ]
     },
     {
-     "words": "Which of his roles would you watch first?",
+     "words": "What is your favourite Patrick Stewart film?",
      "mood": "neutral",
      "events": []
     }

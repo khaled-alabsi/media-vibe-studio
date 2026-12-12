@@ -315,17 +315,6 @@
               "at": 0.3
             }
           ]
-        },
-        {
-          "words": "What they are known for besides the best known role.",
-          "mood": "neutral",
-          "events": [
-            {
-              "action": "wide",
-              "targets": [],
-              "at": 0.3
-            }
-          ]
         }
       ],
       "avatar": {
