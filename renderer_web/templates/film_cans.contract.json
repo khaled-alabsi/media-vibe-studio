@@ -1,0 +1,178 @@
+{
+  "template": "film_cans",
+  "hint": "An archive shelf of film cans: one by one a can opens and the photo of a role rises out of it",
+  "use_for": "the closing scene of a biography, an actor's or a director's life told in the roles or films they made: a dark archive shelf in film black with round brushed-steel film cans lying on its boards, each with a paper label that holds a role (and the production, when you give it) and its year. At an event one can comes forward out of its place and the rest of the shelf dims (`open`); its lid lifts off (or slides away), and the photo of that role rises out of the can's mouth as a big round-cornered picture, about two thirds of the tall frame's width, with a warm light spilling from the can. At the next `open` the photo sinks, the lid comes back and that can goes home while the next one comes forward; `close` puts the open can back with no other opening. Needs one photo for each can as one of the request's pictures (`resource:<file>`): a free photo of the role, never a film poster; a photo that would have to be enlarged more than 2 times, or whose shape the 4 by 5 picture would crop to less than 45% of it, is refused. Made for the tall frame (1080 x 1920): the shelf keeps its bottom, from row 1500, dark and empty for the burnt subtitles, writes no title, and the label on each can is the only writing. Fits a closing question like 'which of his roles would you watch first?', a filmography told as a few picked works, a body of work in 2 to 6 pieces. For a life told photo by photo in years use `film_reel`; for one photo with a light on its parts use `spotlight_photo`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "cans"
+    ],
+    "properties": {
+      "cans": {
+        "title": "The film cans on the shelf",
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 6,
+        "shown_text": "role",
+        "description": "the cans in the order of the shelf, left to right and top to bottom (2 in a row); the events choose which opens when. Each carries a paper label with its role and year, and the photo of that role inside",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "role",
+            "year",
+            "src"
+          ],
+          "properties": {
+            "id": {
+              "title": "Name for the animations",
+              "type": "string",
+              "pattern": "^[a-z0-9_-]+$",
+              "maxLength": 24
+            },
+            "role": {
+              "title": "Role on the label",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24,
+              "hint": "King Claudius",
+              "description": "the role (or the film's name) written on the can's paper label, in capitals; a long one is set smaller. Say what the voice does not say at that moment"
+            },
+            "work": {
+              "title": "Production on the label",
+              "type": "string",
+              "maxLength": 22,
+              "hint": "Hamlet",
+              "description": "the play or film the role is in, written before the year on the label's second line; leave it out when the role says it already"
+            },
+            "year": {
+              "title": "Year on the label",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 12,
+              "hint": "1980",
+              "description": "the year of the role, written in red on the label's second line"
+            },
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "resource: and the file's name, or photo: and 2 to 5 words",
+              "description": "`resource:<file>` (a picture of the request) or `photo:<words>`: a free photo of the role, never a film poster; it fills a 4 by 5 picture 700 x 875 pixels large on the screen, cropped round `focus`, never squeezed"
+            },
+            "focus": {
+              "title": "Height to keep in view, in percent",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "which part of the photo stays in the picture when it is cropped: 0 its top, 50 its middle; left out, 30 (a face near the top)"
+            }
+          }
+        }
+      },
+      "lid": {
+        "title": "How the lid goes",
+        "type": "string",
+        "enum": [
+          "lift",
+          "slide"
+        ],
+        "enum_titles": {
+          "lift": "The lid lifts off upward",
+          "slide": "The lid slides away sideways"
+        },
+        "default": "lift",
+        "hint": "The way every can's lid leaves the can",
+        "description": "how a can's lid leaves: `lift` flies it up out of the picture, tilting, and it drops back on the can when the can goes home; `slide` pushes it sideways off the left of the picture and back"
+      }
+    }
+  },
+  "ids": {
+    "can": "cans[].id"
+  },
+  "actions": {
+    "open": {
+      "hint": "A can comes forward, its lid goes and the photo of the role rises out of it",
+      "targets": "one can id",
+      "target_ids": "can",
+      "does": "the named can leaves its place on the shelf and comes forward to the middle of the frame, growing, while the rest of the shelf dims; then its lid lifts off (or slides away), a warm light spills from its mouth, and the photo of its role rises out as a big round-cornered picture and pushes in slowly. The can that was open goes home at the same moment (the photo sinks, the lid comes back). The can stays open until the next `open` or a `close`, or to the scene's end. Put it on the words that name the role or ask about it, one can for each sentence of about 3 seconds or more",
+      "event_fields": {
+        "seconds": {
+          "title": "How long the opening takes",
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 3,
+          "default": 1.8
+        }
+      }
+    },
+    "close": {
+      "hint": "The open can goes back to its place on the shelf",
+      "targets": "none",
+      "does": "the photo of the open can sinks into it, the lid comes back, and the can goes home to its place while the shelf comes back to full light. Put it on the words that leave the roles behind (the scene's last words), when no other can opens next"
+    }
+  },
+  "design_notes": [
+    "The photos are free photos of the roles (a stage, a set, a portrait in costume), never a film poster, and every one is 700 x 875 pixels on the screen: choose photos of at least 450 x 560 pixels, portrait or near square; a landscape photo loses more than half of its width.",
+    "Give each can its own sentence: `open` a can on the words that name its role, and let the next `open` take the one before home. A scene of four cans needs 4 animations of about 3 to 4 seconds each; one more `close` at the end shows the whole shelf again.",
+    "The label is the only writing and it stays on the can, so never give it the words the voice says at that moment: give the year and the production, and leave the role's name to the voice, or the other way round.",
+    "Put the cans in the order the voice names them: the first lies on the left of the upper row. With 1 or 2 cans the shelf has one row of them and dim empty cans on the other boards; 5 or 6 cans fill three rows.",
+    "Use it once, as the closing of a biography in the tall frame; it holds the bottom 420 pixels dark for the subtitles and draws no title. In a wide frame the shelf stands whole in the middle."
+  ],
+  "example": {
+    "data": {
+      "cans": [
+        {
+          "id": "captain",
+          "role": "The Captain",
+          "work": "The Voyage",
+          "year": "1966",
+          "src": "sample:example-young.jpg"
+        },
+        {
+          "id": "professor",
+          "role": "The Professor",
+          "year": "1978",
+          "src": "sample:example-later.jpg"
+        },
+        {
+          "id": "king",
+          "role": "The King",
+          "work": "Kingdom",
+          "year": "1991",
+          "src": "sample:example-photo.jpg"
+        }
+      ]
+    },
+    "events": [
+      {
+        "animation": 1,
+        "action": "open",
+        "targets": [
+          "captain"
+        ]
+      },
+      {
+        "animation": 2,
+        "action": "open",
+        "targets": [
+          "professor"
+        ]
+      },
+      {
+        "animation": 3,
+        "action": "open",
+        "targets": [
+          "king"
+        ]
+      },
+      {
+        "animation": 3,
+        "action": "close",
+        "targets": [],
+        "at": 0.8
+      }
+    ]
+  }
+}

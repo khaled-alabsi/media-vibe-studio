@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>lobby_wall</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A cinema lobby: gold frames hung on a deep burgundy velvet wall, one role of the actor in each frame, a small brass sign under each
+     with the role, its year and (when given) a number the viewer can answer with. A brass picture light over each frame warms up in turn at
+     the events, the camera follows the light a little, and the frames that are not lit stay dim. The burgundy wall is this scene's own world:
+     the text and the gold are the look's own. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #0a0a0a; }
+  #world { position: absolute; left: 0; top: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); transform-origin: 0 0; will-change: transform; }
+  /* the velvet: a deep burgundy with a pool of richer red in the middle, the nap's fine stripes and a quiet brocade of small lozenges */
+  #wall { position: absolute; inset: 0;
+          background:
+            radial-gradient(ellipse 75% 50% at 50% 42%, rgba(150, 30, 50, 0.50) 0%, rgba(150, 30, 50, 0) 72%),
+            repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0 3px, rgba(255, 90, 100, 0.035) 3px 7px, rgba(0, 0, 0, 0) 7px 15px),
+            radial-gradient(circle at 50% 50%, rgba(255, 110, 120, 0.075) 0 5px, rgba(255, 110, 120, 0) 6px) 0 0 / 60px 60px,
+            radial-gradient(circle at 50% 50%, rgba(255, 110, 120, 0.075) 0 5px, rgba(255, 110, 120, 0) 6px) 30px 30px / 60px 60px,
+            linear-gradient(180deg, #3d0814 0%, #5a0f20 35%, #4a0b19 70%, #2c050e 100%); }
+  #grain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.16; pointer-events: none; mix-blend-mode: overlay; }
+  /* the gold cornice under the ceiling, the velvet drapes down both sides, the wood panelling and its gold rail low on the wall */
+  #cornice { position: absolute; left: 0; top: 0; width: 100%; height: 190px;
+             background: linear-gradient(180deg, #120305 0%, #1c0408 60%, rgba(28, 4, 8, 0) 100%); }
+  /* a velvet valance in scallops hangs from a gold rod under the ceiling, a gold fringe along each scallop's edge */
+  .lw-rod { position: absolute; left: 0; right: 0; top: 22px; height: 22px; z-index: 2;
+            background: linear-gradient(180deg, #f6dd96 0%, #c9a14a 40%, #6f4f18 100%); box-shadow: 0 6px 12px rgba(0, 0, 0, 0.75); }
+  .lw-swag { position: absolute; top: 36px; height: 128px; box-sizing: border-box; border-radius: 0 0 70px 70px / 0 0 92px 92px; z-index: 1;
+             border-bottom: 6px solid #d8b45a; box-shadow: 0 12px 20px rgba(0, 0, 0, 0.65);
+             background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.25) 100%),
+                         repeating-linear-gradient(90deg, #4b0c1a 0 9px, #741729 9px 18px, #55101e 18px 27px); }
+  .lw-drape { position: absolute; top: 0; bottom: 0; width: 92px;
+              background: repeating-linear-gradient(90deg, #2a050d 0 10px, #4b0c1a 10px 22px, #35070f 22px 30px, #5a1020 30px 38px);
+              box-shadow: 0 0 30px rgba(0, 0, 0, 0.8); }
+  .lw-drape.is-left { left: 0; box-shadow: 14px 0 26px rgba(0, 0, 0, 0.65); }
+  .lw-drape.is-right { right: 0; box-shadow: -14px 0 26px rgba(0, 0, 0, 0.65); }
+  .lw-drape::after { content: ""; position: absolute; top: 0; bottom: 0; width: 6px; background: linear-gradient(90deg, #7d5a1c, #e9cc7e 50%, #7d5a1c); }
+  .lw-drape.is-left::after { right: 0; }
+  .lw-drape.is-right::after { left: 0; }
+  #dado { position: absolute; left: 0; width: 100%; background: linear-gradient(180deg, #2a1209 0%, #1a0b06 40%, #0f0604 100%); }
+  #dado::before { content: ""; position: absolute; left: 0; right: 0; top: -16px; height: 16px;
+                  background: linear-gradient(180deg, #f0d58a 0%, #c9a14a 40%, #6f4f18 100%); box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.6); }
+  .lw-panel { position: absolute; top: 34px; bottom: 80px; border-radius: 3px; background: linear-gradient(180deg, #1d0c07, #130805);
+              box-shadow: inset 0 0 0 3px rgba(201, 161, 74, 0.28), inset 0 0 0 9px rgba(0, 0, 0, 0.35); }
+
+  #pools { position: absolute; inset: 0; pointer-events: none; }
+  .lw-pool { position: absolute; border-radius: 50%; opacity: 0;
+             background: radial-gradient(ellipse at 50% 50%, rgba(255, 184, 100, 0.62) 0%, rgba(255, 156, 76, 0.28) 48%, rgba(255, 140, 60, 0) 74%); }
+
+  .lw-group { position: absolute; }
+  .lw-body { position: absolute; inset: 0; }
+  /* the picture light: a brass hood on two short arms over the frame */
+  .lw-lamp { position: absolute; top: 7px; height: 15px; border-radius: 9px 9px 4px 4px;
+             background: linear-gradient(180deg, #f2d98f 0%, #c9a14a 45%, #7d5a1c 100%); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.55); }
+  .lw-lamp::before, .lw-lamp::after { content: ""; position: absolute; top: 14px; width: 7px; height: 20px; background: linear-gradient(90deg, #7d5a1c, #e3c374 50%, #7d5a1c); }
+  .lw-lamp::before { left: 16%; }
+  .lw-lamp::after { right: 16%; }
+  /* the gold frame: a wide moulding with a bevel, a dark mat and a thin gold fillet round the photo */
+  .lw-frame { position: absolute; top: 40px; border-radius: 4px; box-sizing: border-box; padding: 18px;
+              background: linear-gradient(135deg, #f4dc92 0%, #c9a14a 24%, #8c6521 48%, #e0bf6b 72%, #a47d2c 100%);
+              box-shadow: 0 22px 34px rgba(0, 0, 0, 0.7), 0 4px 8px rgba(0, 0, 0, 0.6), inset 0 0 0 2px rgba(255, 238, 180, 0.65), inset 0 0 0 6px rgba(92, 62, 14, 0.55); }
+  .lw-frame::before { content: ""; position: absolute; inset: 8px; border-radius: 2px; border: 3px dotted rgba(70, 44, 8, 0.55); pointer-events: none; }
+  .lw-mat { position: relative; width: 100%; height: 100%; box-sizing: border-box; padding: 9px; background: #190b06; border-radius: 2px;
+            box-shadow: inset 0 0 0 3px #c9a14a, 0 0 0 2px rgba(60, 38, 6, 0.8); }
+  .lw-photo { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0a0a0a; }
+  .lw-photo img { position: absolute; max-width: none; transform-origin: 50% 50%; filter: sepia(0.32) saturate(0.82) contrast(1.05); }
+  .lw-photo::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+                     background: radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.5) 100%), linear-gradient(115deg, rgba(255, 240, 210, 0.10) 0%, rgba(255, 240, 210, 0) 38%); }
+  /* the number, a round brass-ringed medallion hung over the frame's top left corner */
+  .lw-badge { position: absolute; width: 88px; height: 88px; border-radius: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+              background: radial-gradient(circle at 36% 30%, #6a1426 0%, #3a0912 70%); border: 6px solid var(--gold, #c9a14a);
+              box-shadow: 0 8px 14px rgba(0, 0, 0, 0.65), inset 0 0 0 3px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(255, 238, 180, 0.4); }
+  .lw-number { font: 700 58px/1 "Georgia", "Times New Roman", serif; color: var(--text, #f2f2f0); margin-top: -3px; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7); }
+  /* the brass sign: the role over its year, engraved dark on brass, four screws */
+  .lw-plate { position: absolute; box-sizing: border-box; border-radius: 7px; text-align: center; overflow: hidden;
+              display: flex; flex-direction: column; justify-content: center;
+              background:
+                radial-gradient(circle at 12px 12px, #5c4010 0 3px, transparent 4px), radial-gradient(circle at calc(100% - 12px) 12px, #5c4010 0 3px, transparent 4px),
+                radial-gradient(circle at 12px calc(100% - 12px), #5c4010 0 3px, transparent 4px), radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), #5c4010 0 3px, transparent 4px),
+                linear-gradient(180deg, #ecd28a 0%, #c9a14a 46%, #9a7227 100%);
+              box-shadow: 0 10px 18px rgba(0, 0, 0, 0.65), inset 0 0 0 2px rgba(255, 238, 180, 0.7), inset 0 0 0 4px rgba(110, 76, 18, 0.5); }
+  .lw-role, .lw-year { align-self: center; }
+  .lw-role { font: 700 44px/1.08 "Georgia", "Times New Roman", serif; color: #2a1507; white-space: nowrap; text-shadow: 0 1px 0 rgba(255, 238, 184, 0.6); }
+  .lw-year { font: italic 400 44px/1.08 "Georgia", "Times New Roman", serif; letter-spacing: 0.1em; color: #5a1020; white-space: nowrap; text-shadow: 0 1px 0 rgba(255, 238, 184, 0.5); }
+  /* the light itself: a warm cone from the lamp over the frame and a glow round the bulb, both added on top of what they fall on */
+  .lw-cone { position: absolute; top: 24px; opacity: 0; mix-blend-mode: screen; pointer-events: none;
+             clip-path: polygon(34% 0, 66% 0, 100% 100%, 0 100%); filter: blur(9px);
+             background: linear-gradient(180deg, rgba(255, 220, 150, 0.46) 0%, rgba(255, 200, 120, 0.20) 55%, rgba(255, 190, 110, 0.05) 100%); }
+  .lw-bulb { position: absolute; top: 14px; height: 46px; opacity: 0; mix-blend-mode: screen; pointer-events: none;
+             background: radial-gradient(ellipse at 50% 30%, rgba(255, 236, 180, 0.95) 0%, rgba(255, 214, 130, 0.42) 40%, rgba(255, 200, 110, 0) 72%); }
+  #dust { position: absolute; inset: 0; pointer-events: none; }
+  .lw-speck { position: absolute; border-radius: 50%; background: rgba(255, 224, 170, 0.9); opacity: 0; }
+  #vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 85% 75% at 50% 48%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.72) 100%); }
+  #flicker { position: absolute; inset: 0; background: #fff1d6; opacity: 0; pointer-events: none; }
+  #blackout { position: absolute; inset: 0; background: #0a0a0a; opacity: 1; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><div id="world"><div id="wall"></div>
+  <svg id="grain" xmlns="http://www.w3.org/2000/svg"><filter id="lw-noise"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/></filter>
+    <rect width="100%" height="100%" filter="url(#lw-noise)"/></svg>
+  <div id="cornice"><div class="lw-rod"></div></div><div class="lw-drape is-left"></div><div class="lw-drape is-right"></div><div id="dado"></div><div id="pools"></div><div id="groups"></div><div id="dust"></div></div>
+  <div id="vignette"></div><div id="flicker"></div><div id="blackout"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {frames: [{id, src, role, year, number?, focus_x?, focus_y?, zoom?}]}
+  // events: light (one frame id: its light warms up and the camera follows it, the frame before goes dim), wide (none: every frame is lit
+  // evenly and the camera draws back). Before the first event every frame stands dim in the dark room.
+  // Every picture fills its frame, cropped round (focus_x, focus_y) and never drawn over MAX_PIXEL_SIZE screen pixels per photo pixel.
+  const TALL_TOP_PX = 268;                 // the top of the picture lights of the first row, under the player's top bar (240 px)
+  const TALL_BOTTOM_PX = 1440;             // the bottom of the signs of the last row: the burnt subtitles start at row 1690, the player's titles near 1500
+  const SAFE_TOP_PX = 250;                 // the camera never moves the hung things above this row
+  const SAFE_BOTTOM_PX = 1500;             // ... or below this row
+  const GAP_X_PX = 56;                     // between two frames of a row
+  const GAP_Y_PX = 16;                     // between a sign and the picture light of the row under it
+  const LAMP_PX = 40;                      // the picture light and its arms over a frame
+  const PLATE_GAP_PX = 10;                 // between a frame and its sign
+  const PLATE_H_PX = 116;                  // the sign: the role over its year
+  const FRAME_RATIO = 0.96;                // a frame's width over its height
+  const MOULD_PX = 18;                     // the gold moulding of a frame
+  const MAT_PX = 9;                        // the dark mat inside the moulding
+  const BADGE_PX = 88;                     // the number's medallion
+  const ROLE_PX = 44;                     // the role on a sign, at most; a longer role is set smaller down to ROLE_MIN_PX
+  const ROLE_MIN_PX = 36;
+  const ROLE_SIDE_PX = 28;                 // the room a role keeps free at both ends of its sign, together
+  const MAX_PIXEL_SIZE = 2;                // the most screen pixels one photo pixel is drawn over
+  const PHOTO_PUSH = 0.05;                 // every photo is this much larger at the scene's end than at its start (it never stands still)
+  const DIM_BRIGHTNESS = 0.45;             // how bright a frame that is not lit stays (1 is a lit one)
+  const EVEN_LIGHT = 0.82;                 // how lit every frame is after `wide`
+  const POP = 0.045;                       // a lit frame is this much larger than a dim one
+  const CAMERA_ZOOM = 1.06;                // the camera's view on a lit frame
+  const CAMERA_FOLLOW = 0.85;              // how much of the way to the lit frame the camera moves
+  const CAMERA_PUSH = 0.02;                // the camera is this much closer at the scene's end than at its start
+  const OPEN_SECONDS = 0.8;                // the room comes up out of the dark in this long
+  const SECONDS = {light: 0.9, wide: 1.2};
+  const MIN_SECONDS = {light: 0.3, wide: 0.3};
+  const MAX_SECONDS = {light: 3, wide: 3};
+  const SPECK_COUNT = 30;
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const smoothstep = (value) => {
+    const share = clamp(value, 0, 1);
+
+    return share * share * (3 - 2 * share);
+  };
+  const mix = (from, to, share) => from + (to - from) * share;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    kit.fadeToBlack();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const area = kit.contentArea();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const random = kit.makeRandom(`lobby_wall:${data.frames.map((one) => one.id).join(",")}`);
+    document.documentElement.style.setProperty("--gold", kit.resolveColour("accent", "#c9a14a"));
+    await document.fonts.ready;
+
+    // 1. Where everything hangs. A tall frame: two columns of frames (one column for two frames or fewer) between the player's top bar and
+    // the subtitles; a wide frame: one row. Each hanging is a picture light, the frame, its sign; the last row's frames stand in the middle.
+    const frameList = data.frames;
+    const count = frameList.length;
+    const isTall = area.isTall;
+    const columns = isTall ? (count <= 2 ? 1 : 2) : count;
+    const rowCount = Math.ceil(count / columns);
+    const top = isTall ? TALL_TOP_PX : area.top;
+    const bottom = isTall ? TALL_BOTTOM_PX : area.bottom;
+    const cellW = (area.right - area.left - (columns - 1) * GAP_X_PX) / columns;
+    const cellH = (bottom - top - (rowCount - 1) * GAP_Y_PX) / rowCount;
+    const frameHMost = cellH - LAMP_PX - PLATE_GAP_PX - PLATE_H_PX;
+    const frameW = Math.round(Math.min(cellW, frameHMost * FRAME_RATIO));
+    const frameH = Math.round(Math.min(frameHMost, frameW / FRAME_RATIO));
+    const groupH = LAMP_PX + frameH + PLATE_GAP_PX + PLATE_H_PX;
+    const innerW = frameW - 2 * (MOULD_PX + MAT_PX);
+    const innerH = frameH - 2 * (MOULD_PX + MAT_PX);
+    const world = document.getElementById("world");
+    const groups = document.getElementById("groups");
+    const pools = document.getElementById("pools");
+    const dado = document.getElementById("dado");
+    const dadoTop = isTall ? 1520 : Math.round(FRAME_H * 0.88);
+    Object.assign(dado.style, {top: `${dadoTop}px`, height: `${FRAME_H - dadoTop}px`});
+    const swagWidth = 138;
+    const cornice = document.getElementById("cornice");
+    for (let place = 0; place * swagWidth < FRAME_W + swagWidth; place++) {
+      const swag = Object.assign(document.createElement("div"), {className: "lw-swag"});
+      Object.assign(swag.style, {left: `${place * swagWidth - swagWidth / 2 + (FRAME_W % swagWidth) / 2 - 4}px`, width: `${swagWidth + 8}px`});
+      cornice.appendChild(swag);
+    }
+    const panelWidth = 250;
+    for (let place = 0; place * (panelWidth + 20) < FRAME_W; place++) {
+      const panel = Object.assign(document.createElement("div"), {className: "lw-panel"});
+      Object.assign(panel.style, {left: `${10 + place * (panelWidth + 20)}px`, width: `${panelWidth}px`});
+      dado.appendChild(panel);
+    }
+    const hangList = [];
+    const sizeList = await Promise.all(frameList.map(async (frame) => {
+      const picture = new Image();
+      picture.src = toPictureUrl(frame.src);
+      await picture.decode();
+
+      return picture;
+    }));
+    frameList.forEach((frame, order) => {
+      const row = Math.floor(order / columns);
+      const rowItems = Math.min(columns, count - row * columns);
+      const rowW = rowItems * cellW + (rowItems - 1) * GAP_X_PX;
+      const rowLeft = area.left + (area.right - area.left - rowW) / 2;
+      const left = rowLeft + (order - row * columns) * (cellW + GAP_X_PX) + (cellW - frameW) / 2;
+      const groupTop = top + row * (cellH + GAP_Y_PX) + (cellH - groupH) / 2;
+      const group = Object.assign(document.createElement("div"), {className: "lw-group"});
+      Object.assign(group.style, {left: `${left}px`, top: `${groupTop}px`, width: `${frameW}px`, height: `${groupH}px`,
+                                  transformOrigin: `50% ${LAMP_PX + frameH / 2}px`});
+      const body = Object.assign(document.createElement("div"), {className: "lw-body"});
+      const lamp = Object.assign(document.createElement("div"), {className: "lw-lamp"});
+      Object.assign(lamp.style, {left: `${frameW * 0.25}px`, width: `${frameW * 0.5}px`});
+      const box = Object.assign(document.createElement("div"), {className: "lw-frame"});
+      Object.assign(box.style, {left: "0", width: `${frameW}px`, height: `${frameH}px`});
+      const mat = Object.assign(document.createElement("div"), {className: "lw-mat"});
+      const photo = Object.assign(document.createElement("div"), {className: "lw-photo"});
+      mat.appendChild(photo);
+      box.appendChild(mat);
+
+      // the photo fills the frame: scaled to cover it times `zoom`, the point (focus_x, focus_y) of the photo as near the frame's middle as the
+      // photo's edges allow; a photo that would be drawn over MAX_PIXEL_SIZE screen pixels per photo pixel is refused or zoomed less
+      const picture = sizeList[order];
+      const coverScale = kit.findCoverScale(picture.naturalWidth, picture.naturalHeight, innerW, innerH, frame.src);
+      const scale = Math.min(coverScale * Math.max(1, frame.zoom ?? 1), MAX_PIXEL_SIZE / (1 + PHOTO_PUSH));
+      const shownW = picture.naturalWidth * scale;
+      const shownH = picture.naturalHeight * scale;
+      const place = (size, boxSize, focus) => clamp(boxSize / 2 - (focus / 100) * size, boxSize - size, 0);
+      const focusX = frame.focus_x ?? 50;
+      const focusY = frame.focus_y ?? 50;
+      const image = picture.cloneNode();
+      Object.assign(image.style, {left: `${place(shownW, innerW, focusX)}px`, top: `${place(shownH, innerH, focusY)}px`, width: `${shownW}px`, height: `${shownH}px`});
+      photo.appendChild(image);
+      const pushOriginX = clamp(innerW / 2 - parseFloat(image.style.left), 0, shownW);
+      const pushOriginY = clamp(innerH / 2 - parseFloat(image.style.top), 0, shownH);
+      image.style.transformOrigin = `${pushOriginX}px ${pushOriginY}px`;
+      kit.markField(photo, `frames.${order}`, null);
+
+      let badge = null;
+      let numberText = null;
+      if (typeof frame.number === "number") {
+        badge = Object.assign(document.createElement("div"), {className: "lw-badge"});
+        Object.assign(badge.style, {left: `${-BADGE_PX * 0.3}px`, top: `${LAMP_PX - BADGE_PX * 0.3}px`});
+        numberText = Object.assign(document.createElement("div"), {className: "lw-number", textContent: String(frame.number)});
+        badge.appendChild(numberText);
+        kit.registerText(`number:${frame.id}`, numberText);
+        kit.markField(numberText, `frames.${order}`, `frames.${order}.number`);
+      }
+      const plate = Object.assign(document.createElement("div"), {className: "lw-plate"});
+      Object.assign(plate.style, {left: "0", top: `${LAMP_PX + frameH + PLATE_GAP_PX}px`, width: `${frameW}px`, height: `${PLATE_H_PX}px`});
+      const role = Object.assign(document.createElement("div"), {className: "lw-role", textContent: frame.role});
+      const year = Object.assign(document.createElement("div"), {className: "lw-year", textContent: frame.year || ""});
+      plate.appendChild(role);
+      if (frame.year) {
+        plate.appendChild(year);
+      }
+      kit.registerText(`role:${frame.id}`, role);
+      kit.markField(role, `frames.${order}`, `frames.${order}.role`);
+      if (frame.year) {
+        kit.registerText(`year:${frame.id}`, year);
+        kit.markField(year, `frames.${order}`, `frames.${order}.year`);
+      }
+      body.append(lamp, box, plate);
+      if (badge) {
+        body.appendChild(badge);
+      }
+      const cone = Object.assign(document.createElement("div"), {className: "lw-cone"});
+      Object.assign(cone.style, {left: `${-frameW * 0.04}px`, width: `${frameW * 1.08}px`, height: `${frameH + 16}px`});
+      const bulb = Object.assign(document.createElement("div"), {className: "lw-bulb"});
+      Object.assign(bulb.style, {left: `${frameW * 0.2}px`, width: `${frameW * 0.6}px`});
+      group.append(body, cone, bulb);
+      groups.appendChild(group);
+      const pool = Object.assign(document.createElement("div"), {className: "lw-pool"});
+      const poolW = frameW * 1.9;
+      const poolH = groupH * 1.45;
+      Object.assign(pool.style, {left: `${left + frameW / 2 - poolW / 2}px`, top: `${groupTop + LAMP_PX + frameH / 2 - poolH / 2}px`, width: `${poolW}px`, height: `${poolH}px`});
+      pools.appendChild(pool);
+      kit.markField(group, `frames.${order}`, null);
+      hangList.push({frame, group, body, cone, bulb, pool, image, plate, role, centreX: left + frameW / 2, centreY: groupTop + LAMP_PX + frameH / 2,
+                     left, top: groupTop, width: frameW, height: groupH});
+    });
+    // every role on a sign is set in the same size: ROLE_PX, or smaller down to ROLE_MIN_PX when the longest role would not fit its sign
+    // (the contract keeps roles short enough for ROLE_PX)
+    let roleSize = ROLE_PX;
+    const roleFits = () => hangList.every((hang) => hang.role.scrollWidth <= frameW - ROLE_SIDE_PX);
+    hangList.forEach((hang) => { hang.role.style.fontSize = `${roleSize}px`; });
+    while (!roleFits() && roleSize > ROLE_MIN_PX) {
+      roleSize -= 1;
+      hangList.forEach((hang) => { hang.role.style.fontSize = `${roleSize}px`; });
+    }
+    const hangById = new Map(hangList.map((hang) => [hang.frame.id, hang]));
+    const contentTop = Math.min(...hangList.map((hang) => hang.top));
+    const contentBottom = Math.max(...hangList.map((hang) => hang.top + hang.height));
+
+    // dust in the light: small specks drifting up, brighter the more a frame is lit
+    const dust = document.getElementById("dust");
+    const speckList = [];
+    for (let number = 0; number < SPECK_COUNT; number++) {
+      const speck = Object.assign(document.createElement("div"), {className: "lw-speck"});
+      const size = 2 + random() * 4;
+      Object.assign(speck.style, {width: `${size}px`, height: `${size}px`});
+      dust.appendChild(speck);
+      speckList.push({speck, x: area.left + random() * (area.right - area.left), y: contentTop + random() * (contentBottom - contentTop),
+                      rise: 18 + random() * 30, drift: (random() - 0.5) * 40, phase: random() * 6.28});
+    }
+
+    // 2. The light's events in the order of their words, and what is lit and where the camera looks after each. Each event starts from
+    // what the one before left, so the picture depends on the time only and a seek to any second draws the same.
+    const readDuration = (event) => clamp(kit.readEventSeconds(event, SECONDS[event.action]), MIN_SECONDS[event.action], MAX_SECONDS[event.action]);
+    const eventList = timeline.events.filter((event) => event.action in SECONDS && (event.action === "wide" || hangById.has(event.targets[0])))
+      .map((event) => ({event, start: kit.findEventStart(timeline, event), duration: readDuration(event)})).sort((one, other) => one.start - other.start);
+    const evenState = {lit: hangList.map(() => EVEN_LIGHT), cx: FRAME_W / 2, cy: FRAME_H / 2, zoom: 1};
+    const darkState = {lit: hangList.map(() => 0), cx: FRAME_W / 2, cy: FRAME_H / 2, zoom: 1};
+    const stateOf = (event) => {
+      if (event.action === "wide") {
+        return evenState;
+      }
+      const target = hangById.get(event.targets[0]);
+
+      return {lit: hangList.map((hang) => (hang === target ? 1 : 0)), cx: target.centreX, cy: target.centreY, zoom: CAMERA_ZOOM};
+    };
+    const startState = eventList.length === 0 ? evenState : darkState;
+    const mixState = (from, to, share) => ({lit: from.lit.map((value, number) => mix(value, to.lit[number], share)),
+                                            cx: mix(from.cx, to.cx, share), cy: mix(from.cy, to.cy, share), zoom: mix(from.zoom, to.zoom, share)});
+    // a step: the state it moves from (what the step before had reached at this step's start), the state it moves to
+    const stepList = [];
+    for (const entry of eventList) {
+      const from = stepList.length === 0 ? startState : mixState(stepList[stepList.length - 1].from, stepList[stepList.length - 1].to,
+                                                               smoothstep((entry.start - stepList[stepList.length - 1].start) / stepList[stepList.length - 1].duration));
+      stepList.push({...entry, from, to: stateOf(entry.event)});
+    }
+    const stateAt = (time) => {
+      let step = null;
+      for (const one of stepList) {
+        if (one.start <= time) {
+          step = one;
+        }
+      }
+
+      return step ? mixState(step.from, step.to, smoothstep((time - step.start) / step.duration)) : startState;
+    };
+
+    // 3. The camera: a little closer on the lit frame and a part of the way towards it, never moving what hangs above the player's top bar or
+    // under the row where the subtitles start, and never showing past the wall's edge.
+    const cameraAt = (state, time) => {
+      const zoom = state.zoom * (1 + CAMERA_PUSH * clamp(time / sceneEnd, 0, 1));
+      const restX = FRAME_W * (1 - zoom) / 2;
+      const restY = FRAME_H * (1 - zoom) / 2;
+      const wantX = mix(restX, FRAME_W / 2 - zoom * state.cx, CAMERA_FOLLOW);
+      const wantY = mix(restY, FRAME_H / 2 - zoom * state.cy, CAMERA_FOLLOW);
+      const lowestY = FRAME_H * (1 - zoom);
+      const lowY = isTall ? Math.max(lowestY, SAFE_TOP_PX - contentTop * zoom) : lowestY;
+      const highY = Math.min(0, isTall ? SAFE_BOTTOM_PX - contentBottom * zoom : 0);
+      const y = lowY <= highY ? clamp(wantY, lowY, highY) : Math.max(lowestY, highY);
+      const x = clamp(wantX, FRAME_W * (1 - zoom), 0);
+
+      return {x, y, zoom};
+    };
+
+    // 4. Drawing one moment.
+    const flicker = document.getElementById("flicker");
+    const blackout = document.getElementById("blackout");
+    const drawMoment = (time) => {
+      const state = stateAt(time);
+      const camera = cameraAt(state, time);
+      world.style.transform = `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})`;
+      const pushShare = clamp(time / sceneEnd, 0, 1);
+      const shimmer = 1 + 0.035 * Math.sin(time * 23) * Math.sin(time * 7.3);
+      let strongest = 0;
+      hangList.forEach((hang, number) => {
+        const lit = state.lit[number];
+        strongest = Math.max(strongest, lit);
+        const glow = clamp(lit * shimmer, 0, 1);
+        hang.group.style.transform = `scale(${1 + POP * lit})`;
+        hang.body.style.filter = `brightness(${mix(DIM_BRIGHTNESS, 1, lit).toFixed(3)}) saturate(${mix(0.75, 1, lit).toFixed(3)})`;
+        hang.cone.style.opacity = String(glow * 0.9);
+        hang.bulb.style.opacity = String(glow);
+        hang.pool.style.opacity = String(glow);
+        hang.image.style.transform = `scale(${1 + PHOTO_PUSH * pushShare})`;
+      });
+      speckList.forEach((one) => {
+        // each speck lives 2 seconds: it rises and drifts while it fades in and out, then starts again where it began
+        const age = (time * 0.5 + one.phase) % 1;
+        one.speck.style.transform = `translate(${one.x + one.drift * age}px, ${one.y - one.rise * age * 3}px)`;
+        one.speck.style.opacity = String(strongest * 0.55 * Math.sin(Math.PI * age));
+      });
+      flicker.style.opacity = String(0.02 * (0.5 + 0.5 * Math.sin(time * 41)) * (0.4 + strongest));
+      blackout.style.opacity = String(1 - smoothstep(time / OPEN_SECONDS));
+      // what a test or a reviewer reads off the page: how lit each frame is, where the camera is and where each frame hangs on the screen
+      window.lobbyState = {time, lit: hangList.map((hang, number) => ({id: hang.frame.id, lit: state.lit[number]})), camera,
+                           frameBoxList: hangList.map((hang) => hang.group.getBoundingClientRect().toJSON()), frame: {width: FRAME_W, height: FRAME_H},
+                           maxPixelSize: MAX_PIXEL_SIZE};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`lobby_wall: ${count} frames of ${frameW} x ${frameH} in ${columns} column(s), ${eventList.length} light events`);
+
+    // 5. The layout report looks at the picture once each light has come up, and once the room is up when there is no event.
+    for (const entry of eventList) {
+      kit.addLayoutMoment(entry.event.animation, Math.min(sceneEnd - 0.1, entry.start + entry.duration + 0.1));
+    }
+    if (eventList.length === 0) {
+      kit.addLayoutMoment(timeline.animations[0].index, Math.min(sceneEnd - 0.1, OPEN_SECONDS + 0.1));
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+{
+  "template": "lobby_wall",
+  "hint": "A cinema lobby wall: each role in a gold frame on red velvet with a brass sign, lit one by one",
+  "use_for": "the closing scene of a biography when the narrator asks the viewer which of the person's roles to watch first: a cinema lobby with gold frames hung on a deep red velvet wall, one role in each frame (a free photo of the role, never a film poster), and under it a small brass sign with the role, its year and a big number (1, 2, 3, 4) the viewer answers with in the comments. A warm picture light over a frame comes on at the words that name it (`light`), the camera follows it a little and the frame stands out while every other frame stays dim; `wide` lights all frames evenly for the last words. Two to four frames: four fill the tall screen in two rows, and the bottom of the frame (from row 1500) stays free for the subtitles. It writes no title and nothing the voice says at that moment: the signs hold the role and the year, so let the voice say the question, not the names. Needs each photo as one of the request's pictures (`resource:<file>`) of at least 600 pixels on its short side; each is cropped to its frame round a place you read off the picture. For roles told one after another in time use `film_reel`; for one photo with parts to point at use `spotlight_photo`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "frames"
+    ],
+    "properties": {
+      "frames": {
+        "title": "The frames on the wall",
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 4,
+        "shown_text": "role",
+        "description": "the frames in reading order: left to right, then the next row; four frames hang in two rows of two, three have the last one in the middle of its row. Each shows one role of the person",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "src",
+            "role"
+          ],
+          "properties": {
+            "id": {
+              "title": "Name for the animations",
+              "type": "string",
+              "pattern": "^[a-z0-9_-]+$",
+              "maxLength": 24
+            },
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "Name the picture you gave, written resource: and its file name",
+              "description": "`resource:<file>`: one of the request's pictures, a free photo or drawing of the role (never a film poster); it fills the frame, cropped round `focus_x` and `focus_y`, and a photo that would have to be enlarged more than 2 times to fill it is refused"
+            },
+            "role": {
+              "title": "Role on the sign",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 14,
+              "hint": "King Claudius",
+              "description": "the role's name as the viewer knows it, short enough for the sign at a size a phone reads (14 letters or fewer, spaces included)"
+            },
+            "year": {
+              "title": "Year on the sign",
+              "type": "string",
+              "maxLength": 12,
+              "hint": "1980",
+              "description": "the year of the role, under its name on the sign"
+            },
+            "number": {
+              "title": "Number to answer with",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9,
+              "hint": "1, 2, 3 or 4, hung on the frame's corner",
+              "description": "the number the viewer writes in the comments to choose this role; leave it out for a wall nobody answers by number"
+            },
+            "focus_x": {
+              "title": "Place to keep in view, across",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "which place of the photo, in percent of its width from the left, the frame keeps in its middle when it crops the photo: 0 the left edge, 50 the middle, 30 a face left of centre"
+            },
+            "focus_y": {
+              "title": "Place to keep in view, down",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "which place of the photo, in percent of its height from the top, the frame keeps in its middle when it crops the photo: 0 the top edge, 50 the middle, 30 a face high in the photo"
+            },
+            "zoom": {
+              "title": "How close to come",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 6,
+              "hint": "1 shows as much of the photo as fits; 2 comes twice as close",
+              "description": "1 fills the frame with as much of the photo as fits; a larger number crops tighter round the place in view (a face in a wide photo), as far as the photo stays sharp"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ids": {
+    "frame": "frames[].id"
+  },
+  "actions": {
+    "light": {
+      "hint": "The frame's picture light comes on and the camera follows it",
+      "targets": "one frame id",
+      "target_ids": "frame",
+      "does": "the named frame's brass picture light warms up and throws a soft cone over the photo, the frame and its sign grow a little and brighten, and the camera glides a little towards it; the frame lit before goes dim again. Put it on the words that name the role. Before the first `light` every frame stands dim",
+      "event_fields": {
+        "seconds": {"title": "How long the light takes", "type": "number", "minimum": 0.3, "maximum": 3, "default": 0.9}
+      }
+    },
+    "wide": {
+      "hint": "Every frame is lit evenly and the camera draws back",
+      "targets": "none",
+      "does": "all the frames are lit evenly and the camera draws back to show the whole wall, the numbers and the signs: the words that ask the viewer to choose, or the scene's last words",
+      "event_fields": {
+        "seconds": {"title": "How long the move takes", "type": "number", "minimum": 0.3, "maximum": 3, "default": 1.2}
+      }
+    }
+  },
+  "design_notes": [
+    "Read each photo before you set its crop: `focus_x` and `focus_y` are the place of the photo, in percent, that stays in the frame's middle (a face: its middle), and `zoom` crops tighter round it. The frame is almost square, so a tall photo of a figure needs a zoom of 1.3 to 1.6 on the face, and a wide photo of a crowd a zoom of 3 or more on the one face that matters.",
+    "Use a free photo or a drawing of each role, never a film poster; a sign or a title printed in the photo is cut out by the crop, so frame the face and the costume.",
+    "Number the frames 1 to 4 in reading order when the narrator asks the viewer to answer by number, and light them in that order at the words that name them; end with `wide` on the question.",
+    "The sign shows the role and the year so the voice need not say them: write nothing on the screen that the voice says at that moment, and give the scene no title.",
+    "The tool keeps the bottom of the tall frame (row 1500 and below) free of everything but the wall's dark panelling: the burnt subtitles stand there."
+  ],
+  "example": {
+    "data": {
+      "frames": [
+        {"id": "first", "src": "sample:example-young.jpg", "role": "First role", "year": "1966", "number": 1, "focus_x": 45, "focus_y": 30, "zoom": 1.2},
+        {"id": "second", "src": "sample:example-later.jpg", "role": "Big break", "year": "1979", "number": 2, "focus_x": 45, "focus_y": 30, "zoom": 1.2},
+        {"id": "third", "src": "sample:example-photo.jpg", "role": "The stage", "year": "1995", "number": 3, "focus_x": 45, "focus_y": 30, "zoom": 1.2},
+        {"id": "fourth", "src": "sample:example-group.jpg", "role": "Latest role", "year": "2013", "number": 4, "focus_x": 45, "focus_y": 30, "zoom": 1.2}
+      ]
+    },
+    "events": [
+      {"animation": 1, "action": "light", "targets": ["first"]},
+      {"animation": 1, "action": "light", "targets": ["second"]},
+      {"animation": 2, "action": "light", "targets": ["third"]},
+      {"animation": 2, "action": "light", "targets": ["fourth"]},
+      {"animation": 3, "action": "wide", "targets": []}
+    ]
+  }
+}

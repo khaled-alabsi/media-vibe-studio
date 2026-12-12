@@ -117,6 +117,11 @@ mistakes.
 - A strip of drawings of the actor's roles (`sketch_strip`, look `negative`) that rolls past before the photo opening
   wears an old projected film (`old_film` true): grain, scratches, dust and a warm light that flickers. The owner liked
   this strip and asked for the old film's light faults and noise on it.
+- Hint, not a rule: when the closing question asks the viewer which of the actor's works to watch, show those works
+  in one place while it is asked, each a free photo of the role (never a film poster), with a number to answer with.
+  The tools made for it: `video_shelf`, `lobby_wall`, `film_cans`, `vote_cards`. The owner: "when the speaker says
+  which your favorite movie ... create a shelf ... films posters I know we cannot use films poster for legal stuff but
+  maybe we find the internet some photo for his work ... that should be hint for next video also".
 - When a quote is quoted from someone, or from the person himself, show it in a quote design with the face of the
   person who says it. The owner: "when a quote is quoted from someone or from the character itself, you should show
   it in a quote textual design with the face of the person who says it ... There is standard design for quoting more

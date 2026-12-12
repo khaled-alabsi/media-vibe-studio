@@ -107,6 +107,7 @@
             "duel_rows",
             "face_off",
             "face_tour",
+            "film_cans",
             "film_reel",
             "flowchart",
             "function_plot",
@@ -128,6 +129,7 @@
             "layer_stack",
             "lineup",
             "linked_list",
+            "lobby_wall",
             "map",
             "matrix",
             "memorial_photo",
@@ -161,7 +163,9 @@
             "tree",
             "unit_chart",
             "venn",
-            "versus"
+            "versus",
+            "video_shelf",
+            "vote_cards"
           ],
           "title": "Template",
           "type": "string"

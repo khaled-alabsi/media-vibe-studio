@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>film_cans</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* An archive shelf in film black: steel racks and boards, round brushed-steel film cans lying flat on them, each with a paper label (the role and
+     its year). At an event one can comes forward out of its place, its lid lifts off (or slides away), and the photo of the role rises out of
+     the can's mouth as a big round-cornered picture; the rest of the shelf dims. At the next event, or a close, the photo sinks, the lid
+     comes back and the can goes home. Every frame is drawn from the time alone, so the renderer may seek to any frame in any order. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #0a0a0a; }
+  #design { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; overflow: hidden; }
+  #world { position: absolute; inset: 0; transform-origin: 50% 52%; }
+  #wall { position: absolute; inset: 0;
+          background: radial-gradient(ellipse 80% 38% at 50% 14%, #4a3a22 0%, #231a10 42%, #0e0b08 78%),
+                      repeating-linear-gradient(90deg, rgba(255, 240, 210, 0.014) 0 2px, transparent 2px 120px), #0a0a0a; }
+  #floor { position: absolute; left: 0; width: 100%; top: 1400px; bottom: 0;
+           background: radial-gradient(ellipse 62% 90% at 50% 0%, rgba(255, 214, 150, 0.1) 0%, transparent 72%),
+                       linear-gradient(to bottom, rgba(0, 0, 0, 0.6) 0%, #080706 28%, #0a0a0a 100%); }
+  .rack-post { position: absolute; width: 36px;
+               background-image: repeating-linear-gradient(to bottom, transparent 0 46px, rgba(0, 0, 0, 0.88) 46px 70px),
+                                 linear-gradient(90deg, #171615 0%, #55524d 20%, #8c8982 40%, #4a4844 64%, #1b1a18 100%);
+               background-size: 12px 100%, 100% 100%; background-position: 50% 0, 0 0; background-repeat: repeat-y, no-repeat;
+               box-shadow: 0 0 22px rgba(0, 0, 0, 0.8); }
+  .rack-foot { position: absolute; width: 56px; height: 14px; border-radius: 3px; background: linear-gradient(#6b6862, #24231f); }
+  .board-top { position: absolute; left: 20px; width: 1040px; height: 20px;
+               background: radial-gradient(ellipse 60% 140% at 50% 0%, rgba(255, 232, 186, 0.2), transparent 70%),
+                           repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, rgba(0, 0, 0, 0.06) 1px 3px),
+                           linear-gradient(#4f4b44, #2f2d29); }
+  .board-front { position: absolute; left: 20px; width: 1040px; height: 26px; border-top: 1px solid rgba(240, 235, 225, 0.3);
+                 background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.045) 0 1px, rgba(0, 0, 0, 0.05) 1px 3px),
+                             linear-gradient(#aaa69f 0%, #75726c 20%, #46443f 62%, #1c1b19 100%);
+                 box-shadow: 0 16px 30px rgba(0, 0, 0, 0.75); }
+  #rackShade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+  #cans { position: absolute; inset: 0; }
+  .can { position: absolute; left: 0; top: 0; width: 452px; height: 250px; transform-origin: 226px 84px; will-change: transform; }
+  .can svg { position: absolute; left: 0; top: 0; overflow: visible; }
+  #glows { position: absolute; inset: 0; pointer-events: none; }
+  /* the light of an open can falls on the rack and the wall behind it, under every can: it never washes the dim cans */
+  .can-glow { position: absolute; left: 0; top: 0; width: 1500px; height: 1300px; opacity: 0;
+              background: radial-gradient(ellipse 50% 50% at 50% 92%, rgba(255, 222, 150, 0.55) 0%, rgba(255, 190, 90, 0.22) 34%, rgba(255, 170, 60, 0) 68%); }
+  /* the clip shows what is above the mouth's middle line and what is inside the mouth: the photo comes out of the can, never over its front */
+  .can-rise { position: absolute; left: 0; top: -1200px; width: 452px; height: 1344px; pointer-events: none; display: none;
+              clip-path: path("M0 0 H452 V1284 H430 A204 56 0 0 1 22 1284 H0 Z"); }
+  .can-card { position: absolute; left: 26px; top: 0; width: 400px; height: 500px; border-radius: 20px; overflow: hidden; background: #120f0b;
+              box-shadow: 0 0 0 2px rgba(201, 161, 74, 0.75), 0 0 36px rgba(255, 200, 110, 0.3); will-change: transform; }
+  .can-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+  .can-card .gloss { position: absolute; inset: 0; border-radius: 20px;
+                     background: linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0) 32%),
+                                 radial-gradient(ellipse 80% 75% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.42) 100%);
+                     box-shadow: inset 0 0 0 1.5px rgba(201, 161, 74, 0.55); }
+  .can-mouth-shade { position: absolute; left: 0; top: 1210px; width: 452px; height: 134px;
+                     background: linear-gradient(to bottom, rgba(6, 4, 3, 0) 0%, rgba(6, 4, 3, 0) 18%, rgba(6, 4, 3, 0.82) 100%); }
+  .can-lid { will-change: transform; }
+  .label-text { font-family: "American Typewriter", "Courier New", Courier, monospace; font-weight: 700; letter-spacing: 0.5px; }
+  #beam { position: absolute; left: 0; top: 70px; width: 1080px; height: 1500px; mix-blend-mode: screen; pointer-events: none; filter: blur(26px);
+          clip-path: polygon(40% 0, 60% 0, 100% 82%, 0 82%);
+          background: linear-gradient(180deg, rgba(255, 224, 160, 0.55) 0%, rgba(255, 200, 120, 0.2) 55%, rgba(255, 190, 110, 0) 100%); }
+  #lamp { position: absolute; left: 0; top: 0; width: 1080px; height: 200px; pointer-events: none; }
+  #dust { position: absolute; inset: 0; pointer-events: none; }
+  .speck { position: absolute; border-radius: 50%; background: rgba(255, 236, 200, 0.9); }
+  #grain { position: absolute; inset: -20%; width: 140%; height: 140%; opacity: 0.08; pointer-events: none; mix-blend-mode: overlay; }
+  #vignette { position: absolute; inset: 0; pointer-events: none;
+              background: radial-gradient(ellipse 88% 66% at 50% 47%, transparent 52%, rgba(0, 0, 0, 0.72) 100%); }
+  #flicker { position: absolute; inset: 0; background: #fff1d2; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><div id="design">
+  <div id="world"><div id="wall"></div><div id="floor"></div><div id="rack"></div><div id="rackShade"></div><div id="glows"></div><div id="cans"></div></div>
+  <div id="beam"></div><div id="lamp"></div><div id="dust"></div>
+  <svg id="grain" xmlns="http://www.w3.org/2000/svg"><filter id="fc-noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter>
+    <rect width="100%" height="100%" filter="url(#fc-noise)"/></svg>
+  <div id="vignette"></div><div id="flicker"></div>
+</div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {cans: [{id, role, year, work?, src, focus?}], lid?: "lift" | "slide"}
+  // events: open (one can id: that can comes forward, its lid goes, the photo rises out of it; the can that was open goes home),
+  // close (none: the photo sinks, the lid comes back and the open can goes home). The shelf stands as one design of 1080 x 1920 pixels,
+  // scaled to the frame; the bottom of it (from row 1500) holds only the dark floor, where the burnt subtitles go.
+  const DESIGN_W = 1080;
+  const DESIGN_H = 1920;
+  const CAN_W = 452;                       // the can's drawing: lid width, and the box every part of it is placed in
+  const MOUTH_X = 226;                     // the middle of the can's mouth in the drawing (the point the can is placed and scaled by)
+  const MOUTH_Y = 84;
+  const BODY_RX = 218;                     // the body's half width, and the half height of its round top: the viewer looks down at about 15 degrees
+  const BODY_RY = 60;
+  const SLOT_SCALE = 0.95;                 // a can on the shelf is drawn this large, in the drawing's pixels
+  const OPEN_SCALE = 1.75;                 // the open can stands this large in front of the shelf, so its mouth is wider than the photo
+  const OPEN_X = 540;
+  const OPEN_Y = 1170;                     // where the open can's mouth stands: its bottom ends at about row 1457, above the subtitles
+  const SLOT_X = [288, 792];               // the shelf's two places in a row
+  const ROW_Y = [420, 820, 1220];          // the mouth's height of each shelf row
+  const BOARD_DROP = 145;                  // from a row's mouth height down to the board's top
+  const CARD_W = 400;                      // the photo in the can's drawing: 4 by 5, 700 x 875 pixels once the can is open
+  const CARD_H = 500;
+  const CARD_HIDDEN_TOP = 145;             // the photo's top edge while it lies deep in the can: below the mouth, out of the clip
+  const CARD_SHOWN_TOP = -386;             // and when it stands out: its bottom edge is 30 below the mouth's middle line
+  const OPEN_SECONDS = 1.8;
+  const MIN_SECONDS = 0.8;
+  const MAX_SECONDS = 3;
+  const CLOSE_SECONDS = 1.2;
+  const PULL_END = 0.4;                    // shares of the opening: the can comes forward first, the lid goes in the middle, the photo rises last
+  const LID_START = 0.30;
+  const LID_END = 0.60;
+  const PHOTO_START = 0.52;
+  const DIM_LEVEL = 0.58;                  // how much of its light the rest of the shelf loses while a can is out
+  const PUSH_IN_SHARE = 0.07;              // the open photo grows this much over its first 7 seconds
+  const PUSH_IN_SECONDS = 7;
+  const FILL_MIN_KEPT_SHARE = 0.45;        // a photo fills the 4 by 5 card only when the crop keeps this share of it
+  const DRIFT_SHARE = 0.02;                // the whole shelf comes this much closer over the scene
+  const SPECK_COUNT = 34;
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const mix = (from, to, share) => from + (to - from) * share;
+  const smoothstep = (value) => {
+    const share = clamp(value, 0, 1);
+
+    return share * share * (3 - 2 * share);
+  };
+  const easeInOut = (value) => (value < 0.5 ? 4 * value ** 3 : 1 - ((-2 * value + 2) ** 3) / 2);
+  const easeOut = (value) => 1 - (1 - value) ** 3;
+  const easeIn = (value) => value * value;
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  // The y of a line on the can's body: `drop` below the body's top rim, at `across` from its middle; the line bows down in the middle.
+  const bodyLineY = (across, drop) => MOUTH_Y + drop + BODY_RY * Math.sqrt(1 - (across / BODY_RX) ** 2);
+  const bowPath = (halfWidth, drop) => `M ${MOUTH_X - halfWidth} ${bodyLineY(-halfWidth, drop)} A ${BODY_RX} ${BODY_RY} 0 0 0 ${MOUTH_X + halfWidth} ${bodyLineY(halfWidth, drop)}`;
+
+  // One can's drawing, in two svg layers (the back with the body, the label and the mouth; the lid on its own, so it can leave) and,
+  // between them, the light and the clip the photo comes out of.
+  function drawCan(uid, spec) {
+    const root = document.createElement("div");
+    root.className = "can";
+    const labelTop = 22;
+    const labelBottom = 98;
+    const labelHalf = 172;
+    const labelPath = `M ${MOUTH_X - labelHalf} ${bodyLineY(-labelHalf, labelTop)} A ${BODY_RX} ${BODY_RY} 0 0 0 ${MOUTH_X + labelHalf} ${bodyLineY(labelHalf, labelTop)}`
+                      + ` L ${MOUTH_X + labelHalf} ${bodyLineY(labelHalf, labelBottom)} A ${BODY_RX} ${BODY_RY} 0 0 1 ${MOUTH_X - labelHalf} ${bodyLineY(-labelHalf, labelBottom)} Z`;
+    const bodyPath = `M 8 ${MOUTH_Y} V ${MOUTH_Y + 104} A ${BODY_RX} ${BODY_RY} 0 0 0 444 ${MOUTH_Y + 104} V ${MOUTH_Y} Z`;
+    const steelStops = `<stop offset="0" stop-color="#1f1f1d"/><stop offset="0.05" stop-color="#5f5d58"/><stop offset="0.16" stop-color="#aaa7a1"/>`
+      + `<stop offset="0.30" stop-color="#7d7b77"/><stop offset="0.48" stop-color="#5b5956"/><stop offset="0.66" stop-color="#8b8883"/>`
+      + `<stop offset="0.82" stop-color="#c4c1bb"/><stop offset="0.93" stop-color="#6d6b67"/><stop offset="1" stop-color="#1b1b1a"/>`;
+    const brushPattern = `<pattern id="brush-${uid}" width="8" height="10" patternUnits="userSpaceOnUse"><rect y="0.5" width="8" height="1" fill="rgba(255,255,255,0.09)"/>`
+      + `<rect y="3" width="8" height="1" fill="rgba(0,0,0,0.10)"/><rect y="5.5" width="8" height="0.7" fill="rgba(255,255,255,0.05)"/>`
+      + `<rect y="8" width="8" height="1" fill="rgba(0,0,0,0.07)"/></pattern>`;
+    const ridge = (drop) => `<path d="${bowPath(BODY_RX - 2, drop)}" fill="none" stroke="rgba(0,0,0,0.42)" stroke-width="2.6"/>`
+                            + `<path d="${bowPath(BODY_RX - 2, drop + 2.5)}" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.6"/>`;
+    const textLine = (name, drop) => `<path id="${name}-${uid}" d="${bowPath(150, drop)}" fill="none" stroke="${spec ? "none" : "rgba(60,44,26,0.38)"}" stroke-width="3" stroke-linecap="round"/>`;
+    root.innerHTML = `
+      <svg class="can-back" width="${CAN_W}" height="250" viewBox="0 0 ${CAN_W} 250">
+        <defs>
+          <linearGradient id="steel-${uid}" x1="0" x2="1" y1="0" y2="0">${steelStops}</linearGradient>
+          <linearGradient id="bodyShade-${uid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0.2" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(0,0,0,0.5)"/></linearGradient>
+          <linearGradient id="paper-${uid}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#b6a47b"/><stop offset="0.2" stop-color="#e5d8b6"/>
+            <stop offset="0.5" stop-color="#f4ebd0"/><stop offset="0.8" stop-color="#e3d5b1"/><stop offset="1" stop-color="#b3a078"/></linearGradient>
+          <linearGradient id="inside-${uid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#050403"/><stop offset="1" stop-color="#1d1710"/></linearGradient>
+          <linearGradient id="rim-${uid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="rgba(255,255,255,0.28)"/><stop offset="1" stop-color="rgba(0,0,0,0.25)"/></linearGradient>
+          <radialGradient id="shadow-${uid}" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="rgba(0,0,0,0.75)"/><stop offset="0.6" stop-color="rgba(0,0,0,0.35)"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient>
+          <radialGradient id="mouthGlow-${uid}" cx="0.5" cy="0.4" r="0.6"><stop offset="0" stop-color="rgba(255,236,180,0.95)"/><stop offset="1" stop-color="rgba(255,170,70,0.35)"/></radialGradient>
+          ${brushPattern}
+        </defs>
+        <ellipse class="can-shadow" cx="${MOUTH_X}" cy="246" rx="268" ry="34" fill="url(#shadow-${uid})"/>
+        <path d="${bodyPath}" fill="url(#steel-${uid})"/>
+        <path d="${bodyPath}" fill="url(#brush-${uid})"/>
+        <path d="${bodyPath}" fill="url(#bodyShade-${uid})"/>
+        ${ridge(12)}${ridge(100)}
+        <path d="${labelPath}" fill="rgba(0,0,0,0.38)" transform="translate(3 5)"/>
+        <path d="${labelPath}" fill="url(#paper-${uid})" stroke="rgba(70,52,30,0.55)" stroke-width="1.2"/>
+        <path d="${bowPath(labelHalf - 12, labelTop + 8)}" fill="none" stroke="rgba(120,40,24,0.55)" stroke-width="2"/>
+        ${textLine("l1", 56)}${textLine("l2", 90)}
+        <text class="label-text role-text" fill="#2a2016"><textPath href="#l1-${uid}" startOffset="50%" text-anchor="middle"></textPath></text>
+        <text class="label-text year-text" fill="#2a2016"><textPath href="#l2-${uid}" startOffset="50%" text-anchor="middle"></textPath></text>
+        <polygon points="26,150 84,134 90,158 32,174" fill="rgba(238,224,172,0.6)" stroke="rgba(170,150,96,0.45)" stroke-width="1"/>
+        <ellipse cx="${MOUTH_X}" cy="${MOUTH_Y}" rx="${BODY_RX}" ry="${BODY_RY}" fill="url(#steel-${uid})"/>
+        <ellipse cx="${MOUTH_X}" cy="${MOUTH_Y}" rx="${BODY_RX}" ry="${BODY_RY}" fill="url(#rim-${uid})" stroke="rgba(0,0,0,0.55)" stroke-width="1.5"/>
+        <ellipse cx="${MOUTH_X}" cy="${MOUTH_Y + 1}" rx="204" ry="55" fill="url(#inside-${uid})" stroke="rgba(0,0,0,0.8)" stroke-width="2"/>
+        <ellipse class="mouth-glow" cx="${MOUTH_X}" cy="${MOUTH_Y + 1}" rx="204" ry="55" fill="url(#mouthGlow-${uid})" opacity="0"/>
+        <path d="M ${MOUTH_X - 204} ${MOUTH_Y + 1} A 204 55 0 0 0 ${MOUTH_X + 204} ${MOUTH_Y + 1}" fill="none" stroke="rgba(255,225,170,0.35)" stroke-width="1.6"/>
+      </svg>
+      <div class="can-rise"><div class="can-card"><img alt=""><div class="gloss"></div></div><div class="can-mouth-shade"></div></div>
+      <svg class="can-lid" width="${CAN_W}" height="162" viewBox="0 0 ${CAN_W} 162">
+        <defs>
+          <linearGradient id="lidSteel-${uid}" x1="0" x2="1" y1="0" y2="0">${steelStops}</linearGradient>
+          <linearGradient id="lidShade-${uid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="rgba(255,255,255,0.1)"/><stop offset="1" stop-color="rgba(0,0,0,0.42)"/></linearGradient>
+          <radialGradient id="lidTop-${uid}" cx="0.36" cy="0.4" r="0.75"><stop offset="0" stop-color="#cfccc5"/><stop offset="0.55" stop-color="#97948e"/><stop offset="1" stop-color="#5c5a56"/></radialGradient>
+          ${brushPattern.replace(`brush-${uid}`, `lidbrush-${uid}`)}
+        </defs>
+        <path d="M 0 62 V 98 A 226 62 0 0 0 452 98 V 62 Z" fill="url(#lidSteel-${uid})"/>
+        <path d="M 0 62 V 98 A 226 62 0 0 0 452 98 V 62 Z" fill="url(#lidbrush-${uid})"/>
+        <path d="M 0 62 V 98 A 226 62 0 0 0 452 98 V 62 Z" fill="url(#lidShade-${uid})"/>
+        <path d="M 4 84 A 222 61 0 0 0 448 84" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="2"/>
+        <path d="M 4 86.5 A 222 61 0 0 0 448 86.5" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.4"/>
+        <path d="M 0 98 A 226 62 0 0 0 452 98" fill="none" stroke="rgba(0,0,0,0.7)" stroke-width="3"/>
+        <ellipse cx="226" cy="62" rx="226" ry="62" fill="url(#lidTop-${uid})"/>
+        <ellipse cx="226" cy="62" rx="226" ry="62" fill="url(#lidbrush-${uid})"/>
+        <ellipse cx="226" cy="62" rx="225" ry="61" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.6"/>
+        <ellipse cx="226" cy="62" rx="206" ry="56" fill="none" stroke="rgba(0,0,0,0.3)" stroke-width="2.2"/>
+        <ellipse cx="226" cy="63.5" rx="206" ry="56" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.4"/>
+        <ellipse cx="226" cy="62" rx="120" ry="33" fill="none" stroke="rgba(0,0,0,0.22)" stroke-width="2"/>
+        <ellipse cx="226" cy="63.5" rx="120" ry="33" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+        <ellipse cx="226" cy="62" rx="30" ry="8" fill="rgba(0,0,0,0.2)"/>
+      </svg>`;
+    const parts = {root, shadow: root.querySelector(".can-shadow"), glow: Object.assign(document.createElement("div"), {className: "can-glow"}), mouthGlow: root.querySelector(".mouth-glow"), rise: root.querySelector(".can-rise"),
+                   card: root.querySelector(".can-card"), image: root.querySelector(".can-card img"), lid: root.querySelector(".can-lid"),
+                   roleText: root.querySelector(".role-text textPath"), yearText: root.querySelector(".year-text textPath")};
+    if (spec) {
+      parts.roleText.textContent = spec.role.toUpperCase();
+      const workText = spec.work ? `${spec.work.toUpperCase()}  ` : "";
+      parts.yearText.innerHTML = "";
+      if (workText) {
+        parts.yearText.append(Object.assign(document.createElementNS(SVG_NS, "tspan"), {textContent: workText}));
+      }
+      parts.yearText.append(Object.assign(document.createElementNS(SVG_NS, "tspan"), {textContent: spec.year}));
+      parts.yearText.lastChild.setAttribute("fill", "#7d2c1c");
+    }
+
+    return parts;
+  }
+
+  // The label's words are set at the size where the longer line just fits the paper, so a long role is smaller and a short one large.
+  function fitLabel(parts) {
+    for (const [textPath, startSize, minSize, maxWidth] of [[parts.roleText, 33, 18, 300], [parts.yearText, 30, 18, 292]]) {
+      let size = startSize;
+      textPath.parentNode.style.fontSize = `${size}px`;
+      while (textPath.getComputedTextLength() > maxWidth && size > minSize) {
+        size -= 1;
+        textPath.parentNode.style.fontSize = `${size}px`;
+      }
+    }
+  }
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    kit.fadeToBlack();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const random = kit.makeRandom(`film_cans:${data.cans.map((one) => one.id).join(",")}`);
+    const lidMode = data.lid || "lift";
+    const accent = kit.resolveColour("accent", "#c9a14a");
+    document.documentElement.style.setProperty("--accent", accent);
+
+    // 1. The design, placed in the frame: a tall frame holds it as it is; any other frame holds it whole in its middle.
+    const designScale = Math.min(FRAME_W / DESIGN_W, FRAME_H / DESIGN_H);
+    const design = document.getElementById("design");
+    design.style.transform = `translate(${(FRAME_W - DESIGN_W * designScale) / 2}px, ${(FRAME_H - DESIGN_H * designScale) / 2}px) scale(${designScale})`;
+
+    // 2. The places on the shelf: real cans fill the rows from the top left, the rows of the shelf not used by a can are filled with dim cans
+    // of no label; a lone can in a row leaves its neighbour place to a dim one too.
+    const canCount = data.cans.length;
+    const rowCount = Math.ceil(canCount / 2);
+    const firstRow = rowCount === 3 ? 0 : (rowCount === 2 ? 1 : 2);
+    const slotList = [];
+    for (let row = 0; row < ROW_Y.length; row++) {
+      for (let column = 0; column < SLOT_X.length; column++) {
+        const order = (row - firstRow) * 2 + column;
+        slotList.push({x: SLOT_X[column], y: ROW_Y[row], realIndex: row >= firstRow && order < canCount ? order : -1});
+      }
+    }
+
+    // 3. The rack: two posts, a beam on top, a board under each row; and the floor.
+    const rack = document.getElementById("rack");
+    const addBox = (className, style) => {
+      const box = Object.assign(document.createElement("div"), {className});
+      Object.assign(box.style, style);
+      rack.append(box);
+
+      return box;
+    };
+    const rackTop = ROW_Y[0] - 160;
+    const rackBottom = ROW_Y[2] + BOARD_DROP + 20 + 26;
+    for (const left of [14, 1030]) {
+      addBox("rack-post", {left: `${left}px`, top: `${rackTop - 30}px`, height: `${rackBottom - rackTop + 30}px`});
+      addBox("rack-foot", {left: `${left - 10}px`, top: `${rackBottom - 6}px`});
+    }
+    addBox("board-front", {top: `${rackTop}px`});
+    ROW_Y.forEach((rowY) => {
+      addBox("board-top", {top: `${rowY + BOARD_DROP}px`});
+      addBox("board-front", {top: `${rowY + BOARD_DROP + 20}px`});
+    });
+
+    // 4. The cans, each with its photo; every photo fills the 4 by 5 card, cropped round `focus`, never squeezed, never enlarged past 2 times.
+    const canList = [];
+    const cansLayer = document.getElementById("cans");
+    const canById = new Map();
+    let fillerNumber = 0;
+    for (const [number, slot] of slotList.entries()) {
+      const spec = slot.realIndex >= 0 ? data.cans[slot.realIndex] : null;
+      const parts = drawCan(`c${number}`, spec);
+      const can = {...parts, spec, slot, number, keyList: [], startList: [], baseLight: spec ? 1 : 0.5 + 0.12 * random(), order: spec ? slot.realIndex : 100 + fillerNumber++};
+      if (spec) {
+        const image = parts.image;
+        image.src = toPictureUrl(spec.src);
+        try {
+          await image.decode();
+        } catch (error) {
+          throw new Error(`${spec.src}: the browser cannot read this picture file`);
+        }
+        const keptShare = Math.min((CARD_W / CARD_H) / (image.naturalWidth / image.naturalHeight), (image.naturalWidth / image.naturalHeight) / (CARD_W / CARD_H));
+        if (keptShare < FILL_MIN_KEPT_SHARE) {
+          throw new Error(`${spec.src} is ${image.naturalWidth} x ${image.naturalHeight}: filling the 4 by 5 card would keep only ${Math.round(keptShare * 100)}% of it `
+                          + `(at least ${Math.round(FILL_MIN_KEPT_SHARE * 100)}%); choose a photo of a shape nearer the card's`);
+        }
+        kit.findCoverScale(image.naturalWidth, image.naturalHeight, Math.round(CARD_W * OPEN_SCALE), Math.round(CARD_H * OPEN_SCALE), spec.src);
+        const focus = spec.focus ?? 30;
+        image.style.objectPosition = `50% ${focus}%`;
+        image.style.transformOrigin = `50% ${focus}%`;
+        canById.set(spec.id, can);
+        kit.markField(parts.root, `cans.${slot.realIndex}`, `cans.${slot.realIndex}.role`);
+        document.getElementById("glows").append(parts.glow);
+      } else {
+        parts.card.remove();
+        parts.rise.remove();
+        parts.mouthGlow.remove();
+      }
+      cansLayer.append(parts.root);
+      fitLabel(parts);
+      canList.push(can);
+    }
+
+    // 5. The events, in the order of their words: how open each can is over the scene, as a list of (second, 0 to 1) points. The can that
+    // is out goes home at the next `open` or `close`; a can opened last stays out to the scene's end.
+    const readDuration = (event) => clamp(kit.readEventSeconds(event, OPEN_SECONDS), MIN_SECONDS, MAX_SECONDS);
+    const eventList = timeline.events.filter((event) => event.action === "open" || event.action === "close")
+      .map((event) => ({event, start: kit.findEventStart(timeline, event), duration: readDuration(event)})).sort((one, other) => one.start - other.start);
+    const addPoint = (can, second, value) => {
+      const last = can.keyList.length ? can.keyList[can.keyList.length - 1][0] : -Infinity;
+      can.keyList.push([Math.max(second, last), value]);
+    };
+    let outCan = null;
+    let outReadyAt = 0;
+    const sendHome = (second) => {
+      if (!outCan) {
+        return;
+      }
+      const from = Math.max(second, outReadyAt);
+      addPoint(outCan, from, 1);
+      addPoint(outCan, from + CLOSE_SECONDS, 0);
+      outCan = null;
+    };
+    let startCount = 0;
+    for (const entry of eventList) {
+      if (entry.event.action === "close") {
+        sendHome(entry.start);
+        continue;
+      }
+      const can = canById.get(entry.event.targets[0]);
+      if (!can || can === outCan) {
+        continue;
+      }
+      sendHome(entry.start);
+      addPoint(can, entry.start, 0);
+      addPoint(can, entry.start + entry.duration, 1);
+      can.startList.push({second: entry.start, count: startCount++});
+      outCan = can;
+      outReadyAt = entry.start + entry.duration;
+    }
+    const opennessAt = (can, time) => {
+      const list = can.keyList;
+      if (list.length === 0 || time <= list[0][0]) {
+        return 0;
+      }
+      for (let index = 0; index + 1 < list.length; index++) {
+        if (time < list[index + 1][0]) {
+          return mix(list[index][1], list[index + 1][1], (time - list[index][0]) / (list[index + 1][0] - list[index][0]));
+        }
+      }
+
+      return list[list.length - 1][1];
+    };
+
+    // 6. The room's life: the lamp over the shelf, its dust, the projector's flicker and the grain.
+    document.getElementById("lamp").innerHTML = `<svg width="1080" height="200" viewBox="0 0 1080 200">
+        <defs><linearGradient id="fc-shade" x1="0" x2="1"><stop offset="0" stop-color="#1c1b19"/><stop offset="0.3" stop-color="#8d8a83"/><stop offset="0.55" stop-color="#4d4b46"/><stop offset="1" stop-color="#171614"/></linearGradient>
+        <radialGradient id="fc-bulb"><stop offset="0" stop-color="#fff4d6"/><stop offset="0.4" stop-color="rgba(255,214,140,0.8)"/><stop offset="1" stop-color="rgba(255,190,100,0)"/></radialGradient></defs>
+        <rect x="538" y="0" width="4" height="64" fill="#2a2926"/>
+        <ellipse cx="540" cy="132" rx="70" ry="42" fill="url(#fc-bulb)"/>
+        <path d="M 480 70 Q 540 56 600 70 L 650 124 Q 540 140 430 124 Z" fill="url(#fc-shade)"/>
+        <ellipse cx="540" cy="124" rx="110" ry="14" fill="rgba(255,226,160,0.85)"/></svg>`;
+    const dust = document.getElementById("dust");
+    const speckList = [];
+    for (let index = 0; index < SPECK_COUNT; index++) {
+      const size = 2 + random() * 4;
+      const speck = Object.assign(document.createElement("div"), {className: "speck"});
+      Object.assign(speck.style, {width: `${size}px`, height: `${size}px`});
+      dust.append(speck);
+      speckList.push({speck, x: 60 + random() * 960, y: 80 + random() * 1500, speed: 6 + random() * 18, sway: 12 + random() * 36, phase: random() * 6.28,
+                      rate: 0.4 + random() * 0.8, level: 0.2 + random() * 0.45});
+    }
+    const flickerOf = (time) => {
+      const step = Math.floor(time * 16);
+      const noise = Math.sin(step * 12.9898) * 43758.5453;
+
+      return noise - Math.floor(noise);
+    };
+    const beam = document.getElementById("beam");
+    const rackShade = document.getElementById("rackShade");
+    const world = document.getElementById("world");
+    const grain = document.getElementById("grain");
+    const flicker = document.getElementById("flicker");
+
+    // 7. Drawing one moment, from the time alone.
+    const drawMoment = (time) => {
+      const introShare = smoothstep(time / 0.5);
+      const stateList = canList.map((can) => {
+        const open = opennessAt(can, time);
+        const latestStart = can.startList.filter((one) => one.second <= time).pop();
+
+        return {can, open, pull: easeInOut(clamp(open / PULL_END, 0, 1)), lid: clamp((open - LID_START) / (LID_END - LID_START), 0, 1),
+                photo: easeOut(clamp((open - PHOTO_START) / (1 - PHOTO_START), 0, 1)), latestStart};
+      });
+      const outShare = Math.max(0, ...stateList.map((state) => state.pull));
+      for (const state of stateList) {
+        const {can, pull, lid, photo, open} = state;
+        const moveIn = smoothstep((time - 0.05 * can.number) / 0.6);
+        const x = mix(can.slot.x, OPEN_X, pull);
+        const y = mix(can.slot.y, OPEN_Y, pull) - 46 * Math.sin(Math.PI * pull) + 36 * (1 - moveIn);
+        const scale = mix(SLOT_SCALE, OPEN_SCALE, pull);
+        can.root.style.transform = `translate(${(x - MOUTH_X).toFixed(2)}px, ${(y - MOUTH_Y).toFixed(2)}px) scale(${scale.toFixed(4)})`;
+        can.root.style.opacity = String((introShare * moveIn).toFixed(3));
+        can.root.style.zIndex = pull > 0.001 ? String(20 + (state.latestStart ? state.latestStart.count : 0)) : "2";
+        const light = can.baseLight * (1 - DIM_LEVEL * outShare * (1 - pull)) * (can.spec ? 1 : 1);
+        can.root.style.filter = light >= 0.999 ? "none" : `brightness(${light.toFixed(3)})`;
+        can.shadow.style.opacity = String((1 - 0.75 * pull).toFixed(3));
+        if (lidMode === "slide") {
+          const slide = easeInOut(lid);
+          can.lid.style.transform = `translate(${(-950 * slide).toFixed(2)}px, ${(-46 * slide).toFixed(2)}px) rotate(${(-5 * slide).toFixed(2)}deg)`;
+        } else {
+          const lift = easeIn(lid);
+          can.lid.style.transform = `translate(${(-170 * lift).toFixed(2)}px, ${(-1150 * lift).toFixed(2)}px) rotate(${(-28 * lift).toFixed(2)}deg)`;
+        }
+        can.lid.style.display = lid >= 0.999 ? "none" : "block";
+        if (can.spec) {
+          const glowShare = smoothstep(lid) * Math.min(1, 0.4 + photo);
+          can.glow.style.opacity = glowShare.toFixed(3);
+          can.glow.style.transform = `translate(${(x - 750).toFixed(1)}px, ${(y - 1196).toFixed(1)}px)`;
+          can.mouthGlow.setAttribute("opacity", (0.85 * glowShare).toFixed(3));
+          can.rise.style.display = photo > 0 ? "block" : "none";
+          can.card.style.transform = `translateY(${(1200 + mix(CARD_HIDDEN_TOP, CARD_SHOWN_TOP, photo)).toFixed(2)}px)`;
+          const sinceOpen = state.latestStart ? time - state.latestStart.second : 0;
+          can.image.style.transform = `scale(${(1 + PUSH_IN_SHARE * clamp(sinceOpen / PUSH_IN_SECONDS, 0, 1)).toFixed(4)})`;
+        }
+        state.openNow = open;
+      }
+      const lamp = 0.9 + 0.1 * flickerOf(time);
+      rackShade.style.opacity = String((0.55 * outShare).toFixed(3));
+      beam.style.opacity = String((0.17 * lamp * (1 - 0.55 * outShare) * introShare).toFixed(3));
+      world.style.transform = `scale(${(1 + DRIFT_SHARE * clamp(time / sceneEnd, 0, 1)).toFixed(4)})`;
+      world.style.opacity = String(introShare.toFixed(3));
+      flicker.style.opacity = String((0.025 * flickerOf(time + 3.1)).toFixed(3));
+      const grainStep = Math.floor(time * 12);
+      grain.style.transform = `translate(${-(grainStep * 37 % 60)}px, ${-(grainStep * 23 % 40)}px)`;
+      for (const one of speckList) {
+        const travel = (one.y - one.speed * time) % 1500;
+        const top = 80 + (travel < 0 ? travel + 1500 : travel);
+        const twinkle = 0.55 + 0.45 * Math.sin(time * one.rate * 5 + one.phase);
+        Object.assign(one.speck.style, {left: `${(one.x + one.sway * Math.sin(time * one.rate + one.phase)).toFixed(1)}px`, top: `${top.toFixed(1)}px`,
+                                        opacity: String((one.level * twinkle * (1 - 0.6 * outShare)).toFixed(3))});
+      }
+      // what a test or a reviewer reads off the page: how far each can is out, and where its photo stands on the screen
+      window.filmCansState = {time, frame: {width: FRAME_W, height: FRAME_H}, designScale,
+                              cans: stateList.filter((state) => state.can.spec).map((state) => ({id: state.can.spec.id, open: state.openNow, pull: state.pull,
+                                                                                               lid: state.lid, photo: state.photo}))};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`film_cans: ${canCount} cans in ${rowCount} rows, ${eventList.length} events, lid ${lidMode}`);
+
+    // 8. The layout report looks at the picture once each can is fully open, and once at rest when no can opens.
+    for (const entry of eventList) {
+      kit.addLayoutMoment(entry.event.animation, Math.min(sceneEnd - 0.1, entry.start + (entry.event.action === "open" ? entry.duration : CLOSE_SECONDS) + 0.15));
+    }
+    if (eventList.length === 0) {
+      kit.addLayoutMoment(timeline.animations[0].index, Math.min(sceneEnd - 0.1, 0.8));
+    }
+  });
+</script>
+</body>
+</html>

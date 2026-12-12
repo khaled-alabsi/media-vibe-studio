@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>video_shelf</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A video shop's shelf at night: two dark wooden shelves of old video boxes stand in a row under one warm lamp, each box's cover a
+     photo of one role of the person; the camera slides slowly along the shelves, and on its word one box tips forward out of the row,
+     comes close with its title and year on the cover, and settles back into its place. The page is drawn for the tall frame. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #0a0a0a; }
+  #vs-scene { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; overflow: hidden; background: #0a0a0a; }
+  .vs-layer { position: absolute; left: 0; width: 1080px; pointer-events: none; }
+  /* the back of the shelf unit and the planks: warm dark wood, their grain slides with the camera */
+  #vs-wall { top: 0; height: 1560px; background-color: #120c07; background-size: 700px 1560px;
+             background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='700' height='1560'><filter id='w' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.32 0.0035' numOctaves='3' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.42  0 0 0 0 0.26  0 0 0 0 0.12  2.2 0 0 0 -0.85'/></filter><rect width='700' height='1560' fill='%23140d08'/><rect width='700' height='1560' filter='url(%23w)' opacity='0.5'/></svg>"); }
+  .vs-plank-top { height: 40px; background-size: 760px 40px;
+                  background-color: #2b1c10;
+                  background-image: linear-gradient(rgba(255, 214, 150, 0.16), rgba(0, 0, 0, 0.1) 55%, rgba(0, 0, 0, 0.45)),
+                    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='760' height='40'><filter id='w' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.004 0.5' numOctaves='3' seed='5' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.62  0 0 0 0 0.4  0 0 0 0 0.2  2.4 0 0 0 -0.95'/></filter><rect width='760' height='40' fill='%23301f11'/><rect width='760' height='40' filter='url(%23w)' opacity='0.7'/></svg>"); }
+  .vs-plank-lip { height: 22px; background: linear-gradient(#4a3019 0%, #24160c 14%, #170e07 70%, #0d0805 100%);
+                  box-shadow: 0 16px 28px rgba(0, 0, 0, 0.8); }
+  .vs-plank-lip::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, #6b4a22, #c9a14a 50%, #6b4a22); opacity: 0.55; }
+  .vs-ceiling { height: 52px; background: linear-gradient(#050302, #1b110a 55%, #0d0805); box-shadow: 0 22px 40px rgba(0, 0, 0, 0.85); }
+  .vs-apron { background: linear-gradient(#150d08, #0a0a0a 100%); }
+  /* a box: the spine on its left, the cover to its right */
+  .vs-box { position: absolute; left: 0; top: 0; will-change: transform; transform-origin: 50% 50%; z-index: 3; display: flex; }
+  .vs-spine { position: relative; flex: none; width: 40px; height: 100%; border-radius: 4px 0 0 4px; overflow: hidden;
+              background: linear-gradient(90deg, #0b0705 0%, #241810 40%, #17100a 100%); box-shadow: inset -3px 0 5px rgba(0, 0, 0, 0.6); }
+  .vs-spine::before, .vs-spine::after { content: ""; position: absolute; left: 6px; right: 6px; height: 2px; background: #c9a14a; opacity: 0.6; }
+  .vs-spine::before { top: 14px; }
+  .vs-spine::after { bottom: 14px; }
+  .vs-spine-words { position: absolute; left: 0; right: 0; top: 26px; bottom: 26px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+                    writing-mode: vertical-rl; transform: rotate(180deg); color: #f2f2f0; font: 700 21px/1 "Georgia", "Times New Roman", serif; letter-spacing: 1.5px;
+                    white-space: nowrap; overflow: hidden; }
+  .vs-spine-words b { font-weight: 700; color: #c9a14a; letter-spacing: 1px; font-size: 19px; }
+  .vs-cover { position: relative; flex: none; width: 292px; height: 100%; overflow: hidden; border-radius: 0 5px 5px 0;
+              background: #120d09; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.85); }
+  .vs-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(0.2) sepia(0.42) saturate(0.9) contrast(1.05); }
+  .vs-cover::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+                     background: linear-gradient(105deg, rgba(255, 236, 200, 0.2) 0%, rgba(255, 236, 200, 0) 26%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.32) 100%);
+                     box-shadow: inset 0 0 0 3px rgba(201, 161, 74, 0.35), inset 0 0 40px rgba(0, 0, 0, 0.5); }
+  .vs-shadow { position: absolute; inset: 0; border-radius: 6px; box-shadow: 0 60px 110px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.6); opacity: 0; }
+  .vs-rest-shadow { position: absolute; inset: 0; border-radius: 6px; box-shadow: 12px 8px 22px rgba(0, 0, 0, 0.75); }
+  /* the words printed on the cover of the box that is out: a dark band at its foot with the title and the year */
+  .vs-label { position: absolute; left: 0; right: 0; bottom: 0; padding: 100px 14px 16px; text-align: center; opacity: 0;
+              background: linear-gradient(rgba(6, 4, 3, 0), rgba(6, 4, 3, 0.93) 46%, rgba(6, 4, 3, 0.97)); }
+  .vs-title { color: #f2f2f0; font: 700 calc(26px * var(--text-scale, 1)) / 1.15 "Georgia", "Times New Roman", serif; letter-spacing: 0.6px; }
+  .vs-year { margin-top: 6px; color: #c9a14a; font: 700 calc(24px * var(--text-scale, 1)) / 1.1 "Georgia", "Times New Roman", serif; letter-spacing: 3px; }
+  /* a plain tape that fills the row: a dark sleeve with a gold line and an empty label */
+  .vs-tape .vs-cover { background: linear-gradient(160deg, var(--tape-a, #1c1511), var(--tape-b, #0e0a07)); }
+  .vs-tape .vs-cover::before { content: ""; position: absolute; left: 22px; right: 22px; top: 66%; height: 12px;
+                               border-top: 2px solid rgba(201, 161, 74, 0.7); border-bottom: 1px solid rgba(201, 161, 74, 0.45); }
+  .vs-tape .vs-reel { position: absolute; left: 76px; top: 15%; width: 140px; height: 140px; opacity: 0.5;
+                      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140' fill='none' stroke='%23c9a14a'><circle cx='70' cy='70' r='64' stroke-width='4'/><circle cx='70' cy='70' r='52' stroke-width='1.5'/><circle cx='70' cy='70' r='9' stroke-width='3'/><g stroke-width='3'><circle cx='70' cy='40' r='13'/><circle cx='96' cy='55' r='13'/><circle cx='96' cy='85' r='13'/><circle cx='70' cy='100' r='13'/><circle cx='44' cy='85' r='13'/><circle cx='44' cy='55' r='13'/></g></svg>"); }
+  .vs-tape .vs-sticker { position: absolute; left: 44px; right: 44px; top: 76%; height: 56px; border: 2px solid rgba(242, 242, 240, 0.2);
+                         background: rgba(242, 242, 240, 0.06); }
+  #vs-dim { top: 0; height: 1920px; background: rgba(4, 3, 2, 0.72); opacity: 0; z-index: 40; }
+  #vs-glow { top: 0; height: 1920px; z-index: 41; opacity: 0; mix-blend-mode: screen;
+             background: radial-gradient(ellipse 52% 36% at 50% 920px, rgba(201, 161, 74, 0.34) 0%, rgba(201, 161, 74, 0) 100%); }
+  #vs-lamp { top: 0; height: 1920px; z-index: 60; mix-blend-mode: screen;
+             background: radial-gradient(ellipse 75% 34% at 50% 300px, rgba(255, 214, 150, 0.2) 0%, rgba(255, 214, 150, 0.07) 55%, rgba(255, 214, 150, 0) 100%); }
+  #vs-vignette { top: 0; height: 1920px; z-index: 62; background: radial-gradient(ellipse 85% 62% at 50% 46%, transparent 52%, rgba(0, 0, 0, 0.78) 100%); }
+  #vs-grain { position: absolute; left: -216px; top: -384px; width: 1512px; height: 2688px; opacity: 0.08; pointer-events: none; mix-blend-mode: overlay; z-index: 63; }
+  #vs-dust { top: 0; height: 1920px; z-index: 64; }
+  .vs-speck { position: absolute; border-radius: 50%; background: rgba(255, 240, 210, 0.85); opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><div id="vs-scene">
+  <div id="vs-wall" class="vs-layer"></div>
+  <div id="vs-dim" class="vs-layer"></div><div id="vs-glow" class="vs-layer"></div>
+  <div id="vs-lamp" class="vs-layer"></div><div id="vs-vignette" class="vs-layer"></div>
+  <svg id="vs-grain" xmlns="http://www.w3.org/2000/svg"><filter id="vs-noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter>
+    <rect width="100%" height="100%" filter="url(#vs-noise)"/></svg>
+  <div id="vs-dust" class="vs-layer"></div>
+</div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {boxes: [{id, src, title, year?, focus_x?, focus_y?}], filler_tapes?: false to leave the gaps between the boxes empty}
+  // events: tip (one box id: the camera glides to the box, the box tips forward out of the row, comes close with its title and year on its
+  // cover, and settles back; `seconds` is the whole time it takes). Without an event the camera slides along the shelves on its own.
+  // Every moment of the scene is drawn from its time alone (the camera, each box's place, tilt and size), so the renderer may seek to any
+  // frame in any order. The page is drawn on a 1080 x 1920 tall frame, kept clear of the player's bars; in another frame it stands
+  // scaled in the middle. A photo fills its cover, cropped round (focus_x, focus_y) and never drawn over 2 screen pixels per photo pixel
+  // at the size the box comes close at; a photo whose shape the cover would crop below FILL_MIN_KEPT_SHARE is refused.
+  const DESIGN_W = 1080;
+  const DESIGN_H = 1920;
+  const COVER_W = 292;
+  const BOX_H = 480;
+  const SPINE_W = 40;
+  const BOX_W = COVER_W + SPINE_W;
+  const BOX_GAP = 16;
+  const COLUMN_PITCH = BOX_W + BOX_GAP;       // the distance between two neighbouring boxes of a row
+  const PLANK_TOP_H = 40;                     // the face of a plank the boxes stand on (the front 24 px of it show before the boxes)
+  const PLANK_FRONT_PX = 24;
+  const PLANK_LIP_H = 22;
+  const ROW_BOTTOM = [830, 1422];             // the row the boxes of each shelf stand on
+  const CEILING_TOP = 232;                    // the underside of the unit above the first shelf, under the player's top bar
+  const HERO_CENTRE_Y = 920;                  // where the box that is out stands: between the title bar and the subtitles
+  const HERO_SCALE = 2.2;                     // the box that is out is drawn this many times its size on the shelf
+  const HERO_OVERSHOOT = 1.04;                // the box passes its size a little as it arrives
+  const IN_SECONDS = 0.85;                    // the box tips out and comes close
+  const OUT_SECONDS = 0.7;                    // it goes back into its place
+  const DEFAULT_TIP_SECONDS = 3.4;
+  const MIN_TIP_SECONDS = 1.5;
+  const TAIL_CLEAR_SECONDS = 0.5;             // the last box is back before the scene's closing fade
+  const READ_LETTERS_PER_SECOND = 15;         // a text on the screen is read at this speed, after READ_FIND_SECONDS to find it
+  const READ_FIND_SECONDS = 1.5;
+  const LABEL_RAMP_SECONDS = 0.5;             // the title on the cover shows from half way into the tip's coming close to half way out
+  const FILL_MIN_KEPT_SHARE = 0.35;           // a photo fills a cover only when the crop keeps this share of it; a wider photo is refused
+  const MAX_SOURCE_MAGNIFICATION = 2.0;       // never more than this many screen pixels for a photo pixel
+  const EXTRA_COLUMNS = 4;                    // the row goes on this many columns past the first and the last box, so the camera never sees its end
+  const LEAD_PX_PER_SECOND = 120;             // before the first box is named the camera has come this far per second
+  const LEAD_MAX_PX = 760;
+  const TRAIL_PX = 420;                       // after the last box the camera slides this much further
+  const SPECK_COUNT = 30;
+  const TAPE_COLOURS = [["#241a13", "#0e0a07"], ["#2a1a12", "#100908"], ["#3a1712", "#160807"], ["#2b2217", "#100c08"], ["#1d1612", "#0b0807"], ["#33150f", "#130706"]];
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const mix = (from, to, share) => from + (to - from) * share;
+  const easeOutCubic = (share) => 1 - Math.pow(1 - clamp(share, 0, 1), 3);
+  const easeInOutCubic = (share) => {
+    const x = clamp(share, 0, 1);
+
+    return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  };
+
+  // The photo's own size in pixels; a file the browser cannot read is an error that names it.
+  async function loadSourceSize(source) {
+    const probe = new Image();
+    probe.src = toPictureUrl(source);
+    try {
+      await probe.decode();
+    } catch (error) {
+      throw new Error(`${source}: the browser cannot read this picture file`);
+    }
+
+    return {width: probe.naturalWidth, height: probe.naturalHeight};
+  }
+
+  // A line through the (time, x) points that never turns back between two of them and has no corner at one (a monotone cubic).
+  function makeSlide(pointList) {
+    const count = pointList.length;
+    const slope = pointList.map((point, order) => {
+      if (order === 0 || order === count - 1) {
+        return 0;
+      }
+      const before = (point.x - pointList[order - 1].x) / (point.t - pointList[order - 1].t);
+      const after = (pointList[order + 1].x - point.x) / (pointList[order + 1].t - point.t);
+
+      return before * after <= 0 ? 0 : 2 * before * after / (before + after);
+    });
+
+    return (time) => {
+      if (time <= pointList[0].t) {
+        return pointList[0].x;
+      }
+      if (time >= pointList[count - 1].t) {
+        return pointList[count - 1].x;
+      }
+      let order = 0;
+      while (pointList[order + 1].t < time) {
+        order += 1;
+      }
+      const from = pointList[order];
+      const to = pointList[order + 1];
+      const span = to.t - from.t;
+      const share = (time - from.t) / span;
+      const squared = share * share;
+      const cubed = squared * share;
+
+      return (2 * cubed - 3 * squared + 1) * from.x + (cubed - 2 * squared + share) * span * slope[order]
+             + (-2 * cubed + 3 * squared) * to.x + (cubed - squared) * span * slope[order + 1];
+    };
+  }
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    kit.keepWholeFrame();
+    kit.fadeToBlack();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const random = kit.makeRandom(`video_shelf:${timeline.title || ""}:${data.boxes.map((one) => one.id).join(",")}`);
+    const hasTapes = data.filler_tapes !== false;
+
+    // 1. The frame: the page is drawn 1080 x 1920 and stands scaled in the middle of any other frame.
+    const scene = document.getElementById("vs-scene");
+    const fit = Math.min(FRAME_W / DESIGN_W, FRAME_H / DESIGN_H);
+    scene.style.transform = `translate(${(FRAME_W - DESIGN_W * fit) / 2}px, ${(FRAME_H - DESIGN_H * fit) / 2}px) scale(${fit})`;
+    const layer = (className, top, height, parent = scene) => {
+      const element = document.createElement("div");
+      element.className = `vs-layer ${className}`;
+      Object.assign(element.style, {top: `${top}px`, height: `${height}px`});
+      parent.appendChild(element);
+
+      return element;
+    };
+
+    // 2. The shelves: a unit's ceiling, then for each row its plank (the face the boxes stand on, and the lip in front).
+    layer("vs-ceiling", CEILING_TOP, 52).style.zIndex = "5";
+    const plankList = [];
+    for (const bottom of ROW_BOTTOM) {
+      const face = layer("vs-plank-top", bottom - 16, PLANK_TOP_H);
+      face.style.zIndex = "1";
+      const lip = layer("vs-plank-lip", bottom - 16 + PLANK_TOP_H, PLANK_LIP_H);
+      lip.style.zIndex = "6";
+      plankList.push(face);
+    }
+    const apronTop = ROW_BOTTOM[1] - 16 + PLANK_TOP_H + PLANK_LIP_H;
+    layer("vs-apron", apronTop, DESIGN_H - apronTop).style.zIndex = "5";
+    const wall = document.getElementById("vs-wall");
+
+    // 3. The boxes. A box of the person stands at column `order`, on shelf `order % 2`, so the next box named stands a column on and a
+    // shelf over; every other place of a row holds a plain tape (or stays empty when the scene says so).
+    const boxCount = data.boxes.length;
+    const sizeList = await Promise.all(data.boxes.map((box) => loadSourceSize(box.src)));
+    const itemList = [];
+    const itemById = new Map();
+    const addItem = (column, row, isTape, role) => {
+      const height = isTape ? BOX_H - 6 - Math.round(random() * 30) : BOX_H;
+      const element = document.createElement("div");
+      element.className = `vs-box${isTape ? " vs-tape" : ""}`;
+      Object.assign(element.style, {width: `${BOX_W}px`, height: `${height}px`});
+      const spine = Object.assign(document.createElement("div"), {className: "vs-spine"});
+      const cover = Object.assign(document.createElement("div"), {className: "vs-cover"});
+      const restShadow = Object.assign(document.createElement("div"), {className: "vs-rest-shadow"});
+      const item = {element, wx: column * COLUMN_PITCH, row, height, top: ROW_BOTTOM[row] - height, tips: [], role, label: null, shadow: null};
+      if (isTape) {
+        const colours = TAPE_COLOURS[Math.floor(random() * TAPE_COLOURS.length)];
+        element.style.setProperty("--tape-a", colours[0]);
+        element.style.setProperty("--tape-b", colours[1]);
+        cover.append(Object.assign(document.createElement("div"), {className: "vs-reel"}),
+                     Object.assign(document.createElement("div"), {className: "vs-sticker"}));
+      } else {
+        const index = role.index;
+        const box = role.box;
+        const size = sizeList[index];
+        const keptShare = Math.min(COVER_W / BOX_H / (size.width / size.height), (size.width / size.height) / (COVER_W / BOX_H));
+        if (keptShare < FILL_MIN_KEPT_SHARE) {
+          throw new Error(`${box.src} is ${size.width} x ${size.height}: filling the ${COVER_W} x ${BOX_H} cover would keep only `
+                          + `${Math.round(keptShare * 100)}% of it (at least ${Math.round(FILL_MIN_KEPT_SHARE * 100)}%); choose a photo nearer a portrait or a square`);
+        }
+        kit.findCoverScale(size.width, size.height, Math.round(COVER_W * HERO_SCALE * HERO_OVERSHOOT), Math.round(BOX_H * HERO_SCALE * HERO_OVERSHOOT), box.src);
+        const picture = document.createElement("img");
+        picture.src = toPictureUrl(box.src);
+        picture.style.objectPosition = `${box.focus_x ?? 50}% ${box.focus_y ?? 50}%`;
+        cover.appendChild(picture);
+        const words = Object.assign(document.createElement("div"), {className: "vs-spine-words"});
+        words.appendChild(Object.assign(document.createElement("span"), {textContent: box.title}));
+        if (box.year) {
+          words.appendChild(Object.assign(document.createElement("b"), {textContent: box.year}));
+        }
+        spine.appendChild(words);
+        const label = Object.assign(document.createElement("div"), {className: "vs-label"});
+        const titleLine = Object.assign(document.createElement("div"), {className: "vs-title", textContent: box.title});
+        label.appendChild(titleLine);
+        kit.registerText(`title:${box.id}`, titleLine);
+        let yearLine = null;
+        if (box.year) {
+          yearLine = Object.assign(document.createElement("div"), {className: "vs-year", textContent: box.year});
+          label.appendChild(yearLine);
+          kit.registerText(`year:${box.id}`, yearLine);
+        }
+        cover.appendChild(label);
+        item.label = label;
+        item.shadow = Object.assign(document.createElement("div"), {className: "vs-shadow"});
+        const at = `boxes.${index}`;
+        kit.markField(element, at, `${at}.title`);
+        itemById.set(box.id, item);
+      }
+      element.append(restShadow, spine, cover);
+      if (item.shadow) {
+        element.insertBefore(item.shadow, restShadow);
+      }
+      scene.appendChild(element);
+      itemList.push(item);
+    };
+    for (let column = -EXTRA_COLUMNS; column < boxCount + EXTRA_COLUMNS; column++) {
+      for (const row of [0, 1]) {
+        const isRole = column >= 0 && column < boxCount && column % 2 === row;
+        if (isRole) {
+          addItem(column, row, false, {index: column, box: data.boxes[column]});
+        } else if (hasTapes) {
+          addItem(column, row, true, null);
+        }
+      }
+    }
+
+    // 4. The tips, from the events: each box's start, length and the camera's key. A tip ends in time for the next one and the closing fade.
+    const tipEventList = timeline.events.filter((event) => event.action === "tip" && itemById.has(event.targets[0]))
+      .map((event) => ({event, start: kit.findEventStart(timeline, event), item: itemById.get(event.targets[0])}))
+      .sort((one, other) => one.start - other.start);
+    tipEventList.forEach((tip, order) => {
+      const next = tipEventList[order + 1];
+      let seconds = clamp(kit.readEventSeconds(tip.event, DEFAULT_TIP_SECONDS), MIN_TIP_SECONDS, 8);
+      // the title on the cover stays long enough to be read: 1.5 s and 1 s for each 15 letters, and it shows for the tip's time less 0.5 s
+      const letterCount = tip.item.role.box.title.replace(/\s/g, "").length;
+      seconds = Math.max(seconds, letterCount / READ_LETTERS_PER_SECOND + READ_FIND_SECONDS + LABEL_RAMP_SECONDS + 0.2);
+      if (next) {
+        seconds = Math.min(seconds, next.start - tip.start);
+      }
+      seconds = Math.max(MIN_TIP_SECONDS, Math.min(seconds, sceneEnd - TAIL_CLEAR_SECONDS - tip.start));
+      tip.seconds = seconds;
+      tip.holdFrom = tip.start + IN_SECONDS;
+      tip.outFrom = tip.start + Math.max(IN_SECONDS, seconds - OUT_SECONDS);
+      tip.end = tip.outFrom + OUT_SECONDS;
+      tip.item.tips.push(tip);
+      kit.addLayoutMoment(tip.event.animation, Math.min(sceneEnd - 0.15, tip.holdFrom + 0.5));
+    });
+
+    // 5. The camera: slides slowly from the start to the first box named, on to each next one, and a little past the last.
+    const centreOf = (item) => item.wx;
+    const roleFirst = data.boxes.length > 0 ? itemById.get(data.boxes[0].id) : null;
+    let keyList = [];
+    if (tipEventList.length > 0) {
+      let lastTime = 0;
+      for (const tip of tipEventList) {
+        const keyTime = Math.max(tip.start + IN_SECONDS * 0.9, lastTime + 0.8);
+        keyList.push({t: keyTime, x: centreOf(tip.item)});
+        lastTime = keyTime;
+      }
+      const first = keyList[0];
+      keyList.unshift({t: 0, x: first.x - Math.min(LEAD_MAX_PX, LEAD_PX_PER_SECOND * first.t)});
+      const last = keyList[keyList.length - 1];
+      keyList.push({t: Math.max(sceneEnd, last.t + 1), x: last.x + Math.min(TRAIL_PX, 90 * (Math.max(sceneEnd, last.t + 1) - last.t))});
+    } else {
+      const lastRole = itemById.get(data.boxes[boxCount - 1].id);
+      keyList = [{t: 0, x: centreOf(roleFirst) - 280}, {t: sceneEnd, x: centreOf(lastRole) + 280}];
+    }
+    const cameraAt = makeSlide(keyList);
+
+    // 6. Drawing one moment: the camera, then each box's place, tilt and size from the tip that holds it.
+    const wallLayer = wall;
+    const readTip = (tip, time) => {
+      if (time < tip.start || time >= tip.end + 0.7) {
+        return null;
+      }
+      if (time < tip.holdFrom) {
+        const share = (time - tip.start) / IN_SECONDS;
+        const lift = easeOutCubic(share);
+
+        return {pos: lift, arrive: 1 - lift, rotX: -17 * Math.sin(Math.PI * share), rotY: 11 * (1 - lift), rotZ: -3.2 * Math.sin(Math.PI * share),
+                breathe: 0, extra: 0.045 * Math.sin(Math.PI * lift)};
+      }
+      if (time < tip.outFrom) {
+        const share = (time - tip.holdFrom) / Math.max(0.001, tip.outFrom - tip.holdFrom);
+
+        return {pos: 1, arrive: 0, rotX: -2.5 * Math.sin(2 * Math.PI * share * 0.8), rotY: 2.8 * Math.sin(Math.PI * share * 1.2), rotZ: 0.8 * Math.sin(Math.PI * share),
+                breathe: 0.035 * share, extra: 0};
+      }
+      if (time < tip.end) {
+        const share = (time - tip.outFrom) / OUT_SECONDS;
+        const back = easeInOutCubic(share);
+
+        return {pos: 1 - back, arrive: back, rotX: 13 * Math.sin(Math.PI * share), rotY: -9 * back, rotZ: 2.2 * Math.sin(Math.PI * share),
+                breathe: 0.035 * (1 - back), extra: 0};
+      }
+      const settle = time - tip.end;                                  // back in its place, it rocks a little and stands still
+      return {pos: 0, arrive: 0, rotX: 0, rotY: 0, rotZ: 2 * Math.exp(-7 * settle) * Math.sin(20 * settle), breathe: 0, extra: 0};
+    };
+    const draw = (time) => {
+      const camera = cameraAt(time);
+      wallLayer.style.backgroundPositionX = `${-camera * 0.82}px`;
+      for (const plank of plankList) {
+        plank.style.backgroundPositionX = `${-camera}px`;
+      }
+      let strongest = 0;
+      for (const item of itemList) {
+        const restX = DESIGN_W / 2 + item.wx - camera;
+        let state = null;
+        for (const tip of item.tips) {
+          const found = readTip(tip, time);
+          if (found && (state === null || found.pos > state.pos)) {
+            state = found;
+          }
+        }
+        const element = item.element;
+        const isOff = Math.abs(restX - DESIGN_W / 2) > DESIGN_W / 2 + BOX_W && !(state && state.pos > 0);
+        element.style.display = isOff ? "none" : "";
+        if (isOff) {
+          continue;
+        }
+        const restY = item.top + item.height / 2;
+        if (state === null) {
+          element.style.transform = `translate(${restX - BOX_W / 2}px, ${item.top}px)`;
+          element.style.zIndex = "3";
+          continue;
+        }
+        const centreX = mix(restX, DESIGN_W / 2, state.pos);
+        const centreY = mix(restY, HERO_CENTRE_Y, state.pos);
+        const side = restX < DESIGN_W / 2 ? 1 : -1;
+        const size = mix(1, HERO_SCALE, state.pos) * (1 + state.breathe + state.extra);
+        element.style.transform = `translate(${centreX - BOX_W / 2}px, ${centreY - item.height / 2}px) perspective(1700px) `
+                                  + `rotateX(${state.rotX}deg) rotateY(${state.rotY * side}deg) rotateZ(${state.rotZ * side}deg) scale(${size})`;
+        element.style.zIndex = state.pos > 0.001 ? "50" : "3";
+        item.shadow.style.opacity = String(clamp(state.pos * 1.2, 0, 1));
+        item.label.style.opacity = String(clamp((state.pos - 0.5) / 0.3, 0, 1));
+        strongest = Math.max(strongest, state.pos);
+      }
+      for (const item of itemList) {
+        if (item.label && !item.tips.some((tip) => time >= tip.start && time < tip.end + 0.7)) {
+          item.label.style.opacity = "0";
+          item.shadow.style.opacity = "0";
+        }
+      }
+      document.getElementById("vs-dim").style.opacity = String(strongest * 0.92);
+      document.getElementById("vs-glow").style.opacity = String(strongest);
+    };
+    kit.onSeek(draw);
+    draw(0);
+
+    // 7. The room: dust drifting in the lamp's light and a slow flicker of the lamp, from the scene's own seed.
+    const dust = document.getElementById("vs-dust");
+    for (let index = 0; index < SPECK_COUNT; index++) {
+      const speck = document.createElement("div");
+      speck.className = "vs-speck";
+      const size = 2 + random() * 5;
+      Object.assign(speck.style, {width: `${size}px`, height: `${size}px`, left: `${random() * DESIGN_W}px`, top: `${300 + random() * 1150}px`});
+      dust.appendChild(speck);
+      const start = random() * Math.max(1, sceneEnd - 2);
+      const life = 2 + random() * 3;
+      masterTimeline.fromTo(speck, {x: 0, y: 0}, {x: (random() - 0.5) * 120, y: -30 - random() * 100, duration: life, ease: "none", immediateRender: false}, start);
+      masterTimeline.fromTo(speck, {opacity: 0}, {opacity: 0.6, duration: life * 0.3, ease: "none", immediateRender: false}, start);
+      masterTimeline.fromTo(speck, {opacity: 0.6}, {opacity: 0, duration: life * 0.7, ease: "none", immediateRender: false}, start + life * 0.3);
+    }
+    masterTimeline.fromTo("#vs-lamp", {opacity: 0.9}, {opacity: 1, duration: 0.13, repeat: Math.floor(sceneEnd / 0.13), yoyo: true, ease: "steps(2)", immediateRender: false}, 0);
+    masterTimeline.fromTo("#vs-grain", {x: 0, y: 0}, {x: -60, y: 40, duration: 0.12, repeat: Math.floor(sceneEnd / 0.12), ease: "steps(3)", immediateRender: false}, 0);
+    console.log(`video_shelf: ${boxCount} boxes, ${tipEventList.length} tips, ${itemList.length} tapes and boxes on the shelves`);
+  });
+</script>
+</body>
+</html>

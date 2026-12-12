@@ -70,6 +70,14 @@
 - The zoom is limited by the photo's own pixels, so a small or soft photo zooms little or not at all: that is right, never ask for a bigger zoom and never put the photo in another way to make it look larger. When the camera does not move, each card still fades in beside its face on the whole photo, one at a time.
 - Names are short: the person's first and last name as the words say them, at most 24 characters, and a `role` of at most 32 characters when the narration says who the person is (a character, a job). The card is small and quiet, so never put a sentence in it. More than eight people in one photo are two scenes, or the ones the narration names.
 
+## `film_cans`
+
+- The photos are free photos of the roles (a stage, a set, a portrait in costume), never a film poster, and every one is 700 x 875 pixels on the screen: choose photos of at least 450 x 560 pixels, portrait or near square; a landscape photo loses more than half of its width.
+- Give each can its own sentence: `open` a can on the words that name its role, and let the next `open` take the one before home. A scene of four cans needs 4 animations of about 3 to 4 seconds each; one more `close` at the end shows the whole shelf again.
+- The label is the only writing and it stays on the can, so never give it the words the voice says at that moment: give the year and the production, and leave the role's name to the voice, or the other way round.
+- Put the cans in the order the voice names them: the first lies on the left of the upper row. With 1 or 2 cans the shelf has one row of them and dim empty cans on the other boards; 5 or 6 cans fill three rows.
+- Use it once, as the closing of a biography in the tall frame; it holds the bottom 420 pixels dark for the subtitles and draws no title. In a wide frame the shelf stands whole in the middle.
+
 ## `function_plot`
 
 - One scene is one graph that the voice builds up: draw the curve in the first animation, say what it is in the second, then one action per sentence (a point, the slope, the area). `clear` a drawing before the next one so two do not crowd the curve.
@@ -129,6 +137,14 @@
 - A speed that changes (a spill, the dial) replaces the one big number: give it in `spills[].speed` or in the dial position's `speed`; the screen with the number is shown by itself when it is not up.
 - Tall: the file sits on top, the laptop under it, the stack of blocks inside the deck and the dial under that, all inside the area a phone's player leaves free.
 
+## `lobby_wall`
+
+- Read each photo before you set its crop: `focus_x` and `focus_y` are the place of the photo, in percent, that stays in the frame's middle (a face: its middle), and `zoom` crops tighter round it. The frame is almost square, so a tall photo of a figure needs a zoom of 1.3 to 1.6 on the face, and a wide photo of a crowd a zoom of 3 or more on the one face that matters.
+- Use a free photo or a drawing of each role, never a film poster; a sign or a title printed in the photo is cut out by the crop, so frame the face and the costume.
+- Number the frames 1 to 4 in reading order when the narrator asks the viewer to answer by number, and light them in that order at the words that name them; end with `wide` on the question.
+- The sign shows the role and the year so the voice need not say them: write nothing on the screen that the voice says at that moment, and give the scene no title.
+- The tool keeps the bottom of the tall frame (row 1500 and below) free of everything but the wall's dark panelling: the burnt subtitles stand there.
+
 ## `memorial_photo`
 
 - Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed. `x` and `y` are the box's top left corner, `w` and `h` its width and height, all as shares of the whole photo.
@@ -185,7 +201,7 @@
 - Every component comes in at the word that names it, the scene's title and the words over the recording too: a `title` event brings the title in at its word (without one the full-screen scene has no title; in a Short the title then stays in its strip to the scene's end), and each of `texts` is off until a `text` event names it, with its `effect` (`pop`, `slide` or `type`). Words are short, on a dark plate, and `place` keeps two of them apart.
 - A montage is one scene with `clips`: `src` is the first recording and each clip follows it, full screen too (with `layout` framed, each clip stands in a frame at its own shape, like the first recording). A `next` event at the word that names it brings the next clip in over the one showing, and it plays from its `clip_start` on: in a wide video it slides in from the clip's `from` side; in a Short it stays in the film's place and the picture dips through black while it is put in (the clip's `from` is not used), so the old film and the new one are never in view together and nothing crosses the screen. `point`, `zoom` and the marks belong to the first recording: use them before the first `next`.
 - A recording of a game is played with its own sound: set `film_sound` to true on the scene's content and give the scene few words. While the scene lasts the project's background music fades out (half a second before the scene) and comes back after it, the recording's own sound plays, levelled to sit a little under the voice and ducking under it, and the voice stays on top. The sound follows the picture: it starts at `clip_start`, plays at `speed` (pitch kept), stops while a `pause` holds the recording, jumps with a `play`'s `jump_to`, and a clip that comes in with `next` brings its own sound in place of the one before it. `film_sound_level_db` makes it quieter (below 0) or louder (above 0) than the usual level, never past the voice's own peak. A recording with no sound track leaves the music on. Leave `film_sound` out for every other scene.
-- An interview, a talk or a film clip (never a game or an app) plays on a TV with `layout` tv: the TV stands in a dark room lit by its own screen, the clip whole on its screen. At the first `play` the TV's volume bar shows on the screen and fills, and the clip's sound rises from silent to full with it over 1.5 seconds; over the scene's last 1.5 seconds the bar empties and the sound goes down to silent with it, so the next scene comes after the TV was turned down and never cuts the clip off. Give the clip `film_sound` true, start it at the start of a sentence, let it play on about 3 seconds past the last words you want so the turning down falls after them and the person is never cut off, and let the scene's wordless animations last as long as the clip plays.
+- An interview, a talk or a film clip (never a game or an app) plays on a TV with `layout` tv: the TV stands in a dark room lit by its own screen, the clip whole on its screen. At the first `play` the TV's volume bar shows on the screen and fills, and the clip's sound rises from silent to full with it over 1.5 seconds; over the scene's last 1.5 seconds the bar empties and the sound goes down to silent with it, so the next scene comes after the TV was turned down and never cuts the clip off. Give the clip `film_sound` true, start it at the start of a sentence, let it play on about 3 seconds past the last words you want so the turning down falls after them and the person is never cut off, and let the scene's wordless animations last as long as the clip plays. When the clip's sound comes from a line's `recording:` cut instead and that line ends the scene, the program plays the person on for 2 seconds past the cut while the sound fades to silent, and the clip's picture plays on with it.
 - The camera follows the words in a wide video: in a Short a zoom leaves the whole film as it is and the circle or the arrow on the place does the pointing. `zoom` onto the place the words name, `zoom` onto the next place as the words move on, `zoom` with no target when the words need the whole picture. The scene's last 2 seconds hold the whole recording still; when the last event left the view zoomed in, the scene zooms back out by itself before them.
 
 ## `sketch_strip`
@@ -213,3 +229,17 @@
 - Settings by lesson: the eigenvector lesson uses a quiet grey grid (`grid_colour` muted) and `show_faint_grid` false so the lit lines stand out; a first look at a matrix keeps the faint grid so the viewer sees how far each line moved; a lesson for a phone sets `text_size` large and a thicker `line_width`; `matrix_position` none lets the plane fill the picture when the voice never mentions the numbers; `decimals` 0 for whole-number matrices; `start_matrix` continues a lesson from the matrix an earlier scene ended with.
 - Space (`dimension` 3d): a 3 x 3 matrix, a `cube` and a `sphere`, a camera that turns slowly by itself and glides with `camera`; the cube's volume after the matrix is the determinant. Plane actions that need an axis take x, y or z. Eigenvectors are not drawn in space: the eigen actions are refused there by name. The floor is a small patch of grid, the three edges behind the cube are faint.
 - The picture is one square plane in units, so the unit square stays square and a shear or a stretch reads true; the picture clips the infinite grid. In the tall frame the plane stands on top and the matrix panel below it. Names, numbers and the panel text are placed by the page and keep their place while the grid moves: write only the words, never a position.
+
+## `video_shelf`
+
+- A scene that asks the viewer to choose a role ("which of these would you watch first") tips each box once, left to right, about one box every 3 to 4 seconds; the camera follows by itself.
+- The box's title is printed on its cover when it comes close, so tip a box at a moment the voice does not say that title.
+- Use a photo of the role as free of rights (a stage still, a press photo), never a film poster, and give each box the year of that role only when the photo shows that role.
+
+## `vote_cards`
+
+- Use it as the closing scene of a Short, while the narrator asks which of the person's roles (or works) the viewer would pick first: the viewer answers in the comments with a number.
+- Deal one card at each word that names it (a `deal` or a `flip` event on its animation), and put `ask` on the last animation. Mix the two ways only when the words call for it: a `flip` for the surprise, a `deal` for the rest.
+- Choose three or four photos of different roles, each with a face or a strong shape near the middle or the top, and set `focus` so a face stays in the card (25 for a face near the top of a tall photo). Never use a film poster.
+- The `prompt` line is read by the viewer under the cards: write it in words the narrator does not say at that moment (`Pick one`, `Type a number`).
+- The cards fill the frame from the player's top bar down to row 1500: write no title, so no text stands across the top.
