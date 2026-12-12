@@ -523,8 +523,8 @@
       if (side.note) {
         kit.registerText(`${side.id}-note`, note);
       }
-      // a click on a side's name, note, score or result picks that side
-      [[name, "name"], [side.note ? note : null, "note"], [scoreNumber, "score"], [result, "result"]]
+      // a click on a side's name, note, score or result picks that side, and a click on its card or its recording picks it too
+      [[element, "name"], [panel, "name"], [name, "name"], [side.note ? note : null, "note"], [scoreNumber, "score"], [result, "result"]]
         .forEach(([part, key]) => kit.markField(part, `sides.${index}`, `sides.${index}.${key}`));
 
       return {side, element, panel, video, result, pips, pipList, crown, scoreNumber, medal};
