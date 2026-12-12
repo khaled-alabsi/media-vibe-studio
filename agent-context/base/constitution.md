@@ -186,11 +186,6 @@ What the viewer hears besides the narrator: recordings, clips and music, and how
     later from another second than the picture showed; the owner: "the audio of the video and the video are not in
     sync ... So you show the video or you play it only when the speaker is done speaking."
 
-41. **Every video has background music that fits the subject, made new for it.** The owner's words: "We need also some
-    background's music. Something fit to his best known works ( clone to avoid copy write problems)", then "Make it a
-    rule". The music is in the spirit of the subject's best-known work (for an actor, the feel of his best-known films
-    or stage work), never a copy of that work's music: it is made new, so it carries no copyright problem.
-
 ## Picture and layout
 
 What a scene looks like: space, text size, icons, and what the focus of a scene is.

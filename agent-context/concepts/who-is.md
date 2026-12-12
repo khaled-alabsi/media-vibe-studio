@@ -231,9 +231,12 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Every line's mood is `neutral`, which asks the voice for no mood at all; `calm` is a mood too. **Why:** the owner,
   of a draft spoken calm over piano music: "Why the sound has some emotional effect? ... Didn't I tell you don't add
   any?" That was about the voice's mood, not the music.
-- Background music runs under the voice in every video of this concept: the music the concept's workflow sets
-  (`settings.design.music`), and the build refuses a video of this concept without it. No sound effects. The owner,
-  of a video built with no music: "No background's music", then "Its a muss in this concept".
+- Every video of this concept has background music that fits the person, made new for it: in the spirit of the
+  person's best-known work (for an actor, the feel of his best-known films or stage work), never a copy of that work's
+  music, so it carries no copyright problem. The owner: "We need also some background's music. Something fit to his
+  best known works ( clone to avoid copy write problems)". The concept's workflow sets it (`settings.design.music`), and
+  the build refuses a video of this concept without it. No sound effects. The owner, of a video built with no music:
+  "No background's music", then "Its a muss in this concept", and that it belongs here, not in the constitution.
 - Never Qwen3-TTS. **Why:** the owner: "Dont use qwen".
 - ZONOS3-Mini's voice Savannah, spoken at 1.1 times its own pace (profile `harness-zonos3`). **Why:** the owner chose
   her from eleven samples, then asked: "make the sound a little bit faster".
