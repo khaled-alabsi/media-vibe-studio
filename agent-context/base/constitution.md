@@ -201,8 +201,8 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     is accepted only when that name is the sentence's moment: a role is named as that role (a starship captain, a
     king with a dagger), a time as that time. It is rejected when a viewer would read in it a religion, a culture, a
     country or a time the person did not have, when a face shows, when a body has a part too many or too few, or when
-    it holds letters. A rejected picture is drawn again from a new description, or the sentence goes without a
-    drawing. The project records each drawn picture's review (`pictures`: `drawn`, `review`), and the build refuses a
+    it holds letters. A rejected picture is drawn again, then with another image model; when none passes, the
+    sentence is spoken over a usable photo from the internet or over no new picture, never over the rejected one. The project records each drawn picture's review (`pictures`: `drawn`, `review`), and the build refuses a
     drawn picture with no accepted review. **Why:** the drawings of a whole video went out checked only by the agent
     who ordered them; the owner recognised one of fourteen roles, and the drawing of the person's mother showed a
     headscarf that a viewer reads as a religious veil: "They are all wrong. I need some quality gate".

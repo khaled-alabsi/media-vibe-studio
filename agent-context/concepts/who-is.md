@@ -297,7 +297,9 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   Clothing true to its time that reads otherwise today is left out of the description: a 1940s mill woman's headscarf
   reads today as a religious veil. Write the result into the project's `pictures` entry of that file: `"drawn": true`
   and `"review": {"critic_saw": "<the critic's words>", "accepted": true}`. A rejected drawing is drawn again from a
-  new description, at most twice; after that the sentence goes without a drawing.
+  new description, and when that keeps failing, with another image model. The owner's words: "When reject you need
+  to regenerate. If it never work, you try another model. Before you give up, if you want to give up, just don't show
+  this image. Just don't draft it. Just speak it without showing anything or find something from the internet."
 - A drawing that stands for one of the person's roles shows the sign a viewer knows that role by: the starship's
   bridge, the wheelchair and the school of gifted pupils, the skull, the dagger. A picture of the stage or of an actor
   bowing stands for no role and is never drawn. **Why:** of fourteen role drawings in one opening strip, the owner
