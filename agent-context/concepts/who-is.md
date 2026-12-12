@@ -123,11 +123,14 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - The video's first words name what the person is best known for: an actor by his most famous role ("Captain
   Jean-Luc Picard of Star Trek"), a singer by her biggest song. The owner: "You start the video for the character with
   what the character is known for. I mean the spoken text ... Like Captain Picard, Captain I don't know, what is the
-  most contribution for this character." The surprising fact comes in the same sentence or the next, said in under 3
-  seconds, then "Who is XXX?". Never a greeting first. Good: "Captain Jean-Luc Picard was once called an unknown
-  British Shakespearean actor. Who was Patrick Stewart?" Bad: a first sentence that leaves the best-known role for
-  later ("In 1987 a newspaper called him an unknown actor."), since a viewer who knows only the role does not know
-  yet who this is. **Why:** a draft opened on a newspaper's words and named Picard only in its third sentence.
+  most contribution for this character." The role is named as the role the viewer knows him by, never as who he is,
+  so the question after it asks what the role leaves open: the person behind it. Good: "You know him as Captain
+  Jean-Luc Picard of Star Trek. But who was the man behind the captain?" Then part 2 gives the name and the surprising
+  fact. Bad: "Star Trek's Captain Jean-Luc Picard was called an unknown actor ... Who was Patrick Stewart?": it says
+  who he is, then asks it (the constitution's rule 5, a question the words before it answered). Bad: a first sentence
+  that leaves the best-known role for later ("In 1987 a newspaper called him an unknown actor."). Never a greeting
+  first. **Why:** a draft opened on a newspaper's words and named Picard only in its third sentence; its next draft
+  named him, then asked who he was, and the owner: "Why the fuck you define a person then you ask who is this?"
 - Write only the words. Never a tool, an action word or a picture file in a cue: where the program asks for a cue,
   write what the viewer sees in plain words ("the paratrooper photo"). The scene plan decides every picture and move
   after the voice exists.
@@ -154,7 +157,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 
 - Check every date, number, name and quote against the research note; a line the note does not support is refused.
 - Refuse as `major` a script whose first sentence does not name what the person is best known for (the scriptwriter's
-  first rule).
+  first rule), and a question in it that the words before it already answered (constitution rule 5): read the words
+  before each question and ask whether they already say what it asks.
 - What a newspaper reported is told as "the Guardian reported", never as plain fact.
 - A line that breaks one of the concept's anti-patterns ("from Rotherhithe to two Oscars" is a climb from a low
   start) is a `major` issue, never a minor one, so the script goes back. **Why:** a fact critic filed such a line as
