@@ -910,6 +910,34 @@
        "at": 0.3
       }
      ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-question",
+   "title": "The question to the viewer",
+   "context": "After his death, a pause and his last good photo, then the closing question about his films.",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:2023-memoir-evening-chair.jpg"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
     },
     {
      "words": "What is your favourite Patrick Stewart film?",

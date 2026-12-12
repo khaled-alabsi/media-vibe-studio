@@ -22,7 +22,8 @@ The whole video is in the look `black` (film black, no blue).
 | 4 A quote | `text_card` (kind `quote`) | the person's words with their face, right after the story they belong to |
 | 5 In their own words | `screen_recording` (`layout` tv) | an interview clip on a TV in a dark room, introduced while it stands paused, started with its play button |
 | 6 The tribute | `spotlight_photo` | a photo of the person with a friend, the light on each face in turn as the friend's words are told |
-| 7 The death | `memorial_photo` | only when the person died: the photo turns black and white into a framed portrait, with the name, the years and the place; the closing question to the viewer |
+| 7 The death | `memorial_photo` | only when the person died: the photo turns black and white into a framed portrait, with the name, the years and the place |
+| 8 The question | `brush_photo` | a pause of 1.5 s with no words while the brush paints in the person's last good photo, then the closing question alone |
 
 The template is made by a script of the owner's private repository from the example. When the style changes, or a new
 video of it becomes the owner's approved example, make the template again from that example in the same change.

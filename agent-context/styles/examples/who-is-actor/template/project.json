@@ -156,6 +156,11 @@
       "file": "template-s06-ending-1.jpg",
       "prompt": "template placeholder",
       "credit": ""
+    },
+    {
+      "file": "template-s07-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
     }
   ],
   "scenes": [
@@ -836,7 +841,7 @@
     {
       "id": "s06-ending",
       "title": "The death, only when the person died",
-      "context": "The last event of the life; only the closing question may follow.",
+      "context": "The last event of the life; only the closing question's own scene may follow.",
       "template": "memorial_photo",
       "data": {
         "src": "resource:template-s06-ending-1.jpg",
@@ -862,9 +867,37 @@
               "at": 0.3
             }
           ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": false
+    },
+    {
+      "id": "s07-question",
+      "title": "The question to the viewer",
+      "context": "After the death: a pause on the person's last good photo, then the closing question alone.",
+      "template": "brush_photo",
+      "data": {
+        "src": "resource:template-s07-question-1.jpg"
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "paint_in",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
         },
         {
-          "words": "What the person left behind, and one question to the viewer.",
+          "words": "One question to the viewer for the comments, such as their favourite film of the person.",
           "mood": "neutral",
           "events": []
         }
