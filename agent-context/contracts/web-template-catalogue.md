@@ -1638,7 +1638,7 @@ Use for: the opening of a biography, or the moment right after it, that sweeps o
 `web_data` shape:
 
 ```json
-{"required":["sketches"],"properties":{"sketches":{"type":"array","minItems":3,"maxItems":20,"description":"the sketches in the order the storm and the tape show them","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a sketch drawn for this video"}}}}}}
+{"required":["sketches"],"properties":{"look":{"type":"string","enum":["paper","negative"],"description":"`paper` shows each picture as it is; `negative` shows each as a frame of colour negative film held up to a bright light: light and dark turned around, the film's amber colour, soft, with little detail, so any picture reads as a memory and no face can be made out"},"sketches":{"type":"array","minItems":3,"maxItems":20,"description":"the sketches in the order the storm and the tape show them","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a sketch drawn for this video"}}}}}}
 ```
 
 Ids:

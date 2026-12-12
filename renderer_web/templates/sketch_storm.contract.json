@@ -7,6 +7,14 @@
     "additionalProperties": false,
     "required": ["sketches"],
     "properties": {
+      "look": {
+        "title": "How the pictures look",
+        "type": "string",
+        "enum": ["paper", "negative"],
+        "enum_titles": {"paper": "Drawn on paper, as they are", "negative": "Film held up to the light"},
+        "default": "paper",
+        "description": "`paper` shows each picture as it is; `negative` shows each as a frame of colour negative film held up to a bright light: light and dark turned around, the film's amber colour, soft, with little detail, so any picture reads as a memory and no face can be made out"
+      },
       "sketches": {
         "title": "The sketches",
         "type": "array",
