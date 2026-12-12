@@ -101,6 +101,7 @@ CHECK_LIST = """Before it goes out, read the title and the whole description abo
 Then run the same command again with YT_CHECKED=yes in front of it."""
 
 
+DESCRIPTION_MAX_CHARS = 5000                                       # YouTube's limit for a video's description
 SHORTS_HASHTAG_PATTERN = re.compile(r"#shorts?\b", re.IGNORECASE)  # "#Shorts" or "#short" in a title or a description, any capitals
 SHORTS_TAG_WORD_LIST = ["short", "shorts"]                         # a tag that says only this, with or without "#", in any capitals
 
@@ -128,6 +129,9 @@ def _require_checked_description(title: str,
     """The owner's rule: nothing goes up before its description, disclaimer and legal lines were read. Without
     YT_CHECKED=yes, print what would go out and the check list, and stop."""
 
+    if len(description) > DESCRIPTION_MAX_CHARS:            # YouTube answers only "invalid video description", after the upload
+        raise SystemExit(f"refused: the description, disclaimer included, is {len(description)} characters; YouTube "
+                         f"takes at most {DESCRIPTION_MAX_CHARS}. Shorten it (credits by file name, not by full link).")
     if os.environ.get("YT_CHECKED") != "yes":
         raise SystemExit(f"TITLE\n{title}\n\nDESCRIPTION\n{description}\n\n{CHECK_LIST}")
 

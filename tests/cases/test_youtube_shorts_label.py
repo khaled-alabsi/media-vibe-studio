@@ -89,6 +89,17 @@ def test_a_shorts_label_is_found_in_the_title_the_description_and_the_tags():
         harness.check(f"{name} goes through", refusal == "", refusal)
 
 
+def test_a_description_over_youtubes_limit_is_refused_before_it_is_sent_defect():
+    # Defect: a 4,562-character description got the disclaimer added, passed 5,000 characters, and YouTube answered only
+    # "invalid video description" after the whole upload.
+    upload_script = _load_script("youtube_upload")
+    with mock.patch.dict(os.environ, {"YT_CHECKED": "yes"}):
+        too_long = _find_refusal(upload_script._require_checked_description, title="T", description="x" * 5001)
+        at_limit = _find_refusal(upload_script._require_checked_description, title="T", description="x" * 5000)
+    harness.check("a description of 5,001 characters is refused, naming the limit", "5000" in too_long, too_long)
+    harness.check("a description of 5,000 characters goes through", at_limit == "", at_limit)
+
+
 def test_an_upload_with_a_shorts_label_is_refused_before_it_reaches_youtube_defect():
     # The defect: an upload sent "#Shorts" in the title and the description and "Shorts" among the tags, which only takes
     # space. The fix: the upload is refused with a message before the script asks YouTube for anything.
