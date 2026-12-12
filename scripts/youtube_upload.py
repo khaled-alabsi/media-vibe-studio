@@ -16,10 +16,15 @@ Archive: .venv/Scripts/python scripts/youtube_upload.py archive <video id> <vide
 An upload takes the video's tags from YT_TAGS ("word, word", or two, speed or old for the lists in
 scripts/youtube_description.py) and is refused when YT_TAGS is missing or empty.
 The description file comes from scripts/youtube_description.py. A video goes up private until the owner says public.
+An upload or an update is refused when its title or description holds "#Shorts" or its tags hold "Shorts". The owner:
+"when we want to publish a video we add tags. But one of the tags is short, which I find is stupid. Because if we're
+publishing the video as a short, why we need to tag it as a short? It takes a place." YouTube makes a tall video under
+3 minutes a Short by itself.
 
 The OAuth client file (downloaded from the Google Cloud console) is read from temp/youtube/client_secret.json.
 """
 
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -96,6 +101,28 @@ CHECK_LIST = """Before it goes out, read the title and the whole description abo
 Then run the same command again with YT_CHECKED=yes in front of it."""
 
 
+SHORTS_HASHTAG_PATTERN = re.compile(r"#shorts?\b", re.IGNORECASE)  # "#Shorts" or "#short" in a title or a description, any capitals
+SHORTS_TAG_WORD_LIST = ["short", "shorts"]                         # a tag that says only this, with or without "#", in any capitals
+
+
+def require_no_shorts_label(title: str,
+                            description: str,
+                            tag_list: list[str]) -> None:
+    """Refuse a title or a description with "#Shorts" in it, and a tag list with the tag "Shorts" in it."""
+
+    place_list = []
+    if SHORTS_HASHTAG_PATTERN.search(title):
+        place_list.append("the title")
+    if SHORTS_HASHTAG_PATTERN.search(description):
+        place_list.append("the description")
+    clean_tag_list = [tag.strip().lstrip("#").lower() for tag in tag_list]
+    if any(tag in SHORTS_TAG_WORD_LIST for tag in clean_tag_list):
+        place_list.append("the tags")
+    if place_list:
+        raise SystemExit(f'refused: "Shorts" is in {" and ".join(place_list)}. YouTube makes a tall video under '
+                         "3 minutes a Short by itself, so the label only takes space; take it out.")
+
+
 def _require_checked_description(title: str,
                                  description: str) -> None:
     """The owner's rule: nothing goes up before its description, disclaimer and legal lines were read. Without
@@ -111,6 +138,9 @@ def update(video_id: str, title: str, description: str) -> None:
     # the video's own tags are kept unless YT_TAGS names new ones: the default list belongs to an older video
     tags = TAGS if os.environ.get("YT_TAGS") else current.get("tags", [])
     full_description = read_description(description)
+    require_no_shorts_label(title=title,
+                            description=full_description,
+                            tag_list=tags)
     _require_checked_description(title=title,
                                  description=full_description)
     snippet = {"title": title, "description": full_description, "categoryId": current["categoryId"], "tags": tags}
@@ -197,6 +227,9 @@ def upload(video: Path, title: str, description: str, privacy: str, publish_at: 
     if "Narrator voice:" not in description:
         raise SystemExit("refused: the description has no 'Narrator voice:' line naming the voice engine, its maker "
                          "and its licence")
+    require_no_shorts_label(title=title,
+                            description=description,
+                            tag_list=TAGS)
     _require_checked_description(title=title,
                                  description=description)
     youtube = build("youtube", "v3", credentials=read_credentials())

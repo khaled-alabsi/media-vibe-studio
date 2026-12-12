@@ -502,6 +502,7 @@ whole video.
 - The description has a fixed part every video shares (credits and disclaimer: `agent-context/youtube/fixed-description.txt`, edit it there) and a changing part the script builds per video.
 - The title names the local runner (HotRod, a fork of Strata) and the two models; the tags (search words) include HotRod, Strata and the model names. Both live in `scripts/youtube_description.py` (`TITLE`, `TAGS`) and the upload script sets them.
 - Upload and edit with `scripts/youtube_upload.py` (`upload`, `update`); the token and the client file live in `temp/youtube/`, which git ignores; never push them.
+- A video is never labelled "Shorts" in its title, its description or its tags. The owner: "when we want to publish a video we add tags. But one of the tags is short, which I find is stupid. Because if we're publishing the video as a short, why we need to tag it as a short? It takes a place." YouTube makes a tall video under 3 minutes a Short by itself. `youtube_upload.py` refuses an `upload` or an `update` whose title or description holds `#Shorts` (any capitals) or whose tags hold `Shorts`, and the Short titles and descriptions `youtube_description.py` writes carry no such label; their other hashtags stay.
 - Every video uploaded to YouTube is also kept in the owner's Nextcloud: the same video file and a `metadata.json`
   (YouTube id, link, title, description, tags, privacy, publish time) in one folder per video,
   `media archive/youtube/<upload date>-<title words>/`. `youtube_upload.py upload` does it by itself after the

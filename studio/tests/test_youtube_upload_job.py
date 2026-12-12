@@ -29,7 +29,7 @@ def stand_in_script(tmp_path, monkeypatch):
 
 def _upload(tmp_path,
             is_checked: bool,
-            tags: str = "Chuck Norris, Shorts",
+            tags: str = "Chuck Norris, martial arts",
             publish_at: str = "2026-12-10T21:00:00Z") -> dict:
     project_dir = tmp_path / "who-is-chuck-norris"
 
@@ -42,7 +42,7 @@ def test_the_check_shows_the_title_tags_and_description_and_sends_nothing(tmp_pa
     answer = _upload(tmp_path=tmp_path, is_checked=False)
 
     assert answer["status"] == "checked"
-    assert "Who is Chuck Norris?" in answer["text"] and "TAGS Chuck Norris, Shorts" in answer["text"]
+    assert "Who is Chuck Norris?" in answer["text"] and "TAGS Chuck Norris, martial arts" in answer["text"]
     assert "- Narrator voice: VelvetVoice" in answer["text"]
     assert youtube_upload_job_service.read_upload(folder_name="who-is-chuck-norris")["status"] == "idle"
 

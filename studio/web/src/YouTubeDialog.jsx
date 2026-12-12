@@ -68,7 +68,7 @@ export function YouTubeDialog({project, onSaveNow, onClose}) {
           each one's credit under Pictures, then open this dialog again.</Text>
       )}
       <TextInput label="Search words (tags), separated by commas" id="youtube-tags" name="youtube-tags" value={tags}
-                 placeholder="Chuck Norris, Shorts, martial arts, actor, biography" onChange={change(setTags)} mb="sm" />
+                 placeholder="Chuck Norris, martial arts, actor, biography" onChange={change(setTags)} mb="sm" />
       <TextInput label="Publish time in UTC (leave empty to keep it private)" id="youtube-publish-at" name="youtube-publish-at"
                  value={publishAt} placeholder="2026-12-10T21:00:00Z" onChange={change(setPublishAt)} mb="sm" />
       {checkText && <Textarea label="What goes out, and what to check before you send it" id="youtube-check" name="youtube-check"
