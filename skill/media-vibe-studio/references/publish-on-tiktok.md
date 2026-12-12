@@ -31,15 +31,18 @@ move to the account's own hours as soon as TikTok's analytics show when its foll
 - **Write the subject's name in the caption's first words**, because people also find videos by search.
 - **Use 2 or 3 fitting hashtags.** Guides report that TikTok allows 5 in a post, which TikTok itself has not announced.
 
-## Limits of a video sent by the script
+## Limits
 
-| What           | Limit                                                                   |
+TikTok's website takes a video of up to 60 minutes and 30 GB, with a caption of 4,000 characters. A draft sent by
+`scripts/tiktok_upload.py` has tighter ones:
+
+| What           | Limit of a draft                                                        |
 | -------------- | ----------------------------------------------------------------------- |
 | Waiting drafts | 5 in 24 hours; post or delete some before you send the next             |
 | Length         | 10 minutes; every account can post 3 minutes, some 5 or 10              |
 | File           | 4 GB, as mp4, mov or webm                                               |
 | Picture        | 360 to 4096 pixels on each side, 23 to 60 frames a second               |
-| Caption        | none is sent; guides report room for 4,000 characters in the app        |
+| Caption        | none is sent; you paste it on the phone                                 |
 
 They come from TikTok's [upload page](https://developers.tiktok.com/doc/content-posting-api-reference-upload-video) and
 its [transfer guide](https://developers.tiktok.com/doc/content-posting-api-media-transfer-guide).
@@ -55,13 +58,25 @@ its [transfer guide](https://developers.tiktok.com/doc/content-posting-api-media
 
 ## How to send and post
 
-Make the login once with `scripts/tiktok_login.py login`, and send the video:
+One command posts the film with its caption, tags and cover through TikTok's website. Sign in once with
+`node scripts/tiktok_post.mjs login`, write the caption into a text file, and post:
+
+```bash
+node scripts/tiktok_post.mjs post film.mp4 caption.txt cover.png
+```
+
+Use `try` in place of `post` to fill in the page without posting, and add `--ai-label` when the rule above asks for the
+label. TikTok shows a new video only to its owner until its review ends, which can take a few minutes.
+
+TikTok's terms restrict automated use of its website, and a change of the page can stop the command. The way TikTok
+offers to programs is a draft, which leaves the last steps to the phone. Make its login once with
+`.venv/bin/python scripts/tiktok_login.py login`, and send the film:
 
 ```bash
 .venv/bin/python scripts/tiktok_upload.py upload film.mp4
 ```
 
-The video lands in the account's inbox as a draft. Give the user the caption to copy, and these steps for the phone:
+The video lands in the account's inbox. Give the user the caption to copy, and these steps:
 
 1. Open TikTok, then **Inbox**, and tap the message about the video.
 2. Paste the caption and choose a cover.
