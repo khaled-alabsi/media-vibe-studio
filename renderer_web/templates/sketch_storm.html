@@ -40,6 +40,9 @@
   const STORM_ROUNDS = 2;                  // a storm sends every sketch this many times, the second time in another order
   const PIN_WIDTH_SHARE = 0.8;             // a pinned sketch is this share of the frame's width
   const TAPE_WIDTH_SHARE = 0.72;           // a film frame of the tape is this share of the frame's width
+  // the tape passes this many film frames a second on average, whatever its seconds, so each sketch can be seen going by: a
+  // tape that ran four rounds of eight sketches in 2 s was "too fast" (the owner), and 2.5 a second was still "a bit" fast
+  const TAPE_FRAMES_PER_SECOND = 1.8;
   const SECONDS = {storm: 4, pin: 0.7, tape: 3, clear: 0.6};
   const MIN_SECONDS = {storm: 2, pin: 0.4, tape: 1.5, clear: 0.3};
   const MAX_SECONDS = {storm: 10, pin: 1.5, tape: 6, clear: 1.5};
@@ -152,13 +155,20 @@
       }
     }
 
-    // 3. The film tape: every sketch, four times over, racing down and slowing to stop with the named sketch in the middle.
+    // 3. The film tape: the sketches in a loop, moving up at a pace the eye can follow and slowing to stop with the named
+    // sketch in the middle. How far it travels comes from its seconds, so a short tape passes fewer sketches, never faster.
     const strip = document.getElementById("strip");
     const tapeEntry = eventList.find((entry) => entry.event.action === "tape") || null;
     const frameSide = FRAME_W * TAPE_WIDTH_SHARE;
     const framePitch = frameSide + 26;
+    const targetIndex = tapeEntry ? Math.max(0, sketchList.findIndex((sketch) => sketch.id === tapeEntry.event.targets[0])) : 0;
+    const travelFrames = tapeEntry ? Math.max(2, Math.round(tapeEntry.duration * TAPE_FRAMES_PER_SECOND)) : 0;
+    let stopIndex = targetIndex;
+    while (stopIndex < travelFrames + 1) {           // two sketches stand above the middle at the start: the frame is full
+      stopIndex += sketchList.length;
+    }
     const tapeOrder = [];
-    for (let round = 0; round < 4; round += 1) {
+    while (tapeOrder.length < stopIndex + 3) {
       tapeOrder.push(...sketchList);
     }
     if (tapeEntry) {
@@ -169,7 +179,6 @@
         strip.append(image);
       }
     }
-    const stopIndex = tapeEntry ? (tapeOrder.length - sketchList.length) + Math.max(0, sketchList.findIndex((sketch) => sketch.id === tapeEntry.event.targets[0])) : 0;
     const stopOffset = (safe.top + safe.bottom) / 2 - (stopIndex * framePitch + frameSide / 2);
     const tapeEnd = tapeEntry ? nextStartAfter(tapeEntry) : Infinity;
     await Promise.all([...room.querySelectorAll("img")].map((image) => image.decode().catch(() => null)));
@@ -227,9 +236,10 @@
       if (tapeEntry && time >= tapeEntry.start - 0.3 && time < tapeEnd + 0.5) {
         const share = clamp((time - tapeEntry.start) / tapeEntry.duration, 0, 1);
         // the tape's top enters at the frame's bottom and the tape races up until the named sketch stands in the middle
-        const startOffset = FRAME_H;
-        const offset = mix(startOffset, stopOffset, easeOutCubic(share));
-        tapeSpeed = 3 * Math.abs(stopOffset - startOffset) * Math.pow(1 - share, 2) / tapeEntry.duration;
+        // the tape is already on the frame when it starts, so it moves from the first second instead of rising into an empty frame
+        const startOffset = stopOffset + travelFrames * framePitch;
+        const offset = mix(startOffset, stopOffset, 1 - Math.pow(1 - share, 2));
+        tapeSpeed = 2 * Math.abs(stopOffset - startOffset) * (1 - share) / tapeEntry.duration;
         const fadeIn = smoothstep((time - tapeEntry.start + 0.3) / 0.3);
         const fadeOut = 1 - smoothstep((time - tapeEnd) / 0.5);
         Object.assign(strip.style, {opacity: String(Math.min(fadeIn, fadeOut)), transform: `translateY(${offset}px)`,

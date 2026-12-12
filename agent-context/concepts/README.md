@@ -51,6 +51,9 @@ search after it.
   `{"replace": S, "with": T}` or `{"move": S, "before": T}`, applied in order to the parent's list.
 - **Settings:** keyed by step, each holding only the keys this level changes; a key set to `null` goes back to the
   step's default. The key `design` holds the look every step shares (colours, theme, voice, music).
+- **Reads:** `"reads": {"<step>": ["<run file>", ...]}` adds run files to what a step reads, for a level whose earlier
+  steps write files the shared step does not know (who-is research reaches the planner and the scriptwriter this
+  way). The step must be in the workflow, and each file must be written by an earlier step.
 - **Text:** a level's part for a step is added after its parent's part. A heading ending in `(replaces)`
   (`## Planner (replaces)`) replaces the parents' parts for that step. The constitution and the workers' own
   instructions (`context_map.json`) are never replaced.
@@ -61,8 +64,11 @@ search after it.
 
 The headings each step reads are in its `step.json` (`parts`): `enumerate` reads `Planner`, `script` reads
 `Scriptwriter` and `Fact critic`, `narrate` reads `Voice`, `direct` reads `Director and casting`, `work` reads
-`Scene designer` and `Tools`, `finalize` reads `Assembly` and `Reviewers and final critic`. Any other heading is given
-to every step.
+`Scene designer` and `Tools`, `finalize` reads `Assembly` and `Reviewers and final critic`. The who-is steps read
+`Timeline research`, `Research enhancement` (`research-enhancement`), `Scene plan` (`scene-plan`, which takes the
+place of `direct`), `Words against plan` (`words-against-plan`), `Draw sketches` (`draw-sketches`) and `Scene review`
+(`scene-review`). Any other heading is given to every step. A part for a step the workflow does not hold is refused,
+so a concept that replaces `direct` writes `Scene plan`, never `Director and casting`.
 
 `mvs workflow --style <style> [--taste <taste>]` prints a video's compiled workflow, and `mvs run --style <style>
 [--taste <taste>]` keeps it in the run folder and gives each worker its step's text, in skill mode and program mode
@@ -112,8 +118,9 @@ designs so far; it is read first and kept up to date.
 - `teaching`: styles `language-lesson`, `software-explainer`, `chalkboard-lesson`.
 - `news-report`: style `news`.
 - `who-is`: who an interesting public figure is and how they became that, a short biography; its workflow
-  (`who-is.workflow.json`) adds timeline research, research enhancement, media gap filling and content before the
-  usual steps; styles `who-is-actor` and `who-is-politician`.
+  (`who-is.workflow.json`) makes eleven steps: timeline research, research enhancement, planner, scriptwriter, voice,
+  scene plan (in place of the director), words-against-plan check, draw sketches, scene designer, scene review and
+  assembly; styles `who-is-actor` and `who-is-politician`.
 - `review`: someone who checked a thing tells the viewer how good it is, with a verdict, the evidence, the good and the bad,
   and a score card; style `app-review`.
 - `benchmarking`: several contenders given the same task and checked the same way, ranked with the evidence for each,

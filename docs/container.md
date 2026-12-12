@@ -147,6 +147,21 @@ BEN3's background removal and, on a Mac, Molmo 3's pointing with what each does,
 the ones you name (`--list` shows them and downloads nothing). The server starts with whatever is installed, names each
 missing model in a warning line, and answers a request for one with HTTP 503 and the command that installs it.
 
+### Ask for a picture of a size
+
+`POST /v1/images/generations` and `POST /v1/images/edits` take a `size` of `WIDTHxHEIGHT` in pixels: `"720x1280"` draws a
+picture 720 wide and 1280 tall (a YouTube Short), `"1280x720"` a wide one, `"512x512"` a square. Each side is a whole
+number above zero and a multiple of 16; any other `size` is refused with HTTP 400 naming `size`, and the server never
+rounds one. A request with no `size` is drawn at the model's own square (its `details.side_px`), and an edit with no
+`size` of a model whose `details.follows_reference_size` is true comes back at the size of its first reference picture.
+A model can refuse a size it cannot draw (Ideogram: each side from 256 to 8192 pixels, at most 4096 by 4096 pixels in
+all, and one side at most 6 times the other) with HTTP 400 and its own reason:
+
+```bash
+curl -s http://127.0.0.1:8791/v1/images/generations -H 'Content-Type: application/json' \
+     -d '{"model": "zimage", "prompt": "a lighthouse at dusk", "n": 1, "size": "720x1280"}'
+```
+
 ### Look at the models
 
 `GET /v1/models` lists the models this machine has. Each entry holds `id`, `object`, `owned_by`, `kind`, `device`,
@@ -215,10 +230,10 @@ instructions and show as not available until their program folder is set and the
 
 ### Ideogram 4.6 dev
 
-`ideogram` draws pictures (`POST /v1/images/generations`, a square `size`) and edits them from up to four reference pictures
-(`POST /v1/images/edits`, the pictures as `image[]` parts): describe one change and it keeps the rest. An edit that names no
-`size` comes back at the size of the first reference picture. The words go to the model as written: no magic prompt and no
-Hive screening, so nothing leaves the machine.
+`ideogram` draws pictures (`POST /v1/images/generations`, a `size` of `WIDTHxHEIGHT`) and edits them from up to four reference
+pictures (`POST /v1/images/edits`, the pictures as `image[]` parts): describe one change and it keeps the rest. An edit that
+names no `size` comes back at the size of the first reference picture. The words go to the model as written: no magic prompt
+and no Hive screening, so nothing leaves the machine.
 
 - **Weights.** The fp8 build (`ideogram-ai/Ideogram-4.6-dev-fp8`, 21 GB with an adapter the server does not fetch) on a Mac, the
   nf4 build (`ideogram-ai/Ideogram-4.6-dev-nf4`, 14 GB, NVIDIA cards only) on every other machine. Both are gated: accept the

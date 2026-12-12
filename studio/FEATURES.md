@@ -1077,7 +1077,8 @@ same change that builds it, and each one names the test that covers it. The page
   `scripts/youtube_upload.py` with no `YT_CHECKED`, which sends nothing and gives back the title and the whole
   description as they will go out (with the disclaimer it adds) and its check list; only then is "Upload" enabled, and a
   changed field asks for the check again. "Upload" sends the newest full video, private, made public by YouTube at the
-  publish time, and the dialog shows the link; the script's own refusals (no tags, no `Narrator voice:` line) and its
+  publish time, and the dialog shows the link; the script's own refusals (no tags, no `Narrator voice:` line, "Shorts" in the
+  title, the description or the tags, since YouTube makes a tall video under 3 minutes a Short by itself) and its
   Nextcloud copy hold as on the command line. One upload runs at a time on the server.
 - **Involved components:** `web/src/YouTubeDialog.jsx`, `web/src/MakeMenu.jsx`, `web/src/api_client.js`,
   `server/youtube_upload_job_service.py`, `server/studio_server.py` (`POST` and `GET /api/projects/<folder>/youtube`).

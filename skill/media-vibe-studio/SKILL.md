@@ -26,18 +26,27 @@ the parent applies; where this file would contradict it, this file is wrong.
   definitions true"), never here. The owner's words: "The skill never tells you the step for creating a video. It gives
   you guidance, but the detail of the steps are in the concept and the style and the taste. So you have high level to
   bottom level."
-- **Before any video, a draft too, read the constitution whole, then the concept, the style, the taste, the style's
-  example and its template.** Do it before the first action on the video, never from memory of an earlier video. Every
-  style names its example and its template (constitution rule 39); a style that names none is a gap you report to the
-  user before you start. **Why:** an actor video was planned without its style's example, with no film reel and with
-  wide drawings, and the owner: "Why then its look nothing like the last video".
+- **Before any video, a draft too, read the constitution whole, then the concept, the style and the taste.** Do it
+  before the first action on the video, never from memory of an earlier video. Read the style's template and example
+  only at the first step whose own text names them (the planner, in most styles), never before: the research steps
+  find the person's facts and take nothing from the template or the example. Every style names its example and its
+  template (constitution rule 39); a style that names none is a gap you report to the user before you start. At each
+  later step you read again, from the files, only what that step's own text names from the template and the example
+  (its part in the concept, the style or the taste says it); a step whose text names nothing takes nothing from them.
+  **Why:** an actor video was planned without its style's example, with no film reel and with wide drawings, and the
+  owner: "Why then its look nothing like the last video". Then the template and example were read before research, and
+  the owner: "The research has nothing to do with the template or the last example".
+- **The template says what a video must keep, never how a scene looks; the example shows how good a finished scene is,
+  never a layout to copy.** A scene is designed from its own words and pictures, and a template or example scene is
+  never copied into a scene whose words call for another picture. **Why:** the owner: "using the template some kind
+  disables your ability to design. So I don't want that."
 - **Every word of a video you show the user outside the finished video follows the same files.** An agenda, a title or
   a script draft sent in chat is written only after reading the constitution, the concept, the style, the taste, the
   style's feedback register (`agent-context/audits/<style>-feedback.md`, when there is one) and `docs/voice-models.md`,
   and each line is checked against them before it is sent. Every correction the user gives is written, in the turn it
   is given, at the level it belongs to: the concept, the style, the taste, or the step's own instruction.
-- **Only the critics are played by a subagent: the reviewer, the fact critic, the picture critic and the final
-  critic.** Every other step and worker is you, never a subagent. The owner's words: "All are you. All. Never
+- **Only the critics are played by a subagent: the reviewer, the fact critic, the picture critic, the plan critic of
+  a step that checks words against a plan, and the final critic.** Every other step and worker is you, never a subagent. The owner's words: "All are you. All. Never
   sub-agent. Only the critic is subagent." A critic that did not write the work judges it with fresh eyes. Give it the
   work, the files it judges against (the constitution, the concept, the style, the taste, the example, the step's
   critic instruction) and the frames or text to judge, never your own view of the work. Never tell a critic to count a
@@ -95,10 +104,16 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
    It prints every step in order: what it does, who does it (`tools`, `worker`, `program`), the workers it has, the
    tools it may use, what it reads and writes, and the text each level gives it (`shared` for every step, `parts` for
    this step). This is your plan. Read it whole before the first step.
-3. **Read the files of step 1 of the Constitution**: the constitution, the concept, the style, the taste, the style's
-   example and its template, each to its last line.
+3. **Read the files of step 1 of the Constitution**: the constitution, the concept, the style and the taste, each to
+   its last line. The style's example and template are read at the first step that names them, after the research.
+   Each step's own text says what to take from the template and the example: in general the planner takes the template's scene list and the parts the style
+   says must stay, the scriptwriter takes the example's words for tone and length, the steps that choose a scene's
+   tool and build it take the example's scenes for tools and the shape of their data, and the scene review takes the
+   example's look as the quality bar. The style's own parts give the details.
 4. **Start the video's Studio project as a copy of the style's template** (`agent-context/styles/examples/<style>/template/`)
-   in `output/studio-projects/<name>/`, its `folder` and `name` set to the new video. A style without a template is
+   in `output/studio-projects/<name>/`, its `folder` and `name` set to the new video. The copy is the project's shell
+   (its folder, its `media/` and its placeholder scenes): the planner decides which template scenes stay, and every
+   scene the plan does not use is deleted from the project. A style without a template is
    started from its example's `project.json` with its words and pictures cleared, and the missing template is reported.
 5. **Do each step, in the order the workflow prints, until its checks and its critic pass.**
    - **Read the step's text**: its `shared` and `parts` from the workflow, and the instruction of each worker it names
@@ -106,7 +121,8 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
    - **A `tools` step** is yours with the tools it names (a web search, an image search, writing files): write what it
      `writes` where the concept says.
    - **A `worker` step** is yours, except its critic workers (`fact-check`, `picture-critique`, `review`,
-     `final-review`), which go to a fresh subagent. Write the step's result into the Studio project: the scenes and
+     `final-review`), which go to a fresh subagent, and the critic its own text names (the plan critic in who-is's
+     "Words against plan"). Write the step's result into the Studio project: the scenes and
      their order, each scene's tool (`template`) and its `data`, each animation's `words`, `mood` and `events`, and the
      pictures in `media/` with their credits in `pictures`. Each tool's data and actions are in the template catalogue
      (`agent-context/contracts/web-template-catalogue.md`, `agent-context/contracts/template-catalogue.md`; the index

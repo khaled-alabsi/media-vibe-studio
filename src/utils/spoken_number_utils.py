@@ -1,6 +1,7 @@
 """Write the numbers of a line as digits, so "forty", "40" and "vierzig" are one word when a spoken line is compared with
-the script's: English, German and Turkish number words (a run of them is one number: "one hundred and five" is 105) and
-digits written the way each language writes them ("3.5" in English, "3,5" and "1.000" in German and Turkish)."""
+the script's: English, German and Turkish number words (a run of them is one number: "one hundred and five" is 105; English
+ordinals such as "twenty-eighth" are 28; a year said in two parts, "twenty eleven", is 2011) and digits written the way each
+language writes them ("3.5" in English, "3,5" and "1.000" in German and Turkish)."""
 
 from __future__ import annotations
 
@@ -12,12 +13,28 @@ KIND_HUNDRED = "hundred"                                      # makes the number
 KIND_SCALE = "scale"                                          # a thousand, a million: closes the number before it into the total
 KIND_AND = "and"                                              # English "one hundred and five"
 KIND_POINT = "point"                                          # the decimal marker said as a word: "three point five"
+KIND_ORDINAL = "ordinal"                                      # a number said as its place in a row ("eighth"): adds to the number before it and ends the number
 COMMA_DECIMAL_LANGUAGES = ("de", "tr")                        # write 3,5 and 1.000; English writes 3.5 and 1,000
 YEAR_FIRST_PART = range(11, 21)                               # "nineteen eighty four" and "twenty twenty": a year read in two parts
 YEAR_SECOND_PART = (20, 30, 40, 50, 60, 70, 80, 90)
+YEAR_TEEN_FIRST_PART = range(18, 21)                          # "eighteen ten", "nineteen eleven" and "twenty fourteen": a year 1810 to 2019 whose second part is a teen
+YEAR_TEEN_SECOND_PART = range(10, 20)
+
+# the English ordinal words up to the ninetieth; "twenty-eighth" is the tens word and this one, so 28
+ENGLISH_ORDINAL_DICT = {
+    "first": (KIND_ORDINAL, 1), "second": (KIND_ORDINAL, 2), "third": (KIND_ORDINAL, 3), "fourth": (KIND_ORDINAL, 4),
+    "fifth": (KIND_ORDINAL, 5), "sixth": (KIND_ORDINAL, 6), "seventh": (KIND_ORDINAL, 7), "eighth": (KIND_ORDINAL, 8),
+    "ninth": (KIND_ORDINAL, 9), "tenth": (KIND_ORDINAL, 10), "eleventh": (KIND_ORDINAL, 11),
+    "twelfth": (KIND_ORDINAL, 12), "thirteenth": (KIND_ORDINAL, 13), "fourteenth": (KIND_ORDINAL, 14),
+    "fifteenth": (KIND_ORDINAL, 15), "sixteenth": (KIND_ORDINAL, 16), "seventeenth": (KIND_ORDINAL, 17),
+    "eighteenth": (KIND_ORDINAL, 18), "nineteenth": (KIND_ORDINAL, 19), "twentieth": (KIND_ORDINAL, 20),
+    "thirtieth": (KIND_ORDINAL, 30), "fortieth": (KIND_ORDINAL, 40), "fiftieth": (KIND_ORDINAL, 50),
+    "sixtieth": (KIND_ORDINAL, 60), "seventieth": (KIND_ORDINAL, 70), "eightieth": (KIND_ORDINAL, 80),
+    "ninetieth": (KIND_ORDINAL, 90)}
 
 # the number words of each language in the folded spelling of `spoken_word_match_utils` (no capitals, no accents)
 ENGLISH_WORD_DICT = {
+    **ENGLISH_ORDINAL_DICT,
     "zero": (KIND_VALUE, 0), "one": (KIND_VALUE, 1), "two": (KIND_VALUE, 2), "three": (KIND_VALUE, 3),
     "four": (KIND_VALUE, 4), "five": (KIND_VALUE, 5), "six": (KIND_VALUE, 6), "seven": (KIND_VALUE, 7),
     "eight": (KIND_VALUE, 8), "nine": (KIND_VALUE, 9), "ten": (KIND_VALUE, 10), "eleven": (KIND_VALUE, 11),
@@ -157,6 +174,19 @@ def _find_smallest_place(number: Decimal) -> Decimal:
     return place
 
 
+def _is_year_second_part(first: Decimal,
+                         second: Decimal) -> bool:
+    """Say whether `second` ends a year said in two parts after `first`: a tens word ("nineteen eighty", "twenty twenty") or,
+    for the years 1810 to 2019, a teen ("twenty eleven"); the units come after it ("twenty twenty six")."""
+
+    if int(first) not in YEAR_FIRST_PART:
+        return False
+    if int(second) in YEAR_SECOND_PART:
+        return True
+
+    return int(first) in YEAR_TEEN_FIRST_PART and int(second) in YEAR_TEEN_SECOND_PART
+
+
 def _find_next_kind(word_list: list[str],
                     index: int,
                     language: str) -> str:
@@ -208,7 +238,7 @@ def _read_number(word_list: list[str],
         if classified is None:
             break
         kind, part = classified[0], Decimal(classified[1])
-        if kind == KIND_VALUE:
+        if kind in (KIND_VALUE, KIND_ORDINAL):
             if is_digits and is_started:
                 break
             if is_digits and _find_next_kind(word_list=word_list, index=index, language=language) not in (KIND_HUNDRED,
@@ -219,7 +249,7 @@ def _read_number(word_list: list[str],
                 current = part
             elif part < _find_smallest_place(current):
                 current += part
-            elif year_prefix == 0 and int(current) in YEAR_FIRST_PART and int(part) in YEAR_SECOND_PART:
+            elif kind == KIND_VALUE and year_prefix == 0 and _is_year_second_part(first=current, second=part):
                 year_prefix, current = current * 100, part
             else:
                 break
@@ -232,7 +262,7 @@ def _read_number(word_list: list[str],
             current = Decimal(0)
         elif kind == KIND_AND:
             is_between_parts = last_kind in (KIND_HUNDRED, KIND_SCALE) \
-                and _find_next_kind(word_list=word_list, index=index, language=language) == KIND_VALUE
+                and _find_next_kind(word_list=word_list, index=index, language=language) in (KIND_VALUE, KIND_ORDINAL)
             if not is_between_parts:
                 break
         else:
@@ -243,6 +273,8 @@ def _read_number(word_list: list[str],
         is_started = True
         last_kind = kind
         index += 1
+        if kind == KIND_ORDINAL:
+            break
     if not is_started:
         return None, start
 

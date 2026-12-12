@@ -1,8 +1,0 @@
-{
-  "does": "Has a picture model draw a sketch of each event that still has no usable media, from its facts, and marks each drawing as an illustration in the media list.",
-  "runner": "tools",
-  "tools": ["picture-model", "write-file"],
-  "reads": ["research-note", "usable-media"],
-  "writes": ["illustrations"],
-  "parts": ["Media gap filling"]
-}

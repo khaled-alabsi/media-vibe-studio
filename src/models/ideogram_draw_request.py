@@ -12,5 +12,6 @@ class IdeogramDrawRequest:
     prompt: str                                               # the words, sent to the model as written
     seed: int                                                 # the same seed and words make the same picture
     steps: int                                                # denoising steps; the preset's own are 12
-    side_px: int | None                                       # the square's side; None: the size of the first reference picture
+    width_px: int | None                                      # the picture's width; None (with height_px): the first reference picture's
+    height_px: int | None                                     # the picture's height; None (with width_px): the first reference picture's
     reference_picture_list: list[Image.Image] = field(default_factory=list)   # the pictures an edit keeps a person, thing or look from

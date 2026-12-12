@@ -35,6 +35,7 @@ SUPPORTED_BACKENDS = ("mlx", "cuda")             # Apple's GPU (the fp8 build) a
 SMALL_CARD_BYTES = 12 * 1024 ** 3              # the nf4 text model (5.5 GB) and transformer (5.7 GB) need 11.2 GB together
 CPU_DEVICE = "cpu"
 CARD_DEVICE = "cuda"
+MAC_DEVICE = "mps"                               # Apple's GPU: it has no float64, which the package's schedule asks for
 
 
 def _is_package_installed() -> bool:
@@ -102,6 +103,31 @@ def _load_with_text_model_swap(package,
     return pipeline
 
 
+def _call_schedule_on_cpu(t,
+                          schedule):
+    """Give me `schedule(t)` worked out on the CPU, where float64 exists, and given back on the device `t` is on."""
+
+    return schedule(t.to(CPU_DEVICE)).to(t.device)
+
+
+def _build_schedule_on_cpu(*args,
+                           original,
+                           **keyword_dict):
+    """Give me the schedule `original` builds, called on the CPU: Ideogram's schedule asks for float64, which Apple's GPU
+    has none of."""
+
+    return functools.partial(_call_schedule_on_cpu, schedule=original(*args, **keyword_dict))
+
+
+def _wrap_schedule_builder_on_cpu() -> None:
+    """Make the schedules the package builds from now on work on the CPU, once however often a pipeline loads."""
+
+    pipeline_module = importlib.import_module(PIPELINE_MODULE_NAME)
+    builder = pipeline_module.get_schedule_for_resolution
+    if getattr(builder, "func", None) is not _build_schedule_on_cpu:
+        pipeline_module.get_schedule_for_resolution = functools.partial(_build_schedule_on_cpu, original=builder)
+
+
 def prepare_environment() -> None:
     """Switch transformers' hub kernels off before it loads: on Windows it fails on a missing triton otherwise."""
 
@@ -142,17 +168,20 @@ def load_pipeline(weights_dir: str,
         card_bytes = torch.cuda.get_device_properties(torch.cuda.current_device()).total_memory
     if needs_text_model_swap(device=device, card_bytes=card_bytes):
         return _load_with_text_model_swap(package=package, config=config, torch=torch)
+    if device == MAC_DEVICE:
+        _wrap_schedule_builder_on_cpu()
 
     return package.Ideogram4_6Pipeline.from_pretrained(config=config, device=device, dtype=torch.bfloat16)
 
 
 def draw_picture(pipeline,
                  request: IdeogramDrawRequest) -> Image.Image:
-    """Give me the picture the request asks for: square, or the size of its first reference picture when it names no side."""
+    """Give me the picture the request asks for: its width and height, or the size of its first reference picture when it
+    names none."""
 
     package = importlib.import_module(PACKAGE_NAME)
     preset = package.PRESETS_4_6[SAMPLER_PRESET_NAME]
-    size_dict = {} if request.side_px is None else {"width": request.side_px, "height": request.side_px}
+    size_dict = {} if request.width_px is None else {"width": request.width_px, "height": request.height_px}
     picture_list = pipeline(prompts=request.prompt, reference_images=[request.reference_picture_list],
                             num_steps=request.steps, mu=preset.mu, std=preset.std, alpha=preset.alpha, seed=request.seed,
                             raise_on_caption_issues=False, **size_dict)

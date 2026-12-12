@@ -49,7 +49,7 @@ THE RESULTS
 CHAPTERS (the first part is the short version; after the card at {optional} the details are optional: the business logic of the process, then the full walkthroughs)
 """
 
-SHORT_TITLE = "Qwen 3.8 Flash Next on HotRod vs Claude Haiku 5.5: same app, which wins? #Shorts"
+SHORT_TITLE = "Qwen 3.8 Flash Next on HotRod vs Claude Haiku 5.5: same app, which wins?"
 SHORT_HEAD = """The short version: Claude Haiku 5.5 (cloud) and Qwen 3.8 Flash Next IQ3_S (local, run with HotRod, a fork of Strata, on my own PC) build the same purchase-request app. The app has to meet 14 requirements, each checked in a browser; faults go back to the model in at most two repair calls.
 
 THE RESULTS
@@ -218,7 +218,7 @@ def build_two(project: dict, timing: list[dict]) -> str:
         clock += item["duration"]
     return TWO_HEAD.format(optional=optional) + "\n".join(lines) + "\n\n" + FIXED_FILE.read_text(encoding="utf-8")
 
-TWO_SHORT_TITLE = "Qwen 3.8 Flash Next vs Qwen 3.8 27B: the same app on my own PC #Shorts"
+TWO_SHORT_TITLE = "Qwen 3.8 Flash Next vs Qwen 3.8 27B: the same app on my own PC"
 
 TWO_SHORT_HEAD = """Two language models that run on my own PC build the same purchase-request app: Qwen 3.8 Flash Next (IQ3_S build, on HotRod, a fork of Strata) and Qwen 3.8 27B (UD-Q4_K_XL build). This is the short version; the full video has the process, the backend, the frontend and a walkthrough of each app.
 
@@ -246,7 +246,7 @@ def build_two_short(project: dict, timing: list[dict]) -> str:
         clock += item["duration"]
     fixed = FIXED_FILE.read_text(encoding="utf-8").replace(
         "the walkthroughs are screen recordings of those apps.", "the two design scenes are screen recordings of those apps.")
-    return TWO_SHORT_HEAD + "\n".join(lines) + "\n\n" + fixed + "\n\n#Shorts #LLM #AI\n"
+    return TWO_SHORT_HEAD + "\n".join(lines) + "\n\n" + fixed + "\n\n#LLM #AI\n"
 
 
 def build_short(project: dict, timing: list[dict]) -> str:
@@ -257,7 +257,7 @@ def build_short(project: dict, timing: list[dict]) -> str:
         clock += item["duration"]
     fixed = FIXED_FILE.read_text(encoding="utf-8").replace(
         "the walkthroughs are screen recordings of those apps.", "the two design scenes are screen recordings of those apps.")
-    return SHORT_HEAD + "\n".join(lines) + "\n\n" + fixed + "\n\n#Shorts #LLM #AI\n"
+    return SHORT_HEAD + "\n".join(lines) + "\n\n" + fixed + "\n\n#LLM #AI\n"
 
 
 if __name__ == "__main__":

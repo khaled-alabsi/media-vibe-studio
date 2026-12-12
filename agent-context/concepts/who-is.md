@@ -7,11 +7,13 @@ The person is named in the request. When the request names nobody, the agent sug
 line on why now (in the news, a date, a surprising story), and the owner picks one. The person is asked or suggested
 again for every video.
 
-Every video of this concept is made by its workflow (`who-is.workflow.json`): timeline research, research
-enhancement, media gap filling and content come before the usual steps (planner, scriptwriter, critics, director,
-voice, assembly). You do the three research steps yourself, one after the other, each reading only what the step
-before it wrote; only the critics are played by a subagent. What each step is told is under its own heading at the end of this file. `mvs workflow --concept
-who-is` prints the steps.
+Every video of this concept is made by its workflow (`who-is.workflow.json`), in eleven steps: timeline research,
+research enhancement, the planner, the scriptwriter, the voice, the scene plan, the words-against-plan check, drawing
+the sketches, the scene designer, the scene review and assembly. You do every step yourself, one after the other, each
+reading what the steps before it wrote (the step's `reads` in the printed workflow); only the critics are played by a
+subagent. The voice comes before the scene plan, so the plan is made from the real seconds of every sentence, and no
+sketch is drawn before the plan that orders it is checked against the words. What each step is told is under its own
+heading in this file. `mvs workflow --concept who-is` prints the steps.
 
 Every video of this concept:
 
@@ -91,6 +93,12 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 
 ## Planner
 
+- There is no separate content step: you read the research note, the usable media and the gap list yourself and plan
+  from them. Give the story: where and when it started, the turning point and how it happened, how the person grew
+  (character, habits, a failure and what came next), and the most surprising facts. Every fact is from the note.
+- Beside each scene's year and place, list the events of the note it tells, by their ids, so the scriptwriter and the
+  fact critic can check each sentence against them.
+- A scene's `kind` is a first guess at its tool. The scene plan chooses the tool after the voice exists.
 - Plan the eight parts above as scenes, in that order; part 6 is two or three scenes, every other part one.
 - Give the most time to parts 3, 4 and 5, the life story: about 30 seconds each. The hook stays under 5 seconds, the
   ending about 15 seconds.
@@ -107,7 +115,13 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 
 - The hook's first sentence is the surprising fact itself, said in under 3 seconds ("He was fired from the company he
   started."), then "Who is XXX?". Never a greeting first.
-- One fact per sentence, short sentences, years said as they are spoken ("in nineteen seventy-six").- Say how and when a thing started, with the year, never only that it happened.
+- Write only the words. Never a tool, an action word or a picture file in a cue: where the program asks for a cue,
+  write what the viewer sees in plain words ("the paratrooper photo"). The scene plan decides every picture and move
+  after the voice exists.
+- Read the research note and the usable media before you write. One fact per sentence, each about one event of the
+  note, and short sentences: a sentence the voice needs more than about 6 seconds for is split in two, so each part
+  has its own picture. Years are said as they are spoken ("in nineteen seventy-six").
+- Say how and when a thing started, with the year, never only that it happened.
 - A quote is word for word from the research note and said to be one ("he later said, quote, ...").
 - The ending asks the viewer one question they can answer in a comment ("Would you have quit?").
 - Say the person's biggest wins (an Oscar, a title, a record) with what each was for and the story the research note
@@ -131,8 +145,25 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   start) is a `major` issue, never a minor one, so the script goes back. **Why:** a fact critic filed such a line as
   minor, and the script passed with it.
 
-## Director and casting
+## Scene plan
 
+- You plan one scene at a time, after the voice is made. For every sentence of the scene write one line: the second
+  it starts (from the narration's timing), the picture on screen while it is spoken, what moves or changes in that
+  picture, and the tool that shows it. A scene has one tool unless its words need a second.
+- Name a picture only from the usable media, by its file and its line on what it really shows, or as "new sketch:"
+  with the moment to draw. A picture that is not on the usable list, or that shows another person, place or year than
+  the sentence names, is never planned as if it were the right one. **Why:** a line about 1966 was planned over a
+  newspaper photo of 1976, and a line about a father over a stock photo of paratroopers, because the plan named no
+  picture and nobody compared the words with it.
+- When a sentence has no usable picture, order a sketch only for an interesting moment of the gap list (the rule under
+  "Draw sketches"). Otherwise hold the nearest true photo with a move, or show the person's photo.
+- Every picture or word on screen comes in at the word that names it, never before (constitution rule 3). A sentence
+  the voice needs more than about 6 seconds for gets a second change on screen: another picture, or a new move on the
+  same one.
+- Read the whole plan once before you hand it on: no photo in two neighbouring scenes, at most two scenes in a row
+  with the same tool, and no scene whose words name something the plan never shows.
+- Write the plan into the video's direction file, scene by scene, in plain words a person can read: the next step
+  checks it against the words.
 - No scene shows a title (every scene's `header` is ""). The words on screen are the photos' captions and the
   signs the tools draw. **Why:** the owner, of scene titles painted over the film strip and an ending titled "Why
   he matters": "You show no title".
@@ -188,12 +219,6 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Collect first, judge later: an item whose licence is unclear or forbids reuse is still listed, marked so; the next
   step decides what is usable.
 
-## Content
-
-- From the note, the story: where and when it started, the turning point and how it happened, how the person grew
-  (character, habits, a failure and what came next), and the most surprising facts.
-- Every line is a fact from the note; the fact critic checks each one against it.
-
 ## Research enhancement
 
 - Read the research note and the media list, and find each event with little or no usable media.
@@ -203,11 +228,45 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Mark every item of the media list usable or not usable, with the reason (its licence, a watermark, too small). The
   credits of the usable ones go in the published video's description, never on the video (the owner's rule for every
   credit).
+- For every usable item write one line on what it really shows: who is in it, the year it was taken, what happens in
+  it, and what it stands in for when it is a stand-in (a street of the same area). The scene plan names pictures
+  only by this line. **Why:** words and pictures cannot be compared when only a file name is known.
+- End with the gap list: each event that still has no usable media, with the one moment of it worth a sketch (from
+  the facts of the note), or "no interesting moment". Draw nothing in this step: the sketches are drawn after the
+  scene plan is checked, so only the ones the words need are drawn.
 
-## Media gap filling
+## Words against plan
 
-- For each event that still has no usable media, have a picture model draw it: a sketch or a doodle of the moment,
-  drawn from the facts of the research note.
+- You do this step for one scene at a time, in the scene plan's order, and the same worker does both parts for a
+  scene. Read the scene's sentences with their start seconds, the scene plan, the usable media lines and the gap list.
+- **Part 1, find the issue.** Go through the sentences in order. For each one write what it names (a person, place,
+  year, thing, number or action), what is on screen while it is spoken, and what changes. Mark every one of these:
+  a thing the words name that is not shown; a picture that shows another person, place or year than the words (a
+  stand-in presented as the real thing); a picture or a word that comes in before the word that names it; a picture
+  that stays more than about 6 seconds with no change; a group photo shown whole with no zoom on a face; the same
+  photo, tool or technique as the scene before it; a sketch ordered for a dull moment; a word on screen that the voice
+  says at the same time; a title.
+- **Part 2, enhance it.** For each marked sentence take the smallest fix that works, in this order: another usable
+  picture; a sketch ordered for the moment (add it to the sketch list); another motion from the scene designer's
+  recipe "One photo that stays while the voice keeps talking"; a long sentence split into two changes; another tool;
+  and only last another word. A changed word goes back to the voice for that animation alone. Write the new plan for
+  the sentence and one line on what was wrong and what you did.
+- **The critic.** After you have fixed a scene, give a fresh subagent the scene's words with their seconds, the
+  plan, the usable media lines, this part, the constitution and the style, never your own view of the work. It runs
+  part 1 again on every sentence you changed and on every third sentence of the rest, and answers each with ok or a
+  fault. Fix each fault and ask a fresh critic again, at most three rounds. A fault left after the third round is
+  written in the plan's notes and told to the owner.
+- **The sketch list.** When the whole video is checked, write the list of sketches the plan still orders: for each
+  one the sentence it is for and the moment to draw.
+- Never draw, render or build in this step.
+
+## Draw sketches
+
+- Draw only the sketches on the sketch list, one for each sentence that has no usable picture and an interesting
+  moment. Before you draw, describe each one in full detail and give the description to a fresh picture critic; draw
+  only an accepted description. After drawing, look at each drawing next to its sentence and draw it again when it
+  does not show what the sentence says. Mark each drawing as an illustration, with the sentence it is for and the
+  facts it was drawn from.
 - Draw only interesting moments. The owner's words: "When you are sketching, drawing some images to enrich content,
   do not sketch non-interesting images, like showing someone walking on the street or showing that some kids have
   some issue with father or mother or someone is talking to someone. No, we sketch interesting stuff like in a scene,
@@ -223,4 +282,24 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Before a drawing is kept, count each person's hands, arms, legs and feet, and look for lettering: a body with a
   part too many or too few, or garbled text, is drawn again. **Why:** the owner, of a sketch of a man in a wheelchair:
   "this image by the way has 3 feet".
-- Mark each drawing as an illustration in the media list, with the event it shows and the facts it was drawn from.
+
+## Scene designer
+
+- Build each scene from its checked scene plan: the tool the plan names, the pictures the plan names (usable media
+  files and the drawn sketches), and one event for each change the plan lists, placed at the word that names it.
+  Where the narration has word times, start each event at its word; where it has only each animation's start and end,
+  place `at` from the word's place in the sentence.
+- Never choose a picture, a tool or a move the plan does not hold: when the build needs one, the plan is changed
+  first, in "Words against plan". Never `object:` or `make:` pictures of the library, and no icons.
+- A sentence of the plan that lists two changes has two events, never one.
+
+## Scene review
+
+- Judge each rendered scene against its words with a fresh subagent. Give it, for every sentence of the scene, a
+  picture taken just after the sentence starts (and a second one in the middle of a sentence longer than about 6
+  seconds) next to the words spoken then, with the constitution, the style and this concept. The reviewer's own
+  instruction is `agent-context/instructions/review.md`.
+- It marks a sentence when its picture shows another person, place or year than the words, shows nothing of what the
+  words name, or has not changed for more than about 6 seconds.
+- A fault goes back to the step that owns it: a wrong or missing picture or move to "Scene plan" and "Words against
+  plan", a scene that is not built as planned to the scene designer. Judge again after each fix, at most three rounds.

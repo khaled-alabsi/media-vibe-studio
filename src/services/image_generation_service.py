@@ -226,8 +226,11 @@ def _load_pipeline(spec: ImageModelSpec,
 
 def _draw_with_mflux(spec: ImageModelSpec,
                      prompt: str,
+                     width_px: int,
+                     height_px: int,
                      seed: int = SEED) -> Image.Image:
-    """Give me one picture drawn by the model's mflux command, in a process of its own on Apple's GPU."""
+    """Give me one picture of `width_px` by `height_px` drawn by the model's mflux command, in a process of its own on
+    Apple's GPU."""
 
     _release_unpinned_image_models()              # one image model at a time: a held diffusers pipeline goes first
     # mflux reads its weights from the folder HF_HUB_CACHE names: the models folder that holds this model
@@ -239,8 +242,8 @@ def _draw_with_mflux(spec: ImageModelSpec,
                                    "--model", spec.repository,
                                    "--base-model", spec.mflux_base_model,
                                    "--prompt", prompt,
-                                   "--width", str(spec.side_px),
-                                   "--height", str(spec.side_px),
+                                   "--width", str(width_px),
+                                   "--height", str(height_px),
                                    "--steps", str(spec.steps),
                                    "--seed", str(seed),
                                    "--no-exif",
@@ -261,19 +264,26 @@ def _draw_with_mflux(spec: ImageModelSpec,
 
 
 def _build_picture_request(spec: ImageModelSpec,
-                           prompt: str) -> PictureRequest:
-    """Give me what a model server is asked to draw: the model, the words and every setting this program fixes."""
+                           prompt: str,
+                           width_px: int,
+                           height_px: int) -> PictureRequest:
+    """Give me what a model server is asked to draw: the model, the words, the size and every setting this program fixes."""
 
-    return PictureRequest(model=spec.name, prompt=prompt, side_px=spec.side_px, seed=SEED, steps=spec.steps,
+    return PictureRequest(model=spec.name, prompt=prompt, width_px=width_px, height_px=height_px, seed=SEED, steps=spec.steps,
                           guidance=spec.guidance)
 
 
 def _draw_picture_through_server(spec: ImageModelSpec,
-                                 prompt: str) -> Image.Image:
-    """Give me the picture the server of `providers.image.url` draws for the prompt; ModelEndpointError when it cannot."""
+                                 prompt: str,
+                                 width_px: int,
+                                 height_px: int) -> Image.Image:
+    """Give me the picture of `width_px` by `height_px` the server of `providers.image.url` draws for the prompt;
+    ModelEndpointError when it cannot."""
 
     endpoint = model_endpoint_client.find_endpoints(kind="image")[0]
-    body = image_wire_service.build_picture_request_body(request=_build_picture_request(spec=spec, prompt=prompt))
+    body = image_wire_service.build_picture_request_body(request=_build_picture_request(spec=spec, prompt=prompt,
+                                                                                         width_px=width_px,
+                                                                                         height_px=height_px))
     answer = model_endpoint_client.send_json(endpoint=endpoint, path=IMAGES_PATH, body=body)
     item = model_endpoint_client.read_first_data_item(endpoint=endpoint, path=IMAGES_PATH, answer=answer)
     picture = Image.open(io.BytesIO(model_endpoint_client.read_base64_field(endpoint=endpoint, path=IMAGES_PATH,
@@ -286,18 +296,19 @@ def _draw_picture_through_server(spec: ImageModelSpec,
 def synthesize_picture(request: PictureRequest,
                        device: str) -> Image.Image:
     """Give me the picture a request asks for, drawn on this machine (never through a server): what a model server that
-    answers `POST /v1/images/generations` runs. The request's own size, seed, steps and guidance replace the model's;
-    an edit that names no size is drawn at the first reference picture's size by a model that keeps it (Ideogram)."""
+    answers `POST /v1/images/generations` runs. The request's own width, height, seed, steps and guidance replace the
+    model's; an edit that names no size is drawn at the first reference picture's size by a model that keeps it (Ideogram),
+    and a request that names none at the model's own square."""
 
     spec = find_model(name=request.model)
     # an edit with no size of a model that keeps the first picture's size (Ideogram) is drawn at that size
-    is_following_reference = bool(spec.follows_reference_size and request.reference_list and request.side_px is None)
+    is_following_reference = bool(spec.follows_reference_size and request.reference_list and request.width_px is None)
     spec = dataclasses.replace(spec,
-                               side_px=request.side_px or spec.side_px,
                                steps=request.steps or spec.steps,
                                guidance=spec.guidance if request.guidance is None else request.guidance)
 
-    return _draw_picture(spec=spec, device=device, prompt=request.prompt, seed=SEED if request.seed is None else request.seed,
+    return _draw_picture(spec=spec, device=device, prompt=request.prompt, width_px=request.width_px,
+                         height_px=request.height_px, seed=SEED if request.seed is None else request.seed,
                          reference_list=request.reference_list, is_following_reference=is_following_reference)
 
 
@@ -317,33 +328,39 @@ def _open_reference_list(reference_list: tuple[bytes, ...]) -> list[Image.Image]
 def _draw_picture(spec: ImageModelSpec,
                   device: str,
                   prompt: str,
+                  width_px: int | None = None,
+                  height_px: int | None = None,
                   seed: int = SEED,
                   reference_list: tuple[bytes, ...] = (),
                   is_following_reference: bool = False) -> Image.Image:
-    """Give me one square picture of the model's own size for the prompt, the same every time for the same words and
-    pictures, or with `is_following_reference` one the size of the first reference picture. With reference pictures,
-    the model keeps the person, thing or look they show (only a model whose `can_take_reference_picture` is true is
-    given them)."""
+    """Give me one picture of `width_px` by `height_px` for the prompt, or of the model's own square when they are None,
+    the same every time for the same words and pictures, or with `is_following_reference` one the size of the first
+    reference picture. With reference pictures, the model keeps the person, thing or look they show (only a model whose
+    `can_take_reference_picture` is true is given them)."""
 
+    # the model's own square when no size is asked
+    width_px = spec.side_px if width_px is None else width_px
+    height_px = spec.side_px if height_px is None else height_px
     if device == SERVER_DEVICE:
-        return _draw_picture_through_server(spec=spec, prompt=prompt)
+        return _draw_picture_through_server(spec=spec, prompt=prompt, width_px=width_px, height_px=height_px)
     if reference_list and (spec.runner == "mflux" or not spec.can_take_reference_picture):
         raise ValueError(f"{spec.name!r} draws from words only and takes no reference pictures")
     if spec.runner == "mflux":
-        return _draw_with_mflux(spec=spec, prompt=prompt, seed=seed)
+        return _draw_with_mflux(spec=spec, prompt=prompt, width_px=width_px, height_px=height_px, seed=seed)
     reference_picture_list = _open_reference_list(reference_list=reference_list)
     pipeline = _load_pipeline(spec=spec, device=device)
     if spec.runner == "ideogram":
-        side_px = None if is_following_reference else spec.side_px
-        request = IdeogramDrawRequest(prompt=prompt, seed=seed, steps=spec.steps, side_px=side_px,
+        request = IdeogramDrawRequest(prompt=prompt, seed=seed, steps=spec.steps,
+                                      width_px=None if is_following_reference else width_px,
+                                      height_px=None if is_following_reference else height_px,
                                       reference_picture_list=reference_picture_list)
         return ideogram_image_service.draw_picture(pipeline=pipeline, request=request)
     torch = importlib.import_module("torch")
     generator = torch.Generator(device="cpu").manual_seed(seed)
     reference_argument_dict = {"image": reference_picture_list} if reference_picture_list else {}
     result = pipeline(prompt=prompt,
-                      width=spec.side_px,
-                      height=spec.side_px,
+                      width=width_px,
+                      height=height_px,
                       num_inference_steps=spec.steps,
                       guidance_scale=spec.guidance,
                       generator=generator,
@@ -425,7 +442,9 @@ def _build_cache_key(spec: ImageModelSpec,
 
     endpoint_list = model_endpoint_client.find_endpoints(kind="image")
     if endpoint_list:
-        body = image_wire_service.build_picture_request_body(request=_build_picture_request(spec=spec, prompt=prompt))
+        body = image_wire_service.build_picture_request_body(request=_build_picture_request(spec=spec, prompt=prompt,
+                                                                                             width_px=spec.side_px,
+                                                                                             height_px=spec.side_px))
         text = f"{endpoint_list[0].base_url}|{json.dumps(body, sort_keys=True)}"
     else:
         text = f"{spec.name}|{spec.side_px}|{SEED}|{prompt}"
