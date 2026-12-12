@@ -48,6 +48,9 @@ CAPTION_ACTION = "caption"                                    # a caption withou
 OPENING_STEP_SHARE = 0.04                                     # the next action starts this share of the sentence after the one before it: 0.1 s in a 2.5 s sentence
 ANNOUNCER_ANIMATION_FIELDS = ("announcerKind", "announcerName", "announcerSpelling")   # what an announcer opening's animation holds beside its words
 MAX_OPENING_SHARE = 0.9                                      # an action with no `at` never starts past this share, where an `at` must stay below 1
+MIN_SCENES_OF_ONE_TOOL = 2                                   # one tool builds at most this many scenes of a video (constitution rule 37) ...
+SCENES_PER_EXTRA_TOOL_USE = 8                                # ... or one scene for every this many scenes, in a long video
+MAX_BRUSH_CIRCLES = 1                                        # the brush paints at most this many circles in a whole video (rule 37)
 
 
 def read_project(project_file: Path) -> dict:
@@ -342,11 +345,34 @@ def check_project(project: dict) -> None:
     fit the tall frame, an avatar shape, corner or size that does not exist."""
 
     _check_scenes(project)
-    refusal_list = list_tall_template_refusals(project)
+    refusal_list = list_tall_template_refusals(project) + list_tool_use_refusals(project)
     if refusal_list:
         raise BadTarget("; ".join(refusal_list))
     for scene in project["scenes"]:
         _build_avatar_look(project, scene)
+
+
+def list_tool_use_refusals(project: dict) -> list[str]:
+    """Give me why the project uses one tool too much (constitution rule 37), one sentence per fault: a tool that builds more
+    scenes than the video's size allows, two scenes in a row built by the same tool, more brush circles than one."""
+
+    scene_list = project["scenes"]
+    tool_list = [scene.get("template") for scene in scene_list]
+    limit = max(MIN_SCENES_OF_ONE_TOOL, len(scene_list) // SCENES_PER_EXTRA_TOOL_USE)
+    refusal_list = [f"the tool {tool} builds {tool_list.count(tool)} of the {len(scene_list)} scenes, more than {limit}: no tool is "
+                    "used too much in one video (constitution rule 37); put the events on one reel, or choose other tools"
+                    for tool in dict.fromkeys(tool_list) if tool_list.count(tool) > limit]
+    refusal_list += [f"scenes {before.get('title')!r} and {after.get('title')!r} follow each other with the same tool "
+                     f"{after.get('template')}: two scenes in a row never share a tool (constitution rule 37)"
+                     for before, after in zip(scene_list, scene_list[1:]) if before.get("template") == after.get("template")]
+    circle_count = sum(1 for scene in scene_list if scene.get("template") == "brush_photo"
+                       for animation in scene.get("animations", []) for event in animation.get("events", [])
+                       if event.get("action") == "circle")
+    if circle_count > MAX_BRUSH_CIRCLES:
+        refusal_list.append(f"the brush paints {circle_count} circles: at most {MAX_BRUSH_CIRCLES} in a whole video "
+                            "(constitution rule 37)")
+
+    return refusal_list
 
 
 def find_project_file(request_folder: Path) -> Path | None:

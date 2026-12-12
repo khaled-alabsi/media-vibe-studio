@@ -34,14 +34,19 @@ def _write_sketches() -> Path:
     return folder
 
 
-def _read_pages(time_list: list[float]) -> list[dict | None]:
+def _read_pages(time_list: list[float],
+                look: str | None = None,
+                script: str = READ_SCRIPT) -> list[dict | None]:
     """Compile a scene of four 4 second animations (storm, pin "two", tape on "four", clear), open the page, seek to each of
-    `time_list` and give me the page's state at each."""
+    `time_list` and give me what `script` reads there, the page's state by default; `look` is the data's look when given."""
 
     event_list = [("storm", []), ("pin", ["two"]), ("tape", ["four"]), ("clear", [])]
     animation_list = [{"index": number, "start": 4.0 * (number - 1), "end": 4.0 * number} for number in range(1, 5)]
+    web_data = {"sketches": [{"id": sketch_id, "src": f"resource:{sketch_id}.png"} for sketch_id in SKETCH_ID_LIST]}
+    if look:
+        web_data["look"] = look
     spec = {"template": "sketch_storm", "header": "Roles",
-            "web_data": {"sketches": [{"id": sketch_id, "src": f"resource:{sketch_id}.png"} for sketch_id in SKETCH_ID_LIST]},
+            "web_data": web_data,
             "animations": [{"animation": number, "events": [{"action": action, "targets": targets}]}
                            for number, (action, targets) in enumerate(event_list, start=1)]}
     plan = ScenePlanRequest(template="sketch_storm", cast_dict={}, on_screen_dict={}, resource_dir=_write_sketches())
@@ -51,12 +56,36 @@ def _read_pages(time_list: list[float]) -> list[dict | None]:
     harness.check("the storm scene compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
     placed = page_probe.event_timing.place_event_starts(timeline=timeline)
     page_probe.theme.apply_style(page_probe.STYLE_NAME)
-    look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
-    look["NAME"] = page_probe.STYLE_NAME
-    look["HEADER"] = page_probe.theme.find_header_colour()
+    page_look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
+    page_look["NAME"] = page_probe.STYLE_NAME
+    page_look["HEADER"] = page_probe.theme.find_header_colour()
 
-    return page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": time,
-                              "expression": f"async () => {{{READ_SCRIPT}}}"} for time in time_list])
+    return page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": page_look, "seek": time,
+                              "expression": f"async () => {{{script}}}"} for time in time_list])
+
+
+READ_FILTERS = "return [...document.querySelectorAll('#room img')].map((image) => getComputedStyle(image).filter);"
+
+
+def test_the_negative_look_shows_every_picture_as_film_held_to_the_light_and_paper_shows_it_as_it_is():
+    # The owner asked for the opening tape's pictures "how they will look like if you put them to the light ... not too
+    # much detail, but they have specific colours": the `negative` look turns light and dark around, tints with the film's
+    # amber and softens each picture; `paper`, the default, leaves the picture as it is.
+    negative_list, plain_list = _read_pages(time_list=[9.0], look="negative", script=READ_FILTERS) + _read_pages(time_list=[9.0], script=READ_FILTERS)
+    harness.check("with the negative look every picture is turned around, tinted and softened",
+                  bool(negative_list) and all("invert(1)" in one and "sepia" in one and "blur" in one for one in negative_list), str(negative_list[:2]))
+    harness.check("with no look given every picture is shown as it is", bool(plain_list) and all(one == "none" for one in plain_list), str(plain_list[:2]))
+
+
+READ_SHOWN_TAPES = "return [...document.querySelectorAll('#room .sheet .tape')].filter((tape) => getComputedStyle(tape).display !== 'none').length;"
+
+
+def test_a_negative_frame_is_held_to_the_light_never_taped_to_a_wall():
+    # The owner, of a pinned picture in the negative look: "Why it has this effect that is pinned on a wall or something
+    # with a tape?" A film frame held up to the light has no tape strips; the paper look keeps them.
+    negative_count, paper_count = _read_pages(time_list=[5.0], look="negative", script=READ_SHOWN_TAPES) + _read_pages(time_list=[5.0], script=READ_SHOWN_TAPES)
+    harness.check("the pinned negative frame shows no tape strip", negative_count == 0, str(negative_count))
+    harness.check("the pinned paper sketch keeps its tape strips", (paper_count or 0) >= 2, str(paper_count))
 
 
 def test_the_storm_contract_and_example_hold_together_and_every_tool_list_knows_it():

@@ -10,9 +10,10 @@
   "style": "dark",
   "scenes": [
     {
-      "id": "scene-1",
-      "title": "Opening: the hook",
-      "template": "brush_photo",
+      "id": "opening",
+      "title": "Opening: the person's photo",
+      "template": "spotlight_photo",
+      "titleIsDefault": false,
       "data": {
         "src": "resource:template-scene-1-1.jpg",
         "spots": [
@@ -21,8 +22,7 @@
             "x": 0.36,
             "y": 0.14,
             "w": 0.28,
-            "h": 0.36,
-            "person": true
+            "h": 0.36
           }
         ]
       },
@@ -32,13 +32,30 @@
           "mood": "calm",
           "events": [
             {
-              "action": "paint_in",
+              "action": "light_up",
               "targets": []
             }
           ]
         },
         {
           "words": "Who is the person's full name?",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "focus",
+              "targets": [
+                "face"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "Who the person is: the job, and the two roles everyone knows.",
+          "mood": "calm",
+          "events": []
+        },
+        {
+          "words": "The second fact: the age, or what the person does now.",
           "mood": "calm",
           "events": []
         }
@@ -48,74 +65,15 @@
         "corner": "top-right",
         "size": "small"
       },
-      "titleIsDefault": false,
       "pictures": [
         "template-scene-1-1.jpg"
       ]
     },
     {
-      "id": "scene-2",
-      "title": "Who the person is",
-      "template": "brush_photo",
-      "data": {
-        "src": "resource:template-scene-2-1.jpg",
-        "spots": [
-          {
-            "id": "face",
-            "x": 0.29,
-            "y": 0.12,
-            "w": 0.4,
-            "h": 0.36,
-            "person": true
-          },
-          {
-            "id": "jacket",
-            "x": 0.08,
-            "y": 0.72,
-            "w": 0.4,
-            "h": 0.12,
-            "note": "BORN - NOW"
-          }
-        ]
-      },
-      "animations": [
-        {
-          "words": "Who the person is: the job, and the two roles everyone knows.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "paint_in",
-              "targets": []
-            }
-          ]
-        },
-        {
-          "words": "The second fact: the age, or what the person does now.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "scribble_note",
-              "targets": [
-                "jacket"
-              ]
-            }
-          ]
-        }
-      ],
-      "avatar": {
-        "shape": "none",
-        "corner": "top-right",
-        "size": "small"
-      },
-      "titleIsDefault": false,
-      "pictures": [
-        "template-scene-2-1.jpg"
-      ]
-    },
-    {
-      "id": "scene-3",
-      "title": "Reel: childhood",
+      "id": "time-rail",
+      "title": "The time rail: every event of the life, in time order",
       "template": "film_reel",
+      "titleIsDefault": false,
       "data": {
         "frames": [
           {
@@ -131,6 +89,72 @@
           {
             "id": "blessed",
             "src": "resource:template-scene-3-3.jpg"
+          },
+          {
+            "id": "bristol",
+            "src": "resource:template-scene-4-1.jpg",
+            "caption": "Theatre, City"
+          },
+          {
+            "id": "stratford",
+            "src": "resource:template-scene-4-2.jpg",
+            "caption": "Company town",
+            "year": "YEAR"
+          },
+          {
+            "id": "claudius",
+            "src": "resource:template-scene-4-3.jpg",
+            "caption": "Play",
+            "year": "YEAR"
+          },
+          {
+            "id": "break",
+            "caption": "The break",
+            "year": "YEAR",
+            "src": "resource:template-rail-break.jpg"
+          },
+          {
+            "id": "friend",
+            "caption": "with a Friend",
+            "year": "YEAR",
+            "src": "resource:template-rail-friend.jpg"
+          },
+          {
+            "id": "spiner",
+            "src": "resource:template-scene-8-1.jpg",
+            "caption": "with Co-star",
+            "year": "YEAR"
+          },
+          {
+            "id": "washington",
+            "src": "resource:template-scene-8-2.jpg"
+          },
+          {
+            "id": "picard",
+            "src": "resource:template-scene-8-3.jpg",
+            "caption": "Event",
+            "year": "YEAR"
+          },
+          {
+            "id": "second-role",
+            "caption": "Film",
+            "year": "YEAR",
+            "src": "resource:template-rail-second-role.jpg"
+          },
+          {
+            "id": "star",
+            "src": "resource:template-scene-10-1.jpg",
+            "caption": "Place",
+            "year": "YEAR"
+          },
+          {
+            "id": "olivier",
+            "src": "resource:template-scene-10-2.jpg"
+          },
+          {
+            "id": "sir",
+            "src": "resource:template-scene-10-3.jpg",
+            "year": "YEAR"
           }
         ]
       },
@@ -175,46 +199,7 @@
               ]
             }
           ]
-        }
-      ],
-      "avatar": {
-        "shape": "none",
-        "corner": "top-right",
-        "size": "small"
-      },
-      "titleIsDefault": false,
-      "pictures": [
-        "template-scene-3-1.jpg",
-        "template-scene-3-2.jpg",
-        "template-scene-3-3.jpg"
-      ]
-    },
-    {
-      "id": "scene-4",
-      "title": "Reel: the first stages",
-      "template": "film_reel",
-      "data": {
-        "frames": [
-          {
-            "id": "bristol",
-            "src": "resource:template-scene-4-1.jpg",
-            "caption": "Theatre, City"
-          },
-          {
-            "id": "stratford",
-            "src": "resource:template-scene-4-2.jpg",
-            "caption": "Company town",
-            "year": "YEAR"
-          },
-          {
-            "id": "claudius",
-            "src": "resource:template-scene-4-3.jpg",
-            "caption": "Play",
-            "year": "YEAR"
-          }
-        ]
-      },
-      "animations": [
+        },
         {
           "words": "The first professional stage, with its year and place.",
           "mood": "calm",
@@ -250,78 +235,158 @@
               ]
             }
           ]
-        }
-      ],
-      "avatar": {
-        "shape": "none",
-        "corner": "top-right",
-        "size": "small"
-      },
-      "titleIsDefault": false,
-      "pictures": [
-        "template-scene-4-1.jpg",
-        "template-scene-4-2.jpg",
-        "template-scene-4-3.jpg"
-      ]
-    },
-    {
-      "id": "scene-5",
-      "title": "The break",
-      "template": "brush_photo",
-      "data": {
-        "src": "resource:template-scene-5-1.jpg",
-        "spots": [
-          {
-            "id": "face",
-            "x": 0.52,
-            "y": 0.26,
-            "w": 0.15,
-            "h": 0.3,
-            "person": true
-          },
-          {
-            "id": "sky",
-            "x": 0.55,
-            "y": 0.04,
-            "w": 0.35,
-            "h": 0.1,
-            "note": "AWARD, YEAR"
-          }
-        ]
-      },
-      "animations": [
+        },
         {
           "words": "Who saw the person, and where: the meeting that changed everything.",
           "mood": "calm",
           "events": [
             {
-              "action": "paint_in",
-              "targets": []
+              "action": "roll",
+              "targets": [
+                "break"
+              ]
             }
           ]
         },
         {
           "words": "The role that made the person famous.",
           "mood": "calm",
+          "events": []
+        },
+        {
+          "words": "A friend, and what the friend said to the person.",
+          "mood": "calm",
           "events": [
             {
-              "action": "scribble_note",
+              "action": "roll",
               "targets": [
-                "sky"
+                "friend"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "What the friend said years later, in the friend's own words.",
+          "mood": "calm",
+          "events": []
+        },
+        {
+          "words": "What the two did together.",
+          "mood": "calm",
+          "events": []
+        },
+        {
+          "words": "How long the famous role ran.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "spiner"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "What came after it.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "washington"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "The return to the role, years later.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "picard"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "The second role everyone knows, from which year.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "second-role"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "A line the person said in that role, with a co-star.",
+          "mood": "calm",
+          "events": []
+        },
+        {
+          "words": "The first honour, with its year.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "star"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "The awards, and the work they were for.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "olivier"
+              ]
+            }
+          ]
+        },
+        {
+          "words": "The highest honour, with its year.",
+          "mood": "calm",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "sir"
               ]
             }
           ]
         }
       ],
+      "pictures": [
+        "template-scene-3-1.jpg",
+        "template-scene-3-2.jpg",
+        "template-scene-3-3.jpg",
+        "template-scene-4-1.jpg",
+        "template-scene-4-2.jpg",
+        "template-scene-4-3.jpg",
+        "template-rail-break.jpg",
+        "template-rail-friend.jpg",
+        "template-scene-8-1.jpg",
+        "template-scene-8-2.jpg",
+        "template-scene-8-3.jpg",
+        "template-rail-second-role.jpg",
+        "template-scene-10-1.jpg",
+        "template-scene-10-2.jpg",
+        "template-scene-10-3.jpg"
+      ],
       "avatar": {
         "shape": "none",
         "corner": "top-right",
         "size": "small"
-      },
-      "titleIsDefault": false,
-      "pictures": [
-        "template-scene-5-1.jpg"
-      ]
+      }
     },
     {
       "id": "scene-6",
@@ -386,358 +451,19 @@
       ]
     },
     {
-      "id": "scene-7",
-      "title": "A friend: two people in one photo",
-      "template": "brush_photo",
-      "data": {
-        "photos": [
-          {
-            "src": "resource:template-scene-7-1.jpg",
-            "from_animation": 1,
-            "focus": {
-              "x": 0.18,
-              "y": 0.35
-            }
-          },
-          {
-            "src": "resource:template-scene-7-2.jpg",
-            "from_animation": 3
-          }
-        ],
-        "spots": [
-          {
-            "id": "mckellen",
-            "x": 0.14,
-            "y": 0.12,
-            "w": 0.15,
-            "h": 0.2,
-            "person": true
-          },
-          {
-            "id": "stewart",
-            "x": 0.74,
-            "y": 0.15,
-            "w": 0.14,
-            "h": 0.2,
-            "person": true
-          },
-          {
-            "id": "sign",
-            "x": 0.58,
-            "y": 0.1,
-            "w": 0.24,
-            "h": 0.05
-          },
-          {
-            "id": "floor",
-            "x": 0.35,
-            "y": 0.85,
-            "w": 0.3,
-            "h": 0.08,
-            "note": "CITY, YEAR"
-          }
-        ]
-      },
-      "animations": [
-        {
-          "words": "A friend, and what the friend said to the person.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "paint_in",
-              "targets": []
-            }
-          ]
-        },
-        {
-          "words": "What the friend said years later, in the friend's own words.",
-          "mood": "calm",
-          "events": []
-        },
-        {
-          "words": "What the two did together.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "paint_in",
-              "targets": []
-            },
-            {
-              "action": "underline",
-              "targets": [
-                "sign"
-              ]
-            },
-            {
-              "action": "scribble_note",
-              "targets": [
-                "floor"
-              ]
-            }
-          ]
-        }
-      ],
-      "avatar": {
-        "shape": "none",
-        "corner": "top-right",
-        "size": "small"
-      },
-      "titleIsDefault": false,
-      "pictures": [
-        "template-scene-7-1.jpg",
-        "template-scene-7-2.jpg"
-      ]
-    },
-    {
-      "id": "scene-8",
-      "title": "Reel: the famous years",
-      "template": "film_reel",
-      "data": {
-        "frames": [
-          {
-            "id": "spiner",
-            "src": "resource:template-scene-8-1.jpg",
-            "caption": "with Co-star",
-            "year": "YEAR"
-          },
-          {
-            "id": "washington",
-            "src": "resource:template-scene-8-2.jpg"
-          },
-          {
-            "id": "picard",
-            "src": "resource:template-scene-8-3.jpg",
-            "caption": "Event",
-            "year": "YEAR"
-          }
-        ]
-      },
-      "animations": [
-        {
-          "words": "How long the famous role ran.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "roll",
-              "targets": [
-                "spiner"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "What came after it.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "roll",
-              "targets": [
-                "washington"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "The return to the role, years later.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "roll",
-              "targets": [
-                "picard"
-              ]
-            }
-          ]
-        }
-      ],
-      "avatar": {
-        "shape": "none",
-        "corner": "top-right",
-        "size": "small"
-      },
-      "titleIsDefault": false,
-      "pictures": [
-        "template-scene-8-1.jpg",
-        "template-scene-8-2.jpg",
-        "template-scene-8-3.jpg"
-      ]
-    },
-    {
-      "id": "scene-9",
-      "title": "The second famous role",
-      "template": "brush_photo",
-      "data": {
-        "photos": [
-          {
-            "src": "resource:template-scene-9-1.jpg",
-            "from_animation": 1
-          },
-          {
-            "src": "resource:template-scene-9-2.jpg",
-            "from_animation": 2
-          }
-        ],
-        "spots": [
-          {
-            "id": "jackman",
-            "x": 0.27,
-            "y": 0.17,
-            "w": 0.33,
-            "h": 0.28,
-            "person": true
-          },
-          {
-            "id": "stewart",
-            "x": 0.55,
-            "y": 0.28,
-            "w": 0.25,
-            "h": 0.22,
-            "person": true
-          },
-          {
-            "id": "wall",
-            "x": 0.56,
-            "y": 0.2,
-            "w": 0.2,
-            "h": 0.06,
-            "note": "FILM"
-          }
-        ]
-      },
-      "animations": [
-        {
-          "words": "The second role everyone knows, from which year.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "paint_in",
-              "targets": []
-            }
-          ]
-        },
-        {
-          "words": "A line the person said in that role, with a co-star.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "paint_in",
-              "targets": []
-            },
-            {
-              "action": "scribble_note",
-              "targets": [
-                "wall"
-              ]
-            }
-          ]
-        }
-      ],
-      "avatar": {
-        "shape": "none",
-        "corner": "top-right",
-        "size": "small"
-      },
-      "titleIsDefault": false,
-      "pictures": [
-        "template-scene-9-1.jpg",
-        "template-scene-9-2.jpg"
-      ]
-    },
-    {
-      "id": "scene-10",
-      "title": "Reel: honours",
-      "template": "film_reel",
-      "data": {
-        "frames": [
-          {
-            "id": "star",
-            "src": "resource:template-scene-10-1.jpg",
-            "caption": "Place",
-            "year": "YEAR"
-          },
-          {
-            "id": "olivier",
-            "src": "resource:template-scene-10-2.jpg"
-          },
-          {
-            "id": "sir",
-            "src": "resource:template-scene-10-3.jpg",
-            "year": "YEAR"
-          }
-        ]
-      },
-      "animations": [
-        {
-          "words": "The first honour, with its year.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "roll",
-              "targets": [
-                "star"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "The awards, and the work they were for.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "roll",
-              "targets": [
-                "olivier"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "The highest honour, with its year.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "roll",
-              "targets": [
-                "sir"
-              ]
-            }
-          ]
-        }
-      ],
-      "avatar": {
-        "shape": "none",
-        "corner": "top-right",
-        "size": "small"
-      },
-      "titleIsDefault": false,
-      "pictures": [
-        "template-scene-10-1.jpg",
-        "template-scene-10-2.jpg",
-        "template-scene-10-3.jpg"
-      ]
-    },
-    {
-      "id": "scene-11",
+      "id": "tribute",
       "title": "Closing: the tribute",
-      "template": "brush_photo",
+      "template": "spotlight_photo",
+      "titleIsDefault": false,
       "data": {
         "src": "resource:template-scene-11-1.jpg",
         "spots": [
           {
-            "id": "stewart",
+            "id": "face",
             "x": 0.5,
             "y": 0.2,
             "w": 0.1,
-            "h": 0.2,
-            "person": true
-          },
-          {
-            "id": "shatner",
-            "x": 0.82,
-            "y": 0.28,
-            "w": 0.17,
-            "h": 0.1,
-            "note": "COLLEAGUE"
+            "h": 0.2
           }
         ]
       },
@@ -747,21 +473,22 @@
           "mood": "calm",
           "events": [
             {
-              "action": "paint_in",
+              "action": "light_up",
               "targets": []
-            },
-            {
-              "action": "scribble_note",
-              "targets": [
-                "shatner"
-              ]
             }
           ]
         },
         {
           "words": "What the person leaves behind, in one sentence.",
           "mood": "calm",
-          "events": []
+          "events": [
+            {
+              "action": "focus",
+              "targets": [
+                "face"
+              ]
+            }
+          ]
         }
       ],
       "avatar": {
@@ -769,7 +496,6 @@
         "corner": "top-right",
         "size": "small"
       },
-      "titleIsDefault": false,
       "pictures": [
         "template-scene-11-1.jpg"
       ]
@@ -824,11 +550,6 @@
       "credit": ""
     },
     {
-      "file": "template-scene-2-1.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
       "file": "template-scene-3-1.jpg",
       "prompt": "template placeholder",
       "credit": ""
@@ -859,21 +580,6 @@
       "credit": ""
     },
     {
-      "file": "template-scene-5-1.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
-      "file": "template-scene-7-1.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
-      "file": "template-scene-7-2.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
       "file": "template-scene-8-1.jpg",
       "prompt": "template placeholder",
       "credit": ""
@@ -885,16 +591,6 @@
     },
     {
       "file": "template-scene-8-3.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
-      "file": "template-scene-9-1.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
-      "file": "template-scene-9-2.jpg",
       "prompt": "template placeholder",
       "credit": ""
     },
@@ -919,11 +615,26 @@
       "credit": ""
     },
     {
+      "file": "template-rail-break.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-rail-friend.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-rail-second-role.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
       "file": "template-scene-12-1.jpg",
       "prompt": "template placeholder",
       "credit": ""
     }
   ],
-  "folder": "who-is-actor-template",
+  "folder": "template",
   "revision": 1
 }

@@ -193,6 +193,43 @@ def test_a_short_whose_tool_does_not_fit_the_tall_frame_is_listed():
     harness.check("a Long has none", studio_project_service.list_tall_template_refusals(project) == [])
 
 
+def _make_scene(title: str,
+                template: str,
+                action: str = "") -> dict:
+    """A scene of `template` with one sentence, its one event `action` when one is given."""
+
+    event_list = [{"action": action, "targets": ["face"]}] if action else []
+
+    return {"title": title, "template": template, "data": {}, "animations": [{"words": "A sentence.", "events": event_list}]}
+
+
+def test_a_video_that_uses_one_tool_too_much_is_refused_defect():
+    # Defect: a who-is video of 16 scenes had 4 film reels and 4 spotlight photos, two brush scenes in a row passed, and a
+    # brush could circle again and again: the constitution said "no one tool too much" with no number, so nobody counted.
+    # Fix: a tool builds at most 2 scenes (one more for every 8 scenes of a long video), two scenes in a row never share a
+    # tool, and the brush paints one circle in a whole video.
+    tool_list = ["spotlight_photo", "film_reel", "text_card", "film_reel", "spotlight_photo", "film_reel", "memorial_photo"]
+    scene_list = [_make_scene(title=f"scene {number}", template=tool) for number, tool in enumerate(tool_list, start=1)]
+    refusal_list = studio_project_service.list_tool_use_refusals({"scenes": scene_list})
+    harness.check("a tool that builds 3 of 7 scenes is refused, named with its count",
+                  any("film_reel builds 3 of the 7 scenes" in line for line in refusal_list), str(refusal_list))
+    harness.check("a tool that builds 2 scenes is not refused", not any("spotlight_photo builds" in line for line in refusal_list), str(refusal_list))
+    in_a_row_list = [_make_scene(title="first", template="film_reel"), _make_scene(title="second", template="film_reel")]
+    harness.check("two scenes in a row with the same tool are refused, both named",
+                  any("'first' and 'second'" in line for line in studio_project_service.list_tool_use_refusals({"scenes": in_a_row_list})))
+    circle_list = [_make_scene(title="one", template="brush_photo", action="circle"), _make_scene(title="cut", template="text_card"),
+                   _make_scene(title="two", template="brush_photo", action="circle")]
+    harness.check("a second brush circle in the video is refused",
+                  any("2 circles" in line for line in studio_project_service.list_tool_use_refusals({"scenes": circle_list})))
+    eight_tool_list = ["film_reel", "text_card", "spotlight_photo", "memorial_photo", "pie", "globe", "timeline", "motion"]
+    long_scene_list = [_make_scene(title=f"scene {number}", template=tool) for number, tool in enumerate(eight_tool_list * 3, start=1)]
+    long_refusal_list = studio_project_service.list_tool_use_refusals({"scenes": long_scene_list})
+    harness.check("a video of 24 scenes lets a tool build 3 scenes, one for every 8", long_refusal_list == [], str(long_refusal_list))
+    template_file = config.PLAYBOOK_ROOT / "agent-context" / "styles" / "examples" / "who-is-actor" / "template" / "project.json"
+    harness.check("the who-is actor template passes the check", studio_project_service.list_tool_use_refusals(json.loads(template_file.read_text())) == [],
+                  str(studio_project_service.list_tool_use_refusals(json.loads(template_file.read_text()))))
+
+
 def test_a_scene_with_the_name_the_studio_gave_it_has_no_headline_defect():
     # Defect: every new scene of a studio project was called "New scene" and the video printed it as the scene's headline.
     # Fix: a scene marked titleIsDefault has an empty header in its spec; a scene whose title the owner changed, or one saved

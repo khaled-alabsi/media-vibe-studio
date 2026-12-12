@@ -163,7 +163,7 @@ def cmd_build(args: argparse.Namespace) -> int:
     # STEP 1: read the project, refuse by name what no video can be made from, and write it as a run folder
     try:
         project = studio_project_service.read_project(args.project_file.expanduser().resolve())
-        refusal_list = studio_project_service.list_tall_template_refusals(project)
+        refusal_list = studio_project_service.list_tall_template_refusals(project) + studio_project_service.list_tool_use_refusals(project)
         if refusal_list:
             raise BadTarget("; ".join(refusal_list))
         output_file = _choose_output_file(args, project)
