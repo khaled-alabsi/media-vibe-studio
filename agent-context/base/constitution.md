@@ -225,7 +225,10 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     too much in one video." The brush is one option, never a must-have: it takes at most ten percent of a video's time,
     and two brush scenes never follow each other. The owner, in his words: "I don't want the brush to be the must-have
     in these videos. As I say, it's option, it's not the only option. And you use it two times after each other. So
-    reduce the usage of it of ten percent of the time of the videos."
+    reduce the usage of it of ten percent of the time of the videos." In numbers, which the program checks and refuses
+    a project over: one tool builds at most 2 scenes of a video (one more for every 8 scenes of a long video), two
+    scenes in a row never share a tool, and the brush paints one circle in a whole video. Many events of one kind go on
+    one scene of their tool (a life's events on one reel), never on several scenes of it.
 
 34. **Name a thing once on screen.** A place, a person or a year written on the picture is not written again beside it
     or in a list under it. **Why:** a globe wrote London on the map and again in a list under the globe, and the owner:
