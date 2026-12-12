@@ -27,6 +27,7 @@ from services import announcer_opening_service
 from services import avatar_look_service
 from services import recording_trim_service
 from services import run_input_service
+from services import subtitle_image_service
 from services import video_format_service
 from services import voice_personality_service
 from utils import json_store_utils
@@ -595,6 +596,8 @@ def list_tall_template_refusals(project: dict) -> list[str]:
     if KINDS_TO_FORMAT[project["kind"]] != video_format.SHORTS:
         return []
     allowed = video_format_service.find_allowed_templates({"videoFormat": video_format.SHORTS})
+    caption_refusal = subtitle_image_service.find_tall_caption_row_refusal()
 
-    return [f"scene {position} ({scene['title']}) uses {scene['template']}, which does not fit the tall frame"
-            for position, scene in enumerate(project["scenes"], start=1) if scene["template"] not in allowed]
+    return ([caption_refusal] if caption_refusal else []) + [
+        f"scene {position} ({scene['title']}) uses {scene['template']}, which does not fit the tall frame"
+        for position, scene in enumerate(project["scenes"], start=1) if scene["template"] not in allowed]

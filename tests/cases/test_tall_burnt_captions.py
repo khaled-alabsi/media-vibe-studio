@@ -83,6 +83,29 @@ def test_a_tall_caption_lies_at_the_bottom_of_the_picture_defect():
     harness.check("a two-line caption stays inside the screen", band_bottom <= video.shorts_height, str(band_bottom))
 
 
+def test_a_short_is_not_built_when_its_subtitles_are_moved_up_defect():
+    # The owner: "a mechanic that rejects building the video when the title is not at the bottom". With the captions' row
+    # moved up, a Short's build is refused before any scene is drawn, and drawing its captions raises.
+    from services import studio_project_service
+    saved = config.settings.video
+    config.settings.video = saved.model_copy(update={"shorts_caption_top_px": 1364})
+    try:
+        refusal_list = studio_project_service.list_tall_template_refusals({"kind": "short", "scenes": []})
+        try:
+            subtitle_image_service.build_subtitle_overlay(cues=[], total_seconds=1.0, work_dir=Path(tempfile.mkdtemp()),
+                                                          video_format_name=video_format.SHORTS)
+            raised = ""
+        except ValueError as refused:
+            raised = str(refused)
+    finally:
+        config.settings.video = saved
+    harness.check("a Short with its subtitles at row 1364 is refused before it is built",
+                  any("subtitles of a Short" in line for line in refusal_list), str(refusal_list))
+    harness.check("drawing a Short's subtitles at row 1364 stops with an error", "row 1364" in raised, raised)
+    harness.check("a Short with its subtitles at the bottom is not refused",
+                  studio_project_service.list_tall_template_refusals({"kind": "short", "scenes": []}) == [])
+
+
 def test_a_film_shown_whole_keeps_above_the_tallest_caption_band_the_assembly_draws_defect():
     # Defect: a phone film in a Short lay under the burnt captions (a dark band from row 1690, two lines), so a basket and the
     # game's buttons were hidden. Fix: the scene is told the row where the tallest band starts (less a gap), taken from the same

@@ -71,6 +71,23 @@ def _draw_cue(text: str,
     picture.save(target)
 
 
+TALL_CAPTION_LOWEST_SHARE = 0.8                               # a Short's captions start in the bottom fifth of the picture, never higher
+
+
+def find_tall_caption_row_refusal() -> str | None:
+    """Give me why a Short cannot be built when its captions would not lie at the bottom of the picture, or None when they
+    do. The owner: "The subtitles are always in the bottom", after they were moved up ten times; a build refuses rather
+    than burn them higher."""
+
+    video = config.settings.video
+    lowest_top = round(video.shorts_height * TALL_CAPTION_LOWEST_SHARE)
+    if video.shorts_caption_top_px >= lowest_top:
+        return None
+
+    return (f"the subtitles of a Short would start at row {video.shorts_caption_top_px}, above the bottom of the picture "
+            f"(row {lowest_top} or lower); set `shorts_caption_top_px` back to the bottom, 1690")
+
+
 def measure_tallest_caption_band(video_format_name: str = video_format.LANDSCAPE) -> tuple[float, float]:
     """Give me the top row and the bottom row of the tallest caption band the video burns in: two lines of the font's
     highest and deepest letters, placed as `build_subtitle_overlay` places a cue."""
@@ -135,6 +152,9 @@ def build_subtitle_overlay(cues: list[dict],
     is_tall = video_format_name == video_format.SHORTS
     layout = {}
     if is_tall:
+        refusal = find_tall_caption_row_refusal()
+        if refusal:
+            raise ValueError(refusal)
         # the captions lie over the scene's bottom band, which every template keeps clear of words
         layout = {"text_px": video.shorts_caption_px, "line_chars": video.shorts_caption_chars,
                   "top_px": video.shorts_caption_top_px}
