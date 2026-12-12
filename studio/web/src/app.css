@@ -365,7 +365,7 @@ small { font-size: var(--mantine-font-size-xs); }
 /* the first part sits under the tabs, whose bottom line is already there: one line, with a little room under it */
 .component-tabs + .section { border-top: 0; margin-top: 6px; }
 .field-label-row { display: inline-flex; justify-content: space-between; gap: 8px; width: 100%; }
-.field-hint { margin-top: -4px; }
+.field-hint { margin-top: 3px; margin-bottom: 6px; line-height: 1.35; }
 .more-settings .disclosure-header { padding: 6px 0; font-size: var(--mantine-font-size-sm); color: var(--mantine-color-dimmed); }
 .more-settings .mantine-Accordion-content { margin: 4px 0 8px; }
 .field-object, .field-list { display: grid; gap: 10px; border: 0; padding: 0; margin: 0; min-width: 0; }
