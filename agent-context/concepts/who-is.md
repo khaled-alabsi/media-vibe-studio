@@ -204,7 +204,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   with the same tool, and no scene whose words name something the plan never shows.
 - Write the plan into the video's direction file, scene by scene, in plain words a person can read: the next step
   checks it against the words.
-- No scene shows a title (every scene's `header` is ""). The words on screen are the photos' captions and the
+- No scene shows a title (every scene's `header` is ""; in a Studio project every scene has `titleIsDefault` true, and
+  the build refuses one that prints its title). The words on screen are the photos' captions and the
   signs the tools draw. **Why:** the owner, of scene titles painted over the film strip and an ending titled "Why
   he matters": "You show no title".
 - The design changes from scene to scene, and each scene is set in the person's own world (an actor's in film, a

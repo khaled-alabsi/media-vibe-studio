@@ -498,6 +498,32 @@ def test_an_actor_video_with_no_film_strip_opening_is_refused_defect():
                   studio_project_service.list_video_style_refusals(_read_json(template_file)) == [], "")
 
 
+def test_a_who_is_scene_that_prints_its_title_is_refused_defect():
+    # Defect: a biography's film strip was drawn with the scene's name, "A film strip of his best known roles", across it,
+    # though the concept says that no scene shows a title; the style's template marked every scene's name to be shown.
+    # Fix: the template marks no name to be shown, and the build refuses a who-is scene that prints its title.
+    project, _ = _make_project(kind="short",
+                               avatar={"shape": "none"})
+    titled_scene = {**project["scenes"][0], "title": "His roles", "titleIsDefault": False}
+    quiet_scene = {**project["scenes"][0], "id": "quiet", "titleIsDefault": True}
+    who_is_project = {**project, "concept": "who-is", "scenes": [titled_scene, quiet_scene]}
+    refusal_list = studio_project_service.list_scene_title_refusals(who_is_project)
+    harness.check("only the scene that prints its title is refused, by that title",
+                  len(refusal_list) == 1 and "His roles" in refusal_list[0] and "titleIsDefault" in refusal_list[0],
+                  str(refusal_list))
+    harness.check("a project the owner made in the studio, with no concept, may print its titles",
+                  studio_project_service.list_scene_title_refusals({**who_is_project, "concept": ""}) == [], "")
+    try:
+        studio_project_service.check_project(who_is_project)
+        refused_text = ""
+    except BadTarget as error:
+        refused_text = str(error)
+    harness.check("the build's project check refuses the printed title", "His roles" in refused_text, refused_text)
+    template_file = config.AGENT_CONTEXT_DIR / "styles" / "examples" / "who-is-actor" / "template" / "project.json"
+    template_refusal_list = studio_project_service.list_scene_title_refusals(_read_json(template_file))
+    harness.check("the actor style's template prints no title", template_refusal_list == [], str(template_refusal_list))
+
+
 def test_a_scene_with_the_name_the_studio_gave_it_has_no_headline_defect():
     # Defect: every new scene of a studio project was called "New scene" and the video printed it as the scene's headline.
     # Fix: a scene marked titleIsDefault has an empty header in its spec; a scene whose title the owner changed, or one saved

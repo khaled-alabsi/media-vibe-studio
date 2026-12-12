@@ -243,7 +243,8 @@ film's own pictures are protected. Make them in this order:
    with `model`, `prompt`, `size` and `seed`).
 4. Put each through the picture gate of the concept's drawing part. Draw a refused one again with another description,
    then with the other model. Leave a role out when both fail, and keep at least six pictures.
-5. Save the accepted ones in the project's `media/`, each with its `pictures` entry: `file`, `prompt`, `credit` ("Picture
+5. Cut off a wide white margin the model drew round a picture, keeping it square, so each picture fills its frame of the
+   strip. Save the accepted ones in the project's `media/`, each with its `pictures` entry: `file`, `prompt`, `credit` ("Picture
    made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0" or "Picture made by Z-Image (Tongyi-MAI), Apache 2.0"),
    `"drawn": true` and `review`. Name them in the first scene's `sketches`, the best known role last.
 

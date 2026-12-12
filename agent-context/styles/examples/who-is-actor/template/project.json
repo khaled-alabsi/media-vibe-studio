@@ -228,7 +228,7 @@
         "corner": "top-right",
         "size": "small"
       },
-      "titleIsDefault": false
+      "titleIsDefault": true
     },
     {
       "id": "s01-opening",
@@ -328,7 +328,7 @@
         "corner": "top-right",
         "size": "small"
       },
-      "titleIsDefault": false
+      "titleIsDefault": true
     },
     {
       "id": "s02-time-rail",
@@ -669,7 +669,7 @@
         "corner": "top-right",
         "size": "small"
       },
-      "titleIsDefault": false
+      "titleIsDefault": true
     },
     {
       "id": "s04-his-words",
@@ -708,7 +708,7 @@
         "corner": "top-right",
         "size": "small"
       },
-      "titleIsDefault": false
+      "titleIsDefault": true
     },
     {
       "id": "s03-own-words",
@@ -771,7 +771,7 @@
         "corner": "top-right",
         "size": "small"
       },
-      "titleIsDefault": false
+      "titleIsDefault": true
     },
     {
       "id": "s05-tribute",
@@ -837,7 +837,7 @@
         "corner": "top-right",
         "size": "small"
       },
-      "titleIsDefault": false
+      "titleIsDefault": true
     },
     {
       "id": "s06-ending",
@@ -875,7 +875,7 @@
         "corner": "top-right",
         "size": "small"
       },
-      "titleIsDefault": false
+      "titleIsDefault": true
     },
     {
       "id": "s07-question",
@@ -908,7 +908,7 @@
         "corner": "top-right",
         "size": "small"
       },
-      "titleIsDefault": false
+      "titleIsDefault": true
     }
   ]
 }

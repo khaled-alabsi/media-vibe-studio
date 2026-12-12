@@ -59,7 +59,8 @@ RESOURCE_PREFIX = "resource:"                                  # how a scene nam
 DRAWN_PICTURE_CREDITS = ("Picture made by", "Illustration made by")  # how a credit starts for a picture an image model made
 BACKGROUND_MUSIC_SETTING = "background_music_required"         # a concept's design setting: every video of it has background music, each its own track
 CLOSING_QUESTION_SETTING = "closing_question_scene"           # a concept's design setting: its closing question has its own last scene after a pause
-VIDEO_STYLE_SETTING = "video_style_named"                     # a concept's design setting: a project of it names its style, so that style's settings are checked
+NO_TITLES_SETTING = "no_scene_titles"                         # a concept's design setting: no scene of it prints its title
+VIDEO_STYLE_SETTING ="video_style_named"                     # a concept's design setting: a project of it names its style, so that style's settings are checked
 FILM_STRIP_SETTING = "opening_film_strip"                     # a style's design setting: every video of it opens on a film strip of the person's roles
 FILM_STRIP_TOOL = "sketch_strip"                              # the tool that draws that strip
 
@@ -356,12 +357,13 @@ def check_project(project: dict) -> None:
     """Refuse by name what no video can follow: a tool d2v lacks, an animation with no words, a Short's tool that does not
     fit the tall frame, an avatar shape, corner or size that does not exist, a drawn picture no fresh critic accepted, a
     workflow's scene with no context, a setting (the music) its concept sets otherwise, an opening its style asks for that
-    is missing, a file with no credit."""
+    is missing, a title its concept never shows, a file with no credit."""
 
     _check_scenes(project)
     refusal_list = list_tall_template_refusals(project) + list_tool_use_refusals(project) + list_drawn_picture_refusals(project) \
         + list_recording_scene_refusals(project) + list_scene_context_refusals(project) + list_concept_design_refusals(project) \
-        + list_closing_question_refusals(project) + list_video_style_refusals(project) + list_missing_credit_refusals(project)
+        + list_closing_question_refusals(project) + list_video_style_refusals(project) + list_scene_title_refusals(project) \
+        + list_missing_credit_refusals(project)
     if refusal_list:
         raise BadTarget("; ".join(refusal_list))
     for scene in project["scenes"]:
@@ -673,6 +675,23 @@ def find_scene_header(scene: dict) -> str:
     """Give me the headline a scene prints: its title, or none while the title is still the name the studio gave it."""
 
     return "" if scene.get("titleIsDefault") else scene["title"]
+
+
+def list_scene_title_refusals(project: dict) -> list[str]:
+    """Give me every scene that prints its title while its concept shows none (`no_scene_titles` in its workflow's design
+    settings), one sentence each."""
+
+    concept = str(project.get("concept") or "")
+    if not concept:
+        return []
+    workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR,
+                                                         concept=concept)
+    if not workflow.design.get(NO_TITLES_SETTING):
+        return []
+
+    return [f"the scene {scene.get('id')!r} prints its title {find_scene_header(scene)!r}, while no video of the concept "
+            f"{concept} shows a title: set the scene's `titleIsDefault` to true"
+            for scene in project["scenes"] if find_scene_header(scene)]
 
 
 def list_animation_events(animation: dict) -> list[dict]:

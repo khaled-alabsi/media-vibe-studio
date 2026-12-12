@@ -52,7 +52,7 @@ search after it.
 - **Settings:** keyed by step, each holding only the keys this level changes; a key set to `null` goes back to the
   step's default. The key `design` holds the look every step shares (colours, theme, voice, music), and what the
   build checks on every project of the level: `background_music_required`, `closing_question_scene` (the closing
-  question has its own last scene), `video_style_named` (the project names its style in `videoStyle`) and
+  question has its own last scene), `no_scene_titles` (no scene prints its title), `video_style_named` (the project names its style in `videoStyle`) and
   `opening_film_strip` (the first scene is a `sketch_strip`).
 - **Reads:** `"reads": {"<step>": ["<run file>", ...]}` adds run files to what a step reads, for a level whose earlier
   steps write files the shared step does not know (who-is research reaches the planner and the scriptwriter this
