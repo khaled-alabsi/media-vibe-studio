@@ -214,8 +214,7 @@
             "unit_chart",
             "venn",
             "versus",
-            "video_shelf",
-            "vote_cards"
+            "video_shelf"
           ],
           "title": "Visual Kind",
           "type": "string"

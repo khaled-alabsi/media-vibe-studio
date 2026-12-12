@@ -576,7 +576,6 @@
             "arc",
             "area",
             "arrow",
-            "ask",
             "author",
             "back",
             "badge",
@@ -596,7 +595,6 @@
             "count",
             "credits",
             "curve",
-            "deal",
             "delay",
             "dequeue",
             "determinant",
@@ -1258,8 +1256,7 @@
         "unit_chart",
         "venn",
         "versus",
-        "video_shelf",
-        "vote_cards"
+        "video_shelf"
       ],
       "title": "Template",
       "type": "string"
