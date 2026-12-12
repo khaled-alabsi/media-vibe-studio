@@ -68,6 +68,9 @@ mistakes.
   years, the break, the actor's own voice on a TV, the honours, the closing, the death): its tool, what it holds, and
   when something changes in it. It shows a level of design to reach and tools that worked. It never sets the tool: choose
   by the sentence's words and the pictures you have, and take the example's tool only when your sentences call for it.
+- When the actor died, the death is the last event of the time line: the `memorial_photo` scene comes after every
+  other dated event, and nothing told after it is dated later (only the closing question may follow). The owner: "Make
+  sure the dying scene is last in time line as i said before".
 - The template's grey placeholder cards show only what a scene holds. Never keep a template scene's tool, layout or
   marks because the template has them. **Why:** the owner: "using the template some kind disables your ability to
   design. So I don't want that."
