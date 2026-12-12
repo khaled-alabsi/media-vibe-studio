@@ -9,7 +9,7 @@
     "properties": {
       "label": {"title": "Small line above the title", "type": "string", "maxLength": 24},
       "title": {"title": "Title of the chapter", "type": "string", "maxLength": 32},
-      "subtitle": {"title": "Line under the title", "type": "string", "maxLength": 60}
+      "subtitle": {"title": "Line under the chapter's title", "type": "string", "maxLength": 60}
     }
   },
   "ids": {},
