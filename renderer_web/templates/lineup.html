@@ -567,8 +567,8 @@
       }
       stage.appendChild(element);
       kit.registerText(`${side.id}-name`, name);
-      // a click on a side's name, note, score or result picks that side
-      [[name, "name"], [element.querySelector(".ln-note"), "note"], [scoreNumber, "score"], [result, "result"]]
+      // a click on a side's name, note, score or result picks that side, and a click on its card picks it too
+      [[element, "name"], [name, "name"], [element.querySelector(".ln-note"), "note"], [scoreNumber, "score"], [result, "result"]]
         .forEach(([part, key]) => kit.markField(part, `sides.${index}`, `sides.${index}.${key}`));
       // the name under this side's small square in the overview at the end of a parade
       const overviewLabel = document.createElement("div");
