@@ -272,12 +272,15 @@ def test_a_drawn_picture_no_fresh_critic_accepted_is_refused_defect():
                      "review": {"critic_saw": "a veiled woman at a loom", "accepted": False}},
                     {"file": "reporter.png", "credit": "Picture made by FLUX.2 klein", "drawn": True},
                     {"file": "unmarked.png", "credit": "Picture made by FLUX.2 klein"},
+                    {"file": "chair.png", "credit": "Illustration made by Ideogram 4.6 dev"},
                     {"file": "silent.png", "credit": "", "drawn": True, "review": {"critic_saw": "", "accepted": True}}]
     refusal_list = studio_project_service.list_drawn_picture_refusals({"pictures": picture_list})
-    refused_file_list = [file for file in ("photo.jpg", "bridge.png", "mother.png", "reporter.png", "unmarked.png", "silent.png")
+    refused_file_list = [file for file in ("photo.jpg", "bridge.png", "mother.png", "reporter.png", "unmarked.png", "chair.png",
+                                           "silent.png")
                          if any(file in line for line in refusal_list)]
-    harness.check("a rejected, an unreviewed, an unmarked and a silent drawing are refused; a photo and an accepted one pass",
-                  refused_file_list == ["mother.png", "reporter.png", "unmarked.png", "silent.png"], str(refusal_list))
+    harness.check("a rejected, an unreviewed, an unmarked (picture or illustration) and a silent drawing are refused; a "
+                  "photo and an accepted one pass",
+                  refused_file_list == ["mother.png", "reporter.png", "unmarked.png", "chair.png", "silent.png"], str(refusal_list))
     harness.check("the refusal names the rule", all("rule 42" in line for line in refusal_list), str(refusal_list))
     project, _ = _make_project(kind="long",
                                avatar={"shape": "none"})

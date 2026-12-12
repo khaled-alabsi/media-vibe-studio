@@ -426,7 +426,7 @@ def list_recording_scene_refusals(project: dict) -> list[str]:
 def _is_drawn(picture: dict) -> bool:
     """Tell me whether an image model made the project's picture `picture`: it says so, or its credit names a model."""
 
-    return bool(picture.get("drawn")) or str(picture.get("credit") or "").startswith(DRAWN_PICTURE_CREDIT)
+    return bool(picture.get("drawn")) or str(picture.get("credit") or "").startswith(DRAWN_PICTURE_CREDITS)
 
 
 def list_drawn_picture_refusals(project: dict) -> list[str]:
