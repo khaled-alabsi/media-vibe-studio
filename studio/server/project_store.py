@@ -36,6 +36,7 @@ OPENING_TITLE_CHARS = 32                                  # the chapter template
 SHORT_NAME_SUFFIX = " (Short)"                            # a Short made from a video is named "<video's name> (Short)"
 SHORT_OWN_KEYS = ("folder", "name", "kind", "owner", "sharedWith", "resolution", "createdAt", "updatedAt", "revision")   # what a Short does not take from its video
 OWNERSHIP_KEYS = ("folder", "owner", "sharedWith", "revision", "createdAt", "updatedAt")   # what belongs to one user's copy: a sample keeps none of it, a project made from a sample gets its own
+RESOURCE_NAME_IN_TEXT = re.compile(r"resource:([A-Za-z0-9][A-Za-z0-9._-]*)")   # a file of the project's media folder the scenes name, never a path; a clip's `@from-to` is not part of it
 MEDIA_NAME_IN_TEXT =re.compile(r"[A-Za-z0-9-]+\.(?:wav|png|jpg|mp4)")   # a made file's name inside a project's text, checked against `maker_service.MEDIA_FILE_PATTERN`
 FIRST_OWNER = "admin"                                    # a project made before logins existed belongs to the first user
 
@@ -163,7 +164,9 @@ def copy_made_files(source_dir: Path,
                     project: dict) -> None:
     """Copy the made pictures, faces and recordings the project names from the source's media folder into the target's."""
 
-    name_set = {name for name in MEDIA_NAME_IN_TEXT.findall(json.dumps(project)) if maker_service.MEDIA_FILE_PATTERN.match(name)}
+    text = json.dumps(project)
+    name_set = {name for name in MEDIA_NAME_IN_TEXT.findall(text) if maker_service.MEDIA_FILE_PATTERN.match(name)}
+    name_set |= set(RESOURCE_NAME_IN_TEXT.findall(text))   # the project's own photos and clips, named `resource:<file>`
     for name in sorted(name_set):
         source_file = source_dir / maker_service.MEDIA_DIR_NAME / name
         if source_file.is_file():

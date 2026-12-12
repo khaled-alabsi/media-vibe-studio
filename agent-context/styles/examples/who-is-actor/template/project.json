@@ -9,517 +9,319 @@
   "face": "young-woman",
   "style": "black",
   "concept": "who-is",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "space-adventure-strings-loop",
+  "pictures": [
+    {
+      "file": "template-s00-tape-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-tape-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-tape-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-tape-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-tape-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-tape-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-tape-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-tape-8.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-opening-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-opening-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-opening-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-time-rail-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-time-rail-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-time-rail-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-time-rail-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-time-rail-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-time-rail-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-time-rail-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-time-rail-8.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-time-rail-9.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-time-rail-10.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-time-rail-11.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-time-rail-12.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-time-rail-13.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-time-rail-14.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-time-rail-15.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-his-words-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-tribute-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-ending-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
   "scenes": [
     {
-      "id": "opening",
+      "id": "s00-tape",
+      "title": "Opening: a film strip of drawings of the best known roles",
+      "context": "The video's first seconds: the roles a viewer may know the person from roll past before the face.",
+      "template": "sketch_strip",
+      "data": {
+        "look": "negative",
+        "old_film": true,
+        "sketches": [
+          {
+            "id": "sketch-1",
+            "src": "resource:template-s00-tape-1.jpg"
+          },
+          {
+            "id": "sketch-2",
+            "src": "resource:template-s00-tape-2.jpg"
+          },
+          {
+            "id": "sketch-3",
+            "src": "resource:template-s00-tape-3.jpg"
+          },
+          {
+            "id": "sketch-4",
+            "src": "resource:template-s00-tape-4.jpg"
+          },
+          {
+            "id": "sketch-5",
+            "src": "resource:template-s00-tape-5.jpg"
+          },
+          {
+            "id": "sketch-6",
+            "src": "resource:template-s00-tape-6.jpg"
+          },
+          {
+            "id": "sketch-7",
+            "src": "resource:template-s00-tape-7.jpg"
+          },
+          {
+            "id": "sketch-8",
+            "src": "resource:template-s00-tape-8.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Hook. The best known role, by its name, in one short sentence.",
+          "seconds": 4,
+          "events": [
+            {
+              "action": "run",
+              "targets": [
+                "sketch-8"
+              ],
+              "seconds": 4
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": false
+    },
+    {
+      "id": "s01-opening",
       "title": "Opening: the person's photo",
-      "context": "The opening: the viewer knows nothing yet, so it starts from the role the person is best known for.",
+      "context": "After the roles: the person's face, with the surprising fact and the name.",
       "template": "spotlight_photo",
-      "titleIsDefault": false,
       "data": {
-        "src": "resource:template-scene-1-1.jpg",
+        "photos": [
+          {
+            "src": "resource:template-s01-opening-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s01-opening-2.jpg",
+            "from_animation": 2
+          },
+          {
+            "src": "resource:template-s01-opening-3.jpg",
+            "from_animation": 3
+          }
+        ],
         "spots": [
           {
-            "id": "face",
-            "x": 0.36,
-            "y": 0.14,
-            "w": 0.28,
-            "h": 0.36
+            "id": "spot-1",
+            "x": 0.33,
+            "y": 0.05,
+            "w": 0.33,
+            "h": 0.28,
+            "person": true
+          },
+          {
+            "id": "spot-2",
+            "x": 0.47,
+            "y": 0.07,
+            "w": 0.07,
+            "h": 0.1,
+            "person": true
+          },
+          {
+            "id": "spot-3",
+            "x": 0.37,
+            "y": 0.09,
+            "w": 0.33,
+            "h": 0.33,
+            "person": true
           }
         ]
       },
       "animations": [
         {
-          "words": "Hook. The newest fact about the person, in one short sentence.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "light_up",
-              "targets": []
-            }
-          ]
-        },
-        {
-          "words": "His name is the person's full name.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "focus",
-              "targets": [
-                "face"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "Who the person is: the job, and the two roles everyone knows.",
-          "mood": "calm",
-          "events": []
-        },
-        {
-          "words": "The second fact: the age, or what the person does now.",
-          "mood": "calm",
-          "events": []
-        }
-      ],
-      "avatar": {
-        "shape": "none",
-        "corner": "top-right",
-        "size": "small"
-      },
-      "pictures": [
-        "template-scene-1-1.jpg"
-      ]
-    },
-    {
-      "id": "time-rail",
-      "title": "The time rail: every event of the life, in time order",
-      "context": "After the opening named the person, the life is told from the start, in time order.",
-      "template": "film_reel",
-      "titleIsDefault": false,
-      "data": {
-        "frames": [
-          {
-            "id": "mirfield",
-            "src": "resource:template-scene-3-1.jpg",
-            "caption": "Town, Country"
-          },
-          {
-            "id": "folio",
-            "src": "resource:template-scene-3-2.jpg",
-            "caption": "The first spark"
-          },
-          {
-            "id": "blessed",
-            "src": "resource:template-scene-3-3.jpg"
-          },
-          {
-            "id": "bristol",
-            "src": "resource:template-scene-4-1.jpg",
-            "caption": "Theatre, City"
-          },
-          {
-            "id": "stratford",
-            "src": "resource:template-scene-4-2.jpg",
-            "caption": "Company town",
-            "year": "YEAR"
-          },
-          {
-            "id": "claudius",
-            "src": "resource:template-scene-4-3.jpg",
-            "caption": "Play",
-            "year": "YEAR"
-          },
-          {
-            "id": "break",
-            "caption": "The break",
-            "year": "YEAR",
-            "src": "resource:template-rail-break.jpg"
-          },
-          {
-            "id": "friend",
-            "caption": "with a Friend",
-            "year": "YEAR",
-            "src": "resource:template-rail-friend.jpg"
-          },
-          {
-            "id": "spiner",
-            "src": "resource:template-scene-8-1.jpg",
-            "caption": "with Co-star",
-            "year": "YEAR"
-          },
-          {
-            "id": "washington",
-            "src": "resource:template-scene-8-2.jpg"
-          },
-          {
-            "id": "picard",
-            "src": "resource:template-scene-8-3.jpg",
-            "caption": "Event",
-            "year": "YEAR"
-          },
-          {
-            "id": "second-role",
-            "caption": "Film",
-            "year": "YEAR",
-            "src": "resource:template-rail-second-role.jpg"
-          },
-          {
-            "id": "star",
-            "src": "resource:template-scene-10-1.jpg",
-            "caption": "Place",
-            "year": "YEAR"
-          },
-          {
-            "id": "olivier",
-            "src": "resource:template-scene-10-2.jpg"
-          },
-          {
-            "id": "sir",
-            "src": "resource:template-scene-10-3.jpg",
-            "year": "YEAR"
-          }
-        ]
-      },
-      "animations": [
-        {
-          "words": "Where and when the story begins: the year and the town.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "roll",
-              "targets": [
-                "mirfield"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "The family: what the parents did.",
-          "mood": "calm",
-          "events": []
-        },
-        {
-          "words": "The moment the person found acting.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "roll",
-              "targets": [
-                "folio"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "The first step out: a school, a friend, a grant.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "roll",
-              "targets": [
-                "blessed"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "The first professional stage, with its year and place.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "roll",
-              "targets": [
-                "bristol"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "The first company, and how long the person stayed.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "roll",
-              "targets": [
-                "stratford"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "The first big part.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "roll",
-              "targets": [
-                "claudius"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "Who saw the person, and where: the meeting that changed everything.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "roll",
-              "targets": [
-                "break"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "The role that made the person famous.",
-          "mood": "calm",
-          "events": []
-        },
-        {
-          "words": "A friend, and what the friend said to the person.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "roll",
-              "targets": [
-                "friend"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "What the friend said years later, in the friend's own words.",
-          "mood": "calm",
-          "events": []
-        },
-        {
-          "words": "What the two did together.",
-          "mood": "calm",
-          "events": []
-        },
-        {
-          "words": "How long the famous role ran.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "roll",
-              "targets": [
-                "spiner"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "What came after it.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "roll",
-              "targets": [
-                "washington"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "The return to the role, years later.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "roll",
-              "targets": [
-                "picard"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "The second role everyone knows, from which year.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "roll",
-              "targets": [
-                "second-role"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "A line the person said in that role, with a co-star.",
-          "mood": "calm",
-          "events": []
-        },
-        {
-          "words": "The first honour, with its year.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "roll",
-              "targets": [
-                "star"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "The awards, and the work they were for.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "roll",
-              "targets": [
-                "olivier"
-              ]
-            }
-          ]
-        },
-        {
-          "words": "The highest honour, with its year.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "roll",
-              "targets": [
-                "sir"
-              ]
-            }
-          ]
-        }
-      ],
-      "pictures": [
-        "template-scene-3-1.jpg",
-        "template-scene-3-2.jpg",
-        "template-scene-3-3.jpg",
-        "template-scene-4-1.jpg",
-        "template-scene-4-2.jpg",
-        "template-scene-4-3.jpg",
-        "template-rail-break.jpg",
-        "template-rail-friend.jpg",
-        "template-scene-8-1.jpg",
-        "template-scene-8-2.jpg",
-        "template-scene-8-3.jpg",
-        "template-rail-second-role.jpg",
-        "template-scene-10-1.jpg",
-        "template-scene-10-2.jpg",
-        "template-scene-10-3.jpg"
-      ],
-      "avatar": {
-        "shape": "none",
-        "corner": "top-right",
-        "size": "small"
-      }
-    },
-    {
-      "id": "scene-6",
-      "title": "In their own words: the clip on a TV",
-      "context": "The time rail told the moment the clip is about; the sentence before the clip says what it is and when it was recorded.",
-      "template": "screen_recording",
-      "data": {
-        "src": "resource:template-scene-6-clip.mp4",
-        "recording_width": 1280,
-        "recording_height": 720,
-        "layout": "tv",
-        "clip_start": 0,
-        "speed": 1,
-        "film_sound": true
-      },
-      "animations": [
-        {
-          "words": "Who the person speaks to in the clip, where and in which year.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "pause",
-              "targets": []
-            }
-          ]
-        },
-        {
-          "words": "",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "play",
-              "targets": []
-            }
-          ],
-          "seconds": 7.2
-        },
-        {
-          "words": "",
-          "mood": "calm",
-          "events": [],
-          "seconds": 7.2
-        }
-      ],
-      "avatar": {
-        "shape": "none",
-        "corner": "top-right",
-        "size": "small"
-      },
-      "titleIsDefault": false,
-      "pictures": [
-        "template-scene-6-clip.mp4"
-      ]
-    },
-    {
-      "id": "tribute",
-      "title": "Closing: the tribute",
-      "context": "After the life is told, the people who knew the person say what they meant to them.",
-      "template": "spotlight_photo",
-      "titleIsDefault": false,
-      "data": {
-        "src": "resource:template-scene-11-1.jpg",
-        "spots": [
-          {
-            "id": "face",
-            "x": 0.5,
-            "y": 0.2,
-            "w": 0.1,
-            "h": 0.2
-          }
-        ]
-      },
-      "animations": [
-        {
-          "words": "What a famous colleague said about the person, in quotes.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "light_up",
-              "targets": []
-            }
-          ]
-        },
-        {
-          "words": "What the person leaves behind, in one sentence.",
-          "mood": "calm",
-          "events": [
-            {
-              "action": "focus",
-              "targets": [
-                "face"
-              ]
-            }
-          ]
-        }
-      ],
-      "avatar": {
-        "shape": "none",
-        "corner": "top-right",
-        "size": "small"
-      },
-      "pictures": [
-        "template-scene-11-1.jpg"
-      ]
-    },
-    {
-      "id": "scene-12",
-      "title": "The death, only when the person died",
-      "context": "The end of the life the video told, after the tribute.",
-      "template": "memorial_photo",
-      "data": {
-        "src": "resource:template-scene-12-1.jpg",
-        "face": {
-          "x": 0.23,
-          "y": 0.1,
-          "w": 0.56,
-          "h": 0.52
-        },
-        "name": "Full Name",
-        "born": 1900,
-        "died": 2000,
-        "place": "City"
-      },
-      "animations": [
-        {
-          "words": "The year of birth, then where and when the person died, both years said aloud.",
+          "words": "The most surprising true fact about the person.",
           "mood": "neutral",
           "events": [
             {
-              "action": "remember",
+              "action": "light_up",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "focus",
+              "targets": [
+                "spot-1"
+              ],
+              "at": 0.45
+            }
+          ]
+        },
+        {
+          "words": "The person's full name, and one line of who they are.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "focus",
+              "targets": [
+                "spot-2"
+              ],
+              "at": 0.2
+            }
+          ]
+        },
+        {
+          "words": "Born: the year and the place.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "focus",
+              "targets": [
+                "spot-3"
+              ],
+              "at": 0.3
+            }
+          ]
+        },
+        {
+          "words": "What they are known for besides the best known role.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "wide",
               "targets": [],
               "at": 0.3
             }
@@ -531,106 +333,559 @@
         "corner": "top-right",
         "size": "small"
       },
-      "titleIsDefault": false,
-      "pictures": [
-        "template-scene-12-1.jpg"
-      ]
+      "titleIsDefault": false
+    },
+    {
+      "id": "s02-time-rail",
+      "title": "The time rail: every event of the life, in time order",
+      "context": "The life from its start, each event with its year and place, in time order.",
+      "template": "film_reel",
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s02-time-rail-1.jpg",
+            "focus": 25,
+            "caption": "Caption"
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s02-time-rail-2.jpg",
+            "year": "YEAR",
+            "focus": 30,
+            "caption": "Caption"
+          },
+          {
+            "id": "frame-3",
+            "src": "resource:template-s02-time-rail-3.jpg",
+            "focus": 25,
+            "caption": "Caption"
+          },
+          {
+            "id": "frame-4",
+            "src": "resource:template-s02-time-rail-4.jpg",
+            "caption": "Caption"
+          },
+          {
+            "id": "frame-5",
+            "src": "resource:template-s02-time-rail-5.jpg",
+            "year": "YEAR",
+            "caption": "Caption"
+          },
+          {
+            "id": "frame-6",
+            "src": "resource:template-s02-time-rail-6.jpg",
+            "caption": "Caption"
+          },
+          {
+            "id": "frame-7",
+            "src": "resource:template-s02-time-rail-7.jpg",
+            "year": "YEAR",
+            "caption": "Caption"
+          },
+          {
+            "id": "frame-8",
+            "src": "resource:template-s02-time-rail-8.jpg",
+            "year": "YEAR",
+            "caption": "Caption"
+          },
+          {
+            "id": "frame-9",
+            "src": "resource:template-s02-time-rail-9.jpg",
+            "year": "YEAR",
+            "caption": "Caption"
+          },
+          {
+            "id": "frame-10",
+            "src": "resource:template-s02-time-rail-10.jpg",
+            "year": "YEAR",
+            "focus": 25,
+            "caption": "Caption"
+          },
+          {
+            "id": "frame-11",
+            "src": "resource:template-s02-time-rail-11.jpg",
+            "caption": "Caption"
+          },
+          {
+            "id": "frame-12",
+            "src": "resource:template-s02-time-rail-12.jpg",
+            "year": "YEAR",
+            "caption": "Caption"
+          },
+          {
+            "id": "frame-13",
+            "src": "resource:template-s02-time-rail-13.jpg",
+            "year": "YEAR",
+            "caption": "Caption"
+          },
+          {
+            "id": "frame-14",
+            "src": "resource:template-s02-time-rail-14.jpg",
+            "year": "YEAR",
+            "focus": 20,
+            "caption": "Caption"
+          },
+          {
+            "id": "frame-15",
+            "src": "resource:template-s02-time-rail-15.jpg",
+            "caption": "Caption"
+          }
+        ],
+        "marquee": {
+          "name": "Full Name"
+        }
+      },
+      "animations": [
+        {
+          "words": "An event of the life, with its year and place, in time order.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "An event of the life, with its year and place, in time order.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "An event of the life, with its year and place, in time order.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.1
+            }
+          ]
+        },
+        {
+          "words": "An event of the life, with its year and place, in time order.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-3"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "An event of the life, with its year and place, in time order.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-4"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "An event of the life, with its year and place, in time order.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "An event of the life, with its year and place, in time order.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-5"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "An event of the life, with its year and place, in time order.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-6"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "An event of the life, with its year and place, in time order.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-7"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "An event of the life, with its year and place, in time order.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-8"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-8"
+              ],
+              "at": 0.35
+            }
+          ]
+        },
+        {
+          "words": "An event of the life, with its year and place, in time order.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-9"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "An event of the life, with its year and place, in time order.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-10"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "An event of the life, with its year and place, in time order.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-11"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-11"
+              ],
+              "at": 0.3
+            }
+          ]
+        },
+        {
+          "words": "An event of the life, with its year and place, in time order.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-12"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "An event of the life, with its year and place, in time order.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-13"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "An event of the life, with its year and place, in time order.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-14"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "marquee",
+              "targets": [],
+              "at": 0.5
+            }
+          ]
+        },
+        {
+          "words": "An event of the life, with its year and place, in time order.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-15"
+              ],
+              "at": 0.1
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-15"
+              ],
+              "at": 0.7
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": false
+    },
+    {
+      "id": "s04-his-words",
+      "title": "A quote, right after its story",
+      "context": "The story the quote belongs to was just told: say what it is about, when and where it was said.",
+      "template": "text_card",
+      "data": {
+        "kind": "quote",
+        "text": "The quote, word for word.",
+        "author": "Who said it, where, the year",
+        "face": {
+          "src": "resource:template-s04-his-words-1.jpg",
+          "focus": 35
+        }
+      },
+      "animations": [
+        {
+          "words": "The quote, word for word, after a sentence that says when and where it was said.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [],
+              "at": 0.62
+            },
+            {
+              "action": "author",
+              "targets": [],
+              "at": 0.92
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": false
+    },
+    {
+      "id": "s03-own-words",
+      "title": "In their own words: the clip on a TV",
+      "context": "A moment of the story the viewer has just heard, told now in the person's own voice.",
+      "template": "screen_recording",
+      "data": {
+        "src": "resource:template-s03-own-words-clip.mp4",
+        "recording_width": 1280,
+        "recording_height": 720,
+        "layout": "tv",
+        "clip_start": 0,
+        "crop": {
+          "x": 0.48,
+          "y": 0.05,
+          "width": 0.52,
+          "height": 0.65
+        },
+        "speed": 1,
+        "film_sound": false
+      },
+      "animations": [
+        {
+          "words": "What happened, with the year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "pause",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "When and where the person told it, introduced before it plays.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "pause",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The exact words heard in the clip.",
+          "mood": "neutral",
+          "recording": "resource:template-s03-own-words-clip.mp4@0-7.7",
+          "events": [
+            {
+              "action": "play",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": false
+    },
+    {
+      "id": "s05-tribute",
+      "title": "Closing: the tribute",
+      "context": "Near the end: what a friend or a colleague said of the person.",
+      "template": "spotlight_photo",
+      "data": {
+        "src": "resource:template-s05-tribute-1.jpg",
+        "spots": [
+          {
+            "id": "spot-1",
+            "x": 0.15,
+            "y": 0.1,
+            "w": 0.18,
+            "h": 0.23,
+            "person": true
+          },
+          {
+            "id": "spot-2",
+            "x": 0.72,
+            "y": 0.13,
+            "w": 0.18,
+            "h": 0.23,
+            "person": true
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Who the friend or colleague is, and what they did together.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "light_up",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "focus",
+              "targets": [
+                "spot-1"
+              ],
+              "at": 0.05
+            }
+          ]
+        },
+        {
+          "words": "What they said of the person, word for word.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "focus",
+              "targets": [
+                "spot-2"
+              ],
+              "at": 0.2
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": false
+    },
+    {
+      "id": "s06-ending",
+      "title": "The death, only when the person died",
+      "context": "The last event of the life; only the closing question may follow.",
+      "template": "memorial_photo",
+      "data": {
+        "src": "resource:template-s06-ending-1.jpg",
+        "face": {
+          "x": 0.29,
+          "y": 0.07,
+          "w": 0.41,
+          "h": 0.46
+        },
+        "name": "Full Name",
+        "born": 1900,
+        "died": 2000,
+        "place": "City"
+      },
+      "animations": [
+        {
+          "words": "Where and when the person died, both years said aloud.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "remember",
+              "targets": [],
+              "at": 0.3
+            }
+          ]
+        },
+        {
+          "words": "What the person left behind, and one question to the viewer.",
+          "mood": "neutral",
+          "events": []
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": false
     }
-  ],
-  "voice": "zonos3:default_de4d191ca7574982",
-  "music": "space-adventure-strings-loop",
-  "pictures": [
-    {
-      "file": "template-scene-1-1.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
-      "file": "template-scene-3-1.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
-      "file": "template-scene-3-2.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
-      "file": "template-scene-3-3.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
-      "file": "template-scene-4-1.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
-      "file": "template-scene-4-2.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
-      "file": "template-scene-4-3.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
-      "file": "template-scene-8-1.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
-      "file": "template-scene-8-2.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
-      "file": "template-scene-8-3.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
-      "file": "template-scene-10-1.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
-      "file": "template-scene-10-2.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
-      "file": "template-scene-10-3.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
-      "file": "template-scene-11-1.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
-      "file": "template-rail-break.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
-      "file": "template-rail-friend.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
-      "file": "template-rail-second-role.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
-      "file": "template-scene-12-1.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    }
-  ],
-  "folder": "template",
-  "revision": 1
+  ]
 }

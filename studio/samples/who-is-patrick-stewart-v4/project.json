@@ -1,0 +1,939 @@
+{
+ "name": "Who was Patrick Stewart",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "music": "space-adventure-strings-loop",
+ "pictures": [
+  {
+   "file": "2019-comic-con-panel-face.jpg",
+   "prompt": "Patrick Stewart, 2019",
+   "credit": "Gage Skidmore | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_(48445240507).jpg"
+  },
+  {
+   "file": "1944-british-paratroopers.jpg",
+   "prompt": "British paratroopers, 1944 (stand-in for his father's brigade)",
+   "credit": "Sergeant James Mapham, War Office official photographer | Public domain | https://commons.wikimedia.org/wiki/File:British_paratroopers_April_1944.jpg"
+  },
+  {
+   "file": "2023-memoir-evening-portrait.jpg",
+   "prompt": "Patrick Stewart at the Royal Festival Hall, 21 October 2023",
+   "credit": "Raph_PH | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:PatrickStew211023_(5_of_23)_(53275504860)_(cropped).jpg"
+  },
+  {
+   "file": "2023-memoir-evening-stage.jpg",
+   "prompt": "Patrick Stewart on stage at the Royal Festival Hall, 21 October 2023",
+   "credit": "Raph_PH | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:PatrickStew211023_(3_of_23)_(53275039331).jpg"
+  },
+  {
+   "file": "2019-comic-con-portrait.jpg",
+   "prompt": "Patrick Stewart, 2019",
+   "credit": "Gage Skidmore | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_by_Gage_Skidmore_2.jpg"
+  },
+  {
+   "file": "1980-hamlet-claudius-pbs.jpg",
+   "prompt": "Patrick Stewart as Claudius, 1980",
+   "credit": "Distributed by PBS (Commons credits an eBay item scan) | Public domain | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_Stars_As_King_Claudius_in_Hamlet_(PBS_publicity_photo,_1980).jpg"
+  },
+  {
+   "file": "2010-emmys.jpg",
+   "prompt": "Sir Patrick Stewart, 2010",
+   "credit": "Thomas Atilla Lewis | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Sir_Patrick_Stewart_at_the_2010_Emmys.jpg"
+  },
+  {
+   "file": "2013-cort-theatre-godot-no-mans-land.jpg",
+   "prompt": "The Cort Theatre, Waiting for Godot, 2013",
+   "credit": "Broadway Tour | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:No_Man%27s_Land_%26_Waiting_for_Godot_at_Cort_Theatre_(10540795496).jpg"
+  },
+  {
+   "file": "1987-picard-casting-cambridge-union-2011.mp4",
+   "prompt": "Patrick Stewart at the Cambridge Union, 2011",
+   "credit": "Cambridge Union | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Sir_Patrick_Stewart_discusses_casting_as_Jean-Luc_Picard_in_Star_Trek_The_Next_Generation.ogg"
+  },
+  {
+   "file": "2009-head-shot.jpg",
+   "prompt": "Patrick Stewart, 2009",
+   "credit": "Urbantog | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_Head_Shot.jpg"
+  },
+  {
+   "file": "2013-godot-no-mans-land-press-junket.jpg",
+   "prompt": "Ian McKellen, Billy Crudup and Patrick Stewart, 2013",
+   "credit": "Luigi Novi | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:9.24.13WaitingForGodot-NoMansLandPressJunketByLuigiNovi8.jpg"
+  },
+  {
+   "file": "2010-met-opera-portrait.jpg",
+   "prompt": "Patrick Stewart, 2010",
+   "credit": "David Shankbone | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_Met_Opera_2010_Shankbone.jpg"
+  },
+  {
+   "file": "sketch-captain-chair.png",
+   "prompt": "illustration for: the captain's chair",
+   "credit": "Illustration made by Ideogram 4.6 dev (Ideogram), Ideogram 4.6 Non-Commercial Model Agreement",
+   "drawn": true,
+   "review": {
+    "critic_saw": "An empty command chair between two consoles before a window onto stars; starship bridge from Star Trek; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "2013-comic-con-days-of-future-past.jpg",
+   "prompt": "Patrick Stewart at the San Diego Comic-Con, 20 July 2013",
+   "credit": "Gage Skidmore | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_by_Gage_Skidmore.jpg"
+  },
+  {
+   "file": "1775-macklin-shylock-print.jpg",
+   "prompt": "Mr. Macklin in the character of Shylock, 1775",
+   "credit": "John Lodge | CC0 | https://commons.wikimedia.org/wiki/File:Mr._Macklin_in_the_Character_of_Shylock,_in_Shakespeare%27s_The_Merchant_of_Venice_MET_DP869153.jpg"
+  },
+  {
+   "file": "back-v5-reporter.png",
+   "prompt": "illustration for: In 1955, at fifteen, he left school and became a newspaper reporter.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A boy seen from behind sits at a desk with two old typewriters, a desk lamp and a stack of paper; a mid-20th-century office or newsroom; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "back-v6-drama-school.png",
+   "prompt": "illustration for: A grant took him to the Bristol Old Vic Theatre School.",
+   "credit": "Picture made by Z-Image (Tongyi-MAI), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A young man seen from behind holding a fencing foil on an empty theatre stage in front of balconies; young man fencing on an empty theatre stage; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "1958-oxford-playhouse-dream.jpg",
+   "prompt": "The Oxford Playhouse Company in A Midsummer Night's Dream, 1958 (stand-in for a repertory stage of his first part)",
+   "credit": "Cees de Boer | CC0 | https://commons.wikimedia.org/wiki/File:In_het_Openluchttheater_heeft_de_Oxford_Playhouse_Company_de_premi%C3%A8re_gegeven_van_a_Midsummer_Night%27s_Dream,_de_foto_is_een_scene_met_Bottom._NL-HlmNHA_54010282.JPG"
+  },
+  {
+   "file": "1957-stratford-theatre.jpg",
+   "prompt": "The Shakespeare Memorial Theatre, Stratford-upon-Avon, 1957",
+   "credit": "wilford peloquin | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Stratford_3_1957_(51179179945).jpg"
+  },
+  {
+   "file": "1747-tiepolo-antony-cleopatra.jpg",
+   "prompt": "The Meeting of Antony and Cleopatra, 1747",
+   "credit": "Giovanni Battista Tiepolo | Public domain | https://commons.wikimedia.org/wiki/File:Giovanni_Battista_Tiepolo_-_The_Meeting_of_Anthony_and_Cleopatra_-_Google_Art_Project.jpg"
+  },
+  {
+   "file": "1843-leech-marleys-ghost.jpg",
+   "prompt": "Marley's Ghost, A Christmas Carol, 1843",
+   "credit": "John Leech | Public domain | https://commons.wikimedia.org/wiki/File:Marley%27s_Ghost-John_Leech,_1843.jpg"
+  },
+  {
+   "file": "1753-barry-as-macbeth.jpg",
+   "prompt": "Spranger Barry as Macbeth, 1753",
+   "credit": "Michael Jackson after James Gwim | Public domain | https://commons.wikimedia.org/wiki/File:Spranger_Barry,_(1719-1777)_Actor,_as_Macbeth_in_Act_2_P6529.jpg"
+  },
+  {
+   "file": "negative-captain-window.png",
+   "prompt": "film negative: an older bald man at a spaceship window, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Picard looking at stars, Star Trek; a bald older man seen from behind at a spaceship window; no eyes seen.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "negative-whaling-captain.png",
+   "prompt": "film negative: a sea captain in a storm, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Captain Ahab and the whale, Moby Dick; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "negative-two-tramps.png",
+   "prompt": "film negative: two old men in bowler hats on a country road, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Waiting for Godot, two tramps by a tree; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "negative-v6-captain-bridge.png",
+   "prompt": "film negative: a bald captain on the bridge of an invented starship, from behind",
+   "credit": "Picture made by Z-Image (Tongyi-MAI), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Star Trek starship bridge, captain watching ship; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "negative-professor-mind.png",
+   "prompt": "film negative: an older bald man in a wheelchair in a school hall, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Professor X in wheelchair, X-Men; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "negative-v5-professor-chess.png",
+   "prompt": "film negative: a bald man in a wheelchair at a chess table in a park, a helmet on the bench, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "X-Men chess scene, wheelchair and helmet; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "negative-v5-skull-stage.png",
+   "prompt": "film negative: an actor holding up a skull on a stage, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Hamlet holding Yorick's skull; no human face, only the skull's.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "negative-v5-desert-warrior.png",
+   "prompt": "film negative: a warrior with an instrument watching a sandworm in a desert, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Dune sandworm in the desert; no face, no letters.",
+    "accepted": true
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-tape",
+   "title": "Opening: film tape of his roles, as negatives held to the light",
+   "context": "The first seconds: the viewer knows nothing yet, so his roles pass by before his face is shown.",
+   "template": "sketch_strip",
+   "data": {
+    "look": "negative",
+    "old_film": true,
+    "sketches": [
+     {
+      "id": "two-tramps",
+      "src": "resource:negative-two-tramps.png"
+     },
+     {
+      "id": "desert-warrior",
+      "src": "resource:negative-v5-desert-warrior.png"
+     },
+     {
+      "id": "professor-chess",
+      "src": "resource:negative-v5-professor-chess.png"
+     },
+     {
+      "id": "whaling-captain",
+      "src": "resource:negative-whaling-captain.png"
+     },
+     {
+      "id": "professor-mind",
+      "src": "resource:negative-professor-mind.png"
+     },
+     {
+      "id": "skull-stage",
+      "src": "resource:negative-v5-skull-stage.png"
+     },
+     {
+      "id": "captain-window",
+      "src": "resource:negative-captain-window.png"
+     },
+     {
+      "id": "captain-bridge",
+      "src": "resource:negative-v6-captain-bridge.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [
+        "captain-bridge"
+       ],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s01-opening",
+   "title": "His face, and who he was",
+   "context": "After the strip of his roles, the voice starts from the role he is best known for, Captain Picard.",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:2023-memoir-evening-portrait.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2023-memoir-evening-stage.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2019-comic-con-panel-face.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "portrait-face",
+      "x": 0.33,
+      "y": 0.05,
+      "w": 0.33,
+      "h": 0.28,
+      "person": true
+     },
+     {
+      "id": "stage-face",
+      "x": 0.47,
+      "y": 0.07,
+      "w": 0.07,
+      "h": 0.1,
+      "person": true
+     },
+     {
+      "id": "panel-face",
+      "x": 0.37,
+      "y": 0.09,
+      "w": 0.33,
+      "h": 0.33,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as Captain Jean-Luc Picard of Star Trek.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "portrait-face"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "In nineteen eighty-seven, the Los Angeles Times called the man who got the part an unknown British Shakespearean actor.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "stage-face"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "His name was Patrick Stewart.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "panel-face"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "He was also Professor Charles Xavier in the X-Men films.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-time-rail",
+   "title": "The reel: his life from 1940 to 2014",
+   "context": "The opening named him; his life is now told from his birth, in time order.",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "weaver",
+      "src": "resource:2013-comic-con-days-of-future-past.jpg",
+      "focus": 25
+     },
+     {
+      "id": "paras",
+      "src": "resource:1944-british-paratroopers.jpg",
+      "year": "1944",
+      "focus": 30
+     },
+     {
+      "id": "memoir",
+      "src": "resource:2019-comic-con-portrait.jpg",
+      "focus": 25
+     },
+     {
+      "id": "shylock",
+      "src": "resource:1775-macklin-shylock-print.jpg"
+     },
+     {
+      "id": "reporter",
+      "src": "resource:back-v5-reporter.png",
+      "year": "1955"
+     },
+     {
+      "id": "school",
+      "src": "resource:back-v6-drama-school.png"
+     },
+     {
+      "id": "thief",
+      "src": "resource:1958-oxford-playhouse-dream.jpg",
+      "year": "1959"
+     },
+     {
+      "id": "rsc",
+      "src": "resource:1957-stratford-theatre.jpg",
+      "year": "1966",
+      "caption": "Stratford-upon-Avon"
+     },
+     {
+      "id": "enobarbus",
+      "src": "resource:1747-tiepolo-antony-cleopatra.jpg",
+      "year": "1979"
+     },
+     {
+      "id": "claudius",
+      "src": "resource:1980-hamlet-claudius-pbs.jpg",
+      "year": "1980",
+      "focus": 25
+     },
+     {
+      "id": "chair",
+      "src": "resource:sketch-captain-chair.png",
+      "caption": "Star Trek, 1987"
+     },
+     {
+      "id": "carol",
+      "src": "resource:1843-leech-marleys-ghost.jpg",
+      "year": "1991"
+     },
+     {
+      "id": "macbeth",
+      "src": "resource:1753-barry-as-macbeth.jpg",
+      "year": "2007"
+     },
+     {
+      "id": "knight",
+      "src": "resource:2010-emmys.jpg",
+      "year": "2010",
+      "focus": 20
+     },
+     {
+      "id": "godot",
+      "src": "resource:2013-cort-theatre-godot-no-mans-land.jpg",
+      "caption": "Cort Theatre"
+     }
+    ],
+    "marquee": {
+     "name": "Sir Patrick Stewart"
+    }
+   },
+   "animations": [
+    {
+     "words": "His story began in nineteen forty, in Mirfield, in Yorkshire.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "weaver"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "His mother, Gladys, was a weaver.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "In the war, his father, Alfred, was a regimental sergeant major in the Parachute Brigade.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "paras"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "He said his father, a weekend alcoholic, could be abusive when drunk, mostly to his mother.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "memoir"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "At about twelve, his English teacher, Cecil Dormand, cast him as Shylock.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "shylock"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He said Dormand was the first to suggest he become a professional actor.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "In nineteen fifty-five, at fifteen, he left school and became a newspaper reporter.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "reporter"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "A grant took him to the Bristol Old Vic Theatre School.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "school"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen fifty-nine he played his first professional stage part, a thief.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "thief"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen sixty-six he joined the Royal Shakespeare Company.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "rsc"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "rsc"
+       ],
+       "at": 0.35
+      }
+     ]
+    },
+    {
+     "words": "In nineteen seventy-nine he won an Olivier Award, for Enobarbus in Antony and Cleopatra.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "enobarbus"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen eighty he played King Claudius in a BBC Hamlet.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "claudius"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He said his years at the Royal Shakespeare Company were nothing but preparation for the captain's chair.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "chair"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "chair"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "He played all forty-plus characters of A Christmas Carol alone, on Broadway in nineteen ninety-one.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "carol"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Playing Macbeth in two thousand seven, he said he saw his father's face in the mirror.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "macbeth"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In twenty ten he was knighted at Buckingham Palace.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "knight"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "marquee",
+       "targets": [],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "In twenty fourteen he and Ian McKellen played Waiting for Godot on Broadway.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "godot"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "godot"
+       ],
+       "at": 0.7
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-his-words",
+   "title": "Violence is never a choice",
+   "context": "The reel told that his father was abusive to his mother; this scene gives his later work for Refuge and his words against violence.",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "Violence is never, ever a choice that a man should make.",
+    "author": "Patrick Stewart, Houston, 2013",
+    "face": {
+     "src": "resource:2009-head-shot.jpg",
+     "focus": 35
+    }
+   },
+   "animations": [
+    {
+     "words": "Because of what his mother lived through, he became a patron of Refuge, a charity for women who flee violence at home. In twenty thirteen in Houston, a fan thanked him for that work, and he said, quote: violence is never, ever a choice that a man should make.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.62
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.92
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-own-words",
+   "title": "His own voice: the evening he was found",
+   "context": "The opening and the reel said he became Captain Picard in 1987; here he tells, in his own voice, the evening the producer found him.",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:1987-picard-casting-cambridge-union-2011.mp4",
+    "recording_width": 1280,
+    "recording_height": 720,
+    "layout": "tv",
+    "clip_start": 61.2,
+    "crop": {
+     "x": 0.48,
+     "y": 0.05,
+     "width": 0.52,
+     "height": 0.65
+    },
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "In nineteen eighty-seven, the Star Trek producer Robert Justman saw him at a literary reading in Los Angeles.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In twenty eleven, at the Cambridge Union, he told how that evening went.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "And at some point during this scholarly evening, he turned to his wife and said, we have found the captain.",
+     "mood": "neutral",
+     "recording": "resource:1987-picard-casting-cambridge-union-2011.mp4@61.2-68.9",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-tribute",
+   "title": "His friend Ian McKellen",
+   "context": "The opening named him as Professor Xavier in the X-Men films; his friend from those sets says what he meant to him.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:2013-godot-no-mans-land-press-junket.jpg",
+    "spots": [
+     {
+      "id": "mckellen",
+      "x": 0.15,
+      "y": 0.1,
+      "w": 0.18,
+      "h": 0.23,
+      "person": true
+     },
+     {
+      "id": "stewart",
+      "x": 0.72,
+      "y": 0.13,
+      "w": 0.18,
+      "h": 0.23,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Ian McKellen, who played Magneto, became his close friend while they waited on the X-Men sets.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "mckellen"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "McKellen called him, quote, a man to rely on, to admire and, in my case, love.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "stewart"
+       ],
+       "at": 0.2
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-ending",
+   "title": "Ending",
+   "context": "After his life and his friend's words, the end of his life.",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:2010-met-opera-portrait.jpg",
+    "face": {
+     "x": 0.29,
+     "y": 0.07,
+     "w": 0.41,
+     "h": 0.46
+    },
+    "name": "Patrick Stewart",
+    "born": 1940,
+    "died": 2026,
+    "place": "Los Angeles"
+   },
+   "animations": [
+    {
+     "words": "He died at his home in Los Angeles on the twenty-eighth of October, twenty twenty-six, aged eighty-six.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "Which of his roles would you watch first?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}

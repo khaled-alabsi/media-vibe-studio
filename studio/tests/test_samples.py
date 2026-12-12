@@ -98,6 +98,23 @@ def test_a_kept_sample_holds_the_project_without_owner_or_sharing_its_made_pictu
     assert not (samples_dir / "visits-by-city.writing").exists()
 
 
+def test_a_kept_sample_holds_the_photos_and_clips_its_scenes_name_as_resources_defect(made):
+    # Defect: a project whose scenes name their own photos and clips (`resource:<file>`) was kept as a sample with no media
+    # at all, since only pictures the Studio made were copied; the sample showed no photo.
+    projects_dir, samples_dir = made
+    project_dir = projects_dir / "visits-by-city"
+    for name in ("1987-casting.mp4", "2023-portrait.jpg", "unused-photo.jpg"):
+        (project_dir / "media" / name).write_bytes(name.encode("utf-8"))
+    project = json.loads((project_dir / "project.json").read_text(encoding="utf-8"))
+    project["scenes"][1]["data"]["src"] = "resource:2023-portrait.jpg"
+    project["scenes"][1]["animations"][0]["recording"] = "resource:1987-casting.mp4@61.2-68.9"
+    (project_dir / "project.json").write_text(json.dumps(project), encoding="utf-8")
+
+    sample_store.save_as_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name="visits-by-city", user_name=OWNER)
+
+    assert _file_names(samples_dir / "visits-by-city" / "media") == ["1987-casting.mp4", "2023-portrait.jpg", PICTURE], "no unused photo"
+
+
 def test_the_still_is_a_picture_640_pixels_wide_taken_from_the_finished_video(made):
     projects_dir, samples_dir = made
 
