@@ -1633,12 +1633,12 @@ Actions:
 
 ## `sketch_storm`
 
-Use for: the opening of a biography, or the moment right after it, that sweeps over the person's best known roles and scenes as watercolour sketches: on a dark desk the sketches fly across the frame like papers in the wind and every third lands and sticks a moment with tape before it peels away (`storm`); one can land large and stay (`pin`); or a film tape of all the sketches races up the frame and slows to stop on one (`tape`); `clear` blows away what stays. Needs four to ten sketches among the request's pictures (`resource:<file>`), drawn for the video by the image model with generic faces and generic scenes: the prompts never name the person, a character, a film, a ship, a uniform or a logo. For photos told one after another in time use `film_reel`.
+Use for: the opening of a biography, or the moment right after it, that sweeps over the person's best known roles and scenes as sketches (watercolour, charcoal or another hand-drawn look): on a dark desk the sketches fly across the frame like papers in the wind and every third lands and sticks a moment with tape before it peels away (`storm`); one can land large and stay (`pin`); or a film tape of all the sketches races up the frame and slows to stop on one (`tape`); `clear` blows away what stays. Needs three to twenty sketches among the request's pictures (`resource:<file>`), drawn for the video by the image model with generic faces and generic scenes: the prompts never name the person, a character, a film, a ship, a uniform or a logo. For photos told one after another in time use `film_reel`.
 
 `web_data` shape:
 
 ```json
-{"required":["sketches"],"properties":{"sketches":{"type":"array","minItems":3,"maxItems":12,"description":"the sketches in the order the storm and the tape show them","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a sketch drawn for this video"}}}}}}
+{"required":["sketches"],"properties":{"sketches":{"type":"array","minItems":3,"maxItems":20,"description":"the sketches in the order the storm and the tape show them","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a sketch drawn for this video"}}}}}}
 ```
 
 Ids:
