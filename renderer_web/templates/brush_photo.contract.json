@@ -74,7 +74,7 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 1,
-                    "hint": "0.16 is 16% from the photo's left edge",
+                    "hint": "A number from 0 to 1: 0.16 is 16% from the photo's left edge",
                     "description": "where the box starts, as a share of the photo's width"
                   },
                   "y": {
@@ -82,7 +82,7 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 1,
-                    "hint": "0.54 is 54% from the photo's top edge",
+                    "hint": "A number from 0 to 1: 0.54 is 54% from the photo's top edge",
                     "description": "where the box starts, as a share of the photo's height"
                   },
                   "w": {
@@ -90,7 +90,7 @@
                     "type": "number",
                     "minimum": 0.01,
                     "maximum": 1,
-                    "hint": "0.68 is 68% of the photo's width",
+                    "hint": "A number from 0 to 1: 0.68 is 68% of the photo's width",
                     "description": "the box's width as a share of the photo's width, the whole line of text"
                   },
                   "h": {
@@ -98,7 +98,7 @@
                     "type": "number",
                     "minimum": 0.01,
                     "maximum": 1,
-                    "hint": "0.09 is 9% of the photo's height",
+                    "hint": "A number from 0 to 1: 0.09 is 9% of the photo's height",
                     "description": "the box's height as a share of the photo's height, with the letters' shadows"
                   }
                 }
@@ -119,7 +119,7 @@
                   "type": "number",
                   "minimum": 0,
                   "maximum": 1,
-                  "hint": "0.7 is 70% from the photo's left edge",
+                  "hint": "A number from 0 to 1: 0.7 is 70% from the photo's left edge",
                   "description": "the point's place as a share of the photo's width"
                 },
                 "y": {
@@ -127,7 +127,7 @@
                   "type": "number",
                   "minimum": 0,
                   "maximum": 1,
-                  "hint": "0.4 is 40% from the photo's top edge",
+                  "hint": "A number from 0 to 1: 0.4 is 40% from the photo's top edge",
                   "description": "the point's place as a share of the photo's height"
                 }
               }
@@ -156,7 +156,7 @@
               "type": "number",
               "minimum": 0,
               "maximum": 1,
-              "hint": "0.16 is 16% from the photo's left edge",
+              "hint": "A number from 0 to 1: 0.16 is 16% from the photo's left edge",
               "description": "where the box starts, as a share of the photo's width"
             },
             "y": {
@@ -164,7 +164,7 @@
               "type": "number",
               "minimum": 0,
               "maximum": 1,
-              "hint": "0.54 is 54% from the photo's top edge",
+              "hint": "A number from 0 to 1: 0.54 is 54% from the photo's top edge",
               "description": "where the box starts, as a share of the photo's height"
             },
             "w": {
@@ -172,7 +172,7 @@
               "type": "number",
               "minimum": 0.01,
               "maximum": 1,
-              "hint": "0.68 is 68% of the photo's width",
+              "hint": "A number from 0 to 1: 0.68 is 68% of the photo's width",
               "description": "the box's width as a share of the photo's width, the whole line of text"
             },
             "h": {
@@ -180,7 +180,7 @@
               "type": "number",
               "minimum": 0.01,
               "maximum": 1,
-              "hint": "0.09 is 9% of the photo's height",
+              "hint": "A number from 0 to 1: 0.09 is 9% of the photo's height",
               "description": "the box's height as a share of the photo's height, with the letters' shadows"
             }
           }
@@ -215,7 +215,7 @@
               "type": "number",
               "minimum": 0,
               "maximum": 1,
-              "hint": "0.12 is 12% from the photo's left edge",
+              "hint": "A number from 0 to 1: 0.12 is 12% from the photo's left edge",
               "description": "where the box starts, as a share of the photo's width: 0 the left edge, 1 the right edge"
             },
             "y": {
@@ -223,7 +223,7 @@
               "type": "number",
               "minimum": 0,
               "maximum": 1,
-              "hint": "0.07 is 7% from the photo's top edge",
+              "hint": "A number from 0 to 1: 0.07 is 7% from the photo's top edge",
               "description": "where the box starts, as a share of the photo's height: 0 the top edge, 1 the bottom edge"
             },
             "w": {
@@ -231,7 +231,7 @@
               "type": "number",
               "minimum": 0.01,
               "maximum": 1,
-              "hint": "0.2 is 20% of the photo's width",
+              "hint": "A number from 0 to 1: 0.2 is 20% of the photo's width",
               "description": "the box's width as a share of the photo's width"
             },
             "h": {
@@ -239,7 +239,7 @@
               "type": "number",
               "minimum": 0.01,
               "maximum": 1,
-              "hint": "0.15 is 15% of the photo's height",
+              "hint": "A number from 0 to 1: 0.15 is 15% of the photo's height",
               "description": "the box's height as a share of the photo's height"
             },
             "person": {

@@ -33,6 +33,7 @@
         "hint": "A curve shows once Draw the curves under Actions names it",
         "items": {
           "type": "object", "additionalProperties": false, "required": ["id"],
+          "anyOf": [{"required": ["formula"]}, {"required": ["pieces"]}],
           "properties": {
             "id": {"title": "Name to refer to it", "type": "string"},
             "label": {"title": "Short name at the curve", "type": "string", "maxLength": 12,

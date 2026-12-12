@@ -9,9 +9,9 @@
     "properties": {
       "part": {"title": "Small line above the title", "type": "string", "maxLength": 24, "hint": "Part 2"},
       "title": {"title": "Title", "type": "string", "minLength": 1, "maxLength": 32},
-      "line": {"title": "Line under the title", "type": "string", "maxLength": 60},
-      "left_colour": {"title": "Left colour", "type": "string", "maxLength": 9, "hint": "#rrggbb; left empty, blue"},
-      "right_colour": {"title": "Right colour", "type": "string", "maxLength": 9, "hint": "#rrggbb; left empty, orange"}
+      "line": {"title": "Line under the title on the card", "type": "string", "maxLength": 60},
+      "left_colour": {"title": "Left colour", "type": "string", "maxLength": 9, "pattern": "^(#[0-9a-fA-F]{6})?$", "hint": "#rrggbb; left empty, blue"},
+      "right_colour": {"title": "Right colour", "type": "string", "maxLength": 9, "pattern": "^(#[0-9a-fA-F]{6})?$", "hint": "#rrggbb; left empty, orange"}
     }
   },
   "ids": {},

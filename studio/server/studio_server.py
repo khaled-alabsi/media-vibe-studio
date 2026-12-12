@@ -812,7 +812,12 @@ def read_settings(argument_list: list[str],
                              "reverse proxy that keeps the prefix; leave it at / when the proxy strips the prefix "
                              "before it reaches here")
 
-    return parser.parse_args(argument_list)
+    settings = parser.parse_args(argument_list)
+    # a folder given as a relative path ("temp/projects") is made whole here: the pictures a person uploads are named to the
+    # scene pages by their path, and a relative one is read from the page's own folder
+    settings.projects_dir = settings.projects_dir.resolve()
+    settings.samples_dir = settings.samples_dir.resolve()
+    return settings
 
 
 def main() -> None:

@@ -36,6 +36,15 @@ test("the app screen shows a box only for the kinds and the device its contract 
   assert.equal(isUrlShown({}), true, "a record with no device yet is the first choice, a browser");
 });
 
+test("a JSON box shows a change made elsewhere, and keeps a text that is half typed defect", () => {
+  // Defect: after a place of a screen recording was dragged on the picture, its JSON box still showed the old place.
+  assert.equal(rules.isJsonTextOutdated('{"y": 0.18}', {y: 0.032}), true);
+  assert.equal(rules.isJsonTextOutdated('{\n "y": 0.18\n}', {y: 0.18}), false, "the same part in other spacing is not outdated");
+  assert.equal(rules.isJsonTextOutdated('{"y": 0.', {y: 0.032}), false, "a text half typed is kept");
+  assert.equal(rules.isJsonTextOutdated("", undefined), false);
+  assert.equal(rules.isJsonTextOutdated("", {y: 1}), true, "a part appeared in an empty box");
+});
+
 test("a typed start of a decimal is held back while the box's least number would refuse it", () => {
   const least = {minimum: 0.05};
   assert.equal(rules.isTypedDecimalStart("0", least), true, "0 may become 0.6");

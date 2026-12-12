@@ -60,6 +60,15 @@
   #stage.pp-tall .pp-card.no-icon { text-align: center; }
   #stage.pp-tall.pp-arcade .pp-title { font-size: 34px; line-height: 1.3; }
   #stage.pp-tall.pp-arcade .pp-note { font-size: 20px; line-height: 1.5; }
+  /* a tall video with side paths: a step is a narrow card in the left column, a side path a low card beside it, icon on the left */
+  #stage.pp-tall-branched .pp-card.is-branch { flex-direction: row; align-items: center; text-align: left; gap: 14px; padding: 8px 14px; border-width: 4px; border-radius: 18px; }
+  #stage.pp-tall-branched .pp-card.is-branch .pp-text { display: block; flex: 1 1 auto; min-width: 0; }
+  #stage.pp-tall-branched .pp-card.is-branch .pp-icon { width: 60px; height: 60px; font-size: 34px; }
+  #stage.pp-tall-branched .pp-card.is-branch .pp-title { margin-top: 0; font-size: 28px; }
+  #stage.pp-tall-branched .pp-card.is-branch .pp-note { font-size: 20px; margin-top: 4px; }
+  #stage.pp-tall-branched .pp-label { font-size: 20px; padding: 2px 9px; }
+  #stage.pp-tall-branched .pp-card:not(.is-branch) .pp-title { font-size: 34px; }
+  #stage.pp-tall-branched .pp-card:not(.is-branch) .pp-note { font-size: 24px; }
   /* the arcade look (wide videos): 8-bit letters, square corners, hard shadows */
   @font-face { font-family: "Press Start 2P"; src: url("../../assets/downloaded/fonts/PressStart2P-Regular.ttf"); }
   #stage.pp-arcade .pp-title, #stage.pp-arcade .pp-note, #stage.pp-arcade .pp-label {
@@ -124,6 +133,11 @@
   const TALL_ARROW_WANTED_PX = 70;         // the cards of a tall column leave this much for each arrow, so a head has room
   const TALL_ARROW_MAX_PX = 90;
   const TALL_SIDE_MARGIN_PX = 60;
+  // a tall video with side paths: the steps stand in a column on the left, each side path to the right of its step
+  const TALL_BRANCHED_STEP_SHARE = 0.5;     // the step column's width, as a share of the content area's width
+  const TALL_BRANCHED_MARGIN_PX = 24;       // the column's distance from the content area's left edge
+  const TALL_BRANCH_GAP_PX = 14;            // between two side path cards beside one step
+  const TALL_BRANCH_ARROW_PX = 120;         // the arrow from a step to the side path card beside it
   // a wide path with no side paths has the whole picture to itself: its cards grow until the row is as wide as the content
   // area and up to three quarters as tall, and their words grow with them
   const BARE_STEP_WIDTH_PX = 560;           // at most; a wider frame with few steps keeps its row in the middle
@@ -147,7 +161,10 @@
     }
     const area = kit.contentArea();
     const isTall = Boolean(area.isTall) && branches.length === 0;     // a tall video stands the steps one under the other
+    const isTallBranched = Boolean(area.isTall) && branches.length > 0;     // ... with the side paths to the right of their step
+    const isColumn = isTall || isTallBranched;
     stage.classList.toggle("pp-tall", isTall);
+    stage.classList.toggle("pp-tall-branched", isTallBranched);
     // the arcade skin on a look other than arcade: the scene title takes the arcade look's pixel letters and size too
     const header = stage.querySelector(".d2v-header");
     if (isArcade && header && document.body.dataset.style !== "arcade") {
@@ -218,13 +235,14 @@
     const wideStepWidth = Math.min(isBare ? BARE_STEP_WIDTH_PX : STEP_WIDTH_PX, (area.width - wideArrowMin * (stepCount - 1)) / stepCount);
     const bareStepHeight = Math.min(area.height * BARE_HEIGHT_SHARE, Math.max(BARE_STEP_MIN_HEIGHT_PX, wideStepWidth * BARE_HEIGHT_PER_WIDTH));
     const wideStepHeight = isBare ? Math.max(STEP_HEIGHT_PX, bareStepHeight) : STEP_HEIGHT_PX;
-    const stepHeight = isTall ? Math.min(TALL_STEP_HEIGHT_PX, (area.height - TALL_ARROW_WANTED_PX * (stepCount - 1)) / stepCount) : wideStepHeight;
-    const stepWidth = isTall ? area.width - 2 * TALL_SIDE_MARGIN_PX : wideStepWidth;
+    const stepHeight = isColumn ? Math.min(TALL_STEP_HEIGHT_PX, (area.height - TALL_ARROW_WANTED_PX * (stepCount - 1)) / stepCount) : wideStepHeight;
+    const stepWidth = isTall ? area.width - 2 * TALL_SIDE_MARGIN_PX : isTallBranched ? area.width * TALL_BRANCHED_STEP_SHARE : wideStepWidth;
     if (isBare) {
       stage.style.setProperty("--pp-scale", String(Math.min(MAX_TEXT_SCALE, Math.max(1, stepWidth / TEXT_SCALE_WIDTH_PX))));
     }
-    const arrowLength = isTall ? Math.min(TALL_ARROW_MAX_PX, (area.height - stepHeight * stepCount) / (stepCount - 1))
-                               : Math.min(120, (area.width - stepWidth * stepCount) / (stepCount - 1));
+    const arrowLength = isColumn ? Math.min(TALL_ARROW_MAX_PX, (area.height - stepHeight * stepCount) / (stepCount - 1))
+                                 : Math.min(120, (area.width - stepWidth * stepCount) / (stepCount - 1));
+    const columnLeft = isTallBranched ? area.left + TALL_BRANCHED_MARGIN_PX : area.left + TALL_SIDE_MARGIN_PX;
     const columnHeight = stepHeight * stepCount + arrowLength * (stepCount - 1);
     const columnTop = area.top + Math.max(0, (area.height - columnHeight) / 2);
     const rowWidth = stepWidth * stepCount + arrowLength * (stepCount - 1);
@@ -236,15 +254,15 @@
       const card = buildCard(step, `steps.${index}`, false, accent);
       card.style.width = `${stepWidth}px`;
       card.style.height = `${stepHeight}px`;
-      card.style.left = isTall ? `${area.left + TALL_SIDE_MARGIN_PX}px` : `${rowLeft + index * (stepWidth + arrowLength)}px`;
-      card.style.top = isTall ? `${columnTop + index * (stepHeight + arrowLength)}px` : `${top}px`;
+      card.style.left = isColumn ? `${columnLeft}px` : `${rowLeft + index * (stepWidth + arrowLength)}px`;
+      card.style.top = isColumn ? `${columnTop + index * (stepHeight + arrowLength)}px` : `${top}px`;
 
       return card;
     });
     const centreOfStep = (index) => rowLeft + index * (stepWidth + arrowLength) + stepWidth / 2;
     const arrowList = steps.slice(1).map((step, index) => {
-      if (isTall) {
-        const x = area.left + area.width / 2;
+      if (isColumn) {
+        const x = columnLeft + stepWidth / 2;
         const fromY = columnTop + index * (stepHeight + arrowLength) + stepHeight + 4;
         const toY = columnTop + (index + 1) * (stepHeight + arrowLength) - 4;
         const path = makePath(`M ${x} ${fromY} L ${x} ${toY - 12}`, lineColour, isArcade ? 8 : 7, true);
@@ -298,24 +316,50 @@
       const colour = (css.getPropertyValue(`--stroke-${kindName}`).trim()
                       || (kindName === "danger" ? css.getPropertyValue("--cross-out").trim() : "")) || accent;
       const card = buildCard(slot.branch, `branches.${index}`, true, colour);
-      card.style.width = `${BRANCH_WIDTH_PX}px`;
-      card.style.height = `${BRANCH_HEIGHT_PX}px`;
-      card.style.left = `${slot.x - BRANCH_WIDTH_PX / 2}px`;
-      card.style.top = `${branchTop}px`;
-      const fromX = centreOfStep(slot.stepIndex);
-      const fromY = top + stepHeight + 4;
-      const midY = fromY + (DROP_PX - 8) / 2;
-      const path = makePath(`M ${fromX} ${fromY} L ${fromX} ${midY} L ${slot.x} ${midY} L ${slot.x} ${branchTop - 16}`,
-                            isArcade ? "#000" : colour, isArcade ? 8 : 6, true);
-      const head = makeHead(slot.x, branchTop - 4, "down", isArcade ? "#000" : colour);
+      let path;
+      let head;
+      let labelX = slot.x;
+      let labelY;
+      if (isTallBranched) {
+        // to the right of its step: the arrow runs sideways from the step's edge; two side paths of one step stand one over the other
+        const sameStep = slotList.filter((other) => other.stepIndex === slot.stepIndex);
+        const place = sameStep.indexOf(slot);
+        const branchHeight = Math.min(BRANCH_HEIGHT_PX, (stepHeight - (sameStep.length - 1) * TALL_BRANCH_GAP_PX) / sameStep.length);
+        const groupHeight = sameStep.length * branchHeight + (sameStep.length - 1) * TALL_BRANCH_GAP_PX;
+        const stepTop = columnTop + slot.stepIndex * (stepHeight + arrowLength);
+        const cardTop = stepTop + (stepHeight - groupHeight) / 2 + place * (branchHeight + TALL_BRANCH_GAP_PX);
+        const fromX = columnLeft + stepWidth + 4;
+        const cardLeft = fromX + TALL_BRANCH_ARROW_PX;
+        const cardY = cardTop + branchHeight / 2;
+        card.style.width = `${area.right - cardLeft}px`;
+        card.style.height = `${branchHeight}px`;
+        card.style.left = `${cardLeft}px`;
+        card.style.top = `${cardTop}px`;
+        path = makePath(`M ${fromX} ${cardY} L ${cardLeft - 16} ${cardY}`, isArcade ? "#000" : colour, isArcade ? 8 : 6, true);
+        head = makeHead(cardLeft - 4, cardY, "right", isArcade ? "#000" : colour);
+        labelX = fromX + TALL_BRANCH_ARROW_PX / 2;
+        labelY = cardY - 34;
+      } else {
+        card.style.width = `${BRANCH_WIDTH_PX}px`;
+        card.style.height = `${BRANCH_HEIGHT_PX}px`;
+        card.style.left = `${slot.x - BRANCH_WIDTH_PX / 2}px`;
+        card.style.top = `${branchTop}px`;
+        const fromX = centreOfStep(slot.stepIndex);
+        const fromY = top + stepHeight + 4;
+        const midY = fromY + (DROP_PX - 8) / 2;
+        path = makePath(`M ${fromX} ${fromY} L ${fromX} ${midY} L ${slot.x} ${midY} L ${slot.x} ${branchTop - 16}`,
+                        isArcade ? "#000" : colour, isArcade ? 8 : 6, true);
+        head = makeHead(slot.x, branchTop - 4, "down", isArcade ? "#000" : colour);
+        labelY = midY;
+      }
       let label = null;
       if (slot.branch.label) {
         label = document.createElement("div");
         label.className = "pp-label";
         label.style.setProperty("--part-colour", colour);
         label.textContent = slot.branch.label;
-        label.style.left = `${slot.x}px`;
-        label.style.top = `${midY}px`;
+        label.style.left = `${labelX}px`;
+        label.style.top = `${labelY}px`;
         stage.appendChild(label);
         kit.registerText(`label:${slot.branch.id}`, label);
         gsap.set(label, {opacity: 0});
@@ -360,7 +404,7 @@
     };
     const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
     // the camera: zooms in on each step as it comes, moves on to the next block, zooms out at the end (camera_zoom 0 = still)
-    const cameraZoom = typeof timeline.data.camera_zoom === "number" ? timeline.data.camera_zoom : (isTall ? 1 : DEFAULT_CAMERA_ZOOM);   // a tall column fits the frame whole
+    const cameraZoom = typeof timeline.data.camera_zoom === "number" ? timeline.data.camera_zoom : (isColumn ? 1 : DEFAULT_CAMERA_ZOOM);   // a tall column fits the frame whole
     const allCards = [...stepCards, ...[...branchEntryOf.values()].map((entry) => entry.card)];
     const boxOfCard = (card) => ({left: parseFloat(card.style.left), top: parseFloat(card.style.top),
                                   right: parseFloat(card.style.left) + parseFloat(card.style.width),

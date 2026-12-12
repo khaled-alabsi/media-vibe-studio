@@ -3,6 +3,7 @@
 import copy
 import json
 import math
+import re
 import subprocess
 import tempfile
 from collections.abc import Callable
@@ -88,6 +89,51 @@ def test_a_clock_start_of_the_wrong_kind_for_its_mode_is_refused_defect():
     for mode, start in (("clock", "09:00"), ("countdown", 30), ("stopwatch", 0)):
         report = _check_example("clock", data={"mode": mode, "start": start}, events=[])
         harness.check(f"a {mode} with the right kind of start passes", report.ok, report.render_summary())
+
+
+def test_a_board_path_piece_colour_the_hint_does_not_list_is_refused_defect():
+    # Defect: a piece coloured "purple" was accepted ("Colour changed.") and drawn in another colour. Fix: the contract takes
+    # one of the four colour names or #rrggbb, as its hint says.
+    example = web_template_contract_service.load_web_template_contracts()["board_path"].example
+    for colour, is_right in (("purple", False), ("#2563eb", True), ("danger", True), ("#12345", False)):
+        data = copy.deepcopy(example["data"])
+        data["pieces"][0]["colour"] = colour
+        report = _check_example("board_path", data=data, events=example["events"])
+        harness.check(f"a piece coloured {colour} is {'accepted' if is_right else 'refused'}", report.ok == is_right, report.render_summary())
+
+
+def test_a_brush_photo_place_hint_says_it_is_an_example_defect():
+    # Defect: the grey line under a box holding 0.395 read "0.12 is 12% from the photo's left edge", as if it described the box.
+    # Fix: each such line first says the box takes a number from 0 to 1, then gives its example.
+    text = (config.WEB_TEMPLATES_DIR / "brush_photo.contract.json").read_text(encoding="utf-8")
+    hint_list = re.findall(r'"hint": "([^"]*\d%[^"]*)"', text)
+    harness.check("the brush photo has place hints with an example", len(hint_list) > 0, str(len(hint_list)))
+    harness.check("each place hint starts by saying the box takes a number from 0 to 1",
+                  all(hint.startswith("A number from 0 to 1: ") for hint in hint_list), str(hint_list))
+
+
+def test_a_split_title_colour_that_is_no_hex_colour_is_refused_defect():
+    # Defect: a right colour typed half ("#12") was accepted ("Right colour changed.") and the right half of the card went blank.
+    # Fix: the contract takes #rrggbb or nothing, as its hint says.
+    example = web_template_contract_service.load_web_template_contracts()["split_title"].example
+    for colour, is_right in (("#12", False), ("#2563eb", True), ("", True), ("red", False)):
+        data = copy.deepcopy(example["data"])
+        data["right_colour"] = colour
+        report = _check_example("split_title", data=data, events=example["events"])
+        harness.check(f"a right colour of {colour!r} is {'accepted' if is_right else 'refused'}", report.ok == is_right,
+                      report.render_summary())
+
+
+def test_no_tool_field_is_named_like_the_scene_title_boxes_defect():
+    # Defect: a split title's own line was called "Line under the title", as the scene title's line is, so a person typed in the
+    # wrong one of two boxes with one name.
+    taken = {"Scene title", "Line under the title", "Name in the scene list"}
+    clashes = []
+    for template, contract in web_template_contract_service.load_web_template_contracts().items():
+        for name, field in contract.data_schema.get("properties", {}).items():
+            if isinstance(field, dict) and field.get("title") in taken:
+                clashes.append((template, name, field["title"]))
+    harness.check("no tool field has the title of a scene title box", clashes == [], str(clashes))
 
 
 def test_a_station_or_a_stage_with_no_name_is_refused_defect():

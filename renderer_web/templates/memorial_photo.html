@@ -29,7 +29,8 @@
   const MAX_PIXEL_SIZE = 1.25;             // the most screen pixels one photo pixel is drawn over: past it the photo shows its pixels
   const PORTRAIT_W_SHARE = 0.6;            // the framed portrait's width, as a share of the frame's width
   const PORTRAIT_RATIO = 1.25;             // the portrait's height over its width (a 4 by 5 print)
-  const PORTRAIT_TOP_SHARE = 0.15;         // the portrait's top edge, as a share of the frame's height
+  const PORTRAIT_H_SHARE_MOST = 0.43;      // the portrait's height is at most this share of the frame's height (a tall frame stays at 0.6 of its width)
+  const PORTRAIT_TOP_SHARE = 0.15;        // the portrait's top edge, as a share of the frame's height
   const HEAD_SHARE = 0.55;                 // the face box stands this share of the portrait's height: the head and the shoulders show
   const MAT_PX = 16;                       // the light paper edge around the print
   const WORDS_GAP_PX = 80;                 // between the portrait and the name
@@ -85,7 +86,8 @@
     const fillScale = Math.max(coverScale, Math.min(MAX_PIXEL_SIZE, coverScale * 1.6));
     const startSource = fitInside(FRAME_W / fillScale, FRAME_H / fillScale, faceMiddleX, faceMiddleY);
     const startRect = {x: 0, y: 0, w: FRAME_W, h: FRAME_H};
-    const portraitW = FRAME_W * PORTRAIT_W_SHARE;
+    // in a wide frame the portrait is capped by the frame's height, so the words rise in under it, inside the frame
+    const portraitW = Math.min(FRAME_W * PORTRAIT_W_SHARE, FRAME_H * PORTRAIT_H_SHARE_MOST / PORTRAIT_RATIO);
     const portraitH = portraitW * PORTRAIT_RATIO;
     const endRect = {x: (FRAME_W - portraitW) / 2, y: FRAME_H * PORTRAIT_TOP_SHARE, w: portraitW, h: portraitH};
     const cropH = Math.max(face.h * photoH / HEAD_SHARE, portraitH / MAX_PIXEL_SIZE);

@@ -2,6 +2,7 @@
 
 import json
 import threading
+from pathlib import Path
 import urllib.error
 import urllib.request
 
@@ -353,11 +354,19 @@ def test_every_setting_is_read_from_the_environment_and_a_flag_wins():
     with_nothing = studio_server.read_settings(argument_list=[], environment={})
 
     assert (from_environment.host, from_environment.port, from_environment.base_path) == ("10.0.0.5", 9001, "/mac/vibe-studio")
-    assert (str(from_environment.projects_dir), str(from_environment.users_file)) == ("/data/projects", "/data/users.json")
+    assert (from_environment.projects_dir, from_environment.users_file) == (Path("/data/projects").resolve(), Path("/data/users.json"))
     assert (with_flag.port, with_flag.base_path, with_flag.host) == (9002, "/other", "10.0.0.5")
     assert (with_nothing.host, with_nothing.port, with_nothing.base_path) == (studio_server.DEFAULT_HOST,
                                                                            studio_server.DEFAULT_PORT, "/")
     assert with_nothing.users_file is None
+
+
+def test_a_projects_folder_given_as_a_relative_path_is_made_whole_defect():
+    # Defect: with --projects-dir temp/projects a picture a person uploaded was named to the scene page by that relative
+    # path, so the page asked for it inside its own templates folder and drew "The source image cannot be decoded".
+    settings = studio_server.read_settings(argument_list=["--projects-dir", "temp/projects"], environment={})
+    assert settings.projects_dir.is_absolute()
+    assert settings.projects_dir == Path("temp/projects").resolve()
 
 
 def test_a_linked_assets_folder_is_served_and_a_climbing_path_is_not_defect(tmp_path, monkeypatch):

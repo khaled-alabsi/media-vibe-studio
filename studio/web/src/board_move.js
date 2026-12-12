@@ -27,7 +27,7 @@ export function sayPickedLine(picked) {
     return `${head} Tap inside its axes to add a point there, or drag it to move it. Tap an empty spot to let go.`;
   }
   if (isMovableKind(picked.kind)) {
-    return `${head} Drag it to move it, or use the arrow keys. Tap an empty spot to let go.`;
+    return `${head} Drag it to move it, or press Tab to reach its handle and use the arrow keys. Tap an empty spot to let go.`;
   }
   if (picked.kind === "arrow") {
     return `${head} An arrow follows the two things it joins: move one of them.`;

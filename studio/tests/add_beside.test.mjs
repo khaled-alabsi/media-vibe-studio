@@ -29,6 +29,49 @@ test("a new row starts with no copy of the picked row's numbers defect", () => {
   assert.deepEqual(pie.data.slices[1], {label: "New", value: 40}, "a number the tool needs is still given");
 });
 
+test("a new funnel level keeps the picked level's number, so the pour still draws defect", () => {
+  // Defect: Add on a funnel level made a level with no number and the picture went dim with "pour needs a funnel whose every level has a value".
+  const schema = JSON.parse(readFileSync(new URL("../../renderer_web/templates/funnel.contract.json", import.meta.url), "utf8")).data_schema;
+  const data = {shape: "funnel", levels: [{id: "a", name: "Visited", value: 1000}, {id: "b", name: "Paid", value: 90}]};
+  const made = addBeside(data, "levels.0", "name", schema);
+  assert.equal(made.data.levels[1].name, "New");
+  assert.equal(made.data.levels[1].value, 1000);
+});
+
+test("a new curve of a function plot copies the picked curve's formula, so the picture still draws defect", () => {
+  // Defect: Add on a curve made a curve with no formula and the picture went dim with "Formula in x of curve item is empty".
+  const schema = JSON.parse(readFileSync(new URL("../../renderer_web/templates/function_plot.contract.json", import.meta.url), "utf8")).data_schema;
+  const data = {x_range: [-2, 2], curves: [{id: "f", label: "f(x)", formula: "x^2"}]};
+  const made = addBeside(data, "curves.0", "label", schema);
+  assert.equal(made.data.curves[1].formula, "x^2");
+  assert.equal(made.data.curves[1].label, "New");
+});
+
+test("a new part of a figure copies the picked part's own settings, so the picture still draws defect", () => {
+  // Defect: Add on a geometry triangle made a polygon with no corner points and the picture went dim.
+  const schema = JSON.parse(readFileSync(new URL("../../renderer_web/templates/geometry.contract.json", import.meta.url), "utf8")).data_schema;
+  const data = {points: [{id: "A", at: [0, 0]}, {id: "B", at: [8, 0]}, {id: "C", at: [4, 5]}], parts: [{id: "tri", kind: "polygon", points: ["A", "B", "C"]}]};
+  const made = addBeside(data, "parts.0", "id", schema);
+  assert.deepEqual(made.data.parts[1].points, ["A", "B", "C"]);
+  assert.equal(made.data.parts[1].kind, "polygon");
+  assert.notEqual(made.data.parts[1].id, "tri");
+});
+
+test("a new contender of a score screen gets a value in every row, and a new row one value for each contender defect", () => {
+  // Defect: Add on a contender or a row left the rows short of values and the picture went dim ("row score has 2 values for 3 players").
+  const schema = JSON.parse(readFileSync(new URL("../../renderer_web/templates/score_screen.contract.json", import.meta.url), "utf8")).data_schema;
+  const data = {players: [{id: "a", name: "A"}, {id: "b", name: "B"}],
+                rows: [{id: "r", label: "Score", values: [{text: "14", fill: 1}, {text: "12", fill: 0.8}]}]};
+  const player = addBeside(data, "players.0", "name", schema);
+  assert.equal(player.data.players.length, 3);
+  assert.equal(player.data.rows[0].values.length, 3, "one value more for the new contender");
+  assert.deepEqual(player.data.rows[0].values[0], {text: "14", fill: 1}, "the values of the others keep their places");
+  assert.deepEqual(player.data.rows[0].values[2], {text: "12", fill: 0.8});
+  const row = addBeside(data, "rows.0", "label", schema);
+  assert.equal(row.data.rows[1].values.length, 2, "the new row has one value for each contender");
+  assert.ok(row.data.rows[1].values.every((value) => typeof value.text === "string" && value.text !== ""));
+});
+
 test("a new stat block comes with one number to type, so the scene still draws defect", () => {
   // Defect: Add on a block made a block with no numbers, and the whole picture went dim with "The numbers is needed".
   const schema = JSON.parse(readFileSync(new URL("../../renderer_web/templates/stat_blocks.contract.json", import.meta.url), "utf8")).data_schema;

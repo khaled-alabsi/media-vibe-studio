@@ -4,6 +4,7 @@ assembly does, and its last animation is measured by the tall check. It renders 
 runs in the background. `motion` and `custom` are left out: a worker draws them for the frame it is told, so a real
 video's frames check them (`mvs check-tall`)."""
 
+import copy
 import json
 import re
 import subprocess
@@ -26,6 +27,7 @@ from services import tall_check_service
 from services import timeline_compile_service
 from services import video_assembly_service
 from services import video_format_service
+from services import web_template_contract_service
 from models import video_format
 
 WORKER_DRAWN_TEMPLATES = {"motion", "custom"}                 # laid out by a worker for the frame it is told
@@ -377,6 +379,29 @@ def test_a_tall_gauge_reading_of_seven_digits_and_a_long_unit_fits_between_the_p
     box = [text["box"] for text in report["snapshots"][-1]["texts"] if text["id"] == "value"][0]
     harness.check("the reading is no wider than the frame between the player's sides (840 px)", box[2] - box[0] <= 841,
                   f"reading box {box}")
+
+
+def test_a_tall_process_path_with_side_paths_stands_its_steps_in_a_column_with_the_side_paths_beside_them_defect():
+    # Defect: a tall process path with side paths kept the wide row in 840 px, so each step card was about 140 px wide and its
+    # words touched the card's edges. Fix: the steps stand in a column and each side path stands to the right of its step.
+    example = web_template_contract_service.load_web_template_contracts()["process_path"].example
+    spec = {"template": "process_path", "header": "Process",
+            "web_data": copy.deepcopy(example["data"]),
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": [step["id"] for step in example["data"]["steps"]]
+                                                        + [branch["id"] for branch in example["data"]["branches"]]}]}]}
+    work_dir = Path(tempfile.mkdtemp())
+    screen = _render_on_tall_screen(spec=spec, work_dir=work_dir)
+    harness.check("the process path with side paths renders for the tall scene", isinstance(screen, Path), str(screen))
+    report = json.loads((work_dir / "layout-report.json").read_text(encoding="utf-8"))
+    box_of = {text["id"]: text["box"] for text in report["snapshots"][-1]["texts"] if text["id"].startswith("card:")}
+    step_ids = [f"card:{step['id']}" for step in example["data"]["steps"]]
+    branch_box = {f"card:{branch['id']}": (f"card:{branch['from']}") for branch in example["data"]["branches"]}
+    harness.check("the steps stand one under the other", all(box_of[a][1] < box_of[b][1] for a, b in zip(step_ids, step_ids[1:])
+                                                             if a in box_of and b in box_of), str(box_of))
+    harness.check("each side path stands to the right of its step",
+                  all(box_of[branch][0] > box_of[step][2] for branch, step in branch_box.items() if branch in box_of and step in box_of),
+                  str(box_of))
+    harness.check("every word box is inside the frame", all(box[0] >= 0 and box[2] <= 1080 for box in box_of.values()), str(box_of))
 
 
 def test_a_tall_chapter_title_of_one_long_word_stands_on_one_line_defect():

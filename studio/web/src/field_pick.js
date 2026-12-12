@@ -2,7 +2,7 @@
 // read its words, write them, or remove the item, each giving new data and leaving the old as it was.
 
 // Give me the parts of a dotted path, list places as numbers: "nodes.2.label" is ["nodes", 2, "label"].
-import {followItemPlace, followPlaces, followTypedNumbers, isRecord, pickFieldsForValue, readFrameRange} from "./schema_rules.js";
+import {followAddedPlace, followItemPlace, followPlaces, followTypedNumbers, isRecord, pickFieldsForValue, readFrameRange} from "./schema_rules.js";
 import {collectIdFields, makeFreeId} from "./project_model.js";
 import {makeLink} from "./links.js";
 
@@ -79,6 +79,12 @@ export function writeScenePaths(scene, valueByPath) {
     : {...changed, data: writeFieldValue(changed.data, path, value)}), scene);
 }
 
+// Is the number `key` of the item at `path` one step of a series the tool draws as one shape (a funnel's levels, `series`
+// in the contract)? Its new item keeps the picked one's number, since a shape with a step missing is no picture.
+function isSeriesKey(schema, path, key) {
+  return Boolean(schema && readFieldSchema(schema, `${path}.${key}`)?.series);
+}
+
 // A new item like the one picked: a free id when it has one, "New" for its words (the first letter typed replaces it) and
 // the numbers the tool needs of it (a slice's value), so the picture shows it at once and none of its words come from the
 // tool's example. A number it may do without starts empty. `needed` is the item's required keys, all numbers kept without it.
@@ -100,7 +106,8 @@ function buildNeighbour(data, picked, textKey, needed, schema, path, neighbours 
   const takenSet = new Set();
   collectIdFields(data, takenSet);
   const numberDict = Object.fromEntries(Object.entries(picked || {})
-    .filter(([key, value]) => key !== "id" && typeof value === "number" && (!needed || needed.includes(key))));
+    .filter(([key, value]) => key !== "id" && typeof value === "number"
+      && (!needed || needed.includes(key) || isSeriesKey(schema, path, key))));
   const listDict = Object.fromEntries((needed || []).filter((key) => Array.isArray(picked?.[key]) && isRecord(picked[key][0]))
     .map((key) => {
       const first = picked[key][0];
@@ -112,6 +119,11 @@ function buildNeighbour(data, picked, textKey, needed, schema, path, neighbours 
   // a list of names it needs (a Venn thing's circles) is a copy of the picked one's: a thing in no circle is no picture
   const copyDict = Object.fromEntries((needed || []).filter((key) => Array.isArray(picked?.[key]) && picked[key].length > 0
     && picked[key].every((value) => typeof value === "string")).map((key) => [key, [...picked[key]]]));
+  // an item of a kind (a figure's polygon, angle or circle) needs the parts its kind needs, which only the page knows: a copy of the
+  // picked one's, which the person changes, so the picture still draws
+  const kindCopy = picked && typeof picked.kind === "string"
+    ? Object.fromEntries(Object.entries(picked).filter(([key]) => !["id", "text", "label", String(textKey)].includes(key)).map(([key, value]) => [key, structuredClone(value)]))
+    : {};
   const id = picked && picked.id !== undefined ? {id: makeFreeId([...takenSet], "item")} : {};
   const [listKey, cellPlace] = String(textKey).split(".");
   if (cellPlace !== undefined && Array.isArray(picked?.[listKey])) {      // the words are one cell of a list of cells (a table row): one empty cell for each of the picked row's
@@ -119,7 +131,7 @@ function buildNeighbour(data, picked, textKey, needed, schema, path, neighbours 
     cells[Number(cellPlace)] = "New";
     return {...id, [listKey]: cells, ...numberDict};
   }
-  const made = {...id, ...(textKey === null ? {} : {[textKey]: "New"}), ...numberDict, ...listDict, ...copyDict};
+  const made = {...kindCopy, ...id, ...(textKey === null ? {} : {[textKey]: "New"}), ...numberDict, ...listDict, ...copyDict};
   for (const key of needed || []) {      // a part the tool needs and the picked one has (a case's numbers): the same shape with every number 0
     if (made[key] === undefined && picked && picked[key] !== undefined) {
       const blank = blankLike(picked[key], schema && readFieldSchema(schema, `${path}.${key}`));
@@ -229,6 +241,9 @@ export function addBeside(data, path, textKey, schema) {
   let added = changeAt(data, listPartList, (held) => [...held.slice(0, place + 1), item, ...held.slice(place + 1)]);
   if (listPartList.join(".") === "nodes" && Array.isArray(data.edges) && list[place].id !== undefined && item.id !== undefined) {
     added = {...added, edges: [...data.edges, makeLink(data.edges, list[place], item.id)]};
+  }
+  if (schema && listPartList.length === 1) {      // lists that follow this list's places (a score screen's values of each player)
+    added = followAddedPlace(schema, added, listPartList[0], place + 1);
   }
   return {data: added, field: [...listPartList, place + 1].join("."), textKey: key};
 }

@@ -41,7 +41,7 @@
   },
   "ids": {"column": "columns[].id", "card": "columns[].cards[].id"},
   "actions": {
-    "show": {"targets": "column ids and card ids", "does": "the named columns and cards come in, a column's own cards after it",
+    "show": {"targets": "column ids and card ids", "does": "the named columns and cards come in, in the order named; a card shows only when its own id is named (name a column, then its cards)",
              "event_fields": {"seconds": {"title": "How long a part takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.5},
                               "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 2, "default": 0.3}}},
     "drag": {"targets": "a card id, then the column id it is dropped into", "ordered_targets": true, "max_targets": 2,
@@ -57,7 +57,7 @@
                           "cards": [{"id": "r1", "title": "Laptop", "note": "1,800 euros"}, {"id": "r2", "title": "Chairs", "note": "600 euros"}]},
                          {"id": "ok", "title": "Approved", "colour": "success", "cards": []},
                          {"id": "no", "title": "Rejected", "colour": "danger", "cards": []}]},
-    "events": [{"animation": 1, "action": "show", "targets": ["todo", "ok", "no"]},
+    "events": [{"animation": 1, "action": "show", "targets": ["todo", "r1", "r2", "ok", "no"]},
                {"animation": 2, "action": "drag", "targets": ["r1", "ok"]},
                {"animation": 2, "action": "note", "targets": ["ok"], "text": "a manager decides by dragging"}]
   }
