@@ -170,12 +170,12 @@ Ids:
 - card: columns[].cards[].id
 
 Actions:
-- `show` (targets: column ids and card ids): the named columns and cards come in, a column's own cards after it Event settings, optional: `seconds` (how long a part takes, 0.5 s without it), `step` (gap between the parts, 0.3 s without it).
+- `show` (targets: column ids and card ids): the named columns and cards come in, in the order named; a card shows only when its own id is named (name a column, then its cards) Event settings, optional: `seconds` (how long a part takes, 0.5 s without it), `step` (gap between the parts, 0.3 s without it).
 - `drag` (targets: a card id, then the column id it is dropped into): a pointer picks up the card, carries it to the column and drops it there; the cards left behind close the gap Event settings, optional: `seconds` (how long the move takes, 1.6 s without it).
 - `note` (targets: a card id or a column id): a tag with the given words points at the card or the column; the tag before goes Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
 
 ```json
-{"template":"board_mock","header":"Board mock","web_data":{"columns":[{"id":"todo","title":"To approve","colour":"warning","cards":[{"id":"r1","title":"Laptop","note":"1,800 euros"},{"id":"r2","title":"Chairs","note":"600 euros"}]},{"id":"ok","title":"Approved","colour":"success","cards":[]},{"id":"no","title":"Rejected","colour":"danger","cards":[]}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["todo","ok","no"]}]},{"animation":2,"events":[{"action":"drag","targets":["r1","ok"]},{"action":"note","targets":["ok"],"text":"a manager decides by dragging"}]}]}
+{"template":"board_mock","header":"Board mock","web_data":{"columns":[{"id":"todo","title":"To approve","colour":"warning","cards":[{"id":"r1","title":"Laptop","note":"1,800 euros"},{"id":"r2","title":"Chairs","note":"600 euros"}]},{"id":"ok","title":"Approved","colour":"success","cards":[]},{"id":"no","title":"Rejected","colour":"danger","cards":[]}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["todo","r1","r2","ok","no"]}]},{"animation":2,"events":[{"action":"drag","targets":["r1","ok"]},{"action":"note","targets":["ok"],"text":"a manager decides by dragging"}]}]}
 ```
 
 ## `board_path`
@@ -185,7 +185,7 @@ Use for: the steps of a process shown as a board-game path: numbered stops joine
 `web_data` shape:
 
 ```json
-{"required":["stops","pieces"],"properties":{"stops":{"type":"array","minItems":2,"maxItems":6,"items":{"required":["id","label"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"label":{"type":"string","minLength":1,"maxLength":14},"note":{"type":"string","maxLength":28}}}},"pieces":{"type":"array","minItems":1,"maxItems":3,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":14},"colour":{"type":"string","maxLength":9}}}},"text_size":{"enum":["small","normal","large"]}}}
+{"required":["stops","pieces"],"properties":{"stops":{"type":"array","minItems":2,"maxItems":6,"items":{"required":["id","label"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"label":{"type":"string","minLength":1,"maxLength":14},"note":{"type":"string","maxLength":28}}}},"pieces":{"type":"array","minItems":1,"maxItems":3,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":14},"colour":{"type":"string","maxLength":9,"pattern":"^(primary|success|danger|warning|#[0-9a-fA-F]{6})$"}}}},"text_size":{"enum":["small","normal","large"]}}}
 ```
 
 Ids:

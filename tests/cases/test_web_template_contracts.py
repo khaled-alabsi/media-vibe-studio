@@ -90,6 +90,17 @@ def test_a_clock_start_of_the_wrong_kind_for_its_mode_is_refused_defect():
         harness.check(f"a {mode} with the right kind of start passes", report.ok, report.render_summary())
 
 
+def test_a_board_path_piece_colour_the_hint_does_not_list_is_refused_defect():
+    # Defect: a piece coloured "purple" was accepted ("Colour changed.") and drawn in another colour. Fix: the contract takes
+    # one of the four colour names or #rrggbb, as its hint says.
+    example = web_template_contract_service.load_web_template_contracts()["board_path"].example
+    for colour, is_right in (("purple", False), ("#2563eb", True), ("danger", True), ("#12345", False)):
+        data = copy.deepcopy(example["data"])
+        data["pieces"][0]["colour"] = colour
+        report = _check_example("board_path", data=data, events=example["events"])
+        harness.check(f"a piece coloured {colour} is {'accepted' if is_right else 'refused'}", report.ok == is_right, report.render_summary())
+
+
 def test_a_station_or_a_stage_with_no_name_is_refused_defect():
     # Defect: a conveyor's station or a cycle's stage added with an empty name was accepted and drawn as an empty box.
     # Fix: the contract wants at least one character in each name.

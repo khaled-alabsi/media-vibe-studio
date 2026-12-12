@@ -18,7 +18,7 @@
                            "properties": {
                              "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
                              "name": {"title": "Name of the piece", "type": "string", "minLength": 1, "maxLength": 14},
-                             "colour": {"title": "Colour", "type": "string", "maxLength": 9, "hint": "A colour name (primary, success, danger, warning) or #rrggbb"}}}},
+                             "colour": {"title": "Colour", "type": "string", "maxLength": 9, "pattern": "^(primary|success|danger|warning|#[0-9a-fA-F]{6})$", "hint": "A colour name (primary, success, danger, warning) or #rrggbb"}}}},
       "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal"}
     }
   },
