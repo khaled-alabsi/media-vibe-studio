@@ -133,6 +133,9 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - There is no separate content step: you read the research note, the usable media and the gap list yourself and plan
   from them. Give the story: where and when it started, the turning point and how it happened, how the person grew
   (character, habits, a failure and what came next), and the most surprising facts. Every fact is from the note.
+- If you have to decide whether to use the time for a fact or for a story, try to choose the story: a nice balance,
+  with the focus on the interesting aspects of the person. **Why:** the owner: "Personal aspect, personal scandal,
+  personal motivation, personal stuff. This is what is interesting for the people more than uninteresting fact."
 - Beside each scene's year and place, list the events of the note it tells, by their ids, so the scriptwriter and the
   fact critic can check each sentence against them.
 - A scene you plan whose events have no usable picture gets one now: search and fetch it ("Fetch a missing picture the
@@ -206,6 +209,9 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Refuse as `major` a quote that does not come right after its story, or whose sentence before it does not say what
   it is about and when it was said: read the sentence before each quote and ask whether a viewer knows why he says it.
 - What a newspaper reported is told as "the Guardian reported", never as plain fact.
+- Refuse as `major` a script that spends time on an uninteresting fact while the research note holds a personal story
+  (a personal aspect, scandal or motivation) that the script leaves out. **Why:** the owner: "if you have to decide to
+  use the time between fact or a story, uh try to choose story."
 - A line that breaks one of the concept's anti-patterns ("from Rotherhithe to two Oscars" is a climb from a low
   start) is a `major` issue, never a minor one, so the script goes back. **Why:** a fact critic filed such a line as
   minor, and the script passed with it.
@@ -290,6 +296,10 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Sort every event in time order into one research note: one event per line with its year and place, then its facts,
   each with its source link. What is only reported is said to be reported. Never an invented fact, quote, date or
   number about a real person.
+- Search for the person's stories as much as for the facts of their career: personal aspects, personal scandals,
+  personal motivation, personal stuff. Each goes into the research note as an event, with its source. **Why:** the
+  owner: "I want to focus on more stories ... This is what is interesting for the people more than uninteresting
+  fact."
 - While you search, collect for each event everything that shows it: text, photos, videos, audio, pages of newspapers
   that report the fact, and pictures of the person's work (a film's poster or set, a stage, a book cover). Write each
   item into the media list under its event, with its link, its source and its licence as the source states it.
