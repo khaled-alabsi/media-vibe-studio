@@ -17,7 +17,10 @@ pages of the people who run or protect it (a park, a museum, a town).
 
 The place is named in the request. When the request names none, suggest five places of the taste the request asks
 for, each with one line on why it makes a story, and the owner picks one. Never suggest a place the style's
-covered-stories file holds.
+covered-stories file holds. Before you suggest a place, count its pictures that are free to use (its category on
+Wikimedia Commons with its subcategories, then Openverse): a video needs about 14, the story's old ones included.
+Suggest a place with fewer only when maps and pictures from the air can carry the scenes that lack one, and say so in
+its line. A named place is rarely on a stock site: what such a site shows under its name is often another place.
 
 A video of this style names its taste, since the kind of place decides the look, the music and the tone of the
 words. When the request names no taste, choose it by the place: a place people travel to for a holiday is
