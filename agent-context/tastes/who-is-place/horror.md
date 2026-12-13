@@ -18,7 +18,8 @@ a haunting people tell of); the flow of the scenes stays the style's.
 
 ## Scene plan
 
-- The video is in the look `black` (the night look), with no colour accent: the pictures carry the colour.
+- The video is in the look `black` (the night look) with the pale paper accent `#d9d4c7`, never the look's own
+  gold: the pictures carry the colour.
 - The story walk uses the old pictures first: press photos, old postcards, a newspaper's own words with
   `clipping_photo`. A picture of today comes only where the sentence speaks of today.
 - In `spotlight_photo` the light is small and moves slowly, so the picture stays mostly dark and the viewer sees

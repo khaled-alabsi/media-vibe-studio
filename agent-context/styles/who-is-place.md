@@ -71,8 +71,8 @@ Anti-patterns, never in any video of this style:
   sea, the ship's shape of the island, the lake's drowned trees), sharp, taken in good light, tall or with room to
   be cut tall around its main thing, with no watermark and no person filling it. Of several such pictures, take the
   one a viewer would stop scrolling for. A picture used in the opening is not used again later (rule 28).
-- A year line runs across the top of the story walk, from the oldest year to the newest. Its marker moves on to the
-  year of each event as the story goes. The other scenes have no year line.
+- Each event of the story walk shows its year as the caption of its picture, so the viewer always sees where in the
+  place's story they are.
 - The eight parts, in this order:
   1. **Hook** (the first 3 seconds): the most surprising true fact about the place, over its best picture, then its
      name.
@@ -196,30 +196,35 @@ Anti-patterns, never in any video of this style:
   as "Draw sketches" allows, with the searches you made beside it, or hold the nearest true picture with a move.
 - Every picture or word on screen comes in at the word that names it, never before (constitution rule 3). A
   sentence the voice needs more than about 6 seconds for gets a second change on screen.
-- Read the whole plan once before you hand it on: no picture in two scenes, at most two scenes in a row with the
-  same tool, and no scene whose words name something the plan never shows.
+- Read the whole plan once before you hand it on: no picture in two scenes, no tool in two scenes in a row, no tool
+  in more than 2 scenes (constitution rule 37, which the build checks), and no scene whose words name something the
+  plan never shows.
 - Write the plan into the video's direction file, scene by scene, in plain words a person can read.
 - No scene shows a title (every scene's `header` is ""; in a Studio project every scene has `titleIsDefault` true).
 - No presenter, no `object:` pictures of the library, no icons.
 - The tools of this style, by part:
   - **Hook**: `spotlight_photo` on the best picture: it comes up out of the dark, pushes in, and the light falls on
     the thing the fact is about; the name comes in as a short label at its word.
-  - **Where it is**: `globe` (the earth turns to the country, at the word that names it), then `map` (the pin and
-    the name of the place, the nearest city, the route between them at the word of the distance). Two tools in one
-    scene, since its words need both.
-  - **What you see there**: a clip of the place on a `screen_recording` when a free clip exists, else
-    `spotlight_photo` with `photos`, one picture to a sentence, in the order a visitor walks.
-  - **The story walk**: one picture for each event, in time order, each with its year: `spotlight_photo` with
-    `photos`, the year as the label of each. A newspaper's words about the place are shown with `clipping_photo`.
-  - **The turning point**: the one picture of that event held, with `brush_photo` when the voice talks over it for
-    more than about 6 seconds (the brush takes at most ten percent of the video, constitution rule 37), else
-    `spotlight_photo`.
-  - **Facts**: a number is a `stat_blocks` scene; a fact about a thing in a picture is a `spotlight_photo` with the
-    light on that thing.
-  - **Going there**: `map` with the route from the nearest city, then `stat_blocks` for the price, the hours or the
-    season, each named by what it counts.
-  - **Ending and question**: `spotlight_photo` on a new picture of the place; the question's scene holds the pause,
-    then the question alone.
+  - **Where it is**, two scenes: `globe` (the earth turns to the country, at the word that names it), then `map`
+    (the pin and the name of the place, the nearest city, the route between them at the word of the distance).
+  - **What you see there**: clips of the place on a `screen_recording` with the layout `full`, one to a sentence,
+    in the order a visitor sees it. With no free clip of the place, a `picture` scene takes its place, here and in
+    the ending: a real photo with up to three points beside it.
+  - **The story walk**: one picture for each event, in time order: `spotlight_photo` with `photos`, the light on
+    what the sentence names and the year as the caption of each. All events go on this one scene, never on several
+    scenes of the tool.
+  - **The turning point**: the one picture of that event held, with `brush_photo`: it is painted in, the brush
+    writes the year beside the thing, and the video's one circle may ring the thing (the brush takes at most ten
+    percent of the video, constitution rule 37).
+  - **Facts**: a number is a `stat_blocks` scene, the number beside the same measure of a thing the viewer knows. A
+    fact about a thing in a picture, or one a source printed, is a `clipping_photo`: the picture, and the source's
+    own words on a clipping that keeps clear of the thing.
+  - **Going there**, two scenes: `map` with the way from the nearest city, then `stat_blocks` for the price, the
+    hours and the season, each named by what it counts.
+  - **Ending**: a clip of the place today on a `screen_recording`, not shown before in the video.
+  - **The question**: `brush_photo`: the brush paints in a new picture of the place during the pause, then the
+    question alone.
+- This order of tools keeps rule 37 as it stands. When you change a scene's tool, count again.
 - A photo is shown whole and large. A wide photo goes to a tool that fills the tall frame by moving across it
   (`spotlight_photo`), never small between empty bands, and no tool pads a photo with a copy of itself
   (constitution rule 4).
