@@ -1,7 +1,8 @@
 # Style: who is place
 
 Fits: a short portrait of one interesting place (a holiday place, a place few people know, a place with a dark
-story, a wonder), told by a narrator over real photos, clips and maps, as a YouTube Short. A person has
+story, a wonder), told by a narrator over real clips of the place, photos the camera moves through, and maps, as a
+YouTube Short. A person has
 `who-is-actor` or `who-is-politician`. Not for a news event at a place (`news`).
 
 Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: `vacation`, `hidden-gem`, `horror`, `special`
@@ -27,8 +28,8 @@ words. When the request names no taste, choose it by the place: a place people t
 `vacation`, a place few people know is `hidden-gem`, a place known for a dark story (abandoned, a disaster, a
 haunting people tell of) is `horror`, and a wonder, natural or built, is `special`.
 
-Every video keeps five parts: the hook on the place's best picture, where it is (the earth, then the map), the
-story walk (the place's story in time order), going there, and the closing question in its own scene. Every other
+Every video keeps five parts: the opening cut of the place's most interesting clips, where it is (the earth, then
+the map), the story walk (the place's story in time order), going there, and the closing question in its own scene. Every other
 scene can be redesigned, extended or left out when the place has nothing for it.
 
 Follow the concept's rules for every worker first; this style adds what is its own, and replaces the concept's
@@ -42,9 +43,16 @@ the part of the worker it concerns, as how to do it right, in the turn it is giv
 
 Every video of this style:
 
-- Opens on the place itself, filling the frame and moving from the first second, with the most surprising true fact
-  about it, then its name. It never opens on a map, a title or a question such as "What is ...?": the video is the
+- Opens on the place's most interesting clips, cut together, filling the frame from the first second, with the
+  music made for the place under them and the most surprising true fact about it, then its name. The owner: "we
+  start with the clips that more most interesting, somehow merged or remixed together with some background music
+  that fit to the theme." It never opens on a map, a title or a question such as "What is ...?": the video is the
   answer.
+- Is carried by real footage of the place. A scene shows a clip of the place first. Where no free clip shows what
+  the sentence says, a sharp photo fills the frame and the camera zooms and moves through it as if it were filmed.
+  The owner: "I would show clips, video clips, gathered video clips from these beautiful places or the places were
+  affected from some historical changes, catastrophe ... And if not there are no clips, I would show image with
+  zoom walking around it as if it's video. I would look for high quality images."
 - Shows where the place is before it tells its story: the earth turns to the country, then the map pins the place.
 - Tells the place's story in time order after that, each part saying its year.
 - Says whether the viewer can go there, and how.
@@ -62,20 +70,29 @@ Anti-patterns, never in any video of this style:
   its year and the number the sources give, and no more.
 - **Never an advert.** No "must see", "paradise" or "best kept secret": say what is there and let the picture show
   it.
+- **Never a picture on a carrier.** A photo or a clip of the place is never shown on a postcard, in a notebook, in
+  a file, on a card or in a window (constitution rule 4): the place itself fills the screen. The owner, of a story
+  told on postcards: "showing postcard is kind of lame".
+- **Never a still photo held still.** A photo on screen always has the camera moving through it.
 
 ## The parts of the video (replaces)
 
-- The opening shows the place's most striking picture, filling the frame, from its first second, and moves in every
-  animation (the constitution's rules 18 and 27). Never a title card, and never the map first.
-- The picture to look for: one that shows at once what makes the place unlike any other (the blue roofs over the
-  sea, the ship's shape of the island, the lake's drowned trees), sharp, taken in good light, tall or with room to
-  be cut tall around its main thing, with no watermark and no person filling it. Of several such pictures, take the
-  one a viewer would stop scrolling for. A picture used in the opening is not used again later (rule 28).
+- The opening is a cut of the place's 3 to 5 most interesting clips, each about 2 seconds, filling the frame from
+  the first second (the constitution's rules 18 and 27). Never a title card, and never the map first. The voice
+  starts in the first second, and the music made for the place starts with the first clip.
+- The clips to look for: each shows at once something that makes the place unlike any other (the blue roofs over
+  the sea, the ship's shape of the island, the lake's drowned trees), sharp, steady, in good light, with no
+  watermark, no words burnt in and no person filling it. Take the moments a viewer would stop scrolling for, and
+  order them so the last one shows the thing the surprising fact is about.
+- A place with no free clip opens on its 3 most striking photos the same way, the camera moving through each. Say
+  so in the plan, with the searches that found no clip.
+- A clip or a picture used in the opening is not used again later (rule 28): the opening takes seconds of a clip no
+  later scene plays.
 - Each event of the story walk shows its year as the caption of its picture, so the viewer always sees where in the
   place's story they are.
 - The eight parts, in this order:
-  1. **Hook** (the first 3 seconds): the most surprising true fact about the place, over its best picture, then its
-     name.
+  1. **Hook** (about 8 seconds, the fact begun in the first 3): the most surprising true fact about the place, over
+     the cut of its most interesting clips, then its name.
   2. **Where it is**: the country and the region, the nearest city a viewer knows and how far it is.
   3. **What you see there**: what a visitor sees today, in the order they would see it.
   4. **How it came to be**: the story walk. Every important event of the research note, sorted in time, each with
@@ -113,8 +130,12 @@ Anti-patterns, never in any video of this style:
   unsafe, the source that says so.
 - A legend or a haunting goes into the note as what is told, with who tells it and since when, apart from the
   events that are documented.
-- For media, search aerial pictures and clips, old photos and old postcards, and maps of the place as well as
-  today's photos.
+- For media, search video clips of the place first: clips from the air, clips of what a visitor sees, and clips of
+  what its story left behind (the ruins, the flooded valley, the empty town). Search the sites whose clips are free
+  to use (Wikimedia Commons' videos, Pexels, Pixabay, the films of a public body such as NASA, and the place's
+  keeper's own films where their licence allows it). Then search sharp, large photos of the same things, old
+  photos of the story's events, and maps. A clip or a photo found by a web search with no free licence is never
+  used (constitution rule 29).
 
 ## Research enhancement
 
@@ -122,20 +143,28 @@ Anti-patterns, never in any video of this style:
   photo that is free to use), before one of today.
 - For each usable item, write also the year it was taken and from where it looks at the place (from the air, from
   the sea, inside), so the scene plan can order a visitor's walk.
-- Mark the three best pictures of the place for the opening and the closing question, with why.
+- Look at every clip before it counts as usable (a sheet of its frames a few seconds apart). For each one write
+  what it shows second by second, the seconds worth using, whether the camera is steady, and whether words or a
+  logo are burnt in. A clip nobody looked at is not usable media.
+- Mark the 3 to 5 most interesting moments of the clips for the opening cut, each with its clip and its seconds and
+  why a viewer would stop for it, and the best picture or clip for the closing question.
+- For each photo write its size in pixels: a photo the camera moves through is enlarged, so a small one is marked
+  as too small for it.
 
 ## Planner (replaces)
 
 - There is no separate content step: you read the research note, the usable media and the gap list yourself and
   plan from them. Every fact is from the note.
-- Take the template's scene list as a menu, never as the plan. Keep the five parts every video keeps: the hook on
-  the place's best picture, where it is, the story walk, going there, and the closing question's own scene. For
+- Take the template's scene list as a menu, never as the plan. Keep the five parts every video keeps: the opening
+  cut of the place's most interesting clips, where it is, the story walk, going there, and the closing question's own scene. For
   every other scene, ask whether the place has facts and pictures behind it: keep it when it has, leave it out when
   it has not, and add the scenes this place needs.
 - Plan the eight parts as scenes, in their order; part 6 is two or three scenes, part 8 two (what the place is
   today, then the question's own scene), every other part one.
-- Give the most time to parts 4 and 5, the story: about 60 seconds together. The hook stays under 5 seconds, "Where
-  it is" about 12, "Going there" about 20, the ending about 15.
+- Give the most time to parts 4 and 5, the story: about 60 seconds together. The hook takes about 8 seconds, "Where
+  it is" about 10, "Going there" about 20, the ending about 15.
+- Beside each scene, name the clip that carries it, with its seconds. A scene with no clip names the photo the
+  camera moves through. Plan the opening cut from the moments the research marked for it.
 - Beside each scene, list the events and the facts of the note it tells, by their ids.
 - A scene whose events have no usable picture gets one now: search and fetch it (the concept's "Fetch a missing
   picture the moment a step finds it missing"), and only when nothing is found keep the event on the gap list.
@@ -203,16 +232,20 @@ Anti-patterns, never in any video of this style:
 - No scene shows a title (every scene's `header` is ""; in a Studio project every scene has `titleIsDefault` true).
 - No presenter, no `object:` pictures of the library, no icons.
 - The tools of this style, by part:
-  - **Hook**: `spotlight_photo` on the best picture: it comes up out of the dark, pushes in, and the light falls on
-    the thing the fact is about; the name comes in as a short label at its word.
+  - **Hook**: the opening cut on a `screen_recording` with the layout `full` and its `clips`: 3 to 5 clips of the
+    place, each about 2 seconds, each coming in over the one before, the last one on the thing the fact is about;
+    the name comes in as a short label at its word. With no free clip: `spotlight_photo` with `photos`, the camera
+    pushing into each.
   - **Where it is**, two scenes: `globe` (the earth turns to the country, at the word that names it), then `map`
     (the pin and the name of the place, the nearest city, the route between them at the word of the distance).
   - **What you see there**: clips of the place on a `screen_recording` with the layout `full`, one to a sentence,
     in the order a visitor sees it. With no free clip of the place, a `picture` scene takes its place, here and in
     the ending: a real photo with up to three points beside it.
-  - **The story walk**: one picture for each event, in time order: `spotlight_photo` with `photos`, the light on
-    what the sentence names and the year as the caption of each. All events go on this one scene, never on several
-    scenes of the tool.
+  - **The story walk**: one picture for each event, in time order: `spotlight_photo` with `photos`, each filling
+    the frame, the camera moving to what the sentence names and the year as the caption of each. An event whose
+    trace was filmed (the dug-out town, the ruin, the dam) is told over that clip in the scene of "The turning
+    point" or "What you see there" when its words belong there. All events of the walk go on this one scene, never
+    on several scenes of the tool.
   - **The turning point**: the one picture of that event held, with `brush_photo`: it is painted in, the brush
     writes the year beside the thing, and the video's one circle may ring the thing (the brush takes at most ten
     percent of the video, constitution rule 37).
@@ -234,12 +267,15 @@ Anti-patterns, never in any video of this style:
 
 ## Words against plan
 
-- Add to the check of each scene: the plan keeps the five parts of the style (the hook on the place's best picture;
+- Add to the check of each scene: the plan keeps the five parts of the style (the opening cut of the place's most
+  interesting clips;
   where it is, the earth then the map; the story walk with every event of the note in time order; going there; the
   closing question's own scene). A missing one is a fault.
 - Add these faults: a picture of another place standing in for this one; a picture of today under a sentence about
   the past while a picture of that time is in the usable media; a map or a globe on screen for more than about 8
-  seconds with nothing moving.
+  seconds with nothing moving; a photo planned for a sentence while the usable media holds a clip that shows the
+  same thing; a photo planned with no camera move; an opening planned on one picture while the usable media holds
+  clips.
 
 ## Draw sketches
 
@@ -259,13 +295,27 @@ Anti-patterns, never in any video of this style:
 
 ## Voice
 
-- The music fits the place and its taste, made new for the video; the taste says its feel. Where the concept's part
-  says "in the spirit of the person's best-known work", read: in the spirit of the place.
+- The music is made new for each video by the music model, from a request of two parts: the mood, which the taste
+  gives, and the sound of the place's own country or region (its instruments and its rhythm). The owner: "if it's a
+  city in Spain, we can ask it to create excited Spain music background theme or horror Spain music scene depending
+  on that." For a Greek island in the `vacation` taste: excited, warm Greek island music. Where the concept's part
+  says "in the spirit of the person's best-known work", read: in the spirit of the place and its country.
+- Listen to the music before it goes into the project, and say in one word the mood you hear. When that word is not
+  the taste's mood, make it again. Never take a track of the library by its description in place of it. **Why:** a
+  holiday draft got a library loop described as relaxing, and the owner: "it feel scary. Do you want to give a scary
+  atmosphere?"
+- The music starts with the opening's first clip.
 
 ## Scene review
 
-- Refuse as `major` a video that does not open on a picture of the place itself, one whose "Where it is" comes
-  before the hook, one with no "Going there", and one whose story walk is not in time order.
+- Refuse as `major` a video that does not open on the place itself, one that opens on one still picture while the
+  usable media holds clips of the place, one whose "Where it is" comes before the hook, one with no "Going there",
+  and one whose story walk is not in time order.
+- Refuse as `major` a photo or a clip shown on a carrier (a postcard, a notebook page, a file, a card, a window), a
+  photo that stands still for a whole sentence, and a scene told over a photo while the usable media holds a clip
+  that shows the same thing.
+- Count the seconds of the video that show a clip. When the usable media holds clips and they fill less than a
+  third of the video, say so as a `major` fault of the plan.
 - Refuse as `major` a picture of another place shown as this one, and a legend shown as a fact (a "ghost photo", a
   drawn ghost).
 - A scene of this style that is plainer than the template's scene of the same part is a `major` fault.

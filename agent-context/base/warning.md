@@ -38,6 +38,12 @@ when it is relevant to your work. The constitution's opening says what this file
   phone screen and cut about 100 px off each side. The owner called it "some issue that always come back". A frame or a
   still that shows the parts near the side edges whole proves nothing: check them against the 120 px band. The film
   reel's frame was made narrower for this, and the tall title moved in; never widen them back to fill the screen.
+- A draft's music taken from the library by its written description can sound like another mood than the words
+  say: a loop described as relaxing was heard as scary over a holiday place. Listen to a track before it goes into
+  a video the owner will hear, a draft too.
+- A design that the owner liked as a single picture or a short clip (a photo on a postcard) can still fail in a
+  whole video: he called the draft built on it boring. Before you build tools for a design, show it inside a draft
+  video, and check it against the constitution's rule on a picture on a picture first.
 - The photo tools that fill their frame (`film_reel`, `spotlight_photo`, `memorial_photo`, `brush_photo`,
   `clipping_photo`) refuse a photo they must enlarge more than 2 times: a small archive photo may not fit a frame, so
   check its size before you plan it.

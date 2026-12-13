@@ -19,7 +19,10 @@ place; the flow of the scenes stays the style's.
 - "Facts" has one more scene than in the other tastes: a `stat_blocks` scene that sets the place's size beside a
   thing the viewer knows, both numbers from the research note.
 - A picture from the air or from far off opens "What you see there", so the viewer sees the whole before its parts.
+- The opening cut shows the size: a clip from the air or from far off first, then clips that come closer, the last
+  one with a person or a thing in it the viewer can measure the place by.
 
 ## Voice
 
-- The music is wide and calm, slow and open, made new for the video.
+- The mood of the music is wonder: wide and open, rising slowly. Ask the music model for that mood with the sound
+  of the place's own country.

@@ -25,7 +25,11 @@ a haunting people tell of); the flow of the scenes stays the style's.
 - In `spotlight_photo` the light is small and moves slowly, so the picture stays mostly dark and the viewer sees
   what the sentence names and little more.
 - Never a picture of a dead or hurt person, and never a drawn ghost.
+- The opening cut is slow and dark: the empty rooms, the broken windows, the place from far off in bad weather,
+  each clip a little longer (about 3 seconds), with no people in them.
 
 ## Voice
 
-- The music is low and uneasy: long tones, no beat, no sudden loud sound, made new for the video.
+- The mood of the music is horror: low and uneasy, long tones, no beat, no sudden loud sound. Ask the music model
+  for that mood with the sound of the place's own country: for a town in Spain, a horror scene with a Spanish
+  sound.

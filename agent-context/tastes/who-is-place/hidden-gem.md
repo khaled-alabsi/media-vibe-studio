@@ -23,7 +23,10 @@ the style's.
   stretch at the words that name each one.
 - "What you see there" follows the way in: the first sight of the place comes last in the scene, as the visitor
   reaches it.
+- The opening cut shows the find first: the place itself in its best clip, then two or three clips of the empty
+  way to it (the road, the path, the water), so the viewer sees at once that nobody else is there.
 
 ## Voice
 
-- The music is quiet and curious, a few instruments, made new for the video.
+- The mood of the music is curious and light, like setting out on a trip, with a few instruments. Ask the music
+  model for that mood with the sound of the place's own country.
