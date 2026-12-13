@@ -10,7 +10,10 @@
   .sb-heading { position: absolute; left: 0; top: 0; width: 100%; height: var(--sb-heading-h); display: flex; align-items: center;
                 padding: 0 56px; box-sizing: border-box; background: var(--text); color: var(--background); font-weight: 800;
                 font-size: calc(76px * var(--text-scale, 1)); line-height: 1.05; }
-  .sb-block { position: absolute; left: 0; width: 100%; overflow: hidden; box-sizing: border-box; padding: 34px 56px; color: #fff;
+  /* `--sb-ink` is the scene's words' colour as r, g, b: white, or near black when the scene's blocks are too pale (set once) */
+  #stage { --sb-ink: 255, 255, 255; }
+  .sb-block { position: absolute; left: 0; width: 100%; overflow: hidden; box-sizing: border-box; padding: 34px 56px;
+              color: rgb(var(--sb-ink));
               display: flex; flex-direction: column; justify-content: center; gap: 40px; }
   .sb-label { font-size: calc(56px * var(--text-scale, 1)); font-weight: 700; line-height: 1.05; }
   .sb-numbers { display: flex; gap: 40px; align-items: flex-end; }
@@ -19,10 +22,10 @@
   .sb-numbers.has-three .sb-number:first-child { flex: 1 1 100%; }
   .sb-value { font-size: calc(190px * var(--text-scale, 1)); font-weight: 800; line-height: 1.2; letter-spacing: -2px; white-space: nowrap; }
   .sb-number.is-small .sb-value { font-size: calc(84px * var(--text-scale, 1)); letter-spacing: -1px; }
-  .sb-unit { font-size: calc(50px * var(--text-scale, 1)); font-weight: 600; line-height: 1.1; margin-top: 10px; color: rgba(255, 255, 255, 0.92); }
-  .sb-focus { position: absolute; border: 8px solid #fff; border-radius: 18px; box-sizing: border-box; opacity: 0; pointer-events: none; z-index: 5; }
+  .sb-unit { font-size: calc(50px * var(--text-scale, 1)); font-weight: 600; line-height: 1.1; margin-top: 10px; color: rgba(var(--sb-ink), var(--sb-unit-alpha, 0.92)); }
+  .sb-focus { position: absolute; border: 8px solid rgb(var(--sb-ink)); border-radius: 18px; box-sizing: border-box; opacity: 0; pointer-events: none; z-index: 5; }
   .sb-shade { position: absolute; inset: 0; pointer-events: none; }
-  .sb-star { position: absolute; right: 56px; top: 34px; padding: 8px 26px; background: #fff; font-size: 52px; font-weight: 800;
+  .sb-star { position: absolute; right: 56px; top: 34px; padding: 8px 26px; background: rgb(var(--sb-ink)); font-size: 52px; font-weight: 800;
              letter-spacing: 2px; opacity: 0; }
   /* four blocks one above the other: smaller numbers and units, so a unit that wraps to two lines still fits its block */
   /* the gap between a label and its numbers is never under 24 px: the white frame round a number reaches 20 px above it */
@@ -62,7 +65,7 @@
   // events: show       the heading and the blocks come in one after another
   //         count      targets: block ids (none: all); each named block's numbers count up from 0 to their value
   //         focus      targets: block ids; `number` (1 to 3) picks one number of the block, else the block's whole row of numbers:
-  //                    a white frame moves to it and the other numbers dim, so the viewer sees which one is spoken about
+  //                    a frame in the words' colour moves to it and the other numbers dim, so the viewer sees which one is spoken about
   //         highlight  targets: block ids; the named block grows a little and gets a BEST tag, the others dim
   const FALLBACK_COLOUR = "#2563eb";
   const SAFE_TOP_PX = 240;                // config.py shorts_safe_top_px and shorts_safe_bottom_px
@@ -71,6 +74,26 @@
   const TITLE_GAP_PX = 24;                // the clear space between the scene's title and the first block
   const UNIT_LEAST_WIDE_PX = 28;          // a unit shrinks to fit its column, never under this in a wide frame
   const UNIT_LEAST_TALL_PX = 34;          // ... or this in a tall one (the least a phone reads, as the packed size)
+  // A scene's words, units, frame and BEST tag take one colour, chosen once from every block's fill as painted (its colour under
+  // the block's own shade): white while white stands out 3 to 1 from the lightest fill, else near black. White words on a pale
+  // accent stood at 1.5 to 1, and a colour chosen per block made one scene speak in two colours.
+  const LIGHT_INK = [255, 255, 255];
+  const DARK_INK = [17, 24, 39];          // the whiteboard look's text, #111827
+  const LARGE_WORD_CONTRAST = 3;          // the least contrast large, bold words need from their ground (WCAG 2): every word here is
+  const DARK_WORD_CONTRAST = 4.5;         // a dark-word scene keeps its dimmed numbers and units at least this clear on the pale fills
+  const UNIT_ALPHA = 0.92;                // a unit is a touch softer than its number
+  const DIM_ALPHA = 0.5;                  // a number not spoken about dims to this while another is framed
+  const DIM_STEP = 0.05;
+  const readRgb = (text) => (text.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+  const paintOver = (paint, ground, alpha) => paint.map((value, channel) => value * alpha + ground[channel] * (1 - alpha));
+  const findLuminance = (rgb) => {
+    const linear = rgb.map((value) => (value / 255 <= 0.03928 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+  };
+  const findContrast = (first, second) => {
+    const [lighter, darker] = [findLuminance(first), findLuminance(second)].sort((a, b) => b - a);
+    return (lighter + 0.05) / (darker + 0.05);
+  };
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
     const css = getComputedStyle(document.documentElement);
@@ -139,7 +162,9 @@
         element.style.left = `${index * size}px`;
         element.style.width = `${size}px`;
       }
-      make(element, "div", "sb-shade").style.background = `rgba(0, 0, 0, ${SHADES[Math.min(index, SHADES.length - 1)]})`;
+      const shadeAlpha = SHADES[Math.min(index, SHADES.length - 1)];
+      make(element, "div", "sb-shade").style.background = `rgba(0, 0, 0, ${shadeAlpha})`;
+      const fill = paintOver([0, 0, 0], readRgb(getComputedStyle(element).backgroundColor), shadeAlpha);
       const label = block.label ? make(element, "div", "sb-label", block.label) : null;
       if (label) {
         label.style.position = "relative";
@@ -164,8 +189,20 @@
       });
       const star = make(element, "div", "sb-star", "BEST");
       star.style.color = block.colour ? kit.resolveColour(block.colour, colour) : colour;
-      return {block, element, numbers, star};
+      return {block, element, numbers, star, fill};
     });
+    const fills = blocks.map((place) => place.fill);
+    const lightest = fills.reduce((best, fill) => (findLuminance(fill) > findLuminance(best) ? fill : best));
+    const ink = findContrast(LIGHT_INK, lightest) >= LARGE_WORD_CONTRAST ? LIGHT_INK : DARK_INK;
+    // a white scene keeps its softer units and dimmed numbers as they always were; a dark one raises each just enough to read on every fill
+    const isReadable = (alpha) => fills.every((fill) => findContrast(paintOver(ink, fill, alpha), fill) >= DARK_WORD_CONTRAST);
+    const unitAlpha = ink === LIGHT_INK || isReadable(UNIT_ALPHA) ? UNIT_ALPHA : 1;
+    let dimAlpha = DIM_ALPHA;
+    while (ink === DARK_INK && dimAlpha < 1 && !isReadable(dimAlpha * unitAlpha)) {
+      dimAlpha = Math.min(1, dimAlpha + DIM_STEP);
+    }
+    stage.style.setProperty("--sb-ink", ink.join(", "));
+    stage.style.setProperty("--sb-unit-alpha", String(unitAlpha));
 
     // the words are measured in their own font: the bold face loads only when a word first uses it, so wait for it here
     void stage.offsetWidth;
@@ -324,7 +361,7 @@
           const isWanted = wanted.includes(place.block.id);
           place.numbers.forEach((entry, numberIndex) => {
             const isFocused = isWanted && (index === null || index === numberIndex);
-            masterTimeline.to(entry.value.parentElement, {opacity: isFocused ? 1 : 0.5, duration: 0.3}, at);
+            masterTimeline.to(entry.value.parentElement, {opacity: isFocused ? 1 : dimAlpha, duration: 0.3}, at);
           });
         }
         const target = findFocusTarget(event);

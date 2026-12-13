@@ -224,6 +224,101 @@ ONE_WORD_TOO_LONG = {"blocks": [*FIVE_BLOCKS["blocks"][:3],
 UNIT_LEAST_PX = 28                    # a unit shrinks to fit its column, never below this
 
 
+INK_SCRIPT = """
+  const readColour = (text) => (text.match(/[\\d.]+/g) || []).map(Number);
+  const frame = document.querySelector(".sb-focus");
+  return [...document.querySelectorAll(".sb-block")].map((block) => ({
+    fill: readColour(getComputedStyle(block).backgroundColor),
+    shade: readColour(getComputedStyle(block.querySelector(".sb-shade")).backgroundColor),
+    words: [...block.querySelectorAll(".sb-label, .sb-value, .sb-unit")].map((part) => ({text: part.textContent, cls: part.className,
+      colour: readColour(getComputedStyle(part).color),
+      dim: part.closest(".sb-number") ? parseFloat(getComputedStyle(part.closest(".sb-number")).opacity) : 1})),
+    star: readColour(getComputedStyle(block.querySelector(".sb-star")).backgroundColor),
+    frame: block.contains(document.elementFromPoint(frame.getBoundingClientRect().left + 30, frame.getBoundingClientRect().top + 30))
+      ? readColour(getComputedStyle(frame).borderTopColor) : null}));
+"""
+LARGE_WORD_CONTRAST = 3                                      # the least contrast large, bold words need from their ground (WCAG 2)
+WORD_CONTRAST = 4.5                                          # the least contrast every other word needs (WCAG 2)
+WHITE = [255, 255, 255]
+OLD_UNIT_ALPHA = 0.92                                        # the strength a white scene's units and dimmed numbers always had
+OLD_DIM = 0.5
+INK_EVENTS = [SHOW, (2, {"action": "focus", "targets": ["low"]}), (3, {"action": "highlight", "targets": ["top"]})]
+
+
+def _paint_over(ground: list[float],
+                paint: list[float]) -> list[float]:
+    """Give me the colour a paint of `paint` (r, g, b and an optional alpha) leaves on `ground` (r, g, b)."""
+
+    alpha = paint[3] if len(paint) == 4 else 1.0
+
+    return [paint[channel] * alpha + ground[channel] * (1 - alpha) for channel in range(3)]
+
+
+def _calculate_luminance(colour: list[float]) -> float:
+    """Give me the relative luminance of an r, g, b colour (WCAG 2)."""
+
+    linear_list = [value / 255 / 12.92 if value / 255 <= 0.03928 else ((value / 255 + 0.055) / 1.055) ** 2.4 for value in colour[:3]]
+
+    return 0.2126 * linear_list[0] + 0.7152 * linear_list[1] + 0.0722 * linear_list[2]
+
+
+def _calculate_contrast(first: list[float],
+                        second: list[float]) -> float:
+    """Give me the contrast ratio of two r, g, b colours (WCAG 2)."""
+
+    lighter, darker = sorted((_calculate_luminance(first), _calculate_luminance(second)), reverse=True)
+
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+def test_the_words_of_a_block_stand_out_from_a_pale_or_a_strong_fill_defect():
+    # Defect: a horror video's blocks took its pale paper accent (#d9d4c7), and their white words stood at 1.5 to 1 on it, so the
+    # numbers could not be read; a first fix chose the words' colour per block, and an orange scene spoke in dark and white at once.
+    # Fix: a scene's words, units, frame and BEST tag take one colour, white while white stands out 3 to 1 from the lightest fill
+    # (the words are large and bold), else near black; a dark-word scene raises its dimmed numbers and units to 4.5 to 1.
+    for colour in ("#d9d4c7", "#1d4e89", "#e2572b"):
+        data = {"colour": colour, "blocks": [{"id": "top", "label": "Closed since", "numbers": [{"value": 1974, "unit": "the year"}]},
+                                             {"id": "low", "label": "The viewpoint", "numbers": [{"value": 2, "unit": "kilometres away"}]}]}
+        found_list = probe([make_case("stat_blocks", data, INK_EVENTS, INK_SCRIPT, time=LATE, resolution=resolution)
+                            for resolution in (TALL, WIDE)])
+        for frame_name, found in zip(("tall", "wide"), found_list):
+            name = f"{colour}, {frame_name}"
+            ground_list = [_paint_over(ground=block["fill"], paint=block["shade"]) for block in found or []]
+            harness.check(f"{name}: the page draws both blocks", len(ground_list) == 2, f"{len(ground_list)} blocks")
+            if not ground_list:
+                continue
+            lightest = max(ground_list, key=_calculate_luminance)
+            is_white_scene = _calculate_contrast(WHITE, lightest) >= LARGE_WORD_CONTRAST
+            ink_set = {tuple(round(value) for value in word["colour"][:3]) for block in found for word in block["words"]}
+            harness.check(f"{name}: every word of the scene has one colour", len(ink_set) == 1, f"colours {sorted(ink_set)}")
+            harness.check(f"{name}: the words are white while white stands out 3 to 1 from the lightest block, else dark",
+                          ink_set == ({tuple(WHITE)} if is_white_scene else ink_set - {tuple(WHITE)}),
+                          f"colours {sorted(ink_set)}, white on the lightest block {_calculate_contrast(WHITE, lightest):.1f} to 1")
+            for block, ground in zip(found, ground_list):
+                for word in block["words"]:
+                    alpha = (word["colour"][3] if len(word["colour"]) == 4 else 1.0) * word["dim"]
+                    paint = [*word["colour"][:3], alpha]
+                    contrast = _calculate_contrast(_paint_over(ground=ground, paint=paint), ground)
+                    if is_white_scene and word["dim"] < 1:
+                        harness.check(f"{name}: the dimmed {word['text']!r} keeps its old strength", word["dim"] == OLD_DIM, f"{word['dim']}")
+                    elif is_white_scene and word["cls"] == "sb-unit":
+                        harness.check(f"{name}: the unit {word['text']!r} keeps its old strength", abs(alpha - OLD_UNIT_ALPHA) < 0.01,
+                                      f"{alpha:.2f}")
+                    elif is_white_scene:
+                        harness.check(f"{name}: {word['text']!r} stands out from its block, 3 to 1 or more", contrast >= LARGE_WORD_CONTRAST,
+                                      f"{contrast:.1f} to 1")
+                    else:
+                        harness.check(f"{name}: {word['text']!r}, dimmed or not, stands out from its block, 4.5 to 1 or more",
+                                      contrast >= WORD_CONTRAST, f"{contrast:.1f} to 1 at strength {alpha:.2f}")
+                star_contrast = _calculate_contrast(_paint_over(ground=ground, paint=block["star"]), ground)
+                harness.check(f"{name}: the BEST tag stands out from its block, 3 to 1 or more", star_contrast >= LARGE_WORD_CONTRAST,
+                              f"{star_contrast:.1f} to 1")
+                if block["frame"]:
+                    frame_contrast = _calculate_contrast(_paint_over(ground=ground, paint=block["frame"]), ground)
+                    harness.check(f"{name}: the frame round a number stands out from its block, 3 to 1 or more",
+                                  frame_contrast >= LARGE_WORD_CONTRAST, f"{frame_contrast:.1f} to 1")
+
+
 def _read_overflow_findings(layout: dict) -> list:
     """Give me the scene check's findings of words running past their column for the layout a page measured."""
 

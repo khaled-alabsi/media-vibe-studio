@@ -1772,7 +1772,7 @@ Ids:
 Actions:
 - `show` (targets: none): a heading, when the data gives one, drops in, and the blocks slide in one after another (from alternate sides in a tall frame, from below in a wide one); a scene with no show has every part there from its first frame Event settings, optional: `seconds` (how long it takes, 0.5 s without it).
 - `count` (targets: block ids; none for all): the numbers of each named block count up from 0 to their value Event settings, optional: `seconds` (how long it takes, 1.2 s without it).
-- `focus` (targets: block ids): a white frame moves to the number being spoken about (or the block's whole row of numbers) and the other numbers dim
+- `focus` (targets: block ids): a frame in the scene's word colour (white, or near black when the scene's lightest block is too pale for white words) moves to the number being spoken about (or the block's whole row of numbers) and the other numbers dim
 - `highlight` (targets: block ids): the named block gets a BEST tag and the other blocks dim; a block lit before goes back
 
 ```json

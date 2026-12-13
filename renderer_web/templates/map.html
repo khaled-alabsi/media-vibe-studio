@@ -193,8 +193,10 @@
     const titleBottom = header && header.textContent !== "" ? header.offsetTop + header.offsetHeight : 0;
     const isTallRegion = area.isTall && data.view !== "world";
     setFrameBoxes(frame, data.view === "world", area, kit, titleBottom);
-    if (isTallRegion) {
-      kit.keepWholeFrame();                 // the map runs past the content area on purpose: the kit's fit would shrink it back
+    if (area.isTall) {
+      // a tall map lays itself out: a region's map runs past the content area on purpose, and the whole world already fills it, so
+      // the kit's fit would only shrink it (the world stood 5% smaller, its land under 40% of the screen's height)
+      kit.keepWholeFrame();
     }
     const css = getComputedStyle(document.documentElement);
     const world = await (await fetch("../../node_modules/world-atlas/countries-50m.json")).json();
