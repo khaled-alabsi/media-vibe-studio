@@ -1,0 +1,163 @@
+{
+  "template": "footage_mix",
+  "hint": "Real footage of a place or a thing: clips and photos mixed on the narration, each filling the screen",
+  "use_for": "a scene of a video about a place or a thing that is carried by real footage: several clips and photos of it mixed on the narration, each filling the film's place edge to edge. At a word an item takes the screen (`show`) over a short crossfade, a slide or a zoom through, never a hard cut or black; a clip or a photo is cut into the running clip for a few seconds and the running clip comes back where it would be by then (`insert`); a clip jumps on to another of its seconds (`cut`); an item is made to last longer, a clip slowed to fill the time (`stretch`); a photo is shown as if filmed, the camera pushing in, pulling out or moving across it in even light and never standing still, and gliding to one of its boxes (`focus`); short words such as a year or a name come in at their word (`text`). The clips play without their own sound: the video's music plays. Choose it for the parts of a video about a place where the place itself is shown: its look, its streets, how one gets there. Not for a screen recording of an app or a game, which stays `screen_recording`; not for one photo talked over with lights on its parts, which is `spotlight_photo`; not for a person's life in photos, which is `film_reel`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["footage"],
+    "properties": {
+      "footage": {
+        "title": "The clips and photos",
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 12,
+        "shown_text": "id",
+        "description": "every clip and photo the scene can show, in any order: the events choose when each takes the screen",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "kind": {"title": "Clip or photo", "enum": ["clip", "photo"],
+                     "enum_titles": {"clip": "A video clip", "photo": "A photo shown as if filmed"}},
+            "src": {"title": "The clip or photo", "type": "string", "minLength": 1, "media": "recording",
+                    "prefix_choices": [{"value": "resource:", "title": "A clip or photo you added"}, {"value": "sample:", "title": "A sample"}],
+                    "hint": "A clip is an .mp4; a photo a .jpg or .png",
+                    "description": "`resource:<file>`: a clip (`.mp4`) or a photo the request gave. It fills the film's place edge to edge, so it is at least half the place's size each way (a tall video's place is 1080 x 1674): a clip or photo that would have to be enlarged more than 2 times is refused"},
+            "clip_start": {"title": "Start second in the clip", "type": "number", "minimum": 0, "maximum": 3600, "default": 0,
+                           "hint": "Where the clip starts playing the first time it takes the screen"},
+            "clip_end": {"title": "Last second in the clip", "type": "number", "minimum": 0.1, "maximum": 3600,
+                         "hint": "Left out, the clip plays until the next item takes the screen",
+                         "description": "the last second of the clip the scene uses: a clip still on screen past it is refused, and `stretch` slows the clip so its seconds from where it stands to this one fill the time"},
+            "speed": {"title": "Speed of play", "type": "number", "minimum": 0.4, "maximum": 4, "default": 1},
+            "crop": {"title": "Part of the clip", "type": "object", "additionalProperties": false, "required": ["x", "y", "width", "height"],
+                     "description": "the part of the clip to keep, as shares; it is cut further to the place's shape round its middle. Left out, the middle of the clip is cut to the place's shape",
+                     "properties": {
+                       "x": {"title": "Left edge", "type": "number", "minimum": 0, "maximum": 0.95},
+                       "y": {"title": "Top edge", "type": "number", "minimum": 0, "maximum": 0.95},
+                       "width": {"title": "Width", "type": "number", "minimum": 0.05, "maximum": 1},
+                       "height": {"title": "Height", "type": "number", "minimum": 0.05, "maximum": 1}}},
+            "move": {"title": "Camera move", "enum": ["push_in", "pull_out", "across"], "default": "push_in",
+                     "enum_titles": {"push_in": "Pushes in slowly", "pull_out": "Pulls out slowly", "across": "Moves across it"},
+                     "description": "a photo only: the slow move over its whole time on screen, in even light, never standing still; `across` moves from its left to its right"},
+            "x": {"title": "Part to keep across", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5,
+                  "description": "a photo only: the point the camera keeps in the middle across, as a share of its width"},
+            "y": {"title": "Part to keep down", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5,
+                  "description": "a photo only: the point the camera keeps in the middle down, as a share of its height"},
+            "boxes": {"title": "Parts to go to", "type": "array", "maxItems": 6, "shown_text": "id",
+                      "description": "a photo only: the parts a `focus` glides to, each box read off the photo",
+                      "items": {"type": "object", "additionalProperties": false, "required": ["id", "x", "y", "w", "h"],
+                                "properties": {
+                                  "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+                                  "x": {"title": "Left edge", "type": "number", "minimum": 0, "maximum": 1, "description": "the box's left edge, as a share of the photo's width"},
+                                  "y": {"title": "Top edge", "type": "number", "minimum": 0, "maximum": 1, "description": "the box's top edge, as a share of the photo's height"},
+                                  "w": {"title": "Width", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's width, as a share of the photo's width"},
+                                  "h": {"title": "Height", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's height, as a share of the photo's height"}}}}
+          }
+        }
+      },
+      "texts": {
+        "title": "Words over the footage",
+        "type": "array",
+        "maxItems": 8,
+        "shown_text": "text",
+        "hint": "Hidden until a Words event names them; each goes with the item it came in on",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "text"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "text": {"title": "The words", "type": "string", "minLength": 1, "maxLength": 32, "hint": "1956"},
+            "place": {"title": "Where", "enum": ["bottom", "top"], "default": "bottom",
+                      "enum_titles": {"bottom": "Low, above the subtitles", "top": "High, under the top"}}
+          }
+        }
+      }
+    }
+  },
+  "ids": {
+    "item": "footage[].id",
+    "box": "footage[].boxes[].id",
+    "text": "texts[].id"
+  },
+  "actions": {
+    "show": {
+      "hint": "An item takes the screen",
+      "targets": "one item id",
+      "target_ids": "item",
+      "does": "the named clip or photo takes the screen over the one before: a crossfade of a quarter second (`how` fade), the new one sliding in as the old one slides out (`slide`), or the old one flying past the camera as it fades (`zoom_through`); never a hard cut and never through black. A clip plays from its `clip_start` the first time, and from where it left the screen when it comes back. The scene's first `show` takes the screen from the scene's first moment. Put it on the words that name what the item shows",
+      "event_fields": {
+        "how": {"title": "How it comes in", "type": "string", "enum": ["fade", "slide", "zoom_through"], "default": "fade"}
+      }
+    },
+    "insert": {
+      "hint": "An item is cut into the running clip for a few seconds",
+      "targets": "one item id",
+      "target_ids": "item",
+      "does": "the named clip or photo takes the screen for `seconds`, then the item that was running comes back over the same kind of change; a clip that was running has gone on playing under the insert, so it comes back at the second it would be at by then. Nothing else changes the screen while an insert lasts",
+      "event_fields": {
+        "seconds": {"title": "How long the insert lasts", "type": "number", "minimum": 0.6, "maximum": 10, "default": 2},
+        "how": {"title": "How it comes in and goes", "type": "string", "enum": ["fade", "slide", "zoom_through"], "default": "fade"}
+      }
+    },
+    "cut": {
+      "hint": "The clip on screen jumps to another of its seconds",
+      "targets": "one item id: the clip on screen",
+      "target_ids": "item",
+      "does": "the clip on the screen jumps on to its second `jump_to` over the short crossfade, and plays on from there",
+      "event_fields": {
+        "jump_to": {"title": "Second in the clip", "type": "number", "minimum": 0, "maximum": 3600}
+      }
+    },
+    "stretch": {
+      "hint": "An item is made to last longer",
+      "targets": "one item id",
+      "target_ids": "item",
+      "does": "counted from the item's `show`: a clip is slowed so its seconds from where it stood then to its `clip_end` last `seconds`, never under 0.4 times its speed (a slower one is refused); a photo's move is made to take `seconds`. Put it in the same animation as the item's `show`",
+      "event_fields": {
+        "seconds": {"title": "How long it lasts", "type": "number", "minimum": 0.6, "maximum": 30, "default": 4}
+      }
+    },
+    "focus": {
+      "hint": "The camera glides to a part of the photo on screen",
+      "targets": "one box id",
+      "target_ids": "box",
+      "does": "the camera glides to the named box of the photo on the screen and closes in on it as far as the photo stays sharp, in even light, and keeps moving slowly after. Put it on the words that name the part",
+      "event_fields": {
+        "seconds": {"title": "How long the glide takes", "type": "number", "minimum": 0.6, "maximum": 6, "default": 2}
+      }
+    },
+    "text": {
+      "hint": "Words come in over the footage",
+      "targets": "text ids",
+      "target_ids": "text",
+      "does": "each named words come in on a dark plate at the word that names them, and go with the item they came in on"
+    }
+  },
+  "design_notes": [
+    "Give every sentence something new on the screen: a `show`, an `insert`, a `cut` or a `focus` about every 2 to 4 seconds, on the words that name what it shows.",
+    "Choose real clips of the place first; a photo goes where no clip shows the thing the words name, shown as if filmed with `move`.",
+    "Cut each clip to the seconds that show the thing (`clip_start`, `clip_end`): a clip still on screen past its `clip_end`, or past its file's end, is refused; `stretch` slows a short clip to fill its time.",
+    "A clip plays without its own sound: the video's music plays under the voice.",
+    "Words over the footage are short (a year, a name), never the words the voice says at that moment, and leave with their item."
+  ],
+  "example": {
+    "data": {
+      "footage": [
+        {"id": "first-clip", "kind": "clip", "src": "sample:screen-recording.mp4", "clip_start": 0},
+        {"id": "region", "kind": "photo", "src": "sample:example-space-region.jpg", "move": "push_in"},
+        {"id": "second-clip", "kind": "clip", "src": "sample:screen-recording.mp4", "clip_start": 2.5}
+      ],
+      "texts": [{"id": "where", "text": "From above", "place": "top"}]
+    },
+    "events": [
+      {"animation": 1, "action": "show", "targets": ["first-clip"]},
+      {"animation": 2, "action": "show", "targets": ["region"]},
+      {"animation": 2, "action": "text", "targets": ["where"]},
+      {"animation": 3, "action": "show", "targets": ["second-clip"], "how": "slide"}
+    ]
+  }
+}

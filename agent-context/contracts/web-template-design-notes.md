@@ -87,6 +87,14 @@
 - Put the cans in the order the voice names them: the first lies on the left of the upper row. With 1 or 2 cans the shelf has one row of them and dim empty cans on the other boards; 5 or 6 cans fill three rows.
 - Use it once, as the closing of a biography in the tall frame; it holds the bottom 420 pixels dark for the subtitles and draws no title. In a wide frame the shelf stands whole in the middle.
 
+## `footage_mix`
+
+- Give every sentence something new on the screen: a `show`, an `insert`, a `cut` or a `focus` about every 2 to 4 seconds, on the words that name what it shows.
+- Choose real clips of the place first; a photo goes where no clip shows the thing the words name, shown as if filmed with `move`.
+- Cut each clip to the seconds that show the thing (`clip_start`, `clip_end`): a clip still on screen past its `clip_end`, or past its file's end, is refused; `stretch` slows a short clip to fill its time.
+- A clip plays without its own sound: the video's music plays under the voice.
+- Words over the footage are short (a year, a name), never the words the voice says at that moment, and leave with their item.
+
 ## `function_plot`
 
 - One scene is one graph that the voice builds up: draw the curve in the first animation, say what it is in the second, then one action per sentence (a point, the slope, the area). `clear` a drawing before the next one so two do not crowd the curve.

@@ -596,6 +596,7 @@
             "country",
             "credits",
             "curve",
+            "cut",
             "delay",
             "dequeue",
             "determinant",
@@ -938,8 +939,26 @@
             }
           ],
           "default": null,
-          "description": "screen_recording `play`: the second of the recording it jumps to before it plays on; left out, it plays on from where the recording stands",
+          "description": "screen_recording `play`: the second of the recording it jumps to before it plays on; left out, it plays on from where the recording stands. footage_mix `cut`: the second of the clip on screen it jumps on to",
           "title": "Jump To"
+        },
+        "how": {
+          "anyOf": [
+            {
+              "enum": [
+                "fade",
+                "slide",
+                "zoom_through"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "footage_mix `show` and `insert`: how the item comes in over the one before: a quarter second crossfade, a slide, or the old one flying past as it fades; left out, fade",
+          "title": "How"
         },
         "number": {
           "anyOf": [
@@ -1207,6 +1226,7 @@
         "film_cans",
         "film_reel",
         "flowchart",
+        "footage_mix",
         "function_plot",
         "funnel",
         "game_cabinet",

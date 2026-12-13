@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>footage_mix</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* Real footage of a place or a thing mixed on the narration: clips and photos, each filling the film's place edge to edge
+     (a Short's place is the frame above the burnt captions' strip), one taking the screen from the other over a short
+     crossfade, a slide or a zoom through, never a hard cut and never through black. A photo is shown as if filmed: the camera
+     pushes in, pulls out or moves across it in even light and never stands still. Short words come in on a dark plate. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #000; }
+  #place { position: absolute; overflow: hidden; background: #000; }
+  .fm-layer { position: absolute; inset: 0; overflow: hidden; display: none; will-change: transform, opacity; }
+  .fm-layer video, .fm-layer img { position: absolute; display: block; max-width: none; }
+  #words { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+  .fm-text { position: absolute; display: none; box-sizing: border-box; padding: 14px 26px 16px 34px; border-radius: 6px;
+             background: rgba(10, 10, 12, 0.62); color: #fff; font: 700 60px/1.15 "Inter", sans-serif; white-space: nowrap;
+             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+  .fm-text::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; border-radius: 6px 0 0 6px; background: var(--fm-accent, #f2b84b); }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><div id="place"></div><div id="words"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script>
+  // data: {footage: [{id, kind: clip|photo, src, clip_start?, clip_end?, speed?, crop?, move?, x?, y?, boxes?}], texts?: [{id, text, place?}]}
+  // events: show [item] the item takes the screen (`how`: fade|slide|zoom_through); insert [item] (`seconds`, `how`) the item takes
+  //         the screen for that long and the running one comes back where it would be by then; cut [clip] (`to`) the clip on
+  //         screen jumps to its second `jump_to`; stretch [item] (`seconds`) a clip is slowed to fill them, a photo's move takes them;
+  //         focus [box] the camera glides to a box of the photo on screen (`seconds`); text [text ids] words come in.
+  // Every moment is drawn from the time alone (kit.onSeek), and each clip is seeked to its own second before the frame is taken.
+  const CHANGE_SECONDS = {fade: 0.25, slide: 0.45, zoom_through: 0.4};
+  const ZOOM_THROUGH_SCALE = 0.3;          // the old item flies this much nearer the camera as it fades over the new one
+  const PHOTO_MOVE_SHARE = 0.12;           // a photo's push or pull covers this much more of the photo over its time on screen
+  const MIN_PHOTO_MOVE_SHARE = 0.04;       // a photo too small to move this much and stay sharp is refused
+  const DRIFT_PER_SECOND = 0.012;          // after its move the camera goes on pushing in this slowly, so it never stands still
+  const FOCUS_HEIGHT_SHARE = 0.5;          // a box the camera goes to stands this share of the place's height, as far as it stays sharp
+  const FOCUS_SECONDS = 2;
+  const INSERT_SECONDS = 2;
+  const STRETCH_SECONDS = 4;
+  const MIN_STRETCH_SPEED_SHARE = 0.4;     // a stretch never slows a clip under this share of its own speed
+  const MAX_ENLARGE = 2;                   // page_kit MAX_FILL_SCALE: the most screen pixels one pixel of a clip or photo is drawn over
+  const CLIP_END_MARGIN = 0.05;            // a clip's last usable second is this much before its file's end
+  const TEXT_IN_SECONDS = 0.35;
+  const TEXT_OUT_SECONDS = 0.25;
+  const MIN_WORD_PX = 40;                  // words shrink to fit their line, never under this (a Short's least is 34)
+  const LOAD_LIMIT_MS = 20000;
+  const SEEK_LIMIT_MS = 4000;
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const progress = (time, from, to) => clamp((time - from) / Math.max(1e-6, to - from), 0, 1);
+  const smoothstep = (share) => share * share * (3 - 2 * share);
+  const toAddress = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+  const waitForEvent = (element, eventName, limitMs, message) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), limitMs);
+    element.addEventListener(eventName, () => { clearTimeout(timer); resolve(); }, {once: true});
+  });
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const isTall = kit.contentArea().isTall;
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    document.documentElement.style.setProperty("--fm-accent", kit.resolveColour("accent", "#f2b84b"));
+
+    // 1. The film's place: in a Short the frame above the burnt captions' strip (as `screen_recording` uses), else the frame
+    const band = kit.findFilmBand(0);
+    const place = document.getElementById("place");
+    Object.assign(place.style, {left: `${band.left}px`, top: `${band.top}px`, width: `${band.width}px`, height: `${band.height}px`});
+    const placeW = band.width;
+    const placeH = band.height;
+
+    // 2. Each item's layers: a clip has two (the same clip can cross over itself at a `cut`), a photo one. Each fills the place.
+    const itemById = new Map();
+    for (const item of data.footage) {
+      const entry = {item, layers: [], isClip: item.kind === "clip", speed: item.speed ?? 1};
+      const layerCount = entry.isClip ? 2 : 1;
+      for (let number = 0; number < layerCount; number += 1) {
+        const layer = document.createElement("div");
+        layer.className = "fm-layer";
+        place.appendChild(layer);
+        kit.markField(layer, `footage.${data.footage.indexOf(item)}`);
+        if (entry.isClip) {
+          const video = document.createElement("video");
+          Object.assign(video, {muted: true, playsInline: true, preload: "auto", src: toAddress(item.src)});
+          layer.appendChild(video);
+          entry.layers.push({layer, media: video});
+        } else {
+          const image = new Image();
+          image.src = toAddress(item.src);
+          layer.appendChild(image);
+          entry.layers.push({layer, media: image});
+        }
+      }
+      itemById.set(item.id, entry);
+    }
+    await Promise.all([...itemById.values()].map(async (entry) => {
+      const media = entry.layers[0].media;
+      if (entry.isClip) {
+        await Promise.all(entry.layers.map((one) => (one.media.readyState >= 2 ? Promise.resolve()
+          : waitForEvent(one.media, "loadeddata", LOAD_LIMIT_MS, `footage_mix: the clip ${entry.item.src} did not load`))));
+        entry.width = media.videoWidth;
+        entry.height = media.videoHeight;
+        entry.lastSecond = Math.max(0, media.duration - CLIP_END_MARGIN);
+        // the part shown: the maker's `crop`, cut further round its middle to the place's shape; it covers the place
+        const crop = entry.item.crop || {x: 0, y: 0, width: 1, height: 1};
+        const cropW = crop.width * entry.width;
+        const cropH = crop.height * entry.height;
+        const scale = kit.findCoverScale(cropW, cropH, placeW, placeH, entry.item.src);
+        const middleX = (crop.x + crop.width / 2) * entry.width;
+        const middleY = (crop.y + crop.height / 2) * entry.height;
+        entry.layers.forEach((one, number) => {
+          Object.assign(one.media.style, {width: `${entry.width * scale}px`, height: `${entry.height * scale}px`,
+                                          left: `${placeW / 2 - middleX * scale}px`, top: `${placeH / 2 - middleY * scale}px`});
+          // the tool cuts every clip to the place's shape on purpose: the layout check takes it as cropped
+          kit.registerFilm(`clip:${entry.item.id}:${number + 1}`, one.media, true, null, true, band.hasCaptionStrip);
+        });
+        entry.enlargement = scale;
+      } else {
+        await media.decode().catch(() => { throw new Error(`footage_mix: the photo ${entry.item.src} did not load`); });
+        entry.width = media.naturalWidth;
+        entry.height = media.naturalHeight;
+        entry.coverScale = kit.findCoverScale(entry.width, entry.height, placeW, placeH, entry.item.src);
+        entry.maxZoom = MAX_ENLARGE / entry.coverScale;
+        entry.moveShare = Math.min(PHOTO_MOVE_SHARE, entry.maxZoom - 1);
+        if (entry.moveShare < MIN_PHOTO_MOVE_SHARE) {
+          throw new Error(`footage_mix: the photo ${entry.item.src} is ${entry.width} x ${entry.height}: filling the place already enlarges it `
+                          + `${entry.coverScale.toFixed(2)} times, so the camera cannot move over it and stay sharp; choose a photo at least `
+                          + `${Math.ceil(placeW * (1 + MIN_PHOTO_MOVE_SHARE) / MAX_ENLARGE)} x ${Math.ceil(placeH * (1 + MIN_PHOTO_MOVE_SHARE) / MAX_ENLARGE)}`);
+        }
+      }
+    }));
+
+    // 3. The shots: each change of the screen in the order of the words, the clips' clocks and the photos' moves
+    const eventList = timeline.events.filter((event) => ["show", "insert", "cut", "stretch", "focus", "text"].includes(event.action))
+      .map((event) => ({event, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    const shotList = [];                     // {entry, start, how, layerNumber, focusList, moveSeconds}
+    const clockChanges = new Map();          // item id -> [{at, second, speed}]
+    const leftAt = new Map();                // item id -> the second its clip stood at when it left the screen
+    const layerUses = new Map();             // item id -> how many shots of it came before
+    const textList = [];                     // {element, start, shot}
+    let insertEnd = -Infinity;
+    // the clip's second at `time`, by the clock changes made up to `clockUntil` (a shot cut away from by a `cut` of its own clip
+    // plays on by its old clock while the new second fades in over it)
+    const secondAt = (entry, time, clockUntil = Infinity) => {
+      const changeList = clockChanges.get(entry.item.id) || [];
+      const change = changeList.filter((one) => one.at <= Math.min(time, clockUntil) + 1e-9).pop() || changeList[0];
+      return change ? change.second + (time - change.at) * change.speed : entry.item.clip_start ?? 0;
+    };
+    const setClock = (entry, at, second, speed) => {
+      clockChanges.set(entry.item.id, [...(clockChanges.get(entry.item.id) || []).filter((one) => one.at < at - 1e-9), {at, second, speed}]);
+    };
+    const shotAt = (time) => shotList.filter((shot) => shot.start <= time + 1e-9).pop() || null;
+    const addShot = (entry, start, how) => {
+      const uses = layerUses.get(entry.item.id) || 0;
+      layerUses.set(entry.item.id, uses + 1);
+      const shot = {entry, start, how: how || "fade", layerNumber: uses % entry.layers.length, focusList: [], moveSeconds: null};
+      shotList.push(shot);
+      return shot;
+    };
+    // a clip that takes the screen plays from its start the first time, and on from where it left the screen when it comes back
+    const startClock = (entry, start) => {
+      if (!entry.isClip) {
+        return;
+      }
+      const second = leftAt.has(entry.item.id) ? leftAt.get(entry.item.id) : entry.item.clip_start ?? 0;
+      setClock(entry, start, second, (clockChanges.get(entry.item.id) || []).slice(-1)[0]?.speed ?? entry.speed);
+    };
+    const noteLeaving = (shot, time) => {
+      if (shot && shot.entry.isClip) {
+        leftAt.set(shot.entry.item.id, secondAt(shot.entry, time));
+      }
+    };
+    const entryOf = (event) => {
+      const entry = itemById.get((event.targets || [])[0]);
+      if (!entry) {
+        throw new Error(`footage_mix: \`${event.action}\` names ${JSON.stringify(event.targets)}, which is no item of the scene`);
+      }
+      return entry;
+    };
+    for (const {event, start} of eventList) {
+      const action = event.action;
+      const isScreenChange = ["show", "insert", "cut"].includes(action);
+      if (isScreenChange && start < insertEnd - 1e-6) {
+        throw new Error(`footage_mix: \`${action}\` at ${start.toFixed(2)} s comes while an insert lasts (until ${insertEnd.toFixed(2)} s); `
+                        + "put it on a later word, or make the insert shorter");
+      }
+      const running = shotAt(start);
+      if (action === "show") {
+        const entry = entryOf(event);
+        if (running && running.entry === entry) {
+          throw new Error(`footage_mix: \`show\` ${entry.item.id} at ${start.toFixed(2)} s, which is already on the screen`);
+        }
+        // the scene's first show takes the screen from the scene's first moment: the screen is never black
+        const at = shotList.length === 0 ? 0 : start;
+        noteLeaving(running, at);
+        startClock(entry, at);
+        addShot(entry, at, event.how || "fade");
+      } else if (action === "insert") {
+        if (!running) {
+          throw new Error("footage_mix: an `insert` comes before any item is on the screen; give the scene a `show` first");
+        }
+        const entry = entryOf(event);
+        if (running.entry === entry) {
+          throw new Error(`footage_mix: \`insert\` ${entry.item.id}, which is the item running`);
+        }
+        const seconds = kit.readEventSeconds(event, INSERT_SECONDS);
+        startClock(entry, start);
+        addShot(entry, start, event.how || "fade");
+        noteLeaving(shotAt(start), start + seconds);
+        // the running item comes back; a running clip has gone on playing under the insert, its clock untouched
+        const back = addShot(running.entry, start + seconds, event.how || "fade");
+        back.isReturn = true;
+        insertEnd = start + seconds;
+      } else if (action === "cut") {
+        const entry = entryOf(event);
+        if (!running || running.entry !== entry || !entry.isClip) {
+          throw new Error(`footage_mix: \`cut\` ${entry.item.id} at ${start.toFixed(2)} s: a cut moves the clip on the screen, and `
+                          + `${running ? running.entry.item.id : "nothing"} is on the screen then`);
+        }
+        if (typeof event.jump_to !== "number") {
+          throw new Error(`footage_mix: \`cut\` ${entry.item.id} needs \`jump_to\`, the second of the clip to jump to`);
+        }
+        setClock(entry, start, event.jump_to, (clockChanges.get(entry.item.id) || []).slice(-1)[0]?.speed ?? entry.speed);
+        addShot(entry, start, "fade").isCut = true;
+      } else if (action === "stretch") {
+        const entry = entryOf(event);
+        const shot = shotList.filter((one) => one.entry === entry && one.start <= start + 1e-6).pop();
+        if (!shot) {
+          throw new Error(`footage_mix: \`stretch\` ${entry.item.id} comes before it is shown; put it with its \`show\``);
+        }
+        // a stretch counts from the item's show: the clip's seconds from where it stood then to its `clip_end` fill `seconds`
+        const seconds = kit.readEventSeconds(event, STRETCH_SECONDS);
+        if (entry.isClip) {
+          if (typeof entry.item.clip_end !== "number") {
+            throw new Error(`footage_mix: \`stretch\` ${entry.item.id} needs the clip's \`clip_end\`: its seconds up to there fill the time`);
+          }
+          const from = secondAt(entry, shot.start);
+          const speed = (entry.item.clip_end - from) / seconds;
+          if (speed < MIN_STRETCH_SPEED_SHARE * entry.speed - 1e-9) {
+            throw new Error(`footage_mix: \`stretch\` ${entry.item.id} to ${seconds} s would play its ${(entry.item.clip_end - from).toFixed(2)} s `
+                            + `at ${(speed / entry.speed).toFixed(2)} times its speed, under ${MIN_STRETCH_SPEED_SHARE}; give it a later `
+                            + "`clip_end` or fewer seconds");
+          }
+          setClock(entry, shot.start, from, speed);
+        } else {
+          shot.moveSeconds = seconds;
+        }
+      } else if (action === "focus") {
+        const boxId = (event.targets || [])[0];
+        const shot = running;
+        const box = shot && !shot.entry.isClip ? (shot.entry.item.boxes || []).find((one) => one.id === boxId) : null;
+        if (!box) {
+          throw new Error(`footage_mix: \`focus\` ${boxId} at ${start.toFixed(2)} s names no box of the photo on the screen `
+                          + `(${shot ? shot.entry.item.id : "nothing"} is on the screen then)`);
+        }
+        shot.focusList.push({start, seconds: kit.readEventSeconds(event, FOCUS_SECONDS), box});
+      } else if (action === "text") {
+        for (const textId of event.targets || []) {
+          const text = (data.texts || []).find((one) => one.id === textId);
+          if (text) {
+            textList.push({text, start, shot: running});
+          }
+        }
+      }
+    }
+    if (shotList.length === 0) {
+      throw new Error("footage_mix: the scene shows nothing; give it a `show` event on its first words");
+    }
+    // each shot's end: the next shot's start; it stays drawn under the next one while that one comes in
+    shotList.forEach((shot, number) => {
+      const next = shotList[number + 1];
+      shot.end = next ? next.start : sceneEnd;
+      shot.drawnUntil = next ? next.start + CHANGE_SECONDS[next.how] : sceneEnd;
+      shot.clockUntil = next && next.isCut ? next.start - 1e-6 : Infinity;
+    });
+    // a clip on the screen past its last second (`clip_end`, or its file's end) would stand still: refuse it by name. The quarter
+    // second it fades under the next item may hold its last frame
+    for (const shot of shotList.filter((one) => one.entry.isClip)) {
+      const entry = shot.entry;
+      const last = Math.min(entry.lastSecond, entry.item.clip_end ?? Infinity);
+      const reached = secondAt(entry, shot.end, shot.clockUntil);
+      if (reached > last + 0.05) {
+        const owner = typeof entry.item.clip_end === "number" ? `its \`clip_end\` ${entry.item.clip_end}` : `its file's end at ${entry.lastSecond.toFixed(2)} s`;
+        throw new Error(`footage_mix: the clip ${entry.item.id} is on the screen until ${shot.end.toFixed(2)} s and would reach its second `
+                        + `${reached.toFixed(2)}, past ${owner}; start it earlier (\`clip_start\`), \`stretch\` it, or show the next item sooner`);
+      }
+    }
+
+    // 4. The words: each on its plate in the safe part of the frame, the largest size that fits its line, never under MIN_WORD_PX
+    const area = kit.contentArea();
+    const wordsLayer = document.getElementById("words");
+    for (const entry of textList) {
+      const element = document.createElement("div");
+      element.className = "fm-text";
+      element.textContent = entry.text.text;
+      wordsLayer.appendChild(element);
+      element.style.display = "block";
+      const room = isTall ? area.width : FRAME_W - 2 * 96;
+      let size = 60;
+      while (element.offsetWidth > room && size > MIN_WORD_PX) {
+        size -= 2;
+        element.style.fontSize = `${size}px`;
+      }
+      if (element.offsetWidth > room) {
+        throw new Error(`footage_mix: the words "${entry.text.text}" do not fit one line at ${MIN_WORD_PX} px; write them shorter`);
+      }
+      const left = isTall ? area.left : 96;
+      const top = (entry.text.place ?? "bottom") === "top" ? (isTall ? 260 : 72)
+        : Math.min(band.top + band.height, isTall ? 1500 : FRAME_H) - 24 - element.offsetHeight;
+      Object.assign(element.style, {left: `${left}px`, top: `${top}px`, display: "none"});
+      kit.registerText(`text:${entry.text.id}`, element);
+      kit.markField(element, `texts.${(data.texts || []).indexOf(entry.text)}`, `texts.${(data.texts || []).indexOf(entry.text)}.text`);
+      entry.element = element;
+      entry.end = entry.shot ? entry.shot.end : sceneEnd;
+    }
+
+    // 5. A photo's camera at one moment of a shot: its move over the shot's time (or the stretch's), then each focus glides to its
+    // box; after the last move it goes on pushing in slowly, so it never stands still
+    const photoCamera = (shot, time) => {
+      const {entry} = shot;
+      const item = entry.item;
+      const moveEnd = shot.start + (shot.moveSeconds ?? Math.max(0.5, shot.drawnUntil - shot.start));
+      const share = PhotoCameraKit.glideEvenly(progress(time, shot.start, moveEnd));
+      let state = {x: item.x ?? 0.5, y: item.y ?? 0.5, zoom: 1};
+      const move = item.move || "push_in";
+      if (move === "push_in") {
+        state.zoom = 1 + entry.moveShare * share;
+      } else if (move === "pull_out") {
+        state.zoom = 1 + entry.moveShare * (1 - share);
+      } else {
+        // across: the middle the camera keeps runs over the whole room the photo leaves beside the place, from its left edge to its
+        // right one (a middle share past that room would hold the photo at its edge), pushing in a little on the way
+        const zoom = 1 + entry.moveShare * (0.7 + 0.3 * share);
+        const shownWidth = entry.width * entry.coverScale * zoom;
+        const lowest = Math.min(0.5, placeW / 2 / shownWidth);
+        const highest = 1 - lowest;
+        state = {x: lowest + (highest - lowest) * share, y: item.y ?? 0.5, zoom};
+      }
+      let lastEnd = moveEnd;
+      for (const focus of shot.focusList) {
+        if (time < focus.start) {
+          break;
+        }
+        const box = focus.box;
+        const wantedZoom = FOCUS_HEIGHT_SHARE * placeH / (box.h * entry.height * entry.coverScale);
+        const target = {x: box.x + box.w / 2, y: box.y + box.h / 2, zoom: clamp(wantedZoom, 1, entry.maxZoom / (1 + DRIFT_PER_SECOND * 4))};
+        const glide = PhotoCameraKit.glideEvenly(progress(time, focus.start, focus.start + focus.seconds));
+        state = {x: state.x + (target.x - state.x) * glide, y: state.y + (target.y - state.y) * glide, zoom: state.zoom + (target.zoom - state.zoom) * glide};
+        lastEnd = focus.start + focus.seconds;
+      }
+      const drift = 1 + DRIFT_PER_SECOND * Math.max(0, time - lastEnd);
+      const zoom = Math.min(entry.maxZoom, state.zoom * drift);
+      return {zoom, ...PhotoCameraKit.placePhoto({photoWidth: entry.width, photoHeight: entry.height, scale: entry.coverScale * zoom,
+                                                  middleX: state.x, middleY: state.y, areaWidth: placeW, areaHeight: placeH})};
+    };
+
+    // 6. Drawing one moment: the shot on the screen, and the one before under it while this one comes in
+    const drawShot = (shot, time, style) => {
+      const {layer, media} = shot.entry.layers[shot.layerNumber];
+      layer.style.display = "block";
+      layer.style.opacity = String(style.opacity);
+      layer.style.transform = style.transform;
+      layer.style.zIndex = String(style.z);
+      let rect;
+      let second = null;
+      if (shot.entry.isClip) {
+        second = clamp(secondAt(shot.entry, time, shot.clockUntil), 0, shot.entry.lastSecond);
+        rect = {left: parseFloat(media.style.left), top: parseFloat(media.style.top), width: parseFloat(media.style.width), height: parseFloat(media.style.height)};
+      } else {
+        rect = photoCamera(shot, time);
+        Object.assign(media.style, {left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px`});
+      }
+      return {id: shot.entry.item.id, kind: shot.entry.item.kind, media, second, opacity: style.opacity, offsetX: style.offsetX || 0,
+              scale: style.scale || 1, rect, enlargement: shot.entry.isClip ? shot.entry.enlargement : rect.width / shot.entry.width};
+    };
+    const drawMoment = (time) => {
+      for (const entry of itemById.values()) {
+        entry.layers.forEach((one) => { one.layer.style.display = "none"; });
+      }
+      const number = Math.max(0, shotList.findLastIndex((shot) => shot.start <= time + 1e-9));
+      const shot = shotList[number];
+      const before = number > 0 ? shotList[number - 1] : null;
+      const change = before ? progress(time, shot.start, shot.start + CHANGE_SECONDS[shot.how]) : 1;
+      const eased = smoothstep(change);
+      const layerList = [];
+      if (before && change < 1) {
+        if (shot.how === "slide") {
+          layerList.push(drawShot(before, time, {opacity: 1, z: 1, offsetX: -placeW * eased, transform: `translateX(${-placeW * eased}px)`}));
+          layerList.push(drawShot(shot, time, {opacity: 1, z: 2, offsetX: placeW * (1 - eased), transform: `translateX(${placeW * (1 - eased)}px)`}));
+        } else if (shot.how === "zoom_through") {
+          layerList.push(drawShot(shot, time, {opacity: 1, z: 1, transform: "none"}));
+          const scale = 1 + ZOOM_THROUGH_SCALE * eased;
+          layerList.push(drawShot(before, time, {opacity: 1 - eased, z: 2, scale, transform: `scale(${scale})`}));
+        } else {
+          layerList.push(drawShot(before, time, {opacity: 1, z: 1, transform: "none"}));
+          layerList.push(drawShot(shot, time, {opacity: eased, z: 2, transform: "none"}));
+        }
+      } else {
+        layerList.push(drawShot(shot, time, {opacity: 1, z: 1, transform: "none"}));
+      }
+      for (const entry of textList) {
+        const isOn = time >= entry.start && time < entry.end + TEXT_OUT_SECONDS;
+        entry.element.style.display = isOn ? "block" : "none";
+        if (isOn) {
+          const comeIn = smoothstep(progress(time, entry.start, entry.start + TEXT_IN_SECONDS));
+          const goOut = 1 - smoothstep(progress(time, entry.end, entry.end + TEXT_OUT_SECONDS));
+          entry.element.style.opacity = String(Math.min(comeIn, goOut));
+          entry.element.style.transform = `translateY(${18 * (1 - comeIn)}px)`;
+        }
+      }
+      window.footageMixState = {time, shot: {id: shot.entry.item.id, kind: shot.entry.item.kind, start: shot.start, how: shot.how},
+                                layers: layerList.map(({media, ...rest}) => rest), place: {left: band.left, top: band.top, width: placeW, height: placeH},
+                                frame: {width: FRAME_W, height: FRAME_H}};
+      // each clip on the screen is moved to its own second before the frame is taken
+      const seekList = layerList.filter((one) => one.second !== null).map(({media, second}) => {
+        if (Math.abs(media.currentTime - second) < 0.001) {
+          return Promise.resolve();
+        }
+        const arrived = waitForEvent(media, "seeked", SEEK_LIMIT_MS, "").catch(() => undefined);
+        media.currentTime = second;
+        return arrived;
+      });
+      return seekList.length ? Promise.all(seekList) : undefined;
+    };
+    kit.onSeek(drawMoment);
+    await drawMoment(0);
+    console.log(`footage_mix: ${shotList.map((shot) => `${shot.entry.item.id} at ${shot.start.toFixed(2)} s (${shot.how})`).join(", ")}`);
+
+    // 7. The layout report looks at each shot once it has come in, and at each words once they are in
+    for (const shot of shotList) {
+      const at = Math.min(sceneEnd - 0.1, shot.start + CHANGE_SECONDS[shot.how] + 0.15);
+      const animation = (timeline.animations.find((one) => one.start <= at && at < one.end) || timeline.animations[0]).index;
+      kit.addLayoutMoment(animation, at);
+    }
+    for (const entry of textList) {
+      const at = Math.min(sceneEnd - 0.1, entry.end - 0.05, entry.start + TEXT_IN_SECONDS + 0.1);
+      const animation = (timeline.animations.find((one) => one.start <= at && at < one.end) || timeline.animations[0]).index;
+      kit.addLayoutMoment(animation, at);
+    }
+  });
+</script>
+</body>
+</html>

@@ -27,6 +27,7 @@
 <div id="stage"><div id="room"><canvas id="photoCanvas"></canvas><div id="scrim"></div><div id="card"></div></div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
 <script>
   // data: {src, spots: [{id, x, y, w, h, person, note}]}, or {photos: [{src, from_animation}], spots} in place of `src`; x, y, w, h are
   // shares of the width and height of the photo on screen at the spot's event, the box of a part of that photo.
@@ -114,7 +115,7 @@
     const eventList = timeline.events.filter((event) => event.action in SECONDS)
       .map((event) => ({event, start: kit.findEventStart(timeline, event), duration: readDuration(event)})).sort((one, other) => one.start - other.start);
     const wideState = {x: 0.5, y: 0.5, zoom: 1, dim: 0, spot: null};
-    const isEvenLight = data.light === "none";
+    const isEvenLight = (data.light ?? "spot") === "none";
     // how close the camera goes to a part: not at all on a photo whose face already fills the frame, where only the light moves; and for
     // a part of a face (the eyes, the mouth) only as close as the whole face
     const focusStateOf = (segment, spot) => {
@@ -169,15 +170,10 @@
       const timeShare = clamp((time - segment.start) / Math.max(0.1, segment.end + CROSSFADE_SECONDS - segment.start), 0, 1);
       const pushShare = segment.isClose ? 1 - timeShare : timeShare;     // a photo that is already close draws back over its time
       const scale = segment.baseScale * now.zoom * (1 + PUSH_IN_SHARE * pushShare);
-      const shownW = segment.photoW * scale;
-      const shownH = segment.photoH * scale;
-      const placeAxis = (frameSize, shownSize, middleShare) => {
-        const wanted = frameSize / 2 - middleShare * shownSize;
+      const place = PhotoCameraKit.placePhoto({photoWidth: segment.photoW, photoHeight: segment.photoH, scale, middleX: now.x, middleY: now.y,
+                                               areaWidth: FRAME_W, areaHeight: FRAME_H});
 
-        return shownSize >= frameSize ? clamp(wanted, frameSize - shownSize, 0) : (frameSize - shownSize) / 2;
-      };
-
-      return {now, scale, left: placeAxis(FRAME_W, shownW, now.x), top: placeAxis(FRAME_H, shownH, now.y), width: shownW, height: shownH};
+      return {now, scale, ...place};
     };
     const toScreenBox = (camera, spot) => ({left: camera.left + spot.x * camera.width, top: camera.top + spot.y * camera.height,
                                             width: spot.w * camera.width, height: spot.h * camera.height});

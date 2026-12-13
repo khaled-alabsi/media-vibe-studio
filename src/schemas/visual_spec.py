@@ -49,7 +49,11 @@ class SpecEvent(BaseModel):
                                                        "are spread evenly in their order")
     jump_to: float | None = Field(default=None, ge=0,
                                   description="screen_recording `play`: the second of the recording it jumps to before it "
-                                              "plays on; left out, it plays on from where the recording stands")
+                                              "plays on; left out, it plays on from where the recording stands. footage_mix "
+                                              "`cut`: the second of the clip on screen it jumps on to")
+    how: Literal["fade", "slide", "zoom_through"] | None = Field(
+        default=None, description="footage_mix `show` and `insert`: how the item comes in over the one before: a quarter "
+                                  "second crossfade, a slide, or the old one flying past as it fades; left out, fade")
     number: int | None = Field(default=None, ge=1, le=3,
                                description="stat_blocks `focus`: the number (1 to 3) the frame marks; left out, all")
     part: Literal["title", "size"] | None = Field(default=None,

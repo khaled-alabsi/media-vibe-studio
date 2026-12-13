@@ -337,6 +337,73 @@ def check_spotlight_photo(scene_data: dict,
     _check_photo_list(scene_data=scene_data, animation_index_list=animation_index_list, report=report, template="spotlight_photo")
 
 
+FOOTAGE_CLIP_ONLY_FIELDS = ("clip_start", "clip_end", "speed", "crop")
+FOOTAGE_PHOTO_ONLY_FIELDS = ("move", "x", "y", "boxes")
+FOOTAGE_CLIP_SUFFIX = ".mp4"
+FOOTAGE_SCREEN_ACTIONS = ("show", "insert", "cut", "stretch", "focus")
+
+
+def _check_footage_items(item_list: list[dict],
+                         report: ValidationReport) -> None:
+    """Add to `report` each item of a `footage_mix` scene whose fields do not fit its kind: a clip that is no `.mp4`, a photo
+    that is one, a field of the other kind, a `clip_end` not after its `clip_start`."""
+
+    for item in item_list:
+        is_clip = item["kind"] == "clip"
+        wrong_list = [field for field in (FOOTAGE_PHOTO_ONLY_FIELDS if is_clip else FOOTAGE_CLIP_ONLY_FIELDS) if field in item]
+        if wrong_list:
+            report.add("FOOTAGE_FIELD", f"footage_mix: the {item['kind']} {item['id']} has {', '.join(wrong_list)}, which only a "
+                                        f"{'photo' if is_clip else 'clip'} has",
+                       fix=f"leave {', '.join(wrong_list)} out, or make the item a {'photo' if is_clip else 'clip'}")
+        if is_clip != item["src"].lower().endswith(FOOTAGE_CLIP_SUFFIX):
+            report.add("FOOTAGE_SOURCE", f"footage_mix: the {item['kind']} {item['id']} names `{item['src']}`",
+                       fix=f"a clip is an {FOOTAGE_CLIP_SUFFIX} file and a photo a picture: name the right file, or change the item's `kind`")
+        if is_clip and "clip_end" in item and item["clip_end"] <= item.get("clip_start", 0):
+            report.add("FOOTAGE_CLIP_END", f"footage_mix: the clip {item['id']} ends at its second {item['clip_end']}, not after its "
+                                           f"start {item.get('clip_start', 0)}",
+                       fix="give `clip_end` a later second than `clip_start`")
+
+
+def check_footage_mix(scene_data: dict,
+                      events: list[dict],
+                      report: ValidationReport) -> None:
+    """Add to `report` a `footage_mix` scene whose items do not fit their kinds, and whose events change the screen before any
+    item is shown, cut a photo, jump to a second the clip does not use, stretch a clip with no `clip_end`, or name more than
+    one item; the events are taken in the order of their animations."""
+
+    _check_footage_items(item_list=scene_data["footage"], report=report)
+    item_by_id = {item["id"]: item for item in scene_data["footage"]}
+    box_id_set = {box["id"] for item in scene_data["footage"] for box in item.get("boxes", [])}
+    is_shown = False
+    for event in sorted(events, key=lambda one: one.get("animation", 0)):
+        action = event.get("action")
+        if action not in FOOTAGE_SCREEN_ACTIONS:
+            continue
+        target_list = event.get("targets") or []
+        where = f"footage_mix: animation {event.get('animation')}, `{action}`"
+        if len(target_list) != 1:
+            report.add("FOOTAGE_EVENT", f"{where} names {len(target_list)} targets", fix=f"name exactly one {'box' if action == 'focus' else 'item'}")
+            continue
+        if action != "show" and not is_shown:
+            report.add("FOOTAGE_EVENT", f"{where} comes before any item is shown", fix="give the scene's first words a `show`")
+        is_shown = is_shown or action == "show"
+        item = item_by_id.get(target_list[0])
+        if action == "focus" and target_list[0] not in box_id_set:
+            report.add("FOOTAGE_EVENT", f"{where} names {target_list[0]}, which is no box of a photo", fix="name a box of a photo's `boxes`")
+        if action == "cut" and item is not None:
+            if item["kind"] != "clip":
+                report.add("FOOTAGE_EVENT", f"{where} names the photo {item['id']}", fix="a cut moves a clip on to another of its seconds; name a clip")
+            elif not isinstance(event.get("jump_to"), (int, float)):
+                report.add("FOOTAGE_EVENT", f"{where} {item['id']} has no `jump_to`", fix="give `jump_to`, the second of the clip to jump to")
+            elif "clip_end" in item and event["jump_to"] >= item["clip_end"]:
+                report.add("FOOTAGE_EVENT", f"{where} {item['id']} jumps to its second {event['jump_to']}, at or past its `clip_end` "
+                                            f"{item['clip_end']}",
+                           fix="jump to a second before `clip_end`")
+        if action == "stretch" and item is not None and item["kind"] == "clip" and "clip_end" not in item:
+            report.add("FOOTAGE_EVENT", f"{where} {item['id']}: the clip has no `clip_end`",
+                       fix="give the clip `clip_end`: a stretch slows it so its seconds up to there fill the time")
+
+
 def _find_photo_number(photo_list: list[dict] | None,
                        animation: int) -> int:
     """Give me the number (from 0) of the photo that is on screen at `animation`: the last photo that starts at or before it; 0 for the single photo form."""
