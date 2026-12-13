@@ -36,6 +36,20 @@ tickets").
   result under another is a `wrong_fact` and `major`; a size drawn or said for a part the records call not measured is
   a `wrong_fact` and `major`; a sentence or a label that says what is unknown ("not measured", "not explained yet",
   "my records do not say why") is a fault too, and its fix deletes it: the video leaves unknowns out.
+- **Read every animation as a listener who hears no commas.** A sentence that goes on with "who", "which", "where" or
+  "whose" after the name of a film, show, book or place, to mean someone named before that name, is an `unclear_step` and
+  `major`: it sounds like a new question ("She is the captain in After Tomorrow, who never left her ship."). The `fix`
+  gives two sentences, the second naming the person again ("She is the captain in After Tomorrow. The captain never left
+  her ship.").
+- **Check that a person's reason is whole.** A line that says why someone did something in one word or phrase ("because
+  of the money", "for personal reasons"), with nothing on who else was involved, the numbers or what the person wanted,
+  is a `missing_step` and `major`. The `fix` gives the whole reason in one or two sentences.
+- **Check that every "it", "it all" and "that" points at something already said.** A pointing word for a thing the voice
+  has not named ("He told a reporter where it all began.") is an `unclear_step` and `major`. The `fix` names the thing.
+- **Check every quote as a listener who hears no quote marks.** Words with "I", "me" or "my" that follow "wrote," or
+  "said," in the same sentence sound like the narrator speaking of itself ("Her husband wrote, to me, she was the
+  world."): an `unclear_step`, `major`. The `fix` gives a sentence that says whose words come, then the words in their
+  own sentence inside quotation marks.
 - **Check that a cause is a cause.** An animation that says one thing makes another happen, where the two only happen
   together, is a `wrong_fact`: "towns with more fire engines have more fires, so fire engines start fires". The fix
   names what links them ("bigger towns have more of both").

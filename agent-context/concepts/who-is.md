@@ -140,7 +140,9 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   covers the ending scene. **Why:** a year line ended at 2000 for an actor who died in 2026, and the owner: "Time line
   end before he dies". The program draws them as the year line at the top, and its marker moves on with
   the scenes.
-- The hook's `opening_image` is the best photo of the person's face, from the request's resources.
+- The hook's `opening_image` is the best photo of the person's face, from the request's resources. Put every portrait
+  you have side by side and take the one where the face is large, the eyes look at the viewer, the mouth is closed and
+  calm, and nothing behind draws the eye. A wider photo of that kind is cropped tall around head and shoulders.
 
 ## Scriptwriter
 
@@ -163,7 +165,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   note, and short sentences: a sentence the voice needs more than about 6 seconds for is split in two, so each part
   has its own picture. Years are said as they are spoken ("in nineteen seventy-six").
 - Say how and when a thing started, with the year, never only that it happened.
-- A quote is word for word from the research note and said to be one ("he later said, quote, ...").
+- A quote is word for word from the research note and said to be one, in a whole sentence before it ("These are his
+  words about that day."), then the words in their own sentence inside quotation marks.
 - A quote comes right after the story it belongs to, in the same scene or the next, and the sentence before it says
   what it is about, when and where he said it ("Years later, campaigning for women who flee violence at home, as his
   mother had, he said: ..."). A quote whose story the video does not tell is left out. **Why:** a video told of the
@@ -398,6 +401,9 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   instruction is `agent-context/instructions/review.md`.
 - It marks a sentence when its picture shows another person, place or year than the words, shows nothing of what the
   words name, or has not changed for more than about 6 seconds.
+- Look at every portrait of the person in the media before you pass the opening. An opening photo with the mouth open
+  mid-word, the eyes away, or lettering or a busy wall behind the face is a `major` fault when another portrait does
+  better.
 - Count the drawings on the time rail (its pictures whose `pictures` entry says `"drawn": true`). More than 2 is a
   `major` fault of the whole scene, and so is a drawn moment that a real photo of its time would show. Search for that
   real photo yourself before you pass a drawing: when you find one, the drawing is a `major` fault, and the scene goes

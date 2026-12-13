@@ -73,6 +73,10 @@ mistakes.
 - Hint, not a rule: the closing question asks for the viewer's favourite film of the actor, named the way people say
   it: "What is your favourite Patrick Stewart film?". The owner: "What is your favorite movie ... for the main
   character? ... the main character is a part of the film so we don't say from it."
+- A hook names a film, then says more about the actor in a new sentence. ❌ "You know him as Colonel Kilgore of
+  Apocalypse Now, who loved the smell of napalm in the morning." ✅ "You know him as Colonel Kilgore of Apocalypse Now.
+  Kilgore is the man who loved the smell of napalm in the morning." The owner heard the first as a new sentence starting
+  at "Now, who loved".
 - Never take a fact, a name, a year or a sentence from the example. The template's placeholder sentence of a scene
   says only what that scene must tell: replace it with sentences from the research note.
 
@@ -139,6 +143,9 @@ mistakes.
   sizes (a small sharp copy over a big one). The owner: "I'm not sure why the introduction scene should have the same
   picture in two sizes inside each other. Redesign it please." A landscape photo in a `motion` scene as both the
   scenery and an object makes exactly that; use a portrait photo in a `spotlight_photo` that lights up out of the dark.
+- The opening photo of Robert Duvall was a flash photo, mouth open before a lettered wall, while a calm close-up
+  looking at the viewer sat at the end of the video. The owner: "i need better image for the main character for the
+  start scene". Give the start scene the best portrait there is.
 - The first scene is always the strip of drawings of the actor's roles (`sketch_strip`, look `negative`), rolling past
   before the photo opening, with no words and only the music: one animation with `words` "" and `seconds` 4, and one
   `run` of 4 seconds that stops on his best known role. It wears an old projected film (`old_film` true): grain,
