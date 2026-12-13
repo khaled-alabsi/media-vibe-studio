@@ -3,8 +3,8 @@
   "does": "Has a picture model draw only the sketches the checked scene plan orders, each described before it is drawn and judged after, and marks each drawing as an illustration.",
   "runner": "tools",
   "workers": ["picture-prompt", "picture-critique"],
-  "tools": ["picture-model", "write-file"],
+  "tools": ["web-search", "image-search", "picture-model", "write-file"],
   "reads": ["research-note", "usable-media", "sketch-list"],
-  "writes": ["sketches"],
+  "writes": ["usable-media", "sketches"],
   "parts": ["Draw sketches"]
 }

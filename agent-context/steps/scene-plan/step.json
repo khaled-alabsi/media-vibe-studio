@@ -1,8 +1,9 @@
 {
   "short": "which picture and tool are on screen for each sentence",
-  "does": "Plans every scene sentence by sentence: which picture is on screen while the sentence is spoken (a usable photo or clip, or a new sketch to order), what moves, and the tool that shows it.",
+  "does": "Plans every scene sentence by sentence: which picture is on screen while the sentence is spoken (a usable photo or clip, one it searches and fetches when none fits, or last a new sketch to order), what moves, and the tool that shows it.",
   "runner": "worker",
+  "tools": ["web-search", "image-search", "write-file"],
   "reads": ["script", "narration", "usable-media", "gap-list"],
-  "writes": ["direction"],
+  "writes": ["direction", "usable-media"],
   "parts": ["Scene plan"]
 }

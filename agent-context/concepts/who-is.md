@@ -12,7 +12,9 @@ research enhancement, the planner, the scriptwriter, the voice, the scene plan, 
 the sketches, the scene designer, the scene review and assembly. You do every step yourself, one after the other, each
 reading what the steps before it wrote (the step's `reads` in the printed workflow); only the critics are played by a
 subagent. The voice comes before the scene plan, so the plan is made from the real seconds of every sentence, and no
-sketch is drawn before the plan that orders it is checked against the words. What each step is told is under its own
+sketch is drawn before the plan that orders it is checked against the words. The order is not a waterfall for media:
+every step after the research enhancement that finds a picture or a clip missing searches and fetches it itself
+("Fetch a missing picture the moment a step finds it missing", below). What each step is told is under its own
 heading in this file. `mvs workflow --concept who-is` prints the steps.
 
 Every video of this concept:
@@ -56,6 +58,15 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   about a real person.
 - Every picture of the person or of a real place is a photo, its source and licence kept for the description
   (never credited on the video).
+- **Fetch a missing picture the moment a step finds it missing.** When you plan, check, draw or review and a sentence
+  or a scene needs a picture or a clip that the usable media does not hold (a person it names, a place, a work, the
+  moment of a year), search the internet for it at once, the way "Research enhancement" says: the same sources, a
+  licence that allows reuse, one line on what it really shows. Download it into the request's `resources/` (in a Studio
+  project, its `media/`), add it to the usable media with its credit, and go on with it. A real photo or clip always
+  beats a drawing: draw only after this search found nothing, and write the searches (the words and the sites) beside
+  the sketch you order. **Why:** the owner: "when planning the script and the scenes, maybe missing resource is
+  needing, like image or video ... it should automatically search and fetch them. Because I prefer them much more from
+  drawing them in local model. Real images are much more preferable." And: "So it's not a waterfall."
 - Legal video clips are part of the concept. The owner: "find videos clips that are legal embedd in our videos, its
   part of the concept". Search them where the photos are searched (Wikimedia Commons, Openverse, the person's own
   free channels), keep only a clip whose licence allows reuse, and credit it like every other resource.
@@ -115,6 +126,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   (character, habits, a failure and what came next), and the most surprising facts. Every fact is from the note.
 - Beside each scene's year and place, list the events of the note it tells, by their ids, so the scriptwriter and the
   fact critic can check each sentence against them.
+- A scene you plan whose events have no usable picture gets one now: search and fetch it ("Fetch a missing picture the
+  moment a step finds it missing"), and only when nothing is found keep the event on the gap list.
 - A scene's `kind` is a first guess at its tool. The scene plan chooses the tool after the voice exists.
 - Plan the eight parts above as scenes, in that order; part 6 is two or three scenes, part 8 two (what the person left
   behind, then the question's own scene), every other part one.
@@ -195,8 +208,10 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   the sentence names, is never planned as if it were the right one. **Why:** a line about 1966 was planned over a
   newspaper photo of 1976, and a line about a father over a stock photo of paratroopers, because the plan named no
   picture and nobody compared the words with it.
-- When a sentence has no usable picture, order a sketch only for an interesting moment of the gap list (the rule under
-  "Draw sketches"). Otherwise hold the nearest true photo with a move, or show the person's photo.
+- When a sentence has no usable picture, search and fetch one first ("Fetch a missing picture the moment a step finds
+  it missing"). Only when that finds nothing, order a sketch for an interesting moment of the gap list (the rule under
+  "Draw sketches"), with the searches you made beside it. Otherwise hold the nearest true photo with a move, or show the
+  person's photo.
 - Every picture or word on screen comes in at the word that names it, never before (constitution rule 3). A sentence
   the voice needs more than about 6 seconds for gets a second change on screen: another picture, or a new move on the
   same one.
@@ -298,12 +313,14 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   says at the same time; a title; a caption that names something the picture does not show or the sentence does not
   say: read every caption beside its picture and its sentence.
 - **Part 2, enhance it.** For each marked sentence take the smallest fix that works, in this order: another usable
-  picture; a sketch ordered for the moment (add it to the sketch list); another motion from the scene designer's
+  picture; a real picture searched and fetched now ("Fetch a missing picture the moment a step finds it missing"); a
+  sketch ordered for the moment (add it to the sketch list, with the searches that found nothing); another motion from the scene designer's
   recipe "One photo that stays while the voice keeps talking"; a long sentence split into two changes; another tool;
   and only last another word. A changed word goes back to the voice for that animation alone. Write the new plan for
   the sentence and one line on what was wrong and what you did.
 - **The sketch list.** When the whole video is checked, write the list of sketches the plan still orders: for each
-  one the sentence it is for and the moment to draw.
+  one the sentence it is for, the moment to draw, and the searches made for a real picture of it (the words and the
+  sites). A sketch ordered with no searches beside it is a fault of Part 1: search now, before it goes on the list.
 - Never draw, render or build in this step.
 
 ## Draw sketches
@@ -323,6 +340,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   exists.
 - An event of the time rail that has no photo after the three searches, once its 2 drawings are used, gets no frame of
   its own: its words are spoken over the photo before it.
+- A sketch-list line with no searches beside it is sent back: make the searches yourself, and draw it only when they
+  find nothing. The opening strip's role drawings are the one exception: they are always drawn (the style says why).
 - Draw only the sketches on the sketch list, one for each sentence that has no usable picture and an interesting
   moment. Before you draw, describe each one in full detail and give the description to a fresh picture critic; draw
   only an accepted description. Mark each drawing as an illustration, with the sentence it is for and the facts it
@@ -380,6 +399,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - It marks a sentence when its picture shows another person, place or year than the words, shows nothing of what the
   words name, or has not changed for more than about 6 seconds.
 - Count the drawings on the time rail (its pictures whose `pictures` entry says `"drawn": true`). More than 2 is a
-  `major` fault of the whole scene, and so is a drawn moment that a real photo of its time would show.
+  `major` fault of the whole scene, and so is a drawn moment that a real photo of its time would show. Search for that
+  real photo yourself before you pass a drawing: when you find one, the drawing is a `major` fault, and the scene goes
+  back with the photo you found.
 - A fault goes back to the step that owns it: a wrong or missing picture or move to "Scene plan" and "Words against
   plan", a scene that is not built as planned to the scene designer. Judge again after each fix, at most three rounds.
