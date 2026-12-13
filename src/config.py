@@ -475,7 +475,7 @@ class RenderSettings(_Overlayable):
         "picture", "hosts", "chalkboard", "custom", "function_plot", "number_line", "geometry",
         "transform_plane", "versus", "results_table", "screen_recording", "process_path", "breakdown", "hardware_stack", "bar_panels", "score_screen", "pixel_fx", "face_off", "stat_blocks", "game_cabinet", "arcade_machine", "laptop_xray",
         "svg_drawing", "film_reel", "face_tour", "brush_photo", "spotlight_photo", "memorial_photo", "clipping_photo", "depth_photo", "sketch_strip", "split_title",
-        "video_shelf", "lobby_wall", "film_cans", "film_archive"])
+        "video_shelf", "lobby_wall", "film_cans", "film_archive", "place_dive"])
 
 
 class ImageSettings(_Overlayable):
@@ -556,6 +556,9 @@ class MusicSettings(_Overlayable):
     magenta_rt: MusicProgramSettings = Field(default_factory=MusicProgramSettings)      # Magenta RealTime 2 (`magenta-rt[mlx]`)
     heartmula: MusicProgramSettings = Field(default_factory=MusicProgramSettings)       # heartlib, which runs HeartMuLa
     stable_audio: MusicProgramSettings = Field(default_factory=MusicProgramSettings)    # `stable_audio_3`
+    # ACE Music V1 Flash: the folder that holds the `acemusic` program (`~/.local/bin` after its one-line install), which
+    # keeps its own Python environment, so `python` is not used
+    ace_music: MusicProgramSettings = Field(default_factory=MusicProgramSettings)
 
 
 class ModelServerSettings(_Overlayable):

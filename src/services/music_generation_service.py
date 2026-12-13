@@ -1,12 +1,15 @@
 """Make new music from a description with a model that allows commercial use: the host side of `POST /v1/audio/music`, run by
 `mvs serve-models`. The music is new, made for the request, so a video can have music in the spirit of a film or a play
-without copying its music. The request's `model` picks one of five:
+without copying its music. The request's `model` picks one of six:
 
 - ACE-Step 1.5 (MIT), run here from `ace-step-1.5`: the 2B turbo model, instrumental, in its own Python environment.
 - Magenta RealTime 2 small (CC BY 4.0, a credit line), on Apple's MLX only.
 - HeartMuLa 3B (Apache 2.0), which its program documents for an NVIDIA graphics card only.
 - Stable Audio 3 small-music and medium (Stability AI Community License: free commercial use under USD 1,000,000 a year,
   registration and "Powered by Stability AI"), medium on an NVIDIA card with Flash Attention only.
+- ACE Music V1 Flash (ACE Music v1 Flash Community License: free commercial use under USD 500,000 of revenue, the credit
+  "ACE Music" with its link, and a music-making service for others needs ACE Music's own licence), run by its `acemusic`
+  program, which keeps its own environment.
 
 Each model runs as a program of its own in the Python environment its folder holds (`music.<model>.directory` in the
 settings), so its pinned packages never meet this program's, and its memory is freed when the piece is done. The weights are
@@ -14,7 +17,8 @@ read from the Hugging Face cache of the models folder, which `mvs setup-model-se
 network. A model this machine cannot run (the wrong graphics chip, no program folder in the settings) is listed as
 unavailable with the reason, and a request for it is refused with HTTP 503.
 
-Only ACE-Step has been run on the owner's Mac; the programs of the other four were written from their published
+Only ACE-Step has been run on the owner's Mac. The `acemusic` program made songs on the owner's PC with the files it
+downloaded itself; its run through this server and the programs of the other four were written from their published
 instructions and have not been run here.
 """
 
@@ -23,6 +27,7 @@ from __future__ import annotations
 import importlib
 import os
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -35,7 +40,7 @@ from models.server_model_errors import MusicNotMadeError
 from models.server_model_spec import ServerModelSpec
 from services import models_folder_service
 
-__all__ = ["ACE_STEP_MODEL", "HEARTMULA_MODEL", "MAGENTA_MODEL", "MAX_SECONDS_DICT", "MUSIC_MODEL_LIST",
+__all__ = ["ACE_MUSIC_MODEL", "ACE_STEP_MODEL", "HEARTMULA_MODEL", "MAGENTA_MODEL", "MAX_SECONDS_DICT", "MUSIC_MODEL_LIST",
            "STABLE_AUDIO_MEDIUM_MODEL", "STABLE_AUDIO_SMALL_MODEL", "find_unavailable_reason", "make_music"]
 
 ACE_STEP_MODEL = ServerModelSpec(
@@ -80,15 +85,34 @@ STABLE_AUDIO_MEDIUM_MODEL = ServerModelSpec(
          "with Flash Attention",
     full_name="Stable Audio 3 medium", maker="Stability AI", licence="Stability AI Community License",
     conditions=STABLE_AUDIO_CONDITIONS, credit_line=STABLE_AUDIO_CREDIT, is_gated=True)
-MUSIC_MODEL_LIST = [ACE_STEP_MODEL, MAGENTA_MODEL, HEARTMULA_MODEL, STABLE_AUDIO_SMALL_MODEL, STABLE_AUDIO_MEDIUM_MODEL]
+# what the licence on ACE Music V1 Flash's model card asks beyond its name
+ACE_MUSIC_CONDITIONS = ("free commercial use only while revenue stays under USD 500,000; the work shows the credit "
+                        "\"ACE Music\" linked to https://acemusic.ai; a service whose main purpose is music generation for "
+                        "others needs ACE Music's own licence")
+ACE_MUSIC_MODEL = ServerModelSpec(
+    kind="music", name="ace-music-v1-flash", repository="ACE-Music/ACE-Music-V1-Flash",
+    # the files `acemusic download` picked on the owner's PC for its 8 GB card: the language model at 4 bits, the music
+    # model and its decoder (8.6 GB)
+    file_patterns=("lm-int4/*", "dit/*", "decoder/*"),
+    does="Makes songs and instrumental music from a description (here instrumental, up to 75 seconds); on the owner's PC "
+         "with an RTX 3070 Ti 8 GB a 30 s instrumental took 12.1 s and a 75 s sung song 33.2 s",
+    full_name="ACE Music V1 Flash (language model at 4 bits)", maker="ACE Music",
+    licence="ACE Music v1 Flash Community License", conditions=ACE_MUSIC_CONDITIONS,
+    credit_line="ACE Music (https://acemusic.ai)",
+    seconds_per_item=12.1)                    # a 30 s instrumental on the PC (bench-lab experiments/music-models/records.jsonl)
+MUSIC_MODEL_LIST = [ACE_STEP_MODEL, MAGENTA_MODEL, HEARTMULA_MODEL, STABLE_AUDIO_SMALL_MODEL, STABLE_AUDIO_MEDIUM_MODEL,
+                    ACE_MUSIC_MODEL]
 
 # the longest piece this server makes with each model: ACE-Step's own limit is 10 minutes, but only a 10 second piece has been
-# measured here, and a video loops its music under its voice; the others are the limits their cards give
+# measured here, and a video loops its music under its voice; ACE Music's is the longest piece made on the owner's PC (bench-lab
+# experiments/music-models: a 75 s song), its program's own limit being 600 s; the others are the limits their cards give
 MAX_SECONDS_DICT = {ACE_STEP_MODEL.name: 30, MAGENTA_MODEL.name: 30, HEARTMULA_MODEL.name: 240,
-                    STABLE_AUDIO_SMALL_MODEL.name: 120, STABLE_AUDIO_MEDIUM_MODEL.name: 380}
+                    STABLE_AUDIO_SMALL_MODEL.name: 120, STABLE_AUDIO_MEDIUM_MODEL.name: 380, ACE_MUSIC_MODEL.name: 75}
 MIN_SECONDS = 10.0                            # ACE-Step makes 10 seconds at the least; a shorter piece is made at 10 and cut
 ACE_STEP_ENTRY_PATH = config.PLAYBOOK_ROOT / "model_server" / "acestep_entry.py"
 STABLE_AUDIO_ENTRY_PATH = config.PLAYBOOK_ROOT / "model_server" / "stable_audio_entry.py"
+ACE_MUSIC_ENTRY_PATH = config.PLAYBOOK_ROOT / "model_server" / "acemusic_entry.py"
+ACE_MUSIC_PROGRAM_NAME = "acemusic.exe" if os.name == "nt" else "acemusic"   # the program its one-line install puts in its folder
 STABLE_AUDIO_KEY_DICT = {STABLE_AUDIO_SMALL_MODEL.name: "small-music", STABLE_AUDIO_MEDIUM_MODEL.name: "medium"}
 MUSIC_TIMEOUT_S = 1800                        # ACE-Step's first start from a cold disk took 3 minutes
 SOUND_SUFFIX_LIST = (".wav", ".flac", ".mp3")  # what a program that picks its own file name may write
@@ -105,6 +129,8 @@ def _find_program_settings(model: str) -> tuple[config.MusicProgramSettings, str
         return config.settings.music.magenta_rt, "music.magentaRt.directory"
     if model == HEARTMULA_MODEL.name:
         return config.settings.music.heartmula, "music.heartmula.directory"
+    if model == ACE_MUSIC_MODEL.name:
+        return config.settings.music.ace_music, "music.aceMusic.directory"
 
     return config.settings.music.stable_audio, "music.stableAudio.directory"
 
@@ -254,10 +280,29 @@ def _build_stable_audio_job(model: str,
                         environment=_build_hub_environment(model=stable_audio_model))
 
 
+def _build_ace_music_job(description: str,
+                         seconds: float,
+                         work_folder: Path) -> MusicJobSpec:
+    """Give me the run of ACE Music V1 Flash: this program's entry script, which starts the `acemusic` program's service on
+    the weights of the models folder, makes the piece and stops the service."""
+
+    program, _ = _find_program_settings(model=ACE_MUSIC_MODEL.name)
+    models_dir = _find_checkpoint_dir(repository=ACE_MUSIC_MODEL.repository, file_patterns=ACE_MUSIC_MODEL.file_patterns)
+    output_path = work_folder / "music.wav"
+    # the entry script needs only the standard library, so the server's own Python runs it
+    command = [sys.executable, str(ACE_MUSIC_ENTRY_PATH), "--acemusic", str(Path(program.directory) / ACE_MUSIC_PROGRAM_NAME),
+               "--models", str(models_dir), "--description", description, "--seconds", f"{seconds:g}",
+               "--output", str(output_path)]
+
+    return MusicJobSpec(command=command, output_path=output_path, environment={})
+
+
 def _build_job(model: str,
                description: str,
                seconds: float,
                work_folder: Path) -> MusicJobSpec:
+    if model == ACE_MUSIC_MODEL.name:
+        return _build_ace_music_job(description=description, seconds=seconds, work_folder=work_folder)
     if model == ACE_STEP_MODEL.name:
         return _build_ace_step_job(description=description, seconds=seconds, work_folder=work_folder)
     if model == MAGENTA_MODEL.name:

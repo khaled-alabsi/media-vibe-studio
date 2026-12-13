@@ -71,7 +71,7 @@ def test_the_velvet_engine_takes_its_facts_from_velvetvoice_and_velvetvoice_is_n
 
 def test_no_music_model_has_weights_for_non_commercial_use_and_each_says_its_licence_conditions_and_credit():
     music_id_list = ["ace-step-1.5", "magenta-realtime-2-small", "heartmula-3b", "stable-audio-3-small-music",
-                     "stable-audio-3-medium"]
+                     "stable-audio-3-medium", "ace-music-v1-flash"]
     for model_id in music_id_list:
         facts = model_facts_service.describe_model(model_id=model_id)
         harness.check(f"{model_id} is a music model with a licence free of NC", facts["kind"] == "music"
@@ -85,6 +85,10 @@ def test_no_music_model_has_weights_for_non_commercial_use_and_each_says_its_lic
                   str(facts["details"]))
     harness.check("Magenta says its credit line", model_facts_service.describe_model(
         model_id="magenta-realtime-2-small")["details"]["credit_line"].endswith("CC BY 4.0"))
+    ace_music_details = model_facts_service.describe_model(model_id="ace-music-v1-flash")["details"]
+    harness.check("ACE Music says its revenue limit and its credit line",
+                  "USD 500,000" in ace_music_details["conditions"]
+                  and ace_music_details["credit_line"] == "ACE Music (https://acemusic.ai)", str(ace_music_details))
     harness.check("MIT ACE-Step needs neither", model_facts_service.describe_model(
         model_id="ace-step-1.5")["details"] == {"max_seconds": 30, "conditions": None, "credit_line": None})
     harness.check("HeartMuLa's size counts the music model and its decoder: none of it is here, so there is no size",

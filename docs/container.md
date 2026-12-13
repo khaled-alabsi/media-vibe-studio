@@ -211,7 +211,7 @@ model whose memory the server does not control (`own-process`, `other-program`) 
 
 ### Music
 
-`POST /v1/audio/music` with `{"model", "input", "seconds"}` answers a WAV of new music; `model` picks one of the five
+`POST /v1/audio/music` with `{"model", "input", "seconds"}` answers a WAV of new music; `model` picks one of the six
 music models (the first, ACE-Step 1.5, when the request names none). Each runs as a program of its own in its own Python
 environment, folder named in `playbook.local.json` under `music`.
 
@@ -222,10 +222,12 @@ environment, folder named in `playbook.local.json` under `music`.
 | `heartmula-3b` | Apache 2.0 | none | none | 240 s | NVIDIA graphics card only | `music.heartmula.directory` |
 | `stable-audio-3-small-music` | Stability AI Community License | free commercial use while annual revenue stays under USD 1,000,000, register with Stability AI, no training of other foundation models | Powered by Stability AI | 120 s | any machine; weights are gated | `music.stableAudio.directory` |
 | `stable-audio-3-medium` | Stability AI Community License | the same | Powered by Stability AI | 380 s | NVIDIA graphics card with Flash Attention | `music.stableAudio.directory` |
+| `ace-music-v1-flash` | ACE Music v1 Flash Community License | free commercial use while revenue stays under USD 500,000; a service whose main purpose is making music for others needs ACE Music's own licence | ACE Music (https://acemusic.ai) | 75 s | any machine with the `acemusic` program | `music.aceMusic.directory`, the folder of the `acemusic` program |
 
 A model whose credit line is not "none" asks for that line in the description of a published video that uses its music.
 Only ACE-Step 1.5 has been run on the owner's Mac (10 seconds of music in about 20 seconds after a 3 minute first load
-from a disk; it holds up to 30.9 GB in memory while it works). The other four have runner code written from the makers'
+from a disk; it holds up to 30.9 GB in memory while it works). On the owner's PC with an RTX 3070 Ti 8 GB, the `acemusic`
+program made a 30 second instrumental in 12.1 seconds. The other models have runner code written from the makers'
 instructions and show as not available until their program folder is set and their weights are installed.
 
 ### Ideogram 4.6 dev
