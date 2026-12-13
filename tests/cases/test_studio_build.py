@@ -22,6 +22,7 @@ from services import chain_dispatch_service
 from services import presenter_place_service
 from services import run_input_service
 from services import studio_project_service
+from services import workflow_compile_service
 
 STUDIO_SERVER_DIR = Path(__file__).resolve().parents[2] / "studio" / "server"
 sys.path.insert(0, str(STUDIO_SERVER_DIR))
@@ -30,6 +31,11 @@ import project_store  # noqa: E402  the studio's own project file writer
 PIE_DATA = {"donut": True, "centre": {"value": "48,000", "caption": "visits a month"},
             "slices": [{"id": "search", "label": "Search", "value": 52}, {"id": "social", "label": "Social", "value": 21},
                        {"id": "direct", "label": "Direct", "value": 27}]}
+PLACE_STYLE = "who-is-place"                                 # the style whose every taste brings its own template
+PLACE_PART_BY_SCENE = {"hook": 1, "where-earth": 2, "where-map": 2, "what-you-see": 3, "story-walk": 4, "story-press": 4,
+                       "turning-point": 5, "fact-number": 6, "fact-made": 6, "fact-size": 6, "fact-picture": 6,
+                       "going-there-map": 7, "going-there-numbers": 7, "today": 8, "question": 8}   # each scene's part of the style, by the name in its id
+PLACE_TOOLS = {"spotlight_photo", "globe", "map", "screen_recording", "clipping_photo", "brush_photo", "stat_blocks"}   # the tools the style's scene plan names
 
 
 def _make_project(kind: str,
@@ -501,7 +507,8 @@ def test_an_actor_video_with_no_film_strip_opening_is_refused_defect():
 
 def _copy_context_with_taste(taste_text: str,
                              taste_workflow: dict) -> Path:
-    """A copy of the program's steps, concepts and styles, with one more taste of the politician style (`film-opening`)."""
+    """A copy of the program's steps, concepts, styles and tastes, with one more taste of the politician style
+    (`film-opening`)."""
 
     context_dir = Path(tempfile.mkdtemp()) / "agent-context"
     for folder_name in ("steps", "concepts", "tastes"):
@@ -512,7 +519,7 @@ def _copy_context_with_taste(taste_text: str,
     for workflow_file in (config.AGENT_CONTEXT_DIR / "styles").glob("*.workflow.json"):
         shutil.copy2(workflow_file, context_dir / "styles" / workflow_file.name)
     taste_dir = context_dir / "tastes" / "who-is-politician"
-    taste_dir.mkdir(parents=True)
+    taste_dir.mkdir(parents=True, exist_ok=True)
     (taste_dir / "film-opening.md").write_text(taste_text, encoding="utf-8")
     (taste_dir / "film-opening.workflow.json").write_text(json.dumps(taste_workflow), encoding="utf-8")
 
@@ -552,6 +559,55 @@ def test_a_projects_taste_counts_in_the_build_and_a_taste_its_style_lacks_is_ref
                   len(styleless_list) == 1 and "videoStyle" in styleless_list[0], str(styleless_list))
 
 
+def test_a_style_that_does_not_exist_with_a_taste_is_refused_as_no_such_style_defect():
+    # Defect: a project naming a style that does not exist, with a taste, was refused as if the style "has no tastes".
+    # Fix: the build first finds the style, and says it does not exist, naming the concept's styles.
+    project, _ = _make_project(kind="short",
+                               avatar={"shape": "none"})
+    nobody_project = {**project, "concept": "who-is", "videoStyle": "who-is-nobody", "taste": "vacation"}
+
+    refusal_list = studio_project_service.list_video_style_refusals(nobody_project)
+
+    concept_style_list = workflow_compile_service.list_concept_styles(context_dir=config.AGENT_CONTEXT_DIR, concept="who-is")
+    harness.check("the style is refused as missing, naming every style of the concept, and never as having no tastes",
+                  len(refusal_list) == 1 and "no style of that name" in refusal_list[0] and "has no tastes" not in refusal_list[0]
+                  and ", ".join(concept_style_list) in refusal_list[0], str(refusal_list))
+    try:
+        studio_project_service.check_project(nobody_project)
+        refused_text = ""
+    except BadTarget as error:
+        refused_text = str(error)
+    harness.check("the whole build says it once and every other check of a design setting stays quiet",
+                  refused_text.count("who-is-nobody") == 1, refused_text)
+
+
+def test_a_tastes_workflow_that_switches_a_concepts_design_settings_off_is_honoured_by_every_check():
+    # The music, the closing question's own scene and the scene titles were checked from the concept alone, so a style
+    # or a taste that changes them did not count; every check now reads the workflow of the concept, style and taste.
+    project, _ = _make_project(kind="short",
+                               avatar={"shape": "none"})
+    politician_project = {**project, "concept": "who-is", "videoStyle": "who-is-politician"}
+    context_dir = _copy_context_with_taste(taste_text="# Taste: film opening\n\nStyle: `who-is-politician`\n\nChanges: no music, no question.\n",
+                                           taste_workflow={"settings": {"design": {"background_music_required": False,
+                                                                                   "closing_question_scene": False,
+                                                                                   "no_scene_titles": False}}})
+    real_context_dir = config.AGENT_CONTEXT_DIR
+    config.AGENT_CONTEXT_DIR = context_dir
+    try:
+        plain_count_list = [len(check(politician_project)) for check in (studio_project_service.list_concept_design_refusals,
+                                                                         studio_project_service.list_closing_question_refusals,
+                                                                         studio_project_service.list_scene_title_refusals)]
+        tasted_project = {**politician_project, "taste": "film-opening"}
+        tasted_list = (studio_project_service.list_concept_design_refusals(tasted_project)
+                       + studio_project_service.list_closing_question_refusals(tasted_project)
+                       + studio_project_service.list_scene_title_refusals(tasted_project))
+    finally:
+        config.AGENT_CONTEXT_DIR = real_context_dir
+    harness.check("with the style alone, the music, the closing question and the titles are each refused",
+                  all(count > 0 for count in plain_count_list), str(plain_count_list))
+    harness.check("the taste that switches the three settings off is honoured by every check", tasted_list == [], str(tasted_list))
+
+
 def test_a_who_is_scene_that_prints_its_title_is_refused_defect():
     # Defect: a biography's film strip was drawn with the scene's name, "A film strip of his best known roles", across it,
     # though the concept says that no scene shows a title; the style's template marked every scene's name to be shown.
@@ -576,6 +632,40 @@ def test_a_who_is_scene_that_prints_its_title_is_refused_defect():
     template_file = config.AGENT_CONTEXT_DIR / "styles" / "examples" / "who-is-actor" / "template" / "project.json"
     template_refusal_list = studio_project_service.list_scene_title_refusals(_read_json(template_file))
     harness.check("the actor style's template prints no title", template_refusal_list == [], str(template_refusal_list))
+
+
+def test_every_taste_of_the_place_style_has_a_template_the_build_accepts_in_the_styles_order():
+    # A new place video starts as a copy of its taste's template (constitution rule 39), so each template keeps the style's eight
+    # parts in order, with the style's tools, and passes the checks the build runs on the actor template.
+    taste_list = sorted(path.stem for path in (config.AGENT_CONTEXT_DIR / "tastes" / PLACE_STYLE).glob("*.md"))
+    harness.check("the place style has its four tastes", taste_list == ["hidden-gem", "horror", "special", "vacation"], str(taste_list))
+    for taste in taste_list:
+        template_file = config.AGENT_CONTEXT_DIR / "styles" / "examples" / PLACE_STYLE / "tastes" / taste / "template" / "project.json"
+        harness.check(f"the taste {taste} has a template", template_file.is_file(), str(template_file))
+        template = _read_json(template_file)
+        harness.check(f"the {taste} template names the style, its taste and the concept",
+                      (template["videoStyle"], template["taste"], template["concept"]) == (PLACE_STYLE, taste, "who-is"),
+                      str((template.get("videoStyle"), template.get("taste"), template.get("concept"))))
+        for name, refusal_list in (("tool use", studio_project_service.list_tool_use_refusals(template)),
+                                   ("style", studio_project_service.list_video_style_refusals(template)),
+                                   ("printed title", studio_project_service.list_scene_title_refusals(template)),
+                                   ("closing question", studio_project_service.list_closing_question_refusals(template)),
+                                   ("tall frame", studio_project_service.list_tall_template_refusals(template)),
+                                   ("context", studio_project_service.list_scene_context_refusals(template))):
+            harness.check(f"the {taste} template passes the build's {name} check", refusal_list == [], str(refusal_list))
+        scene_name_list = [scene["id"].partition("-")[2] for scene in template["scenes"]]
+        part_list = [PLACE_PART_BY_SCENE.get(name, 0) for name in scene_name_list]
+        harness.check(f"the {taste} template's scenes are the style's eight parts, in order",
+                      part_list == sorted(part_list) and set(part_list) == set(range(1, 9)), str(scene_name_list))
+        harness.check(f"the {taste} template opens on the hook's photo, then the earth, then the map",
+                      [scene["template"] for scene in template["scenes"][:3]] == ["spotlight_photo", "globe", "map"], "")
+        tool_set = {scene["template"] for scene in template["scenes"]}
+        harness.check(f"the {taste} template uses only the style's tools", tool_set <= PLACE_TOOLS, str(tool_set - PLACE_TOOLS))
+        last_scene = template["scenes"][-1]
+        spoken_list = [animation["words"] for animation in last_scene["animations"]]
+        harness.check(f"the {taste} template's last scene is the closing question alone, after a pause",
+                      scene_name_list[-1] == "question" and len(spoken_list) == 2 and spoken_list[0] == ""
+                      and spoken_list[1].endswith("?"), str(spoken_list))
 
 
 def test_a_scene_with_the_name_the_studio_gave_it_has_no_headline_defect():

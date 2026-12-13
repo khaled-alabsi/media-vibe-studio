@@ -1,0 +1,1063 @@
+{
+  "name": "Who is place, hidden gem: template",
+  "kind": "short",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "language": "en",
+  "face": "young-woman",
+  "style": "whiteboard",
+  "concept": "who-is",
+  "videoStyle": "who-is-place",
+  "taste": "hidden-gem",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "styleColours": {
+    "accent": "#2f6b4f"
+  },
+  "pictures": [
+    {
+      "file": "template-s01-hook-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-what-you-see-clip-1.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-what-you-see-clip-2.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-what-you-see-clip-3.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-what-you-see-clip-4.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-story-walk-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-story-walk-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-story-walk-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-story-walk-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-turning-point-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-fact-picture-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s11-today-clip-1.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s12-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01-hook",
+      "title": "Hook: the best picture, the fact, the name",
+      "context": "The video's first seconds: the place's best picture with its most surprising fact, then its name.",
+      "template": "spotlight_photo",
+      "data": {
+        "src": "resource:template-s01-hook-1.jpg",
+        "spots": [
+          {
+            "id": "thing",
+            "x": 0.25,
+            "y": 0.32,
+            "w": 0.5,
+            "h": 0.22
+          },
+          {
+            "id": "name",
+            "x": 0.1,
+            "y": 0.28,
+            "w": 0.8,
+            "h": 0.36,
+            "note": "Place name"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "The surprising fact a friend would show first.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "light_up",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "focus",
+              "targets": [
+                "thing"
+              ],
+              "at": 0.33
+            }
+          ]
+        },
+        {
+          "words": "The place's name.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "label",
+              "targets": [
+                "name"
+              ],
+              "at": 0.24
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s02-where-earth",
+      "title": "Where it is: the earth turns to the country",
+      "context": "After the name: the earth turns to the country the place is in.",
+      "template": "globe",
+      "data": {
+        "start_lon": -40,
+        "start_lat": 20,
+        "places": [
+          {
+            "id": "country",
+            "label": "Country",
+            "lon": 13.0,
+            "lat": 46.5
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "The country the place is in, then the region of it a viewer may know.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "country"
+              ],
+              "at": 0.06
+            },
+            {
+              "action": "mark",
+              "targets": [
+                "country"
+              ],
+              "at": 0.55
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s03-where-map",
+      "title": "Where it is: the way in, stretch by stretch",
+      "context": "The country is known: the map pins the place and the city, then draws the way in, one stretch at a time.",
+      "template": "map",
+      "data": {
+        "view": [
+          12.2,
+          45.4,
+          15.3,
+          47.1
+        ],
+        "places": [
+          {
+            "id": "place",
+            "label": "The place",
+            "lon": 13.0,
+            "lat": 46.5
+          },
+          {
+            "id": "city",
+            "label": "Nearest city",
+            "lon": 14.5,
+            "lat": 46.05
+          },
+          {
+            "id": "town",
+            "label": "Last town",
+            "lon": 14.0,
+            "lat": 46.4
+          },
+          {
+            "id": "road-end",
+            "label": "Road's end",
+            "lon": 13.5,
+            "lat": 46.8
+          }
+        ],
+        "routes": [
+          {
+            "id": "drive",
+            "from": "city",
+            "to": "town"
+          },
+          {
+            "id": "road",
+            "from": "town",
+            "to": "road-end"
+          },
+          {
+            "id": "walk",
+            "from": "road-end",
+            "to": "place"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "The place's name on the map, then the nearest city a viewer knows.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "mark",
+              "targets": [
+                "place"
+              ],
+              "at": 0.18
+            },
+            {
+              "action": "mark",
+              "targets": [
+                "city"
+              ],
+              "at": 0.7
+            }
+          ]
+        },
+        {
+          "words": "The drive from the city to the last town, said as hours on the road.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "route",
+              "targets": [
+                "drive"
+              ],
+              "at": 0.06
+            },
+            {
+              "action": "mark",
+              "targets": [
+                "town"
+              ],
+              "at": 0.53
+            }
+          ]
+        },
+        {
+          "words": "The road from that town to where it ends, and why few people come this far.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "route",
+              "targets": [
+                "road"
+              ],
+              "at": 0.05
+            },
+            {
+              "action": "mark",
+              "targets": [
+                "road-end"
+              ],
+              "at": 0.48
+            }
+          ]
+        },
+        {
+          "words": "The walk from the road's end to the place, with its length.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "route",
+              "targets": [
+                "walk"
+              ],
+              "at": 0.07
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s04-what-you-see",
+      "title": "What you see there: the way in",
+      "context": "The viewer knows where the place is: the way in, with the first sight of the place last.",
+      "template": "screen_recording",
+      "data": {
+        "src": "resource:template-s04-what-you-see-clip-1.mp4",
+        "layout": "full",
+        "clip_start": 0,
+        "speed": 1,
+        "film_sound": false,
+        "clips": [
+          {
+            "id": "walk",
+            "src": "resource:template-s04-what-you-see-clip-2.mp4"
+          },
+          {
+            "id": "last-stretch",
+            "src": "resource:template-s04-what-you-see-clip-3.mp4"
+          },
+          {
+            "id": "first-sight",
+            "src": "resource:template-s04-what-you-see-clip-4.mp4"
+          }
+        ],
+        "recording_width": 1080,
+        "recording_height": 1674
+      },
+      "animations": [
+        {
+          "words": "The last road and where it ends, the start of the way in.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "play",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The walk in, how long it is, and what a visitor passes.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "next",
+              "targets": [
+                "walk"
+              ],
+              "at": 0.07
+            }
+          ]
+        },
+        {
+          "words": "The last stretch before the place, as the visitor comes near it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "next",
+              "targets": [
+                "last-stretch"
+              ],
+              "at": 0.14
+            }
+          ]
+        },
+        {
+          "words": "The first sight of the place, as a friend would show it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "next",
+              "targets": [
+                "first-sight"
+              ],
+              "at": 0.18
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s05-story-walk",
+      "title": "The story walk: every event, in time order",
+      "context": "The viewer has seen the place today: its story from the oldest event, each event with its year.",
+      "template": "spotlight_photo",
+      "data": {
+        "photos": [
+          {
+            "src": "resource:template-s05-story-walk-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s05-story-walk-2.jpg",
+            "from_animation": 3
+          },
+          {
+            "src": "resource:template-s05-story-walk-3.jpg",
+            "from_animation": 5
+          },
+          {
+            "src": "resource:template-s05-story-walk-4.jpg",
+            "from_animation": 7
+          }
+        ],
+        "spots": [
+          {
+            "id": "event-1",
+            "x": 0.25,
+            "y": 0.32,
+            "w": 0.5,
+            "h": 0.22,
+            "note": "Place, YEAR"
+          },
+          {
+            "id": "event-2",
+            "x": 0.25,
+            "y": 0.32,
+            "w": 0.5,
+            "h": 0.22,
+            "note": "Place, YEAR"
+          },
+          {
+            "id": "event-3",
+            "x": 0.25,
+            "y": 0.32,
+            "w": 0.5,
+            "h": 0.22,
+            "note": "Place, YEAR"
+          },
+          {
+            "id": "event-4",
+            "x": 0.25,
+            "y": 0.32,
+            "w": 0.5,
+            "h": 0.22,
+            "note": "Place, YEAR"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "How the land or the first building came to be, in the oldest year of the story.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "light_up",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "focus",
+              "targets": [
+                "event-1"
+              ],
+              "at": 0.1
+            },
+            {
+              "action": "label",
+              "targets": [
+                "event-1"
+              ],
+              "at": 0.77
+            }
+          ]
+        },
+        {
+          "words": "Who first lived or worked there, and what they did with the place in those years.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "wide",
+              "targets": [],
+              "at": 0.41
+            }
+          ]
+        },
+        {
+          "words": "A change of owner or of use, as the next event of the story, with its year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "focus",
+              "targets": [
+                "event-2"
+              ],
+              "at": 0.16
+            },
+            {
+              "action": "label",
+              "targets": [
+                "event-2"
+              ],
+              "at": 0.93
+            }
+          ]
+        },
+        {
+          "words": "What that change brought to the place and to the people there, in one plain sentence.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "wide",
+              "targets": [],
+              "at": 0.2
+            }
+          ]
+        },
+        {
+          "words": "The event that made the place known beyond its region, with its year and who told of it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "focus",
+              "targets": [
+                "event-3"
+              ],
+              "at": 0.05
+            },
+            {
+              "action": "label",
+              "targets": [
+                "event-3"
+              ],
+              "at": 0.73
+            }
+          ]
+        },
+        {
+          "words": "How many people came after that, each year, with the number the source gives for it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "wide",
+              "targets": [],
+              "at": 0.05
+            }
+          ]
+        },
+        {
+          "words": "What was lost or saved at the place, the last event before the turning point, with its year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "focus",
+              "targets": [
+                "event-4"
+              ],
+              "at": 0.1
+            },
+            {
+              "action": "label",
+              "targets": [
+                "event-4"
+              ],
+              "at": 0.95
+            }
+          ]
+        },
+        {
+          "words": "What that loss or rescue meant for the people who lived near the place and knew it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "wide",
+              "targets": [],
+              "at": 0.47
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s06-turning-point",
+      "title": "The turning point",
+      "context": "After the story's events: the one event that made the place what it is today.",
+      "template": "brush_photo",
+      "data": {
+        "src": "resource:template-s06-turning-point-1.jpg",
+        "spots": [
+          {
+            "id": "thing",
+            "x": 0.25,
+            "y": 0.32,
+            "w": 0.5,
+            "h": 0.22
+          },
+          {
+            "id": "year",
+            "x": 0.1,
+            "y": 0.58,
+            "w": 0.35,
+            "h": 0.06,
+            "note": "YEAR"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "The one event that made the place what it is today, with its year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "paint_in",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "circle",
+              "targets": [
+                "thing"
+              ],
+              "at": 0.12
+            }
+          ]
+        },
+        {
+          "words": "What changed after it, and why people still tell of it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "scribble_note",
+              "targets": [
+                "year"
+              ],
+              "at": 0.09
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s07-fact-number",
+      "title": "Fact: a number beside a thing the viewer knows",
+      "context": "The story is told: a surprising number about the place, beside a thing the viewer knows.",
+      "template": "stat_blocks",
+      "data": {
+        "blocks": [
+          {
+            "id": "place",
+            "label": "The place",
+            "numbers": [
+              {
+                "value": 100,
+                "unit": "the unit of the number"
+              }
+            ]
+          },
+          {
+            "id": "known",
+            "label": "A thing the viewer knows",
+            "numbers": [
+              {
+                "value": 10,
+                "unit": "the same unit"
+              }
+            ]
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "A surprising number about the place, with its unit, said once and from the research note.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "count",
+              "targets": [
+                "place"
+              ],
+              "at": 0.15
+            }
+          ]
+        },
+        {
+          "words": "The same measure of a thing the viewer knows, so the number can be felt.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "count",
+              "targets": [
+                "known"
+              ],
+              "at": 0.31
+            },
+            {
+              "action": "focus",
+              "targets": [
+                "known"
+              ],
+              "at": 0.93
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s08-fact-picture",
+      "title": "Fact: a thing in the picture, as printed",
+      "context": "After the number: a thing in the picture few viewers notice, and what a source printed about it.",
+      "template": "clipping_photo",
+      "data": {
+        "src": "resource:template-s08-fact-picture-1.jpg",
+        "face": {
+          "x": 0.25,
+          "y": 0.32,
+          "w": 0.5,
+          "h": 0.22
+        },
+        "paper": "The source's name",
+        "year": 2000,
+        "quote": "The printed words about the thing"
+      },
+      "animations": [
+        {
+          "words": "A thing in the picture few viewers would notice, and the source that printed a fact about it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "clip_in",
+              "targets": [],
+              "at": 0.61
+            }
+          ]
+        },
+        {
+          "words": "What the source printed, said as its own words, then what that means for the place.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "clip_out",
+              "targets": [],
+              "at": 0.76
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s09-going-there-map",
+      "title": "Going there: the last stretch, in order",
+      "context": "The viewer knows the place and its story: the last stretch of the way, in the order a visitor travels it.",
+      "template": "map",
+      "data": {
+        "view": [
+          12.2,
+          45.4,
+          15.3,
+          47.1
+        ],
+        "places": [
+          {
+            "id": "place",
+            "label": "The place",
+            "lon": 13.0,
+            "lat": 46.5
+          },
+          {
+            "id": "town",
+            "label": "Last town",
+            "lon": 14.0,
+            "lat": 46.4
+          },
+          {
+            "id": "road-end",
+            "label": "Road's end",
+            "lon": 13.5,
+            "lat": 46.8
+          }
+        ],
+        "routes": [
+          {
+            "id": "road",
+            "from": "town",
+            "to": "road-end"
+          },
+          {
+            "id": "walk",
+            "from": "road-end",
+            "to": "place"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "The last town, then the road a visitor drives to where it ends.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "mark",
+              "targets": [
+                "town"
+              ],
+              "at": 0.14
+            },
+            {
+              "action": "route",
+              "targets": [
+                "road"
+              ],
+              "at": 0.38
+            },
+            {
+              "action": "mark",
+              "targets": [
+                "road-end"
+              ],
+              "at": 0.92
+            }
+          ]
+        },
+        {
+          "words": "The walk to the place, and the rule that protects it, so the viewer keeps to it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "route",
+              "targets": [
+                "walk"
+              ],
+              "at": 0.05
+            },
+            {
+              "action": "mark",
+              "targets": [
+                "place"
+              ],
+              "at": 0.2
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s10-going-there-numbers",
+      "title": "Going there: the walk and the visitors let in",
+      "context": "The last stretch is known: how long the walk is, and how many visitors the place lets in.",
+      "template": "stat_blocks",
+      "data": {
+        "blocks": [
+          {
+            "id": "walk",
+            "label": "The walk",
+            "numbers": [
+              {
+                "value": 10,
+                "unit": "kilometres"
+              },
+              {
+                "value": 4,
+                "unit": "hours"
+              }
+            ]
+          },
+          {
+            "id": "limit",
+            "label": "Let in",
+            "numbers": [
+              {
+                "value": 100,
+                "unit": "visitors a day"
+              }
+            ]
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "How long the walk is and how many hours it takes, from the keeper's own page.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "count",
+              "targets": [
+                "walk"
+              ],
+              "at": 0.05
+            }
+          ]
+        },
+        {
+          "words": "What to bring, and how many visitors the place lets in on one day.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "count",
+              "targets": [
+                "limit"
+              ],
+              "at": 0.42
+            },
+            {
+              "action": "focus",
+              "targets": [
+                "limit"
+              ],
+              "at": 0.94
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s11-today",
+      "title": "Ending: what the place is today",
+      "context": "Near the end, after the way there: what the place is today.",
+      "template": "screen_recording",
+      "data": {
+        "src": "resource:template-s11-today-clip-1.mp4",
+        "layout": "full",
+        "clip_start": 0,
+        "speed": 1,
+        "film_sound": false,
+        "recording_width": 1080,
+        "recording_height": 1674
+      },
+      "animations": [
+        {
+          "words": "What the place is today, over a new picture of it, said as a plain fact.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "play",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What its keepers plan for it next, as the sources say.",
+          "mood": "neutral",
+          "events": []
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s12-question",
+      "title": "The question to the viewer",
+      "context": "After what the place is today: a pause on a new picture, then the closing question alone.",
+      "template": "brush_photo",
+      "data": {
+        "src": "resource:template-s12-question-1.jpg"
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "paint_in",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "A question about the trip, such as: would you walk four hours for this?",
+          "mood": "neutral",
+          "events": []
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    }
+  ]
+}
