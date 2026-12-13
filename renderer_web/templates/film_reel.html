@@ -33,7 +33,7 @@
   .fr-leader::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px; background: rgba(243, 230, 200, 0.18); }
   .fr-sweep { position: absolute; width: 54%; aspect-ratio: 1; border-radius: 50%;
               background: conic-gradient(rgba(246, 196, 83, 0.55) var(--sweep, 0deg), transparent 0); }
-  .fr-year { position: absolute; left: 22px; top: var(--year-top, 22px); padding: 6px 18px; border-radius: 8px; background: rgba(8, 5, 3, 0.82);
+  .fr-year { position: absolute; left: 22px; top: 22px; padding: 6px 18px; border-radius: 8px; background: rgba(8, 5, 3, 0.82);
              color: #f6c453; font: 800 calc(52px * var(--text-scale, 1)) / 1.1 "Inter", sans-serif; letter-spacing: 2px;
              opacity: 0; }
   .fr-caption { position: absolute; left: 50%; bottom: var(--caption-bottom, 26px); transform: translateX(-50%); max-width: 88%; padding: 10px 28px;
@@ -155,7 +155,8 @@
     // 1. Where the light falls. A wide frame: the frame in the light fills the content area, under the sign when there is one.
     // A tall frame: it fills the screen from the sliver of the cell before it at the top edge to the sliver of the cell after it
     // at the bottom edge (a scene with a title keeps its title clear, and a sign stands above the frame, which shrinks by the
-    // sign's height). Its year and caption stay inside the content area, away from the player's bars.
+    // sign's height). Its year stands at the top of its picture (the owner: "The year should be to image top"); its caption
+    // stays inside the content area, away from the player's bottom bar.
     // In a tall frame each film frame has its own height: the frames in the light while the sign stands are as short as the
     // sign leaves room for, every other one fills the screen, or is as tall as its photo can fill.
     const marqueeHeight = hasMarquee ? MARQUEE_HEIGHTS_PX[data.marquee.top ? "two" : "one"] : 0;
@@ -233,12 +234,10 @@
       const box = document.createElement("div");
       box.className = "fr-frame";
       const {gate, height} = gateBySlot.get(slot);
-      const top = centreOf(gate) - height / 2;
       const bottom = centreOf(gate) + height / 2;
       Object.assign(box.style, {left: `${stripLeft + STRIP_SIDE_PX}px`, top: `${topBySlot.get(slot)}px`, width: `${frameWidth}px`,
                                 height: `${height}px`});
-      // its year and caption stay inside the content area, away from the player's bars
-      box.style.setProperty("--year-top", `${Math.max(22, area.top + 12 - top)}px`);
+      // its caption stays inside the content area, away from the player's bottom bar
       box.style.setProperty("--caption-bottom", `${Math.max(26, bottom - (area.bottom - 26))}px`);
       reel.appendChild(box);
       return box;

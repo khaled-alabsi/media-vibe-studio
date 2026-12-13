@@ -320,7 +320,8 @@ Where pictures, music and sounds come from, how they are credited, and what is k
 8. **A Short** lasts at most 180 s, says its result in its first 3 s, and keeps every word at least 34 px tall inside
    the 1080 x 1920 safe frame (240 px from the top, 420 from the bottom, 120 from each side); only a background runs to the edge.
    Every part a viewer must see stays 120 px in from each side too: a film strip's holes, a sign's border, a title's
-   bar, a year. TikTok's and YouTube's players show a tall video whole at first, then enlarge it to fill a taller phone
+   bar, a year. The one word that stands above the 240 px line is the year on a time line's picture: it stands at the
+   top of its picture, never lower over the picture. The owner: "The year should be to image top now its bad". TikTok's and YouTube's players show a tall video whole at first, then enlarge it to fill a taller phone
    screen and cut about 100 px off each side. The scene check refuses words in that band, and the Studio shades it.
    **Why:** the owner, of a reel whose strip ran to the edges: "One day later ... the inner margin will be gone ...
    this film strap, left and right in the timeline event, they are hardly seen."

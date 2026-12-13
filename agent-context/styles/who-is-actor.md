@@ -102,6 +102,8 @@ mistakes.
   and a landscape photo goes to a `spotlight_photo` (which fills the frame) or is left out. No tool pads a photo with a
   copy of itself (constitution rule 4). **Why:** a scene of four
   landscape photos in the reel was sent back six times for photos filling a third of the screen.
+  Each photo's year stands at the top of its picture, never lower over it. The owner: "The year should be to image
+  top now its bad".
   In the tall frame the reel's strip, its holes, the years and the sign stand inside the 120 px a phone cuts off each
   side, so the film frame is narrower than the screen and a square photo's frame a little shorter than it; keep them
   there. The owner, of the Sam Neill Short on TikTok: "this film strap, left and right in the timeline event, they are

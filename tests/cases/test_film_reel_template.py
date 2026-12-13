@@ -43,6 +43,7 @@ LONG_DWELL_SECONDS = 4.5                          # a photo that stays this long
 MIN_LONG_DWELL_GROWTH = 0.05                      # ... at least this share over the whole time ...
 MIN_SECOND_HALF_GROWTH = 0.02                     # ... and this share between the middle and the end
 TOLERANCE_PX = 1.5
+MAX_YEAR_DROP_PX = 40                             # a frame's year stands this close under the top of its picture
 MAX_SIGN_SPACE_DIFFERENCE_PX = 16                 # the room above a sign's words and below them differ by at most this
 MAX_SIGN_SPACE_PX = 70                            # and neither is larger: a board with room for a line it does not hold is too tall
 
@@ -349,6 +350,21 @@ def test_the_strip_holes_years_captions_and_sign_stay_where_a_phone_shows_them_d
             harness.check(f"{scene_name}: {name} stands at least {PHONE_SIDE_BAND_PX} px in from both sides",
                           left >= PHONE_SIDE_BAND_PX - TOLERANCE_PX and right <= width - PHONE_SIDE_BAND_PX + TOLERANCE_PX,
                           f"x {left:.0f} to {right:.0f} of {width}")
+
+
+def test_the_year_stands_at_the_top_of_its_picture_defect():
+    # Defect: the year was held below the line where a scene's words start, so on a frame that fills the screen it hung 238 px
+    # down the picture, over the drawing; the owner: "The year should be to image top now its bad". Fix: the year stands at the
+    # top of its picture, whatever the frame's height.
+    scene_dict = _read_scenes()
+    for scene_name, frame_list, roll_dict, _, _ in SCENES:
+        for position, sample in _find_settled_samples(scene_dict[scene_name], roll_dict):
+            if "year" not in frame_list[position]:
+                continue
+            cell_top = sample["cells"][position]["cell"][1]
+            drop_list = [part["box"][1] - cell_top for part in sample["edgeParts"] if part["name"] == "fr-year"]
+            harness.check(f"{scene_name}: at {sample['second']:.1f} s the year stands within {MAX_YEAR_DROP_PX} px of its picture's top",
+                          len(drop_list) == 1 and 0 <= drop_list[0] <= MAX_YEAR_DROP_PX, str(drop_list))
 
 
 def test_no_large_empty_dark_area_is_left_and_the_cells_beside_the_frame_show_as_thin_slivers_defect():

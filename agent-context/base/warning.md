@@ -30,6 +30,8 @@ when it is relevant to your work. The constitution's opening says what this file
 - The music at a video's end fades out over 8 seconds: the owner asked that it "should fade out slowly". A session
   that heard silence after the last word made the fade shorter, which takes that choice back. When the end sounds cut,
   check first that the music lasts as long as the held last picture, and leave the 8 seconds.
+- The film reel once held each year down at the line where a scene's words start, away from the player's top bar, so
+  it hung over the drawing, and the owner called it bad. The year stands at the top of its picture: never move it down.
 - A tall video looks whole on its first day on TikTok and YouTube, and later their players enlarge it to fill a taller
   phone screen and cut about 100 px off each side. The owner called it "some issue that always come back". A frame or a
   still that shows the parts near the side edges whole proves nothing: check them against the 120 px band. The film
