@@ -15,6 +15,9 @@ when it is relevant to your work. The constitution's opening says what this file
 - A who-is video's time rail fills up with drawings when no free photo of the person shows an event, and the owner has
   refused that twice. Before you draw, search for a real photo of the place, the thing or the work of that year (public
   domain trailers, publicity photos, government photos); the rail takes at most 2 drawings.
+- A caption on a time line's photo that comes in late in its sentence is gone as the next photo rolls in, too soon to
+  read, and its time gets moved back and forth between builds. Set it early enough to stay about 2.5 seconds, and read
+  the build log for `TEXT_READ_TOO_SHORT` before the video goes out.
 - Jane, the draft voice, speaks slowly: a who-is Short with about 400 spoken words and a 20 s recording lasted 182.8 s
   and the build refused it only after every line was spoken. With 354 words and a 14 s recording it lasted 160 s.
 - A who-is video's closing question came right after the death, in the same scene, although the owner had asked before
