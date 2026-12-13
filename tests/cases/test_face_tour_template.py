@@ -47,7 +47,9 @@ const cardList = [...document.querySelectorAll(".ft-card")].map((element) => {
           shown: shown(element), box: rect(element)};
 });
 const matrix = new DOMMatrix(getComputedStyle(world).transform);
-return {baseScale: parseFloat(world.dataset.baseScale), zoomCap: parseFloat(world.dataset.zoomCap), isZoomOn: world.dataset.isZoomOn === "true",
+const backdrop = document.getElementById("backdrop");
+const hasPhotoCopy = Boolean(backdrop) && getComputedStyle(backdrop).display !== "none" && Boolean(backdrop.getAttribute("src"));
+return {hasPhotoCopy, baseScale: parseFloat(world.dataset.baseScale), zoomCap: parseFloat(world.dataset.zoomCap), isZoomOn: world.dataset.isZoomOn === "true",
         drawnScale: matrix.a, x: matrix.e, y: matrix.f, cards: cardList, markCount: document.querySelectorAll("svg, .ft-mark, .ft-ring, .ft-tag").length,
         area: {left: 120, top: 340, right: 960, bottom: 1500}, width: innerWidth, height: innerHeight};
 """
@@ -244,6 +246,21 @@ def test_a_photo_too_small_to_zoom_keeps_the_camera_on_the_whole_photo_and_shows
     harness.check("with no zoom the first person's card is gone when the second is visited, and only the second shows",
                   [card["name"] for card in _seen_cards(after_two)] == ["Ben Okafor"], str(after_two["cards"]))
     harness.check("the overview shows no card", _seen_cards(result) == [], str(result["cards"]))
+
+
+def test_a_tall_overview_fills_the_frame_height_and_pans_across_the_group_with_no_copy_of_the_photo_behind_it_defect():
+    # Defect: in a tall video the overview drew a wide group photo small in the middle of the frame over a blurred, darker copy
+    # of itself, which constitution rule 4 forbids ("Never a picture on top of a picture"). Fix: no copy of the photo stands
+    # behind it, and the overview of a photo large enough draws it as tall as the frame and pans from one side of the group
+    # to the other, so every face is seen.
+    photo_size = (4000, 2000)                                 # 1920 px tall at 0.96 screen px per photo px, under the cap
+    event_list = [_visit("left"), _visit("right"), {"action": "overview", "targets": []}]
+    start, end = _read_pages(photo_size=photo_size, event_list=event_list, time_list=[7.4, 8.9], face_list=SMALL_FACE_LIST)
+    harness.check("no copy of the photo stands behind it", not start["hasPhotoCopy"] and not end["hasPhotoCopy"], str(start["hasPhotoCopy"]))
+    drawn_height = end["drawnScale"] * photo_size[1]
+    harness.check("the overview draws the photo as tall as the frame", drawn_height >= end["height"] - EDGE_PX, f"{drawn_height:.0f} of {end['height']}")
+    harness.check("never over the pixel cap", end["drawnScale"] <= MAX_PIXEL_SIZE + SCALE_TOLERANCE, str(end["drawnScale"]))
+    harness.check("the overview pans across the group", abs(end["x"] - start["x"]) >= 100, f"x {start['x']:.0f} then {end['x']:.0f}")
 
 
 def test_the_page_draws_no_arrow_and_no_ring_and_the_overview_shows_no_card():

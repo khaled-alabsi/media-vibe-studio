@@ -9,9 +9,6 @@
      small name card fades in beside it, and it fades out before the camera moves on, so one card shows at a time. The photo is
      never drawn larger than MAX_PIXEL_SIZE screen pixels per photo pixel. */
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #050403; }
-  /* the part of the frame the photo leaves is a blurred, darker copy of itself */
-  #backdrop { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover;
-              filter: blur(34px) brightness(0.45) saturate(0.85); transform: scale(1.15); }
   #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; box-shadow: 0 0 60px rgba(0, 0, 0, 0.7); }
   #world img { display: block; width: 100%; height: 100%; }
   #cards { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -24,7 +21,7 @@
 </style>
 </head>
 <body>
-<div id="stage"><div id="room"><img id="backdrop" alt=""><div id="world"><img id="photo" alt=""></div><div id="cards"></div></div></div>
+<div id="stage"><div id="room"><div id="world"><img id="photo" alt=""></div><div id="cards"></div></div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script>
@@ -68,7 +65,6 @@
     const photoImage = document.getElementById("photo");
     const world = document.getElementById("world");
     photoImage.src = toPictureUrl(data.src);
-    document.getElementById("backdrop").src = toPictureUrl(data.src);
     await photoImage.decode();
     const PHOTO_W = photoImage.naturalWidth;
     const PHOTO_H = photoImage.naturalHeight;
@@ -100,7 +96,13 @@
 
       return {scale, x, y};
     };
-    const overviewCamera = placeCamera(PHOTO_W / 2, PHOTO_H / 2, baseScale);
+    // a tall frame's whole view of a photo wider than it: the photo as tall as the frame, panned from one side of the group to
+    // the other (`share` 0 to 1), so no empty band is left above and below it (constitution rule 4); a photo whose pixels
+    // cannot fill that height keeps the whole photo in the middle, over the room's dark
+    const fillScale = FRAME_H / PHOTO_H;
+    const canFillHeight = area.isTall && fillScale <= MAX_PIXEL_SIZE && fillScale * PHOTO_W > FRAME_W;
+    const panCamera = (share) => ({scale: fillScale, x: -share * (fillScale * PHOTO_W - FRAME_W), y: 0});
+    const overviewCamera = canFillHeight ? panCamera(0.5) : placeCamera(PHOTO_W / 2, PHOTO_H / 2, baseScale);
     const faceList = data.faces.map((face, order) => ({...face, order}));
     const faceById = new Map(faceList.map((face) => [face.id, face]));
     const placeCameraOnFace = (face) => {
@@ -211,7 +213,8 @@
     stopList.forEach((stop, order) => {
       const until = order + 1 < stopList.length ? stopList[order + 1].at : sceneEnd;
       const face = stop.event.action === "visit" ? faceById.get(stop.event.targets[0]) : null;
-      const nextCamera = face ? placeCameraOnFace(face) : overviewCamera;
+      const isPanned = !face && canFillHeight;
+      const nextCamera = face ? placeCameraOnFace(face) : isPanned ? panCamera(0) : overviewCamera;
       const isMove = !isSameCamera(camera, nextCamera);
       let moveAt = stop.at;
       if (shownCard) {
@@ -227,6 +230,14 @@
                               {x: nextCamera.x, y: nextCamera.y, scale: nextCamera.scale, duration: moveSeconds, ease: "power2.inOut",
                                immediateRender: false}, moveAt);
         camera = nextCamera;
+      }
+      if (isPanned) {
+        // the camera walks along the whole group, at an even pace, until the next stop or the scene's end
+        const panAt = moveAt + moveSeconds;
+        const endCamera = panCamera(1);
+        masterTimeline.fromTo(world, {x: camera.x}, {x: endCamera.x, duration: Math.max(MIN_MOVE_SECONDS, until - panAt - MOVE_LEAVE_SECONDS),
+                                                     ease: "none", immediateRender: false}, panAt);
+        camera = endCamera;
       }
       if (face) {
         const card = buildCard(face, camera);

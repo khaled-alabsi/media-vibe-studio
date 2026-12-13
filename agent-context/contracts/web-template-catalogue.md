@@ -527,7 +527,7 @@ Ids:
 
 Actions:
 - `visit` (targets: one face id): the camera zooms in on the named face as far as the photo stays sharp (it stays where it is when the photo is too small to zoom) and pans to it, then a small name card fades in beside the face; the card of the face before fades out first, and only then does the camera move. Put it on the words that name the person Event settings, optional: `seconds` (how long the move takes, 1 s without it).
-- `overview` (targets: none): the card of the face before fades out and the camera pulls back to the whole photo, with no card: the words that sum up the group, or the scene's last words Event settings, optional: `seconds` (how long the move takes, 1 s without it).
+- `overview` (targets: none): the card of the face before fades out and the camera pulls back to the whole group, with no card: the words that sum up the group, or the scene's last words. In a tall video a photo large enough fills the frame's height and the camera walks along the group Event settings, optional: `seconds` (how long the move takes, 1 s without it).
 
 ```json
 {"template":"face_tour","header":"Face tour","web_data":{"src":"sample:example-group.jpg","faces":[{"id":"left","name":"Michael Caine","role":"Alfred","x":0.115,"y":0.065,"w":0.09,"h":0.15},{"id":"middle","name":"Aaron Eckhart","x":0.365,"y":0.105,"w":0.082,"h":0.19},{"id":"right","name":"Christian Bale","x":0.7925,"y":0.097,"w":0.08,"h":0.19}]},"animations":[{"animation":1,"events":[{"action":"visit","targets":["left"]}]},{"animation":2,"events":[{"action":"visit","targets":["middle"]}]},{"animation":3,"events":[{"action":"visit","targets":["right"]}]},{"animation":4,"events":[{"action":"overview","targets":[]}]}]}
