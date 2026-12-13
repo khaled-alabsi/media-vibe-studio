@@ -359,7 +359,8 @@ def test_a_who_is_video_with_no_music_is_refused_defect():
         refused_text = ""
     except BadTarget as error:
         refused_text = str(error)
-    harness.check("the build's project check refuses the video without music", "who-is" in refused_text, refused_text)
+    harness.check("the build's project check refuses the video without music, naming the concept that asks for it",
+                  "no background music, while the concept who-is asks" in refused_text, refused_text)
 
 
 def test_a_who_is_video_may_have_music_of_its_own_defect():
@@ -506,9 +507,10 @@ def test_an_actor_video_with_no_film_strip_opening_is_refused_defect():
 
 
 def _copy_context_with_taste(taste_text: str,
-                             taste_workflow: dict) -> Path:
+                             taste_workflow: dict,
+                             style_workflow: dict | None = None) -> Path:
     """A copy of the program's steps, concepts, styles and tastes, with one more taste of the politician style
-    (`film-opening`)."""
+    (`film-opening`), and the politician style's own workflow file when `style_workflow` is given."""
 
     context_dir = Path(tempfile.mkdtemp()) / "agent-context"
     for folder_name in ("steps", "concepts", "tastes"):
@@ -522,6 +524,8 @@ def _copy_context_with_taste(taste_text: str,
     taste_dir.mkdir(parents=True, exist_ok=True)
     (taste_dir / "film-opening.md").write_text(taste_text, encoding="utf-8")
     (taste_dir / "film-opening.workflow.json").write_text(json.dumps(taste_workflow), encoding="utf-8")
+    if style_workflow is not None:
+        (context_dir / "styles" / "who-is-politician.workflow.json").write_text(json.dumps(style_workflow), encoding="utf-8")
 
     return context_dir
 
@@ -606,6 +610,35 @@ def test_a_tastes_workflow_that_switches_a_concepts_design_settings_off_is_honou
     harness.check("with the style alone, the music, the closing question and the titles are each refused",
                   all(count > 0 for count in plain_count_list), str(plain_count_list))
     harness.check("the taste that switches the three settings off is honoured by every check", tasted_list == [], str(tasted_list))
+
+
+def test_each_design_refusal_names_the_concept_style_or_taste_its_setting_comes_from_defect():
+    # Defect: the refusals of the music, the closing question's own scene and the scene titles said "every video of the
+    # concept ..." though the setting may come from the style or the taste. Fix: each sentence names the level that set it.
+    project, _ = _make_project(kind="short",
+                               avatar={"shape": "none"})
+    politician_project = {**project, "concept": "who-is", "videoStyle": "who-is-politician"}
+    switched_off = {"background_music_required": False, "closing_question_scene": False, "no_scene_titles": False}
+    switched_on = {name: True for name in switched_off}
+    context_dir = _copy_context_with_taste(taste_text="# Taste: film opening\n\nStyle: `who-is-politician`\n\nChanges: music, question, titles.\n",
+                                           taste_workflow={"settings": {"design": switched_on}},
+                                           style_workflow={"settings": {"design": switched_off}})
+    checks = (studio_project_service.list_concept_design_refusals, studio_project_service.list_closing_question_refusals,
+              studio_project_service.list_scene_title_refusals)
+    real_context_dir = config.AGENT_CONTEXT_DIR
+    try:
+        concept_list = [refusal for check in checks for refusal in check(politician_project)]
+        config.AGENT_CONTEXT_DIR = context_dir
+        style_list = [refusal for check in checks for refusal in check(politician_project)]
+        taste_list = [refusal for check in checks for refusal in check({**politician_project, "taste": "film-opening"})]
+    finally:
+        config.AGENT_CONTEXT_DIR = real_context_dir
+    harness.check("set by the concept, each of the three refusals names the concept",
+                  len(concept_list) >= 3 and all("the concept who-is" in refusal for refusal in concept_list), str(concept_list))
+    harness.check("the style that switches them off is honoured", style_list == [], str(style_list))
+    harness.check("set again by the taste, each of the three refusals names the taste and its style, never the concept",
+                  len(taste_list) >= 3 and all("the taste film-opening of the style who-is-politician" in refusal
+                                               and "concept" not in refusal for refusal in taste_list), str(taste_list))
 
 
 def test_a_who_is_scene_that_prints_its_title_is_refused_defect():

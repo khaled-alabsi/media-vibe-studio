@@ -584,7 +584,9 @@ ending ": template", with `videoStyle` set to the template's style and `taste` t
 own template). The project store keeps `taste` wherever it keeps `videoStyle`, since it keeps every field of a project;
 every build check of a design setting (the style check, the background music, the closing question's own scene, the
 scene titles) reads one workflow, compiled from the project's concept, `videoStyle` and `taste` in
-`studio_project_service._compile_project_workflow`, so a setting a style or a taste changes counts. That function also
+`studio_project_service._compile_project_workflow`, so a setting a style or a taste changes counts; it also finds the
+level each design setting comes from (the lowest level that changed it), and each refusal names it in words ("the
+concept who-is", "the style who-is-actor", "the taste vacation of the style who-is-place"). That function also
 refuses, once for the whole build, a style that does not exist (naming the concept's styles), a taste with no style and
 a taste the style does not have (naming the style's tastes). A ready-made scene
 (`studio/scene_templates/`) is another thing: one scene put into an open project.

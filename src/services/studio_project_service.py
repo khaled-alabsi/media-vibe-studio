@@ -525,36 +525,68 @@ def list_scene_context_refusals(project: dict) -> list[str]:
     return refusal_list
 
 
-def _compile_project_workflow(project: dict) -> tuple[CompiledWorkflowSpec | None, str]:
-    """Give me the workflow of the project's concept, style and taste, which every check of a design setting reads, with
-    ""; or None with the one sentence that says why the project's names cannot be built into one."""
+def _find_setting_sources(context_dir: Path,
+                          concept: str,
+                          video_style: str,
+                          taste: str,
+                          design: dict) -> dict[str, str]:
+    """Give me, for each design setting of a workflow that builds, the level it comes from in words a person reads ("the
+    concept who-is", "the style who-is-actor", "the taste vacation of the style who-is-place"): the lowest level that
+    changed it."""
+
+    level_list = [(f"the concept {concept}", {"concept": concept})]
+    if video_style:
+        level_list.append((f"the style {video_style}", {"concept": concept, "style": video_style}))
+    if taste:
+        level_list.append((f"the taste {taste} of the style {video_style}", {"concept": concept, "style": video_style, "taste": taste}))
+    source_dict = {}
+    parent_design: dict = {}
+    for level_words, names in level_list:
+        level_design = workflow_compile_service.compile_workflow(context_dir=context_dir, **names).design
+        for name in design:
+            if name in level_design and level_design.get(name) != parent_design.get(name):
+                source_dict[name] = level_words
+        parent_design = level_design
+
+    return source_dict
+
+
+def _compile_project_workflow(project: dict) -> tuple[CompiledWorkflowSpec | None, dict[str, str], str]:
+    """Give me the workflow of the project's concept, style and taste, which every check of a design setting reads, the
+    level each of its design settings comes from in words a person reads, and ""; or None, {} and the one sentence that
+    says why the project's names cannot be built into one."""
 
     concept = str(project.get("concept") or "")
     video_style = str(project.get("videoStyle") or "")
     taste = str(project.get("taste") or "")
     context_dir = config.AGENT_CONTEXT_DIR
     if taste and not video_style:
-        return None, f"the project names the taste {taste!r} but no style: set `videoStyle` to the style the taste belongs to"
+        return None, {}, f"the project names the taste {taste!r} but no style: set `videoStyle` to the style the taste belongs to"
     if video_style and workflow_compile_service.find_style_concept(context_dir=context_dir, style=video_style) is None:
         style_names = ", ".join(workflow_compile_service.list_concept_styles(context_dir=context_dir, concept=concept))
-        return None, (f"the project's `videoStyle` is {video_style!r}, and there is no style of that name: set it to one of "
-                      f"the concept {concept}'s styles ({style_names})")
+        return None, {}, (f"the project's `videoStyle` is {video_style!r}, and there is no style of that name: set it to one of "
+                          f"the concept {concept}'s styles ({style_names})")
     if taste:
         taste_name_list = [known["name"] for known in workflow_compile_service.list_style_tastes(context_dir=context_dir, style=video_style)]
         if not taste_name_list:
-            return None, f"the project's taste is {taste!r}, while the style {video_style} has no tastes: leave `taste` empty"
+            return None, {}, f"the project's taste is {taste!r}, while the style {video_style} has no tastes: leave `taste` empty"
         if taste not in taste_name_list:
-            return None, (f"the project's taste is {taste!r}, while the style {video_style} has only the tastes "
-                          f"{', '.join(taste_name_list)}: set `taste` to one of them, or leave it empty for the style as it is")
+            return None, {}, (f"the project's taste is {taste!r}, while the style {video_style} has only the tastes "
+                              f"{', '.join(taste_name_list)}: set `taste` to one of them, or leave it empty for the style as it is")
     try:
         workflow = workflow_compile_service.compile_workflow(context_dir=context_dir,
                                                              concept=concept,
                                                              style=video_style,
                                                              taste=taste)
     except WorkflowRefused as error:
-        return None, f"the project's `videoStyle` is {video_style!r}: {error}"
+        return None, {}, f"the project's `videoStyle` is {video_style!r}: {error}"
+    setting_source_dict = _find_setting_sources(context_dir=context_dir,
+                                                concept=concept,
+                                                video_style=video_style,
+                                                taste=taste,
+                                                design=workflow.design)
 
-    return workflow, ""
+    return workflow, setting_source_dict, ""
 
 
 def list_concept_design_refusals(project: dict) -> list[str]:
@@ -564,15 +596,16 @@ def list_concept_design_refusals(project: dict) -> list[str]:
     concept = str(project.get("concept") or "")
     if not concept:
         return []
-    workflow, _ = _compile_project_workflow(project)
+    workflow, setting_source_dict, _ = _compile_project_workflow(project)
     if workflow is None:                          # the style check says why, once
         return []
-    refusal_list = [f"the project's {name} is {project[name]!r}, while every video of the concept {concept} has "
-                    f"{wanted!r} (its workflow's design settings): set it to {wanted!r}"
+    refusal_list = [f"the project's {name} is {project[name]!r}, while {setting_source_dict[name]} sets {wanted!r} for "
+                    f"every video of it: set it to {wanted!r}"
                     for name, wanted in workflow.design.items() if name in project and project[name] != wanted]
     if workflow.design.get(BACKGROUND_MUSIC_SETTING) and not project.get("music"):
-        refusal_list.append(f"the project has no background music, while every video of the concept {concept} has music that "
-                            f"fits its person: set the project's music to a track of the sound library, or make a new one")
+        refusal_list.append(f"the project has no background music, while {setting_source_dict[BACKGROUND_MUSIC_SETTING]} asks "
+                            f"every video of it for music that fits its person: set the project's music to a track of the "
+                            f"sound library, or make a new one")
 
     return refusal_list
 
@@ -584,19 +617,20 @@ def list_closing_question_refusals(project: dict) -> list[str]:
     concept = str(project.get("concept") or "")
     if not concept:
         return []
-    workflow, _ = _compile_project_workflow(project)
+    workflow, setting_source_dict, _ = _compile_project_workflow(project)
     if workflow is None or not workflow.design.get(CLOSING_QUESTION_SETTING):   # a workflow that cannot be built: the style check says why
         return []
+    source = setting_source_dict[CLOSING_QUESTION_SETTING]
     last_scene = project["scenes"][-1]
     animation_list = last_scene.get("animations", [])
     spoken_list = [str(animation.get("words") or "").strip() for animation in animation_list]
     said_list = [words for words in spoken_list if words]
     if not said_list or any(not words.endswith("?") for words in said_list):
         return [f"the last scene {last_scene.get('id')!r} says {said_list!r}: the closing question gets its own last scene, "
-                f"holding only the question, never asked in the scene before it (the {concept} concept, part 8)"]
+                f"holding only the question, never asked in the scene before it ({source} asks for this scene)"]
     if spoken_list[0]:
         return [f"the last scene {last_scene.get('id')!r} asks its question at once: open it with a wordless animation, a "
-                f"pause over the new photo before the question (the {concept} concept, part 8)"]
+                f"pause over the new photo before the question ({source} asks for this scene)"]
 
     return []
 
@@ -610,7 +644,7 @@ def list_video_style_refusals(project: dict) -> list[str]:
     video_style = str(project.get("videoStyle") or "")
     if not concept:
         return []
-    workflow, refusal = _compile_project_workflow(project)
+    workflow, _, refusal = _compile_project_workflow(project)
     if workflow is None:
         return [refusal]
     if not video_style and workflow.design.get(VIDEO_STYLE_SETTING):
@@ -715,12 +749,13 @@ def list_scene_title_refusals(project: dict) -> list[str]:
     concept = str(project.get("concept") or "")
     if not concept:
         return []
-    workflow, _ = _compile_project_workflow(project)
+    workflow, setting_source_dict, _ = _compile_project_workflow(project)
     if workflow is None or not workflow.design.get(NO_TITLES_SETTING):   # a workflow that cannot be built: the style check says why
         return []
+    source = setting_source_dict[NO_TITLES_SETTING]
 
-    return [f"the scene {scene.get('id')!r} prints its title {find_scene_header(scene)!r}, while no video of the concept "
-            f"{concept} shows a title: set the scene's `titleIsDefault` to true"
+    return [f"the scene {scene.get('id')!r} prints its title {find_scene_header(scene)!r}, while {source} shows no "
+            f"title in any video of it: set the scene's `titleIsDefault` to true"
             for scene in project["scenes"] if find_scene_header(scene)]
 
 

@@ -179,6 +179,40 @@ for (const [kindName, options] of SIZE_LIST) {
   });
 }
 
+const PLACE_TASTE_CARD_LIST = [["vacation", "Who is place, vacation"], ["hidden-gem", "Who is place, hidden gem"],
+                               ["horror", "Who is place, horror"], ["special", "Who is place, special"]];   // the place style's tastes and their templates' names
+
+for (const [kindName, options] of SIZE_LIST) {
+  test(`the place style's four taste templates stand on the start screen, and the vacation card opens a project of that taste (${kindName})`, async () => {
+    const context = await browser.newContext(options);
+    const page = await newPage(context);
+    try {
+      await openStartScreen(page);
+      const section = page.getByRole("region", {name: "Start from a template"});
+      for (const [, title] of PLACE_TASTE_CARD_LIST) {
+        const tile = section.getByRole("button", {name: `Start from the template ${title}`, exact: true});
+        await tile.waitFor();
+        await tile.scrollIntoViewIfNeeded();   // a scene's small picture is drawn once it is on the screen
+        await tile.locator('[data-thumb-state="drawn"]').waitFor({timeout: DRAW_LIMIT_MS});
+      }
+      await takeShot(page, `place-templates-${kindName}`);
+
+      const vacation = section.getByRole("button", {name: "Start from the template Who is place, vacation", exact: true});
+      await (kindName === "phone" ? vacation.tap() : vacation.click());
+      const project = await readOpenedProject(page);
+
+      assert.match(project.name, /^Who is place, vacation( \d+)?$/);
+      assert.equal(project.videoStyle, "who-is-place");
+      assert.equal(project.taste, "vacation", "the project names the taste of the card it was started from");
+      const template = JSON.parse(readFileSync(path.join(REPO_ROOT, "agent-context/styles/examples/who-is-place/tastes/vacation/template/project.json"), "utf8"));
+      assert.deepEqual(project.scenes, template.scenes);
+      await takeShot(page, `place-template-opened-${kindName}`);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
 test("a second start from the same sample makes a second project with a number after its name", async () => {
   const context = await browser.newContext({viewport: {width: 1440, height: 900}});
   const page = await newPage(context);
