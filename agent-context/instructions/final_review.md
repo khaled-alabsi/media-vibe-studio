@@ -50,7 +50,11 @@ whose part for the director asks for a face zoom on photos of several people, su
 a face (`major`); a second brush circle in the video (`major`, rule 37, the later scene to redo); a circle round a face that is the
 only face in the view (`major`, rule 37); a scene, a person or a step of the story that comes in with no smooth
 transition, as a jump (`major`, rule 5); a picture of a place taken long after the sentence's time, showing nothing of
-that time or of the person (`major`, rule 40); a video with no background music when its concept or style asks for it (`major`); a year on a picture that is not the year the voice says over it,
+that time or of the person (`major`, rule 40); a sentence about an event spoken over a picture that shows neither
+the event nor what it left behind, such as an earthquake told over a windmill (`major`, rule 25, that scene to redo);
+labels of one kind (the years, the dates, the names written on pictures) that stand at different places from scene to
+scene, such as one low in the middle, the next high, the next low left (`major`, each scene whose label stands
+elsewhere to redo; the owner: "They don't have a fixed position"); a video with no background music when its concept or style asks for it (`major`); a year on a picture that is not the year the voice says over it,
 such as a photo's own date "2009" under "In nineteen ninety-six he got a star" (`major`, rule 12); a year line whose last year comes
 before the person's death, or before this year for a living
 person (`major`, the last scene to redo); in a video about a person, most of its photos showing streets, buildings or

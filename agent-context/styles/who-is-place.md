@@ -18,7 +18,10 @@ pages of the people who run or protect it (a park, a museum, a town).
 
 The place is named in the request. When the request names none, suggest five places of the taste the request asks
 for, each with one line on why it makes a story, and the owner picks one. Never suggest a place the style's
-covered-stories file holds. Before you suggest a place, count its pictures that are free to use (its category on
+covered-stories file holds. Suggest a place for its story first: one with facts that surprise, and with free
+clips or pictures that show those facts themselves (the event filmed, the ruin it left, the change seen from
+space). A place known only as a nice place to visit is never suggested. The owner, of a draft about a holiday
+island: "I think the topic itself is boring ... Maybe this place by itself is boring." Before you suggest a place, count its pictures that are free to use (its category on
 Wikimedia Commons with its subcategories, then Openverse): a video needs about 14, the story's old ones included.
 Suggest a place with fewer only when maps and pictures from the air can carry the scenes that lack one, and say so in
 its line. A named place is rarely on a stock site: what such a site shows under its name is often another place.
@@ -53,6 +56,16 @@ Every video of this style:
   The owner: "I would show clips, video clips, gathered video clips from these beautiful places or the places were
   affected from some historical changes, catastrophe ... And if not there are no clips, I would show image with
   zoom walking around it as if it's video. I would look for high quality images."
+- Tells only what a viewer does not know yet: the place's history, its views, and the facts that surprise. The
+  owner, of a draft that said where the place is and what a visitor finds there: "There is nothing interesting also
+  in this video. It's just a place that you can visit. I mean, why should anyone look at it? ... I only interested
+  in interesting information, like history, views, something that people don't know." Before a sentence goes into
+  the video, ask whether a travel page says the same of many places ("white houses over a blue sea", "a popular
+  holiday island"). If it does, leave it out, and give its seconds to a fact only this place has.
+- Writes every year, date and name on the footage as one tag in one look at one place: the top left of the
+  picture, 240 px from the top and 120 px from the left, where it covers nothing the viewer looks at. The owner:
+  "this text tags where you add date or name, they are just randomly. They don't have a fixed position ... you can
+  put the date tag on the top left of the image to not block any view".
 - Shows where the place is before it tells its story: the earth turns to the country, then the map pins the place.
 - Tells the place's story in time order after that, each part saying its year.
 - Says whether the viewer can go there, and how.
@@ -74,6 +87,11 @@ Anti-patterns, never in any video of this style:
   a file, on a card or in a window (constitution rule 4): the place itself fills the screen. The owner, of a story
   told on postcards: "showing postcard is kind of lame".
 - **Never a still photo held still.** A photo on screen always has the camera moving through it.
+- **Never an event told over a picture of something else.** A sentence about an earthquake, a fire or a flood is
+  spoken over a picture or a clip of that event or of what it left behind. A pretty picture of the place today
+  under it tells the viewer nothing. With no such picture the sentence leaves the video. The owner, of an
+  earthquake told over a windmill: "you speak from earthquake and you show something irrelevant to the
+  earthquake".
 
 ## The parts of the video (replaces)
 
@@ -121,6 +139,12 @@ Anti-patterns, never in any video of this style:
 
 ## Timeline research
 
+- Collect first the list of what people do not know about the place: at least 8 facts, each with its source, and
+  each one true of this place only. Look where a travel page does not: its history before it was known, what was
+  lost or hidden there, a record it holds, a number nobody expects, what a famous view really shows, a rule or a
+  ban of its own, what scientists found there. For each fact, find the picture or the clip that shows it, and write
+  the fact with no picture on the gap list. A place with fewer than 5 such facts that have a picture is not made:
+  say so, with the facts you found.
 - For a place, the events are: how the land or the building came to be, who lived or worked there, each change of
   owner or use, the event that made it known, what was lost or saved, and what it is today.
 - Collect the facts of the place beside its story: the country and region, the coordinates, the nearest city and the
@@ -155,6 +179,13 @@ Anti-patterns, never in any video of this style:
 
 - There is no separate content step: you read the research note, the usable media and the gap list yourself and
   plan from them. Every fact is from the note.
+- Build every scene round one thing the viewer does not know, taken from the research note's list of such facts,
+  the strongest in the hook. Beside each scene write that fact in one line, and why a viewer would stay for it. A
+  scene with no such fact is left out, "What you see there" and "Facts" included: "Where it is" and "Going there"
+  stay short and carry one such fact each where the note has one (how far from anything it lies, the one day a
+  year it opens).
+- Tell an event only when the usable media shows it or what it left behind. An event with no such picture stays on
+  the gap list and out of the plan, however important it is.
 - Take the template's scene list as a menu, never as the plan. Keep the five parts every video keeps: the opening
   cut of the place's most interesting clips, where it is, the story walk, going there, and the closing question's own scene. For
   every other scene, ask whether the place has facts and pictures behind it: keep it when it has, leave it out when
@@ -180,6 +211,10 @@ Anti-patterns, never in any video of this style:
   people once lived on this rock, closer together than anywhere on earth. Today nobody does. This is Hashima
   Island, in Japan." Bad: "What is Hashima Island?" and "Have you ever heard of this place?": each asks instead of
   telling. Never a greeting first.
+- Every sentence tells something only this place has. Read each sentence with another place's name in it: when it
+  is still true, it says nothing, so rewrite it with this place's own fact or cut it. Bad: "Santorini is one of
+  the most beautiful islands of Greece, loved for its white villages." Good: "The sea in the middle of Santorini
+  fills the hole a volcano left when it blew the island apart."
 - Write only the words. Never a tool, an action word or a picture file in a cue: where the program asks for a cue,
   write what the viewer sees in plain words ("the island from the sea").
 - Read the research note and the usable media before you write. One fact per sentence, each about one event or one
@@ -212,6 +247,9 @@ Anti-patterns, never in any video of this style:
 - Refuse as `major` an advert word ("paradise", "must see", "best kept secret", "breathtaking"): the script says
   what is there.
 - What a newspaper reported is told as "the Guardian reported", never as plain fact.
+- Refuse as `major` a sentence that is true of many places: read each sentence with another place's name in it.
+  Refuse as `major` a script in which fewer than half of the sentences tell a fact of the research note's list of
+  what people do not know, and name the facts of that list the script leaves out.
 
 ## Scene plan (replaces)
 
@@ -225,6 +263,13 @@ Anti-patterns, never in any video of this style:
   as "Draw sketches" allows, with the searches you made beside it, or hold the nearest true picture with a move.
 - Every picture or word on screen comes in at the word that names it, never before (constitution rule 3). A
   sentence the voice needs more than about 6 seconds for gets a second change on screen.
+- Place every year, date and name tag top left, in every scene and every tool: in `footage_mix` a `text` with
+  `place` set to `top_left`, in `spotlight_photo` a `label` with `place` set to `top_left`, in `place_dive` the
+  name's own tag. Before you hand the plan on, list every tag of the video with its scene and its place, and move
+  each one that stands elsewhere.
+- For a sentence about an event, name the picture or the clip that shows the event or what it left, and write
+  beside it what in the picture shows that. When you can write nothing there, the sentence goes back to the
+  scriptwriter to be cut: never plan another picture of the place under it.
 - Read the whole plan once before you hand it on: no picture in two scenes, no tool in two scenes in a row, no tool
   in more than 2 scenes (constitution rule 37, which the build checks), and no scene whose words name something the
   plan never shows.
@@ -330,6 +375,10 @@ Anti-patterns, never in any video of this style:
   third of the video, say so as a `major` fault of the plan.
 - Refuse as `major` a picture of another place shown as this one, and a legend shown as a fact (a "ghost photo", a
   drawn ghost).
+- Refuse as `major` a video whose year, date and name tags do not all stand top left in one look: look at every
+  frame that shows a tag and write down where it stands.
+- Refuse as `major` a sentence about an event spoken over a picture that shows neither the event nor what it left
+  behind, and a scene whose words tell nothing a viewer does not know.
 - A scene of this style that is plainer than the template's scene of the same part is a `major` fault.
 
 ## Assembly

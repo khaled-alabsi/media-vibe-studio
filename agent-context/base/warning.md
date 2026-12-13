@@ -44,6 +44,13 @@ when it is relevant to your work. The constitution's opening says what this file
 - A design that the owner liked as a single picture or a short clip (a photo on a postcard) can still fail in a
   whole video: he called the draft built on it boring. Before you build tools for a design, show it inside a draft
   video, and check it against the constitution's rule on a picture on a picture first.
+- A draft the owner calls boring is not mended by better pictures alone: a place draft was called boring for its
+  postcards, made again with real clips, and called boring again for its words and its place. Before a draft is
+  built, read its words and ask of each sentence whether a viewer already knows it, and of the subject whether
+  its story surprises.
+- A script note that says no picture of an event was found is a stop sign: the sentence about that event leaves
+  the video. A draft told an earthquake over a windmill with such a note in its script, and the owner sent it
+  back.
 - The photo tools that fill their frame (`film_reel`, `spotlight_photo`, `memorial_photo`, `brush_photo`,
   `clipping_photo`) refuse a photo they must enlarge more than 2 times: a small archive photo may not fit a frame, so
   check its size before you plan it.
