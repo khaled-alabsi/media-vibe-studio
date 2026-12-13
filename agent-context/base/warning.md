@@ -20,6 +20,8 @@ when it is relevant to your work. The constitution's opening says what this file
   the build log for `TEXT_READ_TOO_SHORT` before the video goes out.
 - Jane, the draft voice, speaks slowly: a who-is Short with about 400 spoken words and a 20 s recording lasted 182.8 s
   and the build refused it only after every line was spoken. With 354 words and a 14 s recording it lasted 160 s.
+  Explanations added after the owner's remarks then took it to 176 s, which the build accepts and the end logo refuses:
+  a Short that gets a logo must end its own words before 174 s.
 - A who-is video's closing question came right after the death, in the same scene, although the owner had asked before
   for a pause and a new photo before it. It now has its own last scene and the build refuses it otherwise; keep that scene when
   words are cut to fit a Short's length.
