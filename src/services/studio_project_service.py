@@ -22,6 +22,7 @@ from models.announcer_style_errors import AnnouncerStyleUnknown
 from models.run_errors import BadTarget
 from models.run_input_request import RunInputRequest
 from models.workflow_errors import WorkflowRefused
+from models.workflow_spec import CompiledWorkflowSpec
 from schemas.script_record import AnimationMood
 from schemas.visual_spec import VisualSpec
 from services import announcer_opening_service
@@ -63,9 +64,6 @@ NO_TITLES_SETTING = "no_scene_titles"                         # a concept's desi
 VIDEO_STYLE_SETTING ="video_style_named"                     # a concept's design setting: a project of it names its style, so that style's settings are checked
 FILM_STRIP_SETTING = "opening_film_strip"                     # a style's design setting: every video of it opens on a film strip of the person's roles
 FILM_STRIP_TOOL = "sketch_strip"                              # the tool that draws that strip
-TASTES_DIR_NAME = "tastes"                                    # the folder of the tastes, one folder per style: tastes/<style>/<taste>.md
-TASTE_HEADING = "# Taste:"                                    # how a taste's file starts (agent-context/concepts/README.md, "Files")
-CHANGES_LINE = re.compile(r"^Changes: (.+?)(?:\n\n|\Z)", re.MULTILINE | re.DOTALL)   # a taste's line naming what it changes, up to the blank line after it
 
 
 def read_project(project_file: Path) -> dict:
@@ -527,15 +525,48 @@ def list_scene_context_refusals(project: dict) -> list[str]:
     return refusal_list
 
 
+def _compile_project_workflow(project: dict) -> tuple[CompiledWorkflowSpec | None, str]:
+    """Give me the workflow of the project's concept, style and taste, which every check of a design setting reads, with
+    ""; or None with the one sentence that says why the project's names cannot be built into one."""
+
+    concept = str(project.get("concept") or "")
+    video_style = str(project.get("videoStyle") or "")
+    taste = str(project.get("taste") or "")
+    context_dir = config.AGENT_CONTEXT_DIR
+    if taste and not video_style:
+        return None, f"the project names the taste {taste!r} but no style: set `videoStyle` to the style the taste belongs to"
+    if video_style and workflow_compile_service.find_style_concept(context_dir=context_dir, style=video_style) is None:
+        style_names = ", ".join(workflow_compile_service.list_concept_styles(context_dir=context_dir, concept=concept))
+        return None, (f"the project's `videoStyle` is {video_style!r}, and there is no style of that name: set it to one of "
+                      f"the concept {concept}'s styles ({style_names})")
+    if taste:
+        taste_name_list = [known["name"] for known in workflow_compile_service.list_style_tastes(context_dir=context_dir, style=video_style)]
+        if not taste_name_list:
+            return None, f"the project's taste is {taste!r}, while the style {video_style} has no tastes: leave `taste` empty"
+        if taste not in taste_name_list:
+            return None, (f"the project's taste is {taste!r}, while the style {video_style} has only the tastes "
+                          f"{', '.join(taste_name_list)}: set `taste` to one of them, or leave it empty for the style as it is")
+    try:
+        workflow = workflow_compile_service.compile_workflow(context_dir=context_dir,
+                                                             concept=concept,
+                                                             style=video_style,
+                                                             taste=taste)
+    except WorkflowRefused as error:
+        return None, f"the project's `videoStyle` is {video_style!r}: {error}"
+
+    return workflow, ""
+
+
 def list_concept_design_refusals(project: dict) -> list[str]:
-    """Give me every setting of the project (its voice, its missing music) that goes against what its concept's workflow
-    sets for every video of it, one sentence each; a project with no concept sets its own."""
+    """Give me every setting of the project (its voice, its missing music) that goes against what its concept's, style's
+    and taste's workflow sets for every video of it, one sentence each; a project with no concept sets its own."""
 
     concept = str(project.get("concept") or "")
     if not concept:
         return []
-    workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR,
-                                                         concept=concept)
+    workflow, _ = _compile_project_workflow(project)
+    if workflow is None:                          # the style check says why, once
+        return []
     refusal_list = [f"the project's {name} is {project[name]!r}, while every video of the concept {concept} has "
                     f"{wanted!r} (its workflow's design settings): set it to {wanted!r}"
                     for name, wanted in workflow.design.items() if name in project and project[name] != wanted]
@@ -547,15 +578,14 @@ def list_concept_design_refusals(project: dict) -> list[str]:
 
 
 def list_closing_question_refusals(project: dict) -> list[str]:
-    """Give me why the video's closing question has no scene of its own after a pause, when its concept asks for one
-    (`closing_question_scene` in its workflow's design settings), one sentence each."""
+    """Give me why the video's closing question has no scene of its own after a pause, when its concept, style or taste
+    asks for one (`closing_question_scene` in its workflow's design settings), one sentence each."""
 
     concept = str(project.get("concept") or "")
     if not concept:
         return []
-    workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR,
-                                                         concept=concept)
-    if not workflow.design.get(CLOSING_QUESTION_SETTING):
+    workflow, _ = _compile_project_workflow(project)
+    if workflow is None or not workflow.design.get(CLOSING_QUESTION_SETTING):   # a workflow that cannot be built: the style check says why
         return []
     last_scene = project["scenes"][-1]
     animation_list = last_scene.get("animations", [])
@@ -571,49 +601,18 @@ def list_closing_question_refusals(project: dict) -> list[str]:
     return []
 
 
-def list_style_tastes(context_dir: Path,
-                      style_name: str) -> list[dict]:
-    """Give me the style's tastes as {name, changes}, by name: `changes` is the taste's `Changes:` line in the words a
-    person reads, with no file names in backticks."""
-
-    taste_list = []
-    for taste_file in sorted((context_dir / TASTES_DIR_NAME / style_name).glob("*.md")):
-        text = taste_file.read_text(encoding="utf-8")
-        if not text.startswith(TASTE_HEADING):
-            continue
-        changes_match = CHANGES_LINE.search(text)
-        changes = " ".join(changes_match.group(1).split()).replace("`", "") if changes_match else ""
-        taste_list.append({"name": taste_file.stem, "changes": changes})
-
-    return taste_list
-
-
 def list_video_style_refusals(project: dict) -> list[str]:
     """Give me why the video does not keep what its style and its taste ask of every video (`videoStyle` and `taste` in
     the project, the film strip an actor's video opens on), one sentence each; a project with no concept has no style to
-    keep."""
+    keep. A style or a taste the project cannot be built with is refused here, once for every check."""
 
     concept = str(project.get("concept") or "")
     video_style = str(project.get("videoStyle") or "")
-    taste = str(project.get("taste") or "")
     if not concept:
         return []
-    if taste and not video_style:
-        return [f"the project names the taste {taste!r} but no style: set `videoStyle` to the style the taste belongs to"]
-    if taste:
-        taste_name_list = [known["name"] for known in list_style_tastes(context_dir=config.AGENT_CONTEXT_DIR, style_name=video_style)]
-        if not taste_name_list:
-            return [f"the project's taste is {taste!r}, while the style {video_style} has no tastes: leave `taste` empty"]
-        if taste not in taste_name_list:
-            return [f"the project's taste is {taste!r}, while the style {video_style} has only the tastes "
-                    f"{', '.join(taste_name_list)}: set `taste` to one of them, or leave it empty for the style as it is"]
-    try:
-        workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR,
-                                                             concept=concept,
-                                                             style=video_style,
-                                                             taste=taste)
-    except WorkflowRefused as error:
-        return [f"the project's `videoStyle` is {video_style!r}: {error}"]
+    workflow, refusal = _compile_project_workflow(project)
+    if workflow is None:
+        return [refusal]
     if not video_style and workflow.design.get(VIDEO_STYLE_SETTING):
         style_names = ", ".join(workflow_compile_service.list_concept_styles(context_dir=config.AGENT_CONTEXT_DIR, concept=concept))
         return [f"the project does not name its style: set `videoStyle` to one of the concept {concept}'s styles "
@@ -710,15 +709,14 @@ def find_scene_header(scene: dict) -> str:
 
 
 def list_scene_title_refusals(project: dict) -> list[str]:
-    """Give me every scene that prints its title while its concept shows none (`no_scene_titles` in its workflow's design
-    settings), one sentence each."""
+    """Give me every scene that prints its title while its concept, style or taste shows none (`no_scene_titles` in its
+    workflow's design settings), one sentence each."""
 
     concept = str(project.get("concept") or "")
     if not concept:
         return []
-    workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR,
-                                                         concept=concept)
-    if not workflow.design.get(NO_TITLES_SETTING):
+    workflow, _ = _compile_project_workflow(project)
+    if workflow is None or not workflow.design.get(NO_TITLES_SETTING):   # a workflow that cannot be built: the style check says why
         return []
 
     return [f"the scene {scene.get('id')!r} prints its title {find_scene_header(scene)!r}, while no video of the concept "

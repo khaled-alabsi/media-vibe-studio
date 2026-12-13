@@ -535,6 +535,27 @@ def test_program_mode_refuses_a_workflow_with_steps_it_cannot_run():
                                                                is_agent_answering=False) == [])
 
 
+def test_a_styles_tastes_are_listed_with_what_each_changes_and_a_style_is_found_by_its_concept():
+    context_dir = _make_context()
+    (context_dir / "tastes" / "demo-style" / "notes.md").write_text("Notes on the tastes, no taste.\n", encoding="utf-8")
+
+    taste_list = workflow_compile_service.list_style_tastes(context_dir=context_dir, style="demo-style")
+    real_list = workflow_compile_service.list_style_tastes(context_dir=config.AGENT_CONTEXT_DIR, style="large-language-model")
+
+    harness.check("a style's tastes are its taste files, each with its Changes line; a file that is no taste is left out",
+                  taste_list == [{"name": "neon", "changes": "neon colours."}], str(taste_list))
+    harness.check("a style with no taste folder has no tastes",
+                  workflow_compile_service.list_style_tastes(context_dir=context_dir, style="no-such-style") == [], "")
+    harness.check("the repository's tastes of a style are listed by name, in words with no backticks",
+                  [taste["name"] for taste in real_list] == ["cyber-retro", "dual-retro"]
+                  and all(taste["changes"] and "`" not in taste["changes"] for taste in real_list), str(real_list))
+    harness.check("a style is found with the concept it names, and a missing style is None",
+                  (workflow_compile_service.find_style_concept(context_dir=context_dir, style="demo-style"),
+                   workflow_compile_service.find_style_concept(context_dir=context_dir, style="no-such-style"),
+                   workflow_compile_service.find_style_concept(context_dir=context_dir, style=""))
+                  == ("demo", None, None), "")
+
+
 def test_every_concept_style_and_taste_of_the_repository_compiles():
     problem_list = workflow_compile_service.find_workflow_problems(context_dir=config.AGENT_CONTEXT_DIR)
     harness.check("every level compiles", problem_list == [], "\n".join(problem_list))

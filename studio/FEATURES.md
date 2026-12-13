@@ -105,8 +105,9 @@ same change that builds it, and each one names the test that covers it. The page
   template); a taste name is checked like a style name, one folder name of ours and never a path.
 - **Tests:** `tests/test_video_templates.py` (the real templates, and a fixture examples folder with a taste's
   template, a style with only taste templates and names that climb out), `tests/webmcp_tools.test.mjs`,
-  `tests/samples.e2e.test.mjs`, `tests/cases/test_studio_build.py` (a project's taste counts in the build, a taste its
-  style lacks is refused).
+  `tests/samples.e2e.test.mjs`, `tests/cases/test_studio_build.py` (a project's taste counts in every design check of
+  the build, a taste that switches settings off is honoured, a taste its style lacks and a style that does not exist
+  are refused once), `tests/cases/test_workflow_compile.py` (a style's tastes and the concept a style names).
 
 ## Open a project again
 
@@ -1324,7 +1325,7 @@ same change that builds it, and each one names the test that covers it. The page
   `web/src/experience_model.js` (`addPlannedScenes`, `buildScenesFromPlan`), `web/src/StartScreen.jsx`,
   `web/src/App.jsx`, `web/src/api_client.js` (`makePlan`, `transcribeAudio`), `web/src/app.css`,
   `server/maker_service.py` (`plan_scenes`, `parse_plan`, `find_fillable_tools`), `server/video_style_service.py`
-  (each style with its tastes, the guidance compiled with the taste), `src/services/studio_project_service.py`
+  (each style with its tastes, the guidance compiled with the taste), `src/services/workflow_compile_service.py`
   (`list_style_tastes`), `server/transcription_service.py`,
   `server/studio_server.py` (`POST /api/make/plan` with `style` and `taste`, `POST /api/transcribe/<language>`).
 - **Tests:** `tests/test_draft_for_me.py` (the request, the content kept or dropped, the recording, the routes, the

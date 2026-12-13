@@ -316,7 +316,7 @@ The page's one `package.json` is the repository's root one. The sources are in `
 - `DraftDialog.jsx` is "Draft for me": an idea, a context, a scene count and a kind of video (a style the catalogue's
   `videoStyles` lists, read by `video_style_service.py` from `agent-context/styles/`, whose planner and scriptwriter text
   comes from the style's compiled workflow, `src/services/workflow_compile_service.py`), with its taste when the style
-  has tastes (each style's `tastes` in `videoStyles`, `{name, changes}` read by `studio_project_service.list_style_tastes`
+  has tastes (each style's `tastes` in `videoStyles`, `{name, changes}` read by `workflow_compile_service.list_style_tastes`
   from `agent-context/tastes/<style>/`; the Taste menu's choices and line are in `video_style_choices.js`, and the taste
   is compiled into the same workflow) go to the plan route, the drafted scenes are
   rows the person changes, and `addPlannedScenes` (in `experience_model.js`) puts them after the chosen scene as one
@@ -582,8 +582,11 @@ draws each one's first scene with the small-picture service, which finds the tem
 `start_from_video_template {template, taste?}`) makes the user's own project the way a sample does, named without the
 ending ": template", with `videoStyle` set to the template's style and `taste` to its taste (no `taste` for the style's
 own template). The project store keeps `taste` wherever it keeps `videoStyle`, since it keeps every field of a project;
-the build's style check (`studio_project_service.list_video_style_refusals`) compiles the workflow with the taste, so a
-taste's settings count, and refuses a taste the style does not have by naming the style's tastes. A ready-made scene
+every build check of a design setting (the style check, the background music, the closing question's own scene, the
+scene titles) reads one workflow, compiled from the project's concept, `videoStyle` and `taste` in
+`studio_project_service._compile_project_workflow`, so a setting a style or a taste changes counts. That function also
+refuses, once for the whole build, a style that does not exist (naming the concept's styles), a taste with no style and
+a taste the style does not have (naming the style's tastes). A ready-made scene
 (`studio/scene_templates/`) is another thing: one scene put into an open project.
 
 ## The live view

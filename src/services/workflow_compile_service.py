@@ -30,6 +30,9 @@ DESIGN_SETTINGS = "design"                                    # the settings key
 REPLACES_MARK = " (replaces)"                                 # ending a heading, replaces the parents' parts of it
 YOU_ARE_HERE = "  <- you are here"                            # the mark of a step's own line in its list of all steps
 CONCEPT_LINE = re.compile(r"^Concept: `([a-z0-9-]+)`", re.M)  # a style's line naming its concept
+TASTES_FOLDER = "tastes"                                      # the tastes, one folder per style: tastes/<style>/<taste>.md
+TASTE_HEADING = "# Taste:"                                    # how a taste's file starts (agent-context/concepts/README.md, "Files")
+CHANGES_LINE = re.compile(r"^Changes: (.+?)(?:\n\n|\Z)", re.M | re.S)   # a taste's line naming what it changes, up to the blank line after it
 
 
 def _read_json(path: Path) -> Any:
@@ -286,6 +289,36 @@ def list_concept_styles(context_dir: Path,
             name_list.append(style_path.stem)
 
     return name_list
+
+
+def find_style_concept(context_dir: Path,
+                       style: str) -> str | None:
+    """Give me the concept the style names on its `Concept:` line, "" when it names none, and None when there is no
+    style of that name."""
+
+    style_path = context_dir / "styles" / f"{style}.md"
+    if not style or not style_path.is_file():
+        return None
+    concept_line = CONCEPT_LINE.search(style_path.read_text(encoding="utf-8"))
+
+    return concept_line.group(1) if concept_line else ""
+
+
+def list_style_tastes(context_dir: Path,
+                      style: str) -> list[dict]:
+    """Give me the style's tastes as {name, changes}, by name: `changes` is the taste's `Changes:` line in the words a
+    person reads, with no file names in backticks."""
+
+    taste_list = []
+    for taste_path in sorted((context_dir / TASTES_FOLDER / style).glob("*.md")):
+        text = taste_path.read_text(encoding="utf-8")
+        if not text.startswith(TASTE_HEADING):
+            continue
+        changes_match = CHANGES_LINE.search(text)
+        changes = " ".join(changes_match.group(1).split()).replace("`", "") if changes_match else ""
+        taste_list.append({"name": taste_path.stem, "changes": changes})
+
+    return taste_list
 
 
 def compile_workflow(context_dir: Path,

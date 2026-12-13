@@ -10,8 +10,7 @@ import sys
 import repo_paths
 
 sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
-from services import studio_project_service  # noqa: E402  (found through the program's `src/` folder added just above)
-from services import workflow_compile_service  # noqa: E402
+from services import workflow_compile_service  # noqa: E402  (found through the program's `src/` folder added just above)
 
 CONTEXT_DIR = repo_paths.D2V_DIR / "agent-context"         # the concepts, styles, tastes and steps a workflow is built from
 STYLES_DIR = CONTEXT_DIR / "styles"
@@ -38,7 +37,7 @@ def list_video_styles() -> list[dict]:
         text = style_file.read_text(encoding="utf-8")
         if not text.startswith("# Style:") or re.search(r"^Paused:", text, re.MULTILINE):
             continue
-        taste_list = studio_project_service.list_style_tastes(context_dir=CONTEXT_DIR, style_name=style_file.stem)
+        taste_list = workflow_compile_service.list_style_tastes(context_dir=CONTEXT_DIR, style=style_file.stem)
         style_list.append({"name": style_file.stem, "fits": _read_fits(text=text), "tastes": taste_list})
 
     return style_list
