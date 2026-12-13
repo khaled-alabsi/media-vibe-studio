@@ -34,7 +34,9 @@ outline.
 can miss what a viewer sees at once. Report, as `other` at the cut of that still with its scene as `scene_to_redo`:
 a picture that stays the same for more than about 10 seconds, the opening included (`major`); a video about a person
 whose face is not on screen in its first scene (`major`); the same photo or picture shown in two scenes (`major`,
-the later scene to redo); any text that runs past the frame's edge or is cut by it (`major`); a title or a line that
+the later scene to redo); any text that runs past the frame's edge or is cut by it (`major`); in a tall video, a word,
+a year, a title's bar, a sign's border or a film strip's holes within about 120 px (a ninth of the width) of the left or
+right edge, which a phone's player cuts off (`major`); a title or a line that
 ranks a person's worth, such as "Why he matters" (`major`: every person matters); a label or caption that says the
 same words as the subtitle shown with it, such as "Walker, Texas Ranger" over a subtitle "The star of Walker, Texas
 Ranger said..." (`major`: the owner, "This double text annoys");

@@ -153,6 +153,18 @@ same change that builds it, and each one names the test that covers it. The page
   copies, moves and deletes scenes"), `tests/stage_round15.e2e.test.mjs` ("D4: ...", "D9: ..."),
   `tests/scene_round16_experience.e2e.test.mjs` (the drag, Alt and an arrow key, Undo of add, copy and move).
 
+## The side bands a phone cuts off a tall video
+
+- **What it does:** on a tall (Short) project the live view shades 120 px at the left and the right of the picture, each
+  with a dashed line where it ends. TikTok's and YouTube's players show a tall video whole at first, then enlarge it to
+  fill a taller phone screen and cut about that much off each side, so nothing that matters is placed in the shaded part.
+  The shading is only in the Studio, never in the video. The scene check refuses words placed there.
+- **Involved components:** `web/src/LiveView.jsx` (`PHONE_SIDE_BAND_PX`), `web/src/app.css` (`.phone-cut-band`); in the
+  program `renderer_web/kit/page_kit.js` (`phoneSideBandPx` in the layout report) and `src/validators/scene_validator.py`
+  (`TEXT_IN_PHONE_CUT`).
+- **Tests:** in the program `tests/cases/test_video_validators.py` (words in the band), `tests/cases/test_film_reel_template.py`
+  and `tests/cases/test_sketch_strip_template.py` (the strips' holes stay out of the band).
+
 ## The first video made easily
 
 - **What it does:** (1) A scene's title is its tool's name until the person types one: the video prints no headline for

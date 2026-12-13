@@ -102,6 +102,10 @@ mistakes.
   and a landscape photo goes to a `spotlight_photo` (which fills the frame) or is left out. No tool pads a photo with a
   copy of itself (constitution rule 4). **Why:** a scene of four
   landscape photos in the reel was sent back six times for photos filling a third of the screen.
+  In the tall frame the reel's strip, its holes, the years and the sign stand inside the 120 px a phone cuts off each
+  side, so the film frame is narrower than the screen and a square photo's frame a little shorter than it; keep them
+  there. The owner, of the Sam Neill Short on TikTok: "this film strap, left and right in the timeline event, they are
+  hardly seen."
 - Most photos of the video show the person; a street, a building or a thing comes only beside photos of him, never in
   place of them. The owner: "A video that has all only generic photos or images is not accepted. I mean most of the
   video are photos of street and building."

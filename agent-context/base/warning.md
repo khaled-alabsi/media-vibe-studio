@@ -12,6 +12,8 @@ when it is relevant to your work. The constitution's opening says what this file
 - A fix to how an inserted voice ends can still sound like a hard cut: a tail faded twice, or faded from its first
   moment, is barely heard. The owner had to give the same feedback twice. Listen to the second after the chosen words
   in the built video, not only in a test: the person must be heard clearly going on before the fade.
+- Jane, the draft voice, speaks slowly: a who-is Short with about 400 spoken words and a 20 s recording lasted 182.8 s
+  and the build refused it only after every line was spoken. With 354 words and a 14 s recording it lasted 160 s.
 - A who-is video's closing question came right after the death, in the same scene, although the owner had asked before
   for a pause and a new photo before it. It now has its own last scene and the build refuses it otherwise; keep that scene when
   words are cut to fit a Short's length.
@@ -22,6 +24,10 @@ when it is relevant to your work. The constitution's opening says what this file
 - The music at a video's end fades out over 8 seconds: the owner asked that it "should fade out slowly". A session
   that heard silence after the last word made the fade shorter, which takes that choice back. When the end sounds cut,
   check first that the music lasts as long as the held last picture, and leave the 8 seconds.
+- A tall video looks whole on its first day on TikTok and YouTube, and later their players enlarge it to fill a taller
+  phone screen and cut about 100 px off each side. The owner called it "some issue that always come back". A frame or a
+  still that shows the parts near the side edges whole proves nothing: check them against the 120 px band. The film
+  reel's frame was made narrower for this, and the tall title moved in; never widen them back to fill the screen.
 - The photo tools that fill their frame (`film_reel`, `spotlight_photo`, `memorial_photo`, `brush_photo`,
   `clipping_photo`) refuse a photo they must enlarge more than 2 times: a small archive photo may not fit a frame, so
   check its size before you plan it.

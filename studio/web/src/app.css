@@ -146,6 +146,11 @@ small { font-size: var(--mantine-font-size-xs); }
 .tool-layer.can-grab { cursor: grab; }
 .tool-layer.grabbing { cursor: grabbing; }
 /* the thing a dragged one would be dropped on, in the frame's own pixels */
+/* a tall frame's side bands a phone's player cuts off: shaded, with a dashed line where the phone's picture ends */
+.phone-cut-band { position: absolute; top: 0; bottom: 0; z-index: 3; pointer-events: none; box-sizing: border-box;
+                  background: color-mix(in srgb, var(--mantine-color-black) 45%, transparent); }
+.phone-cut-band.left { left: 0; border-right: calc(2px * var(--inverse-scale)) dashed var(--mantine-color-white); }
+.phone-cut-band.right { right: 0; border-left: calc(2px * var(--inverse-scale)) dashed var(--mantine-color-white); }
 .picture-drop-target { position: absolute; z-index: 3; pointer-events: none; border-radius: 6px;
                        outline: calc(3px * var(--inverse-scale)) dashed var(--mantine-primary-color-filled);
                        outline-offset: calc(3px * var(--inverse-scale)); }

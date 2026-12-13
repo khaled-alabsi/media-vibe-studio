@@ -31,6 +31,11 @@ TITLE_PHOTO_ID = "title-photo"                                 # a judged title 
 PHOTO_LOOK_KINDS = ("scenery", "photo")
 EDIT_REPORT_FILE = spec_edit_service.EDIT_REPORT_FILE         # the enhancer's edits the program refused, if any
 FRAME_MARGIN_PX = 8                                           # a text this close to the frame edge counts as cut off
+PHONE_CUT_TOLERANCE_PX = 1.5                                  # words this far into the side band are the page's rounding
+# TikTok and YouTube enlarge a tall video to fill a taller phone screen and cut about 100 px off each side; the owner:
+# "the inner margin will be gone ... they are hardly seen"
+PHONE_CUT_FIX = ("move the words at least the side band in from both sides of the tall frame (the page's content area, "
+                 "kit.contentArea(), keeps it): a phone's player cuts that band off")
 # a moving picture that covers words this long or longer hides them; shorter is a picture passing by. Every refusal of
 # three videos' moving scenes was a crossing, most of them a hop or a flight passing over a name for a moment
 TEXT_SIZE_TOLERANCE = 0.9                                     # a text line within 10% of the minimum size passes
@@ -387,7 +392,8 @@ def _check_layout(report: ValidationReport,
                   layout: dict,
                   min_text_px: float,
                   template: str) -> None:
-    for code in ("TEXT_OFF_FRAME", "TEXT_OVERLAP", "TEXT_OVERFLOW", "TEXT_TOO_SMALL", "EFFECTS_OVERLAP", "FILM_CUT", "FILM_TOO_SMALL"):
+    for code in ("TEXT_OFF_FRAME", "TEXT_IN_PHONE_CUT", "TEXT_OVERLAP", "TEXT_OVERFLOW", "TEXT_TOO_SMALL", "EFFECTS_OVERLAP", "FILM_CUT",
+                 "FILM_TOO_SMALL"):
         report.mark_ran(code)
     seen = set()
     last_boxes = {}                                           # text id -> its box in the previous animation's snapshot
@@ -406,6 +412,14 @@ def _check_layout(report: ValidationReport,
                 seen.add(("off", text["id"]))
                 problem, fix = OFF_FRAME_WORDS[fault]
                 report.add("TEXT_OFF_FRAME", f"animation {snapshot['animation']}: {text['text'][:40]!r} {problem}", fix=fix)
+            side_band = snapshot["frame"].get("phoneSideBandPx", 0)
+            x0, _, x1, _ = text["box"]
+            is_in_phone_cut = (x0 < side_band - PHONE_CUT_TOLERANCE_PX or x1 > width - side_band + PHONE_CUT_TOLERANCE_PX)
+            if side_band and fault == "" and not is_moved_by_camera and is_in_phone_cut and ("phone", text["id"]) not in seen:
+                seen.add(("phone", text["id"]))
+                report.add("TEXT_IN_PHONE_CUT", f"animation {snapshot['animation']}: {text['text'][:40]!r} stands at x {round(x0)} to "
+                                                f"{round(x1)}, inside the {side_band} px a phone cuts off each side of the "
+                                                f"{width} px wide frame", fix=PHONE_CUT_FIX)
             # 10% below the limit is hardly another text to the eye: round 13's labels at 23.9 and 22.6 px held a scene for four
             # attempts while the repairs moved them by a pixel
             if text["lineHeightPx"] < min_text_px * TEXT_SIZE_TOLERANCE and ("small", text["id"]) not in seen:

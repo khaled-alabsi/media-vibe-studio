@@ -40,7 +40,8 @@
                  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--soft-edge)), transparent);
                  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--soft-edge)), transparent); }
   .quote-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .quote-words { position: absolute; left: 90px; right: 90px; display: flex; flex-direction: column;
+  /* inside the side band a phone's player cuts off a tall video (page_kit.js sets --content-side) */
+  .quote-words { position: absolute; left: var(--content-side, 120px); right: var(--content-side, 120px); display: flex; flex-direction: column;
                  justify-content: center; gap: 34px; }
   .quote-words .quote-mark { height: 70px; }
   .quote-words .quote-text { line-height: 1.22; }
@@ -114,6 +115,9 @@
   const PHOTO_GROWTH = 1.07;
   // the words' size by how many letters they have: the first row whose limit they stay under
   const QUOTE_SIZE_LIST = [[60, 84], [110, 68], [Infinity, 56]];
+  const QUOTE_MIN_PX = 50;                 // a long quote's type shrinks to fit under the photo, never below this
+  const PHOTO_MIN_SHARE = 0.47;            // a long quote's photo ends this high at the least, to leave its words room
+  const WORDS_GAP_PX = 34;                 // `.quote-words` gap between the mark, the words and the author
   const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
 
   // The quote's photo, loaded, with the height it starts at: the whole frame, or only the part it keeps when it would have to be
@@ -209,6 +213,21 @@
         parts.show[1].style.fontSize = `${size}px`;
       }
       parts.author = [add("quote-author", `— ${data.author}`, "author", "author")];
+      if (photo) {
+        // the words stand inside the side bands a phone cuts off, so a long quote takes more lines: the photo ends higher to
+        // make room for them, down to PHOTO_MIN_SHARE of the frame, and only then does the type get smaller
+        const wordsBottom = kit.contentArea().bottom;
+        const minEnd = Math.round(kit.frame().height * PHOTO_MIN_SHARE);
+        const measureNeeded = () => [...wordsParent.children].reduce((sum, child) => sum + child.offsetHeight, 0)
+                                    + WORDS_GAP_PX * (wordsParent.children.length - 1);
+        photo.endHeight = Math.max(minEnd, Math.min(photo.endHeight, wordsBottom - measureNeeded()));
+        Object.assign(wordsParent.style, {top: `${photo.endHeight}px`, height: `${wordsBottom - photo.endHeight}px`});
+        let size = parseFloat(parts.show[1].style.fontSize);
+        while (size > QUOTE_MIN_PX && measureNeeded() > wordsBottom - photo.endHeight) {
+          size -= 2;
+          parts.show[1].style.fontSize = `${size}px`;
+        }
+      }
     } else if (data.kind === "definition") {
       parts.show = [add("term", data.term, "term", "term")];
       if (data.word_kind) {

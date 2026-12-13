@@ -116,6 +116,7 @@
   // left out (a scene the Studio draws), a tall frame is taken to burn them and a wide one not
   let sceneCaptionStrip;
   const TITLE_LEFT_PX = 81;               // page_kit.css `.d2v-header`'s left
+  const TALL_TITLE_BAR_PX = 14;           // page_kit.css `.d2v-header.is-tall-title`'s accent bar (its left border)
   const WHOLE_LAYOUT_MODE = "whole";      // the timeline's `layoutMode` of the runner's first pass in a tall scene
   let sceneLayoutMode = "";               // the timeline's `layoutMode`, set when the scene loads
   let usedWholeArea = false;              // set when a template asked for its area and got the whole content area
@@ -185,7 +186,7 @@
     if (header.classList.contains("is-tall-title") && !isPixelTitle) {       // one line that fits between the frame's edges: the type shrinks, it never touches the right edge; a pixel title wraps instead, its letters stay readable
       let size = TALL_HEADER_SIZE_PX;
       header.style.whiteSpace = "nowrap";
-      while (size > TALL_HEADER_MIN_PX && header.scrollWidth > frameWidth - 40 - 40) {
+      while (size > TALL_HEADER_MIN_PX && header.scrollWidth + TALL_TITLE_BAR_PX > frameWidth - 2 * TALL_CONTENT_SIDE_PX) {
         size -= 2;
         header.style.fontSize = `${size}px`;
       }
@@ -331,7 +332,10 @@
       textList.push(entry);
     }
 
-    return {frame: {width: frameWidth, height: frameHeight}, texts: textList, pictures: measurePictures(),
+    // a tall frame names the side band a phone's player cuts off, so the scene check refuses words inside it
+    const frame = contentArea().isTall ? {width: frameWidth, height: frameHeight, phoneSideBandPx: TALL_CONTENT_SIDE_PX}
+                                       : {width: frameWidth, height: frameHeight};
+    return {frame, texts: textList, pictures: measurePictures(),
             effectBoxes: effectBoxProvider ? effectBoxProvider() : [], films: measureFilms()};
   }
 
@@ -839,11 +843,11 @@
       document.documentElement.style.setProperty("--content-side", `${TALL_CONTENT_SIDE_PX}px`);
       document.documentElement.style.setProperty("--content-top", `${contentArea().top}px`);
       document.documentElement.style.setProperty("--content-bottom", `${TALL_CONTENT_BOTTOM_MARGIN_PX}px`);
-      // a title ends before the player's right-hand column of buttons, which covers the last 120 px
-      document.documentElement.style.setProperty("--header-max-width", `${frameWidth - TALL_CONTENT_SIDE_PX - TITLE_LEFT_PX}px`);
+      // a title stands inside the side bands a phone's player cuts off, and ends before its right-hand column of buttons
+      document.documentElement.style.setProperty("--header-max-width", `${frameWidth - 2 * TALL_CONTENT_SIDE_PX}px`);
       if (scenePresenterFace) {                      // the title wraps before her face
         document.documentElement.style.setProperty("--header-max-width",
-                                                   `${scenePresenterFace.titleRight - TITLE_LEFT_PX}px`);
+                                                   `${scenePresenterFace.titleRight - TALL_CONTENT_SIDE_PX}px`);
       }
     }
     applyStyle(style);

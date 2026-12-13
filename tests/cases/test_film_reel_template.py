@@ -27,8 +27,10 @@ SETTLE_SECONDS = 1.2                              # the strip has stopped, the p
 TAIL_FADE_SECONDS = 0.6                           # the page's own fade to black at the end of every scene
 HIDDEN_OPACITY = 0.02                             # a photo drawn at less than this share is not seen
 SHOWN_OPACITY = 0.98
-MIN_FRAME_WIDTH_SHARE = 0.82                      # the tall frame's film frame is at least this wide as the frame
-MIN_FRAME_HEIGHT_SHARE = 0.85                     # and, with no sign above it, at least this tall
+MIN_FRAME_WIDTH_SHARE = 0.85                      # the tall frame's film frame is at least this wide as the width a phone shows (inside both side bands)
+PHONE_SIDE_BAND_PX = config.VideoSettings().shorts_safe_side_px   # a phone's player enlarges a tall video and cuts about this much off each side
+MIN_FRAME_HEIGHT_SHARE = 0.85                     # and, with no sign above it, a photo taller than wide gets a frame at least this tall
+MIN_SQUARE_FRAME_HEIGHT_SHARE = 0.75              # a square photo keeps half of itself in a frame this tall: the frame stands between strips inside the side band
 MIN_FRAME_HEIGHT_SHARE_UNDER_SIGN = 0.6           # with a sign above it, the frame shrinks by the sign's height and stays at least this tall
 MIN_FRAME_HEIGHT_SHARE_UNDER_TITLE = 0.7          # under a scene's title it starts below the title and stays at least this tall
 MAX_EMPTY_DARK_SHARE = 0.15                       # no stretch of the tall frame's height is empty dark (no photo, no sign) over this share
@@ -79,7 +81,9 @@ for (let second = 0; second < {SCENE_SECONDS - 0.2}; second += {SAMPLE_STEP_SECO
   await D2V.seek(second);
   const cells = [...document.querySelectorAll('#reel .fr-frame')];
   const signLines = [...sign.querySelectorAll('.fr-marquee-top, .fr-marquee-name')].filter((line) => getComputedStyle(line).position !== 'absolute');
-  samples.push({{second, allBoxes: cells.map(box), sign: {{box: box(sign), opacity: effectiveOpacity(sign), lines: signLines.map(box)}},
+  const edgeParts = [...document.querySelectorAll('.fr-holes, .fr-year, .fr-caption, #marquee')]
+    .filter((part) => effectiveOpacity(part) > {HIDDEN_OPACITY}).map((part) => ({{name: part.className || part.id, box: box(part)}}));
+  samples.push({{second, edgeParts, allBoxes: cells.map(box), sign: {{box: box(sign), opacity: effectiveOpacity(sign), lines: signLines.map(box)}},
     title: hasTitle ? box(title) : null,
     cells: cells.filter((cell) => cell.querySelector('img')).map((cell) => ({{
       cell: box(cell),
@@ -281,7 +285,8 @@ def test_a_photo_that_cannot_fill_its_frame_is_refused_defect():
 def test_a_photo_a_little_wider_than_tall_gets_a_shorter_frame_defect():
     # Defect: every frame of a reel with a sign was as short as the sign's room, and once each frame had its own height a photo
     # a little wider than tall (2907 x 2096) was refused in the full frame. Fix: such a photo gets a frame as tall as it can fill
-    # keeping half of itself, at least 75% of the full height, standing in the middle of the tall frame.
+    # keeping half of itself, standing in the middle of the tall frame. Since the strip stays inside the side band a phone cuts,
+    # the film frame is narrower and such a photo's frame is a little over half the screen's height.
     case = _make_case([{"id": "s", "year": "1959"}], {"s": 0.0}, None, False)
     result = page_probe.probe_results([case])[0]
     harness.check("the slightly wide photo is drawn, not refused", "value" in result, str(result.get("error", ""))[:300])
@@ -291,7 +296,7 @@ def test_a_photo_a_little_wider_than_tall_gets_a_shorter_frame_defect():
     height = value["frame"]["height"]
     _, sample = _find_settled_samples(value, {"s": 0.0})[-1]
     left, top, right, bottom = sample["cells"][0]["cell"]
-    harness.check("its frame is shorter than the full frame and at least 60% of the screen", 0.6 * height <= bottom - top < MIN_FRAME_HEIGHT_SHARE * height,
+    harness.check("its frame is shorter than the full frame and at least 52% of the screen", 0.52 * height <= bottom - top < MIN_FRAME_HEIGHT_SHARE * height,
                   f"{bottom - top:.0f} of {height}")
     harness.check("its frame stands in the middle of the screen", abs((top + bottom) / 2 - height / 2) <= TOLERANCE_PX, f"{(top + bottom) / 2:.0f}")
 
@@ -304,15 +309,18 @@ def test_the_film_frame_fills_the_tall_frame_and_the_photo_fills_the_film_frame_
     scene_dict = _read_scenes()
     frame = scene_dict["mixed"]["frame"]
     for scene_name, frame_list, roll_dict, sign, has_title in SCENES:
-        min_height_share = (MIN_FRAME_HEIGHT_SHARE_UNDER_TITLE if has_title else
-                            MIN_FRAME_HEIGHT_SHARE if sign is None else MIN_FRAME_HEIGHT_SHARE_UNDER_SIGN)
         settled = _find_settled_samples(scene_dict[scene_name], roll_dict)
         for position in range(len(frame_list)):
+            picture_width, picture_height = PICTURE_SIZES[PICTURE_OF_FRAME[frame_list[position]["id"]]]
+            full_height_share = MIN_FRAME_HEIGHT_SHARE if picture_height > picture_width else MIN_SQUARE_FRAME_HEIGHT_SHARE
+            min_height_share = (MIN_FRAME_HEIGHT_SHARE_UNDER_TITLE if has_title else
+                                full_height_share if sign is None else MIN_FRAME_HEIGHT_SHARE_UNDER_SIGN)
             last_second, last_sample = [(sample["second"], sample) for index, sample in settled if index == position][-1]
             cell = last_sample["cells"][position]
             left, top, right, bottom = cell["cell"]
-            harness.check(f"{scene_name}: frame {position} is at least {MIN_FRAME_WIDTH_SHARE:.0%} as wide as the screen", right - left >= MIN_FRAME_WIDTH_SHARE * frame["width"],
-                          f"{right - left:.0f} of {frame['width']}")
+            phone_width = frame["width"] - 2 * PHONE_SIDE_BAND_PX
+            harness.check(f"{scene_name}: frame {position} is at least {MIN_FRAME_WIDTH_SHARE:.0%} as wide as the width a phone shows",
+                          right - left >= MIN_FRAME_WIDTH_SHARE * phone_width, f"{right - left:.0f} of {phone_width}")
             harness.check(f"{scene_name}: frame {position} is at least {min_height_share:.0%} as tall as the screen", bottom - top >= min_height_share * frame["height"],
                           f"{bottom - top:.0f} of {frame['height']}")
             if _find_photo(cell)["fit"] == "cover":
@@ -320,6 +328,27 @@ def test_the_film_frame_fills_the_tall_frame_and_the_photo_fills_the_film_frame_
             content_width, content_height, _ = _measure_content(_find_photo(cell))
             share = max(content_width / (right - left), content_height / (bottom - top))
             harness.check(f"{scene_name}: at {last_second:.1f} s photo {position} fills the width or the height of its frame", share >= MIN_PHOTO_SHARE_OF_ITS_ROOM, f"{share:.3f}")
+
+
+def test_the_strip_holes_years_captions_and_sign_stay_where_a_phone_shows_them_defect():
+    # Defect: TikTok and YouTube enlarge a tall video to fill a taller phone screen and cut about 100 px off each side; the strip
+    # ran to the frame's edges, so its holes and the years near them were hardly seen. The owner: "this film strap, left and
+    # right in the timeline event, they are hardly seen". Fix: in a tall frame the strip's holes, the years, the captions and the
+    # sign stand at least the side band (120 px) in from both sides.
+    scene_dict = _read_scenes()
+    width = scene_dict["mixed"]["frame"]["width"]
+    for scene_name, _, _, _, _ in SCENES:
+        part_by_name = {}
+        for sample in scene_dict[scene_name]["samples"]:
+            for part in sample["edgeParts"]:
+                left, _, right, _ = part["box"]
+                part_by_name.setdefault(part["name"], [right, left])
+                part_by_name[part["name"]] = [min(part_by_name[part["name"]][0], left), max(part_by_name[part["name"]][1], right)]
+        harness.check(f"{scene_name}: the strip's holes are drawn", any("fr-holes" in name for name in part_by_name), str(sorted(part_by_name)))
+        for name, (left, right) in part_by_name.items():
+            harness.check(f"{scene_name}: {name} stands at least {PHONE_SIDE_BAND_PX} px in from both sides",
+                          left >= PHONE_SIDE_BAND_PX - TOLERANCE_PX and right <= width - PHONE_SIDE_BAND_PX + TOLERANCE_PX,
+                          f"x {left:.0f} to {right:.0f} of {width}")
 
 
 def test_no_large_empty_dark_area_is_left_and_the_cells_beside_the_frame_show_as_thin_slivers_defect():
@@ -355,7 +384,8 @@ def test_no_large_empty_dark_area_is_left_and_the_cells_beside_the_frame_show_as
             empty_run = _find_largest_empty_run(height, covered_list)
             harness.check(f"{scene_name}: at {sample['second']:.1f} s no stretch of the frame's height is empty dark over {MAX_EMPTY_DARK_SHARE:.0%}",
                           empty_run <= MAX_EMPTY_DARK_SHARE * height, f"{empty_run:.0f} of {height}")
-            if is_sign_shown or has_title:
+            # a frame shorter than the full height (a square photo's) stands in the middle, and the cells beside it show more
+            if is_sign_shown or has_title or cell_box[3] - cell_box[1] < MIN_FRAME_HEIGHT_SHARE * height:
                 continue
             above_list = [box for box in sample["allBoxes"] if box != cell_box and box[3] <= cell_box[1] + TOLERANCE_PX]
             below_list = [box for box in sample["allBoxes"] if box != cell_box and box[1] >= cell_box[3] - TOLERANCE_PX]

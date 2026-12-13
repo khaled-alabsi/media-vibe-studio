@@ -28,6 +28,9 @@ import {buildTimeline, sayPlayTime} from "./timeline_model.js";
 
 const AVATAR_SHARE = {small: 0.22, large: 0.5};   // the avatar's width as a share of the frame's shorter side
 const AVATAR_MARGIN_SHARE = 0.03;                  // its distance from the frame's edge, as a share of the same side
+// TikTok's and YouTube's players enlarge a tall video to fill a taller phone and cut this much off each side
+// (config.py shorts_safe_side_px); the preview shades it, so nothing that matters is placed there
+const PHONE_SIDE_BAND_PX = 120;
 const AVATAR_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"];
 
 // Give me the box ({left, top, width, height}, frame pixels) whose middle is where the board stands the thing `kind`:`id`
@@ -981,6 +984,10 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
         <div className={firstFinding || isPageFailed ? "frame dimmed" : "frame"} data-testid="frame" data-page-state={pageState}
              style={{width: frameWidth, height: frameHeight, transform: `translate(-50%,-50%) scale(${scale})`, "--inverse-scale": 1 / scale}}>
           {pageFrames}
+          {frameWidth < frameHeight && ["left", "right"].map((side) => (
+            <span key={side} className={`phone-cut-band ${side}`} data-testid={`phone-cut-${side}`} aria-hidden="true"
+                  style={{width: PHONE_SIDE_BAND_PX}} />
+          ))}
           {typing && <PictureTyping target={typing} onClose={() => setTyping(null)} />}
           {fieldPick && !typing && !isPlaying && <PickedOutline frameRef={frameRef} field={fieldPick.field} />}
           {!isPhone && fieldPick && !typing && !isPlaying && <ItemBar fieldPick={fieldPick} onMoved={onFieldMoved}

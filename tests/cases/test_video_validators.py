@@ -329,6 +329,29 @@ def test_a_zoom_that_crops_an_earlier_label_at_the_edge_passes_and_a_new_cut_lab
     harness.check("only the new label cut by the edge", len(details) == 1 and "Log" in details[0], str(details))
 
 
+def test_words_in_the_side_band_a_phone_cuts_off_a_tall_frame_are_refused_defect():
+    # Defect: TikTok and YouTube enlarge a tall video to fill a taller phone screen and cut about 100 px off each side; a
+    # reel's year at x 100 passed the check, which only refused words within 8 px of the edge, and was hardly seen on the
+    # phone. Fix: in a tall frame whose page names its side band, words reaching into that band are refused as
+    # TEXT_IN_PHONE_CUT; words inside it, words in a wide frame and words the camera moved there pass.
+    paths = _build_scene_folder()
+    tall = {"width": 1080, "height": 1920, "phoneSideBandPx": 120}
+    wide = {"width": 1920, "height": 1080}
+    year = {"id": "year:a", "text": "1981", "box": [100, 300, 270, 360], "lineHeightPx": 57}
+    caption = {"id": "caption:a", "text": "Queen Street", "box": [300, 1400, 960, 1460], "lineHeightPx": 57}
+    right_label = {"id": "label:b", "text": "Burbank", "box": [700, 900, 975, 960], "lineHeightPx": 57}
+    zoomed_before = {"id": "label:c", "text": "Winnetka", "box": [400, 600, 700, 660], "lineHeightPx": 57}
+    zoomed_after = {"id": "label:c", "text": "Winnetka", "box": [40, 600, 520, 700], "lineHeightPx": 90}
+    wide_year = {"id": "year:w", "text": "1990", "box": [60, 300, 230, 360], "lineHeightPx": 57}
+    _write(paths.output_root / output_contract.SCENES_DIR_NAME / SLUG / scene_validator.LAYOUT_REPORT_FILE,
+           {"snapshots": [{"animation": 1, "frame": tall, "texts": [year, caption, right_label, zoomed_before]},
+                          {"animation": 2, "frame": tall, "texts": [zoomed_after]},
+                          {"animation": 3, "frame": wide, "texts": [wide_year]}]})
+    details = [finding.detail for finding in _check(paths).findings if finding.code == "TEXT_IN_PHONE_CUT"]
+    harness.check("the year at x 100 and the label reaching x 975 are refused, nothing else",
+                  len(details) == 2 and "1981" in details[0] and "Burbank" in details[1], str(details))
+
+
 def test_a_major_fault_the_reviewer_sees_again_refuses_the_scene_again_defect():
     # Defect: a tall video's scene was refused once for a woman floating in the air, and the repair's major fault after
     # it was only "kept on record", so the scene went into the video with it. Fix: every major fault refuses the attempt.

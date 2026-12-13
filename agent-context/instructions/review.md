@@ -55,7 +55,9 @@ country name and no border is "a grey shape with no country name", not a country
   The owner, of a name sign over a later photo: "This sir xxx stuck on next image", and of the board: "It has 2 lines
   spacing, but it have only one line".
 - `overlap`: text drawn over other text or over a shape so that it cannot be read.
-- `cut_off`: a label or shape cut by the edge of the picture.
+- `cut_off`: a label or shape cut by the edge of the picture. In a tall still, a word, a year, a title's bar, a sign's
+  border or a film strip's holes within about 120 px (a ninth of the width) of the left or right edge is `cut_off` and
+  `major` too: a phone's player enlarges a tall video and cuts that band off each side.
 - `unreadable`: text too small, too faint, or in a colour that vanishes on the background.
 - `empty`: the still shows nothing at all. An intro whose opening picture is a blank page is `empty` and `major`: a
   blank page stands for no topic. A card, a board or a frame that stands blank while the voice speaks, its words or its

@@ -44,6 +44,7 @@
   // data: {look: "paper" | "negative", old_film?: bool, sketches: [{id, src}]}.
   // events: run (one sketch: the strip of every sketch runs up and slows to stop on it).
   const FRAME_WIDTH_SHARE = 0.72;          // a film frame of the strip is this share of the frame's width
+  const HOLE_OUTER_PX = 40;                // the holes' outer edge stands this far out from a film frame's side (#strip::before)
   // the strip passes this many film frames a second on average, whatever its seconds, so each sketch can be seen going by: a
   // strip that ran four rounds of eight sketches in 2 s was "too fast" (the owner), and 2.5 a second was still "a bit" fast
   const FRAMES_PER_SECOND = 1.8;
@@ -126,7 +127,11 @@
     // sketch in the middle. How far it travels comes from its seconds, so a short run passes fewer sketches, never faster.
     const strip = document.getElementById("strip");
     const runEntry = eventList[0] || null;
-    const frameSide = FRAME_W * FRAME_WIDTH_SHARE;
+    // a tall frame's strip keeps its holes inside the side band a phone's player cuts off (the owner, of a film strip that
+    // ran to the edges: "they are hardly seen")
+    const area = kit.contentArea();
+    const sideRoom = area.isTall ? 2 * (area.left + HOLE_OUTER_PX) : 0;
+    const frameSide = Math.min(FRAME_W * FRAME_WIDTH_SHARE, FRAME_W - sideRoom);
     const framePitch = frameSide + 26;
     const targetIndex = runEntry ? Math.max(0, sketchList.findIndex((sketch) => sketch.id === runEntry.event.targets[0])) : 0;
     const travelFrames = runEntry ? Math.max(2, Math.round(runEntry.duration * FRAMES_PER_SECOND)) : 0;

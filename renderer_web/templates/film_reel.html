@@ -88,7 +88,9 @@
   const TALL_SIGN_TOP_PX = 250;        // a tall frame's sign stands this far down when the scene has no title: under the player's top bar
   const SIGN_GAP_PX = 30;              // between the sign and the frame in the light
   const MARQUEE_HEIGHTS_PX = {one: 180, two: 250};   // the sign's height with a name alone, and with a line over the name
-  const FRAME_MIN_HEIGHT_SHARE = 0.75;   // in a tall frame, a photo too wide or too small for the full height gets a frame at least this share of it, or is refused
+  // in a tall frame, a photo too wide or too small for the full height gets a frame at least this share of it, or is refused;
+  // the frame stands between strips kept inside the side band a phone cuts, so a photo a little wider than tall (1.39) fills 62%
+  const FRAME_MIN_HEIGHT_SHARE = 0.6;
   const FILL_MIN_KEPT_SHARE = 0.5;     // a photo fills its frame only when the crop keeps this share of it (a square photo keeps 55% in the tall frame); a photo whose shape would lose more is refused
   const FILL_PUSH_SCALE = 1.08;        // a cropped photo pushes in this far over its time
   const MAX_SOURCE_MAGNIFICATION = 1.25;   // a push never draws a source pixel larger than this many output pixels
@@ -169,7 +171,10 @@
     const heightOf = (gate) => Math.round(gate.bottom - gate.top);
     const openHeight = heightOf(openGate);
     const signHeight = hasMarquee ? heightOf(signGate) : openHeight;
-    const frameWidth = Math.min(FRAME_W - 2 * STRIP_SIDE_PX, Math.round(signHeight * 1.05));
+    // a tall frame's strip stands so its holes start at the side band: a phone's player enlarges a tall video to fill its
+    // taller screen and cuts that band off both sides (the owner: "this film strap, left and right ... they are hardly seen")
+    const stripOuterEdge = area.isTall ? area.left - HOLE_INSET_PX : 0;
+    const frameWidth = Math.min(FRAME_W - 2 * (stripOuterEdge + STRIP_SIDE_PX), Math.round(signHeight * 1.05));
     const rootStyle = document.documentElement.style;
 
     // The rolls, and when the sign stands: from its event (or after a new name) until the next roll, or to the scene's end.
@@ -428,6 +433,10 @@
     if (hasMarquee) {
       const sign = document.getElementById("marquee");
       sign.style.top = `${area.isTall ? signTop : area.top}px`;
+      if (area.isTall) {
+        // inside the side band a phone's player cuts off
+        Object.assign(sign.style, {left: `${area.left}px`, right: `${area.left}px`});
+      }
       sign.style.height = `${marqueeHeight}px`;
       sign.style.boxSizing = "border-box";
       sign.innerHTML = `<div class="fr-bulbs"></div>${data.marquee.top ? '<div class="fr-marquee-top"></div>' : ""}<div class="fr-marquee-name"></div>`;

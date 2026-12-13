@@ -73,6 +73,28 @@ def test_the_negative_look_shows_every_picture_as_film_held_to_the_light_and_pap
     harness.check("with no look given every picture is shown as it is", bool(plain_list) and all(one == "none" for one in plain_list), str(plain_list[:2]))
 
 
+READ_HOLES = """const strip = document.getElementById('strip');
+return ['::before', '::after'].map((side) => {
+  const style = getComputedStyle(strip, side);
+  const box = strip.getBoundingClientRect();
+  const own = getComputedStyle(strip);   // a hole row stands from the strip's inner edge, inside its dark border
+  const left = side === '::before' ? box.left + parseFloat(own.borderLeftWidth) + parseFloat(style.left)
+                                   : box.right - parseFloat(own.borderRightWidth) - parseFloat(style.right) - parseFloat(style.width);
+  return [left, left + parseFloat(style.width)];
+});"""
+
+
+def test_the_strip_holes_stay_inside_the_side_band_a_phone_cuts_off_defect():
+    # Defect: TikTok and YouTube enlarge a tall video to fill a taller phone and cut about 100 px off each side; the strip's
+    # holes began at x 111 and were cut. Fix: in a tall frame the film frames are narrow enough that both rows of holes
+    # stand at least the side band (120 px) in from the sides.
+    band_px = config.VideoSettings().shorts_safe_side_px
+    (left_holes, right_holes), = _read_pages(time_list=[5.0], script=READ_HOLES)
+    width = page_probe.TALL[0]
+    harness.check(f"the left holes start at least {band_px} px in", left_holes[0] >= band_px - 0.5, str(left_holes))
+    harness.check(f"the right holes end at least {band_px} px in", right_holes[1] <= width - band_px + 0.5, str(right_holes))
+
+
 def test_the_strip_contract_and_example_hold_together_and_every_tool_list_knows_it():
     contract = web_template_contract_service.load_web_template_contracts()["sketch_strip"]
     report = ValidationReport(subject="sketch_strip")

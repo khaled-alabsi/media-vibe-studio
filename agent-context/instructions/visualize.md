@@ -19,6 +19,9 @@ guesses: an id you name must exist, an action must belong to the template.
   is drawn by the animation's end. A part appears in the animation whose shot first puts it on screen, not earlier. Every thing
   the shot or the animation's words name is on screen in that animation (a parcel the words call delivered is shown, with its
   mark), and stays until the animation ends; a place the shot gives ("between the two", "at the door") is where it stands.
+- **In a tall frame, keep every word and every part a viewer must see 120 px in from both sides.** A phone's player
+  enlarges a tall video and cuts that band off each side; only a background or a photo that fills the frame runs into it.
+  The scene check refuses words placed there.
 - **Things keep their real sizes against each other.** Keep the order of sizes true to life: a door taller than a
   person, a person taller than a table, a chair about half a person, a cup, a spoon or a phone smaller than a head. A
   small thing the animation names may be drawn bigger than life to be seen (the 200 px below), never as big as a door or a
