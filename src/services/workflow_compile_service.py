@@ -27,7 +27,7 @@ BASE_FILE = "base.workflow.json"                              # the shared steps
 STEP_FILE = "step.json"                                       # a step's own file inside its folder
 WORKFLOW_SUFFIX = ".workflow.json"                            # a level's workflow file, beside its `.md`
 DESIGN_SETTINGS = "design"                                    # the settings key of the look every step shares
-REPLACES_MARK = " (replaces)"                                 # a heading ending so replaces its parents' part
+REPLACES_MARK = " (replaces)"                                 # ending a heading, replaces the parents' parts of it
 YOU_ARE_HERE = "  <- you are here"                            # the mark of a step's own line in its list of all steps
 CONCEPT_LINE = re.compile(r"^Concept: `([a-z0-9-]+)`", re.M)  # a style's line naming its concept
 
@@ -325,18 +325,20 @@ def compile_workflow(context_dir: Path,
                      step_list=step_list,
                      source=source)
         for heading, text in _split_parts(text=path.read_text(encoding="utf-8")):
-            part_heading = heading.removesuffix(REPLACES_MARK)
-            part = InstructionPartSpec(source=f"{source}.md", heading=heading, text=text)
+            part_heading = heading.removesuffix(REPLACES_MARK)  # the worker reads the heading without the mark
+            part = InstructionPartSpec(source=f"{source}.md", heading=part_heading, text=text)
             if part_heading not in heading_dict:
-                shared_list.append(part)
-                continue
-            step_id = heading_dict[part_heading]
-            if step_id not in step_list:
-                raise WorkflowRefused(f"{source}.md has the part {heading!r} for the step {step_id!r}, which its "
-                                      f"workflow does not hold")
-            if heading.endswith(REPLACES_MARK):
-                part_dict[step_id] = []
-            part_dict.setdefault(step_id, []).append(part)
+                target_list = shared_list
+            else:
+                step_id = heading_dict[part_heading]
+                if step_id not in step_list:
+                    raise WorkflowRefused(f"{source}.md has the part {heading!r} for the step {step_id!r}, which its "
+                                          f"workflow does not hold")
+                target_list = part_dict.setdefault(step_id, [])
+            if heading.endswith(REPLACES_MARK):  # only the parents' parts of this heading go; the rest keep their order
+                target_list[:] = [kept for kept in target_list
+                                  if kept.heading != part_heading or kept.source == part.source]
+            target_list.append(part)
 
     # 3. The order is checked, and each step gets its settings and its text.
     _check_reads(step_list=step_list, packet=packet, base=base, extra_read_dict=extra_read_dict)

@@ -1,0 +1,30 @@
+# Taste: horror
+
+Style: `who-is-place`
+
+Changes: the look, the music and the tone of the words, for a place known for a dark story (abandoned, a disaster,
+a haunting people tell of); the flow of the scenes stays the style's.
+
+## Scriptwriter
+
+- The tone is sober, like a reporter reading a file: short sentences, the year, the number, the source. The story is
+  dark enough; never add a scare ("you won't believe", "terrifying").
+- Tell first what is documented, then what people tell, each said to be what it is: "The mine closed in nineteen
+  seventy-four. Fishermen say they still see lights on the island."
+- People who died are told with respect: how many, when, and why, as the sources give it. Never how a body looked.
+- "Going there" says first whether anyone may enter and who decides it. For a closed or unsafe place it gives the
+  reason and from where the place can be seen, and never a way in.
+- The closing question asks what the viewer would do ("Would you step off the boat?").
+
+## Scene plan
+
+- The video is in the look `black` (the night look), with no colour accent: the pictures carry the colour.
+- The story walk uses the old pictures first: press photos, old postcards, a newspaper's own words with
+  `clipping_photo`. A picture of today comes only where the sentence speaks of today.
+- In `spotlight_photo` the light is small and moves slowly, so the picture stays mostly dark and the viewer sees
+  what the sentence names and little more.
+- Never a picture of a dead or hurt person, and never a drawn ghost.
+
+## Voice
+
+- The music is low and uneasy: long tones, no beat, no sudden loud sound, made new for the video.

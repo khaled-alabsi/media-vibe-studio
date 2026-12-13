@@ -19,7 +19,8 @@ from services import workflow_compile_service  # noqa: E402  (found through the 
 
 
 def headings(text: str) -> set[str]:
-    return {line[3:].strip() for line in text.splitlines() if line.startswith("## ")}
+    return {line[3:].strip().removesuffix(workflow_compile_service.REPLACES_MARK) for line in text.splitlines()
+            if line.startswith("## ")}
 
 
 def find_problems() -> list[str]:

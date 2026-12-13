@@ -212,6 +212,99 @@ def test_a_childs_part_is_added_after_its_parents_and_replaces_only_when_it_says
                   str(shared_text))
 
 
+def _write_script_levels(context_dir: Path,
+                         style_parts: str,
+                         taste_parts: str = "") -> None:
+    """The concept gives the script step a Scriptwriter and a Fact critic part and two shared parts; the style and the
+    taste give the parts passed."""
+
+    _write_level(context_dir=context_dir,
+                 relative="concepts/demo",
+                 markdown="# Concept: demo\n\nEvery video of this concept tells one story.\n\n"
+                          "## Every worker\n\n- Concept every rule.\n\n## For every worker\n\n- Facts only.\n\n"
+                          "## Scriptwriter\n\n- Concept script rule.\n\n## Fact critic\n\n- Concept critic rule.\n",
+                 workflow={"steps": [{"add": "research", "before": "enumerate"}]})
+    _write_level(context_dir=context_dir,
+                 relative="styles/demo-style",
+                 markdown=f"# Style: demo-style\n\nConcept: `demo`.\n\n{style_parts}",
+                 workflow=None)
+    _write_level(context_dir=context_dir,
+                 relative="tastes/demo-style/neon",
+                 markdown=f"# Taste: neon\n\nStyle: `demo-style`.\nChanges: neon.\n\n{taste_parts}",
+                 workflow=None)
+
+
+def _script_part_texts(context_dir: Path,
+                       taste: str = "") -> list[str]:
+    workflow = workflow_compile_service.compile_workflow(context_dir=context_dir, style="demo-style", taste=taste)
+    script = next(step for step in workflow.steps if step.id == "script")
+
+    return [part.text for part in script.parts]
+
+
+def test_a_replacing_step_part_keeps_the_steps_other_parts_defect():
+    # Defect: a style's `## Scriptwriter (replaces)` emptied every part of the script step, so the concept's Fact critic
+    # part was lost too. Fix: a replacing part removes only the parents' parts of its own heading.
+    context_dir = _make_context()
+    _write_script_levels(context_dir=context_dir,
+                         style_parts="## Scriptwriter (replaces)\n\n- Style script rule.\n")
+    part_texts = _script_part_texts(context_dir=context_dir)
+    harness.check("the style's Scriptwriter replaces the concept's, and the concept's Fact critic stays",
+                  part_texts == ["- Concept critic rule.", "- Style script rule."], str(part_texts))
+
+
+def test_two_replacing_parts_of_one_step_both_stay_defect():
+    # Defect: a style that wrote `## Scriptwriter (replaces)`, then `## Fact critic (replaces)`, lost its own
+    # Scriptwriter part, since the second heading emptied the step again.
+    # Fix: each replacing part removes only the parents' parts of its own heading.
+    context_dir = _make_context()
+    _write_script_levels(context_dir=context_dir,
+                         style_parts="## Scriptwriter (replaces)\n\n- Style script rule.\n\n"
+                                     "## Fact critic (replaces)\n\n- Style critic rule.\n")
+    part_texts = _script_part_texts(context_dir=context_dir)
+    harness.check("the script step ends with exactly the style's own two parts",
+                  part_texts == ["- Style script rule.", "- Style critic rule."], str(part_texts))
+
+
+def test_a_replacing_shared_part_replaces_the_parents_part_of_that_heading_defect():
+    # Defect: a style's `## Every worker (replaces)` replaced nothing: it was added after the concept's part of the same
+    # heading. Fix: a replacing shared part removes the parents' shared parts of its heading, and only those.
+    context_dir = _make_context()
+    _write_script_levels(context_dir=context_dir,
+                         style_parts="## Every worker (replaces)\n\n- Style every rule.\n")
+    workflow = workflow_compile_service.compile_workflow(context_dir=context_dir, style="demo-style")
+    shared_text = [part.text for part in workflow.steps[0].shared]
+    harness.check("the concept's Every worker part is replaced, its other shared parts and opening text stay",
+                  shared_text == ["Every video of this concept tells one story.", "- Facts only.", "Concept: `demo`.",
+                                  "- Style every rule."],
+                  str(shared_text))
+
+
+def test_a_tastes_replacing_part_replaces_the_styles_and_the_concepts_part_defect():
+    # Defect: a taste's `## Scriptwriter (replaces)` emptied the whole script step, the concept's Fact critic included.
+    # Fix: the taste's part removes the style's and the concept's parts of that heading, a parent's mark counted as none.
+    context_dir = _make_context()
+    _write_script_levels(context_dir=context_dir,
+                         style_parts="## Scriptwriter (replaces)\n\n- Style script rule.\n",
+                         taste_parts="## Scriptwriter (replaces)\n\n- Taste script rule.\n")
+    part_texts = _script_part_texts(context_dir=context_dir, taste="neon")
+    harness.check("the taste's Scriptwriter is the only one, and the concept's Fact critic stays",
+                  part_texts == ["- Concept critic rule.", "- Taste script rule."], str(part_texts))
+
+
+def test_the_worker_reads_a_replacing_parts_heading_without_the_mark_defect():
+    # Defect: the worker was shown the heading `## Scriptwriter (replaces) (styles/demo-style.md)`, the compiler's mark
+    # included. Fix: a part keeps its heading without the mark, and the worker reads `## Scriptwriter`.
+    context_dir = _make_context()
+    _write_script_levels(context_dir=context_dir,
+                         style_parts="## Scriptwriter (replaces)\n\n- Style script rule.\n")
+    workflow = workflow_compile_service.compile_workflow(context_dir=context_dir, style="demo-style")
+    guidance = workflow_compile_service.render_guidance_for_steps(workflow=workflow, step_id_list=["script"])
+    harness.check("the worker reads the heading without the mark",
+                  "## Scriptwriter (styles/demo-style.md)" in guidance
+                  and workflow_compile_service.REPLACES_MARK not in guidance, guidance)
+
+
 def test_a_taste_overrides_steps_and_settings_like_a_style_defect():
     # Defect: the compiler refused a taste that removed a step or set a step's settings, while the owner's levels are
     # like subclasses: "the bottom that overrides all ... is taste". Fix: a taste changes steps and settings as a

@@ -1,7 +1,9 @@
 # Concept: who is XXX
 
 Fits: a video that tells the viewer who an interesting public figure is (XXX stands for the person's name) and how
-they became who they are, like a short biography. Not for a news event about the person (`news-report`).
+they became who they are, like a short biography. Not for a news event about the person (`news-report`). The style
+`who-is-place` tells the same of an interesting place: what it is and how it became that. That style replaces the
+parts of this file that speak of a person with parts of its own.
 
 The person is named in the request. When the request names nobody, the agent suggests five people, each with one
 line on why now (in the news, a date, a surprising story), and the owner picks one. The person is asked or suggested
@@ -16,6 +18,18 @@ sketch is drawn before the plan that orders it is checked against the words. The
 every step after the research enhancement that finds a picture or a clip missing searches and fetches it itself
 ("Fetch a missing picture the moment a step finds it missing", below). What each step is told is under its own
 heading in this file. `mvs workflow --concept who-is` prints the steps.
+
+Styles:
+
+- `who-is-actor`: a tall YouTube Short of up to three minutes, in eight parts.
+- `who-is-politician`: the same for a politician; empty until the first politician video.
+- `who-is-place`: a tall YouTube Short about one interesting place, in eight parts, with a taste for each kind of
+  place.
+
+A project of this concept names its style in `videoStyle` (`"videoStyle": "who-is-actor"`), beside `concept`. The build
+refuses one without it, since it checks there which parts every video of that style keeps.
+
+## Every video
 
 Every video of this concept:
 
@@ -35,14 +49,6 @@ Anti-patterns, never in any video of this concept:
 
 - **Never humiliate the person.** The owner's words: "The anti-pattern is not to humiliate people. You humiliate
   this person when you said he was the son of fisherman."
-
-Styles:
-
-- `who-is-actor`: a tall YouTube Short of up to three minutes, in eight parts.
-- `who-is-politician`: the same for a politician; empty until the first politician video.
-
-A project of this concept names its style in `videoStyle` (`"videoStyle": "who-is-actor"`), beside `concept`. The build
-refuses one without it, since it checks there which parts every video of that style keeps.
 
 # For every worker of every style
 
@@ -85,6 +91,9 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - No icons and no library pictures (the 3D objects): every picture is a photo of the person, a place or a thing of
   their story. **Why:** the owner, of a draft with library objects: "the icons that are used are very ugly. We will not
   use them in this style."
+
+## The parts of the video
+
 - A year line runs across the top of the whole video, from the oldest year to the newest. Its marker moves on to the
   year of each scene as the story goes, so the viewer always sees where in the life they are.
 - The opening shows the person's face, filling the frame, from its first second, and moves in every animation (the

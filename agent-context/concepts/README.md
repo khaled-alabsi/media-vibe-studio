@@ -58,8 +58,10 @@ search after it.
   steps write files the shared step does not know (who-is research reaches the planner and the scriptwriter this
   way). The step must be in the workflow, and each file must be written by an earlier step.
 - **Text:** a level's part for a step is added after its parent's part. A heading ending in `(replaces)`
-  (`## Planner (replaces)`) replaces the parents' parts for that step. The constitution and the workers' own
-  instructions (`context_map.json`) are never replaced.
+  (`## Scriptwriter (replaces)`) replaces only the parents' parts of the same heading, for a step's part and for a part
+  every step reads (`## For every worker (replaces)`). The step's other parts stay: a style's
+  `## Scriptwriter (replaces)` keeps its concept's `Fact critic` part. The worker reads the heading without
+  `(replaces)`. The constitution and the workers' own instructions (`context_map.json`) are never replaced.
 - **A taste** changes steps and settings as a style does: it is the lowest level, so its changes win over every level
   above it.
 - **Checks:** every step a change names is in the packet, every file a step reads is written by an earlier step (or is
@@ -123,7 +125,8 @@ designs so far; it is read first and kept up to date.
 - `who-is`: who an interesting public figure is and how they became that, a short biography; its workflow
   (`who-is.workflow.json`) makes eleven steps: timeline research, research enhancement, planner, scriptwriter, voice,
   scene plan (in place of the director), words-against-plan check, draw sketches, scene designer, scene review and
-  assembly; styles `who-is-actor` and `who-is-politician`.
+  assembly; styles `who-is-actor`, `who-is-politician` and `who-is-place` (an interesting place in place of a
+  person, with the tastes `vacation`, `hidden-gem`, `horror` and `special`, one for each kind of place).
 - `review`: someone who checked a thing tells the viewer how good it is, with a verdict, the evidence, the good and the bad,
   and a score card; style `app-review`.
 - `benchmarking`: several contenders given the same task and checked the same way, ranked with the evidence for each,
