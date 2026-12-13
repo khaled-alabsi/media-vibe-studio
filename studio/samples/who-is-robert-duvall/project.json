@@ -84,44 +84,24 @@
    }
   },
   {
-   "file": "reel-born-harbor.png",
-   "prompt": "a navy officer and his wife with a baby at a 1930s harbor",
-   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
-   "drawn": true,
-   "review": {
-    "critic_saw": "Judged by the video's maker, with no separate critic: a navy family with a baby at a harbor; seen from behind, no letters",
-    "accepted": true
-   }
+   "file": "rail-born-2.jpg",
+   "prompt": "a US Navy destroyer in San Diego harbor, 1932, cropped",
+   "credit": "U.S. Navy, NH 64526 | Public domain | https://commons.wikimedia.org/wiki/File:USS_Claxton_(DD-140)_underway_in_San_Diego_Harbor,_California_(USA),_on_7_October_1932_(NH_64526).jpg"
   },
   {
-   "file": "reel-army.png",
-   "prompt": "a young soldier between barracks",
-   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
-   "drawn": true,
-   "review": {
-    "critic_saw": "Judged by the video's maker, with no separate critic: a young soldier arriving at barracks; seen from behind, no letters",
-    "accepted": true
-   }
+   "file": "rail-college.jpg",
+   "prompt": "the chapel of Principia College, cropped",
+   "credit": "Zh2oson | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Principia-chapel-LARGE2.jpg"
   },
   {
-   "file": "reel-newyork.png",
-   "prompt": "a young man sorting letters at night in a 1955 post office",
-   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
-   "drawn": true,
-   "review": {
-    "critic_saw": "Judged by the video's maker, with no separate critic: a young man sorting mail at night; face turned away, no letters",
-    "accepted": true
-   }
+   "file": "rail-newyork.jpg",
+   "prompt": "Times Square at night, New York, 1953, cropped",
+   "credit": "Gottscho-Schleisner Collection, Library of Congress | Public domain | https://commons.wikimedia.org/wiki/File:New_York_City_views._LOC_gsc.5a22644.jpg"
   },
   {
-   "file": "reel-stage.png",
-   "prompt": "an actor on a 1950s stage seen from the back row",
-   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
-   "drawn": true,
-   "review": {
-    "critic_saw": "Judged by the video's maker, with no separate critic: a stage play watched from the hall",
-    "accepted": true
-   }
+   "file": "rail-miller-2.jpg",
+   "prompt": "Arthur Miller in 1957, cropped",
+   "credit": "Associated Press | Public domain | https://commons.wikimedia.org/wiki/File:Marilyn_Monroe_Arthur_Miller_April_in_Paris_Ball_1957.jpg"
   },
   {
    "file": "reel-mockingbird.png",
@@ -134,14 +114,9 @@
    }
   },
   {
-   "file": "reel-true-grit.png",
-   "prompt": "two riders charging in a mountain meadow",
-   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
-   "drawn": true,
-   "review": {
-    "critic_saw": "Judged by the video's maker, with no separate critic: a western duel on horseback",
-    "accepted": true
-   }
+   "file": "rail-wayne.jpg",
+   "prompt": "John Wayne in The Undefeated, 1969, cropped",
+   "credit": "20th Century Fox | Public domain | https://commons.wikimedia.org/wiki/File:Rock_Hudson-John_Wayne_in_The_Undefeated.jpg"
   },
   {
    "file": "reel-wedding.png",
@@ -154,34 +129,19 @@
    }
   },
   {
-   "file": "reel-helicopters.png",
-   "prompt": "helicopters over a tropical beach at sunrise",
-   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
-   "drawn": true,
-   "review": {
-    "critic_saw": "Judged by the video's maker, with no separate critic: war helicopters over a beach",
-    "accepted": true
-   }
+   "file": "rail-huey-3.jpg",
+   "prompt": "US Army helicopters landing troops in Vietnam, 1966, cropped",
+   "credit": "James K. F. Dung, U.S. Army | Public domain | https://commons.wikimedia.org/wiki/File:UH-1D_helicopters_in_Vietnam_1966.jpg"
   },
   {
-   "file": "reel-church.png",
-   "prompt": "a preacher walking to a small white church at evening",
-   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
-   "drawn": true,
-   "review": {
-    "critic_saw": "Judged by the video's maker, with no separate critic: a preacher going to a country church",
-    "accepted": true
-   }
+   "file": "rail-church-2.jpg",
+   "prompt": "a wooden country church in the southern United States, cropped",
+   "credit": "Carol M. Highsmith | Public domain | https://commons.wikimedia.org/wiki/File:St._Andrew%27s_Episcopal_Church,_Prairieville,_Alabama_LCCN2010641113.tif"
   },
   {
-   "file": "reel-judge.png",
-   "prompt": "an old judge in a courtroom",
-   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
-   "drawn": true,
-   "review": {
-    "critic_saw": "Judged by the video's maker, with no separate critic: an old judge in a courtroom; seen from behind",
-    "accepted": true
-   }
+   "file": "rail-judge-2.jpg",
+   "prompt": "Robert Duvall at the premiere of The Judge, 2014, cropped",
+   "credit": "GabboT | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:The_Judge_42_(15216684796).jpg"
   },
   {
    "file": "2010-tribeca.jpg",
@@ -194,8 +154,8 @@
    "credit": "Bernard Gotfryd | Public domain | https://commons.wikimedia.org/wiki/File:Robert_Duvall_(actor,_at_home,_New_York_City_apartment,_1984).jpg"
   },
   {
-   "file": "1987-lonesome-dove-set.jpg",
-   "prompt": "Joe Bowman and Robert Duvall on the set of Lonesome Dove",
+   "file": "rail-dove.jpg",
+   "prompt": "Robert Duvall on the set of Lonesome Dove, cropped",
    "credit": "Unknown author | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Joe_Bowman_and_Robert_Duvall_Lonesome_Dove.jpg"
   },
   {
@@ -361,27 +321,28 @@
     "frames": [
      {
       "id": "born",
-      "src": "resource:reel-born-harbor.png",
+      "src": "resource:rail-born-2.jpg",
       "year": "1931",
       "caption": "San Diego"
      },
      {
       "id": "army",
-      "src": "resource:reel-army.png",
+      "src": "resource:rail-college.jpg",
       "year": "1953",
-      "caption": "US Army"
+      "caption": "Principia College"
      },
      {
       "id": "newyork",
-      "src": "resource:reel-newyork.png",
+      "src": "resource:rail-newyork.jpg",
       "year": "1955",
       "caption": "New York"
      },
      {
       "id": "stage",
-      "src": "resource:reel-stage.png",
+      "src": "resource:rail-miller-2.jpg",
       "year": "1957",
-      "caption": "A View from the Bridge"
+      "caption": "Arthur Miller",
+      "focus": 30
      },
      {
       "id": "mockingbird",
@@ -391,9 +352,9 @@
      },
      {
       "id": "truegrit",
-      "src": "resource:reel-true-grit.png",
+      "src": "resource:rail-wayne.jpg",
       "year": "1969",
-      "caption": "True Grit"
+      "caption": "John Wayne"
      },
      {
       "id": "godfather",
@@ -403,7 +364,7 @@
      },
      {
       "id": "kilgore",
-      "src": "resource:reel-helicopters.png",
+      "src": "resource:rail-huey-3.jpg",
       "year": "1979",
       "caption": "Apocalypse Now"
      },
@@ -416,7 +377,7 @@
      },
      {
       "id": "dove",
-      "src": "resource:1987-lonesome-dove-set.jpg",
+      "src": "resource:rail-dove.jpg",
       "year": "1989",
       "caption": "Gus McCrae",
       "focus": 30
@@ -430,15 +391,16 @@
      },
      {
       "id": "apostle",
-      "src": "resource:reel-church.png",
+      "src": "resource:rail-church-2.jpg",
       "year": "1997",
       "caption": "The Apostle"
      },
      {
       "id": "judge",
-      "src": "resource:reel-judge.png",
+      "src": "resource:rail-judge-2.jpg",
       "year": "2014",
-      "caption": "The Judge"
+      "caption": "The Judge",
+      "focus": 25
      }
     ],
     "marquee": {
@@ -483,7 +445,7 @@
        "targets": [
         "army"
        ],
-       "at": 0.8
+       "at": 0.5
       }
      ]
     },
@@ -563,7 +525,7 @@
        "targets": [
         "truegrit"
        ],
-       "at": 0.85
+       "at": 0.7
       }
      ]
     },
