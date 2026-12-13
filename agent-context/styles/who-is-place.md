@@ -232,12 +232,14 @@ Anti-patterns, never in any video of this style:
 - No scene shows a title (every scene's `header` is ""; in a Studio project every scene has `titleIsDefault` true).
 - No presenter, no `object:` pictures of the library, no icons.
 - The tools of this style, by part:
-  - **Hook**: the opening cut on a `screen_recording` with the layout `full` and its `clips`: 3 to 5 clips of the
-    place, each about 2 seconds, each coming in over the one before, the last one on the thing the fact is about;
-    the name comes in as a short label at its word. Give each clip its `crop` in the shape of the tall frame's
-    film place, so it fills the screen: a clip left in its wide shape is drawn small over a blurred copy of itself,
-    which is a picture on a picture. With no free clip: `spotlight_photo` with `photos` and `light` set to `none`,
-    the camera pushing into each.
+  - **Hook**: the opening cut on `footage_mix`, the style's mixing tool: 3 to 5 clips of the place in its
+    `footage`, each about 2 seconds, each taking the screen with a `show` at its word in a short crossfade (never
+    through black), the last one on the thing the fact is about; the name comes in as a short label (`text`) at
+    its word. The owner: "a mixing tool that mixes videos and images and background music. Mixing is not merging.
+    Maybe you insert something between something, or cut or expand." So mix: `insert` a photo or a second clip
+    into a running clip for a detail the words name, `cut` a clip on to its better second, and `stretch` a clip
+    that is shorter than its words. A clip is an `.mp4`; the tool cuts it to the tall frame's film place itself. A
+    place with no free clip puts its photos into the same `footage`, each with a `move`.
   - **Where it is**, one scene: `place_dive`, one fall from space: the earth turns to the country at the word that
     names it (`country`), the camera falls into the map round the place (`map`), then on through real pictures
     from space, from the widest to the closest (`zoom`), the place's name comes in at its word (`name`), and a
@@ -245,9 +247,8 @@ Anti-patterns, never in any video of this style:
     "Nice". Every video of this style keeps it. Give each picture from space the width of ground it shows in
     kilometres; the tool refuses a step that would enlarge a picture more than 2 times. With no free picture of
     the place from space: two scenes, `globe`, then `map`.
-  - **What you see there**: clips of the place on a `screen_recording` with the layout `full`, one to a sentence,
-    in the order a visitor sees it. With no free clip of the place, a `picture` scene takes its place, here and in
-    the ending: a real photo with up to three points beside it.
+  - **What you see there**: `footage_mix`: clips of the place, one to a sentence, in the order a visitor sees it,
+    with a photo mixed in (its `move` set) where a sentence has no clip. Never a photo beside a list of points.
   - **The story walk**: one picture for each event, in time order: `spotlight_photo` with `photos` and `light`
     set to `none`, so each photo fills the frame in even light and the camera glides to what the sentence names
     like filmed footage, with the year as the caption of each. Use photos about 2700 px tall or more, so the
@@ -263,7 +264,9 @@ Anti-patterns, never in any video of this style:
     own words on a clipping that keeps clear of the thing.
   - **Going there**, two scenes: `map` with the way from the nearest city, then `stat_blocks` for the price, the
     hours and the season, each named by what it counts.
-  - **Ending**: a clip of the place today on a `screen_recording`, not shown before in the video.
+  - **Ending**: `footage_mix`: a clip of the place today, not shown before in the video. With the hook and "What
+    you see there" this is the tool's third scene, which rule 37 allows in a video of 8 scenes or more; in a
+    shorter video the ending is a `spotlight_photo` with `light` set to `none`.
   - **The question**: `brush_photo`: the brush paints in a new picture of the place during the pause, then the
     question alone.
 - This order of tools keeps rule 37 as it stands. When you change a scene's tool, count again.
