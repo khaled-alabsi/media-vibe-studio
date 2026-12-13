@@ -40,14 +40,21 @@
   //                seconds?: how long a country takes to fill (0.6); step?: the gap between two countries (0)
   //         highlight targets: place ids; their pins pulse in the accent colour; seconds?: one swell of the pulse (0.3)
   gsap.registerPlugin(MotionPathPlugin);
-  // The map's box and the corner map's size, set from the frame when the scene starts (setFrameBoxes).
+  // The map's box, the box its words stay in, and the corner map's size and place, set from the frame when the scene starts
+  // (setFrameBoxes).
   const MAP_BOX = {left: 0, top: 0, width: 0, height: 0};
-  const LOCATOR = {width: 0, height: 0};      // the corner map that shows where a region lies
+  const TEXT_BOX = {left: 0, top: 0, width: 0, height: 0};   // where the names of places and rivers may stand
+  const LOCATOR = {width: 0, height: 0, left: 0, top: 0};    // the corner map that shows where a region lies
   const MAP_SIDE_MARGIN = 110;              // the map box keeps this far from the frame's sides,
   const MAP_TOP = 150;                      // starts this far down,
   const MAP_BOTTOM_MARGIN = 110;            // and ends this far above the frame's bottom edge
   const MAP_MAX_ASPECT = 1.0;               // a map of a region is at most this many times as high as wide (higher shows sea past the poles)
-  const TALL_MAP_MAX_ASPECT = 1.5;          // a tall frame's map of a region stands this many times as high as wide: it fills the content area's height
+  const LOCATOR_GAP_PX = 20;                // the corner map keeps this far from the corner it stands in
+  // A tall frame's map of a region runs from under the scene's title down to the captions, 120 px from each side: a box at most
+  // 1.5 times as high as wide left about 370 px of plain page above it and 450 px under it (constitution rule 4)
+  const TALL_SIDE_MARGIN_PX = 120;          // the Shorts player covers the sides: page_kit.js TALL_CONTENT_SIDE_PX
+  const TALL_TITLE_GAP_PX = 24;             // the map starts this far under a scene's title
+  const TALL_PIN_PADDING_PX = 80;           // the pins and routes stand this far inside the rows a Short's words keep: room for their names
   // A Natural Earth map of the whole world is twice as wide as high: on a tall screen it filled a quarter of the
   // height. A tall frame draws the world as a Mercator map, which is as high as wide (to 85 degrees north and south),
   // as wide as the content area and in the middle of it; the sea fills the room above and under it.
@@ -102,12 +109,11 @@
       }
       // the name goes where the river is farthest from every pin and every name placed before: put at the middle of
       // its course, the Saale's name sat on Halle's pin and the airport's route
-      const inner = visible.filter(([x, y]) => x > MAP_BOX.left + RIVER_LABEL_MARGIN_PX
-        && x < MAP_BOX.left + MAP_BOX.width - RIVER_LABEL_MARGIN_PX * 2 && y > MAP_BOX.top + RIVER_LABEL_MARGIN_PX
-        && y < MAP_BOX.top + MAP_BOX.height - RIVER_LABEL_MARGIN_PX
+      const inner = visible.filter(([x, y]) => x > TEXT_BOX.left + RIVER_LABEL_MARGIN_PX
+        && x < TEXT_BOX.left + TEXT_BOX.width - RIVER_LABEL_MARGIN_PX * 2 && y > TEXT_BOX.top + RIVER_LABEL_MARGIN_PX
+        && y < TEXT_BOX.top + TEXT_BOX.height - RIVER_LABEL_MARGIN_PX
         // nor on the corner map of a region's view: the Elbe's name sat on its edge
-        && !(x > MAP_BOX.left + MAP_BOX.width - LOCATOR.width - 20 - RIVER_LABEL_MARGIN_PX * 2
-             && y > MAP_BOX.top + MAP_BOX.height - LOCATOR.height - 20 - RIVER_LABEL_MARGIN_PX / 2));
+        && !(x > LOCATOR.left - RIVER_LABEL_MARGIN_PX * 2 && y > LOCATOR.top - RIVER_LABEL_MARGIN_PX / 2));
       if (inner.length === 0) {
         continue;                           // the river runs outside this map's view: drawn, but not named
       }
@@ -129,26 +135,51 @@
 
   // Sizes the map box from the frame: as wide as the frame allows, and as high as the frame allows. A map of the whole
   // world is only as high as the world is at that width, and a map of a region at most MAP_MAX_ASPECT times its width,
-  // and the box is centred in the room it has. A tall frame gives it the whole content area (the kit's `contentArea`).
-  function setFrameBoxes(frame, isWorld, area) {
+  // and the box is centred in the room it has. A tall frame gives the whole world the content area (the kit's
+  // `contentArea`), and a region the band from under the title (`titleBottom`, 0 for none) down to the captions, between
+  // the 120 px side margins; its names and its corner map then stay in the content area, where a Short's words stay.
+  function setFrameBoxes(frame, isWorld, area, kit, titleBottom) {
     const sideMargin = area.isTall ? area.left : MAP_SIDE_MARGIN;
     const topMargin = area.isTall ? area.top : MAP_TOP;
     const bottomMargin = area.isTall ? frame.height - area.bottom : MAP_BOTTOM_MARGIN;
-    const maxAspect = area.isTall ? TALL_MAP_MAX_ASPECT : MAP_MAX_ASPECT;
     const boxWidth = frame.width - 2 * sideMargin;
     const roomHeight = frame.height - topMargin - bottomMargin;
     const sphere = {type: "Sphere"};
     if (area.isTall && isWorld) {
       // the box is the whole room; the Mercator world stands in the middle of it
       Object.assign(MAP_BOX, {left: sideMargin, top: topMargin, width: boxWidth, height: roomHeight});
+    } else if (area.isTall) {
+      const band = kit.findFilmBand(titleBottom > 0 ? titleBottom + TALL_TITLE_GAP_PX : 0);
+      Object.assign(MAP_BOX, {left: TALL_SIDE_MARGIN_PX, top: band.top, width: frame.width - 2 * TALL_SIDE_MARGIN_PX,
+                              height: band.height});
     } else {
       const [[, worldTop], [, worldBottom]] = d3.geoPath(d3.geoNaturalEarth1().fitWidth(boxWidth, sphere)).bounds(sphere);
-      const boxHeight = Math.min(roomHeight, isWorld ? worldBottom - worldTop : boxWidth * maxAspect);
+      const boxHeight = Math.min(roomHeight, isWorld ? worldBottom - worldTop : boxWidth * MAP_MAX_ASPECT);
       Object.assign(MAP_BOX, {left: sideMargin, top: topMargin + (roomHeight - boxHeight) / 2, width: boxWidth,
                               height: boxHeight});
     }
+    const isTallRegion = area.isTall && !isWorld;
+    Object.assign(TEXT_BOX, isTallRegion ? {left: area.left, top: area.top, width: area.width, height: area.height} : MAP_BOX);
     const locatorWidth = Math.min(LOCATOR_WIDTH_PX, MAP_BOX.width * LOCATOR_MAX_SHARE);
-    Object.assign(LOCATOR, {width: locatorWidth, height: locatorWidth * LOCATOR_ASPECT});
+    const locatorHeight = locatorWidth * LOCATOR_ASPECT;
+    // a tall region's corner map stands in the content area's lower right corner, so its country's name stays in sight
+    const locatorGap = isTallRegion ? 0 : LOCATOR_GAP_PX;
+    Object.assign(LOCATOR, {width: locatorWidth, height: locatorHeight,
+                            left: TEXT_BOX.left + TEXT_BOX.width - locatorWidth - locatorGap,
+                            top: TEXT_BOX.top + TEXT_BOX.height - locatorHeight - locatorGap});
+  }
+
+  // Moves a tall region's map so its pins and routes (`geometry`) stand in the middle of `box`, and draws it smaller first when
+  // they would not fit there: a map fitted to its view alone put the pins wherever the view put them, under the captions or
+  // on the corner map.
+  function centreOnPins(projection, geometry, box) {
+    const [[left, top], [right, bottom]] = d3.geoPath(projection).bounds(geometry);
+    const zoom = Math.min(1, box.width / Math.max(1, right - left), box.height / Math.max(1, bottom - top));
+    projection.scale(projection.scale() * zoom);
+    const [[zoomedLeft, zoomedTop], [zoomedRight, zoomedBottom]] = d3.geoPath(projection).bounds(geometry);
+    const [moveX, moveY] = projection.translate();
+    projection.translate([moveX + box.left + box.width / 2 - (zoomedLeft + zoomedRight) / 2,
+                          moveY + box.top + box.height / 2 - (zoomedTop + zoomedBottom) / 2]);
   }
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
@@ -158,7 +189,13 @@
     if (area.isTall) {
       document.getElementById("stage").classList.add("is-tall");
     }
-    setFrameBoxes(frame, data.view === "world", area);
+    const header = document.querySelector(".d2v-header");
+    const titleBottom = header && header.textContent !== "" ? header.offsetTop + header.offsetHeight : 0;
+    const isTallRegion = area.isTall && data.view !== "world";
+    setFrameBoxes(frame, data.view === "world", area, kit, titleBottom);
+    if (isTallRegion) {
+      kit.keepWholeFrame();                 // the map runs past the content area on purpose: the kit's fit would shrink it back
+    }
     const css = getComputedStyle(document.documentElement);
     const world = await (await fetch("../../node_modules/world-atlas/countries-50m.json")).json();
     const countries = topojson.feature(world, world.objects.countries).features;
@@ -187,6 +224,26 @@
           .translate([MAP_BOX.left + MAP_BOX.width / 2, MAP_BOX.top + MAP_BOX.height / 2])
       : d3.geoNaturalEarth1().fitExtent([[MAP_BOX.left, MAP_BOX.top],
           [MAP_BOX.left + MAP_BOX.width, MAP_BOX.top + MAP_BOX.height]], fitTarget);
+    // a place outside a region's view is left out, with its pin, its name and its routes, as rivers outside the view
+    // are: drawn far off the frame, it made the kit shrink the whole map to fit it
+    const isInView = (place) => !viewBox || (place.lon >= viewBox[0] && place.lon <= viewBox[2]
+                                              && place.lat >= viewBox[1] && place.lat <= viewBox[3]);
+    const outsideIds = new Set(data.places.filter((place) => !isInView(place)).map((place) => place.id));
+    if (isTallRegion) {
+      // the pins and routes in the middle of the rows a Short's words keep, above the corner map when the view has one
+      const hasLocator = viewBox[2] - viewBox[0] < LOCATOR_MAX_SPAN_DEG;
+      const pinBottom = hasLocator ? LOCATOR.top - LOCATOR_GAP_PX : TEXT_BOX.top + TEXT_BOX.height;
+      const pinBox = {left: TEXT_BOX.left + TALL_PIN_PADDING_PX, top: TEXT_BOX.top + TALL_PIN_PADDING_PX,
+                      width: TEXT_BOX.width - 2 * TALL_PIN_PADDING_PX, height: pinBottom - TEXT_BOX.top - 2 * TALL_PIN_PADDING_PX};
+      const placeById = new Map(data.places.map((place) => [place.id, place]));
+      const drawnRouteList = (data.routes || []).filter((route) => !outsideIds.has(route.from) && !outsideIds.has(route.to)
+                                                                  && placeById.has(route.from) && placeById.has(route.to));
+      const pinGeometry = {type: "GeometryCollection", geometries: [
+        ...data.places.filter(isInView).map((place) => ({type: "Point", coordinates: [place.lon, place.lat]})),
+        ...drawnRouteList.map((route) => ({type: "LineString", coordinates: [[placeById.get(route.from).lon, placeById.get(route.from).lat],
+          ...(route.via || []), [placeById.get(route.to).lon, placeById.get(route.to).lat]]}))]};
+      centreOnPins(projection, pinGeometry, pinBox);
+    }
     const path = d3.geoPath(projection);
     const stage = document.getElementById("stage");
     const svg = d3.select(stage).append("svg").attr("width", frame.width).attr("height", frame.height)
@@ -221,7 +278,7 @@
       const area = {type: "Polygon", coordinates: [[[centre[0] - span, centre[1] - span / 2],
         [centre[0] - span, centre[1] + span / 2], [centre[0] + span, centre[1] + span / 2],
         [centre[0] + span, centre[1] - span / 2], [centre[0] - span, centre[1] - span / 2]]]};
-      const box = {left: MAP_BOX.left + MAP_BOX.width - LOCATOR.width - 20, top: MAP_BOX.top + MAP_BOX.height - LOCATOR.height - 20};
+      const box = {left: LOCATOR.left, top: LOCATOR.top};
       locatorArea = [box.left, box.top, LOCATOR.width, LOCATOR.height];
       const locatorProjection = d3.geoNaturalEarth1().fitExtent([[box.left, box.top],
         [box.left + LOCATOR.width, box.top + LOCATOR.height]], area);
@@ -263,11 +320,6 @@
     // 2. Pins with names, and routes as great-circle arcs.
     const accent = css.getPropertyValue("--accent").trim();
     const places = new Map();
-    // a place outside a region's view is left out, with its pin, its name and its routes, as rivers outside the view
-    // are: drawn far off the frame, it made the kit shrink the whole map to fit it
-    const isInView = (place) => !viewBox || (place.lon >= viewBox[0] && place.lon <= viewBox[2]
-                                              && place.lat >= viewBox[1] && place.lat <= viewBox[3]);
-    const outsideIds = new Set(data.places.filter((place) => !isInView(place)).map((place) => place.id));
     for (const [placeIndex, place] of data.places.entries()) {
       if (outsideIds.has(place.id)) {
         continue;
@@ -320,7 +372,7 @@
       const [width, height] = [label.offsetWidth, label.offsetHeight];
       const sides = [[x - width / 2, y - 54], [x - width / 2, y + PIN_REACH + 6], [x + PIN_REACH + 8, y - height / 2],
                      [x - width - PIN_REACH - 8, y - height / 2]]
-        .map(([left, top]) => [Math.max(MAP_BOX.left, Math.min(MAP_BOX.left + MAP_BOX.width - width, left)), top]);
+        .map(([left, top]) => [Math.max(TEXT_BOX.left, Math.min(TEXT_BOX.left + TEXT_BOX.width - width, left)), top]);
       const [left, top] = sides.find(([left, top]) => !takenBoxes.some((box) => isOverlapping([left, top, width, height], box)))
         || sides[0];
       Object.assign(label.style, {left: `${left}px`, top: `${top}px`});

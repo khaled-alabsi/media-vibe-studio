@@ -40,6 +40,56 @@ SHADE_SCRIPT = """
 """
 
 
+TALL_BOX_SCRIPT = """
+  const stage = document.getElementById("stage");
+  const readBox = (element) => { const box = element.getBoundingClientRect(); return [box.left, box.top, box.right, box.bottom]; };
+  const header = stage.querySelector(".d2v-header");
+  const locator = stage.querySelector('svg g[clip-path="url(#locator-box)"] > rect[rx="12"]');   // the corner map's border
+  return {sea: readBox(stage.querySelector('svg g[clip-path="url(#map-box)"] > rect')),
+          headerBottom: header && header.textContent ? readBox(header)[3] : 0,
+          pins: [...stage.querySelectorAll("svg g[data-field] circle")].map(readBox),
+          labels: [...stage.querySelectorAll(".place-label")].filter((element) => getComputedStyle(element).opacity !== "0").map(readBox),
+          locator: locator ? readBox(locator) : null};
+"""
+SMALL_REGION = [12.2, 45.4, 15.3, 47.1]                     # a view a few degrees wide: a place and its nearest city
+SMALL_PLACES = [{"id": "place", "label": "The place", "lon": 13.0, "lat": 46.5},
+                {"id": "city", "label": "Nearest city", "lon": 14.5, "lat": 46.05}]
+TALL_CAPTION_TOP_PX = 1674                                  # where a Short's burnt captions start (page_kit.js TALL_CAPTION_STRIP_TOP_PX)
+TALL_SAFE_BOX = (120, 340, 960, 1500)                       # where a Short's words stay: 120 px from the sides, rows 340 to 1500 (page_kit.js contentArea)
+
+
+def _is_overlapping(first: list[float],
+                    second: list[float]) -> bool:
+    return first[0] < second[2] and second[0] < first[2] and first[1] < second[3] and second[1] < first[3]
+
+
+def test_a_region_map_in_a_tall_frame_fills_its_height_above_the_captions_defect():
+    # Defect: in a Short, a region's map stood as a box at most 1.5 times as high as wide, about 800 x 1100 px, with about 370 px
+    # of plain page above it and 450 px under it (constitution rule 4). Fix: the map runs from under the title down to the
+    # captions, 120 px from each side, zoomed and centred on the pins and routes so they stay where a Short's words stay.
+    for view, place_list in ((SMALL_REGION, SMALL_PLACES), (GERMANY, [PLACES[0], PLACES[2]])):
+        data = {"view": view, "places": place_list, "routes": [{"id": "trip", "from": place_list[1]["id"], "to": place_list[0]["id"]}]}
+        events = [(1, {"action": "mark", "targets": [place["id"] for place in place_list]}), (2, {"action": "route", "targets": ["trip"]})]
+        found = probe([make_case("map", data, events, TALL_BOX_SCRIPT, resolution=TALL)])[0]
+        if not found:
+            continue
+        left, top, right, bottom = found["sea"]
+        harness.check(f"the map of {view} runs from under the title down to the captions",
+                      top <= found["headerBottom"] + 60 and bottom >= TALL_CAPTION_TOP_PX - 20, str(found))
+        harness.check(f"the map of {view} keeps 120 px from each side", 100 <= left <= 130 and 950 <= right <= 980, str(found["sea"]))
+        safe_left, safe_top, safe_right, safe_bottom = TALL_SAFE_BOX
+        outside_list = [box for box in found["pins"] + found["labels"]
+                        if box[0] < safe_left - 1 or box[2] > safe_right + 1 or box[1] < safe_top - 1 or box[3] > safe_bottom + 1]
+        harness.check(f"every pin and name of the map of {view} stays where a Short's words stay", outside_list == [], str(outside_list))
+        if found["locator"]:
+            covered_list = [box for box in found["pins"] + found["labels"] if _is_overlapping(box, found["locator"])]
+            harness.check(f"no pin or name of the map of {view} lies on its corner map", covered_list == [], str(covered_list))
+            locator_left, locator_top, locator_right, locator_bottom = found["locator"]
+            harness.check(f"the corner map of {view}, with its country's name, stays where a Short's words stay",
+                          locator_left >= safe_left - 2 and locator_right <= safe_right + 2 and locator_top >= safe_top - 2
+                          and locator_bottom <= safe_bottom + 2, str(found["locator"]))
+
+
 def read_frames(data, events, script=READ_SCRIPT):
     return probe([make_case("map", data, events, script, resolution=frame) for frame in (WIDE, TALL)])
 

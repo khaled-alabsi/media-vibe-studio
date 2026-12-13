@@ -13,7 +13,9 @@
   "taste": "horror",
   "voice": "zonos3:default_de4d191ca7574982",
   "music": "",
-  "styleColours": {},
+  "styleColours": {
+    "accent": "#d9d4c7"
+  },
   "pictures": [
     {
       "file": "template-s01-hook-1.jpg",
