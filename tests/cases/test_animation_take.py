@@ -23,6 +23,7 @@ from services import model_endpoint_client
 from services import narration_service
 from services import studio_project_service
 from services import tts_service
+from services import velvet_speech_service
 
 STUDIO_SERVER_DIR = Path(__file__).resolve().parents[2] / "studio" / "server"
 sys.path.insert(0, str(STUDIO_SERVER_DIR))
@@ -80,6 +81,38 @@ def test_a_take_is_the_seed_of_a_zonos3_request_and_no_other_engine_is_asked_wit
     chatterbox = tts_service._build_speech_request(engine="chatterbox", voice="Emily", speed=1.0, language="en", mood="happy",
                                                    text="Here comes Sock Panic!", seed=13)
     harness.check("a Chatterbox request ignores the take", chatterbox.seed is None, str(chatterbox.seed))
+
+
+def test_a_velvetvoice_line_is_asked_and_spoken_with_its_take_defect():
+    # Defect: a take picked for a VelvetVoice voice (the owner chose "Michael, take 2") could not be asked for: the request
+    # dropped the take for every engine but ZONOS3-Mini, and VelvetVoice spoke every line with its one fixed seed.
+    # Fix: a VelvetVoice request carries the take as its seed, and the speaker on this machine speaks with it.
+    with_take = tts_service._build_speech_request(engine="kokoro", voice="velvet:michael", speed=1.0, language="en", mood="",
+                                                  text="This is Santorini, in Greece.", seed=7)
+    harness.check("a VelvetVoice voice is asked with the take as its seed", with_take.seed == 7, str(with_take.seed))
+    no_take = tts_service._build_speech_request(engine="kokoro", voice="velvet:michael", speed=1.0, language="en", mood="",
+                                                text="This is Santorini, in Greece.")
+    harness.check("a VelvetVoice line with no take has no seed", no_take.seed is None, str(no_take.seed))
+    spoken_seed_list: list[int | None] = []
+
+    def speak_velvet_stand_in(text: str,
+                              voice: str,
+                              language: str,
+                              seed: int | None = None) -> tuple[np.ndarray, int]:
+
+        spoken_seed_list.append(seed)
+
+        return np.zeros(RATE, dtype=np.float32), RATE
+
+    saved_speaker = velvet_speech_service.speak_velvet
+    velvet_speech_service.speak_velvet = speak_velvet_stand_in
+    try:
+        tts_service.synthesize_speech(request=with_take)
+        tts_service.synthesize_speech(request=no_take)
+    finally:
+        velvet_speech_service.speak_velvet = saved_speaker
+    harness.check("the speaker on this machine gets the take, and none for a line with no take",
+                  spoken_seed_list == [7, None], str(spoken_seed_list))
 
 
 def test_a_new_take_is_a_new_sound_in_the_cache_defect():

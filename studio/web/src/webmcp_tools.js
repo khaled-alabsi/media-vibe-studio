@@ -31,7 +31,7 @@ const GUIDE_WORDS = `Read ${GUIDE_TOOL_NAME} first if you have not.`;
 const SILENT_SECONDS_PROPERTY = {type: "number", minimum: model.MIN_SILENT_SECONDS, maximum: model.MAX_SILENT_SECONDS,
                                  description: `The length in seconds (${model.MIN_SILENT_SECONDS} to ${model.MAX_SILENT_SECONDS}) of an animation with no words: a silent stretch, such as a game film playing between two spoken lines. Used only while the animation has no words; with words the voice decides the length. Left out: ${model.EMPTY_ANIMATION_SECONDS} s.`};
 const TAKE_PROPERTY = {type: ["integer", "null"], minimum: model.MIN_TAKE, maximum: model.MAX_TAKE,
-                       description: `The voice take of the line, a whole number from ${model.MIN_TAKE} to ${model.MAX_TAKE}: another number makes a voice of the ZONOS3-Mini family speak the same words again in another way (a line that rises in loudness at one take may not at another). Left out: the usual take stays as it is. null gives the usual take back. Other voices ignore it.`};
+                       description: `The voice take of the line, a whole number from ${model.MIN_TAKE} to ${model.MAX_TAKE}: another number makes a ZONOS3-Mini or VelvetVoice voice speak the same words again in another way (a line that rises in loudness at one take may not at another). Left out: the usual take stays as it is. null gives the usual take back. Other voices ignore it.`};
 
 // Give me a tool's answer as the WebMCP result: the value as indented JSON text.
 function sayResult(value) {

@@ -128,16 +128,19 @@ def find_voice_source(voice: str) -> str:
 
 def speak_velvet(text: str,
                  voice: str,
-                 language: str) -> tuple[np.ndarray, int]:
-    """Give me the samples and their rate of `text` spoken by VelvetVoice in `voice`, its numbers read as words."""
+                 language: str,
+                 seed: int | None = None) -> tuple[np.ndarray, int]:
+    """Give me the samples and their rate of `text` spoken by VelvetVoice in `voice`, its numbers read as words. `seed` is the
+    line's voice take: the same voice reads the line with other stress and pauses; None: the program's own take."""
 
     if language != "en":
         raise VelvetUnavailable(f"VelvetVoice speaks only English, not {language!r}: set another engine for it")
     source = find_voice_source(voice=voice)
     speaker, normalizer = _load_speaker()
+    take_seed = SEED if seed is None else seed
     with _lock:
         speaker.use_voice(source)
-        result = speaker.generate([normalizer.normalize(text)], seed=SEED)
+        result = speaker.generate([normalizer.normalize(text)], seed=take_seed)
 
     return result.waveforms[0].detach().numpy().astype(np.float32), int(result.sample_rate)
 

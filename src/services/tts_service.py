@@ -439,11 +439,12 @@ def _speak_velvet(text: str,
                   voice: str,
                   speed: float,
                   language: str,
-                  mood: str) -> tuple[np.ndarray, int]:
+                  mood: str,
+                  seed: int | None = None) -> tuple[np.ndarray, int]:
     # VelvetVoice has no mood control: `mood` is taken only so every engine is called the same way. It speaks at its own
-    # pace, so a speed other than 1.0 is applied afterwards
+    # pace, so a speed other than 1.0 is applied afterwards. `seed` is the line's voice take
     try:
-        samples, sample_rate = velvet_speech_service.speak_velvet(text=text, voice=voice, language=language)
+        samples, sample_rate = velvet_speech_service.speak_velvet(text=text, voice=voice, language=language, seed=seed)
     except velvet_speech_service.VelvetUnavailable as unavailable:
         raise NarrationUnavailable(str(unavailable)) from unavailable
     if speed != 1.0:
@@ -462,6 +463,8 @@ ENGINES = {"kokoro": _speak_kokoro, "piper": _speak_piper,    # engine name -> t
 MOOD_ENGINES = {"chatterbox", "pocket", zonos3_speech_service.ZONOS3_ENGINE}
 # the engines that copy a saved sound's voice
 CLONE_ENGINES = frozenset({"chatterbox", zonos3_speech_service.ZONOS3_ENGINE, velvet_speech_service.VELVET_ENGINE})
+# the engines that speak a line in its own take (the request's seed)
+TAKE_ENGINES = frozenset({zonos3_speech_service.ZONOS3_ENGINE, velvet_speech_service.VELVET_ENGINE})
 # the engines a voice personality sets the moods of, besides Chatterbox (whose request carries the personality's numbers itself)
 PERSONALITY_ENGINES = frozenset({zonos3_speech_service.ZONOS3_ENGINE})
 # an engine taken out of the program, and why: a setting or a project's voice an earlier run saved under its name is refused
@@ -674,8 +677,8 @@ def _build_speech_request(engine: str,
                           seed: int | None = None) -> SpeechRequest:
     """Give me the animation as a server is asked for it: the mood only for an engine that acts it, and Chatterbox's delivery
     from the settings of that mood (the voice personality's own when `personality` names one), so a server far from this
-    machine's settings speaks it the same way; ZONOS3-Mini is sent the personality's name. ZONOS3-Mini is also
-    sent the line's own `seed` (its voice take) when there is one; every other engine is sent none. A Nano voice
+    machine's settings speaks it the same way; ZONOS3-Mini is sent the personality's name. ZONOS3-Mini and VelvetVoice
+    are also sent the line's own `seed` (its voice take) when there is one; every other engine is sent none. A Nano voice
     (`owner-nano`) is spoken by the Nano engine, and a Pocket TTS voice (`pocket-jean`) by English Pocket TTS, whatever engine
     the language has. A voice that names its engine (`zonos3:...`) is spoken by that engine, sent without the name."""
 
@@ -705,7 +708,7 @@ def _build_speech_request(engine: str,
     return SpeechRequest(engine=engine, voice=voice, text=text, speed=speed, language=language,
                          mood=mood if engine in MOOD_ENGINES else "",
                          personality=personality if engine in PERSONALITY_ENGINES else "", steer=steer,
-                         seed=seed if engine == zonos3_speech_service.ZONOS3_ENGINE else None)
+                         seed=seed if engine in TAKE_ENGINES else None)
 
 
 def _speak_animation_through_server(endpoint: ModelEndpointSpec,
@@ -757,8 +760,13 @@ def synthesize_speech(request: SpeechRequest) -> tuple[np.ndarray, int]:
                                                           is_english_model=_should_use_english_model(
                                                               base_voice=base_voice, language=request.language))
 
-    is_line_numbered = (request.controls is not None or request.seed is not None or request.control_spans is not None
-                        or request.steer is not None)
+    has_zonos3_numbers = request.controls is not None or request.control_spans is not None or request.steer is not None
+    if request.engine == velvet_speech_service.VELVET_ENGINE and request.seed is not None and not has_zonos3_numbers:
+        # a VelvetVoice line takes a take (its seed) and nothing else of a line's own voice numbers
+        return _speak_velvet(text=request.text, voice=request.voice, speed=request.speed, language=request.language,
+                             mood=request.mood, seed=request.seed)
+
+    is_line_numbered = has_zonos3_numbers or request.seed is not None
     if is_line_numbered:
         if request.engine != zonos3_speech_service.ZONOS3_ENGINE:
             raise NarrationUnavailable(f"only ZONOS3-Mini takes a line's own voice numbers, seed, word spans and steer, not "
