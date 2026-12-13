@@ -18,6 +18,7 @@ from support import harness
 import config
 from schemas.visual_spec import VisualSpec
 from services import timeline_compile_service
+from validators import scene_validator
 
 sys.path.insert(0, str(config.PLAYBOOK_ROOT / "renderer"))
 import event_timing  # noqa: E402  the renderer's own placing of each event's start second
@@ -85,6 +86,22 @@ def probe_results(case_list: list[dict]) -> list[dict]:
             return [{"error": "the page probe did not run"}] * len(case_list)
 
         return json.loads(output_path.read_text(encoding="utf-8"))
+
+
+def find_scene_check_findings(timeline: dict,
+                              style: dict) -> list:
+    """Render the scene's layout with the program's own renderer (`layoutOnly`: its layout report and keyframes, no video) and
+    give me the findings of the scene check the build runs on that report, the same one that refuses a scene in `mvs build`."""
+
+    scene_dir = Path(tempfile.mkdtemp())
+    (scene_dir / "timeline.json").write_text(json.dumps({**timeline, "layoutOnly": True}), encoding="utf-8")
+    (scene_dir / "style.json").write_text(json.dumps(style), encoding="utf-8")
+    run = subprocess.run(["node", str(config.PLAYBOOK_ROOT / "renderer_web" / "render_web_clip.mjs"), "--timeline", str(scene_dir / "timeline.json"),
+                          "--style-file", str(scene_dir / "style.json"), "--output-dir", str(scene_dir)],
+                         capture_output=True, text=True, timeout=600, cwd=str(config.PLAYBOOK_ROOT), check=False)
+    harness.check("the renderer measures the scene's layout", run.returncode == 0, run.stderr[-600:])
+
+    return list(scene_validator.validate_layout_file(scene_dir, config.settings.render.min_text_px).findings) if run.returncode == 0 else []
 
 
 def probe(case_list: list[dict]) -> list[object]:

@@ -234,15 +234,24 @@ Anti-patterns, never in any video of this style:
 - The tools of this style, by part:
   - **Hook**: the opening cut on a `screen_recording` with the layout `full` and its `clips`: 3 to 5 clips of the
     place, each about 2 seconds, each coming in over the one before, the last one on the thing the fact is about;
-    the name comes in as a short label at its word. With no free clip: `spotlight_photo` with `photos`, the camera
-    pushing into each.
-  - **Where it is**, two scenes: `globe` (the earth turns to the country, at the word that names it), then `map`
-    (the pin and the name of the place, the nearest city, the route between them at the word of the distance).
+    the name comes in as a short label at its word. Give each clip its `crop` in the shape of the tall frame's
+    film place, so it fills the screen: a clip left in its wide shape is drawn small over a blurred copy of itself,
+    which is a picture on a picture. With no free clip: `spotlight_photo` with `photos` and `light` set to `none`,
+    the camera pushing into each.
+  - **Where it is**, one scene: `place_dive`, one fall from space: the earth turns to the country at the word that
+    names it (`country`), the camera falls into the map round the place (`map`), then on through real pictures
+    from space, from the widest to the closest (`zoom`), the place's name comes in at its word (`name`), and a
+    photo or the place seen from above closes it (`photo`). The owner, of this fall kept in real pictures:
+    "Nice". Every video of this style keeps it. Give each picture from space the width of ground it shows in
+    kilometres; the tool refuses a step that would enlarge a picture more than 2 times. With no free picture of
+    the place from space: two scenes, `globe`, then `map`.
   - **What you see there**: clips of the place on a `screen_recording` with the layout `full`, one to a sentence,
     in the order a visitor sees it. With no free clip of the place, a `picture` scene takes its place, here and in
     the ending: a real photo with up to three points beside it.
-  - **The story walk**: one picture for each event, in time order: `spotlight_photo` with `photos`, each filling
-    the frame, the camera moving to what the sentence names and the year as the caption of each. An event whose
+  - **The story walk**: one picture for each event, in time order: `spotlight_photo` with `photos` and `light`
+    set to `none`, so each photo fills the frame in even light and the camera glides to what the sentence names
+    like filmed footage, with the year as the caption of each. Use photos about 2700 px tall or more, so the
+    camera can close in. An event whose
     trace was filmed (the dug-out town, the ruin, the dam) is told over that clip in the scene of "The turning
     point" or "What you see there" when its words belong there. All events of the walk go on this one scene, never
     on several scenes of the tool.

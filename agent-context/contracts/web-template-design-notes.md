@@ -184,6 +184,13 @@
 - `crt_off` and `glitch_wipe` cover the whole screen, the title too. `part` `both` switches off and on again, with the screen black for a moment between: put it between two ideas. `part` `out` switches off and stays dark until the scene ends: use it on the last animation. `part` `in` starts black and switches on: use it on the first animation, with the event at the start. The effects behind the transition go on: play nothing under the dark moment that must be seen.
 - Capital letters, digits and ! ? . , : + - / % only, at most 12 characters in the big words and in the small ones: a longer word runs off the pixel screen or out of its toast. Use `night` for a quiet purple, `matrix` and `cyber` for hacker and cyberpunk scenes, `neon` for arcade scenes, `gold` for rewards.
 
+## `place_dive`
+
+- Read each picture's ground width from its source (a satellite service's box, a photo's caption): the zoom is only continuous when the widths are right.
+- Order the pictures widest first. A picture's km across, divided by its width in pixels and times 540 (tall) or 960 (wide), is the least width the next picture may show: a 1320 px picture 330 km wide is followed by one at least 135 km wide in a tall frame.
+- Give the steps in their order: `country`, `map`, one `zoom` per picture, `name`, `photo`; each at the word that names what it shows. The scene's words and the camera then fall together.
+- The photo at the end shows the place on the ground; it is a picture of this scene only (constitution rule 28).
+
 ## `request_response`
 
 - With `parties` (two to five) and `messages` the scene is a sequence chart: the parties stand in a row from left to right, each with a dashed line down, and each message is a row under the one before, in the order of the list. A message goes from its `from` party to its `to` party, and its `response`, when it has one, gets a row of its own and comes back.
@@ -227,6 +234,7 @@
 - Box the whole face, from hairline to chin, never the eyes or the mouth alone: nobody looks at a mouth while a life is told. On a close portrait give each sentence one change of light: `light_up`, then `focus` on the face so the rest goes dark, then `wide` so it is light again.
 - A card never repeats a word the voice says at that moment (the subtitles already show it), and never stands on a face.
 - This tool draws nothing on the photo: it is the choice when a video must not use the brush more (the brush takes at most ten percent of a video's time).
+- To show a place's photo as if it were filmed, set `light` to `none`, leave out `light_up`, and give one `focus` per sentence on the part it names, each with `seconds` 2.5 to 3, so the camera glides from box to box at an even pace; end with `wide`. The slow push-in keeps the photo moving between the moves.
 
 ## `transform_plane`
 

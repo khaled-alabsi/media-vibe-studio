@@ -1,0 +1,14 @@
+{
+  "about": "Pictures a web template draws itself, whatever the scene's data holds, tracked in git. Each entry names the file, what it is, where it comes from, its author and licence, which template draws it, and how the copy here was made from the source. A credit line is never drawn on screen (constitution rule 29): the video's description lists these with its own pictures.",
+  "pictures": [
+    {
+      "file": "earth/blue-marble-8192.jpg",
+      "what": "the whole earth as a flat map (longitude -180 to 180 across, latitude 90 to -90 down), land and oceans in their true colours, no clouds",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Whole_world_-_land_and_oceans_12000.jpg",
+      "author": "NASA (Blue Marble)",
+      "licence": "Public domain",
+      "used_by": "the `place_dive` web template: the turning earth it starts on",
+      "made": "the 24000 x 12000 original scaled to 8192 x 4096 (Lanczos), JPEG quality 88: 8192 px is the largest picture a browser's graphics card holds as one, and at that size one map pixel covers about 0.7 frame pixels where the earth fills a tall frame's width"
+    }
+  ]
+}

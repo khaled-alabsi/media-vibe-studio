@@ -1,0 +1,23 @@
+{
+  "about": "The sample pictures a tool's example scene uses that are not drawn by scripts/draw_example_pictures.py: where each comes from, its author and licence. A credit is never drawn on screen (constitution rule 29).",
+  "pictures": [
+    {
+      "file": "example-space-region.jpg",
+      "what": "the Cyclades round Santorini from space, 150 km wide and 267 km tall, Santorini in the middle; 2700 x 4800 px, about 56 m a pixel",
+      "source_url": "https://tiles.maps.eox.at/wms?service=WMS&version=1.1.1&request=GetMap&layers=s2cloudless&srs=EPSG:4326&bbox=24.5930,35.1982,26.2670,37.6018",
+      "author": "EOxCloudless by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016)",
+      "licence": "CC BY 4.0",
+      "used_by": "the `place_dive` web template's example: its first picture from space",
+      "made": "fetched as two halves of 2700 x 2400 px (the service refuses one picture of 4800 px) and joined, JPEG quality 88"
+    },
+    {
+      "file": "example-space-place.jpg",
+      "what": "Santorini from space, 34 km wide and 60 km tall, the island in the middle; 1620 x 2880 px, about 21 m a pixel",
+      "source_url": "https://tiles.maps.eox.at/wms?service=WMS&version=1.1.1&request=GetMap&layers=s2cloudless&srs=EPSG:4326&bbox=25.2403,36.1278,25.6197,36.6722",
+      "author": "EOxCloudless by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016)",
+      "licence": "CC BY 4.0",
+      "used_by": "the `place_dive` web template's example: its last picture from space",
+      "made": "fetched at 1620 x 2880 px as the service gives it"
+    }
+  ]
+}

@@ -114,6 +114,7 @@
     const eventList = timeline.events.filter((event) => event.action in SECONDS)
       .map((event) => ({event, start: kit.findEventStart(timeline, event), duration: readDuration(event)})).sort((one, other) => one.start - other.start);
     const wideState = {x: 0.5, y: 0.5, zoom: 1, dim: 0, spot: null};
+    const isEvenLight = data.light === "none";
     // how close the camera goes to a part: not at all on a photo whose face already fills the frame, where only the light moves; and for
     // a part of a face (the eyes, the mouth) only as close as the whole face
     const focusStateOf = (segment, spot) => {
@@ -123,7 +124,8 @@
       const wantedHeight = Math.max(spot.h, face ? face.h : 0);
       const zoom = segment.isClose ? 1 : clamp(FOCUS_HEIGHT_SHARE * FRAME_H / (wantedHeight * segment.photoH * segment.baseScale), 1, Math.max(1, segment.maxZoom));
 
-      return {x: spot.x + spot.w / 2, y: spot.y + spot.h / 2, zoom, dim: DIM_LEVEL, spot};
+      // with `light` `none` the photo stays in full even light, like filmed footage: only the camera moves
+      return {x: spot.x + spot.w / 2, y: spot.y + spot.h / 2, zoom, dim: isEvenLight ? 0 : DIM_LEVEL, spot};
     };
     const cardList = [];                     // each card: its spot, from when, until when
     const lightUp = eventList.find((entry) => entry.event.action === "light_up") || null;

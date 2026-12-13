@@ -1,0 +1,201 @@
+"""The `place_dive` page, in a tall and a wide frame: the earth, the map, each picture from space and the place's photo come up in
+the order of their words; two pictures are on screen together only while one comes up over the other, and a picture on screen
+always covers the whole frame; no picture is drawn over 2 screen pixels per picture pixel, and a scene whose next picture shows
+too little ground is refused by name; the country's and the place's names stay in the part of a Short a phone shows, at 34 px or
+more. These cases open pages in a browser, so the unit run stops them as integration cases: `--integration` runs them."""
+
+import tempfile
+from functools import lru_cache
+from pathlib import Path
+
+from PIL import Image
+
+from support import harness
+from support import page_probe
+
+from models.scene_plan_request import ScenePlanRequest
+from schemas.visual_spec import VisualSpec
+from services import timeline_compile_service
+
+SECONDS_PER_ANIMATION = 3.0
+MAX_ENLARGE = 2.0                       # page_kit MAX_FILL_SCALE: the most screen pixels one picture pixel is drawn over
+ENLARGE_TOLERANCE = 0.01
+TALL_SAFE_BOX = (120, 240, 960, 1500)   # where a Short's words stay: 120 px from the sides, rows 240 to 1500 (constitution rule 8)
+MIN_WORD_PX = 34
+COVER_TOLERANCE_PX = 1
+# the pictures of each frame, widest first: (file, width, height, km across); each shows enough ground for the one before it
+PICTURES = {"tall": [("region.png", 2700, 4800, 150), ("island.png", 1620, 2880, 34), ("close.png", 1620, 2880, 20)],
+            "wide": [("region.png", 4096, 2304, 300), ("coast.png", 3840, 2160, 80), ("island.png", 1620, 2880, 34)]}
+PHOTO = ("photo.png", 1600, 2400)
+STEPS = [("country", []), ("map", []), ("zoom", None), ("name", []), ("photo", [])]
+SAMPLE_SECONDS = 0.25
+READ_SCRIPT = """
+  const end = %(end)s;
+  const states = [];
+  const readBox = (element) => { const box = element.getBoundingClientRect(); return [box.left, box.top, box.right, box.bottom]; };
+  for (let time = 0.05; time < end; time += %(step)s) {
+    await window.D2V.seek(time);
+    const state = window.placeDiveState;
+    states.push({time, layers: state.layers, frame: state.frame,
+                 words: [["country", "tag"], ["name", "pill"]].map(([name, id]) => {
+                   const element = document.getElementById(id);
+                   return {name, shown: Number(element.style.opacity), box: readBox(element), size: parseFloat(getComputedStyle(element).fontSize)}; })});
+  }
+  return states;
+"""
+
+
+@lru_cache(maxsize=None)
+def _write_pictures(frame_name: str) -> Path:
+    """Give me a folder holding the frame's pictures from space and the photo, each a plain colour of its own size."""
+
+    folder = Path(tempfile.mkdtemp())
+    for number, (name, width, height, _) in enumerate(PICTURES[frame_name]):
+        Image.new(mode="RGB", size=(width, height), color=(30 + 40 * number, 60, 90)).save(folder / name)
+    Image.new(mode="RGB", size=PHOTO[1:], color=(200, 180, 150)).save(folder / PHOTO[0])
+
+    return folder
+
+
+def _build_scene(frame_name: str,
+                 picture_list: list[dict]) -> tuple[dict, list[list[dict]]]:
+    """Give me the scene's data and its animations' events: one animation per step, a zoom for each picture."""
+
+    data = {"name": "Santorini", "country": "Greece", "lat": 36.4, "lon": 25.43, "pictures": picture_list,
+            "photo": {"src": f"resource:{PHOTO[0]}"}}
+    animation_events = [[{"action": "country", "targets": []}], [{"action": "map", "targets": []}]]
+    animation_events += [[{"action": "zoom", "targets": [picture["id"]]}] for picture in picture_list]
+    animation_events[-1].append({"action": "name", "targets": []})
+    animation_events.append([{"action": "photo", "targets": []}])
+
+    return data, animation_events
+
+
+def _build_timeline(frame_name: str,
+                    picture_list: list[dict]) -> tuple[dict, dict, float]:
+    """Compile the scene through the program's own step; give me its timeline with each event's start placed, the look the page
+    is drawn in and the scene's length."""
+
+    data, animation_events = _build_scene(frame_name=frame_name, picture_list=picture_list)
+    animation_list = [{"index": number, "start": SECONDS_PER_ANIMATION * (number - 1), "end": SECONDS_PER_ANIMATION * number}
+                      for number in range(1, len(animation_events) + 1)]
+    spec = {"template": "place_dive", "header": "", "web_data": data,
+            "animations": [{"animation": number, "events": events} for number, events in enumerate(animation_events, start=1)]}
+    plan = ScenePlanRequest(template="place_dive", cast_dict={}, on_screen_dict={}, resource_dir=_write_pictures(frame_name))
+    duration = SECONDS_PER_ANIMATION * len(animation_events) + 0.6
+    frame = page_probe.TALL if frame_name == "tall" else page_probe.WIDE
+    timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
+                                                                 {"slug": "s01-dive", "duration": duration, "animations": animation_list},
+                                                                 frame, 15, plan)
+    harness.check(f"{frame_name}: the dive scene compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
+    placed = page_probe.event_timing.place_event_starts(timeline=timeline)
+    page_probe.theme.apply_style("whiteboard")
+    look = dict(page_probe.theme.STYLES["whiteboard"])
+    look["NAME"] = "whiteboard"
+    look["HEADER"] = page_probe.theme.find_header_colour()
+
+    return placed, look, duration
+
+
+def _read_states(frame_name: str,
+                 picture_list: list[dict]) -> dict:
+    """Open the scene's page and give me the page's answer: its state every SAMPLE_SECONDS under `value`, or its refusal under
+    `error`."""
+
+    placed, look, duration = _build_timeline(frame_name=frame_name, picture_list=picture_list)
+    script = READ_SCRIPT % {"end": duration - 0.6, "step": SAMPLE_SECONDS}
+    (result,) = page_probe.probe_results([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": 0.0,
+                                           "expression": f"async () => {{{script}}}"}])
+
+    return result
+
+
+def _make_picture_list(frame_name: str) -> list[dict]:
+    return [{"id": Path(name).stem, "src": f"resource:{name}", "width_km": km} for name, _, _, km in PICTURES[frame_name]]
+
+
+def _read_both() -> dict[str, list[dict]]:
+    found = {}
+    for frame_name in ("tall", "wide"):
+        result = _read_states(frame_name=frame_name, picture_list=_make_picture_list(frame_name))
+        harness.check(f"{frame_name}: the dive page draws its scene", "value" in result, str(result.get("error"))[:600])
+        if "value" in result:
+            found[frame_name] = result["value"]
+
+    return found
+
+
+@lru_cache(maxsize=None)
+def _cached_states() -> tuple[tuple[str, tuple], ...]:
+    return tuple((name, tuple(states)) for name, states in _read_both().items())
+
+
+def test_each_layer_comes_up_in_the_order_of_its_words():
+    for frame_name, states in _cached_states():
+        shown_order = []
+        for state in states:
+            top = state["layers"][-1]["id"] if state["layers"][-1]["alpha"] >= 0.999 else None
+            if top and (not shown_order or shown_order[-1] != top):
+                shown_order.append(top)
+        expected = ["earth", "map", *[Path(name).stem for name, _, _, _ in PICTURES[frame_name]], "photo"]
+        harness.check(f"{frame_name}: the earth, the map, each picture and the photo fill the frame one after another, in order",
+                      shown_order == expected, f"{shown_order} against {expected}")
+
+
+def test_two_pictures_show_together_only_while_one_comes_up_and_a_picture_always_covers_the_frame():
+    for frame_name, states in _cached_states():
+        stacked = [state for state in states if len(state["layers"]) > 2
+                   or (len(state["layers"]) == 2 and min(layer["alpha"] for layer in state["layers"]) >= 0.999)]
+        harness.check(f"{frame_name}: at most two layers are drawn, the upper one coming up over the lower",
+                      stacked == [], str([(state["time"], state["layers"]) for state in stacked][:3]))
+        uncovered = []
+        for state in states:
+            width, height = state["frame"]["width"], state["frame"]["height"]
+            for layer in state["layers"]:
+                rect = layer["rect"]
+                if rect and not (rect["left"] <= COVER_TOLERANCE_PX and rect["top"] <= COVER_TOLERANCE_PX
+                                 and rect["left"] + rect["width"] >= width - COVER_TOLERANCE_PX
+                                 and rect["top"] + rect["height"] >= height - COVER_TOLERANCE_PX):
+                    uncovered.append((state["time"], layer["id"], rect))
+        harness.check(f"{frame_name}: every picture on screen covers the whole frame", uncovered == [], str(uncovered[:3]))
+
+
+def test_no_picture_is_drawn_over_two_screen_pixels_per_picture_pixel():
+    for frame_name, states in _cached_states():
+        blurred = [(state["time"], layer["id"], round(layer["enlargement"], 3)) for state in states for layer in state["layers"]
+                   if layer["rect"] is not None and layer["id"] != "photo" and layer["enlargement"] > MAX_ENLARGE + ENLARGE_TOLERANCE]
+        harness.check(f"{frame_name}: no picture from space is enlarged more than {MAX_ENLARGE} times", blurred == [], str(blurred[:3]))
+
+
+def test_a_next_picture_with_too_little_ground_is_refused_by_name():
+    # the tall island picture asked for after a region whose 2700 px show 400 km: at the hand-over the region would be
+    # enlarged about 5 times
+    picture_list = _make_picture_list("tall")
+    picture_list[0]["width_km"] = 400
+    result = _read_states(frame_name="tall", picture_list=picture_list)
+    error = str(result.get("error", ""))
+    harness.check("the page refuses a picture it would enlarge more than 2 times, naming it and the next picture",
+                  "region" in error and "enlarged" in error and "island" in error, error[:400] or str(result)[:200])
+
+
+def test_the_builds_scene_check_finds_nothing_on_the_dive_tall_and_wide():
+    for frame_name in ("tall", "wide"):
+        placed, look, _ = _build_timeline(frame_name=frame_name, picture_list=_make_picture_list(frame_name))
+        findings = page_probe.find_scene_check_findings(timeline=placed, style=look)
+        harness.check(f"{frame_name}: the build's scene check finds nothing on the dive", findings == [],
+                      str([finding.as_dict() for finding in findings])[:900])
+
+
+def test_the_names_stay_where_a_short_shows_words_at_34_px_or_more():
+    states = dict(_cached_states()).get("tall", ())
+    safe_left, safe_top, safe_right, safe_bottom = TALL_SAFE_BOX
+    outside = [(state["time"], word["name"], [round(side) for side in word["box"]]) for state in states for word in state["words"]
+               if word["shown"] > 0.99 and (word["box"][0] < safe_left or word["box"][2] > safe_right
+                                            or word["box"][1] < safe_top or word["box"][3] > safe_bottom)]
+    harness.check("tall: the country's and the place's names stay 120 px from the sides and between rows 240 and 1500",
+                  outside == [], str(outside[:3]))
+    small = sorted({(word["name"], word["size"]) for state in states for word in state["words"] if word["size"] < MIN_WORD_PX})
+    harness.check(f"tall: the names are at least {MIN_WORD_PX} px", small == [], str(small))
+    for name in ("country", "name"):
+        harness.check(f"tall: the {name} label is shown at some moment of the scene",
+                      any(word["shown"] > 0.99 for state in states for word in state["words"] if word["name"] == name), name)

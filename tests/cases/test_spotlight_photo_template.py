@@ -28,12 +28,13 @@ READ_SCRIPT = """
 const state = window.spotlightState;
 const context = document.getElementById("photoCanvas").getContext("2d");
 const brightness = (x, y) => { const [red, green, blue] = context.getImageData(Math.round(x), Math.round(y), 1, 1).data; return red + green + blue; };
-const face = state.spotBoxList.face;
+const face = Object.values(state.spotBoxList)[0];   // the scene's first spot: the face, or a place's box
 // the card's words as drawn: the letters' own box, never the card element's
 const range = document.createRange();
 range.selectNodeContents(document.getElementById("card"));
 const words = range.getBoundingClientRect();
 return {...state, faceBrightness: brightness(face.left + face.width / 2, face.top + face.height / 2), cornerBrightness: brightness(8, state.frame.height - 8),
+        centreBrightness: brightness(state.frame.width / 2, state.frame.height / 2),
         cardWords: {left: words.left, right: words.right}};
 """
 
@@ -50,13 +51,15 @@ def _write_photo(width: int,
 
 
 def _compile(photo_size: tuple[int, int],
-             event_list: list[dict]) -> tuple[dict | None, ValidationReport]:
-    """Compile a `spotlight_photo` scene over a photo of `photo_size`; each event of `event_list` is one animation, in order."""
+             event_list: list[dict],
+             extra_data: dict | None = None) -> tuple[dict | None, ValidationReport]:
+    """Compile a `spotlight_photo` scene over a photo of `photo_size`, its data given `extra_data` too; each event of `event_list` is
+    one animation, in order."""
 
     animation_list = [{"index": number, "start": 3.0 * (number - 1), "end": 3.0 * number} for number in range(1, len(event_list) + 1)]
     spec_animation_list = [{"animation": number, "events": [event]} for number, event in enumerate(event_list, start=1)]
-    spec = {"template": "spotlight_photo", "header": "Portrait", "web_data": {"src": "resource:photo.png", "spots": SPOT_LIST},
-            "animations": spec_animation_list}
+    spec = {"template": "spotlight_photo", "header": "Portrait",
+            "web_data": {"src": "resource:photo.png", "spots": SPOT_LIST, **(extra_data or {})}, "animations": spec_animation_list}
     plan = ScenePlanRequest(template="spotlight_photo", cast_dict={}, on_screen_dict={}, resource_dir=_write_photo(*photo_size))
 
     return timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
@@ -66,10 +69,11 @@ def _compile(photo_size: tuple[int, int],
 
 def _read_pages(photo_size: tuple[int, int],
                 event_list: list[dict],
-                time_list: list[float]) -> list[dict | None]:
+                time_list: list[float],
+                extra_data: dict | None = None) -> list[dict | None]:
     """Open the page on a scene over a photo of `photo_size`, seek to each of `time_list` and give me the page's state at each."""
 
-    timeline, report = _compile(photo_size=photo_size, event_list=event_list)
+    timeline, report = _compile(photo_size=photo_size, event_list=event_list, extra_data=extra_data)
     harness.check(f"the spotlight scene over a {photo_size[0]} x {photo_size[1]} photo compiles", report.ok,
                   str([finding.as_dict() for finding in report.findings]))
     placed = page_probe.event_timing.place_event_starts(timeline=timeline)
@@ -124,6 +128,52 @@ def test_the_photo_lights_up_then_the_focus_lights_the_face_and_the_card_stands_
                   f"card {card}, face {face}")
     harness.check("the card stands inside the frame", card["left"] >= 0 and card["top"] >= 0
                   and card["left"] + card["width"] <= labelled["frame"]["width"] and card["top"] + card["height"] <= labelled["frame"]["height"], str(card))
+
+
+def test_the_light_option_takes_spot_or_none_and_refuses_any_other_value():
+    focus_events = [{"animation": 1, "action": "focus", "targets": ["face"]}]
+    for light, is_taken in (("none", True), ("spot", True), ("dim", False)):
+        report = ValidationReport(subject="spotlight_photo")
+        web_template_contract_service.check_scene(template="spotlight_photo", scene_data={"src": "resource:photo.png", "spots": SPOT_LIST, "light": light},
+                                                  events=focus_events, report=report)
+        harness.check(f"the contract {'takes' if is_taken else 'refuses'} the light {light!r}", report.ok == is_taken,
+                      str([finding.as_dict() for finding in report.findings]))
+    _, report = _compile(photo_size=(2400, 3000), event_list=[{"action": "focus", "targets": ["face"]}], extra_data={"light": "none"})
+    harness.check("a scene with the light none compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
+
+
+def test_with_the_light_none_the_camera_glides_through_the_photo_in_even_light_and_never_stands_still():
+    # The owner wants a place's photo to feel like filmed footage: "image with zoom walking around it as if it's video", with no
+    # dimming and no round light. With `light` `none` a focus only moves the camera; the slow push-in keeps it moving in between.
+    # a place's photo: its boxes are parts of the place, never a face that already fills the frame (on such a portrait the page
+    # never zooms in and the photo slowly draws back instead)
+    place_spots = [{"id": "bridge", "x": 0.55, "y": 0.55, "w": 0.2, "h": 0.15}, {"id": "village", "x": 0.2, "y": 0.1, "w": 0.25, "h": 0.15}]
+    event_list = [{"action": "focus", "targets": ["bridge"], "seconds": 2.5}, {"action": "focus", "targets": ["village"], "seconds": 2.5},
+                  {"action": "wide", "targets": [], "seconds": 2.5}]
+    time_list = [0.05 + 0.5 * step for step in range(19)]
+    state_list = _read_pages(photo_size=(2400, 3000), event_list=event_list, time_list=time_list,
+                             extra_data={"light": "none", "spots": place_spots})
+    if not all(state_list):
+        harness.check("the page draws every moment", False, str(state_list)[:300])
+        return
+    harness.check("no moment dims the photo", all(state["dim"] == 0 for state in state_list), str([state["dim"] for state in state_list]))
+    # the frame's middle, where the camera brings the box, is as bright as its corner: no round light (a box's own middle can lie
+    # off screen once the camera has moved on to the next box)
+    lit = [(state["time"], state["centreBrightness"], state["cornerBrightness"]) for state in state_list
+           if abs(state["centreBrightness"] - state["cornerBrightness"]) > 6]
+    harness.check("the frame's middle is as bright as its corner: no round light", lit == [], str(lit[:4]))
+    uncovered = [state["time"] for state in state_list if not (state["photoRect"]["left"] <= 0 and state["photoRect"]["top"] <= 0
+                 and state["photoRect"]["left"] + state["photoRect"]["width"] >= state["frame"]["width"]
+                 and state["photoRect"]["top"] + state["photoRect"]["height"] >= state["frame"]["height"])]
+    harness.check("the photo covers the frame at every moment", uncovered == [], str(uncovered))
+    still = [(one["time"], other["time"]) for one, other in zip(state_list, state_list[2:])
+             if one["photoRect"] == other["photoRect"] and one["scaleNow"] == other["scaleNow"]]
+    harness.check("the camera never stands still for a second", still == [], str(still[:3]))
+    harness.check("the camera moves closer at the focus", state_list[6]["scaleNow"] > state_list[0]["scaleNow"] * 1.05,
+                  f"{state_list[0]['scaleNow']} then {state_list[6]['scaleNow']}")
+    for state in state_list:
+        harness.check(f"at {state['time']:.2f} s the photo is drawn at most 1.25 screen pixels per photo pixel",
+                      state["scaleNow"] <= state["maxPixelSize"] * 1.06 + SCALE_TOLERANCE, str(state["scaleNow"]))
 
 
 def test_the_caption_card_stays_120_px_in_from_each_side_of_a_tall_frame_defect():

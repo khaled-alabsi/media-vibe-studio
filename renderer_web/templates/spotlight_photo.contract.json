@@ -47,6 +47,12 @@
           }
         }
       },
+      "light": {
+        "title": "The light",
+        "enum": ["spot", "none"],
+        "default": "spot",
+        "description": "`spot`: at a `focus` a soft round light falls on the part and the rest of the photo dims. `none`: the photo stays in full even light the whole time and a `focus` only moves the camera, a slow glide and push towards the part, like filmed footage of a place; give it no `light_up` then"
+      },
       "spots": {
         "title": "The parts the light falls on",
         "type": "array",
@@ -97,7 +103,7 @@
       "hint": "The camera and a soft light move to a part of the photo",
       "targets": "one spot id",
       "target_ids": "spot",
-      "does": "the camera glides towards the named box and closes in on it as far as the photo stays sharp, and a soft round light falls on it while the rest of the photo dims; on a photo whose face already fills the picture only the light moves, and for a part of a face the camera stays on the whole face. Put it on the words that name the part",
+      "does": "the camera glides towards the named box and closes in on it as far as the photo stays sharp, and a soft round light falls on it while the rest of the photo dims (with `light` `none` the photo stays in even light and only the camera moves); on a photo whose face already fills the picture only the light moves, and for a part of a face the camera stays on the whole face. Put it on the words that name the part",
       "event_fields": {
         "seconds": {"title": "How long the move takes", "type": "number", "minimum": 0.4, "maximum": 3, "default": 1.2}
       }
@@ -124,7 +130,8 @@
     "Give the photo a change about every 3 to 4 seconds of narration: a `focus` on each part the words name, a `label` for a year or a place the voice leaves out, a `wide` to end. A scene of one sentence needs only `light_up`.",
     "Box the whole face, from hairline to chin, never the eyes or the mouth alone: nobody looks at a mouth while a life is told. On a close portrait give each sentence one change of light: `light_up`, then `focus` on the face so the rest goes dark, then `wide` so it is light again.",
     "A card never repeats a word the voice says at that moment (the subtitles already show it), and never stands on a face.",
-    "This tool draws nothing on the photo: it is the choice when a video must not use the brush more (the brush takes at most ten percent of a video's time)."
+    "This tool draws nothing on the photo: it is the choice when a video must not use the brush more (the brush takes at most ten percent of a video's time).",
+    "To show a place's photo as if it were filmed, set `light` to `none`, leave out `light_up`, and give one `focus` per sentence on the part it names, each with `seconds` 2.5 to 3, so the camera glides from box to box at an even pace; end with `wide`. The slow push-in keeps the photo moving between the moves."
   ],
   "example": {
     "data": {

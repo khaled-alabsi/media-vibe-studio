@@ -157,6 +157,7 @@ When a video needs it: The video is about where things are: countries, cities, r
 
 - `map`: Places on a flat world map: pins with names, routes between them, countries shaded, rivers. The first choice for 'where'. Actions: show, mark, route, shade, highlight. [entry](../contracts/web-template-catalogue.md#map)
 - `globe`: The earth from space: the globe turns to a place, arcs fly between cities. For distances and routes across the world; `map` for regions. Actions: turn, mark, arc. [entry](../contracts/web-template-catalogue.md#globe)
+- `place_dive`: Where one place is, in one fall from space: the earth turns to it and the country is named, the camera falls into the map round it, then into real pictures from space you give, widest first, each taking over at the same scale, and the place's name on a pill; its photo comes up last. Needs each picture's ground width in km. Choose it for the "where it is" part of a video about a place; `map` for a route, `globe` for places far apart. Actions: country, map, zoom, name, photo. [entry](../contracts/web-template-catalogue.md#place_dive)
 - `picture`: A real photo of a thing or place no diagram draws, found by the photo search, with up to three points beside it. [entry](../contracts/template-catalogue.md#picture)
 - `motion`: Things and cut-out people moving on a photo of a real place.
 - `scene_3d`: People doing everyday things in a 3D street, park or beach.

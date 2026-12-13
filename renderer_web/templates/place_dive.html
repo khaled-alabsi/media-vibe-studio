@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>place_dive</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* From the earth down to one place in one continuous zoom: the earth, drawn from NASA's photo map, turns to the place and a
+     marker lands there with the country's name; the camera falls into the map of the land round it, then on into real
+     pictures from space, each taking over from the one before while both stand at the same scale; the place's name comes
+     in on a small pill; the place's own photo comes up last and drifts slowly. Nothing stands still. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden;
+          background: radial-gradient(circle at 30% 20%, #f7fbfe 0%, #dcedf8 55%, #c4e0f2 100%); }
+  body[data-style="black"] #room, body[data-style="dark"] #room, body[data-style="neon"] #room {
+    background: radial-gradient(circle at 30% 20%, #1d2533 0%, #0c1019 60%, #05070b 100%); }
+  #room canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  #halo { position: absolute; border-radius: 50%; pointer-events: none;
+          box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.7), 0 0 70px 30px rgba(170, 212, 240, 0.95); }
+  .pd-marker { position: absolute; width: 0; height: 0; pointer-events: none; }
+  .pd-marker .dot { position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; box-sizing: border-box;
+                    background: var(--pd-accent); border: 5px solid #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
+  .pd-marker .ring { position: absolute; left: -46px; top: -46px; width: 92px; height: 92px; border-radius: 50%; box-sizing: border-box;
+                     border: 5px solid var(--pd-accent); }
+  .pd-tag, .pd-pill { position: absolute; left: 0; top: 0; background: #fffdf8; color: #23395b; white-space: nowrap; font-weight: 700;
+                      font-family: "Inter", sans-serif; line-height: 1; opacity: 0; }
+  .pd-tag { padding: 14px 30px 16px; border-radius: 40px; font-size: 60px; box-shadow: 0 10px 26px rgba(20, 50, 80, 0.3); }
+  .pd-pill { padding: 10px 24px 12px; border-radius: 32px; font-size: 48px; box-shadow: 0 8px 22px rgba(0, 20, 40, 0.4); }
+  .pd-tag::before, .pd-pill::before { content: ""; position: absolute; left: calc(50% - 2px); top: -16px; width: 4px; height: 16px; background: #fffdf8; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><div id="halo"></div><canvas id="mapCanvas"></canvas><canvas id="earthCanvas"></canvas>
+<canvas id="pictureCanvas"></canvas><div class="pd-marker" id="marker"><div class="ring"></div><div class="dot"></div></div>
+<div class="pd-tag" id="tag"></div><div class="pd-pill" id="pill"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../../node_modules/d3/dist/d3.min.js"></script>
+<script src="../../node_modules/topojson-client/dist/topojson-client.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {name, country, lat, lon, pictures: [{id, src, width_km, x?, y?}], photo?: {src, x?, y?}}
+  // events: country  (none) the earth turns to the place, the marker lands, the country's name slides out
+  //         map      (none) the camera falls into the map of the land round the place, the marker pinning it
+  //         zoom     [picture id] the camera zooms on into that picture from space, which takes over at the same scale
+  //         name     (none) the place's name comes in on a small pill under it
+  //         photo    (none) the place's own photo comes up over the last picture and drifts
+  // The camera is one number, `s`: frame pixels per earth radius, the scale of an orthographic view of the earth with the place
+  // held at one point of the frame. Every layer (the earth, the map, each picture) is drawn at that scale, so one hands over to
+  // the next while both show the same ground at the same size.
+  const EARTH_RADIUS_KM = 6371;
+  const EARTH_MAP_URL = "../../assets/template-pictures/earth/blue-marble-8192.jpg";   // credits: assets/template-pictures/credits.json
+  const EARTH_MAP_WIDTH_PX = 8192;
+  const WORLD_URL = "../../node_modules/world-atlas/countries-50m.json";               // the map template's own countries
+  const MAX_ENLARGE = 2.0;                  // a picture is never drawn over more than 2 screen pixels per picture pixel (page_kit MAX_FILL_SCALE)
+  // the earth's photo map hands over to the drawn map before one map pixel covers 2 frame pixels: 8192 px round 2 pi earth radii
+  const EARTH_SHARP_SCALE = MAX_ENLARGE * EARTH_MAP_WIDTH_PX / (2 * Math.PI);
+  const EARTH_FADE_SPAN = 1.35;             // the earth fades out while the scale grows this many times
+  const PICTURE_FADE_SECONDS = 0.9;         // a picture comes up over the layer under it in this long, from the moment it covers the frame
+  // a zoom into a picture ends this many times past the scale where the picture first covers the frame: the zoom slows into the
+  // hand-over, so the two pictures cross while the camera barely moves and the one under is enlarged as little as it can be
+  const PICTURE_SETTLE = 1.04;
+  // once the last picture is up, the camera closes in on it slowly, at most until it is drawn this many screen pixels per picture
+  // pixel (it stays sharp, and the slow sink after it stays under MAX_ENLARGE in a scene of normal length)
+  const LAST_PICTURE_ENLARGE = 1.4;
+  const CLOSE_IN_SECONDS = 3.0;             // that last, slower move takes this long
+  const LAST_CLOSE_IN = 1.25;               // and goes at most this many times closer than where the zoom landed: a picture framed on the place is not cropped into
+  const MAP_WIDTHS_OF_FIRST_PICTURE = 3;    // the map shows about three times the ground of the first picture across the frame
+  const DRIFT_PER_SECOND = Math.log(1.025); // between two moves the camera still sinks 2.5 percent a second: nothing stands still
+  const TURN_LON_DEGREES = 43;              // the earth starts this far turned away from the place, east of it
+  const TURN_LAT_DEGREES = 12;              //   and this far south
+  const PRE_TURN_LON_DEGREES = 12;          // before the country's word it turns this much on its own
+  const PHOTO_FADE_SECONDS = 1.2;           // the place's photo comes up over the last picture in this long
+  const PHOTO_DRIFT = 0.06;                 // the photo grows this share over the rest of the scene
+  const TAG_SECONDS = 0.5;                  // a name tag or pill comes in this long
+  // a zoom is short and eases out (fast, then landing slowly), so its picture, which can only come up once it covers the frame
+  // near the zoom's end, comes about a second after its word
+  const MOVE_SECONDS = {country: 2.4, map: 2.4, zoom: 1.8};
+  const MIN_MOVE_SECONDS = 1.0;
+  // where the place stands in a tall frame: the frame's middle, so a picture centred on the place covers the frame evenly; the
+  // pill under it (row 1016 to about 1090) stays well inside the part a Short's player leaves free (240 to 1500)
+  const TALL_PLACE = {x: 540, y: 960};
+  const TALL_EARTH_RADIUS_PX = 930;         // the approved dive's earth: a little wider than the tall frame
+  const WIDE_EARTH_RADIUS_PX = 620;         // a wide frame's earth is a little taller than the frame
+  const toRadians = (degrees) => degrees * Math.PI / 180;
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const smoothstep = (value) => { const share = clamp(value, 0, 1); return share * share * (3 - 2 * share); };
+  const easeInOut = (value) => { const share = clamp(value, 0, 1); return share < 0.5 ? 4 * share ** 3 : 1 - (-2 * share + 2) ** 3 / 2; };
+  const easeOut = (value) => 1 - (1 - clamp(value, 0, 1)) ** 3;
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+  const loadImage = async (source) => { const image = new Image(); image.src = toPictureUrl(source); await image.decode(); return image; };
+
+  // The earth's photo map on a ball, drawn by the graphics card: each frame pixel inside the disc is turned back into a latitude and
+  // longitude and takes the map's colour there, shaded a little toward the rim like a lit ball, its edge soft over one pixel.
+  const EARTH_VERTEX = `#version 300 es
+    in vec2 corner; void main() { gl_Position = vec4(corner, 0.0, 1.0); }`;
+  const EARTH_FRAGMENT = `#version 300 es
+    precision highp float;
+    uniform sampler2D earthMap; uniform vec2 frameSize; uniform vec2 centre; uniform float radius; uniform vec2 view;
+    out vec4 colour;
+    const float PI = 3.14159265358979;
+    vec2 toMap(vec2 pixel) {
+      float nx = (pixel.x - centre.x) / radius;
+      float ny = (centre.y - pixel.y) / radius;
+      float nz = sqrt(max(0.0, 1.0 - nx * nx - ny * ny));
+      float lat = asin(clamp(ny * cos(view.y) + nz * sin(view.y), -1.0, 1.0));
+      float lon = view.x + atan(nx, nz * cos(view.y) - ny * sin(view.y));
+      return vec2(fract(lon / (2.0 * PI) + 0.5), 0.5 - lat / PI);
+    }
+    void main() {
+      vec2 pixel = vec2(gl_FragCoord.x, frameSize.y - gl_FragCoord.y);
+      float nx = (pixel.x - centre.x) / radius;
+      float ny = (centre.y - pixel.y) / radius;
+      float rest = 1.0 - nx * nx - ny * ny;
+      if (rest <= 0.0) { colour = vec4(0.0); return; }
+      vec2 place = toMap(pixel);
+      vec2 stepX = toMap(pixel + vec2(1.0, 0.0)) - place;
+      vec2 stepY = toMap(pixel + vec2(0.0, 1.0)) - place;
+      stepX.x -= round(stepX.x);    // across the map's seam at longitude 180 the step wraps round, never the whole map
+      stepY.x -= round(stepY.x);
+      vec3 ground = textureGrad(earthMap, place, stepX, stepY).rgb;
+      float light = 0.62 + 0.38 * sqrt(rest);
+      float edge = clamp(sqrt(rest) * radius, 0.0, 1.0);
+      colour = vec4(ground * light * edge, edge);
+    }`;
+
+  function buildEarthPainter(canvas, image) {
+    const gl = canvas.getContext("webgl2", {premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false});
+    const compile = (kind, source) => {
+      const shader = gl.createShader(kind);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        throw new Error(`place_dive: the earth's shader does not compile: ${gl.getShaderInfoLog(shader)}`);
+      }
+      return shader;
+    };
+    const program = gl.createProgram();
+    gl.attachShader(program, compile(gl.VERTEX_SHADER, EARTH_VERTEX));
+    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, EARTH_FRAGMENT));
+    gl.linkProgram(program);
+    gl.useProgram(program);
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const corner = gl.getAttribLocation(program, "corner");
+    gl.enableVertexAttribArray(corner);
+    gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+    const texture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const where = (name) => gl.getUniformLocation(program, name);
+    gl.uniform2f(where("frameSize"), canvas.width, canvas.height);
+
+    return (centre, radius, lonDegrees, latDegrees) => {
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(where("centre"), centre.x, centre.y);
+      gl.uniform1f(where("radius"), radius);
+      gl.uniform2f(where("view"), toRadians(lonDegrees), toRadians(latDegrees));
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+  }
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const isTall = kit.contentArea().isTall;
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const accent = kit.resolveColour("accent", "#e8603c");
+    document.documentElement.style.setProperty("--pd-accent", accent);
+    const place = isTall ? TALL_PLACE : {x: FRAME_W / 2, y: FRAME_H / 2};
+    const startScale = isTall ? TALL_EARTH_RADIUS_PX : WIDE_EARTH_RADIUS_PX;
+
+    // 1. The pictures, each with the scale at which it first covers the whole frame round the place
+    const [earthImage, world, ...pictureImageList] = await Promise.all([
+      loadImage(EARTH_MAP_URL), fetch(WORLD_URL).then((answer) => answer.json()), ...data.pictures.map((one) => loadImage(one.src))]);
+    const pictureList = data.pictures.map((one, number) => {
+      const image = pictureImageList[number];
+      const x = one.x ?? 0.5;
+      const y = one.y ?? 0.5;
+      const aspect = image.naturalHeight / image.naturalWidth;
+      // the picture's width on screen at scale s is width_km * s / R; it covers the frame once each side reaches past the frame's edge
+      const neededWidth = Math.max(place.x / x, (FRAME_W - place.x) / (1 - x), place.y / y / aspect, (FRAME_H - place.y) / (1 - y) / aspect);
+      return {...one, x, y, image, aspect, coverScale: neededWidth * EARTH_RADIUS_KM / one.width_km};
+    });
+    const photo = data.photo ? {...data.photo, image: await loadImage(data.photo.src)} : null;
+    if (photo) {
+      photo.baseScale = kit.findCoverScale(photo.image.naturalWidth, photo.image.naturalHeight, FRAME_W, FRAME_H, data.photo.src);
+    }
+    const countries = topojson.feature(world, world.objects.countries).features;
+    const borders = topojson.mesh(world, world.objects.countries, (a, b) => a !== b);
+    const land = topojson.merge(world, world.objects.countries.geometries);
+    const home = countries.find((feature) => d3.geoContains(feature, [data.lon, data.lat])) || null;
+
+    // 2. The steps in the order of their words, and the camera's moves: each move starts at its word and lasts until the next word
+    // (between MIN_MOVE_SECONDS and MOVE_SECONDS); between moves the camera keeps sinking slowly
+    const stepList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    const earthFadeScale = Math.min(EARTH_SHARP_SCALE / EARTH_FADE_SPAN, Math.max(startScale * 1.15, EARTH_SHARP_SCALE / EARTH_FADE_SPAN));
+    const mapScale = Math.max(earthFadeScale * EARTH_FADE_SPAN * 1.1,
+                              FRAME_W * EARTH_RADIUS_KM / (MAP_WIDTHS_OF_FIRST_PICTURE * pictureList[0].width_km));
+    const zoomStart = new Map();
+    const moveList = [];
+
+    // the camera's scale at a moment: eased moves in log scale from where the camera is when each starts, a slow sink between them;
+    // a move cut short by the next one ends where the next one starts
+    const scaleAt = (time) => {
+      const zoomMoveList = moveList.filter((one) => !one.isTurn);
+      let logScale = Math.log(startScale);
+      let since = 0;
+      for (const [number, move] of zoomMoveList.entries()) {
+        if (time < move.start) {
+          break;
+        }
+        const next = zoomMoveList[number + 1];
+        const end = Math.min(move.start + move.seconds, next ? next.start : Infinity);
+        const from = logScale + DRIFT_PER_SECOND * (move.start - since);
+        const to = Math.max(Math.log(move.to), from);
+        const ease = move.isZoom ? easeOut : easeInOut;
+        logScale = from + (to - from) * ease((Math.min(time, end) - move.start) / move.seconds);
+        since = Math.min(time, end);
+        if (time < end) {
+          return Math.exp(logScale);
+        }
+      }
+      return Math.exp(logScale + DRIFT_PER_SECOND * (time - since));
+    };
+    // the first moment after `from` at which the scale reaches `scale`
+    const findTimeOfScale = (scale, from) => {
+      for (let time = from; time <= sceneEnd; time += 1 / 60) {
+        if (scaleAt(time) >= scale) {
+          return time;
+        }
+      }
+      return Infinity;
+    };
+    // a zoom into the next picture waits until the picture before it is fully up: the one under it is then no longer drawn, and
+    // is never enlarged further than its own hand-over needs
+    let lastPicture = null;
+    stepList.forEach(({event, start: wordStart}, number) => {
+      let start = wordStart;
+      if (event.action === "zoom" && lastPicture) {
+        lastPicture.fadeStart = findTimeOfScale(lastPicture.coverScale, zoomStart.get(lastPicture.id));
+        start = Math.max(start, lastPicture.fadeStart + PICTURE_FADE_SECONDS);
+      }
+      const next = stepList.slice(number + 1).find((one) => one.event.action in MOVE_SECONDS && one.start > start + 0.05);
+      const room = (next ? next.start : sceneEnd) - start;
+      const seconds = clamp(kit.readEventSeconds(event, MOVE_SECONDS[event.action] ?? 0), MIN_MOVE_SECONDS, Math.max(MIN_MOVE_SECONDS, room));
+      if (event.action === "map") {
+        moveList.push({start, seconds, to: mapScale});
+      } else if (event.action === "zoom") {
+        lastPicture = pictureList.find((one) => one.id === event.targets[0]);
+        zoomStart.set(lastPicture.id, start);
+        moveList.push({start, seconds, to: lastPicture.coverScale * PICTURE_SETTLE, isZoom: true});
+      } else if (event.action === "country") {
+        moveList.push({start, seconds, to: null, isTurn: true});
+      }
+    });
+    for (const picture of pictureList) {
+      if (!zoomStart.has(picture.id)) {
+        throw new Error(`place_dive: the picture ${picture.id} has no zoom step; give each picture a zoom at the words that name what it shows`);
+      }
+      picture.fadeStart = findTimeOfScale(picture.coverScale, zoomStart.get(picture.id));
+    }
+    // once the last picture is fully up, the camera closes in on it, LAST_CLOSE_IN times at most and never past
+    // LAST_PICTURE_ENLARGE screen pixels per picture pixel; the moves after the last zoom are none, so this one goes last in the list
+    const closest = pictureList[pictureList.length - 1];
+    const closeScale = Math.min(LAST_PICTURE_ENLARGE * closest.image.naturalWidth * EARTH_RADIUS_KM / closest.width_km,
+                                closest.coverScale * PICTURE_SETTLE * LAST_CLOSE_IN);
+    const closeStart = closest.fadeStart + PICTURE_FADE_SECONDS;
+    if (closeScale > closest.coverScale * PICTURE_SETTLE && closeStart < sceneEnd) {
+      moveList.push({start: closeStart, seconds: CLOSE_IN_SECONDS, to: closeScale});
+    }
+    console.log(`place_dive: moves ${moveList.filter((move) => !move.isTurn).map((move) => `${move.start.toFixed(2)} s +${move.seconds.toFixed(2)} to ${Math.round(move.to)}`).join(", ")}; `
+                + `pictures ${pictureList.map((one) => `${one.id} covers at ${Math.round(one.coverScale)}, up at ${one.fadeStart.toFixed(2)} s`).join(", ")}`);
+    const findEvent = (action) => stepList.find((one) => one.event.action === action) || null;
+    const turn =moveList.find((move) => move.isTurn) || null;
+    const nameStep = findEvent("name");
+    const photoStep = findEvent("photo");
+    const countryStep = findEvent("country");
+    // where the earth faces: turned away, turning slowly by itself, then to the place at the country's word
+    const viewAt = (time) => {
+      const turnStart = turn ? turn.start : 0;
+      const turnShare = turn ? easeInOut((time - turn.start) / turn.seconds) : 1;
+      const before = time < turnStart ? 1 - PRE_TURN_LON_DEGREES / TURN_LON_DEGREES * (time / Math.max(turnStart, 0.01)) : 1 - PRE_TURN_LON_DEGREES / TURN_LON_DEGREES;
+      const away = time < turnStart ? before : before * (1 - turnShare);
+      return {lon: data.lon + TURN_LON_DEGREES * away, lat: data.lat - TURN_LAT_DEGREES * away};
+    };
+    const earthAlphaAt = (scale) => 1 - smoothstep(Math.log(scale / earthFadeScale) / Math.log(EARTH_FADE_SPAN));
+    // a picture comes up from the first moment after its zoom's start at which it covers the whole frame
+    const pictureAlphaAt = (picture, time) => (time < picture.fadeStart ? 0 : smoothstep((time - picture.fadeStart) / PICTURE_FADE_SECONDS));
+    const photoAlphaAt = (time) => (photo && photoStep ? smoothstep((time - photoStep.start) / PHOTO_FADE_SECONDS) : 0);
+    const pictureRectAt = (picture, scale) => {
+      const width = picture.width_km * scale / EARTH_RADIUS_KM;
+      const height = width * picture.aspect;
+      return {left: place.x - picture.x * width, top: place.y - picture.y * height, width, height};
+    };
+
+    // 3. The layers shown at a moment, bottom to top, each with its alpha; a layer under one fully up is not drawn
+    const layersAt = (time) => {
+      const scale = scaleAt(time);
+      const list = [];
+      const earthAlpha = earthAlphaAt(scale);
+      if (earthAlpha < 1) {
+        list.push({id: "map", alpha: 1, enlargement: 0});
+      }
+      if (earthAlpha > 0) {
+        list.push({id: "earth", alpha: earthAlpha, enlargement: scale * 2 * Math.PI / EARTH_MAP_WIDTH_PX});
+      }
+      for (const picture of pictureList) {
+        const alpha = pictureAlphaAt(picture, time);
+        if (alpha > 0) {
+          list.push({id: picture.id, alpha, enlargement: pictureRectAt(picture, scale).width / picture.image.naturalWidth, picture});
+        }
+      }
+      const photoAlpha = photoAlphaAt(time);
+      if (photoAlpha > 0) {
+        list.push({id: "photo", alpha: photoAlpha, enlargement: 0});
+      }
+      const topFull = list.map((one) => one.alpha >= 0.999).lastIndexOf(true);
+
+      return {scale, list: topFull > 0 ? list.slice(topFull) : list};
+    };
+
+    // 4. A picture is never drawn past MAX_ENLARGE: the scene is refused, naming the picture and what it needs
+    for (let time = 0; time <= sceneEnd; time += 1 / 30) {
+      for (const layer of layersAt(time).list.filter((one) => one.picture)) {
+        if (layer.enlargement > MAX_ENLARGE + 0.005) {
+          const picture = layer.picture;
+          const next = pictureList[pictureList.indexOf(picture) + 1];
+          // the picture under is enlarged in step with the scale at which the next one covers the frame, which falls as the
+          // next one shows more ground: the next one must show this much more
+          const remedy = next ? `the next picture, ${next.id}, must show at least ${(next.width_km * layer.enlargement / MAX_ENLARGE).toFixed(1)} km across `
+                                + `(it shows ${next.width_km} km), or give a picture between the two`
+                              : "the scene goes on too long on it: end the scene sooner, or give the photo at the end";
+          throw new Error(`place_dive: the picture ${picture.id} (${picture.src.split("/").pop()}, ${picture.image.naturalWidth} px for `
+                          + `${picture.width_km} km) would be enlarged ${layer.enlargement.toFixed(2)} times at ${time.toFixed(1)} s, at most `
+                          + `${MAX_ENLARGE}: ${remedy}`);
+        }
+      }
+    }
+
+    // 5. Drawing one moment
+    const mapCanvas = document.getElementById("mapCanvas");
+    const earthCanvas = document.getElementById("earthCanvas");
+    const pictureCanvas = document.getElementById("pictureCanvas");
+    for (const canvas of [mapCanvas, earthCanvas, pictureCanvas]) {
+      canvas.width = FRAME_W;
+      canvas.height = FRAME_H;
+    }
+    const paintEarth = buildEarthPainter(earthCanvas, earthImage);
+    const mapContext = mapCanvas.getContext("2d");
+    const pictureContext = pictureCanvas.getContext("2d");
+    pictureContext.imageSmoothingQuality = "high";
+    const halo = document.getElementById("halo");
+    const marker = document.getElementById("marker");
+    const tag = document.getElementById("tag");
+    const pill = document.getElementById("pill");
+    tag.textContent = data.country || "";
+    pill.textContent = data.name;
+    kit.registerText("country", tag);
+    kit.registerText("name", pill);
+    kit.markField(tag, "country", "country");
+    kit.markField(pill, "name", "name");
+    // a name stays inside the part of the frame a phone shows whole: a long name gets smaller type, never under 40 px
+    const safeLeft = isTall ? 120 : 60;
+    for (const element of [tag, pill]) {
+      let size = parseFloat(getComputedStyle(element).fontSize);
+      while (element.offsetWidth > FRAME_W - 2 * safeLeft && size > 40) {
+        size -= 2;
+        element.style.fontSize = `${size}px`;
+      }
+    }
+    const projection = d3.geoOrthographic().clipAngle(90).precision(0.3);
+    const mapPath = d3.geoPath(projection, mapContext);
+
+    const drawMap = (scale, view) => {
+      projection.rotate([-view.lon, -view.lat]).scale(scale).translate([place.x, place.y]);
+      mapContext.clearRect(0, 0, FRAME_W, FRAME_H);
+      mapContext.fillStyle = "#9cc9e6";
+      mapContext.fillRect(0, 0, FRAME_W, FRAME_H);
+      mapContext.beginPath();
+      mapPath(land);
+      mapContext.fillStyle = "#efe6d2";
+      mapContext.fill();
+      if (home) {
+        mapContext.beginPath();
+        mapPath(home);
+        mapContext.fillStyle = "#e6d2a6";
+        mapContext.fill();
+      }
+      mapContext.beginPath();
+      mapPath(land);
+      mapContext.strokeStyle = "#7fa9c6";
+      mapContext.lineWidth = 1.5;
+      mapContext.stroke();
+      mapContext.beginPath();
+      mapPath(borders);
+      mapContext.strokeStyle = "#ffffff";
+      mapContext.lineWidth = 2.5;
+      mapContext.stroke();
+    };
+    const drawCover = (image, rect, alpha) => {
+      pictureContext.globalAlpha = alpha;
+      pictureContext.drawImage(image, rect.left, rect.top, rect.width, rect.height);
+      pictureContext.globalAlpha = 1;
+    };
+    const photoRectAt = (time) => {
+      const grow = 1 + PHOTO_DRIFT * clamp((time - photoStep.start) / Math.max(0.1, sceneEnd - photoStep.start), 0, 1);
+      const width = photo.image.naturalWidth * photo.baseScale * grow;
+      const height = photo.image.naturalHeight * photo.baseScale * grow;
+      const wantedLeft = FRAME_W / 2 - (photo.x ?? 0.5) * width;
+      const wantedTop = FRAME_H / 2 - (photo.y ?? 0.5) * height;
+      return {left: clamp(wantedLeft, FRAME_W - width, 0), top: clamp(wantedTop, FRAME_H - height, 0), width, height};
+    };
+    const placeLabel = (element, anchor, gap, shown) => {
+      const left = clamp(anchor.x - element.offsetWidth / 2, safeLeft, FRAME_W - safeLeft - element.offsetWidth);
+      element.style.transform = `translate(${left}px, ${anchor.y + gap + (1 - shown) * 24}px)`;
+      element.style.opacity = String(shown);
+    };
+
+    const drawMoment = (time) => {
+      const {scale, list} = layersAt(time);
+      const view = viewAt(time);
+      projection.rotate([-view.lon, -view.lat]).scale(scale).translate([place.x, place.y]);
+      const ids = new Set(list.map((one) => one.id));
+      // the earth's ball turns about its own middle; the place it faces stands at the place's point of the frame
+      const ballCentre = {x: place.x, y: place.y};
+      if (ids.has("map")) {
+        drawMap(scale, view);
+      }
+      mapCanvas.style.opacity = ids.has("map") ? "1" : "0";
+      const earth = list.find((one) => one.id === "earth");
+      if (earth) {
+        paintEarth(ballCentre, scale, view.lon, view.lat);
+      }
+      earthCanvas.style.opacity = earth ? String(earth.alpha) : "0";
+      halo.style.display = earth && !ids.has("map") ? "block" : "none";
+      Object.assign(halo.style, {left: `${ballCentre.x - scale}px`, top: `${ballCentre.y - scale}px`, width: `${2 * scale}px`, height: `${2 * scale}px`});
+      pictureContext.clearRect(0, 0, FRAME_W, FRAME_H);
+      for (const layer of list) {
+        if (layer.picture) {
+          drawCover(layer.picture.image, pictureRectAt(layer.picture, scale), layer.alpha);
+        } else if (layer.id === "photo") {
+          drawCover(photo.image, photoRectAt(time), layer.alpha);
+        }
+      }
+      // the marker stands on the place on the earth and the map, never on a picture from space: it goes as the first one comes up
+      const projected = projection([data.lon, data.lat]) || [place.x, place.y];
+      const firstPicture = list.find((one) => one.picture);
+      const coveredShare = list.some((one) => one.picture && one.id !== (firstPicture && firstPicture.id)) || ids.has("photo") ? 1 : (firstPicture ? firstPicture.alpha : 0);
+      const landed = countryStep ? smoothstep((time - countryStep.start - 0.2) / 0.6) : 1;
+      marker.style.transform = `translate(${projected[0]}px, ${projected[1]}px) scale(${0.4 + 0.6 * landed})`;
+      marker.style.opacity = String(landed * (1 - coveredShare));
+      const tagShown = (countryStep && data.country ? smoothstep((time - countryStep.start) / TAG_SECONDS) : 0)
+                       * (1 - smoothstep(Math.log(scale / earthFadeScale) / Math.log(EARTH_FADE_SPAN)));
+      placeLabel(tag, {x: projected[0], y: projected[1]}, 62, tagShown);
+      const pillShown = (nameStep ? smoothstep((time - nameStep.start) / TAG_SECONDS) : 0) * (1 - photoAlphaAt(time));
+      placeLabel(pill, place, 56, pillShown);
+      window.placeDiveState = {time, scale, kmAcross: FRAME_W * EARTH_RADIUS_KM / scale, place,
+                               layers: list.map((one) => ({id: one.id, alpha: one.alpha, enlargement: one.enlargement,
+                                                           rect: one.picture ? pictureRectAt(one.picture, scale) : (one.id === "photo" ? photoRectAt(time) : null)})),
+                               marker: Number(marker.style.opacity), tag: tagShown, pill: pillShown,
+                               frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    for (const {event, start} of stepList) {
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + (MOVE_SECONDS[event.action] ?? 1) + 0.2));
+    }
+  });
+</script>
+</body>
+</html>
