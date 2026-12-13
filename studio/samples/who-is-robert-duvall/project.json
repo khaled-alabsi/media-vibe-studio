@@ -1,0 +1,957 @@
+{
+ "name": "Who was Robert Duvall",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "voice": "velvet:jane",
+ "music": "western-tango-guitar-loop",
+ "pictures": [
+  {
+   "file": "strip-boo-radley.png",
+   "prompt": "a thin man behind a bedroom door, a sleeping child",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a shy man watching a sleeping child, a knothole tree outside; seen from behind, no letters",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-outlaw-rider.png",
+   "prompt": "an outlaw on horseback facing a charging rider",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a western showdown on horseback; seen from behind, no letters",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-family-lawyer.png",
+   "prompt": "a man with a briefcase in a dim study",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a 1940s adviser in a panelled study; seen from behind, no letters",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-country-singer.png",
+   "prompt": "a country singer with a guitar in a Texas bar",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a country singer on a bar stage; seen from behind, no letters",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-trail-ranger.png",
+   "prompt": "an old cowboy watching a cattle herd at sunset",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: an old cowboy on a cattle drive; seen from behind, no letters",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-preacher.png",
+   "prompt": "a preacher in white in a wooden church",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a preacher raising a book in a country church; seen from behind, no letters",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-beach-colonel.png",
+   "prompt": "an officer in a cavalry hat watching helicopters over a beach",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: the colonel on the beach with helicopters and fire; seen from behind, no letters",
+    "accepted": true
+   }
+  },
+  {
+   "file": "reel-born-harbor.png",
+   "prompt": "a navy officer and his wife with a baby at a 1930s harbor",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a navy family with a baby at a harbor; seen from behind, no letters",
+    "accepted": true
+   }
+  },
+  {
+   "file": "reel-army.png",
+   "prompt": "a young soldier between barracks",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a young soldier arriving at barracks; seen from behind, no letters",
+    "accepted": true
+   }
+  },
+  {
+   "file": "reel-newyork.png",
+   "prompt": "a young man sorting letters at night in a 1955 post office",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a young man sorting mail at night; face turned away, no letters",
+    "accepted": true
+   }
+  },
+  {
+   "file": "reel-stage.png",
+   "prompt": "an actor on a 1950s stage seen from the back row",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a stage play watched from the hall",
+    "accepted": true
+   }
+  },
+  {
+   "file": "reel-mockingbird.png",
+   "prompt": "a shy man on a porch watching a girl walk home at night",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a shy man on a porch at night",
+    "accepted": true
+   }
+  },
+  {
+   "file": "reel-true-grit.png",
+   "prompt": "two riders charging in a mountain meadow",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a western duel on horseback",
+    "accepted": true
+   }
+  },
+  {
+   "file": "reel-wedding.png",
+   "prompt": "a man at a study window above a garden wedding",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a man in a dark study looking at a wedding",
+    "accepted": true
+   }
+  },
+  {
+   "file": "reel-helicopters.png",
+   "prompt": "helicopters over a tropical beach at sunrise",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: war helicopters over a beach",
+    "accepted": true
+   }
+  },
+  {
+   "file": "reel-church.png",
+   "prompt": "a preacher walking to a small white church at evening",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a preacher going to a country church",
+    "accepted": true
+   }
+  },
+  {
+   "file": "reel-judge.png",
+   "prompt": "an old judge in a courtroom",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: an old judge in a courtroom; seen from behind",
+    "accepted": true
+   }
+  },
+  {
+   "file": "2010-tribeca.jpg",
+   "prompt": "Robert Duvall at the Tribeca Film Festival, 2010",
+   "credit": "David Shankbone | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Robert_Duvall_2_by_David_Shankbone.jpg"
+  },
+  {
+   "file": "1984-home-portrait.jpg",
+   "prompt": "Robert Duvall at home in New York, 1984",
+   "credit": "Bernard Gotfryd | Public domain | https://commons.wikimedia.org/wiki/File:Robert_Duvall_(actor,_at_home,_New_York_City_apartment,_1984).jpg"
+  },
+  {
+   "file": "1987-lonesome-dove-set.jpg",
+   "prompt": "Joe Bowman and Robert Duvall on the set of Lonesome Dove",
+   "credit": "Unknown author | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Joe_Bowman_and_Robert_Duvall_Lonesome_Dove.jpg"
+  },
+  {
+   "file": "1989-emmys-portrait.jpg",
+   "prompt": "Robert Duvall and Diane Lane at the 1989 Emmy Awards",
+   "credit": "Alan Light | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Robert_Duvall_(2086907673).jpg"
+  },
+  {
+   "file": "2007-walter-reed.jpg",
+   "prompt": "Robert Duvall at Walter Reed, Washington, 2007",
+   "credit": "Samantha Quigley, American Forces Press Service | Public domain | https://commons.wikimedia.org/wiki/File:Duvall,_Robert_(USArmy)_2.jpg"
+  },
+  {
+   "file": "2009-road-premiere.jpg",
+   "prompt": "Robert Duvall at the premiere of The Road, Toronto, 2009",
+   "credit": "Josh Jensen | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Flickr_-_Josh_Jensen_-_Robert_Duvall_(cropped).jpg"
+  },
+  {
+   "file": "2009-san-sebastian-tall.jpg",
+   "prompt": "Robert Duvall in San Sebastian, 2009, cropped",
+   "credit": "Yusta | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Robert_Duvall2_038.jpg"
+  },
+  {
+   "file": "2007-shankbone.jpg",
+   "prompt": "Robert Duvall at the Tribeca Film Festival, 2007",
+   "credit": "David Shankbone | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Robert_Duvall_by_David_Shankbone.jpg"
+  },
+  {
+   "file": "2014-judge-premiere.jpg",
+   "prompt": "Robert Duvall at the premiere of The Judge, Toronto, 2014",
+   "credit": "GabboT | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:The_Judge_04_(15052998278).jpg"
+  },
+  {
+   "file": "2015-sxsw-interview-westerns.mp4",
+   "prompt": "Robert Duvall's interview at South by Southwest, 2015, the part about westerns",
+   "credit": "The MacGuffin | CC BY 3.0 | https://www.youtube.com/watch?v=w7LSU8A6vSE"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-tape",
+   "title": "A film strip of his best known roles",
+   "context": "The first seconds: the viewer knows nothing yet, so his roles pass by before his face.",
+   "template": "sketch_strip",
+   "data": {
+    "look": "negative",
+    "old_film": true,
+    "sketches": [
+     {
+      "id": "porch-man",
+      "src": "resource:strip-boo-radley.png"
+     },
+     {
+      "id": "outlaw",
+      "src": "resource:strip-outlaw-rider.png"
+     },
+     {
+      "id": "lawyer",
+      "src": "resource:strip-family-lawyer.png"
+     },
+     {
+      "id": "singer",
+      "src": "resource:strip-country-singer.png"
+     },
+     {
+      "id": "ranger",
+      "src": "resource:strip-trail-ranger.png"
+     },
+     {
+      "id": "preacher",
+      "src": "resource:strip-preacher.png"
+     },
+     {
+      "id": "colonel",
+      "src": "resource:strip-beach-colonel.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [
+        "colonel"
+       ],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s01-opening",
+   "title": "His face, and who he was",
+   "context": "After the strip of his roles, the voice starts from the role the viewer just saw last.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:2010-tribeca.jpg",
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.29,
+      "y": 0.06,
+      "w": 0.4,
+      "h": 0.36,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as Colonel Kilgore of Apocalypse Now, who loved the smell of napalm in the morning.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "As a young actor he shared a flat with Dustin Hoffman, and sorted mail to pay his way.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.25
+      }
+     ]
+    },
+    {
+     "words": "His name was Robert Duvall.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-time-rail",
+   "title": "The reel: his life from 1931 to 2022",
+   "context": "The opening named him; his life is now told from his birth, in time order.",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "born",
+      "src": "resource:reel-born-harbor.png",
+      "year": "1931",
+      "caption": "San Diego"
+     },
+     {
+      "id": "army",
+      "src": "resource:reel-army.png",
+      "year": "1953",
+      "caption": "US Army"
+     },
+     {
+      "id": "newyork",
+      "src": "resource:reel-newyork.png",
+      "year": "1955",
+      "caption": "New York"
+     },
+     {
+      "id": "stage",
+      "src": "resource:reel-stage.png",
+      "year": "1957",
+      "caption": "A View from the Bridge"
+     },
+     {
+      "id": "mockingbird",
+      "src": "resource:reel-mockingbird.png",
+      "year": "1962",
+      "caption": "First film"
+     },
+     {
+      "id": "truegrit",
+      "src": "resource:reel-true-grit.png",
+      "year": "1969",
+      "caption": "True Grit"
+     },
+     {
+      "id": "godfather",
+      "src": "resource:reel-wedding.png",
+      "year": "1972",
+      "caption": "Tom Hagen"
+     },
+     {
+      "id": "kilgore",
+      "src": "resource:reel-helicopters.png",
+      "year": "1979",
+      "caption": "Apocalypse Now"
+     },
+     {
+      "id": "oscar",
+      "src": "resource:1984-home-portrait.jpg",
+      "year": "1984",
+      "caption": "Best Actor",
+      "focus": 25
+     },
+     {
+      "id": "dove",
+      "src": "resource:1987-lonesome-dove-set.jpg",
+      "year": "1989",
+      "caption": "Gus McCrae",
+      "focus": 30
+     },
+     {
+      "id": "three",
+      "src": "resource:1989-emmys-portrait.jpg",
+      "year": "1990",
+      "caption": "No to Part Three",
+      "focus": 25
+     },
+     {
+      "id": "apostle",
+      "src": "resource:reel-church.png",
+      "year": "1997",
+      "caption": "The Apostle"
+     },
+     {
+      "id": "judge",
+      "src": "resource:reel-judge.png",
+      "year": "2014",
+      "caption": "The Judge"
+     }
+    ],
+    "marquee": {
+     "top": "Oscar winner",
+     "name": "Robert Duvall"
+    }
+   },
+   "animations": [
+    {
+     "words": "He was born in nineteen thirty-one, in San Diego, where his father served in the Navy.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "born"
+       ],
+       "at": 0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "born"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "In nineteen fifty-three he finished a drama degree in Illinois, and then joined the army.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "army"
+       ],
+       "at": 0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "army"
+       ],
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "words": "In New York he studied acting beside Gene Hackman and James Caan.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "newyork"
+       ],
+       "at": 0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "newyork"
+       ],
+       "at": 0.15
+      }
+     ]
+    },
+    {
+     "words": "In nineteen fifty-seven he starred in an Arthur Miller play, and Miller himself came to watch.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "stage"
+       ],
+       "at": 0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "In nineteen sixty-two he made his first film, as the shy Boo Radley in To Kill a Mockingbird.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "mockingbird"
+       ],
+       "at": 0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "mockingbird"
+       ],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "In nineteen sixty-nine he was the outlaw who faced John Wayne in True Grit.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "truegrit"
+       ],
+       "at": 0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "truegrit"
+       ],
+       "at": 0.85
+      }
+     ]
+    },
+    {
+     "words": "In nineteen seventy-two he was Tom Hagen, the family lawyer of The Godfather, and got his first Oscar nomination.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "godfather"
+       ],
+       "at": 0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "godfather"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "In nineteen seventy-nine came Kilgore, and a tough Marine father in The Great Santini.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "kilgore"
+       ],
+       "at": 0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "kilgore"
+       ],
+       "at": 0.35
+      }
+     ]
+    },
+    {
+     "words": "In nineteen eighty-four he won the Oscar for Tender Mercies, as a country singer who sang with his own voice.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "oscar"
+       ],
+       "at": 0
+      },
+      {
+       "action": "marquee",
+       "targets": [
+        "oscar"
+       ],
+       "at": 0.25
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "oscar"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "In nineteen eighty-nine he played an old Texas Ranger in Lonesome Dove, the role he often called his favourite.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "dove"
+       ],
+       "at": 0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "dove"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "He said no to the third Godfather film, because of the money.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "three"
+       ],
+       "at": 0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "three"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "He wrote and directed The Apostle, and paid for much of it himself.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "apostle"
+       ],
+       "at": 0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "apostle"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "At eighty-four he was nominated again, for The Judge.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "judge"
+       ],
+       "at": 0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "judge"
+       ],
+       "at": 0.7
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-his-words",
+   "title": "How he met Luciana",
+   "context": "The reel told his career up to The Judge; now comes his life away from the camera, the tango and how he met his wife.",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "The flower shop was closed, so I went to the bakery. If the flower shop had been open, I never would've met her.",
+    "author": "Robert Duvall",
+    "face": {
+     "src": "resource:2007-walter-reed.jpg",
+     "focus": 15
+    }
+   },
+   "animations": [
+    {
+     "words": "He loved the tango, and in Argentina he met his wife, Luciana. Of that day he said, the flower shop was closed, so I went to the bakery. If the flower shop had been open, I never would've met her.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.55
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.92
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-own-voice",
+   "title": "His own voice: where the westerns began",
+   "context": "The story of his wife showed him as a man who loved Argentina; this scene goes back to where his love of westerns began, in his own voice.",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2015-sxsw-interview-westerns.mp4",
+    "recording_width": 1280,
+    "recording_height": 720,
+    "layout": "tv",
+    "clip_start": 0,
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "In twenty fifteen, at a festival in Texas, he told an interviewer where it all began.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "At the end of World War Two, my uncle had a, and that had a ranch in Northern Montana, and we spent two summers there, and that was kind of built a certain, I suppose, an infrastructure in me to like Westerns.",
+     "mood": "neutral",
+     "recording": "resource:2015-sxsw-interview-westerns.mp4@0.0-14.0",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-tribute",
+   "title": "What others said of him",
+   "context": "He just told in his own words how he became an actor; this is what others said of the actor he became.",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:2009-san-sebastian-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2007-shankbone.jpg",
+      "from_animation": 2
+     }
+    ],
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.45,
+      "y": 0.15,
+      "w": 0.3,
+      "h": 0.2,
+      "person": true
+     },
+     {
+      "id": "later",
+      "x": 0.38,
+      "y": 0.06,
+      "w": 0.34,
+      "h": 0.25,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Francis Ford Coppola called him one of the four or five best actors in the world.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "A New York Times critic called him the American Olivier.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "later"
+       ],
+       "at": 0.3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-death",
+   "title": "Ending",
+   "context": "The praise looked back on a whole life; this is how that life ended.",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:2009-road-premiere.jpg",
+    "face": {
+     "x": 0.16,
+     "y": 0.06,
+     "w": 0.56,
+     "h": 0.76
+    },
+    "name": "Robert Duvall",
+    "born": 1931,
+    "died": 2026,
+    "place": "Middleburg, Virginia"
+   },
+   "animations": [
+    {
+     "words": "Robert Duvall died on the fifteenth of February, twenty twenty-six, at his home in Virginia. He was ninety-five.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "His wife wrote, to me, he was simply everything.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-question",
+   "title": "The question to the viewer",
+   "context": "After his death, a pause on a last good photo of him, then the closing question about his films.",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:2014-judge-premiere.jpg"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "What is your favourite Robert Duvall film?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}

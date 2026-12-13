@@ -115,6 +115,59 @@ def test_a_kept_sample_holds_the_photos_and_clips_its_scenes_name_as_resources_d
     assert _file_names(samples_dir / "visits-by-city" / "media") == ["1987-casting.mp4", "2023-portrait.jpg", PICTURE], "no unused photo"
 
 
+def _make_clip(clip: Path,
+               size: str,
+               seconds: int,
+               video_bits: str) -> None:
+    """A real clip with picture and sound, noisy so its size follows the bits asked for."""
+
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", f"testsrc=s={size}:r=25:d={seconds}",
+                    "-f", "lavfi", "-i", f"sine=frequency=440:duration={seconds}", "-vf", "noise=alls=60:allf=t",
+                    "-c:v", "libx264", "-b:v", video_bits, "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(clip)],
+                   check=True, stdin=subprocess.DEVNULL)
+
+
+def _probe_clip(clip: Path) -> dict:
+    """The clip's length in seconds, its picture's height and whether it has sound."""
+
+    probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,height", "-of", "json", str(clip)],
+                           check=True, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    found = json.loads(probe.stdout)
+    video_heights = [stream["height"] for stream in found["streams"] if stream["codec_type"] == "video"]
+
+    return {"seconds": float(found["format"]["duration"]),
+            "height": video_heights[0],
+            "has_sound": any(stream["codec_type"] == "audio" for stream in found["streams"])}
+
+
+def test_a_clip_over_the_file_size_limit_is_kept_as_a_smaller_copy_of_the_same_name_and_length_defect(made, monkeypatch):
+    # Defect: a who-is project kept as a sample carried its 217 MB interview clip whole, and GitHub refuses every file over
+    # 100 MB, so the sample could not be pushed. Now a clip over the limit is kept as a 720p copy of the same name and length.
+    projects_dir, samples_dir = made
+    project_dir = projects_dir / "visits-by-city"
+    monkeypatch.setattr(sample_store, "SAMPLE_FILE_BYTES_LIMIT", 1_000_000)
+    _make_clip(clip=project_dir / "media" / "2024-interview.mp4", size="1440x810", seconds=3, video_bits="4M")
+    _make_clip(clip=project_dir / "media" / "1987-casting.mp4", size="320x180", seconds=2, video_bits="100k")
+    project = json.loads((project_dir / "project.json").read_text(encoding="utf-8"))
+    project["scenes"][0]["animations"][0]["recording"] = "resource:2024-interview.mp4@0.5-2.5"
+    project["scenes"][1]["animations"][0]["recording"] = "resource:1987-casting.mp4@0.2-1.8"
+    (project_dir / "project.json").write_text(json.dumps(project), encoding="utf-8")
+    large_bytes = (project_dir / "media" / "2024-interview.mp4").read_bytes()
+    assert len(large_bytes) > sample_store.SAMPLE_FILE_BYTES_LIMIT, "the test's large clip must be over the limit"
+
+    sample_store.save_as_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name="visits-by-city", user_name=OWNER)
+
+    kept_clip = samples_dir / "visits-by-city" / "media" / "2024-interview.mp4"
+    assert kept_clip.stat().st_size <= sample_store.SAMPLE_FILE_BYTES_LIMIT
+    kept, source = _probe_clip(clip=kept_clip), _probe_clip(clip=project_dir / "media" / "2024-interview.mp4")
+    assert abs(kept["seconds"] - source["seconds"]) < 0.1, "the same length, so a scene's cut still finds its words"
+    assert kept["height"] == 720 and kept["has_sound"]
+    assert (project_dir / "media" / "2024-interview.mp4").read_bytes() == large_bytes, "the project's own clip is not changed"
+    assert (samples_dir / "visits-by-city" / "media" / "1987-casting.mp4").read_bytes() == (project_dir / "media" / "1987-casting.mp4").read_bytes(), \
+        "a clip under the limit is kept as it is"
+    assert not list((samples_dir / "visits-by-city" / "media").glob("*shrinking*")), "no half-made copy is left"
+
+
 def test_the_still_is_a_picture_640_pixels_wide_taken_from_the_finished_video(made):
     projects_dir, samples_dir = made
 

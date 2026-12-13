@@ -68,7 +68,9 @@ same change that builds it, and each one names the test that covers it. The page
 
 - **What it does:** the Make menu's "Keep as a sample" (under "Make a Short from this video") saves the project and keeps
   it as a sample: its scenes and settings with no owner or sharing, the pictures its scenes show, and one picture of its
-  newest finished full video. The built videos are never kept. A project with no finished full video is refused with a
+  newest finished full video. The built videos are never kept. A clip over 95 MB (GitHub refuses a file over 100 MB) is
+  kept as a smaller copy, at most 720p, with the same name and length, so a scene's cut still plays the same words; any
+  other file that large is refused with a line naming it. A project with no finished full video is refused with a
   line that says to make it first. Keeping it again replaces the sample and keeps its YouTube link. The samples are kept
   in the repository, so every user of the studio, on every machine, gets them. Under New project the start screen shows a
   row "Start from a sample": each sample's picture, its title, its kind and scene count (and "Watch it on YouTube" when
@@ -81,7 +83,8 @@ same change that builds it, and each one names the test that covers it. The page
   `server/studio_server.py` (`GET /api/samples`, `GET /api/samples/<folder>/thumbnail.jpg`,
   `POST /api/samples/<folder>/start`, `POST /api/projects/<folder>/sample`).
 - **Tests:** `tests/test_samples.py` (the folder's files, the 640 px still, keeping again, no video, no access, starting
-  and an unchanged sample, a long name counts up defect, the routes and the login), `tests/webmcp_tools.test.mjs`.
+  and an unchanged sample, a long name counts up defect, a clip over the size limit kept smaller defect, the routes and
+  the login), `tests/webmcp_tools.test.mjs`.
 
 ## Start from a video style's template
 

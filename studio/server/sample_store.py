@@ -20,6 +20,12 @@ THUMBNAIL_FILE = "thumbnail.jpg"                          # a still of the finis
 THUMBNAIL_WIDTH = 640                                     # the still's width in pixels
 THUMBNAIL_AT_SHARE = 0.2                                  # the still is taken this share of the way into the video, past its title card
 FFMPEG_SECONDS_LIMIT = 120                                # a still of a long video reads only a few seconds; two minutes means it is stuck
+SAMPLE_FILE_BYTES_LIMIT = 95_000_000                      # the samples are pushed to GitHub, which refuses every file over 100 MB
+SHRINKABLE_CLIP_SUFFIXES = (".mp4", ".mov", ".m4v")       # clips a smaller H.264 copy can be written into under the same name
+SHRUNK_CLIP_SHORT_SIDE_PX = 720                           # a smaller copy is at most 720p: its shorter side is at most this
+SHRUNK_SOUND_BITS_PER_SECOND = 96_000                     # the smaller copy's sound
+SHRINK_SIZE_SHARE = 0.85                                  # the copy aims this far under the limit, since the encoder's size wanders a little
+SHRINK_SECONDS_LIMIT = 1800                               # a long interview takes minutes to encode again; half an hour means it is stuck
 
 
 def _find_sample_dir(samples_dir: Path,
@@ -62,6 +68,49 @@ def _make_thumbnail(video: Path,
         raise StudioRequestError(f"A picture of the finished video could not be made. The video program said: {cut.stderr.strip()[-300:]}")
 
 
+def _shrink_clip(clip: Path) -> None:
+    """Make the clip a smaller copy of itself, at most 720p, with the same name and length, so a scene's `@from-to` cut
+    still finds its words."""
+
+    # 1. The bits the copy may spend each second, so its size lands under the limit.
+    probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(clip)],
+                           capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=FFMPEG_SECONDS_LIMIT)
+    if probe.returncode != 0 or not probe.stdout.strip():
+        raise StudioRequestError(f"The clip {clip.name} could not be read, so it cannot be made small enough for a sample. The video program said: {probe.stderr.strip()[-300:]}")
+    seconds = float(probe.stdout.strip())
+    picture_bits_per_second = int(SAMPLE_FILE_BYTES_LIMIT * 8 * SHRINK_SIZE_SHARE / seconds) - SHRUNK_SOUND_BITS_PER_SECOND
+
+    # 2. The copy is written beside the clip and takes its place only when it is whole and small enough.
+    short_side = SHRUNK_CLIP_SHORT_SIDE_PX
+    scale = f"scale='if(gt(iw,ih),-2,min({short_side},iw))':'if(gt(iw,ih),min({short_side},ih),-2)'"
+    shrunk = clip.with_name(f"{clip.stem}.shrinking{clip.suffix}")
+    encode = subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-i", str(clip), "-vf", scale,
+                             "-c:v", "libx264", "-preset", "veryfast", "-b:v", str(picture_bits_per_second),
+                             "-maxrate", str(picture_bits_per_second), "-bufsize", str(picture_bits_per_second), "-pix_fmt", "yuv420p",
+                             "-c:a", "aac", "-b:a", str(SHRUNK_SOUND_BITS_PER_SECOND), "-movflags", "+faststart", str(shrunk)],
+                            capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=SHRINK_SECONDS_LIMIT)
+    if encode.returncode != 0 or not shrunk.is_file():
+        shrunk.unlink(missing_ok=True)
+        raise StudioRequestError(f"A smaller copy of the clip {clip.name} could not be made for the sample. The video program said: {encode.stderr.strip()[-300:]}")
+    if shrunk.stat().st_size > SAMPLE_FILE_BYTES_LIMIT:
+        shrunk.unlink()
+        raise StudioRequestError(f"The clip {clip.name} is too long to fit in a sample even at 720p. Cut it to the part the video plays, then keep the sample again.")
+    os.replace(shrunk, clip)
+
+
+def _shrink_large_clips(media_dir: Path) -> None:
+    """Make every clip of the sample over `SAMPLE_FILE_BYTES_LIMIT` a smaller copy of itself; refuse any other file over it."""
+
+    if not media_dir.is_dir():
+        return
+    for media_file in sorted(media_dir.iterdir()):
+        if media_file.stat().st_size <= SAMPLE_FILE_BYTES_LIMIT:
+            continue
+        if media_file.suffix.lower() not in SHRINKABLE_CLIP_SUFFIXES:
+            raise StudioRequestError(f"The file {media_file.name} is over {SAMPLE_FILE_BYTES_LIMIT // 1_000_000} MB, too large for a sample. Use a smaller copy of it in the project, then keep the sample again.")
+        _shrink_clip(clip=media_file)
+
+
 def save_as_sample(projects_dir: Path,
                    samples_dir: Path,
                    folder_name: str,
@@ -84,6 +133,7 @@ def save_as_sample(projects_dir: Path,
     side_dir.mkdir(parents=True)
     (side_dir / project_store.PROJECT_FILE).write_text(json.dumps(content, indent=1, ensure_ascii=False), encoding="utf-8")
     project_store.copy_made_files(source_dir=projects_dir / folder_name, target_dir=side_dir, project=content)
+    _shrink_large_clips(media_dir=side_dir / "media")
     _make_thumbnail(video=video, thumbnail_file=side_dir / THUMBNAIL_FILE)
     (side_dir / SAMPLE_FILE).write_text(json.dumps(entry, indent=1, ensure_ascii=False), encoding="utf-8")
 

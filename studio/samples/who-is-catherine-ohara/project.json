@@ -1,0 +1,726 @@
+{
+ "name": "Who was Catherine O'Hara",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "music": "holiday-whimsy-orchestra-loop",
+ "pictures": [
+  {
+   "file": "strip-delia-attic.png",
+   "prompt": "film negative: a woman in dramatic black with spiky hair in an attic art studio of strange sculptures and a model town, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: Delia Deetz's attic studio in Beetlejuice, sculptures and the model town; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-ragdoll-graveyard.png",
+   "prompt": "film negative: a stitched patchwork ragdoll woman with long red hair in a moonlit graveyard with a spiral hill and pumpkins, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: the ragdoll in the graveyard of The Nightmare Before Christmas; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-dog-show.png",
+   "prompt": "film negative: a woman in a flowered dress kneeling beside a groomed terrier on a show table with a rosette and a trophy, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a dog show entrant and her terrier, Best in Show; a first try with a crowd of faces was drawn again.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-motel-wig.png",
+   "prompt": "film negative: a glamorous woman in a black and white gown and platinum curls in a shabby twin-bed motel room, from behind",
+   "credit": "Picture made by Z-Image (Tongyi-MAI), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: Moira Rose in the motel of Schitt's Creek; two klein tries showed mannequin faces and lettering and were refused.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-eye-building.png",
+   "prompt": "film negative: a woman in a white doctor's coat before a building whose front is one giant eye, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: Dr. Orwell before her eye-shaped office, A Series of Unfortunate Events; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-snow-town.png",
+   "prompt": "film negative: a woman in a winter coat in a snowy walled frontier town with a watchtower, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: the walled snow town of The Last of Us; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-christmas-house.png",
+   "prompt": "film negative: a mother in a winter coat hurrying up the snowy steps of a red-brick house decorated for Christmas, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: Kate McCallister coming home at Christmas, Home Alone; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "2024-tiff-portrait-close.jpg",
+   "prompt": "Catherine O'Hara at the 2024 Toronto International Film Festival, head and shoulders",
+   "credit": "John Sears | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Catherine_O%27Hara_at_the_2024_Toronto_International_Film_Festival.jpg"
+  },
+  {
+   "file": "2024-tiff-portrait-2-close.jpg",
+   "prompt": "Catherine O'Hara at the 2024 Toronto International Film Festival, smiling, turned a little",
+   "credit": "John Sears | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Catherine_O%27Hara_at_the_2024_Toronto_International_Film_Festival_2.jpg"
+  },
+  {
+   "file": "2024-venice-portrait.jpg",
+   "prompt": "Catherine O'Hara at the Venice film festival, 2024",
+   "credit": "Harald Krichel | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Catherine_O%27Hara-63919.jpg"
+  },
+  {
+   "file": "2024-venice-with-bo-welch-square.jpg",
+   "prompt": "Catherine O'Hara and Bo Welch at Venice, 2024",
+   "credit": "Harald Krichel | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Catherine_O%27Hara_and_Bo_Welch-63921.jpg"
+  },
+  {
+   "file": "2024-venice-beetlejuice-cast.jpg",
+   "prompt": "the Beetlejuice Beetlejuice cast and crew at Venice, 2024",
+   "credit": "Harald Krichel | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Beetlejuice,_Beetlejuice-06550.jpg"
+  },
+  {
+   "file": "1981-sctv-network-90.jpg",
+   "prompt": "Catherine O'Hara, SCTV Network 90, 1981",
+   "credit": "NBC | Public domain | https://commons.wikimedia.org/wiki/File:Catherine_O%27Hara_as_part_of_SCTV_Network_90_(1981).jpg"
+  },
+  {
+   "file": "1995-sctv-day-square.jpg",
+   "prompt": "Catherine O'Hara at SCTV Day, Toronto City Hall, 1995",
+   "credit": "Jocelyn Richards / City of Toronto | Attribution | https://commons.wikimedia.org/wiki/File:Catherine_O%27Hara_at_SCTV_Day_Toronto_1995_(f200_s1281_fl2251).jpg"
+  },
+  {
+   "file": "2014-second-city-toronto-front.jpg",
+   "prompt": "The Second City theatre in Toronto",
+   "credit": "Mike from Vancouver | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Second_City_(15710023196).jpg"
+  },
+  {
+   "file": "2009-sctv-star-square.jpg",
+   "prompt": "SCTV's star on Canada's Walk of Fame, Toronto",
+   "credit": "Tabercil | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:SCTV_Star_on_Canada%27s_Walk_of_Fame.jpg"
+  },
+  {
+   "file": "2021-warner-bros-water-tower.jpg",
+   "prompt": "the Warner Bros water tower, Burbank",
+   "credit": "Chris Long | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Burbank,_CA,_USA_(52695018159).jpg"
+  },
+  {
+   "file": "2013-home-alone-house-square.jpg",
+   "prompt": "the Home Alone house, Winnetka, Illinois",
+   "credit": "Ben Schumin | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Home_Alone_house_-01-_(9807303934).jpg"
+  },
+  {
+   "file": "2025-eugene-levy-tiff.jpg",
+   "prompt": "Eugene Levy at the 2025 Toronto International Film Festival",
+   "credit": "Desmond Herzfelder | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Eugene_Levy_at_the_2025_Toronto_International_Film_Festival_(cropped).jpg"
+  },
+  {
+   "file": "1954-toronto-queen-street-streetcar.jpg",
+   "prompt": "a streetcar on Queen Street East at Yonge, Toronto, 4 December 1954",
+   "credit": "Strathy Smith | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:PCC_streetcar_4107_on_Queen_Street_East.jpg"
+  },
+  {
+   "file": "1991-emmy-statue-top.jpg",
+   "prompt": "the Emmy statue at the Television Academy",
+   "credit": "Alan Light | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Emmy_(2075813585).jpg"
+  },
+  {
+   "file": "2008-order-of-canada-officer.jpg",
+   "prompt": "the insignia of an Officer of the Order of Canada",
+   "credit": "Dowew | Free Art License | https://commons.wikimedia.org/wiki/File:3_Order_of_Canada_grades.JPG"
+  },
+  {
+   "file": "2024-tiff-wild-robot-premiere-interviews.mp4",
+   "prompt": "Catherine O'Hara interviewed at The Wild Robot's premiere, TIFF 2024",
+   "credit": "Our Movie Guide | CC BY | https://www.youtube.com/watch?v=JvDOYugIfL8"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-tape",
+   "title": "Opening: a film strip of her best known roles",
+   "context": "The video's first seconds: the roles a viewer may know her from roll past before her face, stopping on Kate McCallister of Home Alone.",
+   "template": "sketch_strip",
+   "data": {
+    "look": "negative",
+    "old_film": true,
+    "sketches": [
+     {
+      "id": "delia-attic",
+      "src": "resource:strip-delia-attic.png"
+     },
+     {
+      "id": "ragdoll-graveyard",
+      "src": "resource:strip-ragdoll-graveyard.png"
+     },
+     {
+      "id": "dog-show",
+      "src": "resource:strip-dog-show.png"
+     },
+     {
+      "id": "motel-wig",
+      "src": "resource:strip-motel-wig.png"
+     },
+     {
+      "id": "eye-building",
+      "src": "resource:strip-eye-building.png"
+     },
+     {
+      "id": "snow-town",
+      "src": "resource:strip-snow-town.png"
+     },
+     {
+      "id": "christmas-house",
+      "src": "resource:strip-christmas-house.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [
+        "christmas-house"
+       ],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: her photo",
+   "context": "After the strip stopped on the Home Alone mother: her face, with that role, the surprising fact and her name.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:2024-tiff-portrait-close.jpg",
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.32,
+      "y": 0.11,
+      "w": 0.36,
+      "h": 0.3,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know her as Kate McCallister, the mother of Kevin in Home Alone.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "As a grown woman she learned that her heart was on the right side, and all her organs were mirrored.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.25
+      }
+     ]
+    },
+    {
+     "words": "Her name was Catherine O'Hara.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-time-rail",
+   "title": "The time rail: her life in time order",
+   "context": "The opening named her; her life is now told from her birth in Toronto, in time order, up to her Emmy.",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "birth",
+      "src": "resource:1954-toronto-queen-street-streetcar.jpg",
+      "year": "1954",
+      "focus": 40,
+      "caption": "Queen Street"
+     },
+     {
+      "id": "second-city",
+      "src": "resource:2014-second-city-toronto-front.jpg",
+      "year": "1974",
+      "focus": 50
+     },
+     {
+      "id": "sctv",
+      "src": "resource:2009-sctv-star-square.jpg",
+      "year": "1976",
+      "focus": 50
+     },
+     {
+      "id": "snl",
+      "src": "resource:1995-sctv-day-square.jpg",
+      "year": "1981",
+      "focus": 30
+     },
+     {
+      "id": "warner",
+      "src": "resource:2021-warner-bros-water-tower.jpg",
+      "year": "1988",
+      "focus": 35,
+      "caption": "Burbank"
+     },
+     {
+      "id": "bo",
+      "src": "resource:2024-venice-with-bo-welch-square.jpg",
+      "focus": 25
+     },
+     {
+      "id": "home-alone",
+      "src": "resource:2013-home-alone-house-square.jpg",
+      "year": "1990",
+      "focus": 50,
+      "caption": "Winnetka, Illinois"
+     },
+     {
+      "id": "levy",
+      "src": "resource:2025-eugene-levy-tiff.jpg",
+      "year": "2015",
+      "focus": 25
+     },
+     {
+      "id": "order",
+      "src": "resource:2008-order-of-canada-officer.jpg",
+      "year": "2017",
+      "focus": 50
+     },
+     {
+      "id": "emmy",
+      "src": "resource:1991-emmy-statue-top.jpg",
+      "year": "2020",
+      "focus": 30
+     }
+    ],
+    "marquee": {
+     "top": "Emmy",
+     "name": "Catherine O'Hara"
+    }
+   },
+   "animations": [
+    {
+     "words": "Her story began in nineteen fifty-four, in Toronto, where she was the sixth of seven children.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "birth"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen seventy-four she joined the Second City comedy stage in Toronto, first as the understudy of Gilda Radner.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "second-city"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Two years later the troupe began the TV sketch show SCTV, and her writing for it won an Emmy.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "sctv"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen eighty-one Saturday Night Live hired her, and she quit before she ever went on air, to go back to SCTV.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "snl"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen eighty-eight, offered a part in Beetlejuice, she flew to Los Angeles to meet Tim Burton, and went to the wrong Warner Brothers.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "warner"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "warner"
+       ],
+       "at": 0.75
+      }
+     ]
+    },
+    {
+     "words": "On that film she met its designer, Bo Welch, and they stayed married for the rest of her life.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "bo"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Home Alone came in nineteen ninety, and two years later its sequel took the family to New York.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "home-alone"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "home-alone"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "From twenty fifteen she played Moira Rose in Schitt's Creek, beside Eugene Levy, her partner from the Second City stage.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "levy"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In twenty seventeen she was made an Officer of the Order of Canada.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "order"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In twenty twenty the show swept the comedy Emmys, and she won as best actress.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "emmy"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "marquee",
+       "targets": [],
+       "at": 0.55
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-her-words",
+   "title": "Her words at the Emmys",
+   "context": "The reel ended on her 2020 Emmy; this is what she said when she won it.",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "The opportunity to play a woman of a certain age, my age, who gets to be fully her ridiculous self.",
+    "author": "Catherine O'Hara, Emmys 2020",
+    "face": {
+     "src": "resource:2024-venice-portrait.jpg",
+     "focus": 10
+    }
+   },
+   "animations": [
+    {
+     "words": "Accepting it, she thanked Eugene and Daniel Levy for, quote, the opportunity to play a woman of a certain age, my age, who gets to be fully her ridiculous self.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.3
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.92
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-beetlejuice-again",
+   "title": "Beetlejuice again",
+   "context": "Four years after the Emmy she went back to a role of her youth, Delia Deetz, whose first film the reel told.",
+   "template": "face_tour",
+   "data": {
+    "src": "resource:2024-venice-beetlejuice-cast.jpg",
+    "faces": [
+     {
+      "id": "ohara",
+      "name": "Catherine O'Hara",
+      "x": 0.045,
+      "y": 0.235,
+      "w": 0.052,
+      "h": 0.085
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In twenty twenty-four she played Delia Deetz again, in Beetlejuice Beetlejuice, thirty-six years after the first film.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "visit",
+       "targets": [
+        "ohara"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "overview",
+       "targets": [],
+       "at": 0.7
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-own-words",
+   "title": "In her own words: the clip on a TV",
+   "context": "The same year, her hometown's film festival, which she had once crashed; told in her own voice.",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2024-tiff-wild-robot-premiere-interviews.mp4",
+    "recording_width": 1920,
+    "recording_height": 1080,
+    "layout": "tv",
+    "clip_start": 250.6,
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "That September, at the Toronto premiere of The Wild Robot, she told a reporter how she once crashed the festival's parties.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "I think I was at the first TIFF and then so many after and before I ever had a movie or was involved in a movie that was at TIFF and trying to horn in on the parties, trying to scam our way into the galas. That was so exciting. Yeah, and now I'm actually invited.",
+     "mood": "neutral",
+     "recording": "resource:2024-tiff-wild-robot-premiere-interviews.mp4@250.6-270.4",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-death",
+   "title": "Her death",
+   "context": "After the festival came one last year of work; then the last event of her life.",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:1981-sctv-network-90.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.08,
+     "w": 0.4,
+     "h": 0.4
+    },
+    "name": "Catherine O'Hara",
+    "born": 1954,
+    "died": 2026,
+    "place": "Santa Monica"
+   },
+   "animations": [
+    {
+     "words": "Sixteen months later, on the thirtieth of January, twenty twenty-six, she died in Santa Monica, aged seventy-one.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-question",
+   "title": "The question to the viewer",
+   "context": "After her death: a pause on her last good photo, then the closing question alone.",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:2024-tiff-portrait-2-close.jpg"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What is your favourite Catherine O'Hara film?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}
