@@ -22,13 +22,19 @@ from services import web_template_contract_service
 PAGE = config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "spotlight_photo.html"
 SCALE_TOLERANCE = 0.002                                       # a drawn scale may pass the limit by this much (rounding)
 EDGE_PX = 2                                                   # two boxes may touch by this much (anti-aliasing)
+TALL_SIDE_PX = 120                                            # a Short's words stay this far in from each side (constitution rule 8)
 SPOT_LIST = [{"id": "face", "x": 0.3, "y": 0.15, "w": 0.4, "h": 0.4, "person": True, "note": "Los Angeles, 2026"}]
 READ_SCRIPT = """
 const state = window.spotlightState;
 const context = document.getElementById("photoCanvas").getContext("2d");
 const brightness = (x, y) => { const [red, green, blue] = context.getImageData(Math.round(x), Math.round(y), 1, 1).data; return red + green + blue; };
 const face = state.spotBoxList.face;
-return {...state, faceBrightness: brightness(face.left + face.width / 2, face.top + face.height / 2), cornerBrightness: brightness(8, state.frame.height - 8)};
+// the card's words as drawn: the letters' own box, never the card element's
+const range = document.createRange();
+range.selectNodeContents(document.getElementById("card"));
+const words = range.getBoundingClientRect();
+return {...state, faceBrightness: brightness(face.left + face.width / 2, face.top + face.height / 2), cornerBrightness: brightness(8, state.frame.height - 8),
+        cardWords: {left: words.left, right: words.right}};
 """
 
 
@@ -118,6 +124,20 @@ def test_the_photo_lights_up_then_the_focus_lights_the_face_and_the_card_stands_
                   f"card {card}, face {face}")
     harness.check("the card stands inside the frame", card["left"] >= 0 and card["top"] >= 0
                   and card["left"] + card["width"] <= labelled["frame"]["width"] and card["top"] + card["height"] <= labelled["frame"]["height"], str(card))
+
+
+def test_the_caption_card_stays_120_px_in_from_each_side_of_a_tall_frame_defect():
+    # Defect: in a Short the caption card ("Santorini" in a place video's hook) began at x 98, inside the 120 px a phone's player
+    # cuts off each side (constitution rule 8): its window's sides were 6 percent of the width. Fix: in a tall frame the window's
+    # sides are the 120 px of the content area.
+    event_list = [{"action": "light_up", "targets": []}, {"action": "focus", "targets": ["face"]}, {"action": "label", "targets": ["face"]}]
+    (labelled,) = _read_pages(photo_size=(2400, 3000), event_list=event_list, time_list=[8.5])
+    if not labelled or not labelled["card"]:
+        harness.check("the label's card shows", False, str(labelled)[:300])
+        return
+    words = labelled["cardWords"]
+    harness.check(f"the card's words stand between x {TALL_SIDE_PX} and x {labelled['frame']['width'] - TALL_SIDE_PX}",
+                  words["left"] >= TALL_SIDE_PX and words["right"] <= labelled["frame"]["width"] - TALL_SIDE_PX, str(words))
 
 
 def test_a_small_photo_covers_the_frame_and_is_never_zoomed_past_what_covering_needs_defect():

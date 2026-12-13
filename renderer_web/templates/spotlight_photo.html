@@ -63,7 +63,11 @@
     const data = timeline.data;
     const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
     // the part of the frame a card stays inside, whole: clear of the frame's edges and the captions below
-    const cardWindow = {left: FRAME_W * 0.06, top: FRAME_H * 0.135, right: FRAME_W * 0.94, bottom: FRAME_H * 0.865};   // the low band ends just above the burned-in subtitles
+    // the low band ends just above the burned-in subtitles; in a tall frame the sides are the 120 px a phone's player cuts off each
+    // side of a Short (constitution rule 8, kit.contentArea), where 6 percent of the width put a caption's first letter at x 98
+    const {isTall} = kit.contentArea();
+    const sideInset = isTall ? kit.contentArea().left : FRAME_W * 0.06;
+    const cardWindow = {left: sideInset, top: FRAME_H * 0.135, right: FRAME_W - sideInset, bottom: FRAME_H * 0.865};
     const accent = kit.resolveColour("accent", "#f6c453");
     document.documentElement.style.setProperty("--accent", accent);
 
