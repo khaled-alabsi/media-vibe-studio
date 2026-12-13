@@ -3,6 +3,7 @@ worker. The projects are made with the studio's own `project_store`, so the file
 
 import json
 import logging
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -496,6 +497,59 @@ def test_an_actor_video_with_no_film_strip_opening_is_refused_defect():
     template_file = config.AGENT_CONTEXT_DIR / "styles" / "examples" / "who-is-actor" / "template" / "project.json"
     harness.check("the style's template, which a new actor video is copied from, names its style and opens on the strip",
                   studio_project_service.list_video_style_refusals(_read_json(template_file)) == [], "")
+
+
+def _copy_context_with_taste(taste_text: str,
+                             taste_workflow: dict) -> Path:
+    """A copy of the program's steps, concepts and styles, with one more taste of the politician style (`film-opening`)."""
+
+    context_dir = Path(tempfile.mkdtemp()) / "agent-context"
+    for folder_name in ("steps", "concepts", "tastes"):
+        shutil.copytree(config.AGENT_CONTEXT_DIR / folder_name, context_dir / folder_name)
+    (context_dir / "styles").mkdir()
+    for style_file in (config.AGENT_CONTEXT_DIR / "styles").glob("*.md"):
+        shutil.copy2(style_file, context_dir / "styles" / style_file.name)
+    for workflow_file in (config.AGENT_CONTEXT_DIR / "styles").glob("*.workflow.json"):
+        shutil.copy2(workflow_file, context_dir / "styles" / workflow_file.name)
+    taste_dir = context_dir / "tastes" / "who-is-politician"
+    taste_dir.mkdir(parents=True)
+    (taste_dir / "film-opening.md").write_text(taste_text, encoding="utf-8")
+    (taste_dir / "film-opening.workflow.json").write_text(json.dumps(taste_workflow), encoding="utf-8")
+
+    return context_dir
+
+
+def test_a_projects_taste_counts_in_the_build_and_a_taste_its_style_lacks_is_refused_by_the_styles_tastes():
+    project, _ = _make_project(kind="short",
+                               avatar={"shape": "none"})
+    photo_scene = {**project["scenes"][0], "template": "spotlight_photo"}
+    politician_project = {**project, "concept": "who-is", "videoStyle": "who-is-politician", "scenes": [photo_scene]}
+    context_dir = _copy_context_with_taste(taste_text="# Taste: film opening\n\nStyle: `who-is-politician`\n\nChanges: the opening.\n",
+                                           taste_workflow={"settings": {"design": {"opening_film_strip": True}}})
+    real_context_dir = config.AGENT_CONTEXT_DIR
+    config.AGENT_CONTEXT_DIR = context_dir
+    try:
+        plain_list = studio_project_service.list_video_style_refusals(politician_project)
+        tasted_list = studio_project_service.list_video_style_refusals({**politician_project, "taste": "film-opening"})
+    finally:
+        config.AGENT_CONTEXT_DIR = real_context_dir
+    harness.check("a politician's video with no taste needs no film strip", plain_list == [], str(plain_list))
+    harness.check("the taste's own setting counts: its video must open on the film strip",
+                  len(tasted_list) == 1 and "sketch_strip" in tasted_list[0], str(tasted_list))
+
+    language_model_project = {**project, "concept": "benchmarking", "videoStyle": "large-language-model"}
+    harness.check("a taste the style has passes",
+                  studio_project_service.list_video_style_refusals({**language_model_project, "taste": "dual-retro"}) == [], "")
+    unknown_list = studio_project_service.list_video_style_refusals({**language_model_project, "taste": "no-such-taste"})
+    harness.check("a taste the style does not have is refused in one sentence that names the style's tastes",
+                  len(unknown_list) == 1 and "no-such-taste" in unknown_list[0] and "cyber-retro, dual-retro" in unknown_list[0]
+                  and "tastes/" not in unknown_list[0], str(unknown_list))
+    tasteless_style_list = studio_project_service.list_video_style_refusals({**politician_project, "taste": "dual-retro"})
+    harness.check("a taste on a style that has no tastes is refused, saying the style has none",
+                  len(tasteless_style_list) == 1 and "has no tastes" in tasteless_style_list[0], str(tasteless_style_list))
+    styleless_list = studio_project_service.list_video_style_refusals({**language_model_project, "videoStyle": "", "taste": "dual-retro"})
+    harness.check("a taste with no style is refused, naming the field to set",
+                  len(styleless_list) == 1 and "videoStyle" in styleless_list[0], str(styleless_list))
 
 
 def test_a_who_is_scene_that_prints_its_title_is_refused_defect():

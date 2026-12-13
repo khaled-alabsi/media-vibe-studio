@@ -1,6 +1,6 @@
 """The kinds of video "Draft for me" can plan in: the program's video styles (`agent-context/styles/<name>.md`), each with
-the line that says what it fits and what its workflow tells the planner and the scriptwriter. A paused style is left
-out."""
+the line that says what it fits, its tastes (`agent-context/tastes/<style>/<taste>.md`) with what each changes, and what
+its workflow, with a chosen taste, tells the planner and the scriptwriter. A paused style is left out."""
 
 from __future__ import annotations
 
@@ -10,7 +10,8 @@ import sys
 import repo_paths
 
 sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
-from services import workflow_compile_service  # noqa: E402  (found through the program's `src/` folder added just above)
+from services import studio_project_service  # noqa: E402  (found through the program's `src/` folder added just above)
+from services import workflow_compile_service  # noqa: E402
 
 CONTEXT_DIR = repo_paths.D2V_DIR / "agent-context"         # the concepts, styles, tastes and steps a workflow is built from
 STYLES_DIR = CONTEXT_DIR / "styles"
@@ -29,27 +30,38 @@ def _read_fits(text: str) -> str:
 
 
 def list_video_styles() -> list[dict]:
-    """Give me every style a video can be planned in, as {name, fits}, by name; a style marked "Paused:" is left out."""
+    """Give me every style a video can be planned in, as {name, fits, tastes}, by name, each taste as {name, changes}; a
+    style marked "Paused:" is left out."""
 
     style_list = []
     for style_file in sorted(STYLES_DIR.glob("*.md")):
         text = style_file.read_text(encoding="utf-8")
         if not text.startswith("# Style:") or re.search(r"^Paused:", text, re.MULTILINE):
             continue
-        style_list.append({"name": style_file.stem, "fits": _read_fits(text=text)})
+        taste_list = studio_project_service.list_style_tastes(context_dir=CONTEXT_DIR, style_name=style_file.stem)
+        style_list.append({"name": style_file.stem, "fits": _read_fits(text=text), "tastes": taste_list})
 
     return style_list
 
 
-def read_plan_guidance(name: str) -> str:
-    """Give me what the style's workflow tells the planner and the scriptwriter: the concept's and the style's parts for
-    every step, then their planner and scriptwriter parts; "" for no style. An unknown or paused style is a
-    `ValueError`."""
+def read_plan_guidance(name: str,
+                       taste: str = "") -> str:
+    """Give me what the style's workflow, with its taste when one is chosen, tells the planner and the scriptwriter: the
+    concept's, the style's and the taste's parts for every step, then their planner and scriptwriter parts; "" for no
+    style. An unknown or paused style, a taste the style does not have and a taste with no style are a `ValueError`."""
 
     if not name:
+        if taste:
+            raise ValueError(f"The taste {taste!r} needs its kind of video: choose the kind of video first.")
         return ""
-    if name not in {style["name"] for style in list_video_styles()}:
+    style = next((style for style in list_video_styles() if style["name"] == name), None)
+    if style is None:
         raise ValueError(f"There is no kind of video named {name!r}.")
-    workflow = workflow_compile_service.compile_workflow(context_dir=CONTEXT_DIR, style=name)
+    taste_name_list = [known["name"] for known in style["tastes"]]
+    if taste and not taste_name_list:
+        raise ValueError(f"The kind of video {name!r} has no taste {taste!r}: it has no tastes.")
+    if taste and taste not in taste_name_list:
+        raise ValueError(f"The kind of video {name!r} has no taste {taste!r}: its tastes are {', '.join(taste_name_list)}.")
+    workflow = workflow_compile_service.compile_workflow(context_dir=CONTEXT_DIR, style=name, taste=taste)
 
     return workflow_compile_service.render_guidance_for_steps(workflow=workflow, step_id_list=PLAN_STEP_IDS)

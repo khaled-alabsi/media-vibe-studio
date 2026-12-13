@@ -254,11 +254,11 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         return sampleList.map((one) => ({folder: one.folder, title: one.title, kind: one.kind, scenes: one.sceneCount, ...(one.youtube ? {youtube: one.youtube} : {})}));
       }, true),
     defineTool("list_video_templates",
-      "List the templates the video styles bring: a project with every scene of the style, grey cards where the pictures go and sentences that say what each line tells (title, kind, number of scenes). `template` for start_from_video_template is the `template`.",
+      "List the templates the video styles and their tastes bring: a project with every scene of the style, grey cards where the pictures go and sentences that say what each line tells (title, kind, number of scenes). A taste is a variant of its style (other colours, voice, music or scene designs); `taste` is \"\" for the style's own template. `template` and `taste` for start_from_video_template are the `template` and the `taste`.",
       {}, [], async () => {
         readApp(host);
         const templateList = await api.listVideoTemplates();
-        return templateList.map((one) => ({template: one.styleName, title: one.title, kind: one.kind, scenes: one.sceneCount}));
+        return templateList.map((one) => ({template: one.styleName, taste: one.tasteName, title: one.title, kind: one.kind, scenes: one.sceneCount}));
       }, true),
     defineTool("list_tools",
       "List the tools a scene can be drawn with (a pie chart, a flowchart, a chalkboard, ...), each with one line on what it is for. Use get_tool for one tool's content and actions.",
@@ -370,11 +370,12 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         return sayProject(created);
       }),
     defineTool("start_from_video_template",
-      "Make the person's own new project from a video style's template and open it on the page. `template` comes from list_video_templates. The project gets the template's title (with a number after it when a project has that name already) and every scene; put the pictures and the words in afterwards. The template is not changed. " + GUIDE_WORDS,
-      {template: {type: "string", minLength: 1, description: "The template's name from list_video_templates."}},
-      ["template"], async ({template}) => {
+      "Make the person's own new project from a video style's template, or from one of its tastes' templates, and open it on the page. `template` and `taste` come from list_video_templates. The project gets the template's title (with a number after it when a project has that name already), every scene, and names the style and the taste; put the pictures and the words in afterwards. The template is not changed. " + GUIDE_WORDS,
+      {template: {type: "string", minLength: 1, description: "The template's name from list_video_templates."},
+       taste: {type: "string", description: "The template's taste from list_video_templates; leave it out, or give \"\", for the style's own template."}},
+      ["template"], async ({template, taste = ""}) => {
         const app = readApp(host);
-        const created = await api.startFromVideoTemplate(String(template));
+        const created = await api.startFromVideoTemplate(String(template), String(taste));
         app.openProject(created, "");
         return sayProject(created);
       }),

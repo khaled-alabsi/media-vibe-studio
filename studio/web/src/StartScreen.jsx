@@ -73,15 +73,15 @@ export function StartScreen({user, catalogue, onOpen, onLogOut}) {
     }
   };
 
-  // `startProjectFrom` (a sample's or a template's call) makes the user's own project at once, and it opens; what it was made
-  // from stays as it was
-  const openNewFrom = async (startProjectFrom, name) => {
+  // `startProjectFrom` (a sample's or a template's call) makes the user's own project from `source` (a sample's folder, a template's
+  // list entry) at once, and it opens; what it was made from stays as it was
+  const openNewFrom = async (startProjectFrom, source) => {
     if (isCreating.current) {
       return;
     }
     isCreating.current = true;
     try {
-      onOpen(await startProjectFrom(name));
+      onOpen(await startProjectFrom(source));
     } catch (error) {
       setProblem(error.message);
     } finally {
@@ -145,7 +145,8 @@ export function StartScreen({user, catalogue, onOpen, onLogOut}) {
                     title="Create the project, then tell the model your idea, by typing or by speaking, and it drafts the scenes">Draft for me</Button>
           </div>
         </form>
-        <TemplateSection templateList={templateList} onStart={(styleName) => openNewFrom(api.startFromVideoTemplate, styleName)} />
+        <TemplateSection templateList={templateList}
+                         onStart={(template) => openNewFrom((picked) => api.startFromVideoTemplate(picked.styleName, picked.tasteName), template)} />
         <SampleSection sampleList={sampleList} onStart={(folder) => openNewFrom(api.startFromSample, folder)} />
         {projectList.length >= SEARCH_FROM_COUNT && (
           <TextInput type="search" id="search-projects" name="search-projects" aria-label="Search projects" placeholder="Search your projects" value={search}
@@ -164,8 +165,8 @@ export function StartScreen({user, catalogue, onOpen, onLogOut}) {
   );
 }
 
-// The templates of the video styles: a picture of each one's first scene, its title, and a click makes the user's own project
-// with every scene of the style, ready for the user's pictures and words.
+// The templates of the video styles and of their tastes: a picture of each one's first scene, its title, and a click makes the user's own
+// project with every scene of the style, naming the style and the taste, ready for the user's pictures and words.
 function TemplateSection({templateList, onStart}) {
   if (templateList.length === 0) {
     return null;
@@ -176,12 +177,12 @@ function TemplateSection({templateList, onStart}) {
       <Text size="sm" c="dimmed" mb="sm">You get every scene of the video. Put your pictures in place of the grey cards and write your words.</Text>
       <ul className="project-grid">
         {templateList.map((template) => (
-          <li key={template.styleName}>
-            <UnstyledButton className="project-tile" aria-label={`Start from the template ${template.title}`} onClick={() => onStart(template.styleName)}>
+          <li key={`${template.styleName}/${template.tasteName}`}>
+            <UnstyledButton className="project-tile" aria-label={`Start from the template ${template.title}`} onClick={() => onStart(template)}>
               <span className="project-thumb-box">
                 <Thumb className="project-thumb" label={`First scene of the template ${template.title}`}
                        item={{scene: template.firstScene, resolution: template.resolution, style: template.firstScene.style || template.style,
-                              colours: template.styleColours, videoTemplate: template.styleName}} />
+                              colours: template.styleColours, videoTemplate: template.styleName, videoTemplateTaste: template.tasteName}} />
               </span>
               <Text fw={600} className="project-tile-name">{template.title}</Text>
               <Text size="sm" c="dimmed">{template.kind === "short" ? "Short" : "Long"} · {template.sceneCount} scene{template.sceneCount === 1 ? "" : "s"}</Text>

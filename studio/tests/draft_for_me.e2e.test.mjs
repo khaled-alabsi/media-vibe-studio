@@ -1,6 +1,7 @@
 // "Draft for me", checked in a real browser at 1440, 1100 and 768 px with the mouse and on a 375 px phone with touch: the start screen creates a project and opens
 // the dialog; the idea, the context and a scene count are sent to the model (a stand-in host answers); the draft is changed and built after the
-// chosen scene, and one Undo takes the scenes away; the microphone button is held, a real recording (Chromium's fake microphone plays
+// chosen scene, and one Undo takes the scenes away; the Taste menu shows the chosen kind of video's tastes and its choice is drafted with;
+// the microphone button is held, a real recording (Chromium's fake microphone plays
 // studio/tests/fixtures/speech-heart-chambers.wav) is written down by the real Whisper small on this machine, and the words are added to the box;
 // a refused microphone and a page that is not secure are told in plain words. Screenshots go to temp/draft-for-me/.
 // Run: node --test --test-timeout=900000 studio/tests/draft_for_me.e2e.test.mjs
@@ -274,6 +275,38 @@ describe("Draft for me", () => {
         assert.match(titles[2], /part 1$/);
         await undoButton().click();
         assert.deepEqual(await readTitles(), ["One", "Two", "Three"], "one Undo takes both scenes away");
+      });
+
+      test("the Taste menu shows the tastes of a kind of video that has them, its choice is drafted with, and a kind without tastes shows none", async () => {
+        await freshPage();
+        await logIn(page);
+        const folder = await makeProject(page, `Tasted ${size.name}`, "long", () => {});
+        await openProject(page, folder);
+        await showPanel("Scenes");
+        await page.getByRole("button", {name: "Draft for me"}).click();
+        await dialog().waitFor({timeout: SEEN_LIMIT_MS});
+        const tasteMenu = page.getByLabel("Taste of the kind of video");
+        assert.equal(await tasteMenu.count(), 0, "with no kind of video chosen there is no Taste menu");
+        await page.getByLabel("Kind of video to draft").selectOption("large-language-model");
+        await tasteMenu.waitFor({timeout: SEEN_LIMIT_MS});
+        assert.deepEqual(await tasteMenu.locator("option").allTextContents(), ["The style as it is", "Cyber retro", "Dual retro"]);
+        assert.equal(await tasteMenu.inputValue(), "", "the style as it is is chosen first");
+        await tasteMenu.selectOption("dual-retro");
+        await page.getByText(/^Changes the colours, the opening scene and the setup scene/).waitFor({timeout: SEEN_LIMIT_MS});
+        await tasteMenu.scrollIntoViewIfNeeded();
+        const box = await tasteMenu.boundingBox();
+        assert.ok(box.x >= 0 && box.x + box.width <= size.width, `the Taste menu lies inside the ${size.width} px screen (${box.x} to ${box.x + box.width})`);
+        await expectNoSidewaysOverflow(page, "the Draft for me dialog with the Taste menu");
+        await shot("taste-menu");
+        await page.getByLabel("What the video is about").fill("Two models build a game");
+        const asked = page.waitForRequest((request) => request.url().endsWith("/api/make/plan"));
+        await page.getByRole("button", {name: "Draft the scenes"}).click();
+        const request = (await asked).postDataJSON();
+        assert.deepEqual([request.style, request.taste], ["large-language-model", "dual-retro"]);
+        await page.getByRole("list", {name: "The planned scenes"}).locator(".plan-row").first().waitFor({timeout: SEEN_LIMIT_MS});
+        await page.getByLabel("Kind of video to draft").selectOption("news");
+        await tasteMenu.waitFor({state: "detached", timeout: SEEN_LIMIT_MS});
+        await shot("no-taste-menu");
       });
 
       test("holding the microphone button writes the spoken words into the idea and into the context", async () => {

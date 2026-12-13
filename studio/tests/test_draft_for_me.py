@@ -111,6 +111,31 @@ def test_the_kinds_of_video_offered_are_the_styles_with_what_each_fits_and_never
         video_style_service.read_plan_guidance(name="podcast")
 
 
+def test_each_kind_of_video_lists_its_tastes_with_what_each_changes_and_a_style_without_tastes_lists_none():
+    taste_dict = {style["name"]: style["tastes"] for style in video_style_service.list_video_styles()}
+
+    language_model_list = taste_dict["large-language-model"]
+    assert [taste["name"] for taste in language_model_list] == ["cyber-retro", "dual-retro"]
+    assert all(taste["changes"].startswith("the ") and "`" not in taste["changes"] for taste in language_model_list), \
+        "the page shows the taste's Changes line in words a person reads"
+    assert language_model_list[1]["changes"].startswith("the colours, the opening scene and the setup scene")
+    assert taste_dict["news"] == []
+
+
+def test_a_chosen_taste_is_compiled_into_the_plan_guidance_and_a_taste_the_style_lacks_is_refused_by_its_tastes():
+    plain = video_style_service.read_plan_guidance(name="large-language-model")
+    tasted = video_style_service.read_plan_guidance(name="large-language-model", taste="dual-retro")
+
+    assert "tastes/large-language-model/dual-retro.md" not in plain
+    assert "tastes/large-language-model/dual-retro.md" in tasted and "Changes: the colours, the opening scene" in tasted
+    with pytest.raises(ValueError, match="has no taste 'no-such-taste'.*cyber-retro, dual-retro"):
+        video_style_service.read_plan_guidance(name="large-language-model", taste="no-such-taste")
+    with pytest.raises(ValueError, match="has no taste 'dual-retro'.*has no tastes"):
+        video_style_service.read_plan_guidance(name="news", taste="dual-retro")
+    with pytest.raises(ValueError, match="needs its kind of video"):
+        video_style_service.read_plan_guidance(name="", taste="dual-retro")
+
+
 def test_a_scene_count_beyond_the_limit_is_refused_in_plain_words(settings):  # noqa: F811
     for count in (-1, maker_service.MAX_PLAN_SCENES + 1):
         with pytest.raises(StudioRequestError, match="the whole video, or for 1 to 20 scenes"):
@@ -228,6 +253,12 @@ def test_the_plan_route_reads_context_count_and_place_from_the_page(tmp_path, se
         assert status == 200
         status, _, raw = _call(server, "make/plan", "POST", {"folder": "heart", "topic": "Hearts", "style": "no-such-kind"})
         assert status == 400 and "no kind of video named" in json.loads(raw)["error"]
+        status, _, raw = _call(server, "make/plan", "POST", {"folder": "heart", "topic": "Hearts", "style": "large-language-model",
+                                                             "taste": "dual-retro"})
+        assert status == 200
+        status, _, raw = _call(server, "make/plan", "POST", {"folder": "heart", "topic": "Hearts", "style": "large-language-model",
+                                                             "taste": "no-such-taste"})
+        assert status == 400 and "cyber-retro, dual-retro" in json.loads(raw)["error"]
     finally:
         server.shutdown()
         server.server_close()

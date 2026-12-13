@@ -63,6 +63,9 @@ NO_TITLES_SETTING = "no_scene_titles"                         # a concept's desi
 VIDEO_STYLE_SETTING ="video_style_named"                     # a concept's design setting: a project of it names its style, so that style's settings are checked
 FILM_STRIP_SETTING = "opening_film_strip"                     # a style's design setting: every video of it opens on a film strip of the person's roles
 FILM_STRIP_TOOL = "sketch_strip"                              # the tool that draws that strip
+TASTES_DIR_NAME = "tastes"                                    # the folder of the tastes, one folder per style: tastes/<style>/<taste>.md
+TASTE_HEADING = "# Taste:"                                    # how a taste's file starts (agent-context/concepts/README.md, "Files")
+CHANGES_LINE = re.compile(r"^Changes: (.+?)(?:\n\n|\Z)", re.MULTILINE | re.DOTALL)   # a taste's line naming what it changes, up to the blank line after it
 
 
 def read_project(project_file: Path) -> dict:
@@ -568,18 +571,47 @@ def list_closing_question_refusals(project: dict) -> list[str]:
     return []
 
 
+def list_style_tastes(context_dir: Path,
+                      style_name: str) -> list[dict]:
+    """Give me the style's tastes as {name, changes}, by name: `changes` is the taste's `Changes:` line in the words a
+    person reads, with no file names in backticks."""
+
+    taste_list = []
+    for taste_file in sorted((context_dir / TASTES_DIR_NAME / style_name).glob("*.md")):
+        text = taste_file.read_text(encoding="utf-8")
+        if not text.startswith(TASTE_HEADING):
+            continue
+        changes_match = CHANGES_LINE.search(text)
+        changes = " ".join(changes_match.group(1).split()).replace("`", "") if changes_match else ""
+        taste_list.append({"name": taste_file.stem, "changes": changes})
+
+    return taste_list
+
+
 def list_video_style_refusals(project: dict) -> list[str]:
-    """Give me why the video does not keep what its style asks of every video (`videoStyle` in the project, the film strip
-    an actor's video opens on), one sentence each; a project with no concept has no style to keep."""
+    """Give me why the video does not keep what its style and its taste ask of every video (`videoStyle` and `taste` in
+    the project, the film strip an actor's video opens on), one sentence each; a project with no concept has no style to
+    keep."""
 
     concept = str(project.get("concept") or "")
     video_style = str(project.get("videoStyle") or "")
+    taste = str(project.get("taste") or "")
     if not concept:
         return []
+    if taste and not video_style:
+        return [f"the project names the taste {taste!r} but no style: set `videoStyle` to the style the taste belongs to"]
+    if taste:
+        taste_name_list = [known["name"] for known in list_style_tastes(context_dir=config.AGENT_CONTEXT_DIR, style_name=video_style)]
+        if not taste_name_list:
+            return [f"the project's taste is {taste!r}, while the style {video_style} has no tastes: leave `taste` empty"]
+        if taste not in taste_name_list:
+            return [f"the project's taste is {taste!r}, while the style {video_style} has only the tastes "
+                    f"{', '.join(taste_name_list)}: set `taste` to one of them, or leave it empty for the style as it is"]
     try:
         workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR,
                                                              concept=concept,
-                                                             style=video_style)
+                                                             style=video_style,
+                                                             taste=taste)
     except WorkflowRefused as error:
         return [f"the project's `videoStyle` is {video_style!r}: {error}"]
     if not video_style and workflow.design.get(VIDEO_STYLE_SETTING):

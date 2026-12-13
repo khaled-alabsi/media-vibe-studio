@@ -110,7 +110,8 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
    says must stay, the scriptwriter takes the example's words for tone and length, the steps that choose a scene's
    tool and build it take the example's scenes for tools and the shape of their data, and the scene review takes the
    example's look as the quality bar. The style's own parts give the details.
-4. **Start the video's Studio project as a copy of the style's template** (`agent-context/styles/examples/<style>/template/`)
+4. **Start the video's Studio project as a copy of the style's template** (`agent-context/styles/examples/<style>/template/`,
+   or the taste's own template, `agent-context/styles/examples/<style>/tastes/<taste>/template/`, when the taste has one)
    in `output/studio-projects/<name>/`, its `folder` and `name` set to the new video. The copy is the project's shell
    (its folder, its `media/` and its placeholder scenes): the planner decides which template scenes stay, and every
    scene the plan does not use is deleted from the project. A style without a template is
@@ -122,7 +123,8 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
      `writes` where the concept says.
    - **A `worker` step** is yours, except its critic workers (`fact-check`, `picture-critique`, `review`,
      `final-review`), which go to a fresh subagent. Write the step's result into the Studio project: its `concept`
-     and its `videoStyle` (the style's name, so the build checks the parts every video of that style keeps), the scenes
+     and its `videoStyle` (the style's name, so the build checks the parts every video of that style keeps) and its
+     `taste` (the taste's name, when the video has one, so the taste's settings count in the build too), the scenes
      and their order, each scene's `context` (what the viewer already knows when it starts, and the earlier scene it follows
      from; the build refuses a project with `concept` set and a scene without it, constitution rule 43), each scene's tool (`template`) and its `data`, each animation's `words`, `mood` and `events`, and the
      pictures in `media/` with their credits in `pictures`. Each tool's data and actions are in the template catalogue

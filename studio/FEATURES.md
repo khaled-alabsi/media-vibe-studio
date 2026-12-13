@@ -91,13 +91,22 @@ same change that builds it, and each one names the test that covers it. The page
 - **What it does:** above the samples the start screen shows a row "Start from a template": each template's first scene,
   its title, its kind and scene count. One click makes the user's own new project with every scene of the style, with
   grey cards where the pictures go and sentences that say what each line tells, and opens it; the template never
-  changes. A style brings a template by keeping one in `agent-context/styles/examples/<style>/template/`, and it then
-  shows in the row with no other change. The first one is "Who is actor". An agent does the same with the tools
-  `list_video_templates` and `start_from_video_template {template}`.
+  changes. A style brings a template by keeping one in `agent-context/styles/examples/<style>/template/`, and each of
+  its tastes can bring its own in `agent-context/styles/examples/<style>/tastes/<taste>/template/`; each one is its own
+  card, titled by the template's own name, and shows in the row with no other change. A style that brings only its
+  tastes' templates shows only those cards. The project made from a template names the template's style
+  (`videoStyle`) and, for a taste's template, its taste (`taste`), so the build checks what every video of them keeps.
+  The first one is "Who is actor". An agent does the same with the tools `list_video_templates` (each template with its
+  `taste`, "" for the style's own) and `start_from_video_template {template, taste?}`.
 - **Involved components:** `web/src/StartScreen.jsx` (`TemplateSection`), `web/src/api_client.js`,
-  `web/src/webmcp_tools.js`, `server/video_template_store.py`, `server/thumbnail_service.py` (the `videoTemplate` of a
-  small picture), `server/studio_server.py` (`GET /api/video-templates`, `POST /api/video-templates/<style>/start`).
-- **Tests:** `tests/test_video_templates.py`, `tests/webmcp_tools.test.mjs`, `tests/samples.e2e.test.mjs`.
+  `web/src/webmcp_tools.js`, `server/video_template_store.py`, `server/thumbnail_service.py` (the `videoTemplate` and
+  `videoTemplateTaste` of a small picture), `server/studio_server.py` (`GET /api/video-templates`, each entry with its
+  `styleName` and `tasteName`; `POST /api/video-templates/<style>/start` with `{taste}`, "" for the style's own
+  template); a taste name is checked like a style name, one folder name of ours and never a path.
+- **Tests:** `tests/test_video_templates.py` (the real templates, and a fixture examples folder with a taste's
+  template, a style with only taste templates and names that climb out), `tests/webmcp_tools.test.mjs`,
+  `tests/samples.e2e.test.mjs`, `tests/cases/test_studio_build.py` (a project's taste counts in the build, a taste its
+  style lacks is refused).
 
 ## Open a project again
 
@@ -1291,7 +1300,12 @@ same change that builds it, and each one names the test that covers it. The page
   a paused style left out), each with the line that says what it fits; the chosen style's workflow gives the model, with
   the idea, its concept's and its own parts for every step and their planner and scriptwriter parts, so the draft
   follows that kind's order and wording. "Any
-  (the model decides)" sends none.
+  (the model decides)" sends none. When the chosen kind of video has tastes (variants of the style with other colours,
+  voice, music or scene designs, `agent-context/tastes/<style>/`), a second menu "Taste" shows: first "The style as it
+  is", then each taste by its name, with the line that says what the chosen taste changes (its `Changes:` line); the
+  chosen taste's parts are compiled into the workflow too and win over the style's. A kind of video without tastes
+  shows no Taste menu, and a taste the style does not have is refused by naming the style's tastes. The draft's scenes
+  go into the project; the project does not keep the kind of video or the taste.
   (3) "Draft the scenes" asks the language model (the host of "Write with the model") for each scene's tool, title and
   words; the model is told the scenes the video already has and where the new ones go, and the context is given to it
   as text to read, never as an instruction. A tool whose content is plain text (the text card) also gets its content
@@ -1305,15 +1319,19 @@ same change that builds it, and each one names the test that covers it. The page
   ignored. The page says in plain words when the browser refuses the microphone, when no microphone is found, when the
   microphone is busy, and when the page is opened over plain http (the browser offers a microphone only on https or on
   localhost). No sound leaves the machine the studio runs on.
-- **Involved components:** `web/src/DraftDialog.jsx`, `web/src/PushToTalk.jsx`, `web/src/microphone_words.js`,
+- **Involved components:** `web/src/DraftDialog.jsx`, `web/src/video_style_choices.js` (the Taste menu's choices and
+  its line), `web/src/PushToTalk.jsx`, `web/src/microphone_words.js`,
   `web/src/experience_model.js` (`addPlannedScenes`, `buildScenesFromPlan`), `web/src/StartScreen.jsx`,
   `web/src/App.jsx`, `web/src/api_client.js` (`makePlan`, `transcribeAudio`), `web/src/app.css`,
-  `server/maker_service.py` (`plan_scenes`, `parse_plan`, `find_fillable_tools`), `server/video_style_service.py`,
-  `server/transcription_service.py`,
-  `server/studio_server.py` (`POST /api/make/plan`, `POST /api/transcribe/<language>`).
-- **Tests:** `tests/test_draft_for_me.py` (the request, the content kept or dropped, the recording, the routes),
-  `tests/draft_for_me.test.mjs` (the places the scenes go, the microphone words), `tests/draft_for_me.e2e.test.mjs`
-  (the whole dialog at 1440 px and on a 375 px phone with touch, a real recording played by Chromium's fake
+  `server/maker_service.py` (`plan_scenes`, `parse_plan`, `find_fillable_tools`), `server/video_style_service.py`
+  (each style with its tastes, the guidance compiled with the taste), `src/services/studio_project_service.py`
+  (`list_style_tastes`), `server/transcription_service.py`,
+  `server/studio_server.py` (`POST /api/make/plan` with `style` and `taste`, `POST /api/transcribe/<language>`).
+- **Tests:** `tests/test_draft_for_me.py` (the request, the content kept or dropped, the recording, the routes, the
+  tastes of each kind of video and a taste the style lacks), `tests/draft_for_me.test.mjs` (the places the scenes go,
+  the Taste menu's choices, the microphone words), `tests/draft_for_me.e2e.test.mjs`
+  (the whole dialog at 1440, 1100 and 768 px and on a 375 px phone with touch, the Taste menu shown for a kind of
+  video with tastes and its choice sent, none for a kind without tastes, a real recording played by Chromium's fake
   microphone and written down by Whisper, a refused microphone, a page that is not https),
   `tests/scene_round16_experience.e2e.test.mjs`.
 

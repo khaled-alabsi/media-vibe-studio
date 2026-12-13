@@ -41,7 +41,8 @@ export const startFromSample = (folder) => callApi("POST", `samples/${encodeURIC
 export const sampleThumbnailAddress = (folder) => `api/samples/${encodeURIComponent(folder)}/thumbnail.jpg`;
 // The templates the video styles bring: a project with every scene of the style and grey cards where the pictures go.
 export const listVideoTemplates = () => callApi("GET", "video-templates");
-export const startFromVideoTemplate = (styleName) => callApi("POST", `video-templates/${encodeURIComponent(styleName)}/start`, {});
+// `tasteName` names one of the style's tastes whose own template it is, "" for the style's own template
+export const startFromVideoTemplate = (styleName, tasteName = "") => callApi("POST", `video-templates/${encodeURIComponent(styleName)}/start`, {taste: tasteName});
 export const loadProject = async (folder) => upgradeRetiredNames(await callApi("GET", `projects/${encodeURIComponent(folder)}`));   // a project saved with an old name still opens
 export const saveProject = (project) => callApi("PUT", `projects/${encodeURIComponent(project.folder)}`, project);
 // `folder` is the scene's project, so a picture the project keeps (made or uploaded) is drawn in the scene
@@ -55,8 +56,8 @@ export const checkScene = (scene, resolution, style) => callApi("POST", "check",
 export const makeWords = (folder, scene, language) => callApi("POST", "make/words", {folder, scene, language});
 // The scenes the language model drafts for a video about `topic` and `context`: {scenes: [{tool, title, words: [one sentence per animation],
 // content?, actions?}]}. `sceneCount` is how many (0 for the whole video); `sceneTitles` and `afterIndex` tell where the new scenes go.
-export const makePlan = (folder, topic, language, {context = "", sceneCount = 0, sceneTitles = [], afterIndex = 0, style = ""} = {}) =>
-  callApi("POST", "make/plan", {folder, topic, language, context, sceneCount, sceneTitles, afterIndex, style});
+export const makePlan = (folder, topic, language, {context = "", sceneCount = 0, sceneTitles = [], afterIndex = 0, style = "", taste = ""} = {}) =>
+  callApi("POST", "make/plan", {folder, topic, language, context, sceneCount, sceneTitles, afterIndex, style, taste});
 // The words spoken in a recording the microphone button made (`audio` is the recording's Blob): {text}
 export async function transcribeAudio(audio, language) {
   const response = await fetch(`api/transcribe/${encodeURIComponent(language)}`, {method: "POST", headers: {"Content-Type": audio.type || "application/octet-stream"}, body: audio});

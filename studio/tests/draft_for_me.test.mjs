@@ -1,11 +1,13 @@
 // Features: "Draft for me" on the page: drafted scenes go after the chosen scene (one Undo step is the caller's), a drafted card of words
-// plays the content and the actions the model wrote and never the tool's example, and the microphone's problems are told in plain words.
+// plays the content and the actions the model wrote and never the tool's example, the Taste menu offers the chosen kind of video's tastes,
+// and the microphone's problems are told in plain words.
 // Run: node --test studio/tests/draft_for_me.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import * as model from "../web/src/project_model.js";
 import * as experience from "../web/src/experience_model.js";
 import {sayMicrophoneProblem} from "../web/src/microphone_words.js";
+import * as styleChoices from "../web/src/video_style_choices.js";
 
 const CARD = {
   name: "text_card", useFor: "a card", ids: {},
@@ -72,6 +74,29 @@ test("a scene of a tool that takes no written content keeps the tool's example a
   const pie = experience.addPlannedScenes(buildProject(), [CARD, PIE], plan, 0).project.scenes[1];
 
   assert.deepEqual(pie.animations.map((animation) => animation.events.map((event) => event.action)), [["show"]]);
+});
+
+const STYLE_LIST = [
+  {name: "large-language-model", fits: "a ranking of models", tastes: [
+    {name: "cyber-retro", changes: "the look, colour, music and voice of the video; the flow of the scenes stays the style's."},
+    {name: "dual-retro", changes: "the colours, the opening scene and the setup scene; the flow of the scenes stays the style's."}]},
+  {name: "news", fits: "a breaking story", tastes: []},
+];
+
+test("the Taste menu offers the style as it is first, then each taste of the chosen kind of video by its name in words", () => {
+  const optionList = styleChoices.buildTasteOptions(STYLE_LIST, "large-language-model");
+
+  assert.deepEqual(optionList, [{value: "", label: "The style as it is"}, {value: "cyber-retro", label: "Cyber retro"},
+                                {value: "dual-retro", label: "Dual retro"}]);
+  assert.equal(styleChoices.sayTasteHelp(STYLE_LIST, "large-language-model", "dual-retro"),
+               "Changes the colours, the opening scene and the setup scene; the flow of the scenes stays the style's.");
+  assert.match(styleChoices.sayTasteHelp(STYLE_LIST, "large-language-model", ""), /as it is written/);
+});
+
+test("a kind of video with no tastes, and no kind of video, offer no Taste menu", () => {
+  assert.deepEqual(styleChoices.buildTasteOptions(STYLE_LIST, "news"), []);
+  assert.deepEqual(styleChoices.buildTasteOptions(STYLE_LIST, ""), []);
+  assert.deepEqual(styleChoices.buildTasteOptions([{name: "news", fits: ""}], "news"), [], "a catalogue that lists no tastes offers none");
 });
 
 test("the microphone's problems are told in plain words, each with what to do", () => {
