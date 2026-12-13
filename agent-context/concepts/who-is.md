@@ -308,11 +308,21 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 
 ## Draw sketches
 
-- Before you draw a sketch on the list, search the internet for a generic real photo of its moment (a 1940s weaving
-  mill for "his mother was a weaver", a 1950s newsroom for "he became a reporter"), legal to use and taken in that
-  time (constitution rule 40). When you find one, use it in place of the sketch, with its credit, and draw nothing.
-  The owner's words: "I prefer generic real photo from the internet from self-sketched photo from the model in the
-  time rail."
+- **The time rail, the scene that shows the life's events in time order, holds at most 2 drawings.** Every other
+  event on it is a real photo from the internet. The owner: "Too much sketch used in time events", "max 2", "You need
+  to find resources in the internet".
+- Before you draw a sketch on the list, search the internet for a real photo of its moment, legal to use and taken in
+  that time (constitution rule 40). When you find one, use it in place of the sketch, with its credit, and draw
+  nothing. The owner's words: "I prefer generic real photo from the internet from self-sketched photo from the model in
+  the time rail." Search all three before you draw:
+  1. the person at that event;
+  2. the work itself: a trailer picture or a publicity photo that is in the public domain;
+  3. the place, the thing and the year without the person: a 1940s weaving mill for "his mother was a weaver", a 1950s
+     newsroom for "he became a reporter", army recruits of that year for a service in the army.
+- Wrong: an army year drawn because no photo shows the person as a soldier, while a free photo of recruits of that year
+  exists.
+- An event of the time rail that has no photo after the three searches, once its 2 drawings are used, gets no frame of
+  its own: its words are spoken over the photo before it.
 - Draw only the sketches on the sketch list, one for each sentence that has no usable picture and an interesting
   moment. Before you draw, describe each one in full detail and give the description to a fresh picture critic; draw
   only an accepted description. Mark each drawing as an illustration, with the sentence it is for and the facts it
@@ -369,5 +379,7 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   instruction is `agent-context/instructions/review.md`.
 - It marks a sentence when its picture shows another person, place or year than the words, shows nothing of what the
   words name, or has not changed for more than about 6 seconds.
+- Count the drawings on the time rail (its pictures whose `pictures` entry says `"drawn": true`). More than 2 is a
+  `major` fault of the whole scene, and so is a drawn moment that a real photo of its time would show.
 - A fault goes back to the step that owns it: a wrong or missing picture or move to "Scene plan" and "Words against
   plan", a scene that is not built as planned to the scene designer. Judge again after each fix, at most three rounds.

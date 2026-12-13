@@ -45,6 +45,15 @@
       "measuredSpeed": 1.0,
       "lineCount": 32,
       "sourceRun": "output/studio-projects/who-is-chuck-norris/full/video-1"
+    },
+    {
+      "voice": "zonos3:default_de4d191ca7574982",
+      "engine": "zonos3",
+      "kokoroVoice": "bf_isabella",
+      "pace": 1.043,
+      "measuredSpeed": 1.0,
+      "lineCount": 29,
+      "sourceRun": "output/who-is-patrick-stewart-v4"
     }
   ]
 }
