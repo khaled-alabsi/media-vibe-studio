@@ -81,6 +81,18 @@ test("the AI label is switched on when asked for", async () => {
   assert.equal(await page.locator("#label").isChecked(), true);
 });
 
+test("a caption line TikTok's editor drops once is written again and the post goes on defect", async () => {
+  // Defect: TikTok's editor once dropped the caption's question line, so the post stopped and had to be started again by
+  // hand, though the same caption went in whole on the next try. Now the caption is cleared and written again.
+  const dropOnce = "caption.oninput=()=>{if(!window.isDropped&&caption.innerText.includes('Which film?')){window.isDropped=true;"
+                   + "caption.innerText=caption.innerText.replace('Which film?','')}};</script>";
+  const page = await openPage(PAGE.replace("</script>", dropOnce));
+  await fillUploadPage(page, { video, caption: CAPTION, cover: undefined, hasAiLabel: false });
+  assert.equal(await page.evaluate(() => window.isDropped), true, "the page dropped the line on the first try");
+  assert.equal(await readCaption(page), CAPTION.replace(/\s+/g, " "));
+  assert.equal(await page.evaluate(() => window.sent), undefined, "filling in posts nothing");
+});
+
 test("a caption that TikTok cuts is refused before the post", async () => {
   const page = await openPage(PAGE.replace("</script>", "caption.oninput=()=>{if(caption.innerText.length>20)caption.textContent='cut'};</script>"));
   await assert.rejects(fillUploadPage(page, { video, caption: CAPTION, cover: undefined, hasAiLabel: false }),

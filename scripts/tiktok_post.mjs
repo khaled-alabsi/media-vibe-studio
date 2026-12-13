@@ -24,6 +24,7 @@ const LOGIN_WAIT_MS = 10 * 60 * 1000;                              // our choice
 const UPLOAD_WAIT_MS = 20 * 60 * 1000;                             // our choice: a large film on a slow line
 const POST_WAIT_MS = 2 * 60 * 1000;                                // our choice: TikTok needed seconds
 const LETTER_PAUSE_MS = 60;                                        // our choice: a tag is typed at a person's pace
+const CAPTION_TRIES = 3;                                           // TikTok's editor once dropped a line that went in whole on the next try
 
 // The words on TikTok's page. The browser asks for the page in German, so they are the same on every computer.
 const LOCALE = "de-DE";
@@ -52,21 +53,25 @@ async function closeHints(page) {
   }
 }
 
-/** Write the caption in place of the file's name. Tags are typed letter by letter, as TikTok reads them while typing. */
+/** Write the caption in place of the file's name. Tags are typed letter by letter, as TikTok reads them while typing.
+ *  TikTok's editor sometimes drops a line it was given; the caption is then cleared and written again. */
 async function writeCaption(page, caption) {
   const box = page.locator('[contenteditable="true"]').first();
-  await box.click();
-  await page.keyboard.press("ControlOrMeta+A");
-  await page.keyboard.press("Backspace");
-  const lineList = caption.split("\n");
-  for (const [index, line] of lineList.entries()) {
-    if (line.startsWith("#")) await page.keyboard.type(`${line} `, { delay: LETTER_PAUSE_MS });
-    else await page.keyboard.insertText(line);
-    if (index < lineList.length - 1) await page.keyboard.press("Enter");
-  }
-
   const squeeze = (text) => text.replace(/\s+/g, " ").trim();
-  const written = squeeze(await box.innerText());
+  const lineList = caption.split("\n");
+  let written = "";
+  for (let attempt = 1; attempt <= CAPTION_TRIES; attempt += 1) {
+    await box.click();
+    await page.keyboard.press("ControlOrMeta+A");
+    await page.keyboard.press("Backspace");
+    for (const [index, line] of lineList.entries()) {
+      if (line.startsWith("#")) await page.keyboard.type(`${line} `, { delay: LETTER_PAUSE_MS });
+      else await page.keyboard.insertText(line);
+      if (index < lineList.length - 1) await page.keyboard.press("Enter");
+    }
+    written = squeeze(await box.innerText());
+    if (written === squeeze(caption)) break;
+  }
   if (written !== squeeze(caption)) throw new TikTokPostError(`the caption did not arrive whole: "${written}"`);
 }
 
