@@ -169,8 +169,13 @@
    "credit": "Samantha Quigley, American Forces Press Service | Public domain | https://commons.wikimedia.org/wiki/File:Duvall,_Robert_(USArmy)_2.jpg"
   },
   {
-   "file": "2009-road-premiere.jpg",
-   "prompt": "Robert Duvall at the premiere of The Road, Toronto, 2009",
+   "file": "rail-pacino.jpg",
+   "prompt": "Al Pacino with James Caan, 1972, cropped",
+   "credit": "Bernard Gotfryd | Public domain | https://commons.wikimedia.org/wiki/File:Al_Pacino_with_James_Caan_(cropped).jpg"
+  },
+  {
+   "file": "opening-2009.jpg",
+   "prompt": "Robert Duvall at the premiere of The Road, Toronto, 2009, cropped",
    "credit": "Josh Jensen | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Flickr_-_Josh_Jensen_-_Robert_Duvall_(cropped).jpg"
   },
   {
@@ -262,21 +267,21 @@
    "context": "After the strip of his roles, the voice starts from the role the viewer just saw last.",
    "template": "spotlight_photo",
    "data": {
-    "src": "resource:2010-tribeca.jpg",
+    "src": "resource:opening-2009.jpg",
     "spots": [
      {
       "id": "face",
-      "x": 0.29,
-      "y": 0.06,
-      "w": 0.4,
-      "h": 0.36,
+      "x": 0.03,
+      "y": 0.07,
+      "w": 0.93,
+      "h": 0.75,
       "person": true
      }
     ]
    },
    "animations": [
     {
-     "words": "You know him as Colonel Kilgore of Apocalypse Now, who loved the smell of napalm in the morning.",
+     "words": "You know him as Colonel Kilgore of Apocalypse Now. Kilgore is the man who loved the smell of napalm in the morning.",
      "mood": "neutral",
      "events": [
       {
@@ -387,6 +392,12 @@
       "src": "resource:1989-emmys-portrait.jpg",
       "year": "1990",
       "caption": "No to Part Three",
+      "focus": 25
+     },
+     {
+      "id": "pacino",
+      "src": "resource:rail-pacino.jpg",
+      "caption": "Al Pacino",
       "focus": 25
      },
      {
@@ -617,7 +628,7 @@
      ]
     },
     {
-     "words": "He said no to the third Godfather film, because of the money.",
+     "words": "He said no to the third Godfather film because of the pay. Al Pacino was to get far more than him. Duvall later said twice as much would have been fine, but not three or four times.",
      "mood": "neutral",
      "events": [
       {
@@ -631,6 +642,20 @@
        "action": "caption",
        "targets": [
         "three"
+       ],
+       "at": 0.15
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "pacino"
+       ],
+       "at": 0.37
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "pacino"
        ],
        "at": 0.45
       }
@@ -700,13 +725,13 @@
    },
    "animations": [
     {
-     "words": "He loved the tango, and in Argentina he met his wife, Luciana. Of that day he said, the flower shop was closed, so I went to the bakery. If the flower shop had been open, I never would've met her.",
+     "words": "He loved the tango, and in Argentina he met his wife, Luciana. These are his words about that day. \"The flower shop was closed, so I went to the bakery. If the flower shop had been open, I never would've met her.\"",
      "mood": "neutral",
      "events": [
       {
        "action": "show",
        "targets": [],
-       "at": 0.55
+       "at": 0.43
       },
       {
        "action": "author",
@@ -739,7 +764,7 @@
    },
    "animations": [
     {
-     "words": "In twenty fifteen, at a festival in Texas, he told an interviewer where it all began.",
+     "words": "He also loved westerns. At a festival in Texas in twenty fifteen, he told an interviewer where that love began.",
      "mood": "neutral",
      "events": [
       {
@@ -845,12 +870,12 @@
    "context": "The praise looked back on a whole life; this is how that life ended.",
    "template": "memorial_photo",
    "data": {
-    "src": "resource:2009-road-premiere.jpg",
+    "src": "resource:2010-tribeca.jpg",
     "face": {
-     "x": 0.16,
+     "x": 0.29,
      "y": 0.06,
-     "w": 0.56,
-     "h": 0.76
+     "w": 0.4,
+     "h": 0.36
     },
     "name": "Robert Duvall",
     "born": 1931,
@@ -859,7 +884,7 @@
    },
    "animations": [
     {
-     "words": "Robert Duvall died on the fifteenth of February, twenty twenty-six, at his home in Virginia. He was ninety-five.",
+     "words": "Robert Duvall died on the fifteenth of February, twenty twenty-six, at his home in Virginia.",
      "mood": "neutral",
      "events": [
       {
@@ -870,7 +895,7 @@
      ]
     },
     {
-     "words": "His wife wrote, to me, he was simply everything.",
+     "words": "His wife wrote about him in these words. \"To me, he was simply everything.\"",
      "mood": "neutral",
      "events": []
     }
