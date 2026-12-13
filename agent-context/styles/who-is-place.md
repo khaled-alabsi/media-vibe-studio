@@ -228,7 +228,8 @@ Anti-patterns, never in any video of this style:
 - A photo is shown whole and large. A wide photo goes to a tool that fills the tall frame by moving across it
   (`spotlight_photo`), never small between empty bands, and no tool pads a photo with a copy of itself
   (constitution rule 4).
-- A year printed on a picture is the year the picture was taken.
+- A year written on a picture is the year the voice says over it (constitution rule 12), and the picture shows
+  that time, or what that event left behind (rule 40).
 - A caption names only what the research note holds and the picture shows.
 
 ## Words against plan
