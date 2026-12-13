@@ -352,6 +352,8 @@ Anti-patterns, never in any video of this style:
 
 ## Voice
 
+- The narrator is the VelvetVoice voice Michael (`velvet:michael`), every line in take 7. The owner chose it from
+  samples of that voice in several settings: "Stay by take 2", the second take he heard, which is take 7.
 - The music is made new for each video by the music model, from a request of two parts: the mood, which the taste
   gives, and the sound of the place's own country or region (its instruments and its rhythm). The owner: "if it's a
   city in Spain, we can ask it to create excited Spain music background theme or horror Spain music scene depending
