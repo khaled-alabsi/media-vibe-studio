@@ -54,6 +54,15 @@
       "measuredSpeed": 1.0,
       "lineCount": 29,
       "sourceRun": "output/who-is-patrick-stewart-v4"
+    },
+    {
+      "voice": "velvet:michael",
+      "engine": "velvet",
+      "kokoroVoice": "bf_isabella",
+      "pace": 0.87,
+      "measuredSpeed": 1.0,
+      "lineCount": 10,
+      "sourceRun": "output/studio-projects/who-is-place-vacation/full/video-4"
     }
   ]
 }
