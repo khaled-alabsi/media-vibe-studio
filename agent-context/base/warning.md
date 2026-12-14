@@ -51,7 +51,8 @@ when it is relevant to your work. The constitution's opening says what this file
 - A script cut down to "one fact per sentence" for a short video reads as a list of facts with no link between
   them, though the constitution already asks for smooth transitions; the owner had to say it again ("throwing
   fact"). Before the voice is made, read the words aloud in order and check that each sentence is led to by the one
-  before it.
+  before it. Words written straight into a Studio project pass no script critic of the program: the owner sent such a
+  video back with the same words. Read the script writer's and the fact critic's rules before you write them.
 - The place tag's corner was set from the Short's safe frame (240 px down), and the owner, who had asked for it "top
   left" twice, saw it as not in the corner: "each session, each time, I never stop giving feedback". It stands 120 px
   from the top and the left; never move it back down to the safe line.
