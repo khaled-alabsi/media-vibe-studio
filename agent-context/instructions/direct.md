@@ -145,6 +145,9 @@ and no idea. Draw such a scene in a template whose boxes carry the words: `diagr
 arrows, `layer_stack` for steps one on another, `conveyor` for work passing along stations, `app_screen` for a screen,
 `tree` for a folder. Keep `motion` for things and people a viewer knows from life.
 
+A sentence that names or counts several people or things shows each of them, in one picture or one after another:
+"two daughters" is never a picture of one.
+
 Every shot moves something: an object walks in, a route is drawn, a figure appears, a value grows. A word-only
 template (`title`, `bullets`, `number`, `compare`, `table`, `headline`, `kinetic_text`, `text_card`, `chapter`) is a
 slide; the planner allows at most three in a video, and you never switch a scene to one. Keep a planned slide only

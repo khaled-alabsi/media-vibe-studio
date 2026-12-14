@@ -64,6 +64,9 @@ when it is relevant to your work. The constitution's opening says what this file
   beside it what led there and copy the place from the source line about that very event.
 - The person's own quotation was taken out of a who-is video to fit the length, and the owner asked for it back.
   When the words are too many, cut an event that means least, never the quotation.
+- A research note that holds only verdicts ("he was the best person") tempts you to put one on a quote card to have
+  a quotation at all; a video went out with two such cards and the owner called both bad. Search interviews for
+  words with a belief or a moment before you write the script.
 - The place tag's corner was set from the Short's safe frame (240 px down), and the owner, who had asked for it "top
   left" twice, saw it as not in the corner: "each session, each time, I never stop giving feedback". It stands 120 px
   from the top and the left by default, and a style sets its own corner and look in the tools' `tag` setting; never

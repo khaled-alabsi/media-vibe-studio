@@ -85,7 +85,9 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   clip about being invited to dinner was introduced well, and the owner: "the video itself ... it's basically saying
   nothing. It's not enough content ... find a section where it can be useful".
   A life also keeps one quotation of the person in their own words, on screen as a quote with its story: the owner
-  asked of a video without one, "Was there any quotation from him?" When the video is too long, cut elsewhere.
+  asked of a video without one, "Was there any quotation from him?" When the video is too long, cut elsewhere. It
+  is a quotation worth quoting (constitution rule 43). Search the person's interviews, books and speeches for it
+  until you find words with a belief, a wish, a lesson or a turning point, and write no quotation when none is found.
   To use one, save its sound as a file of the request's `resources/` (`.m4a`, `.mp3`, `.wav` or `.ogg`), and write
   the exact words heard in each cut you want, with their start and end seconds, in the request's Scriptwriter section.
   The scriptwriter gives that line `recording: resource:<file>@<from>-<to>` (at most 20 s), and the program plays the
@@ -235,6 +237,9 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   picture and nobody compared the words with it.
 - A real photo of the thing comes before an old drawing or painting of it. Use a found drawing only when a viewer who
   has not heard the sentence names what the sentence names: its pose and clothes as much as its subject.
+- A sentence that names or counts several people shows each of them: one photo with all of them, or one photo each in
+  the order they are named. When one of them has no usable photo after the search, change the sentence so it names
+  only the ones you show.
 - When a sentence has no usable picture, search and fetch one first ("Fetch a missing picture the moment a step finds
   it missing"). Only when that finds nothing, order a sketch for an interesting moment of the gap list (the rule under
   "Draw sketches"), with the searches you made beside it. Otherwise hold the nearest true photo with a move, or show the
@@ -309,6 +314,9 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   personal motivation, personal stuff. Each goes into the research note as an event, with its source. **Why:** the
   owner: "I want to focus on more stories ... This is what is interesting for the people more than uninteresting
   fact."
+- Collect the quotations worth quoting, the person's own words first and then words about them: each with what it
+  says (a belief, a wish, a lesson, a turning point, a picture a viewer remembers), when and where it was said, and
+  its source. A verdict such as "he is a great man" is not listed.
 - For each event that may be told, write down what the video needs to tell it whole: the names of whoever changed the
   story (who discovered, hired, taught or saved the person), how it happened, and for each work or role a few words on
   what it is about and what the person does in it. **Why:** the owner: "give more detail ... when you say someone take a
@@ -345,7 +353,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   scene. Read the scene's sentences with their start seconds, the scene plan, the usable media lines and the gap list.
 - **Part 1, find the issue.** Go through the sentences in order. For each one write what it names (a person, place,
   year, thing, number or action), what is on screen while it is spoken, and what changes. Mark every one of these:
-  a thing the words name that is not shown; a picture that shows another person, place or year than the words (a
+  a thing the words name that is not shown; people or things the words count of which only some are shown (two
+  daughters, one photo); a picture that shows another person, place or year than the words (a
   stand-in presented as the real thing); a picture or a word that comes in before the word that names it; a picture
   that stays more than about 6 seconds with no change; a group photo shown whole with no zoom on a face; the same
   photo, tool or technique as the scene before it; a sketch ordered for a dull moment; a word on screen that the voice

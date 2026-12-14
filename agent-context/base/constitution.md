@@ -102,7 +102,13 @@ What the narration says and what facts appear.
 
 25. **Say a fact only while the screen shows it.** A fact with no picture in the video is left out, however true.
 
-43. **Every scene comes with its context, and a quote with its story.** Each scene carries a `context` line: what
+43. **Every scene comes with its context, and a quote with its story.** A quotation says something special: a belief,
+    a wish, a lesson, a turning point or words a viewer remembers. A verdict on somebody ("he is good", "she is bad")
+    is not a quotation, spoken or on a card. When the sources hold no special words, search for more, and when the
+    search finds none, the video has no quotation; most of the time there is one. The owner: "That is not quotation
+    when someone say he is good, he is bad ... It's not remarkable enough you should show something special something
+    featured. If there is none try to search more ... if there's none then there is no quotation. We don't have to make
+    some cheap quotation. But most of the time there is." Each scene carries a `context` line: what
     the viewer already knows when the scene starts that makes it make sense, and the earlier sentence or scene it
     follows from. The scene's first words give that link before anything new. A person's words are shown or played
     right after the story they belong to, and the sentence before them says what they are about and when they were

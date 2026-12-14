@@ -27,6 +27,11 @@ country name and no border is "a grey shape with no country name", not a country
   video whose other scenes stand on black) is `other` and `major`: the scene takes the video's look.
 - A caption on a picture that names something the picture does not show and the voice does not say then (a town's
   name over an old print of a play) is `other` and `major`.
+- A sentence that names or counts several people or things while the picture shows only some of them ("two
+  daughters" over a photo of one) is `mismatch` and `major`: count what the words name, then count what the pictures
+  of that sentence show. The owner: "You said the two daughters and you showed only one."
+- A quotation that only gives a verdict on somebody ("he is good", "she was the best person"), spoken or on a card,
+  is `other` and `major`, and the scene is rejected (constitution rule 43).
 - A clip of a person speaking where the speaker is a small figure in a wide shot of a hall or a room (the face smaller
   than about a tenth of the picture's height) is `other` and `major`: the clip is cropped round the speaker (the
   recording tool's `crop`).

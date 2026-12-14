@@ -122,6 +122,10 @@ You have no tools. Everything you need is in the message.
   they are that person's words, then say the words in their own sentence, inside quotation marks. Never hang them on
   "wrote," or "said," with a comma: the voice then seems to speak of itself. ❌ "Her husband wrote, to me, she was the
   world." ✅ "Her husband wrote about her in these words. \"To me, she was the world.\""
+- **Quote only words worth quoting.** A quotation says a belief, a wish, a lesson, a turning point or words a viewer
+  remembers. A verdict on somebody is no quotation. ❌ "He was the best person." ✅ "The night I got the part, I
+  sat in the car and could not drive." When the sources hold no such words, search for more, and write no quotation
+  when you find none.
 - **Say the wrong idea, then why it fails, then the right one.** When the outline's goal names a belief many viewers
   hold that is wrong, give it its own animation, said the way a viewer would believe it ("Surely the heavy ball lands
   first?"); the next animation shows why it fails, and only then comes the right idea. Never leave the wrong idea without

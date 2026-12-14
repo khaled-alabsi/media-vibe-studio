@@ -70,6 +70,10 @@ tickets").
   "said," in the same sentence sound like the narrator speaking of itself ("Her husband wrote, to me, she was the
   world."): an `unclear_step`, `major`. The `fix` gives a sentence that says whose words come, then the words in their
   own sentence inside quotation marks.
+- **Check that every quotation is worth quoting** (constitution rule 43). Words that only give a verdict on somebody
+  ("he was the best person", "she was the most important person to me") say nothing a viewer remembers: a
+  `wrong_fact`, `major`. The `fix` gives words from the sources that hold a belief, a wish, a lesson or a turning
+  point, or takes the quotation out.
 - **Check that a cause is a cause.** An animation that says one thing makes another happen, where the two only happen
   together, is a `wrong_fact`: "towns with more fire engines have more fires, so fire engines start fires". The fix
   names what links them ("bigger towns have more of both").

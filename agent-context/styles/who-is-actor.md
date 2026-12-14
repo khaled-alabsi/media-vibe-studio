@@ -227,7 +227,10 @@ mistakes.
   the style. The owner, of the first quote made this way: "much better than the last video. The last video just used a
   very tiny image, but now ... half screen image which is much nicer. I want it in the future video as well." A photo
   too small for it falls back to the tiny round face, so check its size when you pick it: it needs at least 540 pixels
-  in width and 960 in height to fill the screen.
+  in width and 960 in height to fill the screen. The words on the card are worth quoting (constitution rule 43).
+  The owner called both of these bad: ❌ "He was the best person." (a co-star) and ❌ "The most influential person in
+  my life." (the actor on his partner). An actor's own words on the part that made him, on fear, failure or a wish,
+  or a co-star's words that hold a moment a viewer can picture, are what to look for.
 - Every video of this style has at least one `spotlight_photo` scene: the photo darkens, a light falls on the face, and
   the camera zooms in at the same time. The owner: "I do like this zooming and spotlight with zooming. It's very nice.
   Where you make the image darker and you drop a light on the face and you zoom at the same time. I like this. I want

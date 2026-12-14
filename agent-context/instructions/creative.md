@@ -36,7 +36,9 @@ Every proposal has an `area`, and the area decides its `stage`.
   (content).
 - **A quote shown as a quote card with the speaker's face.** When a source line holds words somebody said, a `text_card` of
   kind `quote` shows the words with the author's name, and its `face` is a round photo of the person above them. Name the
-  source line of the words and the photo the face comes from (content for the words, design for the card).
+  source line of the words and the photo the face comes from (content for the words, design for the card). Propose it
+  only for words worth quoting (constitution rule 43): a belief, a wish, a lesson, a turning point or words a viewer
+  remembers, never a verdict such as "he was the best person".
 - **A surprising true fact moved to the hook.** The strongest fact the sources hold is said plainly in the first animations,
   and the scene that had it first keeps its place. Say the fact itself, never a question or a promise about it (a teaser).
   Name the source line the fact is in (structure).
