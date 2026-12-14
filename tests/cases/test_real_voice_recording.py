@@ -105,6 +105,27 @@ def test_a_line_with_a_recording_plays_that_cut_and_the_voice_speaks_the_others(
                   recorded.get("isRecording") is True and "isRecording" not in timing["animations"][0], str(timing))
 
 
+def test_a_line_with_a_subtitle_of_its_own_shows_it_while_the_voice_speaks_the_line():
+    tone_voice = _ToneVoice()
+    old_engine, old_cache_dir = tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR
+    tts_service.ENGINES["chatterbox"] = tone_voice
+    tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
+    output_root = Path(tempfile.mkdtemp())
+    scene = {"id": "s01-a", "animations": [
+        {"text": "He said it himself.", "subtitle": "Er hat es selbst gesagt.", "cue": "a photo", "mood": "neutral"}]}
+    speech_server = model_server_fakes.serving_speech_engines()
+    speech_server.__enter__()
+    try:
+        timing = narration_service.narrate_scene(scene=scene, language="en", output_root=output_root)
+    finally:
+        speech_server.__exit__(None, None, None)
+        tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
+    harness.check("the voice spoke the line, never the subtitle", set(tone_voice.text_list) == {"He said it himself."},
+                  str(tone_voice.text_list))
+    cue_text_list = [cue["text"] for cue in srt_utils.build_cues(timing["animations"], 0.0)]
+    harness.check("the subtitle shows its own words", cue_text_list == ["Er hat es selbst gesagt."], str(cue_text_list))
+
+
 def _measure_tone_level(samples: np.ndarray,
                         rate: int,
                         from_s: float,

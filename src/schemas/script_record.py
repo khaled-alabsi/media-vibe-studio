@@ -36,6 +36,9 @@ class ScriptAnimation(BaseModel):
                                        "into the file, at most 20 s long, such as "
                                        "`resource:audio-norris-2007.m4a@12.5-19.0`; `text` is then the exact words "
                                        "heard in that cut, for the subtitles; empty for every animation the voice says")
+    subtitle: str = Field(default="", description="the words shown as subtitles instead of `text`, when the video is "
+                                                  "read in another language than it is spoken in; empty for every "
+                                                  "other animation")
 
 
 class ScriptCharacter(BaseModel):

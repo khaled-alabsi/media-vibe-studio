@@ -39,7 +39,8 @@ def build_cues(animations: list[dict],
 
     cues = []
     for animation in animations:
-        pieces = _split_text(animation["text"])
+        # an animation read in another language than it is spoken in carries the words to show as `subtitle`
+        pieces = _split_text(animation.get("subtitle") or animation["text"])
         # a real recording's words are the person's own, in quotation marks from its first cue to its last
         if animation.get("isRecording") and pieces:
             pieces[0] = f"“{pieces[0]}"

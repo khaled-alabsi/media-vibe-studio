@@ -249,6 +249,8 @@ def _build_script_animation(animation: dict,
     # subtitles, in quotation marks, and no voice model speaks them
     if animation.get("recording"):
         script_animation["recording"] = str(animation["recording"])
+    if animation.get("subtitle"):                           # a video spoken in one language and read in another
+        script_animation["subtitle"] = str(animation["subtitle"])
 
     return script_animation
 

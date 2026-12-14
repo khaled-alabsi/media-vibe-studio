@@ -435,6 +435,8 @@ def _narrate_checked_scene(scene: dict,
         # the real person's own voice: its subtitles are put in quotation marks, so they read as that person's words
         if animation.get("recording"):
             timed_animation["isRecording"] = True
+        if animation.get("subtitle"):                           # the words to show, when they are not the words spoken
+            timed_animation["subtitle"] = animation["subtitle"]
         # what the voice-line check found is kept beside the animation it checked; with the check off there is none
         if check_result is not None:
             timed_animation["voiceCheck"] = voice_line_check_service.build_result_dict(check_result)

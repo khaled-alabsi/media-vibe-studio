@@ -95,6 +95,19 @@ def test_the_project_is_written_as_the_files_every_run_reads():
                   == [("s01-traffic-report", "chapter"), ("s02-traffic-sources", "pie")], str(outline["items"]))
 
 
+def test_an_animation_with_a_subtitle_of_its_own_is_written_with_it():
+    # a video spoken in one language and read in another: `subtitle` holds the words shown, `words` the words spoken
+    project, _ = _make_project("short", {"shape": "none", "corner": "top-right", "size": "small"})
+    project["scenes"][1]["animations"][0]["subtitle"] = "Die Suche bringt mehr als die Hälfte."
+    root, _ = _write_folder(project)
+    script = _read_json(root / output_contract.SCRIPT_FILE)
+    first, second = script["scenes"][0]["animations"][0], script["scenes"][1]["animations"][0]
+    harness.check("the script keeps the spoken words and the subtitle beside them",
+                  second["text"] == "Search brings more than half of the visits."
+                  and second["subtitle"] == "Die Suche bringt mehr als die Hälfte.", str(second))
+    harness.check("an animation with none gets none", "subtitle" not in first, str(first))
+
+
 def test_a_long_project_is_wide_and_each_scenes_avatar_is_kept():
     project, _ = _make_project("long", {"shape": "circle", "corner": "bottom-left", "size": "small", "face": "man"})
     root, slug_list = _write_folder(project)
