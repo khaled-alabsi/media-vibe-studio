@@ -1,0 +1,954 @@
+{
+ "name": "Who is place: Bikini Atoll (Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "dark",
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the bombs set off over the atoll, then its name.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "able",
+      "kind": "clip",
+      "src": "resource:able.mp4",
+      "clip_start": 2
+     },
+     {
+      "id": "baker",
+      "kind": "photo",
+      "src": "resource:baker-1946-a.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "bravo",
+      "kind": "clip",
+      "src": "resource:bravo.mp4",
+      "clip_start": 40,
+      "crop": {
+       "x": 0.34,
+       "y": 0,
+       "width": 0.36,
+       "height": 1
+      }
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Bikini Atoll",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "The United States set off twenty-three nuclear bombs here, and its people still cannot live there.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "able"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "baker"
+       ],
+       "at": 0.4,
+       "how": "fade"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "bravo"
+       ],
+       "at": 0.75,
+       "how": "fade"
+      }
+     ],
+     "take": 7,
+     "subtitle": "Die Vereinigten Staaten zündeten hier dreiundzwanzig Atombomben, und seine Bewohner können bis heute nicht hier leben."
+    },
+    {
+     "words": "This is Bikini Atoll.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.35
+      }
+     ],
+     "take": 7,
+     "subtitle": "Das ist das Bikini-Atoll."
+    }
+   ],
+   "musicInPauses": "up"
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the atoll's name and its bombs: now where it lies, and why the bombs came to it.",
+   "template": "place_dive",
+   "data": {
+    "name": "Bikini Atoll",
+    "country": "Marshall Islands",
+    "lat": 11.6018,
+    "lon": 164.9975,
+    "pictures": [
+     {
+      "id": "region",
+      "src": "resource:dive-region-tall.jpg",
+      "width_km": 96.18,
+      "x": 0.659,
+      "y": 0.449
+     },
+     {
+      "id": "atoll58",
+      "src": "resource:dive-atoll-58.jpg",
+      "width_km": 57.6
+     },
+     {
+      "id": "atoll43",
+      "src": "resource:dive-atoll-43.jpg",
+      "width_km": 43.2
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "It lies in the Marshall Islands, eight hundred and fifty kilometres from Majuro.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 1.4
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "region"
+       ],
+       "at": 0.5,
+       "seconds": 1.2
+      }
+     ],
+     "take": 7,
+     "subtitle": "Es liegt auf den Marshallinseln, achthundertfünfzig Kilometer von Majuro entfernt."
+    },
+    {
+     "words": "Twenty-three islands ring its quiet lagoon, where the United States later tested the atom bomb.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "atoll58"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.25
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "atoll43"
+       ],
+       "at": 0.55
+      }
+     ],
+     "take": 7,
+     "subtitle": "Dreiundzwanzig Inseln umringen ihre stille Lagune, in der die Vereinigten Staaten später die Atombombe testeten."
+    }
+   ]
+  },
+  {
+   "id": "s03-people",
+   "title": "The people leave",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard the navy wanted the lagoon: now the people who lived round it, and what was done with them.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:islanders-leaving-1946.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:islanders-outrigger-loaded-1946.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:lst-1108-rongerik-1946.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "people",
+      "x": 0.3,
+      "y": 0.25,
+      "w": 0.45,
+      "h": 0.45
+     },
+     {
+      "id": "canoe",
+      "x": 0.1,
+      "y": 0.22,
+      "w": 0.42,
+      "h": 0.3,
+      "note": "1946"
+     },
+     {
+      "id": "ship",
+      "x": 0.03,
+      "y": 0.33,
+      "w": 0.59,
+      "h": 0.32
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "But a hundred and sixty-seven people lived round the lagoon.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "people"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ],
+     "take": 7,
+     "subtitle": "Doch rund um die Lagune lebten hundertsiebenundsechzig Menschen."
+    },
+    {
+     "words": "In March, the navy asked them to leave, for the good of mankind.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "canoe"
+       ],
+       "at": 0.05,
+       "seconds": 3
+      },
+      {
+       "action": "label",
+       "targets": [
+        "canoe"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ],
+     "take": 7,
+     "subtitle": "Im März bat die Marine sie, zum Wohl der Menschheit fortzugehen."
+    },
+    {
+     "words": "Their leader, King Juda, answered: \"Everything is in God's hands.\"",
+     "mood": "serious",
+     "events": [],
+     "take": 7,
+     "subtitle": "Ihr Anführer, König Juda, antwortete: „Alles liegt in Gottes Hand.“"
+    },
+    {
+     "words": "The navy took them to Rongerik, too small to feed them, and within two years they were starving.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "ship"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ],
+     "take": 7,
+     "subtitle": "Die Marine brachte sie nach Rongerik, zu klein, um sie zu ernähren, und nach zwei Jahren hungerten sie."
+    },
+    {
+     "words": "In nineteen forty-eight they were moved again, to Kili, an island with no lagoon.",
+     "mood": "serious",
+     "events": [],
+     "subtitle": "1948 wurden sie erneut umgesiedelt, nach Kili, einer Insel ohne Lagune."
+    }
+   ]
+  },
+  {
+   "id": "s04-bombs",
+   "title": "The bombs",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "With the people gone, the lagoon was free: now the fleet, the animals, the bombs that hit them and what the biggest one left.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "prinz",
+      "kind": "photo",
+      "src": "resource:prinz-eugen-lagoon-1946.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "goats",
+      "kind": "clip",
+      "src": "resource:goats.mp4",
+      "clip_start": 2
+     },
+     {
+      "id": "rats",
+      "kind": "clip",
+      "src": "resource:rats-cage.mp4",
+      "clip_start": 2
+     },
+     {
+      "id": "able",
+      "kind": "clip",
+      "src": "resource:able.mp4",
+      "clip_start": 9
+     },
+     {
+      "id": "baker",
+      "kind": "photo",
+      "src": "resource:baker-wide.jpg",
+      "move": "across"
+     },
+     {
+      "id": "saratoga",
+      "kind": "photo",
+      "src": "resource:saratoga-sinking-1946.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "bravo",
+      "kind": "clip",
+      "src": "resource:bravo.mp4",
+      "clip_start": 3,
+      "crop": {
+       "x": 0.34,
+       "y": 0,
+       "width": 0.36,
+       "height": 1
+      }
+     },
+     {
+      "id": "boat",
+      "kind": "photo",
+      "src": "resource:fukuryu-maru-bow.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "crater",
+      "kind": "photo",
+      "src": "resource:bikini-landsat-2001.png",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "hole",
+        "x": 0.18,
+        "y": 0.08,
+        "w": 0.11,
+        "h": 0.14
+       }
+      ]
+     }
+    ],
+    "texts": [
+     {
+      "id": "y1946",
+      "text": "1946",
+      "place": "top_left"
+     },
+     {
+      "id": "y1954",
+      "text": "1954",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "Then the navy filled their lagoon with ninety-five old warships.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "prinz"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y1946"
+       ],
+       "at": 0.05
+      }
+     ],
+     "take": 7,
+     "subtitle": "Dann füllte die Marine ihre Lagune mit fünfundneunzig alten Kriegsschiffen."
+    },
+    {
+     "words": "To test the bomb on life, it left pigs, goats and five thousand rats on the decks.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "goats"
+       ],
+       "at": 0.3,
+       "how": "fade"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "rats"
+       ],
+       "at": 0.75,
+       "how": "fade"
+      }
+     ],
+     "take": 7,
+     "subtitle": "Um die Bombe an Lebewesen zu testen, ließ sie Schweine, Ziegen und fünftausend Ratten auf den Decks."
+    },
+    {
+     "words": "The first bomb went off in the air in July.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "able"
+       ],
+       "at": 0.1,
+       "how": "fade"
+      }
+     ],
+     "take": 7,
+     "subtitle": "Die erste Bombe explodierte im Juli in der Luft."
+    },
+    {
+     "words": "Three weeks later the second exploded underwater.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "baker"
+       ],
+       "at": 0.3,
+       "how": "fade"
+      }
+     ],
+     "take": 7,
+     "subtitle": "Drei Wochen später explodierte die zweite unter Wasser."
+    },
+    {
+     "words": "It sank eight ships, among them the Saratoga, and made the fleet radioactive.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "saratoga"
+       ],
+       "at": 0.15,
+       "how": "fade"
+      }
+     ],
+     "take": 7,
+     "subtitle": "Sie versenkte acht Schiffe, darunter die Saratoga, und machte die Flotte radioaktiv."
+    },
+    {
+     "words": "All the pigs and most of the rats on the decks died.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rats"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Alle Schweine und die meisten Ratten auf den Decks starben."
+    },
+    {
+     "words": "Eight years later, in nineteen fifty-four, came Castle Bravo.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bravo"
+       ],
+       "at": 0.3,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y1954"
+       ],
+       "at": 0.55
+      }
+     ],
+     "take": 7,
+     "subtitle": "Acht Jahre später, 1954, kam Castle Bravo."
+    },
+    {
+     "words": "It was a thousand times the Hiroshima bomb.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "cut",
+       "targets": [
+        "bravo"
+       ],
+       "jump_to": 30,
+       "at": 0.0
+      }
+     ],
+     "take": 7,
+     "subtitle": "Sie war tausendmal so stark wie die Hiroshima-Bombe."
+    },
+    {
+     "words": "Its ash fell on a Japanese fishing boat outside the danger zone, and all twenty-three men fell sick.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "boat"
+       ],
+       "at": 0.1,
+       "how": "fade"
+      }
+     ],
+     "take": 7,
+     "subtitle": "Ihre Asche fiel auf ein japanisches Fischerboot außerhalb der Gefahrenzone, und alle dreiundzwanzig Männer erkrankten."
+    },
+    {
+     "words": "Their radio operator, Aikichi Kuboyama, died of the radiation seven months later.",
+     "mood": "serious",
+     "events": [],
+     "subtitle": "Ihr Funker, Aikichi Kuboyama, starb sieben Monate später an der Strahlung."
+    },
+    {
+     "words": "On the reef it left a crater two kilometres wide.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "crater"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "hole"
+       ],
+       "at": 0.3,
+       "seconds": 2.5
+      }
+     ],
+     "take": 7,
+     "subtitle": "Auf dem Riff hinterließ sie einen zwei Kilometer breiten Krater."
+    }
+   ]
+  },
+  {
+   "id": "s05-after",
+   "title": "After the bombs",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows how strong the bombs were: now whether the people could go home, and who is on the atoll today.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:bikini-island-aerial-2005.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:survey-helicopter-1978.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:bikini-welcome-sign-2005.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:bikini-reef-aerial-2005.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "island",
+      "x": 0.45,
+      "y": 0.45,
+      "w": 0.3,
+      "h": 0.35,
+      "note": "1972"
+     },
+     {
+      "id": "survey",
+      "x": 0.02,
+      "y": 0.15,
+      "w": 0.72,
+      "h": 0.45,
+      "note": "1978"
+     },
+     {
+      "id": "sign",
+      "x": 0.5,
+      "y": 0.36,
+      "w": 0.3,
+      "h": 0.28
+     },
+     {
+      "id": "reef",
+      "x": 0.3,
+      "y": 0.2,
+      "w": 0.5,
+      "h": 0.5
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "In nineteen seventy-two they were told it was safe, and about a hundred went home.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "island"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      },
+      {
+       "action": "label",
+       "targets": [
+        "island"
+       ],
+       "at": 0.3,
+       "place": "top_left"
+      }
+     ],
+     "take": 7,
+     "subtitle": "1972 sagte man ihnen, es sei sicher, und etwa hundert kehrten heim."
+    },
+    {
+     "words": "But by nineteen seventy-eight their bodies held eleven times more radioactive caesium, from coconuts and crabs.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "survey"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      },
+      {
+       "action": "label",
+       "targets": [
+        "survey"
+       ],
+       "at": 0.15,
+       "place": "top_left"
+      }
+     ],
+     "take": 7,
+     "subtitle": "Doch 1978 trugen ihre Körper elfmal mehr radioaktives Cäsium in sich, aus Kokosnüssen und Krabben."
+    },
+    {
+     "words": "That September, all one hundred and seventy-eight had to leave again.",
+     "mood": "serious",
+     "events": [],
+     "subtitle": "Im September mussten alle hundertachtundsiebzig erneut fortgehen."
+    },
+    {
+     "words": "Today four to six caretakers live there, while over five thousand Bikini islanders live elsewhere.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "sign"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ],
+     "take": 7,
+     "subtitle": "Heute leben dort vier bis sechs Verwalter, während über fünftausend Bikini-Insulaner anderswo leben."
+    },
+    {
+     "words": "Divers come for the sunken fleet, and since twenty ten it is a World Heritage Site.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "reef"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ],
+     "take": 7,
+     "subtitle": "Taucher kommen wegen der versunkenen Flotte, und seit 2010 ist es Weltkulturerbe."
+    }
+   ]
+  },
+  {
+   "id": "s07-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard what the atoll is today: the camera rises out of the lagoon, back up to the earth the video fell from, while one sentence goes back to the opening, the twenty-three bombs and the people who cannot go home.",
+   "template": "place_dive",
+   "data": {
+    "name": "Bikini Atoll",
+    "country": "Marshall Islands",
+    "lat": 11.6018,
+    "lon": 164.9975,
+    "pictures": [
+     {
+      "id": "region",
+      "src": "resource:dive-region-tall.jpg",
+      "width_km": 96.18,
+      "x": 0.659,
+      "y": 0.449
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Sixty-eight years after the last bomb, the lagoon is quiet, and its people have still not come home.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Achtundsechzig Jahre nach der letzten Bombe ist die Lagune still, und ihre Menschen sind noch immer nicht heimgekehrt."
+    }
+   ]
+  }
+ ],
+ "voice": "zonos3:default_de4d191ca7574982",
+ "music": "bikini-atoll-dark-pacific",
+ "pictures": [
+  {
+   "file": "able.mp4",
+   "prompt": "",
+   "credit": "Operations Crossroads, atom bomb test, Bikini Atoll, 111-ADC-7171, United States Army, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "baker-1946-a.jpg",
+   "prompt": "",
+   "credit": "Baker nuclear test at Bikini Atoll, 1946, United States Department of Defense, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "baker-wide.jpg",
+   "prompt": "",
+   "credit": "Operation Crossroads Baker (wide), United States Department of Defense, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "bravo.mp4",
+   "prompt": "",
+   "credit": "Castle Bravo 15 megaton detonation, 1954, United States Department of Energy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "goats.mp4",
+   "prompt": "",
+   "credit": "Operations Crossroads, atom bomb test, Bikini Atoll, 111-ADC-7171, United States Army, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "rats-cage.mp4",
+   "prompt": "",
+   "credit": "Operations Crossroads, atom bomb test, Bikini Atoll, 111-ADC-7171, United States Army, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "islanders-outrigger-loaded-1946.jpg",
+   "prompt": "",
+   "credit": "Native outriggers are loaded aboard LST-1108 at Bikini Atoll, March 1946, United States Department of Defense, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "lst-1108-rongerik-1946.jpg",
+   "prompt": "",
+   "credit": "LST-1108 arrives at Rongerik Atoll on 8 March 1946, United States Department of Defense, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "prinz-eugen-lagoon-1946.jpg",
+   "prompt": "",
+   "credit": "Cruiser Prinz Eugen anchored in Bikini Lagoon on 14 June 1946, United States Navy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "bikini-landsat-2001.png",
+   "prompt": "",
+   "credit": "Bikini Atoll 2001-01-14, Landsat 7 ETM+, NASA/USGS, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "dive-region-tall.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll, Marshall Islands, Landsat 8 data courtesy USGS, processed by Paul Quast (Overview), CC BY 2.0, Wikimedia Commons (cut from the whole scene)"
+  },
+  {
+   "file": "dive-atoll-58.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll, Marshall Islands, Landsat 8 data courtesy USGS, processed by Paul Quast (Overview), CC BY 2.0, Wikimedia Commons"
+  },
+  {
+   "file": "dive-atoll-43.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll, Marshall Islands, Landsat 8 data courtesy USGS, processed by Paul Quast (Overview), CC BY 2.0, Wikimedia Commons"
+  },
+  {
+   "file": "islanders-leaving-1946.jpg",
+   "prompt": "",
+   "credit": "Bikini islanders board a landing craft as they leave Bikini Atoll, March 1946, United States Navy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "saratoga-sinking-1946.jpg",
+   "prompt": "",
+   "credit": "USS Saratoga (CV-3) sinking in Bikini Atoll lagoon, 25 July 1946, United States Navy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "fukuryu-maru-bow.jpg",
+   "prompt": "",
+   "credit": "The bow of the Daigo Fukuryu Maru, 2007, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "survey-helicopter-1978.jpg",
+   "prompt": "",
+   "credit": "A navy SH-3G Sea King over Bikini Atoll during an aerial radiation survey, November 1978, United States Navy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "bikini-island-aerial-2005.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll Nuclear Test Site (Marshall Islands), 2005, Ron Van Oers, UNESCO, CC BY-SA 3.0 IGO, Wikimedia Commons"
+  },
+  {
+   "file": "bikini-welcome-sign-2005.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll Nuclear Test Site (Marshall Islands), 2005, Ron Van Oers, UNESCO, CC BY-SA 3.0 IGO, Wikimedia Commons"
+  },
+  {
+   "file": "bikini-reef-aerial-2005.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll Nuclear Test Site (Marshall Islands), 2005, Ron Van Oers, UNESCO, CC BY-SA 3.0 IGO, Wikimedia Commons"
+  },
+  {
+   "file": "bikini-beach-2005.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll Nuclear Test Site (Marshall Islands), 2005, Ron Van Oers, UNESCO, CC BY-SA 3.0 IGO, Wikimedia Commons"
+  }
+ ],
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror"
+}
