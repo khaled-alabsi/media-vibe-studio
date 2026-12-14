@@ -37,6 +37,9 @@ BIKINI_ATOLL = {"name": "Bikini Atoll", "country": "Marshall Islands", "lat": 11
 SAMPLE_SECONDS = 0.25
 SEA_ONLY_KM_ACROSS = 2000               # round Bikini Atoll the frame holds no land once it shows less ground than this
 MAX_SEA_ALONE_SECONDS = 0.5             # how long the dive may show the earth's photo of empty sea before the first picture
+RISE_ANIMATIONS = 4                     # a closing rise: a pause and its sentence, as long as a closing scene
+RISE_HOLD_SECONDS = 2.0                 # the rise ends on the whole earth held still this long (constitution rule 17)
+STILL_TOLERANCE = 0.005                 # the share the ground across the frame may change while the earth is held still
 READ_SCRIPT = """
   const end = %(end)s;
   const states = [];
@@ -44,7 +47,7 @@ READ_SCRIPT = """
   for (let time = 0.05; time < end; time += %(step)s) {
     await window.D2V.seek(time);
     const state = window.placeDiveState;
-    states.push({time, layers: state.layers, frame: state.frame, isOpenSea: state.isOpenSea, kmAcross: state.kmAcross,
+    states.push({time, layers: state.layers, frame: state.frame, isOpenSea: state.isOpenSea, kmAcross: state.kmAcross, marker: state.marker,
                  words: [["country", "tag"], ["name", "name-tag"]].map(([name, id]) => {
                    const element = document.getElementById(id);
                    return {name, shown: Number(element.style.opacity), box: readBox(element), size: parseFloat(getComputedStyle(element).fontSize)}; })});
@@ -76,10 +79,14 @@ def _write_pictures(frame_name: str,
 def _build_scene(frame_name: str,
                  picture_list: list[dict],
                  where: dict = SANTORINI,
-                 has_map: bool = True) -> tuple[dict, list[list[dict]]]:
+                 has_map: bool = True,
+                 is_rising: bool = False) -> tuple[dict, list[list[dict]]]:
     """Give me the scene's data and its animations' events: one animation per step, a zoom for each picture; `where` is the
-    place's name, country and point, and `has_map` leaves the `map` step out when false."""
+    place's name, country and point, and `has_map` leaves the `map` step out when false. With `is_rising` the scene is a
+    closing rise: one `rise` step on the first of RISE_ANIMATIONS animations, no photo."""
 
+    if is_rising:
+        return {**where, "pictures": picture_list}, [[{"action": "rise", "targets": []}]] + [[] for _ in range(RISE_ANIMATIONS - 1)]
     data = {**where, "pictures": picture_list, "photo": {"src": f"resource:{PHOTO[0]}"}}
     animation_events = [[{"action": "country", "targets": []}]] + ([[{"action": "map", "targets": []}]] if has_map else [])
     animation_events += [[{"action": "zoom", "targets": [picture["id"]]}] for picture in picture_list]
@@ -93,11 +100,13 @@ def _build_timeline(frame_name: str,
                     picture_list: list[dict],
                     where: dict = SANTORINI,
                     has_map: bool = True,
-                    has_empty_corners: bool = False) -> tuple[dict, dict, float]:
+                    has_empty_corners: bool = False,
+                    is_rising: bool = False) -> tuple[dict, dict, float]:
     """Compile the scene through the program's own step; give me its timeline with each event's start placed, the look the page
     is drawn in and the scene's length."""
 
-    data, animation_events = _build_scene(frame_name=frame_name, picture_list=picture_list, where=where, has_map=has_map)
+    data, animation_events = _build_scene(frame_name=frame_name, picture_list=picture_list, where=where, has_map=has_map,
+                                          is_rising=is_rising)
     animation_list = [{"index": number, "start": SECONDS_PER_ANIMATION * (number - 1), "end": SECONDS_PER_ANIMATION * number}
                       for number in range(1, len(animation_events) + 1)]
     spec = {"template": "place_dive", "header": "", "web_data": data,
@@ -122,12 +131,13 @@ def _read_states(frame_name: str,
                  picture_list: list[dict],
                  where: dict = SANTORINI,
                  has_map: bool = True,
-                 has_empty_corners: bool = False) -> dict:
+                 has_empty_corners: bool = False,
+                 is_rising: bool = False) -> dict:
     """Open the scene's page and give me the page's answer: its state every SAMPLE_SECONDS under `value`, or its refusal under
     `error`."""
 
     placed, look, duration = _build_timeline(frame_name=frame_name, picture_list=picture_list, where=where, has_map=has_map,
-                                             has_empty_corners=has_empty_corners)
+                                             has_empty_corners=has_empty_corners, is_rising=is_rising)
     script = READ_SCRIPT % {"end": duration - 0.6, "step": SAMPLE_SECONDS}
     (result,) = page_probe.probe_results([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": 0.0,
                                            "expression": f"async () => {{{script}}}"}])
@@ -226,6 +236,45 @@ def test_a_dive_onto_an_atoll_crosses_the_empty_sea_in_half_a_second_defect():
                  if [layer["id"] for layer in state["layers"]] == ["earth"] and state["kmAcross"] < SEA_ONLY_KM_ACROSS]
     harness.check(f"the earth's photo is shown alone under {SEA_ONLY_KM_ACROSS} km across for at most {MAX_SEA_ALONE_SECONDS} s",
                   len(sea_alone) * SAMPLE_SECONDS <= MAX_SEA_ALONE_SECONDS, str(sea_alone))
+
+
+def test_a_closing_rise_opens_on_the_closest_picture_and_ends_on_the_whole_earth_held_still():
+    # The owner asked for a new closing scene; one design runs the opening's fall backwards: the camera rises from the closest
+    # picture from space, through each wider one, out to the whole earth with the pin on the place, and holds it still.
+    result = _read_states(frame_name="tall", picture_list=_make_picture_list("tall"), where=BIKINI_ATOLL, is_rising=True)
+    harness.check("the closing rise draws its scene", "value" in result, str(result.get("error"))[:600])
+    if "value" not in result:
+        return
+    states = result["value"]
+    shown_order = []
+    for state in states:
+        top = state["layers"][-1]["id"] if state["layers"][-1]["alpha"] >= 0.999 else None
+        if top and (not shown_order or shown_order[-1] != top):
+            shown_order.append(top)
+    expected = [*reversed([Path(name).stem for name, _, _, _ in PICTURES["tall"]]), "earth"]
+    harness.check("the rise opens on the closest picture and shows each wider one, then the earth, in that order",
+                  shown_order == expected, f"{shown_order} against {expected}")
+    scene_end = SECONDS_PER_ANIMATION * RISE_ANIMATIONS + 0.6     # _build_timeline's scene length
+    held = [state for state in states if state["time"] >= scene_end - RISE_HOLD_SECONDS]
+    harness.check(f"the last {RISE_HOLD_SECONDS} s show the earth alone", all([layer["id"] for layer in state["layers"]] == ["earth"] for state in held),
+                  str([(state["time"], [layer["id"] for layer in state["layers"]]) for state in held][:4]))
+    widths = [state["kmAcross"] for state in held]
+    harness.check(f"the earth holds still over its last {RISE_HOLD_SECONDS} s", bool(widths) and max(widths) <= min(widths) * (1 + STILL_TOLERANCE),
+                  str([round(width) for width in widths]))
+    harness.check("the pin stands on the place on the held earth", bool(held) and all(state["marker"] > 0.99 for state in held),
+                  str([state["marker"] for state in held][:4]))
+    harness.check("the earth at the end shows more ground than the frame's width of the widest picture",
+                  bool(widths) and min(widths) > PICTURES["tall"][0][3], str(widths[:2]))
+
+
+def test_a_rise_mixed_with_the_falls_own_steps_is_refused_by_name():
+    placed, look, _ = _build_timeline(frame_name="tall", picture_list=_make_picture_list("tall"), where=BIKINI_ATOLL)
+    placed["events"].append({**placed["events"][0], "action": "rise", "targets": []})
+    (result,) = page_probe.probe_results([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": 0.0,
+                                           "expression": "async () => Boolean(window.placeDiveState)"}])
+    error = str(result.get("error", ""))
+    harness.check("the page refuses a rise beside the fall's own steps, naming the rise", "`rise`" in error and "no other step" in error,
+                  error[:400] or str(result)[:200])
 
 
 def test_a_dive_onto_a_place_with_land_round_it_still_crosses_its_map():

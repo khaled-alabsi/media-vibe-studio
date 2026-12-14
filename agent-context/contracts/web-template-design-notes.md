@@ -198,6 +198,7 @@
 - Order the pictures widest first. A picture's km across, divided by its width in pixels and times 540 (tall) or 960 (wide), is the least width the next picture may show: a 1320 px picture 330 km wide is followed by one at least 135 km wide in a tall frame.
 - Give the steps in their order: `country`, `map`, one `zoom` per picture, `name`, `photo`; each at the word that names what it shows. The scene's words and the camera then fall together.
 - The photo at the end shows the place on the ground; it is a picture of this scene only (constitution rule 28).
+- A closing scene that goes back to where the video began gives the same pictures and one `rise` step at its first word: the camera rises from the closest picture to the earth while the closing line is spoken.
 
 ## `request_response`
 

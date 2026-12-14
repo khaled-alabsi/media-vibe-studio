@@ -44,6 +44,8 @@
   //         name     (none) the place's name comes in as the place tools' shared tag (place_tag_kit.js) in the top left corner,
   //                  and stays to the scene's end
   //         photo    (none) the place's own photo comes up over the last picture and drifts
+  //         rise     (none) the fall played backwards, for a closing scene: the scene opens on the closest picture, and from this
+  //                  step the camera rises out through each wider picture to the earth, then holds it still; no other step
   // The camera is one number, `s`: frame pixels per earth radius, the scale of an orthographic view of the earth with the place
   // held at one point of the frame. Every layer (the earth, the map, each picture) is drawn at that scale, so one hands over to
   // the next while both show the same ground at the same size.
@@ -86,6 +88,8 @@
   // near the zoom's end, comes about a second after its word
   const MOVE_SECONDS = {country: 2.4, map: 2.4, zoom: 1.8};
   const MIN_MOVE_SECONDS = 1.0;
+  const RISE_HOLD_SECONDS = 2.0;            // a rise ends on the whole earth held still this long (constitution rule 17)
+  const RISE_EARTH_SECONDS = 0.3;           // on the fall's clock, the earth turns into the widest picture's zoom this soon
   // where the place stands in a tall frame: the frame's middle, so a picture centred on the place covers the frame evenly
   const TALL_PLACE = {x: 540, y: 960};
   const TALL_EARTH_RADIUS_PX = 930;         // the approved dive's earth: a little wider than the tall frame
@@ -258,7 +262,27 @@
 
     // 2. The steps in the order of their words, and the camera's moves: each move starts at its word and lasts until the next word
     // (between MIN_MOVE_SECONDS and MOVE_SECONDS); between moves the camera keeps sinking slowly
-    const stepList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    const authoredStepList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    // a rise plays the fall backwards: the fall's own steps are made here, one zoom per picture spread over the fall's clock, which
+    // runs from the rise's word (the fall's end: the closest picture) down to RISE_HOLD_SECONDS before the scene's end (its start:
+    // the whole earth, held)
+    const riseStep = authoredStepList.find((one) => one.event.action === "rise") || null;
+    if (riseStep && (authoredStepList.length > 1 || data.photo)) {
+      throw new Error("place_dive: a scene with `rise` has no other step and no photo: the rise plays the whole fall backwards by itself");
+    }
+    const planEnd = riseStep ? sceneEnd - RISE_HOLD_SECONDS - riseStep.start : sceneEnd;
+    const zoomTail = MOVE_SECONDS.zoom + PICTURE_FADE_SECONDS;
+    const riseGap = (planEnd - RISE_EARTH_SECONDS - zoomTail) / Math.max(1, pictureList.length - 1);
+    if (riseStep && riseGap < MIN_MOVE_SECONDS) {
+      throw new Error(`place_dive: the rise has ${planEnd.toFixed(1)} s for ${pictureList.length} pictures; give the scene more time `
+                      + `after the rise's word, or fewer pictures`);
+    }
+    const stepList = riseStep
+      ? pictureList.map((picture, number) => ({event: {action: "zoom", targets: [picture.id], animation: riseStep.event.animation},
+                                               start: RISE_EARTH_SECONDS + number * riseGap}))
+      : authoredStepList;
+    // the scene's moment on the fall's clock: before the rise's word the fall's end, after the hold's start the fall's start
+    const toPlanTime = (time) => (riseStep ? clamp(sceneEnd - RISE_HOLD_SECONDS - time, 0, planEnd) : time);
     const earthFadeScale = Math.min(EARTH_SHARP_SCALE / EARTH_FADE_SPAN, Math.max(startScale * 1.15, EARTH_SHARP_SCALE / EARTH_FADE_SPAN));
     const mapScale = Math.max(earthFadeScale * EARTH_FADE_SPAN * 1.1,
                               FRAME_W * EARTH_RADIUS_KM / (MAP_WIDTHS_OF_FIRST_PICTURE * pictureList[0].width_km));
@@ -293,7 +317,7 @@
     };
     // the first moment after `from` at which the scale reaches `scale`
     const findTimeOfScale = (scale, from) => {
-      for (let time = from; time <= sceneEnd; time += 1 / 60) {
+      for (let time = from; time <= planEnd; time += 1 / 60) {
         if (scaleAt(time) >= scale) {
           return time;
         }
@@ -310,7 +334,7 @@
         start = Math.max(start, lastPicture.fadeStart + PICTURE_FADE_SECONDS);
       }
       const next = stepList.slice(number + 1).find((one) => one.event.action in MOVE_SECONDS && one.start > start + 0.05);
-      const room = (next ? next.start : sceneEnd) - start;
+      const room = (next ? next.start : planEnd) - start;
       const seconds = clamp(kit.readEventSeconds(event, MOVE_SECONDS[event.action] ?? 0), MIN_MOVE_SECONDS, Math.max(MIN_MOVE_SECONDS, room));
       if (event.action === "map") {
         moveList.push({start, seconds, to: mapScale});
@@ -335,7 +359,7 @@
     const closeScale = Math.min(LAST_PICTURE_ENLARGE * closest.image.naturalWidth * EARTH_RADIUS_KM / closest.width_km,
                                 closest.coverScale * PICTURE_SETTLE * LAST_CLOSE_IN);
     const closeStart = closest.fadeStart + PICTURE_FADE_SECONDS;
-    if (closeScale > closest.coverScale * PICTURE_SETTLE && closeStart < sceneEnd) {
+    if (closeScale > closest.coverScale * PICTURE_SETTLE && closeStart < planEnd) {
       moveList.push({start: closeStart, seconds: CLOSE_IN_SECONDS, to: closeScale});
     }
     console.log(`place_dive: moves ${moveList.filter((move) => !move.isTurn).map((move) => `${move.start.toFixed(2)} s +${move.seconds.toFixed(2)} to ${Math.round(move.to)}`).join(", ")}; `
@@ -391,7 +415,7 @@
     };
 
     // 4. A picture is never drawn past MAX_ENLARGE: the scene is refused, naming the picture and what it needs
-    for (let time = 0; time <= sceneEnd; time += 1 / 30) {
+    for (let time = 0; time <= planEnd; time += 1 / 30) {
       for (const layer of layersAt(time).list.filter((one) => one.picture)) {
         if (layer.enlargement > MAX_ENLARGE + 0.005) {
           const picture = layer.picture;
@@ -533,10 +557,14 @@
                                marker: Number(marker.style.opacity), tag: tagShown, name: nameShown, nameBox,
                                frame: {width: FRAME_W, height: FRAME_H}};
     };
-    kit.onSeek(drawMoment);
-    drawMoment(0);
-    for (const {event, start} of stepList) {
-      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + (MOVE_SECONDS[event.action] ?? 1) + 0.2));
+    kit.onSeek((time) => drawMoment(toPlanTime(time)));
+    drawMoment(toPlanTime(0));
+    if (riseStep) {
+      kit.addLayoutMoment(riseStep.event.animation, sceneEnd - 0.1);
+    } else {
+      for (const {event, start} of stepList) {
+        kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + (MOVE_SECONDS[event.action] ?? 1) + 0.2));
+      }
     }
   });
 </script>
