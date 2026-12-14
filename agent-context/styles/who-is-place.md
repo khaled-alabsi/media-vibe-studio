@@ -63,10 +63,13 @@ Every video of this style:
   the video, ask whether a travel page says the same of many places ("white houses over a blue sea", "a popular
   holiday island"). If it does, leave it out, and give its seconds to a fact only this place has.
 - Writes every year, date and name on the footage as one tag in one look at one place: the top left of the
-  picture, 120 px from the top and 120 px from the left, where it covers nothing the viewer looks at. The owner:
-  "this text tags where you add date or name, they are just randomly. They don't have a fixed position ... you can
-  put the date tag on the top left of the image to not block any view", and of a tag 240 px down: "It should be on
-  top left, always top left, with some little bit margin around it".
+  picture, where it covers nothing the viewer looks at. Every scene sets the tools' `tag` setting to this style's
+  tag: `{"look": "line", "left": 120, "top": 90}`, bold words over an accent line, 90 px from the top and 120 px
+  from the left (a phone's player cuts about 100 px off each side, never off the top). The owner: "this text tags
+  where you add date or name, they are just randomly. They don't have a fixed position ... you can put the date tag
+  on the top left of the image to not block any view", then "It should be on top left, always top left, with some
+  little bit margin around it", then "this tool are different used in different videos, so it should take position
+  as argument. So each style can configure it", and "Maybe also you create a new design for the tag".
 - Shows where the place is before it tells its story: the earth turns to the country, then the map pins the place.
 - Tells the place's story in time order after that, each part saying its year.
 - Says whether the viewer can go there, and how.
@@ -289,8 +292,9 @@ Anti-patterns, never in any video of this style:
   sentence the voice needs more than about 6 seconds for gets a second change on screen.
 - Place every year, date and name tag top left, in every scene and every tool: in `footage_mix` a `text` with
   `place` set to `top_left`, in `spotlight_photo` a `label` with `place` set to `top_left`, in `place_dive` the
-  name's own tag. Before you hand the plan on, list every tag of the video with its scene and its place, and move
-  each one that stands elsewhere.
+  name's own tag, in `screen_recording` a `text` with `place` set to `top_left`. Give every scene of these tools the
+  style's `tag` setting, `{"look": "line", "left": 120, "top": 90}`. Before you hand the plan on, list every tag of
+  the video with its scene, its place and its look, and change each one that differs.
 - For a sentence about an event, name the picture or the clip that shows the event or what it left, and write
   beside it what in the picture shows that. When you can write nothing there, the sentence goes back to the
   scriptwriter to be cut: never plan another picture of the place under it.

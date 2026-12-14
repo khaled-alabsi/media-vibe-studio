@@ -329,8 +329,8 @@ Where pictures, music and sounds come from, how they are credited, and what is k
    bar, a year. The one word that stands above the 240 px line is the year on a time line's picture: it stands at the
    top of its picture, never lower over the picture. The owner: "The year should be to image top now its bad". The
    place tools' year, date and name tag stands above it too, in the top left corner, 120 px from the top as from the
-   left: the owner, of a tag 240 px down, "It should be on top left, always top left, with some little bit margin
-   around it". TikTok's and YouTube's players show a tall video whole at first, then enlarge it to fill a taller phone
+   left unless the style sets its own place and look in the tools' `tag` setting: the owner, of a tag 240 px down, "It
+   should be on top left, always top left, with some little bit margin around it", then "each style can configure it". TikTok's and YouTube's players show a tall video whole at first, then enlarge it to fill a taller phone
    screen and cut about 100 px off each side. The scene check refuses words in that band, and the Studio shades it.
    **Why:** the owner, of a reel whose strip ran to the edges: "One day later ... the inner margin will be gone ...
    this film strap, left and right in the timeline event, they are hardly seen."

@@ -60,7 +60,8 @@ when it is relevant to your work. The constitution's opening says what this file
   in the sentence before leads to it, and rewrite every sentence whose note names only a time or an order.
 - The place tag's corner was set from the Short's safe frame (240 px down), and the owner, who had asked for it "top
   left" twice, saw it as not in the corner: "each session, each time, I never stop giving feedback". It stands 120 px
-  from the top and the left; never move it back down to the safe line.
+  from the top and the left by default, and a style sets its own corner and look in the tools' `tag` setting; never
+  move it back down to the safe line, and never move it in one video by hand: change the style's setting.
 - A script note that says no picture of an event was found is a stop sign: the sentence about that event leaves
   the video. A draft told an earthquake over a windmill with such a note in its script, and the owner sent it
   back.

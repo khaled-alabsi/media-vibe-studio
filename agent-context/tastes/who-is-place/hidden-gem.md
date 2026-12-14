@@ -14,7 +14,8 @@ the style's.
 - "Going there" gives the last stretch in the order a visitor travels it: the last town, the road, the walk and its
   length, and what to bring. It names what protects the place (a park's rule, a limit on visitors) so the viewer
   keeps to it.
-- The closing question asks whether the viewer would make the trip ("Would you walk four hours for this?").
+- The closing line goes back to the opening's fact and says why the place is still so little known today. No question
+  to the viewer.
 
 ## Scene plan
 

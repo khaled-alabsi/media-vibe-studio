@@ -11,7 +11,8 @@ place; the flow of the scenes stays the style's.
   know, its age beside a known event, how it was made and how long that took.
 - The tone is exact and calm, like a guide who knows the numbers. One number to a sentence.
 - "Going there" gives the hours, the price and how many visitors are let in, as the place's own page gives them.
-- The closing question asks what the viewer would want to see first ("Would you go at sunrise or at night?").
+- The closing line goes back to the opening's measure and says where it stands today, as a number the viewer can
+  feel. No question to the viewer.
 
 ## Scene plan
 

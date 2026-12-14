@@ -14,7 +14,9 @@ a haunting people tell of); the flow of the scenes stays the style's.
 - People who died are told with respect: how many, when, and why, as the sources give it. Never how a body looked.
 - "Going there" says first whether anyone may enter and who decides it. For a closed or unsafe place it gives the
   reason and from where the place can be seen, and never a way in.
-- The closing question asks what the viewer would do ("Would you step off the boat?").
+- The closing line stays sober: it goes back to the opening's dark fact and says where it stands now, the number or
+  the ban the sources give ("Seventy years later, the lagoon is quiet, and its people still cannot come home."). No
+  question to the viewer.
 
 ## Scene plan
 

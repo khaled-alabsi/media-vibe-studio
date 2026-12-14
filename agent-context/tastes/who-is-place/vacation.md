@@ -11,7 +11,8 @@ scenes stays the style's.
   what is eaten there, how long the beach is. Never an advert word.
 - "Going there" gives the best months with the reason (the weather, the crowds, the price), the nearest airport or
   port, and what one day costs as the source gives it.
-- The closing question asks about the viewer's own trip ("Would you go in summer or in winter?").
+- The closing line is warm: it goes back to the opening's fact and says what a visitor finds of it today. No question
+  to the viewer.
 
 ## Scene plan
 
