@@ -125,9 +125,25 @@
       const face = segment.faceList.find((one) => middleX >= one.x && middleX <= one.x + one.w && middleY >= one.y && middleY <= one.y + one.h);
       const wantedHeight = Math.max(spot.h, face ? face.h : 0);
       const zoom = segment.isClose ? 1 : clamp(FOCUS_HEIGHT_SHARE * FRAME_H / (wantedHeight * segment.photoH * segment.baseScale), 1, Math.max(1, segment.maxZoom));
+      // the camera's middle goes only as far as the photo's edge allows: a move aimed past it hits the edge early and stops dead
+      const reachOf = (areaSize, photoSize, wanted, scale) => {
+        const half = Math.min(0.5, areaSize / (2 * photoSize * scale));
+
+        return clamp(wanted, half, 1 - half);
+      };
+      const isInWideView = (areaSize, photoSize, from, size) => {
+        const half = areaSize / (2 * photoSize * segment.baseScale);
+
+        return from >= 0.5 - half && from + size <= 0.5 + half;
+      };
+      // on a close photo a part already whole in view needs no move: the few percent of room would only slide the picture
+      const isStaying = segment.isClose && isInWideView(FRAME_W, segment.photoW, spot.x, spot.w)
+        && isInWideView(FRAME_H, segment.photoH, spot.y, spot.h);
+      const x = isStaying ? wideState.x : reachOf(FRAME_W, segment.photoW, middleX, segment.baseScale * zoom);
+      const y = isStaying ? wideState.y : reachOf(FRAME_H, segment.photoH, middleY, segment.baseScale * zoom);
 
       // with `light` `none` the photo stays in full even light, like filmed footage: only the camera moves
-      return {x: spot.x + spot.w / 2, y: spot.y + spot.h / 2, zoom, dim: isEvenLight ? 0 : DIM_LEVEL, spot};
+      return {x, y, zoom, dim: isEvenLight ? 0 : DIM_LEVEL, spot};
     };
     const cardList = [];                     // each card: its spot, from when, until when
     const lightUp = eventList.find((entry) => entry.event.action === "light_up") || null;

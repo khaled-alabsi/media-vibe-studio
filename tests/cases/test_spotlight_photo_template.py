@@ -176,6 +176,36 @@ def test_with_the_light_none_the_camera_glides_through_the_photo_in_even_light_a
                       state["scaleNow"] <= state["maxPixelSize"] * 1.06 + SCALE_TOLERANCE, str(state["scaleNow"]))
 
 
+def test_on_a_close_photo_the_camera_stays_while_the_light_moves_defect():
+    # Defect: on a portrait that already filled the frame, a focus on the face still sent the camera toward it; the photo had
+    # 2% of room, so the picture slid down for a quarter second and stopped dead. Fix: with the part whole in view, a close
+    # photo's camera stays and only the light moves.
+    event_list = [{"action": "light_up", "targets": []}, {"action": "focus", "targets": ["face"]}]
+    time_list = [0.05, 3.3, 3.6, 4.0, 5.0]
+    state_list = _read_pages(photo_size=(1080, 2000), event_list=event_list, time_list=time_list)
+    if not all(state_list):
+        harness.check("the page draws every moment", False, str(state_list)[:300])
+        return
+    moved = [(state["time"], state["photoRect"]["top"]) for state in state_list
+             if abs(state["photoRect"]["top"] + state["photoRect"]["height"] / 2 - state["frame"]["height"] / 2) > 1]
+    harness.check("the photo's middle stays in the frame's middle", moved == [], str(moved))
+    harness.check("the focus still lights the face", state_list[-1]["litSpot"] == "face", str(state_list[-1]["litSpot"]))
+
+
+def test_a_move_toward_a_part_at_the_edge_eases_over_its_whole_time_defect():
+    # Defect: the camera eased toward a middle the photo's edge did not allow, hit the edge early and stopped dead. Fix: the
+    # move's end is held inside the photo, so the whole move is eased.
+    corner_spots = [{"id": "corner", "x": 0.0, "y": 0.0, "w": 0.2, "h": 0.1}]
+    event_list = [{"action": "focus", "targets": ["corner"], "seconds": 2.5}]
+    state_list = _read_pages(photo_size=(2400, 3000), event_list=event_list, time_list=[1.5, 2.25],
+                             extra_data={"light": "none", "spots": corner_spots})
+    if not all(state_list):
+        harness.check("the page draws every moment", False, str(state_list)[:300])
+        return
+    top_list = [state["photoRect"]["top"] for state in state_list]
+    harness.check("the picture is still moving late in the move", abs(top_list[1] - top_list[0]) > 5, str(top_list))
+
+
 def test_the_caption_card_stays_120_px_in_from_each_side_of_a_tall_frame_defect():
     # Defect: in a Short the caption card ("Santorini" in a place video's hook) began at x 98, inside the 120 px a phone's player
     # cuts off each side (constitution rule 8): its window's sides were 6 percent of the width. Fix: in a tall frame the window's
