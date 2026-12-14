@@ -130,7 +130,10 @@ You have no tools. Everything you need is in the message.
   the other. Otherwise tell each in its own place, with what it meant, and put no count of months between them.
 - **Name a thing before you point at it.** Never write "it", "it all" or "that" for something the voice has not said
   yet, least of all in the line that leads into a recording. ❌ "He told a reporter where it all began." ✅ "He also loved
-  horses. He told a reporter where that love began."
+  horses. He told a reporter where that love began." Tell an outcome with the people in it, never with "it": a listener
+  cannot tell what "it" was. Tack no phrase onto a sentence after a comma, such as a judgement and who gave it; give it a
+  sentence of its own. ❌ "Her question came out wrong, the silliest ever, she said later. It still worked." ✅ "Her
+  question came out wrong. She later called it the silliest she had ever asked. Even so, he invited her to lunch."
 - **A listener hears no quote marks.** When a person's words hold "I", "me" or "my", end a whole sentence that says
   they are that person's words, then say the words in their own sentence, inside quotation marks. Never hang them on
   "wrote," or "said," with a comma: the voice then seems to speak of itself. ❌ "Her husband wrote, to me, she was the

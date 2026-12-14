@@ -96,8 +96,9 @@ mistakes.
   actor's own interview.
 - A cause leads to its effect in words the viewer hears, and the outcome is told. ❌ "He met Sarah Fisher, and he was
   so stunned that he called his pick-up line the worst ever." The owner: "what is the relation between getting stunned
-  and the feeling the pick-up line is bad". ✅ "He met Sarah Fisher. She left him so stunned that his first words to her
-  came out badly, and he later called them the worst pick-up line ever. It worked all the same, and they became a
+  and the feeling the pick-up line is bad". ❌ "His opening line came out badly, the worst pick-up line ever, he said
+  later. It still worked." The owner: "What?" ✅ "He met Sarah Fisher. He was so stunned by her that he made a mess of
+  his first words to her. He later called them the worst pick-up line ever. Even so, the two of them became a
   couple."
 - A death beside another death says one caused the other. ❌ "In December twenty twenty-five Sarah died suddenly, and
   six months later Anthony Head died of pneumonia." The owner: "Where is the cause and effect and relationship?" ✅

@@ -59,7 +59,9 @@ transition, as a jump (`major`, rule 5); a fact inside a scene said with nothing
 rule 5); a sentence that gives a cause whose effect the words heard do not lead to, such as "so nervous that she
 called her question silly" with nothing on the question coming out wrong, or whose outcome is never said (`major`,
 rule 5, that scene to redo); two events joined only by a time between them that sounds like a cause, such as "he died,
-and six months later she died" (`major`, rule 5); a sentence with a subject missing or a wrong tense (`major`); a video's last sentence that nothing before it leads to, such as a question to the viewer after a price
+and six months later she died" (`major`, rule 5); a sentence with a subject missing or a wrong tense (`major`); an
+outcome told with "it" ("It still worked.") or a phrase tacked on after a comma that a listener cannot place in one
+hearing (`major`, rule 5); a video's last sentence that nothing before it leads to, such as a question to the viewer after a price
 ("it seems like pop up from nowhere", `major`, rule 5, the last scene to redo); people or animals put in harm's way or
 moved whose outcome the video never says, such as ash that falls on a boat's crew with no word on what it did to them
 ("You are omitting information. Was it harmful? In which way?", `major`, that scene to redo); a picture of a place taken long after the sentence's time, showing nothing of

@@ -77,6 +77,11 @@ tickets").
   dead person who "remembers", and "I" words hung on "thinking," with a comma are each `other` and `major`.
 - **Check that every "it", "it all" and "that" points at something already said.** A pointing word for a thing the voice
   has not named ("He told a reporter where it all began.") is an `unclear_step` and `major`. The `fix` names the thing.
+  So is an outcome told with "it" ("It still worked."): ask what worked, and for whom, and give the sentence that says
+  it with the people in it.
+- **Read every animation once, as a listener who cannot go back.** A phrase tacked onto a sentence after a comma, such
+  as "her question came out wrong, the silliest ever, she said later", is an `unclear_step` and `major`: the listener
+  asks "what?". The `fix` gives it a sentence of its own with its subject and verb.
 - **Check every quote as a listener who hears no quote marks.** Words with "I", "me" or "my" that follow "wrote," or
   "said," in the same sentence sound like the narrator speaking of itself ("Her husband wrote, to me, she was the
   world."): an `unclear_step`, `major`. The `fix` gives a sentence that says whose words come, then the words in their
