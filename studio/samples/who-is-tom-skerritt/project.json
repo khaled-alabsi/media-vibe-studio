@@ -139,17 +139,12 @@
    "credit": "Alan Light | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(2077255962).jpg"
   },
   {
-   "file": "reel-seattle.jpg",
-   "prompt": "Seattle, about 1990",
-   "credit": "Seattle Municipal Archives from Seattle, WA | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Downtown_Seattle_from_Central_District,_circa_1990_(54515708830).jpg"
+   "file": "quote-emmy.jpg",
+   "prompt": "Tom Skerritt at the Emmy Awards, 1994",
+   "credit": "Alan Light | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(2076490863).jpg"
   },
   {
-   "file": "reel-veterans.jpg",
-   "prompt": "A soldier writing",
-   "credit": "DVIDSHUB | CC BY 2.0 | https://www.flickr.com/photos/28650594@N03/6238553350"
-  },
-  {
-   "file": "2014-comicon-magnolias.mp4",
+   "file": "2014-comicon-value.mp4",
    "prompt": "Tom Skerritt answering fans, Phoenix Comicon, 2014",
    "credit": "Transmatrix | CC BY 3.0 | https://www.youtube.com/watch?v=Nskis2zS5bI"
   },
@@ -277,7 +272,7 @@
      ]
     },
     {
-     "words": "But he first refused that film, which had little money and no director.",
+     "words": "But he first rejected that film, which had little money and no director.",
      "mood": "neutral",
      "events": [
       {
@@ -290,7 +285,7 @@
      ]
     },
     {
-     "words": "His name was Tom Skerritt, and he never planned to act.",
+     "words": "His name was Tom Skerritt, and he never planned to be an actor.",
      "mood": "neutral",
      "events": [
       {
@@ -371,16 +366,6 @@
       "src": "resource:reel-emmy.jpg",
       "focus": 25,
       "year": "1993"
-     },
-     {
-      "id": "school",
-      "src": "resource:reel-seattle.jpg",
-      "focus": 40
-     },
-     {
-      "id": "veterans",
-      "src": "resource:reel-veterans.jpg",
-      "focus": 35
      }
     ],
     "marquee": {
@@ -415,7 +400,7 @@
      ]
     },
     {
-     "words": "Four years later, still very shy, he went to university and tried a play to get over it.",
+     "words": "Four years later he went to university, so shy that he tried a play to get over it.",
      "mood": "neutral",
      "events": [
       {
@@ -428,7 +413,7 @@
      ]
     },
     {
-     "words": "Two filmmakers, the brothers Denis and Terry Sanders, saw him on stage and gave him a soldier's part in War Hunt.",
+     "words": "The brothers Denis and Terry Sanders saw him on stage and gave him a soldier's part in War Hunt, their Korean War film.",
      "mood": "neutral",
      "events": [
       {
@@ -454,7 +439,7 @@
      ]
     },
     {
-     "words": "He also wrote, and after two years apart, he phoned Altman for advice.",
+     "words": "After two years apart, he phoned Altman for advice on something he was writing.",
      "mood": "neutral",
      "events": []
     },
@@ -477,7 +462,7 @@
      "events": []
     },
     {
-     "words": "Years after MASH, that offer came: Alien, a film about a space crew hunted by a creature.",
+     "words": "Years after MASH came the script he first rejected, for Alien, a film about a space crew hunted by a creature.",
      "mood": "neutral",
      "events": [
       {
@@ -490,7 +475,7 @@
      ]
     },
     {
-     "words": "Three weeks after his no, the director Ridley Scott joined, the money grew, and Skerritt said yes.",
+     "words": "Three weeks later, the director Ridley Scott joined, the money grew, and Skerritt accepted.",
      "mood": "neutral",
      "events": [
       {
@@ -503,7 +488,7 @@
      ]
     },
     {
-     "words": "Ridley's brother Tony later cast him in Top Gun as Viper, who teaches the Navy's pilots.",
+     "words": "Ridley's brother Tony later directed him in Top Gun as Viper, who teaches the Navy's pilots.",
      "mood": "neutral",
      "events": [
       {
@@ -516,7 +501,7 @@
      ]
     },
     {
-     "words": "On television, as a small town sheriff in Picket Fences, he won its top prize, an Emmy.",
+     "words": "For playing a small town sheriff in the TV series Picket Fences, he won an Emmy, television's top prize.",
      "mood": "neutral",
      "events": [
       {
@@ -532,30 +517,43 @@
        "at": 0.6
       }
      ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-his-words",
+   "title": "A character actor in a leading man's body",
+   "context": "The reel told his whole career; these are his own words on what kind of actor he was.",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "author": "Tom Skerritt, 1997",
+    "face": {
+     "src": "resource:quote-emmy.jpg",
+     "focus": 10
     },
+    "text": "A writer once described me as a character actor locked in a leading man's body, and I've always loved that."
+   },
+   "animations": [
     {
-     "words": "Away from the cameras, in Seattle, he had dinner with twelve soldiers still troubled by war.",
+     "words": "In nineteen ninety-seven he told a Seattle newspaper how much he liked one description of himself, quote: A writer once described me as a character actor locked in a leading man's body, and I've always loved that.",
      "mood": "neutral",
      "events": [
       {
-       "action": "roll",
-       "targets": [
-        "school"
-       ],
-       "at": 0
-      }
-     ]
-    },
-    {
-     "words": "He was a writer, so he helped start a project where such soldiers write their stories down.",
-     "mood": "neutral",
-     "events": [
+       "action": "show",
+       "targets": [],
+       "at": 0.47
+      },
       {
-       "action": "roll",
-       "targets": [
-        "veterans"
-       ],
-       "at": 0
+       "action": "author",
+       "targets": [],
+       "at": 0.92
       }
      ]
     }
@@ -569,17 +567,17 @@
   },
   {
    "id": "s04-own-voice",
-   "title": "His own voice: dinner with six women",
-   "context": "The reel ended on him helping others tell their stories; here he tells one of his own.",
+   "title": "His own voice: what each person has",
+   "context": "His words on his own range are done; here he speaks of what every other person has.",
    "template": "screen_recording",
    "data": {
-    "src": "resource:2014-comicon-magnolias.mp4",
+    "src": "resource:2014-comicon-value.mp4",
     "recording_width": 1280,
     "recording_height": 720,
     "layout": "tv",
     "clip_start": 4,
     "crop": {
-     "x": 0.36,
+     "x": 0.3,
      "y": 0.02,
      "width": 0.6,
      "height": 0.82
@@ -589,7 +587,7 @@
    },
    "animations": [
     {
-     "words": "He told good stories himself. This one is about the six women of Steel Magnolias, a film where he played a husband.",
+     "words": "He also taught writing. In twenty fourteen a fan asked about his students, and he told the room what every person has to give.",
      "mood": "neutral",
      "events": [
       {
@@ -600,7 +598,7 @@
      ]
     },
     {
-     "words": "We're down in Natchitoches, Louisiana, and they would say, all right, Saturday night after work, we're gonna have dinner at my house. And of course I was always invited. As long as I kept my mouth shut.",
+     "words": "Each one of us has an independent experience that's yours alone, unlike anything that anyone else in the history of mankind has ever had or ever will have. And it really has value.",
      "mood": "neutral",
      "events": [
       {
@@ -609,7 +607,7 @@
        "at": 0
       }
      ],
-     "recording": "resource:2014-comicon-magnolias.mp4@4.0-21.4"
+     "recording": "resource:2014-comicon-value.mp4@4.0-17.2"
     }
    ],
    "avatar": {
@@ -622,7 +620,7 @@
   {
    "id": "s05-tribute",
    "title": "What Julia Roberts said of him",
-   "context": "He just spoke of the women of Steel Magnolias; one of them now says what he was like.",
+   "context": "He just spoke of what each person has; an actor who worked with him now says what he was like.",
    "template": "text_card",
    "data": {
     "kind": "quote",
@@ -635,18 +633,18 @@
    },
    "animations": [
     {
-     "words": "When he died, Julia Roberts, his daughter in that film, praised him as, quote, a shining light of a gentle man.",
+     "words": "Julia Roberts played his daughter in Steel Magnolias, a film about six women friends. She called him, quote, a shining light of a gentle man.",
      "mood": "neutral",
      "events": [
       {
        "action": "show",
        "targets": [],
-       "at": 0.55
+       "at": 0.7
       },
       {
        "action": "author",
        "targets": [],
-       "at": 0.75
+       "at": 0.9
       }
      ]
     }
@@ -687,11 +685,6 @@
        "at": 0.3
       }
      ]
-    },
-    {
-     "words": "His family said he believed, as with those soldiers, that stories can help people heal.",
-     "mood": "neutral",
-     "events": []
     }
    ],
    "avatar": {
