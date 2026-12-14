@@ -34,7 +34,7 @@ PIE_DATA = {"donut": True, "centre": {"value": "48,000", "caption": "visits a mo
 PLACE_STYLE = "who-is-place"                                 # the style whose every taste brings its own template
 PLACE_PART_BY_SCENE = {"hook": 1, "where-earth": 2, "where-map": 2, "what-you-see": 3, "story-walk": 4, "story-press": 4,
                        "turning-point": 5, "fact-number": 6, "fact-made": 6, "fact-size": 6, "fact-picture": 6,
-                       "going-there-map": 7, "going-there-numbers": 7, "today": 8, "question": 8}   # each scene's part of the style, by the name in its id
+                       "going-there-map": 7, "going-there-numbers": 7, "today": 8, "closing": 8}   # each scene's part of the style, by the name in its id
 PLACE_TOOLS = {"spotlight_photo", "globe", "map", "screen_recording", "clipping_photo", "brush_photo", "stat_blocks"}   # the tools the style's scene plan names
 
 
@@ -696,9 +696,11 @@ def test_every_taste_of_the_place_style_has_a_template_the_build_accepts_in_the_
         harness.check(f"the {taste} template uses only the style's tools", tool_set <= PLACE_TOOLS, str(tool_set - PLACE_TOOLS))
         last_scene = template["scenes"][-1]
         spoken_list = [animation["words"] for animation in last_scene["animations"]]
-        harness.check(f"the {taste} template's last scene is the closing question alone, after a pause",
-                      scene_name_list[-1] == "question" and len(spoken_list) == 2 and spoken_list[0] == ""
-                      and spoken_list[1].endswith("?"), str(spoken_list))
+        # Defect: the place video ended on a question to the viewer that "seems like pop up from nowhere". Fix: its last scene is
+        # one closing line after a pause, which goes back to the opening's fact, and no question.
+        harness.check(f"the {taste} template's last scene is the closing line alone, after a pause, with no question",
+                      scene_name_list[-1] == "closing" and len(spoken_list) == 2 and spoken_list[0] == ""
+                      and "?" not in spoken_list[1], str(spoken_list))
 
 
 def test_a_scene_with_the_name_the_studio_gave_it_has_no_headline_defect():

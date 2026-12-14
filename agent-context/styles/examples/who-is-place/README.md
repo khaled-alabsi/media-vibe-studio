@@ -11,7 +11,7 @@ globe and the maps, and write the words.
 are then made again from it.
 
 Every video keeps five parts: the hook on the place's best picture, where it is (the earth, then the map), the story walk
-(every event in time order, each with its year), going there, and the closing question in its own last scene. Every
+(every event in time order, each with its year), going there, and the closing line in its own last scene. Every
 other scene is guidance and can be redesigned, extended or left out when the place has nothing for it.
 
 | Scene | Tool | What it holds |
@@ -27,7 +27,7 @@ other scene is guidance and can be redesigned, extended or left out when the pla
 | 9 Going there: the way | `map` | whether a visitor may go, and the way from the nearest city (kept) |
 | 10 Going there: the numbers | `stat_blocks` | the price, the hours and the best season |
 | 11 Ending | `screen_recording` (layout `full`) | a clip of the place today, not shown before in the video; with no free clip, a `picture` scene as in scene 4 |
-| 12 The question | `brush_photo` | a pause of 1.5 s while the brush paints in a new picture of the place, then the closing question alone (kept) |
+| 12 The closing line | `brush_photo` | a pause of 1.5 s while the brush paints in a new picture of the place, then one sentence that goes back to the opening's fact and says where it stands now, no question to the viewer (kept) |
 
 "Where it is" and "Going there" are two scenes each, since a scene has one tool. Since no tool builds more than two scenes
 of a video and two scenes in a row never share a tool (constitution rule 37), the hook and the story walk keep the

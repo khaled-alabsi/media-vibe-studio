@@ -83,7 +83,7 @@
       "credit": ""
     },
     {
-      "file": "template-s13-question-1.jpg",
+      "file": "template-s13-closing-1.jpg",
       "prompt": "template placeholder",
       "credit": ""
     }
@@ -993,12 +993,12 @@
       "titleIsDefault": true
     },
     {
-      "id": "s13-question",
-      "title": "The question to the viewer",
-      "context": "After what the place is today: a pause on a new picture, then the closing question alone.",
+      "id": "s13-closing",
+      "title": "The closing line",
+      "context": "After what the place is today: a pause on a new picture, then one sentence that goes back to the opening's fact.",
       "template": "brush_photo",
       "data": {
-        "src": "resource:template-s13-question-1.jpg"
+        "src": "resource:template-s13-closing-1.jpg"
       },
       "animations": [
         {
@@ -1013,7 +1013,7 @@
           ]
         },
         {
-          "words": "A question on what the viewer would see first: sunrise or night?",
+          "words": "The opening's measure again, and where it stands today.",
           "mood": "neutral",
           "events": []
         }

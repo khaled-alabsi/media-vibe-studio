@@ -83,7 +83,7 @@
       "credit": ""
     },
     {
-      "file": "template-s13-question-1.jpg",
+      "file": "template-s13-closing-1.jpg",
       "prompt": "template placeholder",
       "credit": ""
     }
@@ -1001,12 +1001,12 @@
       "titleIsDefault": true
     },
     {
-      "id": "s13-question",
-      "title": "The question to the viewer",
-      "context": "After what the place is today: a pause on a new picture, then the closing question alone.",
+      "id": "s13-closing",
+      "title": "The closing line",
+      "context": "After what the place is today: a pause on a new picture, then one sentence that goes back to the opening's fact.",
       "template": "brush_photo",
       "data": {
-        "src": "resource:template-s13-question-1.jpg"
+        "src": "resource:template-s13-closing-1.jpg"
       },
       "animations": [
         {
@@ -1021,7 +1021,7 @@
           ]
         },
         {
-          "words": "A question on what the viewer would do: would you step off the boat?",
+          "words": "The opening's dark fact again, and the number or the ban that still stands.",
           "mood": "neutral",
           "events": []
         }

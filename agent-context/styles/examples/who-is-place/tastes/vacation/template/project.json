@@ -78,7 +78,7 @@
       "credit": ""
     },
     {
-      "file": "template-s12-question-1.jpg",
+      "file": "template-s12-closing-1.jpg",
       "prompt": "template placeholder",
       "credit": ""
     }
@@ -936,12 +936,12 @@
       "titleIsDefault": true
     },
     {
-      "id": "s12-question",
-      "title": "The question to the viewer",
-      "context": "After what the place is today: a pause on a new picture, then the closing question alone.",
+      "id": "s12-closing",
+      "title": "The closing line",
+      "context": "After what the place is today: a pause on a new picture, then one sentence that goes back to the opening's fact.",
       "template": "brush_photo",
       "data": {
-        "src": "resource:template-s12-question-1.jpg"
+        "src": "resource:template-s12-closing-1.jpg"
       },
       "animations": [
         {
@@ -956,7 +956,7 @@
           ]
         },
         {
-          "words": "A question about the viewer's own trip, such as: summer or winter?",
+          "words": "The opening's fact again, and what a visitor finds of it today.",
           "mood": "neutral",
           "events": []
         }
