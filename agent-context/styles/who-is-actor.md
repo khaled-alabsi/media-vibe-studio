@@ -77,6 +77,12 @@ mistakes.
   Apocalypse Now, who loved the smell of napalm in the morning." ✅ "You know him as Colonel Kilgore of Apocalypse Now.
   Kilgore is the man who loved the smell of napalm in the morning." The owner heard the first as a new sentence starting
   at "Now, who loved".
+- A life on the reel is a story, never one fact per picture. ❌ "In nineteen fifty-one he joined the Air Force, for
+  four years. He was so shy that he tried a play, just to get over it. In nineteen sixty-two came War Hunt." The owner:
+  "it's not natural. It's just a throwing fact without a smooth transition". ✅ Each sentence starts from the one before
+  it: how the four years ended, that he was still shy when they did, and that the play led to the first film. Where the
+  research holds no link between two facts, search for it; where none is found, leave the lesser fact out. This holds
+  for words written straight into a Studio project too: read the script writer's rules before the first sentence.
 - Never take a fact, a name, a year or a sentence from the example. The template's placeholder sentence of a scene
   says only what that scene must tell: replace it with sentences from the research note.
 
@@ -115,6 +121,10 @@ mistakes.
 - Most photos of the video show the person; a street, a building or a thing comes only beside photos of him, never in
   place of them. The owner: "A video that has all only generic photos or images is not accepted. I mean most of the
   video are photos of street and building."
+- Fetch photos of him from different years and occasions before the reel is planned: one talk, one premiere or one red
+  carpet counts as one picture, however many shots it has (constitution rule 28). The sentences a photo of him cannot
+  carry get the place, the thing or the person they name, searched for on the internet. The owner, of a video with one
+  talk's photos in scene after scene: "For me that is one photo because it's the same closes, the same background".
 - To find the picture of a sentence, look at its words. The owner: "look at the text at this moment. What is the
   speaker says? Maybe the text already mention things that can be shown. Some other character, some things." The step
   "Words against plan" checks every sentence for it.

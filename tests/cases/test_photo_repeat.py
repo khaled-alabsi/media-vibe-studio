@@ -1,0 +1,79 @@
+"""One photo is used twice at the most in a studio project: the same file, cuts of one source photo, and colour photos of one
+shoot (the same clothes and background) all count as one photo."""
+
+import sys
+import tempfile
+from pathlib import Path
+
+from PIL import Image
+from PIL import ImageDraw
+
+from services import studio_project_service
+
+
+def _write_photo(path: Path,
+                 background: tuple[int, int, int],
+                 clothes: tuple[int, int, int],
+                 head_left: int) -> None:
+    """A stand-in photo: a background, a person's clothes and a head turned to one side or the other."""
+
+    image = Image.new(mode="RGB", size=(200, 200), color=background)
+    draw = ImageDraw.Draw(im=image)
+    draw.rectangle(xy=(40, 100, 160, 200), fill=clothes)
+    draw.ellipse(xy=(head_left, 30, head_left + 50, 100), fill=(210, 150, 120))
+    image.save(fp=path)
+
+
+def _build_project(file_list: list[str],
+                   picture_list: list[dict]) -> dict:
+    frame_list = [{"id": f"frame-{position}", "src": f"resource:{file}"} for position, file in enumerate(file_list)]
+
+    return {"scenes": [{"id": "s01-reel", "data": {"frames": frame_list}}], "pictures": picture_list}
+
+
+def _list_refusals(file_list: list[str],
+                   picture_list: list[dict] | None = None) -> list[str]:
+    with tempfile.TemporaryDirectory() as folder:
+        media_dir = Path(folder)
+        for name, head_left in (("talk-left.png", 55), ("talk-middle.png", 75), ("talk-right.png", 95)):
+            _write_photo(path=media_dir / name, background=(210, 200, 160), clothes=(150, 140, 110), head_left=head_left)
+        _write_photo(path=media_dir / "beach.png", background=(60, 140, 220), clothes=(200, 40, 40), head_left=70)
+        _write_photo(path=media_dir / "forest.png", background=(30, 110, 40), clothes=(240, 220, 30), head_left=80)
+        for name, head_left in (("grey-one.png", 55), ("grey-two.png", 75), ("grey-three.png", 95)):
+            _write_photo(path=media_dir / name, background=(120, 120, 120), clothes=(60, 60, 60), head_left=head_left)
+        project = _build_project(file_list=file_list, picture_list=picture_list or [])
+
+        return studio_project_service.list_repeated_photo_refusals(project=project, media_dir=media_dir)
+
+
+def test_one_shoot_shown_more_than_twice_is_refused_defect() -> None:
+    # The defect: a video showed one talk's photos over and over, the head turned one way or the other, and nothing refused it;
+    # the owner: "the same closes, the same background, so it is one photo". The fix refuses a third use of one photo.
+    refusal_list = _list_refusals(file_list=["talk-left.png", "talk-middle.png", "talk-right.png", "beach.png"])
+
+    assert len(refusal_list) == 1 and "3 times" in refusal_list[0] and "talk-right.png" in refusal_list[0], refusal_list
+    assert "beach.png" not in refusal_list[0], refusal_list
+
+
+def test_one_file_or_one_source_used_three_times_is_refused() -> None:
+    credit = "A Person | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Talk.jpg"
+    cut_list = [{"file": name, "credit": credit} for name in ("grey-one.png", "beach.png", "forest.png")]
+
+    assert len(_list_refusals(file_list=["beach.png", "beach.png", "beach.png"])) == 1
+    assert len(_list_refusals(file_list=["grey-one.png", "beach.png", "forest.png"], picture_list=cut_list)) == 1
+
+
+def test_two_uses_other_shoots_grey_photos_and_drawings_are_left_alone() -> None:
+    drawn_list = [{"file": name, "drawn": True, "credit": "Picture made by a model"}
+                  for name in ("talk-left.png", "talk-middle.png", "talk-right.png")]
+
+    assert _list_refusals(file_list=["talk-left.png", "talk-middle.png", "beach.png", "beach.png"]) == []
+    assert _list_refusals(file_list=["talk-left.png", "beach.png", "forest.png"]) == []
+    assert _list_refusals(file_list=["grey-one.png", "grey-two.png", "grey-three.png"]) == []
+    assert _list_refusals(file_list=["talk-left.png", "talk-middle.png", "talk-right.png"], picture_list=drawn_list) == []
+
+
+if __name__ == "__main__":
+    from support import harness
+
+    harness.run_module(sys.modules[__name__])

@@ -28,6 +28,7 @@ from schemas.script_record import AnimationMood
 from schemas.visual_spec import VisualSpec
 from services import announcer_opening_service
 from services import avatar_look_service
+from services import photo_repeat_service
 from services import recording_trim_service
 from services import run_input_service
 from services import subtitle_image_service
@@ -510,6 +511,16 @@ def list_missing_credit_refusals(project: dict) -> list[str]:
     return [f"the file {name!r} has no credit: add it to the project's `pictures` with its author, licence and source link, "
             "since the published video's description must name it (constitution rule 29)"
             for name in used_file_list if name not in credited_set]
+
+
+def list_repeated_photo_refusals(project: dict,
+                                 media_dir: Path) -> list[str]:
+    """Give me every photo the project shows more often than constitution rule 28 lets it, one sentence each; `media_dir`
+    holds the project's pictures."""
+
+    return photo_repeat_service.list_refusals(used_file_list=_list_resource_files(project["scenes"]),
+                                              picture_list=project.get("pictures") or [],
+                                              media_dir=media_dir)
 
 
 def list_scene_context_refusals(project: dict) -> list[str]:

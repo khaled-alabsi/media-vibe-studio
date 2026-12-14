@@ -1,0 +1,81 @@
+"""Finds one photo used too often in a video: the same file, cuts of one source photo, and colour photos of one shoot
+(the same clothes and background), which a viewer sees as one picture."""
+
+import itertools
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+MAX_USES_OF_ONE_PHOTO = 2          # the owner: "one photo can be maximal used two times" (constitution rule 28)
+# Two colour photos whose colour counts overlap this much are one shoot. Measured on the photos of the Studio projects under
+# output/studio-projects: at 0.80 every match was one shoot or one photo; a talk's photos scored 0.65 to 0.91.
+LIKE_SHOOT_SHARE = 0.80
+MIN_COLOUR_SATURATION = 25         # mean saturation (of 255) below which a photo is grey: grey photos of different things scored 0.94
+MEASURE_SIDE_PX = 128              # a photo's side for the colour count
+COLOUR_BINS = (12, 4, 4)           # hue, saturation and brightness steps of the colour count
+PHOTO_SUFFIXES = (".jpg", ".jpeg", ".png", ".webp")
+
+
+def _measure_colours(path: Path) -> np.ndarray | None:
+    """Give me the share of the photo's pixels in each colour step, None for a grey photo or a file that is not there."""
+
+    if not path.is_file():
+        return None
+    with Image.open(path) as image:
+        pixel_array = np.asarray(image.convert("RGB").resize((MEASURE_SIDE_PX, MEASURE_SIDE_PX)).convert("HSV"))
+    if pixel_array[:, :, 1].mean() < MIN_COLOUR_SATURATION:
+        return None
+    count_array, _ = np.histogramdd(sample=pixel_array.reshape(-1, 3), bins=COLOUR_BINS, range=((0, 256),) * 3)
+
+    return count_array / count_array.sum()
+
+
+def _find_alike_pairs(file_list: list[str],
+                      source_dict: dict[str, str],
+                      drawn_set: set[str],
+                      media_dir: Path) -> set[frozenset[str]]:
+    """Give me the pairs of different files that are one photo."""
+
+    colour_dict = {file: None if file in drawn_set else _measure_colours(media_dir / file) for file in file_list}
+    pair_set = set()
+    for first, second in itertools.combinations(file_list, 2):
+        has_one_source = bool(source_dict.get(first)) and source_dict.get(first) == source_dict.get(second)
+        has_colours = colour_dict[first] is not None and colour_dict[second] is not None
+        is_one_shoot = has_colours and np.minimum(colour_dict[first], colour_dict[second]).sum() >= LIKE_SHOOT_SHARE
+        if has_one_source or is_one_shoot:
+            pair_set.add(frozenset((first, second)))
+
+    return pair_set
+
+
+def list_refusals(used_file_list: list[str],
+                  picture_list: list[dict],
+                  media_dir: Path) -> list[str]:
+    """Give me one sentence for each photo the video shows more often than it may. `used_file_list` names a file once per
+    place it is shown, `picture_list` is the project's `pictures`, `media_dir` holds the files."""
+
+    photo_list = [file for file in used_file_list if Path(file).suffix.lower() in PHOTO_SUFFIXES]
+    source_dict = {}
+    for picture in picture_list:
+        page = str(picture.get("credit") or "").rsplit(" | ", 1)[-1]
+        if page.startswith("http"):
+            source_dict[picture.get("file")] = page
+    drawn_set = {picture.get("file") for picture in picture_list if picture.get("drawn")}
+    file_list = list(dict.fromkeys(photo_list))
+    pair_set = _find_alike_pairs(file_list=file_list, source_dict=source_dict, drawn_set=drawn_set, media_dir=media_dir)
+
+    # one group per file (every place showing that photo), the largest first, so one shoot is named once
+    group_list = [[used for used in photo_list if used == file or frozenset((used, file)) in pair_set] for file in file_list]
+    named_set: set[str] = set()
+    refusal_list = []
+    for group in sorted(group_list, key=len, reverse=True):
+        if len(group) <= MAX_USES_OF_ONE_PHOTO or named_set.intersection(group):
+            continue
+        named_set.update(group)
+        names = ", ".join(dict.fromkeys(group))
+        refusal_list.append(f"the same photo comes {len(group)} times ({names}): one photo is used twice at the most, and "
+                            "pictures of one shoot with the same clothes and background are one photo; search the internet "
+                            "for other photos (constitution rule 28)")
+
+    return refusal_list

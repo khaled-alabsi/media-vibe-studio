@@ -190,13 +190,14 @@ def cmd_build(args: argparse.Namespace) -> int:
     # STEP 1: read the project, refuse by name what no video can be made from, and write it as a run folder
     try:
         project = studio_project_service.read_project(args.project_file.expanduser().resolve())
-        refusal_list = studio_project_service.list_tall_template_refusals(project) + studio_project_service.list_tool_use_refusals(project)
+        media_dir = args.project_file.expanduser().resolve().parent / "media"
+        refusal_list = studio_project_service.list_tall_template_refusals(project) + studio_project_service.list_tool_use_refusals(project) \
+            + studio_project_service.list_repeated_photo_refusals(project=project, media_dir=media_dir)
         if refusal_list:
             raise BadTarget("; ".join(refusal_list))
         output_file = _choose_output_file(args, project)
         slug_list = studio_project_service.write_run_folder(project, output_file, args.profile_name, args.is_talking)
-        studio_project_service.copy_project_media(args.project_file.expanduser().resolve().parent / "media",
-                                                  output_file.with_suffix(""))
+        studio_project_service.copy_project_media(media_dir, output_file.with_suffix(""))
     except BadTarget as refused:
         args.logger.error(str(refused))
 
