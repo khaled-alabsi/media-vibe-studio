@@ -50,6 +50,9 @@ when it is relevant to your work. The constitution's opening says what this file
   postcards, made again with real clips, and called boring again for its words and its place. Before a draft is
   built, read its words and ask of each sentence whether a viewer already knows it, and of the subject whether
   its story surprises.
+- A who-is script that keeps every event of a long life and cuts words to fit the length turns each into one thin
+  sentence, a marriage or a divorce too. Three critic rounds passed such a draft, and the owner sent it back: "too many
+  fact with less details". Write each event in detail first; when that passes the length, drop the minor ones.
 - A script cut down to "one fact per sentence" for a short video reads as a list of facts with no link between
   them, though the constitution already asks for smooth transitions; the owner had to say it again ("throwing
   fact"). Before the voice is made, read the words aloud in order and check that each sentence is led to by the one

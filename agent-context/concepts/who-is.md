@@ -145,6 +145,14 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - If you have to decide whether to use the time for a fact or for a story, try to choose the story: a nice balance,
   with the focus on the interesting aspects of the person. **Why:** the owner: "Personal aspect, personal scandal,
   personal motivation, personal stuff. This is what is interesting for the people more than uninteresting fact."
+- Tell every event in detail, above all a personal one. The owner's examples of personal things: a marriage, a
+  divorce, a personal aspect, a personal scandal, a personal motivation. Tell how it began, what happened in it, why it
+  ended and what came of it, as far as the sources hold it. When
+  the sources hold too little, search again. Wrong: "That year he married." and "Years later they parted." Only when the
+  video's length cannot hold every event told in detail, keep the major ones (those the life turns on, and the
+  personal stories) and leave the others out. **Why:** the owner: "I prefer more detail less and only the major fact if
+  the length of the video is limiting the time of the detail. Especially for personal things like marriage or
+  divorce."
 - Beside each scene's year and place, list the events of the note it tells, by their ids, so the scriptwriter and the
   fact critic can check each sentence against them.
 - A scene you plan whose events have no usable picture gets one now: search and fetch it ("Fetch a missing picture the
@@ -218,6 +226,9 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Refuse as `major` a quote that does not come right after its story, or whose sentence before it does not say what
   it is about and when it was said: read the sentence before each quote and ask whether a viewer knows why he says it.
 - What a newspaper reported is told as "the Guardian reported", never as plain fact.
+- Refuse as `major` a script that names a marriage, a divorce, a scandal, a motivation or another personal thing in one
+  bare sentence, without how it began, what happened in it and what came of it, when the research note holds them. The `fix`
+  writes it in detail from the note; only when the video's length is then passed does it name minor events to take out.
 - Refuse as `major` a script that spends time on an uninteresting fact while the research note holds a personal story
   (a personal aspect, scandal or motivation) that the script leaves out. **Why:** the owner: "if you have to decide to
   use the time between fact or a story, uh try to choose story."

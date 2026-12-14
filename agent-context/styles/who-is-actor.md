@@ -64,7 +64,10 @@ mistakes.
 - Take from the example, in its `project.json`, how many words each part speaks, and size the parts of the plan for
   about 170 seconds from that.
 - Each event of the time rail needs room for its link, what happened in it and what its role is. When the events do
-  not fit the length that way, plan fewer events, the lesser ones left out, and never a thinner sentence for each.
+  not fit the length that way, plan fewer events, the lesser ones left out, and never a thinner sentence for each. An
+  actor's side roles, cameos, stage name and roles they turned down are minor; their marriages and divorces are major
+  and get their story. The owner, of a draft of twenty events with a marriage in five words: "too many fact with less
+  details".
 - The number of scenes, their order (except the three parts above) and their first-guess `kind` are never copied from the
   template.
 
