@@ -26,16 +26,28 @@ SPEECH_SECONDS = 2.0                                          # the stand-in nar
 SPEECH_RATE = 24000                                           # Kokoro's sample rate, the narration's usual rate
 # 2.0 s at Vidu's 24 frames a second is 48 frames; Wan2GP takes the head frame and then chunks of 12, so 13 + 12 * 3
 FRAMES_FOR_TWO_SECONDS = 49
-# a stand-in for Wan2GP's `wgp.py`: it writes what it was given (its arguments, its folder, the download switch, the
-# settings file and the config file) to `calls.json` beside it, then writes a clip into `--output-dir`, or fails when its
-# folder holds a file named `fail-run`
+# a stand-in for Wan2GP's `wgp.py`, as the real one starts: with no `wgp_config.json` in its `--config` folder it writes
+# its whole default config there first; a settings file that does not exist ends it with an error; a config with no
+# `attention_mode` stops it with a KeyError. Then it writes what it was given (its arguments, its folder, the download
+# switches, the settings file and the config file) to `calls.json` beside it and a clip into `--output-dir`, or fails
+# when its folder holds a file named `fail-run`
 STAND_IN_WGP_TEXT = """import json, os, sys
 from pathlib import Path
 folder = Path(__file__).parent
 arguments = sys.argv[1:]
-settings = json.loads(Path(arguments[arguments.index("--process") + 1]).read_text(encoding="utf-8"))
-wgp_config = json.loads((Path(arguments[arguments.index("--config") + 1]) / "wgp_config.json").read_text(encoding="utf-8"))
+config_path = Path(arguments[arguments.index("--config") + 1]) / "wgp_config.json"
+if not config_path.is_file():
+    config_path.write_text(json.dumps({"attention_mode": "auto", "profile": 3, "checkpoints_paths": ["ckpts", "."]}),
+                           encoding="utf-8")
+settings_path = Path(arguments[arguments.index("--process") + 1])
+if not settings_path.is_file():
+    print(f"[ERROR] File not found: {settings_path}")
+    sys.exit(1)
+wgp_config = json.loads(config_path.read_text(encoding="utf-8"))
+wgp_config["attention_mode"]
+settings = json.loads(settings_path.read_text(encoding="utf-8"))
 (folder / "calls.json").write_text(json.dumps({"script": sys.argv[0], "arguments": arguments, "cwd": os.getcwd(),
+                                                "wan2gp_offline": "--offline" in arguments,
                                                 "offline": os.environ.get("HF_HUB_OFFLINE"), "settings": settings,
                                                 "wgp_config": wgp_config}), encoding="utf-8")
 if (folder / "fail-run").exists():
@@ -74,13 +86,15 @@ class _Seams:
         vidu_avatar_service._find_snapshot_dir = self.saved_finder
 
 
-def _build_stand_in_wan2gp() -> Path:
-    """Give me a folder that looks like Wan2GP to the program: its `wgp.py` (the stand-in) and its own `wgp_config.json`."""
+def _build_stand_in_wan2gp(has_own_config: bool = True) -> Path:
+    """Give me a folder that looks like Wan2GP to the program: its `wgp.py` (the stand-in) and, unless it was never
+    started, its own `wgp_config.json`."""
 
     wan2gp_dir = Path(tempfile.mkdtemp())
     (wan2gp_dir / "wgp.py").write_text(STAND_IN_WGP_TEXT, encoding="utf-8")
-    (wan2gp_dir / "wgp_config.json").write_text(json.dumps({"profile": 4, "checkpoints_paths": ["ckpts", "."]}),
-                                                encoding="utf-8")
+    if has_own_config:
+        (wan2gp_dir / "wgp_config.json").write_text(json.dumps({"attention_mode": "sage2", "profile": 4,
+                                                                "checkpoints_paths": ["ckpts", "."]}), encoding="utf-8")
 
     return wan2gp_dir
 
@@ -109,9 +123,9 @@ def test_a_vidu_clip_runs_wan2gp_on_the_face_and_the_voice_with_the_weights_of_t
     settings, arguments = call["settings"], call["arguments"]
     harness.check("the clip is the file Wan2GP wrote", clip_path.read_bytes() == b"MP4", str(clip_path))
     harness.check("Wan2GP runs its own wgp.py, headless, in its own folder", call["script"] == "wgp.py"
-                  and arguments[0] == "--process" and Path(call["cwd"]).resolve() == wan2gp_dir.resolve(), str(call))
-    harness.check("Wan2GP may download nothing: a missing file fails instead of being fetched", call["offline"] == "1",
-                  str(call["offline"]))
+                  and "--process" in arguments and Path(call["cwd"]).resolve() == wan2gp_dir.resolve(), str(call))
+    harness.check("Wan2GP may download nothing: a missing file fails instead of being fetched",
+                  call["offline"] == "1" and call["wan2gp_offline"], str(call))
     harness.check("the settings name Vidu S3 Avatar Mini in 4 bits with the 4-bit text encoder",
                   settings["model_type"] == "vidu_s3_avatar_mini_w4a8" and settings["config"] == "w4a8", str(settings))
     harness.check("the face is the first frame and the narration drives it",
@@ -125,6 +139,28 @@ def test_a_vidu_clip_runs_wan2gp_on_the_face_and_the_voice_with_the_weights_of_t
     harness.check("Wan2GP finds the weights in the models folder of each of the three repositories, in that order",
                   call["wgp_config"]["checkpoints_paths"] == weights_dir_list, str(call["wgp_config"]))
     harness.check("the rest of Wan2GP's own settings are kept", call["wgp_config"]["profile"] == 4, str(call["wgp_config"]))
+
+
+def test_a_wan2gp_never_started_gets_its_own_whole_default_config_with_the_weights_folders_defect():
+    # Defect: on a freshly installed Wan2GP, which has no wgp_config.json until its first start, the clip stopped after
+    # 2 minutes with KeyError 'attention_mode', because the config the entry gave it held only `checkpoints_paths`.
+    # Fix: the entry lets Wan2GP write its whole default config first, then adds the weights' folders to it.
+    wan2gp_dir = _build_stand_in_wan2gp(has_own_config=False)
+    face_path, audio_path, clip_path = _build_face_and_voice()
+    seams = _Seams(wan2gp_dir=wan2gp_dir)
+    try:
+        presenter_service.make_clip_here(model=VIDU, face_path=face_path, audio_path=audio_path, clip_path=clip_path)
+        weights_dir_list = [str(seams.find_weights_dir(repository=repository, file_patterns=()))
+                            for repository in ("DeepBeepMeep/Vidu-S3", "DeepBeepMeep/Wan2.1", "DeepBeepMeep/Wan2.2")]
+    finally:
+        seams.restore()
+    call = json.loads((wan2gp_dir / "calls.json").read_text(encoding="utf-8"))
+    harness.check("the clip is made", clip_path.read_bytes() == b"MP4", str(clip_path))
+    harness.check("Wan2GP got its own defaults and the models folder's weights",
+                  call["wgp_config"]["attention_mode"] == "auto" and call["wgp_config"]["profile"] == 3
+                  and call["wgp_config"]["checkpoints_paths"] == weights_dir_list, str(call["wgp_config"]))
+    harness.check("Wan2GP's own folder gets no config written by the program",
+                  not (wan2gp_dir / "wgp_config.json").exists(), str(list(wan2gp_dir.iterdir())))
 
 
 def test_a_vidu_clip_wan2gp_fails_is_a_presenter_not_made_with_its_last_words_and_no_clip():

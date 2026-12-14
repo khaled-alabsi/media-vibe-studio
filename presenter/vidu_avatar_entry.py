@@ -82,15 +82,31 @@ def _build_settings(face_path: Path,
             "resolution": RESOLUTION, "num_inference_steps": STEPS, "guidance_scale": GUIDANCE, "seed": SEED}
 
 
-def _build_wan2gp_config(wan2gp_dir: Path,
-                         checkpoint_dir_list: list[str]) -> dict:
-    """Give me Wan2GP's own config with the models folder's copies as the only places it looks for weights."""
+def _write_wan2gp_config(wan2gp_dir: Path,
+                         wan2gp_python: str,
+                         config_dir: Path,
+                         checkpoint_dir_list: list[str],
+                         environment: dict[str, str]) -> bool:
+    """Write into `config_dir` Wan2GP's whole config with the models folder's copies as the only places it looks for
+    weights: a copy of Wan2GP's own config, or, for a Wan2GP never started, which has none, the defaults Wan2GP writes
+    at its start. Say whether it was written."""
 
     own_config_path = wan2gp_dir / WAN2GP_CONFIG_NAME
-    wan2gp_config = json.loads(own_config_path.read_text(encoding="utf-8-sig")) if own_config_path.is_file() else {}
+    config_path = config_dir / WAN2GP_CONFIG_NAME
+    if own_config_path.is_file():
+        shutil.copyfile(own_config_path, config_path)
+    else:
+        # Wan2GP writes its defaults into `--config` before it reads the settings file, and stops on one that is missing
+        subprocess.run([wan2gp_python, "wgp.py", "--offline", "--config", str(config_dir),
+                        "--process", str(config_dir / "no-settings.json")],
+                       cwd=wan2gp_dir, env=environment, capture_output=True, text=True, check=False)
+    if not config_path.is_file():
+        return False
+    wan2gp_config = json.loads(config_path.read_text(encoding="utf-8-sig"))
     wan2gp_config["checkpoints_paths"] = checkpoint_dir_list
+    config_path.write_text(json.dumps(wan2gp_config), encoding="utf-8")
 
-    return wan2gp_config
+    return True
 
 
 def main() -> int:
@@ -106,13 +122,17 @@ def main() -> int:
         settings_path.write_text(json.dumps(settings), encoding="utf-8")
         config_dir = work_dir / "config"
         config_dir.mkdir()
-        wan2gp_config = _build_wan2gp_config(wan2gp_dir=wan2gp_dir, checkpoint_dir_list=arguments.checkpoints)
-        (config_dir / WAN2GP_CONFIG_NAME).write_text(json.dumps(wan2gp_config), encoding="utf-8")
+        environment = {**os.environ, "HF_HUB_OFFLINE": "1", "PYTHONUNBUFFERED": "1"}
+        is_config_written = _write_wan2gp_config(wan2gp_dir=wan2gp_dir, wan2gp_python=arguments.wan2gp_python,
+                                                 config_dir=config_dir, checkpoint_dir_list=arguments.checkpoints,
+                                                 environment=environment)
+        if not is_config_written:
+            print(f"Wan2GP at {wan2gp_dir} wrote no {WAN2GP_CONFIG_NAME}", file=sys.stderr)
+            return 1
 
         # 2. Wan2GP makes the clip headless, with downloads switched off
         clip_dir = work_dir / "clips"
-        environment = {**os.environ, "HF_HUB_OFFLINE": "1", "PYTHONUNBUFFERED": "1"}
-        finished = subprocess.run([arguments.wan2gp_python, "wgp.py", "--process", str(settings_path),
+        finished = subprocess.run([arguments.wan2gp_python, "wgp.py", "--offline", "--process", str(settings_path),
                                    "--config", str(config_dir), "--output-dir", str(clip_dir)],
                                   cwd=wan2gp_dir, env=environment, capture_output=True, text=True, check=False)
         clip_list = sorted(clip_dir.glob(f"*{CLIP_SUFFIX}")) if clip_dir.is_dir() else []
