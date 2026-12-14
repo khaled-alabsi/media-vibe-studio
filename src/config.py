@@ -348,6 +348,8 @@ class Zonos3Settings(_Overlayable):
     # the seed a voice's lines are spoken with when a line carries no take of its own: the same text, voice and seed give the
     # same saying, and one seed can sound better than another for a voice. A voice not named here gets the program's own
     voice_seeds: dict[str, int] = Field(default_factory=dict)
+    # the mood (a name of `moods`) a voice's `neutral` lines are spoken in; a line with a mood of its own keeps that one
+    voice_moods: dict[str, str] = Field(default_factory=dict)
 
 
 class VoiceLineCheckSettings(_Overlayable):

@@ -96,6 +96,21 @@ def test_a_voice_with_a_chosen_seed_speaks_every_line_with_it_defect():
     harness.check("a line's own take wins over it", own_take.seed == 5, str(own_take.seed))
 
 
+def test_a_voice_with_a_chosen_tone_speaks_its_neutral_lines_in_it_defect():
+    # Defect: the owner picked the warm sample for the "Who is" narrator, and every line written `neutral` was still spoken with
+    # no tone. Fix: `narration.zonos3.voiceMoods` names a voice's tone for its neutral lines; a line with a mood keeps it.
+    voice = "zonos3:default_de4d191ca7574982"
+    neutral = tts_service._build_speech_request(engine="kokoro", voice=voice, speed=1.0, language="en", mood="neutral",
+                                                text="His story starts in Detroit.")
+    sad = tts_service._build_speech_request(engine="kokoro", voice=voice, speed=1.0, language="en", mood="sad",
+                                            text="His story starts in Detroit.")
+    other = tts_service._build_speech_request(engine="kokoro", voice="zonos3:Thaddeus", speed=1.0, language="en",
+                                              mood="neutral", text="His story starts in Detroit.")
+    harness.check("a neutral line is spoken in the voice's chosen tone", neutral.mood == "warm", neutral.mood)
+    harness.check("a line with a mood of its own keeps it", sad.mood == "sad", sad.mood)
+    harness.check("another voice's neutral line stays neutral", other.mood == "neutral", other.mood)
+
+
 def test_a_velvetvoice_line_is_asked_and_spoken_with_its_take_defect():
     # Defect: a take picked for a VelvetVoice voice (the owner chose "Michael, take 2") could not be asked for: the request
     # dropped the take for every engine but ZONOS3-Mini, and VelvetVoice spoke every line with its one fixed seed.

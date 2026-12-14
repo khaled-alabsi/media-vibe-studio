@@ -707,6 +707,8 @@ def _build_speech_request(engine: str,
         if seed is None:
             # sent with the request too, so a changed seed is a new sound in the cache
             seed = config.settings.narration.zonos3.voice_seeds.get(voice)
+        if mood == "neutral":
+            mood = config.settings.narration.zonos3.voice_moods.get(voice, mood)
 
     return SpeechRequest(engine=engine, voice=voice, text=text, speed=speed, language=language,
                          mood=mood if engine in MOOD_ENGINES else "",
