@@ -89,16 +89,6 @@
    "credit": "Chris Roth | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_at_the_2024_Chicago_Comic_and_Entertainment_Exposition.jpg"
   },
   {
-   "file": "open-arms.jpg",
-   "prompt": "Tom Skerritt, Phoenix, 2014",
-   "credit": "Gage Skidmore from Peoria, AZ, United States of America | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(16002026686).jpg"
-  },
-  {
-   "file": "open-shrug.jpg",
-   "prompt": "Tom Skerritt speaking, Phoenix, 2014",
-   "credit": "Gage Skidmore from Peoria, AZ, United States of America | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(16002028526).jpg"
-  },
-  {
    "file": "reel-detroit.jpg",
    "prompt": "Woodward Avenue, Detroit, 1942",
    "credit": "Arthur S. Siegel | Public domain | https://commons.wikimedia.org/wiki/File:Woodward_Ave_Detroit_1942.jpg"
@@ -110,13 +100,18 @@
   },
   {
    "file": "reel-shy.jpg",
-   "prompt": "Tom Skerritt, 2014",
-   "credit": "Gage Skidmore from Peoria, AZ, United States of America | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(16002032726).jpg"
+   "prompt": "Wayne State University, Detroit",
+   "credit": "Del arte at English Wikipedia | CC BY-SA 3.0 | https://commons.wikimedia.org/w/index.php?curid=4519724"
   },
   {
    "file": "reel-korea.jpg",
    "prompt": "A US Marine patrol in Korea",
    "credit": "United States Marine Corps | Public domain | https://commons.wikimedia.org/wiki/File:SNIPER_PATROL_RETURNS--Marine_Sergeant_Albert_L._Ireland.jpg"
+  },
+  {
+   "file": "reel-redford.jpg",
+   "prompt": "Robert Redford",
+   "credit": "U.S. Embassy photographer JP Evans | Public domain | https://commons.wikimedia.org/wiki/File:Robert_Redford_(cropped).jpg"
   },
   {
    "file": "altman-1983.jpg",
@@ -134,14 +129,9 @@
    "credit": "Michael Barera | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Harley-Davidson_Museum_April_2024_38_(1971_GE_Servi-Car_Police--Side-Valve_V-Twin).jpg"
   },
   {
-   "file": "maclaine-1977.jpg",
-   "prompt": "Shirley MacLaine, 1977",
-   "credit": "CBS Television | Public domain | https://commons.wikimedia.org/wiki/File:Shirley_MacLaine_1977.JPG"
-  },
-  {
    "file": "reel-passed.jpg",
-   "prompt": "Tom Skerritt, 2014",
-   "credit": "Gage Skidmore from Peoria, AZ, United States of America | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(15840380848).jpg"
+   "prompt": "Pages of a film script",
+   "credit": "Corvair Owner | CC BY-SA 2.0 | https://www.flickr.com/photos/59398780@N00/49785612787"
   },
   {
    "file": "ridley-scott-a.jpg",
@@ -150,8 +140,8 @@
   },
   {
    "file": "reel-puppy.jpg",
-   "prompt": "Tom Skerritt, 2014",
-   "credit": "Gage Skidmore from Peoria, AZ, United States of America | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(15408180973).jpg"
+   "prompt": "A film crew at work",
+   "credit": "jai Mansson's photography. | CC BY-SA 2.0 | https://www.flickr.com/photos/75348994@N00/318372454"
   },
   {
    "file": "reel-top-gun.jpg",
@@ -175,23 +165,13 @@
   },
   {
    "file": "reel-veterans.jpg",
-   "prompt": "Tom Skerritt, 2014",
-   "credit": "Gage Skidmore from Peoria, AZ, United States of America | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(15405564734).jpg"
+   "prompt": "A soldier writing, a drawing",
+   "credit": "libraryofcongress | CC0 1.0 | https://www.rawpixel.com/image/11907385/image-face-person-art"
   },
   {
-   "file": "reel-ballet.jpg",
-   "prompt": "Tom Skerritt, 2014",
-   "credit": "Gage Skidmore from Peoria, AZ, United States of America | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(16002022916).jpg"
-  },
-  {
-   "file": "reel-family.jpg",
-   "prompt": "Tom Skerritt, 2014",
-   "credit": "Gage Skidmore from Peoria, AZ, United States of America | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(16025867481).jpg"
-  },
-  {
-   "file": "skerritt-2014-crop.jpg",
-   "prompt": "Tom Skerritt smiling, 2014",
-   "credit": "Gage Skidmore | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_2014_(cropped).jpg"
+   "file": "quote-emmy.jpg",
+   "prompt": "Tom Skerritt at the Emmy Awards, 1994",
+   "credit": "Alan Light | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(2076490863).jpg"
   },
   {
    "file": "2014-comicon-magnolias.mp4",
@@ -282,20 +262,7 @@
    "context": "After the strip of his roles, the voice starts from the role he is best known for.",
    "template": "spotlight_photo",
    "data": {
-    "photos": [
-     {
-      "src": "resource:skerritt-2024.jpg",
-      "from_animation": 1
-     },
-     {
-      "src": "resource:open-arms.jpg",
-      "from_animation": 2
-     },
-     {
-      "src": "resource:open-shrug.jpg",
-      "from_animation": 3
-     }
-    ],
+    "src": "resource:skerritt-2024.jpg",
     "spots": [
      {
       "id": "face-now",
@@ -306,19 +273,11 @@
       "person": true
      },
      {
-      "id": "face-arms",
-      "x": 0.29,
-      "y": 0.09,
-      "w": 0.4,
-      "h": 0.31,
-      "person": true
-     },
-     {
-      "id": "face-shrug",
-      "x": 0.6,
-      "y": 0.08,
-      "w": 0.34,
-      "h": 0.26,
+      "id": "eyes",
+      "x": 0.27,
+      "y": 0.22,
+      "w": 0.45,
+      "h": 0.22,
       "person": true
      }
     ]
@@ -343,26 +302,26 @@
      ]
     },
     {
-     "words": "The first time he was offered that part, he said no.",
+     "words": "But at first he turned that part down.",
      "mood": "neutral",
      "events": [
       {
        "action": "focus",
        "targets": [
-        "face-arms"
+        "eyes"
        ],
        "at": 0.2
       }
      ]
     },
     {
-     "words": "His name was Tom Skerritt.",
+     "words": "His name was Tom Skerritt, and he never planned to act.",
      "mood": "neutral",
      "events": [
       {
        "action": "focus",
        "targets": [
-        "face-shrug"
+        "face-now"
        ],
        "at": 0.3
       }
@@ -398,12 +357,18 @@
      {
       "id": "shy",
       "src": "resource:reel-shy.jpg",
-      "focus": 20
+      "focus": 25
      },
      {
       "id": "war-hunt",
       "src": "resource:reel-korea.jpg",
-      "focus": 35
+      "focus": 35,
+      "year": "1962"
+     },
+     {
+      "id": "redford",
+      "src": "resource:reel-redford.jpg",
+      "focus": 22
      },
      {
       "id": "altman",
@@ -421,12 +386,6 @@
       "focus": 50
      },
      {
-      "id": "turning",
-      "src": "resource:maclaine-1977.jpg",
-      "focus": 25,
-      "year": "1977"
-     },
-     {
       "id": "passed",
       "src": "resource:reel-passed.jpg",
       "focus": 35
@@ -439,7 +398,7 @@
      {
       "id": "puppy",
       "src": "resource:reel-puppy.jpg",
-      "focus": 20
+      "focus": 30
      },
      {
       "id": "top-gun",
@@ -450,8 +409,7 @@
      {
       "id": "magnolias",
       "src": "resource:sally-field-1990.jpg",
-      "focus": 30,
-      "year": "1989"
+      "focus": 30
      },
      {
       "id": "emmy",
@@ -467,18 +425,7 @@
      {
       "id": "veterans",
       "src": "resource:reel-veterans.jpg",
-      "focus": 20
-     },
-     {
-      "id": "ballet",
-      "src": "resource:reel-ballet.jpg",
-      "focus": 22,
-      "year": "2012"
-     },
-     {
-      "id": "family",
-      "src": "resource:reel-family.jpg",
-      "focus": 22
+      "focus": 35
      }
     ],
     "marquee": {
@@ -487,7 +434,7 @@
    },
    "animations": [
     {
-     "words": "His story began in nineteen thirty-three, in Detroit.",
+     "words": "His story starts in a working family in Detroit, in nineteen thirty-three.",
      "mood": "neutral",
      "events": [
       {
@@ -500,7 +447,7 @@
      ]
     },
     {
-     "words": "In nineteen fifty-one he joined the Air Force, for four years.",
+     "words": "In nineteen fifty-one, after a few beers with friends, he joined the Air Force to see the world.",
      "mood": "neutral",
      "events": [
       {
@@ -513,7 +460,7 @@
      ]
     },
     {
-     "words": "He was so shy that he tried a play, just to get over it.",
+     "words": "Four years later he came back, still so shy that he tried a play, just to get over it.",
      "mood": "neutral",
      "events": [
       {
@@ -526,7 +473,7 @@
      ]
     },
     {
-     "words": "In nineteen sixty-two came War Hunt, a film about Korea, with Robert Redford.",
+     "words": "Two filmmakers saw him on stage, and put him in War Hunt, in nineteen sixty-two.",
      "mood": "neutral",
      "events": [
       {
@@ -539,7 +486,20 @@
      ]
     },
     {
-     "words": "The director Robert Altman became his teacher.",
+     "words": "On that set he met Robert Redford, and they stayed friends.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "redford"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "Another new friend, the director Robert Altman, became his teacher.",
      "mood": "neutral",
      "events": [
       {
@@ -552,7 +512,7 @@
      ]
     },
     {
-     "words": "In nineteen seventy he phoned Altman about a script of his own.",
+     "words": "In nineteen seventy he phoned Altman, and the next day he was in MASH.",
      "mood": "neutral",
      "events": [
       {
@@ -565,12 +525,7 @@
      ]
     },
     {
-     "words": "The very next day, he was in MASH.",
-     "mood": "neutral",
-     "events": []
-    },
-    {
-     "words": "Then his friend Hal Ashby called, because an actor had broken his leg.",
+     "words": "Then an actor broke his leg, and Skerritt took his part, a motorcycle cop, in Harold and Maude.",
      "mood": "neutral",
      "events": [
       {
@@ -583,25 +538,7 @@
      ]
     },
     {
-     "words": "So Skerritt rode the police motorcycle in Harold and Maude.",
-     "mood": "neutral",
-     "events": []
-    },
-    {
-     "words": "The Turning Point, in nineteen seventy-seven, saved his stalled career, as the Los Angeles Times told it.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "turning"
-       ],
-       "at": 0
-      }
-     ]
-    },
-    {
-     "words": "Alien first came with no director and little money, so he passed.",
+     "words": "Years later came Alien, with no director and little money, and he passed.",
      "mood": "neutral",
      "events": [
       {
@@ -627,7 +564,7 @@
      ]
     },
     {
-     "words": "On the set he followed Scott like a puppy, to learn how films are made.",
+     "words": "He still wanted to direct, so he followed Scott like a puppy.",
      "mood": "neutral",
      "events": [
       {
@@ -640,7 +577,7 @@
      ]
     },
     {
-     "words": "In nineteen eighty-six he was Viper, the commander of Tom Cruise's flight school in Top Gun.",
+     "words": "In nineteen eighty-six Scott's brother made him Viper, in Top Gun.",
      "mood": "neutral",
      "events": [
       {
@@ -653,7 +590,7 @@
      ]
     },
     {
-     "words": "In nineteen eighty-nine, in Steel Magnolias, he was Sally Field's husband.",
+     "words": "Three years later he was Sally Field's husband, in Steel Magnolias.",
      "mood": "neutral",
      "events": [
       {
@@ -666,7 +603,7 @@
      ]
     },
     {
-     "words": "In nineteen ninety-three, Picket Fences won him an Emmy, as a small town sheriff.",
+     "words": "On television, as a small town sheriff, he won an Emmy in nineteen ninety-three.",
      "mood": "neutral",
      "events": [
       {
@@ -684,7 +621,7 @@
      ]
     },
     {
-     "words": "In Seattle he helped found a school for storytellers.",
+     "words": "Later, in Seattle, he helped found a school for storytellers.",
      "mood": "neutral",
      "events": [
       {
@@ -697,39 +634,13 @@
      ]
     },
     {
-     "words": "A dinner with twelve wounded soldiers led him to teach veterans to write.",
+     "words": "After a dinner with twelve wounded soldiers, that school taught soldiers to write their stories.",
      "mood": "neutral",
      "events": [
       {
        "action": "roll",
        "targets": [
         "veterans"
-       ],
-       "at": 0
-      }
-     ]
-    },
-    {
-     "words": "In twenty twelve, at seventy-eight, he played Don Quixote in a ballet.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "ballet"
-       ],
-       "at": 0
-      }
-     ]
-    },
-    {
-     "words": "He married three times, and had five children.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "family"
        ],
        "at": 0
       }
@@ -752,14 +663,14 @@
     "kind": "quote",
     "author": "Tom Skerritt, 1997",
     "face": {
-     "src": "resource:skerritt-2014-crop.jpg",
+     "src": "resource:quote-emmy.jpg",
      "focus": 10
     },
     "text": "A writer once described me as a character actor locked in a leading man's body, and I've always loved that."
    },
    "animations": [
     {
-     "words": "In nineteen ninety-seven he told a Seattle newspaper how he saw himself. He said, quote: A writer once described me as a character actor locked in a leading man's body, and I've always loved that.",
+     "words": "He never needed to be the hero. In nineteen ninety-seven he said, quote: A writer once described me as a character actor locked in a leading man's body, and I've always loved that.",
      "mood": "neutral",
      "events": [
       {
@@ -804,7 +715,7 @@
    },
    "animations": [
     {
-     "words": "At a comic convention in twenty fourteen, he remembered filming with that film's six strong women.",
+     "words": "He even liked being the quiet one, as he told fans about the six women of Steel Magnolias.",
      "mood": "neutral",
      "events": [
       {
@@ -850,7 +761,7 @@
    },
    "animations": [
     {
-     "words": "Julia Roberts, who played his daughter there, called him, quote, a shining light of a gentle man.",
+     "words": "One of those six, Julia Roberts, called him, quote, a shining light of a gentle man.",
      "mood": "neutral",
      "events": [
       {
@@ -893,7 +804,7 @@
    },
    "animations": [
     {
-     "words": "Tom Skerritt died in Seattle on the twenty-first of October, twenty twenty-six, aged ninety-three.",
+     "words": "She said it after he died in Seattle, on the twenty-first of October, twenty twenty-six, aged ninety-three.",
      "mood": "neutral",
      "events": [
       {
