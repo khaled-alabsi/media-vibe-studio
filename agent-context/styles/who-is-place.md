@@ -80,10 +80,11 @@ Every video of this style:
   from still cannot come home."
 - Moves the camera over every photo, so a photo looks like filmed footage. The owner: "I really like how you made
   the images look like a video by zooming in and moving the camera."
-- Has a YouTube title that feels like horror and danger, and stays exact about the place (constitution rule 2). The
-  owner: "for this style I need a very interesting name. It feels like Horror and Danger." Good: "Bikini Atoll: the
-  islands bombed 23 times whose people still cannot go home". Bad: "You won't believe this island". Every word of the
-  title is a fact of the research note, as in the script.
+- Has a YouTube title that feels like horror and danger and hides the place's name: it says the place's strongest
+  fact, and the video names the place. The owner: "for this style I need a very interesting name. It feels like
+  Horror and Danger", then "let's make the YouTube title more mysterious by hiding the name". Good: "These islands
+  were bombed 23 times, and their people still cannot go home". Bad: "You won't believe this island", which says no
+  fact. Every word of the title is a fact of the research note, as in the script.
 
 Anti-patterns, never in any video of this style:
 
