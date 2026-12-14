@@ -83,6 +83,31 @@ def test_a_tall_caption_lies_at_the_bottom_of_the_picture_defect():
     harness.check("a two-line caption stays inside the screen", band_bottom <= video.shorts_height, str(band_bottom))
 
 
+def test_subtitles_are_small_and_use_the_width_of_the_picture_defect():
+    # Defect: a Short's subtitles broke after 42 letters of 40 px, a narrow block in the middle of the picture; the owner: "I want
+    # a smaller font and wider text ... it's not using the whole space in widths". Fix: smaller letters and longer lines, a wide
+    # video's too.
+    video = config.settings.video
+    spoken = "In nineteen fifty-one, after a few beers with friends, he joined the Air Force"
+    for name, width, layout in (("a Short", video.shorts_width, {"text_px": video.shorts_caption_px,
+                                                                 "line_chars": video.shorts_caption_chars,
+                                                                 "top_px": video.shorts_caption_top_px}),
+                                ("a wide video", 1920, {})):
+        height = video.shorts_height if layout else 1080
+        picture_path = Path(tempfile.mkdtemp()) / "cue.png"
+        subtitle_image_service._draw_cue(spoken, width, height, picture_path, **layout)
+        alpha = np.asarray(Image.open(picture_path).convert("RGBA"))[:, :, 3]
+        column_list = np.flatnonzero(alpha.max(axis=0) > 0)
+        row_list = np.flatnonzero(alpha.max(axis=1) > 0)
+        band_width = int(column_list[-1] - column_list[0])
+        if layout:
+            harness.check(f"{name}: the letters are 36 px", video.shorts_caption_px == 36, str(video.shorts_caption_px))
+            harness.check(f"{name}: a long line uses most of the width", band_width >= 0.7 * width, str(band_width))
+            harness.check(f"{name}: it stays 100 px in from the sides", column_list[0] >= 100, str(column_list[0]))
+        else:
+            harness.check(f"{name}: a 78-letter line is not broken in two", len(row_list) < 100, f"{len(row_list)} rows")
+
+
 def test_a_short_is_not_built_when_its_subtitles_are_moved_up_defect():
     # The owner: "a mechanic that rejects building the video when the title is not at the bottom". With the captions' row
     # moved up, a Short's build is refused before any scene is drawn, and drawing its captions raises.

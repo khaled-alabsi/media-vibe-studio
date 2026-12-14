@@ -19,7 +19,8 @@ from services import video_format_service
 from utils import srt_utils
 
 FONT_FILE = config.PLAYBOOK_ROOT / "assets" / "downloaded" / "fonts" / "Inter-SemiBold.ttf"  # the video's font
-TEXT_HEIGHT_SHARE = 0.041                                     # 44 px text on a 1080 px picture, readable on a phone
+TEXT_HEIGHT_SHARE = 0.037                                     # 40 px text on a 1080 px picture, readable on a phone
+WIDE_LINE_CHARS = 80                                          # a wide video's caption line: about 1470 of its 1920 px at 40 px
 BOTTOM_MARGIN_SHARE = 0.05                                    # the band sits 5% of the height above the bottom edge
 BAND_PADDING_PX = 18                                          # space around the text inside its dark band
 CAPTION_GAP_PX = 16                                           # a film shown whole ends this far above the tallest caption band
@@ -49,7 +50,7 @@ def _draw_cue(text: str,
               height: int,
               target: Path,
               text_px: int | None = None,
-              line_chars: int = srt_utils.LINE_CHARS,
+              line_chars: int = WIDE_LINE_CHARS,
               top_px: float | None = None) -> None:
     """Draw one cue on a transparent picture the size of the video. A wide video takes its text size and bottom margin
     from the height's shares; a tall one is given its text size in pixels and the row its band starts at, under the

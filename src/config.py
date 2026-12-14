@@ -196,8 +196,10 @@ class VideoSettings(_Overlayable):
     # a caption's text height and the characters of a line at it: 60 px read as too big on a phone (the owner: "the
     # subtitle has a very big font. It can be less and it can be pushed down more")
     # the owner, a second time: the caption lower, the font a little smaller, a longer line before it breaks
-    shorts_caption_px: int = 40
-    shorts_caption_chars: int = 42
+    # and a third time: "I want a smaller font and wider text ... it's not using the whole space in widths". 50 letters of
+    # 36 px Inter are about 825 px, inside the 840 px between the 120 px side margins of a Short
+    shorts_caption_px: int = 36
+    shorts_caption_chars: int = 50
     shorts_max_bitrate: str = "10M"                           # the feeds re-encode above about 15 Mbit/s
     # a tall video must last less than this many seconds: YouTube counts a tall video as a Short only up to three minutes.
     # A script whose estimated narration passes it is sent back in phase 2, and phase 3 fails when the spoken narration
