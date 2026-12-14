@@ -1,0 +1,752 @@
+{
+ "name": "Who was Tom Skerritt (German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "voice": "zonos3:default_2c5123a959875341",
+ "music": "warm-frontier-guitar-horn-loop",
+ "pictures": [
+  {
+   "file": "strip-army-surgeon.png",
+   "prompt": "film negative: Seen strictly from behind, a man in a green army field hospital gown and surgical cap, standing inside a canvas army tent with an operating table under a round lamp, a small old helicopter seen through the open tent flap; no other people, we see only the back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: an army surgeon from behind in a field tent, MASH; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-ballet-father.png",
+   "prompt": "film negative: Seen strictly from behind, a man in a brown nineteen seventies jacket standing in the dark wing of a theatre, watching one ballet dancer in a white tutu on the lit stage; we see only the backs.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a man watching a ballet dancer on a stage, The Turning Point; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-flight-instructor.png",
+   "prompt": "film negative: Seen strictly from behind, a man with short grey hair in a khaki navy uniform on the deck of an aircraft carrier, looking at one grey twin-tailed fighter jet with swept wings; no other people, we see only the back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a navy officer looking at a fighter jet, Top Gun; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-garden-father.png",
+   "prompt": "film negative: Seen strictly from behind, a man in a white summer shirt and braces in a southern garden by a white house, aiming a flare pistol up at a tall tree full of birds taking off; no other people, we see only the back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a man firing a flare at birds in a tree by a southern house, Steel Magnolias; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-river-minister.png",
+   "prompt": "film negative: Seen strictly from behind, a man in a waistcoat and flat hat standing knee deep in a mountain river, casting a fly fishing rod so the line makes a long loop in the air, pine trees and mountains behind; no other people, we see only the back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a fly fisherman in a mountain river, A River Runs Through It; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-sheriff.png",
+   "prompt": "film negative: Seen strictly from behind, a small town sheriff in a tan shirt and wide hat standing by a white picket fence, looking down a quiet street of wooden houses at dusk; no other people, we see only the back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a small town sheriff by a white picket fence, Picket Fences; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-vent-captain.png",
+   "prompt": "film negative: Seen strictly from behind, a space crewman in a worn flight suit crawling on his knees through a narrow round metal ventilation shaft of a spaceship, holding a flamethrower with a small flame, a dark shape far down the tunnel; no other people, we see only the back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a space crewman crawling in a vent with a flamethrower, Alien; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "skerritt-2024.jpg",
+   "prompt": "Tom Skerritt, Chicago, 2024",
+   "credit": "Chris Roth | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_at_the_2024_Chicago_Comic_and_Entertainment_Exposition.jpg"
+  },
+  {
+   "file": "reel-detroit.jpg",
+   "prompt": "Woodward Avenue, Detroit, 1942",
+   "credit": "Arthur S. Siegel | Public domain | https://commons.wikimedia.org/wiki/File:Woodward_Ave_Detroit_1942.jpg"
+  },
+  {
+   "file": "airmen-1952.jpg",
+   "prompt": "US Air Force airmen at work on a plane, 1952",
+   "credit": "United States Air Force | Public domain | https://commons.wikimedia.org/wiki/File:Airmen_checking_plane,_Indian_Springs,_Nevada,_April_20,_1952,_by_the_US_Air_Force,_from_the_Digital_Commonwealth_-_commonwealth_h128rw177.jpg"
+  },
+  {
+   "file": "reel-shy.jpg",
+   "prompt": "Wayne State University, Detroit",
+   "credit": "Del arte at English Wikipedia | CC BY-SA 3.0 | https://commons.wikimedia.org/w/index.php?curid=4519724"
+  },
+  {
+   "file": "reel-korea.jpg",
+   "prompt": "A US Marine patrol in Korea",
+   "credit": "United States Marine Corps | Public domain | https://commons.wikimedia.org/wiki/File:SNIPER_PATROL_RETURNS--Marine_Sergeant_Albert_L._Ireland.jpg"
+  },
+  {
+   "file": "altman-1983.jpg",
+   "prompt": "Robert Altman, 1983",
+   "credit": "Associate Press Newsfeatures (see first upload of this image) | Public domain | https://commons.wikimedia.org/wiki/File:Robert_Altman_-_1983.jpg"
+  },
+  {
+   "file": "reel-mash.jpg",
+   "prompt": "A wounded soldier at a Mobile Army Surgical Hospital, Korea, 1951",
+   "credit": "Sgt. Paul E. Norman | Public domain | https://commons.wikimedia.org/wiki/File:Wounded_soldier_is_taken_from_H-13_helicopter_Korea_1951.JPEG"
+  },
+  {
+   "file": "reel-passed.jpg",
+   "prompt": "Pages of a film script",
+   "credit": "Corvair Owner | CC BY-SA 2.0 | https://www.flickr.com/photos/59398780@N00/49785612787"
+  },
+  {
+   "file": "ridley-scott-a.jpg",
+   "prompt": "Ridley Scott",
+   "credit": "Gage Skidmore | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Ridley_Scott_by_Gage_Skidmore.jpg"
+  },
+  {
+   "file": "reel-top-gun.jpg",
+   "prompt": "A US Navy F-14 Tomcat in flight, 1986",
+   "credit": "PH1 Ronald Beno, USN | Public domain | https://commons.wikimedia.org/wiki/File:F-14A_Tomcat_of_VF-84_in_flight_in_1986.jpg"
+  },
+  {
+   "file": "reel-emmy.jpg",
+   "prompt": "Tom Skerritt at the Emmy Awards, 1994",
+   "credit": "Alan Light | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(2077255962).jpg"
+  },
+  {
+   "file": "quote-emmy.jpg",
+   "prompt": "Tom Skerritt at the Emmy Awards, 1994",
+   "credit": "Alan Light | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(2076490863).jpg"
+  },
+  {
+   "file": "2014-comicon-value.mp4",
+   "prompt": "Tom Skerritt answering fans, Phoenix Comicon, 2014",
+   "credit": "Transmatrix | CC BY 3.0 | https://www.youtube.com/watch?v=Nskis2zS5bI"
+  },
+  {
+   "file": "julia-roberts-2025.jpg",
+   "prompt": "Julia Roberts, 2025",
+   "credit": "Colleen Sturtevant | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Julia_Roberts_2025_(cropped).jpg"
+  },
+  {
+   "file": "memorial.jpg",
+   "prompt": "Tom Skerritt, 2014",
+   "credit": "Gage Skidmore from Peoria, AZ, United States of America | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(16002019146).jpg"
+  },
+  {
+   "file": "alien-c2e2-1.jpg",
+   "prompt": "Tom Skerritt, Chicago, 2024",
+   "credit": "Chris Roth | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Alien_C2E2_2024_1.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-tape",
+   "title": "Opening: film tape of his roles",
+   "context": "The first seconds: his roles pass before his face.",
+   "template": "sketch_strip",
+   "data": {
+    "look": "negative",
+    "old_film": true,
+    "sketches": [
+     {
+      "id": "surgeon",
+      "src": "resource:strip-army-surgeon.png"
+     },
+     {
+      "id": "ballet",
+      "src": "resource:strip-ballet-father.png"
+     },
+     {
+      "id": "pilot",
+      "src": "resource:strip-flight-instructor.png"
+     },
+     {
+      "id": "father",
+      "src": "resource:strip-garden-father.png"
+     },
+     {
+      "id": "minister",
+      "src": "resource:strip-river-minister.png"
+     },
+     {
+      "id": "sheriff",
+      "src": "resource:strip-sheriff.png"
+     },
+     {
+      "id": "captain",
+      "src": "resource:strip-vent-captain.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [
+        "captain"
+       ],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s01-opening",
+   "title": "His face, and the captain he said no to",
+   "context": "After the strip of his roles, the voice starts from the role he is best known for.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:skerritt-2024.jpg",
+    "spots": [
+     {
+      "id": "face-now",
+      "x": 0.22,
+      "y": 0.12,
+      "w": 0.55,
+      "h": 0.5,
+      "person": true
+     },
+     {
+      "id": "eyes",
+      "x": 0.27,
+      "y": 0.22,
+      "w": 0.45,
+      "h": 0.22,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as Captain Dallas in Alien.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "face-now"
+       ],
+       "at": 0.45
+      }
+     ],
+     "subtitle": "Du kennst ihn als Captain Dallas aus „Alien“."
+    },
+    {
+     "words": "Yet he first turned that film down, because it had little money and no director.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "eyes"
+       ],
+       "at": 0.2
+      }
+     ],
+     "subtitle": "Doch er lehnte den Film zuerst ab, weil dieser wenig Geld und keinen Regisseur hatte."
+    },
+    {
+     "words": "His name was Tom Skerritt, and acting had never been his plan.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face-now"
+       ],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "Er hieß Tom Skerritt, und Schauspieler wollte er nie werden."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-time-rail",
+   "title": "The reel: his life from 1933",
+   "context": "The opening named him; his life is now told from his birth, in time order.",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "birth",
+      "src": "resource:reel-detroit.jpg",
+      "focus": 40,
+      "year": "1933"
+     },
+     {
+      "id": "air-force",
+      "src": "resource:airmen-1952.jpg",
+      "focus": 40,
+      "year": "1951"
+     },
+     {
+      "id": "shy",
+      "src": "resource:reel-shy.jpg",
+      "focus": 25
+     },
+     {
+      "id": "war-hunt",
+      "src": "resource:reel-korea.jpg",
+      "focus": 35,
+      "year": "1962"
+     },
+     {
+      "id": "altman",
+      "src": "resource:altman-1983.jpg",
+      "focus": 25
+     },
+     {
+      "id": "mash",
+      "src": "resource:reel-mash.jpg",
+      "focus": 50
+     },
+     {
+      "id": "passed",
+      "src": "resource:reel-passed.jpg",
+      "focus": 35
+     },
+     {
+      "id": "scott",
+      "src": "resource:ridley-scott-a.jpg",
+      "focus": 30
+     },
+     {
+      "id": "top-gun",
+      "src": "resource:reel-top-gun.jpg",
+      "focus": 50,
+      "year": "1986"
+     },
+     {
+      "id": "emmy",
+      "src": "resource:reel-emmy.jpg",
+      "focus": 25,
+      "year": "1993"
+     }
+    ],
+    "marquee": {
+     "name": "Best Drama Actor"
+    }
+   },
+   "animations": [
+    {
+     "words": "He was born in nineteen thirty-three, in Detroit.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "birth"
+       ],
+       "at": 0
+      }
+     ],
+     "subtitle": "Er wurde 1933 in Detroit geboren."
+    },
+    {
+     "words": "After a few beers with friends in nineteen fifty-one, he signed up for the Air Force.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "air-force"
+       ],
+       "at": 0
+      }
+     ],
+     "subtitle": "1951 ging er nach ein paar Bier mit Freunden zur US Air Force."
+    },
+    {
+     "words": "Four years later he went to university, where he was so shy that he tried a play to get over it.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "shy"
+       ],
+       "at": 0
+      }
+     ],
+     "subtitle": "Vier Jahre später ging er an die Universität. Er war so schüchtern, dass er es mit dem Theater versuchte, um das zu überwinden."
+    },
+    {
+     "words": "On stage, the brothers Denis and Terry Sanders saw him, and gave him a soldier's part in War Hunt, their film about the Korean War.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "war-hunt"
+       ],
+       "at": 0
+      }
+     ],
+     "subtitle": "Auf der Bühne sahen ihn die Brüder Denis und Terry Sanders und gaben ihm eine Soldatenrolle in „War Hunt“, ihrem Film über den Koreakrieg."
+    },
+    {
+     "words": "But what he really wanted was to direct films, and his neighbour, the TV director Robert Altman, taught him how.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "altman"
+       ],
+       "at": 0
+      }
+     ],
+     "subtitle": "Eigentlich wollte er selbst Regie führen, und sein Nachbar, der Fernsehregisseur Robert Altman, brachte es ihm bei."
+    },
+    {
+     "words": "He had not seen Altman for two years when he phoned him for advice on something he was writing.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Nach zwei Jahren ohne Kontakt rief er Altman an und bat ihn um Rat zu etwas, das er gerade schrieb."
+    },
+    {
+     "words": "Altman was casting MASH, a comedy about army surgeons in Korea, and that call brought Skerritt to his mind.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "mash"
+       ],
+       "at": 0
+      }
+     ],
+     "subtitle": "Altman suchte gerade Schauspieler für „MASH“, eine Komödie über Armeechirurgen in Korea, und der Anruf erinnerte ihn an Skerritt."
+    },
+    {
+     "words": "By the next day Skerritt had a part in it, as one of those surgeons.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Schon am nächsten Tag war Skerritt dabei, als einer dieser Chirurgen."
+    },
+    {
+     "words": "Years after MASH came the script he first turned down, for Alien, a film about a space crew that a creature hunts.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "passed"
+       ],
+       "at": 0
+      }
+     ],
+     "subtitle": "Jahre nach „MASH“ kam das Drehbuch, das er zuerst ablehnte: „Alien“, ein Film über eine Raumschiffbesatzung, die von einem Wesen gejagt wird."
+    },
+    {
+     "words": "Three weeks on, Ridley Scott came in as director, the money grew, and Skerritt accepted.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "scott"
+       ],
+       "at": 0
+      }
+     ],
+     "subtitle": "Drei Wochen später übernahm Ridley Scott die Regie, das Budget wuchs, und Skerritt sagte zu."
+    },
+    {
+     "words": "Later Ridley's brother Tony directed him in Top Gun, as Viper, the man who teaches the Navy's pilots.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "top-gun"
+       ],
+       "at": 0
+      }
+     ],
+     "subtitle": "Später spielte er unter Ridleys Bruder Tony in „Top Gun“ den Viper, der die Piloten der Navy ausbildet."
+    },
+    {
+     "words": "He won an Emmy, the top prize in television, for playing a small town sheriff in the series Picket Fences.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "emmy"
+       ],
+       "at": 0
+      },
+      {
+       "action": "marquee",
+       "targets": [],
+       "at": 0.6
+      }
+     ],
+     "subtitle": "Für den Kleinstadt-Sheriff in der Serie „Picket Fences“ bekam er einen Emmy, den wichtigsten Fernsehpreis."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-his-words",
+   "title": "A character actor in a leading man's body",
+   "context": "The reel told his whole career; these are his own words on what kind of actor he was.",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "author": "Tom Skerritt, 1997",
+    "face": {
+     "src": "resource:quote-emmy.jpg",
+     "focus": 10
+    },
+    "text": "A writer once described me as a character actor locked in a leading man's body, and I've always loved that."
+   },
+   "animations": [
+    {
+     "words": "In nineteen ninety-seven he told a Seattle newspaper about one description of himself that he really liked, quote: A writer once described me as a character actor locked in a leading man's body, and I've always loved that.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.47
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.92
+      }
+     ],
+     "subtitle": "1997 erzählte er einer Zeitung in Seattle, wie sehr ihm eine Beschreibung von ihm gefiel: „Ein Autor nannte mich einmal einen Charakterdarsteller, der im Körper eines Hauptdarstellers steckt, und das habe ich immer geliebt.“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-own-voice",
+   "title": "His own voice: what each person has",
+   "context": "His words on his own range are done; here he speaks of what every other person has.",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2014-comicon-value.mp4",
+    "recording_width": 1280,
+    "recording_height": 720,
+    "layout": "tv",
+    "clip_start": 4,
+    "crop": {
+     "x": 0.3,
+     "y": 0.02,
+     "width": 0.6,
+     "height": 0.82
+    },
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "He taught writing too. When a fan asked about his students in twenty fourteen, he told the room what each person has to give.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0
+      }
+     ],
+     "subtitle": "Er unterrichtete auch Schreiben. 2014 fragte ihn ein Fan nach seinen Schülern, und er erzählte dem Saal, was jeder Mensch zu geben hat."
+    },
+    {
+     "words": "Each one of us has an independent experience that's yours alone, unlike anything that anyone else in the history of mankind has ever had or ever will have. And it really has value.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0
+      }
+     ],
+     "recording": "resource:2014-comicon-value.mp4@4.0-17.2",
+     "subtitle": "Jeder von uns hat eine eigene Erfahrung, die nur ihm gehört, anders als alles, was je ein Mensch in der Geschichte erlebt hat oder erleben wird. Und die ist wirklich wertvoll."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-tribute",
+   "title": "What Julia Roberts said of him",
+   "context": "He just spoke of what each person has; an actor who worked with him now says what he was like.",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "A shining light of a gentle man.",
+    "author": "Julia Roberts, 2026",
+    "face": {
+     "src": "resource:julia-roberts-2025.jpg",
+     "focus": 10
+    }
+   },
+   "animations": [
+    {
+     "words": "In Steel Magnolias, a film about six women friends, Julia Roberts played his daughter. She called him, quote, a shining light of a gentle man.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.7
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.9
+      }
+     ],
+     "subtitle": "Julia Roberts spielte in „Magnolien aus Stahl“, einem Film über sechs Freundinnen, seine Tochter. Sie nannte ihn „ein strahlendes Licht von einem sanften Mann“."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-ending",
+   "title": "Ending",
+   "context": "After his life and the words about him, the end of his life.",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:memorial.jpg",
+    "face": {
+     "x": 0.37,
+     "y": 0.11,
+     "w": 0.3,
+     "h": 0.26
+    },
+    "name": "Tom Skerritt",
+    "born": 1933,
+    "died": 2026,
+    "place": "Seattle"
+   },
+   "animations": [
+    {
+     "words": "He died on the twenty-first of October, twenty twenty-six, in Seattle. He was ninety-three.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "Er starb am 21. Oktober 2026 in Seattle, mit 93 Jahren."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-question",
+   "title": "The question to the viewer",
+   "context": "After his death, a pause and a last good photo, then the closing question.",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:alien-c2e2-1.jpg"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "Which Tom Skerritt film is your favourite?",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Welcher Film mit Tom Skerritt ist dein liebster?"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}
