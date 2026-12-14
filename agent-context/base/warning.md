@@ -18,6 +18,8 @@ when it is relevant to your work. The constitution's opening says what this file
 - A caption on a time line's photo that comes in late in its sentence is gone as the next photo rolls in, too soon to
   read, and its time gets moved back and forth between builds. Set it early enough to stay about 2.5 seconds, and read
   the build log for `TEXT_READ_TOO_SHORT` before the video goes out.
+- A voice liked in a short sample can sound robotic over a whole video, and the video is thrown away. Let the user hear
+  the opening scene's words in a new voice before the whole video is built in it.
 - A voice asked for a tone can speak slower than with none: a Short whose words fitted before lasted 186 s once its
   narrator spoke warm, and was refused after every line was spoken. After a change of voice or tone, cut the words first.
 - Jane, the draft voice, speaks slowly: a who-is Short with about 400 spoken words and a 20 s recording lasted 182.8 s
