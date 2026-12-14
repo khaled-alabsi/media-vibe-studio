@@ -128,6 +128,12 @@ You have no tools. Everything you need is in the message.
   answered it all the same." A time between two events is a link to the listener too: ❌ "Her brother died, and six
   months later she died." tells that one caused the other. Join two events only when your sources say how one led to
   the other. Otherwise tell each in its own place, with what it meant, and put no count of months between them.
+  **If a line says something was bad, hard or a turning point, the listener must feel why from your words alone.** An
+  ordinary thing, such as a job, a move or a school, is no hardship: say what really hurt, as a fact or in the person's
+  own words, and when your sources hold nothing that hurt, drop the drama and say less. A divorce, a split, a firing or
+  quitting always says why, in the same sentence or the one before it, so search for the reason before you write the
+  sentence. ❌ "Times were so hard that he drove a bus. Later they divorced." ✅ "He stopped talking to her about his
+  worries, and they divorced."
 - **Name a thing before you point at it.** Never write "it", "it all" or "that" for something the voice has not said
   yet, least of all in the line that leads into a recording. ❌ "He told a reporter where it all began." ✅ "He also loved
   horses. He told a reporter where that love began." Tell an outcome with the people in it, never with "it": a listener

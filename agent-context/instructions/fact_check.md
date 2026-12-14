@@ -73,6 +73,11 @@ tickets").
   step and the outcome, from the sources. Two events joined by time alone that a listener takes for cause and effect
   ("her brother died, and six months later she died") are the same fault when no source says one led to the other: the
   `fix` puts them apart and takes the count of months out.
+  Stop too at every sentence that says something was bad, hard or a turning point, and ask whether a listener feels why
+  from the words alone. An ordinary thing told as a hardship ("Times were so hard that he drove a bus.") is `other` and
+  `major`, and so is a divorce, a split, a firing or quitting with no reason in the same sentence or the one before it
+  (`missing_step`). The `fix` says what really hurt or why it ended, from the sources; when they hold nothing, it takes
+  the drama out.
 - **Read every sentence aloud for its grammar.** A second verb in a long sentence with no "he" or "she" before it, a
   dead person who "remembers", and "I" words hung on "thinking," with a comma are each `other` and `major`.
 - **Check that every "it", "it all" and "that" points at something already said.** A pointing word for a thing the voice

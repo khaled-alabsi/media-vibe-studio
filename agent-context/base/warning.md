@@ -116,6 +116,10 @@ when it is relevant to your work. The constitution's opening says what this file
   photo's source and day, and put the two stills of every cut side by side.
 - White words over a white sky disappear, even with a shadow. A tag look with no plate needs a dark glow behind its
   words; look at every tag over the brightest picture of the video at full size.
+- A script can pass every check for detail and still not say why: it told of tight money and an ordinary job, then
+  "they divorced", while the research held the person's own words on the reason. The owner had asked for what and why
+  many times before. Before the voice is made, write "why?" beside every divorce, split, firing and quitting, and put
+  the reason in the words.
 - A scene's first animation with no event is refused at the end of the drawing ("animation 1 shows nothing"), minutes
   into the build: a lead-in sentence before a quote card or a memorial goes into the same animation as the words that
   make the card appear.
