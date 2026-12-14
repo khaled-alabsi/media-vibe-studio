@@ -258,6 +258,20 @@ def _draw_live_picture(joined: Path,
     return picture_file
 
 
+def _build_pause_scene_list(placed: list[dict],
+                            timing_by_slug: dict,
+                            direction: dict) -> list[dict]:
+    """Give me each scene's place in the video, its spoken timing and whether its direction asks for the music up in its
+    pauses (`music_in_pauses` `up`), for `music_bed_service.find_pause_window_list`; an agenda return has no words and is
+    left out."""
+
+    music_up_slugs = {scene["id"] for scene in direction.get("scenes", []) if scene.get("music_in_pauses") == "up"}
+
+    return [{"start": scene["start"], "seconds": scene["seconds"], "isMusicUp": scene["slug"] in music_up_slugs,
+             "animations": timing_by_slug[scene["slug"]]["animations"]}
+            for scene in placed if "agendaReturn" not in scene]
+
+
 def assemble_video(scene_clips: list[dict],
                    timing: dict,
                    output_root: Path,
@@ -354,6 +368,9 @@ def assemble_video(scene_clips: list[dict],
             scene_list=film_sound_service.read_scene_list(scene_clips=scene_clips, placed=placed))
         if music_track:
             track_file = music_bed_service.find_music_track(music_track)
+            # the scenes whose direction asks for the music up where nobody speaks (`music_in_pauses` `up`)
+            pause_scene_list = _build_pause_scene_list(placed=placed, timing_by_slug=timing_by_slug, direction=direction)
+            pause_window_list = music_bed_service.find_pause_window_list(scene_list=pause_scene_list)
             mix_request = MusicMixRequest(narration_file=narration_file, track_file=track_file, seconds=total_seconds,
                                           output_file=work_dir / "narration-music.wav",
                                           level_db=music_bed_service.find_music_level(music_track),
@@ -361,7 +378,8 @@ def assemble_video(scene_clips: list[dict],
                                           settle_seconds=music_bed_service.find_music_settle_seconds(music_track),
                                           voice_effect=voice_effect,
                                           bar_loop=music_bed_service.find_music_bar_loop(music_track),
-                                          quiet_window_list=film_sound_plan.quiet_window_list if film_sound_plan else ())
+                                          quiet_window_list=film_sound_plan.quiet_window_list if film_sound_plan else (),
+                                          pause_window_list=pause_window_list)
             narration_file = music_bed_service.build_music_bed(request=mix_request)
         elif voice_effect:
             narration_file = music_bed_service.apply_voice_effect(narration_file=narration_file, effect_id=voice_effect,

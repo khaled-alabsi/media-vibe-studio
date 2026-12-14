@@ -48,6 +48,11 @@ class SceneDirection(BaseModel):
     screen_filter: ScreenFilter = Field(default="", description="`old_screen` draws this scene on an old tube "
                                                                 "television, `off` keeps it plain, \"\" follows the "
                                                                 "video's own `screen_filter`")
+    music_in_pauses: Literal["same", "up"] = Field(default="same",
+                                                   description="`up` raises the music where nobody speaks in this "
+                                                               "scene (before its first word, between its sentences, "
+                                                               "after its last word) and lowers it again before the "
+                                                               "next word; `same` keeps it at its level under the voice")
 
 
 class DirectionRecord(BaseModel):

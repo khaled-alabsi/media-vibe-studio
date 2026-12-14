@@ -363,7 +363,9 @@ Anti-patterns, never in any video of this style:
   the taste's mood, make it again. Never take a track of the library by its description in place of it. **Why:** a
   holiday draft got a library loop described as relaxing, and the owner: "it feel scary. Do you want to give a scary
   atmosphere?"
-- The music starts with the opening's first clip.
+- The music starts with the opening's first clip. The opening scene sets `musicInPauses` to `up`, so the music
+  rises to 10 dB under the voice wherever nobody speaks in it, as the owner asked for clips "merged or remixed
+  together with some background music".
 
 ## Scene review
 

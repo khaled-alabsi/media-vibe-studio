@@ -24,6 +24,13 @@ FADE_IN_S = 2.0
 FADE_OUT_S = 8.0                                               # the owner's choice: the music of every video fades out slowly
 FADE_OUT_CURVE = "qsin"                                        # goes down slowly at first, so the music is still heard while the last picture is held
 QUIET_FADE_S = 0.5                                             # the music fades out this long before a quiet window and back in this long after it
+# a scene that asks for the music up in its pauses (`music_in_pauses` `up`): where nobody speaks the music rises from the bed's level
+# (MUSIC_UNDER_SPEECH_DB, 22 dB under the voice) to 10 dB under it, loud enough to be heard as the scene's music and low enough that the
+# next word, which comes in over the fade down, stays clear
+PAUSE_MUSIC_DB = -10
+PAUSE_FADE_S = 0.4                                             # the music rises over this long after a word and falls over this long before the next
+MIN_PAUSE_S = 0.6                                              # a pause shorter than this keeps the bed's level: a rise and a fall in it would pump
+RECORDING_TAIL_S = 3.0                                         # narration_service.RECORDING_TAIL_S: a real person's voice goes on this long after its chosen words
 FFMPEG_TIMEOUT_S = 600
 
 
@@ -214,6 +221,54 @@ def build_quiet_filter(window_list: tuple[tuple[float, float], ...]) -> str:
     return f"volume='{'*'.join(factor_list)}':eval=frame,"
 
 
+def find_pause_window_list(scene_list: list[dict]) -> tuple[tuple[float, float], ...]:
+    """Give me the seconds of the video where nobody speaks, in the scenes that ask for the music up in their pauses: a scene's
+    lead-in before its first word, the gaps between its sentences and its tail after the last word, each at least MIN_PAUSE_S
+    long. `scene_list` holds each scene's `start` and `seconds` in the video, `isMusicUp`, and `animations`, its spoken timing
+    (each with `text`, `speechStart`, `speechEnd`, `isRecording`, in the scene's seconds); a real person's voice is taken to go on
+    RECORDING_TAIL_S after its chosen words."""
+
+    window_list: list[tuple[float, float]] = []
+    for scene in scene_list:
+        if not scene["isMusicUp"]:
+            continue
+        speech_list = []
+        for animation in scene["animations"]:
+            if not str(animation.get("text") or "").strip():
+                continue                                       # a silent animation: its span is the whole animation, no word in it
+            tail = RECORDING_TAIL_S if animation.get("isRecording") else 0.0
+            speech_list.append((animation.get("speechStart", animation["start"]),
+                                animation.get("speechEnd", animation["end"]) + tail))
+        speech_list.sort()
+        scene_end = (scene["seconds"], scene["seconds"])             # the tail after the last word ends with the scene
+        quiet_from = 0.0
+        for speech_start, speech_end in [*speech_list, scene_end]:
+            quiet_to = min(speech_start, scene["seconds"])
+            if quiet_to - quiet_from >= MIN_PAUSE_S:
+                window_list.append((scene["start"] + quiet_from, scene["start"] + quiet_to))
+            quiet_from = max(quiet_from, speech_end)
+
+    return tuple(window_list)
+
+
+def build_pause_filter(window_list: tuple[tuple[float, float], ...],
+                       gain_db: float) -> str:
+    """Give me the FFmpeg filter that raises the music by `gain_db` in each window where nobody speaks: it rises over
+    PAUSE_FADE_S from the window's start and falls over PAUSE_FADE_S to its end, so it is back at the bed's level when the next
+    word starts (a window shorter than two fades rises half way and falls). It ends in a comma so it sits in the music's chain;
+    no window, or no gain, gives an empty text."""
+
+    if not window_list or gain_db <= 0:
+        return ""
+    rise = math.floor((10 ** (gain_db / 20) - 1) * 10000) / 10000      # rounded down, so the music never passes PAUSE_MUSIC_DB
+    rise_list = []
+    for start, end in window_list:
+        fade = _format_second(min(PAUSE_FADE_S, (end - start) / 2))
+        rise_list.append(f"clip({_build_offset_text(start)}/{fade},0,1)*clip(({_format_second(end)}-t)/{fade},0,1)")
+
+    return f"volume='1+{rise:.4f}*({'+'.join(rise_list)})':eval=frame,"
+
+
 def build_music_mix_command(request: MusicMixRequest) -> list[str]:
     """Give me the FFmpeg command that lays the track under the narration for the request's seconds; see
     `build_music_bed`. A `bar_loop` that the video is long enough to need makes the track repeat on its bar lines
@@ -235,7 +290,8 @@ def build_music_mix_command(request: MusicMixRequest) -> list[str]:
     loop_options = [] if is_repeating_on_bars else ["-stream_loop", "-1"]
     graph = (f"[0:a]aformat=sample_fmts=fltp:channel_layouts=mono,{voice_filters}asplit=2[voice][key];"
              f"{music_source}atrim=0:{seconds:.3f},asetpts=N/SR/TB,"
-             f"volume={level_db}dB,{settle_filter}{build_quiet_filter(window_list=request.quiet_window_list)}afade=t=in:d={FADE_IN_S},"
+             f"volume={level_db}dB,{build_pause_filter(window_list=request.pause_window_list, gain_db=PAUSE_MUSIC_DB - level_db)}"
+             f"{settle_filter}{build_quiet_filter(window_list=request.quiet_window_list)}afade=t=in:d={FADE_IN_S},"
              f"afade=t=out:st={fade_out_start:.3f}:d={FADE_OUT_S}:curve={FADE_OUT_CURVE}[music];"
              f"[music][key]sidechaincompress=threshold={DUCK_THRESHOLD}:ratio={DUCK_RATIO}:attack=20:release=400[ducked];"
              f"[voice][ducked]amix=inputs=2:duration=first:normalize=0[out]")

@@ -22,3 +22,4 @@ class MusicMixRequest:
     voice_effect: str = ""                                    # an id of the voice treatments, put on the voice only; "" for none
     bar_loop: BarLoopSpec | None = None                       # where the track repeats on a bar line; None to repeat it from its end to its start
     quiet_window_list: tuple[tuple[float, float], ...] = ()   # (start second, end second) where the track is off, with a fade out before and a fade in after; none keeps it on
+    pause_window_list: tuple[tuple[float, float], ...] = ()   # (start second, end second) where nobody speaks in a scene that asks for the music up in its pauses; it rises inside each

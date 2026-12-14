@@ -285,6 +285,8 @@ def _build_direction(project: dict,
             direction["style"] = scene["style"]             # this scene's own look, over the project's
         if scene.get("screenFilter"):
             direction["screen_filter"] = scene["screenFilter"]      # this scene's own filter, such as "old_screen"
+        if scene.get("musicInPauses") == "up":
+            direction["music_in_pauses"] = "up"                     # the music rises where nobody speaks in this scene
         scene_list.append(direction)
 
     direction = {"schemaVersion": 1, "style": project.get("style") or "dark", "music": project.get("music") or "",
