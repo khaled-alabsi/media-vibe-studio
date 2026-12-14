@@ -88,3 +88,6 @@ when it is relevant to your work. The constitution's opening says what this file
   names that is not a scene's fade.
 - White words over a white sky disappear, even with a shadow. A tag look with no plate needs a dark glow behind its
   words; look at every tag over the brightest picture of the video at full size.
+- A scene's first animation with no event is refused at the end of the drawing ("animation 1 shows nothing"), minutes
+  into the build: a lead-in sentence before a quote card or a memorial goes into the same animation as the words that
+  make the card appear.

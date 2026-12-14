@@ -144,11 +144,6 @@
    "credit": "vagueonthehow | CC BY 2.0 | https://www.flickr.com/photos/22017657@N05/4220870526"
   },
   {
-   "file": "goldstein-2024.jpg",
-   "prompt": "Brett Goldstein, 2024",
-   "credit": "Kevin Paul | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Brett_Goldstein_at_PaleyLive_Shrinking_2024.jpg"
-  },
-  {
    "file": "waddingham-2025.jpg",
    "prompt": "Hannah Waddingham, 2025",
    "credit": "Harald Krichel | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Hannah_Waddingham-2790.jpg"
@@ -446,7 +441,7 @@
      ]
     },
     {
-     "words": "They had two daughters, Emily and Daisy, and both grew up to be actresses.",
+     "words": "Their daughter Emily grew up to be an actress, like her father.",
      "mood": "neutral",
      "events": [
       {
@@ -592,13 +587,13 @@
   },
   {
    "id": "s03-sarah",
-   "title": "His words about Sarah",
-   "context": "The reel told how Sarah sent him to America and held the home; these are his words about her.",
+   "title": "What Los Angeles taught him",
+   "context": "The reel told how Sarah sent him to America; this is what he learned in Los Angeles, in his own words.",
    "template": "text_card",
    "data": {
     "kind": "quote",
-    "text": "The most influential person in my life.",
-    "author": "Anthony Head on Sarah Fisher, 2009",
+    "text": "Go through and see what happens. What have you got to lose?",
+    "author": "Anthony Head, 2010",
     "face": {
      "src": "resource:head-premiere-b.jpg",
      "focus": 20
@@ -606,18 +601,18 @@
    },
    "animations": [
     {
-     "words": "Through all of it there was Sarah, and in two thousand nine he told The Times what she was to him, quote: the most influential person in my life.",
+     "words": "From Los Angeles he also brought a teacher's lesson, and in twenty ten he put it like this, quote: go through and see what happens. What have you got to lose?",
      "mood": "neutral",
      "events": [
       {
        "action": "show",
        "targets": [],
-       "at": 0.68
+       "at": 0.6
       },
       {
        "action": "author",
        "targets": [],
-       "at": 0.76
+       "at": 0.72
       }
      ]
     }
@@ -632,7 +627,7 @@
   {
    "id": "s04-honour",
    "title": "What his work was given",
-   "context": "After his words on the person behind him, the voice turns to what others gave his work.",
+   "context": "After the lesson he took to every part, the voice turns to what others gave his work.",
    "template": "spotlight_photo",
    "data": {
     "src": "resource:lasso-whitehouse.jpg",
@@ -674,48 +669,9 @@
    "titleIsDefault": true
   },
   {
-   "id": "s05-tribute",
-   "title": "What a co-star said",
-   "context": "The award was for the Ted Lasso cast; one of that cast now says what he was like off screen.",
-   "template": "text_card",
-   "data": {
-    "kind": "quote",
-    "text": "He was the best person.",
-    "author": "Brett Goldstein, 2026",
-    "face": {
-     "src": "resource:goldstein-2024.jpg",
-     "focus": 10
-    }
-   },
-   "animations": [
-    {
-     "words": "His co-star Brett Goldstein said it took real skill to play the worst person in the world, because, quote: he was the best person.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "show",
-       "targets": [],
-       "at": 0.75
-      },
-      {
-       "action": "author",
-       "targets": [],
-       "at": 0.82
-      }
-     ]
-    }
-   ],
-   "avatar": {
-    "shape": "none",
-    "corner": "top-right",
-    "size": "small"
-   },
-   "titleIsDefault": true
-  },
-  {
    "id": "s06-death",
    "title": "The end of his life",
-   "context": "A friend told what he was like; this is how his life ended, six months after he lost Sarah.",
+   "context": "His work was honoured; this is how his life ended, six months after he lost Sarah.",
    "template": "memorial_photo",
    "data": {
     "src": "resource:head-premiere.jpg",
