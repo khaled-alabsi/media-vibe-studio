@@ -23,6 +23,16 @@
       "credit": ""
     },
     {
+      "file": "template-s02-where-dive-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-where-dive-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
       "file": "template-s04-what-you-see-clip-1.mp4",
       "prompt": "template placeholder",
       "credit": ""
@@ -150,40 +160,72 @@
       "titleIsDefault": true
     },
     {
-      "id": "s02-where-earth",
-      "title": "Where it is: the earth turns to the country",
-      "context": "After the name: the earth turns to the country the place is in.",
-      "template": "globe",
+      "id": "s02-where-dive",
+      "title": "Where it is: the fall from space onto the place",
+      "context": "After the name: the earth turns to the country, and the camera falls through pictures from space onto the place.",
+      "template": "place_dive",
       "data": {
-        "start_lon": -40,
-        "start_lat": 20,
-        "places": [
+        "name": "The place",
+        "country": "Country",
+        "lon": 13.0,
+        "lat": 46.5,
+        "tag": {
+          "look": "line",
+          "left": 120,
+          "top": 90
+        },
+        "pictures": [
           {
-            "id": "country",
-            "label": "Country",
-            "lon": 13.0,
-            "lat": 46.5
+            "id": "wide",
+            "width_km": 110,
+            "src": "resource:template-s02-where-dive-1.jpg"
+          },
+          {
+            "id": "close",
+            "width_km": 60,
+            "src": "resource:template-s02-where-dive-2.jpg"
           }
         ]
       },
       "animations": [
         {
-          "words": "The country the place is in, then the region of it a viewer may know.",
+          "words": "The country the place is in, and how far it lies from the nearest city a viewer knows.",
           "mood": "neutral",
           "events": [
             {
-              "action": "turn",
-              "targets": [
-                "country"
-              ],
-              "at": 0.06
+              "action": "country",
+              "targets": [],
+              "at": 0.0
             },
             {
-              "action": "mark",
+              "action": "map",
+              "targets": [],
+              "at": 0.43
+            },
+            {
+              "action": "zoom",
               "targets": [
-                "country"
+                "wide"
               ],
-              "at": 0.55
+              "at": 0.77
+            }
+          ]
+        },
+        {
+          "words": "What the place looks like from above, and its name, as the camera comes down onto it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "zoom",
+              "targets": [
+                "close"
+              ],
+              "at": 0.18
+            },
+            {
+              "action": "name",
+              "targets": [],
+              "at": 0.54
             }
           ]
         }
@@ -953,11 +995,26 @@
     },
     {
       "id": "s11-closing",
-      "title": "The closing line",
-      "context": "After what the place is today: a pause on a new picture, then one sentence that goes back to the opening's fact.",
-      "template": "brush_photo",
+      "title": "The closing line: the fall played backwards",
+      "context": "After what the place is today: a pause, then one sentence that goes back to the opening's fact while the camera rises to the earth.",
+      "template": "place_dive",
       "data": {
-        "src": "resource:template-s11-closing-1.jpg"
+        "name": "The place",
+        "country": "Country",
+        "lon": 13.0,
+        "lat": 46.5,
+        "tag": {
+          "look": "line",
+          "left": 120,
+          "top": 90
+        },
+        "pictures": [
+          {
+            "id": "wide",
+            "width_km": 110,
+            "src": "resource:template-s11-closing-1.jpg"
+          }
+        ]
       },
       "animations": [
         {
@@ -965,7 +1022,7 @@
           "seconds": 1.5,
           "events": [
             {
-              "action": "paint_in",
+              "action": "rise",
               "targets": [],
               "at": 0.0
             }

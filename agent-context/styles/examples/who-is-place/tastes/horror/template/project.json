@@ -23,67 +23,77 @@
       "credit": ""
     },
     {
-      "file": "template-s04-what-you-see-clip-1.mp4",
+      "file": "template-s02-where-dive-1.jpg",
       "prompt": "template placeholder",
       "credit": ""
     },
     {
-      "file": "template-s04-what-you-see-clip-2.mp4",
+      "file": "template-s02-where-dive-2.jpg",
       "prompt": "template placeholder",
       "credit": ""
     },
     {
-      "file": "template-s04-what-you-see-clip-3.mp4",
+      "file": "template-s03-what-you-see-clip-1.mp4",
       "prompt": "template placeholder",
       "credit": ""
     },
     {
-      "file": "template-s04-what-you-see-clip-4.mp4",
+      "file": "template-s03-what-you-see-clip-2.mp4",
       "prompt": "template placeholder",
       "credit": ""
     },
     {
-      "file": "template-s05-story-walk-1.jpg",
+      "file": "template-s03-what-you-see-clip-3.mp4",
       "prompt": "template placeholder",
       "credit": ""
     },
     {
-      "file": "template-s05-story-walk-2.jpg",
+      "file": "template-s03-what-you-see-clip-4.mp4",
       "prompt": "template placeholder",
       "credit": ""
     },
     {
-      "file": "template-s05-story-walk-3.jpg",
+      "file": "template-s04-story-walk-1.jpg",
       "prompt": "template placeholder",
       "credit": ""
     },
     {
-      "file": "template-s05-story-walk-4.jpg",
+      "file": "template-s04-story-walk-2.jpg",
       "prompt": "template placeholder",
       "credit": ""
     },
     {
-      "file": "template-s06-story-press-1.jpg",
+      "file": "template-s04-story-walk-3.jpg",
       "prompt": "template placeholder",
       "credit": ""
     },
     {
-      "file": "template-s07-turning-point-1.jpg",
+      "file": "template-s04-story-walk-4.jpg",
       "prompt": "template placeholder",
       "credit": ""
     },
     {
-      "file": "template-s09-fact-picture-1.jpg",
+      "file": "template-s05-story-press-1.jpg",
       "prompt": "template placeholder",
       "credit": ""
     },
     {
-      "file": "template-s11-today-clip-1.mp4",
+      "file": "template-s06-turning-point-1.jpg",
       "prompt": "template placeholder",
       "credit": ""
     },
     {
-      "file": "template-s12-closing-1.jpg",
+      "file": "template-s08-fact-picture-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s10-today-clip-1.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s11-closing-1.jpg",
       "prompt": "template placeholder",
       "credit": ""
     }
@@ -156,116 +166,72 @@
       "titleIsDefault": true
     },
     {
-      "id": "s02-where-earth",
-      "title": "Where it is: the earth turns to the country",
-      "context": "After the name: the earth turns to the country the place is in.",
-      "template": "globe",
+      "id": "s02-where-dive",
+      "title": "Where it is: the fall from space onto the place",
+      "context": "After the name: the earth turns to the country, and the camera falls through pictures from space onto the place.",
+      "template": "place_dive",
       "data": {
-        "start_lon": -40,
-        "start_lat": 20,
-        "places": [
+        "name": "The place",
+        "country": "Country",
+        "lon": 13.0,
+        "lat": 46.5,
+        "tag": {
+          "look": "line",
+          "left": 120,
+          "top": 90
+        },
+        "pictures": [
           {
-            "id": "country",
-            "label": "Country",
-            "lon": 13.0,
-            "lat": 46.5
-          }
-        ]
-      },
-      "animations": [
-        {
-          "words": "The country the place is in, then the region of it a viewer may know.",
-          "mood": "neutral",
-          "events": [
-            {
-              "action": "turn",
-              "targets": [
-                "country"
-              ],
-              "at": 0.06
-            },
-            {
-              "action": "mark",
-              "targets": [
-                "country"
-              ],
-              "at": 0.55
-            }
-          ]
-        }
-      ],
-      "avatar": {
-        "shape": "none",
-        "corner": "top-right",
-        "size": "small"
-      },
-      "titleIsDefault": true
-    },
-    {
-      "id": "s03-where-map",
-      "title": "Where it is: the map, the city and the trip",
-      "context": "The country is known: the map pins the place, the nearest city a viewer knows, and the trip between them.",
-      "template": "map",
-      "data": {
-        "view": [
-          12.2,
-          45.4,
-          15.3,
-          47.1
-        ],
-        "places": [
-          {
-            "id": "place",
-            "label": "The place",
-            "lon": 13.0,
-            "lat": 46.5
+            "id": "wide",
+            "width_km": 110,
+            "src": "resource:template-s02-where-dive-1.jpg"
           },
           {
-            "id": "city",
-            "label": "Nearest city",
-            "lon": 14.5,
-            "lat": 46.05
-          }
-        ],
-        "routes": [
-          {
-            "id": "trip",
-            "from": "city",
-            "to": "place"
+            "id": "close",
+            "width_km": 60,
+            "src": "resource:template-s02-where-dive-2.jpg"
           }
         ]
       },
       "animations": [
         {
-          "words": "The place's name on the map, then the nearest city a viewer knows.",
+          "words": "The country the place is in, and how far it lies from the nearest city a viewer knows.",
           "mood": "neutral",
           "events": [
             {
-              "action": "mark",
-              "targets": [
-                "place"
-              ],
-              "at": 0.18
+              "action": "country",
+              "targets": [],
+              "at": 0.0
             },
             {
-              "action": "mark",
+              "action": "map",
+              "targets": [],
+              "at": 0.43
+            },
+            {
+              "action": "zoom",
               "targets": [
-                "city"
+                "wide"
               ],
-              "at": 0.7
+              "at": 0.77
             }
           ]
         },
         {
-          "words": "How far the place is from that city, said as a trip by road or by boat.",
+          "words": "What the place looks like from above, and its name, as the camera comes down onto it.",
           "mood": "neutral",
           "events": [
             {
-              "action": "route",
+              "action": "zoom",
               "targets": [
-                "trip"
+                "close"
               ],
-              "at": 0.06
+              "at": 0.18
+            },
+            {
+              "action": "name",
+              "targets": [],
+              "at": 0.54
             }
           ]
         }
@@ -278,12 +244,12 @@
       "titleIsDefault": true
     },
     {
-      "id": "s04-what-you-see",
+      "id": "s03-what-you-see",
       "title": "What you see there, in a visitor's order",
       "context": "The viewer knows where the place is: what a visitor sees there today, in the order they see it.",
       "template": "screen_recording",
       "data": {
-        "src": "resource:template-s04-what-you-see-clip-1.mp4",
+        "src": "resource:template-s03-what-you-see-clip-1.mp4",
         "layout": "full",
         "clip_start": 0,
         "speed": 1,
@@ -291,15 +257,15 @@
         "clips": [
           {
             "id": "clip-2",
-            "src": "resource:template-s04-what-you-see-clip-2.mp4"
+            "src": "resource:template-s03-what-you-see-clip-2.mp4"
           },
           {
             "id": "clip-3",
-            "src": "resource:template-s04-what-you-see-clip-3.mp4"
+            "src": "resource:template-s03-what-you-see-clip-3.mp4"
           },
           {
             "id": "clip-4",
-            "src": "resource:template-s04-what-you-see-clip-4.mp4"
+            "src": "resource:template-s03-what-you-see-clip-4.mp4"
           }
         ],
         "recording_width": 1080,
@@ -365,26 +331,26 @@
       "titleIsDefault": true
     },
     {
-      "id": "s05-story-walk",
+      "id": "s04-story-walk",
       "title": "The story walk: every event, in time order",
       "context": "The viewer has seen the place today: its story from the oldest event, each event with its year.",
       "template": "spotlight_photo",
       "data": {
         "photos": [
           {
-            "src": "resource:template-s05-story-walk-1.jpg",
+            "src": "resource:template-s04-story-walk-1.jpg",
             "from_animation": 1
           },
           {
-            "src": "resource:template-s05-story-walk-2.jpg",
+            "src": "resource:template-s04-story-walk-2.jpg",
             "from_animation": 3
           },
           {
-            "src": "resource:template-s05-story-walk-3.jpg",
+            "src": "resource:template-s04-story-walk-3.jpg",
             "from_animation": 5
           },
           {
-            "src": "resource:template-s05-story-walk-4.jpg",
+            "src": "resource:template-s04-story-walk-4.jpg",
             "from_animation": 7
           }
         ],
@@ -566,12 +532,12 @@
       "titleIsDefault": true
     },
     {
-      "id": "s06-story-press",
+      "id": "s05-story-press",
       "title": "The story walk: a newspaper's own words",
       "context": "Right after the story walk's events: what a newspaper of the time wrote about the place.",
       "template": "clipping_photo",
       "data": {
-        "src": "resource:template-s06-story-press-1.jpg",
+        "src": "resource:template-s05-story-press-1.jpg",
         "face": {
           "x": 0.25,
           "y": 0.32,
@@ -608,12 +574,12 @@
       "titleIsDefault": true
     },
     {
-      "id": "s07-turning-point",
+      "id": "s06-turning-point",
       "title": "The turning point",
       "context": "After the story's events: the one event that made the place what it is today.",
       "template": "brush_photo",
       "data": {
-        "src": "resource:template-s07-turning-point-1.jpg",
+        "src": "resource:template-s06-turning-point-1.jpg",
         "spots": [
           {
             "id": "thing",
@@ -673,7 +639,7 @@
       "titleIsDefault": true
     },
     {
-      "id": "s08-fact-number",
+      "id": "s07-fact-number",
       "title": "Fact: a number beside a thing the viewer knows",
       "context": "The story is told: a surprising number about the place, beside a thing the viewer knows.",
       "template": "stat_blocks",
@@ -749,12 +715,12 @@
       "titleIsDefault": true
     },
     {
-      "id": "s09-fact-picture",
+      "id": "s08-fact-picture",
       "title": "Fact: a thing in the picture, as printed",
       "context": "After the number: a thing in the picture few viewers notice, and what a source printed about it.",
       "template": "clipping_photo",
       "data": {
-        "src": "resource:template-s09-fact-picture-1.jpg",
+        "src": "resource:template-s08-fact-picture-1.jpg",
         "face": {
           "x": 0.25,
           "y": 0.32,
@@ -797,7 +763,7 @@
       "titleIsDefault": true
     },
     {
-      "id": "s10-going-there-map",
+      "id": "s09-going-there-map",
       "title": "Going there: who may enter, where to see it",
       "context": "The viewer knows the place and its story: whether anyone may enter, and from where it can be seen.",
       "template": "map",
@@ -891,12 +857,12 @@
       "titleIsDefault": true
     },
     {
-      "id": "s11-today",
+      "id": "s10-today",
       "title": "Ending: what the place is today",
       "context": "Near the end, after the way there: what the place is today.",
       "template": "screen_recording",
       "data": {
-        "src": "resource:template-s11-today-clip-1.mp4",
+        "src": "resource:template-s10-today-clip-1.mp4",
         "layout": "full",
         "clip_start": 0,
         "speed": 1,
@@ -930,12 +896,27 @@
       "titleIsDefault": true
     },
     {
-      "id": "s12-closing",
-      "title": "The closing line",
-      "context": "After what the place is today: a pause on a new picture, then one sentence that goes back to the opening's fact.",
-      "template": "brush_photo",
+      "id": "s11-closing",
+      "title": "The closing line: the fall played backwards",
+      "context": "After what the place is today: a pause, then one sentence that goes back to the opening's fact while the camera rises to the earth.",
+      "template": "place_dive",
       "data": {
-        "src": "resource:template-s12-closing-1.jpg"
+        "name": "The place",
+        "country": "Country",
+        "lon": 13.0,
+        "lat": 46.5,
+        "tag": {
+          "look": "line",
+          "left": 120,
+          "top": 90
+        },
+        "pictures": [
+          {
+            "id": "wide",
+            "width_km": 110,
+            "src": "resource:template-s11-closing-1.jpg"
+          }
+        ]
       },
       "animations": [
         {
@@ -943,7 +924,7 @@
           "seconds": 1.5,
           "events": [
             {
-              "action": "paint_in",
+              "action": "rise",
               "targets": [],
               "at": 0.0
             }

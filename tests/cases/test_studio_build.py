@@ -32,10 +32,10 @@ PIE_DATA = {"donut": True, "centre": {"value": "48,000", "caption": "visits a mo
             "slices": [{"id": "search", "label": "Search", "value": 52}, {"id": "social", "label": "Social", "value": 21},
                        {"id": "direct", "label": "Direct", "value": 27}]}
 PLACE_STYLE = "who-is-place"                                 # the style whose every taste brings its own template
-PLACE_PART_BY_SCENE = {"hook": 1, "where-earth": 2, "where-map": 2, "what-you-see": 3, "story-walk": 4, "story-press": 4,
+PLACE_PART_BY_SCENE = {"hook": 1, "where-dive": 2, "where-map": 2, "what-you-see": 3, "story-walk": 4, "story-press": 4,
                        "turning-point": 5, "fact-number": 6, "fact-made": 6, "fact-size": 6, "fact-picture": 6,
                        "going-there-map": 7, "going-there-numbers": 7, "today": 8, "closing": 8}   # each scene's part of the style, by the name in its id
-PLACE_TOOLS = {"spotlight_photo", "globe", "map", "screen_recording", "clipping_photo", "brush_photo", "stat_blocks"}   # the tools the style's scene plan names
+PLACE_TOOLS = {"spotlight_photo", "place_dive", "map", "screen_recording", "clipping_photo", "brush_photo", "stat_blocks"}   # the tools the style's scene plan names
 
 
 def _make_project(kind: str,
@@ -703,8 +703,8 @@ def test_every_taste_of_the_place_style_has_a_template_the_build_accepts_in_the_
         part_list = [PLACE_PART_BY_SCENE.get(name, 0) for name in scene_name_list]
         harness.check(f"the {taste} template's scenes are the style's eight parts, in order",
                       part_list == sorted(part_list) and set(part_list) == set(range(1, 9)), str(scene_name_list))
-        harness.check(f"the {taste} template opens on the hook's photo, then the earth, then the map",
-                      [scene["template"] for scene in template["scenes"][:3]] == ["spotlight_photo", "globe", "map"], "")
+        harness.check(f"the {taste} template opens on the hook's photo, then the fall from space",
+                      [scene["template"] for scene in template["scenes"][:2]] == ["spotlight_photo", "place_dive"], "")
         tool_set = {scene["template"] for scene in template["scenes"]}
         harness.check(f"the {taste} template uses only the style's tools", tool_set <= PLACE_TOOLS, str(tool_set - PLACE_TOOLS))
         last_scene = template["scenes"][-1]
@@ -714,6 +714,11 @@ def test_every_taste_of_the_place_style_has_a_template_the_build_accepts_in_the_
         harness.check(f"the {taste} template's last scene is the closing line alone, after a pause, with no question",
                       scene_name_list[-1] == "closing" and len(spoken_list) == 2 and spoken_list[0] == ""
                       and "?" not in spoken_list[1], str(spoken_list))
+        # The owner kept the closing that plays the fall backwards over the brush ("Look nice to me"): the closing is a
+        # `place_dive` with one `rise` step on its pause, and no picture of it is painted in.
+        rise_list = [event["action"] for event in last_scene["animations"][0].get("events", [])]
+        harness.check(f"the {taste} template closes with the fall played backwards, never the brush",
+                      last_scene["template"] == "place_dive" and rise_list == ["rise"], str((last_scene["template"], rise_list)))
 
 
 def test_a_scene_with_the_name_the_studio_gave_it_has_no_headline_defect():
