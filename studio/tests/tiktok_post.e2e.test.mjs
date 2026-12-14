@@ -75,6 +75,49 @@ test("the film goes up with its caption, tags and cover, and is sent once", asyn
   assert.equal(await page.evaluate(() => window.sent), 1);
 });
 
+// TikTok Studio's schedule: the choice, its question about storing the film, the two pickers and the new button's word
+const SCHEDULE_PAGE = PAGE.replace("</script>", `</script>
+<label onclick="allow.style.display='block'">Zeitplan</label>
+<div id="allow" role="dialog" style="display:none">Erlauben, dass dein Video gespeichert wird?
+  <button onclick="allow.remove();picker.style.display='block';post.textContent='Planen'">Erlauben</button></div>
+<div id="picker" style="display:none">
+  <div role="combobox" aria-label="Select date" id="date" onclick="days.style.display='block'">14. Dez. 2026</div>
+  <div id="days" style="display:none">
+    <button id="december" aria-label="Dienstag, 15. Dezember 2026" onclick="date.textContent='15. Dez. 2026';days.style.display='none'">15</button>
+    <button aria-label="Next month" onclick="december.style.display='none';january.style.display='inline'">next</button>
+    <button id="january" style="display:none" aria-label="Sonntag, 3. Januar 2027" onclick="date.textContent='3. Jan. 2027';days.style.display='none'">3</button>
+  </div>
+  <div role="combobox" aria-label="Select time" id="time" onclick="times.style.display='block'">20:20</div>
+  <div id="times" role="listbox" style="display:none">
+    <button role="option" aria-label="Hours 22" onclick="time.textContent='22:'+time.textContent.slice(3)">22</button>
+    <button role="option" aria-label="Minutes 00" onclick="time.textContent=time.textContent.slice(0,3)+'00'">00</button>
+  </div>
+</div>`).replace("<button onclick=\"window.sent", "<button id=\"post\" onclick=\"window.sent");
+
+test("a film given a time is planned for that day, hour and minute, and sent once", async () => {
+  const page = await openPage(SCHEDULE_PAGE);
+  await fillUploadPage(page, { video, caption: CAPTION, cover, hasAiLabel: false, publishTime: new Date(2026, 11, 15, 22, 0) });
+  assert.equal(await page.locator("#date").innerText(), "15. Dez. 2026");
+  assert.equal(await page.locator("#time").innerText(), "22:00");
+  assert.equal(await page.evaluate(() => window.sent), undefined, "filling in posts nothing");
+  await publish(page, { isScheduled: true });
+  assert.equal(await page.evaluate(() => window.sent), 1);
+});
+
+test("a day of the next month is reached through the calendar's arrow", async () => {
+  const page = await openPage(SCHEDULE_PAGE);
+  await fillUploadPage(page, { video, caption: CAPTION, cover: undefined, hasAiLabel: false, publishTime: new Date(2027, 0, 3, 22, 0) });
+  assert.equal(await page.locator("#date").innerText(), "3. Jan. 2027");
+});
+
+test("a minute TikTok's list does not hold is refused before the post", async () => {
+  const page = await openPage(SCHEDULE_PAGE);
+  await assert.rejects(fillUploadPage(page, { video, caption: CAPTION, cover: undefined, hasAiLabel: false,
+                                              publishTime: new Date(2026, 11, 15, 22, 3) }),
+                       (error) => error instanceof TikTokPostError && error.message.includes("5 minutes"));
+  assert.equal(await page.evaluate(() => window.sent), undefined);
+});
+
 test("the AI label is switched on when asked for", async () => {
   const page = await openPage();
   await fillUploadPage(page, { video, caption: CAPTION, cover: undefined, hasAiLabel: true });

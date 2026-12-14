@@ -3,9 +3,11 @@
 // Login, once in about 180 days: node scripts/tiktok_post.mjs login
 //   Opens a browser window on TikTok's login page. The owner signs in, and the login is saved in
 //   temp/tiktok/browser-login.json, which git ignores, so it is never pushed.
-// Post:  node scripts/tiktok_post.mjs post <video.mp4> <caption.txt> [cover.png] [--ai-label]
+// Post:  node scripts/tiktok_post.mjs post <video.mp4> <caption.txt> [cover.png] [--ai-label] [--at <time>]
 //   The video is public at once. --ai-label switches on TikTok's "AI-generated content" label.
-// Try:   node scripts/tiktok_post.mjs try <video.mp4> <caption.txt> [cover.png] [--ai-label]
+//   --at 2026-12-15T21:00:00Z plans it instead: TikTok keeps the film and makes it public at that time (its minutes in
+//   steps of 5).
+// Try:   node scripts/tiktok_post.mjs try <video.mp4> <caption.txt> [cover.png] [--ai-label] [--at <time>]
 //   Fills in everything and saves a picture of the page in temp/tiktok/, and posts nothing.
 //
 // It works through TikTok Studio, the upload page of TikTok's website, since TikTok's interface for programs
@@ -25,6 +27,8 @@ const UPLOAD_WAIT_MS = 20 * 60 * 1000;                             // our choice
 const POST_WAIT_MS = 2 * 60 * 1000;                                // our choice: TikTok needed seconds
 const LETTER_PAUSE_MS = 60;                                        // our choice: a tag is typed at a person's pace
 const CAPTION_TRIES = 3;                                           // TikTok's editor once dropped a line that went in whole on the next try
+const MINUTE_STEP = 5;                                             // TikTok's list of minutes: 00, 05, 10, ...
+const MONTH_STEPS = 2;                                             // TikTok plans at most 30 days ahead, at most two months on
 
 // The words on TikTok's page. The browser asks for the page in German, so they are the same on every computer.
 const LOCALE = "de-DE";
@@ -39,6 +43,9 @@ const WORDS = {
   cancel: "Abbrechen",
   understood: "Verstanden",
   publish: "Veröffentlichen",
+  schedule: "Zeitplan",
+  allow: "Erlauben",                 // TikTok's question whether it may keep a planned film until its time
+  plan: "Planen",                    // the post button's word once a time is chosen
 };
 
 export class TikTokPostError extends Error {}
@@ -99,8 +106,46 @@ async function switchOnAiLabel(page) {
   if (!(await toggle.evaluate((element) => element.checked))) throw new TikTokPostError("the AI label did not switch on");
 }
 
-/** Fill in TikTok's upload page: the film, its caption, its cover and the label. */
-export async function fillUploadPage(page, { video, caption, cover, hasAiLabel }) {
+/** Choose the day and the time at which TikTok makes the post public, in this computer's own time zone. */
+async function setPublishTime(page, publishTime) {
+  const formatDay = (options) => new Intl.DateTimeFormat(LOCALE, options).format(publishTime);
+  const hour = String(publishTime.getHours()).padStart(2, "0");
+  const minute = String(publishTime.getMinutes()).padStart(2, "0");
+
+  // 1. choose "schedule"; the first time, TikTok asks whether it may keep the film
+  await page.getByText(WORDS.schedule, { exact: true }).first().click();
+  const allow = page.getByRole("button", { name: WORDS.allow, exact: true });
+  const isAsked = await allow.waitFor({ timeout: 4000 }).then(() => true, () => false);
+  if (isAsked) await allow.click();
+
+  // 2. the day, a month or two on when the calendar shows an earlier one
+  const dateBox = page.getByRole("combobox", { name: "Select date" });
+  await dateBox.click();
+  const dayName = formatDay({ weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const day = page.getByRole("button", { name: dayName, exact: true });
+  for (let step = 0; step < MONTH_STEPS && !(await day.isVisible()); step += 1) {
+    await page.getByRole("button", { name: "Next month" }).click();
+  }
+  await day.click();
+
+  // 3. the hour and the minute
+  const timeBox = page.getByRole("combobox", { name: "Select time" });
+  await timeBox.click();
+  await page.getByRole("option", { name: `Hours ${hour}`, exact: true }).click();
+  await page.getByRole("option", { name: `Minutes ${minute}`, exact: true }).click();
+  await page.keyboard.press("Escape");
+
+  // 4. read both back, since a post planned for another time cannot be taken back once it is public
+  const shown = `${(await dateBox.innerText()).trim()} ${(await timeBox.innerText()).trim()}`;
+  const wanted = `${formatDay({ day: "numeric", month: "short", year: "numeric" })} ${hour}:${minute}`;
+  if (shown !== wanted) throw new TikTokPostError(`TikTok shows ${shown} instead of ${wanted}`);
+}
+
+/** Fill in TikTok's upload page: the film, its caption, its cover, the label and the time it goes public. */
+export async function fillUploadPage(page, { video, caption, cover, hasAiLabel, publishTime }) {
+  if (publishTime && publishTime.getMinutes() % MINUTE_STEP !== 0) {
+    throw new TikTokPostError(`TikTok plans a post in steps of ${MINUTE_STEP} minutes only`);
+  }
   const input = page.locator('input[type="file"]').first();
   const isReady = await input.waitFor({ state: "attached", timeout: 30000 }).then(() => true, () => false);
   if (!isReady) throw new TikTokPostError("TikTok did not open its upload page: run `login` again");
@@ -110,12 +155,17 @@ export async function fillUploadPage(page, { video, caption, cover, hasAiLabel }
   await writeCaption(page, caption);
   if (cover) await setCover(page, cover);
   if (hasAiLabel) await switchOnAiLabel(page);
+  if (publishTime) await setPublishTime(page, publishTime);
 }
 
-/** Press the post button once, and give me the new video's link. */
-export async function publish(page) {
-  await page.getByRole("button", { name: WORDS.publish, exact: true }).click();
+/** Press the post button once, and give me the new video's link; a planned one has none to give yet. */
+export async function publish(page, { isScheduled = false } = {}) {
+  await page.getByRole("button", { name: isScheduled ? WORDS.plan : WORDS.publish, exact: true }).click();
   await page.waitForURL(/\/tiktokstudio\/content/, { timeout: POST_WAIT_MS });
+  if (isScheduled) {
+    await page.waitForLoadState("networkidle"); // so the picture of the page shows the planned post in its list
+    return undefined;
+  }
   // the newest video stands first in the list
   const link = page.locator('a[href*="/video/"]').first();
   await link.waitFor();
@@ -159,16 +209,19 @@ async function login() {
 }
 
 /** Fill in the page, and post the video unless this is only a try. */
-async function post({ video, captionFile, cover, hasAiLabel, isTry }) {
+async function post({ video, captionFile, cover, hasAiLabel, isTry, publishTime }) {
   if (!existsSync(LOGIN_FILE)) throw new TikTokPostError("there is no saved login: run `login` first");
   const caption = readFileSync(captionFile, "utf8").replace(/^﻿/, "").trim();
   const context = await openBrowser(false);
   const page = await context.newPage();
   try {
     await page.goto(UPLOAD_ADDRESS);
-    await fillUploadPage(page, { video, caption, cover, hasAiLabel });
+    await fillUploadPage(page, { video, caption, cover, hasAiLabel, publishTime });
     if (isTry) console.log("everything is filled in, and nothing is posted");
-    else console.log(`posted: ${await publish(page)}`);
+    else if (publishTime) {
+      await publish(page, { isScheduled: true });
+      console.log(`planned for ${publishTime.toISOString()}; see temp/tiktok/last-page.png`);
+    } else console.log(`posted: ${await publish(page)}`);
     await saveLogin(context); // TikTok renews the login while it is used
   } finally {
     await page.screenshot({ path: path.join(TIKTOK_FOLDER, "last-page.png"), fullPage: true });
@@ -178,17 +231,20 @@ async function post({ video, captionFile, cover, hasAiLabel, isTry }) {
 
 async function main() {
   const [command, ...rest] = process.argv.slice(2);
-  const [video, captionFile, cover] = rest.filter((word) => word !== "--ai-label");
-  const isPost = ["post", "try"].includes(command) && video && captionFile;
+  const atIndex = rest.indexOf("--at");
+  const publishTime = atIndex < 0 ? undefined : new Date(rest[atIndex + 1] ?? "");
+  const fileList = rest.filter((word, index) => word !== "--ai-label" && (atIndex < 0 || (index !== atIndex && index !== atIndex + 1)));
+  const [video, captionFile, cover] = fileList;
+  const isPost = ["post", "try"].includes(command) && video && captionFile && !Number.isNaN(publishTime?.getTime());
   if (command !== "login" && !isPost) {
-    console.error("usage: tiktok_post.mjs login | post <video.mp4> <caption.txt> [cover.png] [--ai-label] | try ...");
+    console.error("usage: tiktok_post.mjs login | post <video.mp4> <caption.txt> [cover.png] [--ai-label] [--at <time>] | try ...");
     process.exit(2);
   }
   const missing = isPost ? [video, captionFile, cover].find((file) => file && !existsSync(file)) : undefined;
   try {
     if (missing) throw new TikTokPostError(`${missing} does not exist`);
     if (command === "login") await login();
-    else await post({ video, captionFile, cover, hasAiLabel: rest.includes("--ai-label"), isTry: command === "try" });
+    else await post({ video, captionFile, cover, hasAiLabel: rest.includes("--ai-label"), isTry: command === "try", publishTime });
   } catch (error) {
     if (!(error instanceof TikTokPostError)) throw error;
     console.error(error.message);
