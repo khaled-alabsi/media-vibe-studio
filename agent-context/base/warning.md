@@ -125,6 +125,9 @@ when it is relevant to your work. The constitution's opening says what this file
   "they divorced", while the research held the person's own words on the reason. The owner had asked for what and why
   many times before. Before the voice is made, write "why?" beside every divorce, split, firing and quitting, and put
   the reason in the words.
+- A second voice for the same words can speak several seconds slower: a Short of 173 s in one voice came out at 180 s
+  in another, too long to be a Short, and was built again. When a video is also made in a second voice, keep the first
+  one about 7 s under its limit, or cut the least event from the second before its first build.
 - A scene's first animation with no event is refused at the end of the drawing ("animation 1 shows nothing"), minutes
   into the build: a lead-in sentence before a quote card or a memorial goes into the same animation as the words that
   make the card appear.
