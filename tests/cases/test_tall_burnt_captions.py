@@ -14,6 +14,7 @@ from graph.nodes import finalize_run_node
 from models import output_kind
 from models import video_format
 from services import subtitle_image_service
+from services import tts_service
 from utils import srt_utils
 
 TALL_LINE_LIST = [
@@ -70,6 +71,18 @@ def test_each_spoken_line_is_a_caption_timed_to_its_audio_in_a_later_scene():
                   [cue["start"] for cue in cue_list] == [31.5, 33.9], str([cue["start"] for cue in cue_list]))
     harness.check("each caption ends when its line ends",
                   [cue["end"] for cue in cue_list] == [33.9, 36.5], str([cue["end"] for cue in cue_list]))
+
+
+def test_a_german_date_is_not_cut_after_its_day_number_defect():
+    # Defect: a German subtitle broke after "als er am 12." and showed "Dezember" in the next caption, as if the day's
+    # number ended a sentence. Fix: a caption and a spoken sentence never break between a day's number and its month.
+    german = "Er war noch mit Faith verheiratet, als er am 12. Dezember 2026 im Alter von 87 Jahren starb."
+    cue_list = srt_utils.build_cues(animations=[{"text": german, "start": 0.0, "end": 6.0}], offset=0.0)
+    harness.check("the day stays with its month in one caption",
+                  any("am 12. Dezember" in cue["text"] for cue in cue_list), str([cue["text"] for cue in cue_list]))
+    sentence_list = tts_service.split_sentences(text="Er starb am 12. März. Er wurde 87. Er war verheiratet.")
+    harness.check("the spoken German line is cut at its sentences only",
+                  sentence_list == ["Er starb am 12. März.", "Er wurde 87.", "Er war verheiratet."], str(sentence_list))
 
 
 def test_a_tall_caption_lies_at_the_bottom_of_the_picture_defect():

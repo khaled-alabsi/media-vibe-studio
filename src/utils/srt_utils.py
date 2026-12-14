@@ -7,7 +7,9 @@ import textwrap
 
 LINE_CHARS = 42                                               # the usual subtitle line limit for readable captions
 CUE_CHARS = 2 * LINE_CHARS                                    # two lines per cue at most
-SPLIT_POINT = re.compile(r"(?<=[.!?;:,])\s+")                 # cues break after punctuation first
+GERMAN_MONTHS = "Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember"
+NOT_IN_GERMAN_DATE = rf"(?!(?<=\d\.)\s+(?:{GERMAN_MONTHS})\b)"  # "12. Dezember": that stop ends no sentence
+SPLIT_POINT = re.compile(rf"(?<=[.!?;:,]){NOT_IN_GERMAN_DATE}\s+")  # cues break after punctuation first
 
 
 def _split_text(text: str) -> list[str]:

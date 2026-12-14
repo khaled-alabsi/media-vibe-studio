@@ -38,6 +38,7 @@ from services import velvet_speech_service
 from services import voice_personality_service
 from services import word_recording_service
 from services import zonos3_speech_service
+from utils import srt_utils
 
 ASSET_DIR = config.PLAYBOOK_ROOT / "assets" / "downloaded"   # what `fetch-assets` downloads
 CACHE_DIR = config.PLAYBOOK_ROOT / ".cache" / "tts"          # one WAV per distinct (engine, voice, speed, text)
@@ -876,7 +877,8 @@ def _speak_through_speech_server(engine: str,
     return path_list[0] if len(path_list) == 1 else _join_sentences(path_list=path_list)
 
 
-SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9ÄÖÜÇŞİĞ\"“(])")   # a stop, a space, then a capital or a number
+SENTENCE_END = re.compile(r"(?<=[.!?])" + srt_utils.NOT_IN_GERMAN_DATE   # a stop, a space, then a capital or a number,
+                          + r"\s+(?=[A-Z0-9ÄÖÜÇŞİĞ\"“(])")             # never between "12." and "Dezember"
 
 
 def split_sentences(text: str) -> list[str]:
