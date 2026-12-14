@@ -479,6 +479,22 @@ def _report_run(ctx: RunContext,
     return 0
 
 
+def _find_workflow_names(args: argparse.Namespace) -> dict:
+    """Give me the concept, style and taste the run's workflow is built from: each one the line names, and for a request
+    folder holding a Studio project, each one the line leaves out taken from the project (`concept`, `videoStyle`,
+    `taste`), so a project made in a style runs on that style's steps."""
+
+    names = {"concept": args.concept_name, "style": args.style_name, "taste": args.taste_name}
+    request_folder = getattr(args, "request_folder", None)
+    project_file = studio_project_service.find_project_file(request_folder.expanduser()) if request_folder else None
+    if project_file:
+        project = studio_project_service.read_project(project_file)
+        for name, project_key in (("concept", "concept"), ("style", "videoStyle"), ("taste", "taste")):
+            names[name] = names[name] or project.get(project_key) or names[name]
+
+    return names
+
+
 def _prepare_workflow(paths: RunPaths,
                       args: argparse.Namespace,
                       model: object | None) -> list[str]:
@@ -486,7 +502,7 @@ def _prepare_workflow(paths: RunPaths,
     worker reads its step's text; a resumed run named none keeps the one it has. Give me the lines the console prints
     for the steps the agent does before the run (skill mode)."""
 
-    names = {"concept": args.concept_name, "style": args.style_name, "taste": args.taste_name}
+    names = _find_workflow_names(args=args)
     workflow = workflow_compile_service.read_run_workflow(output_root=paths.output_root)
     if any(names.values()) or workflow is None:
         workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, **names)
