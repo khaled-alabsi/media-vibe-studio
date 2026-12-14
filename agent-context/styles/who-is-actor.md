@@ -63,6 +63,8 @@ mistakes.
   behind it: keep the scene when it has, leave it out when it has not, and add the scenes this life needs.
 - Take from the example, in its `project.json`, how many words each part speaks, and size the parts of the plan for
   about 170 seconds from that.
+- Each event of the time rail needs room for its link, what happened in it and what its role is. When the events do
+  not fit the length that way, plan fewer events, the lesser ones left out, and never a thinner sentence for each.
 - The number of scenes, their order (except the three parts above) and their first-guess `kind` are never copied from the
   template.
 
@@ -83,6 +85,29 @@ mistakes.
   it: how the four years ended, that he was still shy when they did, and that the play led to the first film. Where the
   research holds no link between two facts, search for it; where none is found, leave the lesser fact out. This holds
   for words written straight into a Studio project too: read the script writer's rules before the first sentence.
+  ❌ "Another new friend, the director Robert Altman, became his teacher." "Another" says an order, not how the actor
+  came to him; say what brought the two together, from the research.
+- Who got the actor the part is named. ❌ "Two filmmakers saw him on stage, and put him in War Hunt." The owner: "Who
+  are those filmmakers? ... this is important information and you just omitted it." ✅ "The brothers Denis and Terry
+  Sanders happened to see him in a community play, and asked him to be in their war film." The names were in the
+  actor's own interview.
+- Every sentence answers what and why. ❌ "In nineteen seventy he phoned Altman, and the next day he was in MASH."
+  The owner: "Someone called him and the other day he is in MASH. There is no context here. What is MASH? Why he is in
+  MASH?" Say what the film is and what the call was about, so the part follows from it.
+- A film says what it is about, and a no says why. ❌ "Years later came Alien, with no director and little money,
+  and he passed." The owner: "you didn't say what is alien ... what is about ... why did he pass? ... why the alien
+  didn't have money or director." ✅ Say first that it is a film about a space crew hunted by a creature, then that the
+  script looked like a cheap film to him, with no director yet, and what changed that.
+- A role is named with what it is. ❌ "He made him Viper, in Top Gun." ✅ "He made him Viper in Top Gun, the commander
+  who runs the school for the navy's best pilots." ❌ "An actor broke his leg, and he took his part, a motorcycle cop,
+  in Harold and Maude." The owner: "give more detail ... when you say someone take a role, you need to describe a ...
+  role a bit. What is this role about?" Say what the film is about, what the cop does in it, and how the other actor
+  was hurt, or leave the story out.
+- No comparison in the narrator's voice. ❌ "So he followed the director like a puppy." The owner: "if it's not someone
+  said that, you never use it yourself". ✅ "He later said he followed the director like a puppy", only when the
+  research shows he said it.
+- Keep the personal stories: the few beers with friends before an actor joined the air force is what the owner liked
+  ("There is more personal information which I like, like the beer stuff"). Tell each one linked and whole.
 - Never take a fact, a name, a year or a sentence from the example. The template's placeholder sentence of a scene
   says only what that scene must tell: replace it with sentences from the research note.
 

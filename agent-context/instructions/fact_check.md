@@ -19,6 +19,16 @@ tickets").
 
 # What to check in every animation
 
+- **Ask what and why of every sentence.** For each animation answer two questions from what the video has said up to
+  there: what is the thing this sentence names (a person, a work, a group, a place) and what is it about, and why does
+  this happen now? A refusal or an obstacle with no reason ("he said no", "it had no money") has no "why". A viewer
+  who cannot answer one of them cannot follow: "one call, and the next day she was on the team" leaves what the
+  team is and why she called. It is a `missing_step` and `major`; the `fix` gives the sentence with both answers, from
+  the sources.
+- **Check each sentence against what the screen shows with it, and the step to the next.** The line under an animation
+  says what is on screen. A screen that shows something else than the sentence names, or a move from one sentence and
+  picture to the next that a viewer cannot connect, is `other` and `major`.
+
 - **Check every number with its unit, its base and its comparison.** A number is a `wrong_fact` when its unit is
   wrong, when a share is said without what it is a share of and the meaning depends on it ("forty percent fail" of
   what?), or when the everyday thing it is compared with is far off ("as heavy as two cars" for a thirty-tonne load).
@@ -119,7 +129,17 @@ tickets").
   word with the true link. A fact that just comes next ("throwing fact", in the owner's words), a thing named "the
   second" whose first was never told, and a jump in time or place with nothing said about what lies between, is a
   `missing_step` and `major`. Two sentences you could swap with nothing breaking are thrown facts. The `fix` gives the
-  linking words for that animation, never "add a transition".
+  linking words for that animation, never "add a transition". A time or an order alone ("then", "later", "another",
+  a year) is no link word: ask what in the sentence before leads to this one, and refuse the sentence whose only answer
+  is that it happened next.
+- **Check that every event is told whole and every named thing is explained.** An event a viewer cannot picture (an
+  injury, a fight, a part taken over, with nothing on how it happened or what was taken over), and a work, a role, a
+  prize or a group named with no words on what it is or is about, is an `unclear_step` and `major`. The `fix` gives the
+  few words, from the sources; when the sources hold none, it leaves the event out. So is a person who changes the
+  story (who discovered, hired, taught or saved) and is not named ("two producers saw her sing"): the `fix` names them.
+- **Check that the narrator speaks no comparison of its own.** A comparison or a picture word in the narrator's voice
+  ("like a child in a toy shop", "a storm of letters") is `other` and `major`, even when it stands in the sources: it
+  is said only as the words of the person who said it, with their name in the sentence, or it is cut to the plain fact.
 - **A wrong idea is said only to be corrected.** An animation may state a common wrong belief when the same or the next animation
   says why it is wrong; left uncorrected, it is a `wrong_fact` and `major`, since a viewer leaves more sure of it.
 - **In a language lesson, check every taught word and the native's sentences.** A character with its own `language`

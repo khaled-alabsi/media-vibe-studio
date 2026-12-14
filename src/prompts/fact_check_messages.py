@@ -1,4 +1,5 @@
-"""The fact critic's call: the video's title and audience, each scene's goal, and every animation by scene and number."""
+"""The fact critic's call: the video's title and audience, each scene's goal, and every animation by scene and number
+with what the screen shows beside its words."""
 
 from __future__ import annotations
 
@@ -43,6 +44,9 @@ def build_fact_check_messages(request: AttemptRequest) -> list[BaseMessage]:
             hold_label = f" (then {hold_s:g} s of quiet)" if hold_s else ""
             lines.append(f"  {scene['id']} animation {number}{speaker_label_dict.get(animation.get('speaker') or '', '')}"
                          f"{mood_label}: \"{animation['text']}\"{hold_label}")
+            # what the screen shows beside the words: the critic checks each sentence against it
+            if animation.get("cue"):
+                lines.append(f"    on screen: {animation['cue']}")
         sources = [f"    [{ref}] {paragraph_dict[ref]}" for ref in refs_dict.get(scene["id"], []) if ref in paragraph_dict]
         if sources:
             lines += ["  The document's paragraphs this scene is made from:", *sources]

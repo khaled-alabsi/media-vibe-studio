@@ -184,6 +184,20 @@ def test_the_critic_is_sent_every_animation_by_scene_and_number():
                   and first_animation in human_text, human_text[:600])
 
 
+def test_the_critic_sees_what_the_screen_shows_beside_each_sentence_defect():
+    # Defect: the critic was sent the words alone, so it could not check a sentence against the screen. Fix: each
+    # animation's line is followed by what the screen shows.
+    ctx = _load_run_context()
+    outline = json.loads(ctx.paths.loop_items.read_text(encoding="utf-8"))
+    script = json.loads((ctx.paths.output_root / output_contract.SCRIPT_FILE).read_text(encoding="utf-8"))
+    request = attempt_request_builder.build_standalone_request(ctx, "fact-check", inputs={
+        "outline": outline, "script": script, "output_kind": "video"})
+    human_text = str(fact_check_messages.build_fact_check_messages(request)[-1].content)
+    animation = script["scenes"][2]["animations"][1]
+    expected_text = f"\"{animation['text']}\"\n    on screen: {animation['cue']}"
+    harness.check("the screen's description follows the sentence", expected_text in human_text, human_text[:900])
+
+
 def test_the_critic_sees_which_scene_is_the_agenda_and_the_mood_of_its_animations_defect():
     # Defect: a roadmap read out calm as "First ..., then ..." passed, because the critic was shown neither which scene
     # was the agenda nor any animation's mood. Fix: the agenda scene is named, and its animations carry their mood.

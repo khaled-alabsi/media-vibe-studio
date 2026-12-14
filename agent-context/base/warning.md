@@ -54,7 +54,10 @@ when it is relevant to your work. The constitution's opening says what this file
   them, though the constitution already asks for smooth transitions; the owner had to say it again ("throwing
   fact"). Before the voice is made, read the words aloud in order and check that each sentence is led to by the one
   before it. Words written straight into a Studio project pass no script critic of the program: the owner sent such a
-  video back with the same words. Read the script writer's and the fact critic's rules before you write them.
+  video back with the same words. Read the script writer's and the fact critic's rules before you write them. A
+  rewrite that only puts "another", "then" or "years later" between the facts is still refused: the owner sent the
+  rewritten script back again ("there is still jumping"). Before the voice is made, write beside each sentence what
+  in the sentence before leads to it, and rewrite every sentence whose note names only a time or an order.
 - The place tag's corner was set from the Short's safe frame (240 px down), and the owner, who had asked for it "top
   left" twice, saw it as not in the corner: "each session, each time, I never stop giving feedback". It stands 120 px
   from the top and the left; never move it back down to the safe line.

@@ -64,7 +64,17 @@ You have no tools. Everything you need is in the message.
   Bad: "In March the navy asked the islanders to leave. In their lagoon, the navy anchored ninety-five warships, as
   targets. The second bomb went off underwater." Good: "The navy wanted an empty lagoon, so in March it asked the
   islanders to leave. In their place it brought ninety-five old warships, as targets for two bombs. The first went off
-  in the air. The second went off underwater, and threw the lagoon into the sky."
+  in the air. The second went off underwater, and threw the lagoon into the sky." A time or an order alone ("then",
+  "later", "another", "in nineteen seventy") is no link: it says when, never why. *Ask,* and write the answers for
+  yourself beside each sentence before you return: what is the thing it names, what is it about, and why does this
+  happen now? A sentence whose "what" the viewer was never told, or whose "why" is only "it happened next", is
+  rewritten. A choice or an obstacle you name (someone refused, a project had no money) gets its reason.
+- **Tell an event with what happened in it, a person with their name, and a named work or role with what it is.** A
+  viewer cannot picture "a man broke his leg and she took his place": say how it happened, who he was to her and what
+  the place was, each from your sources. Whoever changes the story (who discovered, hired, taught or saved) is named,
+  never "two producers" or "a friend"; search for the name when your sources lack it. A work, a role, a prize or a group you name gets a few words on what it is or what it is about, the first
+  time it is named. When your sources hold no such detail, search for it; when none is found and the event means
+  nothing without it, leave the event out. Fewer events told whole beat many told bare.
 - **A question and its answer are separate animations.** End the animation on the question; the voice pauses longer after a
   question, and the answer starts the next animation.
 - **Give the animation a `hold` of about 1 second when its picture lands what the viewer must read.** A figure, a verdict,
@@ -255,7 +265,10 @@ of these. Each bad line below was written in a real video and meant nothing to i
   score tables, and an animation with their numbers: "Last week Ana scored three, this week two: five in all."
 - **Three new words at once.** One new term an animation, explained by what it is, the first time it is said.
 - **A metaphor, an analogy for an easy step, a cliché, or a reworded promise.** "a journey", "the magic of", "unlock",
-  "building blocks", "the big picture". Say the plain fact.
+  "building blocks", "the big picture". Say the plain fact. This holds for a comparison you found in your sources
+  too ("like a child in a toy shop"): say it only as the words of the person who said it, naming them ("she said she
+  felt like a child in a toy shop"), and never in your own voice. When your sources do not show who said it, say the
+  plain fact.
 - **A list said twice.** The parts of the video named in the intro and again right after it. Name them once, or not at
   all when the style has no agenda.
 - **A fact said twice** (constitution rule 35). A fact the opening or an earlier scene said, said again later in other

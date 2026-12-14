@@ -300,6 +300,10 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   personal motivation, personal stuff. Each goes into the research note as an event, with its source. **Why:** the
   owner: "I want to focus on more stories ... This is what is interesting for the people more than uninteresting
   fact."
+- For each event that may be told, write down what the video needs to tell it whole: the names of whoever changed the
+  story (who discovered, hired, taught or saved the person), how it happened, and for each work or role a few words on
+  what it is about and what the person does in it. **Why:** the owner: "give more detail ... when you say someone take a
+  role, you need to describe ... a role a bit".
 - While you search, collect for each event everything that shows it: text, photos, videos, audio, pages of newspapers
   that report the fact, and pictures of the person's work (a film's poster or set, a stage, a book cover). Write each
   item into the media list under its event, with its link, its source and its licence as the source states it.
