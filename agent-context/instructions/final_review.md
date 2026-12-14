@@ -52,7 +52,9 @@ only face in the view (`major`, rule 37); a scene, a person or a step of the sto
 transition, as a jump (`major`, rule 5); a fact inside a scene said with nothing before it that leads there, a
 "second" thing whose first was never told, or a leap of years with nothing said between ("throwing fact", `major`,
 rule 5); a video's last sentence that nothing before it leads to, such as a question to the viewer after a price
-("it seems like pop up from nowhere", `major`, rule 5, the last scene to redo); a picture of a place taken long after the sentence's time, showing nothing of
+("it seems like pop up from nowhere", `major`, rule 5, the last scene to redo); people or animals put in harm's way or
+moved whose outcome the video never says, such as ash that falls on a boat's crew with no word on what it did to them
+("You are omitting information. Was it harmful? In which way?", `major`, that scene to redo); a picture of a place taken long after the sentence's time, showing nothing of
 that time or of the person (`major`, rule 40); a sentence about an event spoken over a picture that shows neither
 the event nor what it left behind, such as an earthquake told over a windmill (`major`, rule 25, that scene to redo);
 labels of one kind (the years, the dates, the names written on pictures) that stand at different places from scene to

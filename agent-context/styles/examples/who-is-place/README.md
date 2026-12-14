@@ -24,19 +24,18 @@ other scene is guidance and can be redesigned, extended or left out when the pla
 | 6 The turning point | `brush_photo` | the one picture of that event painted in, the video's one brush circle on the thing, its year written beside it |
 | 7 Fact: a number | `stat_blocks` | the number beside the same measure of a thing the viewer knows |
 | 8 Fact: a thing in the picture | `clipping_photo` | a photo of the thing, and what a source printed about it on a clipping that keeps clear of it |
-| 9 Going there: the way | `map` | whether a visitor may go, and the way from the nearest city (kept) |
-| 10 Going there: the numbers | `stat_blocks` | the price, the hours and the best season |
-| 11 Ending | `screen_recording` (layout `full`) | a clip of the place today, not shown before in the video; with no free clip, a `picture` scene as in scene 4 |
-| 12 The closing line | `brush_photo` | a pause of 1.5 s while the brush paints in a new picture of the place, then one sentence that goes back to the opening's fact and says where it stands now, no question to the viewer (kept) |
+| 9 Going there | `map` | whether a visitor may go, and the way from the nearest city; a price, the hours or the season said in words, never as a chart of numbers (kept) |
+| 10 Ending | `screen_recording` (layout `full`) | a clip of the place today, not shown before in the video; with no free clip, a `picture` scene as in scene 4 |
+| 11 The closing line | `brush_photo` | a pause of 1.5 s while the brush paints in a new picture of the place, then one sentence that goes back to the opening's fact and says where it stands now, no question to the viewer (kept) |
 
-"Where it is" and "Going there" are two scenes each, since a scene has one tool. Since no tool builds more than two scenes
+"Where it is" is two scenes, since a scene has one tool. Since no tool builds more than two scenes
 of a video and two scenes in a row never share a tool (constitution rule 37), the hook and the story walk keep the
 spotlight, the other parts take the clip, the clipping and the brush, and the brush stays under a tenth of the video.
 
 What each taste's template changes:
 
 - **`vacation`**: the look `whiteboard` with the accent `#e2572b`. "What you see there" is one day, from the morning to
-  the evening, and "Going there" starts at the nearest airport or port and counts the best months and one day's cost.
+  the evening, and "Going there" starts at the nearest airport or port and says the best months and one day's cost in words.
 - **`hidden-gem`**: the look `whiteboard` with the accent `#2f6b4f`. The map draws the way in stretch by stretch (the
   city, the last town, the road's end, the place), "What you see there" follows the way in with the first sight last,
   and "Going there" gives the last stretch, the walk's length and time, and how many visitors the place lets in.
@@ -46,7 +45,7 @@ What each taste's template changes:
   who may enter, from where the place can be seen, since when it is closed and how far the viewpoint is.
 - **`special`**: the look `whiteboard` with the accent `#1d4e89`. "What you see there" opens from the air, and the facts
   are three: how the place was made as a source printed it (`clipping_photo`), its size beside a thing the viewer knows
-  (`stat_blocks`), and a thing in the picture. "Going there" counts the hours, the price and the visitors let in.
+  (`stat_blocks`), and a thing in the picture. "Going there" says the hours, the price and the visitors let in, in words.
 
 The templates are made by a script of the owner's private repository. When the style or a taste changes, make the
 templates again in the same change.

@@ -78,12 +78,12 @@
       "credit": ""
     },
     {
-      "file": "template-s12-today-clip-1.mp4",
+      "file": "template-s11-today-clip-1.mp4",
       "prompt": "template placeholder",
       "credit": ""
     },
     {
-      "file": "template-s13-closing-1.jpg",
+      "file": "template-s12-closing-1.jpg",
       "prompt": "template placeholder",
       "credit": ""
     }
@@ -876,82 +876,11 @@
               "at": 0.85
             }
           ]
-        }
-      ],
-      "avatar": {
-        "shape": "none",
-        "corner": "top-right",
-        "size": "small"
-      },
-      "titleIsDefault": true
-    },
-    {
-      "id": "s11-going-there-numbers",
-      "title": "Going there: closed since, the viewpoint",
-      "context": "The viewer knows who may enter: since when the place is closed, and how far the viewpoint is.",
-      "template": "stat_blocks",
-      "data": {
-        "blocks": [
-          {
-            "id": "closed",
-            "label": "Closed since",
-            "numbers": [
-              {
-                "text": "YEAR",
-                "unit": "as the source gives it"
-              }
-            ]
-          },
-          {
-            "id": "viewpoint",
-            "label": "The viewpoint",
-            "numbers": [
-              {
-                "value": 2,
-                "unit": "kilometres from the place"
-              }
-            ]
-          }
-        ]
-      },
-      "animations": [
-        {
-          "words": "The year the place was closed, as the source gives it.",
-          "mood": "neutral",
-          "events": [
-            {
-              "action": "show",
-              "targets": [],
-              "at": 0.0
-            },
-            {
-              "action": "focus",
-              "targets": [
-                "closed"
-              ],
-              "at": 0.07
-            }
-          ]
         },
         {
-          "words": "How far the viewpoint is from the place, said as a walk or a trip by boat.",
+          "words": "Since when the place is closed, and how far the viewpoint is, said in words.",
           "mood": "neutral",
-          "events": [
-            {
-              "action": "count",
-              "targets": [
-                "viewpoint"
-              ],
-              "at": 0.05
-            },
-            {
-              "action": "focus",
-              "targets": [
-                "viewpoint"
-              ],
-              "at": 0.69
-            }
-          ]
+          "events": []
         }
       ],
       "avatar": {
@@ -962,12 +891,12 @@
       "titleIsDefault": true
     },
     {
-      "id": "s12-today",
+      "id": "s11-today",
       "title": "Ending: what the place is today",
       "context": "Near the end, after the way there: what the place is today.",
       "template": "screen_recording",
       "data": {
-        "src": "resource:template-s12-today-clip-1.mp4",
+        "src": "resource:template-s11-today-clip-1.mp4",
         "layout": "full",
         "clip_start": 0,
         "speed": 1,
@@ -1001,12 +930,12 @@
       "titleIsDefault": true
     },
     {
-      "id": "s13-closing",
+      "id": "s12-closing",
       "title": "The closing line",
       "context": "After what the place is today: a pause on a new picture, then one sentence that goes back to the opening's fact.",
       "template": "brush_photo",
       "data": {
-        "src": "resource:template-s13-closing-1.jpg"
+        "src": "resource:template-s12-closing-1.jpg"
       },
       "animations": [
         {

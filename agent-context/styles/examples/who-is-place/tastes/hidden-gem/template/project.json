@@ -73,12 +73,12 @@
       "credit": ""
     },
     {
-      "file": "template-s11-today-clip-1.mp4",
+      "file": "template-s10-today-clip-1.mp4",
       "prompt": "template placeholder",
       "credit": ""
     },
     {
-      "file": "template-s12-closing-1.jpg",
+      "file": "template-s11-closing-1.jpg",
       "prompt": "template placeholder",
       "credit": ""
     }
@@ -898,86 +898,11 @@
               "at": 0.2
             }
           ]
-        }
-      ],
-      "avatar": {
-        "shape": "none",
-        "corner": "top-right",
-        "size": "small"
-      },
-      "titleIsDefault": true
-    },
-    {
-      "id": "s10-going-there-numbers",
-      "title": "Going there: the walk and the visitors let in",
-      "context": "The last stretch is known: how long the walk is, and how many visitors the place lets in.",
-      "template": "stat_blocks",
-      "data": {
-        "blocks": [
-          {
-            "id": "walk",
-            "label": "The walk",
-            "numbers": [
-              {
-                "value": 10,
-                "unit": "kilometres"
-              },
-              {
-                "value": 4,
-                "unit": "hours"
-              }
-            ]
-          },
-          {
-            "id": "limit",
-            "label": "Let in",
-            "numbers": [
-              {
-                "value": 100,
-                "unit": "visitors a day"
-              }
-            ]
-          }
-        ]
-      },
-      "animations": [
-        {
-          "words": "How long the walk is and how many hours it takes, from the keeper's own page.",
-          "mood": "neutral",
-          "events": [
-            {
-              "action": "show",
-              "targets": [],
-              "at": 0.0
-            },
-            {
-              "action": "count",
-              "targets": [
-                "walk"
-              ],
-              "at": 0.05
-            }
-          ]
         },
         {
-          "words": "What to bring, and how many visitors the place lets in on one day.",
+          "words": "How long the walk takes and how many visitors the place lets in, said in words.",
           "mood": "neutral",
-          "events": [
-            {
-              "action": "count",
-              "targets": [
-                "limit"
-              ],
-              "at": 0.42
-            },
-            {
-              "action": "focus",
-              "targets": [
-                "limit"
-              ],
-              "at": 0.94
-            }
-          ]
+          "events": []
         }
       ],
       "avatar": {
@@ -988,12 +913,12 @@
       "titleIsDefault": true
     },
     {
-      "id": "s11-today",
+      "id": "s10-today",
       "title": "Ending: what the place is today",
       "context": "Near the end, after the way there: what the place is today.",
       "template": "screen_recording",
       "data": {
-        "src": "resource:template-s11-today-clip-1.mp4",
+        "src": "resource:template-s10-today-clip-1.mp4",
         "layout": "full",
         "clip_start": 0,
         "speed": 1,
@@ -1027,12 +952,12 @@
       "titleIsDefault": true
     },
     {
-      "id": "s12-closing",
+      "id": "s11-closing",
       "title": "The closing line",
       "context": "After what the place is today: a pause on a new picture, then one sentence that goes back to the opening's fact.",
       "template": "brush_photo",
       "data": {
-        "src": "resource:template-s12-closing-1.jpg"
+        "src": "resource:template-s11-closing-1.jpg"
       },
       "animations": [
         {

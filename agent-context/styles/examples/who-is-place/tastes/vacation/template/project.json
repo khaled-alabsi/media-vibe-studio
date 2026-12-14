@@ -73,12 +73,12 @@
       "credit": ""
     },
     {
-      "file": "template-s11-today-clip-1.mp4",
+      "file": "template-s10-today-clip-1.mp4",
       "prompt": "template placeholder",
       "credit": ""
     },
     {
-      "file": "template-s12-closing-1.jpg",
+      "file": "template-s11-closing-1.jpg",
       "prompt": "template placeholder",
       "credit": ""
     }
@@ -811,82 +811,11 @@
               "at": 0.07
             }
           ]
-        }
-      ],
-      "avatar": {
-        "shape": "none",
-        "corner": "top-right",
-        "size": "small"
-      },
-      "titleIsDefault": true
-    },
-    {
-      "id": "s10-going-there-numbers",
-      "title": "Going there: the best months, a day's cost",
-      "context": "The way there is known: when to go, and what one day there costs.",
-      "template": "stat_blocks",
-      "data": {
-        "blocks": [
-          {
-            "id": "months",
-            "label": "Best months",
-            "numbers": [
-              {
-                "text": "Months",
-                "unit": "the weather, the crowds, the price"
-              }
-            ]
-          },
-          {
-            "id": "day",
-            "label": "One day there",
-            "numbers": [
-              {
-                "value": 100,
-                "unit": "euros, as the source gives it"
-              }
-            ]
-          }
-        ]
-      },
-      "animations": [
-        {
-          "words": "The best months to go, with the reason: the weather, the crowds or the price.",
-          "mood": "neutral",
-          "events": [
-            {
-              "action": "show",
-              "targets": [],
-              "at": 0.0
-            },
-            {
-              "action": "focus",
-              "targets": [
-                "months"
-              ],
-              "at": 0.12
-            }
-          ]
         },
         {
-          "words": "What one day there costs, in the country's money and in euros, as the source gives it.",
+          "words": "The best months to go, with the reason, and what one day there costs, said in words.",
           "mood": "neutral",
-          "events": [
-            {
-              "action": "count",
-              "targets": [
-                "day"
-              ],
-              "at": 0.22
-            },
-            {
-              "action": "focus",
-              "targets": [
-                "day"
-              ],
-              "at": 0.65
-            }
-          ]
+          "events": []
         }
       ],
       "avatar": {
@@ -897,12 +826,12 @@
       "titleIsDefault": true
     },
     {
-      "id": "s11-today",
+      "id": "s10-today",
       "title": "Ending: what the place is today",
       "context": "Near the end, after the way there: what the place is today.",
       "template": "screen_recording",
       "data": {
-        "src": "resource:template-s11-today-clip-1.mp4",
+        "src": "resource:template-s10-today-clip-1.mp4",
         "layout": "full",
         "clip_start": 0,
         "speed": 1,
@@ -936,12 +865,12 @@
       "titleIsDefault": true
     },
     {
-      "id": "s12-closing",
+      "id": "s11-closing",
       "title": "The closing line",
       "context": "After what the place is today: a pause on a new picture, then one sentence that goes back to the opening's fact.",
       "template": "brush_photo",
       "data": {
-        "src": "resource:template-s12-closing-1.jpg"
+        "src": "resource:template-s11-closing-1.jpg"
       },
       "animations": [
         {

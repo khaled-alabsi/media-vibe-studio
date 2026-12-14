@@ -86,6 +86,11 @@ when it is relevant to your work. The constitution's opening says what this file
   in a later draft after the drawn map was taken out of the fall, and a sheet of frames 2 seconds apart hid it. Run
   `ffmpeg -i <video> -vf blackdetect=d=0.1:pix_th=0.1 -an -f null -` on every draft, and look at each dark stretch it
   names that is not a scene's fade.
+- A script cut to fit a Short keeps the event and drops its outcome: ash fell on a boat's crew, islanders were
+  measured and taken away, and the video never said what it did to them. The owner had called a draft "missing a lot
+  of information" before and asked again: "Was it harmful? In which way?" Before the voice is made, read each sentence
+  that names people or animals and write beside it what happened to them; cut a weaker sentence to make room, never the
+  outcome.
 - White words over a white sky disappear, even with a shadow. A tag look with no plate needs a dark glow behind its
   words; look at every tag over the brightest picture of the video at full size.
 - A scene's first animation with no event is refused at the end of the drawing ("animation 1 shows nothing"), minutes

@@ -60,6 +60,13 @@ You have no tools. Everything you need is in the message.
   event out. A birth and a death always stay. Bad: "In the city, she had dinner with nine nurses." Good: "She wanted to
   help the nurses back from the floods. At a dinner she saw that they could not speak of it, so she started an evening
   class for them."
+  When a sentence puts people or animals in harm's way or changes their lives (something fell on them, they were
+  exposed, measured, moved, sent back), the viewer asks at once "and what happened to them?". Answer it in the same
+  sentence or the next, from your sources: who fell ill or died, how many, how soon, where they went. When the sources
+  hold no answer, say what they do hold (what harmed them, where they were taken), or leave the event out. The owner,
+  of such a sentence: "So what's happening? You are omitting information. Was it harmful? In which way?" Bad: "Its
+  ash fell on a fishing boat and its twenty-three men." Good: "Its ash fell on a fishing boat, and all twenty-three
+  men fell sick. Their radio operator died seven months later."
 - **Prepare every fact before you say it; never throw facts one after another.** The owner calls a fact said with no
   lead-in "throwing fact ... something ugly without a smooth transition and preparing". Before each sentence that
   brings a new fact, the viewer must already know why it comes now: the sentence before it raises the question it

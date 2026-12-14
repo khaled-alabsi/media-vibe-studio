@@ -22,7 +22,10 @@ tickets").
 - **Ask what each event is worth.** For every event the script tells, name what it is part of, what happened in it and
   what came of it, for the person or for others, using only what the video says. An event that misses one of the three
   means nothing to the viewer: it is `other` and `major`, and the `fix` gives the sentences with all three from the
-  sources, or takes the event out. A birth and a death always stay.
+  sources, or takes the event out. A birth and a death always stay. After every sentence that puts people or animals in
+  harm's way or changes their lives (something fell on them, they were exposed, measured, moved, sent back), ask "and
+  what happened to them?" When the same sentence or the next does not answer it (who fell ill or died, how many, where
+  they went), it is `missing_step` and `major`, and the `fix` gives the outcome from the sources.
 - **Ask what and why of every sentence.** For each animation answer two questions from what the video has said up to
   there: what is the thing this sentence names (a person, a work, a group, a place) and what is it about, and why does
   this happen now? A refusal or an obstacle with no reason ("he said no", "it had no money") has no "why". A viewer

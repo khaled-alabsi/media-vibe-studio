@@ -170,6 +170,9 @@ Anti-patterns, never in any video of this style:
   unsafe, the source that says so.
 - A legend or a haunting goes into the note as what is told, with who tells it and since when, apart from the
   events that are documented.
+- For every person, group or animal the place's story hurt or moved, collect what came of them, with its source:
+  who fell ill or died, how many, how soon, where they were taken, whether they came back. Write "no source found"
+  beside one you searched for and did not find, so the script tells only what is known.
 - For media, search video clips of the place first: clips from the air, clips of what a visitor sees, and clips of
   what its story left behind (the ruins, the flooded valley, the empty town). Search the sites whose clips are free
   to use (Wikimedia Commons' videos, Pexels, Pixabay, the films of a public body such as NASA, and the place's
@@ -243,6 +246,13 @@ Anti-patterns, never in any video of this style:
   fleet, so it filled the lagoon with ninety-five old warships. To see what it does to living things, it left pigs,
   goats and rats on their decks. Then came two bombs: the first in the air, the second underwater." A jump of years
   says why the story goes there ("Eight years later, the bombs had grown a thousand times stronger.").
+- A place's story is full of people it hurt or moved: the ones who lived there, worked there, were sent away or
+  were struck by what happened there. Each one the script names gets their outcome from the research note: who fell
+  ill or died, how many, where they went, whether they came back. The owner, of a Bikini Atoll draft that said the
+  bomb's ash fell on a fishing boat and its men and said no more: "So what's happening? You are omitting information.
+  Was it harmful? In which way?", and of the islanders sent back home and taken away again: "So what happened with
+  these people?" Good: "Its ash fell on a Japanese fishing boat, and all twenty-three men fell sick. Their radio
+  operator, Aikichi Kuboyama, died seven months later."
 - "Where it is" names the country, then the nearest city a viewer knows, then the distance as a trip ("three hours
   by road from Almaty").
 - Say how and when a thing started, with the year, never only that it happened.
@@ -272,6 +282,8 @@ Anti-patterns, never in any video of this style:
 - Refuse as `major` an advert word ("paradise", "must see", "best kept secret", "breathtaking"): the script says
   what is there.
 - What a newspaper reported is told as "the Guardian reported", never as plain fact.
+- Refuse as `major` a person, a group or an animal the script puts in harm's way or moves without saying what came of
+  them: after each such sentence, ask "and what happened to them?", and name the outcome the research note holds.
 - Refuse as `major` a fact the sentence before it does not lead to, inside a scene too: read the script aloud in
   order and mark each sentence you could move elsewhere without anything breaking.
 - Refuse as `major` a sentence that is true of many places: read each sentence with another place's name in it.
@@ -340,8 +352,12 @@ Anti-patterns, never in any video of this style:
   - **Facts**: a number is a `stat_blocks` scene, the number beside the same measure of a thing the viewer knows. A
     fact about a thing in a picture, or one a source printed, is a `clipping_photo`: the picture, and the source's
     own words on a clipping that keeps clear of the thing.
-  - **Going there**, two scenes: `map` with the way from the nearest city, then `stat_blocks` for the price, the
-    hours and the season, each named by what it counts.
+  - **Going there**: `map` with the way from the nearest city, when the way is part of the story. Its price, hours
+    and season are said in words over a picture of the place, in the scene that tells who may go there, never as a
+    chart of numbers: a flat chart of coloured blocks breaks the look of real footage the rest of the video has. The
+    owner, of such a chart before the closing scene: "why this scene is needed and why this design doesn't fit ...
+    we're showing number and color, okay, but is it relevant?" Say only the numbers a viewer can feel, and leave out a
+    price or a season that adds nothing to the story.
   - **Ending**: `footage_mix`: a clip of the place today, not shown before in the video. With the hook and "What
     you see there" this is the tool's third scene, which rule 37 allows in a video of 8 scenes or more; in a
     shorter video the ending is a `spotlight_photo` with `light` set to `none`.
