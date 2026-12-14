@@ -43,6 +43,7 @@ SLUG_WORDS_CHARS = 36                                         # a scene's id kee
 WORDS_PER_SECOND = 3.1                                        # the pace the studio's animation timing uses before a voice exists
 MIN_SILENT_SECONDS = 0.5                                      # the shortest own length of an animation with no words (copy: studio/server/animation_timing_service.py)
 MAX_SILENT_SECONDS = 15.0                                     # the longest
+MAX_HOLD_SECONDS = 3.0                                        # the longest quiet after an animation's words (copy: studio/server/preview_video_service.py)
 MIN_TAKE = 1                                                  # an animation's voice take is a whole number from this ... (copy: studio/web/src/project_model.js)
 MAX_TAKE = 999                                                # ... to this
 MOODS = get_args(AnimationMood)
@@ -227,7 +228,8 @@ def _build_script_animation(animation: dict,
 
     mood = animation.get("mood") if animation.get("mood") in MOODS else DEFAULT_MOOD
     script_animation = {"text": words, "cue": _build_cue(animation), "mood": mood, "speaker": _read_speaker(animation),
-                        "term": "", "repeat": 1, "hold": 0.0}
+                        "term": "", "repeat": 1,
+                        "hold": min(MAX_HOLD_SECONDS, max(0.0, float(animation.get("hold") or 0.0)))}
     if animation.get("moodByHand"):
         script_animation["moodByHand"] = True               # the person chose this mood: no personality changes it
     take = find_take(animation=animation)
