@@ -163,6 +163,12 @@
       "focus": 45
      },
      {
+      "id": "apart",
+      "src": "resource:sketch-apart.png",
+      "focus": 30,
+      "year": "1964"
+     },
+     {
       "id": "dean",
       "src": "resource:james-dean-1955.jpg",
       "focus": 30
@@ -180,19 +186,14 @@
       "year": "1968"
      },
      {
-      "id": "evening",
-      "src": "resource:farrah-1977.jpg",
-      "focus": 30
-     },
-     {
-      "id": "austin",
-      "src": "resource:six-million-dollar-man-1973.jpg",
+      "id": "married",
+      "src": "resource:lee-majors-1973.jpg",
       "focus": 30,
       "year": "1973"
      },
      {
-      "id": "married",
-      "src": "resource:lee-majors-1973.jpg",
+      "id": "austin",
+      "src": "resource:six-million-dollar-man-1973.jpg",
       "focus": 30,
       "year": "1973"
      },
@@ -208,15 +209,14 @@
       "focus": 30
      },
      {
-      "id": "oneal",
-      "src": "resource:ryan-oneal-1970-alone.jpg",
+      "id": "split",
+      "src": "resource:farrah-1977.jpg",
       "focus": 30
      },
      {
-      "id": "fallguy",
-      "src": "resource:lee-majors-and-dana-hill-in-the-fall-guy-1982.jpg",
-      "focus": 30,
-      "year": "1981"
+      "id": "oneal",
+      "src": "resource:ryan-oneal-1970-alone.jpg",
+      "focus": 30
      },
      {
       "id": "faith",
@@ -227,11 +227,6 @@
       "id": "wedding",
       "src": "resource:american-football-ball.jpg",
       "focus": 50
-     },
-     {
-      "id": "call",
-      "src": "resource:farrah-fawcett.jpg",
-      "focus": 30
      }
     ]
    },
@@ -263,7 +258,7 @@
      ]
     },
     {
-     "words": "His uncle and aunt raised him in Kentucky. He said losing his parents hit him badly, but made him determined to succeed.",
+     "words": "His uncle and aunt raised him in Kentucky. He said losing his parents made him determined to succeed.",
      "mood": "neutral",
      "events": [
       {
@@ -276,7 +271,7 @@
      ]
     },
     {
-     "words": "He played college football until a back injury left him unable to move for two weeks. Then he tried acting.",
+     "words": "A back injury ended his college football, so he turned to acting.",
      "mood": "neutral",
      "events": [
       {
@@ -302,7 +297,7 @@
      ]
     },
     {
-     "words": "They married, had a son and moved to California.",
+     "words": "They married, had a son and moved to California, because he wanted to act.",
      "mood": "neutral",
      "events": [
       {
@@ -315,12 +310,25 @@
      ]
     },
     {
-     "words": "Money was so tight that she worked at a bank, and they barely saw each other. In nineteen sixty-four they divorced.",
+     "words": "He had no California teaching certificate, so he took any job, and their hours kept them apart.",
      "mood": "neutral",
      "events": []
     },
     {
-     "words": "He nearly gave up acting, until he met Dick Clayton, James Dean's former agent.",
+     "words": "He later said he was depressed and would not talk, and in nineteen sixty-four they divorced.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "apart"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He was getting nowhere and nearly gave up, until Dick Clayton, James Dean's former agent, sent him to an acting coach.",
      "mood": "neutral",
      "events": [
       {
@@ -333,7 +341,7 @@
      ]
     },
     {
-     "words": "In nineteen sixty-five he beat four hundred actors to a part in the western The Big Valley.",
+     "words": "In nineteen sixty-five he beat four hundred actors to a part in the western series The Big Valley.",
      "mood": "neutral",
      "events": [
       {
@@ -346,7 +354,7 @@
      ]
     },
     {
-     "words": "In nineteen sixty-eight his publicist showed him photos, and he picked Farrah Fawcett for a date.",
+     "words": "In nineteen sixty-eight he needed a date for an industry event, so his publicist showed him photos, and he picked Farrah Fawcett.",
      "mood": "neutral",
      "events": [
       {
@@ -359,33 +367,7 @@
      ]
     },
     {
-     "words": "She got sick that evening, and the next day he sent her thirteen yellow roses.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "evening"
-       ],
-       "at": 0.0
-      }
-     ]
-    },
-    {
-     "words": "In nineteen seventy-three came his famous part, an astronaut rebuilt with machine parts.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "austin"
-       ],
-       "at": 0.0
-      }
-     ]
-    },
-    {
-     "words": "That summer, five years after their first date, he married Farrah.",
+     "words": "Five years later, in nineteen seventy-three, he married her.",
      "mood": "neutral",
      "events": [
       {
@@ -398,7 +380,20 @@
      ]
     },
     {
-     "words": "Then Charlie's Angels made her a star.",
+     "words": "That year, as Steve Austin, an astronaut rebuilt with machine parts, he had a worldwide hit.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "austin"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Then the series Charlie's Angels made her a star.",
      "mood": "neutral",
      "events": [
       {
@@ -411,7 +406,7 @@
      ]
     },
     {
-     "words": "He said that one year he saw her only two weeks. They separated in nineteen seventy-nine and divorced.",
+     "words": "Each had a series to film, and he said one year he saw her only two weeks.",
      "mood": "neutral",
      "events": [
       {
@@ -424,7 +419,20 @@
      ]
     },
     {
-     "words": "They still talked daily, until she fell in love with Ryan O'Neal, his friend.",
+     "words": "That was mainly why they divorced.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "split"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "After they split in nineteen seventy-nine, they still talked daily, until she fell in love with his friend Ryan O'Neal.",
      "mood": "neutral",
      "events": [
       {
@@ -432,25 +440,12 @@
        "targets": [
         "oneal"
        ],
-       "at": 0.6
+       "at": 0.75
       }
      ]
     },
     {
-     "words": "In nineteen eighty-one came his series The Fall Guy, about a stuntman.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "fallguy"
-       ],
-       "at": 0.0
-      }
-     ]
-    },
-    {
-     "words": "In nineteen ninety-four, at a friend's dinner, he met Faith Cross, a model and actress.",
+     "words": "In nineteen ninety-four, at a dinner party, he met Faith Cross, a model and actress.",
      "mood": "neutral",
      "events": [
       {
@@ -463,26 +458,13 @@
      ]
     },
     {
-     "words": "He proposed with a diamond inside a ceramic football, and they married in two thousand and two.",
+     "words": "Their first date was the Super Bowl, so he proposed at a Super Bowl party, and they married in two thousand and two.",
      "mood": "neutral",
      "events": [
       {
        "action": "roll",
        "targets": [
         "wedding"
-       ],
-       "at": 0.0
-      }
-     ]
-    },
-    {
-     "words": "In two thousand and nine, as Farrah was dying of cancer, they reportedly talked for forty minutes.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "call"
        ],
        "at": 0.0
       }
@@ -499,7 +481,7 @@
   {
    "id": "s03-quote",
    "title": "Why he let her go",
-   "context": "The last story was his call to the dying Farrah; now his own words from when the two separated.",
+   "context": "The story went on to his last marriage; now back to his own words from when he and Farrah separated.",
    "template": "text_card",
    "data": {
     "kind": "quote",
@@ -512,7 +494,7 @@
    },
    "animations": [
     {
-     "words": "When they separated, he told People magazine why he let Farrah go. \"If you have ever loved something, you know that sometimes you just have to set it free, no matter how much it hurts.\"",
+     "words": "Back when he and Farrah separated, he told People magazine why he let her go. \"If you have ever loved something, you know that sometimes you just have to set it free, no matter how much it hurts.\"",
      "mood": "neutral",
      "events": [
       {
@@ -552,7 +534,7 @@
    },
    "animations": [
     {
-     "words": "Here is his Steve Austin, in a nineteen seventy-seven trailer.",
+     "words": "Here is his Steve Austin, in a nineteen seventy-seven advert.",
      "mood": "neutral",
      "events": [
       {
@@ -764,6 +746,16 @@
    }
   },
   {
+   "file": "sketch-apart.png",
+   "prompt": "sketch-apart",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A mid-century couple in a kitchen: a man at the table, a woman walking away through the door.",
+    "accepted": true
+   }
+  },
+  {
    "file": "lee-majors-by-gage-skidmore.jpg",
    "prompt": "lee-majors-by-gage-skidmore",
    "credit": "Gage Skidmore | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Lee_Majors_by_Gage_Skidmore.jpg"
@@ -787,16 +779,6 @@
    "file": "six-million-dollar-man-1973.jpg",
    "prompt": "six-million-dollar-man-1973",
    "credit": "ABC Television | Public domain | https://commons.wikimedia.org/wiki/File:Six_million_dollar_man_1973.JPG"
-  },
-  {
-   "file": "lee-majors-and-dana-hill-in-the-fall-guy-1982.jpg",
-   "prompt": "lee-majors-and-dana-hill-in-the-fall-guy-1982",
-   "credit": "ABC | Public domain | https://commons.wikimedia.org/wiki/File:Lee_Majors_and_Dana_Hill_in_The_Fall_Guy_1982.jpg"
-  },
-  {
-   "file": "farrah-fawcett.jpg",
-   "prompt": "farrah-fawcett",
-   "credit": "Windmill Entertainment | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Farrah_Fawcett_crop.jpg"
   },
   {
    "file": "lee-majors-36210765966.jpg",
