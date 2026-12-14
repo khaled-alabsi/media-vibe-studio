@@ -39,6 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import os  # noqa: E402
 
 from youtube_description import SPEED_TAGS, TAGS as OLD_TAGS, TWO_TAGS  # noqa: E402
+from utils import ffmpeg_path_utils  # noqa: E402
 
 # YT_TAGS=two: the two-local-models video's search words; YT_TAGS=speed: the speed research video's;
 # YT_TAGS="word, word": the video's own search words, for a video of another subject.
@@ -293,6 +294,8 @@ def upload(video: Path, title: str, description: str, privacy: str, publish_at: 
 
 
 if __name__ == "__main__":
+    # the length check reads the video with ffprobe, also from a shell without Homebrew's folder on its search path
+    ffmpeg_path_utils.add_ffmpeg_folder_to_search_path()
     if len(sys.argv) < 2:
         raise SystemExit("usage: youtube_upload.py login | upload | thumbnail | update")
     if sys.argv[1] == "login":

@@ -41,6 +41,7 @@ from cli import tall_check_command
 from cli import workflow_command
 from cli import voice_sample_command
 from models import output_kind
+from utils import ffmpeg_path_utils
 
 __all__ = ["main", "build_parser", "HANDLERS"]
 
@@ -298,6 +299,8 @@ def _configure_logging(is_verbose: bool) -> logging.Logger:
 def main(argv: list[str] | None = None) -> int:
     """Parse one command line and dispatch it. What this returns is the process exit code."""
 
+    # A shell without Homebrew's folder on its search path (an agent's background shell) still finds ffmpeg
+    ffmpeg_path_utils.add_ffmpeg_folder_to_search_path()
     parser = build_parser()
     words = list(sys.argv[1:] if argv is None else argv)
     if words and words[0] in RUN_SHORTHAND_FLAGS:
