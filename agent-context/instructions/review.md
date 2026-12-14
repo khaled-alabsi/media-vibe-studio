@@ -19,7 +19,8 @@ country name and no border is "a grey shape with no country name", not a country
 - A narration line that jumps in with no smooth transition from the line before it (a new person, place, time or
   step of the story said with no lead-in) is `other` and `major`, at that animation, and the scene is rejected
   (constitution rule 5, with its bad and good examples). The owner: "make the critic step put eye on smooth
-  transition and reject none scene".
+  transition and reject none scene". The same holds for a line that gives a cause whose effect does not follow from
+  the words heard ("she was so nervous that she called her question silly"): the step between them is missing.
 - A picture, a found drawing or painting as much as a generated one, whose figure a viewer reads as something else
   than the sentence names (a pose or clothes that make a sailor look like a dancer) is `other` and `major`: cover the
   words, say what the picture shows, and compare.

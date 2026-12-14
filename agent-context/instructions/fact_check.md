@@ -64,9 +64,13 @@ tickets").
   `major`: it sounds like a new question ("She is the captain in After Tomorrow, who never left her ship."). The `fix`
   gives two sentences, the second naming the person again ("She is the captain in After Tomorrow. The captain never left
   her ship.").
-- **Check that a person's reason is whole.** A line that says why someone did something in one word or phrase ("because
-  of the money", "for personal reasons"), with nothing on who else was involved, the numbers or what the person wanted,
-  is a `missing_step` and `major`. The `fix` gives the whole reason in one or two sentences.
+- **Check that every reason is whole and every cause reaches its effect.** A line that says why someone did something
+  in one word or phrase ("because of the money", "for personal reasons"), with nothing on who else was involved, the
+  numbers or what the person wanted, is a `missing_step` and `major`. Stop at every "so", "so ... that" and "because",
+  and write for yourself how the first part makes the second. When your note needs something the sentence never says,
+  it is the same fault: "She was so nervous that she called her question the silliest ever." leaves out that the
+  question came out wrong. So is a cause whose outcome is never told. The `fix` gives the sentences with the missing
+  step and the outcome, from the sources.
 - **Check that every "it", "it all" and "that" points at something already said.** A pointing word for a thing the voice
   has not named ("He told a reporter where it all began.") is an `unclear_step` and `major`. The `fix` names the thing.
 - **Check every quote as a listener who hears no quote marks.** Words with "I", "me" or "my" that follow "wrote," or

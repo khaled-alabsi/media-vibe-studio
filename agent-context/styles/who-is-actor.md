@@ -94,6 +94,11 @@ mistakes.
   are those filmmakers? ... this is important information and you just omitted it." ✅ "The brothers Denis and Terry
   Sanders happened to see him in a community play, and asked him to be in their war film." The names were in the
   actor's own interview.
+- A cause leads to its effect in words the viewer hears, and the outcome is told. ❌ "He met Sarah Fisher, and he was
+  so stunned that he called his pick-up line the worst ever." The owner: "what is the relation between getting stunned
+  and the feeling the pick-up line is bad". ✅ "He met Sarah Fisher. She left him so stunned that his first words to her
+  came out badly, and he later called them the worst pick-up line ever. It worked all the same, and they became a
+  couple."
 - Every sentence answers what and why. ❌ "In nineteen seventy he phoned Altman, and the next day he was in MASH."
   The owner: "Someone called him and the other day he is in MASH. There is no context here. What is MASH? Why he is in
   MASH?" ✅ "He had not seen the director Robert Altman for a couple of years. He was writing something, and phoned

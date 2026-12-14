@@ -118,10 +118,14 @@ You have no tools. Everything you need is in the message.
   there.** Start a new sentence and name the person again. The listener hears no commas, so ", who" after a title sounds
   like a new question. ❌ "She is the captain in After Tomorrow, who never left her ship." ✅ "She is the captain in
   After Tomorrow. The captain never left her ship."
-- **If a line says why someone did something, tell the whole reason.** Say who else was involved, what the numbers were
-  and what the person wanted. One word such as "money" is no reason: the viewer cannot tell whether the person asked too
-  much or was offered too little. ❌ "She left the show because of the money." ✅ "She left the show over pay. The actor
-  beside her got three times what she got, and she wanted the same."
+- **If a line gives a cause, tell the whole reason, every step to its effect, and what came of it.** Say who else was
+  involved, what the numbers were and what the person wanted. One word such as "money" is no reason: the viewer cannot
+  tell whether the person asked too much or was offered too little. ❌ "She left the show because of the money." ✅ "She
+  left the show over pay. The actor beside her got three times what she got, and she wanted the same." Read every "so",
+  "so ... that" and "because" and ask how the first part makes the second. When the viewer must supply a step, say it.
+  ❌ "She was so nervous that she called her question the silliest ever." Being nervous does not make her call anything.
+  ✅ "She was so nervous that her question came out wrong, and she later called it the silliest she had ever asked. He
+  answered it all the same."
 - **Name a thing before you point at it.** Never write "it", "it all" or "that" for something the voice has not said
   yet, least of all in the line that leads into a recording. ❌ "He told a reporter where it all began." ✅ "He also loved
   horses. He told a reporter where that love began."

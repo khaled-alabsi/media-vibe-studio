@@ -67,6 +67,10 @@ when it is relevant to your work. The constitution's opening says what this file
   answered "what" with the city, and nothing said why he was there; the place was the city of what came after, not of
   the dinner. The owner had already asked for what and why in every sentence. At each meeting, meal or call, write
   beside it what led there and copy the place from the source line about that very event.
+- A source's short remark, copied into one sentence, joins a feeling to a judgement with a "so ... that" and drops the
+  step between them ("so stunned that he called his pick-up line the worst ever"). The owner had asked for what and why
+  many times before this. Say what the person did because of the feeling, then what they called it, then what came of
+  it.
 - The person's own quotation was taken out of a who-is video to fit the length, and the owner asked for it back.
   When the words are too many, cut an event that means least, never the quotation.
 - A research note that holds only verdicts ("he was the best person") tempts you to put one on a quote card to have
