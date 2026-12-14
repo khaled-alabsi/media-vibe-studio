@@ -1,0 +1,790 @@
+{
+ "name": "Who was Anthony Head",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "music": "library-fantasy-strings-loop",
+ "pictures": [
+  {
+   "file": "strip-coffee-neighbour.png",
+   "prompt": "film negative: a man with a jar of coffee at a flat's door, a neighbour beyond, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a man with coffee at a neighbour's door, the coffee adverts; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-regency-mirrors.png",
+   "prompt": "film negative: a Regency gentleman among tall gilded mirrors, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a vain gentleman among mirrors, Persuasion; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-pilot-cockpit.png",
+   "prompt": "film negative: an airline captain in a cockpit above the clouds, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: an airline captain flying, Cabin Pressure; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-minister-door.png",
+   "prompt": "film negative: a prime minister at a black front door with a red box, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a minister at the black door of Downing Street, Little Britain; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-club-owner.png",
+   "prompt": "film negative: a man in a suit high above a floodlit football pitch, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a club owner over his pitch, Ted Lasso; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-king-hall.png",
+   "prompt": "film negative: a medieval king in a red cloak before his throne, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: King Uther in his hall, Merlin; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-librarian-stake.png",
+   "prompt": "film negative: a librarian in tweed among bookshelves with a weapon, bats at the window, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: an armed librarian facing bats, Giles of Buffy; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "murray-head.jpg",
+   "prompt": "Murray Head, photographed by Allan Warren",
+   "credit": "Allan Warren | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Murray_Head_Allan_Warren.jpg"
+  },
+  {
+   "file": "gellar-comiccon.jpg",
+   "prompt": "Sarah Michelle Gellar, 2011, cropped",
+   "credit": "Rach | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Sarah_Michelle_Gellar_2011_Comic_Con_2_(cropped).jpg"
+  },
+  {
+   "file": "emily-premiere.jpg",
+   "prompt": "Emily Head at a London premiere, 2010, cropped",
+   "credit": "Thomas Love | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Emily_Head_Jackass_3D_London_Premiere_(cropped).jpg"
+  },
+  {
+   "file": "lasso-whitehouse.jpg",
+   "prompt": "The Ted Lasso cast at the White House, 2023, cropped",
+   "credit": "The White House | Public domain | https://commons.wikimedia.org/wiki/File:Ted_Lasso_cast_outside_the_White_House_(52835047790).jpg"
+  },
+  {
+   "file": "head-2007-london-tall.jpg",
+   "prompt": "Anthony Head with a fan, 2007, cropped",
+   "credit": "Rob Young | CC BY 2.0 | https://www.flickr.com/photos/76562640@N00/869312641"
+  },
+  {
+   "file": "head-2005-clean.jpg",
+   "prompt": "Anthony Head, 2005, cropped",
+   "credit": "Raven Underwood | CC BY 2.0 | https://www.flickr.com/photos/ravenu/3088356/"
+  },
+  {
+   "file": "head-2004-talking.jpg",
+   "prompt": "Anthony Head at a fan event, August 2004",
+   "credit": "Raven Underwood | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Anthony_Stewart_Head_Aug_2004.jpg"
+  },
+  {
+   "file": "head-premiere.jpg",
+   "prompt": "Anthony Head at a London premiere",
+   "credit": "S Pakhrin | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:P1090576_(155448066).jpg"
+  },
+  {
+   "file": "merlin-uther.jpg",
+   "prompt": "Anthony Head as King Uther on the Merlin set, cropped",
+   "credit": "Whatsername21 | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Merlin_(4535329551).jpg"
+  },
+  {
+   "file": "head-premiere-b.jpg",
+   "prompt": "Anthony Head signing at a London premiere, cropped",
+   "credit": "S Pakhrin | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:P1090577_(155448381).jpg"
+  },
+  {
+   "file": "head-2004-portrait.jpg",
+   "prompt": "Anthony Head, 2004",
+   "credit": "Raven Underwood | CC BY 2.0 | https://www.flickr.com/photos/36330825119@N01/3125625/"
+  },
+  {
+   "file": "head-question.jpg",
+   "prompt": "Anthony Head laughing at a fan event, cropped",
+   "credit": "vagueonthehow | CC BY 2.0 | https://www.flickr.com/photos/22017657@N05/4220870526"
+  },
+  {
+   "file": "goldstein-2024.jpg",
+   "prompt": "Brett Goldstein, 2024",
+   "credit": "Kevin Paul | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Brett_Goldstein_at_PaleyLive_Shrinking_2024.jpg"
+  },
+  {
+   "file": "waddingham-2025.jpg",
+   "prompt": "Hannah Waddingham, 2025",
+   "credit": "Harald Krichel | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Hannah_Waddingham-2790.jpg"
+  },
+  {
+   "file": "camden-tall.jpg",
+   "prompt": "Hampstead station, Camden, 1950s, cropped",
+   "credit": "Ben Brooksbank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Hampstead_Underground_station_entrance_geograph-3012746-by-Ben-Brooksbank.jpg"
+  },
+  {
+   "file": "emperor-tegner.jpg",
+   "prompt": "The Emperor's New Clothes, illustration by Hans Tegner, cropped",
+   "credit": "Hans Tegner | Public domain | https://commons.wikimedia.org/wiki/File:Page_475_of_Fairy_tales_and_stories_(Andersen,_Tegner).png"
+  },
+  {
+   "file": "national-theatre-london.jpg",
+   "prompt": "The National Theatre, London",
+   "credit": "Julian Herzog | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:National_Theatre_London_2025_01.jpg"
+  },
+  {
+   "file": "coffee-cup.jpg",
+   "prompt": "A cup of instant coffee",
+   "credit": "Corn cheese | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Instant_coffee_in_cup.jpg"
+  },
+  {
+   "file": "heathrow-tall.jpg",
+   "prompt": "A British Airways 747 at Heathrow, 1990s, cropped",
+   "credit": "Steven Duhig | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:London_Heathrow_British_Airways_747-400_1990s.jpg"
+  },
+  {
+   "file": "downing-street-door.jpg",
+   "prompt": "The door of 10 Downing Street, 1979",
+   "credit": "Nigel Thompson | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:10_Downing_Street_-_the_famous_front_door,_1979_-_geograph.org.uk_-_6873810.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-tape",
+   "title": "A film strip of his best known roles",
+   "context": "The first seconds: the viewer knows nothing yet, so his roles pass by before his face is shown.",
+   "template": "sketch_strip",
+   "data": {
+    "look": "negative",
+    "old_film": true,
+    "sketches": [
+     {
+      "id": "coffee",
+      "src": "resource:strip-coffee-neighbour.png"
+     },
+     {
+      "id": "regency",
+      "src": "resource:strip-regency-mirrors.png"
+     },
+     {
+      "id": "pilot",
+      "src": "resource:strip-pilot-cockpit.png"
+     },
+     {
+      "id": "minister",
+      "src": "resource:strip-minister-door.png"
+     },
+     {
+      "id": "owner",
+      "src": "resource:strip-club-owner.png"
+     },
+     {
+      "id": "king",
+      "src": "resource:strip-king-hall.png"
+     },
+     {
+      "id": "librarian",
+      "src": "resource:strip-librarian-stake.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [
+        "librarian"
+       ],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s01-opening",
+   "title": "His face, and who he was",
+   "context": "After the strip of his roles, the voice starts from the role the viewer knows him by, Rupert Giles.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:head-2005-clean.jpg",
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.22,
+      "y": 0.08,
+      "w": 0.5,
+      "h": 0.42,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as Rupert Giles, the librarian from Buffy the Vampire Slayer.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "He went to America for that part because the woman he loved told him to go.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "His name was Anthony Head.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-time-rail",
+   "title": "The reel: his life from 1954 to 2020",
+   "context": "The opening named him and the woman who sent him; his life is now told from his birth, in time order.",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "born",
+      "src": "resource:camden-tall.jpg",
+      "year": "1954"
+     },
+     {
+      "id": "brother",
+      "src": "resource:murray-head.jpg",
+      "focus": 25
+     },
+     {
+      "id": "emperor",
+      "src": "resource:emperor-tegner.jpg",
+      "year": "1960"
+     },
+     {
+      "id": "met",
+      "src": "resource:national-theatre-london.jpg",
+      "year": "1982",
+      "focus": 70
+     },
+     {
+      "id": "home",
+      "src": "resource:emily-premiere.jpg",
+      "focus": 25
+     },
+     {
+      "id": "coffee",
+      "src": "resource:coffee-cup.jpg",
+      "year": "1987",
+      "focus": 55
+     },
+     {
+      "id": "america",
+      "src": "resource:heathrow-tall.jpg"
+     },
+     {
+      "id": "giles",
+      "src": "resource:head-2004-talking.jpg",
+      "year": "1997",
+      "focus": 15
+     },
+     {
+      "id": "buffy",
+      "src": "resource:gellar-comiccon.jpg"
+     },
+     {
+      "id": "away",
+      "src": "resource:head-2004-portrait.jpg",
+      "focus": 25
+     },
+     {
+      "id": "stay",
+      "src": "resource:head-2007-london-tall.jpg",
+      "focus": 40
+     },
+     {
+      "id": "minister",
+      "src": "resource:downing-street-door.jpg",
+      "year": "2003",
+      "focus": 50
+     },
+     {
+      "id": "merlin",
+      "src": "resource:merlin-uther.jpg",
+      "year": "2008",
+      "focus": 20,
+      "caption": "Oise, France"
+     },
+     {
+      "id": "lasso",
+      "src": "resource:waddingham-2025.jpg",
+      "year": "2020",
+      "focus": 20
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He was born in nineteen fifty-four, in Camden Town in London, to an actress and a film maker.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "born"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "His older brother, Murray Head, became an actor and a singer too.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "brother"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "At six he played the Emperor in a little show, and remembers thinking, this is what I want to do.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "emperor"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen eighty-two, at the National Theatre, he met Sarah Fisher, and he was so stunned that he called his pick-up line the worst ever.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "met"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "They had two daughters, Emily and Daisy, and both grew up to be actresses.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "home"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen eighty-seven a set of coffee adverts made his face famous all over Britain.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "coffee"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "But after those adverts good work was hard to find, so Sarah told him to try America, and she stayed home with the girls.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "america"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "In nineteen ninety-seven he became Giles.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "giles"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "As Giles he guided Buffy, the young vampire slayer, who was played by Sarah Michelle Gellar.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "buffy"
+       ],
+       "at": 0.35
+      }
+     ]
+    },
+    {
+     "words": "The part cost him, because for eight years he was away from his daughters for months on end, flying home every few weeks.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "away"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "He offered to leave the show, but his daughters said no, it was too cool a show.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "stay"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "At home in Britain he played the prime minister in Little Britain.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "minister"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "Then he was King Uther in Merlin, where Camelot was a real castle in France.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "merlin"
+       ],
+       "at": 0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "merlin"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "And from twenty twenty he was the man Ted Lasso viewers loved to hate, the cruel ex-husband of Hannah Waddingham's character.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "lasso"
+       ],
+       "at": 0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-sarah",
+   "title": "His words about Sarah",
+   "context": "The reel told how Sarah sent him to America and held the home; these are his words about her.",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "The most influential person in my life.",
+    "author": "Anthony Head on Sarah Fisher, 2009",
+    "face": {
+     "src": "resource:head-premiere-b.jpg",
+     "focus": 20
+    }
+   },
+   "animations": [
+    {
+     "words": "Through all of it there was Sarah, and in two thousand nine he told The Times what she was to him, quote: the most influential person in my life.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.68
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.76
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-honour",
+   "title": "What his work was given",
+   "context": "After his words on the person behind him, the voice turns to what others gave his work.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:lasso-whitehouse.jpg",
+    "spots": [
+     {
+      "id": "cast",
+      "x": 0.02,
+      "y": 0.34,
+      "w": 0.96,
+      "h": 0.42
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "With the cast of Ted Lasso he was nominated for a Screen Actors Guild Award.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "cast"
+       ],
+       "at": 0.4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-tribute",
+   "title": "What a co-star said",
+   "context": "The award was for the Ted Lasso cast; one of that cast now says what he was like off screen.",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "He was the best person.",
+    "author": "Brett Goldstein, 2026",
+    "face": {
+     "src": "resource:goldstein-2024.jpg",
+     "focus": 10
+    }
+   },
+   "animations": [
+    {
+     "words": "His co-star Brett Goldstein said it took real skill to play the worst person in the world, because, quote: he was the best person.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.75
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.82
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-death",
+   "title": "The end of his life",
+   "context": "A friend told what he was like; this is how his life ended, six months after he lost Sarah.",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:head-premiere.jpg",
+    "face": {
+     "x": 0.21,
+     "y": 0.16,
+     "w": 0.62,
+     "h": 0.6
+    },
+    "name": "Anthony Head",
+    "died": 2026
+   },
+   "animations": [
+    {
+     "words": "In December twenty twenty-five Sarah died suddenly, and six months later, in June twenty twenty-six, Anthony Head died of pneumonia, aged seventy-two.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "His daughters said his work will live on, in the audiences that love it.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-question",
+   "title": "The question",
+   "context": "After his death, a pause on a last good photo of him, then the closing question about his roles.",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:head-question.jpg"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "What is your favourite Anthony Head role?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}
