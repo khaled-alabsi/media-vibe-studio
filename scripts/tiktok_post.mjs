@@ -163,7 +163,9 @@ export async function publish(page, { isScheduled = false } = {}) {
   await page.getByRole("button", { name: isScheduled ? WORDS.plan : WORDS.publish, exact: true }).click();
   await page.waitForURL(/\/tiktokstudio\/content/, { timeout: POST_WAIT_MS });
   if (isScheduled) {
-    await page.waitForLoadState("networkidle"); // so the picture of the page shows the planned post in its list
+    // the post is planned by now; the list is only waited for so the picture of the page shows the time in it, so a
+    // list that does not come is no failure, which would invite a second post
+    await page.getByText(/\(GMT/).first().waitFor().then(() => true, () => false);
     return undefined;
   }
   // the newest video stands first in the list

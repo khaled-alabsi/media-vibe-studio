@@ -104,6 +104,20 @@ test("a film given a time is planned for that day, hour and minute, and sent onc
   assert.equal(await page.evaluate(() => window.sent), 1);
 });
 
+test("a planned post whose list page never goes quiet still ends as planned defect", async () => {
+  // Defect: after "Planen" the script waited for TikTok's list page to stop loading, which it never did, so a post that
+  // was planned ended as a failure and invited a second one. Now it looks for the planned time in the list and goes on.
+  // the list is a page of its own that fetches all the time, so its network is never idle
+  const listPage = "<!doctype html><meta charset='utf-8'><a href='/@me/video/2'>new (GMT+1)</a><script>setInterval(()=>fetch('/ping'),100)</script>";
+  const page = await openPage(SCHEDULE_PAGE.replace("history.pushState({},'','/tiktokstudio/content');list.style.display='block'",
+                                                    "location.href='/tiktokstudio/content'"));
+  await page.route("**/tiktokstudio/content", (route) => route.fulfill({ contentType: "text/html", body: listPage }));
+  page.setDefaultTimeout(3000);
+  await fillUploadPage(page, { video, caption: CAPTION, cover: undefined, hasAiLabel: false, publishTime: new Date(2026, 11, 15, 22, 0) });
+  await publish(page, { isScheduled: true });
+  assert.equal(page.url(), "https://www.tiktok.com/tiktokstudio/content", "the post went through to the list");
+});
+
 test("a day of the next month is reached through the calendar's arrow", async () => {
   const page = await openPage(SCHEDULE_PAGE);
   await fillUploadPage(page, { video, caption: CAPTION, cover: undefined, hasAiLabel: false, publishTime: new Date(2027, 0, 3, 22, 0) });
