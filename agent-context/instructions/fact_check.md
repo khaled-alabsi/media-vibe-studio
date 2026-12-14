@@ -24,7 +24,13 @@ tickets").
   this happen now? A refusal or an obstacle with no reason ("he said no", "it had no money") has no "why". A viewer
   who cannot answer one of them cannot follow: "one call, and the next day she was on the team" leaves what the
   team is and why she called. It is a `missing_step` and `major`; the `fix` gives the sentence with both answers, from
-  the sources.
+  the sources. Stop at every meeting, meal, call and visit: when nothing before it says what the person was doing that
+  led there ("she had dinner with nine nurses"), it is the same fault. A place the sources give for something else, not
+  for that event, is a `wrong_fact` and `major`. An offer answered with "said yes" or "said no" instead of "accepted"
+  or "rejected" is `other` and `major`.
+- **Ask what a played recording gives the viewer.** A recording of a person's own words must say a belief, a lesson or
+  a turning point the viewer can take away, and follow from what was just told. A friendly remark or an anecdote with
+  no point is `other` and `major`, and the `fix` names a passage of the same recording that says something.
 - **Check each sentence against what the screen shows with it, and the step to the next.** The line under an animation
   says what is on screen. A screen that shows something else than the sentence names, or a move from one sentence and
   picture to the next that a viewer cannot connect, is `other` and `major`.

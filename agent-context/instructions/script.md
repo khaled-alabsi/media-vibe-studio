@@ -71,6 +71,15 @@ You have no tools. Everything you need is in the message.
   happen now? A sentence whose "what" the viewer was never told, or whose "why" is only "it happened next", is
   rewritten. An act, a choice or an obstacle you name (someone phoned, someone refused, a project had no money) gets its reason:
   say what the call was about, and why it ended the way it did.
+- **Never tell a meeting, a meal, a call or a visit on its own.** Say first what the person was doing that led there,
+  then who they met and what state those people were in, then what came of it. When your sources do not say what led
+  there, search; when they still do not, start from what the person was doing then and tell the meeting as what
+  happened in it. Bad: "In the city, she had dinner with nine nurses." Good: "She had been teaching night classes. At
+  a dinner she then met nine nurses back from the floods, who could hardly speak of it, and she wondered whether her
+  classes could help them." Say a place only when your sources give it for that very event, never the place of what
+  came later.
+- **Say an answer to an offer with its own verb: accepted, rejected, turned down.** Never "said yes" or "said no".
+  Bad: "The money grew, and she said yes." Good: "The money grew, and she accepted."
 - **Tell an event with what happened in it, a person with their name, and a named work or role with what it is.** A
   viewer cannot picture "a man broke his leg and she took his place": say how it happened, who he was to her and what
   the place was, each from your sources. Whoever changes the story (who discovered, hired, taught or saved) is named,

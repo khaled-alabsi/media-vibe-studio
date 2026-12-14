@@ -79,6 +79,13 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Public voices and interviews are allowed. The owner: "I will allow to put some public voices or interview or
   anything. It would be nice if we found something and insert them, like sound or short interview, to make the video
   more alive." Each one is legal and credited like every other resource (the rule above).
+  Choose the passage for what it gives the viewer. Read or listen to the whole recording first, write down three
+  passages with what each one tells, and take the one that says a belief, a lesson or a turning point of the life and
+  follows from what the video just told. A friendly remark or an anecdote with no point is never taken. **Why:** a
+  clip about being invited to dinner was introduced well, and the owner: "the video itself ... it's basically saying
+  nothing. It's not enough content ... find a section where it can be useful".
+  A life also keeps one quotation of the person in their own words, on screen as a quote with its story: the owner
+  asked of a video without one, "Was there any quotation from him?" When the video is too long, cut elsewhere.
   To use one, save its sound as a file of the request's `resources/` (`.m4a`, `.mp3`, `.wav` or `.ogg`), and write
   the exact words heard in each cut you want, with their start and end seconds, in the request's Scriptwriter section.
   The scriptwriter gives that line `recording: resource:<file>@<from>-<to>` (at most 20 s), and the program plays the

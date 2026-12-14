@@ -101,6 +101,16 @@ mistakes.
   and he passed." The owner: "you didn't say what is alien ... what is about ... why did he pass? ... why the alien
   didn't have money or director." ✅ Say first that it is a film about a space crew hunted by a creature, then that the
   script looked like a cheap film to him, with no director yet, and what changed that.
+- A dinner or a meeting says how the actor came to be there and what came of it. ❌ "Away from the cameras, in
+  Seattle, he had dinner with twelve soldiers still troubled by war." The owner: "where is the context of that?" ✅
+  "He also ran a film school, which taught people to write stories. At a dinner he then met soldiers back from Iraq,
+  so hurt that they could hardly say hello, and he wondered whether writing could help them." The dinner was not in
+  Seattle: that was the school.
+- An offer is accepted or rejected. ❌ "... the money grew, and Skerritt said yes." The owner: "it's not marriage to
+  say yes or no." ✅ "... the money grew, and Skerritt accepted."
+- The actor's own clip says something worth hearing, and keeps its short introduction (what it is about, then the
+  clip), which the owner called very good. ❌ A story of being invited to dinner by six women, "as long as I kept my
+  mouth shut". ✅ What he told the room about every person: an experience that is theirs alone, and that has value.
 - A role is named with what it is. ❌ "He made him Viper, in Top Gun." ✅ "He made him Viper in Top Gun, the commander
   who runs the school for the navy's best pilots." ❌ "An actor broke his leg, and he took his part, a motorcycle cop,
   in Harold and Maude." The owner: "give more detail ... when you say someone take a role, you need to describe a ...

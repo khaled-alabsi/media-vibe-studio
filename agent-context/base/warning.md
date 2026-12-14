@@ -58,6 +58,10 @@ when it is relevant to your work. The constitution's opening says what this file
   rewrite that only puts "another", "then" or "years later" between the facts is still refused: the owner sent the
   rewritten script back again ("there is still jumping"). Before the voice is made, write beside each sentence what
   in the sentence before leads to it, and rewrite every sentence whose note names only a time or an order.
+- A bare event slips through a script that was checked sentence by sentence: "he had dinner with twelve soldiers"
+  answered "what" with the city, and nothing said why he was there; the place was the city of what came after, not of
+  the dinner. The owner had already asked for what and why in every sentence. At each meeting, meal or call, write
+  beside it what led there and copy the place from the source line about that very event.
 - The place tag's corner was set from the Short's safe frame (240 px down), and the owner, who had asked for it "top
   left" twice, saw it as not in the corner: "each session, each time, I never stop giving feedback". It stands 120 px
   from the top and the left by default, and a style sets its own corner and look in the tools' `tag` setting; never
