@@ -5,8 +5,8 @@
 <title>footage_mix</title>
 <link rel="stylesheet" href="../kit/page_kit.css">
 <style>
-  /* Real footage of a place or a thing mixed on the narration: clips and photos, each filling the film's place edge to edge
-     (a Short's place is the frame above the burnt captions' strip), one taking the screen from the other over a short
+  /* Real footage of a place or a thing mixed on the narration: clips and photos, each filling the whole frame edge to edge
+     (the burnt captions lie over the picture, as on the photo tools), one taking the screen from the other over a short
      crossfade, a slide or a zoom through, never a hard cut and never through black. A photo is shown as if filmed: the camera
      pushes in, pulls out or moves across it in even light and never stands still. Short words come in on a dark plate. */
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #000; }
@@ -14,10 +14,6 @@
   .fm-layer { position: absolute; inset: 0; overflow: hidden; display: none; will-change: transform, opacity; }
   .fm-layer video, .fm-layer img { position: absolute; display: block; max-width: none; }
   #words { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
-  .fm-text { position: absolute; display: none; box-sizing: border-box; padding: 14px 26px 16px 34px; border-radius: 6px;
-             background: rgba(10, 10, 12, 0.62); color: #fff; font: 700 60px/1.15 "Inter", sans-serif; white-space: nowrap;
-             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
-  .fm-text::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; border-radius: 6px 0 0 6px; background: var(--fm-accent, #f2b84b); }
 </style>
 </head>
 <body>
@@ -25,8 +21,11 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/place_tag_kit.js"></script>
 <script>
   // data: {footage: [{id, kind: clip|photo, src, clip_start?, clip_end?, speed?, crop?, move?, x?, y?, boxes?}], texts?: [{id, text, place?}]}
+  // a text is the place tools' shared tag (place_tag_kit.js); its `place` top_left (the default) is the tag's corner, top and bottom
+  // keep it at the left in a band across the top or the bottom of the film's place
   // events: show [item] the item takes the screen (`how`: fade|slide|zoom_through); insert [item] (`seconds`, `how`) the item takes
   //         the screen for that long and the running one comes back where it would be by then; cut [clip] (`to`) the clip on
   //         screen jumps to its second `jump_to`; stretch [item] (`seconds`) a clip is slowed to fill them, a photo's move takes them;
@@ -44,9 +43,7 @@
   const MIN_STRETCH_SPEED_SHARE = 0.4;     // a stretch never slows a clip under this share of its own speed
   const MAX_ENLARGE = 2;                   // page_kit MAX_FILL_SCALE: the most screen pixels one pixel of a clip or photo is drawn over
   const CLIP_END_MARGIN = 0.05;            // a clip's last usable second is this much before its file's end
-  const TEXT_IN_SECONDS = 0.35;
-  const TEXT_OUT_SECONDS = 0.25;
-  const MIN_WORD_PX = 40;                  // words shrink to fit their line, never under this (a Short's least is 34)
+  const WIDE_TAG_EDGE = {left: 96, top: 72};   // the tag's corner in a wide frame
   const LOAD_LIMIT_MS = 20000;
   const SEEK_LIMIT_MS = 4000;
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -64,14 +61,14 @@
     const isTall = kit.contentArea().isTall;
     const data = timeline.data;
     const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
-    document.documentElement.style.setProperty("--fm-accent", kit.resolveColour("accent", "#f2b84b"));
 
-    // 1. The film's place: in a Short the frame above the burnt captions' strip (as `screen_recording` uses), else the frame
+    // 1. The film's place: the whole frame, since every clip and photo is cut to the frame's shape anyway; a place above the burnt
+    // captions' strip left a black strip under every picture of a Short. `band` says where those captions start, for a `bottom` text.
     const band = kit.findFilmBand(0);
     const place = document.getElementById("place");
-    Object.assign(place.style, {left: `${band.left}px`, top: `${band.top}px`, width: `${band.width}px`, height: `${band.height}px`});
-    const placeW = band.width;
-    const placeH = band.height;
+    Object.assign(place.style, {left: "0px", top: "0px", width: `${FRAME_W}px`, height: `${FRAME_H}px`});
+    const placeW = FRAME_W;
+    const placeH = FRAME_H;
 
     // 2. Each item's layers: a clip has two (the same clip can cross over itself at a `cut`), a photo one. Each fills the place.
     const itemById = new Map();
@@ -116,7 +113,7 @@
           Object.assign(one.media.style, {width: `${entry.width * scale}px`, height: `${entry.height * scale}px`,
                                           left: `${placeW / 2 - middleX * scale}px`, top: `${placeH / 2 - middleY * scale}px`});
           // the tool cuts every clip to the place's shape on purpose: the layout check takes it as cropped
-          kit.registerFilm(`clip:${entry.item.id}:${number + 1}`, one.media, true, null, true, band.hasCaptionStrip);
+          kit.registerFilm(`clip:${entry.item.id}:${number + 1}`, one.media, true, null, true, false);
         });
         entry.enlargement = scale;
       } else {
@@ -290,28 +287,22 @@
       }
     }
 
-    // 4. The words: each on its plate in the safe part of the frame, the largest size that fits its line, never under MIN_WORD_PX
-    const area = kit.contentArea();
+    // 4. The words: each the place tools' shared tag, at the top left corner (the default), or at the left of a band across the top or
+    // the bottom of the film's place
     const wordsLayer = document.getElementById("words");
+    const accent = kit.resolveColour("accent", "#f2b84b");
     for (const entry of textList) {
-      const element = document.createElement("div");
-      element.className = "fm-text";
-      element.textContent = entry.text.text;
-      wordsLayer.appendChild(element);
-      element.style.display = "block";
-      const room = isTall ? area.width : FRAME_W - 2 * 96;
-      let size = 60;
-      while (element.offsetWidth > room && size > MIN_WORD_PX) {
-        size -= 2;
-        element.style.fontSize = `${size}px`;
+      const tag = PlaceTagKit.makeTag({parent: wordsLayer, text: entry.text.text, frameWidth: FRAME_W, isTall, wideEdge: WIDE_TAG_EDGE,
+                                       accent, toolName: "footage_mix"});
+      const element = tag.element;
+      const place = entry.text.place ?? "top_left";
+      if (place === "bottom") {
+        element.style.display = "block";
+        element.style.top = `${Math.min(band.top + band.height, isTall ? 1500 : FRAME_H) - 24 - element.offsetHeight}px`;
+        element.style.display = "none";
+      } else if (place === "top") {
+        element.style.top = `${isTall ? 260 : WIDE_TAG_EDGE.top}px`;
       }
-      if (element.offsetWidth > room) {
-        throw new Error(`footage_mix: the words "${entry.text.text}" do not fit one line at ${MIN_WORD_PX} px; write them shorter`);
-      }
-      const left = isTall ? area.left : 96;
-      const top = (entry.text.place ?? "bottom") === "top" ? (isTall ? 260 : 72)
-        : Math.min(band.top + band.height, isTall ? 1500 : FRAME_H) - 24 - element.offsetHeight;
-      Object.assign(element.style, {left: `${left}px`, top: `${top}px`, display: "none"});
       kit.registerText(`text:${entry.text.id}`, element);
       kit.markField(element, `texts.${(data.texts || []).indexOf(entry.text)}`, `texts.${(data.texts || []).indexOf(entry.text)}.text`);
       entry.element = element;
@@ -402,18 +393,18 @@
       } else {
         layerList.push(drawShot(shot, time, {opacity: 1, z: 1, transform: "none"}));
       }
+      const tagList = [];
       for (const entry of textList) {
-        const isOn = time >= entry.start && time < entry.end + TEXT_OUT_SECONDS;
-        entry.element.style.display = isOn ? "block" : "none";
-        if (isOn) {
-          const comeIn = smoothstep(progress(time, entry.start, entry.start + TEXT_IN_SECONDS));
-          const goOut = 1 - smoothstep(progress(time, entry.end, entry.end + TEXT_OUT_SECONDS));
-          entry.element.style.opacity = String(Math.min(comeIn, goOut));
-          entry.element.style.transform = `translateY(${18 * (1 - comeIn)}px)`;
+        const shown = PlaceTagKit.drawTag(entry.element, time, entry.start, entry.end);
+        if (shown > 0) {
+          const element = entry.element;           // the box without the rise it comes in with
+          tagList.push({id: entry.text.id, shown, box: {left: element.offsetLeft, top: element.offsetTop,
+                                                        width: element.offsetWidth, height: element.offsetHeight}});
         }
       }
       window.footageMixState = {time, shot: {id: shot.entry.item.id, kind: shot.entry.item.kind, start: shot.start, how: shot.how},
-                                layers: layerList.map(({media, ...rest}) => rest), place: {left: band.left, top: band.top, width: placeW, height: placeH},
+                                tags: tagList,
+                                layers: layerList.map(({media, ...rest}) => rest), place: {left: 0, top: 0, width: placeW, height: placeH},
                                 frame: {width: FRAME_W, height: FRAME_H}};
       // each clip on the screen is moved to its own second before the frame is taken
       const seekList = layerList.filter((one) => one.second !== null).map(({media, second}) => {
@@ -437,7 +428,7 @@
       kit.addLayoutMoment(animation, at);
     }
     for (const entry of textList) {
-      const at = Math.min(sceneEnd - 0.1, entry.end - 0.05, entry.start + TEXT_IN_SECONDS + 0.1);
+      const at = Math.min(sceneEnd - 0.1, entry.end - 0.05, entry.start + PlaceTagKit.IN_SECONDS + 0.1);
       const animation = (timeline.animations.find((one) => one.start <= at && at < one.end) || timeline.animations[0]).index;
       kit.addLayoutMoment(animation, at);
     }

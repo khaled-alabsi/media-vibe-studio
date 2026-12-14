@@ -271,6 +271,7 @@
 <div id="stage"></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
+<script src="../kit/place_tag_kit.js"></script>
 <script>
   // data: {src, recording_width?, recording_height? (left out, the file's own size), clip_start?, speed?, marks?: [{id, x, y, width, height, shape?, kind?,
   // label?}], text_size?}; a mark's x, y, width and height are shares of the recording's width and height; its shape is
@@ -787,6 +788,16 @@
     const textArea = kit.contentArea();
     const textById = new Map();
     for (const textData of textList) {
+      // words at the top left are the place tools' shared tag (place_tag_kit.js): one look and one corner for every year, date and name
+      if ((textData.place ?? "bottom") === "top_left") {
+        const tag = PlaceTagKit.makeTag({parent: stage, text: textData.text, frameWidth: stageBox.width, isTall: tallArea.isTall,
+                                         wideEdge: {left: textArea.left, top: textArea.top}, accent: kit.resolveColour("accent", "#f2b84b"),
+                                         toolName: "screen_recording"});
+        Object.assign(tag.element.style, {display: "block", opacity: "0"});
+        kit.registerText(`text:${textData.id}`, tag.element);
+        textById.set(textData.id, {data: textData, element: tag.element, film: null, isTag: true});
+        continue;
+      }
       const element = document.createElement("div");
       const look = textData.look || "plate";
       element.className = look === "plate" ? "rec-text" : `rec-text look-${look}`;
@@ -857,6 +868,12 @@
     const enterText = (found, start, seconds) => {
       const effect = found.data.effect ?? "pop";
       masterTimeline.set(found.element, {opacity: 0}, 0);
+      if (found.isTag) {
+        // the shared tag's own entrance, the same in every place tool: it rises in as it fades in
+        masterTimeline.fromTo(found.element, {opacity: 0, y: 18}, {opacity: 1, y: 0, duration: PlaceTagKit.IN_SECONDS, ease: "power1.inOut",
+                                                                  immediateRender: false}, start);
+        return;
+      }
       if (effect === "slide") {
         masterTimeline.fromTo(found.element, {opacity: 0, ...found.slide}, {opacity: 1, x: 0, y: 0, duration: seconds, ease: "power3.out", immediateRender: false}, start);
       } else if (effect === "type") {
@@ -1025,7 +1042,8 @@
         if (targets.length === 0) {
           takeMarksAway(start);
         } else {
-          targets.map(findText).forEach((found) => found.film ? leaveFilmTitle(found, start) : masterTimeline.to(found.element, {opacity: 0, duration: 0.3}, start));
+          targets.map(findText).forEach((found) => found.film ? leaveFilmTitle(found, start)
+            : masterTimeline.to(found.element, {opacity: 0, duration: found.isTag ? PlaceTagKit.OUT_SECONDS : 0.3}, start));
         }
       } else if (event.action === "title") {
         const seconds = kit.readEventSeconds(event, 0.5);

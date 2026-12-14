@@ -1,14 +1,14 @@
 {
   "template": "place_dive",
   "hint": "From the turning earth down to one place: the map, then real pictures from space, then its photo",
-  "use_for": "the moment a video shows where a place is, in one continuous fall from space: the earth, drawn from NASA's photo map, turns to the place and a marker lands on it with the country's name (`country`); the camera falls into the map of the land round it (`map`); then on into real pictures from space you give, from the widest to the closest, each taking over from the one before while both show the same ground at the same size (`zoom`); the place's name comes in on a small pill under it (`name`); and the place's own photo comes up last and drifts slowly (`photo`). The camera never stands still. Each picture from space needs the ground width it shows in km and where the place stands in it, and must be large enough: a picture is never enlarged more than 2 times, so the scene is refused when the next picture shows too little ground for the one before (give one between them, or a sharper one). Fits the \"where it is\" part of a video about a place (a town, an island, a lake, a building). For a route between places use `map`; for places far apart on the earth use `globe`",
+  "use_for": "the moment a video shows where a place is, in one continuous fall from space: the earth, drawn from NASA's photo map, turns to the place and a marker lands on it with the country's name (`country`); the camera falls into the map of the land round it (`map`); then on into real pictures from space you give, from the widest to the closest, each taking over from the one before while both show the same ground at the same size (`zoom`); the place's name comes in as a tag in the top left corner (`name`); and the place's own photo comes up last and drifts slowly (`photo`). The camera never stands still. Each picture from space needs the ground width it shows in km and where the place stands in it, and must be large enough: a picture is never enlarged more than 2 times, so the scene is refused when the next picture shows too little ground for the one before (give one between them, or a sharper one). Fits the \"where it is\" part of a video about a place (a town, an island, a lake, a building). For a route between places use `map`; for places far apart on the earth use `globe`",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
     "required": ["name", "lat", "lon", "pictures"],
     "properties": {
       "name": {"title": "The place's name", "type": "string", "minLength": 1, "maxLength": 28, "hint": "Santorini",
-               "description": "written on the small pill under the place at the `name` step"},
+               "description": "written on the tag in the top left corner at the `name` step"},
       "country": {"title": "The country's name", "type": "string", "maxLength": 28, "hint": "Greece",
                   "description": "written beside the marker on the earth at the `country` step; left empty, the marker lands with no name"},
       "lat": {"title": "Latitude", "type": "number", "minimum": -85, "maximum": 85, "hint": "36.40",
@@ -81,9 +81,9 @@
       "event_fields": {"seconds": {"title": "How long the zoom takes", "type": "number", "minimum": 1, "maximum": 4, "default": 1.8}}
     },
     "name": {
-      "hint": "The place's name comes in on a pill",
+      "hint": "The place's name comes in as a tag in the top left corner",
       "targets": "none",
-      "does": "the place's name comes in on a small pill under it, and stays until the photo comes up. Put it on the word that names the place"
+      "does": "the place's name comes in as a tag in the top left corner (a dark plate with an accent bar, the same tag the other place tools draw), and stays to the scene's end. Put it on the word that names the place"
     },
     "photo": {
       "hint": "The place's photo comes up",

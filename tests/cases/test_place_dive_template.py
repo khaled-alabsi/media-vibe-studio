@@ -9,6 +9,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from PIL import Image
+from PIL import ImageDraw
 
 from support import harness
 from support import page_probe
@@ -16,6 +17,7 @@ from support import page_probe
 from models.scene_plan_request import ScenePlanRequest
 from schemas.visual_spec import VisualSpec
 from services import timeline_compile_service
+from services import web_template_contract_service
 
 SECONDS_PER_ANIMATION = 3.0
 MAX_ENLARGE = 2.0                       # page_kit MAX_FILL_SCALE: the most screen pixels one picture pixel is drawn over
@@ -28,6 +30,9 @@ PICTURES = {"tall": [("region.png", 2700, 4800, 150), ("island.png", 1620, 2880,
             "wide": [("region.png", 4096, 2304, 300), ("coast.png", 3840, 2160, 80), ("island.png", 1620, 2880, 34)]}
 PHOTO = ("photo.png", 1600, 2400)
 STEPS = [("country", []), ("map", []), ("zoom", None), ("name", []), ("photo", [])]
+SANTORINI = {"name": "Santorini", "country": "Greece", "lat": 36.4, "lon": 25.43}
+EMPTY_CORNER_SHARE = 0.15               # a tilted scene's black corners: triangles with legs this share of each side
+BIKINI_ATOLL = {"name": "Bikini Atoll", "country": "Marshall Islands", "lat": 11.6018, "lon": 164.9975}   # in open sea
 SAMPLE_SECONDS = 0.25
 READ_SCRIPT = """
   const end = %(end)s;
@@ -36,8 +41,8 @@ READ_SCRIPT = """
   for (let time = 0.05; time < end; time += %(step)s) {
     await window.D2V.seek(time);
     const state = window.placeDiveState;
-    states.push({time, layers: state.layers, frame: state.frame,
-                 words: [["country", "tag"], ["name", "pill"]].map(([name, id]) => {
+    states.push({time, layers: state.layers, frame: state.frame, isOpenSea: state.isOpenSea,
+                 words: [["country", "tag"], ["name", "name-tag"]].map(([name, id]) => {
                    const element = document.getElementById(id);
                    return {name, shown: Number(element.style.opacity), box: readBox(element), size: parseFloat(getComputedStyle(element).fontSize)}; })});
   }
@@ -46,24 +51,34 @@ READ_SCRIPT = """
 
 
 @lru_cache(maxsize=None)
-def _write_pictures(frame_name: str) -> Path:
-    """Give me a folder holding the frame's pictures from space and the photo, each a plain colour of its own size."""
+def _write_pictures(frame_name: str,
+                    has_empty_corners: bool = False) -> Path:
+    """Give me a folder holding the frame's pictures from space and the photo, each a plain colour of its own size; with
+    `has_empty_corners` the first picture is a satellite scene tilted inside black no-data corners."""
 
     folder = Path(tempfile.mkdtemp())
     for number, (name, width, height, _) in enumerate(PICTURES[frame_name]):
-        Image.new(mode="RGB", size=(width, height), color=(30 + 40 * number, 60, 90)).save(folder / name)
+        picture = Image.new(mode="RGB", size=(width, height), color=(30 + 40 * number, 60, 90))
+        if has_empty_corners and number == 0:
+            leg_x, leg_y = round(width * EMPTY_CORNER_SHARE), round(height * EMPTY_CORNER_SHARE)
+            draw = ImageDraw.Draw(picture)
+            for corner_x, corner_y, step_x, step_y in ((0, 0, 1, 1), (width, 0, -1, 1), (0, height, 1, -1), (width, height, -1, -1)):
+                draw.polygon([(corner_x, corner_y), (corner_x + step_x * leg_x, corner_y), (corner_x, corner_y + step_y * leg_y)], fill=(0, 0, 0))
+        picture.save(folder / name)
     Image.new(mode="RGB", size=PHOTO[1:], color=(200, 180, 150)).save(folder / PHOTO[0])
 
     return folder
 
 
 def _build_scene(frame_name: str,
-                 picture_list: list[dict]) -> tuple[dict, list[list[dict]]]:
-    """Give me the scene's data and its animations' events: one animation per step, a zoom for each picture."""
+                 picture_list: list[dict],
+                 where: dict = SANTORINI,
+                 has_map: bool = True) -> tuple[dict, list[list[dict]]]:
+    """Give me the scene's data and its animations' events: one animation per step, a zoom for each picture; `where` is the
+    place's name, country and point, and `has_map` leaves the `map` step out when false."""
 
-    data = {"name": "Santorini", "country": "Greece", "lat": 36.4, "lon": 25.43, "pictures": picture_list,
-            "photo": {"src": f"resource:{PHOTO[0]}"}}
-    animation_events = [[{"action": "country", "targets": []}], [{"action": "map", "targets": []}]]
+    data = {**where, "pictures": picture_list, "photo": {"src": f"resource:{PHOTO[0]}"}}
+    animation_events = [[{"action": "country", "targets": []}]] + ([[{"action": "map", "targets": []}]] if has_map else [])
     animation_events += [[{"action": "zoom", "targets": [picture["id"]]}] for picture in picture_list]
     animation_events[-1].append({"action": "name", "targets": []})
     animation_events.append([{"action": "photo", "targets": []}])
@@ -72,16 +87,19 @@ def _build_scene(frame_name: str,
 
 
 def _build_timeline(frame_name: str,
-                    picture_list: list[dict]) -> tuple[dict, dict, float]:
+                    picture_list: list[dict],
+                    where: dict = SANTORINI,
+                    has_map: bool = True,
+                    has_empty_corners: bool = False) -> tuple[dict, dict, float]:
     """Compile the scene through the program's own step; give me its timeline with each event's start placed, the look the page
     is drawn in and the scene's length."""
 
-    data, animation_events = _build_scene(frame_name=frame_name, picture_list=picture_list)
+    data, animation_events = _build_scene(frame_name=frame_name, picture_list=picture_list, where=where, has_map=has_map)
     animation_list = [{"index": number, "start": SECONDS_PER_ANIMATION * (number - 1), "end": SECONDS_PER_ANIMATION * number}
                       for number in range(1, len(animation_events) + 1)]
     spec = {"template": "place_dive", "header": "", "web_data": data,
             "animations": [{"animation": number, "events": events} for number, events in enumerate(animation_events, start=1)]}
-    plan = ScenePlanRequest(template="place_dive", cast_dict={}, on_screen_dict={}, resource_dir=_write_pictures(frame_name))
+    plan = ScenePlanRequest(template="place_dive", cast_dict={}, on_screen_dict={}, resource_dir=_write_pictures(frame_name, has_empty_corners))
     duration = SECONDS_PER_ANIMATION * len(animation_events) + 0.6
     frame = page_probe.TALL if frame_name == "tall" else page_probe.WIDE
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
@@ -98,11 +116,15 @@ def _build_timeline(frame_name: str,
 
 
 def _read_states(frame_name: str,
-                 picture_list: list[dict]) -> dict:
+                 picture_list: list[dict],
+                 where: dict = SANTORINI,
+                 has_map: bool = True,
+                 has_empty_corners: bool = False) -> dict:
     """Open the scene's page and give me the page's answer: its state every SAMPLE_SECONDS under `value`, or its refusal under
     `error`."""
 
-    placed, look, duration = _build_timeline(frame_name=frame_name, picture_list=picture_list)
+    placed, look, duration = _build_timeline(frame_name=frame_name, picture_list=picture_list, where=where, has_map=has_map,
+                                             has_empty_corners=has_empty_corners)
     script = READ_SCRIPT % {"end": duration - 0.6, "step": SAMPLE_SECONDS}
     (result,) = page_probe.probe_results([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": 0.0,
                                            "expression": f"async () => {{{script}}}"}])
@@ -165,6 +187,52 @@ def test_no_picture_is_drawn_over_two_screen_pixels_per_picture_pixel():
         blurred = [(state["time"], layer["id"], round(layer["enlargement"], 3)) for state in states for layer in state["layers"]
                    if layer["rect"] is not None and layer["id"] != "photo" and layer["enlargement"] > MAX_ENLARGE + ENLARGE_TOLERANCE]
         harness.check(f"{frame_name}: no picture from space is enlarged more than {MAX_ENLARGE} times", blurred == [], str(blurred[:3]))
+
+
+def test_a_dive_onto_an_atoll_in_open_sea_goes_from_the_earth_straight_into_the_first_picture_defect():
+    # Defect: a dive onto Bikini Atoll showed about 2 s of flat light-blue water with one dot between the earth and the first
+    # picture from space, with a `map` step and without one: the fall crossed the drawn map, which over open sea is one colour.
+    # Fix: where the ground round the place is sea, the earth's photo stays until the first picture covers the frame, and the
+    # drawn map is never shown.
+    for has_map in (True, False):
+        result = _read_states(frame_name="tall", picture_list=_make_picture_list("tall"), where=BIKINI_ATOLL, has_map=has_map)
+        harness.check(f"the atoll dive draws its scene (map step: {has_map})", "value" in result, str(result.get("error"))[:600])
+        if "value" not in result:
+            continue
+        states = result["value"]
+        harness.check(f"the atoll is taken for a place in open sea (map step: {has_map})", all(state.get("isOpenSea") for state in states), "")
+        map_times = [round(state["time"], 2) for state in states if any(layer["id"] == "map" for layer in state["layers"])]
+        harness.check(f"the flat drawn map is never shown (map step: {has_map})", map_times == [], str(map_times[:6]))
+        first = Path(PICTURES["tall"][0][0]).stem
+        before_first = [state for state in states if not any(layer["id"] == first and layer["alpha"] >= 0.999 for layer in state["layers"])
+                        and not any(layer["id"] not in ("earth", first) for layer in state["layers"])]
+        bare = [round(state["time"], 2) for state in before_first if not any(layer["id"] == "earth" and layer["alpha"] >= 0.999 for layer in state["layers"])]
+        harness.check(f"until the first picture is fully up the earth's photo is drawn whole, never faded (map step: {has_map})",
+                      bare == [], str(bare[:6]))
+
+
+def test_a_dive_onto_a_place_with_land_round_it_still_crosses_its_map():
+    for frame_name, states in _cached_states():
+        harness.check(f"{frame_name}: Santorini is not taken for a place in open sea", not any(state.get("isOpenSea") for state in states), "")
+
+
+def test_a_picture_from_space_with_empty_corners_in_the_part_shown_is_refused_by_name_defect():
+    # Defect: a whole satellite scene, tilted inside its black no-data corners, showed grey triangles in the fall for about 2 s.
+    # Fix: the page samples the part of each picture the dive shows and refuses one with empty corners there, by its name.
+    result = _read_states(frame_name="tall", picture_list=_make_picture_list("tall"), has_empty_corners=True)
+    error = str(result.get("error", ""))
+    harness.check("the page refuses the picture with empty corners, naming it and saying how to fix it",
+                  "region.png" in error and "empty corners" in error and "cut the picture inside the scene" in error,
+                  error[:400] or str(result)[:200])
+
+
+def test_the_sample_pictures_from_space_with_dark_sea_pass_the_empty_corner_check():
+    example = web_template_contract_service.load_web_template_contracts()["place_dive"].example
+    event_list = [(event["animation"], {key: value for key, value in event.items() if key != "animation"}) for event in example["events"]]
+    (result,) = page_probe.probe_results([page_probe.make_case(template="place_dive", data=example["data"], event_list=event_list,
+                                                               script="return Boolean(window.placeDiveState);", resolution=page_probe.TALL)])
+    harness.check("the example's real pictures, with dark sea round the island, are drawn", result.get("value") is True,
+                  str(result.get("error"))[:400])
 
 
 def test_a_next_picture_with_too_little_ground_is_refused_by_name():

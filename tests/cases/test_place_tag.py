@@ -1,0 +1,186 @@
+"""The place tools' shared tag (`renderer_web/kit/place_tag_kit.js`): every year, date and name tag of `footage_mix` (a `text`),
+`spotlight_photo` (a `label` with `place` `top_left`), `place_dive` (the place's name) and `screen_recording` (a `text` with
+`place` `top_left`) has one look and stands in the top
+left corner. In a tall frame its left edge is 120 px from the frame's left and its top edge 240 px from its top, the corner of
+the Short's safe frame (constitution rule 8), and it is as tall in all three tools. The unit cases read the contracts and the
+pages; the page cases open a browser, so the unit run stops them as integration cases: `--integration` runs them."""
+
+import json
+import tempfile
+from functools import lru_cache
+from pathlib import Path
+
+from PIL import Image
+
+from support import harness
+from support import page_probe
+
+import config
+from models.scene_plan_request import ScenePlanRequest
+from schemas.visual_spec import VisualSpec
+from services import timeline_compile_service
+from services import web_template_contract_service
+
+KIT_FILE = config.WEB_TEMPLATES_DIR.parent / "kit" / "place_tag_kit.js"
+TOOL_LIST = ["footage_mix", "spotlight_photo", "place_dive"]
+TAG_LEFT_PX = 120                       # the Short's safe frame: 120 px from each side
+TAG_TOP_PX = 240                        # and 240 px from the top
+EDGE_TOLERANCE_PX = 2
+TAG_HEIGHT_PX = 56 * 1.15 + 12 + 14     # the kit's 56 px words at 1.15 line height, and its plate's padding above and below
+HEIGHT_TOLERANCE_PX = 1
+SECONDS_PER_ANIMATION = 3.0
+SCAN_STEP_SECONDS = 0.1
+# the first moment a tag stands whole: seek on from the tag's animation until one shows fully, then read its box on the screen
+READ_SCRIPT = """
+  for (let time = %(from)s; time < %(end)s; time += %(step)s) {
+    await window.D2V.seek(time);
+    const shown = [...document.querySelectorAll(".place-tag")]
+      .filter((element) => element.style.display !== "none" && Number(element.style.opacity) >= 0.999);
+    if (shown.length) {
+      const box = shown[0].getBoundingClientRect();
+      return {time, text: shown[0].textContent, left: box.left, top: box.top, width: box.width, height: box.height,
+              fontPx: parseFloat(getComputedStyle(shown[0]).fontSize), count: shown.length};
+    }
+  }
+  return null;
+"""
+
+
+@lru_cache(maxsize=None)
+def _write_pictures() -> Path:
+    """Give me a folder holding a tall photo and a picture from space, each a plain colour of its own size."""
+
+    folder = Path(tempfile.mkdtemp())
+    Image.new(mode="RGB", size=(1600, 2880), color=(120, 90, 160)).save(folder / "photo.png")
+    Image.new(mode="RGB", size=(2700, 4800), color=(40, 70, 100)).save(folder / "region.png")
+
+    return folder
+
+
+def _build_scene(tool: str) -> tuple[dict, list[list[dict]], int]:
+    """Give me a tall scene of `tool` that shows one tag: its data, its animations' events, and the number of the animation the
+    tag comes in at."""
+
+    if tool == "footage_mix":
+        data = {"footage": [{"id": "clip-a", "kind": "clip", "src": "sample:footage-clip.mp4", "clip_start": 0}],
+                "texts": [{"id": "year", "text": "1600 BC"}]}
+        return data, [[{"action": "show", "targets": ["clip-a"]}, {"action": "text", "targets": ["year"], "at": 0.2}]], 1
+    if tool == "screen_recording":
+        data = {"src": "sample:screen-recording.mp4", "texts": [{"id": "year", "text": "1600 BC", "place": "top_left"}]}
+        return data, [[{"action": "play", "targets": []}, {"action": "text", "targets": ["year"], "at": 0.2}]], 1
+    if tool == "spotlight_photo":
+        data = {"src": "resource:photo.png", "spots": [{"id": "oia", "x": 0.3, "y": 0.3, "w": 0.3, "h": 0.15, "note": "Oia, 1956"}]}
+        return data, [[{"action": "light_up", "targets": []}], [{"action": "label", "targets": ["oia"], "place": "top_left"}]], 2
+    data = {"name": "Santorini", "country": "Greece", "lat": 36.4, "lon": 25.43,
+            "pictures": [{"id": "region", "src": "resource:region.png", "width_km": 150}]}
+    event_list = [[{"action": "country", "targets": []}], [{"action": "map", "targets": []}],
+                  [{"action": "zoom", "targets": ["region"]}], [{"action": "name", "targets": []}]]
+    return data, event_list, 4
+
+
+def _read_tag(tool: str) -> dict | None:
+    """Open a tall scene of `tool` and give me the first tag that stands whole: its box on the screen, its words and their size."""
+
+    data, event_list, tag_animation = _build_scene(tool=tool)
+    animation_list = [{"index": number, "start": SECONDS_PER_ANIMATION * (number - 1), "end": SECONDS_PER_ANIMATION * number}
+                      for number in range(1, len(event_list) + 1)]
+    spec = {"template": tool, "header": "", "web_data": data,
+            "animations": [{"animation": number, "events": events} for number, events in enumerate(event_list, start=1)]}
+    plan = ScenePlanRequest(template=tool, cast_dict={}, on_screen_dict={}, resource_dir=_write_pictures())
+    duration = SECONDS_PER_ANIMATION * len(event_list)
+    timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
+                                                                 {"slug": "s01-tag", "duration": duration, "animations": animation_list},
+                                                                 page_probe.TALL, 15, plan)
+    harness.check(f"{tool}: the tag scene compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
+    if timeline is None:
+        return None
+    placed = page_probe.event_timing.place_event_starts(timeline=timeline)
+    page_probe.theme.apply_style(page_probe.STYLE_NAME)
+    look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
+    look["NAME"] = page_probe.STYLE_NAME
+    look["HEADER"] = page_probe.theme.find_header_colour()
+    script = READ_SCRIPT % {"from": SECONDS_PER_ANIMATION * (tag_animation - 1), "end": duration, "step": SCAN_STEP_SECONDS}
+    (value,) = page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": 0.0,
+                                  "expression": f"async () => {{{script}}}"}])
+
+    return value
+
+
+def _check_tag_corner(tool: str) -> None:
+    tag = _read_tag(tool=tool)
+    harness.check(f"{tool}: a tag stands whole on the screen", bool(tag), str(tag))
+    if not tag:
+        return
+    harness.check(f"{tool}: the tag's left edge is {TAG_LEFT_PX} px from the frame's left", abs(tag["left"] - TAG_LEFT_PX) <= EDGE_TOLERANCE_PX,
+                  f"{tag['left']:.1f}")
+    harness.check(f"{tool}: the tag's top edge is {TAG_TOP_PX} px from the frame's top", abs(tag["top"] - TAG_TOP_PX) <= EDGE_TOLERANCE_PX,
+                  f"{tag['top']:.1f}")
+    harness.check(f"{tool}: the tag is {TAG_HEIGHT_PX:.1f} px tall, as in the other place tools", abs(tag["height"] - TAG_HEIGHT_PX) <= HEIGHT_TOLERANCE_PX,
+                  f"{tag['height']:.1f}")
+    harness.check(f"{tool}: the tag's words are at least 34 px", tag["fontPx"] >= 34, f"{tag['fontPx']}")
+
+
+# ---- the contracts and the pages (unit cases) ----------------------------------------------------------------------------
+
+def test_footage_mix_words_stand_top_left_unless_their_place_says_otherwise():
+    contract = web_template_contract_service.load_web_template_contracts()["footage_mix"]
+    place = contract.data_schema["properties"]["texts"]["items"]["properties"]["place"]
+    harness.check("a text's place is top_left by default, and bottom and top still work",
+                  place["default"] == "top_left" and place["enum"] == ["top_left", "bottom", "top"], json.dumps(place))
+    page_text = (config.WEB_TEMPLATES_DIR / "footage_mix.html").read_text(encoding="utf-8")
+    harness.check("the page treats a text with no place as top_left", 'entry.text.place ?? "top_left"' in page_text, "")
+
+
+def test_a_spotlight_label_can_stand_top_left_and_keeps_its_band_by_default():
+    contract = web_template_contract_service.load_web_template_contracts()["spotlight_photo"]
+    place = contract.actions["label"]["event_fields"]["place"]
+    harness.check("a label's place is beside by default, or top_left", place["default"] == "beside" and place["enum"] == ["beside", "top_left"],
+                  json.dumps(place))
+    page_text = (config.WEB_TEMPLATES_DIR / "spotlight_photo.html").read_text(encoding="utf-8")
+    harness.check("the page treats a label with no place as beside", 'entry.event.place ?? "beside"' in page_text, "")
+    harness.check("a scene's label event takes the place top_left",
+                  VisualSpec.model_validate({"template": "spotlight_photo", "header": "", "web_data": {},
+                                             "animations": [{"animation": 1, "events": [{"action": "label", "targets": ["oia"], "place": "top_left"}]}]})
+                  .animations[0].events[0].place == "top_left", "")
+
+
+def test_the_three_place_tools_draw_their_tag_with_the_one_shared_kit():
+    kit_text = KIT_FILE.read_text(encoding="utf-8")
+    harness.check("the kit puts a tall frame's tag at 120 px from the left and 240 px from the top",
+                  "TALL_LEFT_PX = 120" in kit_text and "TALL_TOP_PX = 240" in kit_text, "")
+    for tool in TOOL_LIST:
+        page_text = (config.WEB_TEMPLATES_DIR / f"{tool}.html").read_text(encoding="utf-8")
+        harness.check(f"{tool} loads the shared tag kit and makes its tag with it",
+                      '<script src="../kit/place_tag_kit.js"></script>' in page_text and "PlaceTagKit.makeTag(" in page_text
+                      and "PlaceTagKit.drawTag(" in page_text, tool)
+
+
+def test_screen_recording_words_at_the_top_left_are_the_shared_tag_and_its_other_places_keep_their_look():
+    page_text = (config.WEB_TEMPLATES_DIR / "screen_recording.html").read_text(encoding="utf-8")
+    harness.check("screen_recording loads the shared tag kit", '<script src="../kit/place_tag_kit.js"></script>' in page_text, "")
+    harness.check("its top_left words are made by the kit and come in with the kit's entrance",
+                  '(textData.place ?? "bottom") === "top_left"' in page_text and "PlaceTagKit.makeTag(" in page_text
+                  and "PlaceTagKit.IN_SECONDS" in page_text, "")
+    harness.check("its other places keep their own plate", 'element.className = look === "plate" ? "rec-text"' in page_text, "")
+    contract = web_template_contract_service.load_web_template_contracts()["screen_recording"]
+    place = contract.data_schema["properties"]["texts"]["items"]["properties"]["place"]
+    harness.check("a text's place still defaults to bottom and offers top_left",
+                  place["default"] == "bottom" and "top_left" in place["enum"], json.dumps(place)[:300])
+
+
+# ---- the tag on the page (integration cases) -----------------------------------------------------------------------------
+
+def test_a_footage_mix_tag_stands_top_left_in_a_tall_frame():
+    _check_tag_corner(tool="footage_mix")
+
+
+def test_a_spotlight_photo_tag_stands_top_left_in_a_tall_frame():
+    _check_tag_corner(tool="spotlight_photo")
+
+
+def test_a_place_dive_name_tag_stands_top_left_in_a_tall_frame():
+    _check_tag_corner(tool="place_dive")
+
+
+def test_a_screen_recording_top_left_tag_stands_top_left_in_a_tall_frame():
+    _check_tag_corner(tool="screen_recording")

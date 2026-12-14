@@ -8,7 +8,7 @@
   /* From the earth down to one place in one continuous zoom: the earth, drawn from NASA's photo map, turns to the place and a
      marker lands there with the country's name; the camera falls into the map of the land round it, then on into real
      pictures from space, each taking over from the one before while both stand at the same scale; the place's name comes
-     in on a small pill; the place's own photo comes up last and drifts slowly. Nothing stands still. */
+     in as a tag in the top left corner; the place's own photo comes up last and drifts slowly. Nothing stands still. */
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden;
           background: radial-gradient(circle at 30% 20%, #f7fbfe 0%, #dcedf8 55%, #c4e0f2 100%); }
   body[data-style="black"] #room, body[data-style="dark"] #room, body[data-style="neon"] #room {
@@ -21,27 +21,28 @@
                     background: var(--pd-accent); border: 5px solid #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
   .pd-marker .ring { position: absolute; left: -46px; top: -46px; width: 92px; height: 92px; border-radius: 50%; box-sizing: border-box;
                      border: 5px solid var(--pd-accent); }
-  .pd-tag, .pd-pill { position: absolute; left: 0; top: 0; background: #fffdf8; color: #23395b; white-space: nowrap; font-weight: 700;
-                      font-family: "Inter", sans-serif; line-height: 1; opacity: 0; }
+  .pd-tag { position: absolute; left: 0; top: 0; background: #fffdf8; color: #23395b; white-space: nowrap; font-weight: 700;
+            font-family: "Inter", sans-serif; line-height: 1; opacity: 0; }
   .pd-tag { padding: 14px 30px 16px; border-radius: 40px; font-size: 60px; box-shadow: 0 10px 26px rgba(20, 50, 80, 0.3); }
-  .pd-pill { padding: 10px 24px 12px; border-radius: 32px; font-size: 48px; box-shadow: 0 8px 22px rgba(0, 20, 40, 0.4); }
-  .pd-tag::before, .pd-pill::before { content: ""; position: absolute; left: calc(50% - 2px); top: -16px; width: 4px; height: 16px; background: #fffdf8; }
+  .pd-tag::before { content: ""; position: absolute; left: calc(50% - 2px); top: -16px; width: 4px; height: 16px; background: #fffdf8; }
 </style>
 </head>
 <body>
 <div id="stage"><div id="room"><div id="halo"></div><canvas id="mapCanvas"></canvas><canvas id="earthCanvas"></canvas>
 <canvas id="pictureCanvas"></canvas><div class="pd-marker" id="marker"><div class="ring"></div><div class="dot"></div></div>
-<div class="pd-tag" id="tag"></div><div class="pd-pill" id="pill"></div></div></div>
+<div class="pd-tag" id="tag"></div></div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../../node_modules/d3/dist/d3.min.js"></script>
 <script src="../../node_modules/topojson-client/dist/topojson-client.min.js"></script>
 <script src="../kit/page_kit.js"></script>
+<script src="../kit/place_tag_kit.js"></script>
 <script>
   // data: {name, country, lat, lon, pictures: [{id, src, width_km, x?, y?}], photo?: {src, x?, y?}}
   // events: country  (none) the earth turns to the place, the marker lands, the country's name slides out
   //         map      (none) the camera falls into the map of the land round the place, the marker pinning it
   //         zoom     [picture id] the camera zooms on into that picture from space, which takes over at the same scale
-  //         name     (none) the place's name comes in on a small pill under it
+  //         name     (none) the place's name comes in as the place tools' shared tag (place_tag_kit.js) in the top left corner,
+  //                  and stays to the scene's end
   //         photo    (none) the place's own photo comes up over the last picture and drifts
   // The camera is one number, `s`: frame pixels per earth radius, the scale of an orthographic view of the earth with the place
   // held at one point of the frame. Every layer (the earth, the map, each picture) is drawn at that scale, so one hands over to
@@ -70,13 +71,22 @@
   const PRE_TURN_LON_DEGREES = 12;          // before the country's word it turns this much on its own
   const PHOTO_FADE_SECONDS = 1.2;           // the place's photo comes up over the last picture in this long
   const PHOTO_DRIFT = 0.06;                 // the photo grows this share over the rest of the scene
-  const TAG_SECONDS = 0.5;                  // a name tag or pill comes in this long
+  const TAG_SECONDS = 0.5;                  // the country's tag comes in this long
+  // a satellite scene's no-data edge: near black in every channel, or transparent. Real dark sea is not: on the sample space
+  // pictures and on cuts of open ocean under 0.01 percent of the pixels are this dark, on a whole tilted scene 29 percent
+  const EMPTY_CHANNEL = 12;
+  const EMPTY_ALPHA = 8;
+  const MAX_EMPTY_SHARE = 0.005;            // more than this share of the part shown empty refuses the picture
+  const EMPTY_SAMPLE_STEP_PX = 6;           // the part shown is sampled once every this many screen pixels each way
+  const SEA_SAMPLE_ROWS = 16;              // the ground round the place is sampled at this many points down the frame
+  const SEA_SAMPLE_COLUMNS = 9;             //   and across it
+  const MIN_LAND_SHARE = 0.05;              // under this share of land the place is in open sea: the drawn map would be one colour
+  const WIDE_TAG_EDGE = {left: 60, top: 60};   // the place's name tag's corner in a wide frame
   // a zoom is short and eases out (fast, then landing slowly), so its picture, which can only come up once it covers the frame
   // near the zoom's end, comes about a second after its word
   const MOVE_SECONDS = {country: 2.4, map: 2.4, zoom: 1.8};
   const MIN_MOVE_SECONDS = 1.0;
-  // where the place stands in a tall frame: the frame's middle, so a picture centred on the place covers the frame evenly; the
-  // pill under it (row 1016 to about 1090) stays well inside the part a Short's player leaves free (240 to 1500)
+  // where the place stands in a tall frame: the frame's middle, so a picture centred on the place covers the frame evenly
   const TALL_PLACE = {x: 540, y: 960};
   const TALL_EARTH_RADIUS_PX = 930;         // the approved dive's earth: a little wider than the tall frame
   const WIDE_EARTH_RADIUS_PX = 620;         // a wide frame's earth is a little taller than the frame
@@ -189,6 +199,35 @@
       const neededWidth = Math.max(place.x / x, (FRAME_W - place.x) / (1 - x), place.y / y / aspect, (FRAME_H - place.y) / (1 - y) / aspect);
       return {...one, x, y, image, aspect, coverScale: neededWidth * EARTH_RADIUS_KM / one.width_km};
     });
+    // a picture from space whose shown part holds empty corners (a whole satellite scene, tilted inside its black no-data edge)
+    // shows grey triangles in the fall: refuse it by name. The part the dive shows is largest when the picture first covers the
+    // frame, since every later zoom shows a part of it round the place; that part is sampled pixel by pixel on a small grid
+    const sampleCanvas = document.createElement("canvas");
+    sampleCanvas.width = Math.round(FRAME_W / EMPTY_SAMPLE_STEP_PX);
+    sampleCanvas.height = Math.round(FRAME_H / EMPTY_SAMPLE_STEP_PX);
+    const sampleContext = sampleCanvas.getContext("2d", {willReadFrequently: true});
+    sampleContext.imageSmoothingEnabled = false;          // each sample is one pixel of the picture, never a blend of an edge
+    for (const picture of pictureList) {
+      const shownWidth = picture.width_km * picture.coverScale / EARTH_RADIUS_KM;   // the picture's width on screen then
+      const pixelsPerScreenPx = picture.image.naturalWidth / shownWidth;
+      const frameLeft = (picture.x * shownWidth - place.x) * pixelsPerScreenPx;     // the frame's corner, in the picture's pixels
+      const frameTop = (picture.y * shownWidth * picture.aspect - place.y) * pixelsPerScreenPx;
+      sampleContext.clearRect(0, 0, sampleCanvas.width, sampleCanvas.height);
+      sampleContext.drawImage(picture.image, frameLeft, frameTop, FRAME_W * pixelsPerScreenPx, FRAME_H * pixelsPerScreenPx,
+                              0, 0, sampleCanvas.width, sampleCanvas.height);
+      const pixels = sampleContext.getImageData(0, 0, sampleCanvas.width, sampleCanvas.height).data;
+      let emptyCount = 0;
+      for (let index = 0; index < pixels.length; index += 4) {
+        const isTransparent = pixels[index + 3] < EMPTY_ALPHA;
+        const isNoData = pixels[index] < EMPTY_CHANNEL && pixels[index + 1] < EMPTY_CHANNEL && pixels[index + 2] < EMPTY_CHANNEL;
+        emptyCount += isTransparent || isNoData ? 1 : 0;
+      }
+      const emptyShare = emptyCount / (pixels.length / 4);
+      if (emptyShare > MAX_EMPTY_SHARE) {
+        throw new Error(`place_dive: the picture ${picture.src} has empty corners in the part shown (a satellite scene's edge); `
+                        + `cut the picture inside the scene first (${(emptyShare * 100).toFixed(1)} percent of the part shown is empty)`);
+      }
+    }
     const photo = data.photo ? {...data.photo, image: await loadImage(data.photo.src)} : null;
     if (photo) {
       photo.baseScale = kit.findCoverScale(photo.image.naturalWidth, photo.image.naturalHeight, FRAME_W, FRAME_H, data.photo.src);
@@ -197,6 +236,24 @@
     const borders = topojson.mesh(world, world.objects.countries, (a, b) => a !== b);
     const land = topojson.merge(world, world.objects.countries.geometries);
     const home = countries.find((feature) => d3.geoContains(feature, [data.lon, data.lat])) || null;
+    // a place in open sea (an atoll, a small island) has no land round it on the drawn map, which would show one flat colour
+    // with a dot between the earth and the first picture from space: there the earth's own photo stays until the picture covers.
+    // The ground round the place is sampled over the frame at the scale where the map would take over
+    const isOpenSeaAt = (scale) => {
+      const lookout = d3.geoOrthographic().clipAngle(90).rotate([-data.lon, -data.lat]).scale(scale).translate([place.x, place.y]);
+      let landCount = 0;
+      let count = 0;
+      for (let row = 0; row < SEA_SAMPLE_ROWS; row += 1) {
+        for (let column = 0; column < SEA_SAMPLE_COLUMNS; column += 1) {
+          const point = lookout.invert([FRAME_W * (column + 0.5) / SEA_SAMPLE_COLUMNS, FRAME_H * (row + 0.5) / SEA_SAMPLE_ROWS]);
+          if (point && Number.isFinite(point[0])) {
+            count += 1;
+            landCount += d3.geoContains(land, point) ? 1 : 0;
+          }
+        }
+      }
+      return count > 0 && landCount / count < MIN_LAND_SHARE;
+    };
 
     // 2. The steps in the order of their words, and the camera's moves: each move starts at its word and lasts until the next word
     // (between MIN_MOVE_SECONDS and MOVE_SECONDS); between moves the camera keeps sinking slowly
@@ -204,6 +261,7 @@
     const earthFadeScale = Math.min(EARTH_SHARP_SCALE / EARTH_FADE_SPAN, Math.max(startScale * 1.15, EARTH_SHARP_SCALE / EARTH_FADE_SPAN));
     const mapScale = Math.max(earthFadeScale * EARTH_FADE_SPAN * 1.1,
                               FRAME_W * EARTH_RADIUS_KM / (MAP_WIDTHS_OF_FIRST_PICTURE * pictureList[0].width_km));
+    const isOpenSea = isOpenSeaAt(earthFadeScale * EARTH_FADE_SPAN);
     const zoomStart = new Map();
     const moveList = [];
 
@@ -305,7 +363,8 @@
     const layersAt = (time) => {
       const scale = scaleAt(time);
       const list = [];
-      const earthAlpha = earthAlphaAt(scale);
+      // in open sea the earth's photo stays under the first picture from space; the drawn map is never shown
+      const earthAlpha = isOpenSea ? 1 : earthAlphaAt(scale);
       if (earthAlpha < 1) {
         list.push({id: "map", alpha: 1, enlargement: 0});
       }
@@ -360,21 +419,21 @@
     const halo = document.getElementById("halo");
     const marker = document.getElementById("marker");
     const tag = document.getElementById("tag");
-    const pill = document.getElementById("pill");
+    // the place's name is the place tools' shared tag, in the top left corner (it fits its line or is refused by name)
+    const nameTag = PlaceTagKit.makeTag({parent: document.getElementById("room"), text: data.name, frameWidth: FRAME_W, isTall,
+                                         wideEdge: WIDE_TAG_EDGE, accent, toolName: "place_dive"});
+    nameTag.element.id = "name-tag";
     tag.textContent = data.country || "";
-    pill.textContent = data.name;
     kit.registerText("country", tag);
-    kit.registerText("name", pill);
+    kit.registerText("name", nameTag.element);
     kit.markField(tag, "country", "country");
-    kit.markField(pill, "name", "name");
-    // a name stays inside the part of the frame a phone shows whole: a long name gets smaller type, never under 40 px
+    kit.markField(nameTag.element, "name", "name");
+    // the country's name stays inside the part of the frame a phone shows whole: a long name gets smaller type, never under 40 px
     const safeLeft = isTall ? 120 : 60;
-    for (const element of [tag, pill]) {
-      let size = parseFloat(getComputedStyle(element).fontSize);
-      while (element.offsetWidth > FRAME_W - 2 * safeLeft && size > 40) {
-        size -= 2;
-        element.style.fontSize = `${size}px`;
-      }
+    let countrySize = parseFloat(getComputedStyle(tag).fontSize);
+    while (tag.offsetWidth > FRAME_W - 2 * safeLeft && countrySize > 40) {
+      countrySize -= 2;
+      tag.style.fontSize = `${countrySize}px`;
     }
     const projection = d3.geoOrthographic().clipAngle(90).precision(0.3);
     const mapPath = d3.geoPath(projection, mapContext);
@@ -460,12 +519,14 @@
       const tagShown = (countryStep && data.country ? smoothstep((time - countryStep.start) / TAG_SECONDS) : 0)
                        * (1 - smoothstep(Math.log(scale / earthFadeScale) / Math.log(EARTH_FADE_SPAN)));
       placeLabel(tag, {x: projected[0], y: projected[1]}, 62, tagShown);
-      const pillShown = (nameStep ? smoothstep((time - nameStep.start) / TAG_SECONDS) : 0) * (1 - photoAlphaAt(time));
-      placeLabel(pill, place, 56, pillShown);
-      window.placeDiveState = {time, scale, kmAcross: FRAME_W * EARTH_RADIUS_KM / scale, place,
+      const nameShown = nameStep ? PlaceTagKit.drawTag(nameTag.element, time, nameStep.start, Infinity) : 0;
+      const nameElement = nameTag.element;
+      const nameBox = nameShown > 0 ? {left: nameElement.offsetLeft, top: nameElement.offsetTop, width: nameElement.offsetWidth,
+                                       height: nameElement.offsetHeight, shown: nameShown} : null;
+      window.placeDiveState = {time, scale, kmAcross: FRAME_W * EARTH_RADIUS_KM / scale, place, isOpenSea,
                                layers: list.map((one) => ({id: one.id, alpha: one.alpha, enlargement: one.enlargement,
                                                            rect: one.picture ? pictureRectAt(one.picture, scale) : (one.id === "photo" ? photoRectAt(time) : null)})),
-                               marker: Number(marker.style.opacity), tag: tagShown, pill: pillShown,
+                               marker: Number(marker.style.opacity), tag: tagShown, name: nameShown, nameBox,
                                frame: {width: FRAME_W, height: FRAME_H}};
     };
     kit.onSeek(drawMoment);

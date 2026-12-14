@@ -54,6 +54,10 @@ class SpecEvent(BaseModel):
     how: Literal["fade", "slide", "zoom_through"] | None = Field(
         default=None, description="footage_mix `show` and `insert`: how the item comes in over the one before: a quarter "
                                   "second crossfade, a slide, or the old one flying past as it fades; left out, fade")
+    place: Literal["beside", "top_left"] | None = Field(
+        default=None, description="spotlight_photo `label`: where the caption stands: `top_left` a tag in the top left "
+                                  "corner, the same tag the other place tools draw; left out, beside the part in the low "
+                                  "or high band")
     number: int | None = Field(default=None, ge=1, le=3,
                                description="stat_blocks `focus`: the number (1 to 3) the frame marks; left out, all")
     part: Literal["title", "size"] | None = Field(default=None,

@@ -28,6 +28,7 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/place_tag_kit.js"></script>
 <script>
   // data: {src, spots: [{id, x, y, w, h, person, note}]}, or {photos: [{src, from_animation}], spots} in place of `src`; x, y, w, h are
   // shares of the width and height of the photo on screen at the spot's event, the box of a part of that photo.
@@ -142,11 +143,20 @@
         cardList.filter((one) => one.endAt === Infinity && (kind === "wide" || one.spot.id !== target.spot.id)).forEach((one) => { one.endAt = entry.start; });
       } else if (kind === "label") {
         cardList.filter((one) => one.endAt === Infinity).forEach((one) => { one.endAt = entry.start; });
-        cardList.push({spot: spotById.get(entry.event.targets[0]), start: entry.start, endAt: Infinity, segmentNumber: number});
+        cardList.push({spot: spotById.get(entry.event.targets[0]), start: entry.start, endAt: Infinity, segmentNumber: number,
+                       place: entry.event.place ?? "beside"});
       }
     }
     for (const one of cardList) {
       one.endAt = Math.min(one.endAt, segmentList[one.segmentNumber].end);
+    }
+    // a label with `place` top_left is the place tools' shared tag (place_tag_kit.js) in the top left corner, the note on one line
+    const tagLayer = document.getElementById("room");
+    for (const one of cardList.filter((entry) => entry.place === "top_left")) {
+      one.tag = PlaceTagKit.makeTag({parent: tagLayer, text: one.spot.note || one.spot.id, frameWidth: FRAME_W, isTall, accent,
+                                     wideEdge: {left: cardWindow.left + CARD_GAP_PX, top: cardWindow.top + CARD_GAP_PX},
+                                     toolName: "spotlight_photo"});
+      kit.registerText(`label:${one.spot.id}:${one.start.toFixed(2)}`, one.tag.element);
     }
 
     // 3. A photo's camera at one moment: the state between the last move's start and end, eased, with the slow push-in on top.
@@ -277,8 +287,18 @@
         context.fillStyle = `rgba(0, 0, 0, ${1 - lamp})`;
         context.fillRect(0, 0, FRAME_W, FRAME_H);
       }
-      const cardEntry = cardList.filter((one) => one.start <= time && time < one.endAt + CARD_SECONDS).pop();
-      const cardBox = cardEntry ? placeCard(cameraAt(segmentList[cardEntry.segmentNumber], time), cardEntry, time) : null;
+      // the tags at the top left come and go by themselves; a card beside its part is the one shown now
+      let tagBox = null;
+      for (const one of cardList.filter((entry) => entry.tag)) {
+        const shown = PlaceTagKit.drawTag(one.tag.element, time, one.start, one.endAt);
+        if (shown > 0) {
+          const element = one.tag.element;
+          tagBox = {left: element.offsetLeft, top: element.offsetTop, width: element.offsetWidth, height: element.offsetHeight, shown,
+                    spot: one.spot.id, text: one.spot.note, place: "top_left"};
+        }
+      }
+      const cardEntry = cardList.filter((one) => !one.tag && one.start <= time && time < one.endAt + CARD_SECONDS).pop();
+      const cardBox = cardEntry ? placeCard(cameraAt(segmentList[cardEntry.segmentNumber], time), cardEntry, time) : tagBox;
       if (!cardEntry) {
         card.style.opacity = "0";
         scrim.style.opacity = "0";
@@ -291,7 +311,8 @@
       window.spotlightState = {time, lamp, photoNumber: number + 1, photoCount: segmentList.length, crossShare,
                                photoRect: {left: camera.left, top: camera.top, width: camera.width, height: camera.height},
                                scaleNow: camera.scale, maxPixelSize: MAX_PIXEL_SIZE, litSpot: camera.now.spot ? camera.now.spot.id : null,
-                               dim: camera.now.dim, card: cardBox ? {...cardBox, spot: cardEntry.spot.id, text: cardEntry.spot.note} : null,
+                               dim: camera.now.dim,
+                               card: cardEntry ? {...cardBox, spot: cardEntry.spot.id, text: cardEntry.spot.note, place: "beside"} : tagBox,
                                spotBoxList, frame: {width: FRAME_W, height: FRAME_H}, cardWindow};
     };
     kit.onSeek(drawMoment);

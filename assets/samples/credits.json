@@ -18,6 +18,15 @@
       "licence": "CC BY 4.0",
       "used_by": "the `place_dive` web template's example: its last picture from space",
       "made": "fetched at 1620 x 2880 px as the service gives it"
+    },
+    {
+      "file": "footage-clip.mp4",
+      "what": "goats and sailors on a target ship's deck before the Bikini Atoll tests of 1946; a 4:3 film in a 1920 x 1080 frame with dark bars at its sides, 7 s, no sound",
+      "source_url": "https://commons.wikimedia.org/wiki/File:OPERATIONS_CROSSROADS,_ATOM_BOMB_TEST,_BIKINI_ATOLL_111-adc-7171_HD_2Mbps.webm",
+      "author": "United States Army Signal Corps (National Archives 111-ADC-7171)",
+      "licence": "public domain (a work of the United States government)",
+      "used_by": "the `footage_mix` web template's example and its tests: a clip of the size real footage has",
+      "made": "seconds 270 to 277 of the film, H.264, CRF 26"
     }
   ]
 }

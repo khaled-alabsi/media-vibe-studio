@@ -71,8 +71,9 @@
           "properties": {
             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
             "text": {"title": "The words", "type": "string", "minLength": 1, "maxLength": 32, "hint": "1956"},
-            "place": {"title": "Where", "enum": ["bottom", "top"], "default": "bottom",
-                      "enum_titles": {"bottom": "Low, above the subtitles", "top": "High, under the top"}}
+            "place": {"title": "Where", "enum": ["top_left", "bottom", "top"], "default": "top_left",
+                      "enum_titles": {"top_left": "Top left corner", "bottom": "Low, above the subtitles", "top": "High, under the top"},
+                      "description": "`top_left` (the default) puts the words in the top left corner, where a year, a date or a name blocks no view; `bottom` and `top` put them at the left of a band low or high in the picture"}
           }
         }
       }
@@ -134,7 +135,7 @@
       "hint": "Words come in over the footage",
       "targets": "text ids",
       "target_ids": "text",
-      "does": "each named words come in on a dark plate at the word that names them, and go with the item they came in on"
+      "does": "each named words come in as a tag (a dark plate with an accent bar, the same tag the other place tools draw) at the word that names them, in the top left corner unless their `place` says otherwise, and go with the item they came in on"
     }
   },
   "design_notes": [
@@ -147,11 +148,11 @@
   "example": {
     "data": {
       "footage": [
-        {"id": "first-clip", "kind": "clip", "src": "sample:screen-recording.mp4", "clip_start": 0},
+        {"id": "first-clip", "kind": "clip", "src": "sample:footage-clip.mp4", "clip_start": 0},
         {"id": "region", "kind": "photo", "src": "sample:example-space-region.jpg", "move": "push_in"},
-        {"id": "second-clip", "kind": "clip", "src": "sample:screen-recording.mp4", "clip_start": 2.5}
+        {"id": "second-clip", "kind": "clip", "src": "sample:footage-clip.mp4", "clip_start": 2.5}
       ],
-      "texts": [{"id": "where", "text": "From above", "place": "top"}]
+      "texts": [{"id": "where", "text": "From above"}]
     },
     "events": [
       {"animation": 1, "action": "show", "targets": ["first-clip"]},

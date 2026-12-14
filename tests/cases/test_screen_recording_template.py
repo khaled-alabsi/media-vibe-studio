@@ -405,7 +405,8 @@ def test_words_over_the_recording_come_in_at_their_event_with_their_effect_and_g
     # fix adds `texts`, off until a `text` event brings each in with its effect (pop, slide or type) in its place, and
     # `clear` with their ids takes them away.
     example = _read_example()
-    text_list = [{"id": "first", "text": "No approval step", "place": "top_left", "effect": "pop"},
+    # `top_left` draws the place tools' shared tag instead (its own cases are in test_place_tag.py)
+    text_list = [{"id": "first", "text": "No approval step", "place": "top_right", "effect": "pop"},
                  {"id": "second", "text": "Score never moves", "place": "bottom_right", "effect": "slide"},
                  {"id": "third", "text": "Typed in", "place": "middle", "effect": "type"}]
     data = {**example["data"], "texts": text_list}
@@ -418,7 +419,7 @@ def test_words_over_the_recording_come_in_at_their_event_with_their_effect_and_g
     assert [words["opacity"] for words in before] == [0, 0, 0], f"no words before their event: {before}"
     assert [words["opacity"] for words in after] == [1, 1, 1] and all(words["inside"] for words in after), after
     assert after[2]["letters"] and set(after[2]["letters"]) == {1}, f"the typed words are typed out whole: {after[2]}"
-    assert after[0]["left"] < after[1]["left"] and after[0]["top"] < after[1]["top"], "top left lies above and left of bottom right"
+    assert after[0]["top"] < after[1]["top"], "top right lies above bottom right"
     assert [words["opacity"] for words in cleared] == [0, 1, 1], f"clear takes only the named words away: {cleared}"
 
 

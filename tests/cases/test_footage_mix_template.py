@@ -1,6 +1,6 @@
 """The `footage_mix` web template: its contract and example hold together, every tool list knows it, and each rule of the contract
 refuses a scene by name (a clip that is no .mp4, a field of the other kind, a cut of a photo, a stretch with no `clip_end`, a change
-of the screen before anything is shown). On the page, in a tall and a wide frame: every clip and photo fills the film's place, no
+of the screen before anything is shown). On the page, in a tall and a wide frame: every clip and photo fills the whole frame, no
 moment is black and no change is a hard cut, an insert gives the screen back to the running clip at the second it has reached, a
 stretched clip lasts its seconds, a photo never stands still, the words stay where a Short shows them, and the build's scene
 check finds nothing. The page cases open a browser, so the unit run stops them as integration cases: `--integration` runs them."""
@@ -20,7 +20,7 @@ from services import tool_index_service
 from services import web_template_contract_service
 
 PAGE = config.WEB_TEMPLATES_DIR / "footage_mix.html"
-CLIP = "sample:screen-recording.mp4"          # 1440 x 900, 6.72 s long
+CLIP = "sample:footage-clip.mp4"              # 1920 x 1080, 7 s long: real footage's size, which fills a tall frame sharp
 TALL_PHOTO = "sample:example-space-place.jpg"  # 1620 x 2880
 WIDE_PHOTO = "sample:example-space-region.jpg" # 2700 x 4800
 TALL_SAFE_BOX = (120, 240, 960, 1500)         # where a Short's words stay: 120 px from the sides, rows 240 to 1500 (constitution rule 8)
@@ -227,8 +227,6 @@ def test_every_item_fills_the_place_and_no_moment_is_black_tall_and_wide():
             continue
         state_list = result["value"]["states"]
         place = state_list[0]["place"]
-        if frame_name == "tall":
-            harness.check("tall: the film's place is the frame above the captions' strip, 1080 x 1674", (place["width"], place["height"]) == (1080, 1674), str(place))
         uncovered = [(round(state["time"], 2), layer["id"]) for state in state_list for layer in state["layers"] if not _is_covering(layer["rect"], place)]
         harness.check(f"{frame_name}: every clip and photo covers the whole place", uncovered == [], str(uncovered[:4]))
         black = [round(state["time"], 2) for state in state_list if not _is_screen_full(state)]
@@ -240,6 +238,22 @@ def test_every_item_fills_the_place_and_no_moment_is_black_tall_and_wide():
             if not shown_order or shown_order[-1] != state["shot"]["id"]:
                 shown_order.append(state["shot"]["id"])
         harness.check(f"{frame_name}: the items take the screen in the order of their words", shown_order == ["clip-a", "photo-b", "clip-c"], str(shown_order))
+
+
+def test_a_short_s_clips_and_photos_fill_the_whole_frame_with_no_black_strip_under_them_defect():
+    # Defect: in a Short every clip and photo stopped above the burnt captions' strip, so a black strip 246 px high lay under each
+    # picture behind the subtitles (constitution rule 4). Fix: the film's place is the whole frame, and the captions lie over it.
+    result = _read_page(spec=_build_spec(footage=BASE_FOOTAGE, animation_list=MIX_ANIMATIONS, texts=MIX_TEXTS), seconds_list=MIX_SECONDS,
+                        frame=page_probe.TALL)
+    if "value" not in result:
+        harness.check("the page draws the scene", False, str(result.get("error"))[:600])
+        return
+    state_list = result["value"]["states"]
+    place = state_list[0]["place"]
+    harness.check("the film's place is the whole tall frame, 1080 x 1920 from its top left corner",
+                  (place["left"], place["top"], place["width"], place["height"]) == (0, 0, 1080, 1920), str(place))
+    uncovered = [(round(state["time"], 2), layer["id"]) for state in state_list for layer in state["layers"] if not _is_covering(layer["rect"], place)]
+    harness.check("every clip and photo covers the whole frame down to its bottom row", uncovered == [], str(uncovered[:4]))
 
 
 def test_every_change_crosses_over_and_is_never_a_hard_cut():
