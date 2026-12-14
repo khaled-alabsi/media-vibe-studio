@@ -53,6 +53,17 @@
         "default": "spot",
         "description": "`spot`: at a `focus` a soft round light falls on the part and the rest of the photo dims. `none`: the photo stays in full even light the whole time and a `focus` only moves the camera, a slow glide and push towards the part, like filmed footage of a place; give it no `light_up` then"
       },
+      "tag": {
+        "title": "The corner tag", "type": "object", "additionalProperties": false,
+        "hint": "A style sets it for all its videos; left out, a dark plate 120 px in from the top and the left",
+        "description": "how the year, date and name tag looks and where its top left corner stands in a tall frame; the same in every place tool (footage_mix, spotlight_photo, place_dive, screen_recording)",
+        "properties": {
+          "look": {"title": "Look", "enum": ["plate", "line"], "default": "plate",
+                   "enum_titles": {"plate": "Words on a dark plate", "line": "Bold words over an accent line"}},
+          "left": {"title": "From the left, px", "type": "integer", "minimum": 0, "maximum": 400, "default": 120},
+          "top": {"title": "From the top, px", "type": "integer", "minimum": 0, "maximum": 600, "default": 120}
+        }
+      },
       "spots": {
         "title": "Parts to go to",
         "type": "array",

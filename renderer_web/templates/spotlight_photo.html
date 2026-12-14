@@ -171,7 +171,7 @@
     for (const one of cardList.filter((entry) => entry.place === "top_left")) {
       one.tag = PlaceTagKit.makeTag({parent: tagLayer, text: one.spot.note || one.spot.id, frameWidth: FRAME_W, isTall, accent,
                                      wideEdge: {left: cardWindow.left + CARD_GAP_PX, top: cardWindow.top + CARD_GAP_PX},
-                                     toolName: "spotlight_photo"});
+                                     toolName: "spotlight_photo", setting: data.tag});
       kit.registerText(`label:${one.spot.id}:${one.start.toFixed(2)}`, one.tag.element);
     }
 

@@ -26,6 +26,8 @@ TOOL_LIST = ["footage_mix", "spotlight_photo", "place_dive"]
 TAG_LEFT_PX = 120                       # the Short's safe frame: 120 px from each side
 TAG_TOP_PX = 120                        # and as far from the top: the owner wants it in the corner with a small margin
 EDGE_TOLERANCE_PX = 2
+STYLE_TAG = {"look": "line", "left": 120, "top": 90}  # the who-is-place style's tag setting (agent-context/styles/who-is-place.md)
+ALL_TAG_TOOLS = TOOL_LIST + ["screen_recording"]   # every tool whose contract carries the shared `tag` setting
 TAG_HEIGHT_PX = 56 * 1.15 + 12 + 14     # the kit's 56 px words at 1.15 line height, and its plate's padding above and below
 HEIGHT_TOLERANCE_PX = 1
 SECONDS_PER_ANIMATION = 3.0
@@ -35,11 +37,16 @@ READ_SCRIPT = """
   for (let time = %(from)s; time < %(end)s; time += %(step)s) {
     await window.D2V.seek(time);
     const shown = [...document.querySelectorAll(".place-tag")]
-      .filter((element) => element.style.display !== "none" && Number(element.style.opacity) >= 0.999);
+      .filter((element) => element.style.display !== "none" && Number(element.style.opacity) >= 0.999
+                           && ["", "1"].includes(element.style.getPropertyValue("--place-tag-drawn"))
+                           && (element.style.transform === "" || element.style.transform === "translateY(0px)"));
     if (shown.length) {
       const box = shown[0].getBoundingClientRect();
+      const line = getComputedStyle(shown[0], "::after");
       return {time, text: shown[0].textContent, left: box.left, top: box.top, width: box.width, height: box.height,
-              fontPx: parseFloat(getComputedStyle(shown[0]).fontSize), count: shown.length};
+              fontPx: parseFloat(getComputedStyle(shown[0]).fontSize), count: shown.length, look: shown[0].dataset.look,
+              background: getComputedStyle(shown[0]).backgroundColor, lineWidth: parseFloat(line.width) || 0,
+              textTransform: getComputedStyle(shown[0]).textTransform};
     }
   }
   return null;
@@ -57,10 +64,17 @@ def _write_pictures() -> Path:
     return folder
 
 
-def _build_scene(tool: str) -> tuple[dict, list[list[dict]], int]:
-    """Give me a tall scene of `tool` that shows one tag: its data, its animations' events, and the number of the animation the
-    tag comes in at."""
+def _build_scene(tool: str, tag_setting: dict | None = None) -> tuple[dict, list[list[dict]], int]:
+    """Give me a tall scene of `tool` that shows one tag, with the scene's `tag` setting when one is given: its data, its
+    animations' events, and the number of the animation the tag comes in at."""
 
+    data, event_list, tag_animation = _build_plain_scene(tool=tool)
+    if tag_setting is not None:
+        data["tag"] = tag_setting
+    return data, event_list, tag_animation
+
+
+def _build_plain_scene(tool: str) -> tuple[dict, list[list[dict]], int]:
     if tool == "footage_mix":
         data = {"footage": [{"id": "clip-a", "kind": "clip", "src": "sample:footage-clip.mp4", "clip_start": 0}],
                 "texts": [{"id": "year", "text": "1600 BC"}]}
@@ -78,10 +92,10 @@ def _build_scene(tool: str) -> tuple[dict, list[list[dict]], int]:
     return data, event_list, 4
 
 
-def _read_tag(tool: str) -> dict | None:
+def _read_tag(tool: str, tag_setting: dict | None = None) -> dict | None:
     """Open a tall scene of `tool` and give me the first tag that stands whole: its box on the screen, its words and their size."""
 
-    data, event_list, tag_animation = _build_scene(tool=tool)
+    data, event_list, tag_animation = _build_scene(tool=tool, tag_setting=tag_setting)
     animation_list = [{"index": number, "start": SECONDS_PER_ANIMATION * (number - 1), "end": SECONDS_PER_ANIMATION * number}
                       for number in range(1, len(event_list) + 1)]
     spec = {"template": tool, "header": "", "web_data": data,
@@ -118,6 +132,24 @@ def _check_tag_corner(tool: str) -> None:
     harness.check(f"{tool}: the tag is {TAG_HEIGHT_PX:.1f} px tall, as in the other place tools", abs(tag["height"] - TAG_HEIGHT_PX) <= HEIGHT_TOLERANCE_PX,
                   f"{tag['height']:.1f}")
     harness.check(f"{tool}: the tag's words are at least 34 px", tag["fontPx"] >= 34, f"{tag['fontPx']}")
+    harness.check(f"{tool}: with no tag setting the tag is the dark plate", tag["look"] == "plate" and tag["background"] != "rgba(0, 0, 0, 0)",
+                  f"{tag['look']} {tag['background']}")
+
+
+def _check_style_tag(tool: str) -> None:
+    # Defect: the tag's place was fixed in the kit, so a style could not set it, and it had one look. Fix: a scene's `tag`
+    # setting picks the look and the tall frame's corner, the same in every place tool.
+    tag = _read_tag(tool=tool, tag_setting=STYLE_TAG)
+    harness.check(f"{tool}: a tag with the style's setting stands whole on the screen", bool(tag), str(tag))
+    if not tag:
+        return
+    harness.check(f"{tool}: the tag stands where the setting says, {STYLE_TAG['left']} from the left and {STYLE_TAG['top']} from the top",
+                  abs(tag["left"] - STYLE_TAG["left"]) <= EDGE_TOLERANCE_PX and abs(tag["top"] - STYLE_TAG["top"]) <= EDGE_TOLERANCE_PX,
+                  f"{tag['left']:.1f}, {tag['top']:.1f}")
+    harness.check(f"{tool}: the line look has no plate, capital words and its accent line drawn under the whole tag",
+                  tag["look"] == "line" and tag["background"] == "rgba(0, 0, 0, 0)" and tag["textTransform"] == "uppercase"
+                  and tag["lineWidth"] >= tag["width"] - EDGE_TOLERANCE_PX,
+                  f"{tag['look']} {tag['background']} {tag['textTransform']} line {tag['lineWidth']:.1f} of {tag['width']:.1f}")
 
 
 # ---- the contracts and the pages (unit cases) ----------------------------------------------------------------------------
@@ -169,7 +201,56 @@ def test_screen_recording_words_at_the_top_left_are_the_shared_tag_and_its_other
                   place["default"] == "bottom" and "top_left" in place["enum"], json.dumps(place)[:300])
 
 
+def test_every_place_tool_takes_the_same_tag_setting_with_the_kit_s_looks_and_corner():
+    kit_text = KIT_FILE.read_text(encoding="utf-8")
+    kit_look_list = json.loads(kit_text.split("const LOOKS = ", 1)[1].split(";", 1)[0])
+    for tool in ALL_TAG_TOOLS:
+        contract = web_template_contract_service.load_web_template_contracts()[tool]
+        tag = contract.data_schema["properties"].get("tag", {})
+        properties = tag.get("properties", {})
+        harness.check(f"{tool}: its `tag` offers the kit's looks, the first as default",
+                      properties.get("look", {}).get("enum") == kit_look_list and properties["look"].get("default") == kit_look_list[0],
+                      json.dumps(tag)[:300])
+        harness.check(f"{tool}: its `tag` corner defaults to the kit's 120 and 120",
+                      properties.get("left", {}).get("default") == TAG_LEFT_PX and properties.get("top", {}).get("default") == TAG_TOP_PX,
+                      json.dumps(properties)[:300])
+        page_text = (config.WEB_TEMPLATES_DIR / f"{tool}.html").read_text(encoding="utf-8")
+        harness.check(f"{tool}: the page hands the scene's `tag` to the kit", "setting: data.tag" in page_text, tool)
+
+
+def test_a_tag_look_the_kit_does_not_draw_is_refused_and_a_known_one_compiles():
+    for look, should_compile in (("boxed", False), ("line", True)):
+        data, event_list, _ = _build_scene(tool="spotlight_photo", tag_setting={"look": look, "left": 120, "top": 90})
+        spec = {"template": "spotlight_photo", "header": "", "web_data": data,
+                "animations": [{"animation": number, "events": events} for number, events in enumerate(event_list, start=1)]}
+        animation_list = [{"index": number, "start": SECONDS_PER_ANIMATION * (number - 1), "end": SECONDS_PER_ANIMATION * number}
+                          for number in range(1, len(event_list) + 1)]
+        plan = ScenePlanRequest(template="spotlight_photo", cast_dict={}, on_screen_dict={}, resource_dir=_write_pictures())
+        _, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
+                                                              {"slug": "s01-tag", "duration": SECONDS_PER_ANIMATION * len(event_list),
+                                                               "animations": animation_list}, page_probe.TALL, 15, plan)
+        harness.check(f"a tag look `{look}` {'compiles' if should_compile else 'is refused'}", report.ok == should_compile,
+                      str([finding.as_dict() for finding in report.findings])[:300])
+
+
 # ---- the tag on the page (integration cases) -----------------------------------------------------------------------------
+
+def test_a_footage_mix_tag_takes_the_style_s_look_and_corner():
+    _check_style_tag(tool="footage_mix")
+
+
+def test_a_spotlight_photo_tag_takes_the_style_s_look_and_corner():
+    _check_style_tag(tool="spotlight_photo")
+
+
+def test_a_place_dive_name_tag_takes_the_style_s_look_and_corner():
+    _check_style_tag(tool="place_dive")
+
+
+def test_a_screen_recording_tag_takes_the_style_s_look_and_corner():
+    _check_style_tag(tool="screen_recording")
+
+
 
 def test_a_footage_mix_tag_stands_top_left_in_a_tall_frame():
     _check_tag_corner(tool="footage_mix")

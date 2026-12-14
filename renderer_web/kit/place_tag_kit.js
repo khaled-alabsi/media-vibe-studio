@@ -1,22 +1,34 @@
-// The tag that names a year, a date or a name in the place tools (`footage_mix`, `spotlight_photo`, `place_dive`): one look in
-// every tool (a dark plate with an accent bar, the same font, size and weight) and one place, the top left corner, where it
-// blocks no view. In a tall frame its top and left edges stand 120 px from the frame's top and left, the corner with a small
-// equal margin (constitution rule 8 lets it stand above row 240); in a wide frame each tool gives its usual edge. It rises in at its word and
-// fades out when its piece leaves.
+// The tag that names a year, a date or a name in the place tools (`footage_mix`, `spotlight_photo`, `place_dive`,
+// `screen_recording`): one look in every tool of a video and one place, the top left corner, where it blocks no view. A
+// scene's `tag` setting, which a style sets for all its videos, picks the look and the corner:
+//   - look `plate` (the default): the words on a dark plate with an accent bar on its left; it rises in as it fades in.
+//   - look `line`: the words alone, bold capitals with a dark shadow that keeps them readable on any picture, over an accent
+//     line; the line draws from the left and the words are wiped in behind it.
+//   - left, top: in a tall frame, the tag's top left corner in px from the frame's left and top. Left out: 120 and 120, the
+//     corner with a small equal margin (constitution rule 8 lets the tag stand above row 240). In a wide frame each tool
+//     gives its usual edge.
+// It comes in at its word and fades out when its piece leaves.
 (function () {
   const TALL_LEFT_PX = 120;               // the Short's safe frame: a phone's player cuts about 100 px off each side
   const TALL_TOP_PX = 120;                // the corner, with the same margin as the side: constitution rule 8 lets the tag stand above row 240
+  const LOOKS = ["plate", "line"];        // the looks a `tag` setting can name; the first is the default
   const FONT_PX = 56;
   const MIN_FONT_PX = 40;                 // a long tag shrinks to fit its line, never under this (a Short's least is 34)
   const IN_SECONDS = 0.35;
   const OUT_SECONDS = 0.25;
-  const RISE_PX = 18;                     // the tag comes up this far as it fades in
+  const RISE_PX = 18;                     // the plate comes up this far as it fades in
   const STYLE_TEXT = `
-    .place-tag { position: absolute; display: none; box-sizing: border-box; padding: 12px 24px 14px 32px; border-radius: 6px;
-                 background: rgba(10, 10, 12, 0.62); color: #fff; font: 700 ${FONT_PX}px/1.15 "Inter", sans-serif;
-                 white-space: nowrap; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); z-index: 20; pointer-events: none; }
-    .place-tag::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; border-radius: 6px 0 0 6px;
-                         background: var(--place-tag-accent, #f2b84b); }`;
+    .place-tag { position: absolute; display: none; box-sizing: border-box; color: #fff; white-space: nowrap; z-index: 20;
+                 pointer-events: none; font: 700 ${FONT_PX}px/1.15 "Inter", sans-serif; }
+    .place-tag.look-plate { padding: 12px 24px 14px 32px; border-radius: 6px; background: rgba(10, 10, 12, 0.62);
+                            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+    .place-tag.look-plate::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; border-radius: 6px 0 0 6px;
+                                    background: var(--place-tag-accent, #f2b84b); }
+    .place-tag.look-line { padding: 0 6px 22px 0; text-transform: uppercase; letter-spacing: 0.06em;
+                           text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 4px 22px rgba(0, 0, 0, 0.75); }
+    .place-tag.look-line::after { content: ""; position: absolute; left: 0; bottom: 0; height: 8px; border-radius: 4px;
+                                  width: calc(100% * var(--place-tag-drawn, 1)); background: var(--place-tag-accent, #f2b84b);
+                                  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }`;
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const smoothstep = (share) => {
     const value = clamp(share, 0, 1);
@@ -32,17 +44,23 @@
   }
 
   // A tag of `text` in `parent`, at the top left corner: {element, left, top}. `isTall` is the frame's shape (kit.contentArea());
-  // `wideEdge` {left, top} is the tool's own corner in a wide frame. Words that do not fit one line at MIN_FONT_PX are refused.
-  function makeTag({parent, text, frameWidth, isTall, wideEdge, accent, toolName}) {
+  // `wideEdge` {left, top} is the tool's own corner in a wide frame. `setting` is the scene's `tag` ({look, left, top}, each
+  // part optional). Words that do not fit one line at MIN_FONT_PX, and a look the kit does not draw, are refused.
+  function makeTag({parent, text, frameWidth, isTall, wideEdge, accent, toolName, setting = null}) {
     addStyle();
-    const element = Object.assign(document.createElement("div"), {className: "place-tag", textContent: text});
+    const look = setting?.look ?? LOOKS[0];
+    if (!LOOKS.includes(look)) {
+      throw new Error(`${toolName}: the tag look "${look}" is not one of ${LOOKS.join(", ")}`);
+    }
+    const element = Object.assign(document.createElement("div"), {className: `place-tag look-${look}`, textContent: text});
+    element.dataset.look = look;
     if (accent) {
       element.style.setProperty("--place-tag-accent", accent);
     }
     parent.appendChild(element);
     element.style.display = "block";
-    const left = isTall ? TALL_LEFT_PX : wideEdge.left;
-    const top = isTall ? TALL_TOP_PX : wideEdge.top;
+    const left = isTall ? (setting?.left ?? TALL_LEFT_PX) : wideEdge.left;
+    const top = isTall ? (setting?.top ?? TALL_TOP_PX) : wideEdge.top;
     const room = frameWidth - 2 * left;
     let size = FONT_PX;
     while (element.offsetWidth > room && size > MIN_FONT_PX) {
@@ -64,15 +82,30 @@
     return time < start ? 0 : Math.min(comeIn, goOut);
   }
 
+  // Draw the tag's entrance at `comeIn` (0 not begun, 1 whole), in its own look: the plate rises as it fades in; the line
+  // draws from the left and the words are wiped in behind it.
+  function drawEntrance(element, comeIn) {
+    if (element.dataset.look === "line") {
+      element.style.setProperty("--place-tag-drawn", String(comeIn));
+      element.style.clipPath = `inset(-40px ${100 * (1 - comeIn)}% -40px -40px)`;
+      element.style.opacity = comeIn > 0 ? "1" : "0";
+      return;
+    }
+    element.style.opacity = String(comeIn);
+    element.style.transform = `translateY(${RISE_PX * (1 - comeIn)}px)`;
+  }
+
   // Draw the tag at `time`; give me the share of it that shows.
   function drawTag(element, time, start, end) {
     const shown = findShownShare(time, start, end);
-    const comeIn = smoothstep((time - start) / IN_SECONDS);
+    const comeIn = time < start ? 0 : smoothstep((time - start) / IN_SECONDS);
+    const goOut = end === Infinity ? 1 : 1 - smoothstep((time - end) / OUT_SECONDS);
     element.style.display = shown > 0 ? "block" : "none";
-    element.style.opacity = String(shown);
-    element.style.transform = `translateY(${RISE_PX * (1 - comeIn)}px)`;
+    drawEntrance(element, comeIn);
+    element.style.opacity = String(Math.min(Number(element.style.opacity), goOut));
     return shown;
   }
 
-  window.PlaceTagKit = {TALL_LEFT_PX, TALL_TOP_PX, FONT_PX, MIN_FONT_PX, IN_SECONDS, OUT_SECONDS, makeTag, findShownShare, drawTag};
+  window.PlaceTagKit = {TALL_LEFT_PX, TALL_TOP_PX, LOOKS, FONT_PX, MIN_FONT_PX, IN_SECONDS, OUT_SECONDS, makeTag, findShownShare,
+                        drawEntrance, drawTag};
 })();

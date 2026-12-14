@@ -95,7 +95,18 @@
                                                      "glass": "A rounded pane of frosted glass", "film_title": "An old film's title in serif capitals"},
                                      "description": "film_title comes in as one thin line that grows from its middle and splits into a rule above and a rule below, opening a space where the words then appear; at a clear event the words fade, the rules close into one line and that line shrinks to nothing; its effect is not used"}
                           }}},
-      "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal"}
+      "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal"},
+      "tag": {
+        "title": "The corner tag", "type": "object", "additionalProperties": false,
+        "hint": "A style sets it for all its videos; left out, a dark plate 120 px in from the top and the left",
+        "description": "how the words placed `top_left` look and where their top left corner stands in a tall frame: the year, date and name tag of every place tool (footage_mix, spotlight_photo, place_dive, screen_recording)",
+        "properties": {
+          "look": {"title": "Look", "enum": ["plate", "line"], "default": "plate",
+                   "enum_titles": {"plate": "Words on a dark plate", "line": "Bold words over an accent line"}},
+          "left": {"title": "From the left, px", "type": "integer", "minimum": 0, "maximum": 400, "default": 120},
+          "top": {"title": "From the top, px", "type": "integer", "minimum": 0, "maximum": 600, "default": 120}
+        }
+      }
     }
   },
   "ids": {"mark": "marks[].id", "clip": "clips[].id", "text": "texts[].id"},

@@ -421,7 +421,7 @@
     const tag = document.getElementById("tag");
     // the place's name is the place tools' shared tag, in the top left corner (it fits its line or is refused by name)
     const nameTag = PlaceTagKit.makeTag({parent: document.getElementById("room"), text: data.name, frameWidth: FRAME_W, isTall,
-                                         wideEdge: WIDE_TAG_EDGE, accent, toolName: "place_dive"});
+                                         wideEdge: WIDE_TAG_EDGE, accent, toolName: "place_dive", setting: data.tag});
     nameTag.element.id = "name-tag";
     tag.textContent = data.country || "";
     kit.registerText("country", tag);

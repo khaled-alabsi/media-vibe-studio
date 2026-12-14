@@ -293,7 +293,7 @@
     const accent = kit.resolveColour("accent", "#f2b84b");
     for (const entry of textList) {
       const tag = PlaceTagKit.makeTag({parent: wordsLayer, text: entry.text.text, frameWidth: FRAME_W, isTall, wideEdge: WIDE_TAG_EDGE,
-                                       accent, toolName: "footage_mix"});
+                                       accent, toolName: "footage_mix", setting: data.tag});
       const element = tag.element;
       const place = entry.text.place ?? "top_left";
       if (place === "bottom") {

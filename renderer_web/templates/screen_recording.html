@@ -794,7 +794,7 @@
       if ((textData.place ?? "bottom") === "top_left") {
         const tag = PlaceTagKit.makeTag({parent: stage, text: textData.text, frameWidth: stageBox.width, isTall: tallArea.isTall,
                                          wideEdge: {left: textArea.left, top: textArea.top}, accent: kit.resolveColour("accent", "#f2b84b"),
-                                         toolName: "screen_recording"});
+                                         toolName: "screen_recording", setting: data.tag});
         Object.assign(tag.element.style, {display: "block", opacity: "0"});
         kit.registerText(`text:${textData.id}`, tag.element);
         textById.set(textData.id, {data: textData, element: tag.element, film: null, isTag: true});
@@ -871,9 +871,10 @@
       const effect = found.data.effect ?? "pop";
       masterTimeline.set(found.element, {opacity: 0}, 0);
       if (found.isTag) {
-        // the shared tag's own entrance, the same in every place tool: it rises in as it fades in
-        masterTimeline.fromTo(found.element, {opacity: 0, y: 18}, {opacity: 1, y: 0, duration: PlaceTagKit.IN_SECONDS, ease: "power1.inOut",
-                                                                  immediateRender: false}, start);
+        // the shared tag's own entrance, drawn by the kit in the tag's look, the same in every place tool
+        const entrance = {share: 0};
+        masterTimeline.fromTo(entrance, {share: 0}, {share: 1, duration: PlaceTagKit.IN_SECONDS, ease: "power1.inOut", immediateRender: false,
+                                                     onUpdate: () => PlaceTagKit.drawEntrance(found.element, entrance.share)}, start);
         return;
       }
       if (effect === "slide") {
