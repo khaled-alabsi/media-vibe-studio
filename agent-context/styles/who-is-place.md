@@ -9,8 +9,9 @@ Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: `vacation`, `hid
 (`agent-context/tastes/who-is-place/`), one for each kind of place.
 
 Templates: `agent-context/styles/examples/who-is-place/` (`README.md` lists them), one for each taste. Start a new
-video of this style as a copy of the template of its taste (constitution rule 39). The style has no example video
-yet: the first video the owner approves becomes it.
+video of this style as a copy of the template of its taste (constitution rule 39). The style's example is the Studio
+sample `who-is-place-bikini-atoll-mvs` (Bikini Atoll, the horror taste): the fall from space, the story on film and
+photos, and the closing that plays the fall backwards.
 
 In this style the subject of the video is a place, not a person. Where a part of the concept that this style keeps
 says "the person", read it as the place: its photos are photos of the place, and its own free channels are the
