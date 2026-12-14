@@ -40,6 +40,8 @@ MAX_SEA_ALONE_SECONDS = 0.5             # how long the dive may show the earth's
 RISE_ANIMATIONS = 4                     # a closing rise: a pause and its sentence, as long as a closing scene
 RISE_HOLD_SECONDS = 2.0                 # the rise ends on the whole earth held still this long (constitution rule 17)
 STILL_TOLERANCE = 0.005                 # the share the ground across the frame may change while the earth is held still
+MIN_RISE_CHANGE_PER_SECOND = 0.05       # before its hold a rise changes the ground across the frame at least this share each second
+MAX_FLAT_SEA_SHARE = 0.9                # under SEA_ONLY_KM_ACROSS the earth's empty sea is at most this share of what is seen
 READ_SCRIPT = """
   const end = %(end)s;
   const states = [];
@@ -265,6 +267,50 @@ def test_a_closing_rise_opens_on_the_closest_picture_and_ends_on_the_whole_earth
                   str([state["marker"] for state in held][:4]))
     harness.check("the earth at the end shows more ground than the frame's width of the widest picture",
                   bool(widths) and min(widths) > PICTURES["tall"][0][3], str(widths[:2]))
+
+
+def test_a_closing_rise_moves_the_camera_from_its_first_second_defect():
+    # Defect: the Bikini Atoll closing rise held the atoll from space still for 4.5 s, then rose to the earth in its last 2 s:
+    # after the fall's last close-in the camera only sank 2.5 percent a second, and the rise played that stretch first.
+    # Fix: in a rise the last picture's close-in lasts until the hold, at an even pace, so the camera pulls back all along.
+    result = _read_states(frame_name="tall", picture_list=_make_picture_list("tall")[:1], where=BIKINI_ATOLL, is_rising=True)
+    harness.check("the one-picture rise draws its scene", "value" in result, str(result.get("error"))[:600])
+    if "value" not in result:
+        return
+    states = result["value"]
+    on_picture = [state for state in states if len(state["layers"]) == 1 and state["layers"][0]["rect"] is not None]
+    per_second = round(1 / SAMPLE_SECONDS)
+    changes = [(round(earlier["time"], 2), round(abs(later["kmAcross"] / earlier["kmAcross"] - 1), 3))
+               for earlier, later in zip(on_picture, on_picture[per_second:]) if abs(later["time"] - earlier["time"] - 1) < 0.01]
+    harness.check("the rise shows its picture alone for some seconds before it rises out of it", len(changes) >= 3, str(changes))
+    slow = [change for change in changes if change[1] < MIN_RISE_CHANGE_PER_SECOND]
+    harness.check(f"on the picture the ground across the frame changes at least {MIN_RISE_CHANGE_PER_SECOND:.0%} every second",
+                  slow == [], str(slow[:6]))
+
+
+def test_a_dive_and_a_rise_over_open_sea_never_show_the_earths_empty_sea_alone_defect():
+    # Defect: the Bikini Atoll fall showed 0.4 s, and its closing rise 0.7 s, of a dark blue screen with one pin: over open sea the
+    # first picture from space came up only once it covered the frame, while the earth's photo under it was already empty sea.
+    # Fix: over open sea the first picture comes up while the earth still shows, drawn at the size where it covers the frame, and
+    # settles to the camera's own size by the end of its zoom.
+    for is_rising in (False, True):
+        result = _read_states(frame_name="tall", picture_list=_make_picture_list("tall"), where=BIKINI_ATOLL, has_map=False,
+                              is_rising=is_rising)
+        harness.check(f"the atoll scene draws (rise: {is_rising})", "value" in result, str(result.get("error"))[:600])
+        if "value" not in result:
+            continue
+        flat = []
+        for state in result["value"]:
+            ids = [layer["id"] for layer in state["layers"]]
+            if state["kmAcross"] >= SEA_ONLY_KM_ACROSS or "earth" not in ids:
+                continue
+            sea_share = 1.0
+            for layer in state["layers"][ids.index("earth") + 1:]:
+                sea_share *= 1 - layer["alpha"]
+            if sea_share > MAX_FLAT_SEA_SHARE:
+                flat.append((round(state["time"], 2), round(state["kmAcross"]), round(sea_share, 2)))
+        harness.check(f"under {SEA_ONLY_KM_ACROSS} km across a picture from space is always coming up over the empty sea (rise: {is_rising})",
+                      flat == [], str(flat[:6]))
 
 
 def test_a_rise_mixed_with_the_falls_own_steps_is_refused_by_name():

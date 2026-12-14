@@ -90,6 +90,8 @@
   const MIN_MOVE_SECONDS = 1.0;
   const RISE_HOLD_SECONDS = 2.0;            // a rise ends on the whole earth held still this long (constitution rule 17)
   const RISE_EARTH_SECONDS = 0.3;           // on the fall's clock, the earth turns into the widest picture's zoom this soon
+  // in a rise the last picture's close-in lasts until the hold, at an even pace in log scale, as close as LAST_PICTURE_ENLARGE
+  // allows: played backwards the camera pulls back from its first second, never a picture held while it only drifts
   // where the place stands in a tall frame: the frame's middle, so a picture centred on the place covers the frame evenly
   const TALL_PLACE = {x: 540, y: 960};
   const TALL_EARTH_RADIUS_PX = 930;         // the approved dive's earth: a little wider than the tall frame
@@ -306,7 +308,7 @@
         const to = Math.max(Math.log(move.to), from);
         // over open sea the zoom into the first picture eases in: it lingers while the earth's land still shows and crosses the
         // empty sea fast, where an ease out would slow down over a dark screen of water with one pin
-        const ease = move.isSeaCrossing ? easeIn : move.isZoom ? easeOut : easeInOut;
+        const ease = move.isRiseClose ? (share) => clamp(share, 0, 1) : move.isSeaCrossing ? easeIn : move.isZoom ? easeOut : easeInOut;
         logScale = from + (to - from) * ease((Math.min(time, end) - move.start) / move.seconds);
         since = Math.min(time, end);
         if (time < end) {
@@ -330,7 +332,7 @@
     stepList.forEach(({event, start: wordStart}, number) => {
       let start = wordStart;
       if (event.action === "zoom" && lastPicture) {
-        lastPicture.fadeStart = findTimeOfScale(lastPicture.coverScale, zoomStart.get(lastPicture.id));
+        lastPicture.fadeStart = findTimeOfScale(lastPicture.revealScale, zoomStart.get(lastPicture.id));
         start = Math.max(start, lastPicture.fadeStart + PICTURE_FADE_SECONDS);
       }
       const next = stepList.slice(number + 1).find((one) => one.event.action in MOVE_SECONDS && one.start > start + 0.05);
@@ -339,10 +341,14 @@
       if (event.action === "map") {
         moveList.push({start, seconds, to: mapScale});
       } else if (event.action === "zoom") {
-        const isFirstZoom = lastPicture === null;
+        const isSeaCrossing = isOpenSea && lastPicture === null;
         lastPicture = pictureList.find((one) => one.id === event.targets[0]);
         zoomStart.set(lastPicture.id, start);
-        moveList.push({start, seconds, to: lastPicture.coverScale * PICTURE_SETTLE, isZoom: true, isSeaCrossing: isOpenSea && isFirstZoom});
+        lastPicture.zoomEnd = start + seconds;
+        // over open sea the first picture comes up from the scale where the earth begins to fade on land, while the earth still
+        // shows: past it the earth's photo is empty sea, a dark screen with one pin (drawn at its cover size, pictureRectAt)
+        lastPicture.revealScale = isSeaCrossing ? Math.min(earthFadeScale, lastPicture.coverScale) : lastPicture.coverScale;
+        moveList.push({start, seconds, to: lastPicture.coverScale * PICTURE_SETTLE, isZoom: true, isSeaCrossing});
       } else if (event.action === "country") {
         moveList.push({start, seconds, to: null, isTurn: true});
       }
@@ -351,16 +357,17 @@
       if (!zoomStart.has(picture.id)) {
         throw new Error(`place_dive: the picture ${picture.id} has no zoom step; give each picture a zoom at the words that name what it shows`);
       }
-      picture.fadeStart = findTimeOfScale(picture.coverScale, zoomStart.get(picture.id));
+      picture.fadeStart = findTimeOfScale(picture.revealScale, zoomStart.get(picture.id));
     }
-    // once the last picture is fully up, the camera closes in on it, LAST_CLOSE_IN times at most and never past
-    // LAST_PICTURE_ENLARGE screen pixels per picture pixel; the moves after the last zoom are none, so this one goes last in the list
+    // once the last picture is fully up and its zoom has landed, the camera closes in on it, LAST_CLOSE_IN times at most and never
+    // past LAST_PICTURE_ENLARGE screen pixels per picture pixel; the moves after the last zoom are none, so this one goes last in
+    // the list. In a rise it goes as close as LAST_PICTURE_ENLARGE allows and lasts until the hold (RISE_EARTH_SECONDS' comment)
     const closest = pictureList[pictureList.length - 1];
-    const closeScale = Math.min(LAST_PICTURE_ENLARGE * closest.image.naturalWidth * EARTH_RADIUS_KM / closest.width_km,
-                                closest.coverScale * PICTURE_SETTLE * LAST_CLOSE_IN);
-    const closeStart = closest.fadeStart + PICTURE_FADE_SECONDS;
+    const sharpScale = LAST_PICTURE_ENLARGE * closest.image.naturalWidth * EARTH_RADIUS_KM / closest.width_km;
+    const closeScale = riseStep ? sharpScale : Math.min(sharpScale, closest.coverScale * PICTURE_SETTLE * LAST_CLOSE_IN);
+    const closeStart = Math.max(closest.fadeStart + PICTURE_FADE_SECONDS, closest.zoomEnd);
     if (closeScale > closest.coverScale * PICTURE_SETTLE && closeStart < planEnd) {
-      moveList.push({start: closeStart, seconds: CLOSE_IN_SECONDS, to: closeScale});
+      moveList.push({start: closeStart, seconds: riseStep ? planEnd - closeStart : CLOSE_IN_SECONDS, to: closeScale, isRiseClose: Boolean(riseStep)});
     }
     console.log(`place_dive: moves ${moveList.filter((move) => !move.isTurn).map((move) => `${move.start.toFixed(2)} s +${move.seconds.toFixed(2)} to ${Math.round(move.to)}`).join(", ")}; `
                 + `pictures ${pictureList.map((one) => `${one.id} covers at ${Math.round(one.coverScale)}, up at ${one.fadeStart.toFixed(2)} s`).join(", ")}`);
@@ -381,7 +388,18 @@
     // a picture comes up from the first moment after its zoom's start at which it covers the whole frame
     const pictureAlphaAt = (picture, time) => (time < picture.fadeStart ? 0 : smoothstep((time - picture.fadeStart) / PICTURE_FADE_SECONDS));
     const photoAlphaAt = (time) => (photo && photoStep ? smoothstep((time - photoStep.start) / PHOTO_FADE_SECONDS) : 0);
-    const pictureRectAt = (picture, scale) => {
+    // a picture that comes up before it covers the frame (over open sea) is drawn at its cover size from then on, and its size
+    // joins the camera's, in log scale, by the end of its zoom, so it covers the frame and never jumps
+    const findDrawnScale = (picture, scale) => {
+      if (picture.revealScale >= picture.coverScale) {
+        return scale;
+      }
+      const landing = picture.coverScale * PICTURE_SETTLE;
+      const share = clamp(Math.log(scale / picture.revealScale) / Math.log(landing / picture.revealScale), 0, 1);
+      return Math.exp(Math.log(scale) + Math.log(picture.coverScale / picture.revealScale) * (1 - share));
+    };
+    const pictureRectAt = (picture, cameraScale) => {
+      const scale = findDrawnScale(picture, cameraScale);
       const width = picture.width_km * scale / EARTH_RADIUS_KM;
       const height = width * picture.aspect;
       return {left: place.x - picture.x * width, top: place.y - picture.y * height, width, height};
