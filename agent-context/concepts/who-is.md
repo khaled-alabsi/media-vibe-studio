@@ -313,6 +313,10 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   story (who discovered, hired, taught or saved the person), how it happened, and for each work or role a few words on
   what it is about and what the person does in it. **Why:** the owner: "give more detail ... when you say someone take a
   role, you need to describe ... a role a bit".
+- Look up for each event what it is part of, what happened in it and what came of it, and write all three beside it. An
+  event that still misses one after the search is marked "not to be told". **Why:** a video told that its person had
+  dinner with soldiers and nothing more, and the owner: "A fact should mean something ... it might be valuable if you
+  give it a context".
 - While you search, collect for each event everything that shows it: text, photos, videos, audio, pages of newspapers
   that report the fact, and pictures of the person's work (a film's poster or set, a stage, a book cover). Write each
   item into the media list under its event, with its link, its source and its licence as the source states it.

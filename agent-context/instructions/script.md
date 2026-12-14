@@ -54,6 +54,12 @@ You have no tools. Everything you need is in the message.
   list."). Examples are real uses the viewer would meet (a café finding a customer's order among the tickets on the
   rail), not bare numbers. Every assumption is said with when it holds in real life ("the milk is always fresh, as it
   is in a café that sells out every morning").
+- **A fact has to mean something.** The owner: "We don't add facts that don't mean anything or aren't valuable." An
+  event goes into the script only when the video can say all three: what it is part of, what happened in it, and what
+  came of it, for the person or for others. When one is missing, search for it; when it is still missing, leave the
+  event out. A birth and a death always stay. Bad: "In the city, she had dinner with nine nurses." Good: "She wanted to
+  help the nurses back from the floods. At a dinner she saw that they could not speak of it, so she started an evening
+  class for them."
 - **Prepare every fact before you say it; never throw facts one after another.** The owner calls a fact said with no
   lead-in "throwing fact ... something ugly without a smooth transition and preparing". Before each sentence that
   brings a new fact, the viewer must already know why it comes now: the sentence before it raises the question it

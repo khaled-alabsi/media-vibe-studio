@@ -19,6 +19,10 @@ tickets").
 
 # What to check in every animation
 
+- **Ask what each event is worth.** For every event the script tells, name what it is part of, what happened in it and
+  what came of it, for the person or for others, using only what the video says. An event that misses one of the three
+  means nothing to the viewer: it is `other` and `major`, and the `fix` gives the sentences with all three from the
+  sources, or takes the event out. A birth and a death always stay.
 - **Ask what and why of every sentence.** For each animation answer two questions from what the video has said up to
   there: what is the thing this sentence names (a person, a work, a group, a place) and what is it about, and why does
   this happen now? A refusal or an obstacle with no reason ("he said no", "it had no money") has no "why". A viewer

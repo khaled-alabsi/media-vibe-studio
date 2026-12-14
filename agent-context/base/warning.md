@@ -62,6 +62,8 @@ when it is relevant to your work. The constitution's opening says what this file
   answered "what" with the city, and nothing said why he was there; the place was the city of what came after, not of
   the dinner. The owner had already asked for what and why in every sentence. At each meeting, meal or call, write
   beside it what led there and copy the place from the source line about that very event.
+- The person's own quotation was taken out of a who-is video to fit the length, and the owner asked for it back.
+  When the words are too many, cut an event that means least, never the quotation.
 - The place tag's corner was set from the Short's safe frame (240 px down), and the owner, who had asked for it "top
   left" twice, saw it as not in the corner: "each session, each time, I never stop giving feedback". It stands 120 px
   from the top and the left by default, and a style sets its own corner and look in the tools' `tag` setting; never
