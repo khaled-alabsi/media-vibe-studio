@@ -99,6 +99,13 @@ mistakes.
   and the feeling the pick-up line is bad". ✅ "He met Sarah Fisher. She left him so stunned that his first words to her
   came out badly, and he later called them the worst pick-up line ever. It worked all the same, and they became a
   couple."
+- A death beside another death says one caused the other. ❌ "In December twenty twenty-five Sarah died suddenly, and
+  six months later Anthony Head died of pneumonia." The owner: "Where is the cause and effect and relationship?" ✅
+  Her death is told where her story is told, with what she was to him, and his death stands on its own.
+- The actor's children are all named, with their number. ❌ "Their daughter Emily grew up to be an actress." for a
+  man with two. ✅ "They had two daughters, Emily and Daisy, and both grew up to be actresses."
+- An advert is shown by its own product or by the other person in it. ❌ A plain cup of coffee for the Gold Blend
+  adverts.
 - Every sentence answers what and why. ❌ "In nineteen seventy he phoned Altman, and the next day he was in MASH."
   The owner: "Someone called him and the other day he is in MASH. There is no context here. What is MASH? Why he is in
   MASH?" ✅ "He had not seen the director Robert Altman for a couple of years. He was writing something, and phoned

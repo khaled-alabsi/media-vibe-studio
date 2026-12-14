@@ -20,7 +20,9 @@ country name and no border is "a grey shape with no country name", not a country
   step of the story said with no lead-in) is `other` and `major`, at that animation, and the scene is rejected
   (constitution rule 5, with its bad and good examples). The owner: "make the critic step put eye on smooth
   transition and reject none scene". The same holds for a line that gives a cause whose effect does not follow from
-  the words heard ("she was so nervous that she called her question silly"): the step between them is missing.
+  the words heard ("she was so nervous that she called her question silly"): the step between them is missing. So are
+  two events joined only by a time between them that sounds like a cause ("he died, and six months later she died"),
+  and a sentence with a subject missing or a wrong tense.
 - A picture, a found drawing or painting as much as a generated one, whose figure a viewer reads as something else
   than the sentence names (a pose or clothes that make a sailor look like a dancer) is `other` and `major`: cover the
   words, say what the picture shows, and compare.
@@ -30,7 +32,9 @@ country name and no border is "a grey shape with no country name", not a country
   name over an old print of a play) is `other` and `major`.
 - A sentence that names or counts several people or things while the picture shows only some of them ("two
   daughters" over a photo of one) is `mismatch` and `major`: count what the words name, then count what the pictures
-  of that sentence show. The owner: "You said the two daughters and you showed only one."
+  of that sentence show. The owner: "You said the two daughters and you showed only one." A sentence about one named
+  brand's advert, product or show over a thing of its kind with no name on it (a plain cup for a coffee brand's
+  advert) is `generic` and `major`.
 - A quotation that only gives a verdict on somebody ("he is good", "she was the best person"), spoken or on a card,
   is `other` and `major`, and the scene is rejected (constitution rule 43).
 - A clip of a person speaking where the speaker is a small figure in a wide shot of a hall or a room (the face smaller

@@ -146,7 +146,12 @@ arrows, `layer_stack` for steps one on another, `conveyor` for work passing alon
 `tree` for a folder. Keep `motion` for things and people a viewer knows from life.
 
 A sentence that names or counts several people or things shows each of them, in one picture or one after another:
-"two daughters" is never a picture of one.
+"two daughters" is never a picture of one. When one of them has no usable picture, the words keep the count and every
+name, and the picture shows none of them alone: the place they share, such as their home.
+
+A named product, advert, show or work is shown by a picture of that thing: the brand's own jar or pack, the person
+who was in the advert with them, the place it was made. A thing of its kind with no name on it (a cup of coffee for
+one brand's coffee advert) shows the viewer nothing.
 
 Every shot moves something: an object walks in, a route is drawn, a figure appears, a value grows. A word-only
 template (`title`, `bullets`, `number`, `compare`, `table`, `headline`, `kinetic_text`, `text_card`, `chapter`) is a

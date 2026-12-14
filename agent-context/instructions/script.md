@@ -125,7 +125,9 @@ You have no tools. Everything you need is in the message.
   "so ... that" and "because" and ask how the first part makes the second. When the viewer must supply a step, say it.
   ❌ "She was so nervous that she called her question the silliest ever." Being nervous does not make her call anything.
   ✅ "She was so nervous that her question came out wrong, and she later called it the silliest she had ever asked. He
-  answered it all the same."
+  answered it all the same." A time between two events is a link to the listener too: ❌ "Her brother died, and six
+  months later she died." tells that one caused the other. Join two events only when your sources say how one led to
+  the other. Otherwise tell each in its own place, with what it meant, and put no count of months between them.
 - **Name a thing before you point at it.** Never write "it", "it all" or "that" for something the voice has not said
   yet, least of all in the line that leads into a recording. ❌ "He told a reporter where it all began." ✅ "He also loved
   horses. He told a reporter where that love began."
@@ -143,7 +145,10 @@ You have no tools. Everything you need is in the message.
   its answer.
 - **Every sentence is a whole sentence, with its verb and its small words ("the", "a", "is", "there are").** Never
   a string of noun phrases joined by commas, like a note or a headline: say "It's a beautiful day, and the sun is
-  shining", never "Sky blue, weather good". When a scene's word budget is tight, leave out a whole idea, never the
+  shining", never "Sky blue, weather good". In a long sentence, say "he" or "she" again before a second verb, and keep
+  the tense true: someone who has died "remembered", never "remembers". ❌ "At six she sang in a show, and remembers
+  thinking, I love this." ✅ "At six she sang in a show, and she remembered what she thought that day. \"I love
+  this.\"" When a scene's word budget is tight, leave out a whole idea, never the
   small words of the ones you keep. Read each animation aloud in your head: if no one would say it that way to a friend,
   rewrite it.
 - **Lively, as a good teacher tells it, and never a joke.** The voice speaks exactly what you write and follows its

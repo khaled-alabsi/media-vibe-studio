@@ -221,6 +221,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Refuse as `major` a quote that does not come right after its story, or whose sentence before it does not say what
   it is about and when it was said: read the sentence before each quote and ask whether a viewer knows why he says it.
 - What a newspaper reported is told as "the Guardian reported", never as plain fact.
+- Refuse as `major` a script that leaves out how many children the person had, or names one of them and not the
+  others: read the research note's family line and count.
 - Refuse as `major` a script that names a marriage, a divorce, a scandal, a motivation or another personal thing in one
   bare sentence, without how it began, what happened in it and what came of it, when the research note holds them. The `fix`
   writes it in detail from the note; only when the video's length is then passed does it name minor events to take out.
@@ -244,8 +246,13 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - A real photo of the thing comes before an old drawing or painting of it. Use a found drawing only when a viewer who
   has not heard the sentence names what the sentence names: its pose and clothes as much as its subject.
 - A sentence that names or counts several people shows each of them: one photo with all of them, or one photo each in
-  the order they are named. When one of them has no usable photo after the search, change the sentence so it names
-  only the ones you show.
+  the order they are named. When one of them has no usable photo after the search, the words still say how many there
+  are and every name, and the picture shows none of them alone: show what they share, such as their home. Never drop
+  a child or a partner from the words for lack of a photo, and never show one of two while the words name both. The
+  owner: "he has two daughters you didn't mention that you mentioned only one".
+- A named product, advert, show or work is shown by a picture of that thing (the brand's own jar, the person who was
+  in the advert with them), never by a thing of its kind with no name on it. The owner, of a plain coffee cup for a
+  coffee brand's advert: "maybe you show a better image".
 - When a sentence has no usable picture, search and fetch one first ("Fetch a missing picture the moment a step finds
   it missing"). Only when that finds nothing, order a sketch for an interesting moment of the gap list (the rule under
   "Draw sketches"), with the searches you made beside it. Otherwise hold the nearest true photo with a move, or show the

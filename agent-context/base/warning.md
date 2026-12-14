@@ -71,6 +71,15 @@ when it is relevant to your work. The constitution's opening says what this file
   step between them ("so stunned that he called his pick-up line the worst ever"). The owner had asked for what and why
   many times before this. Say what the person did because of the feeling, then what they called it, then what came of
   it.
+- "X died, and six months later Y died" reads as one death causing the other, and no source said so. The owner had
+  asked for cause and effect before and asked again: "Where is the cause and effect and relationship?" Join two events
+  only when a source says how one led to the other, and never with a count of months between them.
+- A count of people lost its picture, and the fix took the count out of the words: a video that showed one daughter
+  for "two daughters" then named only one, and the owner sent it back again. Keep the count and every name, and change
+  the picture, never the family.
+- Words typed straight into a Studio project are read by no fact checker: a sentence with its "he" missing and a
+  dead person who "remembers" went out. Before every Studio build, read each sentence against the fact checker's
+  instruction and write the check down, one row for each sentence.
 - The person's own quotation was taken out of a who-is video to fit the length, and the owner asked for it back.
   When the words are too many, cut an event that means least, never the quotation.
 - A research note that holds only verdicts ("he was the best person") tempts you to put one on a quote card to have

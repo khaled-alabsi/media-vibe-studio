@@ -70,7 +70,11 @@ tickets").
   and write for yourself how the first part makes the second. When your note needs something the sentence never says,
   it is the same fault: "She was so nervous that she called her question the silliest ever." leaves out that the
   question came out wrong. So is a cause whose outcome is never told. The `fix` gives the sentences with the missing
-  step and the outcome, from the sources.
+  step and the outcome, from the sources. Two events joined by time alone that a listener takes for cause and effect
+  ("her brother died, and six months later she died") are the same fault when no source says one led to the other: the
+  `fix` puts them apart and takes the count of months out.
+- **Read every sentence aloud for its grammar.** A second verb in a long sentence with no "he" or "she" before it, a
+  dead person who "remembers", and "I" words hung on "thinking," with a comma are each `other` and `major`.
 - **Check that every "it", "it all" and "that" points at something already said.** A pointing word for a thing the voice
   has not named ("He told a reporter where it all began.") is an `unclear_step` and `major`. The `fix` names the thing.
 - **Check every quote as a listener who hears no quote marks.** Words with "I", "me" or "my" that follow "wrote," or
