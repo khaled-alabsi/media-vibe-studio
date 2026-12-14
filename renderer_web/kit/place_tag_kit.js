@@ -17,6 +17,7 @@
   const IN_SECONDS = 0.35;
   const OUT_SECONDS = 0.25;
   const RISE_PX = 18;                     // the plate comes up this far as it fades in
+  const GLOW_REACH_PX = 80;               // the line look's glow reaches at most this far past its words (64 px right, 48 left, 36 up)
   const STYLE_TEXT = `
     .place-tag { position: absolute; display: none; box-sizing: border-box; color: #fff; white-space: nowrap; z-index: 20;
                  pointer-events: none; font: 700 ${FONT_PX}px/1.15 "Inter", sans-serif; }
@@ -89,7 +90,11 @@
   function drawEntrance(element, comeIn) {
     if (element.dataset.look === "line") {
       element.style.setProperty("--place-tag-drawn", String(comeIn));
-      element.style.clipPath = `inset(-40px ${100 * (1 - comeIn)}% -40px -40px)`;
+      // the wipe's edge runs from the words' left to past the glow's right; once whole, nothing is clipped, so the glow
+      // keeps its soft edges
+      const hidden = 1 - comeIn;
+      element.style.clipPath = comeIn >= 1 ? "none"
+        : `inset(-${GLOW_REACH_PX}px calc((100% + ${GLOW_REACH_PX}px) * ${hidden} - ${GLOW_REACH_PX}px) -${GLOW_REACH_PX}px -${GLOW_REACH_PX}px)`;
       element.style.opacity = comeIn > 0 ? "1" : "0";
       return;
     }

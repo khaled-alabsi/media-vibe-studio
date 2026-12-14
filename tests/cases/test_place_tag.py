@@ -48,7 +48,7 @@ READ_SCRIPT = """
               fontPx: parseFloat(getComputedStyle(shown[0]).fontSize), count: shown.length, look: shown[0].dataset.look,
               background: getComputedStyle(shown[0]).backgroundColor, lineWidth: parseFloat(line.width) || 0,
               textTransform: getComputedStyle(shown[0]).textTransform, glowImage: glow.backgroundImage,
-              glowWidth: parseFloat(glow.width) || 0};
+              glowWidth: parseFloat(glow.width) || 0, clipPath: shown[0].style.clipPath};
     }
   }
   return null;
@@ -157,6 +157,9 @@ def _check_style_tag(tool: str) -> None:
     harness.check(f"{tool}: the line look lays a soft dark glow wider than its words behind them",
                   tag["glowImage"].startswith("radial-gradient") and tag["glowWidth"] > tag["width"],
                   f"{tag['glowImage'][:60]} {tag['glowWidth']:.1f} of {tag['width']:.1f}")
+    # Defect: the wipe's clip stayed on the whole tag and cut its glow into a hard-edged dark box. Fix: once the tag is
+    # whole nothing is clipped.
+    harness.check(f"{tool}: a whole line tag is not clipped, so its glow keeps soft edges", tag["clipPath"] in ("", "none"), tag["clipPath"])
 
 
 # ---- the contracts and the pages (unit cases) ----------------------------------------------------------------------------
