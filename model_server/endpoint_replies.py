@@ -39,7 +39,6 @@ from models.picture_request_errors import PictureRequestRefusedError
 from models.speech_request import SpeechRequest
 from models.speech_request_errors import SpeechRequestRefusedError
 from services import image_wire_service
-from services import presenter_wire_service
 from services import speech_wire_service
 from services.saved_voice_service import SavedVoiceError
 
@@ -111,7 +110,8 @@ def _list_installed_kind_by_name(handles: HostHandles) -> list[tuple[str, str]]:
         kind_by_name_list.append((handles.transcription_model_name, "transcription"))
     kind_by_name_list.extend((model, "image") for model in handles.picture_model_name_list)
     if handles.make_clip is not None:
-        kind_by_name_list.append((handles.presenter_model_name, "presenter"))
+        kind_by_name_list.extend((model, "presenter") for model in handles.presenter_model_name_list
+                                 if model not in handles.missing_model_name_list)
     if handles.remove_background is not None and handles.background_removal_model_name not in handles.missing_model_name_list:
         kind_by_name_list.append((handles.background_removal_model_name, "background-removal"))
     if handles.find_points is not None and handles.pointing_model_name not in handles.missing_model_name_list:
@@ -687,7 +687,7 @@ def build_music_reply(request: RouteRequest,
 
 
 def _build_job_reply(job: VideoJobState) -> RouteReply:
-    body = {"id": job.job_id, "object": "video", "model": presenter_wire_service.PRESENTER_MODEL, "status": job.status}
+    body = {"id": job.job_id, "object": "video", "model": job.model, "status": job.status}
     if job.status == FAILED:
         body["error"] = {"message": job.error, "type": "server_error"}
 
@@ -697,20 +697,27 @@ def _build_job_reply(job: VideoJobState) -> RouteReply:
 def build_video_create_reply(request: RouteRequest,
                              registry: VideoJobRegistry,
                              handles: HostHandles) -> RouteReply:
-    """Give me the job a `POST /v1/videos` request starts: the face (`input_reference`) speaking the narration (`audio`),
-    made on a thread of its own; the answer comes at once, with the job's id. A request that is wrong is HTTP 400, and a
-    presenter model this machine cannot run is HTTP 503 `model_not_available` with the reason, with no job started."""
+    """Give me the job a `POST /v1/videos` request starts: the presenter model its `model` names (the first presenter
+    model when it names none) makes the face (`input_reference`) speak the narration (`audio`) on a thread of its own;
+    the answer comes at once, with the job's id. A request that is wrong is HTTP 400, an unknown model HTTP 404, and a
+    presenter model this machine cannot run or has not installed is HTTP 503 (`model_not_available` with the reason,
+    `model_not_installed` naming the setup command), with no job started."""
 
     try:
         form = _read_form(request=request, file_name_list=["input_reference", "audio"])
     except MultipartFormRefusedError as refused:
         return _build_bad_request_reply(message=str(refused))
-    model = handles.presenter_model_name
+    model = form.field_dict.get("model") or handles.presenter_model_name_list[0]
+    if model not in handles.presenter_model_name_list:
+        return build_error_reply(status=404, error_type="model_not_found",
+                                 message=f"no model {model!r}: the presenter models are {handles.presenter_model_name_list}")
     host_reason = handles.find_unavailable_reason(model) if handles.find_unavailable_reason is not None else None
     if host_reason is not None:
         return build_error_reply(status=503, error_type="model_not_available",
                                  message=f"the presenter model {model!r} cannot run on this machine: {host_reason}")
-    job = registry.start_job(face=form.file_dict["input_reference"], audio=form.file_dict["audio"])
+    if model in handles.missing_model_name_list:
+        return build_missing_model_reply(kind="presenter", model=model)
+    job = registry.start_job(model=model, face=form.file_dict["input_reference"], audio=form.file_dict["audio"])
 
     return _build_job_reply(job=job)
 

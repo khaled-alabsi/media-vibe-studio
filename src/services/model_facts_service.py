@@ -119,6 +119,8 @@ def _build_setup_facts(spec: ServerModelSpec) -> dict:
     if spec.kind == "music":
         facts["details"] = {"max_seconds": music_generation_service.MAX_SECONDS_DICT[spec.name],
                             "conditions": spec.conditions or None, "credit_line": spec.credit_line or None}
+    elif spec.conditions or spec.credit_line:
+        facts["details"] = {"conditions": spec.conditions or None, "credit_line": spec.credit_line or None}
 
     return facts
 

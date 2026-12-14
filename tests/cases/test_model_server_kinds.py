@@ -45,6 +45,7 @@ from services import model_endpoint_client
 from services import presenter_service
 from services import presenter_wire_service
 from services import transcription_wire_service
+from services import vidu_avatar_service
 
 # the studio's voice-to-text sits in `studio/server/`, beside the program
 sys.path.append(str(config.PLAYBOOK_ROOT / "studio" / "server"))
@@ -174,7 +175,7 @@ def test_a_recording_is_sent_to_the_transcription_url_and_the_words_come_back():
 
 def test_the_names_the_server_lists_are_the_names_the_wire_modules_ask_for():
     handles = HostHandles(transcribe=_StandInTranscriber(), transcription_model_name=transcription_wire_service.TRANSCRIPTION_MODEL,
-                          make_clip=_StandInClipMaker(), presenter_model_name=presenter_wire_service.PRESENTER_MODEL)
+                          make_clip=_StandInClipMaker(), presenter_model_name_list=[presenter_wire_service.PRESENTER_MODEL])
     listed = json.loads(endpoint_replies.build_models_reply(handles=handles, device=CPU).body)["data"]
     harness.check("the transcriber and presenter are listed under the names their clients ask for",
                   {(item["id"], item["kind"]) for item in listed}
@@ -922,12 +923,15 @@ class _StandInClipMaker:
                  failure: str = "") -> None:
         self.failure = failure
         self.call_list: list[tuple[str, str]] = []
+        self.model_list: list[str] = []                       # the presenter model each call named
 
     def __call__(self,
+                 model: str,
                  face_path: Path,
                  audio_path: Path,
                  clip_path: Path) -> None:
         self.call_list.append((face_path.name, audio_path.name))
+        self.model_list.append(model)
         if self.failure == "no clip":
             return
         if self.failure:
@@ -953,7 +957,7 @@ def test_a_clip_is_made_by_the_first_presenter_url_that_makes_it_and_kept_by_its
     face_path, audio_path, cache_dir = _build_presenter_files()
     broken = model_server_fakes.build_json_server(status=500, answer={"error": {"message": "the machine is off"}})
     maker = _StandInClipMaker()
-    server = _build_server(HostHandles(make_clip=maker))
+    server = _build_server(HostHandles(make_clip=maker, presenter_model_name_list=[presenter_wire_service.PRESENTER_MODEL]))
     providers = _Providers({"presenter": {"urls": [broken.build_url(), _build_url(server)]}})
     try:
         with model_server_fakes.serving(broken), model_server_fakes.serving(server):
@@ -977,8 +981,10 @@ def test_a_clip_is_made_by_the_first_presenter_url_that_makes_it_and_kept_by_its
 
 def test_a_clip_no_url_makes_is_a_presenter_not_made_naming_every_urls_reason_and_keeps_no_file():
     face_path, audio_path, cache_dir = _build_presenter_files()
-    failing = _build_server(HostHandles(make_clip=_StandInClipMaker(failure="no GPU memory")))
-    silent = _build_server(HostHandles(make_clip=_StandInClipMaker(failure="no clip")))
+    failing = _build_server(HostHandles(make_clip=_StandInClipMaker(failure="no GPU memory"),
+                                        presenter_model_name_list=[presenter_wire_service.PRESENTER_MODEL]))
+    silent = _build_server(HostHandles(make_clip=_StandInClipMaker(failure="no clip"),
+                                       presenter_model_name_list=[presenter_wire_service.PRESENTER_MODEL]))
     providers = _Providers({"presenter": {"urls": [_build_url(failing), _build_url(silent)]}})
     try:
         with model_server_fakes.serving(failing), model_server_fakes.serving(silent):
@@ -1015,14 +1021,15 @@ def test_the_video_job_is_made_while_the_model_lock_is_held_and_its_clip_is_fetc
 
     class _LockedMaker(_StandInClipMaker):
         def __call__(self,
+                     model: str,
                      face_path: Path,
                      audio_path: Path,
                      clip_path: Path) -> None:
             lock_state_list.append(model_lock.locked())
-            super().__call__(face_path, audio_path, clip_path)
+            super().__call__(model, face_path, audio_path, clip_path)
 
     maker = _LockedMaker()
-    server = _build_server(HostHandles(make_clip=maker))
+    server = _build_server(HostHandles(make_clip=maker, presenter_model_name_list=[presenter_wire_service.PRESENTER_MODEL]))
     model_lock = server.model_lock
     with model_server_fakes.serving(server):
         endpoint = _build_endpoint(server)
@@ -1055,7 +1062,7 @@ def test_a_presenter_this_machine_cannot_run_is_listed_not_available_and_a_video
     # with the same reason, in the one error shape, without starting a job.
     reason = "FlashHead-Lite is not set up: name its folder in presenter.flashheadDir in playbook.local.json"
     maker = _StandInClipMaker()
-    server = _build_server(HostHandles(make_clip=maker, presenter_model_name=presenter_wire_service.PRESENTER_MODEL,
+    server = _build_server(HostHandles(make_clip=maker, presenter_model_name_list=[presenter_wire_service.PRESENTER_MODEL],
                                        find_unavailable_reason={"flashhead": reason}.get))
     with model_server_fakes.serving(server):
         endpoint = _build_endpoint(server)
@@ -1072,6 +1079,47 @@ def test_a_presenter_this_machine_cannot_run_is_listed_not_available_and_a_video
                   refused is not None and refused.status == 503 and "cannot run on this machine" in str(refused)
                   and reason in str(refused), str(refused))
     harness.check("no job was started: the clip maker was never called", maker.call_list == [], str(maker.call_list))
+
+
+def test_two_presenter_models_are_listed_and_a_video_request_runs_the_one_it_names():
+    vidu = vidu_avatar_service.VIDU_AVATAR_MODEL.name
+    maker = _StandInClipMaker()
+    server = _build_server(HostHandles(make_clip=maker, presenter_model_name_list=["flashhead", vidu]))
+    lacking = _build_server(HostHandles(make_clip=maker, presenter_model_name_list=["flashhead", vidu],
+                                        missing_model_name_list=[vidu]))
+    face = MultipartFileSpec(file_name="face.png", content=b"F", media_type="image/png")
+    voice = MultipartFileSpec(file_name="voice.wav", content=b"V", media_type="audio/wav")
+    with model_server_fakes.serving(server), model_server_fakes.serving(lacking):
+        endpoint = _build_endpoint(server)
+        listed = model_endpoint_client.get_json(endpoint=endpoint, path="models")
+        created = model_endpoint_client.send_multipart(endpoint=endpoint, path="videos", field_dict={"model": vidu},
+                                                       file_dict={"input_reference": face, "audio": voice})
+        finished = model_endpoint_client.get_json(endpoint=endpoint, path=f"videos/{created['id']}?wait=1")
+        unnamed = model_endpoint_client.send_multipart(endpoint=endpoint, path="videos", field_dict={},
+                                                       file_dict={"input_reference": face, "audio": voice})
+        model_endpoint_client.get_json(endpoint=endpoint, path=f"videos/{unnamed['id']}?wait=1")
+        unknown = _find_refusal(lambda: model_endpoint_client.send_multipart(
+            endpoint=endpoint, path="videos", field_dict={"model": "hallo"}, file_dict={"input_reference": face,
+                                                                                         "audio": voice}))
+        not_installed = _find_refusal(lambda: model_endpoint_client.send_multipart(
+            endpoint=_build_endpoint(lacking), path="videos", field_dict={"model": vidu},
+            file_dict={"input_reference": face, "audio": voice}))
+        lacking_listed = model_endpoint_client.get_json(endpoint=_build_endpoint(lacking), path="models")
+    harness.check("both presenter models are listed as presenters",
+                  [(item["id"], item["kind"]) for item in listed["data"]] == [("flashhead", "presenter"), (vidu, "presenter")],
+                  str(listed["data"]))
+    harness.check("the model a request names makes its clip, and its job says so",
+                  maker.model_list[0] == vidu and created["model"] == vidu and finished["model"] == vidu,
+                  str((maker.model_list, created, finished)))
+    harness.check("a request that names no model is made by the first presenter model",
+                  maker.model_list[1:] == ["flashhead"] and unnamed["model"] == "flashhead", str((maker.model_list, unnamed)))
+    harness.check("a model the server does not serve is HTTP 404 naming the presenter models",
+                  unknown is not None and unknown.status == 404 and vidu in str(unknown), str(unknown))
+    harness.check("a model this machine has not installed is HTTP 503 naming the setup command, with no job started",
+                  not_installed is not None and not_installed.status == 503 and "mvs setup-model-server" in str(not_installed)
+                  and maker.model_list.count(vidu) == 1, str(not_installed))
+    harness.check("a presenter model not installed is left out of the list",
+                  [item["id"] for item in lacking_listed["data"]] == ["flashhead"], str(lacking_listed["data"]))
 
 
 def test_the_serve_models_command_asks_the_presenter_settings_whether_flashhead_can_run():
@@ -1125,6 +1173,13 @@ def test_every_kind_the_serve_models_command_serves_is_listed_with_its_model():
                   and handles.music_model_name_list[0] == "ace-step-1.5", str(handles.music_model_name_list))
     harness.check("the clip is the program's function that runs on this machine",
                   handles.make_clip is presenter_service.make_clip_here, str(handles.make_clip))
+    harness.check("it makes clips with FlashHead first and offers Vidu S3 Avatar",
+                  handles.presenter_model_name_list == ["flashhead", vidu_avatar_service.VIDU_AVATAR_MODEL.name],
+                  str(handles.presenter_model_name_list))
+    vidu_reason = serve_models_command._find_unavailable_reason(model_id=vidu_avatar_service.VIDU_AVATAR_MODEL.name,
+                                                                backend="cuda")
+    harness.check("whether Vidu S3 Avatar can run is asked of its own settings",
+                  vidu_reason == vidu_avatar_service.find_unavailable_reason(), str(vidu_reason))
     harness.check("the picture models it lists are image models of the program",
                   set(handles.picture_model_name_list) <= {spec.name for spec in image_generation_service.MODEL_LIST},
                   str(handles.picture_model_name_list))

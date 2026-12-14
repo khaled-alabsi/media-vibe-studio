@@ -22,6 +22,7 @@ FAILED = "failed"
 @dataclass
 class VideoJobState:
     job_id: str
+    model: str                                                # the presenter model that makes the clip
     work_dir: TemporaryDirectory                              # the face, the narration and the clip, until the clip is taken
     status: str = IN_PROGRESS
     error: str = ""                                           # why the job failed
@@ -33,7 +34,7 @@ class VideoJobRegistry:
     """Starts the jobs and finds them again by id."""
 
     def __init__(self,
-                 make_clip: Callable[[Path, Path, Path], None],
+                 make_clip: Callable[[str, Path, Path, Path], None],
                  model_lock: threading.Lock) -> None:
         self.make_clip = make_clip
         self.model_lock = model_lock
@@ -48,7 +49,7 @@ class VideoJobRegistry:
         clip_path = Path(job.work_dir.name) / "clip.mp4"
         try:
             with self.model_lock:
-                self.make_clip(face_path, audio_path, clip_path)
+                self.make_clip(job.model, face_path, audio_path, clip_path)
             if not clip_path.is_file():
                 raise FileNotFoundError("the model ended without writing the clip")
             job.clip_path = clip_path
@@ -63,11 +64,14 @@ class VideoJobRegistry:
             job.is_over.set()
 
     def start_job(self,
+                  model: str,
                   face: MultipartFileSpec,
                   audio: MultipartFileSpec) -> VideoJobState:
-        """Give me the job that makes the clip of `face` speaking `audio`, already running."""
+        """Give me the job in which the presenter model `model` makes the clip of `face` speaking `audio`, already
+        running."""
 
-        job = VideoJobState(job_id=f"video_{uuid.uuid4().hex[:16]}", work_dir=TemporaryDirectory(prefix="mvs-clip-"))
+        job = VideoJobState(job_id=f"video_{uuid.uuid4().hex[:16]}", model=model,
+                            work_dir=TemporaryDirectory(prefix="mvs-clip-"))
         face_path = Path(job.work_dir.name) / f"face-{Path(face.file_name).name}"
         audio_path = Path(job.work_dir.name) / f"audio-{Path(audio.file_name).name}"
         face_path.write_bytes(face.content)

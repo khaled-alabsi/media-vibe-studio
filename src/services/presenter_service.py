@@ -1,8 +1,9 @@
 """The talking presenter `--presenter` asks for: a face that speaks each scene's narration and is laid in a corner of
 the screen by the assembly. The clip is made by the first model server of `providers.presenter.urls` that makes it. The
-host side, what `mvs serve-models` runs for a request (`make_clip_here`), is FlashHead-Lite in its own process: the
-Apple-GPU port (`presenter/flashhead_entry.py`) on a Mac, upstream FlashHead in its own environment
-(`presenter/flashhead_cuda_entry.py`) on a computer with an NVIDIA card.
+host side, what `mvs serve-models` runs for a request (`make_clip_here`), is the model the request names, in its own
+process: FlashHead-Lite, as the Apple-GPU port (`presenter/flashhead_entry.py`) on a Mac or upstream FlashHead in its own
+environment (`presenter/flashhead_cuda_entry.py`) on a computer with an NVIDIA card; or Vidu S3 Avatar in Wan2GP
+(`vidu_avatar_service`) on a computer with an NVIDIA card.
 
 A face whose credits carry a `crop` box is made the crop-and-paste-back way (`face_crop_service`): the server is given the
 square of the picture where the head fills about 60% of the width, and the talking frames are pasted back into the whole
@@ -30,10 +31,12 @@ from models.face_crop_errors import FaceCropError
 from models.face_crop_spec import FaceCropSpec
 from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint_errors import ModelEndpointError
+from models.presenter_errors import PresenterNotMade
 from models.run_errors import BadTarget
 from services import face_crop_service
 from services import model_endpoint_client
 from services import presenter_wire_service
+from services import vidu_avatar_service
 from utils import json_store_utils
 
 FACES_DIR = config.PLAYBOOK_ROOT / "assets" / "presenters"     # the faces a presenter is named by
@@ -48,15 +51,13 @@ STILL_FPS = 25                                                 # the draft's sti
 STILL_SIDE = 512                                               # its width, as the talking clips
 STILL_CLIP_TIMEOUT_S = 120
 STILL_LISTENING_SUFFIX = "-listening.mp4"                      # a face kept only as its listening clip: its first frame
+# the presenter models a model server can run, the first one when a request names none
+PRESENTER_MODEL_NAME_LIST = [presenter_wire_service.PRESENTER_MODEL, vidu_avatar_service.VIDU_AVATAR_MODEL.name]
 
 __all__ = ["find_face", "find_face_crop", "list_face_names", "list_face_menu", "list_character_face_menu",
            "find_face_voice_id", "find_face_sex", "choose_video_face",
            "read_video_face", "build_scene_clip", "build_still_clip", "find_draft_face", "make_clip_here", "set_clip_maker",
-           "build_flashhead_command", "find_flashhead_unavailable_reason", "PresenterNotMade"]
-
-
-class PresenterNotMade(RuntimeError):
-    """No presenter clip could be made for a scene; the scene is shown without one."""
+           "build_flashhead_command", "find_flashhead_unavailable_reason", "PresenterNotMade", "PRESENTER_MODEL_NAME_LIST"]
 
 
 def _list_face_dirs() -> list[Path]:
@@ -286,13 +287,21 @@ def _build_fingerprint(face_path: Path,
     return digest.hexdigest()[:20]
 
 
-def make_clip_here(face_path: Path,
+def make_clip_here(model: str,
+                   face_path: Path,
                    audio_path: Path,
                    clip_path: Path) -> None:
-    """Make the face speaking the narration into `clip_path` on this machine, never through a server: what a model
-    server that answers the presenter's request runs. PresenterNotMade saying why it cannot be made here."""
+    """Make the face speaking the narration into `clip_path` on this machine with the presenter model `model`, never
+    through a server: what a model server that answers the presenter's request runs. PresenterNotMade saying why it
+    cannot be made here."""
 
-    _clip_maker(face_path, audio_path, clip_path)
+    if model == vidu_avatar_service.VIDU_AVATAR_MODEL.name:
+        vidu_avatar_service.make_clip(face_path=face_path, audio_path=audio_path, clip_path=clip_path)
+        return
+    if model == presenter_wire_service.PRESENTER_MODEL:
+        _clip_maker(face_path, audio_path, clip_path)
+        return
+    raise PresenterNotMade(f"no presenter model {model!r}: the presenter models are {PRESENTER_MODEL_NAME_LIST}")
 
 
 def _make_clip_through_servers(face_path: Path,

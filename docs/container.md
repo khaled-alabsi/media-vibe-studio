@@ -185,12 +185,12 @@ not settle it). `size_on_disk_bytes` is what the files in this machine's models 
 there), `memory_gb` and `seconds_per_item` are measured values the program records (`null` when none is), and `details`
 holds what only one kind has: an image model's `side_px`, `steps`, `guidance`, `quality`, `draws`, `credit`,
 `takes_reference_pictures`, `follows_reference_size` and `conditions`, a music model's `max_seconds`, `conditions` and
-`credit_line`.
+`credit_line`, and any other model whose licence asks something its `conditions` and `credit_line`.
 
 `available` is `false` when the model cannot be used on this machine, and `unavailable_reason` says why in plain words:
 `not installed: run \`mvs setup-model-server\` on the machine that runs the server.` (with `Its licence must be accepted
 on Hugging Face first, with a token that accepted it.` for a model whose files are gated), or what this machine lacks
-(`needs an NVIDIA graphics card`, or for the presenter `FlashHead-Lite is not set up: name its folder in presenter.flashheadDir in playbook.local.json`, for Pocket TTS Turkish that its model is not downloaded (a request never downloads it), for Ming that `narration.ming.python` and `narration.ming.repositoryDir` are not set, and for Nano that its server does not answer at its address). The server shows such a model as not available and starts without it; a request for it
+(`needs an NVIDIA graphics card`, or for a presenter `FlashHead-Lite is not set up: name its folder in presenter.flashheadDir in playbook.local.json` or `Wan2GP is not set up: name its folder in presenter.wan2gpDir in playbook.local.json`, for Pocket TTS Turkish that its model is not downloaded (a request never downloads it), for Ming that `narration.ming.python` and `narration.ming.repositoryDir` are not set, and for Nano that its server does not answer at its address). The server shows such a model as not available and starts without it; a request for it
 is HTTP 503, `model_not_installed` when the model is not installed and `model_not_available` when this machine cannot run it.
 
 `loaded` says whether the model is in memory now (`null` when the server cannot tell), and `memory_control` says who holds
@@ -229,6 +229,23 @@ Only ACE-Step 1.5 has been run on the owner's Mac (10 seconds of music in about 
 from a disk; it holds up to 30.9 GB in memory while it works). On the owner's PC with an RTX 3070 Ti 8 GB, the `acemusic`
 program made a 30 second instrumental in 12.1 seconds. The other models have runner code written from the makers'
 instructions and show as not available until their program folder is set and their weights are installed.
+
+### Talking presenter
+
+`POST /v1/videos` makes the face of `input_reference` speak the WAV of `audio`, and its `model` field picks one of two
+presenter models, FlashHead when the request names none. The program picks the model with `providers.presenter.model`.
+
+| Model | Where it runs | Settings in `playbook.local.json` |
+| --- | --- | --- |
+| `flashhead` | a Mac, or a computer with an NVIDIA card | `presenter.flashheadDir`, and on NVIDIA `presenter.flashheadPython` |
+| `vidu-s3-avatar` | a computer with an NVIDIA card, through Wan2GP | `presenter.wan2gpDir` (the folder with `wgp.py`) and `presenter.wan2gpPython` (its environment's Python) |
+
+- **Vidu S3 Avatar's licence:** you may not use it at all, free use included, in the European Union, the United Kingdom,
+  the United States or South Korea without a written authorization from its maker. Elsewhere commercial use is free
+  until a product's yearly revenue passes USD 1,000,000, and a commercial product shows "Vidu S3" on its interface.
+- **Its weights:** `mvs setup-model-server` installs about 24 GB from `DeepBeepMeep/Vidu-S3`, `DeepBeepMeep/Wan2.1` and
+  `DeepBeepMeep/Wan2.2` into the models folder, and Wan2GP reads them there without downloading anything.
+- **Its speed:** on an RTX 3070 Ti 8 GB it made a 7.6 second clip in 4 minutes 9 seconds, model load included.
 
 ### Ideogram 4.6 dev
 

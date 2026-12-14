@@ -1,6 +1,8 @@
 """The models `mvs serve-models` can install on this machine: every image model of `image-models.json` this system can
 run, BEN3 for background removal, on a Mac Molmo 3 for pointing and Unlimited SVG for SVG drawings, VelvetVoice's
-voice, and five music models (ACE-Step 1.5, Magenta RealTime 2 small, HeartMuLa 3B, Stable Audio 3 small-music and medium). It says which of them are here, how large each download is, and installs the ones
+voice, six music models (ACE-Step 1.5, Magenta RealTime 2 small, HeartMuLa 3B, Stable Audio 3 small-music and medium,
+ACE Music V1 Flash) and Vidu S3 Avatar for the talking presenter. It says which of them are here, how large each download
+is, and installs the ones
 asked for into the models folder. The server starts with the ones it finds and warns about the others; nothing is
 downloaded until `mvs setup-model-server` is asked to.
 
@@ -27,6 +29,7 @@ from services import music_generation_service
 from services import pointing_service
 from services import svg_drawing_service
 from services import velvet_speech_service
+from services import vidu_avatar_service
 
 __all__ = ["REAL_HANDLES", "find_download_size_bytes", "install_model", "list_missing_models", "list_server_models"]
 
@@ -50,8 +53,8 @@ def _describe_image_model(spec: ImageModelSpec) -> str:
 def list_server_models(platform_name: str = sys.platform) -> list[ServerModelSpec]:
     """Give me every model the model server can install on this system: the allowed image models (an mflux one only on
     macOS, where Apple's MLX runs), BEN3, on macOS Molmo 3 and Unlimited SVG, which run on MLX too, VelvetVoice's voice,
-    which runs on the processor, and the five music models, each of which the server lists as unavailable on a machine
-    that cannot run it."""
+    which runs on the processor, the six music models and Vidu S3 Avatar, each of which the server lists as unavailable
+    on a machine that cannot run it."""
 
     is_mac = platform_name == "darwin"
     image_spec_list = [spec for spec in image_generation_service.MODEL_LIST if spec.runner != "mflux" or is_mac]
@@ -64,7 +67,8 @@ def list_server_models(platform_name: str = sys.platform) -> list[ServerModelSpe
     mlx_model_list = [pointing_service.MOLMO3_MODEL, svg_drawing_service.UNLIMITED_SVG_MODEL] if is_mac else []
 
     return [*image_model_list, background_removal_service.BEN3_MODEL, *mlx_model_list,
-            velvet_speech_service.VELVETVOICE_MODEL, *music_generation_service.MUSIC_MODEL_LIST]
+            velvet_speech_service.VELVETVOICE_MODEL, *music_generation_service.MUSIC_MODEL_LIST,
+            vidu_avatar_service.VIDU_AVATAR_MODEL]
 
 
 def _is_model_on_disk(model: ServerModelSpec) -> bool:

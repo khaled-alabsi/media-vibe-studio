@@ -160,7 +160,10 @@ def serving_presenter(make_clip):
     from model_server.host_handles import HostHandles
     from services import presenter_wire_service
 
-    handles = HostHandles(make_clip=make_clip, presenter_model_name=presenter_wire_service.PRESENTER_MODEL)
+    # the server names the presenter model first; the stand-ins of these tests make every model's clip the same way
+    handles = HostHandles(make_clip=lambda model, face_path, audio_path, clip_path: make_clip(face_path, audio_path,
+                                                                                              clip_path),
+                          presenter_model_name_list=[presenter_wire_service.PRESENTER_MODEL])
     server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDevice("cpu", "cpu"))
     server.log = lambda line: None                            # the request lines are not the test's output
     saved_providers = config.settings.providers

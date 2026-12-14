@@ -44,6 +44,7 @@ from services import tiny_voca_speech_service
 from services import transcription_wire_service
 from services import tts_service
 from services import velvet_speech_service
+from services import vidu_avatar_service
 from services import voice_catalogue_service
 from services import zonos3_speech_service
 
@@ -84,14 +85,16 @@ def _describe_voice(description: str) -> bytes:
 def _find_unavailable_reason(model_id: str,
                              backend: str) -> str | None:
     """Give me why this machine cannot run the model `model_id`, or None: only a music model or Ideogram can need a chip or
-    a program this machine lacks, the presenter needs FlashHead's folder named in the settings, Pocket TTS Turkish its
-    downloaded model, Ming its program named in the settings and Nano its server running."""
+    a program this machine lacks, the presenters need FlashHead's or Wan2GP's folder named in the settings, Pocket TTS
+    Turkish its downloaded model, Ming its program named in the settings and Nano its server running."""
 
     ideogram_name_list = [spec.name for spec in image_generation_service.MODEL_LIST if spec.runner == "ideogram"]
     if model_id in ideogram_name_list:
         return ideogram_image_service.find_unavailable_reason(backend=backend)
     if model_id == presenter_wire_service.PRESENTER_MODEL:
         return presenter_service.find_flashhead_unavailable_reason()
+    if model_id == vidu_avatar_service.VIDU_AVATAR_MODEL.name:
+        return vidu_avatar_service.find_unavailable_reason()
     if model_id == pocket_speech_service.POCKET_ENGINE:
         return pocket_speech_service.find_unavailable_reason()
     if model_id == ming_speech_service.MING_ENGINE:
@@ -182,6 +185,9 @@ def build_residency_dict(device: HostDevice,
         _build_own_process_residency(model_id=presenter_wire_service.PRESENTER_MODEL, kind="presenter",
                                      load_note="FlashHead runs as a program of its own for each clip, so it holds no memory "
                                                "between clips"),
+        _build_own_process_residency(model_id=vidu_avatar_service.VIDU_AVATAR_MODEL.name, kind="presenter",
+                                     load_note="Vidu S3 Avatar runs in Wan2GP, a program of its own for each clip, so it "
+                                               "holds no memory between clips"),
         ModelResidencySpec(model_id=background_removal_service.BEN3_MODEL.name, kind="background-removal",
                            memory_control=server_control, is_loaded=background_removal_service.is_ben3_loaded,
                            load=functools.partial(background_removal_service.load_ben3, device=device.torch_device),
@@ -239,7 +245,7 @@ def build_host_handles(device: HostDevice,
                        make_music=music_generation_service.make_music,
                        find_unavailable_reason=functools.partial(_find_unavailable_reason, backend=device.backend),
                        make_clip=presenter_service.make_clip_here,
-                       presenter_model_name=presenter_wire_service.PRESENTER_MODEL,
+                       presenter_model_name_list=presenter_service.PRESENTER_MODEL_NAME_LIST,
                        list_voices=voice_catalogue_service.list_voices,
                        save_voice=saved_voice_service.save_voice,
                        voice_describing_model_name=velvet_speech_service.VELVETVOICE_MODEL.name,

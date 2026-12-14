@@ -89,6 +89,12 @@ def test_no_music_model_has_weights_for_non_commercial_use_and_each_says_its_lic
     harness.check("ACE Music says its revenue limit and its credit line",
                   "USD 500,000" in ace_music_details["conditions"]
                   and ace_music_details["credit_line"] == "ACE Music (https://acemusic.ai)", str(ace_music_details))
+    vidu_facts = model_facts_service.describe_model(model_id="vidu-s3-avatar")
+    harness.check("Vidu S3 Avatar is a presenter whose record says the countries it may not be used in, its revenue "
+                  "limit and its credit", vidu_facts["kind"] == "presenter"
+                  and "South Korea" in vidu_facts["details"]["conditions"]
+                  and "USD 1,000,000" in vidu_facts["details"]["conditions"]
+                  and vidu_facts["details"]["credit_line"] == "Vidu S3", str(vidu_facts))
     harness.check("MIT ACE-Step needs neither", model_facts_service.describe_model(
         model_id="ace-step-1.5")["details"] == {"max_seconds": 30, "conditions": None, "credit_line": None})
     harness.check("HeartMuLa's size counts the music model and its decoder: none of it is here, so there is no size",

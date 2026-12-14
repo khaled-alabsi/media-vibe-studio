@@ -234,6 +234,10 @@ class PresenterSettings(_Overlayable):
     # the Python of the upstream folder's own environment, which holds FlashHead's CUDA packages: the NVIDIA FlashHead
     # runs in it, never in the program's own environment
     flashhead_python: str = ""
+    # Wan2GP's folder (its `wgp.py`), which runs Vidu S3 Avatar, and the Python of its own environment, which holds its
+    # CUDA packages; set on the computer that runs `mvs serve-models`, whose models folder holds Vidu's weights
+    wan2gp_dir: str = ""
+    wan2gp_python: str = ""
     # the presenter's square as a share of the screen's width: in a wide video beside the diagram, and in a tall one in
     # a large round window at the top right of the opening title, where she starts the video (the owner's accepted
     # opening, demo 7: half the width, so the title has the middle of the screen); the row its top stands on
