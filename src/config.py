@@ -345,6 +345,9 @@ class Zonos3Settings(_Overlayable):
     # in pitch and loudness towards shouting. A voice personality's `zonos3Steer` and a controlled line's own replace it; empty:
     # nothing is sent, and the model speaks the numbers at full strength all through the line
     steer: Zonos3SteerSettings | None = None
+    # the seed a voice's lines are spoken with when a line carries no take of its own: the same text, voice and seed give the
+    # same saying, and one seed can sound better than another for a voice. A voice not named here gets the program's own
+    voice_seeds: dict[str, int] = Field(default_factory=dict)
 
 
 class VoiceLineCheckSettings(_Overlayable):

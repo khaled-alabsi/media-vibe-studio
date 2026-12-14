@@ -704,6 +704,9 @@ def _build_speech_request(engine: str,
     if engine == zonos3_speech_service.ZONOS3_ENGINE:
         # the steer is sent with the request, so a changed steer is a new request and the sound cached for the old one is not reused
         steer = voice_personality_service.find_zonos3_steer(personality=personality)
+        if seed is None:
+            # sent with the request too, so a changed seed is a new sound in the cache
+            seed = config.settings.narration.zonos3.voice_seeds.get(voice)
 
     return SpeechRequest(engine=engine, voice=voice, text=text, speed=speed, language=language,
                          mood=mood if engine in MOOD_ENGINES else "",

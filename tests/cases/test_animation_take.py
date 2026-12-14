@@ -83,6 +83,19 @@ def test_a_take_is_the_seed_of_a_zonos3_request_and_no_other_engine_is_asked_wit
     harness.check("a Chatterbox request ignores the take", chatterbox.seed is None, str(chatterbox.seed))
 
 
+def test_a_voice_with_a_chosen_seed_speaks_every_line_with_it_defect():
+    # Defect: the owner picked seed 42 of five samples for the "Who is" narrator, and only a line that carried its own take could
+    # be spoken with it; every other line kept the program's seed 7. Fix: `narration.zonos3.voiceSeeds` names a voice's seed,
+    # sent with each of its lines that has no take of its own.
+    voice = "zonos3:default_de4d191ca7574982"
+    chosen = tts_service._build_speech_request(engine="kokoro", voice=voice, speed=1.0, language="en", mood="neutral",
+                                               text="His story starts in Detroit.")
+    own_take = tts_service._build_speech_request(engine="kokoro", voice=voice, speed=1.0, language="en", mood="neutral",
+                                                 text="His story starts in Detroit.", seed=5)
+    harness.check("the voice's chosen seed is asked for", chosen.seed == 42, str(chosen.seed))
+    harness.check("a line's own take wins over it", own_take.seed == 5, str(own_take.seed))
+
+
 def test_a_velvetvoice_line_is_asked_and_spoken_with_its_take_defect():
     # Defect: a take picked for a VelvetVoice voice (the owner chose "Michael, take 2") could not be asked for: the request
     # dropped the take for every engine but ZONOS3-Mini, and VelvetVoice spoke every line with its one fixed seed.
