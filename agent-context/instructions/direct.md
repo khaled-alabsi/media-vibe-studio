@@ -139,6 +139,10 @@ name or a year appears, a second photo comes in. An intro shot that reads "the p
 picture held still for long is the dullest thing a video can show. Every intro animation gets `layout: "small"`, like
 every other shot: the presenter's face stays in its round window at the top right.
 
+**The picture that opens a scene looks plainly different from the one the scene before ends on**: another subject,
+another light or another view. Two photos of one place from one visit (the same sea, sky and light) read as the same
+screen shown twice across the cut, and photos of one shoot count as one photo (constitution rule 28).
+
 **A scene about software ideas is not a `motion` scene.** A worker, a file, a check, a phase or a folder has no
 picture of its own: in `motion` it becomes a lone symbol, and the reviewer refuses it because the viewer sees symbols
 and no idea. Draw such a scene in a template whose boxes carry the words: `diagram` or `flowchart` for parts joined by

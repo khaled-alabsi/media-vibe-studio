@@ -25,7 +25,11 @@ outline.
 - `renamed`: the same part carries a different name on the two sides of the cut ("Barista" before, "Drink maker"
   after).
 - `recoloured`: the same part changes colour or shape across the cut with no reason given.
-- `repeat`: the next scene shows again what the last one just showed, with nothing new.
+- `repeat`: the next scene shows again what the last one just showed, with nothing new. A scene that opens on a
+  picture that looks like the one the scene before ended on (the same place in the same light, the same kind of view,
+  another photo of the same visit) is a `repeat` too, `major`, however different the files are: the viewer sees the
+  same screen come back. Put the last still of the scene before beside the first picture of the next, and refuse the
+  pair when a viewer could not tell them apart at a glance.
 - `other`: anything else a viewer would trip over at the cut; among them, a thing that keeps going across the cut
   but turns around (it left one scene moving right and enters the next from the right moving left), or a part that
   stood on the left now stands on the right with no move between. Keep the side and the direction a thing had.
@@ -34,7 +38,8 @@ outline.
 can miss what a viewer sees at once. Report, as `other` at the cut of that still with its scene as `scene_to_redo`:
 a picture that stays the same for more than about 10 seconds, the opening included (`major`); a video about a person
 whose face is not on screen in its first scene (`major`); the same photo or picture shown in two scenes (`major`,
-the later scene to redo); any text that runs past the frame's edge or is cut by it (`major`); in a tall video, a word,
+the later scene to redo), where photos of one shoot or one visit count as one photo (constitution rule 28): list each
+photo's source and day, and refuse a third photo of the same shoot; any text that runs past the frame's edge or is cut by it (`major`); in a tall video, a word,
 a year, a title's bar, a sign's border or a film strip's holes within about 120 px (a ninth of the width) of the left or
 right edge, which a phone's player cuts off (`major`); a title or a line that
 ranks a person's worth, such as "Why he matters" (`major`: every person matters); a label or caption that says the

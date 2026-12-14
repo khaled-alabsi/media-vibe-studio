@@ -312,7 +312,10 @@ Anti-patterns, never in any video of this style:
   scriptwriter to be cut: never plan another picture of the place under it.
 - Read the whole plan once before you hand it on: no picture in two scenes, no tool in two scenes in a row, no tool
   in more than 2 scenes (constitution rule 37, which the build checks), and no scene whose words name something the
-  plan never shows.
+  plan never shows. Photos of one visit count as one photo, at most two in the video: Bikini Atoll's draft showed
+  four photos of UNESCO's 2005 visit, and closed on that visit's beach right after its reef, the same sea and
+  surf. The owner: "You are showing the same screen where you stopped before the last scene, then you showed the
+  same image with the brush effect."
 - Write the plan into the video's direction file, scene by scene, in plain words a person can read.
 - No scene shows a title (every scene's `header` is ""; in a Studio project every scene has `titleIsDefault` true).
 - No presenter, no `object:` pictures of the library, no icons.
@@ -361,8 +364,9 @@ Anti-patterns, never in any video of this style:
   - **Ending**: `footage_mix`: a clip of the place today, not shown before in the video. With the hook and "What
     you see there" this is the tool's third scene, which rule 37 allows in a video of 8 scenes or more; in a
     shorter video the ending is a `spotlight_photo` with `light` set to `none`.
-  - **The closing line**: `brush_photo`: the brush paints in a new picture of the place during the pause, then the
-    closing sentence alone, and the picture holds while the music fades.
+  - **The closing line**: never `brush_photo`. The owner, of a closing painted in by the brush: "I want a new
+    design. I think we can do better." Its picture is one no earlier scene showed, from another shoot, and plainly
+    different from the picture the scene before ends on. The closing's own design is being chosen with the owner.
 - This order of tools keeps rule 37 as it stands. When you change a scene's tool, count again.
 - A photo is shown whole and large. A wide photo goes to a tool that fills the tall frame by moving across it
   (`spotlight_photo`), never small between empty bands, and no tool pads a photo with a copy of itself
@@ -436,6 +440,8 @@ Anti-patterns, never in any video of this style:
 - Refuse as `major` a frame with an empty part: a black strip under a clip, the grey or black corner of a
   picture from space, a flat blue screen in the fall. Look at the fall from space every half second.
 - A scene of this style that is plainer than the template's scene of the same part is a `major` fault.
+- Refuse as `major` a closing scene that opens on a picture like the one the scene before ended on, and a third photo
+  of one visit in the video: put the two stills of each cut side by side, and list every photo's source and day.
 
 ## Assembly
 

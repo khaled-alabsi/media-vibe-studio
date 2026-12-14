@@ -261,7 +261,10 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   the voice needs more than about 6 seconds for gets a second change on screen: another picture, or a new move on the
   same one.
 - Read the whole plan once before you hand it on: no photo in two neighbouring scenes, at most two scenes in a row
-  with the same tool, and no scene whose words name something the plan never shows.
+  with the same tool, and no scene whose words name something the plan never shows. Photos of one shoot or one visit
+  (one photographer, one day) count as one photo: at most two of them in the video (constitution rule 28). The
+  picture that opens a scene looks plainly different from the one the scene before ends on (another subject, another
+  light, another view), or the cut shows the same screen twice.
 - Write the plan into the video's direction file, scene by scene, in plain words a person can read: the next step
   checks it against the words.
 - No scene shows a title (every scene's `header` is ""; in a Studio project every scene has `titleIsDefault` true, and

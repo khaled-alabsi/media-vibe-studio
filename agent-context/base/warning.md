@@ -104,6 +104,10 @@ when it is relevant to your work. The constitution's opening says what this file
   of information" before and asked again: "Was it harmful? In which way?" Before the voice is made, read each sentence
   that names people or animals and write beside it what happened to them; cut a weaker sentence to make room, never the
   outcome.
+- The build counts a photo's uses by its file, so four photos of one visit (one photographer, one day) pass it,
+  though the constitution counts them as one photo. Two of them on either side of a cut read as the same screen shown
+  again: the owner saw a closing scene repeat the picture the scene before had stopped on. Before the build, list each
+  photo's source and day, and put the two stills of every cut side by side.
 - White words over a white sky disappear, even with a shadow. A tag look with no plate needs a dark glow behind its
   words; look at every tag over the brightest picture of the video at full size.
 - A scene's first animation with no event is refused at the end of the drawing ("animation 1 shows nothing"), minutes
