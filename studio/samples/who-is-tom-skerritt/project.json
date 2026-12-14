@@ -1,0 +1,953 @@
+{
+ "name": "Who was Tom Skerritt",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "music": "warm-frontier-guitar-horn-loop",
+ "pictures": [
+  {
+   "file": "strip-army-surgeon.png",
+   "prompt": "film negative: Seen strictly from behind, a man in a green army field hospital gown and surgical cap, standing inside a canvas army tent with an operating table under a round lamp, a small old helicopter seen through the open tent flap; no other people, we see only the back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: an army surgeon from behind in a field tent, MASH; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-ballet-father.png",
+   "prompt": "film negative: Seen strictly from behind, a man in a brown nineteen seventies jacket standing in the dark wing of a theatre, watching one ballet dancer in a white tutu on the lit stage; we see only the backs.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a man watching a ballet dancer on a stage, The Turning Point; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-flight-instructor.png",
+   "prompt": "film negative: Seen strictly from behind, a man with short grey hair in a khaki navy uniform on the deck of an aircraft carrier, looking at one grey twin-tailed fighter jet with swept wings; no other people, we see only the back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a navy officer looking at a fighter jet, Top Gun; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-garden-father.png",
+   "prompt": "film negative: Seen strictly from behind, a man in a white summer shirt and braces in a southern garden by a white house, aiming a flare pistol up at a tall tree full of birds taking off; no other people, we see only the back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a man firing a flare at birds in a tree by a southern house, Steel Magnolias; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-river-minister.png",
+   "prompt": "film negative: Seen strictly from behind, a man in a waistcoat and flat hat standing knee deep in a mountain river, casting a fly fishing rod so the line makes a long loop in the air, pine trees and mountains behind; no other people, we see only the back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a fly fisherman in a mountain river, A River Runs Through It; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-sheriff.png",
+   "prompt": "film negative: Seen strictly from behind, a small town sheriff in a tan shirt and wide hat standing by a white picket fence, looking down a quiet street of wooden houses at dusk; no other people, we see only the back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a small town sheriff by a white picket fence, Picket Fences; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-vent-captain.png",
+   "prompt": "film negative: Seen strictly from behind, a space crewman in a worn flight suit crawling on his knees through a narrow round metal ventilation shaft of a spaceship, holding a flamethrower with a small flame, a dark shape far down the tunnel; no other people, we see only the back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Judged by the video's maker, with no separate critic: a space crewman crawling in a vent with a flamethrower, Alien; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "skerritt-2024.jpg",
+   "prompt": "Tom Skerritt, Chicago, 2024",
+   "credit": "Chris Roth | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_at_the_2024_Chicago_Comic_and_Entertainment_Exposition.jpg"
+  },
+  {
+   "file": "open-arms.jpg",
+   "prompt": "Tom Skerritt, Phoenix, 2014",
+   "credit": "Gage Skidmore from Peoria, AZ, United States of America | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(16002026686).jpg"
+  },
+  {
+   "file": "open-shrug.jpg",
+   "prompt": "Tom Skerritt speaking, Phoenix, 2014",
+   "credit": "Gage Skidmore from Peoria, AZ, United States of America | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(16002028526).jpg"
+  },
+  {
+   "file": "reel-detroit.jpg",
+   "prompt": "Woodward Avenue, Detroit, 1942",
+   "credit": "Arthur S. Siegel | Public domain | https://commons.wikimedia.org/wiki/File:Woodward_Ave_Detroit_1942.jpg"
+  },
+  {
+   "file": "airmen-1952.jpg",
+   "prompt": "US Air Force airmen at work on a plane, 1952",
+   "credit": "United States Air Force | Public domain | https://commons.wikimedia.org/wiki/File:Airmen_checking_plane,_Indian_Springs,_Nevada,_April_20,_1952,_by_the_US_Air_Force,_from_the_Digital_Commonwealth_-_commonwealth_h128rw177.jpg"
+  },
+  {
+   "file": "reel-shy.jpg",
+   "prompt": "Tom Skerritt, 2014",
+   "credit": "Gage Skidmore from Peoria, AZ, United States of America | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(16002032726).jpg"
+  },
+  {
+   "file": "reel-korea.jpg",
+   "prompt": "A US Marine patrol in Korea",
+   "credit": "United States Marine Corps | Public domain | https://commons.wikimedia.org/wiki/File:SNIPER_PATROL_RETURNS--Marine_Sergeant_Albert_L._Ireland.jpg"
+  },
+  {
+   "file": "altman-1983.jpg",
+   "prompt": "Robert Altman, 1983",
+   "credit": "Associate Press Newsfeatures (see first upload of this image) | Public domain | https://commons.wikimedia.org/wiki/File:Robert_Altman_-_1983.jpg"
+  },
+  {
+   "file": "reel-mash.jpg",
+   "prompt": "A wounded soldier at a Mobile Army Surgical Hospital, Korea, 1951",
+   "credit": "Sgt. Paul E. Norman | Public domain | https://commons.wikimedia.org/wiki/File:Wounded_soldier_is_taken_from_H-13_helicopter_Korea_1951.JPEG"
+  },
+  {
+   "file": "reel-motorcycle.jpg",
+   "prompt": "A police motorcycle of 1971",
+   "credit": "Michael Barera | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Harley-Davidson_Museum_April_2024_38_(1971_GE_Servi-Car_Police--Side-Valve_V-Twin).jpg"
+  },
+  {
+   "file": "maclaine-1977.jpg",
+   "prompt": "Shirley MacLaine, 1977",
+   "credit": "CBS Television | Public domain | https://commons.wikimedia.org/wiki/File:Shirley_MacLaine_1977.JPG"
+  },
+  {
+   "file": "reel-passed.jpg",
+   "prompt": "Tom Skerritt, 2014",
+   "credit": "Gage Skidmore from Peoria, AZ, United States of America | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(15840380848).jpg"
+  },
+  {
+   "file": "ridley-scott-a.jpg",
+   "prompt": "Ridley Scott",
+   "credit": "Gage Skidmore | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Ridley_Scott_by_Gage_Skidmore.jpg"
+  },
+  {
+   "file": "reel-puppy.jpg",
+   "prompt": "Tom Skerritt, 2014",
+   "credit": "Gage Skidmore from Peoria, AZ, United States of America | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(15408180973).jpg"
+  },
+  {
+   "file": "reel-top-gun.jpg",
+   "prompt": "A US Navy F-14 Tomcat in flight, 1986",
+   "credit": "PH1 Ronald Beno, USN | Public domain | https://commons.wikimedia.org/wiki/File:F-14A_Tomcat_of_VF-84_in_flight_in_1986.jpg"
+  },
+  {
+   "file": "sally-field-1990.jpg",
+   "prompt": "Sally Field, 1990",
+   "credit": "Alan Light | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Sally_Field_(1990).jpg"
+  },
+  {
+   "file": "reel-emmy.jpg",
+   "prompt": "Tom Skerritt at the Emmy Awards, 1994",
+   "credit": "Alan Light | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(2077255962).jpg"
+  },
+  {
+   "file": "reel-seattle.jpg",
+   "prompt": "Seattle, about 1990",
+   "credit": "Seattle Municipal Archives from Seattle, WA | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Downtown_Seattle_from_Central_District,_circa_1990_(54515708830).jpg"
+  },
+  {
+   "file": "reel-veterans.jpg",
+   "prompt": "Tom Skerritt, 2014",
+   "credit": "Gage Skidmore from Peoria, AZ, United States of America | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(15405564734).jpg"
+  },
+  {
+   "file": "reel-ballet.jpg",
+   "prompt": "Tom Skerritt, 2014",
+   "credit": "Gage Skidmore from Peoria, AZ, United States of America | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(16002022916).jpg"
+  },
+  {
+   "file": "reel-family.jpg",
+   "prompt": "Tom Skerritt, 2014",
+   "credit": "Gage Skidmore from Peoria, AZ, United States of America | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(16025867481).jpg"
+  },
+  {
+   "file": "skerritt-2014-crop.jpg",
+   "prompt": "Tom Skerritt smiling, 2014",
+   "credit": "Gage Skidmore | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_2014_(cropped).jpg"
+  },
+  {
+   "file": "2014-comicon-magnolias.mp4",
+   "prompt": "Tom Skerritt answering fans, Phoenix Comicon, 2014",
+   "credit": "Transmatrix | CC BY 3.0 | https://www.youtube.com/watch?v=Nskis2zS5bI"
+  },
+  {
+   "file": "julia-roberts-2025.jpg",
+   "prompt": "Julia Roberts, 2025",
+   "credit": "Colleen Sturtevant | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Julia_Roberts_2025_(cropped).jpg"
+  },
+  {
+   "file": "memorial.jpg",
+   "prompt": "Tom Skerritt, 2014",
+   "credit": "Gage Skidmore from Peoria, AZ, United States of America | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(16002019146).jpg"
+  },
+  {
+   "file": "alien-c2e2-1.jpg",
+   "prompt": "Tom Skerritt, Chicago, 2024",
+   "credit": "Chris Roth | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Alien_C2E2_2024_1.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-tape",
+   "title": "Opening: film tape of his roles",
+   "context": "The first seconds: his roles pass before his face.",
+   "template": "sketch_strip",
+   "data": {
+    "look": "negative",
+    "old_film": true,
+    "sketches": [
+     {
+      "id": "surgeon",
+      "src": "resource:strip-army-surgeon.png"
+     },
+     {
+      "id": "ballet",
+      "src": "resource:strip-ballet-father.png"
+     },
+     {
+      "id": "pilot",
+      "src": "resource:strip-flight-instructor.png"
+     },
+     {
+      "id": "father",
+      "src": "resource:strip-garden-father.png"
+     },
+     {
+      "id": "minister",
+      "src": "resource:strip-river-minister.png"
+     },
+     {
+      "id": "sheriff",
+      "src": "resource:strip-sheriff.png"
+     },
+     {
+      "id": "captain",
+      "src": "resource:strip-vent-captain.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [
+        "captain"
+       ],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s01-opening",
+   "title": "His face, and the captain he said no to",
+   "context": "After the strip of his roles, the voice starts from the role he is best known for.",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:skerritt-2024.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:open-arms.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:open-shrug.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "face-now",
+      "x": 0.22,
+      "y": 0.12,
+      "w": 0.55,
+      "h": 0.5,
+      "person": true
+     },
+     {
+      "id": "face-arms",
+      "x": 0.29,
+      "y": 0.09,
+      "w": 0.4,
+      "h": 0.31,
+      "person": true
+     },
+     {
+      "id": "face-shrug",
+      "x": 0.6,
+      "y": 0.08,
+      "w": 0.34,
+      "h": 0.26,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as Captain Dallas, of Alien.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "face-now"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "The first time he was offered that part, he said no.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face-arms"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "His name was Tom Skerritt.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face-shrug"
+       ],
+       "at": 0.3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-time-rail",
+   "title": "The reel: his life from 1933",
+   "context": "The opening named him; his life is now told from his birth, in time order.",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "birth",
+      "src": "resource:reel-detroit.jpg",
+      "focus": 40,
+      "year": "1933"
+     },
+     {
+      "id": "air-force",
+      "src": "resource:airmen-1952.jpg",
+      "focus": 40,
+      "year": "1951"
+     },
+     {
+      "id": "shy",
+      "src": "resource:reel-shy.jpg",
+      "focus": 20
+     },
+     {
+      "id": "war-hunt",
+      "src": "resource:reel-korea.jpg",
+      "focus": 35
+     },
+     {
+      "id": "altman",
+      "src": "resource:altman-1983.jpg",
+      "focus": 25
+     },
+     {
+      "id": "mash",
+      "src": "resource:reel-mash.jpg",
+      "focus": 50
+     },
+     {
+      "id": "motorcycle",
+      "src": "resource:reel-motorcycle.jpg",
+      "focus": 50
+     },
+     {
+      "id": "turning",
+      "src": "resource:maclaine-1977.jpg",
+      "focus": 25,
+      "year": "1977"
+     },
+     {
+      "id": "passed",
+      "src": "resource:reel-passed.jpg",
+      "focus": 35
+     },
+     {
+      "id": "scott",
+      "src": "resource:ridley-scott-a.jpg",
+      "focus": 30
+     },
+     {
+      "id": "puppy",
+      "src": "resource:reel-puppy.jpg",
+      "focus": 20
+     },
+     {
+      "id": "top-gun",
+      "src": "resource:reel-top-gun.jpg",
+      "focus": 50,
+      "year": "1986"
+     },
+     {
+      "id": "magnolias",
+      "src": "resource:sally-field-1990.jpg",
+      "focus": 30,
+      "year": "1989"
+     },
+     {
+      "id": "emmy",
+      "src": "resource:reel-emmy.jpg",
+      "focus": 25,
+      "year": "1993"
+     },
+     {
+      "id": "school",
+      "src": "resource:reel-seattle.jpg",
+      "focus": 40
+     },
+     {
+      "id": "veterans",
+      "src": "resource:reel-veterans.jpg",
+      "focus": 20
+     },
+     {
+      "id": "ballet",
+      "src": "resource:reel-ballet.jpg",
+      "focus": 22,
+      "year": "2012"
+     },
+     {
+      "id": "family",
+      "src": "resource:reel-family.jpg",
+      "focus": 22
+     }
+    ],
+    "marquee": {
+     "name": "Best Drama Actor"
+    }
+   },
+   "animations": [
+    {
+     "words": "His story began in nineteen thirty-three, in Detroit.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "birth"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen fifty-one he joined the Air Force, for four years.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "air-force"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "He was so shy that he tried a play, just to get over it.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "shy"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen sixty-two came War Hunt, a film about Korea, with Robert Redford.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "war-hunt"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "The director Robert Altman became his teacher.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "altman"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen seventy he phoned Altman about a script of his own.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "mash"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "The very next day, he was in MASH.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "Then his friend Hal Ashby called, because an actor had broken his leg.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "motorcycle"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "So Skerritt rode the police motorcycle in Harold and Maude.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "The Turning Point, in nineteen seventy-seven, saved his stalled career, as the Los Angeles Times told it.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "turning"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "Alien first came with no director and little money, so he passed.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "passed"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "Then Ridley Scott signed on, and he said yes.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "scott"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "On the set he followed Scott like a puppy, to learn how films are made.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "puppy"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen eighty-six he was Viper, the commander of Tom Cruise's flight school in Top Gun.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "top-gun"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen eighty-nine, in Steel Magnolias, he was Sally Field's husband.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "magnolias"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen ninety-three, Picket Fences won him an Emmy, as a small town sheriff.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "emmy"
+       ],
+       "at": 0
+      },
+      {
+       "action": "marquee",
+       "targets": [],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "In Seattle he helped found a school for storytellers.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "school"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "A dinner with twelve wounded soldiers led him to teach veterans to write.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "veterans"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "In twenty twelve, at seventy-eight, he played Don Quixote in a ballet.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "ballet"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "He married three times, and had five children.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "family"
+       ],
+       "at": 0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-his-words",
+   "title": "A character actor in a leading man's body",
+   "context": "The reel told his whole career; these are his own words on what kind of actor he was.",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "author": "Tom Skerritt, 1997",
+    "face": {
+     "src": "resource:skerritt-2014-crop.jpg",
+     "focus": 10
+    },
+    "text": "A writer once described me as a character actor locked in a leading man's body, and I've always loved that."
+   },
+   "animations": [
+    {
+     "words": "In nineteen ninety-seven he told a Seattle newspaper how he saw himself. He said, quote: A writer once described me as a character actor locked in a leading man's body, and I've always loved that.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.42
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.92
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-own-voice",
+   "title": "His own voice: dinner with six women",
+   "context": "The reel named Steel Magnolias; here he tells how its women treated him.",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2014-comicon-magnolias.mp4",
+    "recording_width": 1280,
+    "recording_height": 720,
+    "layout": "tv",
+    "clip_start": 4,
+    "crop": {
+     "x": 0.36,
+     "y": 0.02,
+     "width": 0.6,
+     "height": 0.82
+    },
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "At a comic convention in twenty fourteen, he remembered filming with that film's six strong women.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "We're down in Natchitoches, Louisiana, and they would say, all right, Saturday night after work, we're gonna have dinner at my house. And of course I was always invited. As long as I kept my mouth shut.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0
+      }
+     ],
+     "recording": "resource:2014-comicon-magnolias.mp4@4.0-21.4"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-tribute",
+   "title": "What Julia Roberts said of him",
+   "context": "He just spoke of the women of Steel Magnolias; one of them now says what he was like.",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "A shining light of a gentle man.",
+    "author": "Julia Roberts, 2026",
+    "face": {
+     "src": "resource:julia-roberts-2025.jpg",
+     "focus": 10
+    }
+   },
+   "animations": [
+    {
+     "words": "Julia Roberts, who played his daughter there, called him, quote, a shining light of a gentle man.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.55
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.75
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-ending",
+   "title": "Ending",
+   "context": "After his life and the words about him, the end of his life.",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:memorial.jpg",
+    "face": {
+     "x": 0.37,
+     "y": 0.11,
+     "w": 0.3,
+     "h": 0.26
+    },
+    "name": "Tom Skerritt",
+    "born": 1933,
+    "died": 2026,
+    "place": "Seattle"
+   },
+   "animations": [
+    {
+     "words": "Tom Skerritt died in Seattle on the twenty-first of October, twenty twenty-six, aged ninety-three.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "His family said he believed that stories can help people heal.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-question",
+   "title": "The question to the viewer",
+   "context": "After his death, a pause and a last good photo, then the closing question.",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:alien-c2e2-1.jpg"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "What is your favourite Tom Skerritt film?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}
