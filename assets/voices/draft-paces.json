@@ -63,6 +63,24 @@
       "measuredSpeed": 1.0,
       "lineCount": 10,
       "sourceRun": "output/studio-projects/who-is-place-vacation/full/video-4"
+    },
+    {
+      "voice": "zonos3:default_2c5123a959875341",
+      "engine": "zonos3",
+      "kokoroVoice": "bf_isabella",
+      "pace": 1.007,
+      "measuredSpeed": 1.0,
+      "lineCount": 21,
+      "sourceRun": "output/studio-projects/who-is-tom-skerritt-atlas/full/video-1"
+    },
+    {
+      "voice": "zonos3:default_4562e98e005b69cc",
+      "engine": "zonos3",
+      "kokoroVoice": "bf_isabella",
+      "pace": 1.057,
+      "measuredSpeed": 1.0,
+      "lineCount": 21,
+      "sourceRun": "output/studio-projects/who-is-tom-skerritt-atlas/full/video-2"
     }
   ]
 }
