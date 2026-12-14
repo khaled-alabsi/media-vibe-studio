@@ -32,7 +32,7 @@ words. When the request names no taste, choose it by the place: a place people t
 haunting people tell of) is `horror`, and a wonder, natural or built, is `special`.
 
 Every video keeps five parts: the opening cut of the place's most interesting clips, where it is (the earth, then
-the map), the story walk (the place's story in time order), going there, and the closing question in its own scene. Every other
+the map), the story walk (the place's story in time order), going there, and the closing line in its own scene. Every other
 scene can be redesigned, extended or left out when the place has nothing for it.
 
 Follow the concept's rules for every worker first; this style adds what is its own, and replaces the concept's
@@ -72,7 +72,18 @@ Every video of this style:
 - Says whether the viewer can go there, and how.
 - Is told by one narrator voice over photos, clips and maps; no host on screen.
 - Is in English.
-- Ends on what the place is today and one question to the viewer.
+- Ends on what the place is today, then one last sentence that closes the story: it goes back to the opening's
+  fact and says where it stands now, over a last picture held while the music fades. Never a question to the viewer
+  that nothing before it leads to. The owner, of a closing question: "it seems like pop up from nowhere ... It
+  doesn't need to be a question ... Find another way." Bad: "Would you dive a fleet sunk by an atom bomb?" after the
+  price of a dive. Good: "Seventy years after the last bomb, the lagoon is quiet again, and the people it was taken
+  from still cannot come home."
+- Moves the camera over every photo, so a photo looks like filmed footage. The owner: "I really like how you made
+  the images look like a video by zooming in and moving the camera."
+- Has a YouTube title that feels like horror and danger, and stays exact about the place (constitution rule 2). The
+  owner: "for this style I need a very interesting name. It feels like Horror and Danger." Good: "Bikini Atoll: the
+  islands bombed 23 times whose people still cannot go home". Bad: "You won't believe this island". Every word of the
+  title is a fact of the research note, as in the script.
 
 Anti-patterns, never in any video of this style:
 
@@ -121,9 +132,9 @@ Anti-patterns, never in any video of this style:
   6. **Facts**: two or three surprising facts, one scene each.
   7. **Going there**: whether a visitor may go, how to get there, the best time, what it costs, and what is
      forbidden. For a place nobody may enter: why, and from where it can be seen.
-  8. **Ending**: what the place is today, then one question to the viewer for the comments. The question has its own
-     last scene: a pause of about 1.5 seconds with no words over a new picture of the place, not used before in the
-     video, then the question alone.
+  8. **Ending**: what the place is today, then the closing line in its own last scene: a pause of about 1.5 seconds
+     with no words over a new picture of the place, not used before in the video, then one sentence that goes back to
+     the opening's fact and says where it stands now. No question to the viewer.
 
 ## For every worker
 
@@ -172,7 +183,7 @@ Anti-patterns, never in any video of this style:
   what it shows second by second, the seconds worth using, whether the camera is steady, and whether words or a
   logo are burnt in. A clip nobody looked at is not usable media.
 - Mark the 3 to 5 most interesting moments of the clips for the opening cut, each with its clip and its seconds and
-  why a viewer would stop for it, and the best picture or clip for the closing question.
+  why a viewer would stop for it, and the best picture or clip for the closing line.
 - For each photo write its size in pixels: a photo the camera moves through is enlarged, so a small one is marked
   as too small for it.
 
@@ -188,11 +199,11 @@ Anti-patterns, never in any video of this style:
 - Tell an event only when the usable media shows it or what it left behind. An event with no such picture stays on
   the gap list and out of the plan, however important it is.
 - Take the template's scene list as a menu, never as the plan. Keep the five parts every video keeps: the opening
-  cut of the place's most interesting clips, where it is, the story walk, going there, and the closing question's own scene. For
+  cut of the place's most interesting clips, where it is, the story walk, going there, and the closing line's own scene. For
   every other scene, ask whether the place has facts and pictures behind it: keep it when it has, leave it out when
   it has not, and add the scenes this place needs.
 - Plan the eight parts as scenes, in their order; part 6 is two or three scenes, part 8 two (what the place is
-  today, then the question's own scene), every other part one.
+  today, then the closing line's own scene), every other part one.
 - Give the most time to parts 4 and 5, the story: about 60 seconds together. The hook takes about 8 seconds, "Where
   it is" about 10, "Going there" about 20, the ending about 15.
 - Beside each scene, name the clip that carries it, with its seconds. A scene with no clip names the photo the
@@ -236,7 +247,9 @@ Anti-patterns, never in any video of this style:
 - "Going there" says what a visitor needs in the order they need it: whether it is open, how to get there, when,
   what it costs. A place that is closed or unsafe is said to be so, with the reason, and the script never tells a
   way in.
-- The ending asks the viewer one question they can answer in a comment ("Would you spend a night there?").
+- The ending is one closing sentence led to by the story: it goes back to the opening's fact and says where it stands
+  now ("Seventy years after the last bomb, the lagoon is quiet again, and its people still cannot come home."). No
+  question to the viewer.
 - The first scene holds the surprising fact and the place's name, and nothing more: where it is goes to part 2.
   Part 2 goes on from the hook and never says its fact again (constitution rule 35).
 - A quote is word for word from the research note and said to be one, in a whole sentence before it, and it comes
@@ -327,8 +340,8 @@ Anti-patterns, never in any video of this style:
   - **Ending**: `footage_mix`: a clip of the place today, not shown before in the video. With the hook and "What
     you see there" this is the tool's third scene, which rule 37 allows in a video of 8 scenes or more; in a
     shorter video the ending is a `spotlight_photo` with `light` set to `none`.
-  - **The question**: `brush_photo`: the brush paints in a new picture of the place during the pause, then the
-    question alone.
+  - **The closing line**: `brush_photo`: the brush paints in a new picture of the place during the pause, then the
+    closing sentence alone, and the picture holds while the music fades.
 - This order of tools keeps rule 37 as it stands. When you change a scene's tool, count again.
 - A photo is shown whole and large. A wide photo goes to a tool that fills the tall frame by moving across it
   (`spotlight_photo`), never small between empty bands, and no tool pads a photo with a copy of itself
@@ -342,7 +355,8 @@ Anti-patterns, never in any video of this style:
 - Add to the check of each scene: the plan keeps the five parts of the style (the opening cut of the place's most
   interesting clips;
   where it is, the earth then the map; the story walk with every event of the note in time order; going there; the
-  closing question's own scene). A missing one is a fault.
+  closing line's own scene). A missing one is a fault. A closing question to the viewer is a fault too, and so is a
+  closing line that does not go back to the opening's fact.
 - Add these faults: a picture of another place standing in for this one; a picture of today under a sentence about
   the past while a picture of that time is in the usable media; a map or a globe on screen for more than about 8
   seconds with nothing moving; a photo planned for a sentence while the usable media holds a clip that shows the
