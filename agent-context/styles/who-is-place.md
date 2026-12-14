@@ -366,7 +366,9 @@ Anti-patterns, never in any video of this style:
     shorter video the ending is a `spotlight_photo` with `light` set to `none`.
   - **The closing line**: never `brush_photo`. The owner, of a closing painted in by the brush: "I want a new
     design. I think we can do better." Its picture is one no earlier scene showed, from another shoot, and plainly
-    different from the picture the scene before ends on. The closing's own design is being chosen with the owner.
+    different from the picture the scene before ends on. Until the owner picks a design: `place_dive` with the same
+    pictures as "Where it is" and one `rise` step at the pause, so the camera rises from the place back out to the
+    earth while the closing sentence is spoken, and the video ends where it began.
 - This order of tools keeps rule 37 as it stands. When you change a scene's tool, count again.
 - A photo is shown whole and large. A wide photo goes to a tool that fills the tall frame by moving across it
   (`spotlight_photo`), never small between empty bands, and no tool pads a photo with a copy of itself
