@@ -142,17 +142,12 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - There is no separate content step: you read the research note, the usable media and the gap list yourself and plan
   from them. Give the story: where and when it started, the turning point and how it happened, how the person grew
   (character, habits, a failure and what came next), and the most surprising facts. Every fact is from the note.
-- If you have to decide whether to use the time for a fact or for a story, try to choose the story: a nice balance,
-  with the focus on the interesting aspects of the person. **Why:** the owner: "Personal aspect, personal scandal,
-  personal motivation, personal stuff. This is what is interesting for the people more than uninteresting fact."
-- Tell every event in detail, above all a personal one. The owner's examples of personal things: a marriage, a
-  divorce, a personal aspect, a personal scandal, a personal motivation. Tell how it began, what happened in it, why it
-  ended and what came of it, as far as the sources hold it. When
-  the sources hold too little, search again. Wrong: "That year he married." and "Years later they parted." Only when the
-  video's length cannot hold every event told in detail, keep the major ones (those the life turns on, and the
-  personal stories) and leave the others out. **Why:** the owner: "I prefer more detail less and only the major fact if
-  the length of the video is limiting the time of the detail. Especially for personal things like marriage or
-  divorce."
+- The owner's rule, in the owner's words: "I prefer more detail, and only the major facts if the length of the video
+  is limiting the time of the detail. Especially for personal things like marriage or divorce or any other personal
+  thing." And: "Personal aspect, personal scandal, personal motivation, personal stuff. This is what is interesting for
+  the people more than uninteresting fact. So if you have to decide to use the time between a fact or a story, try to
+  choose the story. We would like to have a nice balance with the focus on the interesting aspect of the main
+  character." Wrong: "That year he married." and "Years later they parted."
 - Beside each scene's year and place, list the events of the note it tells, by their ids, so the scriptwriter and the
   fact critic can check each sentence against them.
 - A scene you plan whose events have no usable picture gets one now: search and fetch it ("Fetch a missing picture the
