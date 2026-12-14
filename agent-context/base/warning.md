@@ -104,7 +104,9 @@ when it is relevant to your work. The constitution's opening says what this file
 - A dive from space onto a place in open sea can pass through a dark screen of empty water with one pin. It came back
   in a later draft after the drawn map was taken out of the fall, and a sheet of frames 2 seconds apart hid it. Run
   `ffmpeg -i <video> -vf blackdetect=d=0.1:pix_th=0.1 -an -f null -` on every draft, and look at each dark stretch it
-  names that is not a scene's fade.
+  names that is not a scene's fade. It came back a third time in a closing scene that plays the fall backwards, with
+  the place's picture held still for 4.5 s before it: a tool used in a new way repeats the old faults of its first
+  way, so look at the new way's frames every half second too.
 - A script cut to fit a Short keeps the event and drops its outcome: ash fell on a boat's crew, islanders were
   measured and taken away, and the video never said what it did to them. The owner had called a draft "missing a lot
   of information" before and asked again: "Was it harmful? In which way?" Before the voice is made, read each sentence
