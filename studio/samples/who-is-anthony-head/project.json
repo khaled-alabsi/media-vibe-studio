@@ -372,12 +372,6 @@
       "focus": 40
      },
      {
-      "id": "minister",
-      "src": "resource:downing-street-door.jpg",
-      "year": "2003",
-      "focus": 50
-     },
-     {
       "id": "merlin",
       "src": "resource:merlin-uther.jpg",
       "year": "2008",
@@ -433,7 +427,7 @@
      ]
     },
     {
-     "words": "In nineteen eighty-two, at the National Theatre, he met Sarah Fisher. He was so stunned by her that his opening line came out badly, the worst pick-up line ever, he said later. It still worked.",
+     "words": "In nineteen eighty-two, at the National Theatre, he met Sarah Fisher. He was so stunned by her that he made a mess of his first words, and he later called them the worst pick-up line ever. Even so, they became a couple.",
      "mood": "neutral",
      "events": [
       {
@@ -459,7 +453,7 @@
      ]
     },
     {
-     "words": "His own fame came from coffee. In nineteen eighty-seven a set of adverts for Nescafé Gold Blend made his face known all over Britain.",
+     "words": "Coffee is what made him famous. In nineteen eighty-seven a set of adverts for Nescafé Gold Blend made his face known all over Britain.",
      "mood": "neutral",
      "events": [
       {
@@ -472,7 +466,7 @@
      ]
     },
     {
-     "words": "But people now saw him as the man from the coffee adverts, and good work was hard to find. So Sarah told him to try America and change that, and she stayed home with the girls.",
+     "words": "But people now saw him as the man from the coffee adverts, and good work was hard to find. So Sarah told him to try America and change how people saw him, and she stayed home with the girls.",
      "mood": "neutral",
      "events": [
       {
@@ -511,7 +505,7 @@
      ]
     },
     {
-     "words": "The part cost him, because for eight years he was away from his daughters for months on end, flying home every few weeks.",
+     "words": "His work as Giles kept him far from home. For eight years he was away from his daughters for months at a time, so he flew home every few weeks.",
      "mood": "neutral",
      "events": [
       {
@@ -524,7 +518,7 @@
      ]
     },
     {
-     "words": "He offered to leave the show, but his daughters said no, it was too cool a show.",
+     "words": "He offered to leave the show, but his daughters asked him to stay, because they found it really cool.",
      "mood": "neutral",
      "events": [
       {
@@ -537,20 +531,7 @@
      ]
     },
     {
-     "words": "At home in Britain he played the prime minister in Little Britain.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "minister"
-       ],
-       "at": 0
-      }
-     ]
-    },
-    {
-     "words": "Then he was King Uther in Merlin, where Camelot was a real castle in France.",
+     "words": "Back in Britain he was King Uther in Merlin, where Camelot was a real castle in France.",
      "mood": "neutral",
      "events": [
       {
@@ -570,7 +551,7 @@
      ]
     },
     {
-     "words": "And from twenty twenty he was the man Ted Lasso viewers loved to hate, the cruel ex-husband of Hannah Waddingham's character.",
+     "words": "From twenty twenty, in Ted Lasso, he played the cruel former husband of Hannah Waddingham's character.",
      "mood": "neutral",
      "events": [
       {
@@ -691,7 +672,7 @@
    },
    "animations": [
     {
-     "words": "His own story ended in June twenty twenty-six, when Anthony Head died of pneumonia, aged seventy-two.",
+     "words": "In June twenty twenty-six, Anthony Head died of pneumonia, aged seventy-two.",
      "mood": "neutral",
      "events": [
       {
@@ -702,7 +683,7 @@
      ]
     },
     {
-     "words": "His daughters said his work will live on, in the audiences that love it.",
+     "words": "When they announced his death, his daughters said that he will live on in his shows and in the audiences who love them.",
      "mood": "neutral",
      "events": []
     }
