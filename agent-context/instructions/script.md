@@ -68,7 +68,8 @@ You have no tools. Everything you need is in the message.
   "later", "another", "in nineteen seventy") is no link: it says when, never why. *Ask,* and write the answers for
   yourself beside each sentence before you return: what is the thing it names, what is it about, and why does this
   happen now? A sentence whose "what" the viewer was never told, or whose "why" is only "it happened next", is
-  rewritten. A choice or an obstacle you name (someone refused, a project had no money) gets its reason.
+  rewritten. An act, a choice or an obstacle you name (someone phoned, someone refused, a project had no money) gets its reason:
+  say what the call was about, and why it ended the way it did.
 - **Tell an event with what happened in it, a person with their name, and a named work or role with what it is.** A
   viewer cannot picture "a man broke his leg and she took his place": say how it happened, who he was to her and what
   the place was, each from your sources. Whoever changes the story (who discovered, hired, taught or saved) is named,

@@ -93,7 +93,10 @@ mistakes.
   actor's own interview.
 - Every sentence answers what and why. ❌ "In nineteen seventy he phoned Altman, and the next day he was in MASH."
   The owner: "Someone called him and the other day he is in MASH. There is no context here. What is MASH? Why he is in
-  MASH?" Say what the film is and what the call was about, so the part follows from it.
+  MASH?" ✅ "He had not seen the director Robert Altman for a couple of years. He was writing something, and phoned
+  Altman to hear what he thought of it. Altman was choosing the actors for MASH, a comedy about army surgeons in the
+  Korean War. The call reminded him of Skerritt, and the next day Skerritt had a part." The whole story was in the
+  actor's own interview, and the research had kept only the call and the part.
 - A film says what it is about, and a no says why. ❌ "Years later came Alien, with no director and little money,
   and he passed." The owner: "you didn't say what is alien ... what is about ... why did he pass? ... why the alien
   didn't have money or director." ✅ Say first that it is a film about a space crew hunted by a creature, then that the
