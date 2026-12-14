@@ -119,6 +119,8 @@ when it is relevant to your work. The constitution's opening says what this file
 - A Studio started again from an agent's background shell finds no `ffmpeg` (Homebrew's folder is not on that
   shell's search path), and every build then stops at its first step with "No such file or directory: 'ffmpeg'",
   after the Mac slot was already taken. Start it with `PATH=/opt/homebrew/bin:$PATH` and the project's `.venv` Python.
+  The YouTube upload script hits it too: it stops on `ffprobe` from such a shell, so put the same `PATH=` in front of
+  every command that reads or changes a finished video.
 - White words over a white sky disappear, even with a shadow. A tag look with no plate needs a dark glow behind its
   words; look at every tag over the brightest picture of the video at full size.
 - A script can pass every check for detail and still not say why: it told of tight money and an ordinary job, then
