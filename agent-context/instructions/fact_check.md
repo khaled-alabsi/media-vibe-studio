@@ -114,6 +114,12 @@ tickets").
   viewer asking who that is and why now. The `fix` opens on the video's subject and the scene's point first ("Late in
   life, the honours came: in 2003 the Air Force named him Veteran of the Year."). **Why:** the owner, of that scene:
   "The honor scene starts with none sence or no introduction".
+- **Check that every fact is prepared by the sentence before it, inside a scene too.** Read the animations in order and
+  ask of each new fact whether the one before it leads there: a question it answers, a cause it follows from, or a link
+  word with the true link. A fact that just comes next ("throwing fact", in the owner's words), a thing named "the
+  second" whose first was never told, and a jump in time or place with nothing said about what lies between, is a
+  `missing_step` and `major`. Two sentences you could swap with nothing breaking are thrown facts. The `fix` gives the
+  linking words for that animation, never "add a transition".
 - **A wrong idea is said only to be corrected.** An animation may state a common wrong belief when the same or the next animation
   says why it is wrong; left uncorrected, it is a `wrong_fact` and `major`, since a viewer leaves more sure of it.
 - **In a language lesson, check every taught word and the native's sentences.** A character with its own `language`

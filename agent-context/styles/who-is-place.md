@@ -217,9 +217,16 @@ Anti-patterns, never in any video of this style:
   fills the hole a volcano left when it blew the island apart."
 - Write only the words. Never a tool, an action word or a picture file in a cue: where the program asks for a cue,
   write what the viewer sees in plain words ("the island from the sea").
-- Read the research note and the usable media before you write. One fact per sentence, each about one event or one
-  fact of the note, and short sentences: a sentence the voice needs more than about 6 seconds for is split in two.
-  Years are said as they are spoken ("in nineteen seventy-four").
+- Read the research note and the usable media before you write. Tell the place as one story: each fact is led to by
+  the sentence before it (why it happened, what it caused, what came next), never put after it as the next item of a
+  list. A sentence the voice needs more than about 6 seconds for is split in two. Years are said as they are spoken
+  ("in nineteen seventy-four"). The owner, of a draft built of facts one after another: "It's just a throwing fact
+  without preparing the viewer, without context, without smooth transition". Bad, from that Bikini Atoll draft: "In
+  their lagoon, the navy anchored ninety-five warships, as targets. On the ships' decks it left pigs, goats and five
+  thousand rats. The second bomb went off underwater." Good: "The navy wanted to know what an atom bomb does to a
+  fleet, so it filled the lagoon with ninety-five old warships. To see what it does to living things, it left pigs,
+  goats and rats on their decks. Then came two bombs: the first in the air, the second underwater." A jump of years
+  says why the story goes there ("Eight years later, the bombs had grown a thousand times stronger.").
 - "Where it is" names the country, then the nearest city a viewer knows, then the distance as a trip ("three hours
   by road from Almaty").
 - Say how and when a thing started, with the year, never only that it happened.
@@ -247,6 +254,8 @@ Anti-patterns, never in any video of this style:
 - Refuse as `major` an advert word ("paradise", "must see", "best kept secret", "breathtaking"): the script says
   what is there.
 - What a newspaper reported is told as "the Guardian reported", never as plain fact.
+- Refuse as `major` a fact the sentence before it does not lead to, inside a scene too: read the script aloud in
+  order and mark each sentence you could move elsewhere without anything breaking.
 - Refuse as `major` a sentence that is true of many places: read each sentence with another place's name in it.
   Refuse as `major` a script in which fewer than half of the sentences tell a fact of the research note's list of
   what people do not know, and name the facts of that list the script leaves out.

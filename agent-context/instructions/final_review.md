@@ -49,7 +49,9 @@ last word, with no held last picture fading out with the sound (`major`, rule 36
 whose part for the director asks for a face zoom on photos of several people, such a photo shown whole with no zoom on
 a face (`major`); a second brush circle in the video (`major`, rule 37, the later scene to redo); a circle round a face that is the
 only face in the view (`major`, rule 37); a scene, a person or a step of the story that comes in with no smooth
-transition, as a jump (`major`, rule 5); a picture of a place taken long after the sentence's time, showing nothing of
+transition, as a jump (`major`, rule 5); a fact inside a scene said with nothing before it that leads there, a
+"second" thing whose first was never told, or a leap of years with nothing said between ("throwing fact", `major`,
+rule 5); a picture of a place taken long after the sentence's time, showing nothing of
 that time or of the person (`major`, rule 40); a sentence about an event spoken over a picture that shows neither
 the event nor what it left behind, such as an earthquake told over a windmill (`major`, rule 25, that scene to redo);
 labels of one kind (the years, the dates, the names written on pictures) that stand at different places from scene to

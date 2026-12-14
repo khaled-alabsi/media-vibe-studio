@@ -48,6 +48,10 @@ when it is relevant to your work. The constitution's opening says what this file
   postcards, made again with real clips, and called boring again for its words and its place. Before a draft is
   built, read its words and ask of each sentence whether a viewer already knows it, and of the subject whether
   its story surprises.
+- A script cut down to "one fact per sentence" for a short video reads as a list of facts with no link between
+  them, though the constitution already asks for smooth transitions; the owner had to say it again ("throwing
+  fact"). Before the voice is made, read the words aloud in order and check that each sentence is led to by the one
+  before it.
 - A script note that says no picture of an event was found is a stop sign: the sentence about that event leaves
   the video. A draft told an earthquake over a windmill with such a note in its script, and the owner sent it
   back.

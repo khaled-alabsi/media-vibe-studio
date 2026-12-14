@@ -54,6 +54,17 @@ You have no tools. Everything you need is in the message.
   list."). Examples are real uses the viewer would meet (a café finding a customer's order among the tickets on the
   rail), not bare numbers. Every assumption is said with when it holds in real life ("the milk is always fresh, as it
   is in a café that sells out every morning").
+- **Prepare every fact before you say it; never throw facts one after another.** The owner calls a fact said with no
+  lead-in "throwing fact ... something ugly without a smooth transition and preparing". Before each sentence that
+  brings a new fact, the viewer must already know why it comes now: the sentence before it raises the question it
+  answers, says the cause it follows from, or links it with a word that says the real link ("so", "because", "that is
+  why", "a week later"). A thing named with "the second" needs its first told before it. A jump in time or place
+  says what happened in between, or why the story moves there. Read your animations in order and ask of each one: does
+  the one before it lead here? If you can swap two sentences and nothing breaks, they are thrown facts: write the link.
+  Bad: "In March the navy asked the islanders to leave. In their lagoon, the navy anchored ninety-five warships, as
+  targets. The second bomb went off underwater." Good: "The navy wanted an empty lagoon, so in March it asked the
+  islanders to leave. In their place it brought ninety-five old warships, as targets for two bombs. The first went off
+  in the air. The second went off underwater, and threw the lagoon into the sky."
 - **A question and its answer are separate animations.** End the animation on the question; the voice pauses longer after a
   question, and the answer starts the next animation.
 - **Give the animation a `hold` of about 1 second when its picture lands what the viewer must read.** A figure, a verdict,
