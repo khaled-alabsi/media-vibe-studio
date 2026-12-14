@@ -38,7 +38,7 @@ def trim_black_lead(source: Path,
 
     lead = find_black_lead_seconds(source)
     # written beside the target and moved onto it at the end: a failed or killed cut never leaves a half video that
-    # later builds take for the finished one (the caller skips a target that exists)
+    # later builds take for the finished one (the caller skips a target made from the source as it is now)
     part_file = target.with_name(f"{target.name}.part")
     try:
         if lead < BLACK_MIN_SECONDS or lead > BLACK_MAX_SECONDS:

@@ -6,6 +6,7 @@ on from those files as they do for any run."""
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 from pathlib import Path
@@ -717,10 +718,26 @@ def write_run_folder(project: dict,
     return slug_list
 
 
+def _is_copy_current(source: Path,
+                     target: Path) -> bool:
+    """Say whether the run's copy `target` was made from `source` as it is now: the copy keeps the source's modification
+    time, and a picture its size too (a recording's copy can be shorter, its black start cut)."""
+
+    if not target.exists():
+        return False
+    source_stat = source.stat()
+    target_stat = target.stat()
+    if source_stat.st_mtime_ns != target_stat.st_mtime_ns:
+        return False
+
+    return source.suffix.lower() == ".mp4" or source_stat.st_size == target_stat.st_size
+
+
 def copy_project_media(media_dir: Path,
                        output_root: Path) -> int:
     """Copy the project's kept pictures and recordings (`resource:<file>` in its scenes) into the run folder's copy of the
-    owner's pictures, where the scenes' checks look for them; give me how many files were copied."""
+    owner's pictures, where the scenes' checks look for them; a file replaced in the project under the same name is copied
+    again. Give me how many files were copied."""
 
     if not media_dir.is_dir():
         return 0
@@ -728,12 +745,16 @@ def copy_project_media(media_dir: Path,
     target_dir.mkdir(parents=True, exist_ok=True)
     copied = 0
     for source in sorted(media_dir.iterdir()):
-        if source.is_file() and not (target_dir / source.name).exists():
-            if source.suffix.lower() == ".mp4":
-                recording_trim_service.trim_black_lead(source, target_dir / source.name)
-            else:
-                shutil.copy2(source, target_dir / source.name)
-            copied += 1
+        target = target_dir / source.name
+        if not source.is_file() or _is_copy_current(source=source, target=target):
+            continue
+        if source.suffix.lower() == ".mp4":
+            recording_trim_service.trim_black_lead(source, target)
+        else:
+            shutil.copy2(source, target)
+        source_stat = source.stat()
+        os.utime(target, ns=(source_stat.st_atime_ns, source_stat.st_mtime_ns))   # the copy says which source it was made from
+        copied += 1
 
     return copied
 
