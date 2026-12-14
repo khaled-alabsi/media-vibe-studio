@@ -164,9 +164,14 @@
    "credit": "Julian Herzog | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:National_Theatre_London_2025_01.jpg"
   },
   {
-   "file": "coffee-cup.jpg",
-   "prompt": "A cup of instant coffee",
-   "credit": "Corn cheese | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Instant_coffee_in_cup.jpg"
+   "file": "gold-jars-tall.jpg",
+   "prompt": "Jars of Nescafé Gold on a shop shelf, cropped",
+   "credit": "Alf van Beem | Public domain | https://commons.wikimedia.org/wiki/File:Globus_Saarbr%C3%BCcken,_instant_coffee_pic2.JPG"
+  },
+  {
+   "file": "bath-farm-tall.jpg",
+   "prompt": "Chelscombe Farmhouse near Bath, cropped",
+   "credit": "Dave.Dunford | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Chelscombe_Farmhouse_(front).jpg"
   },
   {
    "file": "heathrow-tall.jpg",
@@ -333,12 +338,12 @@
      },
      {
       "id": "home",
-      "src": "resource:emily-premiere.jpg",
-      "focus": 25
+      "src": "resource:bath-farm-tall.jpg",
+      "focus": 55
      },
      {
       "id": "coffee",
-      "src": "resource:coffee-cup.jpg",
+      "src": "resource:gold-jars-tall.jpg",
       "year": "1987",
       "focus": 55
      },
@@ -415,7 +420,7 @@
      ]
     },
     {
-     "words": "At six he played the Emperor in a little show, and remembers thinking, this is what I want to do.",
+     "words": "At six he played the Emperor in a little show, and he remembered what he thought that day. \"This is the business, this is what I want to do.\"",
      "mood": "neutral",
      "events": [
       {
@@ -428,7 +433,7 @@
      ]
     },
     {
-     "words": "In nineteen eighty-two, at the National Theatre, he met Sarah Fisher, and he was so stunned that he called his pick-up line the worst ever.",
+     "words": "In nineteen eighty-two, at the National Theatre, he met Sarah Fisher. He was so stunned by her that his opening line came out badly, the worst pick-up line ever, he said later. It still worked.",
      "mood": "neutral",
      "events": [
       {
@@ -441,7 +446,7 @@
      ]
     },
     {
-     "words": "Their daughter Emily grew up to be an actress, like her father.",
+     "words": "They had two daughters, Emily and Daisy, who both became actresses. He and Sarah stayed together on a farm near Bath until she died in December twenty twenty-five.",
      "mood": "neutral",
      "events": [
       {
@@ -454,7 +459,7 @@
      ]
     },
     {
-     "words": "In nineteen eighty-seven a set of coffee adverts made his face famous all over Britain.",
+     "words": "His own fame came from coffee. In nineteen eighty-seven a set of adverts for Nescafé Gold Blend made his face known all over Britain.",
      "mood": "neutral",
      "events": [
       {
@@ -467,7 +472,7 @@
      ]
     },
     {
-     "words": "But after those adverts good work was hard to find, so Sarah told him to try America, and she stayed home with the girls.",
+     "words": "But people now saw him as the man from the coffee adverts, and good work was hard to find. So Sarah told him to try America and change that, and she stayed home with the girls.",
      "mood": "neutral",
      "events": [
       {
@@ -601,18 +606,18 @@
    },
    "animations": [
     {
-     "words": "From Los Angeles he also brought a teacher's lesson, and in twenty ten he put it like this, quote: go through and see what happens. What have you got to lose?",
+     "words": "A teacher in Los Angeles told him to stop falling back on what he knew, and in twenty ten he put it like this, quote: go through and see what happens. What have you got to lose?",
      "mood": "neutral",
      "events": [
       {
        "action": "show",
        "targets": [],
-       "at": 0.6
+       "at": 0.66
       },
       {
        "action": "author",
        "targets": [],
-       "at": 0.72
+       "at": 0.78
       }
      ]
     }
@@ -671,7 +676,7 @@
   {
    "id": "s06-death",
    "title": "The end of his life",
-   "context": "His work was honoured; this is how his life ended, six months after he lost Sarah.",
+   "context": "His work was honoured; now the voice tells how his own story ended.",
    "template": "memorial_photo",
    "data": {
     "src": "resource:head-premiere.jpg",
@@ -686,13 +691,13 @@
    },
    "animations": [
     {
-     "words": "In December twenty twenty-five Sarah died suddenly, and six months later, in June twenty twenty-six, Anthony Head died of pneumonia, aged seventy-two.",
+     "words": "His own story ended in June twenty twenty-six, when Anthony Head died of pneumonia, aged seventy-two.",
      "mood": "neutral",
      "events": [
       {
        "action": "remember",
        "targets": [],
-       "at": 0.55
+       "at": 0.4
       }
      ]
     },
