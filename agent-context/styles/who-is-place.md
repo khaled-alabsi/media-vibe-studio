@@ -291,7 +291,9 @@ Anti-patterns, never in any video of this style:
     photo or the place seen from above closes it (`photo`). The owner, of this fall kept in real pictures:
     "Nice". Every video of this style keeps it. Give each picture from space the width of ground it shows in
     kilometres; the tool refuses a step that would enlarge a picture more than 2 times. With no free picture of
-    the place from space: two scenes, `globe`, then `map`.
+    the place from space: two scenes, `globe`, then `map`. For a place in open sea (an island far from any
+    coast, an atoll), leave out the `map` step: the map round it is plain blue water, and a draft showed a flat
+    blue screen with one dot there. Go from `country` straight to the widest picture from space.
   - **What you see there**: `footage_mix`: clips of the place, one to a sentence, in the order a visitor sees it,
     with a photo mixed in (its `move` set) where a sentence has no clip. Never a photo beside a list of points.
   - **The story walk**: one picture for each event, in time order: `spotlight_photo` with `photos` and `light`
