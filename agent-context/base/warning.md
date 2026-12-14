@@ -72,3 +72,9 @@ when it is relevant to your work. The constitution's opening says what this file
 - The photo tools that fill their frame (`film_reel`, `spotlight_photo`, `memorial_photo`, `brush_photo`,
   `clipping_photo`) refuse a photo they must enlarge more than 2 times: a small archive photo may not fit a frame, so
   check its size before you plan it.
+- A dive from space onto a place in open sea can pass through a dark screen of empty water with one pin. It came back
+  in a later draft after the drawn map was taken out of the fall, and a sheet of frames 2 seconds apart hid it. Run
+  `ffmpeg -i <video> -vf blackdetect=d=0.1:pix_th=0.1 -an -f null -` on every draft, and look at each dark stretch it
+  names that is not a scene's fade.
+- White words over a white sky disappear, even with a shadow. A tag look with no plate needs a dark glow behind its
+  words; look at every tag over the brightest picture of the video at full size.
