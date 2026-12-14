@@ -23,7 +23,8 @@ PAGE = config.WEB_TEMPLATES_DIR / "footage_mix.html"
 CLIP = "sample:footage-clip.mp4"              # 1920 x 1080, 7 s long: real footage's size, which fills a tall frame sharp
 TALL_PHOTO = "sample:example-space-place.jpg"  # 1620 x 2880
 WIDE_PHOTO = "sample:example-space-region.jpg" # 2700 x 4800
-TALL_SAFE_BOX = (120, 240, 960, 1500)         # where a Short's words stay: 120 px from the sides, rows 240 to 1500 (constitution rule 8)
+TALL_SAFE_BOX = (120, 120, 960, 1500)         # where a Short's words stay: 120 px from the sides, rows 120 to 1500 (every text here
+                                              # is the place tag, which constitution rule 8 lets stand above row 240)
 MIN_WORD_PX = 34
 SAMPLE_SECONDS = 0.05
 COVER_TOLERANCE_PX = 1

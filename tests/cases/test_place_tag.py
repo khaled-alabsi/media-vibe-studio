@@ -1,8 +1,8 @@
 """The place tools' shared tag (`renderer_web/kit/place_tag_kit.js`): every year, date and name tag of `footage_mix` (a `text`),
 `spotlight_photo` (a `label` with `place` `top_left`), `place_dive` (the place's name) and `screen_recording` (a `text` with
 `place` `top_left`) has one look and stands in the top
-left corner. In a tall frame its left edge is 120 px from the frame's left and its top edge 240 px from its top, the corner of
-the Short's safe frame (constitution rule 8), and it is as tall in all three tools. The unit cases read the contracts and the
+left corner. In a tall frame its left and top edges are 120 px from the frame's left and top, the corner with a small equal
+margin (constitution rule 8 lets it stand above row 240), and it is as tall in all three tools. The unit cases read the contracts and the
 pages; the page cases open a browser, so the unit run stops them as integration cases: `--integration` runs them."""
 
 import json
@@ -24,7 +24,7 @@ from services import web_template_contract_service
 KIT_FILE = config.WEB_TEMPLATES_DIR.parent / "kit" / "place_tag_kit.js"
 TOOL_LIST = ["footage_mix", "spotlight_photo", "place_dive"]
 TAG_LEFT_PX = 120                       # the Short's safe frame: 120 px from each side
-TAG_TOP_PX = 240                        # and 240 px from the top
+TAG_TOP_PX = 120                        # and as far from the top: the owner wants it in the corner with a small margin
 EDGE_TOLERANCE_PX = 2
 TAG_HEIGHT_PX = 56 * 1.15 + 12 + 14     # the kit's 56 px words at 1.15 line height, and its plate's padding above and below
 HEIGHT_TOLERANCE_PX = 1
@@ -146,8 +146,9 @@ def test_a_spotlight_label_can_stand_top_left_and_keeps_its_band_by_default():
 
 def test_the_three_place_tools_draw_their_tag_with_the_one_shared_kit():
     kit_text = KIT_FILE.read_text(encoding="utf-8")
-    harness.check("the kit puts a tall frame's tag at 120 px from the left and 240 px from the top",
-                  "TALL_LEFT_PX = 120" in kit_text and "TALL_TOP_PX = 240" in kit_text, "")
+    # Defect: the tag stood 240 px down, and the owner read it as not in the top left corner. Fix: 120 px from the top.
+    harness.check("the kit puts a tall frame's tag at 120 px from the left and 120 px from the top, in the corner",
+                  "TALL_LEFT_PX = 120" in kit_text and "TALL_TOP_PX = 120" in kit_text, "")
     for tool in TOOL_LIST:
         page_text = (config.WEB_TEMPLATES_DIR / f"{tool}.html").read_text(encoding="utf-8")
         harness.check(f"{tool} loads the shared tag kit and makes its tag with it",

@@ -1,11 +1,11 @@
 // The tag that names a year, a date or a name in the place tools (`footage_mix`, `spotlight_photo`, `place_dive`): one look in
 // every tool (a dark plate with an accent bar, the same font, size and weight) and one place, the top left corner, where it
-// blocks no view. In a tall frame its top edge stands 240 px from the top and its left edge 120 px from the left, the corner of
-// the Short's safe frame (constitution rule 8); in a wide frame each tool gives its usual edge. It rises in at its word and
+// blocks no view. In a tall frame its top and left edges stand 120 px from the frame's top and left, the corner with a small
+// equal margin (constitution rule 8 lets it stand above row 240); in a wide frame each tool gives its usual edge. It rises in at its word and
 // fades out when its piece leaves.
 (function () {
   const TALL_LEFT_PX = 120;               // the Short's safe frame: a phone's player cuts about 100 px off each side
-  const TALL_TOP_PX = 240;                // the Short's safe frame: the player's top bar covers the rows above
+  const TALL_TOP_PX = 120;                // the corner, with the same margin as the side: constitution rule 8 lets the tag stand above row 240
   const FONT_PX = 56;
   const MIN_FONT_PX = 40;                 // a long tag shrinks to fit its line, never under this (a Short's least is 34)
   const IN_SECONDS = 0.35;

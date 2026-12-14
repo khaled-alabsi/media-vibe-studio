@@ -23,6 +23,7 @@ SECONDS_PER_ANIMATION = 3.0
 MAX_ENLARGE = 2.0                       # page_kit MAX_FILL_SCALE: the most screen pixels one picture pixel is drawn over
 ENLARGE_TOLERANCE = 0.01
 TALL_SAFE_BOX = (120, 240, 960, 1500)   # where a Short's words stay: 120 px from the sides, rows 240 to 1500 (constitution rule 8)
+TAG_TOP_PX = 120                        # the place tag's top row in a tall frame (place_tag_kit.js)
 MIN_WORD_PX = 34
 COVER_TOLERANCE_PX = 1
 # the pictures of each frame, widest first: (file, width, height, km across); each shows enough ground for the one before it
@@ -257,10 +258,12 @@ def test_the_builds_scene_check_finds_nothing_on_the_dive_tall_and_wide():
 def test_the_names_stay_where_a_short_shows_words_at_34_px_or_more():
     states = dict(_cached_states()).get("tall", ())
     safe_left, safe_top, safe_right, safe_bottom = TALL_SAFE_BOX
+    # the place's name is the place tag, which constitution rule 8 lets stand from row 120, in the corner
+    top_by_name = {"name": TAG_TOP_PX}
     outside = [(state["time"], word["name"], [round(side) for side in word["box"]]) for state in states for word in state["words"]
                if word["shown"] > 0.99 and (word["box"][0] < safe_left or word["box"][2] > safe_right
-                                            or word["box"][1] < safe_top or word["box"][3] > safe_bottom)]
-    harness.check("tall: the country's and the place's names stay 120 px from the sides and between rows 240 and 1500",
+                                            or word["box"][1] < top_by_name.get(word["name"], safe_top) or word["box"][3] > safe_bottom)]
+    harness.check("tall: the country's name stays between rows 240 and 1500, the place's tag from row 120, both 120 px from the sides",
                   outside == [], str(outside[:3]))
     small = sorted({(word["name"], word["size"]) for state in states for word in state["words"] if word["size"] < MIN_WORD_PX})
     harness.check(f"tall: the names are at least {MIN_WORD_PX} px", small == [], str(small))

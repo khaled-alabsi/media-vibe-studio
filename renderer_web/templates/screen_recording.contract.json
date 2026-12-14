@@ -87,7 +87,7 @@
                             "place": {"title": "Where", "enum": ["bottom", "top", "middle", "top_left", "top_right", "bottom_left", "bottom_right"], "default": "bottom",
                                       "enum_titles": {"bottom": "Bottom, in the middle", "top": "Top, in the middle", "middle": "The middle of the video",
                                                       "top_left": "Top left", "top_right": "Top right", "bottom_left": "Bottom left", "bottom_right": "Bottom right"},
-                                      "description": "`top_left` draws the words as the tag every place tool shares (a dark plate with an accent bar, 120 px from the left and 240 px from the top of a tall frame), whatever its `look` and `effect`: use it for a year, a date or a name"},
+                                      "description": "`top_left` draws the words as the tag every place tool shares (a dark plate with an accent bar, 120 px from the left and from the top of a tall frame), whatever its `look` and `effect`: use it for a year, a date or a name"},
                             "effect": {"title": "How it comes in", "enum": ["pop", "slide", "type"], "default": "pop",
                                        "enum_titles": {"pop": "Pops up", "slide": "Slides in from the side", "type": "Typed letter by letter"}},
                             "look": {"title": "How the words look", "enum": ["plate", "underline", "glass", "film_title"], "default": "plate",
