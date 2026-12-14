@@ -1,0 +1,872 @@
+{
+ "name": "Lee Majors (German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "voice": "zonos3:default_4562e98e005b69cc",
+ "music": "seventies-action-orchestra-loop",
+ "scenes": [
+  {
+   "id": "s00-tape",
+   "title": "A film strip of his roles",
+   "context": "The video's first seconds: the roles a viewer may know him from roll past before the face.",
+   "template": "sketch_strip",
+   "data": {
+    "look": "negative",
+    "old_film": true,
+    "sketches": [
+     {
+      "id": "cowboy",
+      "src": "resource:sketch-cowboy.png"
+     },
+     {
+      "id": "sheriff",
+      "src": "resource:sketch-sheriff.png"
+     },
+     {
+      "id": "viking",
+      "src": "resource:sketch-viking.png"
+     },
+     {
+      "id": "pilot",
+      "src": "resource:sketch-pilot.png"
+     },
+     {
+      "id": "cabin-father",
+      "src": "resource:sketch-cabin-father.png"
+     },
+     {
+      "id": "stuntman",
+      "src": "resource:sketch-stuntman.png"
+     },
+     {
+      "id": "bionic-2",
+      "src": "resource:sketch-bionic-2.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [
+        "bionic-2"
+       ],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s01-opening",
+   "title": "His face",
+   "context": "After the roles: his face, his best known role and his name.",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:lee-majors-36104554962.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:lee-majors-by-gage-skidmore.jpg",
+      "from_animation": 2
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as Colonel Steve Austin, the Six Million Dollar Man.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Du kennst ihn als Colonel Steve Austin, den Sechs-Millionen-Dollar-Mann."
+    },
+    {
+     "words": "In his first film, he played Joan Crawford's unfaithful husband.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "In seinem ersten Film spielte er den untreuen Ehemann von Joan Crawford."
+    },
+    {
+     "words": "His name was Lee Majors.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Sein Name war Lee Majors."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-time-rail",
+   "title": "His life in time order",
+   "context": "The opening named him; his life is now told from his birth, in time order.",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "born",
+      "src": "resource:detroit-1942.jpg",
+      "focus": 45,
+      "year": "1939"
+     },
+     {
+      "id": "mother",
+      "src": "resource:sketch-bus-stop-3.png",
+      "focus": 30,
+      "year": "1940"
+     },
+     {
+      "id": "kentucky",
+      "src": "resource:kentucky-children-1940.jpg",
+      "focus": 45,
+      "year": "1941"
+     },
+     {
+      "id": "football",
+      "src": "resource:sketch-football.png",
+      "focus": 30,
+      "year": "1960"
+     },
+     {
+      "id": "college",
+      "src": "resource:newsstand-1940-buyer.jpg",
+      "focus": 45
+     },
+     {
+      "id": "divorce",
+      "src": "resource:los-angeles-1962.jpg",
+      "focus": 45
+     },
+     {
+      "id": "apart",
+      "src": "resource:sketch-apart.png",
+      "focus": 30,
+      "year": "1964"
+     },
+     {
+      "id": "dean",
+      "src": "resource:james-dean-1955.jpg",
+      "focus": 30
+     },
+     {
+      "id": "valley",
+      "src": "resource:lee-majors-katharine-ross-big-valley-1965.jpg",
+      "focus": 30,
+      "year": "1965"
+     },
+     {
+      "id": "publicist",
+      "src": "resource:farrah-1971-alone.jpg",
+      "focus": 30,
+      "year": "1968"
+     },
+     {
+      "id": "married",
+      "src": "resource:lee-majors-1973.jpg",
+      "focus": 30,
+      "year": "1973"
+     },
+     {
+      "id": "austin",
+      "src": "resource:six-million-dollar-man-1973.jpg",
+      "focus": 30,
+      "year": "1973"
+     },
+     {
+      "id": "angels",
+      "src": "resource:charlies-angels-1976-farrah-tall.jpg",
+      "focus": 30,
+      "year": "1976"
+     },
+     {
+      "id": "parted",
+      "src": "resource:lee-majors-1972.jpg",
+      "focus": 30
+     },
+     {
+      "id": "split",
+      "src": "resource:farrah-1977.jpg",
+      "focus": 30
+     },
+     {
+      "id": "faith",
+      "src": "resource:faith-majors.jpg",
+      "focus": 30
+     },
+     {
+      "id": "wedding",
+      "src": "resource:american-football-ball.jpg",
+      "focus": 50
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He was born Harvey Lee Yeary near Detroit in nineteen thirty-nine, after his father died in a steel mill.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "born"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "1939 wurde er als Harvey Lee Yeary bei Detroit geboren, nachdem sein Vater in einem Stahlwerk ums Leben gekommen war."
+    },
+    {
+     "words": "He was not yet two when a drunk driver killed his mother at a bus stop.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "mother"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Er war noch keine zwei, als ein betrunkener Fahrer seine Mutter an einer Bushaltestelle tötete."
+    },
+    {
+     "words": "His uncle and aunt brought him up in Kentucky.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "kentucky"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Onkel und Tante zogen ihn in Kentucky groß."
+    },
+    {
+     "words": "A back injury ended his college football, and so he turned to acting.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "football"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Eine Rückenverletzung beendete seine Zeit als College-Footballer, also wandte er sich der Schauspielerei zu."
+    },
+    {
+     "words": "At college he saw a newspaper picture of Kathy Robinson and wrote to ask her out.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "college"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Am College sah er in einer Zeitung ein Foto von Kathy Robinson und bat sie in einem Brief um ein Date."
+    },
+    {
+     "words": "The two married, had a son and moved to California, since he wanted to act.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "divorce"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Sie heirateten, bekamen einen Sohn und zogen nach Kalifornien, weil er schauspielern wollte."
+    },
+    {
+     "words": "Without a California teaching certificate he took any job, and their hours kept them apart.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Ihm fehlte die Lehrerlaubnis für Kalifornien, also nahm er jeden Job an, und wegen ihrer Arbeitszeiten sahen sich die beiden kaum."
+    },
+    {
+     "words": "Later he said he was depressed and would not talk, and in nineteen sixty-four they divorced.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "apart"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Später sagte er, er sei deprimiert gewesen und habe nicht reden wollen. 1964 ließen sie sich scheiden."
+    },
+    {
+     "words": "He almost gave up on acting, until James Dean's former agent sent him to an acting coach.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "dean"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Er hätte die Schauspielerei fast aufgegeben, bis der frühere Agent von James Dean ihn zu einem Schauspiellehrer schickte."
+    },
+    {
+     "words": "In nineteen sixty-five he won a part in the western series The Big Valley ahead of four hundred actors.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "valley"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "1965 setzte er sich gegen 400 Schauspieler durch und bekam eine Rolle in der Westernserie „Big Valley“."
+    },
+    {
+     "words": "In nineteen sixty-eight he needed a date for an industry event, so his publicist showed him photos, and he chose Farrah Fawcett.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "publicist"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "1968 brauchte er für eine Branchenveranstaltung eine Begleitung. Sein PR-Berater zeigte ihm Fotos, und er wählte Farrah Fawcett."
+    },
+    {
+     "words": "He married her in nineteen seventy-three.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "married"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "1973 heiratete er sie."
+    },
+    {
+     "words": "That year he first played Steve Austin, an astronaut rebuilt with machine parts, in a series that became a worldwide hit.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "austin"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Im selben Jahr spielte er erstmals Steve Austin, einen Astronauten, der mit Maschinenteilen wieder zusammengebaut wird. Die Serie, die daraus wurde, war weltweit ein Erfolg."
+    },
+    {
+     "words": "Then the series Charlie's Angels made her a star.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "angels"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Dann machte die Serie „Drei Engel für Charlie“ sie zum Star."
+    },
+    {
+     "words": "Both had a series to shoot, and he said one year he saw her only two weeks.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "parted"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Beide drehten ihre eigene Serie, und er sagte, in einem Jahr habe er sie nur zwei Wochen lang gesehen."
+    },
+    {
+     "words": "That was the main reason they divorced.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "split"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Das war der Hauptgrund für ihre Scheidung."
+    },
+    {
+     "words": "In nineteen ninety-four he met Faith Cross, a model and actress.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "faith"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "1994 lernte er Faith Cross kennen, Model und Schauspielerin."
+    },
+    {
+     "words": "Their first date was the Super Bowl, so he proposed at a Super Bowl party, and in two thousand and two they married.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "wedding"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Ihr erstes Date war der Super Bowl, also machte er ihr auf einer Super-Bowl-Party den Antrag, und 2002 heirateten sie."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-quote",
+   "title": "Why he let her go",
+   "context": "The story went on to his last marriage; now back to his own words from when he and Farrah separated.",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "If you have ever loved something, you know that sometimes you just have to set it free, no matter how much it hurts.",
+    "author": "Lee Majors, 1979",
+    "face": {
+     "src": "resource:composite-1975-lee.jpg",
+     "focus": 25
+    }
+   },
+   "animations": [
+    {
+     "words": "When they separated, he told People magazine why he let her go. \"If you have ever loved something, you know that sometimes you just have to set it free, no matter how much it hurts.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.38
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.79
+      }
+     ],
+     "hold": 0.6,
+     "subtitle": "Als er und Farrah sich damals trennten, sagte er dem Magazin „People“, warum er sie gehen ließ: „Wenn du jemals etwas geliebt hast, weißt du, dass du es manchmal einfach freilassen musst, egal wie weh es tut.“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-clip",
+   "title": "Steve Austin on television",
+   "context": "After his words from 1979, what millions saw of him in those same years.",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:promo-1977-fade-in.mp4",
+    "recording_width": 640,
+    "recording_height": 480,
+    "layout": "tv",
+    "clip_start": 3.2,
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "Here he is in an advert from nineteen seventy-seven.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Hier ist er in einer Fernsehwerbung von 1977."
+    },
+    {
+     "words": "Danny, sounds like you've accidentally invented a thermochemical energy source.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "recording": "resource:promo-1977-fade-in.mp4@3.2-6.6",
+     "subtitle": "Danny, das klingt, als hättest du aus Versehen eine thermochemische Energiequelle erfunden."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-ending",
+   "title": "The end of his life",
+   "context": "After his work on television, the end of his life.",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:lee-majors-36210765966.jpg",
+    "face": {
+     "x": 0.25,
+     "y": 0.1,
+     "w": 0.55,
+     "h": 0.45
+    },
+    "name": "Lee Majors",
+    "born": 1939,
+    "died": 2026
+   },
+   "animations": [
+    {
+     "words": "Still married to Faith, he died on the twelfth of December, two thousand and twenty-six, at eighty-seven.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "Er war noch mit Faith verheiratet, als er am 12. Dezember 2026 im Alter von 87 Jahren starb."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-question",
+   "title": "The question",
+   "context": "After his death: a pause on his last good photo, then the question.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:lee-majors-35394887774.jpg",
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.23,
+      "y": 0.1,
+      "w": 0.55,
+      "h": 0.5,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which Lee Majors show is your favourite?",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0
+      }
+     ],
+     "hold": 3.0,
+     "subtitle": "Welche Serie mit Lee Majors magst du am liebsten?"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ],
+ "pictures": [
+  {
+   "file": "sketch-cowboy.png",
+   "prompt": "sketch-cowboy",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Cowboy on a horse at a ranch.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "sketch-sheriff.png",
+   "prompt": "sketch-sheriff",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Gunslinger in a western town.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "sketch-viking.png",
+   "prompt": "sketch-viking",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Viking on a longship.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "sketch-pilot.png",
+   "prompt": "sketch-pilot",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Pilot walking to a fighter jet.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "sketch-cabin-father.png",
+   "prompt": "sketch-cabin-father",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Old man with a chainsaw at a cabin.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "sketch-stuntman.png",
+   "prompt": "sketch-stuntman",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Truck jumping over a hill.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "sketch-football.png",
+   "prompt": "sketch-football",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Defeated football player.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "sketch-bionic-2.png",
+   "prompt": "sketch-bionic-2",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Bionic man running.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "sketch-bus-stop-3.png",
+   "prompt": "sketch-bus-stop-3",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Someone's bag and glove left on the curb as an old car pulls up.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "sketch-apart.png",
+   "prompt": "sketch-apart",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A mid-century couple in a kitchen: a man at the table, a woman walking away through the door.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "lee-majors-by-gage-skidmore.jpg",
+   "prompt": "lee-majors-by-gage-skidmore",
+   "credit": "Gage Skidmore | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Lee_Majors_by_Gage_Skidmore.jpg"
+  },
+  {
+   "file": "lee-majors-1973.jpg",
+   "prompt": "lee-majors-1973",
+   "credit": "ABC Television | Public domain | https://commons.wikimedia.org/wiki/File:Lee_Majors_1973.JPG"
+  },
+  {
+   "file": "lee-majors-1972.jpg",
+   "prompt": "lee-majors-1972",
+   "credit": "ABC Television | Public domain | https://commons.wikimedia.org/wiki/File:Lee_Majors_1972.JPG"
+  },
+  {
+   "file": "lee-majors-katharine-ross-big-valley-1965.jpg",
+   "prompt": "lee-majors-katharine-ross-big-valley-1965",
+   "credit": "ABC Television | Public domain | https://commons.wikimedia.org/wiki/File:Lee_Majors_Katharine_Ross_Big_Valley_1965.jpg"
+  },
+  {
+   "file": "six-million-dollar-man-1973.jpg",
+   "prompt": "six-million-dollar-man-1973",
+   "credit": "ABC Television | Public domain | https://commons.wikimedia.org/wiki/File:Six_million_dollar_man_1973.JPG"
+  },
+  {
+   "file": "lee-majors-36210765966.jpg",
+   "prompt": "lee-majors-36210765966",
+   "credit": "Super Festivals from Ft. Lauderdale, USA | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Lee_Majors_(36210765966).jpg"
+  },
+  {
+   "file": "lee-majors-35394887774.jpg",
+   "prompt": "lee-majors-35394887774",
+   "credit": "Super Festivals from Ft. Lauderdale, USA | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Lee_Majors_(35394887774).jpg"
+  },
+  {
+   "file": "lee-majors-36104554962.jpg",
+   "prompt": "lee-majors-36104554962",
+   "credit": "Super Festivals from Ft. Lauderdale, USA | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Lee_Majors_(36104554962).jpg"
+  },
+  {
+   "file": "kentucky-children-1940.jpg",
+   "prompt": "kentucky-children-1940",
+   "credit": "Marie Turner | Public domain | https://commons.wikimedia.org/wiki/File:Marion_Post_Wolcott_photographing_mountain_children_on_stone_steps_of_their_home,_8c30941.jpg"
+  },
+  {
+   "file": "farrah-1977.jpg",
+   "prompt": "farrah-1977",
+   "credit": "ABC Television | Public domain | https://commons.wikimedia.org/wiki/File:Farrah_Fawcett_1977.JPG"
+  },
+  {
+   "file": "los-angeles-1962.jpg",
+   "prompt": "los-angeles-1962",
+   "credit": "The Los Angeles Times | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Angels_Flight_is_seen_from_south_as_buildings_are_razed_in_Los_Angeles,_Calif.,_1962.jpg"
+  },
+  {
+   "file": "james-dean-1955.jpg",
+   "prompt": "james-dean-1955",
+   "credit": "Studio publicity still | Public domain | https://commons.wikimedia.org/wiki/File:James_Dean_ca_1955.jpg"
+  },
+  {
+   "file": "american-football-ball.jpg",
+   "prompt": "american-football-ball",
+   "credit": "Petey21 | CC0 | https://commons.wikimedia.org/wiki/File:American_football_ball.jpg"
+  },
+  {
+   "file": "detroit-1942.jpg",
+   "prompt": "detroit-1942",
+   "credit": "Arthur S. Siegel | Public domain | https://commons.wikimedia.org/wiki/File:Second_avenue_detroit_mich_1a35407u.tif | cropped"
+  },
+  {
+   "file": "faith-majors.jpg",
+   "prompt": "faith-majors",
+   "credit": "RealTVfilms | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Lee_and_Faith_Majors_on_RealTVfilms.jpg | cropped"
+  },
+  {
+   "file": "ryan-oneal-1970-alone.jpg",
+   "prompt": "ryan-oneal-1970-alone",
+   "credit": "AnonymousUnknown author / Lehtikuva | Public domain | https://commons.wikimedia.org/wiki/File:Ryan-ONeal-1970-b.jpg | cropped"
+  },
+  {
+   "file": "farrah-1971-alone.jpg",
+   "prompt": "farrah-1971-alone",
+   "credit": "NBC Television | Public domain | https://commons.wikimedia.org/wiki/File:Mike_Henry_Farrah_Fawcett_1971.jpg | cropped"
+  },
+  {
+   "file": "newsstand-1940-buyer.jpg",
+   "prompt": "newsstand-1940-buyer",
+   "credit": "Harris &amp; Ewing, photographer | Public domain | https://commons.wikimedia.org/wiki/File:Natl._Press_Bld._newstand_LCCN2016877251.jpg | cropped"
+  },
+  {
+   "file": "charlies-angels-1976-farrah-tall.jpg",
+   "prompt": "charlies-angels-1976-farrah-tall",
+   "credit": "ABC Television | Public domain | https://commons.wikimedia.org/wiki/File:Charlies_Angels_cast_1976.JPG | cropped"
+  },
+  {
+   "file": "composite-1975-lee.jpg",
+   "prompt": "composite-1975-lee",
+   "credit": "ABC Television | Public domain | https://commons.wikimedia.org/wiki/File:Lee_Majors_Six_Million_Dollar_Man_composite_1975.jpg | cropped | cropped"
+  },
+  {
+   "file": "promo-1977-fade-in.mp4",
+   "prompt": "promo-1977-fade-in",
+   "credit": "ABC promo, 1977 | Public domain mark (as stated by the uploader) | https://archive.org/details/TheSixMillionDollarManDannysInfernoPromo | sound faded in"
+  }
+ ]
+}

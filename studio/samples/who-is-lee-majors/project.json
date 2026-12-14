@@ -10,7 +10,7 @@
  "style": "black",
  "concept": "who-is",
  "videoStyle": "who-is-actor",
- "voice": "velvet:jane",
+ "voice": "zonos3:default_de4d191ca7574982",
  "music": "seventies-action-orchestra-loop",
  "scenes": [
   {
@@ -258,7 +258,7 @@
      ]
     },
     {
-     "words": "His uncle and aunt raised him in Kentucky. He said losing his parents made him determined to succeed.",
+     "words": "His uncle and aunt raised him in Kentucky.",
      "mood": "neutral",
      "events": [
       {
@@ -328,7 +328,7 @@
      ]
     },
     {
-     "words": "He was getting nowhere and nearly gave up, until Dick Clayton, James Dean's former agent, sent him to an acting coach.",
+     "words": "He nearly gave up on acting, until James Dean's former agent sent him to an acting coach.",
      "mood": "neutral",
      "events": [
       {
@@ -380,7 +380,7 @@
      ]
     },
     {
-     "words": "That year, as Steve Austin, an astronaut rebuilt with machine parts, he had a worldwide hit.",
+     "words": "That year he first played Steve Austin, an astronaut rebuilt with machine parts, and the series that followed was a worldwide hit.",
      "mood": "neutral",
      "events": [
       {
@@ -445,7 +445,7 @@
      ]
     },
     {
-     "words": "In nineteen ninety-four, at a dinner party, he met Faith Cross, a model and actress.",
+     "words": "In nineteen ninety-four he met the model and actress Faith Cross.",
      "mood": "neutral",
      "events": [
       {
@@ -500,15 +500,15 @@
       {
        "action": "show",
        "targets": [],
-       "at": 0.35
+       "at": 0.38
       },
       {
        "action": "author",
        "targets": [],
-       "at": 0.78
+       "at": 0.79
       }
      ],
-     "hold": 1.0
+     "hold": 0.6
     }
    ],
    "avatar": {
@@ -534,7 +534,7 @@
    },
    "animations": [
     {
-     "words": "Here is his Steve Austin, in a nineteen seventy-seven advert.",
+     "words": "Here he is in a nineteen seventy-seven advert.",
      "mood": "neutral",
      "events": [
       {
