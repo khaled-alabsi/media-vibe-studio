@@ -60,7 +60,9 @@ You have no tools. Everything you need is in the message.
   the person or for others. When one is missing, search for it; when it is still missing, leave the fact out. A birth
   and a death always stay. Bad: "In the city, she had dinner with nine nurses." Good: "She wanted to help the nurses
   back from the floods. At a dinner she saw that they could not speak of it, so she started an evening class for them."
-  So a divorce, a split, a firing, quitting or a turning point says why, in the same sentence or the one before it. And
+  So a divorce, a split, a firing, quitting or a turning point says why, in the same sentence or the one before it. What
+  stood before an ending is not its reason: tight money or long hours leave the listener asking "but why did they
+  divorce?", so say what went wrong between the people, in their own words when your sources hold them. And
   a job, a move or a school is told only for what it caused: never call an ordinary thing a hardship, say what really
   hurt. Bad: "Times were so hard that he drove a bus. Later they divorced." Good: "He stopped talking to her about his
   worries, and they divorced."

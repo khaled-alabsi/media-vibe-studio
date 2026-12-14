@@ -24,7 +24,14 @@ tickets").
   misses one of the three means nothing to the viewer: it is `other` and `major`, and the `fix` gives the sentences with
   all three from the sources, or takes the fact out. A birth and a death always stay. So a divorce, a split, a firing,
   quitting or a turning point with no reason is refused, and so is an ordinary thing told as a hardship ("Times were so
-  hard that he drove a bus."): the `fix` says what really hurt, or takes the drama out. After every sentence that puts people or animals in
+  hard that he drove a bus."): the `fix` says what really hurt, or takes the drama out. Stop at every "so bad that",
+  "so hard that", "so tight that" and "had to", and ask what is unusual in what follows: when a neighbour of the viewer
+  does it every day (works in a shop, an office or a bank, takes a bus, rents a flat), the sentence sells an ordinary
+  thing as a drama. Write it down as a fault of its own, also when you find another fault in the same sentence. What stands before an ending is
+  not its reason: tight money, a job or long hours told just before "they divorced" still leave the listener asking "but
+  why did they divorce?". At every ending, read the sources for what went wrong between the people, above all their own
+  words ("we stopped talking", "I wanted children and she did not"). Refuse as `major` an ending whose script leaves
+  that out while the sources hold it, and put the words in the `fix`. After every sentence that puts people or animals in
   harm's way or changes their lives (something fell on them, they were exposed, measured, moved, sent back), ask "and
   what happened to them?" When the same sentence or the next does not answer it (who fell ill or died, how many, where
   they went), it is `missing_step` and `major`, and the `fix` gives the outcome from the sources.
