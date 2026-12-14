@@ -100,6 +100,9 @@ mistakes.
   later. It still worked." The owner: "What?" ✅ "He met Sarah Fisher. He was so stunned by her that he made a mess of
   his first words to her. He later called them the worst pick-up line ever. Even so, the two of them became a
   couple."
+- No set phrase stands in for what happened. ❌ "The part cost him, because for eight years he was away from his
+  daughters." The owner: "Bad wording". ✅ "His work as Giles kept him far from home. For eight years he was away from
+  his daughters for months at a time, so he flew home every few weeks."
 - A death beside another death says one caused the other. ❌ "In December twenty twenty-five Sarah died suddenly, and
   six months later Anthony Head died of pneumonia." The owner: "Where is the cause and effect and relationship?" ✅
   Her death is told where her story is told, with what she was to him, and his death stands on its own.

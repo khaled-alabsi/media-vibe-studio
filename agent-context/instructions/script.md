@@ -305,7 +305,9 @@ of these. Each bad line below was written in a real video and meant nothing to i
   score tables, and an animation with their numbers: "Last week Ana scored three, this week two: five in all."
 - **Three new words at once.** One new term an animation, explained by what it is, the first time it is said.
 - **A metaphor, an analogy for an easy step, a cliché, or a reworded promise.** "a journey", "the magic of", "unlock",
-  "building blocks", "the big picture". Say the plain fact. This holds for a comparison you found in your sources
+  "building blocks", "the big picture". Say the plain fact. A set phrase that sums a thing up before saying it is one
+  too: ❌ "The job cost her.", ❌ "His own story ended in May." ✅ "The job kept her far from home." ✅ "He died in
+  May." This holds for a comparison you found in your sources
   too ("like a child in a toy shop"): say it only as the words of the person who said it, naming them ("she said she
   felt like a child in a toy shop"), and never in your own voice. When your sources do not show who said it, say the
   plain fact.
