@@ -737,6 +737,30 @@ def test_a_pause_holds_the_recording_that_follows_until_the_next_play_defect() -
     assert abs(playing["second"] - (1 + 2.0)) < 0.15, f"it plays from its start second at the play: {playing['second']}"
 
 
+def test_the_tvs_volume_bar_fills_and_empties_its_steps_defect() -> None:
+    # The defect: the TV's volume bar showed with every step dark and stayed so until the scene ended, since the bar's starting
+    # and lit states were two settings of the same second that undid each other; the owner: "the volume down animation is
+    # broken, it is not animated". The fix lights the steps one by one and puts them out one by one.
+    example = _read_example()
+    data = {"src": example["data"]["src"], "layout": "tv", "recording_width": 1280, "recording_height": 720}
+    paused_first = [{"animation": 1, "action": "pause"}, {"animation": 2, "action": "play"}, {"animation": 3, "action": "play"}]
+    playing_first = [{"animation": 1, "action": "play"}, {"animation": 2, "action": "play"}, {"animation": 3, "action": "play"}]
+    # the runner's own order: it looks at a late second for the layout check, then takes the frames one by one from the first
+    lit_count = ("async () => {{ for (let second = 0; second < {second}; second += 1 / 15) await window.D2V.seek(second); "
+                 "await window.D2V.seek({second}); return [...document.querySelectorAll('.rec-tv-volume-bar')]"
+                 ".filter(bar => parseFloat(getComputedStyle(bar).opacity) > 0.9).length; }}")
+
+    full, half, empty, filling = _probe(
+        [_build_job(data=data, events=paused_first, seek=9.3, expression=lit_count.format(second=second), resolution=TALL_FRAME)
+         for second in (7.5, 8.25, 9.05)]
+        + [_build_job(data=data, events=playing_first, seek=9.3, expression=lit_count.format(second=0.75), resolution=TALL_FRAME)])
+
+    assert full == 14, f"the bar stands full as the turning down starts: {full}"
+    assert 4 <= half <= 10, f"half its steps are out in the middle of the turning down: {half}"
+    assert empty == 0, f"it is empty when the sound is down: {empty}"
+    assert 4 <= filling <= 10, f"it fills step by step as a playing film starts: {filling}"
+
+
 def _check_films(layout: dict, code: str = "FILM_CUT") -> list:
     """Give me what the scene check finds, of one finding code, in a page's measured layout (a snapshot of the page, no text)."""
 

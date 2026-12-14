@@ -512,24 +512,26 @@
 
   // The TV's volume going up from `start` (the bar fills to its level) and going down to nothing by `downEnd`; with
   // `isUp` false the volume is already up when the recording starts (its play button was pressed) and only goes down.
-  function animateTvVolume(masterTimeline, tvSet, upStart, downEnd, isUp) {
+  // Each step's light is worked out from the second itself: the runner jumps about the scene before it takes the frames, and
+  // lights set at single seconds of the timeline then stayed dark.
+  function animateTvVolume(masterTimeline, kit, tvSet, upStart, downEnd, isUp) {
     const step = TV_VOLUME_RAMP_S / TV_VOLUME_LEVEL;
-    const litList = tvSet.barList.slice(0, TV_VOLUME_LEVEL);
+    const downStart = downEnd - TV_VOLUME_RAMP_S;
+    const hasDown = downStart > upStart + TV_VOLUME_RAMP_S + TV_VOLUME_HOLD_S + 0.3;
+    const countSteps = (seconds) => Math.min(TV_VOLUME_LEVEL, Math.max(0, Math.floor(seconds / step)));
     masterTimeline.set(tvSet.volume, {opacity: 0}, 0);
-    masterTimeline.set(tvSet.barList, {opacity: 0.18}, 0);
     if (isUp) {
       masterTimeline.to(tvSet.volume, {opacity: 1, duration: 0.15}, upStart);
-      litList.forEach((bar, index) => masterTimeline.set(bar, {opacity: 1}, upStart + (index + 1) * step));
       masterTimeline.to(tvSet.volume, {opacity: 0, duration: 0.3}, upStart + TV_VOLUME_RAMP_S + TV_VOLUME_HOLD_S);
-    } else {
-      masterTimeline.set(litList, {opacity: 1}, 0);
     }
-    const downStart = downEnd - TV_VOLUME_RAMP_S;
-    if (downStart <= upStart + TV_VOLUME_RAMP_S + TV_VOLUME_HOLD_S + 0.3) {
-      return;
+    if (hasDown) {
+      masterTimeline.to(tvSet.volume, {opacity: 1, duration: 0.15}, downStart - 0.15);
     }
-    masterTimeline.to(tvSet.volume, {opacity: 1, duration: 0.15}, downStart - 0.15);
-    [...litList].reverse().forEach((bar, index) => masterTimeline.set(bar, {opacity: 0.18}, downStart + (index + 1) * step));
+    kit.onSeek((second) => {
+      const risenCount = isUp ? countSteps(second - upStart) : TV_VOLUME_LEVEL;
+      const fallenCount = hasDown ? countSteps(second - downStart) : 0;
+      tvSet.barList.forEach((bar, index) => { bar.style.opacity = index < risenCount - fallenCount ? "1" : "0.18"; });
+    });
   }
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
@@ -1138,7 +1140,7 @@
       if (stoodPaused) {
         animateTvPlayPress(masterTimeline, tvSet, firstPlay.start);
       }
-      animateTvVolume(masterTimeline, tvSet, firstPlay.start, timeline.duration - TV_CLOSING_FADE_S, !stoodPaused);
+      animateTvVolume(masterTimeline, kit, tvSet, firstPlay.start, timeline.duration - TV_CLOSING_FADE_S, !stoodPaused);
     }
     const findRecordingSecond = buildRecordingClock(playChangeList, data.clip_start ?? 0, data.speed ?? 1);
     const lastSecond = Math.max(0, video.duration - LAST_FRAME_MARGIN_S);
