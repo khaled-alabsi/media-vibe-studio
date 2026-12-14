@@ -111,7 +111,8 @@ What the narration says and what facts appear.
     some cheap quotation. But most of the time there is." Each scene carries a `context` line: what
     the viewer already knows when the scene starts that makes it make sense, and the earlier sentence or scene it
     follows from. The scene's first words give that link before anything new. A person's words are shown or played
-    right after the story they belong to, and the sentence before them says what they are about and when they were
+    right after the story they belong to, and the sentence before them, or the sentence that reports them in the
+    narrator's words ("when they announced his death, his daughters said ..."), says what they are about and when they were
     said. A scene or a quote that stands alone, with nothing before it that tells why it comes now, is left out. The
     program refuses to build a workflow's project with a scene whose `context` is empty. The owner's words: "I want a
     field that shows the context and quality gate for the context ... Similar cases should be avoided and detected."

@@ -74,6 +74,9 @@ when it is relevant to your work. The constitution's opening says what this file
 - A sentence repaired after feedback is read by nobody but its repairer, who knows what it means: the same line came
   back a third time, with a judgement tacked on after commas and "It still worked", and the owner asked "What?". Read a
   repaired line aloud on its own, as someone who has not seen the source.
+- A quote gets its story and reported words do not: "his daughters said his work will live on" went out with no
+  occasion, and the owner, who had asked for a quote's context before, asked "Said up on what?". Read every "said" and
+  write beside it when and why.
 - "X died, and six months later Y died" reads as one death causing the other, and no source said so. The owner had
   asked for cause and effect before and asked again: "Where is the cause and effect and relationship?" Join two events
   only when a source says how one led to the other, and never with a count of months between them.

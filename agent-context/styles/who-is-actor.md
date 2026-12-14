@@ -103,6 +103,9 @@ mistakes.
 - No set phrase stands in for what happened. ❌ "The part cost him, because for eight years he was away from his
   daughters." The owner: "Bad wording". ✅ "His work as Giles kept him far from home. For eight years he was away from
   his daughters for months at a time, so he flew home every few weeks."
+- What the family said after the death comes with that occasion. ❌ "His daughters said his work will live on." The
+  owner: "Said up on what?" ✅ "When they announced his death, his daughters said that he will live on in his shows and
+  in the audiences who love them."
 - A death beside another death says one caused the other. ❌ "In December twenty twenty-five Sarah died suddenly, and
   six months later Anthony Head died of pneumonia." The owner: "Where is the cause and effect and relationship?" ✅
   Her death is told where her story is told, with what she was to him, and his death stands on its own.

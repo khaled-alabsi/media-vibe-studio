@@ -23,7 +23,8 @@ country name and no border is "a grey shape with no country name", not a country
   the words heard ("she was so nervous that she called her question silly"): the step between them is missing. So are
   two events joined only by a time between them that sounds like a cause ("he died, and six months later she died"),
   and a sentence with a subject missing or a wrong tense, an outcome told with "it" ("It still worked."), and a phrase
-  tacked on after a comma that a listener cannot place ("came out wrong, the silliest ever, she said later").
+  tacked on after a comma that a listener cannot place ("came out wrong, the silliest ever, she said later"), and
+  words somebody said with no word on when or why they said them.
 - A picture, a found drawing or painting as much as a generated one, whose figure a viewer reads as something else
   than the sentence names (a pose or clothes that make a sailor look like a dancer) is `other` and `major`: cover the
   words, say what the picture shows, and compare.

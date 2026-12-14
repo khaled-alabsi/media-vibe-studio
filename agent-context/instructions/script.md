@@ -134,6 +134,9 @@ You have no tools. Everything you need is in the message.
   cannot tell what "it" was. Tack no phrase onto a sentence after a comma, such as a judgement and who gave it; give it a
   sentence of its own. ❌ "Her question came out wrong, the silliest ever, she said later. It still worked." ✅ "Her
   question came out wrong. She later called it the silliest she had ever asked. Even so, he invited her to lunch."
+- **Say when and why somebody said it.** Words you report in your own voice need their occasion as much as a quote
+  does. ❌ "His sons said his songs will live on." ✅ "When they announced his death, his sons said that his songs will
+  live on."
 - **A listener hears no quote marks.** When a person's words hold "I", "me" or "my", end a whole sentence that says
   they are that person's words, then say the words in their own sentence, inside quotation marks. Never hang them on
   "wrote," or "said," with a comma: the voice then seems to speak of itself. ❌ "Her husband wrote, to me, she was the

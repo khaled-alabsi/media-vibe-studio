@@ -193,7 +193,9 @@ that points back at something no earlier animation said ("remember the salt work
 `missing_step` and `major`: the viewer cannot remember what they never heard. A scene whose first animation does not
 give its context (constitution rule 43: what the viewer already knows that makes the scene make sense), and a quote
 whose story no animation before it tells, is a `missing_step` and `major`: read each scene's first animation and each
-quote and ask whether a viewer knows why it comes now. These are
+quote and ask whether a viewer knows why it comes now. So is anything a person said, told in the narrator's words
+("his sons said his songs will live on"), with no word on when or on what occasion they said it: the listener asks
+"said upon what?". These are
 never issues: a simplification that stays true ("the rail holds the tickets"), wording you would choose
 differently, a detail left out on purpose for a short video.
 
