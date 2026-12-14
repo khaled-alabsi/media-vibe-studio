@@ -130,6 +130,10 @@ when it is relevant to your work. The constitution's opening says what this file
 - A second voice for the same words can speak several seconds slower: a Short of 173 s in one voice came out at 180 s
   in another, too long to be a Short, and was built again. When a video is also made in a second voice, keep the first
   one about 7 s under its limit, or cut the least event from the second before its first build.
+- A narrator's words a second taken from a whole built video (its words over its length) counts the music pauses and
+  holds too, and reads slow: a long script planned at 2.7 words a second from a Short's build was spoken at 3.4 line by
+  line, and came out more than 3 minutes short of its 15. Take the rate from the spoken lines alone, then add the
+  pauses the build adds.
 - A scene's first animation with no event is refused at the end of the drawing ("animation 1 shows nothing"), minutes
   into the build: a lead-in sentence before a quote card or a memorial goes into the same animation as the words that
   make the card appear.
