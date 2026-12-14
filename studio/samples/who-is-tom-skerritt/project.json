@@ -109,11 +109,6 @@
    "credit": "United States Marine Corps | Public domain | https://commons.wikimedia.org/wiki/File:SNIPER_PATROL_RETURNS--Marine_Sergeant_Albert_L._Ireland.jpg"
   },
   {
-   "file": "reel-redford.jpg",
-   "prompt": "Robert Redford",
-   "credit": "U.S. Embassy photographer JP Evans | Public domain | https://commons.wikimedia.org/wiki/File:Robert_Redford_(cropped).jpg"
-  },
-  {
    "file": "altman-1983.jpg",
    "prompt": "Robert Altman, 1983",
    "credit": "Associate Press Newsfeatures (see first upload of this image) | Public domain | https://commons.wikimedia.org/wiki/File:Robert_Altman_-_1983.jpg"
@@ -122,11 +117,6 @@
    "file": "reel-mash.jpg",
    "prompt": "A wounded soldier at a Mobile Army Surgical Hospital, Korea, 1951",
    "credit": "Sgt. Paul E. Norman | Public domain | https://commons.wikimedia.org/wiki/File:Wounded_soldier_is_taken_from_H-13_helicopter_Korea_1951.JPEG"
-  },
-  {
-   "file": "reel-motorcycle.jpg",
-   "prompt": "A police motorcycle of 1971",
-   "credit": "Michael Barera | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Harley-Davidson_Museum_April_2024_38_(1971_GE_Servi-Car_Police--Side-Valve_V-Twin).jpg"
   },
   {
    "file": "reel-passed.jpg",
@@ -139,19 +129,9 @@
    "credit": "Gage Skidmore | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Ridley_Scott_by_Gage_Skidmore.jpg"
   },
   {
-   "file": "reel-puppy.jpg",
-   "prompt": "A film crew at work",
-   "credit": "jai Mansson's photography. | CC BY-SA 2.0 | https://www.flickr.com/photos/75348994@N00/318372454"
-  },
-  {
    "file": "reel-top-gun.jpg",
    "prompt": "A US Navy F-14 Tomcat in flight, 1986",
    "credit": "PH1 Ronald Beno, USN | Public domain | https://commons.wikimedia.org/wiki/File:F-14A_Tomcat_of_VF-84_in_flight_in_1986.jpg"
-  },
-  {
-   "file": "sally-field-1990.jpg",
-   "prompt": "Sally Field, 1990",
-   "credit": "Alan Light | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Sally_Field_(1990).jpg"
   },
   {
    "file": "reel-emmy.jpg",
@@ -165,13 +145,8 @@
   },
   {
    "file": "reel-veterans.jpg",
-   "prompt": "A soldier writing, a drawing",
-   "credit": "libraryofcongress | CC0 1.0 | https://www.rawpixel.com/image/11907385/image-face-person-art"
-  },
-  {
-   "file": "quote-emmy.jpg",
-   "prompt": "Tom Skerritt at the Emmy Awards, 1994",
-   "credit": "Alan Light | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Tom_Skerritt_(2076490863).jpg"
+   "prompt": "A soldier writing",
+   "credit": "DVIDSHUB | CC BY 2.0 | https://www.flickr.com/photos/28650594@N03/6238553350"
   },
   {
    "file": "2014-comicon-magnolias.mp4",
@@ -302,7 +277,7 @@
      ]
     },
     {
-     "words": "But at first he turned that part down.",
+     "words": "But he first refused that film, which had little money and no director.",
      "mood": "neutral",
      "events": [
       {
@@ -366,11 +341,6 @@
       "year": "1962"
      },
      {
-      "id": "redford",
-      "src": "resource:reel-redford.jpg",
-      "focus": 22
-     },
-     {
       "id": "altman",
       "src": "resource:altman-1983.jpg",
       "focus": 25
@@ -378,11 +348,6 @@
      {
       "id": "mash",
       "src": "resource:reel-mash.jpg",
-      "focus": 50
-     },
-     {
-      "id": "motorcycle",
-      "src": "resource:reel-motorcycle.jpg",
       "focus": 50
      },
      {
@@ -396,20 +361,10 @@
       "focus": 30
      },
      {
-      "id": "puppy",
-      "src": "resource:reel-puppy.jpg",
-      "focus": 30
-     },
-     {
       "id": "top-gun",
       "src": "resource:reel-top-gun.jpg",
       "focus": 50,
       "year": "1986"
-     },
-     {
-      "id": "magnolias",
-      "src": "resource:sally-field-1990.jpg",
-      "focus": 30
      },
      {
       "id": "emmy",
@@ -434,7 +389,7 @@
    },
    "animations": [
     {
-     "words": "His story starts in a working family in Detroit, in nineteen thirty-three.",
+     "words": "He was born in Detroit, in nineteen thirty-three.",
      "mood": "neutral",
      "events": [
       {
@@ -447,7 +402,7 @@
      ]
     },
     {
-     "words": "In nineteen fifty-one, after a few beers with friends, he joined the Air Force to see the world.",
+     "words": "In nineteen fifty-one, after a few beers with friends, he joined the Air Force.",
      "mood": "neutral",
      "events": [
       {
@@ -460,7 +415,7 @@
      ]
     },
     {
-     "words": "Four years later he came back, still so shy that he tried a play, just to get over it.",
+     "words": "Four years later, still very shy, he went to university and tried a play to get over it.",
      "mood": "neutral",
      "events": [
       {
@@ -473,7 +428,7 @@
      ]
     },
     {
-     "words": "Two filmmakers saw him on stage, and put him in War Hunt, in nineteen sixty-two.",
+     "words": "Two filmmakers, the brothers Denis and Terry Sanders, saw him on stage and gave him a soldier's part in War Hunt.",
      "mood": "neutral",
      "events": [
       {
@@ -486,20 +441,7 @@
      ]
     },
     {
-     "words": "On that set he met Robert Redford, and they stayed friends.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "redford"
-       ],
-       "at": 0
-      }
-     ]
-    },
-    {
-     "words": "Another new friend, the director Robert Altman, became his teacher.",
+     "words": "But he really wanted to direct films, and a neighbour, the TV director Robert Altman, taught him how.",
      "mood": "neutral",
      "events": [
       {
@@ -512,7 +454,12 @@
      ]
     },
     {
-     "words": "In nineteen seventy he phoned Altman, and the next day he was in MASH.",
+     "words": "He also wrote, and after two years apart, he phoned Altman for advice.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "Altman was choosing actors for MASH, a comedy about army surgeons in Korea, and the call reminded him of Skerritt.",
      "mood": "neutral",
      "events": [
       {
@@ -525,20 +472,12 @@
      ]
     },
     {
-     "words": "Then an actor broke his leg, and Skerritt took his part, a motorcycle cop, in Harold and Maude.",
+     "words": "The next day Skerritt was in it, as one of those surgeons.",
      "mood": "neutral",
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "motorcycle"
-       ],
-       "at": 0
-      }
-     ]
+     "events": []
     },
     {
-     "words": "Years later came Alien, with no director and little money, and he passed.",
+     "words": "Years after MASH, that offer came: Alien, a film about a space crew hunted by a creature.",
      "mood": "neutral",
      "events": [
       {
@@ -551,7 +490,7 @@
      ]
     },
     {
-     "words": "Then Ridley Scott signed on, and he said yes.",
+     "words": "Three weeks after his no, the director Ridley Scott joined, the money grew, and Skerritt said yes.",
      "mood": "neutral",
      "events": [
       {
@@ -564,20 +503,7 @@
      ]
     },
     {
-     "words": "He still wanted to direct, so he followed Scott like a puppy.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "puppy"
-       ],
-       "at": 0
-      }
-     ]
-    },
-    {
-     "words": "In nineteen eighty-six Scott's brother made him Viper, in Top Gun.",
+     "words": "Ridley's brother Tony later cast him in Top Gun as Viper, who teaches the Navy's pilots.",
      "mood": "neutral",
      "events": [
       {
@@ -590,20 +516,7 @@
      ]
     },
     {
-     "words": "Three years later he was Sally Field's husband, in Steel Magnolias.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "magnolias"
-       ],
-       "at": 0
-      }
-     ]
-    },
-    {
-     "words": "On television, as a small town sheriff, he won an Emmy in nineteen ninety-three.",
+     "words": "On television, as a small town sheriff in Picket Fences, he won its top prize, an Emmy.",
      "mood": "neutral",
      "events": [
       {
@@ -621,7 +534,7 @@
      ]
     },
     {
-     "words": "Later, in Seattle, he helped found a school for storytellers.",
+     "words": "Away from the cameras, in Seattle, he had dinner with twelve soldiers still troubled by war.",
      "mood": "neutral",
      "events": [
       {
@@ -634,7 +547,7 @@
      ]
     },
     {
-     "words": "After a dinner with twelve wounded soldiers, that school taught soldiers to write their stories.",
+     "words": "He was a writer, so he helped start a project where such soldiers write their stories down.",
      "mood": "neutral",
      "events": [
       {
@@ -655,48 +568,9 @@
    "titleIsDefault": true
   },
   {
-   "id": "s03-his-words",
-   "title": "A character actor in a leading man's body",
-   "context": "The reel told his whole career; these are his own words on what kind of actor he was.",
-   "template": "text_card",
-   "data": {
-    "kind": "quote",
-    "author": "Tom Skerritt, 1997",
-    "face": {
-     "src": "resource:quote-emmy.jpg",
-     "focus": 10
-    },
-    "text": "A writer once described me as a character actor locked in a leading man's body, and I've always loved that."
-   },
-   "animations": [
-    {
-     "words": "He never needed to be the hero. In nineteen ninety-seven he said, quote: A writer once described me as a character actor locked in a leading man's body, and I've always loved that.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "show",
-       "targets": [],
-       "at": 0.42
-      },
-      {
-       "action": "author",
-       "targets": [],
-       "at": 0.92
-      }
-     ]
-    }
-   ],
-   "avatar": {
-    "shape": "none",
-    "corner": "top-right",
-    "size": "small"
-   },
-   "titleIsDefault": true
-  },
-  {
    "id": "s04-own-voice",
    "title": "His own voice: dinner with six women",
-   "context": "The reel named Steel Magnolias; here he tells how its women treated him.",
+   "context": "The reel ended on him helping others tell their stories; here he tells one of his own.",
    "template": "screen_recording",
    "data": {
     "src": "resource:2014-comicon-magnolias.mp4",
@@ -715,7 +589,7 @@
    },
    "animations": [
     {
-     "words": "He even liked being the quiet one, as he told fans about the six women of Steel Magnolias.",
+     "words": "He told good stories himself. This one is about the six women of Steel Magnolias, a film where he played a husband.",
      "mood": "neutral",
      "events": [
       {
@@ -761,7 +635,7 @@
    },
    "animations": [
     {
-     "words": "One of those six, Julia Roberts, called him, quote, a shining light of a gentle man.",
+     "words": "When he died, Julia Roberts, his daughter in that film, praised him as, quote, a shining light of a gentle man.",
      "mood": "neutral",
      "events": [
       {
@@ -804,7 +678,7 @@
    },
    "animations": [
     {
-     "words": "She said it after he died in Seattle, on the twenty-first of October, twenty twenty-six, aged ninety-three.",
+     "words": "He died in Seattle, on the twenty-first of October, twenty twenty-six, aged ninety-three.",
      "mood": "neutral",
      "events": [
       {
@@ -815,7 +689,7 @@
      ]
     },
     {
-     "words": "His family said he believed that stories can help people heal.",
+     "words": "His family said he believed, as with those soldiers, that stories can help people heal.",
      "mood": "neutral",
      "events": []
     }
