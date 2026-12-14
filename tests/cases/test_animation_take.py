@@ -16,6 +16,7 @@ import soundfile
 
 from support import harness
 
+import config
 from models import output_contract
 from models.model_endpoint import ModelEndpointSpec
 from models.speech_request import SpeechRequest
@@ -94,6 +95,25 @@ def test_a_voice_with_a_chosen_seed_speaks_every_line_with_it_defect():
                                                  text="His story starts in Detroit.", seed=5)
     harness.check("the voice's chosen seed is asked for", chosen.seed == 42, str(chosen.seed))
     harness.check("a line's own take wins over it", own_take.seed == 5, str(own_take.seed))
+
+
+def test_a_voice_with_a_chosen_pace_is_spoken_at_it():
+    # `narration.zonos3.voiceSpeeds` names a voice's own pace, used in place of the profile's; a voice not named keeps that one
+    asked_speed_list = []
+    original = tts_service._speak_through_speech_server
+
+    def record_speed(**asked):
+        asked_speed_list.append(asked["speed"])
+        return Path("line.wav")
+
+    tts_service._speak_through_speech_server = record_speed
+    try:
+        for voice in ("zonos3:default_4562e98e005b69cc", "zonos3:default_de4d191ca7574982"):
+            tts_service.speak_animation(text="His story starts in Detroit.", language="en", voice=voice)
+    finally:
+        tts_service._speak_through_speech_server = original
+    profile_speed = config.settings.narration.speed
+    harness.check("a named voice has its own pace", asked_speed_list == [1.2, profile_speed], str(asked_speed_list))
 
 
 def test_a_voice_with_a_chosen_tone_speaks_its_neutral_lines_in_it_defect():

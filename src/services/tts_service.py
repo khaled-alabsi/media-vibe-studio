@@ -790,6 +790,17 @@ def synthesize_speech(request: SpeechRequest) -> tuple[np.ndarray, int]:
                                    language=request.language, mood=request.mood or "calm")
 
 
+def _find_voice_pace(voice: str,
+                     language: str) -> float:
+    """Give me the pace `voice` is spoken at: its own from `narration.zonos3.voiceSpeeds`, else the profile's for `language`."""
+
+    narration = config.settings.narration
+    _, bare_voice = split_engine_voice(voice)
+    profile_speed = narration.language_speeds.get(language, narration.speed)
+
+    return narration.zonos3.voice_speeds.get(bare_voice, profile_speed)
+
+
 def speak_animation(text: str,
                language: str,
                mood: str = "calm",
@@ -812,7 +823,7 @@ def speak_animation(text: str,
         recording = _find_single_word_recording(text=text, language=language, speaker=word_speaker)
         if recording is not None:
             return recording
-    speed = (narration.language_speeds.get(language, narration.speed) * speed_factor
+    speed = (_find_voice_pace(voice=voice, language=language) * speed_factor
              * voice_personality_service.find_speed(personality=personality))
     # the voice is given the pronunciation list's respelling of each word it misreads ("eigenvector" said "eyegunvector");
     # the caller keeps `text` as written for the subtitles, and the animation is cached under what the voice was given
@@ -911,10 +922,9 @@ def speak_with_engine(engine: str,
     voice personality's speed), through the model server of `providers.speech.url`: for a caller that picks the engine itself
     (the studio's fast voice, Kokoro). NarrationUnavailable naming the setting when no server is named."""
 
-    narration = config.settings.narration
     # the same respellings the video's own narration uses, so the studio's voice says "Ti" and the rest as the list says
     spoken_text = pronunciation_service.build_voice_text(text=text, language=language)
-    speed = (narration.language_speeds.get(language, narration.speed) * speed_factor
+    speed = (_find_voice_pace(voice=voice, language=language) * speed_factor
              * voice_personality_service.find_speed(personality=personality))
 
     return _speak_through_speech_server(engine=engine, voice=voice, speed=speed, language=language, mood=mood,

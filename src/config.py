@@ -352,6 +352,9 @@ class Zonos3Settings(_Overlayable):
     voice_seeds: dict[str, int] = Field(default_factory=dict)
     # the mood (a name of `moods`) a voice's `neutral` lines are spoken in; a line with a mood of its own keeps that one
     voice_moods: dict[str, str] = Field(default_factory=dict)
+    # the pace a voice is spoken at (1.0 is its own), in place of the profile's `speed` and `languageSpeeds`; a voice not
+    # named here keeps the profile's
+    voice_speeds: dict[str, float] = Field(default_factory=dict)
 
 
 class VoiceLineCheckSettings(_Overlayable):
