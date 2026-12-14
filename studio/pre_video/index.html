@@ -139,7 +139,15 @@ document.addEventListener("input",e=>{
   try{const notes=JSON.parse(localStorage.getItem(noteKey)||"{}");notes[e.target.dataset.note]=e.target.value;localStorage.setItem(noteKey,JSON.stringify(notes));}catch(err){}
 });
 
-fetch("data.json").then(r=>r.json()).then(d=>{data=d;render();}).catch(()=>{$("total").textContent="The scenes could not be read.";});
+function showFirstPicture(){
+  const first=data.scenes.flatMap(s=>s.lines).find(l=>l.pictures.length);
+  if(!first)return;
+  const img=document.createElement("img");img.src=first.pictures[0];img.alt="";img.className="on";
+  $("frame").appendChild(img);
+  $("now").textContent="Press a play button to hear the words with their pictures.";
+}
+
+fetch("data.json").then(r=>r.json()).then(d=>{data=d;render();showFirstPicture();}).catch(()=>{$("total").textContent="The scenes could not be read.";});
 }
 </script>
 </body>
