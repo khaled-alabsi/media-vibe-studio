@@ -226,6 +226,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   the sentence names, is never planned as if it were the right one. **Why:** a line about 1966 was planned over a
   newspaper photo of 1976, and a line about a father over a stock photo of paratroopers, because the plan named no
   picture and nobody compared the words with it.
+- A real photo of the thing comes before an old drawing or painting of it. Use a found drawing only when a viewer who
+  has not heard the sentence names what the sentence names: its pose and clothes as much as its subject.
 - When a sentence has no usable picture, search and fetch one first ("Fetch a missing picture the moment a step finds
   it missing"). Only when that finds nothing, order a sketch for an interesting moment of the gap list (the rule under
   "Draw sketches"), with the searches you made beside it. Otherwise hold the nearest true photo with a move, or show the
