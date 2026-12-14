@@ -5,6 +5,7 @@ back, and why Vidu S3 Avatar cannot run on a machine that lacks Wan2GP."""
 
 from __future__ import annotations
 
+import ast
 import json
 import sys
 import tempfile
@@ -226,6 +227,28 @@ def test_vidu_is_a_presenter_model_the_setup_installs_with_its_licence_condition
                                                                   "South Korea"))
                   and "USD 1,000,000" in model.conditions, model.conditions)
     harness.check("a product that uses it shows \"Vidu S3\"", model.credit_line == "Vidu S3", model.credit_line)
+
+
+def test_every_program_call_of_vidu_reads_its_output_as_utf_8_defect():
+    # Defect: on PC-2 (Windows) the entry script read Wan2GP's output with the system's cp1252 code page, and a reader
+    # thread crashed with UnicodeDecodeError on Wan2GP's own characters, so a failure's last words would be lost.
+    # Fix: every subprocess call of the Vidu code names encoding="utf-8" with errors="replace". This Mac reads UTF-8 by
+    # default, so the test reads the calls in the source.
+    call_list = []
+    for source_path in (vidu_avatar_service.ENTRY_PATH, Path(vidu_avatar_service.__file__)):
+        tree = ast.parse(source_path.read_text(encoding="utf-8"))
+        call_list.extend((source_path.name, node) for node in ast.walk(tree) if isinstance(node, ast.Call)
+                         and isinstance(node.func, ast.Attribute) and node.func.attr == "run"
+                         and isinstance(node.func.value, ast.Name) and node.func.value.id == "subprocess")
+    wanted_keyword_set = {("encoding", "utf-8"), ("errors", "replace")}
+    bad_call_list = []
+    for name, node in call_list:
+        keyword_set = {(keyword.arg, getattr(keyword.value, "value", None)) for keyword in node.keywords}
+        if not wanted_keyword_set <= keyword_set:
+            bad_call_list.append((name, node.lineno))
+    harness.check("the Vidu code starts programs", len(call_list) == 3, str(len(call_list)))
+    harness.check("each of them reads its output as UTF-8 and never crashes on a character", bad_call_list == [],
+                  str(bad_call_list))
 
 
 def test_a_presenter_model_the_program_does_not_know_is_refused_by_name():

@@ -99,7 +99,8 @@ def _write_wan2gp_config(wan2gp_dir: Path,
         # Wan2GP writes its defaults into `--config` before it reads the settings file, and stops on one that is missing
         subprocess.run([wan2gp_python, "wgp.py", "--offline", "--config", str(config_dir),
                         "--process", str(config_dir / "no-settings.json")],
-                       cwd=wan2gp_dir, env=environment, capture_output=True, text=True, check=False)
+                       cwd=wan2gp_dir, env=environment, capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", check=False)
     if not config_path.is_file():
         return False
     wan2gp_config = json.loads(config_path.read_text(encoding="utf-8-sig"))
@@ -134,7 +135,8 @@ def main() -> int:
         clip_dir = work_dir / "clips"
         finished = subprocess.run([arguments.wan2gp_python, "wgp.py", "--offline", "--process", str(settings_path),
                                    "--config", str(config_dir), "--output-dir", str(clip_dir)],
-                                  cwd=wan2gp_dir, env=environment, capture_output=True, text=True, check=False)
+                                  cwd=wan2gp_dir, env=environment, capture_output=True, text=True, encoding="utf-8",
+                                  errors="replace", check=False)
         clip_list = sorted(clip_dir.glob(f"*{CLIP_SUFFIX}")) if clip_dir.is_dir() else []
         if finished.returncode != 0 or not clip_list:
             print((finished.stderr or finished.stdout).strip()[-ERROR_TAIL_CHARACTERS:], file=sys.stderr)

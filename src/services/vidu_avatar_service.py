@@ -102,6 +102,8 @@ def make_clip(face_path: Path,
     command = [sys.executable, str(ENTRY_PATH), "--wan2gp-dir", str(Path(presenter.wan2gp_dir).expanduser()),
                "--wan2gp-python", presenter.wan2gp_python, "--checkpoints", *checkpoint_dir_list,
                "--face", str(face_path), "--audio", str(audio_path), "--output", str(clip_path)]
-    finished = subprocess.run(command, capture_output=True, text=True, timeout=CLIP_TIMEOUT_S, check=False)
+    # Wan2GP's words are UTF-8; Windows would read them with its own code page and lose them on the first odd character
+    finished = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                              timeout=CLIP_TIMEOUT_S, check=False)
     if finished.returncode != 0 or not clip_path.is_file():
         raise PresenterNotMade(f"Vidu S3 Avatar failed: {(finished.stderr or finished.stdout).strip()[-300:]}")
