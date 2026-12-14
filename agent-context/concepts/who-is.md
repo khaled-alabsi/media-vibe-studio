@@ -411,6 +411,10 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Never choose a picture, a tool or a move the plan does not hold: when the build needs one, the plan is changed
   first, in "Words against plan". Never `object:` or `make:` pictures of the library, and no icons.
 - A sentence of the plan that lists two changes has two events, never one.
+- A film reel's `caption` shows only at a `caption` event that names its frame: give every caption one, at the word that
+  says it, or the caption never appears.
+- When a quote is another person's words about the subject, the face on the quote card is that person's: their words
+  over a photo of the subject are heard as the subject's own.
 
 ## Scene review
 
@@ -427,5 +431,7 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   `major` fault of the whole scene, and so is a drawn moment that a real photo of its time would show. Search for that
   real photo yourself before you pass a drawing: when you find one, the drawing is a `major` fault, and the scene goes
   back with the photo you found.
+- Refuse as `major` a `film_reel` frame with a caption that no `caption` event names, and another person's words shown
+  over a photo of the subject.
 - A fault goes back to the step that owns it: a wrong or missing picture or move to "Scene plan" and "Words against
   plan", a scene that is not built as planned to the scene designer. Judge again after each fix, at most three rounds.
