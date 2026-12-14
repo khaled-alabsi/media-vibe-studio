@@ -63,9 +63,10 @@ Every video of this style:
   the video, ask whether a travel page says the same of many places ("white houses over a blue sea", "a popular
   holiday island"). If it does, leave it out, and give its seconds to a fact only this place has.
 - Writes every year, date and name on the footage as one tag in one look at one place: the top left of the
-  picture, 240 px from the top and 120 px from the left, where it covers nothing the viewer looks at. The owner:
+  picture, 120 px from the top and 120 px from the left, where it covers nothing the viewer looks at. The owner:
   "this text tags where you add date or name, they are just randomly. They don't have a fixed position ... you can
-  put the date tag on the top left of the image to not block any view".
+  put the date tag on the top left of the image to not block any view", and of a tag 240 px down: "It should be on
+  top left, always top left, with some little bit margin around it".
 - Shows where the place is before it tells its story: the earth turns to the country, then the map pins the place.
 - Tells the place's story in time order after that, each part saying its year.
 - Says whether the viewer can go there, and how.

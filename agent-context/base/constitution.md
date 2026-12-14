@@ -254,10 +254,14 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     say nothing it look like an image", a mistake made again and again; a scripted head move then drew "That is not
     a fix for the image, moving it programmatically. I solved this problem before with the flash head."
 
-28. **Show each picture in one scene only.** A photo, a drawing or a library picture appears in one scene, never
-    again in a later one; a scene that needs the same person again uses another photo of them. When the pictures run
-    short, fetch more before the video is made. **Why:** a draft showed the same plaque photo in five scenes, and the
-    owner: "general rule, let's not use same resources in multiple scene as it possible."
+28. **Use each picture once, and never more than twice.** A photo, a drawing or a library picture appears one time; a
+    second time only when no other can be found anywhere, and never a third. A scene that needs the same person again
+    uses another photo of them. **Pictures of one shoot are one picture**: the same clothes and the same background,
+    however the head is turned or the picture is cut, the frames of one video too. When pictures or facts run short,
+    search the internet for more, in whatever step you are: the steps are no one-way road. The Studio build refuses a
+    photo shown more than twice. **Why:** a draft showed one plaque photo in five scenes, and a later video one talk's
+    photos in scene after scene: "one photo can be maximal used two times ... it's the same closes, the same
+    background, so it is one photo", and "You can do search in any step for more information on the Internet."
 
 37. **Use max 1 brush circle in video.** The owner's rule, in his words. A ring painted by the brush round a face or
     a thing appears in one animation of the whole video at most; every other mark is a note, an underline or a camera
@@ -321,7 +325,10 @@ Where pictures, music and sounds come from, how they are credited, and what is k
    the 1080 x 1920 safe frame (240 px from the top, 420 from the bottom, 120 from each side); only a background runs to the edge.
    Every part a viewer must see stays 120 px in from each side too: a film strip's holes, a sign's border, a title's
    bar, a year. The one word that stands above the 240 px line is the year on a time line's picture: it stands at the
-   top of its picture, never lower over the picture. The owner: "The year should be to image top now its bad". TikTok's and YouTube's players show a tall video whole at first, then enlarge it to fill a taller phone
+   top of its picture, never lower over the picture. The owner: "The year should be to image top now its bad". The
+   place tools' year, date and name tag stands above it too, in the top left corner, 120 px from the top as from the
+   left: the owner, of a tag 240 px down, "It should be on top left, always top left, with some little bit margin
+   around it". TikTok's and YouTube's players show a tall video whole at first, then enlarge it to fill a taller phone
    screen and cut about 100 px off each side. The scene check refuses words in that band, and the Studio shades it.
    **Why:** the owner, of a reel whose strip ran to the edges: "One day later ... the inner margin will be gone ...
    this film strap, left and right in the timeline event, they are hardly seen."
