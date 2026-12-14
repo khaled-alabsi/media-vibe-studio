@@ -35,6 +35,8 @@ SANTORINI = {"name": "Santorini", "country": "Greece", "lat": 36.4, "lon": 25.43
 EMPTY_CORNER_SHARE = 0.15               # a tilted scene's black corners: triangles with legs this share of each side
 BIKINI_ATOLL = {"name": "Bikini Atoll", "country": "Marshall Islands", "lat": 11.6018, "lon": 164.9975}   # in open sea
 SAMPLE_SECONDS = 0.25
+SEA_ONLY_KM_ACROSS = 2000               # round Bikini Atoll the frame holds no land once it shows less ground than this
+MAX_SEA_ALONE_SECONDS = 0.5             # how long the dive may show the earth's photo of empty sea before the first picture
 READ_SCRIPT = """
   const end = %(end)s;
   const states = [];
@@ -42,7 +44,7 @@ READ_SCRIPT = """
   for (let time = 0.05; time < end; time += %(step)s) {
     await window.D2V.seek(time);
     const state = window.placeDiveState;
-    states.push({time, layers: state.layers, frame: state.frame, isOpenSea: state.isOpenSea,
+    states.push({time, layers: state.layers, frame: state.frame, isOpenSea: state.isOpenSea, kmAcross: state.kmAcross,
                  words: [["country", "tag"], ["name", "name-tag"]].map(([name, id]) => {
                    const element = document.getElementById(id);
                    return {name, shown: Number(element.style.opacity), box: readBox(element), size: parseFloat(getComputedStyle(element).fontSize)}; })});
@@ -210,6 +212,20 @@ def test_a_dive_onto_an_atoll_in_open_sea_goes_from_the_earth_straight_into_the_
         bare = [round(state["time"], 2) for state in before_first if not any(layer["id"] == "earth" and layer["alpha"] >= 0.999 for layer in state["layers"])]
         harness.check(f"until the first picture is fully up the earth's photo is drawn whole, never faded (map step: {has_map})",
                       bare == [], str(bare[:6]))
+
+
+def test_a_dive_onto_an_atoll_crosses_the_empty_sea_in_half_a_second_defect():
+    # Defect: the Bikini Atoll dive showed about 1 s of almost empty dark ocean with a pin before the first picture from space,
+    # because the zoom slowed down at its end, which over open sea is the stretch where the earth's photo shows only sea.
+    # Fix: over open sea the zoom into the first picture eases in: slow while the land round it still shows, fast over the sea.
+    result = _read_states(frame_name="tall", picture_list=_make_picture_list("tall"), where=BIKINI_ATOLL, has_map=False)
+    harness.check("the atoll dive draws its scene", "value" in result, str(result.get("error"))[:600])
+    if "value" not in result:
+        return
+    sea_alone = [round(state["time"], 2) for state in result["value"]
+                 if [layer["id"] for layer in state["layers"]] == ["earth"] and state["kmAcross"] < SEA_ONLY_KM_ACROSS]
+    harness.check(f"the earth's photo is shown alone under {SEA_ONLY_KM_ACROSS} km across for at most {MAX_SEA_ALONE_SECONDS} s",
+                  len(sea_alone) * SAMPLE_SECONDS <= MAX_SEA_ALONE_SECONDS, str(sea_alone))
 
 
 def test_a_dive_onto_a_place_with_land_round_it_still_crosses_its_map():

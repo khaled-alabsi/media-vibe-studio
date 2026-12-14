@@ -2,8 +2,8 @@
 // `screen_recording`): one look in every tool of a video and one place, the top left corner, where it blocks no view. A
 // scene's `tag` setting, which a style sets for all its videos, picks the look and the corner:
 //   - look `plate` (the default): the words on a dark plate with an accent bar on its left; it rises in as it fades in.
-//   - look `line`: the words alone, bold capitals with a dark shadow that keeps them readable on any picture, over an accent
-//     line; the line draws from the left and the words are wiped in behind it.
+//   - look `line`: the words alone, bold capitals over an accent line, with a dark shadow and a soft dark glow behind them
+//     that keep them readable on any picture, a white sky too; the line draws from the left and the words are wiped in.
 //   - left, top: in a tall frame, the tag's top left corner in px from the frame's left and top. Left out: 120 and 120, the
 //     corner with a small equal margin (constitution rule 8 lets the tag stand above row 240). In a wide frame each tool
 //     gives its usual edge.
@@ -25,7 +25,9 @@
     .place-tag.look-plate::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; border-radius: 6px 0 0 6px;
                                     background: var(--place-tag-accent, #f2b84b); }
     .place-tag.look-line { padding: 0 6px 22px 0; text-transform: uppercase; letter-spacing: 0.06em;
-                           text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 4px 22px rgba(0, 0, 0, 0.75); }
+                           text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 18px rgba(0, 0, 0, 0.85), 0 4px 32px rgba(0, 0, 0, 0.7); }
+    .place-tag.look-line::before { content: ""; position: absolute; z-index: -1; left: -48px; right: -64px; top: -36px; bottom: -28px;
+                                   background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0)); }
     .place-tag.look-line::after { content: ""; position: absolute; left: 0; bottom: 0; height: 8px; border-radius: 4px;
                                   width: calc(100% * var(--place-tag-drawn, 1)); background: var(--place-tag-accent, #f2b84b);
                                   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }`;

@@ -43,10 +43,12 @@ READ_SCRIPT = """
     if (shown.length) {
       const box = shown[0].getBoundingClientRect();
       const line = getComputedStyle(shown[0], "::after");
+      const glow = getComputedStyle(shown[0], "::before");
       return {time, text: shown[0].textContent, left: box.left, top: box.top, width: box.width, height: box.height,
               fontPx: parseFloat(getComputedStyle(shown[0]).fontSize), count: shown.length, look: shown[0].dataset.look,
               background: getComputedStyle(shown[0]).backgroundColor, lineWidth: parseFloat(line.width) || 0,
-              textTransform: getComputedStyle(shown[0]).textTransform};
+              textTransform: getComputedStyle(shown[0]).textTransform, glowImage: glow.backgroundImage,
+              glowWidth: parseFloat(glow.width) || 0};
     }
   }
   return null;
@@ -150,6 +152,11 @@ def _check_style_tag(tool: str) -> None:
                   tag["look"] == "line" and tag["background"] == "rgba(0, 0, 0, 0)" and tag["textTransform"] == "uppercase"
                   and tag["lineWidth"] >= tag["width"] - EDGE_TOLERANCE_PX,
                   f"{tag['look']} {tag['background']} {tag['textTransform']} line {tag['lineWidth']:.1f} of {tag['width']:.1f}")
+    # Defect: the line look's white year was hard to read over a white sky. Fix: a soft dark glow lies behind the words,
+    # wider than they are.
+    harness.check(f"{tool}: the line look lays a soft dark glow wider than its words behind them",
+                  tag["glowImage"].startswith("radial-gradient") and tag["glowWidth"] > tag["width"],
+                  f"{tag['glowImage'][:60]} {tag['glowWidth']:.1f} of {tag['width']:.1f}")
 
 
 # ---- the contracts and the pages (unit cases) ----------------------------------------------------------------------------

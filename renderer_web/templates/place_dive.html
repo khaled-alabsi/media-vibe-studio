@@ -95,6 +95,7 @@
   const smoothstep = (value) => { const share = clamp(value, 0, 1); return share * share * (3 - 2 * share); };
   const easeInOut = (value) => { const share = clamp(value, 0, 1); return share < 0.5 ? 4 * share ** 3 : 1 - (-2 * share + 2) ** 3 / 2; };
   const easeOut = (value) => 1 - (1 - clamp(value, 0, 1)) ** 3;
+  const easeIn = (value) => clamp(value, 0, 1) ** 3;
   const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
   const loadImage = async (source) => { const image = new Image(); image.src = toPictureUrl(source); await image.decode(); return image; };
 
@@ -279,7 +280,9 @@
         const end = Math.min(move.start + move.seconds, next ? next.start : Infinity);
         const from = logScale + DRIFT_PER_SECOND * (move.start - since);
         const to = Math.max(Math.log(move.to), from);
-        const ease = move.isZoom ? easeOut : easeInOut;
+        // over open sea the zoom into the first picture eases in: it lingers while the earth's land still shows and crosses the
+        // empty sea fast, where an ease out would slow down over a dark screen of water with one pin
+        const ease = move.isSeaCrossing ? easeIn : move.isZoom ? easeOut : easeInOut;
         logScale = from + (to - from) * ease((Math.min(time, end) - move.start) / move.seconds);
         since = Math.min(time, end);
         if (time < end) {
@@ -312,9 +315,10 @@
       if (event.action === "map") {
         moveList.push({start, seconds, to: mapScale});
       } else if (event.action === "zoom") {
+        const isFirstZoom = lastPicture === null;
         lastPicture = pictureList.find((one) => one.id === event.targets[0]);
         zoomStart.set(lastPicture.id, start);
-        moveList.push({start, seconds, to: lastPicture.coverScale * PICTURE_SETTLE, isZoom: true});
+        moveList.push({start, seconds, to: lastPicture.coverScale * PICTURE_SETTLE, isZoom: true, isSeaCrossing: isOpenSea && isFirstZoom});
       } else if (event.action === "country") {
         moveList.push({start, seconds, to: null, isTurn: true});
       }
