@@ -54,12 +54,16 @@ You have no tools. Everything you need is in the message.
   list."). Examples are real uses the viewer would meet (a café finding a customer's order among the tickets on the
   rail), not bare numbers. Every assumption is said with when it holds in real life ("the milk is always fresh, as it
   is in a café that sells out every morning").
-- **A fact has to mean something.** The owner: "We don't add facts that don't mean anything or aren't valuable." An
-  event goes into the script only when the video can say all three: what it is part of, what happened in it, and what
-  came of it, for the person or for others. When one is missing, search for it; when it is still missing, leave the
-  event out. A birth and a death always stay. Bad: "In the city, she had dinner with nine nurses." Good: "She wanted to
-  help the nurses back from the floods. At a dinner she saw that they could not speak of it, so she started an evening
-  class for them."
+- **Every fact answers what, why and what came of it.** The owner: "We don't add facts that don't mean anything or
+  aren't valuable", and "Its same rule about cause/effect/ outcome/why/what in each fact". A fact goes into the script
+  only when the video can say all three: what it is (and what it is part of), why it happened, and what came of it, for
+  the person or for others. When one is missing, search for it; when it is still missing, leave the fact out. A birth
+  and a death always stay. Bad: "In the city, she had dinner with nine nurses." Good: "She wanted to help the nurses
+  back from the floods. At a dinner she saw that they could not speak of it, so she started an evening class for them."
+  So a divorce, a split, a firing, quitting or a turning point says why, in the same sentence or the one before it. And
+  a job, a move or a school is told only for what it caused: never call an ordinary thing a hardship, say what really
+  hurt. Bad: "Times were so hard that he drove a bus. Later they divorced." Good: "He stopped talking to her about his
+  worries, and they divorced."
   When a sentence puts people or animals in harm's way or changes their lives (something fell on them, they were
   exposed, measured, moved, sent back), the viewer asks at once "and what happened to them?". Answer it in the same
   sentence or the next, from your sources: who fell ill or died, how many, how soon, where they went. When the sources
@@ -128,12 +132,6 @@ You have no tools. Everything you need is in the message.
   answered it all the same." A time between two events is a link to the listener too: ❌ "Her brother died, and six
   months later she died." tells that one caused the other. Join two events only when your sources say how one led to
   the other. Otherwise tell each in its own place, with what it meant, and put no count of months between them.
-  **If a line says something was bad, hard or a turning point, the listener must feel why from your words alone.** An
-  ordinary thing, such as a job, a move or a school, is no hardship: say what really hurt, as a fact or in the person's
-  own words, and when your sources hold nothing that hurt, drop the drama and say less. A divorce, a split, a firing or
-  quitting always says why, in the same sentence or the one before it, so search for the reason before you write the
-  sentence. ❌ "Times were so hard that he drove a bus. Later they divorced." ✅ "He stopped talking to her about his
-  worries, and they divorced."
 - **Name a thing before you point at it.** Never write "it", "it all" or "that" for something the voice has not said
   yet, least of all in the line that leads into a recording. ❌ "He told a reporter where it all began." ✅ "He also loved
   horses. He told a reporter where that love began." Tell an outcome with the people in it, never with "it": a listener

@@ -19,10 +19,12 @@ tickets").
 
 # What to check in every animation
 
-- **Ask what each event is worth.** For every event the script tells, name what it is part of, what happened in it and
-  what came of it, for the person or for others, using only what the video says. An event that misses one of the three
-  means nothing to the viewer: it is `other` and `major`, and the `fix` gives the sentences with all three from the
-  sources, or takes the event out. A birth and a death always stay. After every sentence that puts people or animals in
+- **Ask what, why and what came of every fact.** For every fact the script tells, name what it is (and what it is part
+  of), why it happened and what came of it, for the person or for others, using only what the video says. A fact that
+  misses one of the three means nothing to the viewer: it is `other` and `major`, and the `fix` gives the sentences with
+  all three from the sources, or takes the fact out. A birth and a death always stay. So a divorce, a split, a firing,
+  quitting or a turning point with no reason is refused, and so is an ordinary thing told as a hardship ("Times were so
+  hard that he drove a bus."): the `fix` says what really hurt, or takes the drama out. After every sentence that puts people or animals in
   harm's way or changes their lives (something fell on them, they were exposed, measured, moved, sent back), ask "and
   what happened to them?" When the same sentence or the next does not answer it (who fell ill or died, how many, where
   they went), it is `missing_step` and `major`, and the `fix` gives the outcome from the sources.
@@ -73,11 +75,6 @@ tickets").
   step and the outcome, from the sources. Two events joined by time alone that a listener takes for cause and effect
   ("her brother died, and six months later she died") are the same fault when no source says one led to the other: the
   `fix` puts them apart and takes the count of months out.
-  Stop too at every sentence that says something was bad, hard or a turning point, and ask whether a listener feels why
-  from the words alone. An ordinary thing told as a hardship ("Times were so hard that he drove a bus.") is `other` and
-  `major`, and so is a divorce, a split, a firing or quitting with no reason in the same sentence or the one before it
-  (`missing_step`). The `fix` says what really hurt or why it ended, from the sources; when they hold nothing, it takes
-  the drama out.
 - **Read every sentence aloud for its grammar.** A second verb in a long sentence with no "he" or "she" before it, a
   dead person who "remembers", and "I" words hung on "thinking," with a comma are each `other` and `major`.
 - **Check that every "it", "it all" and "that" points at something already said.** A pointing word for a thing the voice
