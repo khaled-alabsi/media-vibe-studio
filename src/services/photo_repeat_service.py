@@ -31,6 +31,18 @@ def _measure_colours(path: Path) -> np.ndarray | None:
     return count_array / count_array.sum()
 
 
+def _is_too_large_to_read(path: Path) -> bool:
+    """Tell me whether the photo has more pixels than the picture library reads, so no check can look at it."""
+
+    if not path.is_file():
+        return False
+    try:
+        with Image.open(path):
+            return False
+    except Image.DecompressionBombError:    # the library refuses such a photo; the refusal names it instead
+        return True
+
+
 def _find_alike_pairs(file_list: list[str],
                       source_dict: dict[str, str],
                       drawn_set: set[str],
@@ -62,13 +74,16 @@ def list_refusals(used_file_list: list[str],
         if page.startswith("http"):
             source_dict[picture.get("file")] = page
     drawn_set = {picture.get("file") for picture in picture_list if picture.get("drawn")}
-    file_list = list(dict.fromkeys(photo_list))
+    too_large_list = [file for file in dict.fromkeys(photo_list) if _is_too_large_to_read(path=media_dir / file)]
+    refusal_list = [f"the photo {file} is too large for the build to read (more than "
+                    f"{2 * Image.MAX_IMAGE_PIXELS // 1_000_000} million pixels): cut it to the part the video shows"
+                    for file in too_large_list]
+    file_list = [file for file in dict.fromkeys(photo_list) if file not in too_large_list]
     pair_set = _find_alike_pairs(file_list=file_list, source_dict=source_dict, drawn_set=drawn_set, media_dir=media_dir)
 
     # one group per file (every place showing that photo), the largest first, so one shoot is named once
     group_list = [[used for used in photo_list if used == file or frozenset((used, file)) in pair_set] for file in file_list]
     named_set: set[str] = set()
-    refusal_list = []
     for group in sorted(group_list, key=len, reverse=True):
         if len(group) <= MAX_USES_OF_ONE_PHOTO or named_set.intersection(group):
             continue

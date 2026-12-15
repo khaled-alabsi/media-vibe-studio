@@ -73,6 +73,19 @@ def test_two_uses_other_shoots_grey_photos_and_drawings_are_left_alone() -> None
     assert _list_refusals(file_list=["talk-left.png", "talk-middle.png", "talk-right.png"], picture_list=drawn_list) == []
 
 
+def test_a_photo_too_large_to_read_is_refused_by_name_defect() -> None:
+    # The defect: a satellite photo of 235 million pixels stopped the build's photo check with a traceback from the
+    # picture library, naming no photo. The fix refuses that photo by name and asks for it cut to what the video shows.
+    with tempfile.TemporaryDirectory() as folder:
+        media_dir = Path(folder)
+        Image.new(mode="1", size=(15000, 12000)).save(fp=media_dir / "huge.png")
+        _write_photo(path=media_dir / "beach.png", background=(60, 140, 220), clothes=(200, 40, 40), head_left=70)
+        project = _build_project(file_list=["huge.png", "beach.png"], picture_list=[])
+        refusal_list = studio_project_service.list_repeated_photo_refusals(project=project, media_dir=media_dir)
+
+    assert len(refusal_list) == 1 and "huge.png" in refusal_list[0] and "too large" in refusal_list[0], refusal_list
+
+
 if __name__ == "__main__":
     from support import harness
 
