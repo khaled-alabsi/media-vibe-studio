@@ -934,6 +934,49 @@ def test_two_clips_are_joined_under_their_narration_frame_exact():
     harness.check("stills cut", all(frame.is_file() for frame in frames), str(frames))
 
 
+def _read_packet_hashes(path: Path) -> list[str]:
+    """The MD5 of each picture packet of the file, as stored, in order."""
+
+    listed = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-map", "0:v", "-c", "copy", "-f", "framemd5", "-"],
+                            check=True, capture_output=True, text=True).stdout
+
+    return [line.split(",")[-1].strip() for line in listed.splitlines() if line and not line.startswith("#")]
+
+
+def test_a_wide_video_with_nothing_drawn_over_it_encodes_only_its_last_scene_defect():
+    # Defect: a 13-minute wide video spent 197 of its 454 s of joining on encoding its whole picture again, only to hold
+    # and fade its last frame, so a fix to one scene still waited for the whole video. Fix: with nothing drawn over the
+    # picture, only the last scene is encoded with the held, fading end, and every other scene is joined as it is.
+    root = Path(tempfile.mkdtemp())
+    scenes = []
+    for index, seconds in enumerate((1.0, 1.5), start=1):
+        slug = f"s0{index}-a"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"testsrc=s=320x180:r=30:d={seconds}",
+                        "-c:v", "libx264", "-pix_fmt", "yuv420p", str(root / f"{slug}.mp4")], check=True)
+        audio_dir = root / "03_audio" / slug
+        audio_dir.mkdir(parents=True)
+        soundfile.write(audio_dir / "scene.wav", np.zeros(int(24000 * seconds), dtype=np.float32), 24000)
+        scenes.append({"slug": slug, "duration": seconds, "sampleRate": 24000, "audio": f"03_audio/{slug}/scene.wav",
+                       "animations": [{"index": 1, "start": 0.0, "end": seconds - 0.2, "text": f"Scene {index}."}]})
+    clips = [{"slug": scene["slug"], "path": str(root / f"{scene['slug']}.mp4")} for scene in scenes]
+
+    video_assembly_service.assemble_video(clips, {"language": "en", "scenes": scenes}, root, root / "out.mp4",
+                                          AssemblySettings(is_burning_captions=False))
+
+    # the join writes the picture's settings into each scene's first keyframe, so the packets are compared from the second on
+    first_scene = _read_packet_hashes(path=root / "s01-a.mp4")[1:]
+    joined = _read_packet_hashes(path=root / "out.mp4")[1:len(first_scene) + 1]
+    harness.check("the first scene's picture is in the video as it was made, not encoded again",
+                  joined == first_scene, f"{len(first_scene)} packets, first differ at "
+                  f"{next((number for number, (one, other) in enumerate(zip(joined, first_scene)) if one != other), None)}")
+    facts = media_probe_service.probe_media(root / "out.mp4")
+    harness.check("the video still lasts the scenes and the held end, and decodes cleanly",
+                  abs(facts["duration"] - 4.0) < 0.05 and media_probe_service.decode_whole(root / "out.mp4") == "", str(facts))
+    last_frame = media_probe_service.extract_frames(root / "out.mp4", [3.95], root / "end", width=160)[0]
+    with Image.open(last_frame) as picture:
+        harness.check("the held end fades to black", max(picture.convert("L").getdata()) < 40, str(max(picture.convert("L").getdata())))
+
+
 def test_burned_subtitles_show_on_the_picture_only_while_their_cue_lasts():
     root = Path(tempfile.mkdtemp())
     _make_clip(root / "clip.mp4", 2.0, size="640x360")

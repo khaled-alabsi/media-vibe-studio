@@ -272,6 +272,28 @@ def _build_pause_scene_list(placed: list[dict],
             for scene in placed if "agendaReturn" not in scene]
 
 
+def _join_with_held_ending(scene_clips: list[dict],
+                           last_start: float,
+                           ending_fade_start: float,
+                           work_dir: Path,
+                           encode_options: list[str]) -> Path:
+    """Give me the scenes' picture joined as they were made, only the last scene encoded again with its last frame held
+    ENDING_HOLD_S and faded to black."""
+
+    ending = work_dir / "last-scene-ending.mp4"
+    _run_ffmpeg(["-i", str(Path(scene_clips[-1]["path"]).resolve()), "-an",
+                 "-vf", f"tpad=stop_mode=clone:stop_duration={ENDING_HOLD_S},"
+                        f"fade=t=out:st={ending_fade_start - last_start:.3f}:d={ENDING_FADE_S}",
+                 *encode_options, str(ending)])
+    part_list = [Path(clip["path"]).resolve() for clip in scene_clips[:-1]] + [ending.resolve()]
+    list_file = work_dir / "clips-with-ending.txt"
+    list_file.write_text("".join(f"file '{part}'\n" for part in part_list), encoding="utf-8")
+    joined = work_dir / "video-with-ending.mp4"
+    _run_ffmpeg(["-f", "concat", "-safe", "0", "-i", str(list_file), "-c", "copy", str(joined)])
+
+    return joined
+
+
 def assemble_video(scene_clips: list[dict],
                    timing: dict,
                    output_root: Path,
@@ -452,10 +474,18 @@ def assemble_video(scene_clips: list[dict],
             steps.append(f"[{last}][{len(input_files)}:v]overlay=0:0:format=auto[picture]")
             last = "picture"
             input_files.append(overlay)
-    # STEP 4: the last picture holds and fades to black, so the video never stops on its last word
-    steps.append(f"[{last}]tpad=stop_mode=clone:stop_duration={ENDING_HOLD_S},"
-                 f"fade=t=out:st={ending_fade_start:.3f}:d={ENDING_FADE_S}[ending]")
-    picture_options = ["-filter_complex", ";".join(steps), "-map", "[ending]", *encode_options]
+    # STEP 4: the last picture holds and fades to black, so the video never stops on its last word. With nothing drawn
+    # over the picture only the last scene is encoded with that end, and the scenes are joined as they were made: an
+    # encode of a whole long video took minutes, so a fix to one scene waited for all of them
+    if not steps and last == "0:v" and not is_picture_ready:
+        input_files[0] = _join_with_held_ending(scene_clips=scene_clips, last_start=placed[-1]["start"],
+                                                ending_fade_start=ending_fade_start, work_dir=work_dir,
+                                                encode_options=encode_options)
+        picture_options = ["-map", "0:v", "-c:v", "copy"]
+    else:
+        steps.append(f"[{last}]tpad=stop_mode=clone:stop_duration={ENDING_HOLD_S},"
+                     f"fade=t=out:st={ending_fade_start:.3f}:d={ENDING_FADE_S}[ending]")
+        picture_options = ["-filter_complex", ";".join(steps), "-map", "[ending]", *encode_options]
     input_options = _build_input_options(input_files=input_files, input_prefix=input_prefix)
     part_file = output_file.with_name(f"{output_file.stem}.part{output_file.suffix}")   # a failed run never leaves a half video at the final name
     try:
