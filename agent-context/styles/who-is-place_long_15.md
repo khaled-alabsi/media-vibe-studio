@@ -116,6 +116,13 @@ Every rule of the short style's "Timeline research" and "Research enhancement" h
   `map` for a journey or a path (people moved from island to island, the ash carried by the wind). Read each tool's
   contract before you plan it, and count the tools of the whole video before the build. A long Bikini Atoll draft
   gave all 10 chapters to `footage_mix`, and the build would have refused it.
+- Plan the photos by what each tool holds: `footage_mix` takes 12 clips and photos, `spotlight_photo` 6 photos and 6
+  spots (each tag is a spot), `film_reel` 30 frames. With 2 scenes a tool, a long video's dated stretches (a people's
+  past, the years of an aftermath) go on one film reel each, a frame per line. In the wide frame a reel's frame is about
+  as tall as wide, so it takes landscape photos and small archive photos (refused only past 2 times their size), which
+  `footage_mix` and `spotlight_photo` refuse below about 960 x 540.
+- Pictures from space of one satellite pass are one shoot: the fall and the closing rise share its two uses, so give
+  the rise only the widest picture.
 - A tool takes a limited number of pictures and texts in a scene (`footage_mix`: 12 and 8): a chapter with more is
   split in two at a change of time or place, each half with its own `context`.
 - A clip in `footage_mix` is an `.mp4`; make an `.mp4` copy of a `.webm` before you plan it. A `crop` belongs to a
