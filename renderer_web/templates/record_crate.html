@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>record_crate</title>
 <link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/music_looks.css">
 <style>
   /* A singer's songs or albums as records in a wooden crate: the sleeves stand in the crate with only their top edges showing, and at the
      word that names a work its sleeve is pulled up out of the crate, its record slides a little out of it, and it sinks back when the
@@ -29,8 +30,10 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script src="../kit/record_photo_kit.js"></script>
+<script src="../kit/music_look_kit.js"></script>
 <script>
-  // data: {records: [{id, title, year}]}, in the order they stand in the crate, the first at the front.
+  // data: {genre, records: [{id, title, year}]}, the records in the order they stand in the crate, the first at the front. `genre` is
+  // the singer's kind of music (music_look_kit.js): the sleeves' words are set in its font.
   // events: pull (one record: its sleeve is pulled up out of the crate, and the one pulled before sinks back).
   const COLOUR_LIST = ["#d6252f", "#1f4fd8", "#0f8a5f", "#f26a1b", "#7a3fd1", "#14808f"];   // the sleeves' colours in turn; none of them gold (design-brief.md)
   const SLEEVE_PX = 760;                   // a sleeve's side: inside a Short's safe frame from left to right (120 px each side would allow 840)
@@ -40,7 +43,9 @@
   const BACK_SHRINK = 0.022;               // and is this much narrower, as things further away are
   const PULL_SECONDS = 0.55;               // a sleeve comes up in this long
   const SINK_SECONDS = 0.4;                // and sinks back in this long
-  const SLIDE_PX = 180;                   // how far the record slides out of a pulled sleeve: its rim stays inside the frame's right edge
+  const TITLE_PX = 88;                     // a sleeve's title in the rock look's measure; a look scales it to how large its font reads
+  const YEAR_PX = 116;                     // and its year
+  const SLIDE_PX = 180;                  // how far the record slides out of a pulled sleeve: its rim stays inside the frame's right edge
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const mix = (from, to, share) => from + (to - from) * share;
   const smoothstep = (value) => {
@@ -62,6 +67,10 @@
     const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
     await document.fonts.ready;
     await RecordPhotoKit.loadPhoto();
+    const look = MusicLookKit.findLook(data.genre, kit.resolveColour("accent", "#e11d2a"));
+    await document.fonts.load(`40px "${look.font}"`);
+    const wordStyle = {fontFamily: `"${look.font}", "Inter", sans-serif`, fontWeight: "400", letterSpacing: look.spacing,
+                       textTransform: look.capitals ? "uppercase" : "none"};
 
     // 1. The crate and the sleeves standing in it: the first record at the front, each one behind it a step higher and a little narrower.
     const crate = document.getElementById("crate");
@@ -86,9 +95,9 @@
                                  right: `${[-150, -90, -200][number % 3]}px`, bottom: `${[-170, 120, -60][number % 3]}px`});
       // a record the words never name stands in the crate with a bare sleeve, so the crate is full
       const title = Object.assign(document.createElement("div"), {className: "title", textContent: record.title || ""});
-      Object.assign(title.style, {left: "56px", top: "60px", width: `${SLEEVE_PX - 140}px`});
+      Object.assign(title.style, {left: "56px", top: "60px", width: `${SLEEVE_PX - 140}px`, ...wordStyle, fontSize: `${Math.round(TITLE_PX * look.sizeShare)}px`});
       const year = Object.assign(document.createElement("div"), {className: "year", textContent: record.year === undefined ? "" : String(record.year)});
-      Object.assign(year.style, {left: "56px", bottom: "50px"});
+      Object.assign(year.style, {left: "56px", bottom: "50px", ...wordStyle, fontSize: `${Math.round(YEAR_PX * look.sizeShare)}px`});
       sleeve.append(ring, title, year);
       box.append(disc, sleeve);
       holder.append(box);

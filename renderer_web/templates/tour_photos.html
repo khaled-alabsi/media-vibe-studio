@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>tour_photos</title>
 <link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/music_looks.css">
 <style>
   /* A singer's life told photo after photo, as the stops of a tour: each photo fills the frame while the camera travels across it, a
      fast sideways move brings the next photo, and a backstage pass drops in on its strap from the top edge with the year and the
@@ -20,7 +21,8 @@
   /* the coloured head of the card, with the slot the clip goes through */
   #pass .head { height: 30px; background: var(--accent, #e11d2a); display: flex; justify-content: center; align-items: center; }
   #pass .slot { width: 46px; height: 10px; border-radius: 5px; background: #15191f; }
-  #pass .words { display: block; font-family: "Inter", system-ui, sans-serif; color: #15191f; padding: 0 20px; }
+  /* the font of the year and the place is set from the look of the singer's kind of music */
+  #pass .words { display: block; color: #15191f; padding: 0 20px; }
   #year { font-size: 58px; font-weight: 800; letter-spacing: -0.01em; line-height: 62px; padding-top: 4px; }
   #place { font-size: 34px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; line-height: 40px; padding-bottom: 10px; }
 </style>
@@ -34,15 +36,19 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/music_look_kit.js"></script>
 <script>
-  // data: {stops: [{id, src, year, place, from: {x, y}, to: {x, y}}]}; `from` and `to` are the points of the photo, in shares of its
+  // data: {genre, stops: [{id, src, year, place, from: {x, y}, to: {x, y}}]}; `genre` is the singer's kind of music (music_look_kit.js):
+  // the year and the place on the pass are set in its font, and the pass's strap and head take its mark colour; `from` and `to` are the points of the photo, in shares of its
   // width and height, that stand in the frame's middle when the stop starts and when it ends: the camera travels between them.
   // events: stop (one stop: the camera moves on to that photo, and the pass with its year and place drops in, swings and is pulled up).
   const WHIP_SECONDS = 0.5;                // the fast sideways move from one photo to the next; the owner liked it at this length
   const SHUTTER_SECONDS = 0.035;           // how long the shutter is open, which sets how far a fast move smears; chosen on the tall preview
   const SMEAR_SAMPLES = 12;                // copies drawn across the smear
   const PUSH_IN_SHARE = 0.04;              // a photo is this much larger at its stop's end than at its start
-  const PASS_LEFT_PX = 170;                // the pass's left edge: its card stays 120 px in from the side at the widest of its swing
+  const YEAR_PX = 58;                      // the year on the pass, in the rock look's measure
+  const PLACE_PX = 36;                     // the place under it: no word of a Short is under 34 px
+  const PASS_LEFT_PX = 170;               // the pass's left edge: its card stays 120 px in from the side at the widest of its swing
   const PASS_DROP_SECONDS = 0.4;           // the pass falls in from above the frame in this long
   const PASS_SHOWN_SECONDS = 2.9;          // from the start of its fall to the start of its way up: long enough to read a year and a place
   const PASS_UP_SECONDS = 0.3;             // it is pulled up out of the frame in this long
@@ -69,7 +75,9 @@
     const {width: FRAME_W, height: FRAME_H} = kit.frame();
     const data = timeline.data;
     const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
-    document.documentElement.style.setProperty("--accent", kit.resolveColour("accent", "#e11d2a"));
+    const look = MusicLookKit.findLook(data.genre, kit.resolveColour("accent", "#e11d2a"));
+    document.documentElement.style.setProperty("--accent", look.markColour);
+    await document.fonts.load(`40px "${look.font}"`);
 
     // 1. The stops in the order of their events; each photo covers the whole frame.
     const stopById = new Map(data.stops.map((stop) => [stop.id, stop]));
@@ -92,6 +100,11 @@
     const yearLine = document.getElementById("year");
     const placeLine = document.getElementById("place");
     pass.style.left = `${PASS_LEFT_PX}px`;
+    // a look scales the words to how large its font reads, so a narrow font's place line is no smaller than Inter's
+    for (const [line, sizePx] of [[yearLine, YEAR_PX], [placeLine, PLACE_PX]]) {
+      Object.assign(line.style, {fontFamily: `"${look.font}", "Inter", sans-serif`, fontWeight: "400", letterSpacing: look.spacing,
+                                 textTransform: look.capitals ? "uppercase" : "none", fontSize: `${Math.round(sizePx * look.sizeShare)}px`});
+    }
     kit.registerText("pass", pass);
 
     // 2. Where a stop's photo stands at one moment: the camera travels from `from` to `to` over the stop, and pushes in a little.
