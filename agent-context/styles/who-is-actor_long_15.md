@@ -305,6 +305,9 @@ They are editorial estimates, never legal findings.
   `layout` tv for the actor's own recording; `clipping_photo` when the voice quotes a newspaper; `brush_photo` for
   one or two photos the voice says more about than they show; `memorial_photo` for the death; `film_archive` or
   another of the short style's shelves for the works in one place.
+- In the wide frame a quote's photo fills the screen while the voice leads into the quote, then keeps the left part
+  and the words come in beside it. Give it a photo of at least 960 x 540 pixels, the face in its upper half; a photo
+  under about 430 x 540 falls back to the small round face, which the short style calls a fault.
 - A work chapter is a `footage_mix` scene of its drawings and of every free photo or clip of the work's making (a
   premiere, a set visit, a trailer in the public domain), each filling the screen with the camera moving through
   it, or a `spotlight_photo` scene on one drawing whose parts the voice names one after the other.
