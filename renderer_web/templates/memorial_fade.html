@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>memorial_fade</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* The death of the person the video is about, in a light look: the colour photo fills the frame, its colour drains away while the
+     camera draws back, the lower part of the photo pales into light paper of the photo's own tone, and on that paper the name, a thin
+     line, the years and the place rise in one after the other. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; }
+  #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  #words { position: absolute; left: 0; width: 100%; text-align: center; }
+  #words .line { overflow: hidden; }
+  #words .line > div { will-change: transform; }
+  #words .name { font: 400 76px/1.15 "Georgia", "Times New Roman", serif; letter-spacing: 0.14em; text-transform: uppercase; }
+  #words .rule { width: 120px; height: 3px; margin: 34px auto 30px; transform-origin: center; }
+  #words .years { font: 300 62px/1.15 "Georgia", "Times New Roman", serif; letter-spacing: 0.06em; }
+  #words .place { font: 500 34px/1.2 "Inter", system-ui, sans-serif; letter-spacing: 0.3em; text-transform: uppercase; margin-top: 22px; opacity: 0.7; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="photoCanvas"></canvas><div id="words"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {src, face: {x, y, w, h}, name, born, died, place}; the face box is shares of the photo's width and height.
+  // events: remember (none: the colour drains, the camera draws back, the lower part pales into paper, then the words rise in).
+  const START_ZOOM = 1.1;                  // the photo starts this much larger than it ends, so the camera can draw back (a guess of mine, to be tuned on the owner's word)
+  const FACE_MIDDLE_Y_SHARE = 0.26;        // where the middle of the face rests, as a share of the frame's height: the upper part, clear of the paper
+  const PAPER_START_SHARE = 0.46;          // the paper starts to show here, as a share of the frame's height
+  const PAPER_FULL_SHARE = 0.585;          // and hides the photo wholly from here down; the name stands just under it
+  const WORDS_TOP_SHARE = 0.6;             // the name's top edge; the last line ends above the bottom 420 px a Short's buttons cover (constitution rule 8)
+  const PAPER_WHITE_SHARE = 0.84;          // the paper is this much white, the rest the photo's own average colour
+  const PROBE_PX = 16;                     // the photo is read on a canvas this small to find its average colour
+  const DRAIN_SHARE = 0.5;                 // the share of `remember`'s time the colour takes to drain
+  const PAPER_SHARE = 0.7;                 // the share of `remember`'s time the paper takes to rise; the words rise after it
+  const WORD_SECONDS = 0.7;                // each line of words rises this long (the value of memorial_photo)
+  const WORD_STAGGER = 0.35;               // and starts this long after the line before (the value of memorial_photo)
+  const SECONDS = {remember: 3.2};         // how long `remember` takes when its event gives no length
+  const MIN_SECONDS = {remember: 1.2};     // the shortest and
+  const MAX_SECONDS = {remember: 5};       // the longest an event may ask for (the values of memorial_photo)
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const smoothstep = (value) => {
+    const share = clamp(value, 0, 1);
+
+    return share * share * (3 - 2 * share);
+  };
+  const mix = (from, to, share) => from + (to - from) * share;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const lookColours = getComputedStyle(document.documentElement);
+    const ink = lookColours.getPropertyValue("--text").trim() || "#111111";
+    const accent = kit.resolveColour("accent", "#e11d2a");
+
+    // 1. The photo. It must be large enough to fill the frame, or it is refused.
+    const image = new Image();
+    image.src = toPictureUrl(data.src);
+    await image.decode();
+    const photoW = image.naturalWidth;
+    const photoH = image.naturalHeight;
+    const coverScale = kit.findCoverScale(photoW, photoH, FRAME_W, FRAME_H, data.src);
+    const canvas = document.getElementById("photoCanvas");
+    canvas.width = FRAME_W;
+    canvas.height = FRAME_H;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+
+    // 2. The paper's colour: mostly white, with the photo's own average colour in it, so it reads as the photo going pale.
+    const probe = Object.assign(document.createElement("canvas"), {width: PROBE_PX, height: PROBE_PX});
+    const probeContext = probe.getContext("2d");
+    probeContext.drawImage(image, 0, 0, PROBE_PX, PROBE_PX);
+    const pixelList = probeContext.getImageData(0, 0, PROBE_PX, PROBE_PX).data;
+    const averageColour = [0, 1, 2].map((channel) => {
+      let sum = 0;
+      for (let place = channel; place < pixelList.length; place += 4) {
+        sum += pixelList[place];
+      }
+
+      return sum / (pixelList.length / 4);
+    });
+    const averageGrey = 0.299 * averageColour[0] + 0.587 * averageColour[1] + 0.114 * averageColour[2];
+
+    // 3. Where the photo stands: the face's middle in the upper part of the frame, the frame always filled.
+    const face = data.face;
+    const faceMiddleX = (face.x + face.w / 2) * photoW;
+    const faceMiddleY = (face.y + face.h / 2) * photoH;
+    const placePhoto = (scale) => {
+      const w = photoW * scale;
+      const h = photoH * scale;
+
+      return {x: clamp(FRAME_W / 2 - faceMiddleX * scale, FRAME_W - w, 0),
+              y: clamp(FRAME_H * FACE_MIDDLE_Y_SHARE - faceMiddleY * scale, FRAME_H - h, 0), w, h};
+    };
+
+    // 4. The words on the paper: the name, a thin line in the accent colour, the years, the place; each rises out of its own mask.
+    const words = document.getElementById("words");
+    words.style.color = ink;
+    words.style.top = `${FRAME_H * WORDS_TOP_SHARE}px`;
+    const yearsText = [data.born, data.died].filter((year) => year !== undefined && year !== null).join(" – ");
+    const lineList = [];
+    for (const [className, text] of [["name", data.name], ["rule", ""], ["years", yearsText], ["place", data.place || ""]]) {
+      if (className === "rule") {
+        const rule = Object.assign(document.createElement("div"), {className: "rule"});
+        rule.style.background = accent;
+        words.append(rule);
+        lineList.push(rule);
+        continue;
+      }
+      if (!text) {
+        continue;
+      }
+      const line = Object.assign(document.createElement("div"), {className: "line"});
+      const inner = Object.assign(document.createElement("div"), {className, textContent: text});
+      line.append(inner);
+      words.append(line);
+      lineList.push(inner);
+      kit.registerText(className, inner);
+    }
+
+    const readDuration = (event) => clamp(kit.readEventSeconds(event, SECONDS[event.action]), MIN_SECONDS[event.action], MAX_SECONDS[event.action]);
+    const remember = timeline.events.filter((event) => event.action === "remember")
+      .map((event) => ({event, start: kit.findEventStart(timeline, event), duration: readDuration(event)}))[0] || null;
+
+    // 5. Drawing one moment: the photo drawing back, its colour draining, the paper rising over its lower part, the words.
+    const drawMoment = (time) => {
+      const passed = remember ? (time - remember.start) / remember.duration : 0;
+      const grey = smoothstep(passed / DRAIN_SHARE);
+      const paper = smoothstep(passed / PAPER_SHARE);
+      const rect = placePhoto(coverScale * mix(START_ZOOM, 1, smoothstep(passed)));
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, FRAME_W, FRAME_H);
+      context.filter = `grayscale(${grey}) contrast(${1 + 0.08 * grey})`;
+      context.drawImage(image, rect.x, rect.y, rect.w, rect.h);
+      context.filter = "none";
+      // the paper loses the photo's colour as the photo does, and comes up from the frame's bottom edge
+      const paperColour = averageColour.map((value) => Math.round(mix(mix(value, averageGrey, grey), 255, PAPER_WHITE_SHARE)));
+      const paperStart = mix(FRAME_H, FRAME_H * PAPER_START_SHARE, paper);
+      const paperFull = mix(FRAME_H + FRAME_H * (PAPER_FULL_SHARE - PAPER_START_SHARE), FRAME_H * PAPER_FULL_SHARE, paper);
+      if (paper > 0) {
+        const fall = context.createLinearGradient(0, paperStart, 0, paperFull);
+        fall.addColorStop(0, `rgba(${paperColour.join(", ")}, 0)`);
+        fall.addColorStop(1, `rgba(${paperColour.join(", ")}, 1)`);
+        context.fillStyle = fall;
+        context.fillRect(0, paperStart, FRAME_W, FRAME_H - paperStart);
+      }
+      const wordStart = remember ? remember.start + remember.duration * PAPER_SHARE : Infinity;
+      lineList.forEach((element, number) => {
+        const rise = smoothstep((time - wordStart - WORD_STAGGER * number) / WORD_SECONDS);
+        element.style.transform = element.classList.contains("rule") ? `scaleX(${rise})` : `translateY(${(1 - rise) * 110}%)`;
+        element.style.opacity = element.classList.contains("rule") ? String(rise) : "";
+      });
+      const wordsBox = words.getBoundingClientRect();
+      // what a test or a reviewer reads off the page
+      window.memorialFadeState = {time, grey, paper, photoRect: rect, paperColour, paperFull,
+                                  faceBottom: rect.y + (face.y + face.h) * rect.h,
+                                  wordsBox: {left: wordsBox.left, top: wordsBox.top, width: wordsBox.width, height: wordsBox.height},
+                                  yearsText, frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`memorial_fade: ${photoW}x${photoH}, cover scale ${coverScale.toFixed(2)}, ${lineList.length} lines`);
+
+    // 6. The layout report looks at the picture once the words are all in.
+    if (remember) {
+      kit.addLayoutMoment(remember.event.animation,
+                          Math.min(sceneEnd - 0.1, remember.start + remember.duration * PAPER_SHARE + WORD_STAGGER * lineList.length + WORD_SECONDS + 0.1));
+    } else {
+      kit.addLayoutMoment(timeline.animations[0].index, Math.min(sceneEnd - 0.1, 0.3));
+    }
+  });
+</script>
+</body>
+</html>
