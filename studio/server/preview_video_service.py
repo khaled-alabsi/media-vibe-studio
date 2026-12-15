@@ -112,11 +112,20 @@ class Speaker:
         project_engine, project_voice_name = self.tts_service.split_engine_voice(voice)
         self.narrator_engine = KOKORO_ENGINE                  # the engine that speaks the narrator; the other people always speak in Kokoro
         if draft_engine == VELVET_ENGINE and language == KOKORO_LANGUAGE:
-            # VelvetVoice drafts the narrator in the project's own VelvetVoice voice, or in Jane when the project's voice is
-            # another one, at its own pace: no pace of a Kokoro stand-in applies to it
+            # VelvetVoice drafts the narrator in the project's own VelvetVoice voice at its own pace, or in Jane when the
+            # project's voice is another one, at Jane's pace over the final voice's (both measured against Kokoro), so the
+            # draft lasts as long as the final video; while either is not measured, Jane speaks at her own pace
             self.narrator_engine = VELVET_ENGINE
             draft_voice = project_voice_name if project_engine == VELVET_ENGINE else VELVET_DRAFT_VOICE
             final_pace = 1.0
+            if project_engine != VELVET_ENGINE:
+                final_voice = self.tts_service.find_narrator_voice(language=language, face_voice=voice)
+                final_stand_in, final_kokoro_pace = self.tts_service.find_draft_voice(final_voice=final_voice, language=language)
+                jane_voice = f"{VELVET_ENGINE}:{VELVET_DRAFT_VOICE}"
+                jane_stand_in, jane_kokoro_pace = self.tts_service.find_draft_voice(final_voice=jane_voice, language=language)
+                is_both_measured = final_stand_in != final_voice and jane_stand_in != jane_voice
+                if is_both_measured:
+                    final_pace = final_kokoro_pace / jane_kokoro_pace
             kokoro_voice = ""                                 # the other people's Kokoro voices are picked as if no narrator voice were set
         elif language == KOKORO_LANGUAGE:
             # the narrator's final voice, when it has a measured pace in the file of draft paces (after the first full video in

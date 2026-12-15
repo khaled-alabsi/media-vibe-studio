@@ -548,8 +548,8 @@ def test_a_draft_in_velvetvoice_of_a_voice_made_from_words_is_spoken_in_that_voi
     assert asked_list == [("velvet", "clone:calm man", 1.0)]
 
 
-def test_a_draft_in_velvetvoice_for_another_final_voice_speaks_jane_and_is_not_slowed_to_the_final_voices_pace(tmp_path, monkeypatch):
-    # The file of draft paces holds chatterbox-copy at 1.109; a Kokoro draft would be slowed to 1 / 1.109. VelvetVoice has its own pace.
+def test_a_draft_in_velvetvoice_for_another_final_voice_speaks_jane_at_her_own_pace_while_hers_is_not_measured(tmp_path, monkeypatch):
+    # The file of draft paces holds chatterbox-copy at 1.109 against Kokoro, and nothing for Jane: the two cannot be compared.
     # The owner chose Jane: "Make the velvet jane default for drafting for any video".
     speaker, asked_list = _make_draft_engine_speaker(monkeypatch=monkeypatch, tmp_path=tmp_path, project_voice="chatterbox-copy",
                                                      draft_engine="velvet")
@@ -557,6 +557,31 @@ def test_a_draft_in_velvetvoice_for_another_final_voice_speaks_jane_and_is_not_s
     speaker.speak("Hello there.", "calm")
 
     assert asked_list == [("velvet", "jane", 1.0)]
+
+
+def test_a_draft_in_velvetvoice_lasts_as_long_as_the_final_voice_defect(tmp_path, monkeypatch):
+    # Defect: a long video's pre-video, spoken by Jane, timed a script at 13:47 that Savannah spoke in 19 minutes, since Jane
+    # always spoke at her own pace.
+    # Fix: with both paces measured against Kokoro, Jane speaks at her pace over the final voice's, so the draft lasts as long.
+    from models.draft_voice import DraftVoiceSpec
+    from services import draft_voice_file_service
+
+    speaker_list = []
+    for folder_name, is_jane_measured in (("measured", True), ("unmeasured", False)):
+        (tmp_path / folder_name).mkdir()
+        speaker, asked_list = _make_draft_engine_speaker(monkeypatch=monkeypatch, tmp_path=tmp_path / folder_name,
+                                                         project_voice="chatterbox-copy", draft_engine="velvet")
+        if is_jane_measured:
+            draft_voice_file_service.save_entry(entry=DraftVoiceSpec(voice="velvet:jane", engine="velvet", kokoro_voice="bf_isabella",
+                                                                     pace=1.02, measured_speed=1.0, line_count=32,
+                                                                     source_run="a finished run"))
+            speaker, asked_list = preview_video_service.Speaker(language="en", voice="chatterbox-copy", draft_engine="velvet"), asked_list
+        speaker.speak("Hello there.", "calm")
+        speaker_list.append(asked_list[-1])
+
+    assert speaker_list[0][:2] == ("velvet", "jane")
+    assert speaker_list[0][2] == pytest.approx(1.02 / 1.109, abs=1e-6)
+    assert speaker_list[1] == ("velvet", "jane", 1.0)
 
 
 def test_a_draft_in_velvetvoice_speaks_only_the_narrator_and_the_other_people_stay_in_kokoro(tmp_path, monkeypatch):
