@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>role_run</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* The roles a person is known for, with no words: each picture fills the whole frame and is pushed out upwards by the next one,
+     like film running through a camera's gate, and the run rests on the last picture, which the camera then closes in on slowly. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; }
+  #runCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="runCanvas"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {frames: [{id, src}]}, in the order they pass, the best known role last.
+  // events: run (none: every picture passes once, and the run rests on the last one). Its seconds are the whole run's length.
+  const PUSH_SHARE = 0.45;                 // the share of one picture's time in which the next one pushes it out; before it the picture rests
+  const FRAME_LINE_PX = 18;                // the line between two pictures while one pushes the other, like the line between two frames of film
+  const REST_ZOOM = 1.06;                  // how far the camera closes in on the last picture by the scene's end
+  const SECONDS = {run: 4};                // how long `run` takes when its event gives no length (the style's 4 seconds of roles)
+  const MIN_SECONDS = {run: 2};            // the shortest: under it a picture passes too fast to be read
+  const MAX_SECONDS = {run: 8};            // the longest an event may ask for
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const easeInOut = (value) => {
+    const share = clamp(value, 0, 1);
+
+    return share < 0.5 ? 4 * share * share * share : 1 - Math.pow(-2 * share + 2, 3) / 2;
+  };
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const page = getComputedStyle(document.documentElement).getPropertyValue("--background").trim() || "#ffffff";
+
+    // 1. The pictures. Each must be large enough to fill the frame, or it is refused.
+    const pictureList = [];
+    for (const frame of data.frames) {
+      const image = new Image();
+      image.src = toPictureUrl(frame.src);
+      await image.decode();
+      pictureList.push({...frame, image, coverScale: kit.findCoverScale(image.naturalWidth, image.naturalHeight, FRAME_W, FRAME_H, frame.src)});
+    }
+    const canvas = document.getElementById("runCanvas");
+    canvas.width = FRAME_W;
+    canvas.height = FRAME_H;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+
+    // 2. When the run happens: every picture but the last gets the same time, and the last one stays to the scene's end.
+    const run = timeline.events.filter((event) => event.action === "run")
+      .map((event) => ({start: kit.findEventStart(timeline, event), event,
+                        duration: clamp(kit.readEventSeconds(event, SECONDS.run), MIN_SECONDS.run, MAX_SECONDS.run)}))[0]
+      || {start: 0, duration: clamp(SECONDS.run, MIN_SECONDS.run, sceneEnd), event: null};
+    const slotSeconds = run.duration / pictureList.length;
+    const restStart = run.start + slotSeconds * (pictureList.length - 1);
+
+    // 3. Drawing one picture so that it fills the frame, moved up by `lift` pixels and enlarged by `zoom` around its middle.
+    const drawPicture = (picture, lift, zoom) => {
+      const scale = picture.coverScale * zoom;
+      const w = picture.image.naturalWidth * scale;
+      const h = picture.image.naturalHeight * scale;
+      context.drawImage(picture.image, (FRAME_W - w) / 2, (FRAME_H - h) / 2 - lift, w, h);
+    };
+
+    // 4. Drawing one moment: the picture of this time, and in the last part of its time the next one pushing it out upwards.
+    const drawMoment = (time) => {
+      const passed = clamp(time - run.start, 0, run.duration);
+      const number = Math.min(pictureList.length - 1, Math.floor(passed / slotSeconds));
+      const isLast = number === pictureList.length - 1;
+      const inSlot = passed / slotSeconds - number;
+      const pushed = isLast ? 0 : easeInOut((inSlot - (1 - PUSH_SHARE)) / PUSH_SHARE);
+      const lift = pushed * (FRAME_H + FRAME_LINE_PX);
+      const zoom = isLast ? 1 + (REST_ZOOM - 1) * clamp((time - restStart) / Math.max(0.1, sceneEnd - restStart), 0, 1) : 1;
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.fillStyle = page;
+      context.fillRect(0, 0, FRAME_W, FRAME_H);
+      drawPicture(pictureList[number], lift, zoom);
+      if (pushed > 0) {
+        context.save();
+        context.beginPath();
+        context.rect(0, FRAME_H + FRAME_LINE_PX - lift, FRAME_W, FRAME_H);
+        context.clip();
+        drawPicture(pictureList[number + 1], lift - FRAME_H - FRAME_LINE_PX, 1);
+        context.restore();
+      }
+      // what a test or a reviewer reads off the page
+      window.roleRunState = {time, number, id: pictureList[number].id, pushed, zoom, slotSeconds, restStart,
+                             frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`role_run: ${pictureList.length} pictures, ${slotSeconds.toFixed(2)} s each, rests from ${restStart.toFixed(2)} s`);
+
+    // 5. The layout report looks at the picture the run rests on.
+    kit.addLayoutMoment((run.event || {animation: timeline.animations[0].index}).animation, Math.min(sceneEnd - 0.1, restStart + 0.3));
+  });
+</script>
+</body>
+</html>

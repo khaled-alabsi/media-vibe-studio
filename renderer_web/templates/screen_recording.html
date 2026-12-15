@@ -36,6 +36,19 @@
       linear-gradient(to bottom, #121212 0%, #0a0a0a 62%, #050505 100%);
   }
   body[data-style="black"] .rec-tv-set { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 40px 80px rgba(0, 0, 0, 0.75), 0 0 120px rgba(235, 225, 205, 0.10); }
+  /* in the look "whiteboard" the room is a light wall in daylight: brighter round the screen, a pale floor line low down,
+     a cabinet of light wood, and soft grey shadows in place of the black ones */
+  body[data-style="whiteboard"] .rec-tv-room {
+    background:
+      radial-gradient(ellipse 80% 42% at 50% var(--glow-y, 42%), rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.35) 55%, rgba(255, 255, 255, 0) 80%),
+      linear-gradient(to bottom, #e9e6e0 0%, #efece7 60%, #dedad3 100%);
+  }
+  body[data-style="whiteboard"] .rec-tv-set { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset, 0 34px 60px rgba(60, 50, 40, 0.28); }
+  body[data-style="whiteboard"] .rec-tv-cabinet {
+    background: linear-gradient(to bottom, #d9c3a3 0%, #cbb391 18%, #b99f7c 100%);
+    box-shadow: 0 -2px 0 rgba(255, 255, 255, 0.35) inset, 0 26px 44px rgba(60, 50, 40, 0.25);
+  }
+  body[data-style="whiteboard"] .rec-tv-foot { box-shadow: 0 8px 16px rgba(60, 50, 40, 0.3); }
   .rec-tv-cabinet {
     position: absolute;
     border-radius: 10px 10px 4px 4px;
@@ -334,7 +347,8 @@
   // the volume bar: it fills at the first play and empties over the scene's last seconds, and the clip's sound follows it
   // (film_sound_service.py `TV_VOLUME_RAMP_S` and `TV_CLOSING_FADE_S` hold the same seconds for the sound)
   const TV_VOLUME_RAMP_S = 1.5;
-  const TV_CLOSING_FADE_S = 0.5;              // the scene's own closing fade (renderer/theme.py `TAIL_FADE_SECONDS`), after the bar is empty
+  const LIGHT_TV_ROOM_LOOKS = ["whiteboard"]; // the looks whose TV room is a light wall (`body[data-style=...] .rec-tv-room` in the style sheet above)
+  const TV_CLOSING_FADE_S = 0.5;             // the scene's own closing fade (renderer/theme.py `TAIL_FADE_SECONDS`), after the bar is empty
   const TV_VOLUME_BAR_COUNT = 20;
   const TV_VOLUME_LEVEL = 14;                 // bars lit at full volume
   const TV_VOLUME_HOLD_S = 0.8;               // the full bar stays this long before it goes
@@ -607,7 +621,10 @@
       top = Math.round(filmBand.top + (filmBand.height - height) / 2);
     } else if (isTv) {
       kit.keepWholeFrame();
-      kit.fadeToBlack();
+      // a dark room closes on black; a light room (the looks the style sheet above gives a light wall) closes on the look's page
+      if (!LIGHT_TV_ROOM_LOOKS.includes(document.body.dataset.style)) {
+        kit.fadeToBlack();
+      }
       const scale = Math.min(stageBox.width * TV_SCREEN_WIDTH_SHARE / recordingWidth, stageBox.height * TV_SCREEN_HEIGHT_SHARE / recordingHeight);
       width = Math.round(recordingWidth * scale);
       height = Math.round(recordingHeight * scale);
