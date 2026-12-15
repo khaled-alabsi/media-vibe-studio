@@ -8,6 +8,10 @@ is a clapperboard, the life runs under a ruler of years, the clip plays in a lig
 paper. The flow of the scenes, the words, the voice and the music stay the style's. The style as it is written, with
 its film strip and its reel on black, is the taste `film-reel`.
 
+Example and template: `agent-context/styles/examples/who-is-actor/film-set/` (`README.md` lists them). The example is the
+Studio sample "Who was Chuck Norris (film set)" (`studio/samples/who-is-chuck-norris-film-set/`); start a new video of
+this taste as a copy of that folder's `template/`, never of the style's own template.
+
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything
 else the style says of that scene still holds (what it tells, when things come in, which photo to choose).
 

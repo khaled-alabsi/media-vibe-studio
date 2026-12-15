@@ -1,0 +1,566 @@
+{
+  "name": "Who is actor, film set: template",
+  "kind": "short",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "language": "en",
+  "face": "young-woman",
+  "style": "whiteboard",
+  "concept": "who-is",
+  "videoStyle": "who-is-actor",
+  "taste": "film-set",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "pictures": [
+    {
+      "file": "template-s00-roles-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-roles-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-roles-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-roles-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-roles-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-roles-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-opening-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-marine-film-clip.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-gena-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-death-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s00-roles",
+      "title": "Opening: the best known roles",
+      "context": "The video's first seconds: the roles a viewer may know the person from, each filling the frame, before the face.",
+      "template": "role_run",
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s00-roles-1.jpg"
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s00-roles-2.jpg"
+          },
+          {
+            "id": "frame-3",
+            "src": "resource:template-s00-roles-3.jpg"
+          },
+          {
+            "id": "frame-4",
+            "src": "resource:template-s00-roles-4.jpg"
+          },
+          {
+            "id": "frame-5",
+            "src": "resource:template-s00-roles-5.jpg"
+          },
+          {
+            "id": "frame-6",
+            "src": "resource:template-s00-roles-6.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 4,
+          "events": [
+            {
+              "action": "run",
+              "targets": [],
+              "seconds": 4
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s01-opening",
+      "title": "Opening: the clapperboard on the person's photo",
+      "context": "After the roles: the person's face, with the best known role or the surprising fact, then the name.",
+      "template": "set_take",
+      "data": {
+        "src": "resource:template-s01-opening-1.jpg",
+        "face": {
+          "x": 0.45,
+          "y": 0.08,
+          "w": 0.36,
+          "h": 0.35
+        },
+        "rows": [
+          {
+            "id": "row-1",
+            "label": "Label",
+            "text": "what the board writes",
+            "big": true
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Hook. The best known role, or the most surprising true fact, with the person's full name.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "focus",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One more line the clapperboard writes, such as how the person began.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "slate",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "write",
+              "targets": [
+                "row-1"
+              ],
+              "at": 0.45
+            },
+            {
+              "action": "clap",
+              "targets": [],
+              "at": 0.92
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s02-life",
+      "title": "The life: every event under the ruler of years",
+      "context": "The life from its start, each event with its year and place, every sentence led to by the one before.",
+      "template": "year_ruler",
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s02-life-1.jpg",
+            "year": 1900,
+            "caption": "Place"
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s02-life-2.jpg",
+            "year": 1910,
+            "caption": "Place"
+          },
+          {
+            "id": "frame-3",
+            "src": "resource:template-s02-life-3.jpg",
+            "year": 1920,
+            "caption": "Place"
+          },
+          {
+            "id": "frame-4",
+            "src": "resource:template-s02-life-4.jpg",
+            "year": 1930,
+            "caption": "Place"
+          },
+          {
+            "id": "frame-5",
+            "src": "resource:template-s02-life-5.jpg",
+            "year": 1940,
+            "caption": "Place"
+          },
+          {
+            "id": "frame-6",
+            "src": "resource:template-s02-life-6.jpg",
+            "year": 1950,
+            "caption": "Place"
+          },
+          {
+            "id": "frame-7",
+            "src": "resource:template-s02-life-7.jpg",
+            "year": 1960,
+            "caption": "Place"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "An event of the life, with its year and place, led to by the sentence before.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "caption",
+              "targets": [
+                "frame-1"
+              ],
+              "at": 0.2
+            }
+          ]
+        },
+        {
+          "words": "An event of the life, with its year and place, led to by the sentence before.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.2
+            }
+          ]
+        },
+        {
+          "words": "An event of the life, with its year and place, led to by the sentence before.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-3"
+              ],
+              "at": 0.5
+            }
+          ]
+        },
+        {
+          "words": "An event of the life, with its year and place, led to by the sentence before.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-4"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-4"
+              ],
+              "at": 0.1
+            },
+            {
+              "action": "show",
+              "targets": [
+                "frame-5"
+              ],
+              "at": 0.86
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-5"
+              ],
+              "at": 0.93
+            }
+          ]
+        },
+        {
+          "words": "An event of the life, with its year and place, led to by the sentence before.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-6"
+              ],
+              "at": 0.62
+            }
+          ]
+        },
+        {
+          "words": "An event of the life, with its year and place, led to by the sentence before.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-7"
+              ],
+              "at": 0.36
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-7"
+              ],
+              "at": 0.72
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s03-marine-film",
+      "title": "In their own words: the clip on a TV in a light room",
+      "context": "A moment of the story the viewer has just heard, told now in the person's own voice.",
+      "template": "screen_recording",
+      "data": {
+        "src": "resource:template-s03-marine-film-clip.mp4",
+        "recording_width": 1280,
+        "recording_height": 720,
+        "layout": "tv",
+        "clip_start": 0,
+        "speed": 1,
+        "film_sound": false
+      },
+      "animations": [
+        {
+          "words": "What led to the clip, and when and where the person said it, introduced before it plays.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "pause",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The exact words heard in the clip.",
+          "mood": "neutral",
+          "recording": "resource:template-s03-marine-film-clip.mp4@0-10.5",
+          "events": [
+            {
+              "action": "play",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s04-gena",
+      "title": "A quote, right after its story",
+      "context": "The story the quote belongs to was just told: say what it is about, when and where it was said.",
+      "template": "text_card",
+      "data": {
+        "kind": "quote",
+        "text": "The quote, word for word.",
+        "author": "Who said it, the year",
+        "face": {
+          "src": "resource:template-s04-gena-1.jpg",
+          "focus": 30
+        }
+      },
+      "animations": [
+        {
+          "words": "The story the quote belongs to, then the quote, word for word.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [],
+              "at": 0.67
+            },
+            {
+              "action": "author",
+              "targets": [],
+              "at": 0.95
+            }
+          ],
+          "hold": 0.6
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s05-death",
+      "title": "The death, only when the person died",
+      "context": "The last event of the life; only the closing question's own scene may follow.",
+      "template": "memorial_fade",
+      "data": {
+        "src": "resource:template-s05-death-1.jpg",
+        "face": {
+          "x": 0.08,
+          "y": 0.1,
+          "w": 0.41,
+          "h": 0.3
+        },
+        "name": "Full Name",
+        "born": 1900,
+        "died": 2000,
+        "place": "City"
+      },
+      "animations": [
+        {
+          "words": "Where and when the person died, and what the family said.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "remember",
+              "targets": [],
+              "at": 0.3
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s06-question",
+      "title": "The question to the viewer",
+      "context": "After the death: the person's last good photo, light, then the closing question alone.",
+      "template": "spotlight_photo",
+      "data": {
+        "src": "resource:template-s06-question-1.jpg",
+        "light": "none",
+        "spots": [
+          {
+            "id": "spot-1",
+            "x": 0.42,
+            "y": 0.1,
+            "w": 0.53,
+            "h": 0.36
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "One question to the viewer for the comments, such as their favourite film of the person.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "focus",
+              "targets": [
+                "spot-1"
+              ],
+              "at": 0.1
+            }
+          ],
+          "hold": 4.5
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    }
+  ]
+}
