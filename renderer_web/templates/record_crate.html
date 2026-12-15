@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>record_crate</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A singer's songs or albums as records in a wooden crate: the sleeves stand in the crate with only their top edges showing, and at the
+     word that names a work its sleeve is pulled up out of the crate, its record slides a little out of it, and it sinks back when the
+     next one is pulled. Every sleeve is plain, in one colour, with the work's name and year printed on it: no real cover is shown. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden;
+          background: linear-gradient(to bottom, #f6f2ea 0%, #f1ece2 62%, #e4ddcf 62%, #ddd5c5 100%); }
+  .sleeveBox { position: absolute; will-change: transform; }
+  .disc { position: absolute; border-radius: 50%; background: repeating-radial-gradient(circle, #0c0c0d 0 2px, #1a1a1c 2px 5px); will-change: transform; }
+  /* the label, with a dark bar across it so the eye sees the record turn */
+  .disc::after { content: ""; position: absolute; left: 34%; top: 34%; width: 32%; height: 32%; border-radius: 50%;
+                 background: linear-gradient(to bottom, #f4efe4 0 44%, #15191f 44% 56%, #f4efe4 56% 100%); }
+  .sleeve { position: absolute; inset: 0; border-radius: 6px; overflow: hidden; box-shadow: 0 -2px 0 rgba(255, 255, 255, 0.35) inset, 0 10px 24px rgba(0, 0, 0, 0.28); }
+  .sleeve .ring { position: absolute; border-radius: 50%; border-style: solid; border-color: rgba(255, 255, 255, 0.2); }
+  .sleeve .title { position: absolute; font: 700 88px/0.98 "Inter", system-ui, sans-serif; letter-spacing: -0.01em; text-transform: uppercase; color: #fbfaf6; }
+  .sleeve .year { position: absolute; font: 600 116px/1 "Inter", system-ui, sans-serif; letter-spacing: -0.02em; color: #fbfaf6; }
+  /* the crate's front: five planks on a dark back, over the sleeves' lower parts, so no sleeve's words show before it is pulled */
+  #crate { position: absolute; display: flex; flex-direction: column; gap: 14px; z-index: 500; background: #6f5636; border-radius: 10px 10px 0 0; }
+  #crate .plank { flex: 1; border-radius: 8px; background: linear-gradient(to bottom, #c9a87a 0%, #b9976a 100%);
+                  box-shadow: 0 3px 0 rgba(255, 255, 255, 0.25) inset, 0 8px 14px rgba(0, 0, 0, 0.25); }
+  #shadow { position: absolute; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0) 70%); }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><div id="shadow"></div><div id="sleeves"></div><div id="crate"><div class="plank"></div><div class="plank"></div><div class="plank"></div><div class="plank"></div><div class="plank"></div></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {records: [{id, title, year}]}, in the order they stand in the crate, the first at the front.
+  // events: pull (one record: its sleeve is pulled up out of the crate, and the one pulled before sinks back).
+  const COLOUR_LIST = ["#d6252f", "#1f4fd8", "#0f8a5f", "#f26a1b", "#7a3fd1", "#14808f"];   // the sleeves' colours in turn; none of them gold (design-brief.md)
+  const SLEEVE_PX = 760;                   // a sleeve's side: inside a Short's safe frame from left to right (120 px each side would allow 840)
+  const PULLED_TOP_PX = 250;               // a pulled sleeve's top row: just inside the safe frame's top (240)
+  const CRATE = {left: 90, top: 1190, right: 990, bottom: 1940};   // the crate's front, down past the frame's lower edge: a shorter front let the sleeves show under it
+  const EDGE_STEP_PX = 26;                 // each sleeve further back shows this much of its top edge over the one before it
+  const BACK_SHRINK = 0.022;               // and is this much narrower, as things further away are
+  const PULL_SECONDS = 0.55;               // a sleeve comes up in this long
+  const SINK_SECONDS = 0.4;                // and sinks back in this long
+  const SLIDE_PX = 180;                   // how far the record slides out of a pulled sleeve: its rim stays inside the frame's right edge
+  const TURN_DEGREES_A_SECOND = 200;       // a 33 rpm record turns 200 degrees a second
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const mix = (from, to, share) => from + (to - from) * share;
+  const smoothstep = (value) => {
+    const share = clamp(value, 0, 1);
+
+    return share * share * (3 - 2 * share);
+  };
+  // a move that passes its end a little and settles back, for a sleeve pulled by hand
+  const settleBack = (value) => {
+    const share = clamp(value, 0, 1) - 1;
+
+    return 1 + 2.70158 * share * share * share + 1.70158 * share * share;
+  };
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    await document.fonts.ready;
+
+    // 1. The crate and the sleeves standing in it: the first record at the front, each one behind it a step higher and a little narrower.
+    const crate = document.getElementById("crate");
+    Object.assign(crate.style, {left: `${CRATE.left}px`, top: `${CRATE.top}px`, width: `${CRATE.right - CRATE.left}px`, height: `${CRATE.bottom - CRATE.top}px`});
+    const shadow = document.getElementById("shadow");
+    Object.assign(shadow.style, {left: `${CRATE.left - 60}px`, top: `${CRATE.bottom - 50}px`, width: `${CRATE.right - CRATE.left + 120}px`, height: "120px"});
+    const holder = document.getElementById("sleeves");
+    const sleeveLeft = (FRAME_W - SLEEVE_PX) / 2;
+    const recordList = data.records.map((record, number) => {
+      const box = Object.assign(document.createElement("div"), {className: "sleeveBox"});
+      const restTop = CRATE.top - 40 - number * EDGE_STEP_PX;
+      Object.assign(box.style, {left: `${sleeveLeft}px`, top: "0px", width: `${SLEEVE_PX}px`, height: `${SLEEVE_PX}px`, zIndex: String(100 - number)});
+      const disc = Object.assign(document.createElement("div"), {className: "disc"});
+      Object.assign(disc.style, {left: "20px", top: "20px", width: `${SLEEVE_PX - 40}px`, height: `${SLEEVE_PX - 40}px`});
+      const sleeve = Object.assign(document.createElement("div"), {className: "sleeve"});
+      sleeve.style.background = COLOUR_LIST[number % COLOUR_LIST.length];
+      // each sleeve's one drawn shape: a ring, its size and corner changing from sleeve to sleeve
+      const ring = Object.assign(document.createElement("div"), {className: "ring"});
+      const ringSize = [620, 460, 540][number % 3];
+      Object.assign(ring.style, {width: `${ringSize}px`, height: `${ringSize}px`, borderWidth: `${[54, 90, 36][number % 3]}px`,
+                                 right: `${[-150, -90, -200][number % 3]}px`, bottom: `${[-170, 120, -60][number % 3]}px`});
+      // a record the words never name stands in the crate with a bare sleeve, so the crate is full
+      const title = Object.assign(document.createElement("div"), {className: "title", textContent: record.title || ""});
+      Object.assign(title.style, {left: "56px", top: "60px", width: `${SLEEVE_PX - 140}px`});
+      const year = Object.assign(document.createElement("div"), {className: "year", textContent: record.year === undefined ? "" : String(record.year)});
+      Object.assign(year.style, {left: "56px", bottom: "50px"});
+      sleeve.append(ring, title, year);
+      box.append(disc, sleeve);
+      holder.append(box);
+      kit.registerText(`sleeve:${record.id}`, sleeve);
+
+      return {...record, box, disc, restTop, restScale: 1 - number * BACK_SHRINK, pulls: []};
+    });
+
+    // 2. The pulls in the order of their words: a sleeve is up from its pull until the next pull starts.
+    const pullList = timeline.events.filter((event) => event.action === "pull")
+      .map((event) => ({record: recordList.find((one) => one.id === event.targets[0]), start: kit.findEventStart(timeline, event), animation: event.animation}))
+      .sort((one, other) => one.start - other.start);
+    pullList.forEach((pull, number) => { pull.record.pulls.push({start: pull.start, end: number + 1 < pullList.length ? pullList[number + 1].start : Infinity}); });
+
+    // 3. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
+    const drawMoment = (time) => {
+      const upList = {};
+      for (const record of recordList) {
+        let up = 0;
+        for (const pull of record.pulls) {
+          if (time >= pull.start) {
+            up = time < pull.end ? settleBack((time - pull.start) / PULL_SECONDS) : 1 - smoothstep((time - pull.end) / SINK_SECONDS);
+          }
+        }
+        const top = mix(record.restTop, PULLED_TOP_PX, up);
+        const scale = mix(record.restScale, 1, clamp(up, 0, 1));
+        record.box.style.transform = `translateY(${top}px) scale(${scale}) rotate(${-2.5 * clamp(up, 0, 1)}deg)`;
+        // the record slides out to the right once its sleeve is nearly up
+        record.disc.style.transform = `translateX(${SLIDE_PX * smoothstep((up - 0.8) / 0.2)}px) rotate(${TURN_DEGREES_A_SECOND * time}deg)`;
+        upList[record.id] = Number(up.toFixed(3));
+      }
+      window.recordCrateState = {time, up: upList, pulledTop: PULLED_TOP_PX, sleeve: {left: sleeveLeft, size: SLEEVE_PX}, frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`record_crate: ${recordList.length} records, ${pullList.length} pulls`);
+
+    // 4. The layout report looks at the picture once each pulled sleeve stands.
+    for (const pull of pullList) {
+      kit.addLayoutMoment(pull.animation, Math.min(sceneEnd - 0.1, pull.start + PULL_SECONDS + 0.3));
+    }
+  });
+</script>
+</body>
+</html>
