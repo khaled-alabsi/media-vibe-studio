@@ -414,13 +414,14 @@ def _build_timing_folder(seconds: float,
                          hold: float = 0.0,
                          video_format: str = "landscape",
                          total_seconds: float | None = None,
-                         voice: str = "kokoro") -> RunPaths:
+                         voice: str = "kokoro",
+                         longest_seconds: float = 0.0) -> RunPaths:
     """A run folder whose phase 3 spoke one animation of `seconds`; `total_seconds` is the narration's length the file
     states (the animation's own seconds when none is given), `voice` is `none` for a run with no voice."""
 
     root = Path(tempfile.mkdtemp())
     paths = RunPaths(repository=root, module="m", output_root_override=root)
-    _write(root / output_contract.INPUT_FILE, {"language": "en", "videoFormat": video_format})
+    _write(root / output_contract.INPUT_FILE, {"language": "en", "videoFormat": video_format, "longestSeconds": longest_seconds})
     _write(root / output_contract.SCRIPT_FILE, {"scenes": [{"id": "s01-a", "animations": [{"text": text, "cue": "row",
                                                                                       "hold": hold}]}]})
     (root / "a.wav").write_bytes(b"RIFF")
@@ -438,6 +439,23 @@ def test_the_timing_validator_accepts_a_believable_pace_and_refuses_a_cut_animat
                   harness.codes(timing_validator.validate_timing_file(_build_timing_folder(0.9))) == {"TIMING_PACE"})
     harness.check("in 0.2 s is a cut animation too",
                   "TIMING_ANIMATION" in harness.codes(timing_validator.validate_timing_file(_build_timing_folder(0.2))))
+
+
+def test_a_video_whose_narration_passes_its_styles_longest_length_is_refused_in_phase_3_defect():
+    # Defect: a long place video whose style allows 15 minutes had 1149 s of narration; phase 3 only warned and the build
+    # drew on toward a 19-minute video. Fix: the timing check refuses a spoken narration longer than the run's
+    # `longestSeconds`, which the Studio takes from the style's `longest_video_seconds`.
+    over = timing_validator.validate_timing_file(_build_timing_folder(2.6, total_seconds=1149.0, longest_seconds=900.0))
+    harness.check("1149 s against a style's 900 s is refused for its length", harness.codes(over) == {"TIMING_STYLE_LENGTH"},
+                  over.render_summary())
+    harness.check("the finding names the length and the limit, and sends the work back to the script",
+                  "1149" in over.findings[0].detail and "900" in over.findings[0].detail
+                  and "go back to phase 2" in over.findings[0].fix, f"{over.findings[0].detail} {over.findings[0].fix}")
+    harness.check("it is a hard finding, never one a last attempt may keep", not over.is_acceptable)
+    harness.check("850 s against 900 s passes",
+                  timing_validator.validate_timing_file(_build_timing_folder(2.6, total_seconds=850.0, longest_seconds=900.0)).ok)
+    harness.check("a run whose style names no longest length passes at any length",
+                  timing_validator.validate_timing_file(_build_timing_folder(2.6, total_seconds=1149.0)).ok)
 
 
 def test_a_short_whose_spoken_narration_reaches_the_shorts_limit_is_refused_in_phase_3_defect():

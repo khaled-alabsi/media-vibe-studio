@@ -108,6 +108,18 @@ def test_an_animation_with_a_subtitle_of_its_own_is_written_with_it():
     harness.check("an animation with none gets none", "subtitle" not in first, str(first))
 
 
+def test_the_build_is_told_the_longest_its_style_allows_defect():
+    # Defect: a long place video's build drew on with 1149 s of narration under a 15-minute style, since the build was never
+    # told the style's limit. Fix: the Studio writes the style's `longest_video_seconds` into the run's input as `longestSeconds`.
+    project, _ = _make_project("long", {"shape": "none", "corner": "top-right", "size": "small"})
+    styled_root, _ = _write_folder({**project, "concept": "who-is", "videoStyle": "who-is-place_long_15"})
+    plain_root, _ = _write_folder(project)
+
+    harness.check("the long place style allows 900 s", run_input_service.read_run_input(styled_root)["longestSeconds"] == 900,
+                  str(run_input_service.read_run_input(styled_root).get("longestSeconds")))
+    harness.check("a project with no concept names no limit", run_input_service.read_run_input(plain_root)["longestSeconds"] == 0)
+
+
 def test_a_long_project_is_wide_and_each_scenes_avatar_is_kept():
     project, _ = _make_project("long", {"shape": "circle", "corner": "bottom-left", "size": "small", "face": "man"})
     root, slug_list = _write_folder(project)

@@ -65,6 +65,7 @@ RESOURCE_PREFIX = "resource:"                                  # how a scene nam
 DRAWN_PICTURE_CREDITS = ("Picture made by", "Illustration made by")  # how a credit starts for a picture an image model made
 BACKGROUND_MUSIC_SETTING = "background_music_required"         # a concept's design setting: every video of it has background music, each its own track
 CLOSING_QUESTION_SETTING = "closing_question_scene"           # a concept's design setting: its closing question has its own last scene after a pause
+LONGEST_VIDEO_SETTING = "longest_video_seconds"               # a style's design setting: the longest its video may last, which the build refuses past
 NO_TITLES_SETTING = "no_scene_titles"                         # a concept's design setting: no scene of it prints its title
 VIDEO_STYLE_SETTING ="video_style_named"                     # a concept's design setting: a project of it names its style, so that style's settings are checked
 FILM_STRIP_SETTING = "opening_film_strip"                     # a style's design setting: every video of it opens on a film strip of the person's roles
@@ -717,6 +718,19 @@ def list_video_style_refusals(project: dict) -> list[str]:
     return []
 
 
+def _find_longest_seconds(project: dict) -> float:
+    """Give me the longest the project's video may last, as its concept's, style's and taste's workflow sets it; 0 for no
+    limit, also for a project with no concept or a workflow that cannot be built (the style check says why)."""
+
+    if not project.get("concept"):
+        return 0.0
+    workflow, _, _ = _compile_project_workflow(project)
+    if workflow is None:
+        return 0.0
+
+    return float(workflow.design.get(LONGEST_VIDEO_SETTING) or 0.0)
+
+
 def find_project_file(request_folder: Path) -> Path | None:
     """Give me the studio project a request folder carries (`studio-project.json`, which the studio's export writes
     beside `request.md`), or None when the folder has none."""
@@ -763,7 +777,8 @@ def write_run_folder(project: dict,
         topic=project["name"], document=None, duration_s=asked_seconds, language=language, output_file=output_file,
         output_kind=output_kind.VIDEO, video_format=KINDS_TO_FORMAT[project["kind"]],
         presenter=face_list[0] if face_list else "", is_presenter_given=True,
-        presenter_stage=presenter_stage.FINAL if is_talking else presenter_stage.DRAFT))
+        presenter_stage=presenter_stage.FINAL if is_talking else presenter_stage.DRAFT,
+        longest_s=_find_longest_seconds(project)))
     run_input_service.write_studio_build(output_root, avatar_look_dict, profile_name, project.get("voice") or "",
                                          is_talking, project.get("personality") or "")
     _write_plan_files(project=project, output_root=output_root, slug_list=slug_list, face_list=face_list,

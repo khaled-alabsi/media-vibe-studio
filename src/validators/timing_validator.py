@@ -40,7 +40,8 @@ def validate_timing_file(paths) -> ValidationReport:
     """Judge the timing on disk: every script animation spoken, at a believable pace, in order, with its files present."""
 
     report = ValidationReport(subject=output_contract.TIMING_FILE)
-    for code in ("C_MISSING", "TIMING_SCENES", "TIMING_ANIMATION", "TIMING_PACE", "TIMING_ORDER", "TIMING_SHORTS_LENGTH"):
+    for code in ("C_MISSING", "TIMING_SCENES", "TIMING_ANIMATION", "TIMING_PACE", "TIMING_ORDER", "TIMING_SHORTS_LENGTH",
+                 "TIMING_STYLE_LENGTH"):
         report.mark_ran(code)
     root = Path(paths.output_root)
     timing_path = root / output_contract.TIMING_FILE
@@ -62,6 +63,13 @@ def validate_timing_file(paths) -> ValidationReport:
                                            f"{limit_s:.0f} s",
                    fix="go back to phase 2: write the script again with fewer words (the script's own check names the most that "
                        f"fit), so the narration lasts under {limit_s:.0f} s; never speed the voice up")
+    # the video's style names the longest it may last (a 15-minute style), which the Studio writes into the run's input
+    longest_s = float(run_input.get("longestSeconds") or 0.0)
+    if is_spoken and longest_s and timing["totalSeconds"] > longest_s:
+        report.add("TIMING_STYLE_LENGTH", f"the narration lasts {timing['totalSeconds']:.0f} s; the video's style allows at "
+                                          f"most {longest_s:.0f} s",
+                   fix="go back to phase 2: cut the script (drop the events that mean least, keep every outcome and "
+                       f"quotation), so the narration lasts under {longest_s:.0f} s; never speed the voice up")
     scenes_by_slug = {scene["slug"]: scene for scene in timing.get("scenes", [])}
     for script_scene in script["scenes"]:
         slug = script_scene["id"]
