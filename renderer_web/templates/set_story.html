@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>set_story</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A life told photo after photo by a film camera on the set: each photo fills the frame while the camera travels across it, a fast
+     sideways move brings the next photo, and a small white clapperboard in the top left corner claps for each photo with its year and
+     its place written by a marker. */
+  @font-face { font-family: "Caveat Brush"; src: url("../../assets/downloaded/fonts/CaveatBrush-Regular.ttf"); }
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #000; }
+  #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  #slate { position: absolute; width: 380px; will-change: transform; transform-origin: 0 0; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.45)); }
+  #slate .stick { height: 40px; box-sizing: border-box; border: 4px solid #111; border-radius: 6px;
+                  background: repeating-linear-gradient(118deg, #111 0 32px, #fbfaf6 32px 64px); }
+  #arm { transform-origin: 20px 50%; will-change: transform; }
+  #board { box-sizing: border-box; background: #fbfaf6; border: 5px solid #111; border-top-width: 0; border-radius: 0 0 10px 10px;
+           padding: 0 22px; white-space: nowrap; overflow: hidden; }
+  #board .ink { font-family: "Caveat Brush", cursive; color: var(--ink, #14213d); }
+  #year { font-size: 124px; line-height: 128px; }
+  #place { font-size: 58px; line-height: 76px; border-top: 4px solid #111; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room">
+  <canvas id="photoCanvas"></canvas>
+  <div id="slate"><div class="stick" id="arm"></div><div class="stick"></div>
+    <div id="board"><div class="ink" id="year"></div><div class="ink" id="place"></div></div></div>
+</div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script>
+  // data: {takes: [{id, src, year, place, from: {x, y}, to: {x, y}}]}; `from` and `to` are the points of the photo, in shares of its
+  // width and height, that stand in the frame's middle when the take starts and when it ends: the camera travels between them.
+  // events: take (one take: the camera moves on to that photo and the clapperboard claps with its year and place).
+  const WHIP_SECONDS = 0.5;                // the fast sideways move from one photo to the next; chosen on the tall preview
+  const SHUTTER_SECONDS = 0.035;           // how long the shutter is open, which sets how far a fast move smears; chosen on the tall preview
+  const SMEAR_SAMPLES = 12;                // copies drawn across the smear
+  const PUSH_IN_SHARE = 0.04;              // a photo is this much larger at its take's end than at its start
+  const SLATE_PLACE = {left: 120, top: 250};   // the clapperboard's top left corner: inside a Short's safe frame, constitution rule 8
+  const ARM_OPEN_DEGREES = -22;            // the arm's angle while it is open; chosen on the tall preview
+  const CLAP_SECONDS = 0.1;                // the arm shuts in this long: three frames at 30 a second
+  const WRITE_SECONDS = 0.35;              // the marker writes a line in this long
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const mix = (from, to, share) => from + (to - from) * share;
+  const smoothstep = (value) => {
+    const share = clamp(value, 0, 1);
+
+    return share * share * (3 - 2 * share);
+  };
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    document.documentElement.style.setProperty("--ink", kit.resolveColour(data.ink, "#14213d"));
+    await document.fonts.load('100px "Caveat Brush"');
+
+    // 1. The takes in the order of their events; each photo covers the whole frame.
+    const takeById = new Map(data.takes.map((take) => [take.id, take]));
+    const takeList = [];
+    for (const event of timeline.events.filter((one) => one.action === "take").sort((one, other) => kit.findEventStart(timeline, one) - kit.findEventStart(timeline, other))) {
+      const take = takeById.get(event.targets[0]);
+      const image = new Image();
+      image.src = toPictureUrl(take.src);
+      await image.decode();
+      const baseScale = kit.findCoverScale(image.naturalWidth, image.naturalHeight, FRAME_W, FRAME_H, take.src);
+      takeList.push({...take, image, baseScale, start: takeList.length === 0 ? 0 : kit.findEventStart(timeline, event), animation: event.animation});
+    }
+    takeList.forEach((take, number) => { take.end = number + 1 < takeList.length ? takeList[number + 1].start : sceneEnd; });
+    const canvas = document.getElementById("photoCanvas");
+    canvas.width = FRAME_W;
+    canvas.height = FRAME_H;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    const slate = document.getElementById("slate");
+    const arm = document.getElementById("arm");
+    const yearLine = document.getElementById("year");
+    const placeLine = document.getElementById("place");
+    Object.assign(slate.style, {left: `${SLATE_PLACE.left}px`, top: `${SLATE_PLACE.top}px`});
+    kit.registerText("slate", document.getElementById("board"));
+
+    // 2. Where a take's photo stands at one moment: the camera travels from `from` to `to` over the take, and pushes in a little.
+    const placeOf = (take, time) => {
+      const share = PhotoCameraKit.glideEvenly((time - take.start) / Math.max(0.1, take.end + WHIP_SECONDS - take.start));
+      const scale = take.baseScale * (1 + PUSH_IN_SHARE * share);
+
+      return PhotoCameraKit.placePhoto({photoWidth: take.image.naturalWidth, photoHeight: take.image.naturalHeight, scale,
+                                        middleX: mix(take.from.x, take.to.x, share), middleY: mix(take.from.y, take.to.y, share),
+                                        areaWidth: FRAME_W, areaHeight: FRAME_H});
+    };
+    // a photo drawn `shift` pixels to the side, smeared across `smear` pixels as a fast move smears on film
+    const drawSmeared = (take, time, shift, smear) => {
+      const place = placeOf(take, time);
+      const count = smear > 2 ? SMEAR_SAMPLES : 1;
+      for (let number = 0; number < count; number += 1) {
+        context.globalAlpha = 1 / (number + 1);
+        const offset = count === 1 ? 0 : smear * (number / (count - 1) - 0.5);
+        context.drawImage(take.image, place.left + shift + offset, place.top, place.width, place.height);
+      }
+      context.globalAlpha = 1;
+    };
+
+    // 2b. The clapperboard's corner for each take: top left, or top right when a face of the photo would stand under it on the left
+    // at some moment of the take (never write on a face, constitution rule 37). A take's `faces` are boxes in shares of its photo.
+    const slateWidth = slate.offsetWidth;
+    const slateHeight = slate.offsetHeight;
+    const cornerLeftList = [SLATE_PLACE.left, FRAME_W - SLATE_PLACE.left - slateWidth];
+    const coveredArea = (take, left) => {
+      let area = 0;
+      for (const share of [0, 0.25, 0.5, 0.75, 1]) {
+        const place = placeOf(take, mix(take.start, take.end, share));
+        for (const face of take.faces || []) {
+          const faceLeft = place.left + face.x * place.width;
+          const faceTop = place.top + face.y * place.height;
+          const wide = Math.min(left + slateWidth, faceLeft + face.w * place.width) - Math.max(left, faceLeft);
+          const high = Math.min(SLATE_PLACE.top + slateHeight, faceTop + face.h * place.height) - Math.max(SLATE_PLACE.top, faceTop);
+          area += Math.max(0, wide) * Math.max(0, high);
+        }
+      }
+
+      return area;
+    };
+    for (const take of takeList) {
+      take.slateLeft = coveredArea(take, cornerLeftList[1]) < coveredArea(take, cornerLeftList[0]) ? cornerLeftList[1] : cornerLeftList[0];
+    }
+
+    // 3. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
+    const drawMoment = (time) => {
+      const number = takeList.reduce((found, take, index) => (take.start <= time ? index : found), 0);
+      const take = takeList[number];
+      const whipTime = number > 0 ? (time - take.start) / WHIP_SECONDS : 1;
+      const whipShare = smoothstep(whipTime);
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.fillStyle = "#000";
+      context.fillRect(0, 0, FRAME_W, FRAME_H);
+      if (whipTime < 1) {
+        // the speed of the move at this moment, in frame widths a second, sets the smear
+        const speed = 6 * clamp(whipTime, 0, 1) * (1 - clamp(whipTime, 0, 1)) / WHIP_SECONDS;
+        const smear = speed * FRAME_W * SHUTTER_SECONDS;
+        drawSmeared(takeList[number - 1], time, -whipShare * FRAME_W, smear);
+        drawSmeared(take, time, (1 - whipShare) * FRAME_W, smear);
+      } else {
+        drawSmeared(take, time, 0, 0);
+      }
+
+      // the clapperboard: its arm opens while the camera moves, the old words go, and it claps as the new photo lands
+      const landTime = take.start + (number > 0 ? WHIP_SECONDS : 0.25);
+      const sinceLand = time - landTime;
+      const shown = number > 0 && time < take.start + WHIP_SECONDS / 2 ? takeList[number - 1] : take;
+      const openShare = sinceLand < 0 ? smoothstep((time - take.start) / (landTime - take.start - CLAP_SECONDS)) * (1 - Math.pow(clamp((sinceLand + CLAP_SECONDS) / CLAP_SECONDS, 0, 1), 3)) : 0;
+      const jolt = sinceLand >= 0 ? 8 * Math.exp(-sinceLand / 0.08) * Math.cos(sinceLand * 42) : 0;
+      arm.style.transform = `rotate(${ARM_OPEN_DEGREES * openShare}deg)`;
+      // the board crosses to its take's corner while the camera moves
+      slate.style.left = `${number > 0 ? mix(takeList[number - 1].slateLeft, take.slateLeft, whipShare) : take.slateLeft}px`;
+      slate.style.transform = `translateY(${jolt}px) rotate(${-2 + 0.4 * Math.sin(time * 1.9)}deg)`;
+      if (yearLine.textContent !== String(shown.year)) {
+        yearLine.textContent = String(shown.year);
+        placeLine.textContent = shown.place;
+      }
+      // the new words are written once the board has clapped; the old ones are wiped as the arm opens
+      const written = shown === take ? smoothstep(sinceLand / WRITE_SECONDS) : 1 - smoothstep((time - take.start) / (WHIP_SECONDS / 2));
+      yearLine.style.clipPath = `inset(-20% ${(100 * (1 - written)).toFixed(2)}% -20% 0)`;
+      placeLine.style.clipPath = `inset(-20% ${(100 * (1 - smoothstep((sinceLand - 0.15) / WRITE_SECONDS) * (shown === take ? 1 : 0) - (shown === take ? 0 : written))).toFixed(2)}% -20% 0)`;
+      window.setStoryState = {time, takeNumber: number + 1, takeCount: takeList.length, whipShare, year: shown.year, place: shown.place, written,
+                              frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`set_story: ${takeList.map((take) => `${take.id} ${take.image.naturalWidth}x${take.image.naturalHeight} at ${take.baseScale.toFixed(3)}`).join(", ")}`);
+
+    // 4. The layout report looks at the picture once each take's photo has landed and its words are written.
+    for (const take of takeList) {
+      kit.addLayoutMoment(take.animation, Math.min(sceneEnd - 0.1, take.start + WHIP_SECONDS + WRITE_SECONDS + 0.3));
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>set_take</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* The opening take of a person's story, seen through a film camera on the set: the portrait fills the frame out of focus inside the
+     viewfinder's lines, the focus pulls sharp on the face, a white clapperboard comes up under the chin and a marker writes on it at
+     the words, then it claps and drops away and the face stays. */
+  @font-face { font-family: "Caveat Brush"; src: url("../../assets/downloaded/fonts/CaveatBrush-Regular.ttf"); }
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #000; }
+  #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  #finder { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  #slate { position: absolute; will-change: transform; filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.45)); }
+  #slate .stick { height: 48px; box-sizing: border-box; border: 5px solid #111; border-radius: 8px;
+                  background: repeating-linear-gradient(118deg, #111 0 46px, #fbfaf6 46px 92px); }
+  #arm { transform-origin: 30px 50%; will-change: transform; }
+  #board { box-sizing: border-box; background: #fbfaf6; border: 6px solid #111; border-top-width: 0; border-radius: 0 0 12px 12px; }
+  #board .row { display: flex; align-items: baseline; gap: 22px; padding: 0 30px; white-space: nowrap; overflow: hidden; }
+  #board .row + .row { border-top: 4px solid #111; }
+  #board .label { font: 700 34px/1 "Inter", system-ui, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #5b5f66; }
+  #board .ink { font-family: "Caveat Brush", cursive; color: var(--ink, #14213d); }
+  #board .row.small { height: 90px; }
+  #board .row.small .ink { font-size: 64px; line-height: 90px; }
+  #board .row.big { height: 134px; }
+  #board .row.big .ink { font-size: 116px; line-height: 134px; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room">
+  <canvas id="photoCanvas"></canvas>
+  <svg id="finder" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="slate"><div class="stick" id="arm"></div><div class="stick"></div><div id="board"></div></div>
+  <div id="flash"></div>
+</div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script>
+  // data: {src, face: {x, y, w, h}, rows: [{id, label, text, big}]}; the face's box is given in shares of the photo's width and height,
+  // hairline to chin. A row is one line of the clapperboard: a small printed label and the words the marker writes after it.
+  // events: focus (none: the picture pulls sharp), slate (none: the board comes up), write (one row: the marker writes it),
+  // clap (none: the arm shuts, the board drops away and the viewfinder's lines go).
+  const BLUR_START_PX = 26;                // how soft the picture is before the focus is pulled; chosen on the tall preview
+  const BLUR_HUNT_PX = 5;                  // the focus passes the face and comes back by this much, as a hand on a lens does; chosen on the tall preview
+  const BREATH_SHARE = 0.04;               // the picture is this much larger while fully soft, as a lens breathes; it also keeps the soft edge off the frame
+  const PUSH_IN_SHARE = 0.05;              // the photo is this much larger at the scene's end than at its start, as in spotlight_photo
+  const SAFE = {left: 120, top: 240, bottom: 420};   // a Short's safe frame, constitution rule 8
+  const BORDER_BELOW_SAFE_PX = 30;         // the board's lower border may stand this far under the safe frame; its words stay inside
+  const CHIN_GAP_PX = 24;                  // between the chin and the board's arm; chosen on the tall preview
+  const MIN_BOARD_ROOM_PX = 330;           // two sticks and one big and one small row need this much height under the chin
+  const ARM_OPEN_DEGREES = -9;             // the arm's angle while the board waits: wider, and its far end crossed the chin on the tall preview
+  const TILT_DEGREES = -2.5;               // the board is held a little crooked, as a hand holds it; chosen on the tall preview
+  const SWAY_DEGREES = 0.5;                // and sways this much while it is held
+  const RISE_SECONDS = 0.55;               // the board comes up in this long
+  const WRITE_SECONDS = 0.5;               // the marker writes one row in this long
+  const CLAP_SECONDS = 0.11;               // the arm shuts in this long: three frames at 30 a second
+  const HOLD_AFTER_CLAP_SECONDS = 0.45;    // the shut board stays this long before it drops
+  const DROP_SECONDS = 0.45;               // the board drops out of the frame in this long
+  const FLASH_LEVEL = 0.2;                 // how white the frame goes at the clap, for two frames
+  const SECONDS = {focus: 1.1, slate: RISE_SECONDS, write: WRITE_SECONDS, clap: CLAP_SECONDS};
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const smoothstep = (value) => {
+    const share = clamp(value, 0, 1);
+
+    return share * share * (3 - 2 * share);
+  };
+  // a move that passes its end a little and settles back, for a board pushed into the picture by hand
+  const settleBack = (value) => {
+    const share = clamp(value, 0, 1) - 1;
+
+    return 1 + 2.70158 * share * share * share + 1.70158 * share * share;
+  };
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const accent = kit.resolveColour("accent", "#e11d2a");
+    await document.fonts.load('100px "Caveat Brush"');
+
+    // 1. The photo covers the whole frame, the face's middle brought to the frame's middle from left to right.
+    const image = new Image();
+    image.src = toPictureUrl(data.src);
+    await image.decode();
+    const photoW = image.naturalWidth;
+    const photoH = image.naturalHeight;
+    const baseScale = kit.findCoverScale(photoW, photoH, FRAME_W, FRAME_H, data.src);
+    const face = data.face;
+    const canvas = document.getElementById("photoCanvas");
+    canvas.width = FRAME_W;
+    canvas.height = FRAME_H;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    const placeAt = (scale) => PhotoCameraKit.placePhoto({photoWidth: photoW, photoHeight: photoH, scale, middleX: face.x + face.w / 2, middleY: 0.5,
+                                                         areaWidth: FRAME_W, areaHeight: FRAME_H});
+
+    // 2. The clapperboard stands under the chin, inside the safe frame from left to right; a photo with too little room under the chin is refused.
+    const restPlace = placeAt(baseScale);
+    const chinY = restPlace.top + (face.y + face.h) * restPlace.height;
+    const slateTop = chinY + CHIN_GAP_PX;
+    const slateBottom = FRAME_H - SAFE.bottom + BORDER_BELOW_SAFE_PX;
+    if (slateBottom - slateTop < MIN_BOARD_ROOM_PX) {
+      throw new Error(`${data.src}: the chin stands at row ${Math.round(chinY)}, which leaves ${Math.round(slateBottom - slateTop)} px for the `
+                      + `clapperboard (at least ${MIN_BOARD_ROOM_PX}); choose a portrait that shows the chest under the face`);
+    }
+    const slate = document.getElementById("slate");
+    const arm = document.getElementById("arm");
+    const board = document.getElementById("board");
+    const slateWidth = FRAME_W - 2 * SAFE.left;
+    Object.assign(slate.style, {left: `${SAFE.left}px`, width: `${slateWidth}px`});
+    document.documentElement.style.setProperty("--ink", kit.resolveColour(data.ink, "#14213d"));
+    const rowList = (data.rows || []).map((row) => {
+      const element = Object.assign(document.createElement("div"), {className: `row ${row.big ? "big" : "small"}`});
+      const label = Object.assign(document.createElement("span"), {className: "label", textContent: row.label || ""});
+      const ink = Object.assign(document.createElement("span"), {className: "ink", textContent: row.text});
+      element.append(label, ink);
+      board.append(element);
+      kit.registerText(`row:${row.id}`, element);
+
+      return {id: row.id, element, label, ink};
+    });
+    // a row's words never run past the board: a long name is written smaller
+    for (const row of rowList) {
+      let size = parseFloat(getComputedStyle(row.ink).fontSize);
+      while (row.element.scrollWidth > row.element.clientWidth && size > 40) {
+        size -= 4;
+        row.ink.style.fontSize = `${size}px`;
+      }
+    }
+    const slateHeight = slate.offsetHeight;
+    // the board hangs with its lower edge on the lowest row it may reach, so a short board stands low, clear of the chin
+    slate.style.top = `${slateBottom - slateHeight}px`;
+    slate.style.transformOrigin = "50% 100%";
+
+    // 3. The viewfinder: a bracket in each corner of the frame and a round lamp in the accent colour that says the camera runs.
+    // Nothing of it crosses the middle of the frame, where the face is: a frame line, a cross and a focus scale drawn there lay over the face.
+    const finder = document.getElementById("finder");
+    finder.setAttribute("viewBox", `0 0 ${FRAME_W} ${FRAME_H}`);
+    const FINDER_TOP_PX = 120;              // the brackets' top row: above the face, as far from the top as from the sides
+    // the lower brackets stand under the clapperboard, as far from the bottom as the upper ones from the top: at the safe frame's
+    // lower edge they showed behind the board's side
+    const box = {left: SAFE.left, top: FINDER_TOP_PX, right: FRAME_W - SAFE.left, bottom: FRAME_H - FINDER_TOP_PX};
+    const BRACKET_PX = 86;                  // a corner bracket's arm; chosen on the tall preview
+    const corner = (x, y, dx, dy) => `M ${x + dx * BRACKET_PX} ${y} L ${x} ${y} L ${x} ${y + dy * BRACKET_PX}`;
+    finder.innerHTML = `
+      <path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="square" style="filter: drop-shadow(0 0 3px rgba(0,0,0,0.6))"
+            d="${corner(box.left, box.top, 1, 1)} ${corner(box.right, box.top, -1, 1)} ${corner(box.left, box.bottom, 1, -1)} ${corner(box.right, box.bottom, -1, -1)}"/>
+      <circle id="lamp" cx="${box.left + 46}" cy="${box.top + 46}" r="15" fill="${accent}"/>`;
+    const lamp = finder.querySelector("#lamp");
+    const flash = document.getElementById("flash");
+
+    // 4. The events in the order of their words.
+    const eventList = timeline.events.filter((event) => event.action in SECONDS)
+      .map((event) => ({event, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    const findEvent = (action) => eventList.find((entry) => entry.event.action === action) || null;
+    const focus = findEvent("focus");
+    const rise = findEvent("slate");
+    const clap = findEvent("clap");
+    const focusSeconds = focus ? clamp(kit.readEventSeconds(focus.event, SECONDS.focus), 0.4, 3) : SECONDS.focus;
+    const writeStartById = new Map(eventList.filter((entry) => entry.event.action === "write").map((entry) => [entry.event.targets[0], entry.start]));
+
+    // 5. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
+    const blurAt = (time) => {
+      if (!focus) {
+        return 0;
+      }
+      const share = clamp((time - focus.start) / focusSeconds, 0, 1);
+
+      // the focus comes in over the first six tenths, then passes the face a little and comes back
+      return share < 0.6 ? BLUR_START_PX * (1 - smoothstep(share / 0.6)) : BLUR_HUNT_PX * Math.sin(Math.PI * (share - 0.6) / 0.4);
+    };
+    const drawMoment = (time) => {
+      const blur = blurAt(time);
+      const scale = baseScale * (1 + PUSH_IN_SHARE * clamp(time / sceneEnd, 0, 1)) * (1 + BREATH_SHARE * blur / BLUR_START_PX);
+      const place = placeAt(scale);
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, FRAME_W, FRAME_H);
+      context.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "none";
+      context.drawImage(image, place.left, place.top, place.width, place.height);
+      context.filter = "none";
+
+      // the board: it comes up, sways in the hand, claps and drops
+      const riseShare = rise ? settleBack((time - rise.start) / RISE_SECONDS) : 0;
+      const isRisen = rise && time >= rise.start;
+      const sinceClap = clap ? time - clap.start : -1;
+      const armShut = sinceClap < 0 ? 0 : Math.pow(clamp(sinceClap / CLAP_SECONDS, 0, 1), 3);
+      const sinceHit = sinceClap - CLAP_SECONDS;
+      const dropShare = sinceHit < HOLD_AFTER_CLAP_SECONDS ? 0 : Math.pow(clamp((sinceHit - HOLD_AFTER_CLAP_SECONDS) / DROP_SECONDS, 0, 1), 2);
+      const wayDown = FRAME_H - (slateBottom - slateHeight) + 60;
+      const jolt = sinceHit >= 0 ? 14 * Math.exp(-sinceHit / 0.09) * Math.cos(sinceHit * 40) : 0;
+      const sway = SWAY_DEGREES * Math.sin(time * 2.1);
+      slate.style.visibility = isRisen && dropShare < 1 ? "visible" : "hidden";
+      slate.style.transform = `translateY(${((1 - riseShare) + dropShare) * wayDown + jolt}px) rotate(${TILT_DEGREES + sway + 7 * dropShare}deg)`;
+      arm.style.transform = `rotate(${ARM_OPEN_DEGREES * (1 - armShut)}deg)`;
+      for (const row of rowList) {
+        const start = writeStartById.get(row.id);
+        const share = start === undefined ? 0 : smoothstep((time - start) / WRITE_SECONDS);
+        row.label.style.opacity = String(smoothstep((time - (start ?? Infinity) + 0.15) / 0.2));
+        row.ink.style.clipPath = `inset(-20% ${(100 * (1 - share)).toFixed(2)}% -20% 0)`;
+      }
+      flash.style.opacity = String(sinceHit >= 0 ? FLASH_LEVEL * Math.exp(-sinceHit / 0.05) : 0);
+
+      // the viewfinder: its lamp blinks, and it goes when the board drops
+      const finderShown = sinceHit < HOLD_AFTER_CLAP_SECONDS ? 1 : 1 - smoothstep((sinceHit - HOLD_AFTER_CLAP_SECONDS) / 0.6);
+      finder.style.opacity = String(finderShown);
+      lamp.setAttribute("opacity", String(Math.floor(time / 0.6) % 2 === 0 ? 1 : 0.25));
+      window.setTakeState = {time, blur, scaleNow: scale, photoRect: place, slate: {top: slateBottom - slateHeight, bottom: slateBottom, risen: Boolean(isRisen), dropShare},
+                             chinY, finderShown, frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`set_take: ${photoW}x${photoH} at ${baseScale.toFixed(3)} screen px per photo px, chin at row ${Math.round(chinY)}, board rows ${Math.round(slateBottom - slateHeight)} to ${slateBottom}`);
+
+    // 6. The layout report looks at the picture once each event's change is done.
+    for (const {event, start} of eventList) {
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + SECONDS[event.action] + 0.1));
+    }
+  });
+</script>
+</body>
+</html>
