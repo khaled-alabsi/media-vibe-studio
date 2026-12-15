@@ -82,6 +82,30 @@
         {"field": "outputKind", "in": ["silent"], "output": ["silent-fact-check.md"]}
       ]
     },
+    "picture-read": {
+      "why": "looks at the picture on screen as each sentence of a built scene ends and writes what it shows and what can be read on it, judging nothing; a model that reads pictures describes them well and argues faults away, so the judging is another worker's",
+      "instruction": "picture_read.md",
+      "identity": {"number": "7", "label": "picture reader", "doing": "writing down what each picture of a built scene shows"},
+      "base": [],
+      "contracts": [],
+      "templates": [],
+      "output": [],
+      "when": [
+        {"field": "outputKind", "in": ["silent", "animation", "image"], "output": ["unspoken-picture-check.md"]}
+      ]
+    },
+    "picture-check": {
+      "why": "judges, from the picture reader's descriptions, which pictures of a built scene a viewer would be confused or bored by: another subject than the sentence, a picture held or shown again, an empty frame, words that say something else; it sees no picture, so a strong text model can do it",
+      "instruction": "picture_check.md",
+      "identity": {"number": "7", "label": "picture check", "doing": "judging a built scene's pictures against the sentences they are shown with"},
+      "base": [],
+      "contracts": [],
+      "templates": [],
+      "output": [],
+      "when": [
+        {"field": "outputKind", "in": ["silent", "animation", "image"], "output": ["unspoken-picture-check.md"]}
+      ]
+    },
     "creative": {
       "why": "finds richer ideas for the content, design, structure and position of the video once the narration is checked; the scriptwriter and the director each see only their own part of the work",
       "instruction": "creative.md",

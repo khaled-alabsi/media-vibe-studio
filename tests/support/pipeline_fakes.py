@@ -31,6 +31,8 @@ INSTRUCTION_MARKERS = {                                       # a sentence only 
     "You watch the cuts of a finished narrated educational video": "final-review",
     "You write what an image model is told to draw": "picture-prompt",
     "You judge the description an image model will draw": "picture-critique",
+    "You look at the pictures of one scene of a finished video": "picture-read",
+    "You judge the pictures of one scene of a finished video": "picture-check",
 }
 # the picture writer's, the critic's, the creative worker's and the author's answers when an answers file holds none: a
 # description the critic accepts, no idea with its reason, and a short book about a coffee order

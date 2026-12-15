@@ -148,6 +148,11 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
    line naming the file. A tall video is checked with `mvs check-tall <file>`.
 7. **Judge it, fix it, judge it again**: the three critic rounds of the Constitution, each on full-size frames of
    every scene. Fix a fault in the project and build again: the build reuses every scene that did not change.
+   When your language host has a model that reads pictures, let it look first: `mvs check-pictures
+   output/studio-projects/<name>/full/video-N --scene <number> --reader-model <the model that reads pictures> --model
+   <a model that judges>` cuts the picture on screen as each sentence of that scene ends, has the first model say what
+   it shows and the second judge whether it belongs to its sentence, a picture held over three sentences or shown
+   again. Look yourself at every picture it names before you change it; it is a first reader, never the judge.
 8. **Send it to the user**, and take the user's changes the same way: change the project, build, judge, send.
 9. **The lessons.** Every fault the video showed is a gap in the concept, the style, the taste, a step's instruction, a
    check or a tool. Write each fix where it belongs before the next video starts, so the next video comes out right

@@ -27,6 +27,7 @@ from cli import answer_command
 from cli import assets_command
 from cli import build_command
 from cli import model_server_setup_command
+from cli import picture_check_command
 from cli import render_scene_command
 from cli import recording_import_command
 from cli import request_command
@@ -58,6 +59,7 @@ HANDLERS = {
     "new-request": request_command.cmd_new_request,  # a request folder to fill: request.md and resources/
     "check-tall": tall_check_command.cmd_check_tall,  # is a video or picture a 9:16 screen its picture fills
     "check-story": story_check_command.cmd_check_story,  # where a viewer of a video's words loses the thread
+    "check-pictures": picture_check_command.cmd_check_pictures,  # which pictures of a built scene do not belong to their sentences
     "step": step_command.cmd_step,            # one video made with the owner step by step, each step approved
     "setup-skill-mode": skill_mode_setup_command.cmd_setup_skill_mode,  # choose a setup and fetch its models
     "build": build_command.cmd_build,         # the video of a studio project: voice, scenes, assembly, no worker
@@ -241,6 +243,11 @@ def build_parser() -> argparse.ArgumentParser:
                                              "which sentences nothing leads to, a flat welcome, no one to follow, a "
                                              "scene of numbers; exit 1 when a fault is major")
     story_check_command.add_story_check_arguments(check_story)
+    check_pictures = subparsers.add_parser("check-pictures", parents=[COMMON],
+                                           help="check one scene of a built video: a model that reads pictures says "
+                                                "what is on screen as each sentence ends, a second model judges "
+                                                "whether it belongs to that sentence; exit 1 when a fault is major")
+    picture_check_command.add_picture_check_arguments(check_pictures)
     step = subparsers.add_parser("step", parents=[COMMON],
                                  help="make one video with you step by step: the content, the plan, the direction, "
                                       "each scene, the finish; each drafted, changed as you say and approved before "
