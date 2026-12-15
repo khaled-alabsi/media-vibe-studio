@@ -3,7 +3,7 @@ does not hide the names on it. Each page is read from its own picture. Set `D2V_
 were to see each test fail on them."""
 
 from support import harness
-from support.page_probe import TALL, WIDE, make_case, probe
+from support.page_probe import TALL, WIDE, make_case, probe, probe_results
 
 GERMANY = [5.5, 47.0, 15.5, 55.5]
 PLACES = [{"id": "ham", "label": "Hamburg", "lon": 9.99, "lat": 53.55},
@@ -88,6 +88,32 @@ def test_a_region_map_in_a_tall_frame_fills_its_height_above_the_captions_defect
             harness.check(f"the corner map of {view}, with its country's name, stays where a Short's words stay",
                           locator_left >= safe_left - 2 and locator_right <= safe_right + 2 and locator_top >= safe_top - 2
                           and locator_bottom <= safe_bottom + 2, str(found["locator"]))
+
+
+def test_a_region_map_in_a_wide_frame_runs_its_sea_to_every_edge_defect():
+    # Defect: in a wide video a map of atolls in the open sea was a rounded blue box 110 px in from the sides, 150 px from the
+    # top and 110 px from the bottom, on a darker page (constitution rule 4). Fix: a wide map's sea runs edge to edge, and its
+    # pins and names stay in the box under the title.
+    data = {"view": SMALL_REGION, "places": SMALL_PLACES, "routes": [{"id": "trip", "from": "city", "to": "place"}]}
+    events = [(1, {"action": "mark", "targets": ["place", "city"]}), (2, {"action": "route", "targets": ["trip"]})]
+    found = probe([make_case("map", data, events, TALL_BOX_SCRIPT, resolution=WIDE)])[0]
+    if found:
+        left, top, right, bottom = found["sea"]
+        harness.check("the sea of a wide map reaches every edge of the 1920 x 1080 frame",
+                      left <= 0 and top <= 0 and right >= 1920 and bottom >= 1080, str(found["sea"]))
+
+
+def test_a_region_map_of_open_sea_is_refused_by_name_defect():
+    # Defect: a map of Kili and Bikini, atolls in the open Pacific, drew a blue sheet with one dot and one line, and a long
+    # video held it for 56 seconds. Fix: a region's view under 3% land is refused, saying to show the places' own photos.
+    open_sea = [162.5, 4.5, 169.5, 13.5]
+    place_list = [{"id": "bikini", "label": "Bikini", "lon": 165.38, "lat": 11.6},
+                  {"id": "kili", "label": "Kili", "lon": 169.12, "lat": 5.64}]
+    data = {"view": open_sea, "places": place_list, "routes": [{"id": "home", "from": "kili", "to": "bikini"}]}
+    events = [(1, {"action": "mark", "targets": ["bikini", "kili"]})]
+    result = probe_results([make_case("map", data, events, READ_SCRIPT, resolution=WIDE)])[0]
+    harness.check("a map of open sea is refused, saying it is almost all open sea",
+                  "almost all open sea" in str(result.get("error")), str(result)[:600])
 
 
 def read_frames(data, events, script=READ_SCRIPT):

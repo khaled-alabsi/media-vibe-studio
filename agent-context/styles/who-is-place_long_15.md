@@ -112,8 +112,12 @@ Every rule of the short style's "Timeline research" and "Research enhancement" h
   scenes in a row never share a tool (constitution rule 37, which the build checks). So 10 to 12 chapters need at
   least 5 tools. The tools that carry a place's real pictures: `footage_mix` for the chapters with the most clips,
   `place_dive` for "where it is" and the closing rise, `film_reel` for a run of events each with its year,
-  `spotlight_photo` for photos the camera moves through, `screen_recording` for one film played and pointed at, and
-  `map` for a journey or a path (people moved from island to island, the ash carried by the wind). Read each tool's
+  `spotlight_photo` for photos the camera moves through, `screen_recording` for one film played and pointed at,
+  `brush_photo` for one or two photos the voice says more about than they show, and `map` for a journey or a path
+  over land. Never give a place in the open sea (an atoll, an island far from any coast) a `map` scene, not even for a
+  journey between islands: the map is plain blue water with one dot and one line, and a long Bikini Atoll video showed
+  it for 56 seconds. Show such a way on a picture of its time (a fallout map of 1954 on a film reel frame), or on the
+  places' own photos. Read each tool's
   contract before you plan it, and count the tools of the whole video before the build. A long Bikini Atoll draft
   gave all 10 chapters to `footage_mix`, and the build would have refused it.
 - Plan the photos by what each tool holds: `footage_mix` takes 12 clips and photos, `spotlight_photo` 6 photos and 6

@@ -75,6 +75,33 @@
   const SHADE_OPACITY = 0.5;                // how much of a shaded country's colour lies over its land
   const RIVER_WIDTH_PX = 4;
   const RIVER_LABEL_MARGIN_PX = 90;         // a river's name keeps this far inside the map's edges (twice on the right)
+  const LEAST_LAND_SHARE = 0.03;            // a region's view with less land than this is refused: plain blue water
+  const LAND_SAMPLE_STEPS = 20;           // the view is sampled on a grid of this many points each way
+
+  // Refuses a region's view that is almost all sea: a map of atolls in the open sea was a blue sheet with one dot and
+  // one line, held for 56 seconds (constitution rules 4 and 20).
+  function refuseOpenSea(viewBox, countries) {
+    const [west, south, east, north] = viewBox;
+    const nearList = countries.filter((country) => {
+      const [[boundsWest, boundsSouth], [boundsEast, boundsNorth]] = d3.geoBounds(country);
+      return boundsSouth <= north && boundsNorth >= south && (boundsWest > boundsEast || (boundsWest <= east && boundsEast >= west));
+    });
+    let landCount = 0;
+    for (let row = 0; row < LAND_SAMPLE_STEPS; row++) {
+      for (let column = 0; column < LAND_SAMPLE_STEPS; column++) {
+        const point = [west + (east - west) * (column + 0.5) / LAND_SAMPLE_STEPS,
+                       south + (north - south) * (row + 0.5) / LAND_SAMPLE_STEPS];
+        if (nearList.some((country) => d3.geoContains(country, point))) {
+          landCount += 1;
+        }
+      }
+    }
+    const landShare = landCount / (LAND_SAMPLE_STEPS * LAND_SAMPLE_STEPS);
+    if (landShare < LEAST_LAND_SHARE) {
+      throw new Error(`the map's view is ${Math.round(landShare * 100)}% land, almost all open sea, and draws as plain blue `
+                      + "water: show the places on their own photos or on a picture of their time instead of a map");
+    }
+  }
 
   // The named rivers, drawn over the land with their name beside the middle of their visible course. A Halle video
   // could not show the Saale: the map drew no river at all.
@@ -215,6 +242,7 @@
         return [d3.min(lons) - margin, d3.min(lats) - margin, d3.max(lons) + margin, d3.max(lats) + margin];
       })();
       viewBox = [west, south, east, north];
+      refuseOpenSea(viewBox, countries);
       // clockwise as seen on the map: d3 reads a counter-clockwise ring as the whole globe outside the box
       fitTarget = {type: "Polygon", coordinates: [[[west, south], [west, north], [east, north], [east, south],
                                                    [west, south]]]};
@@ -250,14 +278,18 @@
     const stage = document.getElementById("stage");
     const svg = d3.select(stage).append("svg").attr("width", frame.width).attr("height", frame.height)
       .style("position", "absolute").style("left", 0).style("top", 0);
-    const clip = svg.append("clipPath").attr("id", "map-box").append("rect").attr("x", MAP_BOX.left - 10)
-      .attr("y", MAP_BOX.top - 10).attr("width", MAP_BOX.width + 20).attr("height", MAP_BOX.height + 20)
-      .attr("rx", 24);
+    // A wide frame's sea runs edge to edge, and the pins and names stay in MAP_BOX: a map of atolls in the open sea was a
+    // rounded box 110 px in from the sides and 150 px from the top, on a darker page (constitution rule 4). A tall frame
+    // keeps its box, which runs from under the title down to the captions.
+    const seaBox = area.isTall
+      ? {x: MAP_BOX.left - 10, y: MAP_BOX.top - 10, width: MAP_BOX.width + 20, height: MAP_BOX.height + 20, rx: 24}
+      : {x: 0, y: 0, width: frame.width, height: frame.height, rx: 0};
+    const clip = svg.append("clipPath").attr("id", "map-box").append("rect").attr("x", seaBox.x).attr("y", seaBox.y)
+      .attr("width", seaBox.width).attr("height", seaBox.height).attr("rx", seaBox.rx);
     const land = svg.append("g").attr("clip-path", "url(#map-box)").attr("opacity", 0);
     // the sea is a soft blue of the look's own background: unshaded land and sea were both the page colour, and the
     // Mediterranean read as land
-    land.append("rect").attr("x", MAP_BOX.left - 10).attr("y", MAP_BOX.top - 10).attr("width", MAP_BOX.width + 20)
-      .attr("height", MAP_BOX.height + 20)
+    land.append("rect").attr("x", seaBox.x).attr("y", seaBox.y).attr("width", seaBox.width).attr("height", seaBox.height)
       .style("fill", "color-mix(in srgb, #3b82c4 26%, var(--background))");
     const countryPaths = new Map();
     for (const country of countries) {
