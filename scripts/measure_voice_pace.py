@@ -2,7 +2,7 @@
 
 Usage: .venv/bin/python scripts/measure_voice_pace.py <run folder with 02_script.json and 03_audio/> <final voice> [count] [--save]
 The final voice is the narrator's voice in that run (`chatterbox-copy`, `pocket-copy`, `bf_emma` for Chatterbox copying it). Prints,
-per line, the spoken seconds (a silence over 0.25 s left out) of the video's voice and of its Kokoro stand-in, then one last
+per line, the seconds of the whole line, its quiet included, in the video's voice and in its Kokoro stand-in, then one last
 line: the lines counted and `final / kokoro`, the voice's pace. `count` is how many lines to measure, 40 when left
 out. With `--save` the result is written to `assets/voices/draft-paces.json`, in place of the voice's entry if it has one: the
 program writes an entry by itself after the first full video in a voice, and `--save` measures it again by hand. The first run

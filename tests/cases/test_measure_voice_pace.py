@@ -1,5 +1,4 @@
-"""The draft pace of an expensive final voice: the measure counts the seconds a voice speaks and leaves the long quiet out; a
-voice with no entry in the file of draft paces is measured once, after its first full video, and the entry is written; the
+"""The draft pace of an expensive final voice: the measure counts each line whole, its quiet included; a voice with no entry in the file of draft paces is measured once, after its first full video, and the entry is written; the
 fast preview's lookup (`tts_service.find_draft_voice`) reads that file. Sounds are made up here: no voice model is loaded."""
 
 from __future__ import annotations
@@ -104,41 +103,6 @@ def _make_entry(voice: str = "chatterbox-copy",
                           line_count=40, source_run="output/earlier-run")
 
 
-def test_a_long_quiet_stretch_and_the_quiet_at_both_ends_are_not_counted_as_speech():
-    # 1 s of quiet, 2 s of speech, 1 s of quiet, 3 s of speech, 1 s of quiet: 5 s are spoken
-    sound = np.concatenate([_quiet(1.0), _tone(2.0), _quiet(1.0), _tone(3.0), _quiet(1.0)])
-
-    seconds = draft_pace_service.measure_spoken_seconds(samples=sound, rate=RATE)
-
-    harness.check("2 s and 3 s of speech around a 1 s pause count 5 s", abs(seconds - 5.0) < 0.05, str(seconds))
-
-
-def test_a_short_quiet_stretch_between_two_words_stays_in_the_speech():
-    # 2 s of speech, 0.2 s of quiet (a breath between words), 2 s of speech: 4.2 s are spoken
-    sound = np.concatenate([_tone(2.0), _quiet(0.2), _tone(2.0)])
-
-    seconds = draft_pace_service.measure_spoken_seconds(samples=sound, rate=RATE)
-
-    harness.check("the 0.2 s breath is kept", abs(seconds - 4.2) < 0.05, str(seconds))
-
-
-def test_a_sound_with_no_speech_and_a_sound_shorter_than_one_frame_count_zero_seconds():
-    silent = draft_pace_service.measure_spoken_seconds(samples=_quiet(2.0), rate=RATE)
-    tiny = draft_pace_service.measure_spoken_seconds(samples=np.full(10, 0.5, dtype=np.float32), rate=RATE)
-
-    harness.check("2 s of quiet is 0 s of speech", silent == 0.0, str(silent))
-    harness.check("10 samples are under one 20 ms frame: 0 s", tiny == 0.0, str(tiny))
-
-
-def test_a_two_channel_sound_is_measured_like_one_channel():
-    mono = np.concatenate([_tone(1.0), _quiet(1.0), _tone(1.0)])
-    stereo = np.stack([mono, mono], axis=1)
-
-    harness.check("both give the same seconds",
-                  draft_pace_service.measure_spoken_seconds(samples=stereo, rate=RATE)
-                  == draft_pace_service.measure_spoken_seconds(samples=mono, rate=RATE))
-
-
 def test_a_new_voices_pace_is_measured_after_its_first_video_and_written_once():
     asked_list: list[str] = []
     log = _Log()
@@ -161,6 +125,21 @@ def test_a_new_voices_pace_is_measured_after_its_first_video_and_written_once():
         harness.check("a voice that has an entry is not measured again: no result, no line, no Kokoro call, file unchanged",
                       second is None and len(log.line_list) == 1 and len(asked_list) == 3
                       and pace_file.read_text(encoding="utf-8") == written_text, f"{second} {log.line_list}")
+
+
+def test_the_pace_counts_the_quiet_a_final_voice_keeps_in_its_lines_defect():
+    # Defect: a long video's pre-video said 827 s of lines where the full video spoke the same lines in 1020 s, since the
+    # pace counted speech only and Savannah's lines hold 17% quiet, which the video lays out like the words.
+    # Fix: the pace compares each line's whole length, quiet included, as the preview and the video both lay lines out.
+    asked_list: list[str] = []
+    with tempfile.TemporaryDirectory() as folder, _pace_file_in(folder), _kokoro_saying_every_line_in_one_second(asked_list):
+        run_dir = _make_run(folder=folder)
+        for wav in sorted((run_dir / "03_audio" / "s01").glob("animation-*.wav")):
+            soundfile.write(wav, np.concatenate([_quiet(0.3), _tone(1.0), _quiet(0.5), _tone(0.2), _quiet(0.3)]), RATE)
+        entry = draft_pace_service.measure_entry(narrator_voice="chatterbox-copy", run_dir=run_dir, report=lambda *_: None)
+
+    harness.check("lines of 1.2 s of speech in 2.3 s of sound against Kokoro's 1.0 s give pace 2.3", entry.pace == 2.3,
+                  str(entry))
 
 
 def test_a_kokoro_voice_and_another_language_are_never_measured():

@@ -2,15 +2,6 @@
   "schemaVersion": 1,
   "voices": [
     {
-      "voice": "chatterbox-copy",
-      "engine": "chatterbox",
-      "kokoroVoice": "bf_isabella",
-      "pace": 1.109,
-      "measuredSpeed": 1.25,
-      "lineCount": 40,
-      "sourceRun": "output/studio-projects/qwen-flash-speed-lab/full/video-2"
-    },
-    {
       "voice": "Rupert",
       "engine": "zonos3",
       "kokoroVoice": "bf_isabella",
@@ -38,28 +29,37 @@
       "sourceRun": "output/who-is-michael-caine-v9"
     },
     {
+      "voice": "zonos3:default_de4d191ca7574982",
+      "engine": "zonos3",
+      "kokoroVoice": "bf_isabella",
+      "pace": 1.236,
+      "measuredSpeed": 1.0,
+      "lineCount": 128,
+      "sourceRun": "output/studio-projects/who-is-place-bikini-atoll-long/full/video-1"
+    },
+    {
+      "voice": "chatterbox-copy",
+      "engine": "chatterbox",
+      "kokoroVoice": "bf_isabella",
+      "pace": 1.131,
+      "measuredSpeed": 1.25,
+      "lineCount": 40,
+      "sourceRun": "output/studio-projects/qwen-flash-speed-lab/full/video-2"
+    },
+    {
       "voice": "velvet:jane",
       "engine": "velvet",
       "kokoroVoice": "bf_isabella",
-      "pace": 1.039,
+      "pace": 1.02,
       "measuredSpeed": 1.0,
       "lineCount": 32,
       "sourceRun": "output/studio-projects/who-is-chuck-norris/full/video-1"
     },
     {
-      "voice": "zonos3:default_de4d191ca7574982",
-      "engine": "zonos3",
-      "kokoroVoice": "bf_isabella",
-      "pace": 1.043,
-      "measuredSpeed": 1.0,
-      "lineCount": 29,
-      "sourceRun": "output/who-is-patrick-stewart-v4"
-    },
-    {
       "voice": "velvet:michael",
       "engine": "velvet",
       "kokoroVoice": "bf_isabella",
-      "pace": 0.87,
+      "pace": 0.855,
       "measuredSpeed": 1.0,
       "lineCount": 10,
       "sourceRun": "output/studio-projects/who-is-place-vacation/full/video-4"
@@ -68,7 +68,7 @@
       "voice": "zonos3:default_2c5123a959875341",
       "engine": "zonos3",
       "kokoroVoice": "bf_isabella",
-      "pace": 1.007,
+      "pace": 1.008,
       "measuredSpeed": 1.0,
       "lineCount": 21,
       "sourceRun": "output/studio-projects/who-is-tom-skerritt-atlas/full/video-1"
@@ -77,7 +77,7 @@
       "voice": "zonos3:default_4562e98e005b69cc",
       "engine": "zonos3",
       "kokoroVoice": "bf_isabella",
-      "pace": 1.057,
+      "pace": 1.135,
       "measuredSpeed": 1.0,
       "lineCount": 21,
       "sourceRun": "output/studio-projects/who-is-tom-skerritt-atlas/full/video-2"

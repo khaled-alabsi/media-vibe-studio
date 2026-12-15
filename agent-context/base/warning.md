@@ -133,7 +133,10 @@ when it is relevant to your work. The constitution's opening says what this file
 - A narrator's words a second taken from a whole built video (its words over its length) counts the music pauses and
   holds too, and reads slow: a long script planned at 2.7 words a second from a Short's build was spoken at 3.4 line by
   line, and came out more than 3 minutes short of its 15. Take the rate from the spoken lines alone, then add the
-  pauses the build adds.
+  pauses the build adds. The miss came back the other way: a pre-video's stand-in voice spoke at a pace measured on
+  speech alone, the final voice's lines held 17% silence, and a script the pre-video timed at 13:47 was 19 minutes long
+  in the build. The pace now counts whole lines; still read the build log's "the narration lasts" line as soon as the
+  voice phase ends, and stop the build when it passes the style's limit.
 - A scene's first animation with no event is refused at the end of the drawing ("animation 1 shows nothing"), minutes
   into the build: a lead-in sentence before a quote card or a memorial goes into the same animation as the words that
   make the card appear.

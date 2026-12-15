@@ -19,10 +19,6 @@ from services import model_endpoint_client
 from services import tts_service
 from utils import display_path_utils
 
-FRAME_SECONDS = 0.02                                          # loudness is judged in 20 ms frames
-LONG_GAP_SECONDS = 0.25                                       # a quiet stretch longer than this is a pause, not speech
-LOUD_FLOOR = 0.01                                             # a frame is loud above this level ...
-LOUD_SHARE_OF_PEAK = 0.06                                     # ... and above this share of the sound's loudest frame
 MEASURED_LINE_COUNT = 40                                      # the lines of a run the pace is measured on
 DEFAULT_KOKORO_VOICE = "bf_isabella"                          # the draft voice of a final voice that copies no Kokoro voice
 KOKORO_ENGINE = "kokoro"
@@ -64,47 +60,19 @@ def _speak_kokoro(text: str,
     return tts_service.synthesize_speech(request=request)
 
 
-def measure_spoken_seconds(samples: np.ndarray,
-                           rate: int) -> float:
-    """Give me the seconds of a sound that are speech: the quiet before the first word and after the last one, and every
-    quiet stretch longer than LONG_GAP_SECONDS, are left out; a shorter quiet stretch between two words stays in."""
-
-    if samples.ndim > 1:
-        samples = samples.mean(axis=1)
-    frame = int(rate * FRAME_SECONDS)
-    count = len(samples) // frame
-    if not count:
-        return 0.0
-    level = np.abs(samples[:count * frame]).reshape(count, frame).max(axis=1)
-    loud = level > max(LOUD_FLOOR, LOUD_SHARE_OF_PEAK * float(level.max()))
-    total, quiet_run = 0, 0
-    started = False
-    for is_loud in loud:
-        if is_loud:
-            if started and quiet_run * FRAME_SECONDS <= LONG_GAP_SECONDS:
-                total += quiet_run
-            total += 1
-            quiet_run = 0
-            started = True
-        else:
-            quiet_run += 1
-
-    return total * FRAME_SECONDS
-
-
 def measure_pace(run_dir: Path,
                  kokoro_voice: str,
                  limit: int,
                  report) -> tuple[int, float, float]:
-    """Give me how many lines were measured (at most `limit`) and the spoken seconds of the run's narrator and of Kokoro
-    `kokoro_voice` over them; `report(label, final_seconds, kokoro_seconds)` is called after each line."""
+    """Give me how many lines were measured (at most `limit`) and the seconds the run's narrator and Kokoro `kokoro_voice`
+    take for them, each line whole with its quiet, as the preview and the video lay lines out;
+    `report(label, final_seconds, kokoro_seconds)` is called after each line."""
 
     final_sum, draft_sum, done = 0.0, 0.0, 0
     for label, text, wav in _read_lines(run_dir=run_dir)[:limit]:
-        final_samples, final_rate = soundfile.read(file=wav, dtype="float32")
-        final_seconds = measure_spoken_seconds(samples=final_samples, rate=final_rate)
+        final_seconds = soundfile.info(str(wav)).duration
         draft_samples, draft_rate = _speak_kokoro(text=text, voice=kokoro_voice)
-        draft_seconds = measure_spoken_seconds(samples=draft_samples, rate=draft_rate)
+        draft_seconds = len(draft_samples) / draft_rate
         final_sum += final_seconds
         draft_sum += draft_seconds
         done += 1
