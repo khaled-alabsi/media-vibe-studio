@@ -41,7 +41,7 @@ def validate_timing_file(paths) -> ValidationReport:
 
     report = ValidationReport(subject=output_contract.TIMING_FILE)
     for code in ("C_MISSING", "TIMING_SCENES", "TIMING_ANIMATION", "TIMING_PACE", "TIMING_ORDER", "TIMING_SHORTS_LENGTH",
-                 "TIMING_STYLE_LENGTH"):
+                 "TIMING_STYLE_LENGTH", "TIMING_STYLE_SHORT"):
         report.mark_ran(code)
     root = Path(paths.output_root)
     timing_path = root / output_contract.TIMING_FILE
@@ -70,6 +70,13 @@ def validate_timing_file(paths) -> ValidationReport:
                                           f"most {longest_s:.0f} s",
                    fix="go back to phase 2: cut the script (drop the events that mean least, keep every outcome and "
                        f"quotation), so the narration lasts under {longest_s:.0f} s; never speed the voice up")
+    # and the least it must last (a long style's 13 minutes), so a narration too short is sent back before the drawing
+    shortest_s = float(run_input.get("shortestSeconds") or 0.0)
+    if is_spoken and shortest_s and timing["totalSeconds"] < shortest_s:
+        report.add("TIMING_STYLE_SHORT", f"the narration lasts {timing['totalSeconds']:.0f} s; the video's style asks for at "
+                                         f"least {shortest_s:.0f} s",
+                   fix="go back to phase 2: add events of the story told in detail from the research, so the narration "
+                       f"lasts at least {shortest_s:.0f} s; never slow the voice down")
     scenes_by_slug = {scene["slug"]: scene for scene in timing.get("scenes", [])}
     for script_scene in script["scenes"]:
         slug = script_scene["id"]

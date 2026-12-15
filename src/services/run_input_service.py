@@ -63,7 +63,8 @@ def write_run_input(output_root: Path,
                  "outputFile": str(output_file), "request": request.owner_request,
                  "videoFormat": request.video_format, "presenter": request.presenter,
                  "isPresenterGiven": request.is_presenter_given, "presenterStage": request.presenter_stage,
-                 "personality": request.personality, "longestSeconds": request.longest_s}
+                 "personality": request.personality, "longestSeconds": request.longest_s,
+                 "shortestSeconds": request.shortest_s}
     json_store_utils.write_json(output_root / output_contract.INPUT_FILE, run_input)
 
     return run_input

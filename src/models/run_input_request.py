@@ -25,3 +25,4 @@ class RunInputRequest:
     presenter_stage: str = "final"                            # `draft`: her still portrait; `final`: her talking clips
     personality: str = ""                                     # `--personality`: the voice personality that gives each line its mood; "" for none
     longest_s: float = 0.0                                    # the longest the narration may last, from the video's style; 0 for no limit
+    shortest_s: float = 0.0                                   # the least the narration must last, from the video's style; 0 for no least

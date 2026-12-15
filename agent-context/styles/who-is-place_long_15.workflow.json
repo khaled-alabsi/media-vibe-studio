@@ -1,5 +1,5 @@
 {
   "settings": {
-    "design": {"closing_question_scene": false, "longest_video_seconds": 900, "welcome_scene": true}
+    "design": {"closing_question_scene": false, "longest_video_seconds": 900, "shortest_video_seconds": 780,"welcome_scene": true}
   }
 }
