@@ -1,0 +1,596 @@
+{
+ "name": "Who was Chuck Norris (film set)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "film-set",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "texas-lawman-southern-rock-loop",
+ "pictures": [
+  {
+   "file": "role-1.png",
+   "prompt": "Seen strictly from behind, a bare-backed karate fighter in white trousers and a black belt stands with both feet planted wide on sand and both fists raised in front of him, facing the huge curved outer wall of an ancient Roman amphitheatre, three storeys of round arches; no other people, we see only his back. A flat screen print in exactly three colours on bright white paper: most of the picture is empty white paper, one flat signal red fills the sky or the ground as a single large field, and solid black is used only for the people and the things, never for the sky or the background. Bold simple shapes with sharp clean edges, daylight, the picture runs to all four edges with no border and no margin. People are plain solid black shapes, every surface is blank and unmarked, soft paper grain.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Fighter in a Roman arena.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "role-3.png",
+   "prompt": "Seen strictly from behind, a man in a battered wide-brimmed cowboy hat and a worn shirt stands alone in the middle of a straight desert road, his empty hands hanging at his sides, a holstered pistol on his right hip, facing a far line of trucks that blocks the road under a red sky; no other people, we see only his back. A flat screen print in exactly three colours on bright white paper: most of the picture is empty white paper, one flat signal red fills the sky or the ground as a single large field, and solid black is used only for the people and the things, never for the sky or the background. Bold simple shapes with sharp clean edges, daylight, the picture runs to all four edges with no border and no margin. People are plain solid black shapes, every surface is blank and unmarked, soft paper grain.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A cowboy standing between lines of trucks. No face shows, no letters, no design of one work's own.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "role-4.png",
+   "prompt": "Seen strictly from behind, a soldier in a torn short-sleeved shirt with a rifle slung across his back wades waist-deep through a wide jungle river towards a bamboo-fenced prison camp with one watchtower on the far bank, tall dark jungle on both sides; no other people, we see only his back. A flat screen print in exactly three colours on bright white paper: most of the picture is empty white paper, one flat signal red fills the sky or the ground as a single large field, and solid black is used only for the people and the things, never for the sky or the background. Bold simple shapes with sharp clean edges, daylight, the picture runs to all four edges with no border and no margin. People are plain solid black shapes, every surface is blank and unmarked, soft paper grain.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Soldier in a jungle river heading for a prison camp.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "role-5.png",
+   "prompt": "Seen strictly from behind, a city policeman in a short dark jacket and a flat cap stands alone in the middle of a wet street, hands empty at his sides, facing a row of plain police cars parked side by side across the whole street with red lights on their roofs and long red reflections on the wet road; no other people, we see only his back. A flat screen print in exactly three colours on bright white paper: most of the picture is empty white paper, one flat signal red fills the sky or the ground as a single large field, and solid black is used only for the people and the things, never for the sky or the background. Bold simple shapes with sharp clean edges, daylight, the picture runs to all four edges with no border and no margin. People are plain solid black shapes, every surface is blank and unmarked, soft paper grain.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Police officer between rows of patrol cars.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "role-6.png",
+   "prompt": "Seen strictly from behind, a soldier in black with a plain round helmet kneels on one knee on a white runway in the front of the picture, his back large and clear with two arms and two legs, looking at a large white passenger aeroplane that stands further along the same runway with its door open and a flight of steps at the door, under a red sky; one single scene, no other people, we see only his back. A flat screen print in exactly three colours on bright white paper: most of the picture is empty white paper, one flat signal red fills the sky or the ground as a single large field, and solid black is used only for the people and the things, never for the sky or the background. Bold simple shapes with sharp clean edges, daylight, the picture runs to all four edges with no border and no margin. People are plain solid black shapes, every surface is blank and unmarked, soft paper grain.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A kneeling man facing a jet on a runway. No markings on the aeroplane, no face, no design of one work's own.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "role-7.png",
+   "prompt": "Seen strictly from behind, a man in a white cowboy hat, a short dark jacket, jeans and cowboy boots stands on a dusty ranch road and throws a karate side kick: his left leg is planted straight on the ground, his right leg is stretched out to the right at waist height, both fists held up at his chest; a pickup truck is parked beside the road and flat open land runs to a red sky; exactly two legs, no other people, we see only his back. A flat screen print in exactly three colours on bright white paper: most of the picture is empty white paper, one flat signal red fills the sky or the ground as a single large field, and solid black is used only for the people and the things, never for the sky or the background. Bold simple shapes with sharp clean edges, daylight, the picture runs to all four edges with no border and no margin. People are plain solid black shapes, every surface is blank and unmarked, soft paper grain.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A cowboy kicking, with a pickup truck behind. Two legs, no face, no design of one work's own.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "1986-delta-force-set.jpg",
+   "prompt": "Chuck Norris on a film set in 1986, from the chest up in a dark leather jacket",
+   "credit": "Photo: Yoni S. Hamenahem, CC BY-SA 3.0, Wikimedia Commons"
+  },
+  {
+   "file": "1986-set-close-tall.jpg",
+   "prompt": "Chuck Norris on the same film set in 1986, closer, cut tall",
+   "credit": "Photo: Yoni S. Hamenahem, CC BY-SA 3.0, Wikimedia Commons (cut)"
+  },
+  {
+   "file": "1939-oklahoma-corn-tall.jpg",
+   "prompt": "Corn near Muskogee, Oklahoma, 1939, cut tall",
+   "credit": "Photo: Russell Lee, Farm Security Administration, 1939, Library of Congress, public domain (cut)"
+  },
+  {
+   "file": "1958-airman-first-class.jpg",
+   "prompt": "Chuck Norris as a young airman in cap and uniform, 1958",
+   "credit": "Photo: US Air Force, public domain"
+  },
+  {
+   "file": "1967-kick-tight.jpg",
+   "prompt": "Chuck Norris in a jumping side kick at a tournament, 1967, cut from a newspaper photo",
+   "credit": "Photo: Jack Wyman, Daily Breeze, 1967, public domain (cut)"
+  },
+  {
+   "file": "1971-bruce-lee-publicity.jpg",
+   "prompt": "Bruce Lee, head and shoulders, a publicity photo of 1971",
+   "credit": "Photo: National General Pictures, 1971, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "1972-colosseum-tight.jpg",
+   "prompt": "The inside of the Colosseum in Rome, 1979, cut tall",
+   "credit": "Photo: Paolo Monti, Fondo Paolo Monti, BEIC, CC BY-SA 4.0 (cut)"
+  },
+  {
+   "file": "2015-couple-tall.jpg",
+   "prompt": "Gena and Chuck Norris in Austin, 4 May 2015, cut from a group photo",
+   "credit": "Photo: Staff Sergeant Tony Foster, US Army, public domain (cut)"
+  },
+  {
+   "file": "2015-him-tall.jpg",
+   "prompt": "Chuck Norris in Austin, 4 May 2015, cut from a group photo",
+   "credit": "Photo: Staff Sergeant Tony Foster, US Army, public domain (cut)"
+  },
+  {
+   "file": "2008-him-tall.jpg",
+   "prompt": "Chuck Norris in a checked shirt, 2008, cut tall",
+   "credit": "Photo: Craig Michaud, CC BY 3.0, Wikimedia Commons (cut)"
+  },
+  {
+   "file": "2006-iraq-him-tall.jpg",
+   "prompt": "Chuck Norris in camouflage and a green cap with Marines in Iraq, November 2006, cut tall",
+   "credit": "Photo: US Marine Corps, public domain (cut)"
+  },
+  {
+   "file": "2017-marines-protect-what-you-earned.mp4",
+   "prompt": "Chuck Norris speaks to Marines in a film of the Marine Corps, 2017 (DVIDS video 535566)",
+   "credit": "Film: US Marine Corps, 2017, public domain, DVIDS video 535566"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "context": "The video's first seconds: six roles a viewer may know him from pass before his face, the Texas lawman last.",
+   "template": "role_run",
+   "data": {
+    "frames": [
+     {
+      "id": "arena",
+      "src": "resource:role-1.png"
+     },
+     {
+      "id": "desert",
+      "src": "resource:role-3.png"
+     },
+     {
+      "id": "jungle",
+      "src": "resource:role-4.png"
+     },
+     {
+      "id": "street",
+      "src": "resource:role-5.png"
+     },
+     {
+      "id": "aeroplane",
+      "src": "resource:role-6.png"
+     },
+     {
+      "id": "ranch",
+      "src": "resource:role-7.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: his photo",
+   "context": "After the roles: his face, his name with the kind of men he played, and the surprise of his childhood.",
+   "template": "set_take",
+   "data": {
+    "src": "resource:1986-delta-force-set.jpg",
+    "face": {
+     "x": 0.45,
+     "y": 0.08,
+     "w": 0.36,
+     "h": 0.35
+    },
+    "rows": [
+     {
+      "id": "boy",
+      "label": "As a boy",
+      "text": "shy, no good at sports",
+      "big": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Chuck Norris went six years unbeaten as a karate champion.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Yet as a boy he was shy and no good at sports.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "slate",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "write",
+       "targets": [
+        "boy"
+       ],
+       "at": 0.45
+      },
+      {
+       "action": "clap",
+       "targets": [],
+       "at": 0.92
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-life",
+   "title": "The life, in time order",
+   "context": "The opening named him and said he was a shy boy; the life now says why, from his birth, and how he became the hero he played, to Walker, Texas Ranger.",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "boy",
+      "src": "resource:1939-oklahoma-corn-tall.jpg",
+      "year": 1940,
+      "caption": "Oklahoma"
+     },
+     {
+      "id": "airman",
+      "src": "resource:1958-airman-first-class.jpg",
+      "year": 1958,
+      "caption": "Air Force"
+     },
+     {
+      "id": "kick",
+      "src": "resource:1967-kick-tight.jpg",
+      "year": 1968
+     },
+     {
+      "id": "lee",
+      "src": "resource:1971-bruce-lee-publicity.jpg",
+      "year": 1972,
+      "caption": "Bruce Lee"
+     },
+     {
+      "id": "rome",
+      "src": "resource:1972-colosseum-tight.jpg",
+      "year": 1972,
+      "caption": "Rome"
+     },
+     {
+      "id": "set",
+      "src": "resource:1986-set-close-tall.jpg",
+      "year": 1986
+     },
+     {
+      "id": "walker",
+      "src": "resource:role-7.png",
+      "year": 1993,
+      "caption": "Walker, Texas Ranger"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He grew up ashamed. His story began in nineteen forty in Ryan, Oklahoma, where his father drank for months at a time. Chuck later called him exactly the kind of person he did not want to be.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "boy"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "At eighteen he joined the Air Force, and in Korea he found something that was his own, the karate called Tang Soo Do.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "airman"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "airman"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "Back home he opened karate schools and lost his first tournament fights, but he kept at it, and in nineteen sixty-eight he won the world title, at a tournament where he met the actor Bruce Lee.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "kick"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "Four years later Lee, by then a star, phoned the champion because he wanted a film fight that everyone would remember. In Way of the Dragon, Norris played a fighter hired to kill Lee's character, and they fought in the Colosseum.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "lee"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "lee"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "show",
+       "targets": [
+        "rome"
+       ],
+       "at": 0.86
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "rome"
+       ],
+       "at": 0.93
+      }
+     ]
+    },
+    {
+     "words": "He had no wish to act until he lost his schools and Steve McQueen told him to try, and by nineteen eighty-six he was the hero of his own action films.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "set"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "The heroes he played all fought against injustice, and from nineteen ninety-three, for eight years, he was Cordell Walker of Walker, Texas Ranger.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "walker"
+       ],
+       "at": 0.36
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "walker"
+       ],
+       "at": 0.72
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-marine-film",
+   "title": "In his own words: the Marine film on a TV",
+   "context": "The life ended on the hard men he played as Walker; those men became the internet's jokes, which took him to the Marines, and he says in his own voice what he saw in them.",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2017-marines-protect-what-you-earned.mp4",
+    "recording_width": 1280,
+    "recording_height": 720,
+    "layout": "tv",
+    "clip_start": 22.16,
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "Those hard men he played became an internet joke in two thousand five, about a man too tough for the laws of nature, and the jokes took him to the troops in Iraq. In two thousand seven the Marine Corps made him an honorary Marine, and in a film of two thousand seventeen he told them what he saw in them.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "It's an honor to be associated with men and women of character. Not everyone has the guts, the will, the determination and the courage to accept that challenge.",
+     "mood": "neutral",
+     "recording": "resource:2017-marines-protect-what-you-earned.mp4@22.16-32.66",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-gena",
+   "title": "Why he stopped acting",
+   "context": "The Marine film was of 2017; the same year he said why he had stopped acting, and the scene says who Gena is before her name is in his words.",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "I've given up my film career to concentrate on Gena. My whole life right now is about keeping her alive.",
+    "author": "Chuck Norris, 2017",
+    "face": {
+     "src": "resource:2008-him-tall.jpg",
+     "focus": 30
+    }
+   },
+   "animations": [
+    {
+     "words": "By the time of that film he had stopped acting. His wife, the model Gena O'Kelley, whom he had married in nineteen ninety-eight, had lain ill in bed for five months, and he told a magazine why he stayed with her. \"I've given up my film career to concentrate on Gena. My whole life right now is about keeping her alive.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.67
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.95
+      }
+     ],
+     "hold": 0.6
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-death",
+   "title": "His death",
+   "context": "He gave up acting for Gena in 2017; nine years later his life ended, the last event of the time line.",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:2015-him-tall.jpg",
+    "face": {
+     "x": 0.08,
+     "y": 0.1,
+     "w": 0.41,
+     "h": 0.3
+    },
+    "name": "Chuck Norris",
+    "born": 1940,
+    "died": 2026,
+    "place": "Hawaii"
+   },
+   "animations": [
+    {
+     "words": "His family stayed with him to the end as well. He died in Hawaii in March twenty twenty-six, and when they announced his death, they said that he was surrounded by them and was at peace.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-question",
+   "title": "The question to the viewer",
+   "context": "After his death: a photo of him not shown before, in even light, then the closing question alone.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:2006-iraq-him-tall.jpg",
+    "light": "none",
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.42,
+      "y": 0.1,
+      "w": 0.53,
+      "h": 0.36
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "His films outlived him. What is your favourite Chuck Norris film?",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.1
+      }
+     ],
+     "hold": 4.5
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}
