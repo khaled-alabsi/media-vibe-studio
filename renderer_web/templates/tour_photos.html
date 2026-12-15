@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>tour_photos</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A singer's life told photo after photo, as the stops of a tour: each photo fills the frame while the camera travels across it, a
+     fast sideways move brings the next photo, and a concert ticket in the top left corner carries its year and its place. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #000; }
+  #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* the ticket: a coloured stub on its left, a row of holes where the stub tears off, and a bite out of the top and the bottom edge there */
+  #ticket { position: absolute; display: flex; align-items: stretch; height: 116px; white-space: nowrap; will-change: transform;
+            filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.4)); }
+  #ticket .stub { width: 64px; background: var(--accent, #e11d2a); border-radius: 12px 0 0 12px; }
+  #ticket .body { display: flex; align-items: baseline; gap: 20px; padding: 0 40px 0 30px; background: #fbfaf6; border-radius: 0 12px 12px 0;
+                  border-left: 5px dotted #15191f;
+                  -webkit-mask: radial-gradient(circle 13px at 0 0, transparent 98%, #000) top left / 100% 51% no-repeat,
+                                radial-gradient(circle 13px at 0 100%, transparent 98%, #000) bottom left / 100% 51% no-repeat; }
+  #ticket .words { font-family: "Inter", system-ui, sans-serif; color: #15191f; line-height: 116px; }
+  #year { font-size: 84px; font-weight: 700; letter-spacing: -0.02em; }
+  #place { font-size: 42px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room">
+  <canvas id="photoCanvas"></canvas>
+  <div id="ticket"><div class="stub"></div><div class="body"><span class="words" id="year"></span><span class="words" id="place"></span></div></div>
+</div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script>
+  // data: {stops: [{id, src, year, place, from: {x, y}, to: {x, y}}]}; `from` and `to` are the points of the photo, in shares of its
+  // width and height, that stand in the frame's middle when the stop starts and when it ends: the camera travels between them.
+  // events: stop (one stop: the camera moves on to that photo and a ticket with its year and place comes in).
+  const WHIP_SECONDS = 0.5;                // the fast sideways move from one photo to the next; the owner liked it at this length
+  const SHUTTER_SECONDS = 0.035;           // how long the shutter is open, which sets how far a fast move smears; chosen on the tall preview
+  const SMEAR_SAMPLES = 12;                // copies drawn across the smear
+  const PUSH_IN_SHARE = 0.04;              // a photo is this much larger at its stop's end than at its start
+  const TICKET_PLACE = {left: 120, top: 120};  // the ticket's top left corner: constitution rule 8, "always top left, with some little bit margin"
+  const TICKET_IN_SECONDS = 0.35;          // a ticket comes in from the left edge in this long
+  const TICKET_OUT_SECONDS = 0.2;          // and leaves to the left in this long, as the camera starts to move
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const mix = (from, to, share) => from + (to - from) * share;
+  const smoothstep = (value) => {
+    const share = clamp(value, 0, 1);
+
+    return share * share * (3 - 2 * share);
+  };
+  // a move that passes its end a little and settles back
+  const settleBack = (value) => {
+    const share = clamp(value, 0, 1) - 1;
+
+    return 1 + 2.70158 * share * share * share + 1.70158 * share * share;
+  };
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    document.documentElement.style.setProperty("--accent", kit.resolveColour("accent", "#e11d2a"));
+
+    // 1. The stops in the order of their events; each photo covers the whole frame.
+    const stopById = new Map(data.stops.map((stop) => [stop.id, stop]));
+    const stopList = [];
+    for (const event of timeline.events.filter((one) => one.action === "stop").sort((one, other) => kit.findEventStart(timeline, one) - kit.findEventStart(timeline, other))) {
+      const stop = stopById.get(event.targets[0]);
+      const image = new Image();
+      image.src = toPictureUrl(stop.src);
+      await image.decode();
+      const baseScale = kit.findCoverScale(image.naturalWidth, image.naturalHeight, FRAME_W, FRAME_H, stop.src);
+      stopList.push({...stop, image, baseScale, start: stopList.length === 0 ? 0 : kit.findEventStart(timeline, event), animation: event.animation});
+    }
+    stopList.forEach((stop, number) => { stop.end = number + 1 < stopList.length ? stopList[number + 1].start : sceneEnd; });
+    const canvas = document.getElementById("photoCanvas");
+    canvas.width = FRAME_W;
+    canvas.height = FRAME_H;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    const ticket = document.getElementById("ticket");
+    const yearLine = document.getElementById("year");
+    const placeLine = document.getElementById("place");
+    Object.assign(ticket.style, {left: `${TICKET_PLACE.left}px`, top: `${TICKET_PLACE.top}px`});
+    kit.registerText("ticket", ticket);
+
+    // 2. Where a stop's photo stands at one moment: the camera travels from `from` to `to` over the stop, and pushes in a little.
+    const placeOf = (stop, time) => {
+      const share = PhotoCameraKit.glideEvenly((time - stop.start) / Math.max(0.1, stop.end + WHIP_SECONDS - stop.start));
+      const scale = stop.baseScale * (1 + PUSH_IN_SHARE * share);
+
+      return PhotoCameraKit.placePhoto({photoWidth: stop.image.naturalWidth, photoHeight: stop.image.naturalHeight, scale,
+                                        middleX: mix(stop.from.x, stop.to.x, share), middleY: mix(stop.from.y, stop.to.y, share),
+                                        areaWidth: FRAME_W, areaHeight: FRAME_H});
+    };
+    // a photo drawn `shift` pixels to the side, smeared across `smear` pixels as a fast move smears on film
+    const drawSmeared = (stop, time, shift, smear) => {
+      const place = placeOf(stop, time);
+      const count = smear > 2 ? SMEAR_SAMPLES : 1;
+      for (let number = 0; number < count; number += 1) {
+        context.globalAlpha = 1 / (number + 1);
+        const offset = count === 1 ? 0 : smear * (number / (count - 1) - 0.5);
+        context.drawImage(stop.image, place.left + shift + offset, place.top, place.width, place.height);
+      }
+      context.globalAlpha = 1;
+    };
+
+    // 3. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
+    const drawMoment = (time) => {
+      const number = stopList.reduce((found, stop, index) => (stop.start <= time ? index : found), 0);
+      const stop = stopList[number];
+      const whipTime = number > 0 ? (time - stop.start) / WHIP_SECONDS : 1;
+      const whipShare = smoothstep(whipTime);
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.fillStyle = "#000";
+      context.fillRect(0, 0, FRAME_W, FRAME_H);
+      if (whipTime < 1) {
+        // the speed of the move at this moment, in frame widths a second, sets the smear
+        const speed = 6 * clamp(whipTime, 0, 1) * (1 - clamp(whipTime, 0, 1)) / WHIP_SECONDS;
+        const smear = speed * FRAME_W * SHUTTER_SECONDS;
+        drawSmeared(stopList[number - 1], time, -whipShare * FRAME_W, smear);
+        drawSmeared(stop, time, (1 - whipShare) * FRAME_W, smear);
+      } else {
+        drawSmeared(stop, time, 0, 0);
+      }
+
+      // the ticket: the old one leaves to the left as the camera starts to move, the new one comes in as the photo lands
+      const landTime = stop.start + (number > 0 ? WHIP_SECONDS : 0.25);
+      const sinceLand = time - landTime;
+      const shown = sinceLand < 0 && number > 0 ? stopList[number - 1] : stop;
+      if (yearLine.textContent !== String(shown.year)) {
+        yearLine.textContent = String(shown.year);
+        placeLine.textContent = shown.place;
+      }
+      const wayOut = TICKET_PLACE.left + ticket.offsetWidth + 40;
+      const isOld = shown !== stop;
+      const inShare = isOld ? 1 - Math.pow(clamp((time - stop.start) / TICKET_OUT_SECONDS, 0, 1), 2) : (sinceLand < 0 ? 0 : settleBack(sinceLand / TICKET_IN_SECONDS));
+      ticket.style.transform = `translateX(${-(1 - inShare) * wayOut}px)`;
+      window.tourPhotosState = {time, stopNumber: number + 1, stopCount: stopList.length, whipShare, year: shown.year, place: shown.place,
+                                ticket: {left: TICKET_PLACE.left, top: TICKET_PLACE.top, width: ticket.offsetWidth, height: ticket.offsetHeight, inShare},
+                                frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`tour_photos: ${stopList.map((stop) => `${stop.id} ${stop.image.naturalWidth}x${stop.image.naturalHeight} at ${stop.baseScale.toFixed(3)}`).join(", ")}`);
+
+    // 4. The layout report looks at the picture once each stop's photo has landed and its ticket is in.
+    for (const stop of stopList) {
+      kit.addLayoutMoment(stop.animation, Math.min(sceneEnd - 0.1, stop.start + WHIP_SECONDS + TICKET_IN_SECONDS + 0.2));
+    }
+  });
+</script>
+</body>
+</html>
