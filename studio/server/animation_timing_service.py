@@ -35,17 +35,21 @@ def count_words(text: str) -> int:
 
 def estimate_scene_timing(slug: str,
                           animation_text_list: list[str],
-                          silent_seconds_list: list[float] | None = None) -> dict:
+                          silent_seconds_list: list[float] | None = None,
+                          spoken_seconds_by_words: dict[str, float] | None = None) -> dict:
     """Give me a scene's animations with their start and end seconds, at the pace the voice speaks, and the scene's
     length. `silent_seconds_list` holds, for each animation, how long it lasts when it has no words (2 s when the list is
-    left out)."""
+    left out); `spoken_seconds_by_words` holds the seconds a voice already spoke some words in, which win over the pace."""
 
+    known_seconds = spoken_seconds_by_words or {}
     animation_list = []
     animation_start = 0.0
     for index, animation_text in enumerate(animation_text_list, start=1):
         word_count = count_words(text=animation_text)
         silent_seconds = silent_seconds_list[index - 1] if silent_seconds_list else EMPTY_ANIMATION_SECONDS
         spoken_seconds = word_count / WORDS_PER_SECOND if word_count else silent_seconds
+        if word_count and animation_text.strip() in known_seconds:
+            spoken_seconds = known_seconds[animation_text.strip()]
         animation_end = round(animation_start + spoken_seconds, 3)
         animation_list.append({"index": index, "start": round(animation_start, 3), "end": animation_end, "words": word_count})
         animation_start = animation_end + ANIMATION_GAP_SECONDS
@@ -54,12 +58,15 @@ def estimate_scene_timing(slug: str,
     return {"slug": slug, "duration": scene_seconds, "animations": animation_list}
 
 
-def estimate_timing_for_scene(scene: dict) -> dict:
-    """Give me a scene's animations with their start and end seconds from their words at the voice's pace; an animation with no
-    words lasts its own `seconds`, or 2 s."""
+def estimate_timing_for_scene(scene: dict,
+                              spoken_seconds_by_words: dict[str, float] | None = None) -> dict:
+    """Give me a scene's animations with their start and end seconds from their words at the voice's pace, or from the
+    seconds a voice already spoke them in (`spoken_seconds_by_words`); an animation with no words lasts its own `seconds`,
+    or 2 s."""
 
     animation_text_list = [animation.get("words", "") for animation in scene["animations"]]
     silent_seconds_list = [find_silent_seconds(animation=animation) for animation in scene["animations"]]
 
     return estimate_scene_timing(slug=scene["id"], animation_text_list=animation_text_list,
-                                 silent_seconds_list=silent_seconds_list)
+                                 silent_seconds_list=silent_seconds_list,
+                                 spoken_seconds_by_words=spoken_seconds_by_words)

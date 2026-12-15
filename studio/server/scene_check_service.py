@@ -16,6 +16,7 @@ from pathlib import Path
 
 import animation_timing_service
 import plain_findings
+import pre_video_service
 import preview_video_service
 import repo_paths
 import scene_preview_service
@@ -50,6 +51,25 @@ def _refusal_text(error: str) -> str:
     return sentence_list[-1] if sentence_list else (error.strip().splitlines()[-1] if error.strip() else "the renderer refused the scene and printed nothing")
 
 
+def _read_spoken_seconds(project_dir: Path | None) -> dict[str, float]:
+    """Give me the seconds the project's pre-video spoke each line in, by its words; none when it has no pre-video. A check
+    that timed lines by their words passed a 10 s clip under a line the voice spoke in 12.6 s, and the build refused it."""
+
+    if project_dir is None:
+        return {}
+    data_path = project_dir / pre_video_service.PRE_VIDEO_DIR_NAME / pre_video_service.DATA_FILE
+    if not data_path.is_file():
+        return {}
+    data = json.loads(data_path.read_text(encoding="utf-8"))
+    spoken_seconds_by_words: dict[str, float] = {}
+    for scene in data.get("scenes") or []:
+        for line in scene.get("lines") or []:
+            if line.get("words") and isinstance(line.get("seconds"), (int, float)):
+                spoken_seconds_by_words[line["words"].strip()] = float(line["seconds"])
+
+    return spoken_seconds_by_words
+
+
 def check_scene(scene: dict,
                 resolution: tuple[int, int],
                 style_name: str,
@@ -62,14 +82,16 @@ def check_scene(scene: dict,
     # the tool's page and the kit are in the key, so a fix to the page checks the scene again instead of giving old findings;
     # the pictures' folder is in it too, so a scene checked without its pictures is checked again with them
     page_print = preview_video_service.find_template_fingerprint(template=str(scene.get("template", "")))
-    key_parts = [scene, list(resolution), style_name, page_print, str(picture_dir or "")]
+    # a line the pre-video spoke is timed by its spoken seconds, and those seconds are in the key: a new pre-video checks again
+    spoken_seconds_by_words = _read_spoken_seconds(project_dir=project_dir)
+    timing = animation_timing_service.estimate_timing_for_scene(scene=scene, spoken_seconds_by_words=spoken_seconds_by_words)
+    key_parts = [scene, list(resolution), style_name, page_print, str(picture_dir or ""), timing]
     key = hashlib.sha256(json.dumps(key_parts, sort_keys=True).encode("utf-8")).hexdigest()
     with CACHE_LOCK:
         cached_list = CACHE.get(key)
         if cached_list is not None:
             CACHE.move_to_end(key)
             return cached_list
-    timing = animation_timing_service.estimate_timing_for_scene(scene=scene)
     timeline, compile_finding_list = scene_preview_service.compile_scene_timeline(scene=scene, timing=timing,
                                                                                   resolution=resolution,
                                                                                   style_name=style_name, fps=CHECK_FPS,

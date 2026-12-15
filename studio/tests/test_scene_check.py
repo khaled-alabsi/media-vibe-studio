@@ -134,6 +134,28 @@ def test_a_scene_with_a_picture_of_its_project_is_drawn_and_one_the_compile_refu
     assert "resource:photo.png" in without_folder[0]["detail"]
 
 
+def test_a_line_is_timed_by_its_spoken_length_from_the_projects_pre_video_defect(monkeypatch, tmp_path):
+    # Defect: "Check scene" passed a 10 s clip under a line the voice spoke in 12.6 s, since it timed each line by its words at
+    # 3.1 words a second; the build then refused the scene. Fix: a line the project's pre-video has spoken is timed by its
+    # spoken seconds; a line it has not spoken is still timed by its words.
+    spoken_line = "A short sentence for this animation."
+    (tmp_path / "pre-video").mkdir()
+    pre_video = {"scenes": [{"id": "scene-1", "lines": [{"words": spoken_line, "seconds": 12.6}]}]}
+    (tmp_path / "pre-video" / "data.json").write_text(json.dumps(pre_video), encoding="utf-8")
+    timing_list = []
+    monkeypatch.setattr(scene_check_service.scene_preview_service, "compile_scene_timeline",
+                        lambda **arguments: timing_list.append(arguments["timing"]) or (None, []))
+    scene = _hash_table_scene_naming_a_key_the_table_lacks()
+    scene["id"] = "scene-spoken-length-check"
+    scene["animations"].append({"words": "Six words the pre video lacks.", "mood": "calm", "events": []})
+
+    scene_check_service.check_scene(scene=scene, resolution=TALL, style_name="dark", project_dir=tmp_path)
+
+    first, second = timing_list[0]["animations"]
+    assert first["end"] - first["start"] == 12.6
+    assert abs((second["end"] - second["start"]) - 6 / 3.1) < 0.01
+
+
 def test_the_server_answers_a_check_with_d2vs_findings(server_url, admin_cookie):  # noqa: F811
     status, answer = _call(url=f"{server_url}/api/check", method="POST", cookie=admin_cookie,
                            body={"scene": _hash_table_scene_naming_a_key_the_table_lacks(), "resolution": list(TALL), "style": "dark"})
