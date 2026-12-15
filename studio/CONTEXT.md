@@ -531,7 +531,11 @@ font; the d2v template pages in the frame are not restyled.
   `video`, `videoSeconds`, `workSeconds` and `workPerVideoSecond`, `failed` with the build's reason as `message`, or
   `stopped` after `POST .../full-video/stop` (which answers the job at once with `isStopRequested` true while the programs
   end, and changes nothing when no video runs); `GET .../full-video/file` is the newest finished MP4 and answers `Range`
-  requests like the preview's.
+  requests like the preview's. `POST .../pre-video` speaks every line in the project's voice over its pictures
+  (`server/pre_video_service.py`, counted against the style's longest length, 15 minutes when the style names none; a
+  running one is handed back) and gives its job `{status: running | done | failed, phase: voice | mp4 | done, message}`,
+  which `GET .../pre-video` keeps up to date and which ends `done` with `lineCount` and `seconds` (of speech); `GET
+  .../pre-video/file` is its MP4 (`pre-video/pre-video.mp4`), answering `Range` requests like the preview's.
 - A request the server cannot carry out answers 400 with `{error}`, which the page shows.
 - Files are served only from the built page `studio/web/dist/` (at the root: `/`, `/assets/...`), `node_modules/`,
   `media-vibe-studio/renderer_web/` and `media-vibe-studio/assets/`; any other path is a 404.

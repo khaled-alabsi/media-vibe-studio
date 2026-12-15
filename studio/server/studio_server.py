@@ -35,6 +35,7 @@ import maker_service
 import photo_search_service
 import picture_tools_service
 import plain_findings
+import pre_video_service
 import preview_video_service
 import project_store
 import recording_import_job_service
@@ -528,9 +529,10 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             self._send_json(status=HTTPStatus.OK, body=body)
             return
 
-        # 2c. The ways to make the video: the export for the agent (A), the fast preview (B) and the full video (C).
+        # 2c. The ways to make the video: the export for the agent (A), the fast preview (B), the full video (C), and the
+        # pre-video, every line spoken over its pictures before anything is drawn.
         if len(part_list) >= 3 and part_list[0] == "projects" \
-                and part_list[2] in ("export", "preview-video", "full-video"):
+                and part_list[2] in ("export", "preview-video", "full-video", "pre-video"):
             self._route_ways(user_name=user_name, method=method, part_list=part_list)
             return
 
@@ -589,7 +591,9 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         Way B: `POST .../preview-video` starts the fast preview, `GET .../preview-video` says how far it is, and
         `GET .../preview-video/file` is the MP4 (ranges answered, which a phone's player asks for).
         Way C: `POST .../full-video` starts the full video with the talking face, `GET .../full-video` says how far it is,
-        `POST .../full-video/stop` ends a running one, and `GET .../full-video/file` is the MP4."""
+        `POST .../full-video/stop` ends a running one, and `GET .../full-video/file` is the MP4.
+        The pre-video: `POST .../pre-video` speaks every line over its pictures, `GET .../pre-video` says how far it is,
+        and `GET .../pre-video/file` is its MP4."""
 
         folder_name, way, rest = part_list[1], part_list[2], part_list[3:]
         project = project_store.load_project(projects_dir=self.projects_dir, folder_name=folder_name, user_name=user_name)
@@ -634,6 +638,23 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             video = full_video_service.find_video(project_folder=folder_name, projects_dir=self.projects_dir)
             if video is None:
                 raise StudioRequestError("No full video was made for this project yet. Make the full video first.")
+            self._send_video(video=video)
+            return
+        if way == "pre-video" and method == "POST" and not rest:
+            limit_seconds = studio_project_service.find_longest_seconds(project)
+            job = pre_video_service.start_pre_video(project=project,
+                                                    projects_dir=self.projects_dir,
+                                                    limit_seconds=limit_seconds)
+            self._send_json(status=HTTPStatus.OK, body=job)
+            return
+        if way == "pre-video" and method == "GET" and not rest:
+            self._send_json(status=HTTPStatus.OK, body=pre_video_service.read_job(project_folder=folder_name,
+                                                                                 projects_dir=self.projects_dir))
+            return
+        if way == "pre-video" and method == "GET" and rest == ["file"]:
+            video = pre_video_service.find_video(project_folder=folder_name, projects_dir=self.projects_dir)
+            if video is None:
+                raise StudioRequestError("No pre-video was made for this project yet. Make the pre-video first.")
             self._send_video(video=video)
             return
         self._send_json(status=HTTPStatus.NOT_FOUND, body={"error": "The studio does not know this request. Reload the page; if it comes back, the page and the studio are of different versions."})

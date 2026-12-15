@@ -718,7 +718,7 @@ def list_video_style_refusals(project: dict) -> list[str]:
     return []
 
 
-def _find_longest_seconds(project: dict) -> float:
+def find_longest_seconds(project: dict) -> float:
     """Give me the longest the project's video may last, as its concept's, style's and taste's workflow sets it; 0 for no
     limit, also for a project with no concept or a workflow that cannot be built (the style check says why)."""
 
@@ -778,7 +778,7 @@ def write_run_folder(project: dict,
         output_kind=output_kind.VIDEO, video_format=KINDS_TO_FORMAT[project["kind"]],
         presenter=face_list[0] if face_list else "", is_presenter_given=True,
         presenter_stage=presenter_stage.FINAL if is_talking else presenter_stage.DRAFT,
-        longest_s=_find_longest_seconds(project)))
+        longest_s=find_longest_seconds(project)))
     run_input_service.write_studio_build(output_root, avatar_look_dict, profile_name, project.get("voice") or "",
                                          is_talking, project.get("personality") or "")
     _write_plan_files(project=project, output_root=output_root, slug_list=slug_list, face_list=face_list,

@@ -9,6 +9,7 @@ import json
 import shutil
 import subprocess
 import tempfile
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -41,6 +42,11 @@ MP4_SUBTITLE_SHARE = 0.034                                # the subtitle's lette
 MP4_TEXT_WIDTH_SHARE = 0.9                                # the widest row of words, a share of the frame's width
 MP4_BAND_ALPHA = 170                                      # how dark the band behind the words is, of 255
 MP4_FONT_FILE = repo_paths.REPO_ROOT / "assets" / "downloaded" / "fonts" / "Inter-SemiBold.ttf"  # the finished videos' subtitle font; `mvs fetch-assets` brings it
+DEFAULT_LIMIT_SECONDS = 900.0                             # the length a pre-video counts against when its style sets none: the long place style's 15 minutes
+DEFAULT_RESOLUTION = [1920, 1080]                         # the shape of a project that names none
+JOB_LOCK = threading.Lock()                               # guards JOB_DICT
+JOB_DICT: dict[str, dict] = {}                            # project folder -> its newest pre-video job, as the page reads it
+THREAD_DICT: dict[str, threading.Thread] = {}             # project folder -> the thread of its newest job
 
 
 @dataclass
@@ -345,6 +351,83 @@ def write_pre_video_mp4(out_dir: Path,
                     folder=folder)
 
     return target
+
+
+def _run_job(job: dict,
+             project: dict,
+             projects_dir: Path,
+             limit_seconds: float) -> None:
+    """Make the project's pre-video page and its MP4, writing how far it is into `job`."""
+
+    project_dir = projects_dir / project["folder"]
+    try:
+        page = build_pre_video(project_dir=project_dir, limit_seconds=limit_seconds)
+        with JOB_LOCK:
+            job.update({"phase": "mp4", "message": "Joining the lines into one video"})
+        write_pre_video_mp4(out_dir=page.parent, resolution=project.get("resolution") or DEFAULT_RESOLUTION)
+        data = json.loads((page.parent / DATA_FILE).read_text(encoding="utf-8"))
+        line_list = [line for scene in data["scenes"] for line in scene["lines"]]
+        spoken_seconds = round(sum(line["seconds"] for line in line_list), 1)
+        with JOB_LOCK:
+            job.update({"status": "done", "phase": "done", "lineCount": len(line_list), "seconds": spoken_seconds,
+                        "message": f"{len(line_list)} lines, {spoken_seconds} s of speech"})
+    except Exception as error:                            # the page shows why it stopped; the server goes on
+        with JOB_LOCK:
+            job.update({"status": "failed", "phase": "failed", "message": str(error)})
+
+
+def start_pre_video(project: dict,
+                    projects_dir: Path,
+                    limit_seconds: float) -> dict:
+    """Start the project's pre-video in the background and give back its job; `limit_seconds` is the longest its style
+    lets the video last (0 for none: then 15 minutes). One still running is handed back as it is, never started twice."""
+
+    with JOB_LOCK:
+        running = JOB_DICT.get(project["folder"])
+        if running and running["status"] == "running":
+            return dict(running)
+        job = {"status": "running", "phase": "voice", "message": "Speaking every line",
+               "sceneCount": len(project["scenes"])}
+        JOB_DICT[project["folder"]] = job
+    thread = threading.Thread(target=_run_job,
+                              args=(job, project, projects_dir, limit_seconds or DEFAULT_LIMIT_SECONDS),
+                              daemon=True)
+    THREAD_DICT[project["folder"]] = thread
+    thread.start()
+
+    return dict(job)
+
+
+def wait_for_job(project_folder: str) -> None:
+    """Return when the project's newest pre-video job has ended; for the tests (the page polls instead)."""
+
+    thread = THREAD_DICT.get(project_folder)
+    if thread is not None:
+        thread.join()
+
+
+def find_video(project_folder: str,
+               projects_dir: Path) -> Path | None:
+    """Give me the project's pre-video MP4, or None when none was made."""
+
+    video = projects_dir / project_folder / PRE_VIDEO_DIR_NAME / MP4_FILE
+
+    return video if video.is_file() else None
+
+
+def read_job(project_folder: str,
+             projects_dir: Path) -> dict:
+    """Give me the project's newest pre-video job; with none since the server started, the MP4 made earlier if one is on
+    disk, else an idle job."""
+
+    with JOB_LOCK:
+        job = JOB_DICT.get(project_folder)
+        if job:
+            return dict(job)
+    if find_video(project_folder=project_folder, projects_dir=projects_dir) is not None:
+        return {"status": "done", "phase": "done", "message": "The last pre-video"}
+
+    return {"status": "idle", "phase": "", "message": ""}
 
 
 def main() -> None:

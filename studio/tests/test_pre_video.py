@@ -146,6 +146,42 @@ def test_the_page_holds_every_spoken_line_with_its_length_sound_and_pictures(tmp
     assert all((page.parent / line["audio"]).is_file() for scene in data["scenes"] for line in scene["lines"])
 
 
+def _write_stand_in_mp4(out_dir,
+                        resolution) -> object:
+    """The pre-video's MP4 without ffmpeg: a file of three bytes where the real one goes."""
+
+    target = out_dir / "pre-video.mp4"
+    target.write_bytes(b"mp4")
+
+    return target
+
+
+def test_the_studio_makes_a_projects_pre_video_in_the_background_and_hands_out_its_mp4(tmp_path, monkeypatch):
+    project_dir = tmp_path / "test-place"
+    _make_project(project_dir=project_dir)
+    monkeypatch.setattr(pre_video_service, "SPEAKER_FACTORY", _StandInSpeaker)
+    monkeypatch.setattr(pre_video_service, "_make_picture",
+                        lambda source, target, crop, start_second: target.write_bytes(b"jpg"))
+    monkeypatch.setattr(pre_video_service, "_write_mp3", lambda samples, rate, target: target.write_bytes(b"mp3"))
+    monkeypatch.setattr(pre_video_service, "write_pre_video_mp4", _write_stand_in_mp4)
+    project = {**json.loads((project_dir / "project.json").read_text(encoding="utf-8")), "folder": "test-place"}
+
+    assert pre_video_service.find_video(project_folder="test-place", projects_dir=tmp_path) is None
+    started = pre_video_service.start_pre_video(project=project,
+                                                projects_dir=tmp_path,
+                                                limit_seconds=0.0)
+    pre_video_service.wait_for_job(project_folder="test-place")
+    job = pre_video_service.read_job(project_folder="test-place", projects_dir=tmp_path)
+    data = json.loads((project_dir / "pre-video" / "data.json").read_text(encoding="utf-8"))
+
+    assert started["status"] == "running"
+    assert job["status"] == "done", job
+    assert job["lineCount"] == 4                              # the four spoken lines of the two scenes
+    assert data["limitSeconds"] == 900.0                      # a project with no style limit is counted against 15 minutes
+    assert pre_video_service.find_video(project_folder="test-place", projects_dir=tmp_path) \
+        == project_dir / "pre-video" / "pre-video.mp4"
+
+
 def _make_footage_mix_project(project_dir) -> None:
     """A `footage_mix` scene: a photo shown at line 1, a text at line 2, a cropped clip shown at line 3."""
 
