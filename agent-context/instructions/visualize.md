@@ -110,7 +110,10 @@ guesses: an id you name must exist, an action must belong to the template.
   none: a photo of one or two people standing is shown still (a tool's `still`), placed so every head is inside the
   frame (its `keep` box). A camera that goes somewhere and leaves at once, or cuts off a head, is sent back.
 - **A person's own words stand on the picture while the voice says them.** When the narration quotes someone, add the
-  tool's `quote` at that sentence: the words in quotation marks, see-through, over the picture already on screen.
+  tool's `quote` at that sentence: the words in quotation marks, see-through, over the picture already on screen. When
+  a lead-in sentence introduces the words ("he answered in these words"), start the quote at that lead-in's "words"
+  and keep the same picture through the quote: a short quote shown only while it is spoken is gone before anyone can
+  read it (the build log's `TEXT_READ_TOO_SHORT`).
 - **A price, a count or an amount that changes in the narration changes on screen**: give the object a `label` with its
   first value and a `label` move (`kind` `label`, `text` the new value) at the animation that says it changed ("$50", then
   "$80"); a number that stays put while the narration says it rose is a mismatch the reviewer sends back.

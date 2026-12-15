@@ -179,7 +179,8 @@ Every rule of the short style's "Timeline research" and "Research enhancement" h
     give every photo of people a `keep` box round all the heads, read off the photo itself. The owner, of two men
     shown from the eyes down: "The head of the longest one ... is cut off by zoom in."
 - When the voice quotes someone, the quote's words stand on the same picture, on a see-through band: `quote` on a
-  `film_reel` frame and in `spotlight_photo`, at the animation that speaks the quote, on the photo of the person who
+  `film_reel` frame and in `spotlight_photo`, from the lead-in's "these words" through the animation that speaks the
+  quote (a long Bikini Atoll build showed King Juda's five words for 2.5 s, which need 3.3 s to read), on the photo of the person who
   said it. The owner: "When you quote someone in the video ... show the text quotation on the same screen as overlay,
   as transparency overlay."
 - A film in `screen_recording` fills the screen: when its shape is not the video's, give the scene a `crop` of the

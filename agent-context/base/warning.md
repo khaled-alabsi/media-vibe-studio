@@ -17,7 +17,9 @@ when it is relevant to your work. The constitution's opening says what this file
   domain trailers, publicity photos, government photos); the rail takes at most 2 drawings.
 - A caption on a time line's photo that comes in late in its sentence is gone as the next photo rolls in, too soon to
   read, and its time gets moved back and forth between builds. Set it early enough to stay about 2.5 seconds, and read
-  the build log for `TEXT_READ_TOO_SHORT` before the video goes out.
+  the build log for `TEXT_READ_TOO_SHORT` before the video goes out. A quote shown only while its own short sentence is
+  spoken fails the same way (three quotes of a long place video, 2.5 to 3.0 s each): start it at the lead-in's "these
+  words".
 - A voice liked in a short sample can sound robotic over a whole video, and the video is thrown away. Let the user hear
   the opening scene's words in a new voice before the whole video is built in it.
 - A voice asked for a tone can speak slower than with none: a Short whose words fitted before lasted 186 s once its
