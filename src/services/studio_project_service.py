@@ -924,7 +924,8 @@ def write_run_folder(project: dict,
         presenter_stage=presenter_stage.FINAL if is_talking else presenter_stage.DRAFT,
         longest_s=find_longest_seconds(project), shortest_s=find_shortest_seconds(project)))
     run_input_service.write_studio_build(output_root, avatar_look_dict, profile_name, project.get("voice") or "",
-                                         is_talking, project.get("personality") or "")
+                                         is_talking, project.get("personality") or "",
+                                         is_subtitle_burnt=project.get("burnSubtitles") is True)
     _write_plan_files(project=project, output_root=output_root, slug_list=slug_list, face_list=face_list,
                       is_followed=False)
 

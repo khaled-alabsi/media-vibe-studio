@@ -120,11 +120,14 @@ def should_burn_captions(run_input: dict,
                          video_format_name: str) -> bool:
     """Say whether each spoken line is written on the picture. A tall video (a Short, watched with the sound off) burns
     its lines as `video.shortsBurnCaptions` says, never with `--no-captions`; a wide narrated video burns them as
-    `video.burnSubtitles` says; a wide silent video shows its captions unless `--no-captions` asks for none."""
+    `video.burnSubtitles` says, or as its Studio project's `burnSubtitles` asks; a wide silent video shows its captions
+    unless `--no-captions` asks for none."""
 
     if video_format_name == video_format.SHORTS:
         return run_input["hasCaptions"] and video_settings.shorts_burn_captions
     if kind == output_kind.VIDEO:
+        if run_input.get("burnSubtitles"):
+            return True                                     # a project read in another language shows its subtitles
         return video_settings.burn_subtitles
 
     return run_input["hasCaptions"]

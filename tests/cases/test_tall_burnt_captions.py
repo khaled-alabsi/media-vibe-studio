@@ -1,6 +1,7 @@
 """A tall video (YouTube Short) is watched with the sound off, so its spoken lines are burnt into the picture by default.
 Wide videos keep their own choice. Nothing is rendered: the decision and the cues are checked on plain values."""
 
+import sys
 import tempfile
 from pathlib import Path
 
@@ -13,9 +14,15 @@ import config
 from graph.nodes import finalize_run_node
 from models import output_kind
 from models import video_format
+from services import run_input_service
+from services import studio_project_service
 from services import subtitle_image_service
 from services import tts_service
 from utils import srt_utils
+
+STUDIO_SERVER_DIR = Path(__file__).resolve().parents[2] / "studio" / "server"
+sys.path.insert(0, str(STUDIO_SERVER_DIR))
+import project_store  # noqa: E402  the studio's own project file writer
 
 TALL_LINE_LIST = [
     {"text": "This game was built in one go.", "start": 0.0, "end": 2.4},
@@ -60,6 +67,28 @@ def test_a_wide_video_is_unchanged():
                                                                  video_format_name=video_format.LANDSCAPE)
     harness.check("a wide silent video with `--no-captions` shows none", wide_silent_without is False,
                   str(wide_silent_without))
+
+
+def test_a_wide_project_that_asks_for_burnt_subtitles_gets_them_in_the_picture_defect():
+    # Defect: the long Bikini Atoll video for the Atlas of Everything channel was built with its German subtitles only as a
+    # track inside the file, which YouTube does not show, so a viewer saw no German at all. Fix: a Studio project's
+    # `burnSubtitles` goes into the run's input, and a wide narrated video with it burns its subtitles into the picture.
+    video = config.settings.video
+    burns = finalize_run_node.should_burn_captions(run_input={"hasCaptions": True, "burnSubtitles": True},
+                                                   kind=output_kind.VIDEO, video_settings=video,
+                                                   video_format_name=video_format.LANDSCAPE)
+    harness.check("a wide narrated video whose project asks for burnt subtitles burns them", burns is True, str(burns))
+    project = project_store.create_project(Path(tempfile.mkdtemp()), "Atoll", "long", "admin")
+    project["scenes"][0]["animations"] = [{"words": "An atoll.", "mood": "neutral", "events": []}]
+    for asked, expected in ((True, True), (None, False)):
+        project.pop("burnSubtitles", None)
+        if asked is not None:
+            project["burnSubtitles"] = asked
+        output_file = Path(tempfile.mkdtemp()) / "video.mp4"
+        studio_project_service.write_run_folder(project, output_file, "studio-build")
+        run_input = run_input_service.read_run_input(output_file.with_suffix(""))
+        harness.check(f"a project with burnSubtitles {asked} gives the run burnSubtitles {expected}",
+                      run_input.get("burnSubtitles", False) is expected, str(run_input.get("burnSubtitles")))
 
 
 def test_each_spoken_line_is_a_caption_timed_to_its_audio_in_a_later_scene():

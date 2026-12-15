@@ -177,14 +177,16 @@ def write_studio_build(output_root: Path,
                        profile_name: str,
                        voice: str,
                        is_presenter_required: bool = False,
-                       personality: str = "") -> dict:
+                       personality: str = "",
+                       is_subtitle_burnt: bool = False) -> dict:
     """Give a run folder made by `build` from a studio project what that project chose and no worker could: each
     scene's avatar look by the scene's id, that the folder has no worker (so no final critic judges its cuts), the
     settings profile it runs with, the narrator's Kokoro voice the project chose ("" for the face's or the language's),
-    the voice personality whose settings speak every mood ("" for the default table), and whether a face that cannot be
-    made stops the video; give me its input with them."""
+    the voice personality whose settings speak every mood ("" for the default table), whether a face that cannot be
+    made stops the video, and whether a wide video burns its subtitles into the picture; give me its input with them."""
 
     run_input = read_run_input(output_root)
+    run_input["burnSubtitles"] = is_subtitle_burnt
     run_input["studioVoice"] = voice
     run_input["personality"] = personality
     run_input["isPresenterRequired"] = is_presenter_required
