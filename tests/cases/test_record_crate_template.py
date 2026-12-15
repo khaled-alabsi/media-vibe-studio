@@ -16,7 +16,8 @@ PAGE = config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "record_crate.html"
 DATA = {"genre": "rock", "records": [{"id": "first", "title": "Bohemian Rhapsody", "year": 1975},
                                      {"id": "second", "title": "Somebody to Love", "year": 1976},
                                      {"id": "third", "title": "We Are the Champions", "year": 1977}]}
-READ_SCRIPT = "return {...window.recordCrateState, shownIdList: window.D2V.listShownTexts().map((shown) => shown.id)};"
+READ_SCRIPT = ("return {...window.recordCrateState, shownIdList: window.D2V.listShownTexts().map((shown) => shown.id), "
+               "transforms: [...document.querySelectorAll('.sleeveBox')].map((box) => box.style.transform)};")
 
 
 def _read_page(time: float) -> dict | None:
@@ -63,3 +64,11 @@ def test_the_words_of_sleeves_still_in_the_crate_are_hidden_so_they_never_count_
     harness.check("the two records still in the crate are down", state["up"]["second"] == 0 and state["up"]["third"] == 0, str(state["up"]))
     sleeve_id_list = [text_id for text_id in state["shownIdList"] if text_id.startswith("sleeve:")]
     harness.check("the words the scene check reads are the pulled sleeve's only", sleeve_id_list == ["sleeve:first"], str(state["shownIdList"]))
+
+
+def test_a_pulled_sleeve_keeps_moving_while_it_stands_so_a_long_line_never_sits_over_a_still_picture_defect():
+    # Defect: a pulled sleeve stood still until the next pull, and a draft held one record unchanged for 16 seconds under
+    # one long line. Fix: while it stands, the sleeve comes slowly closer and turns its tilt, until the next pull.
+    early, late = _read_page(time=1.2)["transforms"], _read_page(time=3.8)["transforms"]
+    harness.check("the standing sleeve moved between two moments of its stand", early[0] != late[0], f"{early[0]} / {late[0]}")
+    harness.check("the sleeves in the crate did not move", early[1:] == late[1:], f"{early[1:]} / {late[1:]}")

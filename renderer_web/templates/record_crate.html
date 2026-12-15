@@ -47,6 +47,8 @@
   const TITLE_PX = 88;                     // a sleeve's title in the rock look's measure; a look scales it to how large its font reads
   const YEAR_PX = 116;                     // and its year
   const SLIDE_PX = 180;                  // how far the record slides out of a pulled sleeve: its rim stays inside the frame's right edge
+  const HOLD_GROW = 0.07;                  // while a pulled sleeve stands, it comes this much closer, slowly, so a long line never sits over a still picture
+  const HOLD_TURN_DEG = 3.5;               // and turns this far from its tilt, the other way
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const mix = (from, to, share) => from + (to - from) * share;
   const smoothstep = (value) => {
@@ -121,14 +123,20 @@
       const upList = {};
       for (const record of recordList) {
         let up = 0;
+        let hold = 0;
         for (const pull of record.pulls) {
           if (time >= pull.start) {
             up = time < pull.end ? settleBack((time - pull.start) / PULL_SECONDS) : 1 - smoothstep((time - pull.end) / SINK_SECONDS);
+            // the share of its standing time already gone, from the moment it is up to the next pull (or the scene's end)
+            const standStart = pull.start + PULL_SECONDS;
+            const standEnd = Math.min(pull.end, sceneEnd);
+            hold = standEnd > standStart ? clamp((Math.min(time, standEnd) - standStart) / (standEnd - standStart), 0, 1) : 0;
           }
         }
         const top = mix(record.restTop, PULLED_TOP_PX, up);
-        const scale = mix(record.restScale, 1, clamp(up, 0, 1));
-        record.box.style.transform = `translateY(${top}px) scale(${scale}) rotate(${-2.5 * clamp(up, 0, 1)}deg)`;
+        const scale = mix(record.restScale, 1, clamp(up, 0, 1)) * (1 + HOLD_GROW * hold * clamp(up, 0, 1));
+        const tilt = (-2.5 + HOLD_TURN_DEG * hold) * clamp(up, 0, 1);
+        record.box.style.transform = `translateY(${top}px) scale(${scale}) rotate(${tilt}deg)`;
         // the record slides out to the right once its sleeve is nearly up
         record.disc.style.transform = `translateX(${SLIDE_PX * smoothstep((up - 0.8) / 0.2)}px)`;
         // a sleeve shows its words only while it is up: down in the crate they stand behind the planks, and would count as words on screen
