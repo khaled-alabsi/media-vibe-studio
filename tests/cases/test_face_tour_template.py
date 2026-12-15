@@ -334,6 +334,34 @@ def test_on_a_row_of_four_people_no_card_touches_a_chin_a_neck_or_a_neighbours_h
                               f"gap {gap:.1f} px, card {card['box']}, head {head_box}")
 
 
+def test_a_card_stands_nearer_its_own_head_than_any_other_head_defect():
+    # Defect: in a wide video a face tour of three men showed Patrick Stewart's card above the head of the man beside him,
+    # since no place beside Stewart's own face was free and the page slid the card along the top, over the neighbour.
+    # Fix: the page takes a place nearer the visited head than any other head first, and only then any free place.
+    trio_list = [{"id": "left", "name": "Ian McKellen", "x": 0.15, "y": 0.09, "w": 0.19, "h": 0.24},
+                 {"id": "middle", "name": "Billy Crudup", "x": 0.43, "y": 0.16, "w": 0.18, "h": 0.19},
+                 {"id": "right", "name": "Patrick Stewart", "x": 0.71, "y": 0.13, "w": 0.19, "h": 0.22}]
+    photo_size = (1600, 1603)
+    visited_list = [trio_list[0], trio_list[2]]                  # the man in the middle is never named, so never visited
+    time_list = [2.9, 5.9]
+    result_list = _read_pages(photo_size=photo_size, event_list=[_visit(face["id"]) for face in visited_list] + [{"action": "overview", "targets": []}],
+                              time_list=time_list, face_list=trio_list, resolution=page_probe.WIDE)
+    for face, time, result in zip(visited_list, time_list, result_list):
+        card_list = _seen_cards(result)
+        harness.check(f"{face['name']} at {time} s: one card shows, with this person's name", [card["name"] for card in card_list] == [face["name"]], str(result["cards"]))
+        for card in card_list:
+            box = card["box"]
+            middle = {"left": (box["left"] + box["right"]) / 2, "top": (box["top"] + box["bottom"]) / 2}
+            middle = {**middle, "right": middle["left"], "bottom": middle["top"]}
+            own_gap = _gap_between(middle, _screen_head_box(face, photo_size, result))
+            for other in trio_list:
+                if other["id"] == face["id"]:
+                    continue
+                other_gap = _gap_between(middle, _screen_head_box(other, photo_size, result))
+                harness.check(f"the middle of {face['name']}'s card stands nearer this person's head than {other['name']}'s", own_gap < other_gap,
+                              f"own gap {own_gap:.1f} px, gap to {other['name']} {other_gap:.1f} px, card {box}")
+
+
 def test_a_card_is_small_stands_inside_the_content_area_and_covers_no_face():
     for photo_size, time_list, face_list in (((3000, 1500), [2.9, 5.9], SMALL_FACE_LIST), ((600, 400), [2.9, 5.9], None), ((1200, 800), [2.9, 5.9], None)):
         used_face_list = face_list or FACE_LIST

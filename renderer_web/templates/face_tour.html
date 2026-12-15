@@ -175,6 +175,8 @@
       const highestTop = area.bottom - CARD_ROOM_PX - cardHeight;
       const faceMiddleX = (faceBox.left + faceBox.right) / 2;
       const faceMiddleY = (faceBox.top + faceBox.bottom) / 2;
+      const otherHeadList = allFaceBoxList.filter((other, order) => faceList[order].id !== face.id);
+      const findDistance = (x, y, box) => Math.hypot(Math.max(box.left - x, 0, x - box.right), Math.max(box.top - y, 0, y - box.bottom));
       const candidateList = [];
       const sideList = ["under", "right", "left", "over"];
       sideList.forEach((side, sideOrder) => {
@@ -192,13 +194,21 @@
             }
             const box = {left, top, right: left + cardWidth, bottom: top + cardHeight};
             const isInside = left >= lowestLeft && left <= highestLeft && top >= lowestTop && top <= highestTop;
+            const isInsideArea = left >= area.left && left <= area.right - cardWidth && top >= area.top && top <= area.bottom - cardHeight;
             const isClear = allFaceBoxList.every((other) => !isBoxHit(box, other, CARD_FACE_PAD_PX));
-            candidateList.push({box, isInside, isClear, cost: sideOrder * CARD_SIDE_COST_PX + slide * CARD_SLIDE_COST});
+            // a card whose middle stands nearer another head reads as that person's name
+            const middleX = left + cardWidth / 2;
+            const middleY = top + cardHeight / 2;
+            const isNearestOwnHead = otherHeadList.every((other) => findDistance(middleX, middleY, faceBox) < findDistance(middleX, middleY, other));
+            candidateList.push({box, isInside, isInsideArea, isClear, isNearestOwnHead, cost: sideOrder * CARD_SIDE_COST_PX + slide * CARD_SLIDE_COST});
           }
         }
       });
       candidateList.sort((one, other) => one.cost - other.cost);
-      let chosen = candidateList.find((one) => one.isInside && one.isClear);
+      // a free place by its own face first, with the edge room, then without it, and only then any free place
+      let chosen = candidateList.find((one) => one.isInside && one.isClear && one.isNearestOwnHead)
+                   || candidateList.find((one) => one.isInsideArea && one.isClear && one.isNearestOwnHead)
+                   || candidateList.find((one) => one.isInside && one.isClear);
       if (!chosen) {
         // no clear place beside the face (a crowd): the card stands inside the area on the face's side that holds the least of any face
         chosen = candidateList.filter((one) => one.isInside)

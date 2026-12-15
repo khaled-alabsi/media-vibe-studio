@@ -526,7 +526,7 @@ Ids:
 - face: faces[].id
 
 Actions:
-- `visit` (targets: one face id): the camera zooms in on the named face as far as the photo stays sharp (it stays where it is when the photo is too small to zoom) and pans to it, then a small name card fades in beside the face; the card of the face before fades out first, and only then does the camera move. Put it on the words that name the person Event settings, optional: `seconds` (how long the move takes, 1 s without it).
+- `visit` (targets: one face id): the camera zooms in on the named face as far as the photo stays sharp (it stays where it is when the photo is too small to zoom) and pans to it, then a small name card fades in beside the face, nearer that face than any other head, so it never reads as a neighbour's name; the card of the face before fades out first, and only then does the camera move. Put it on the words that name the person Event settings, optional: `seconds` (how long the move takes, 1 s without it).
 - `overview` (targets: none): the card of the face before fades out and the camera pulls back to the whole group, with no card: the words that sum up the group, or the scene's last words. In a tall video a photo large enough fills the frame's height and the camera walks along the group Event settings, optional: `seconds` (how long the move takes, 1 s without it).
 
 ```json
