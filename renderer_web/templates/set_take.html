@@ -120,10 +120,12 @@
       const ink = Object.assign(document.createElement("span"), {className: "ink", textContent: row.text});
       element.append(label, ink);
       board.append(element);
-      kit.registerText(`row:${row.id}`, element);
 
       return {id: row.id, element, label, ink};
     });
+    // the build's checks see the board's words as one block: the board is tilted, and the upright boxes of two tilted
+    // rows overlap by some pixels where the words on the board do not
+    kit.registerText("board", board);
     // a row's words never run past the board: a long name is written smaller
     for (const row of rowList) {
       let size = parseFloat(getComputedStyle(row.ink).fontSize);

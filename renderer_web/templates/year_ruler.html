@@ -77,8 +77,9 @@
     const areaHeight = FRAME_H - bandHeight;
     document.getElementById("band").style.height = `${bandHeight}px`;
     const yearElement = document.getElementById("year");
-    // the year stands in the band's middle, over the needle that points at its tick
-    Object.assign(yearElement.style, {left: "0", width: "100%", textAlign: "center", bottom: `${RULER_HEIGHT_PX + 14}px`});
+    // the year stands in the band's middle, over the needle that points at its tick; its box is only as wide as its
+    // digits, since a box across the whole width counts for the build's checks as words cut by the frame's edge
+    Object.assign(yearElement.style, {left: "50%", transform: "translateX(-50%)", bottom: `${RULER_HEIGHT_PX + 14}px`});
     const rulerCanvas = document.getElementById("rulerCanvas");
     rulerCanvas.width = FRAME_W;
     rulerCanvas.height = RULER_HEIGHT_PX;
