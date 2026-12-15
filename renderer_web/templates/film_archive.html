@@ -127,13 +127,18 @@
   const CARD_SHOWN_TOP = -386;             // and when it stands out: its bottom edge is 30 below the mouth's middle line
   const FILL_MIN_KEPT_SHARE = 0.45;        // a photo fills its 4 by 5 picture only when the crop keeps this share of it
   const MAX_PHOTO_PIXEL_SIZE = 1.25;       // the portrait is never drawn past this many screen pixels per photo pixel
-  const VIEW_X = 540;                      // where the camera's point stands on the screen: in the part of the frame above row 1500
-  const VIEW_Y = 720;
+  const VIEW_Y = 720;                      // where the camera's point stands on the screen, in the part of the frame above row 1500; across, the middle
   const ROW_ZOOM = 0.76;                   // a row of three cans fits the frame; the label's letters stand 43 screen pixels or more
   const ROW_MOUTH_Y = 960;                 // the cans' tops stand at this row on the screen when the camera is on their row
   const PORTRAIT_ZOOM = 1.0;               // the portrait fills 65% of the frame's width
   const PORTRAIT_PUSH = 0.03;              // the first view creeps this much closer while it waits
   const WIDE_ZOOM = 0.62;
+  const WIDE_FRAME_SHARE = 1.2;            // a frame whose page is this much wider than the design is a wide frame
+  const WIDE_ROW_WIDTH_SHARE = 0.94;       // in a wide frame the cabinet of a row view spans this share of the frame's width
+  const WIDE_ROW_ZOOM_MAX = 2.0;
+  const WIDE_ROW_MOUTH_Y = 900;            // and the cans' tops stand at this row, so the cans and their labels stay above the subtitles
+  const WIDE_PORTRAIT_HEIGHT_SHARE = 0.8;  // in a wide frame the portrait is this share of the frame's height
+  const WIDE_WHOLE_HEIGHT = 1800;          // and the whole cabinet with the portrait this tall, at most
   const OPEN_MOUTH_Y = 980;                // an opening can's top stands at this row on the screen: its photo reaches up to about row 340
   const OPEN_SCREEN_SCALE = 1.365;         // and is this large on the screen, so its photo is 546 pixels wide
   const MIN_MOVE_SECONDS = 0.8;            // a camera move eases in and out over at least this long
@@ -348,10 +353,21 @@
     const random = kit.makeRandom(`film_archive:${data.cans.map((one) => one.id).join(",")}`);
     document.documentElement.style.setProperty("--accent", kit.resolveColour("accent", "#c9a14a"));
 
-    // 1. The design, placed in the frame: a tall frame holds it as it is; any other frame holds it whole in its middle.
+    // 1. The design, placed in the frame: a tall frame holds it as it is. A wide frame holds it at the frame's height and as wide as the frame, and its
+    //    camera views are sized to that width, so the shelf fills the frame and never stands as a tall column in its middle (constitution rule 4).
     const designScale = Math.min(FRAME_W / DESIGN_W, FRAME_H / DESIGN_H);
-    document.getElementById("design").style.transform =
-      `translate(${(FRAME_W - DESIGN_W * designScale) / 2}px, ${(FRAME_H - DESIGN_H * designScale) / 2}px) scale(${designScale})`;
+    const viewWidth = Math.max(DESIGN_W, FRAME_W / designScale);       // the page's width in the design's pixels: 1080, or more in a wide frame
+    const isWideFrame = viewWidth > DESIGN_W * WIDE_FRAME_SHARE;
+    const viewX = viewWidth / 2;
+    const cabinetOuterWidth = CAB_INNER_RIGHT - CAB_INNER_LEFT + 2 * CAB_SIDE_W;
+    const rowZoom = isWideFrame ? Math.min(viewWidth * WIDE_ROW_WIDTH_SHARE / cabinetOuterWidth, WIDE_ROW_ZOOM_MAX) : ROW_ZOOM;
+    const rowMouthY = isWideFrame ? WIDE_ROW_MOUTH_Y : ROW_MOUTH_Y;
+    const portraitZoom = isWideFrame ? DESIGN_H * WIDE_PORTRAIT_HEIGHT_SHARE / PORTRAIT_H : PORTRAIT_ZOOM;
+    const focusY = isWideFrame ? DESIGN_H / 2 : VIEW_Y;                // where a wide frame's portrait and whole-cabinet views stand: its middle
+    const designElement = document.getElementById("design");
+    designElement.style.width = `${viewWidth}px`;
+    designElement.style.transform =
+      `translate(${(FRAME_W - viewWidth * designScale) / 2}px, ${(FRAME_H - DESIGN_H * designScale) / 2}px) scale(${designScale})`;
 
     // 2. The places: cans fill the rows from the top left in the order given; a row with fewer than three cans stands in the middle of its board.
     const rowCount = Math.max(1, Math.ceil(data.cans.length / COLUMN_COUNT));
@@ -414,7 +430,7 @@
                         + `(at least ${Math.round(FILL_MIN_KEPT_SHARE * 100)}%); choose a photo of a shape nearer the portrait's`);
       }
       const sourceAcross = ratio <= frameRatio ? image.naturalWidth : image.naturalHeight * frameRatio;
-      const pixelSize = PORTRAIT_PHOTO_W * PORTRAIT_ZOOM * (1 + PORTRAIT_PUSH) * designScale / sourceAcross;
+      const pixelSize = PORTRAIT_PHOTO_W * portraitZoom * (1 + PORTRAIT_PUSH) * designScale / sourceAcross;
       if (pixelSize > MAX_PHOTO_PIXEL_SIZE) {
         throw new Error(`${data.photo} is ${image.naturalWidth} x ${image.naturalHeight}: too small for the portrait (it would be drawn ${pixelSize.toFixed(2)} screen pixels `
                         + `for a photo pixel, at most ${MAX_PHOTO_PIXEL_SIZE}); choose a larger photo`);
@@ -479,9 +495,12 @@
 
     // 6. The camera: a point of the wall and a zoom. The views are the portrait (filling most of the upper frame), a row (three cans side by side, the
     // portrait above them while it is the first row), and the whole cabinet. Each move eases in and out; a view holds still, creeping closer only on the portrait.
-    const portraitState = {fx: COLUMN_X[1], fy: portraitCentreY + 20, z: PORTRAIT_ZOOM};
-    const rowState = (row) => ({fx: COLUMN_X[1], fy: ROW_Y[row] - (ROW_MOUTH_Y - VIEW_Y) / ROW_ZOOM, z: ROW_ZOOM});
-    const wideState = {fx: COLUMN_X[1], fy: (portraitTop + plinthTop) / 2, z: Math.min(WIDE_ZOOM, 1340 / (plinthTop + 90 - portraitTop + 120))};
+    const wholeHeight = plinthTop + 90 - portraitTop + 120;
+    const wholeZoom = isWideFrame ? Math.min(viewWidth * WIDE_ROW_WIDTH_SHARE / cabinetOuterWidth, WIDE_WHOLE_HEIGHT / wholeHeight)
+                                  : Math.min(WIDE_ZOOM, 1340 / wholeHeight);
+    const portraitState = {fx: COLUMN_X[1], fy: portraitCentreY + 20 - (focusY - VIEW_Y) / portraitZoom, z: portraitZoom};
+    const rowState = (row) => ({fx: COLUMN_X[1], fy: ROW_Y[row] - (rowMouthY - VIEW_Y) / rowZoom, z: rowZoom});
+    const wideState = {fx: COLUMN_X[1], fy: (portraitTop + plinthTop) / 2 - (focusY - VIEW_Y) / wholeZoom, z: wholeZoom};
     const startState = data.photo ? portraitState : rowState(0);
     let legList = [];                        // camera moves: {start, duration, to}
     const openList = [];                     // cans that open: {item, openAt}
@@ -620,12 +639,12 @@
     const drawMoment = (time) => {
       const introShare = smoothstep(time / 0.3);
       const camera = cameraAt(time);
-      world.style.transform = `translate(${(VIEW_X - camera.fx * camera.z).toFixed(2)}px, ${(VIEW_Y - camera.fy * camera.z).toFixed(2)}px) scale(${camera.z.toFixed(4)})`;
+      world.style.transform = `translate(${(viewX - camera.fx * camera.z).toFixed(2)}px, ${(VIEW_Y - camera.fy * camera.z).toFixed(2)}px) scale(${camera.z.toFixed(4)})`;
       world.style.opacity = introShare.toFixed(3);
       const opennessList = itemList.map((item) => opennessAt(item, time));
       const openMost = Math.max(0, ...opennessList.map((open) => easeInOut(clamp(open / PULL_END, 0, 1))));
       // a can that opens comes forward to the middle of the screen and grows; it is placed from where the camera is, so it stays put on the screen
-      const frontX = camera.fx + (VIEW_X - VIEW_X) / camera.z;
+      const frontX = camera.fx;
       const frontY = camera.fy + (OPEN_MOUTH_Y - VIEW_Y) / camera.z;
       itemList.forEach((item, index) => {
         const open = opennessList[index];
@@ -661,7 +680,9 @@
         const shade = 1 - 0.45 * openMost;
         portrait.style.filter = shade >= 0.999 ? "none" : `brightness(${shade.toFixed(3)})`;
       }
-      beam.style.opacity = (0.2 * (0.92 + 0.08 * flickerOf(time)) * (1 - 0.5 * openMost)).toFixed(3);
+      if (beam) {                            // a shelf with no portrait has no beam
+        beam.style.opacity = (0.2 * (0.92 + 0.08 * flickerOf(time)) * (1 - 0.5 * openMost)).toFixed(3);
+      }
       flicker.style.opacity = (0.02 * flickerOf(time + 3.1)).toFixed(3);
       const grainStep = Math.floor(time * 12);
       grain.style.transform = `translate(${-(grainStep * 37 % 60)}px, ${-(grainStep * 23 % 40)}px)`;
@@ -673,14 +694,14 @@
                                         opacity: (one.level * twinkle).toFixed(3)});
       }
       // what a test or a reviewer reads off the page: where the camera is, how large a label's letters are on the screen, how open each can is
-      window.filmArchiveState = {time, frame: {width: FRAME_W, height: FRAME_H}, designScale, camera, labelPixelsAtRowView: 58 * ROW_ZOOM * designScale,
+      window.filmArchiveState = {time, frame: {width: FRAME_W, height: FRAME_H}, designScale, camera, labelPixelsAtRowView: 58 * rowZoom * designScale,
                                  cans: itemList.map((item, index) => ({id: item.id, open: opennessList[index]}))};
     };
     kit.onSeek(drawMoment);
     drawMoment(0);
     console.log(`film_archive: ${data.cans.length} cans in ${rowCount} rows (${itemList.filter((item) => item.canOpen).length} with a photo, ${openList.length} opened), `
                 + `portrait ${data.photo ? "yes" : "none"}, ${legList.length} camera moves${hasEvents ? "" : " (a tour of its own)"}, `
-                + `smallest name letters ${Math.min(...itemList.flatMap((item) => item.parts.textList.slice(0, 3).filter((text) => text.textContent !== "").map((text) => parseFloat(text.parentNode.style.fontSize)))) * ROW_ZOOM * designScale} screen pixels`);
+                + `smallest name letters ${Math.min(...itemList.flatMap((item) => item.parts.textList.slice(0, 3).filter((text) => text.textContent !== "").map((text) => parseFloat(text.parentNode.style.fontSize)))) * rowZoom * designScale} screen pixels`);
 
     // 9. The layout report looks at the picture once each opening is done, and at the first view.
     for (const entry of openList) {
