@@ -64,7 +64,8 @@ def cmd_check_story(args: argparse.Namespace) -> int:
         print("Name the model that reads the words: --model, or the setting MVS_CRITIC_MODEL.")
         return 2
     try:
-        body = story_check_service.build_request_body(scene_list=_read_scene_list(file=args.file), model=model)
+        scene_list = _read_scene_list(file=args.file)
+        body = story_check_service.build_request_body(scene_list=scene_list, model=model)
     except StoryCheckInputError as error:
         print(error)
         return 2
@@ -77,7 +78,8 @@ def cmd_check_story(args: argparse.Namespace) -> int:
         if answer["choices"][0].get("finish_reason") == "length":
             print(f"The model's reading was cut off at its length limit of {body['max_tokens']} tokens; nothing was read.")
             return 2
-        result = story_check_service.read_result(answer_text=answer["choices"][0]["message"]["content"] or "")
+        result = story_check_service.read_result(answer_text=answer["choices"][0]["message"]["content"] or "",
+                                                 scene_list=scene_list)
     except (urllib.error.URLError, TimeoutError) as error:   # the host is down or too slow: say so, read nothing
         print(f"No language host answered at {url}: {error}")
         return 2

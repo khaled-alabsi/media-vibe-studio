@@ -11,7 +11,8 @@ CLIP_SUFFIXES = (".mp4", ".webm", ".mov")   # the files measured; a photo's band
 SAMPLE_SHARES = (0.2, 0.5, 0.8)             # where in the clip a frame is measured: a band is there in every one of them
 FLAT_SPREAD = 3.0                           # a row or column whose brightness spreads less than this (of 255) is flat; the bands of the two clips that showed the defect measured under 1, their picture over 10
 MIN_BAND_SHARE = 0.03                       # a band narrower than this share of the frame is a film's own edge: a newsreel that filled its frame measured 6 to 8 px of 1920
-MAX_SIDE_DIFFERENCE = 0.02                  # the two bands differ by less than this share of the frame: a film set in the middle of a wider file; the defect's bands were 224 and 225 px of 1920
+MAX_SHAPE_DIFFERENCE = 0.02                 # a film whose shape differs from the video's by less than this share fills it: a 1229:691 film in a 16:9 video differs by 0.05%
+MAX_SIDE_DIFFERENCE = 0.02                 # the two bands differ by less than this share of the frame: a film set in the middle of a wider file; the defect's bands were 224 and 225 px of 1920
 
 
 def _count_flat_lines(spread_array: np.ndarray) -> tuple[int, int]:
@@ -80,6 +81,36 @@ def _find_bands(clip_path: Path,
             return f"{side_words}, each {round(share * 100)}% of the clip"
 
     return ""
+
+
+def find_shape_fault(clip_path: Path,
+                     crop: dict | None,
+                     frame_aspect: float) -> str:
+    """Give me in words how the film's shape differs from a video of `frame_aspect` ("narrower than the video, 1.58 to 1
+    against 1.78 to 1"), or an empty text when it has the video's shape or is no clip that can be read. The shape is the
+    one a player shows: the stored pixels times their own shape, and of that only the `crop` part (shares `width` and
+    `height`) when one is set."""
+
+    if not clip_path.name.lower().endswith(CLIP_SUFFIXES) or not clip_path.is_file():
+        return ""
+    capture = cv2.VideoCapture(str(clip_path))
+    try:
+        width = capture.get(cv2.CAP_PROP_FRAME_WIDTH)
+        height = capture.get(cv2.CAP_PROP_FRAME_HEIGHT)
+        pixel_width = capture.get(cv2.CAP_PROP_SAR_NUM)
+        pixel_height = capture.get(cv2.CAP_PROP_SAR_DEN)
+    finally:
+        capture.release()
+    if not width or not height:
+        return ""
+    pixel_aspect = pixel_width / pixel_height if pixel_width > 0 and pixel_height > 0 else 1.0
+    crop = crop or {}
+    film_aspect = width * pixel_aspect * float(crop.get("width", 1)) / (height * float(crop.get("height", 1)))
+    if abs(film_aspect - frame_aspect) <= MAX_SHAPE_DIFFERENCE * frame_aspect:
+        return ""
+    side_word = "narrower" if film_aspect < frame_aspect else "wider"
+
+    return f"{side_word} than the video, {film_aspect:.2f} to 1 against {frame_aspect:.2f} to 1"
 
 
 def list_refusals(used_file_list: list[str],

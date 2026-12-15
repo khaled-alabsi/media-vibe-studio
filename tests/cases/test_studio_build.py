@@ -433,6 +433,86 @@ def test_a_long_place_video_with_a_welcome_scene_after_its_introduction_is_refus
                   str(refusal_list))
 
 
+def _make_place_project(video_style: str) -> dict:
+    """A who-is project of the place style `video_style` with two scenes that pass its design checks."""
+
+    project, _ = _make_project(kind="long",
+                               avatar={"shape": "none"})
+    scene_list = [{**scene, "context": "The viewer knows the story so far."} for scene in project["scenes"]]
+
+    return {**project, "concept": "who-is", "videoStyle": video_style, "music": "x", "scenes": scene_list}
+
+
+def test_a_place_video_with_a_brush_scene_is_refused_defect():
+    # Defect: a long place video closed on a brush scene whose circle ringed a far shore and whose notes stood on sand
+    # and open water; the owner: "What is this circle around what? Fuck this brush, it makes no sense. Don't use it again."
+    # Fix: the long place style's workflow names `brush_photo` in `tools_left_out`, and the build refuses a scene made with it.
+    place_project = _make_place_project("who-is-place_long_15")
+    harness.check("a long place video with no brush scene passes it",
+                  not any("brush_photo" in refusal for refusal in studio_project_service.list_concept_design_refusals(place_project)),
+                  str(studio_project_service.list_concept_design_refusals(place_project)))
+    brush_scene = {**place_project["scenes"][1], "template": "brush_photo"}
+    brush_project = {**place_project, "scenes": [place_project["scenes"][0], brush_scene]}
+    refusal_list = studio_project_service.list_concept_design_refusals(brush_project)
+    harness.check("a long place video with a brush scene is refused, naming the scene, the style and what to do",
+                  any("`brush_photo`" in refusal and brush_scene["id"] in refusal and "who-is-place_long_15" in refusal
+                      and "another tool" in refusal for refusal in refusal_list),
+                  str(refusal_list))
+    harness.check("a style that leaves no tool out may use the brush",
+                  not any("brush_photo" in refusal for refusal in studio_project_service.list_concept_design_refusals(
+                      {**brush_project, "videoStyle": "who-is-place"})), "")
+
+
+def test_a_long_place_video_that_says_goodbye_is_refused_defect():
+    # Defect: a long place video ended on "Thank you for watching. Goodbye."; the owner: "No need for goodbye at the last
+    # of the video, don't say goodbye, no need for that."
+    # Fix: the long place style's workflow sets `goodbye_line` to false, and the build refuses a line that says goodbye.
+    place_project = _make_place_project("who-is-place_long_15")
+    harness.check("a video that ends on its story passes it",
+                  not any("goodbye" in refusal for refusal in studio_project_service.list_concept_design_refusals(place_project)),
+                  str(studio_project_service.list_concept_design_refusals(place_project)))
+    last_scene = place_project["scenes"][1]
+    goodbye_animation = {"words": "Thank you for watching. Goodbye.", "mood": "neutral", "events": []}
+    goodbye_scene = {**last_scene, "animations": last_scene["animations"] + [goodbye_animation]}
+    refusal_list = studio_project_service.list_concept_design_refusals({**place_project,
+                                                                        "scenes": [place_project["scenes"][0], goodbye_scene]})
+    harness.check("a video whose last line thanks and says goodbye is refused, naming the scene and what to do",
+                  any("goodbye" in refusal and last_scene["id"] in refusal and "who-is-place_long_15" in refusal
+                      and "take the line out" in refusal for refusal in refusal_list),
+                  str(refusal_list))
+    harness.check("a style that sets nothing about the goodbye may say it",
+                  not any("goodbye" in refusal for refusal in studio_project_service.list_concept_design_refusals(
+                      {**place_project, "videoStyle": "who-is-place", "scenes": [place_project["scenes"][0], goodbye_scene]})),
+                  "")
+
+
+def test_two_camera_moves_on_a_photo_right_after_each_other_are_refused_defect():
+    # Defect: a photo scene moved the camera onto a sign at the last word of a sentence and on to another part 1.5 s
+    # later, as the next sentence began; the owner: "zoom in into some sign, some image, and then zoomed out for no
+    # reason, which make very stupid."
+    # Fix: the build refuses two camera moves of a photo scene that start under 3 seconds apart.
+    project, _ = _make_project(kind="long",
+                               avatar={"shape": "none"})
+    long_line = "While the island floods, their own atoll stands almost empty, and of its people today almost none lives at home."
+    quick_animation_list = [{"words": long_line, "mood": "neutral",
+                             "events": [{"action": "focus", "targets": ["sign"], "at": 0.965}]},
+                            {"words": "Only a few caretakers stayed, and for many years one of them was a diver.", "mood": "neutral",
+                             "events": [{"action": "focus", "targets": ["anchors"], "at": 0.125}]}]
+    quick_scene = {"id": "scene-today", "title": "Today", "template": "spotlight_photo", "data": {}, "animations": quick_animation_list}
+    refusal_list = studio_project_service.list_camera_move_refusals({**project, "scenes": [project["scenes"][0], quick_scene]})
+    harness.check("the second move is refused, naming the scene, both sentences and what to do",
+                  len(refusal_list) == 1 and "'scene-today'" in refusal_list[0] and "sentence 1" in refusal_list[0]
+                  and "sentence 2" in refusal_list[0] and "3 seconds" in refusal_list[0], str(refusal_list))
+    calm_animation_list = [{**quick_animation_list[0], "events": [{"action": "focus", "targets": ["sign"], "at": 0.1}]},
+                           {**quick_animation_list[1], "events": [{"action": "focus", "targets": ["anchors"], "at": 0.5}]}]
+    harness.check("two moves a sentence apart pass",
+                  studio_project_service.list_camera_move_refusals(
+                      {**project, "scenes": [project["scenes"][0], {**quick_scene, "animations": calm_animation_list}]}) == [], "")
+    harness.check("a scene of another tool is not looked at",
+                  studio_project_service.list_camera_move_refusals(
+                      {**project, "scenes": [project["scenes"][0], {**quick_scene, "template": "pie"}]}) == [], "")
+
+
 def test_a_long_actor_video_with_a_welcome_scene_after_its_introduction_is_refused_defect():
     # Defect: the long actor style asked for a welcome scene after the film strip and the introduction, a greeting over
     # a route of the video's stops, which the owner refused in a long video: "I don't like the welcome scene ... we

@@ -9,6 +9,7 @@ its callers (the Studio, `mvs check-story`) send the request to the language hos
 from __future__ import annotations
 
 import json
+import re
 
 from models.story_check_errors import StoryCheckAnswerError, StoryCheckInputError
 from prompts import system_prompt_builder
@@ -18,7 +19,12 @@ NO_LINK = "nothing"                                       # the `ledBy` of a sen
 THROWN_FACT = "thrown_fact"                               # the kind of fault a sentence with no link is
 ALWAYS_MAJOR_KINDS = {"flat_opening", "no_thread", "list_scene", "unclear_sentence"}   # story_check.md: "always `major`"; a model marked a list scene minor
 ISSUE_KINDS = ALWAYS_MAJOR_KINDS | {"no_pull", "other"}   # the kinds of a whole-video fault; a local model wrote them as link rows
-MAX_ANSWER_TOKENS = 12_000                                # the critic test's Gemma run wrote 2,485 tokens for 114 sentences
+UNCLEAR_SENTENCE = "unclear_sentence"                     # the kind of fault a sentence a listener cannot picture is
+POINTING_BACK_PATTERN = re.compile(r"\bat the (?:very )?(?:start|beginning)\b(?! of\b)|\b(?:you|we) (?:saw|heard)\b",
+                                   flags=re.IGNORECASE)   # words that point back at an earlier part and name none; "at the start of the war" names one
+POINTED_AT_WORDS = ("this video", "the video", "this film")   # a sentence with one of these says what its words point back at
+SENTENCE_END_PATTERN = re.compile(r"(?<=[.!?])\s+")       # where one sentence of an animation's words ends and the next begins
+MAX_ANSWER_TOKENS = 12_000                               # the critic test's Gemma run wrote 2,485 tokens for 114 sentences
 ANSWER_SHAPE = ("Answer with JSON only, in this shape: {\"links\": [[1, 2, \"...\", \"cause\", \"\"], "
                 "[1, 3, \"...\", \"nothing\", \"...\"]], "
                 "\"issues\": [{\"scene\": 1, \"animation\": 0, \"kind\": \"...\", \"severity\": "
@@ -72,6 +78,28 @@ def _build_thrown_facts(link_list: list[dict]) -> list[dict]:
     return fault_list
 
 
+def list_pointing_back_faults(scene_list: list[dict]) -> list[dict]:
+    """Give me one major fault for every sentence whose words point back at an earlier part ("at the start", "you saw")
+    and do not say at what; each scene is {"title", "words": [...]}. The program searches these itself, since a model
+    given such a sentence under an instruction that asked for it named none."""
+
+    fault_list = []
+    for scene_number, scene in enumerate(scene_list, start=1):
+        for animation_number, words in enumerate(scene.get("words") or [], start=1):
+            for sentence in SENTENCE_END_PATTERN.split(str(words)):
+                found = POINTING_BACK_PATTERN.search(sentence)
+                if found is None or any(pointed_at in sentence.lower() for pointed_at in POINTED_AT_WORDS):
+                    continue
+                fault_list.append({"scene": scene_number, "animation": animation_number, "kind": UNCLEAR_SENTENCE,
+                                   "severity": "major",
+                                   "detail": f"{sentence.strip()!r} points back with {found.group(0)!r} and does not say at "
+                                             "what: a listener asks which start, or where they saw it.",
+                                   "fix": f"Say what the words point at, such as \"{found.group(0)} of this video\"."})
+                break                                     # one fault for an animation, however many of its sentences point back
+
+    return fault_list
+
+
 def build_request_body(scene_list: list[dict],
                        model: str) -> dict:
     """Give me the chat request that asks `model` to read the scenes' words as a viewer; each scene is {"title", "words": [...]}."""
@@ -88,8 +116,10 @@ def build_request_body(scene_list: list[dict],
                          {"role": "user", "content": user_text}]}
 
 
-def read_result(answer_text: str) -> dict:
-    """Give me the critic's reading: its links, every fault with the thrown facts first, their count and the viewer's words."""
+def read_result(answer_text: str,
+                scene_list: list[dict]) -> dict:
+    """Give me the critic's reading of `scene_list`'s words: its links, every fault with the thrown facts first, their
+    count and the viewer's words. The sentences the program itself finds pointing back at nothing are among the faults."""
 
     try:
         decoded = json.loads(answer_text[answer_text.index("{"):answer_text.rindex("}") + 1])
@@ -108,6 +138,9 @@ def read_result(answer_text: str) -> dict:
     for issue in issue_list:
         if issue.get("kind") in ALWAYS_MAJOR_KINDS:
             issue["severity"] = "major"
+    named_set = {(issue.get("scene"), issue.get("animation")) for issue in issue_list if issue.get("kind") == UNCLEAR_SENTENCE}
+    issue_list += [fault for fault in list_pointing_back_faults(scene_list=scene_list)
+                   if (fault["scene"], fault["animation"]) not in named_set]
     thrown_fact_list = _build_thrown_facts(link_list=link_list)
 
     return {"links": link_list, "issues": thrown_fact_list + issue_list, "thrownFacts": len(thrown_fact_list),

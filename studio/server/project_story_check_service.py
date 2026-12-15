@@ -36,6 +36,6 @@ def check_story(settings: maker_service.MakerSettings,
                               "faster, or fewer scenes at once.")
     try:
         answer_text = answer["choices"][0]["message"]["content"] or ""
-        return story_check_service.read_result(answer_text=answer_text)
+        return story_check_service.read_result(answer_text=answer_text, scene_list=scene_list)
     except (KeyError, IndexError, TypeError, StoryCheckAnswerError) as error:   # no reading in the answer: the owner asks again
         raise StudioHostError("The language model did not answer with its reading of the words. Try again.") from error

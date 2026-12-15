@@ -80,6 +80,15 @@ NO_TITLES_SETTING = "no_scene_titles"                         # a concept's desi
 VIDEO_STYLE_SETTING ="video_style_named"                     # a concept's design setting: a project of it names its style, so that style's settings are checked
 FILM_STRIP_SETTING = "opening_film_strip"                     # a style's design setting: every video of it opens on a film strip of the person's roles
 FILM_STRIP_TOOL = "sketch_strip"                              # the tool that draws that strip
+TOOLS_LEFT_OUT_SETTING = "tools_left_out"                     # a style's design setting: the tools no scene of its videos is made with
+GOODBYE_SETTING = "goodbye_line"                              # a style's design setting: false, the video ends on its story with no thanks and no goodbye
+GOODBYE_PHRASES = ("goodbye", "good bye", "thank you for watching", "thanks for watching", "see you next time",
+                   "see you in the next")                     # how a line says goodbye, in small letters
+FILMS_FILL_SETTING = "films_fill_the_frame"                   # a style's design setting: a film played over the whole video has the video's shape
+FILM_TOOL = "screen_recording"                                # the tool that plays one film or recording through a scene
+FILM_WHOLE_LAYOUT = "full"                                    # its layout that plays the film over the whole video, and its default
+CAMERA_MOVE_ACTIONS = {"spotlight_photo": ("focus", "wide")}  # each photo tool's actions that move its camera
+MIN_CAMERA_HOLD_SECONDS = 3.0                                 # the camera rests at least this long before it moves again
 
 
 def read_project(project_file: Path) -> dict:
@@ -421,6 +430,7 @@ def check_project(project: dict) -> None:
     _check_scenes(project)
     refusal_list = list_tall_template_refusals(project) + list_tool_use_refusals(project) + list_drawn_picture_refusals(project) \
         + list_recording_scene_refusals(project) + list_scene_context_refusals(project) + list_concept_design_refusals(project) \
+        + list_camera_move_refusals(project) \
         + list_closing_question_refusals(project) + list_video_style_refusals(project) + list_scene_title_refusals(project) \
         + list_missing_credit_refusals(project)
     if refusal_list:
@@ -581,14 +591,33 @@ def list_banded_clip_refusals(project: dict,
                               media_dir: Path) -> list[str]:
     """Give me every clip a scene plays over the whole frame whose own picture carries empty bands at two opposite sides
     that show in the project's frame (constitution rule 4), one sentence each; `media_dir` holds the project's clips. A
-    screen recording shown by a game tool is not looked at: that tool cuts the game's own area out of it."""
+    screen recording shown by a game tool is not looked at: that tool cuts the game's own area out of it. When the
+    project's style sets `films_fill_the_frame`, a film a scene plays over the whole video is refused too when its shape
+    is not the video's, since the tool then shows it with a band beside it."""
 
     width, height = project["resolution"]
     footage_scene_list = [scene for scene in project["scenes"] if scene.get("template") in WHOLE_FRAME_CLIP_TOOLS]
+    refusal_list = clip_band_service.list_refusals(used_file_list=_list_resource_files(footage_scene_list),
+                                                   media_dir=media_dir,
+                                                   frame_aspect=width / height)
+    workflow, setting_source_dict, _ = _compile_project_workflow(project) if project.get("concept") else (None, {}, "")
+    if workflow is None or not workflow.design.get(FILMS_FILL_SETTING):
+        return refusal_list
+    for scene in project["scenes"]:
+        data = scene.get("data") or {}
+        film_name_list = _list_resource_files(data.get("src"))
+        if scene.get("template") != FILM_TOOL or data.get("layout", FILM_WHOLE_LAYOUT) != FILM_WHOLE_LAYOUT or not film_name_list:
+            continue
+        shape_words = clip_band_service.find_shape_fault(clip_path=media_dir / film_name_list[0],
+                                                         crop=data.get("crop"),
+                                                         frame_aspect=width / height)
+        if shape_words:
+            refusal_list.append(f"the scene {scene.get('id')!r} plays the film {film_name_list[0]!r} over the whole video, "
+                                f"and the film is {shape_words}, so it stands between two bands, while "
+                                f"{setting_source_dict[FILMS_FILL_SETTING]} fills the frame with every film: cut a copy of "
+                                f"the film to the video's shape, or set the scene's `crop` to a part of that shape")
 
-    return clip_band_service.list_refusals(used_file_list=_list_resource_files(footage_scene_list),
-                                           media_dir=media_dir,
-                                           frame_aspect=width / height)
+    return refusal_list
 
 
 def list_scene_context_refusals(project: dict) -> list[str]:
@@ -710,6 +739,47 @@ def list_concept_design_refusals(project: dict) -> list[str]:
                             f"{setting_source_dict[WELCOME_SETTING]} asks for none in every video of it: take that "
                             f"`{WELCOME_TOOL}` scene out, and say whose story this is in one sentence as the last part of "
                             f"the introduction, with no greeting and no list of what the video will show")
+    for tool in workflow.design.get(TOOLS_LEFT_OUT_SETTING) or []:
+        left_out_id_list = [str(scene.get("id")) for scene in scene_list if scene.get("template") == tool]
+        if left_out_id_list:
+            refusal_list.append(f"the scene(s) {', '.join(left_out_id_list)} are made with `{tool}`, while "
+                                f"{setting_source_dict[TOOLS_LEFT_OUT_SETTING]} makes no scene of its videos with it: make "
+                                f"each with another tool of the style, or join its words to the scene before it")
+    if workflow.design.get(GOODBYE_SETTING) is False:
+        goodbye_list = [f"{scene.get('id')} ({animation['words'].strip()!r})" for scene in scene_list
+                        for animation in scene.get("animations", [])
+                        if any(phrase in str(animation.get("words") or "").lower() for phrase in GOODBYE_PHRASES)]
+        if goodbye_list:
+            refusal_list.append(f"{len(goodbye_list)} spoken line(s) say thanks or goodbye, while "
+                                f"{setting_source_dict[GOODBYE_SETTING]} ends every video of it on its story: take the line "
+                                f"out ({', '.join(goodbye_list[:5])})")
+
+    return refusal_list
+
+
+def list_camera_move_refusals(project: dict) -> list[str]:
+    """Give me every camera move of a photo scene that starts under `MIN_CAMERA_HOLD_SECONDS` after the move before it,
+    one sentence each. The times are counted from the words at the pace the studio plans with, before a voice exists."""
+
+    refusal_list = []
+    for scene in project["scenes"]:
+        move_action_list = CAMERA_MOVE_ACTIONS.get(str(scene.get("template")), ())
+        scene_seconds = 0.0
+        last_move = None                              # the sentence number and the start second of the move before
+        for number, animation in enumerate(scene.get("animations", []), start=1):
+            animation_seconds = len(str(animation.get("words") or "").split()) / WORDS_PER_SECOND
+            for event in list_animation_events(animation):
+                if event.get("action") not in move_action_list:
+                    continue
+                move_seconds = scene_seconds + float(event.get("at") or 0.0) * animation_seconds
+                if last_move is not None and move_seconds - last_move[1] < MIN_CAMERA_HOLD_SECONDS:
+                    refusal_list.append(f"in the scene {scene.get('id')!r} the camera moves in sentence {last_move[0]} and "
+                                        f"again {move_seconds - last_move[1]:.1f} s later in sentence {number}, so the "
+                                        f"viewer sees it go somewhere and leave at once: keep one of the two moves, on "
+                                        f"the part the voice names, or start them at least "
+                                        f"{MIN_CAMERA_HOLD_SECONDS:.0f} seconds apart")
+                last_move = (number, move_seconds)
+            scene_seconds += animation_seconds
 
     return refusal_list
 

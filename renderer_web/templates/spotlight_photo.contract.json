@@ -129,6 +129,18 @@
                   "enum_titles": {"beside": "Low or high band beside the part", "top_left": "Tag in the top left corner"}}
       }
     },
+    "quote": {
+      "hint": "A person's own words come over the photo",
+      "targets": "none",
+      "does": "the words of `text` come in over the photo on screen, in quotation marks on a see-through dark band at the bottom of the frame, and stay until the next photo comes or the next quote takes their place. Give it at the animation that speaks the quote, on the photo of the person who said it",
+      "event_fields": {
+        "text": {
+          "title": "The quoted words",
+          "type": "string",
+          "maxLength": 140
+        }
+      }
+    },
     "wide": {
       "hint": "The camera goes back to the whole photo",
       "targets": "none",

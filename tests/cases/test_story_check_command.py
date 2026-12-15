@@ -12,6 +12,7 @@ from pathlib import Path
 from support import harness
 
 from cli import story_check_command
+from services import story_check_service
 
 READING = {"links": [[1, 2, "the castle named before", "goes_on", ""],
                      [2, 1, "only a time", "nothing", "Two centuries later, a duke bought it."]],
@@ -106,6 +107,30 @@ def test_every_kind_of_fault_the_instruction_names_can_be_written_in_the_answer(
     harness.check("the instruction names its kinds of fault as a list", "unclear_sentence" in kind_list, str(kind_list))
     harness.check("the answer the host is held to takes every kind the instruction names", missing_list == [],
                   f"exit {exit_code}, not in the answer's shape: {missing_list}")
+
+
+def test_words_that_point_back_without_saying_at_what_are_found_by_the_program_defect():
+    # Defect: a long video said "the second bomb, Baker, the one you saw at the start", and the owner: "Which start,
+    # start of what?" The critic's instruction asked for such words, and the model, given those very words, named none.
+    # Fix: the program searches the words itself and adds each such sentence to the reading as a major fault.
+    scene_list = [{"title": "The opening", "words": ["A bomb threw the lagoon into the sky."]},
+                  {"title": "Baker", "words": ["Then came the second bomb, the one you saw at the start. It went off under water.",
+                                               "At the start of the war the islands were quiet.",
+                                               "It is the bomb that opened this video, the one you saw at the start of this video."]}]
+    fault_list = story_check_service.list_pointing_back_faults(scene_list=scene_list)
+    harness.check("only the sentence that says no start of what is found",
+                  [(fault["scene"], fault["animation"]) for fault in fault_list] == [(2, 1)], str(fault_list))
+    harness.check("the fault is an unclear sentence, major, and quotes the words and what a listener asks",
+                  fault_list and fault_list[0]["kind"] == "unclear_sentence" and fault_list[0]["severity"] == "major"
+                  and "at the start" in fault_list[0]["detail"], str(fault_list))
+    result = story_check_service.read_result(answer_text='{"links": [], "issues": [], "viewer": ""}', scene_list=scene_list)
+    harness.check("a reading whose model named no fault still carries it",
+                  [issue["kind"] for issue in result["issues"]] == ["unclear_sentence"], str(result["issues"]))
+    named_answer = json.dumps({"links": [], "viewer": "",
+                               "issues": [{"scene": 2, "animation": 1, "kind": "unclear_sentence", "severity": "major",
+                                           "detail": "the start of what?", "fix": "say the start of this video"}]})
+    harness.check("a fault the model already named for that sentence is listed once",
+                  len(story_check_service.read_result(answer_text=named_answer, scene_list=scene_list)["issues"]) == 1, "")
 
 
 def test_with_no_model_named_nothing_is_sent_and_it_exits_2():

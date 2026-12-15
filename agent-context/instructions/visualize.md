@@ -100,7 +100,12 @@ guesses: an id you name must exist, an action must belong to the template.
 - **Few, short labels.** Aim for at most 8 boxes in a diagram. Labels of one to three words; a label may break into two
   lines with `<br/>`.
 - **Motion carries meaning.** Use `send` to show something travelling, `focus` to zoom into a detail and `reset_view`
-  to come back.
+  to come back. Move a camera onto a part of a photo only at the word that names that part, let it rest there at least
+  3 seconds, and give a photo one move unless the voice names a second part of it. Give a photo with no room for a move
+  none: a photo of one or two people standing is shown still (a tool's `still`), placed so every head is inside the
+  frame (its `keep` box). A camera that goes somewhere and leaves at once, or cuts off a head, is sent back.
+- **A person's own words stand on the picture while the voice says them.** When the narration quotes someone, add the
+  tool's `quote` at that sentence: the words in quotation marks, see-through, over the picture already on screen.
 - **A price, a count or an amount that changes in the narration changes on screen**: give the object a `label` with its
   first value and a `label` move (`kind` `label`, `text` the new value) at the animation that says it changed ("$50", then
   "$80"); a number that stays put while the narration says it rose is a mismatch the reviewer sends back.

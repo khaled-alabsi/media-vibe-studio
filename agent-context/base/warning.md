@@ -153,6 +153,22 @@ when it is relevant to your work. The constitution's opening says what this file
   roadmap thing." What he kept was one sentence, "This is the story of ...", over a picture of the subject, as the last
   part of the first scene. Before you add a greeting scene, a "Welcome" line or a list of what the video will show to
   any video, read its style for whether it wants one, and build none on your own.
+- A camera move is added to a photo from habit, to keep the picture alive, and the owner has sent it back three ways:
+  a face zoomed until only a mouth was left, two standing men whose heads the frame cut off, and a camera that went
+  onto a sign for a second and left ("zoomed out for no reason"). He likes the zoom where the photo has room for it.
+  Before you give a photo a move, look at the photo: no move for one or two people standing, and a move only at the
+  word that names its part, resting 3 seconds. The build refuses two moves of a photo scene under 3 seconds apart.
+- The brush came back in video after video and was sent back each time: too much of it, a circle round the only face,
+  and at last a ring round a far shore with notes on open water ("What is this circle around what? ... Don't use it
+  again"). A style can name it in its workflow's `tools_left_out`, and the long place style does. Where a style still
+  allows it, write beside each mark the thing it rings and the word of the voice that names that thing; with no such
+  word, leave the mark out.
+- A line's last soft sound (the "m" of "home") was cut off when the voice's take was quiet, and it sounded like a hard
+  cut at a scene's end. The line is now brought to its loudness before its ends are cut. After a change to how a line
+  is cut or levelled, listen to the last word of three lines that end on a soft sound in the built video.
+- A film stored with pixels that are not square (1920 x 1080 shown as 71 to 45) looks wide in a file list and plays
+  narrower than the screen, between two bands, with its tag on the band. Read a film's shown shape (`ffprobe`, the
+  display aspect ratio) before it goes into a project; a style that sets `films_fill_the_frame` has it refused.
 - A scene's first animation with no event is refused at the end of the drawing ("animation 1 shows nothing"), minutes
   into the build: a lead-in sentence before a quote card or a memorial goes into the same animation as the words that
   make the card appear.

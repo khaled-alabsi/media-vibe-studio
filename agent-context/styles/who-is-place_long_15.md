@@ -72,7 +72,8 @@ workflow for this style." So every long video is made in these steps, and the ow
   reviewer refuses a greeting, a roadmap and a welcome scene, and the build refuses an `agenda` scene right after the
   introduction. Never open on "this ring of islands" or "this place" and name it
   sentences later: the owner called such an opening "weird" (constitution rule 2: the video's first words name it). The closing is its own last
-  scene: one sentence that goes back to the introduction and says where it stands now, then thanks and a goodbye.
+  scene: one sentence that goes back to the introduction and says where it stands now. It is the video's last
+  sentence: no thanks and no goodbye follow it.
 - Is told in chapters, each one stretch of the story in time order and each its own scene (6 to 10 scenes), never in
   the short style's eight parts. "Where it is" and "Going there" are said inside the chapters they belong to, in a
   sentence or two, when the place has a fact for them.
@@ -135,11 +136,10 @@ Every rule of the short style's "Timeline research" and "Research enhancement" h
   scenes in a row never share a tool (constitution rule 37, which the build checks). So 10 to 12 chapters need at
   least 5 tools. The tools that carry a place's real pictures: `footage_mix` for the chapters with the most clips,
   `place_dive` for "where it is" and the closing rise, `film_reel` for a run of events each with its year,
-  `spotlight_photo` for photos the camera moves through, `screen_recording` for one film played and pointed at,
-  `brush_photo` for one or two photos the voice says more about than they show (its first photo is cut in, never
-  `paint_in`, which paints it over a black screen in the middle of a long video; its first mark comes within about 5
-  seconds of the photo), and `map` for a journey or a path
-  over land. Never give a place in the open sea (an atoll, an island far from any coast) a `map` scene, not even for a
+  `spotlight_photo` for photos the camera moves through, `screen_recording` for one film played and pointed at, and
+  `map` for a journey or a path over land. Never `brush_photo`: the build refuses it in a video of this style. The owner, of a
+  ring round a far shore and notes written on open water: "What is this circle around what? Fuck this brush, it makes
+  no sense. Don't use it again." Never give a place in the open sea (an atoll, an island far from any coast) a `map` scene, not even for a
   journey between islands: the map is plain blue water with one dot and one line, and a long Bikini Atoll video showed
   it for 56 seconds. Show such a way on a picture of its time (a fallout map of 1954 on a film reel frame), or on the
   places' own photos. For the same reason its `place_dive` has no `map` step: go from `country` straight to the first
@@ -166,6 +166,27 @@ Every rule of the short style's "Timeline research" and "Research enhancement" h
   moment, a `focus` on the part of the picture the line names (a box read off the picture itself), or a `text` (a
   year, a name, a number the voice says, as spoken). One picture held still for more than about 10 seconds is a fault
   (constitution rule 18); a quote or a short question may stay on the picture before it.
+- When to move the camera into a photo, and when not. The owner: "I do like zooming and making the image alive, but
+  if there is one person or two person, I mean, if there are no zooming possibilities, you don't need to do that."
+  - Move into a photo that has room: a landscape, a crowd, a wide view, a thing far off that the voice names.
+  - A photo of one or two people who fill the picture stands still: on a `film_reel` frame set `still`, in
+    `spotlight_photo` and `footage_mix` give it no `focus`.
+  - A `focus` goes only onto what the voice names at that moment, and the camera stays there at least 3 seconds. A
+    photo gets one camera move, and a second only when the voice names a second part of it; the build refuses two
+    moves on one photo closer together than 3 seconds. The owner, of a camera that closed in on a sign for a second
+    and left again: "zoom in into some sign ... and then zoomed out for no reason".
+  - No frame cuts a head. A photo taller than its frame's shape loses its top and bottom: on a `film_reel` frame
+    give every photo of people a `keep` box round all the heads, read off the photo itself. The owner, of two men
+    shown from the eyes down: "The head of the longest one ... is cut off by zoom in."
+- When the voice quotes someone, the quote's words stand on the same picture, on a see-through band: `quote` on a
+  `film_reel` frame and in `spotlight_photo`, at the animation that speaks the quote, on the photo of the person who
+  said it. The owner: "When you quote someone in the video ... show the text quotation on the same screen as overlay,
+  as transparency overlay."
+- A film in `screen_recording` fills the screen: when its shape is not the video's, give the scene a `crop` of the
+  video's shape, read off a frame of the film. A film drawn narrower than the screen stands between two blurred
+  copies of itself, and a tag then stands on the copy, outside the film's picture. The owner, of such a tag: "Give
+  the date tag left margin, it look out of the image". The build refuses a place video's film that does not fill
+  the screen.
 - A picture is shown at most twice in the whole video (rule 28), and a picture of a place or time other than the
   sentence's is never used (rule 40): a line with no such picture is cut (rule 25, `warning.md`).
 - A clip with words or a logo burnt in is shown only with a `crop` that leaves them out, checked on frames across
@@ -189,6 +210,14 @@ Every rule of the short style's "Timeline research" and "Research enhancement" h
 - Write the introduction and the closing first, then the chapters between them, so each chapter leads to the next
   and the closing goes back to the introduction.
 - A chapter that starts earlier in time than the one before ends says so in its first sentence, with the year.
+- A sentence that points back at the video says at what: "the bomb you saw at the start of this video", never "the
+  one you saw at the start". The owner: "Which start, start of what?"
+- A thing or an animal does only what it can do. A long Bikini Atoll video said a doctor "showed the admiral a fish
+  that had made its own X-ray picture on film", and the owner: "I don't understand what the fish done." Say what
+  happened step by step: the doctor showed a sheet of film with the picture of a fish on it, no machine had taken it,
+  and the plutonium inside the fish had drawn its shape on the film.
+- The video ends on the last sentence of its story, with no "Thank you for watching" and no other goodbye (the build
+  refuses one). The owner: "No need for goodbye at the last of the video, don't say goodbye."
 
 ## Assembly (replaces)
 

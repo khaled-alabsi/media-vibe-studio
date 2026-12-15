@@ -19,6 +19,11 @@
   #card .rule { width: 96px; height: 4px; background: var(--accent, #d9b25f); transform-origin: left center; margin-bottom: 22px; }
   #card .kicker { font: 600 34px/1.1 "Inter", system-ui, sans-serif; letter-spacing: 0.32em; text-transform: uppercase; color: rgba(255, 255, 255, 0.86); }
   #card .big { font: 300 112px/1.0 "Georgia", "Times New Roman", serif; letter-spacing: 0.02em; margin-top: 10px; }
+  /* a person's own words over the photo: a see-through dark band that fades out upwards, so the photo shows through */
+  .sp-quote { position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 120px 12% 70px; opacity: 0;
+              pointer-events: none; color: #fff; text-align: center; font: italic 500 56px/1.25 "Georgia", "Times New Roman", serif;
+              background: linear-gradient(to top, rgba(0, 0, 0, 0.84) 0%, rgba(0, 0, 0, 0.66) 60%, rgba(0, 0, 0, 0) 100%); }
+  .sp-quote.is-tall { padding: 120px 130px 24%; }   /* above the subtitles' rows and inside the sides a phone cuts */
   #card .line { overflow: hidden; }
   #card .line > div { will-change: transform; }
 </style>
@@ -32,7 +37,8 @@
 <script>
   // data: {src, spots: [{id, x, y, w, h, person, note}]}, or {photos: [{src, from_animation}], spots} in place of `src`; x, y, w, h are
   // shares of the width and height of the photo on screen at the spot's event, the box of a part of that photo.
-  // events: light_up (none: the photo comes up out of the dark), focus (one spot: the camera and the light move to it), label (one spot: a card
+  // events: quote (none, with `text`: a person's words come over the photo on a see-through band at the bottom of the frame),
+  // light_up (none: the photo comes up out of the dark), focus (one spot: the camera and the light move to it), label (one spot: a card
   // with its note slides in beside it), wide (none: the camera goes back to the whole photo in even light).
   const MAX_PIXEL_SIZE = 1.25;             // the most screen pixels one photo pixel is drawn over: past it the photo shows its pixels
   const PUSH_IN_SHARE = 0.05;              // a photo is this much larger at its end than at its start, on top of every move; one that is already close, this much smaller
@@ -41,10 +47,16 @@
   // cannot zoom in it because it already zoomed"). Measured on the actor videos' photos, brow to chin: head-and-shoulders portraits
   // 0.36 to 0.62, photos that show the chest or more 0.11 to 0.32.
   const CLOSE_FACE_SHARE = 0.35;
+  const HAIR_ROOM_SHARE = 0.6;             // the room a wide view keeps above a face, as a share of the face's height
+  const CHIN_ROOM_SHARE = 0.3;             // and below it
+  const FACE_SIDE_ROOM_SHARE = 0.3;        // and at each side, as a share of its width
   const DIM_LEVEL = 0.55;                 // how dark the rest of the photo goes while the light is on a part
   const LIGHT_REACH = 1.7;                 // the light's radius, as a share of the larger side of the part's box on the screen
   const CARD_GAP_PX = 28;                  // between a part's box and its card
   const CARD_SECONDS = 0.45;               // a card slides in or goes in this long
+  const QUOTE_IN_SECONDS = 0.5;            // a quote's words fade and rise in this long
+  const QUOTE_OUT_SECONDS = 0.3;           // and fade out this long
+  const QUOTE_RISE_PX = 20;                // how far the words rise as they come in
   const CROSSFADE_SECONDS = 0.7;           // the next photo comes up over the one before in this long
   const SECONDS = {light_up: 1.4, focus: 1.2, wide: 1.2, label: CARD_SECONDS};
   const MIN_SECONDS = {light_up: 0.4, focus: 0.4, wide: 0.4, label: CARD_SECONDS};
@@ -116,6 +128,30 @@
     const eventList = timeline.events.filter((event) => event.action in SECONDS)
       .map((event) => ({event, start: kit.findEventStart(timeline, event), duration: readDuration(event)})).sort((one, other) => one.start - other.start);
     const wideState = {x: 0.5, y: 0.5, zoom: 1, dim: 0, spot: null};
+    // Where the camera's middle stands on a photo before any move: the photo's own middle, moved only as far as its faces need. A
+    // tall portrait in a wide frame shows only a band of its height, and the middle band cut the head off a man photographed from the
+    // chest up. So the band is moved until every face is in it with room for the hair, and the first face wins when not all fit.
+    const findWideMiddle = (fromList, toList, shownShare) => {
+      const half = Math.min(0.5, shownShare / 2);
+      if (fromList.length === 0 || half >= 0.5) {
+        return 0.5;
+      }
+      const furthest = Math.max(0, Math.min(...fromList)) + half;     // past this the first face is cut
+      const nearest = Math.min(1, Math.max(...toList)) - half;        // before this the last one is
+      const wanted = nearest > furthest ? furthest : clamp(0.5, nearest, furthest);
+
+      return clamp(wanted, half, 1 - half);
+    };
+    for (const segment of segmentList) {
+      const largestScale = segment.baseScale * (1 + PUSH_IN_SHARE);
+      segment.wide = {...wideState,
+                      x: findWideMiddle(segment.faceList.map((face) => face.x - FACE_SIDE_ROOM_SHARE * face.w),
+                                        segment.faceList.map((face) => face.x + face.w * (1 + FACE_SIDE_ROOM_SHARE)),
+                                        FRAME_W / (segment.photoW * largestScale)),
+                      y: findWideMiddle(segment.faceList.map((face) => face.y - HAIR_ROOM_SHARE * face.h),
+                                        segment.faceList.map((face) => face.y + face.h * (1 + CHIN_ROOM_SHARE)),
+                                        FRAME_H / (segment.photoH * largestScale))};
+    }
     const isEvenLight = (data.light ?? "spot") === "none";
     // how close the camera goes to a part: not at all on a photo whose face already fills the frame, where only the light moves; and for
     // a part of a face (the eyes, the mouth) only as close as the whole face
@@ -131,29 +167,29 @@
 
         return clamp(wanted, half, 1 - half);
       };
-      const isInWideView = (areaSize, photoSize, from, size) => {
+      const isInWideView = (areaSize, photoSize, from, size, middle) => {
         const half = areaSize / (2 * photoSize * segment.baseScale);
 
-        return from >= 0.5 - half && from + size <= 0.5 + half;
+        return from >= middle - half && from + size <= middle + half;
       };
       // on a close photo a part already whole in view needs no move: the few percent of room would only slide the picture
-      const isStaying = segment.isClose && isInWideView(FRAME_W, segment.photoW, spot.x, spot.w)
-        && isInWideView(FRAME_H, segment.photoH, spot.y, spot.h);
-      const x = isStaying ? wideState.x : reachOf(FRAME_W, segment.photoW, middleX, segment.baseScale * zoom);
-      const y = isStaying ? wideState.y : reachOf(FRAME_H, segment.photoH, middleY, segment.baseScale * zoom);
+      const isStaying = segment.isClose && isInWideView(FRAME_W, segment.photoW, spot.x, spot.w, segment.wide.x)
+        && isInWideView(FRAME_H, segment.photoH, spot.y, spot.h, segment.wide.y);
+      const x = isStaying ? segment.wide.x : reachOf(FRAME_W, segment.photoW, middleX, segment.baseScale * zoom);
+      const y = isStaying ? segment.wide.y : reachOf(FRAME_H, segment.photoH, middleY, segment.baseScale * zoom);
 
       // with `light` `none` the photo stays in full even light, like filmed footage: only the camera moves
       return {x, y, zoom, dim: isEvenLight ? 0 : DIM_LEVEL, spot};
     };
     const cardList = [];                     // each card: its spot, from when, until when
     const lightUp = eventList.find((entry) => entry.event.action === "light_up") || null;
-    const stateBySegment = segmentList.map(() => wideState);
+    const stateBySegment = segmentList.map((segment) => segment.wide);
     for (const entry of eventList) {
       const kind = entry.event.action;
       const number = segmentAt(entry.start);
       const segment = segmentList[number];
       if (kind === "focus" || kind === "wide") {
-        const target = kind === "focus" ? focusStateOf(segment, spotById.get(entry.event.targets[0])) : wideState;
+        const target = kind === "focus" ? focusStateOf(segment, spotById.get(entry.event.targets[0])) : segment.wide;
         segment.moveList.push({start: entry.start, duration: entry.duration, from: stateBySegment[number], to: target});
         stateBySegment[number] = target;
         cardList.filter((one) => one.endAt === Infinity && (kind === "wide" || one.spot.id !== target.spot.id)).forEach((one) => { one.endAt = entry.start; });
@@ -175,10 +211,24 @@
       kit.registerText(`label:${one.spot.id}:${one.start.toFixed(2)}`, one.tag.element);
     }
 
+    // the quotes: a person's own words on a see-through dark band at the bottom of the frame, from the quote's first word until
+    // its photo is crossed over or the next quote comes
+    const quoteList = timeline.events.filter((event) => event.action === "quote" && event.text)
+      .map((event) => ({text: event.text, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    quoteList.forEach((one, order) => {
+      const nextStart = order + 1 < quoteList.length ? quoteList[order + 1].start : Infinity;
+      one.endAt = Math.min(nextStart, segmentList[segmentAt(one.start)].end);
+      one.element = document.createElement("div");
+      one.element.className = isTall ? "sp-quote is-tall" : "sp-quote";
+      one.element.textContent = `“${one.text.replace(/^["“]|["”]$/g, "")}”`;
+      tagLayer.appendChild(one.element);
+      kit.registerText(`quote:${one.start.toFixed(2)}`, one.element);
+    });
+
     // 3. A photo's camera at one moment: the state between the last move's start and end, eased, with the slow push-in on top.
     // The photo covers the frame whenever it is large enough, so the camera's middle is held back from the photo's edges.
     const stateAt = (segment, time) => {
-      let now = wideState;
+      let now = segment.wide;
       for (const move of segment.moveList) {
         if (time < move.start) {
           break;
@@ -312,6 +362,12 @@
           tagBox = {left: element.offsetLeft, top: element.offsetTop, width: element.offsetWidth, height: element.offsetHeight, shown,
                     spot: one.spot.id, text: one.spot.note, place: "top_left"};
         }
+      }
+      for (const one of quoteList) {
+        const comeIn = smoothstep((time - one.start) / QUOTE_IN_SECONDS);
+        const goOut = one.endAt === Infinity ? 1 : 1 - smoothstep((time - one.endAt) / QUOTE_OUT_SECONDS);
+        one.element.style.opacity = String(Math.min(comeIn, goOut));
+        one.element.style.transform = `translateY(${QUOTE_RISE_PX * (1 - comeIn)}px)`;
       }
       const cardEntry = cardList.filter((one) => !one.tag && one.start <= time && time < one.endAt + CARD_SECONDS).pop();
       const cardBox = cardEntry ? placeCard(cameraAt(segmentList[cardEntry.segmentNumber], time), cardEntry, time) : tagBox;

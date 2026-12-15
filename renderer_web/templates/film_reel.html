@@ -43,6 +43,11 @@
   .fr-caption { position: absolute; left: 50%; bottom: var(--caption-bottom, 26px); transform: translateX(-50%); max-width: 88%; padding: 10px 28px;
                 border-radius: 10px; background: rgba(8, 5, 3, 0.85); color: #fbf3e2; text-align: center; white-space: nowrap;
                 font: 700 calc(50px * var(--text-scale, 1)) / 1.15 "Inter", sans-serif; opacity: 0; }
+  /* a person's words over their photo: a see-through dark band that fades out upwards, so the photo shows through */
+  .fr-quote { position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 90px 48px var(--quote-bottom, 34px);
+              background: linear-gradient(to top, rgba(8, 5, 3, 0.86) 0%, rgba(8, 5, 3, 0.7) 62%, rgba(8, 5, 3, 0) 100%);
+              color: #fbf3e2; text-align: center; font: italic 600 calc(46px * var(--text-scale, 1)) / 1.25 "Inter", sans-serif;
+              opacity: 0; }
   #flicker { position: absolute; inset: 0; background: #fff5dc; opacity: 0; pointer-events: none; }
   #grain { position: absolute; inset: -20%; width: 140%; height: 140%; opacity: 0.09; pointer-events: none; mix-blend-mode: overlay; }
   #dust { position: absolute; inset: 0; pointer-events: none; }
@@ -74,8 +79,11 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script>
-  // data: {frames: [{id, src, year?, caption?, focus?}], marquee?: {top?, name}}
+  // data: {frames: [{id, src, year?, caption?, focus?, keep?: {x, y, w, h}, still?}], marquee?: {top?, name}}
+  // `keep` is the part of the photo that must stay inside the frame (every head in a photo of people), as shares of the
+  // photo; `still` stops the photo's slow push or pan (one or two people who fill the picture: nothing to move towards).
   // events: roll (one frame id: the strip rolls that frame into the light), caption (frame ids: their caption comes in),
+  // quote (one frame id, with `text`: a person's words come over that photo on a see-through band, at the quote's first word),
   // marquee (none: the theatre sign drops in over the strip), rename (none: the sign's name flips to its `then` name). The first frame stands in the light from the first moment.
   // Only the frame in the light shows its picture: a frame's photo comes in as the roll to it starts (at its word) and goes as
   // the roll to the next frame starts, so every other frame is an empty dark cell. Every photo fills its frame, cropped round
@@ -106,6 +114,10 @@
   const FILL_PUSH_MIN_SCALE = 1.02;    // a push smaller than this is no motion: the photo pans instead
   const FILL_PAN_PX = 60;              // how far a cropped photo pans over its time when it cannot push in
   const FILL_PAN_MIN_SLACK_PX = 24;    // a cropped photo with less spare picture than this does not pan
+  const HAIR_ROOM_SHARE = 0.6;         // the room kept above a found face, as a share of the face's height
+  const CHIN_ROOM_SHARE = 0.3;         // and below it
+  const FACE_SIDE_ROOM_SHARE = 0.3;    // and at each side, as a share of its width
+  const QUOTE_GAP_PX = 16;            // between a frame's caption and the quote's words above it
   const SPECK_COUNT = 34;
   const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
 
@@ -125,16 +137,84 @@
     return {width: probe.naturalWidth, height: probe.naturalHeight};
   }
 
+  // The box to keep inside the frame for a photo the scene gave no `keep`: the faces the program found on it
+  // (`photo_faces`: [{src, faces: [{x, y, w, h}]}], shares of the photo), each with room for its hair, chin and sides. When
+  // the frame cannot hold all of them, the largest face alone; when it cannot hold even that, or no face was found, none.
+  // Two men standing in a photo taller than the wide frame lost their heads to the crop round the photo's middle.
+  function findFaceBox(photoFaceList, src, size, frameWidth, frameHeight) {
+    const entry = (photoFaceList || []).find((one) => one.src === src);
+    if (!entry || entry.faces.length === 0) {
+      return null;
+    }
+    const coverScale = Math.max(frameWidth / size.width, frameHeight / size.height);
+    const shownWidth = frameWidth / (size.width * coverScale);
+    const shownHeight = frameHeight / (size.height * coverScale);
+    const boxOf = (faceList) => {
+      const left = Math.max(0, Math.min(...faceList.map((face) => face.x - FACE_SIDE_ROOM_SHARE * face.w)));
+      const top = Math.max(0, Math.min(...faceList.map((face) => face.y - HAIR_ROOM_SHARE * face.h)));
+      const right = Math.min(1, Math.max(...faceList.map((face) => face.x + face.w * (1 + FACE_SIDE_ROOM_SHARE))));
+      const bottom = Math.min(1, Math.max(...faceList.map((face) => face.y + face.h * (1 + CHIN_ROOM_SHARE))));
+
+      return {x: left, y: top, w: right - left, h: bottom - top};
+    };
+    const largest = entry.faces.reduce((found, face) => (face.h > found.h ? face : found));
+
+    return [boxOf(entry.faces), boxOf([largest])].find((box) => box.w <= shownWidth && box.h <= shownHeight) || null;
+  }
+
+  // Where a cropped photo stands in its frame of frameWidth x frameHeight, as object-position shares, and the point its
+  // push grows from. With no `keep` it stands round `focus`. With a `keep` box ({x, y, w, h}, shares of the photo: every
+  // head in it, or the thing the words name) it stands so that the whole box lies inside the frame, as near `focus` as
+  // that allows, and the push grows from the box's middle; a box the frame cannot hold is refused by name.
+  function findKeptFit(size, frameWidth, frameHeight, focus, keep, name) {
+    if (!keep) {
+      return {x: 50, y: focus, originX: 50, originY: focus, maxPush: Infinity, hasKeep: false};
+    }
+    const coverScale = Math.max(frameWidth / size.width, frameHeight / size.height);
+    const placeAxis = (drawnLength, frameLength, start, length, wishedShare, side) => {
+      const slack = drawnLength - frameLength;
+      const boxStart = start * drawnLength;
+      const boxEnd = (start + length) * drawnLength;
+      if (boxEnd - boxStart > frameLength + 0.5) {
+        throw new Error(`${name}: the part to keep is ${Math.round(length * 100)}% of the photo's ${side}, and the `
+                        + `${Math.round(frameWidth)} x ${Math.round(frameHeight)} film frame shows only `
+                        + `${Math.round(100 * frameLength / drawnLength)}% of it; choose a photo of the frame's shape, or `
+                        + "show this one with a tool that draws a photo whole");
+      }
+      const offset = Math.min(Math.min(slack, boxStart), Math.max(Math.max(0, boxEnd - frameLength), slack * wishedShare / 100));
+
+      return {share: slack > 0.5 ? 100 * offset / slack : 50, boxStart: boxStart - offset, boxEnd: boxEnd - offset};
+    };
+    const across = placeAxis(size.width * coverScale, frameWidth, keep.x, keep.w, 50, "width");
+    const down = placeAxis(size.height * coverScale, frameHeight, keep.y, keep.h, focus, "height");
+    const originX = (across.boxStart + across.boxEnd) / 2;
+    const originY = (down.boxStart + down.boxEnd) / 2;
+    // how far the photo can grow round `origin` before the box's nearer edge meets the frame's edge
+    const findReach = (origin, boxStart, boxEnd, frameLength) => Math.min(
+      boxStart < origin ? origin / (origin - boxStart) : Infinity,
+      boxEnd > origin ? (frameLength - origin) / (boxEnd - origin) : Infinity);
+    const maxPush = Math.min(findReach(originX, across.boxStart, across.boxEnd, frameWidth),
+                             findReach(originY, down.boxStart, down.boxEnd, frameHeight));
+
+    return {x: across.share, y: down.share, originX: 100 * originX / frameWidth, originY: 100 * originY / frameHeight,
+            maxPush, hasKeep: true};
+  }
+
   // How a cropped (`fill`) photo moves over its time in a frame of frameWidth x frameHeight: a push in while a source pixel
   // stays no larger than MAX_SOURCE_MAGNIFICATION output pixels, else a pan over the spare picture along its longer side.
-  function findFillMotion(size, frameWidth, frameHeight, focus) {
+  // `fit` is the photo's place from findKeptFit: with a `keep` box the push stops where that box would reach an edge of
+  // the frame, and the photo never pans (a pan would move the box out); a photo whose box leaves no room stands still.
+  function findFillMotion(size, frameWidth, frameHeight, focus, fit) {
     if (!size) {
       return {kind: "none"};
     }
     const coverScale = Math.max(frameWidth / size.width, frameHeight / size.height);
-    const pushScale = Math.min(FILL_PUSH_SCALE, MAX_SOURCE_MAGNIFICATION / coverScale);
+    const pushScale = Math.min(FILL_PUSH_SCALE, MAX_SOURCE_MAGNIFICATION / coverScale, fit.maxPush);
     if (pushScale >= FILL_PUSH_MIN_SCALE) {
       return {kind: "push", scale: pushScale};
+    }
+    if (fit.hasKeep) {
+      return {kind: "none"};
     }
     const slackY = size.height * coverScale - frameHeight;
     const slackX = size.width * coverScale - frameWidth;
@@ -322,9 +402,12 @@
       picture.src = toPictureUrl(frame.src);
       photo.appendChild(picture);
       const focus = frame.focus === undefined ? 50 : frame.focus;
-      picture.style.objectPosition = `50% ${focus}%`;
-      photo.style.transformOrigin = `50% ${focus}%`;
-      const motion = findFillMotion(size, cellWidth, frameHeight, focus);
+      const fit = findKeptFit(size, cellWidth, frameHeight, focus,
+                              frame.keep || findFaceBox(data.photo_faces, frame.src, size, cellWidth, frameHeight), frame.src);
+      picture.style.objectPosition = `${fit.x}% ${fit.y}%`;
+      photo.style.transformOrigin = `${fit.originX}% ${fit.originY}%`;
+      // a `still` photo does not move: one or two people who fill the picture, or any photo with nothing to move towards
+      const motion = frame.still ? {kind: "none"} : findFillMotion(size, cellWidth, frameHeight, focus, fit);
       const entry = {frame, box, art, photo, picture, motion, moveCount: 0, slot: order + 1, year: null, caption: null, firstCaption: null};
       if (frame.year) {
         entry.year = document.createElement("div");
@@ -464,6 +547,38 @@
                                                                   ease: "power3.out"}, at);
         kit.addLayoutMoment(event.animation, Math.min(sceneEnd, at + 0.6));
       }
+    }
+
+    // 4b. The quotes: a person's own words over the photo they are said on, on a see-through dark band, from the first
+    // word of the quote until the frame rolls away; a second quote on the same photo takes the first one's place.
+    for (const event of timeline.events.filter((one) => one.action === "quote")) {
+      const entry = frameById.get(event.targets[0]);
+      if (!entry || !event.text) {
+        continue;
+      }
+      const at = kit.findEventStart(timeline, event);
+      const quote = document.createElement("div");
+      quote.className = "fr-quote";
+      quote.textContent = `“${event.text.replace(/^["“]|["”]$/g, "")}”`;
+      if (entry.firstCaption) {
+        // the band lies under the frame's caption, and its words stand above it
+        entry.box.insertBefore(quote, entry.firstCaption);
+        if (entry.captionShown) {
+          const captionBottom = parseFloat(getComputedStyle(entry.box).getPropertyValue("--caption-bottom")) || 26;
+          quote.style.setProperty("--quote-bottom", `${captionBottom + entry.firstCaption.offsetHeight + QUOTE_GAP_PX}px`);
+        }
+      } else {
+        entry.box.appendChild(quote);
+      }
+      kit.registerText(`quote:${event.targets[0]}:${event.animation}`, quote);
+      if (entry.quote) {
+        masterTimeline.to(entry.quote, {opacity: 0, duration: 0.25}, at);
+      }
+      masterTimeline.fromTo(quote, {opacity: 0, y: 20}, {opacity: 1, y: 0, duration: 0.5, ease: "power2.out"},
+                            at + (entry.quote ? 0.2 : 0));
+      entry.quote = quote;
+      entry.extraWords = [...(entry.extraWords || []), quote];
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd, at + 0.8));
     }
 
     for (const entry of frameById.values()) {

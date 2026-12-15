@@ -69,6 +69,25 @@
               "maximum": 100,
               "description": "which part of the photo stays in the frame when the frame crops it (the focus): 0 its top, 50 its middle, 20 a face near the top"
             },
+            "keep": {
+              "title": "Part that must stay in the frame",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["x", "y", "w", "h"],
+              "properties": {
+                "x": {"title": "Left edge, share of the photo's width", "type": "number", "minimum": 0, "maximum": 1},
+                "y": {"title": "Top edge, share of the photo's height", "type": "number", "minimum": 0, "maximum": 1},
+                "w": {"title": "Width, share of the photo's width", "type": "number", "minimum": 0.01, "maximum": 1},
+                "h": {"title": "Height, share of the photo's height", "type": "number", "minimum": 0.01, "maximum": 1}
+              },
+              "description": "the box of the photo the frame never cuts: in a photo of people, one box round every head; else the thing the words name. The photo is placed so the whole box shows, its slow push stops before the box reaches an edge, and a box the frame cannot hold is refused. Give it for every photo of people the frame crops (a photo taller than the frame's shape loses its top and bottom)"
+            },
+            "still": {
+              "title": "The photo does not move",
+              "type": "boolean",
+              "default": false,
+              "description": "true stops the photo's slow push or pan. Set it for one or two people who already fill the picture, and for any photo with nothing to move towards; leave it out for a landscape, a crowd or a wide view, where the slow move keeps the picture alive"
+            },
             "fill": {
               "title": "Fill the frame",
               "type": "boolean",
@@ -136,6 +155,19 @@
           "title": "New words",
           "type": "string",
           "maxLength": 26
+        }
+      }
+    },
+    "quote": {
+      "targets": "one frame id",
+      "target_ids": "frame",
+      "hint": "A person's own words come over their photo",
+      "does": "the words of `text` come in over the named frame's photo, in quotation marks on a see-through dark band at the bottom of the photo, above its caption, and stay until the frame rolls away; a second quote on the same photo takes the first one's place. Give it at the animation that speaks the quote, on the photo of the person who said it",
+      "event_fields": {
+        "text": {
+          "title": "The quoted words",
+          "type": "string",
+          "maxLength": 140
         }
       }
     },

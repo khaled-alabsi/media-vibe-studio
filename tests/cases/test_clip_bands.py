@@ -65,6 +65,34 @@ def test_a_clip_with_bands_inside_its_own_picture_is_refused_defect():
                   "left and right" in refusal_list[0] and "cut the bands off" in refusal_list[0], str(refusal_list))
 
 
+def test_a_place_videos_film_narrower_than_the_screen_is_refused_defect():
+    # The defect: a long place video played a film whose shape was narrower than the screen (71:45 in a 16:9 video), so it
+    # stood between two blurred bands and its date tag stood on the band; the owner: "it look out of the image".
+    # The fix: a place style's workflow sets `films_fill_the_frame`, and the build refuses a film a scene plays over the
+    # whole video whose shape is not the video's.
+    with tempfile.TemporaryDirectory() as folder:
+        media_dir = Path(folder)
+        _write_clip(path=media_dir / "wide-film.mp4")
+        writer = cv2.VideoWriter(str(media_dir / "narrow-film.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), FRAMES_PER_SECOND, (284, 180))
+        for _ in range(FRAMES_PER_SECOND):
+            writer.write(np.full((180, 284, 3), 120, dtype=np.uint8))
+        writer.release()
+        scene_list = [{"id": f"s0{index}", "template": "screen_recording", "data": {"src": f"resource:{name}", "layout": "full"}}
+                      for index, name in enumerate(("wide-film.mp4", "narrow-film.mp4"), start=1)]
+        project = {"resolution": [1920, 1080], "concept": "who-is", "videoStyle": "who-is-place_long_15", "scenes": scene_list}
+        refusal_list = studio_project_service.list_banded_clip_refusals(project=project, media_dir=media_dir)
+        harness.check("the narrow film is refused, alone, with its scene and what to do",
+                      len(refusal_list) == 1 and "'narrow-film.mp4'" in refusal_list[0] and "'s02'" in refusal_list[0]
+                      and "cut a copy" in refusal_list[0], str(refusal_list))
+        cropped_scene = {**scene_list[1], "data": {**scene_list[1]["data"], "crop": {"x": 0, "y": 0.0563, "width": 1, "height": 0.8875}}}
+        harness.check("the same film cropped to the video's shape passes",
+                      studio_project_service.list_banded_clip_refusals(project={**project, "scenes": [cropped_scene]},
+                                                                       media_dir=media_dir) == [], "")
+        harness.check("a project of no style may show a narrower recording whole",
+                      studio_project_service.list_banded_clip_refusals(project={**project, "concept": "", "videoStyle": ""},
+                                                                       media_dir=media_dir) == [], "")
+
+
 def test_a_dark_flat_part_at_one_side_only_is_part_of_the_picture():
     refusal_list = _list_refusals(file_list=["night-sky.mp4", "full-frame.mp4"])
 

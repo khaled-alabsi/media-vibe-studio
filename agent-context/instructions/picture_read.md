@@ -18,9 +18,12 @@ Go through the pairs in order. For each picture, write three things.
    nothing to read. When words are cut off by the frame or too small to read, say so here: "a caption, cut off at
    the right edge". When words stand partly outside the picture they belong to, on a band or a blurred edge beside
    it, say so too: "a date at the top left, its first letter on the grey band left of the picture".
-3. How the frame cuts it. For every person, say whether the head is whole inside the frame or which edge cuts it off:
-   "two men standing, both heads cut off above the eyes by the top edge". Say the same when an edge cuts through the
-   main thing of the picture. Write "nothing cut" when every head and the main thing are whole.
+3. How the edges cut it. Look along the top edge of the photo itself, also when the photo stands inside a drawn frame
+   or a film strip. For every person, find the highest part of them you can see, and write it: "the man at the left:
+   his hair and whole face; the man at the right: only up to his neck, no face". A person whose eyes, forehead or
+   hair you cannot see has their head cut off: write "head cut off by the top edge" for them. Then look at the other
+   three edges for the main thing of the picture, and write which edge cuts through it. Write "nothing cut" only
+   after you have found the eyes and the hair of every person in the picture, and the main thing is whole.
 
 # What you never do
 

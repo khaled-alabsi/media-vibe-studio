@@ -48,11 +48,21 @@ country name and no border is "a grey shape with no country name", not a country
 - A camera that moves so fast the viewer cannot take in what passes (a name, a year or a photo on screen for under
   about a second between moves, a quick zoom from far to close and back) is `other` and `major`: the move is made
   slower and wider. The owner, of a shelf toured can by can: "The speed it too much ... We can move slower but with
-  wider zoom".
+  wider zoom". A camera that goes onto a part of a photo and leaves it again within about 3 seconds, or goes onto a
+  part the voice does not name at that moment (a sign nobody reads out), is `other` and `major` too: the move goes, or
+  it starts at the word that names the part and rests there. The owner: "zoom in into some sign, some image, and then
+  zoomed out for no reason, which make very stupid."
 - A camera that zooms in on a photo whose face already fills the picture, so the view ends on a mouth, an eye or a nose,
   is `other` and `major`. Compare the scene's first still with its last: when the face stood large in the first, it must
   not stand larger in the last. The owner: "you cannot zoom in it because it already zoomed ... You need to detect such
-  a situation".
+  a situation". A head the frame's edge cuts off, in any still of the scene, is `clutter` and `major`: look at the top
+  edge of every still that shows people, above all a photo of one or two people standing, which is taller than a wide
+  frame and has no room for a camera move. Such a photo is shown still, placed so every head is inside. The owner: "no
+  need to zoom in when it's two person only image ... if there are no zooming possibilities, you don't need to do that."
+- Words of a person the voice says as that person's own (a quote) with no words on the picture while they are said are
+  `other` and `minor`: the quote stands on the same picture in quotation marks, see-through, for as long as it is said
+  (a photo tool's `quote`). The owner: "When you quote someone in the video, maybe you show the text quotation on the
+  same screen as overlay, as transparency overlay."
 - A recording of a person (a talk, an interview, a film clip) that ends its scene and stops, or goes quiet at once,
   where the chosen words end is `other` and `major`: the person must be heard going on at full sound for a moment,
   then fade out. Listen to the second after the last chosen word. The owner: "The embedded video has a hard cut I said
