@@ -31,7 +31,9 @@ def _read_scene_list(file: Path) -> list[dict]:
     """Give me the file's scenes as {"title", "words": [...]}, from a script's lines or a project's animations."""
 
     data = json.loads(file.read_text(encoding="utf-8-sig"))
-    data = data.get("project", data)                      # the Studio's API wraps a project in {"project": ...}
+    wrapped_project = data.get("project")
+    if isinstance(wrapped_project, dict) and "scenes" in wrapped_project:   # the Studio's API wraps a project in {"project": ...};
+        data = wrapped_project                                              # a script's "project" holds settings only
     scene_list = []
     for scene in data.get("scenes") or []:
         entry_list = scene.get("lines") if "lines" in scene else scene.get("animations")

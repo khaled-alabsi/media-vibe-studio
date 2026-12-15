@@ -21,6 +21,9 @@ SCRIPT = {"scenes": [{"id": "s1", "title": "The castle", "lines": [{"words": "He
                      {"id": "s2", "title": "Owners", "lines": [{"words": "A duke bought it in 1400."}]},
                      {"id": "s3", "title": "Size", "lines": [{"words": "It is forty metres high."}]}]}
 PROJECT = {"project": {"scenes": [{"title": "The castle", "animations": [{"words": "Here is the castle."}]}]}}
+SCRIPT_WITH_SETTINGS = {"video": "the-castle",                       # a script that keeps its project's settings beside its scenes
+                        "project": {"style": "black", "concept": "who-is", "voiceSpeed": 1.1},
+                        "scenes": SCRIPT["scenes"]}
 
 
 class _StandInHost(BaseHTTPRequestHandler):
@@ -79,6 +82,18 @@ def test_a_studio_projects_animations_are_read_as_its_words():
 
     harness.check("a project's animation words reach the critic",
                   "Scene 1: The castle\n  1. Here is the castle." in request["messages"][1]["content"], "")
+
+
+def test_a_script_that_keeps_its_projects_settings_beside_its_scenes_has_its_words_read_defect():
+    # The defect: a script file with a "project" block of settings beside its "scenes" was answered with "The video
+    # has no spoken words yet", though it held every line.
+    # The fix: only a "project" that holds the scenes itself, the Studio's own form, is taken as the project.
+    exit_code, request = _run_command(data=SCRIPT_WITH_SETTINGS, model="the-critic")
+
+    user_text = request["messages"][1]["content"] if request else ""
+    harness.check("the script's words reach the critic, its settings block beside them",
+                  "Scene 1: The castle\n  1. Here is the castle.\n  2. It was built in 1220." in user_text,
+                  f"exit {exit_code}, sent: {user_text[:200]!r}")
 
 
 def test_with_no_model_named_nothing_is_sent_and_it_exits_2():
