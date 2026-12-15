@@ -1231,9 +1231,11 @@ same change that builds it, and each one names the test that covers it. The page
   the picture its scene shows at that line, and makes one MP4 of it (one frame per line, its words written on the
   picture) and a page of cards, in the project's `pre-video/` folder. It counts the lines against the longest length the
   project's style allows, or 15 minutes when the style names none. The maker watches it to hear the words, see each
-  line's picture and the running length, before the long build. The page has no button for it yet; it is reached over
-  the server's calls.
-- **Involved components:** `server/pre_video_service.py` (`build_pre_video`, `write_pre_video_mp4`, `start_pre_video`),
+  line's picture and the running length, before the long build. Make, then Pre-video, opens a dialog with a short
+  description: a pre-video already made plays at once, with "Download the MP4", "Watch on the stage" and "Make it
+  again"; a project with none shows "Make the pre-video"; while it is made the dialog says which step runs.
+- **Involved components:** `web/src/MakeMenu.jsx`, `web/src/PreVideoDialog.jsx`, `web/src/api_client.js`
+  (`startPreVideo`, `readPreVideoJob`), `server/pre_video_service.py` (`build_pre_video`, `write_pre_video_mp4`, `start_pre_video`),
   `server/studio_server.py` (`POST` and `GET /api/projects/<folder>/pre-video`, `GET .../pre-video/file`), the
   program's `services/studio_project_service.py` (`find_longest_seconds`), the page `pre_video/index.html`.
 - **Tests:** `tests/test_pre_video.py` (each line's picture, the MP4's frames and words, the job in the background),

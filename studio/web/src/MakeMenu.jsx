@@ -7,6 +7,7 @@ import {ExportDialog} from "./ExportDialog.jsx";
 import {FactCheckDialog} from "./FactCheckDialog.jsx";
 import {FullVideoDialog} from "./FullVideoDialog.jsx";
 import {Icon} from "./icons.jsx";
+import {PreVideoDialog} from "./PreVideoDialog.jsx";
 import {PreviewDialog} from "./PreviewDialog.jsx";
 import {SampleDialog} from "./SampleDialog.jsx";
 import {ShortDialog} from "./ShortDialog.jsx";
@@ -16,6 +17,7 @@ import {MOTION_MS} from "./theme.js";
 const WAY_ICONS = {
   export: <path d="M5 4h9l5 5v11H5z M14 4v5h5 M9 14h6 M9 17h4" />,
   preview: <path d="M4 6h16v12H4z M10 9.500l5 2.500-5 2.500z" />,
+  preVideo: <path d="M4 5h16v14H4z M8 9h8 M8 12h8 M8 15h5" />,
   full: <path d="M3 5h18v11H3z M9 20h6 M12 16v4 M10 8.500l5 2.500-5 2.500z" />,
   short: <path d="M8 3h8v18H8z M11 10l3 2-3 2z" />,
   sample: <path d="M6 4h12v16l-6-4-6 4z" />,
@@ -50,6 +52,8 @@ export function MakeMenu({project, catalogue = {templates: []}, sceneIndex = 0, 
         <Menu.Dropdown>
           <Menu.Item leftSection={<WayIcon way="export" />} title="A folder an assistant turns into the video"
                      onClick={() => setOpenWay("export")}>Export for the agent</Menu.Item>
+          <Menu.Item leftSection={<WayIcon way="preVideo" />} title="Every line spoken over its picture, before anything is drawn"
+                     onClick={() => setOpenWay("preVideo")}>Pre-video</Menu.Item>
           <Menu.Item leftSection={<WayIcon way="preview" />} title="A small video in a few minutes: the quick voice, no faces"
                      onClick={() => setOpenWay("preview")}>Fast preview</Menu.Item>
           <Menu.Item leftSection={<WayIcon way="full" />} title="The whole video at full size, with the talking faces"
@@ -75,6 +79,7 @@ export function MakeMenu({project, catalogue = {templates: []}, sceneIndex = 0, 
       {openWay === "preview" && <PreviewDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")} onWatch={watch}
                                                scene={project.scenes[sceneIndex]} sceneIndex={sceneIndex} speechModels={catalogue.speechModels}
                                                {...checkProps} />}
+      {openWay === "preVideo" && <PreVideoDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")} onWatch={watch} />}
       {openWay === "full" && <FullVideoDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")} onWatch={watch}
                                               {...checkProps} />}
     </>

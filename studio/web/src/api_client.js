@@ -100,6 +100,10 @@ export const startPreview = (folder, sceneId = "", draftVoice = DEFAULT_DRAFT_VO
   callApi("POST", `projects/${encodeURIComponent(folder)}/preview-video`, {...(sceneId ? {sceneId} : {}), draftVoice});
 export const readPreviewJob = (folder) => callApi("GET", `projects/${encodeURIComponent(folder)}/preview-video`);
 
+// The pre-video: every line spoken in the project's voice over its picture, one MP4, before anything is drawn.
+export const startPreVideo = (folder) => callApi("POST", `projects/${encodeURIComponent(folder)}/pre-video`, {});
+export const readPreVideoJob = (folder) => callApi("GET", `projects/${encodeURIComponent(folder)}/pre-video`);
+
 // The full video (C): the whole video with the presenter's face talking, made on the server.
 export const startFullVideo = (folder) => callApi("POST", `projects/${encodeURIComponent(folder)}/full-video`, {});
 export const readFullVideoJob = (folder) => callApi("GET", `projects/${encodeURIComponent(folder)}/full-video`);
