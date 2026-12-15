@@ -28,6 +28,7 @@ from schemas.script_record import AnimationMood
 from schemas.visual_spec import VisualSpec
 from services import announcer_opening_service
 from services import avatar_look_service
+from services import clip_band_service
 from services import photo_repeat_service
 from services import recording_trim_service
 from services import run_input_service
@@ -62,6 +63,7 @@ SCENES_PER_EXTRA_TOOL_USE = 8                                # ... or one scene 
 MAX_BRUSH_CIRCLES = 1                                        # the brush paints at most this many circles in a whole video (rule 37)
 RECORDING_STEP_TOLERANCE_SECONDS = 0.1                       # a clip's picture and its sound start at most this far apart
 RESOURCE_PREFIX = "resource:"                                  # how a scene names a file of its project, with or without seconds after `@`
+WHOLE_FRAME_CLIP_TOOLS = ("footage_mix",)                      # the tools that play a film clip over the whole frame; a game tool (`screen_recording`, `arcade_machine`) cuts its own area out of a recording
 DRAWN_PICTURE_CREDITS = ("Picture made by", "Illustration made by")  # how a credit starts for a picture an image model made
 BACKGROUND_MUSIC_SETTING = "background_music_required"         # a concept's design setting: every video of it has background music, each its own track
 PLAIN_NARRATOR_SETTING = "narrator_without_moods"              # a concept's design setting: every line is spoken in the narrator's own plain reading
@@ -573,6 +575,20 @@ def list_repeated_photo_refusals(project: dict,
     return photo_repeat_service.list_refusals(used_file_list=_list_resource_files(project["scenes"]),
                                               picture_list=project.get("pictures") or [],
                                               media_dir=media_dir)
+
+
+def list_banded_clip_refusals(project: dict,
+                              media_dir: Path) -> list[str]:
+    """Give me every clip a scene plays over the whole frame whose own picture carries empty bands at two opposite sides
+    that show in the project's frame (constitution rule 4), one sentence each; `media_dir` holds the project's clips. A
+    screen recording shown by a game tool is not looked at: that tool cuts the game's own area out of it."""
+
+    width, height = project["resolution"]
+    footage_scene_list = [scene for scene in project["scenes"] if scene.get("template") in WHOLE_FRAME_CLIP_TOOLS]
+
+    return clip_band_service.list_refusals(used_file_list=_list_resource_files(footage_scene_list),
+                                           media_dir=media_dir,
+                                           frame_aspect=width / height)
 
 
 def list_scene_context_refusals(project: dict) -> list[str]:

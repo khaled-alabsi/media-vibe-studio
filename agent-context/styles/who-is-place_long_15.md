@@ -173,6 +173,10 @@ Every rule of the short style's "Timeline research" and "Research enhancement" h
   sentence's is never used (rule 40): a line with no such picture is cut (rule 25, `warning.md`).
 - A clip with words or a logo burnt in is shown only with a `crop` that leaves them out, checked on frames across
   the seconds it plays.
+- An old film often carries dark bands at its left and right, or above and below, inside its own picture. Look at a
+  frame of each clip before you plan it, and give the project a copy cut to the film's own picture: the build refuses a
+  `footage_mix` clip whose bands show in the frame (constitution rule 4). A long Bikini Atoll build showed two 1946
+  films with a dark band of 225 pixels at each side.
 - Every clip names the seconds it plays (`clip_start`, `clip_end`), read off a sheet of its frames a few seconds
   apart: a newsreel or a government film opens on title cards, and a clip played from its start shows them. A long
   Bikini Atoll draft played a 1946 newsreel from second 0 onto 24 seconds of "United News" cards. Cut each clip at
