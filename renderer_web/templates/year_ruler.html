@@ -5,13 +5,16 @@
 <title>year_ruler</title>
 <link rel="stylesheet" href="../kit/page_kit.css">
 <style>
-  /* A life's events in time order in a light look: a band of the page's colour across the top holds the year in large numerals and a
-     ruler with one tick per year under a needle in the accent colour; below it the event's photo fills the rest of the frame. At each
-     event the ruler runs to its year, the numerals count to it, and the next photo pushes the one before out to the left, the way the
-     ruler moves. A tab of the page's colour slides in from the left with a place or a name. Nothing is ever laid over a photo. */
+  /* A life's events in time order: a band across the top holds the year in large numerals and a ruler with one tick per year under a
+     needle in the accent colour; below it the event's photo fills the rest of the frame. The band has the colour of the photo's own top
+     edge and runs softly into the photo, as if the photo went on behind the year (a white band read as a strip cut off the picture);
+     the year and the ticks are light on a dark band and dark on a light one. At each event the ruler runs to its year, the numerals
+     count to it, and the next photo pushes the one before out to the left, the way the ruler moves, while the band's colour turns into
+     the next photo's. A tab of the page's colour slides in from the left with a place or a name. */
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: var(--page, #ffffff); }
   #photoCanvas { position: absolute; left: 0; pointer-events: none; }
   #band { position: absolute; left: 0; top: 0; width: 100%; background: var(--page, #ffffff); }
+  #seam { position: absolute; left: 0; width: 100%; pointer-events: none; }
   #year { position: absolute; color: var(--ink, #111111); font: 800 124px/1 "Inter", system-ui, sans-serif; letter-spacing: -0.03em;
           font-variant-numeric: tabular-nums; white-space: nowrap; }
   #rulerCanvas { position: absolute; left: 0; pointer-events: none; }
@@ -23,7 +26,7 @@
 </style>
 </head>
 <body>
-<div id="stage"><div id="room"><canvas id="photoCanvas"></canvas><div id="band"><div id="year"></div><canvas id="rulerCanvas"></canvas></div>
+<div id="stage"><div id="room"><canvas id="photoCanvas"></canvas><div id="seam"></div><div id="band"><div id="year"></div><canvas id="rulerCanvas"></canvas></div>
 <div id="tabClip"><div id="tab"></div></div></div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
@@ -38,7 +41,10 @@
   const TICK_WIDTH_PX = 4;
   const PUSH_SECONDS = 0.9;                // the ruler's run and the photo's push take this long; chosen on the tall preview
   const PUSH_IN_SHARE = 0.05;              // a photo is this much larger at its end than at its start, as in spotlight_photo
-  const TAB_SECONDS = 0.5;                 // a tab slides in or out in this long, as in daylight_photo
+  const EDGE_SHARE = 0.06;                 // the band takes the average colour of this top share of the photo
+  const SEAM_HEIGHT_PX = 90;               // the band's colour runs out over this many rows of the photo's top
+  const LIGHT_BAND_FROM = 0.55;            // a band at least this bright (0 black, 1 white) gets dark numerals, a darker one light numerals
+  const TAB_SECONDS = 0.5;                // a tab slides in or out in this long, as in daylight_photo
   const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const smoothstep = (value) => {
@@ -87,6 +93,25 @@
     const tab = document.getElementById("tab");
     const tabClip = document.getElementById("tabClip");
 
+    // the average colour of a photo's top edge, as [red, green, blue]
+    const findEdgeColour = (image) => {
+      const probe = Object.assign(document.createElement("canvas"), {width: 16, height: 4});
+      const probeContext = probe.getContext("2d");
+      probeContext.drawImage(image, 0, 0, image.naturalWidth, image.naturalHeight * EDGE_SHARE, 0, 0, probe.width, probe.height);
+      const pixels = probeContext.getImageData(0, 0, probe.width, probe.height).data;
+      const sum = [0, 0, 0];
+      for (let offset = 0; offset < pixels.length; offset += 4) {
+        sum[0] += pixels[offset];
+        sum[1] += pixels[offset + 1];
+        sum[2] += pixels[offset + 2];
+      }
+
+      return sum.map((value) => value / (pixels.length / 4));
+    };
+    const band = document.getElementById("band");
+    const seam = document.getElementById("seam");
+    Object.assign(seam.style, {top: `${bandHeight}px`, height: `${SEAM_HEIGHT_PX}px`});
+
     // 2. The frames: each photo covers the photo area (constitution rule 4); the kit refuses one that would be enlarged too far.
     const frameList = [];
     for (const frame of data.frames) {
@@ -94,7 +119,7 @@
       image.src = toPictureUrl(frame.src);
       await image.decode();
       const baseScale = kit.findCoverScale(image.naturalWidth, image.naturalHeight, FRAME_W, areaHeight, frame.src);
-      frameList.push({...frame, image, baseScale, start: 0, captionAt: Infinity});
+      frameList.push({...frame, image, baseScale, edgeColour: findEdgeColour(image), start: 0, captionAt: Infinity});
     }
     const frameById = new Map(frameList.map((frame) => [frame.id, frame]));
     // the first frame is on from the scene's start; each later one comes in at its `show`
@@ -123,9 +148,9 @@
       context.drawImage(frame.image, offsetX + place.left, place.top, place.width, place.height);
       context.restore();
     };
-    const drawRuler = (yearNow) => {
+    const drawRuler = (yearNow, tickColour) => {
       ruler.clearRect(0, 0, FRAME_W, RULER_HEIGHT_PX);
-      ruler.fillStyle = ink;
+      ruler.fillStyle = tickColour;
       const middle = FRAME_W / 2;
       const firstYear = Math.floor(yearNow - middle / TICK_STEP_PX) - 1;
       const lastYear = Math.ceil(yearNow + middle / TICK_STEP_PX) + 1;
@@ -172,7 +197,14 @@
       drawPhoto(frame, time, FRAME_W * (1 - pushed));
       // the ruler runs from the year before to this frame's year while the photo pushes in, and the numerals count with it
       const yearNow = before ? mix(before.year, frame.year, pushed) : frame.year;
-      drawRuler(yearNow);
+      // the band has the colour of the photo's top edge, turning from the photo before to this one while it pushes in
+      const colour = frame.edgeColour.map((value, channel) => Math.round(before ? mix(before.edgeColour[channel], value, pushed) : value));
+      const brightness = (0.299 * colour[0] + 0.587 * colour[1] + 0.114 * colour[2]) / 255;
+      const numeralColour = brightness >= LIGHT_BAND_FROM ? ink : page;
+      band.style.background = `rgb(${colour.join(", ")})`;
+      seam.style.background = `linear-gradient(to bottom, rgba(${colour.join(", ")}, 1), rgba(${colour.join(", ")}, 0))`;
+      yearElement.style.color = numeralColour;
+      drawRuler(yearNow, numeralColour);
       yearElement.textContent = String(Math.round(yearNow));
       const captioned = frame.caption && time >= frame.captionAt ? drawTab(frame, time) : null;
       if (!captioned) {
