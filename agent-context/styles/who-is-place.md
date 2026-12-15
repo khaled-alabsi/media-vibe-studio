@@ -413,6 +413,9 @@ Anti-patterns, never in any video of this style:
 - The narrator is the woman's voice of the actor videos, ZONOS3 `default_de4d191ca7574982` (the project's `voice`
   `zonos3:default_de4d191ca7574982`; its seed, tone and pace come from the program's settings). The owner: "the
   default voice has changed for this style from the male Michael to the female, the one used in the actor style."
+  Speak her at speed 1.0, her own pace. When a version of a video needs another take or speed, set the project's
+  `voiceTake` (the take of every line without its own `take`) and `voiceSpeed` (1.1 is 10% faster), never a `take` on
+  each line.
 - The music is made new for each video by the music model, from a request of two parts: the mood, which the taste
   gives, and the sound of the place's own country or region (its instruments and its rhythm). The owner: "if it's a
   city in Spain, we can ask it to create excited Spain music background theme or horror Spain music scene depending

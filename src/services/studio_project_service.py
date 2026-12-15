@@ -46,6 +46,8 @@ MAX_SILENT_SECONDS = 15.0                                     # the longest
 MAX_HOLD_SECONDS = 3.0                                        # the longest quiet after an animation's words (copy: studio/server/preview_video_service.py)
 MIN_TAKE = 1                                                  # an animation's voice take is a whole number from this ... (copy: studio/web/src/project_model.js)
 MAX_TAKE = 999                                                # ... to this
+MIN_VOICE_SPEED = 0.5                                         # a project's narrator speed (`voiceSpeed`) is from this ...
+MAX_VOICE_SPEED = 2.0                                         # ... to this; 1.0 is the voice's own pace
 MOODS = get_args(AnimationMood)
 DEFAULT_MOOD = "calm"
 SPOKEN_ACTION_WORDS = 15                                      # a shot's action line, as the director's is
@@ -113,6 +115,30 @@ def find_take(animation: dict) -> int | None:
         return None
 
     return take
+
+
+def find_voice_take(take: object) -> int | None:
+    """Give me the voice take a project's `voiceTake` holds, which every line without a take of its own is spoken in; None
+    when the project sets none. Refuse by name a value that is not a whole number from 1 to 999."""
+
+    if take is None:
+        return None
+    if isinstance(take, bool) or not isinstance(take, int) or not MIN_TAKE <= take <= MAX_TAKE:
+        raise BadTarget(f"the project's voiceTake is {take!r}: give a whole number from {MIN_TAKE} to {MAX_TAKE}")
+
+    return take
+
+
+def find_voice_speed(speed: object) -> float:
+    """Give me the narrator's speed a project's `voiceSpeed` holds (1.1 is 10% faster); 1.0 when the project sets none.
+    Refuse by name a value that is not a number from 0.5 to 2.0."""
+
+    if speed is None:
+        return 1.0
+    if isinstance(speed, bool) or not isinstance(speed, (int, float)) or not MIN_VOICE_SPEED <= speed <= MAX_VOICE_SPEED:
+        raise BadTarget(f"the project's voiceSpeed is {speed!r}: give a number from {MIN_VOICE_SPEED} to {MAX_VOICE_SPEED}")
+
+    return float(speed)
 
 
 def _check_scenes(project: dict) -> None:
@@ -221,10 +247,13 @@ SPEAKER_KINDS = {"woman": "female", "man": "male"}      # the people an animatio
 
 def _build_script_animation(animation: dict,
                             words: str,
-                            is_tag_written: bool) -> dict:
+                            is_tag_written: bool,
+                            voice_take: int | None,
+                            voice_speed: float) -> dict:
     """Give me an animation of the script from the owner's animation and its words without tags. When the person writes the
     mood tags (no personality chosen, or Custom) and the animation holds some, it also gets a part for each mood, and its own
-    mood is the first part's."""
+    mood is the first part's. It is spoken in its own take, else the project's `voice_take`, at the project's
+    `voice_speed`."""
 
     mood = animation.get("mood") if animation.get("mood") in MOODS else DEFAULT_MOOD
     script_animation = {"text": words, "cue": _build_cue(animation), "mood": mood, "speaker": _read_speaker(animation),
@@ -232,9 +261,12 @@ def _build_script_animation(animation: dict,
                         "hold": min(MAX_HOLD_SECONDS, max(0.0, float(animation.get("hold") or 0.0)))}
     if animation.get("moodByHand"):
         script_animation["moodByHand"] = True               # the person chose this mood: no personality changes it
-    take = find_take(animation=animation)
+    own_take = find_take(animation=animation)
+    take = own_take if own_take is not None else voice_take
     if take is not None:
         script_animation["take"] = take                     # a ZONOS3-Mini voice speaks the line in this take (its seed)
+    if voice_speed != 1.0:
+        script_animation["speed"] = voice_speed             # the line is spoken at the voice's pace times this
     written = str(animation["words"])
     if not words:                                           # an animation with no words is silent for its own seconds
         script_animation["silentSeconds"] = find_silent_seconds(animation=animation)
@@ -259,10 +291,17 @@ def _build_script(project: dict,
                   slug_list: list[str]) -> dict:
     personality = str(project.get("personality") or "")
     is_tag_written = not voice_personality_service.is_personality(name=personality)     # none chosen, or Custom: the person's tags speak
+    voice_take = find_voice_take(take=project.get("voiceTake"))
+    voice_speed = find_voice_speed(speed=project.get("voiceSpeed"))
     scene_list = []
     for slug, scene in zip(slug_list, project["scenes"]):
-        animation_list = [_build_script_animation(animation=animation, words=words, is_tag_written=is_tag_written)
-                          for words, animation in zip(_list_animation_words(scene), scene["animations"])]
+        word_animation_list = zip(_list_animation_words(scene), scene["animations"])
+        animation_list = [_build_script_animation(animation=animation,
+                                                  words=words,
+                                                  is_tag_written=is_tag_written,
+                                                  voice_take=voice_take,
+                                                  voice_speed=voice_speed)
+                          for words, animation in word_animation_list]
         script_scene = {"id": slug, "animations": animation_list}
         if scene.get("announcer"):
             script_scene["announcer"] = scene["announcer"]       # its animations are the lines of an announcer opening

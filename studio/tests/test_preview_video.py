@@ -38,7 +38,7 @@ class _BaseFakeSpeaker:
 
     is_tag_written = True
 
-    def __init__(self, language, voice, personality="", draft_engine="kokoro"):
+    def __init__(self, language, voice, personality="", draft_engine="kokoro", voice_speed=None):
         pass
 
     @staticmethod

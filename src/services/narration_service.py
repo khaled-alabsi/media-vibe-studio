@@ -156,10 +156,12 @@ def _write_animation_audio(animation: dict,
     other, or, when it marks a `term`, the words before the term, a pause, the term with its effect and the words after it,
     joined end to end. `speed_factor` times the voice's pace speaks every piece again at another pace; `personality` is the
     voice personality whose settings speak each mood. The animation's `take` is the voice take every piece in its own voice
-    is spoken in (the term, said through its effect, is not)."""
+    is spoken in (the term, said through its effect, is not), and its `speed` (the project's narrator speed) multiplies
+    `speed_factor`."""
 
     mood = animation.get("mood") or "calm"
     seed = animation.get("take")
+    speed_factor = speed_factor * float(animation.get("speed") or 1.0)
     pieces = spoken_term_utils.split_at_term(text=animation["text"], term=str(animation.get("term") or ""))
     if pieces is None and animation.get("moodSegments"):
         _write_mood_segments(segment_list=animation["moodSegments"], language=language, voice=voice,

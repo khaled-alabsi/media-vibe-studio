@@ -87,13 +87,15 @@ class Speaker:
     def __init__(self, language: str,
                  voice: str,
                  personality: str = "",
-                 draft_engine: str = DEFAULT_DRAFT_ENGINE) -> None:
+                 draft_engine: str = DEFAULT_DRAFT_ENGINE,
+                 voice_speed: object = None) -> None:
         sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
         import config                                         # d2v's settings, read once
         from services import tts_service                      # imported when the first preview starts, not at server start
 
         from models import voice_line_check_result
         from services import mood_director_service, narration_service, voice_line_check_service, voice_personality_service
+        from services import studio_project_service
 
         self.mood_director_service = mood_director_service
         # a real personality gives the moods and its own settings; none, or Custom, speaks the tags the person wrote
@@ -127,7 +129,9 @@ class Speaker:
         else:
             draft_voice, final_pace, kokoro_voice = voice, 1.0, voice
         self.voice = draft_voice                              # the voice the narrator drafts in: the project's Kokoro voice, a VelvetVoice voice, or "" for d2v's narrator
-        self.narrator_speed = min(KOKORO_MAX_SPEED, max(KOKORO_MIN_SPEED, 1.0 / final_pace))   # the speed that matches the final voice's pace
+        # the speed that matches the final voice's pace, times the project's own narrator speed (`voiceSpeed`)
+        project_speed = studio_project_service.find_voice_speed(speed=voice_speed)
+        self.narrator_speed = min(KOKORO_MAX_SPEED, max(KOKORO_MIN_SPEED, project_speed / final_pace))
         # the voices of the people an animation may be given to besides the narrator: the next unused voice of their kind
         self.person_voices = self.tts_service.find_speaker_voices(
             characters=[{"id": name, "name": name, "voice": kind} for name, kind in SPEAKER_KINDS.items()],
@@ -183,8 +187,10 @@ class Speaker:
 
         personality_argument = {"personality": self.personality} if self.personality else {}
         if self.language != KOKORO_LANGUAGE:
-            return self.tts_service.speak_animation(text=text, language=self.language, mood=mood, speed_factor=speed_factor,
-                                                    **personality_argument)
+            # the language's own voice drafts at its own pace, so the narrator speed is the project's alone
+            narrator_factor = self.narrator_speed if speaker == NARRATOR else 1.0
+            return self.tts_service.speak_animation(text=text, language=self.language, mood=mood,
+                                                    speed_factor=speed_factor * narrator_factor, **personality_argument)
         if self.narrator_engine == VELVET_ENGINE and (speaker == NARRATOR or speaker not in self.person_voices):
             engine, voice = VELVET_ENGINE, self.voice          # the narrator, and a speaker with no voice of their own, speak in the narrator's voice
         else:
@@ -495,7 +501,7 @@ def make_preview(project: dict,
     # 1. The voice of every scene, and with it every animation's real start and end.
     report("voice", 0, total, "Speaking the scenes")
     speaker = Speaker(language=language, voice=project.get("voice") or "", personality=project.get("personality") or "",
-                      draft_engine=draft_engine)
+                      draft_engine=draft_engine, voice_speed=project.get("voiceSpeed"))
     spoken_scene_list = speaker.choose_scene_moods(scene_list=scene_list)       # a personality's moods; the scenes drawn stay as they are
     track_list, timeline_list, timing_list = [], [], []
     picture_dir = projects_dir / project["folder"] / scene_preview_service.MEDIA_DIR_NAME   # its kept pictures
