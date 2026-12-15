@@ -45,6 +45,11 @@
                  justify-content: center; gap: 34px; }
   .quote-words .quote-mark { height: 70px; }
   .quote-words .quote-text { line-height: 1.22; }
+  /* a wide video's quote with a large photo: the photo fills the frame, then keeps its left part, its right edge melting
+     into the background, and the words stand beside it (the script sets the columns) */
+  .is-side .quote-photo { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--soft-edge)), transparent);
+                          mask-image: linear-gradient(to right, #000 calc(100% - var(--soft-edge)), transparent); }
+  .is-side .quote-author { font-size: 40px; }
   .term { font-size: 88px; font-weight: 700; color: var(--accent); }
   .term-kind { font-size: 30px; font-style: italic; color: var(--text-muted); }
   .meaning { font-size: 46px; line-height: 1.35; color: var(--text); }
@@ -100,7 +105,8 @@
   //                                                                              "think" (a bar runs down), "reveal"
   // Each event's action is the part it brings in; "show" brings the card and its first part, and a quote's face comes
   // with the card at the scene's start, before its words. In a tall video that photo fills the frame and moves up as the
-  // words come in under it; a photo too small for that, and every wide video, has it round on the card. A part fades in over
+  // words come in under it; in a wide video it fills the frame and then keeps the left part as the words come in beside
+  // it; a photo too small for that has it round on the card. A part fades in over
   // `seconds` (0.5), the parts of one action `step` apart (0.15); the stamp lands over `seconds` (0.35), the quiz's
   // bar runs `seconds` (the animation's 0.9) and its reveal takes `seconds` (0.4).
   // The myth_fact stamp and the label of the true statement are written in the video's language; the data can name
@@ -118,12 +124,20 @@
   const QUOTE_MIN_PX = 50;                 // a long quote's type shrinks to fit under the photo, never below this
   const PHOTO_MIN_SHARE = 0.47;            // a long quote's photo ends this high at the least, to leave its words room
   const WORDS_GAP_PX = 34;                 // `.quote-words` gap between the mark, the words and the author
+  // A wide quote's photo: the share of the frame's width it keeps once the words stand beside it, how far its right edge
+  // melts, the gap between it and the words, and the words' margin at the frame's right edge.
+  const SIDE_PHOTO_SHARE = 0.44;
+  const SIDE_SOFT_EDGE_PX = 180;
+  const SIDE_WORDS_GAP_PX = 70;
+  const SIDE_WORDS_MARGIN_PX = 120;
   const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
 
-  // The quote's photo, loaded, with the height it starts at: the whole frame, or only the part it keeps when it would have to be
-  // enlarged too much to fill the frame. Nothing when the photo is too small for that part, or cannot be loaded.
+  // The quote's photo, loaded, with the box it starts in and the box it keeps: it starts on the whole frame, or only on the
+  // part it keeps when it would have to be enlarged too much to fill the frame. It keeps the upper part of a tall frame and
+  // the left part of a wide one (`isSide`). Nothing when the photo is too small for that part, or cannot be loaded.
   async function loadQuotePhoto(face, kit) {
     const {width, height} = kit.frame();
+    const isSide = !kit.contentArea().isTall;
     const image = new Image();
     image.src = toPictureUrl(face.src);
     try {
@@ -131,22 +145,28 @@
     } catch {
       return null;                                          // a photo still to be found: the card stands without it
     }
-    const canCover = (areaHeight) => {
+    const canCover = (areaWidth, areaHeight) => {
       try {
-        kit.findCoverScale(image.naturalWidth, image.naturalHeight, width, areaHeight, face.src);
+        kit.findCoverScale(image.naturalWidth, image.naturalHeight, areaWidth, areaHeight, face.src);
         return true;
       } catch {
         return false;                                       // the kit refuses a photo it must enlarge more than twice
       }
     };
-    const endHeight = Math.round(height * PHOTO_SHARE);
+    const endWidth = isSide ? Math.round(width * SIDE_PHOTO_SHARE) : width;
+    const endHeight = isSide ? height : Math.round(height * PHOTO_SHARE);
+    if (!canCover(endWidth, endHeight)) {
+      return null;
+    }
+    const startsOnWholeFrame = canCover(width, height);
 
-    return canCover(endHeight) ? {image, endHeight, startHeight: canCover(height) ? height : endHeight} : null;
+    return {image, isSide, endWidth, endHeight, startWidth: startsOnWholeFrame ? width : endWidth,
+            startHeight: startsOnWholeFrame ? height : endHeight};
   }
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
-    const hasPhotoRoom = data.kind === "quote" && data.face && kit.contentArea().isTall && !timeline.presenterBox;
+    const hasPhotoRoom = data.kind === "quote" && data.face && !timeline.presenterBox;
     const photo = hasPhotoRoom ? await loadQuotePhoto(data.face, kit) : null;
     const [mythWord, factWord] = MYTH_FACT_WORDS[String(timeline.language || "en").split("-")[0].toLowerCase()]
                                  || MYTH_FACT_WORDS.en;
@@ -158,18 +178,21 @@
     let wordsParent = card;
     if (photo) {
       kit.keepWholeFrame();
-      stage.classList.add("is-tall");
+      stage.classList.add(photo.isSide ? "is-side" : "is-tall");
       card.classList.add("is-photo");
       const frame = document.createElement("div");
       frame.className = "quote-photo";
-      frame.style.height = `${photo.startHeight}px`;
+      Object.assign(frame.style, {width: `${photo.startWidth}px`, height: `${photo.startHeight}px`});
       photo.image.style.objectPosition = `50% ${data.face.focus ?? 30}%`;
       photo.image.style.transformOrigin = `50% ${data.face.focus ?? 30}%`;
       frame.append(photo.image);
       wordsParent = document.createElement("div");
       wordsParent.className = "quote-words";
-      Object.assign(wordsParent.style, {top: `${photo.endHeight}px`,
-                                        height: `${kit.contentArea().bottom - photo.endHeight}px`});
+      const area = kit.contentArea();
+      Object.assign(wordsParent.style, photo.isSide
+        ? {left: `${photo.endWidth + SIDE_WORDS_GAP_PX}px`, right: `${SIDE_WORDS_MARGIN_PX}px`, top: `${area.top}px`,
+           height: `${area.bottom - area.top}px`}
+        : {top: `${photo.endHeight}px`, height: `${area.bottom - photo.endHeight}px`});
       card.append(frame, wordsParent);
       photo.frame = frame;
     } else if (kit.contentArea().isTall) {
@@ -214,16 +237,20 @@
       }
       parts.author = [add("quote-author", `— ${data.author}`, "author", "author")];
       if (photo) {
-        // the words stand inside the side bands a phone cuts off, so a long quote takes more lines: the photo ends higher to
-        // make room for them, down to PHOTO_MIN_SHARE of the frame, and only then does the type get smaller
         const wordsBottom = kit.contentArea().bottom;
-        const minEnd = Math.round(kit.frame().height * PHOTO_MIN_SHARE);
         const measureNeeded = () => [...wordsParent.children].reduce((sum, child) => sum + child.offsetHeight, 0)
                                     + WORDS_GAP_PX * (wordsParent.children.length - 1);
-        photo.endHeight = Math.max(minEnd, Math.min(photo.endHeight, wordsBottom - measureNeeded()));
-        Object.assign(wordsParent.style, {top: `${photo.endHeight}px`, height: `${wordsBottom - photo.endHeight}px`});
+        let wordsRoom = wordsBottom - kit.contentArea().top;         // beside a wide quote's photo: the content area's height
+        if (!photo.isSide) {
+          // the words stand inside the side bands a phone cuts off, so a long quote takes more lines: the photo ends higher
+          // to make room for them, down to PHOTO_MIN_SHARE of the frame, and only then does the type get smaller
+          const minEnd = Math.round(kit.frame().height * PHOTO_MIN_SHARE);
+          photo.endHeight = Math.max(minEnd, Math.min(photo.endHeight, wordsBottom - measureNeeded()));
+          Object.assign(wordsParent.style, {top: `${photo.endHeight}px`, height: `${wordsBottom - photo.endHeight}px`});
+          wordsRoom = wordsBottom - photo.endHeight;
+        }
         let size = parseFloat(parts.show[1].style.fontSize);
-        while (size > QUOTE_MIN_PX && measureNeeded() > wordsBottom - photo.endHeight) {
+        while (size > QUOTE_MIN_PX && measureNeeded() > wordsRoom) {
           size -= 2;
           parts.show[1].style.fontSize = `${size}px`;
         }
@@ -286,10 +313,12 @@
     const cardStart = parts.face || photo || !showEvent ? 0 : kit.findEventStart(timeline, showEvent);
     masterTimeline.fromTo(card, {opacity: 0, y: photo ? 0 : 30}, {opacity: 1, y: 0, duration: 0.5}, cardStart);
     if (photo) {
-      // the photo stands alone while the voice leads into the quote, then moves up and the words come in under it
+      // the photo stands alone while the voice leads into the quote, then moves up (in a wide frame, to the left) and the
+      // words come in under it (beside it)
       const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((animation) => animation.end));
       masterTimeline.fromTo(photo.image, {scale: 1}, {scale: PHOTO_GROWTH, duration: sceneEnd, ease: "none"}, 0);
-      masterTimeline.to(photo.frame, {height: photo.endHeight, "--soft-edge": `${PHOTO_SOFT_EDGE_PX}px`,
+      masterTimeline.to(photo.frame, {width: photo.endWidth, height: photo.endHeight,
+                                      "--soft-edge": `${photo.isSide ? SIDE_SOFT_EDGE_PX : PHOTO_SOFT_EDGE_PX}px`,
                                       duration: PHOTO_MOVE_SECONDS, ease: "power2.inOut"},
                         showEvent ? kit.findEventStart(timeline, showEvent) : 0);
     }
