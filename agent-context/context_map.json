@@ -69,6 +69,19 @@
         {"field": "outputKind", "in": ["silent"], "output": ["silent-fact-check.md"]}
       ]
     },
+    "story-check": {
+      "why": "reads the narration as its viewer hears it and finds where the viewer loses the thread or stops watching: facts with no link, a flat welcome, no one to follow, a scene of numbers; the fact critic judges truth, this one judges the pull of the words",
+      "instruction": "story_check.md",
+      "identity": {"number": "2", "label": "story check", "doing": "reading the narration as a viewer, for links, the opening and the pull to keep watching"},
+      "base": [],
+      "contracts": [],
+      "templates": [],
+      "output": [],
+      "when": [
+        {"field": "outputKind", "in": ["image", "animation"], "output": ["unshown-text-story-check.md"]},
+        {"field": "outputKind", "in": ["silent"], "output": ["silent-fact-check.md"]}
+      ]
+    },
     "creative": {
       "why": "finds richer ideas for the content, design, structure and position of the video once the narration is checked; the scriptwriter and the director each see only their own part of the work",
       "instruction": "creative.md",

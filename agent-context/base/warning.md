@@ -62,7 +62,11 @@ when it is relevant to your work. The constitution's opening says what this file
   video back with the same words. Read the script writer's and the fact critic's rules before you write them. A
   rewrite that only puts "another", "then" or "years later" between the facts is still refused: the owner sent the
   rewritten script back again ("there is still jumping"). Before the voice is made, write beside each sentence what
-  in the sentence before leads to it, and rewrite every sentence whose note names only a time or an order.
+  in the sentence before leads to it, and rewrite every sentence whose note names only a time or an order. It came
+  back a third time in a 13-minute place video written into a Studio project, with a welcome that read the video's
+  stops as a list, and the owner: "It's just throwing fact ... There is no entertainment." The fact critic's
+  instruction, given that script, found none of it: it checks facts, not the pull of the words. Run "Read as a viewer"
+  (`mvs check-story`) on the words before the voice is made, and change every major fault it lists.
 - A bare event slips through a script that was checked sentence by sentence: "he had dinner with twelve soldiers"
   answered "what" with the city, and nothing said why he was there; the place was the city of what came after, not of
   the dinner. The owner had already asked for what and why in every sentence. At each meeting, meal or call, write

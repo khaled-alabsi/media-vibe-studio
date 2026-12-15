@@ -20,6 +20,7 @@ INSTRUCTION_MARKERS = {                                       # a sentence only 
     "You plan a short narrated educational video": "outline",
     "You write the narration of a short educational video": "script",
     "You check the narration of a short educational video": "fact-check",
+    "You judge the spoken words of a video as its viewer hears them": "story-check",
     "You find richer ideas for a short educational video": "creative",
     "You plan the pictures of a whole narrated educational video": "direct",
     "You cast the pictures of a short educational video": "casting",

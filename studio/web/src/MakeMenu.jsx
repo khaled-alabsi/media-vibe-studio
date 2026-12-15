@@ -11,6 +11,7 @@ import {PreVideoDialog} from "./PreVideoDialog.jsx";
 import {PreviewDialog} from "./PreviewDialog.jsx";
 import {SampleDialog} from "./SampleDialog.jsx";
 import {ShortDialog} from "./ShortDialog.jsx";
+import {StoryCheckDialog} from "./StoryCheckDialog.jsx";
 import {YouTubeDialog} from "./YouTubeDialog.jsx";
 import {MOTION_MS} from "./theme.js";
 
@@ -22,6 +23,7 @@ const WAY_ICONS = {
   short: <path d="M8 3h8v18H8z M11 10l3 2-3 2z" />,
   sample: <path d="M6 4h12v16l-6-4-6 4z" />,
   facts: <path d="M5 4h10l4 4v12H5z M8.500 13l2.500 2.500 4.500-5" />,
+  story: <path d="M2 12s3.500-6 10-6 10 6 10 6-3.500 6-10 6S2 12 2 12z M12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z" />,
   youtube: <path d="M3 7h18v10H3z M12 4v9 M8.500 7.500L12 4l3.500 3.500" />,
 };
 
@@ -60,6 +62,8 @@ export function MakeMenu({project, catalogue = {templates: []}, sceneIndex = 0, 
                      onClick={() => setOpenWay("full")}>Full video</Menu.Item>
           <Menu.Item leftSection={<WayIcon way="facts" />} title="Each spoken sentence checked against the sources you paste"
                      onClick={() => setOpenWay("facts")}>Check the facts</Menu.Item>
+          <Menu.Item leftSection={<WayIcon way="story" />} title="Where a viewer of the words loses the thread or stops watching"
+                     onClick={() => setOpenWay("story")}>Read as a viewer</Menu.Item>
           <Menu.Divider />
           <Menu.Item leftSection={<WayIcon way="short" />} title="A new tall project from the scenes you tick, for YouTube Shorts"
                      onClick={() => setOpenWay("short")}>Make a Short from this video</Menu.Item>
@@ -73,6 +77,7 @@ export function MakeMenu({project, catalogue = {templates: []}, sceneIndex = 0, 
                                            onOpenShort={(short) => { window.location.hash = `#/project/${short.folder}`; }} />}
       {openWay === "sample" && <SampleDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")} />}
       {openWay === "facts" && <FactCheckDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")} onOpenScene={openScene} />}
+      {openWay === "story" && <StoryCheckDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")} onOpenScene={openScene} />}
       {openWay === "youtube" && <YouTubeDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")} />}
       {openWay === "export" &&<ExportDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")}
                                               onOpenPreview={() => setOpenWay("preview")} {...checkProps} />}

@@ -60,9 +60,13 @@ workflow for this style." So every long video is made in these steps, and the ow
   it in its first sentence together with its strongest fact ("The United States set off twenty-three nuclear bombs over
   Bikini Atoll."), and says its other strong facts over clips of them. The greeting is never inside it: it is the
   welcome scene right after it, a scene of its own made with the `agenda` tool, the standard scene of every video of
-  this style. There the voice greets the viewer and says what the video follows, one stop of the route per part
-  ("Welcome. In this video, we follow its people from their lagoon", "to the islands they were sent to", "and down to
-  the sunken fleet in its water."), each line lighting its stop. The owner, of a welcome said at the end of the
+  this style. There the voice greets the viewer and says, in two or three whole sentences, whose story this is, what
+  they had and what happened to it, so the viewer has people to follow and a reason to stay. The route's stops light on
+  screen while those sentences are said; the voice never reads the stops as a list. ❌ "Welcome. In this video, we follow
+  its people from their lagoon, to the islands they were sent to, and down to the sunken fleet." The owner, of that
+  welcome: "I don't like the welcome", and its critic: "a table of contents that lists the stops rather than the
+  stakes". ✅ "Welcome. This is the story of a village of four hundred fishermen who were moved inland for a dam that
+  was meant to stand ten years, and who are still waiting to go back sixty years later." The owner, of a welcome said at the end of the
   introduction over its last clip: "when it say welcome it seems like it's the same sentence, the same section as
   before. It doesn't feel like a new scene ... Maybe we create a scene between the intro and the rest of the video. A
   standard scene for the channel." A reviewer refuses an introduction that greets the viewer, and a video with no
@@ -79,8 +83,16 @@ workflow for this style." So every long video is made in these steps, and the ow
 - **The introduction**, one scene of about 30 seconds: the place named in the first sentence with its strongest fact,
   then its other strong facts over the clips that show them. No greeting.
 - **The welcome**, its own scene right after it, made with `agenda` (`look` `road_trip`, or another look that fits the
-  place): the greeting and what the video follows, two to four stops each named by its part of the story in at most
-  24 letters ("Their lagoon", "The islands of exile", "The sunken fleet"), one line per stop.
+  place): the greeting, then whose story this is and what is at stake, in whole sentences ("Every video" shows a bad and
+  a good one). The two to four stops are labels on screen, each named by its part of the story in at most 24 letters
+  ("Their lagoon", "The islands of exile", "The sunken fleet"), lit while the sentences are said, never read out as a
+  list.
+- **Telling, in every chapter.** The viewer follows the place's people from the first chapter to the last: name them
+  (a leader, a family, one person who was there), say what they want and what stands in their way, and tell each
+  chapter as moments with a place, a time and people in it, never as a row of dates, sizes or sums. End each chapter on
+  what is still open for those people, so the next chapter answers it. The owner, of a long video told as facts: "It's
+  just throwing fact ... No transition ... There is no entertainment." Before the voice is made, run the viewer's read
+  of the words ("Read as a viewer" in the Studio, or `mvs check-story`) and change the words of every major fault.
 - **The chapters**, one scene each, in time order: where it is and what it was before the story; each stretch of the
   story; what came of it for the people; what the place is today. Each chapter's `context` says what the viewer knows
   when it starts, and its first sentence says how it follows from the one before. A chapter that goes back in time

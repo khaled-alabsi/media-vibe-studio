@@ -38,6 +38,7 @@ import plain_findings
 import pre_video_service
 import preview_video_service
 import project_store
+import project_story_check_service
 import recording_import_job_service
 import repo_paths
 import sample_store
@@ -297,6 +298,8 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         elif what == "fact-check":
             body = fact_check_service.check_facts(settings=self.maker_settings, project=project,
                                                   sources=str(request.get("sources") or project.get("sources") or ""))
+        elif what == "story-check":
+            body = project_story_check_service.check_story(settings=self.maker_settings, project=project)
         elif what == "photo-search":
             body = {"photos": photo_search_service.find_photos(query=str(request.get("query", "")))}
         elif what == "photo":

@@ -9,6 +9,8 @@ by the environment, so no machine's address is written here:
                         from `playbook.local.json`
     MVS_LM_MODEL        the model name sent with each request; without it, the model d2v's workers use
     MVS_LM_API_KEY      sent as the bearer key when the host wants one
+    MVS_CRITIC_MODEL    the model on the language host that reads a project's words as a viewer (the story check);
+                        without it, the language model
     MVS_PICTURE_URL     the picture host; without it no picture is made and the page says so
     MVS_PICTURE_MODEL   the picture model's name sent with each request
     MVS_PICTURE_API_KEY sent as the bearer key when the host wants one
@@ -114,6 +116,7 @@ class MakerSettings:
     picture_model: str
     picture_key: str
     timeout_s: float
+    critic_model: str = ""                                # the model that reads a project's words as a viewer; "" means the language model
 
 
 def _with_constitution(system_prompt: str) -> str:
@@ -151,7 +154,8 @@ def read_maker_settings(environment: dict[str, str]) -> MakerSettings:
                          picture_url=(environment.get("MVS_PICTURE_URL") or "").rstrip("/"),
                          picture_model=environment.get("MVS_PICTURE_MODEL", ""),
                          picture_key=environment.get("MVS_PICTURE_API_KEY", ""),
-                         timeout_s=float(environment.get("MVS_HOST_TIMEOUT_S") or 300))
+                         timeout_s=float(environment.get("MVS_HOST_TIMEOUT_S") or 300),
+                         critic_model=environment.get("MVS_CRITIC_MODEL", ""))
 
 
 def _post_json(url: str,

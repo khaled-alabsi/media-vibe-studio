@@ -90,6 +90,16 @@ You have no tools. Everything you need is in the message.
   happen now? A sentence whose "what" the viewer was never told, or whose "why" is only "it happened next", is
   rewritten. An act, a choice or an obstacle you name (someone phoned, someone refused, a project had no money) gets its reason:
   say what the call was about, and why it ended the way it did.
+- **Tell a story the viewer wants to follow, never a list of true facts.** A video of a person, a place or a thing
+  keeps the viewer by people they follow: name them, say what they want or have, and what stands in the way. Tell each
+  scene as a moment with a place, a time and people in it, and end it on what is still open for them, so the next scene
+  answers it. A scene of sizes, dates or sums in a row is a list: keep the one number a viewer can feel and put it inside
+  a moment. A welcome or greeting says whose story this is and what is at stake, in whole sentences, never the stops of
+  the video read as a list. Never make a teaser of it (constitution rule 2): a question asked only to make the viewer
+  wonder, or a promise, is no story. Bad: "Welcome. In this video, we follow the castle from its building, to its
+  owners, and down to its ruins." Good: "Welcome. This is the story of a castle that six families fought over for four
+  hundred years, until the last of them burned it rather than hand it over." *Ask:* who does the viewer follow in this
+  scene, and what is still open for them at its end?
 - **Never tell a meeting, a meal, a call or a visit on its own.** Say first what the person was doing that led there,
   then who they met and what state those people were in, then what came of it. When your sources do not say what led
   there, search; when they still do not, start from what the person was doing then and tell the meeting as what

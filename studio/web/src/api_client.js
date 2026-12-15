@@ -81,6 +81,8 @@ export const makeFace = (folder, prompt) => callApi("POST", "make/face", {folder
 export const keepOwnPicture = (folder, name, data) => callApi("POST", "make/own-picture", {folder, name, data});
 // photos found on Wikimedia Commons for the words typed, and one of them kept in the project with its credit
 export const checkFacts = (folder, sources) => callApi("POST", "make/fact-check", {folder, sources});
+// the project's words read as a viewer hears them: {links, issues, thrownFacts, viewer}
+export const checkStory = (folder) => callApi("POST", "make/story-check", {folder});
 export const readCredits = (folder) => callApi("GET", `projects/${encodeURIComponent(folder)}/credits`);
 export const uploadToYouTube = (folder, request) => callApi("POST", `projects/${encodeURIComponent(folder)}/youtube`, request);
 export const readYouTubeUpload = (folder) => callApi("GET", `projects/${encodeURIComponent(folder)}/youtube`);

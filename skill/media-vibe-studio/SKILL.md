@@ -132,7 +132,11 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
      is `agent-context/base/tool-index.md`).
    - **A `program` step** is the program's tool, called by you: the voice and the scenes are made and the video joined
      by the build below.
-6. **Build the video**, in the background, from the repository root:
+6. **Read the words as a viewer first.** Before every build, run `mvs check-story
+   output/studio-projects/<name>/project.json --model <a model on your language host>` (or "Read as a viewer" in the
+   Make menu). It lists each sentence nothing before it leads to, a flat welcome, no one to follow and scenes of
+   numbers; change the words of every major fault and run it again until it exits 0.
+   **Build the video**, in the background, from the repository root:
 
    ```bash
    mvs build --project output/studio-projects/<name>/project.json --profile studio-full \

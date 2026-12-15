@@ -37,6 +37,7 @@ from cli import serve_nano_command
 from cli import setup_commands
 from cli import skill_mode_setup_command
 from cli import step_command
+from cli import story_check_command
 from cli import tall_check_command
 from cli import workflow_command
 from cli import voice_sample_command
@@ -56,6 +57,7 @@ HANDLERS = {
     "render-scene": render_scene_command.cmd_render_scene,  # one scene rendered again from its spec, no model call
     "new-request": request_command.cmd_new_request,  # a request folder to fill: request.md and resources/
     "check-tall": tall_check_command.cmd_check_tall,  # is a video or picture a 9:16 screen its picture fills
+    "check-story": story_check_command.cmd_check_story,  # where a viewer of a video's words loses the thread
     "step": step_command.cmd_step,            # one video made with the owner step by step, each step approved
     "setup-skill-mode": skill_mode_setup_command.cmd_setup_skill_mode,  # choose a setup and fetch its models
     "build": build_command.cmd_build,         # the video of a studio project: voice, scenes, assembly, no worker
@@ -234,6 +236,11 @@ def build_parser() -> argparse.ArgumentParser:
                                        help="say whether each video or picture is a 9:16 screen whose picture fills "
                                             "its height, read from its pixels; exit 1 when one is not")
     tall_check_command.add_tall_check_arguments(check_tall)
+    check_story = subparsers.add_parser("check-story", parents=[COMMON],
+                                        help="read a script's or a Studio project's words as their viewer hears them: "
+                                             "which sentences nothing leads to, a flat welcome, no one to follow, a "
+                                             "scene of numbers; exit 1 when a fault is major")
+    story_check_command.add_story_check_arguments(check_story)
     step = subparsers.add_parser("step", parents=[COMMON],
                                  help="make one video with you step by step: the content, the plan, the direction, "
                                       "each scene, the finish; each drafted, changed as you say and approved before "

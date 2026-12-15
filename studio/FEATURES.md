@@ -1112,6 +1112,23 @@ same change that builds it, and each one names the test that covers it. The page
   `server/fact_check_service.py`, `server/studio_server.py` (`POST /api/make/fact-check`).
 - **Tests:** `tests/test_fact_check.py` (a stand-in language model).
 
+## Read as a viewer
+
+- **What it does:** Make, then "Read as a viewer", gives the project's spoken words, scene by scene, to the program's
+  story critic (the worker `story-check`, instruction `agent-context/instructions/story_check.md`). The critic writes, for
+  every sentence, what in the sentence before leads to it, then judges the whole video as its viewer: the opening and
+  welcome, someone to follow, scenes that read as lists, scene ends with no reason to go on, the ending. Every sentence
+  it finds nothing leading to is a major "Nothing leads to this sentence" fault; a flat opening, no one to follow and a
+  list scene are always major. The dialog lists each fault in red with its scene, what the viewer hears, the words the
+  critic proposes and "Open scene N", and quotes where the critic would have stopped watching. The model is
+  `MVS_CRITIC_MODEL` on the language host of `MVS_LM_URL` (else the language model), both from the environment only;
+  a local Gemma 4 26B (Q4) found the owner's three faults of a 13-minute place video in about a minute.
+- **Involved components:** `web/src/StoryCheckDialog.jsx`, `web/src/MakeMenu.jsx`, `web/src/api_client.js` (`checkStory`),
+  `server/project_story_check_service.py`, the program's `services/story_check_service.py`, `server/studio_server.py`
+  (`POST /api/make/story-check`). The same check runs from the command line: `mvs check-story <script or project .json>`.
+- **Tests:** `tests/test_project_story_check.py` (a stand-in language model); the program's
+  `tests/cases/test_story_check_command.py` (a stand-in host).
+
 ## Upload to YouTube
 
 - **What it does:** Make, then "Upload to YouTube", opens a dialog with the title (the project's name), the description
