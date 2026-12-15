@@ -416,16 +416,20 @@ def _build_timing_folder(seconds: float,
                          total_seconds: float | None = None,
                          voice: str = "kokoro",
                          longest_seconds: float = 0.0,
-                         shortest_seconds: float = 0.0) -> RunPaths:
+                         shortest_seconds: float = 0.0,
+                         recording: str = "") -> RunPaths:
     """A run folder whose phase 3 spoke one animation of `seconds`; `total_seconds` is the narration's length the file
-    states (the animation's own seconds when none is given), `voice` is `none` for a run with no voice."""
+    states (the animation's own seconds when none is given), `voice` is `none` for a run with no voice, `recording` the
+    person's own recorded voice the animation plays in place of the narrator."""
 
     root = Path(tempfile.mkdtemp())
     paths = RunPaths(repository=root, module="m", output_root_override=root)
     _write(root / output_contract.INPUT_FILE, {"language": "en", "videoFormat": video_format, "longestSeconds": longest_seconds,
                                                "shortestSeconds": shortest_seconds})
-    _write(root / output_contract.SCRIPT_FILE, {"scenes": [{"id": "s01-a", "animations": [{"text": text, "cue": "row",
-                                                                                      "hold": hold}]}]})
+    script_animation = {"text": text, "cue": "row", "hold": hold}
+    if recording:
+        script_animation["recording"] = recording
+    _write(root / output_contract.SCRIPT_FILE, {"scenes": [{"id": "s01-a", "animations": [script_animation]}]})
     (root / "a.wav").write_bytes(b"RIFF")
     _write(root / output_contract.TIMING_FILE, {"voice": voice, "totalSeconds": total_seconds or seconds,
                                                 "scenes": [{"slug": "s01-a", "audio": "a.wav", "animations": [
@@ -534,6 +538,20 @@ def test_a_short_animation_is_never_refused_for_being_slow_defect():
                   == {"TIMING_PACE"})
     harness.check("a short animation that is too fast is still refused",
                   harness.codes(timing_validator.validate_timing_file(_build_timing_folder(0.5, short)))
+                  == {"TIMING_PACE"})
+
+
+def test_a_persons_own_recording_is_never_refused_for_its_pace_defect():
+    # Defect: a long actor video stopped after its whole voice step because the actor's own 17.9 s recording, which holds
+    # a 4 s pause for the audience's laughter, read 8.0 characters a second. Fix: the pace check judges only the
+    # narrator's spoken lines; a line that plays a person's recording keeps that person's own pace.
+    words = ("That largely what I would be remembered for would be sitting in a large chair saying, engage. "
+             "Or make it so. That would be fine by me.")
+    harness.check("the recording with its pause passes",
+                  timing_validator.validate_timing_file(_build_timing_folder(
+                      17.9, words, recording="resource:talk.mp4@19.3-37.2")).ok)
+    harness.check("the same words spoken that slowly by the narrator are still a stall",
+                  harness.codes(timing_validator.validate_timing_file(_build_timing_folder(17.9, words)))
                   == {"TIMING_PACE"})
 
 

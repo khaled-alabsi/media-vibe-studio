@@ -101,7 +101,10 @@ def validate_timing_file(paths) -> ValidationReport:
             # round 13's script was refused for four of them at 8.4 to 8.7 characters a second; only an animation long enough
             # for a stall to show is judged for being slow
             is_too_slow = pace < MIN_CHARS_PER_SECOND and len(animation["text"]) >= MIN_CHECKED_CHARS
-            if is_spoken and (is_too_slow or pace > MAX_CHARS_PER_SECOND):
+            # a person's own recording keeps that person's pace, laughter and pauses included: only the narrator's voice is
+            # judged for skipped words or a stall
+            is_narrator_voice = not script_animation.get("recording")
+            if is_spoken and is_narrator_voice and (is_too_slow or pace > MAX_CHARS_PER_SECOND):
                 report.add("TIMING_PACE", f"`{slug}` animation {animation['index']} runs at {pace:.1f} characters/s",
                            fix="too slow: the animation holds digits or signs that take long to say (\"1,383,319\"); "
                                "spell them out in words and write the script again. Too fast: the voice skipped "
