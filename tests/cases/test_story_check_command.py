@@ -14,7 +14,6 @@ from support import harness
 from cli import story_check_command
 from models.story_check_errors import StoryCheckAnswerError, StoryCheckInputError
 from services import story_check_service
-from services import studio_project_service
 
 READING = {"links": [[1, 2, "the castle named before", "goes_on", ""],
                      [2, 1, "only a time", "nothing", "Two centuries later, a duke bought it."]],
@@ -169,32 +168,19 @@ def test_the_first_spoken_sentence_after_a_scene_with_no_words_is_no_thrown_fact
                   result["thrownFacts"] == 1 and result["issues"][0]["animation"] == 2, str(result["issues"]))
 
 
-def test_a_who_is_build_refuses_words_read_as_a_viewer_by_nobody_defect():
-    # The defect: an actor Short's words, written into a Studio project and changed after its critics, went to the voice
-    # with no "Read as a viewer"; the owner sent the video back as facts thrown with no transition.
-    # The fix: the reading is kept beside the project, and a who-is build refuses words it has not passed as they are.
-    project = {"concept": "who-is", "videoStyle": "who-is-actor", "kind": "short",
-               "scenes": [{"id": "s1", "title": "The opening", "animations": [{"words": "Here is the actor."}]}]}
-    scene_list = story_check_service.list_project_scenes(project)
-    clean_reading = {"issues": [{"severity": "major", "kind": "no_thread"}], "thrownFacts": 0}   # a whole-video fault guides, never refuses
+def test_a_projects_reading_is_kept_beside_it_with_the_words_it_read():
+    # The owner asks for "Read as a viewer" on demand; its reading is kept beside the project, marked with the words it
+    # read, so whoever asks later sees whether the words changed since.
+    project = {"scenes": [{"id": "s1", "title": "The opening", "animations": [{"words": "Here is the actor."}]}]}
+    reading = {"issues": [{"severity": "major"}, {"severity": "minor"}], "thrownFacts": 1}
     with tempfile.TemporaryDirectory() as folder:
         project_dir = Path(folder)
-        unread_refusals = studio_project_service.list_story_check_refusals(project=project, project_dir=project_dir)
-        story_check_service.write_record(project_dir=project_dir, result=clean_reading, scene_list=scene_list)
-        passed_refusals = studio_project_service.list_story_check_refusals(project=project, project_dir=project_dir)
-        project["scenes"][0]["animations"][0]["words"] = "Here is the actor, changed after the reading."
-        changed_refusals = studio_project_service.list_story_check_refusals(project=project, project_dir=project_dir)
-        faulty_reading = {"issues": [{"severity": "major"}, {"severity": "major"}], "thrownFacts": 2}
-        story_check_service.write_record(project_dir=project_dir, result=faulty_reading,
-                                         scene_list=story_check_service.list_project_scenes(project))
-        faulty_refusals = studio_project_service.list_story_check_refusals(project=project, project_dir=project_dir)
-    no_concept_refusals = studio_project_service.list_story_check_refusals(project={"scenes": project["scenes"]},
-                                                                           project_dir=Path(folder))
+        record = story_check_service.write_record(project_dir=project_dir, result=reading,
+                                                  scene_list=story_check_service.list_project_scenes(project))
+        kept = json.loads((project_dir / story_check_service.RECORD_FILE).read_text(encoding="utf-8"))
+    project["scenes"][0]["animations"][0]["words"] = "Here is the actor, changed after the reading."
+    changed_mark = story_check_service.find_words_fingerprint(scene_list=story_check_service.list_project_scenes(project))
 
-    harness.check("words nobody read are refused", len(unread_refusals) == 1 and "Read as a viewer" in unread_refusals[0],
-                  str(unread_refusals))
-    harness.check("the words the reading passed build", passed_refusals == [], str(passed_refusals))
-    harness.check("words changed after the reading are refused", len(changed_refusals) == 1, str(changed_refusals))
-    harness.check("a reading with sentences nothing leads to is refused with their count",
-                  len(faulty_refusals) == 1 and "2 sentence(s)" in faulty_refusals[0], str(faulty_refusals))
-    harness.check("a project with no concept is not asked for it", no_concept_refusals == [], str(no_concept_refusals))
+    harness.check("the kept reading holds its counts", kept["thrownFacts"] == 1 and kept["majorFaults"] == 1, str(kept))
+    harness.check("the kept reading is the one returned", kept == record, str(record))
+    harness.check("changed words get another mark", changed_mark != kept["words"], changed_mark)

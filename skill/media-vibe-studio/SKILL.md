@@ -136,10 +136,8 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
    output/studio-projects/<name>/project.json --model <a model on your language host>` (or "Read as a viewer" in the
    Make menu). It lists each sentence nothing before it leads to, a flat welcome, no one to follow and scenes of
    numbers; change the words of every major fault and run it again until it exits 0. It keeps its reading beside the
-   project (`story-check.json`), and the build of a who-is video refuses words it has not read as they are now, or
-   in which it found sentences nothing before leads to, so read them again after every change to the words. Its faults
-   of the whole video (a flat opening, no thread) change from reading to reading: change the words for them, and they
-   refuse nothing.
+   project (`story-check.json`), marked with the words it read. Its faults of the whole video (a flat opening, no
+   thread) change from reading to reading.
    **Build the video**, in the background, from the repository root:
 
    ```bash

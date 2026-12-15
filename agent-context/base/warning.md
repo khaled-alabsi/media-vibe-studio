@@ -69,9 +69,10 @@ when it is relevant to your work. The constitution's opening says what this file
   (`mvs check-story`) on the words before the voice is made, and change every major fault it lists. It came back a
   fourth time in an actor Short written into a Studio project, whose words three fact critics had passed: "throwing
   fact without nice transition, without being entertained", and its first scenes spoke of one thing while the picture
-  showed another. "Read as a viewer" was never run on them, though this warning named it, and words cut later to fix
-  pictures that stayed too long were read by nobody as a whole. The Studio's build of a who-is video now refuses words
-  that "Read as a viewer" has not passed in their present form.
+  showed another. Words cut later to fix pictures that stayed too long were read by nobody as a whole. "Read as a
+  viewer" with a model on the PC is an experiment the owner runs on demand, not a step of the workflow: read the words
+  aloud in order yourself, write beside each sentence what in the one before leads to it, and change each that has
+  nothing.
 - A bare event slips through a script that was checked sentence by sentence: "he had dinner with twelve soldiers"
   answered "what" with the city, and nothing said why he was there; the place was the city of what came after, not of
   the dinner. The owner had already asked for what and why in every sentence. At each meeting, meal or call, write

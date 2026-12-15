@@ -15,6 +15,6 @@
   },
   "settings": {
     "design": {"background_music_required": true, "narrator_without_moods": true,"closing_question_scene": true, "video_style_named": true,
-               "no_scene_titles": true, "words_read_as_a_viewer": true}
+               "no_scene_titles": true}
   }
 }
