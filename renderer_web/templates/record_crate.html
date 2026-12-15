@@ -103,7 +103,7 @@
       holder.append(box);
       kit.registerText(`sleeve:${record.id}`, sleeve);
 
-      return {...record, box, disc, restTop, restScale: 1 - number * BACK_SHRINK, pulls: []};
+      return {...record, box, disc, title, year, restTop, restScale: 1 - number * BACK_SHRINK, pulls: []};
     });
 
     // 2. The pulls in the order of their words: a sleeve is up from its pull until the next pull starts.
@@ -127,6 +127,10 @@
         record.box.style.transform = `translateY(${top}px) scale(${scale}) rotate(${-2.5 * clamp(up, 0, 1)}deg)`;
         // the record slides out to the right once its sleeve is nearly up
         record.disc.style.transform = `translateX(${SLIDE_PX * smoothstep((up - 0.8) / 0.2)}px)`;
+        // a sleeve shows its words only while it is up: down in the crate they stand behind the planks, and would count as words on screen
+        const wordsVisibility = up > 0 ? "visible" : "hidden";
+        record.title.style.visibility = wordsVisibility;
+        record.year.style.visibility = wordsVisibility;
         upList[record.id] = Number(up.toFixed(3));
       }
       window.recordCrateState = {time, up: upList, pulledTop: PULLED_TOP_PX, sleeve: {left: sleeveLeft, size: SLEEVE_PX}, frame: {width: FRAME_W, height: FRAME_H}};
