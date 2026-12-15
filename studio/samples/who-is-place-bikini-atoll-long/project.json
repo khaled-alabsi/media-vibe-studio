@@ -18,7 +18,7 @@
     "corner": "top-right",
     "size": "small"
    },
-   "context": "The video's first seconds: the atoll named with the bombs set off over it, the hole they left, and the people who have not come back.",
+   "context": "The video's first seconds: the atoll named with the bombs set off over it, the hole they left, the people who have not come back, and, as its last part, whose story this is.",
    "template": "footage_mix",
    "data": {
     "footage": [
@@ -55,7 +55,23 @@
       "id": "islanders-leaving-1946",
       "kind": "photo",
       "src": "resource:islanders-leaving-1946.jpg",
-      "move": "push_in"
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "people",
+        "x": 0.25,
+        "y": 0.32,
+        "w": 0.6,
+        "h": 0.3
+       },
+       {
+        "id": "bundle",
+        "x": 0.33,
+        "y": 0.45,
+        "w": 0.2,
+        "h": 0.32
+       }
+      ]
      }
     ],
     "texts": [],
@@ -75,7 +91,7 @@
        "targets": [
         "castle-bravo"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -88,7 +104,7 @@
        "targets": [
         "baker-underwater"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -101,7 +117,7 @@
        "targets": [
         "bikini-landsat-2001"
        ],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "focus",
@@ -121,53 +137,20 @@
        "targets": [
         "islanders-leaving-1946"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
-    }
-   ]
-  },
-  {
-   "id": "sW-welcome",
-   "title": "Welcome",
-   "titleIsDefault": true,
-   "avatar": {
-    "shape": "none",
-    "corner": "top-right",
-    "size": "small"
-   },
-   "context": "The viewer has heard the atoll's strongest facts; now the narrator greets them and says whose story this is and what it cost them, while the route lights on screen.",
-   "template": "agenda",
-   "data": {
-    "look": "road_trip",
-    "stops": [
-     {
-      "label": "Their lagoon"
-     },
-     {
-      "label": "The islands of exile"
-     },
-     {
-      "label": "The sunken fleet"
-     }
-    ]
-   },
-   "animations": [
+    },
     {
-     "words": "Welcome. This is the story of the one hundred and sixty-seven people of Bikini, who gave up their lagoon because they were told it was only for a while,",
+     "words": "This is the story of the one hundred and sixty-seven people of Bikini, who gave up their lagoon because they were told it was only for a while,",
      "mood": "neutral",
      "events": [
       {
-       "action": "show",
-       "targets": [],
-       "at": 0.0
-      },
-      {
-       "action": "light",
+       "action": "focus",
        "targets": [
-        1
+        "people"
        ],
-       "at": 0.645
+       "at": 0.371
       }
      ]
     },
@@ -176,24 +159,11 @@
      "mood": "neutral",
      "events": [
       {
-       "action": "light",
+       "action": "focus",
        "targets": [
-        2
+        "bundle"
        ],
-       "at": 0.28
-      }
-     ]
-    },
-    {
-     "words": "They lost more than land, since that lagoon had fed them, and the fleet the bombs sank still lies on its floor.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "light",
-       "targets": [
-        3
-       ],
-       "at": 0.595
+       "at": 0.194
       }
      ]
     }
@@ -387,7 +357,7 @@
        "targets": [
         "f1"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -414,7 +384,7 @@
        "targets": [
         "f2"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -427,7 +397,7 @@
        "targets": [
         "f3"
        ],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "caption",
@@ -448,7 +418,7 @@
        "targets": [
         "f4"
        ],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "caption",
@@ -469,7 +439,7 @@
        "targets": [
         "f5"
        ],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "caption",
@@ -490,7 +460,7 @@
        "targets": [
         "f6"
        ],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "caption",
@@ -511,7 +481,7 @@
        "targets": [
         "f7"
        ],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "caption",
@@ -537,7 +507,7 @@
        "targets": [
         "f8"
        ],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "caption",
@@ -558,7 +528,7 @@
        "targets": [
         "f9"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -590,7 +560,7 @@
        "targets": [
         "f10"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -603,7 +573,7 @@
        "targets": [
         "f11"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -621,7 +591,7 @@
        "targets": [
         "f12"
        ],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "caption",
@@ -642,7 +612,7 @@
        "targets": [
         "f13"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -660,7 +630,7 @@
        "targets": [
         "f14"
        ],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "caption",
@@ -716,7 +686,7 @@
        "targets": [
         "f16"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     }
@@ -833,7 +803,7 @@
        "targets": [
         "newsreel-fleet"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -866,7 +836,7 @@
        "targets": [
         "saratoga-arriving-1946"
        ],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "text",
@@ -926,7 +896,7 @@
        "targets": [
         "rats-cage-full"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -944,7 +914,7 @@
        "targets": [
         "b29-bomber"
        ],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "text",
@@ -964,7 +934,7 @@
        "targets": [
         "able-full"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -977,7 +947,7 @@
        "targets": [
         "b29-cloud"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     }
@@ -1025,7 +995,7 @@
       {
        "action": "play",
        "targets": [],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "text",
@@ -1279,7 +1249,7 @@
       {
        "action": "play",
        "targets": [],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -1312,7 +1282,7 @@
        "targets": [
         "name"
        ],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "text",
@@ -1478,7 +1448,7 @@
        "targets": [
         "f1"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -1491,7 +1461,7 @@
        "targets": [
         "f2"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -1505,7 +1475,7 @@
         "f2"
        ],
        "text": "Almost all fell sick",
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -1518,7 +1488,7 @@
        "targets": [
         "f3"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -1531,7 +1501,7 @@
        "targets": [
         "f4"
        ],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "caption",
@@ -1552,7 +1522,7 @@
        "targets": [
         "f5"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -1575,7 +1545,7 @@
        "targets": [
         "f6"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -1588,7 +1558,7 @@
        "targets": [
         "f7"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -1601,7 +1571,7 @@
        "targets": [
         "f8"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -1614,7 +1584,7 @@
        "targets": [
         "f9"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -1627,7 +1597,7 @@
        "targets": [
         "f10"
        ],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "caption",
@@ -1648,7 +1618,7 @@
        "targets": [
         "f11"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -1661,7 +1631,7 @@
        "targets": [
         "f12"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -1674,7 +1644,7 @@
        "targets": [
         "f13"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -1687,7 +1657,7 @@
        "targets": [
         "f14"
        ],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "caption",
@@ -1722,7 +1692,7 @@
        "targets": [
         "f15"
        ],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "caption",
@@ -1743,7 +1713,7 @@
        "targets": [
         "f16"
        ],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "caption",
@@ -1764,7 +1734,7 @@
        "targets": [
         "f17"
        ],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "caption",
@@ -1785,7 +1755,7 @@
        "targets": [
         "f18"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -1798,7 +1768,7 @@
        "targets": [
         "f19"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -1811,7 +1781,7 @@
        "targets": [
         "f20"
        ],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "caption",
@@ -1832,7 +1802,7 @@
        "targets": [
         "f21"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -1845,7 +1815,7 @@
        "targets": [
         "f22"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -1858,7 +1828,7 @@
        "targets": [
         "f23"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -1885,7 +1855,7 @@
        "targets": [
         "f24"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -1898,7 +1868,7 @@
        "targets": [
         "f25"
        ],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "caption",
@@ -1919,7 +1889,7 @@
        "targets": [
         "f26"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -1932,7 +1902,7 @@
        "targets": [
         "f27"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -1945,7 +1915,7 @@
        "targets": [
         "f28"
        ],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "caption",
@@ -1971,7 +1941,7 @@
        "targets": [
         "f29"
        ],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -1998,7 +1968,7 @@
        "targets": [
         "f30"
        ],
-       "at": 0.0
+       "at": 0
       },
       {
        "action": "caption",
@@ -2125,7 +2095,7 @@
         "camp"
        ],
        "seconds": 2.5,
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -2241,7 +2211,7 @@
       {
        "action": "paint_in",
        "targets": [],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
@@ -2312,7 +2282,7 @@
       {
        "action": "rise",
        "targets": [],
-       "at": 0.0
+       "at": 0
       }
      ]
     },
