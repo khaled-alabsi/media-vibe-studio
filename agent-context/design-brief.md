@@ -28,6 +28,11 @@ turn he gives it, as how to do it right. He should never have to repeat himself.
   introduction looks like a PowerPoint slide ... do not show the user such a design".
 - A scene that fills the whole frame with its own design prints no headline of its own and has no empty slide before its
   first picture.
+- A photo is shown clear. Never lay a moving pattern over it (the slats of a blind that open, bars, tiles that turn
+  away), and never a milky or foggy layer that pales part of it. The owner, of an opening where white slats opened over
+  a portrait and the rest of the photo then paled under white: "I don't like to this game effect", "Toilet window
+  effect ?". What may change on a photo is the camera (a slow move, a zoom to what the words name) and a short label
+  beside it.
 - A number says what it counts. A label never overlaps another or runs off the frame.
 - The look is not an electronics circuit diagram: no hand-drawn flowchart with a decision diamond and looping arrows.
 - Nothing copies something protected (a game, a film, a brand, a character, a logo, a tune): a retro platformer look is
