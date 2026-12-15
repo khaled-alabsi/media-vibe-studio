@@ -12,7 +12,7 @@
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: var(--page, #ffffff); }
   #photoCanvas { position: absolute; left: 0; pointer-events: none; }
   #band { position: absolute; left: 0; top: 0; width: 100%; background: var(--page, #ffffff); }
-  #year { position: absolute; color: var(--ink, #111111); font: 800 200px/1 "Inter", system-ui, sans-serif; letter-spacing: -0.03em;
+  #year { position: absolute; color: var(--ink, #111111); font: 800 124px/1 "Inter", system-ui, sans-serif; letter-spacing: -0.03em;
           font-variant-numeric: tabular-nums; white-space: nowrap; }
   #rulerCanvas { position: absolute; left: 0; pointer-events: none; }
   #tabClip { position: absolute; left: 0; overflow: hidden; pointer-events: none; }
@@ -32,8 +32,8 @@
   // data: {frames: [{id, src, year, caption}]}: the events' photos in time order, each with its year; `caption` is a place or a name.
   // events: show (one frame: the ruler runs to its year and its photo pushes in; the first frame is on from the scene's start),
   // caption (one frame: its tab slides in).
-  const BAND_HEIGHT_SHARE = 0.165;         // the band's share of the frame's height: in a tall frame it ends at row 317, so the year stands at the top of its picture (constitution rule 8); chosen on the tall preview
-  const RULER_HEIGHT_PX = 64;              // the ruler's strip at the band's lower edge; chosen on the tall preview
+  const BAND_HEIGHT_SHARE = 0.105;         // the band's share of the frame's height: in a tall frame it ends at row 202 (317 was too big for the owner), so the year stands at the top of its picture (constitution rule 8); chosen on the tall preview
+  const RULER_HEIGHT_PX = 44;             // the ruler's strip at the band's lower edge; chosen on the tall preview
   const TICK_STEP_PX = 44;                 // from one year's tick to the next; chosen on the tall preview
   const TICK_WIDTH_PX = 4;
   const PUSH_SECONDS = 0.9;                // the ruler's run and the photo's push take this long; chosen on the tall preview
