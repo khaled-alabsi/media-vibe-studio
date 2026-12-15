@@ -186,3 +186,7 @@ when it is relevant to your work. The constitution's opening says what this file
   hides a part's words with `visibility` on the element it registers as text (the check looks at that element and
   its parents, never at its children), and its test seeks to such a moment and reads `D2V.listShownTexts()`, the list
   the check reads. A fix that hid the children passed its own test and was refused by the next build.
+- A thing cut from a real photo stops looking real when a page covers part of it at a guessed size: a gold record's
+  label was covered half the disc wide, the real label was under a third, and the owner, sent the photo's link as
+  proof, answered "It's not the same at all". Measure the covered part on the photo, and look at the photo and a frame
+  of the scene side by side before you call the thing real or send it.
