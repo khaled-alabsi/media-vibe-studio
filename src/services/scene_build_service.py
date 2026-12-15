@@ -6,6 +6,7 @@ import functools
 import hashlib
 import json
 import os
+import re
 import shutil
 from pathlib import Path
 
@@ -52,6 +53,8 @@ KEYFRAME_DIR = "keyframes"                                    # one still per an
 KEYFRAME_LEAD_S = 0.15                                        # an animation's still is cut this long before the animation ends
 EDITS_DIR_NAME = "_edits"                                    # under 05_scenes/: each scene's render before a re-render
 BUILD_SEED_FIELD = "videoSeed"                               # the timeline's field that holds the video's name
+SCENE_NAME_FIELD = "scene"                                   # the timeline's field that holds the scene's numbered name, such as "s03-where-it-is"
+NAME_FIELDS = (BUILD_SEED_FIELD, SCENE_NAME_FIELD)           # they only name the video and the scene: a drawing depends on one only when its page reads it
 CUSTOM_TEMPLATE = "custom"                                   # a scene drawn by its own code, which can read any field
 MADE_IN_FILE = "made-in.txt"                                 # in a cache entry: the build that drew the clip
 UNKNOWN_BUILD_NAME = "an earlier build"                      # what an entry made before it kept its build's name says
@@ -111,27 +114,30 @@ def _replace_files_by_contents(timeline_part):
     return timeline_part
 
 
-def _is_build_seed_read(template_name: str) -> bool:
-    """Say whether the scene's drawing can depend on the name of the video it is drawn in: its page reads the seed, or it
-    is a custom scene or has no template named. A web page is the only reader there is, which a test pins."""
+def _is_name_field_read(template_name: str,
+                        field: str) -> bool:
+    """Say whether the scene's drawing can depend on `field`, which only names the video or the scene: its page reads
+    `timeline.<field>`, or it is a custom scene or has no template named. A web page is the only reader there is, which
+    a test pins."""
 
     if not template_name or template_name == CUSTOM_TEMPLATE:
         return True
     page = WEB_RENDERER_DIR / WEB_TEMPLATES_DIR_NAME / f"{template_name}.html"
 
-    return page.is_file() and BUILD_SEED_FIELD in page.read_text(encoding="utf-8")
+    return page.is_file() and re.search(rf"timeline\.{field}\b", page.read_text(encoding="utf-8")) is not None
 
 
 def _build_cache_key(timeline: dict,
                      custom_code: str | None) -> str:
     """Give me the name of the cache entry of a scene's drawing: everything the drawing depends on and nothing that only
     names the build. The timeline holds the scene's spec, timing, look and size; the recordings and pictures it shows
-    count by their bytes, not by the path in the build's folder; the video's name counts only for a page that draws from
-    it (the chalkboard's surface); the template's page and the renderer's code count by their files."""
+    count by their bytes, not by the path in the build's folder; the video's name and the scene's numbered name count
+    only for a page that draws from them (the chalkboard's surface, a brush stroke's shape), so a scene that moves up
+    or down in the video keeps its drawing; the template's page and the renderer's code count by their files."""
 
     template_name = timeline.get("template", "")
     keyed = {name: value for name, value in timeline.items()
-             if name != BUILD_SEED_FIELD or _is_build_seed_read(template_name)}
+             if name not in NAME_FIELDS or _is_name_field_read(template_name=template_name, field=name)}
     key_source = json.dumps(_replace_files_by_contents(keyed), sort_keys=True) + (custom_code or "") \
         + _compute_renderer_hash(template_name)
 

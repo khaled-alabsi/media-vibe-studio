@@ -15,6 +15,7 @@ from validators import scene_validator
 
 SLUG = "s03-the-test"
 PAGE_WITHOUT_SEED = "<p>a page that draws from its data only</p>"
+PAGE_WITH_SCENE_NAME = "<p>mark.stroke = BrushKit.buildUnderlineStroke(mark.box, brushWidth, `${timeline.scene}:${order}`);</p>"
 PAGE_WITH_SEED = "<p>const boardRandom = makeRandom(`board:${timeline.videoSeed || \"\"}`);</p>"
 
 
@@ -43,18 +44,20 @@ def _make_scene_dir(root: Path,
 def _build_timeline(run_name: str,
                     resource: Path,
                     template: str,
-                    jump_to: float = 33.0) -> dict:
-    """A scene's timeline as `_render_scene_from_record` writes it: the video's name as the seed and the recording's
-    full path in the run's own folder."""
+                    jump_to: float = 33.0,
+                    slug: str = SLUG) -> dict:
+    """A scene's timeline as `_render_scene_from_record` writes it: the scene's numbered name, the video's name as the
+    seed and the recording's full path in the run's own folder."""
 
-    return {"template": template, "scene": SLUG, "videoSeed": run_name,
+    return {"template": template, "scene": slug, "videoSeed": run_name,
             "data": {"clips": [{"src": str(resource), "jump_to": jump_to}], "title": "Sock Panic"}}
 
 
 def _render_two_builds(template: str,
                        page_text: str,
                        second_resource_bytes: bytes = b"the recording",
-                       second_jump_to: float = 33.0) -> tuple[list, dict, dict]:
+                       second_jump_to: float = 33.0,
+                       second_slug: str = SLUG) -> tuple[list, dict, dict]:
     """Draw one scene as build `video-19` and again as build `video-20` through the render cache, with the renderer
     stood in for; give me the renders that happened and both outcomes."""
 
@@ -85,7 +88,8 @@ def _render_two_builds(template: str,
             scene_dir=first_dir, timeline=_build_timeline("video-19", first_resource, template), custom_code=None)
         second = scene_build_service._render_with_cache(
             scene_dir=second_dir,
-            timeline=_build_timeline("video-20", second_resource, template, jump_to=second_jump_to), custom_code=None)
+            timeline=_build_timeline("video-20", second_resource, template, jump_to=second_jump_to, slug=second_slug),
+            custom_code=None)
     finally:
         scene_render_service.render_scene, scene_build_service.RENDER_CACHE_DIR = real_render, real_cache_dir
         scene_build_service.WEB_RENDERER_DIR = real_web_dir
@@ -102,6 +106,24 @@ def test_a_scene_nothing_changed_in_is_copied_from_the_build_before_it_defect():
     harness.check("the second build's scene comes from the first build's clip",
                   (first["fromCache"], second["fromCache"], second.get("reusedFrom")) == (False, True, "video-19"),
                   str((first, second)))
+
+
+def test_a_scene_that_only_moved_one_place_up_is_copied_from_the_build_before_it_defect():
+    # Defect: one scene was taken out of an 11-minute video, and the next build drew all the scenes after it again in
+    # about 30 minutes: each one's numbered name had changed ("s03-where-it-is" became "s02-where-it-is"), and the render
+    # cache's key held that name. Fix: the key holds the scene's name only for a page that draws from it.
+    render_list, _, second = _render_two_builds(template="screen_recording", page_text=PAGE_WITHOUT_SEED,
+                                                second_slug="s02-the-test")
+    harness.check("the scene is drawn once, though its number changed", render_list == ["video-19"], str(render_list))
+    harness.check("the moved scene comes from the first build's clip",
+                  (second["fromCache"], second.get("reusedFrom")) == (True, "video-19"), str(second))
+
+
+def test_a_scene_whose_page_draws_from_its_name_is_drawn_again_under_another_name():
+    render_list, _, second = _render_two_builds(template="brush_photo", page_text=PAGE_WITH_SCENE_NAME,
+                                                second_slug="s02-the-test")
+    harness.check("a brush stroke's shape comes from the scene's name, so the renamed scene is drawn again",
+                  render_list == ["video-19", "video-20"] and second["fromCache"] is False, str((render_list, second)))
 
 
 def test_a_scene_whose_recording_file_changed_is_drawn_again():
@@ -160,9 +182,10 @@ def test_no_file_outside_a_template_page_reads_the_video_name():
             continue
         for line in path.read_text(encoding="utf-8").splitlines():
             is_comment = line.strip().startswith(("//", "#", "*", "/*"))
-            if "videoSeed" in line and not is_comment:
+            is_log_line = "console.log(" in line                # the runner names the scene in its log, which draws nothing
+            if not is_comment and ("videoSeed" in line or ("timeline.scene" in line and not is_log_line)):
                 reader_list.append(f"{path.name}: {line.strip()}")
-    harness.check("only template pages read the video's name", reader_list == [], str(reader_list))
+    harness.check("only template pages read the video's name and the scene's name", reader_list == [], str(reader_list))
 
 
 class _Log:
