@@ -1,0 +1,2641 @@
+{
+ "name": "Who is place: Bikini Atoll, long",
+ "kind": "long",
+ "resolution": [
+  1920,
+  1080
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "dark",
+ "scenes": [
+  {
+   "id": "s00-opening",
+   "title": "The opening",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the bombs over the atoll, the hole they left, the people who have not come back, then its name.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "castle-bravo",
+      "kind": "clip",
+      "src": "resource:castle-bravo.mp4",
+      "clip_start": 27,
+      "clip_end": 38
+     },
+     {
+      "id": "baker-underwater",
+      "kind": "clip",
+      "src": "resource:baker-underwater.mp4",
+      "clip_start": 16,
+      "clip_end": 24
+     },
+     {
+      "id": "bikini-landsat-2001",
+      "kind": "photo",
+      "src": "resource:bikini-landsat-2001.png",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "crater",
+        "x": 0.15,
+        "y": 0.05,
+        "w": 0.16,
+        "h": 0.22
+       }
+      ]
+     },
+     {
+      "id": "islanders-leaving-1946",
+      "kind": "photo",
+      "src": "resource:islanders-leaving-1946.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "The United States set off twenty-three nuclear bombs over this ring of islands.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "castle-bravo"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "One of them went off under water, and threw the lagoon into the sky.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "baker-underwater"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The biggest was a thousand times stronger than the bomb on Hiroshima, and it blew a hole in the reef that you can still see from space.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bikini-landsat-2001"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "crater"
+       ],
+       "at": 0.622
+      }
+     ]
+    },
+    {
+     "words": "Its people were sent away in nineteen forty-six, and they have not returned to live there.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "islanders-leaving-1946"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Welcome to Bikini Atoll. In this video, we follow its people from their lagoon to the islands they were sent to, and down to the sunken fleet in its water.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bikini-landsat-2001"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sA1-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen the bombs and the name; now where the atoll lies and what it is.",
+   "template": "place_dive",
+   "data": {
+    "name": "Bikini Atoll",
+    "country": "Marshall Islands",
+    "lat": 11.6018,
+    "lon": 164.9975,
+    "pictures": [
+     {
+      "id": "region",
+      "src": "resource:dive-region-tall.jpg",
+      "width_km": 96.18,
+      "x": 0.659,
+      "y": 0.449
+     },
+     {
+      "id": "atoll58",
+      "src": "resource:dive-atoll-58.jpg",
+      "width_km": 57.6
+     },
+     {
+      "id": "atoll43",
+      "src": "resource:dive-atoll-43.jpg",
+      "width_km": 43.2
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "Bikini lies in the Marshall Islands, about eight hundred and fifty kilometres northwest of their capital, Majuro.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "seconds": 1.6,
+       "at": 0.168
+      },
+      {
+       "action": "map",
+       "targets": [],
+       "at": 0.593
+      }
+     ]
+    },
+    {
+     "words": "It is a ring of twenty-three low islands of coral and sand around a lagoon.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "region"
+       ],
+       "at": 0.107
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.44
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "atoll58"
+       ],
+       "at": 0.907
+      }
+     ]
+    },
+    {
+     "words": "The largest island, Bikini itself, is four kilometres long, and in Marshallese its name, Pikinni, means the surface of coconuts.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "atoll43"
+       ],
+       "at": 0.031
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sA2-people",
+   "title": "Its people, and the people who came",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows where the atoll is; now the people who lived from its lagoon, the empires and the war that reached it, and how the United States asked them to leave and moved them from island to island.",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "f1",
+      "src": "resource:jaluit-people-1883.jpg"
+     },
+     {
+      "id": "f2",
+      "src": "resource:sailing-canoe-jaliut-1900.jpg"
+     },
+     {
+      "id": "f3",
+      "src": "resource:copra-making-1932.png"
+     },
+     {
+      "id": "f4",
+      "src": "resource:kwajalein-japanese-gun-1944.jpg"
+     },
+     {
+      "id": "f5",
+      "src": "resource:seabees-tower-1946.jpg"
+     },
+     {
+      "id": "f6",
+      "src": "resource:islanders-outrigger-loaded-1946.jpg"
+     },
+     {
+      "id": "f7",
+      "src": "resource:juda-rongerik-1947.jpg"
+     },
+     {
+      "id": "f8",
+      "src": "resource:lst-1108-rongerik-1946.jpg"
+     },
+     {
+      "id": "f9",
+      "src": "resource:rongerik-village-1947.jpg"
+     },
+     {
+      "id": "f10",
+      "src": "resource:rongerik-water-1947.jpg"
+     },
+     {
+      "id": "f11",
+      "src": "resource:rongerik-weaving-1947.jpg"
+     },
+     {
+      "id": "f12",
+      "src": "resource:rongerik-food-line-1947.jpg"
+     },
+     {
+      "id": "f13",
+      "src": "resource:bikini-cemetery-1947.jpeg"
+     },
+     {
+      "id": "f14",
+      "src": "resource:kwajalein-base-1944-crop.jpg"
+     },
+     {
+      "id": "f15",
+      "src": "resource:kili-atoll-2001.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "People have lived in these islands since the first centuries after Christ, and on Bikini they lived from the lagoon.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f1"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "They grew coconut, breadfruit, pandanus and taro, and they knew more than twenty-five ways to catch a fish.",
+     "mood": "warm",
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "f1"
+       ],
+       "text": "Coconut, breadfruit, taro",
+       "at": 0.093
+      }
+     ]
+    },
+    {
+     "words": "They built sailing canoes with two hulls and sailed them between the islets. A king and a queen led the lagoon.",
+     "mood": "warm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f2"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Then empires came, for the coconuts. Germany took the islands in eighteen eighty-five, to make copra, the dried meat of the coconut.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f3"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f3"
+       ],
+       "text": "Germany, 1885",
+       "at": 0.492
+      }
+     ]
+    },
+    {
+     "words": "Japan took them from Germany in nineteen fourteen, and in the Second World War it put a watchtower on Bikini, an outpost of its base on Kwajalein.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f4"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f4"
+       ],
+       "text": "Kwajalein",
+       "at": 0.932
+      }
+     ]
+    },
+    {
+     "words": "When the war was over, the navy wanted to know what an atomic bomb does to a fleet of warships, and Bikini lay far from the routes of ships and planes.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f5"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f5"
+       ],
+       "text": "Far from ships and planes",
+       "at": 0.735
+      }
+     ]
+    },
+    {
+     "words": "So in February nineteen forty-six, the military governor, Commodore Ben Wyatt, asked the one hundred and sixty-seven people of Bikini to leave for a while, for the good of mankind and to end all world wars.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f6"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f6"
+       ],
+       "text": "For the good of mankind",
+       "at": 0.796
+      }
+     ]
+    },
+    {
+     "words": "The people talked it over in confusion and sorrow, and their leader, King Juda, answered in these words.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f7"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f7"
+       ],
+       "text": "King Juda",
+       "at": 0.712
+      }
+     ]
+    },
+    {
+     "words": "\"Everything is in God's hands.\"",
+     "mood": "sad",
+     "events": []
+    },
+    {
+     "words": "On the seventh of March, a landing ship took them two hundred kilometres east, to Rongerik.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f8"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f8"
+       ],
+       "text": "7 March 1946",
+       "at": 0.077
+      }
+     ]
+    },
+    {
+     "words": "Rongerik was an empty atoll, one sixth the size of their own.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f9"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The navy left them food and water for only a few weeks.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "f9"
+       ],
+       "text": "Food for a few weeks",
+       "at": 0.345
+      }
+     ]
+    },
+    {
+     "words": "Rongerik could not feed them. Its fish were poisonous, and people fell ill.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f10"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "For a whole year, nobody came to help. An islander remembered it in these words.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f11"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"We were dying, but they didn't listen to us.\"",
+     "mood": "sad",
+     "events": []
+    },
+    {
+     "words": "In January nineteen forty-eight, an American anthropologist found them starving, and called for food and a doctor.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f12"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f12"
+       ],
+       "text": "January 1948",
+       "at": 0.026
+      }
+     ]
+    },
+    {
+     "words": "On Rongerik, Lore Kessibuki wrote the song that became the anthem of the people of Bikini. It mourns the home they left, and its words say this.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f13"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"No longer can I stay, it's true. No longer can I live in peace and harmony.\"",
+     "mood": "sad",
+     "events": []
+    },
+    {
+     "words": "In March nineteen forty-eight, they were taken to Kwajalein, where they lived in tents beside a runway.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f14"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f14"
+       ],
+       "text": "March 1948",
+       "at": 0.029
+      }
+     ]
+    },
+    {
+     "words": "In November they were moved again, to Kili, one single island of less than one square kilometre.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f15"
+       ],
+       "at": 0.396
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f15"
+       ],
+       "text": "Kili",
+       "at": 0.396
+      }
+     ]
+    },
+    {
+     "words": "Kili has no lagoon, and waves of three to six metres beat its shore most of the year. A people who had lived from fishing and canoes could do neither there.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "f15"
+       ],
+       "text": "Waves of 3 to 6 metres",
+       "at": 0.154
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sC-1946",
+   "title": "1946: the target fleet and the first bomb",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The people have been moved away; the story goes back to 1946, to what the navy brought into their empty lagoon, who was against it, and the first bomb.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "newsreel-fleet",
+      "kind": "clip",
+      "src": "resource:newsreel-fleet.mp4",
+      "clip_start": 0,
+      "clip_end": 16
+     },
+     {
+      "id": "nagato-bikini-1946",
+      "kind": "photo",
+      "src": "resource:nagato-bikini-1946.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "saratoga-arriving-1946",
+      "kind": "photo",
+      "src": "resource:saratoga-arriving-1946.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "oppenheimer-los-alamos-1",
+      "kind": "photo",
+      "src": "resource:oppenheimer-los-alamos-1945.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "blandy-1945",
+      "kind": "photo",
+      "src": "resource:blandy-1945.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "rats-cage",
+      "kind": "clip",
+      "src": "resource:rats-cage.mp4",
+      "clip_start": 0,
+      "clip_end": 22
+     },
+     {
+      "id": "b29-bomber",
+      "kind": "clip",
+      "src": "resource:b29-bomber.mp4",
+      "clip_start": 0,
+      "clip_end": 13
+     },
+     {
+      "id": "able",
+      "kind": "clip",
+      "src": "resource:able.mp4",
+      "clip_start": 1,
+      "clip_end": 18
+     },
+     {
+      "id": "b29-cloud",
+      "kind": "clip",
+      "src": "resource:b29-cloud.mp4",
+      "clip_start": 0,
+      "clip_end": 15
+     }
+    ],
+    "texts": [
+     {
+      "id": "t1",
+      "text": "Nagato"
+     },
+     {
+      "id": "t2",
+      "text": "Saratoga"
+     },
+     {
+      "id": "t3",
+      "text": "Robert Oppenheimer"
+     },
+     {
+      "id": "t4",
+      "text": "William Blandy"
+     },
+     {
+      "id": "t5",
+      "text": "1 July 1946"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "But go back to nineteen forty-six. While its people waited on Rongerik, the navy filled their lagoon with ninety-five target ships.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "newsreel-fleet"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Some had famous pasts. The Japanese battleship Nagato had been Admiral Yamamoto's flagship when Japan attacked Pearl Harbor.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "nagato-bikini-1946"
+       ],
+       "at": 0.218
+      },
+      {
+       "action": "text",
+       "targets": [
+        "t1"
+       ],
+       "at": 0.379
+      }
+     ]
+    },
+    {
+     "words": "And there was the carrier Saratoga, which had carried veterans home after the war.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "saratoga-arriving-1946"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "t2"
+       ],
+       "at": 0.317
+      }
+     ]
+    },
+    {
+     "words": "Not everyone wanted the test. Robert Oppenheimer, of the bomb project, refused to come, and wrote to President Truman that a laboratory could learn the same thing more cheaply.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "oppenheimer-los-alamos-1"
+       ],
+       "at": 0.17
+      },
+      {
+       "action": "text",
+       "targets": [
+        "t3"
+       ],
+       "at": 0.17
+      }
+     ]
+    },
+    {
+     "words": "To learn what radiation does to living bodies, the vice admiral in charge, William Blandy, put animals on the ships.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "blandy-1945"
+       ],
+       "at": 0.44
+      },
+      {
+       "action": "text",
+       "targets": [
+        "t4"
+       ],
+       "at": 0.647
+      }
+     ]
+    },
+    {
+     "words": "Pigs, goats and thousands of rats waited on the decks.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rats-cage"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "On the first of July nineteen forty-six, a B twenty-nine bomber dropped the first one, named Gilda, over the fleet.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "b29-bomber"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "t5"
+       ],
+       "at": 0.139
+      }
+     ]
+    },
+    {
+     "words": "It burst above the ships with the force of twenty-three thousand tonnes of explosive, but it missed its aim by six hundred and forty-nine metres.",
+     "mood": "surprised",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "able"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Five ships sank. The reporters were let down, and sailors nineteen kilometres away heard only a small poom.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "b29-cloud"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sC2a-baker",
+   "title": "Baker: the bomb under the water",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The first bomb sank five ships and let the reporters down; now the second bomb, the one from the video's first seconds, and what it did to the fleet.",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:baker-underwater.mp4",
+    "clip_start": 12,
+    "layout": "full",
+    "texts": [
+     {
+      "id": "date",
+      "text": "25 July 1946",
+      "place": "top_left"
+     },
+     {
+      "id": "spray",
+      "text": "Radioactive spray",
+      "place": "bottom_left",
+      "effect": "slide"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "On the twenty-fifth of July came the second bomb, Baker, the one you saw at the start. It went off twenty-seven metres under the water.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "date"
+       ],
+       "at": 0.052
+      }
+     ]
+    },
+    {
+     "words": "Ten ships sank, and the battleship Arkansas, the nearest to the bomb, was crushed and rolled over.",
+     "mood": "serious",
+     "events": []
+    },
+    {
+     "words": "The Saratoga and the Nagato went down too. Ships of both sides of the war now lie together on the floor of the lagoon.",
+     "mood": "sad",
+     "events": []
+    },
+    {
+     "words": "Unlike the first bomb, Baker soaked almost every ship that was left in radioactive spray. The pigs on those decks died, and most of the rats.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "text",
+       "targets": [
+        "spray"
+       ],
+       "at": 0.589
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sC2b-cleanup",
+   "title": "Scrubbing the poison",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "Baker has soaked the ships that are left; now the sailors who had to clean them, and the doctor who stopped the tests.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:crossroads-cleanup-1946.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:prinz-eugen-lagoon-1946.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:warren-oak-ridge-1945.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:blandy-1945.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:target-fleet-1946.jpg",
+      "from_animation": 7
+     }
+    ],
+    "spots": [
+     {
+      "id": "sailors",
+      "x": 0.06,
+      "y": 0.18,
+      "w": 0.45,
+      "h": 0.38
+     },
+     {
+      "id": "label2",
+      "x": 0.05,
+      "y": 0.05,
+      "w": 0.3,
+      "h": 0.2,
+      "note": "67 overdoses"
+     },
+     {
+      "id": "label3",
+      "x": 0.05,
+      "y": 0.05,
+      "w": 0.3,
+      "h": 0.2,
+      "note": "Prinz Eugen"
+     },
+     {
+      "id": "label4",
+      "x": 0.05,
+      "y": 0.05,
+      "w": 0.3,
+      "h": 0.2,
+      "note": "Stafford Warren"
+     },
+     {
+      "id": "label8",
+      "x": 0.05,
+      "y": 0.05,
+      "w": 0.3,
+      "h": 0.2,
+      "note": "1996"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "No one had a plan to clean them. Sailors scrubbed the decks with water, soap and lye, with no protective clothing.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "sailors"
+       ],
+       "seconds": 2.5,
+       "at": 0.289
+      }
+     ]
+    },
+    {
+     "words": "Their badges showed sixty-seven overdoses in four days.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "label2"
+       ],
+       "place": "top_left",
+       "at": 0.364
+      }
+     ]
+    },
+    {
+     "words": "The German cruiser Prinz Eugen was so radioactive that nobody could mend a leak in it, and it sank five months later.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "label3"
+       ],
+       "place": "top_left",
+       "at": 0.162
+      }
+     ]
+    },
+    {
+     "words": "On the tenth of August, an army doctor, Colonel Stafford Warren, showed the admiral a fish that had made its own X-ray picture on film, by the plutonium inside it.",
+     "mood": "surprised",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "label4"
+       ],
+       "place": "top_left",
+       "at": 0.294
+      }
+     ]
+    },
+    {
+     "words": "Blandy answered with these words.",
+     "mood": "serious",
+     "events": []
+    },
+    {
+     "words": "\"Then we call it all to a halt.\"",
+     "mood": "serious",
+     "events": []
+    },
+    {
+     "words": "The third test was cancelled, and most of the fleet was sunk at sea.",
+     "mood": "calm",
+     "events": []
+    },
+    {
+     "words": "In nineteen ninety-six, a government study found that the death rate of these sailors was four point six percent higher.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "label8"
+       ],
+       "place": "top_left",
+       "at": 0.025
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sD1-bravo",
+   "title": "1954: the hydrogen bomb",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The 1946 tests ended in poison; eight years later the bombs are hundreds of times stronger, and the largest of them goes off at Bikini.",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:castle-bravo.mp4",
+    "clip_start": 0,
+    "layout": "full",
+    "texts": [
+     {
+      "id": "date",
+      "text": "1 March 1954",
+      "place": "top_left"
+     },
+     {
+      "id": "name",
+      "text": "Castle Bravo",
+      "place": "bottom_left",
+      "effect": "slide"
+     },
+     {
+      "id": "megatons",
+      "text": "15 megatons",
+      "place": "bottom_right",
+      "effect": "slide"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "Eight years after Baker, the bombs had grown more than six hundred times stronger.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "On the first of March nineteen fifty-four, the United States set off a hydrogen bomb called Castle Bravo, off Namu, one of Bikini's islands.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "text",
+       "targets": [
+        "date"
+       ],
+       "at": 0.114
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.657
+      }
+     ]
+    },
+    {
+     "words": "Its makers had counted wrong. A kind of lithium they thought would stay quiet joined the blast, and the bomb gave fifteen megatons.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "clear",
+       "targets": [
+        "name"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "megatons"
+       ],
+       "at": 0.87
+      }
+     ]
+    },
+    {
+     "words": "The wind had turned toward the east, but the scientific director, Alvin Graves, gave the order to fire.",
+     "mood": "serious",
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "sD3-after",
+   "title": "The ash, the return and the money",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The bomb has gone off far bigger than planned while the wind blew east; now where its ash fell, what it did to the people of Rongelap and to a Japanese crew, how Bikini's own people signed their atoll away, came home, had to leave again, and what they were paid.",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "f1",
+      "src": "resource:bravo-fallout-map-1954-crop.png"
+     },
+     {
+      "id": "f2",
+      "src": "resource:rongelap-space-2002.jpg"
+     },
+     {
+      "id": "f3",
+      "src": "resource:rongelap-return-1957.jpg"
+     },
+     {
+      "id": "f4",
+      "src": "resource:fukuryu-maru-bow.jpg"
+     },
+     {
+      "id": "f5",
+      "src": "resource:fukuryu-crew-1954.jpg"
+     },
+     {
+      "id": "f6",
+      "src": "resource:fukuryu-crewman-burns-1954.jpg"
+     },
+     {
+      "id": "f7",
+      "src": "resource:tuna-testing-1954.png"
+     },
+     {
+      "id": "f8",
+      "src": "resource:kuboyama-deathbed-1954.png"
+     },
+     {
+      "id": "f9",
+      "src": "resource:rongelap-return-1957.jpg",
+      "year": "1957"
+     },
+     {
+      "id": "f10",
+      "src": "resource:rongelap-space-2002.jpg"
+     },
+     {
+      "id": "f11",
+      "src": "resource:rainbow-warrior-1985.jpg",
+      "year": "1985"
+     },
+     {
+      "id": "f12",
+      "src": "resource:kili-atoll-2001.jpg"
+     },
+     {
+      "id": "f13",
+      "src": "resource:castle-bravo-cloud-1954.jpg"
+     },
+     {
+      "id": "f14",
+      "src": "resource:lyndon-johnson-portrait.jpg"
+     },
+     {
+      "id": "f15",
+      "src": "resource:hd-return-village.jpg"
+     },
+     {
+      "id": "f16",
+      "src": "resource:hd-return-landing.jpg"
+     },
+     {
+      "id": "f17",
+      "src": "resource:hd-scientist-samples.jpg"
+     },
+     {
+      "id": "f18",
+      "src": "resource:hd-coconut-grove.jpg"
+     },
+     {
+      "id": "f19",
+      "src": "resource:hd-people-scientist.jpg"
+     },
+     {
+      "id": "f20",
+      "src": "resource:survey-helicopter-1978.jpg",
+      "year": "1978"
+     },
+     {
+      "id": "f21",
+      "src": "resource:kili-remembrance-2014.jpg"
+     },
+     {
+      "id": "f22",
+      "src": "resource:majuro-aerial-2013.jpg"
+     },
+     {
+      "id": "f23",
+      "src": "resource:capitol-2020.jpg"
+     },
+     {
+      "id": "f24",
+      "src": "resource:juda-rongerik-1947.jpg"
+     },
+     {
+      "id": "f25",
+      "src": "resource:kili-remembrance-2014.jpg"
+     },
+     {
+      "id": "f26",
+      "src": "resource:kili-eo1-2011.png"
+     },
+     {
+      "id": "f27",
+      "src": "resource:kili-children-2014.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "One hundred and twenty kilometres to the east, on Rongelap Atoll, the bomb's ash fell on the people, up to two centimetres deep.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f1"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "An American medical team came to Rongelap the next day with radiation counters, and left without telling the people anything.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f2"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Almost all of them fell sick. Their eyes burned, they vomited, their skin burned, and then their hair fell out.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "f2"
+       ],
+       "text": "Almost all fell sick",
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "They were taken away only after two days, and six days after the test, a secret project began to study them.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f3"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "On the same morning, the same ash fell on a Japanese tuna boat, the Lucky Dragon Number Five, fishing outside the danger zone with twenty-three men on board.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f4"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f4"
+       ],
+       "text": "Lucky Dragon No. 5",
+       "at": 0.433
+      }
+     ]
+    },
+    {
+     "words": "Hours later, white dust of burnt coral fell on them, and they scooped it into bags with their bare hands.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f5"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "They called it death ash. That evening they fell sick, and a week later their hair fell out.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f6"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "One of them kept a pouch of the ash, and in Japan scientists found in it the proof of a hydrogen bomb, which the United States had kept secret.",
+     "mood": "surprised",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f7"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The radio operator, Aikichi Kuboyama, died that September, the first victim of the hydrogen bomb.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f8"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f8"
+       ],
+       "text": "Aikichi Kuboyama",
+       "at": 0.206
+      }
+     ]
+    },
+    {
+     "words": "Rongelap's people were sent home in nineteen fifty-seven, told it was clean and safe.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f9"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In the years that followed, twenty of the twenty-nine children of nineteen fifty-four grew tumours of the thyroid. Children died of leukemia, among them the son of the island's magistrate, John Anjain.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f10"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Rongelap was still poisoned, so in nineteen eighty-five Greenpeace's ship, the Rainbow Warrior, took its people away.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f11"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "On Kili, Bikini's own people had no say. In nineteen fifty-seven, with no lawyer, they signed their atoll over to the United States.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f12"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f12"
+       ],
+       "text": "1957",
+       "at": 0.333
+      }
+     ]
+    },
+    {
+     "words": "In return they got twenty-five thousand dollars, and a fund that paid each of them about fifteen dollars a year.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "f12"
+       ],
+       "text": "25,000 dollars",
+       "at": 0.17
+      }
+     ]
+    },
+    {
+     "words": "The tests went on until nineteen fifty-eight, and three of the atoll's islands were blown away.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f13"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f13"
+       ],
+       "text": "Tests until 1958",
+       "at": 0.253
+      }
+     ]
+    },
+    {
+     "words": "Ten years after the last test, President Lyndon Johnson promised the people of Bikini that they could go home.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f14"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f14"
+       ],
+       "text": "Lyndon Johnson",
+       "at": 0.373
+      }
+     ]
+    },
+    {
+     "words": "The rubble was cleared, and in nineteen seventy-two coconut trees were planted again.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f15"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f15"
+       ],
+       "text": "1972",
+       "at": 0.365
+      }
+     ]
+    },
+    {
+     "words": "The Bikini council voted to wait, but three families, about a hundred people, went back that year.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f16"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Then tests in nineteen seventy-five found the pandanus and breadfruit unsafe to eat, and plutonium in the people's bodies.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f17"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f17"
+       ],
+       "text": "1975",
+       "at": 0.115
+      }
+     ]
+    },
+    {
+     "words": "The coral soil holds little potassium, so the plants take up the radioactive caesium in its place, and the coconut milk carried it into the people.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f18"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Soon after, the caesium in everyone's body had risen eleven times. Women lost their babies before birth.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f19"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In September nineteen seventy-eight, all one hundred and seventy-eight people were moved off Bikini again, back to Kili.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f20"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen forty-six they had been told they would leave for a while. Now, told their home was safe, they had to leave it again.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "f20"
+       ],
+       "text": "Sent away again",
+       "at": 0.884
+      }
+     ]
+    },
+    {
+     "words": "In return for all they had lost, the United States had paid ninety million dollars since nineteen seventy-five to clean their atoll.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f21"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In two thousand and one, a court for nuclear claims, set up when the Marshall Islands became independent, awarded the people of Bikini more than five hundred million dollars, for the land they had lost and to make it safe again.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f22"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f22"
+       ],
+       "text": "2001",
+       "at": 0.031
+      }
+     ]
+    },
+    {
+     "words": "The United States Congress never paid it, and the Supreme Court refused to hear the islanders' appeal.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f23"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "By then, seventy of the one hundred and sixty-seven people who had left in nineteen forty-six were still alive.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f24"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Then the money they did have was lost too. In twenty seventeen, the United States let the council spend its fund with no limit and no audit, and by twenty twenty-three almost all of it was gone.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f25"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f25"
+       ],
+       "text": "2017",
+       "at": 0.273
+      }
+     ]
+    },
+    {
+     "words": "The monthly payments to six thousand eight hundred people stopped, and the power on Kili was cut.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f26"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Since twenty eleven, the highest tides of the year have flooded Kili again and again, and spoiled its wells.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "f26"
+       ],
+       "text": "Floods since 2011",
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In twenty fifteen, the council asked to move the people once more, this time out of the Marshall Islands.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f27"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f27"
+       ],
+       "text": "2015",
+       "at": 0.095
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sG-today",
+   "title": "Today",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The people live on Kili and cannot stay there either; now what Bikini itself has become without them, and who still goes there.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:bikini-welcome-sign-2005.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:hd-bikini-from-sea.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:bikini-island-aerial-2005.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:saratoga-sinking-1946.jpg",
+      "from_animation": 6
+     },
+     {
+      "src": "resource:saratoga-arriving-1946.jpg",
+      "from_animation": 7
+     }
+    ],
+    "spots": [
+     {
+      "id": "sign",
+      "x": 0.5,
+      "y": 0.38,
+      "w": 0.3,
+      "h": 0.25
+     },
+     {
+      "id": "anchors",
+      "x": 0.04,
+      "y": 0.47,
+      "w": 0.22,
+      "h": 0.37
+     },
+     {
+      "id": "camp",
+      "x": 0.28,
+      "y": 0.48,
+      "w": 0.42,
+      "h": 0.36
+     },
+     {
+      "id": "label8",
+      "x": 0.05,
+      "y": 0.05,
+      "w": 0.3,
+      "h": 0.2,
+      "note": "2020"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "Today, the people of Bikini number about five thousand four hundred, and almost none of them lives at home.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "sign"
+       ],
+       "seconds": 2.5,
+       "at": 0.953
+      }
+     ]
+    },
+    {
+     "words": "Only a few caretakers stayed, and for thirty-five years one of them was Edward Maddison.",
+     "mood": "warm",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "anchors"
+       ],
+       "seconds": 2.5,
+       "at": 0.125
+      }
+     ]
+    },
+    {
+     "words": "Without people, nature came back. With no fishing for decades, the lagoon holds more fish and sharks than the seas around it.",
+     "mood": "calm",
+     "events": []
+    },
+    {
+     "words": "In nineteen ninety-six, to earn money for its people, the Bikini council opened the lagoon to divers, and it made Maddison their guide.",
+     "mood": "calm",
+     "events": []
+    },
+    {
+     "words": "Each diver paid more than five thousand dollars, and heard the story of the tests on the way.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "camp"
+       ],
+       "seconds": 2.5,
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Under the water lies the ghost fleet, the Saratoga and the Nagato among it.",
+     "mood": "calm",
+     "events": []
+    },
+    {
+     "words": "The Saratoga is one of only three aircraft carriers in the world that divers can reach.",
+     "mood": "calm",
+     "events": []
+    },
+    {
+     "words": "Edward Maddison led these dives until he died in twenty twenty.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "label8"
+       ],
+       "place": "top_left",
+       "at": 0.778
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sG2-home",
+   "title": "Could they go home?",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows Bikini is empty and its people live on Kili and elsewhere; now whether they could go back.",
+   "template": "brush_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:bikini-beach-2005.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:bikini-reef-aerial-2005.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "shore",
+      "x": 0.36,
+      "y": 0.19,
+      "w": 0.4,
+      "h": 0.07
+     },
+     {
+      "id": "sand",
+      "x": 0.06,
+      "y": 0.3,
+      "w": 0.3,
+      "h": 0.22,
+      "note": "first left 1946"
+     },
+     {
+      "id": "reef",
+      "x": 0.42,
+      "y": 0.3,
+      "w": 0.5,
+      "h": 0.5,
+      "note": "Livermore lab"
+     },
+     {
+      "id": "island",
+      "x": 0.06,
+      "y": 0.44,
+      "w": 0.15,
+      "h": 0.18,
+      "note": "left in 1978"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In twenty ten, UNESCO made Bikini a World Heritage Site, as the dawn of the nuclear age.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "circle",
+       "targets": [
+        "shore"
+       ],
+       "at": 0.307
+      }
+     ]
+    },
+    {
+     "words": "Its people still asked the same question: could they go home?",
+     "mood": "curious",
+     "events": [
+      {
+       "action": "scribble_note",
+       "targets": [
+        "sand"
+       ],
+       "at": 0.918
+      }
+     ]
+    },
+    {
+     "words": "In nineteen ninety-eight, the International Atomic Energy Agency had advised against living there for good.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In twenty twelve, a scientist, Terry Hamilton, found the caesium fading faster than expected, and said they could go back if they wanted to.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "scribble_note",
+       "targets": [
+        "reef"
+       ],
+       "at": 0.407
+      }
+     ]
+    },
+    {
+     "words": "But almost none of the people of Bikini alive today has ever lived there.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "scribble_note",
+       "targets": [
+        "island"
+       ],
+       "at": 0.836
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sH-closing",
+   "title": "The closing",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the people have not gone back; the closing rises away from the atoll and goes back to the opening's promise of a short stay.",
+   "template": "place_dive",
+   "data": {
+    "name": "Bikini Atoll",
+    "country": "Marshall Islands",
+    "lat": 11.6018,
+    "lon": 164.9975,
+    "pictures": [
+     {
+      "id": "region",
+      "src": "resource:dive-region-tall.jpg",
+      "width_km": 96.18,
+      "x": 0.659,
+      "y": 0.449
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "Eighty years after they left for a while, the lagoon is quiet, and its people have not come home.",
+     "mood": "sad",
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Thank you for watching. Goodbye.",
+     "mood": "warm",
+     "events": []
+    }
+   ]
+  }
+ ],
+ "voice": "zonos3:default_de4d191ca7574982",
+ "concept": "who-is",
+ "videoStyle": "who-is-place_long_15",
+ "taste": "horror",
+ "music": "bikini-atoll-dark-pacific",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "pictures": [
+  {
+   "file": "able.mp4",
+   "prompt": "",
+   "credit": "Operations Crossroads, atom bomb test, Bikini Atoll, 111-ADC-7171, United States Army, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "baker-1946-a.jpg",
+   "prompt": "",
+   "credit": "Baker nuclear test at Bikini Atoll, 1946, United States Department of Defense, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "baker-wide.jpg",
+   "prompt": "",
+   "credit": "Operation Crossroads Baker (wide), United States Department of Defense, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "bikini-beach-2005.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll Nuclear Test Site (Marshall Islands), 2005, Ron Van Oers, UNESCO, CC BY-SA 3.0 IGO, Wikimedia Commons"
+  },
+  {
+   "file": "bikini-houses-1971.jpg",
+   "prompt": "",
+   "credit": "Houses being built on Bikini for the return, 1971, public domain, Trust Territory of the Pacific Islands"
+  },
+  {
+   "file": "bikini-island-aerial-2005.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll Nuclear Test Site (Marshall Islands), 2005, Ron Van Oers, UNESCO, CC BY-SA 3.0 IGO, Wikimedia Commons"
+  },
+  {
+   "file": "bikini-landsat-2001.png",
+   "prompt": "",
+   "credit": "Bikini Atoll 2001-01-14, Landsat 7 ETM+, NASA/USGS, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "bikini-reef-aerial-2005.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll Nuclear Test Site (Marshall Islands), 2005, Ron Van Oers, UNESCO, CC BY-SA 3.0 IGO, Wikimedia Commons"
+  },
+  {
+   "file": "bikini-welcome-sign-2005.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll Nuclear Test Site (Marshall Islands), 2005, Ron Van Oers, UNESCO, CC BY-SA 3.0 IGO, Wikimedia Commons"
+  },
+  {
+   "file": "blandy-1945.jpg",
+   "prompt": "",
+   "credit": "Vice Admiral William H. P. Blandy, November 1945, public domain, U.S. Navy"
+  },
+  {
+   "file": "bravo-fallout-map-1954.png",
+   "prompt": "",
+   "credit": "The path of Castle Bravo's fallout plume, 1954, public domain, U.S. Department of Energy"
+  },
+  {
+   "file": "bravo-shot-cab-1954.jpg",
+   "prompt": "",
+   "credit": "The shot cab that held Castle Bravo's device, 1 March 1954, public domain, U.S. government"
+  },
+  {
+   "file": "bravo.mp4",
+   "prompt": "",
+   "credit": "Castle Bravo 15 megaton detonation, 1954, United States Department of Energy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "capitol-2020.jpg",
+   "prompt": "",
+   "credit": "The United States Capitol in Washington, black and white, 2020 (for Congress, which never paid the award), CC BY-SA 2.0, Tom Mills, Wikimedia Commons"
+  },
+  {
+   "file": "castle-bravo-cloud-1954.jpg",
+   "prompt": "",
+   "credit": "The Castle Bravo cloud, 1 March 1954, public domain, U.S. government"
+  },
+  {
+   "file": "coconut-crab-a.jpg",
+   "prompt": "",
+   "credit": "A coconut crab on sand, CC BY 2.0, John Tann, Wikimedia Commons"
+  },
+  {
+   "file": "coconut-crab-b.jpg",
+   "prompt": "",
+   "credit": "Coconut crabs climbing coconut palms, CC BY-SA 3.0, Brocken Inaglory, Wikimedia Commons"
+  },
+  {
+   "file": "copra-making-1932.png",
+   "prompt": "",
+   "credit": "Copra being made in the Marshall Islands, from a book of 1932, public domain, unknown author"
+  },
+  {
+   "file": "crossroads-cleanup-1946.png",
+   "prompt": "",
+   "credit": "Damage on a target ship and the attempt to clean it, 1946 (a frame of a government film), public domain"
+  },
+  {
+   "file": "dive-atoll-43.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll, Marshall Islands, Landsat 8 data courtesy USGS, processed by Paul Quast (Overview), CC BY 2.0, Wikimedia Commons"
+  },
+  {
+   "file": "dive-atoll-58.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll, Marshall Islands, Landsat 8 data courtesy USGS, processed by Paul Quast (Overview), CC BY 2.0, Wikimedia Commons"
+  },
+  {
+   "file": "dive-region-tall.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll, Marshall Islands, Landsat 8 data courtesy USGS, processed by Paul Quast (Overview), CC BY 2.0, Wikimedia Commons (cut from the whole scene)"
+  },
+  {
+   "file": "fukuryu-maru-bow.jpg",
+   "prompt": "",
+   "credit": "The bow of the Daigo Fukuryu Maru, 2007, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "goats.mp4",
+   "prompt": "",
+   "credit": "Operations Crossroads, atom bomb test, Bikini Atoll, 111-ADC-7171, United States Army, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "hbomb-bikini-1956.webm",
+   "prompt": "",
+   "credit": "A 1956 newsreel: the hydrogen bomb dropped by a B-52 over Bikini, then other news, public domain (Commons: \"1956-05-24 H-Bomb Blast Exploded\")"
+  },
+  {
+   "file": "islanders-leaving-1946.jpg",
+   "prompt": "",
+   "credit": "Bikini islanders board a landing craft as they leave Bikini Atoll, March 1946, United States Navy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "islanders-outrigger-loaded-1946.jpg",
+   "prompt": "",
+   "credit": "Native outriggers are loaded aboard LST-1108 at Bikini Atoll, March 1946, United States Department of Defense, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "jaluit-people-1883.jpg",
+   "prompt": "",
+   "credit": "Two men of Jaluit, one with a spear, plate of 1883, public domain, 1883"
+  },
+  {
+   "file": "juda-rongerik-1947.jpg",
+   "prompt": "",
+   "credit": "Chief Juda, the magistrate of the Bikini people, with one of his subchiefs on Rongerik, August 1947, public domain, U.S. Navy (1947 Bikini Resurvey, Donaldson collection)"
+  },
+  {
+   "file": "kili-children-2014.jpg",
+   "prompt": "",
+   "credit": "Children of Kili greet American visitors, 2014, public domain, U.S. Department of State"
+  },
+  {
+   "file": "kili-houses-ttpi.jpg",
+   "prompt": "",
+   "credit": "Houses on Kili Island for the Bikini people, Trust Territory era (1947 to 1994), public domain, TTPI Headquarters"
+  },
+  {
+   "file": "kili-space-2001.png",
+   "prompt": "",
+   "credit": "Kili island seen from space, 2001, public domain, NASA"
+  },
+  {
+   "file": "kotzebue-reception-1817.jpg",
+   "prompt": "",
+   "credit": "The reception of Captain Kotzebue at Otdia (Wotje), Marshall Islands, 1817; engraving, public domain, Samuel Freeman after Louis Choris, published 1830"
+  },
+  {
+   "file": "kwajalein-base-1944.jpg",
+   "prompt": "",
+   "credit": "Kwajalein from the air after the American landing, the base and the supply fleet, March 1944 (shown for the 1948 camp beside the runway), public domain, Charles Kerlee, U.S. National Archives (NARA 520716)"
+  },
+  {
+   "file": "kwajalein-japanese-gun-1944.jpg",
+   "prompt": "",
+   "credit": "A disabled Japanese gun on Namur, Kwajalein Atoll, February 1944, public domain, U.S. Marine Corps"
+  },
+  {
+   "file": "lst-1108-rongerik-1946.jpg",
+   "prompt": "",
+   "credit": "LST-1108 arrives at Rongerik Atoll on 8 March 1946, United States Department of Defense, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "lyndon-johnson-portrait.jpg",
+   "prompt": "",
+   "credit": "President Lyndon Johnson, official portrait, 10 March 1964, public domain, Arnold Newman, White House"
+  },
+  {
+   "file": "majuro-aerial-2013.jpg",
+   "prompt": "",
+   "credit": "An island of Majuro atoll from the air, 2013, CC BY 2.0, Erin Magee / AusAID (Australian Department of Foreign Affairs and Trade), Wikimedia Commons"
+  },
+  {
+   "file": "marshall-mat-1883.jpg",
+   "prompt": "",
+   "credit": "A woven Marshallese mat, plate of 1883, public domain, 1883"
+  },
+  {
+   "file": "nagato-bikini-1946.jpg",
+   "prompt": "",
+   "credit": "The battleship Nagato under American control before it was sunk at Bikini, July 1946, public domain"
+  },
+  {
+   "file": "oppenheimer-los-alamos.jpg",
+   "prompt": "",
+   "credit": "J. Robert Oppenheimer, Los Alamos portrait, about 1944, Attribution: Los Alamos National Laboratory"
+  },
+  {
+   "file": "prinz-eugen-lagoon-1946.jpg",
+   "prompt": "",
+   "credit": "Cruiser Prinz Eugen anchored in Bikini Lagoon on 14 June 1946, United States Navy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "radak-house-1817.jpg",
+   "prompt": "",
+   "credit": "Inside a house in the Ratak islands, a family among mats and coconuts, 1817, public domain, the artist aboard the Rurik (Kotzebue's voyage), 1821"
+  },
+  {
+   "file": "rainbow-warrior-1985.jpg",
+   "prompt": "",
+   "credit": "Greenpeace's Rainbow Warrior at its quay in Auckland, 1985, CC BY-SA 4.0, \"Ot\" on Wikimedia Commons: credit needed"
+  },
+  {
+   "file": "rats-cage.mp4",
+   "prompt": "",
+   "credit": "Operations Crossroads, atom bomb test, Bikini Atoll, 111-ADC-7171, United States Army, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "rongelap-return-1957.jpg",
+   "prompt": "",
+   "credit": "Rongelap, a returning islander with a pet pigeon, 27 June 1957, public domain, U.S. National Archives (NARA 24739666)"
+  },
+  {
+   "file": "rongerik-food-line-1947.jpg",
+   "prompt": "",
+   "credit": "Rongerik islanders waiting for food handed out by a navy captain, summer 1947, public domain, U.S. Navy (Donaldson 130)"
+  },
+  {
+   "file": "rongerik-village-1947.jpg",
+   "prompt": "",
+   "credit": "The islanders' village on Rongerik, 1947, public domain, U.S. Navy (Donaldson 122)"
+  },
+  {
+   "file": "rongerik-water-1947.jpg",
+   "prompt": "",
+   "credit": "A Rongerik islander beside a water-collecting device the Seabees built, 1947, public domain, U.S. Navy"
+  },
+  {
+   "file": "rongerik-weaving-1947.jpg",
+   "prompt": "",
+   "credit": "A hut on Rongerik with a woman weaving inside, 1947, public domain, U.S. Navy (Donaldson 128)"
+  },
+  {
+   "file": "sailing-canoe-jaliut-1900.jpg",
+   "prompt": "",
+   "credit": "A Marshallese sailing canoe and its crew, Jaluit lagoon, 1899 to 1900, public domain, NOAA"
+  },
+  {
+   "file": "saratoga-sinking-1946.jpg",
+   "prompt": "",
+   "credit": "USS Saratoga (CV-3) sinking in Bikini Atoll lagoon, 25 July 1946, United States Navy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "survey-helicopter-1978.jpg",
+   "prompt": "",
+   "credit": "A navy SH-3G Sea King over Bikini Atoll during an aerial radiation survey, November 1978, United States Navy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "ujelang-map-1881.jpg",
+   "prompt": "",
+   "credit": "A German chart of Ujelang atoll, 1881, public domain, J. Witt, 1881"
+  },
+  {
+   "file": "warren-oak-ridge-1945.jpg",
+   "prompt": "",
+   "credit": "Colonel Stafford L. Warren at an Oak Ridge hospital staff meeting, 1 November 1945, public domain, U.S. Department of Energy (Ed Westcott)"
+  },
+  {
+   "file": "baker-1946-b.jpg",
+   "prompt": "",
+   "credit": "The Baker column over the target fleet, 25 July 1946, United States Department of Defense, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "baker-underwater.webm",
+   "prompt": "",
+   "credit": "Underwater Atomic Bomb Test At Bikini Atoll, 1946, United States government film, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "bikini-landsat8-2016.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll from Landsat 8, 2016, Paul Quast (Overview), CC BY 2.0, Wikimedia Commons"
+  },
+  {
+   "file": "castle-bravo-4k.webm",
+   "prompt": "",
+   "credit": "Castle Bravo 15 megaton detonation, 1954, United States Department of Energy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "crossroads-b29-720p.webm",
+   "prompt": "",
+   "credit": "B-29s, Curtis LeMay, Operation Crossroads, Atom Bomb Test, Bikini Atoll, 1 July 1946, United States Army, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "newsreel-us-plans-tests.webm",
+   "prompt": "",
+   "credit": "U.S. Plans Tests of Atom Bomb on Pacific Atoll, United News newsreel, 1946, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "saratoga-arriving-1946.jpg",
+   "prompt": "",
+   "credit": "USS Saratoga (CV-3) arriving at Bikini Atoll, May 1946, U.S. Navy (Naval Photographic Center), public domain, Wikimedia Commons"
+  },
+  {
+   "file": "target-fleet-1946.jpg",
+   "prompt": "",
+   "credit": "View of the target fleet at Bikini Atoll during Operation Crossroads, 1946, U.S. Navy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "castle-bravo.mp4",
+   "prompt": "",
+   "credit": "Castle Bravo 15 megaton detonation, 1954, United States Department of Energy, public domain, Wikimedia Commons (cut and cropped)"
+  },
+  {
+   "file": "baker-underwater.mp4",
+   "prompt": "",
+   "credit": "Underwater Atomic Bomb Test At Bikini Atoll, 1946, United States government film, public domain, Wikimedia Commons (cropped)"
+  },
+  {
+   "file": "newsreel-fleet.mp4",
+   "prompt": "",
+   "credit": "U.S. Plans Tests of Atom Bomb on Pacific Atoll, United News newsreel, 1946, public domain, Wikimedia Commons (cut)"
+  },
+  {
+   "file": "b29-bomber.mp4",
+   "prompt": "",
+   "credit": "B-29s, Curtis LeMay, Operation Crossroads, Atom Bomb Test, Bikini Atoll, 1 July 1946, United States Army, public domain, Wikimedia Commons (cut)"
+  },
+  {
+   "file": "b29-cloud.mp4",
+   "prompt": "",
+   "credit": "B-29s, Curtis LeMay, Operation Crossroads, Atom Bomb Test, Bikini Atoll, 1 July 1946, United States Army, public domain, Wikimedia Commons (cut)"
+  },
+  {
+   "file": "kwajalein-base-1944-crop.jpg",
+   "prompt": "",
+   "credit": "Kwajalein from the air after the American landing, the base and the supply fleet, March 1944 (shown for the 1948 camp beside the runway), public domain, Charles Kerlee, U.S. National Archives (NARA 520716) (cropped)"
+  },
+  {
+   "file": "hd-return-landing.jpg",
+   "prompt": "",
+   "credit": "Bikini natives allowed to return to their homeland (HD.10.023), United States Department of Energy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "hd-return-village.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll, ten years after nuclear testing, inhabitants allowed to return (HD.10.034), United States Department of Energy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "hd-coconut-grove.jpg",
+   "prompt": "",
+   "credit": "Bikini people given reassurance they could return home (HD.10.009), United States Department of Energy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "hd-scientist-samples.jpg",
+   "prompt": "",
+   "credit": "Scientists assure inhabitants could return to Bikini (HD.10.025), United States Department of Energy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "hd-people-scientist.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll, inhabitants assured safe return (HD.10.033), United States Department of Energy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "hd-bikini-from-sea.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll (HD.10.153), United States Department of Energy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "kuboyama-deathbed-1954.png",
+   "prompt": "",
+   "credit": "Aikichi Kuboyama on his deathbed, 1954, Asahi Graph, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "fukuryu-crew-1954.jpg",
+   "prompt": "",
+   "credit": "The crew of Daigo Fukuryu Maru under treatment, 31 March 1954, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "fukuryu-crewman-burns-1954.jpg",
+   "prompt": "",
+   "credit": "The head of a crewman of Daigo Fukuryu Maru, 7 April 1954, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "tuna-testing-1954.png",
+   "prompt": "",
+   "credit": "Technical experts checking tuna for fallout after the Daigo Fukuryu Maru incident, 1954, The Yomiuri Shimbun, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "tuna-sign-1954.png",
+   "prompt": "",
+   "credit": "A fish shop sign saying it sells no tuna contaminated by fallout, 1954, Asahi Graph, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "kili-atoll-2001.jpg",
+   "prompt": "",
+   "credit": "Kili Atoll, Marshall Islands, 20 May 2001, NASA, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "kili-eo1-2011.png",
+   "prompt": "",
+   "credit": "Kili Island, 9 July 2011, NASA EO-1 ALI, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "kili-remembrance-2014.jpg",
+   "prompt": "",
+   "credit": "Kili Island Remembrance Day commemoration, 3 March 2014, U.S. Department of State, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "rongelap-space-2002.jpg",
+   "prompt": "",
+   "credit": "Rongelap Atoll, Marshall Islands, 8 December 2002, NASA, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "bikini-cemetery-1947.jpeg",
+   "prompt": "",
+   "credit": "Native cemetery on Bikini Island, summer 1947 (Donaldson 34), United States Navy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "seabees-tower-1946.jpg",
+   "prompt": "",
+   "credit": "Seabees build camera towers on Bikini Atoll, July 1946, United States Navy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "oppenheimer-los-alamos-1945.jpg",
+   "prompt": "",
+   "credit": "J. Robert Oppenheimer at Los Alamos (HD.4G.008), United States Department of Energy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "bikinians-moving-1946.jpg",
+   "prompt": "",
+   "credit": "Moving day, Bikini to Rongerik, 7 March 1946, Joint Task Force 1, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "bravo-fallout-map-1954-crop.png",
+   "prompt": "",
+   "credit": "The path of Castle Bravo's fallout plume, 1954, public domain, U.S. Department of Energy (cropped)"
+  }
+ ]
+}
