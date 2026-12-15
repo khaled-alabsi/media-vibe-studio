@@ -761,8 +761,10 @@ def list_concept_design_refusals(project: dict) -> list[str]:
 
 def list_story_check_refusals(project: dict,
                               project_dir: Path) -> list[str]:
-    """Give me why the words cannot be spoken yet: "Read as a viewer" has not read them as they are now, or found major
-    faults in them, while the project's concept, style or taste asks for it (`words_read_as_a_viewer`)."""
+    """Give me why the words cannot be spoken yet: "Read as a viewer" has not read them as they are now, or found
+    sentences nothing before leads to, while the project's concept, style or taste asks for it (`words_read_as_a_viewer`).
+    Its faults of the whole video (a flat opening, no thread) are named anew on every reading, so they guide the writer
+    and refuse nothing."""
 
     if not project.get("concept"):
         return []
@@ -777,9 +779,10 @@ def list_story_check_refusals(project: dict,
         return [f"the words were not read as a viewer in their present form, while {source} asks that every video of it "
                 f"is: run \"Read as a viewer\" (`mvs check-story <project.json>`, or the Studio's button) and change "
                 f"every major fault it lists, so the sentences lead into each other and the viewer wants to go on"]
-    if record.get("majorFaults"):
-        return [f"\"Read as a viewer\" found {record['majorFaults']} major fault(s) in the words: change them and read "
-                f"the words again"]
+    if record.get("thrownFacts", 1):
+        return [f"\"Read as a viewer\" found {record.get('thrownFacts', 'some')} sentence(s) that nothing before leads "
+                f"to: give each a link to the sentence before it (a cause, a question, a contrast, the same person going "
+                f"on) and read the words again"]
 
     return []
 

@@ -68,11 +68,27 @@ def _list_scene_text(scene_list: list[dict]) -> str:
     return "\n".join(line_list).strip()
 
 
-def _build_thrown_facts(link_list: list[dict]) -> list[dict]:
-    """Give me one major fault for every sentence the critic found nothing before leading to."""
+def _find_first_spoken(scene_list: list[dict]) -> tuple[int, int] | None:
+    """Give me the scene and animation numbers of the video's first spoken sentence, which nothing comes before."""
 
+    for scene_number, scene in enumerate(scene_list, start=1):
+        for animation_number, words in enumerate(scene.get("words") or [], start=1):
+            if str(words).strip():
+                return scene_number, animation_number
+
+    return None
+
+
+def _build_thrown_facts(link_list: list[dict],
+                        scene_list: list[dict]) -> list[dict]:
+    """Give me one major fault for every sentence the critic found nothing before leading to, the video's first spoken
+    sentence excepted: a video whose opening scene has no words got its first sentence counted as thrown."""
+
+    first_spoken = _find_first_spoken(scene_list=scene_list)
     fault_list = []
     for link in link_list:
+        if (link.get("scene"), link.get("animation")) == first_spoken:
+            continue
         if str(link.get("ledBy") or "").strip().lower().strip("`. ") == NO_LINK:
             fault_list.append({"scene": link.get("scene"), "animation": link.get("animation"), "kind": THROWN_FACT,
                                "severity": "major",
@@ -145,7 +161,7 @@ def read_result(answer_text: str,
     named_set = {(issue.get("scene"), issue.get("animation")) for issue in issue_list if issue.get("kind") == UNCLEAR_SENTENCE}
     issue_list += [fault for fault in list_pointing_back_faults(scene_list=scene_list)
                    if (fault["scene"], fault["animation"]) not in named_set]
-    thrown_fact_list = _build_thrown_facts(link_list=link_list)
+    thrown_fact_list = _build_thrown_facts(link_list=link_list, scene_list=scene_list)
 
     return {"links": link_list, "issues": thrown_fact_list + issue_list, "thrownFacts": len(thrown_fact_list),
             "viewer": str(decoded.get("viewer") or "").strip()}
@@ -170,12 +186,12 @@ def find_words_fingerprint(scene_list: list[dict]) -> str:
 def write_record(project_dir: Path,
                  result: dict,
                  scene_list: list[dict]) -> dict:
-    """Keep beside a Studio project which words the story check read and how many major faults it found in them, for the
-    build that refuses words it has not passed."""
+    """Keep beside a Studio project which words the story check read, how many sentences it found nothing leading to,
+    and how many major faults in all, for the build that refuses words it has not passed."""
 
     major_count = sum(1 for issue in result["issues"] if issue.get("severity") == "major")
-    record = {"words": find_words_fingerprint(scene_list=scene_list), "majorFaults": major_count,
-              "checkedAt": json_store_utils.format_utc_now()}
+    record = {"words": find_words_fingerprint(scene_list=scene_list), "thrownFacts": result["thrownFacts"],
+              "majorFaults": major_count, "checkedAt": json_store_utils.format_utc_now()}
     json_store_utils.write_json(path=project_dir / RECORD_FILE, payload=record)
 
     return record

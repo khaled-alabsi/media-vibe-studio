@@ -156,6 +156,19 @@ def test_with_no_model_named_nothing_is_sent_and_it_exits_2():
     harness.check("no model named exits 2 and sends nothing", exit_code == 2 and request == {}, f"exit {exit_code}")
 
 
+def test_the_first_spoken_sentence_after_a_scene_with_no_words_is_no_thrown_fact_defect():
+    # The defect: a video that opens on a scene with no words got its first spoken sentence counted as a thrown fact,
+    # since the critic wrote `nothing` before it, and no wording could ever pass.
+    # The fix: the program never counts the video's first spoken sentence as thrown.
+    scene_list = [{"title": "Roles", "words": [""]}, {"title": "Opening", "words": ["Here is the actor.", "He was shy."]}]
+    answer = json.dumps({"links": [[2, 1, "first sentence", "nothing", ""], [2, 2, "only a new fact", "nothing", "fix"]],
+                         "issues": [], "viewer": ""})
+    result = story_check_service.read_result(answer_text=answer, scene_list=scene_list)
+
+    harness.check("only the second spoken sentence is a thrown fact",
+                  result["thrownFacts"] == 1 and result["issues"][0]["animation"] == 2, str(result["issues"]))
+
+
 def test_a_who_is_build_refuses_words_read_as_a_viewer_by_nobody_defect():
     # The defect: an actor Short's words, written into a Studio project and changed after its critics, went to the voice
     # with no "Read as a viewer"; the owner sent the video back as facts thrown with no transition.
@@ -163,7 +176,7 @@ def test_a_who_is_build_refuses_words_read_as_a_viewer_by_nobody_defect():
     project = {"concept": "who-is", "videoStyle": "who-is-actor", "kind": "short",
                "scenes": [{"id": "s1", "title": "The opening", "animations": [{"words": "Here is the actor."}]}]}
     scene_list = story_check_service.list_project_scenes(project)
-    clean_reading = {"issues": [{"severity": "minor"}]}
+    clean_reading = {"issues": [{"severity": "major", "kind": "no_thread"}], "thrownFacts": 0}   # a whole-video fault guides, never refuses
     with tempfile.TemporaryDirectory() as folder:
         project_dir = Path(folder)
         unread_refusals = studio_project_service.list_story_check_refusals(project=project, project_dir=project_dir)
@@ -171,7 +184,7 @@ def test_a_who_is_build_refuses_words_read_as_a_viewer_by_nobody_defect():
         passed_refusals = studio_project_service.list_story_check_refusals(project=project, project_dir=project_dir)
         project["scenes"][0]["animations"][0]["words"] = "Here is the actor, changed after the reading."
         changed_refusals = studio_project_service.list_story_check_refusals(project=project, project_dir=project_dir)
-        faulty_reading = {"issues": [{"severity": "major"}, {"severity": "major"}]}
+        faulty_reading = {"issues": [{"severity": "major"}, {"severity": "major"}], "thrownFacts": 2}
         story_check_service.write_record(project_dir=project_dir, result=faulty_reading,
                                          scene_list=story_check_service.list_project_scenes(project))
         faulty_refusals = studio_project_service.list_story_check_refusals(project=project, project_dir=project_dir)
@@ -182,6 +195,6 @@ def test_a_who_is_build_refuses_words_read_as_a_viewer_by_nobody_defect():
                   str(unread_refusals))
     harness.check("the words the reading passed build", passed_refusals == [], str(passed_refusals))
     harness.check("words changed after the reading are refused", len(changed_refusals) == 1, str(changed_refusals))
-    harness.check("a reading with major faults is refused with their count",
-                  len(faulty_refusals) == 1 and "2 major fault" in faulty_refusals[0], str(faulty_refusals))
+    harness.check("a reading with sentences nothing leads to is refused with their count",
+                  len(faulty_refusals) == 1 and "2 sentence(s)" in faulty_refusals[0], str(faulty_refusals))
     harness.check("a project with no concept is not asked for it", no_concept_refusals == [], str(no_concept_refusals))
