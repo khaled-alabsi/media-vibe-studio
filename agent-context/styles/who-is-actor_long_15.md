@@ -64,8 +64,8 @@ be the workflow for this style", and "just send me the final version when you're
 - Opens on the film strip of the actor's roles, then the introduction on the actor's photos, then the welcome as a
   scene of its own. The build refuses a video whose first scene is not the strip, and one whose third scene is not
   the welcome.
-- Is told in chapters, each one stretch of the life or one work, each its own scene, in time order (14 to 22 scenes
-  in all).
+- Is told in chapters, each one stretch of the life or one work, in time order. A chapter is one scene, or two or
+  three when its story or its quotation needs a tool of its own; a video of 14 to 15 minutes has about 30 scenes.
 - Discusses the works that made the actor, each in a chapter of its own, by "Talking about a work" below.
 - Closes with a chapter on what the actor left behind, which goes back to the introduction and thanks the viewer,
   and then the question to the viewer alone in the last scene, as the concept says.
@@ -296,9 +296,11 @@ They are editorial estimates, never legal findings.
 
 ## Scene plan
 
-- Give the chapters different tools: a video of fewer than 24 scenes lets one tool build at most 2 scenes, and two
-  scenes in a row never share a tool (constitution rule 37, which the build checks). Lay the scenes out in a list
-  and count the tools of the whole video before the build.
+- Give the chapters different tools: one tool builds at most 2 scenes, or one scene for every 8 scenes of the video
+  when that is more (3 in a video of 24 to 31 scenes, 4 in one of 32 to 39), and two scenes in a row never share a
+  tool (constitution rule 37, which the build checks). Lay the scenes out in a list and count the tools of the whole
+  video before the build, and count again after you take a scene out: a video cut from 32 scenes to 31 loses one use
+  of every tool.
 - The tools that carry an actor's life in the wide frame: `film_reel` for a stretch of dated events, each frame a
   photo with its year; `spotlight_photo` for one photo the voice says more about; `face_tour` for a group photo
   whose people are named; `text_card` of kind `quote` for the actor's words with their face; `screen_recording` with
@@ -337,15 +339,12 @@ They are editorial estimates, never legal findings.
 - Describe what the moment means, in your own picture: a lone figure at a wide window of stars for a captain who
   must decide alone, a chair at the head of an empty table for a king nobody visits. Never describe a known shot, a
   camera angle, a scene's layout or a run of pictures that follows a scene.
-- Draw the kind of thing a viewer knows the role by (a starship's bridge, a wheelchair, a crown), in your own
-  design, never the work's own design of it: its ship, its uniform, its costume, its emblem. No logo and no
-  lettering.
+- Draw the sign of a role in your own design, as the concept's "Draw sketches" part says, and ask the picture critic
+  its question about the work's own design for every drawing of a work chapter too.
 - No face and no likeness of the actor or of any other real person: every figure is seen from the back, as the
   concept says.
 - A work gets two to six drawings by its minutes. Read the drawings of one work side by side before you keep them:
   when they tell the work's story picture by picture, take out the ones that only carry the story on.
-- Give the picture critic of the concept's gate one more question for a work's drawing: does it show a design a
-  viewer would know as the work's own? A yes sends the description back.
 
 ## Scene review
 

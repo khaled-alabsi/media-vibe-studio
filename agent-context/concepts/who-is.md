@@ -416,7 +416,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   was drawn from.
 - Every drawing passes the picture gate (constitution rule 42) before a scene names it, the drawings of the opening
   strip as much as those of the time rail. Give each drawing alone to a fresh critic, one that has seen nothing of
-  the video, and ask it two things only: what the picture shows, and what a viewer would call it in a few words. Then
+  the video, and ask it two things only: what the picture shows, and what a viewer would call it in a few words. For
+  a drawing of a role or of a work, ask a third: does it show a design a viewer would know as that work's own? Then
   compare that name with the drawing's sentence or role yourself. Keep the drawing only when the critic named the
   sentence's moment or the role without being told ("a starship captain on his bridge" for Picard, "Scrooge with a
   candle and a ghost"), and nothing in it reads as a religion, a culture, a country or a time the person did not have.
@@ -430,6 +431,13 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   bridge, the wheelchair and the school of gifted pupils, the skull, the dagger. A picture of the stage or of an actor
   bowing stands for no role and is never drawn. **Why:** of fourteen role drawings in one opening strip, the owner
   recognised one; three stood for no role at all.
+- Draw that sign as the kind of thing it is, in your own design, never as the work's own design of it: its ship, its
+  uniform, its costume, its helmet, its creature, its emblem, its stage picture or a known shot of it. No logo and no
+  lettering. ❌ "A bald captain in a red and black uniform on the bridge of a saucer-shaped starship." ✅ "Seen from
+  behind, a man in a plain dark jacket alone at a wide window full of stars." When the critic's answer to its third
+  question is yes, write a new description and draw again. **Why:** three role drawings of one opening strip showed
+  a series' own ship and uniform, a film's helmet and a creature of a work the video never named, and a copyright
+  review of a later video sent all three back.
 - Draw only interesting moments. The owner's words: "When you are sketching, drawing some images to enrich content,
   do not sketch non-interesting images, like showing someone walking on the street or showing that some kids have
   some issue with father or mother or someone is talking to someone. No, we sketch interesting stuff like in a scene,
