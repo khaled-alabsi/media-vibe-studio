@@ -38,6 +38,15 @@
       "made": "a 710 x 160 strip of felt under the disc, widened to 1080, laid in mirrored rows to 1080 x 1920 and softened by a 1 px blur"
     },
     {
+      "file": "record/gold-felt-tile.jpg",
+      "what": "the same red felt as a tile that repeats without a seam, so the wall reaches past the frame when the camera zooms out",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Polygram_Gold_Disc_Award_Wet_Wet_Wet_Ralph_Ruppert_1987.jpg",
+      "author": "Knersi1",
+      "licence": "CC BY-SA 4.0",
+      "used_by": "the `gold_disc_wall` web template: the wall",
+      "made": "record/gold-felt.jpg beside its mirror image, and that row above its upside-down copy: 2160 x 3840"
+    },
+    {
       "file": "record/brass-plate.jpg",
       "what": "the brushed brass of the same award's plate, with no engraving, as the plate each song's title and year are set on",
       "source_url": "https://commons.wikimedia.org/wiki/File:Polygram_Gold_Disc_Award_Wet_Wet_Wet_Ralph_Ruppert_1987.jpg",

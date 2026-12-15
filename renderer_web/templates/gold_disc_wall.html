@@ -11,10 +11,15 @@
      a glint runs across the gold and its plate is engraved. The discs never turn: nothing here promises the singer's music is played.
      All three pictures are cut from one free photo of a real award (assets/template-pictures/credits.json). */
   #wall { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden;
-          background: #5a0f12 url("../../assets/template-pictures/record/gold-felt.jpg") center / cover; }
+          background: #3a090b; }
   #shade { position: absolute; inset: 0; pointer-events: none;
            background: radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.55) 100%); }
-  #awards { position: absolute; inset: 0; will-change: transform; }
+  /* the world: the whole wall, one screen wide for each of its parts; the camera moves it under the frame. The felt
+     reaches far past the wall on every side, so a view zoomed out to the whole wall is felt to the frame's edges; its
+     tile is the felt photo mirrored both ways, so its copies meet without a seam */
+  #awards { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+  #felt { position: absolute; left: -200%; top: -200%; width: 500%; height: 500%;
+          background: #5a0f12 url("../../assets/template-pictures/record/gold-felt-tile.jpg") 0 0 / calc(2 * var(--frame-w, 1080px)) calc(2 * var(--frame-h, 1920px)) repeat; }
   .award { position: absolute; }
   .disc { position: absolute; border-radius: 50%; overflow: hidden; will-change: filter, transform;
           background: url("../../assets/template-pictures/record/gold-disc.png") center / cover;
@@ -37,14 +42,20 @@
 </style>
 </head>
 <body>
-<div id="stage"><div id="wall"><div id="awards"></div><div id="shade"></div></div></div>
+<div id="stage"><div id="wall"><div id="awards"><div id="felt"></div></div><div id="shade"></div></div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script src="../kit/music_look_kit.js"></script>
 <script>
-  // data: {genre, records: [{id, title, year}]}, the songs from the top of the wall down. `genre` is the singer's kind of music
-  // (music_look_kit.js): the plates' words are set in its font.
+  // data: {genre, artist, records: [{id, title, year}]}, the songs in the order the wall shows them. `genre` is the singer's
+  // kind of music (music_look_kit.js): the plates' words are set in its font. `artist` is printed on every disc's label.
   // events: award (one record: the light comes on over its disc, a glint runs across it and its plate is engraved; it stays lit).
+  //
+  // The wall holds any number of songs, like the chalkboard: it is a row of parts, one screen wide each, with up to
+  // ROWS_PER_PART songs on a part from the top down. The camera rests on the part of the newest lit song with a drift of
+  // a few pixels, glides left or right to another part (slow away and slow to rest) when a song there is named, comes a
+  // little closer to the newest lit disc, and at the scene's end zooms out to the whole wall and holds it. Every frame is
+  // a function of the time alone.
   const SAFE = {top: 250, bottom: 1500, side: 130};   // the Short's safe frame the discs and plates stand in
   const GAP_PX = 36;                       // between a disc and its plate, and between two rows
   const DISC_MAX_PX = 470;                 // a disc is never drawn larger: the cut photo is 1200 px, so it is never enlarged
@@ -57,6 +68,12 @@
   const GLINT_EVERY_SECONDS = 4.5;         // and crosses the newest lit disc again this often, so the wall is never a still picture
   const ENGRAVE_SECONDS = 0.7;             // the plate's words come in from left to right in this long
   const PUSH_SHARE = 0.05;                 // the view moves this much closer to the newest lit disc, slowly, over its time
+  const ROWS_PER_PART = 3;                 // songs on one screen of the wall; a fourth begins the next part to the right
+  const GLIDE_SECONDS = 1.6;               // the camera's glide to another part ends as its song's light comes on
+  const WHOLE_IN_SECONDS = 1.6;            // the zoom out to the whole wall at the end, then held still
+  const WHOLE_HOLD_SECONDS = 2;            // the whole wall stays in view this long before the scene ends
+  const LIT_BEFORE_WHOLE_SECONDS = 2.5;    // the last named song is seen this long, close, before the zoom out begins
+  const WORD_MIN_PX = 34;                  // a Short's smallest word on screen (constitution rule 8), the zoom out's limit
   const TITLE_PX = 54;                     // a plate's title in the rock look's measure; a look scales it to how large its font reads
   const YEAR_PX = 44;
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -68,7 +85,7 @@
 
   D2V.defineTemplate(async ({timeline, kit}) => {
     kit.keepWholeFrame();
-    const {width: FRAME_W} = kit.frame();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
     const data = timeline.data;
     const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
     await document.fonts.ready;
@@ -77,23 +94,62 @@
     const wordStyle = {fontFamily: `"${look.font}", "Inter", sans-serif`, fontWeight: "400", letterSpacing: look.spacing,
                        textTransform: look.capitals ? "uppercase" : "none"};
 
-    // 1. The wall: one row per song, the disc on one side and its plate on the other, the sides changing from row to row.
+    // 1. The wall: one row per song, the disc on one side and its plate on the other, the sides changing from row to row;
+    //    ROWS_PER_PART rows on a part, the parts side by side. Every part has the same rows, so a song looks the same
+    //    wherever it hangs; the last part's songs stand in the middle of its height.
     const holder = document.getElementById("awards");
-    const rowHeight = (SAFE.bottom - SAFE.top - GAP_PX * (data.records.length - 1)) / data.records.length;
+    const rowsPerPart = Math.min(ROWS_PER_PART, data.records.length);
+    const partCount = Math.ceil(data.records.length / rowsPerPart);
+    Object.assign(holder.style, {width: `${partCount * FRAME_W}px`, height: `${FRAME_H}px`});
+    const rowHeight = (SAFE.bottom - SAFE.top - GAP_PX * (rowsPerPart - 1)) / rowsPerPart;
     const discSize = Math.min(DISC_MAX_PX, rowHeight);
     const plateWidth = FRAME_W - 2 * SAFE.side - discSize - GAP_PX;
     const plateHeight = Math.min(rowHeight * 0.62, 260);
+    // A label printed like a real record's: the artist above the spindle hole, the song and its year below, in the
+    // small print a real label has. It is printed on the paper (a canvas), as part of the disc; the plate beside it
+    // carries the title and the year at a size a phone reads.
+    const printLabel = (size, artist, title, year) => {
+      const scale = 2;
+      const canvas = Object.assign(document.createElement("canvas"), {width: size * scale, height: size * scale});
+      Object.assign(canvas.style, {position: "absolute", inset: "0", width: `${size}px`, height: `${size}px`});
+      const pen = canvas.getContext("2d");
+      pen.scale(scale, scale);
+      const middle = size / 2;
+      pen.textAlign = "center";
+      pen.textBaseline = "middle";
+      pen.fillStyle = "#2b2111";
+      const fitText = (text, maxWidth, startPx, weight) => {
+        let px = startPx;
+        do { pen.font = `${weight} ${px}px "${look.font}"`; px -= 1; } while (pen.measureText(text).width > maxWidth && px > 6);
+      };
+      fitText(artist.toUpperCase(), size * 0.62, size * 0.15, 700);
+      pen.fillText(artist.toUpperCase(), middle, size * 0.27);
+      pen.strokeStyle = "rgba(43, 33, 17, 0.55)";
+      pen.lineWidth = 1;
+      pen.beginPath(); pen.moveTo(size * 0.2, size * 0.37); pen.lineTo(size * 0.8, size * 0.37); pen.stroke();
+      fitText(title, size * 0.7, size * 0.1, 600);
+      pen.fillText(title, middle, size * 0.66);
+      if (year !== undefined) {
+        fitText(String(year), size * 0.3, size * 0.075, 500);
+        pen.fillText(String(year), middle, size * 0.78);
+      }
+      return canvas;
+    };
     const recordList = data.records.map((record, number) => {
-      const rowTop = SAFE.top + number * (rowHeight + GAP_PX);
+      const part = Math.floor(number / rowsPerPart), row = number % rowsPerPart;
+      const rowsHere = Math.min(rowsPerPart, data.records.length - part * rowsPerPart);
+      const partLeft = part * FRAME_W;
+      const rowTop = SAFE.top + (rowsPerPart - rowsHere) * (rowHeight + GAP_PX) / 2 + row * (rowHeight + GAP_PX);
       const isDiscLeft = number % 2 === 0;
-      const discLeft = isDiscLeft ? SAFE.side : FRAME_W - SAFE.side - discSize;
-      const plateLeft = isDiscLeft ? SAFE.side + discSize + GAP_PX : SAFE.side;
+      const discLeft = partLeft + (isDiscLeft ? SAFE.side : FRAME_W - SAFE.side - discSize);
+      const plateLeft = partLeft + (isDiscLeft ? SAFE.side + discSize + GAP_PX : SAFE.side);
       const award = Object.assign(document.createElement("div"), {className: "award"});
       const disc = Object.assign(document.createElement("div"), {className: "disc"});
       Object.assign(disc.style, {left: `${discLeft}px`, top: `${rowTop + (rowHeight - discSize) / 2}px`, width: `${discSize}px`, height: `${discSize}px`});
       const labelSize = discSize * LABEL_OF_DISC / LABEL_SHARE;
       const label = Object.assign(document.createElement("div"), {className: "label"});
       Object.assign(label.style, {width: `${labelSize}px`, height: `${labelSize}px`, left: `${(discSize - labelSize) / 2}px`, top: `${(discSize - labelSize) / 2}px`});
+      label.append(printLabel(labelSize, data.artist || "", record.title || "", record.year));
       const glint = Object.assign(document.createElement("div"), {className: "glint"});
       disc.append(label, glint);
       const plate = Object.assign(document.createElement("div"), {className: "plate"});
@@ -110,18 +166,78 @@
       holder.append(award);
       kit.registerText(`plate:${record.id}`, words);
 
-      return {...record, disc, glint, plate, words, isDiscLeft,
+      const plateTop = rowTop + (rowHeight - plateHeight) / 2;
+      return {...record, disc, glint, plate, words, isDiscLeft, part,
+              plateBox: {left: plateLeft, top: plateTop, right: plateLeft + plateWidth, bottom: plateTop + plateHeight},
               middle: {x: discLeft + discSize / 2, y: rowTop + rowHeight / 2}, lightStart: Infinity};
     });
 
     // 2. The awards in the order of their words.
     const awardList = timeline.events.filter((event) => event.action === "award")
       .map((event) => ({record: recordList.find((one) => one.id === event.targets[0]), start: kit.findEventStart(timeline, event), animation: event.animation}))
+      .filter((award) => award.record)
       .sort((one, other) => one.start - other.start);
     awardList.forEach((award) => { award.record.lightStart = Math.min(award.record.lightStart, award.start); });
 
-    // 3. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
+    // 3. The camera, as the chalkboard's: a view is the wall's point at the frame's middle and a zoom. It rests on the
+    //    part of the newest lit song, coming slowly closer to its disc; it glides to another part so that it arrives as
+    //    that part's song is named; at the end it zooms out to the whole wall and holds it.
+    const smootherstep = (value) => {
+      const share = clamp(value, 0, 1);
+
+      return share * share * share * (share * (6 * share - 15) + 10);
+    };
+    const partView = (part) => ({x: part * FRAME_W + FRAME_W / 2, y: FRAME_H / 2, zoom: 1});
+    // the zoom out shows the whole wall, but never so small that a plate's line is under the Short's 34 px: a wall of
+    // more parts than that allows is shown from its middle, as much of it as fits
+    const plateLinePx = Math.max(...recordList.map((record) => parseFloat(getComputedStyle(record.words.firstChild).fontSize) * 1.2));
+    const wholeView = {x: partCount * FRAME_W / 2, y: FRAME_H / 2, zoom: Math.min(1, Math.max(1 / partCount, WORD_MIN_PX / plateLinePx))};
+    const blend = (from, to, share) => ({x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share,
+                                         zoom: from.zoom * Math.pow(to.zoom / from.zoom, share)});
+    const lastStart = awardList.length ? awardList[awardList.length - 1].start : 0;
+    const wholeBegin = Math.max(lastStart + LIT_BEFORE_WHOLE_SECONDS, sceneEnd - WHOLE_HOLD_SECONDS - WHOLE_IN_SECONDS);
+    const hasWhole = awardList.length > 0 && wholeBegin + WHOLE_IN_SECONDS <= sceneEnd - 0.5;
+    const glideList = [];
+    awardList.forEach((award, number) => {
+      const before = awardList[number - 1];
+      if (before && before.record.part !== award.record.part) {
+        glideList.push({begin: Math.max(before.start + 0.5, award.start - GLIDE_SECONDS), end: award.start, to: award.record.part});
+      }
+    });
+    // where the camera rests at a moment: on the newest lit song's part, closer to its disc as its time goes on
+    const restView = (time) => {
+      const newest = [...awardList].reverse().find((award) => time >= award.start);
+      if (!newest) {
+        return partView(awardList.length ? awardList[0].record.part : 0);
+      }
+      const next = awardList.find((award) => award.start > newest.start);
+      const until = next ? next.start : (hasWhole ? wholeBegin : sceneEnd);
+      const zoom = 1 + PUSH_SHARE * smoothstep((time - newest.start) / Math.max(until - newest.start, 0.1));
+      const base = partView(newest.record.part), toward = newest.record.middle;
+
+      return {x: toward.x + (base.x - toward.x) / zoom, y: toward.y + (base.y - toward.y) / zoom, zoom};
+    };
+    const cameraAt = (time) => {
+      let view = restView(time);
+      const glide = glideList.find((one) => time > one.begin && time < one.end);
+      if (glide) {
+        view = blend(restView(glide.begin), partView(glide.to), smootherstep((time - glide.begin) / (glide.end - glide.begin)));
+      }
+      if (hasWhole && time > wholeBegin) {
+        view = blend(restView(wholeBegin), wholeView, smootherstep((time - wholeBegin) / WHOLE_IN_SECONDS));
+      }
+      // never quite still: a drift of a few pixels over many seconds
+      return {...view, x: view.x + 6 * Math.sin(2 * Math.PI * time / 11) + 3 * Math.sin(2 * Math.PI * time / 7.3 + 1),
+              y: view.y + 4 * Math.sin(2 * Math.PI * time / 9.1 + 2)};
+    };
+
+    // 4. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
     const drawMoment = (time) => {
+      const camera = cameraAt(time);
+      holder.style.transform = `translate(${FRAME_W / 2}px, ${FRAME_H / 2}px) scale(${camera.zoom}) translate(${-camera.x}px, ${-camera.y}px)`;
+      const halfWidth = FRAME_W / 2 / camera.zoom, halfHeight = FRAME_H / 2 / camera.zoom;
+      const isSeen = (box) => box.left < camera.x + halfWidth && box.right > camera.x - halfWidth
+                              && box.top < camera.y + halfHeight && box.bottom > camera.y - halfHeight;
       const litList = {};
       let newest = null;
       for (const award of awardList) {
@@ -145,29 +261,22 @@
         }
         record.glint.style.opacity = glintShare >= 0 ? String(Math.sin(Math.PI * glintShare)) : "0";
         record.glint.style.transform = `translateX(${-60 + 120 * Math.max(glintShare, 0)}%)`;
-        // the plate's words are engraved from the side of the disc outwards, and they are not there before the song is named
+        // the plate's words are engraved from the side of the disc outwards, and they are not there before the song is named;
+        // a plate the camera's view does not touch has its words hidden, so the layout check measures what the frame shows
         const engrave = since >= 0 ? smoothstep((since - 0.25) / ENGRAVE_SECONDS) : 0;
-        record.words.style.visibility = engrave > 0 ? "visible" : "hidden";
+        record.words.style.visibility = engrave > 0 && isSeen(record.plateBox) ? "visible" : "hidden";
         record.words.style.clipPath = record.isDiscLeft ? `inset(0 ${100 - 100 * engrave}% 0 0)` : `inset(0 0 0 ${100 - 100 * engrave}%)`;
         litList[record.id] = Number(light.toFixed(3));
       }
-      // the view comes slowly closer to the newest lit disc, from its light to the next one's or the scene's end
-      if (newest) {
-        const next = awardList.find((award) => award.start > newest.start);
-        const span = (next ? next.start : sceneEnd) - newest.start;
-        const push = 1 + PUSH_SHARE * smoothstep((time - newest.start) / Math.max(span, 0.1));
-        holder.style.transformOrigin = `${newest.record.middle.x}px ${newest.record.middle.y}px`;
-        holder.style.transform = `scale(${push})`;
-      } else {
-        holder.style.transform = "none";
-      }
-      window.goldDiscWallState = {time, lit: litList, newest: newest ? newest.record.id : null, disc: discSize, plate: {width: plateWidth, height: plateHeight}};
+      window.goldDiscWallState = {time, lit: litList, newest: newest ? newest.record.id : null, parts: partCount,
+                                  camera: {x: Math.round(camera.x), y: Math.round(camera.y), zoom: Number(camera.zoom.toFixed(3))},
+                                  disc: discSize, plate: {width: plateWidth, height: plateHeight}};
     };
     kit.onSeek(drawMoment);
     drawMoment(0);
     console.log(`gold_disc_wall: ${recordList.length} records, ${awardList.length} awards`);
 
-    // 4. The layout report looks at the picture once each plate is engraved.
+    // 5. The layout report looks at the picture once each plate is engraved.
     for (const award of awardList) {
       kit.addLayoutMoment(award.animation, Math.min(sceneEnd - 0.1, award.start + 1.2));
     }
