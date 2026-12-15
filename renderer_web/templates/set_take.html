@@ -111,8 +111,11 @@
     const slate = document.getElementById("slate");
     const arm = document.getElementById("arm");
     const board = document.getElementById("board");
-    const slateWidth = FRAME_W - 2 * SAFE.left;
-    Object.assign(slate.style, {left: `${SAFE.left}px`, width: `${slateWidth}px`});
+    // the tilted board's corners swing a few pixels out past its upright edges: set it this far inside the safe frame,
+    // so no corner reaches the band a phone cuts off each side (a board at the safe edge was measured at x 117)
+    const TILT_ROOM_PX = 20;
+    const slateWidth = FRAME_W - 2 * (SAFE.left + TILT_ROOM_PX);
+    Object.assign(slate.style, {left: `${SAFE.left + TILT_ROOM_PX}px`, width: `${slateWidth}px`});
     document.documentElement.style.setProperty("--ink", kit.resolveColour(data.ink, "#14213d"));
     const rowList = (data.rows || []).map((row) => {
       const element = Object.assign(document.createElement("div"), {className: `row ${row.big ? "big" : "small"}`});
