@@ -70,7 +70,9 @@ same change that builds it, and each one names the test that covers it. The page
   it as a sample: its scenes and settings with no owner or sharing, the pictures its scenes show, and one picture of its
   newest finished full video. The built videos are never kept. A clip over 95 MB (GitHub refuses a file over 100 MB) is
   kept as a smaller copy, at most 720p, with the same name and length, so a scene's cut still plays the same words; any
-  other file that large is refused with a line naming it. A project with no finished full video is refused with a
+  other file that large is refused with a line naming it. A picture or clip several samples use (the same film in three
+  versions of one video) is kept one time, in a folder the samples share, and a file no sample uses any more is
+  removed. A project with no finished full video is refused with a
   line that says to make it first. Keeping it again replaces the sample and keeps its YouTube link. The samples are kept
   in the repository, so every user of the studio, on every machine, gets them. Under New project the start screen shows a
   row "Start from a sample": each sample's picture, its title, its kind and scene count (and "Watch it on YouTube" when

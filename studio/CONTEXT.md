@@ -562,7 +562,11 @@ written.
 A sample is a finished video kept in the repository, in `studio/samples/<folder>/` (git keeps it, unlike `output/`; the
 folder can be moved with `--samples-dir` or `MVS_SAMPLES_DIR`). The folder is named like the project it was made from and
 holds `project.json` (the project without `folder`, `owner`, `sharedWith`, `revision`, `createdAt` and `updatedAt`),
-`media/` (only the made pictures, faces and recordings the scenes name, found by the same search a Short uses),
+`media.json` (each made picture, face, photo and clip the scenes name, found by the same search a Short uses, with the
+shared file that holds it; the files themselves sit once in `studio/samples/_media/`, named by the first 24 hex
+characters of their SHA-256 and their ending, so a clip several samples use is kept one time, and a shared file no
+sample lists any more is removed when a sample is kept; `sample_store.share_all_samples` moves a sample kept with its
+own `media/` folder over),
 `thumbnail.jpg` (one still of the project's newest finished full video, 640 px wide, taken a fifth of the way in) and
 `sample.json` (`title`, `kind`, `sceneCount` and `youtube`, a link written by hand and empty until the video is on
 YouTube). The built videos, previews and logs are never copied. "Keep as a sample" (the Make menu, the tool

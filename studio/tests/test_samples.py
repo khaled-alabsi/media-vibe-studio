@@ -3,6 +3,7 @@ video, never the built videos); every user sees the samples and starts their own
 changes."""
 
 import json
+import shutil
 import subprocess
 import threading
 import urllib.request
@@ -81,6 +82,11 @@ def _file_names(folder: Path) -> list[str]:
     return sorted(str(path.relative_to(folder)) for path in folder.rglob("*") if path.is_file())
 
 
+def _kept_media(samples_dir: Path,
+                folder_name: str = "visits-by-city") -> dict[str, Path]:
+    return sample_store.find_sample_media(samples_dir=samples_dir, folder_name=folder_name)
+
+
 def test_a_kept_sample_holds_the_project_without_owner_or_sharing_its_made_pictures_and_one_still(made):
     projects_dir, samples_dir = made
 
@@ -94,7 +100,9 @@ def test_a_kept_sample_holds_the_project_without_owner_or_sharing_its_made_pictu
         assert key not in content, key
     assert content["name"] == "Visits by city" and content["style"] == "neon" and content["voice"] == "pocket-jean@1.2"
     assert [scene["id"] for scene in content["scenes"]] == ["scene-1", "scene-2"]
-    assert _file_names(sample_dir) == [f"media/{PICTURE}", "project.json", "sample.json", "thumbnail.jpg"], "no video, no preview, no log, no unused picture"
+    assert _file_names(sample_dir) == ["media.json", "project.json", "sample.json", "thumbnail.jpg"], "no video, no preview, no log"
+    assert list(_kept_media(samples_dir=samples_dir)) == [PICTURE], "no unused picture"
+    assert _kept_media(samples_dir=samples_dir)[PICTURE].read_bytes() == PICTURE.encode("utf-8")
     assert not (samples_dir / "visits-by-city.writing").exists()
 
 
@@ -112,7 +120,7 @@ def test_a_kept_sample_holds_the_photos_and_clips_its_scenes_name_as_resources_d
 
     sample_store.save_as_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name="visits-by-city", user_name=OWNER)
 
-    assert _file_names(samples_dir / "visits-by-city" / "media") == ["1987-casting.mp4", "2023-portrait.jpg", PICTURE], "no unused photo"
+    assert sorted(_kept_media(samples_dir=samples_dir)) == ["1987-casting.mp4", "2023-portrait.jpg", PICTURE], "no unused photo"
 
 
 def _make_clip(clip: Path,
@@ -157,15 +165,15 @@ def test_a_clip_over_the_file_size_limit_is_kept_as_a_smaller_copy_of_the_same_n
 
     sample_store.save_as_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name="visits-by-city", user_name=OWNER)
 
-    kept_clip = samples_dir / "visits-by-city" / "media" / "2024-interview.mp4"
+    kept_clip = _kept_media(samples_dir=samples_dir)["2024-interview.mp4"]
     assert kept_clip.stat().st_size <= sample_store.SAMPLE_FILE_BYTES_LIMIT
     kept, source = _probe_clip(clip=kept_clip), _probe_clip(clip=project_dir / "media" / "2024-interview.mp4")
     assert abs(kept["seconds"] - source["seconds"]) < 0.1, "the same length, so a scene's cut still finds its words"
     assert kept["height"] == 720 and kept["has_sound"]
     assert (project_dir / "media" / "2024-interview.mp4").read_bytes() == large_bytes, "the project's own clip is not changed"
-    assert (samples_dir / "visits-by-city" / "media" / "1987-casting.mp4").read_bytes() == (project_dir / "media" / "1987-casting.mp4").read_bytes(), \
+    assert _kept_media(samples_dir=samples_dir)["1987-casting.mp4"].read_bytes() == (project_dir / "media" / "1987-casting.mp4").read_bytes(), \
         "a clip under the limit is kept as it is"
-    assert not list((samples_dir / "visits-by-city" / "media").glob("*shrinking*")), "no half-made copy is left"
+    assert not list(samples_dir.rglob("*shrinking*")), "no half-made copy is left"
 
 
 def test_the_still_is_a_picture_640_pixels_wide_taken_from_the_finished_video(made):
@@ -192,8 +200,44 @@ def test_keeping_the_project_again_replaces_the_sample_and_keeps_its_youtube_lin
     entry = sample_store.save_as_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name="visits-by-city", user_name=OWNER)
 
     assert entry["sceneCount"] == 3 and entry["youtube"] == "https://youtu.be/abc"
-    assert _file_names(samples_dir / "visits-by-city") == [f"media/{PICTURE}", f"media/{OTHER_PICTURE}", "project.json", "sample.json", "thumbnail.jpg"]
+    assert _file_names(samples_dir / "visits-by-city") == ["media.json", "project.json", "sample.json", "thumbnail.jpg"]
+    assert sorted(_kept_media(samples_dir=samples_dir)) == [PICTURE, OTHER_PICTURE]
     assert [sample["sceneCount"] for sample in sample_store.list_samples(samples_dir=samples_dir)] == [3]
+
+
+def test_a_clip_two_samples_use_is_kept_once_and_a_file_no_sample_uses_goes_defect(made):
+    # Defect: each sample kept its own copy of every clip, so the 47 MB Bravo film of the three short Bikini Atoll samples sat
+    # in the repository three times, 596 MB of copies in all. Now a sample lists its files, and each content sits once in
+    # the samples' shared media folder.
+    projects_dir, samples_dir = made
+    _make_finished_project(projects_dir=projects_dir, name="Another talk", kind="short")
+    sample_store.save_as_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name="visits-by-city", user_name=OWNER)
+    sample_store.save_as_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name="another-talk", user_name=OWNER)
+
+    shared_dir = samples_dir / sample_store.SHARED_MEDIA_DIR
+    assert _kept_media(samples_dir=samples_dir)[PICTURE] == _kept_media(samples_dir=samples_dir, folder_name="another-talk")[PICTURE]
+    assert len(list(shared_dir.iterdir())) == 1, "the picture both samples use is kept one time"
+
+    old_sample_dir = samples_dir / "old-format"
+    shutil.copytree(src=samples_dir / "visits-by-city", dst=old_sample_dir)
+    (old_sample_dir / sample_store.MEDIA_LIST_FILE).unlink()
+    (old_sample_dir / "media").mkdir()
+    (old_sample_dir / "media" / "own-clip.mp4").write_bytes(b"a clip kept the old way")
+    sample_store.share_all_samples(samples_dir=samples_dir)
+
+    assert not (old_sample_dir / "media").exists(), "a sample kept the old way moves its files to the shared folder"
+    assert _kept_media(samples_dir=samples_dir, folder_name="old-format")["own-clip.mp4"].read_bytes() == b"a clip kept the old way"
+    project_dir = projects_dir / "another-talk"
+    saved = project_store.load_project(projects_dir=projects_dir, folder_name="another-talk", user_name=OWNER)
+    project_store.save_project(projects_dir=projects_dir, folder_name="another-talk",
+                               project={**saved, "scenes": [_scene(1, OTHER_PICTURE)]}, user_name=OWNER)
+    (project_dir / "media" / OTHER_PICTURE).write_bytes(b"a picture only this sample uses")
+    sample_store.save_as_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name="another-talk", user_name=OWNER)
+    shutil.rmtree(samples_dir / "another-talk")
+    sample_store.share_all_samples(samples_dir=samples_dir)
+
+    assert sorted(path.read_bytes() for path in shared_dir.iterdir()) == sorted([PICTURE.encode("utf-8"), b"a clip kept the old way"]), \
+        "a shared file no sample lists any more is removed"
 
 
 def test_a_project_without_a_finished_full_video_is_refused_and_leaves_no_sample(made):
