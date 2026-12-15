@@ -62,6 +62,7 @@ import config  # noqa: E402  d2v's settings: the studio points its voices at the
 from services import studio_project_service  # noqa: E402  d2v's service for a studio project; the path to d2v's services is set by scene_preview_service above
 from services import voice_personality_service  # noqa: E402  the voice personalities the Voice tab's Personality menu offers
 from services import announcer_style_service  # noqa: E402  the announcer styles a scene's Announcer style menu offers
+from utils import ffmpeg_path_utils  # noqa: E402  puts the folder that holds ffmpeg on the search path at the start
 
 DEFAULT_HOST = "0.0.0.0"                                  # every machine on the home network, the owner's phone too
 DEFAULT_PORT = 8790                                       # a port no other program on this Mac listens on (8765 is taken)
@@ -864,6 +865,8 @@ def read_settings(argument_list: list[str],
 
 
 def main() -> None:
+    # a Studio started from a shell without Homebrew's folder on its search path failed every build at its first ffmpeg call
+    ffmpeg_path_utils.add_ffmpeg_folder_to_search_path()
     args = read_settings(argument_list=sys.argv[1:], environment=dict(os.environ))
     if not (repo_paths.PAGE_DIR / "index.html").is_file():
         raise SystemExit(f"the page is not built: {repo_paths.PAGE_DIR / 'index.html'} is missing; run `npm run build:studio`")
