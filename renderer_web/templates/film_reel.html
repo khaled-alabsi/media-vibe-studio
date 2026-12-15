@@ -19,6 +19,10 @@
               box-shadow: 0 0 60px rgba(0, 0, 0, 0.8); }
   .fr-holes { position: absolute; top: 0; bottom: 0; width: 34px; background-repeat: repeat-y;
               background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='76'><rect x='0' y='15' width='34' height='46' rx='9' fill='%23f3e6c8'/></svg>"); }
+  /* in a wide frame the strip runs across the screen: its holes run along its top and bottom edges */
+  .fr-strip.is-across { background: linear-gradient(to bottom, #0d0906 0%, #1f1610 6%, #1a120c 94%, #0d0906 100%); }
+  .fr-strip.is-across .fr-holes { top: auto; bottom: auto; left: 0; right: 0; width: auto; height: 34px; background-repeat: repeat-x;
+              background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='76' height='34'><rect x='15' y='0' width='46' height='34' rx='9' fill='%23f3e6c8'/></svg>"); }
   /* a frame with no photo yet (or no longer): an empty dark cell with its frame line */
   .fr-frame { position: absolute; overflow: hidden; background: linear-gradient(#0f0a07, #070504); border-radius: 6px;
               box-shadow: inset 0 0 0 3px #000, 0 0 0 2px #2b2016; }
@@ -91,6 +95,11 @@
   // in a tall frame, a photo too wide or too small for the full height gets a frame at least this share of it, or is refused;
   // the frame stands between strips kept inside the side band a phone cuts, so a photo a little wider than tall (1.39) fills 62%
   const FRAME_MIN_HEIGHT_SHARE = 0.6;
+  // in a wide frame the strip runs across the screen and rolls sideways: the frame in the light is as wide as its photo can
+  // fill, between slivers of the cells before and after it at the left and right edges, or at least this share of the room
+  const ACROSS_SLIVER_PX = 110;
+  const ACROSS_FRAME_MIN_WIDTH_SHARE = 0.6;
+  const ACROSS_STRIP_RUN_PX = 2000;    // the strip runs on this far past the first and the last cell, so no end of it is seen
   const FILL_MIN_KEPT_SHARE = 0.5;     // a photo fills its frame only when the crop keeps this share of it (a square photo keeps 55% in the tall frame); a photo whose shape would lose more is refused
   const FILL_PUSH_SCALE = 1.08;        // a cropped photo pushes in this far over its time
   const MAX_SOURCE_MAGNIFICATION = 1.25;   // a push never draws a source pixel larger than this many output pixels
@@ -213,17 +222,46 @@
     const leaderGate = underSignIds.has("leader") ? {gate: signGate, height: signHeight} : {gate: openGate, height: openHeight};
     const gateBySlot = new Map([[-1, leaderGate], [0, leaderGate], [slotCount - 1, leaderGate], [slotCount, leaderGate]]);
     data.frames.forEach((frame, order) => gateBySlot.set(order + 1, findFrameGate(frame.id, sizeList[order])));
-    const topBySlot = new Map([[-1, -(leaderGate.height + FRAME_GAP_PX)]]);
+    // a wide frame: the strip runs across the screen and rolls sideways, each frame as wide as its photo can fill keeping half
+    // of itself (the owner, of a strip running down a wide video: "change ... the video strap from vertical to horizontal
+    // horizontal scrolling"); a tall frame: the strip runs down it, every frame as wide as the strip
+    const isAcross = !area.isTall;
+    const acrossRoom = FRAME_W - 2 * (ACROSS_SLIVER_PX + FRAME_GAP_PX);
+    const findAcrossWidth = (height, size) => {
+      if (!size) {
+        return acrossRoom;
+      }
+      const photoWidth = Math.floor(Math.min(acrossRoom, height * (size.width / size.height) / FILL_MIN_KEPT_SHARE, 2 * size.width));
+      return photoWidth >= ACROSS_FRAME_MIN_WIDTH_SHARE * acrossRoom ? photoWidth : acrossRoom;   // too small: refused below
+    };
+    const widthBySlot = new Map();
+    for (const slot of [-1, 0, slotCount - 1, slotCount]) {
+      widthBySlot.set(slot, isAcross ? acrossRoom : frameWidth);
+    }
+    data.frames.forEach((frame, order) => widthBySlot.set(order + 1, isAcross
+      ? findAcrossWidth(gateBySlot.get(order + 1).height, sizeList[order]) : frameWidth));
+    // where each cell starts along the strip: its top in a tall frame, its left side in a wide one
+    const lengthOf = (slot) => (isAcross ? widthBySlot.get(slot) : gateBySlot.get(slot).height);
+    const startBySlot = new Map([[-1, -(lengthOf(-1) + FRAME_GAP_PX)]]);
     for (let slot = 0; slot <= slotCount; slot++) {
-      topBySlot.set(slot, topBySlot.get(slot - 1) + gateBySlot.get(slot - 1).height + FRAME_GAP_PX);
+      startBySlot.set(slot, startBySlot.get(slot - 1) + lengthOf(slot - 1) + FRAME_GAP_PX);
     }
     const strip = document.createElement("div");
-    strip.className = "fr-strip";
-    const stripTop = topBySlot.get(-1) - pitch;
-    const stripBottom = topBySlot.get(slotCount) + gateBySlot.get(slotCount).height + pitch;
-    Object.assign(strip.style, {left: `${stripLeft}px`, width: `${frameWidth + 2 * STRIP_SIDE_PX}px`, top: `${stripTop}px`,
-                                height: `${stripBottom - stripTop}px`});
-    for (const side of ["left", "right"]) {
+    strip.className = isAcross ? "fr-strip is-across" : "fr-strip";
+    if (isAcross) {
+      const tallest = Math.max(...[...gateBySlot.values()].map((one) => one.height));
+      const middle = centreOf((gateBySlot.get(1) || leaderGate).gate);
+      const stripStart = startBySlot.get(-1) - ACROSS_STRIP_RUN_PX;
+      const stripEnd = startBySlot.get(slotCount) + lengthOf(slotCount) + ACROSS_STRIP_RUN_PX;
+      Object.assign(strip.style, {left: `${stripStart}px`, width: `${stripEnd - stripStart}px`,
+                                  top: `${middle - tallest / 2 - STRIP_SIDE_PX}px`, height: `${tallest + 2 * STRIP_SIDE_PX}px`});
+    } else {
+      const stripTop = startBySlot.get(-1) - pitch;
+      const stripBottom = startBySlot.get(slotCount) + gateBySlot.get(slotCount).height + pitch;
+      Object.assign(strip.style, {left: `${stripLeft}px`, width: `${frameWidth + 2 * STRIP_SIDE_PX}px`, top: `${stripTop}px`,
+                                  height: `${stripBottom - stripTop}px`});
+    }
+    for (const side of (isAcross ? ["top", "bottom"] : ["left", "right"])) {
       const holes = document.createElement("div");
       holes.className = "fr-holes";
       holes.style[side] = `${HOLE_INSET_PX}px`;
@@ -235,8 +273,10 @@
       box.className = "fr-frame";
       const {gate, height} = gateBySlot.get(slot);
       const bottom = centreOf(gate) + height / 2;
-      Object.assign(box.style, {left: `${stripLeft + STRIP_SIDE_PX}px`, top: `${topBySlot.get(slot)}px`, width: `${frameWidth}px`,
-                                height: `${height}px`});
+      const place = isAcross
+        ? {left: `${startBySlot.get(slot)}px`, top: `${centreOf(gate) - height / 2}px`}
+        : {left: `${stripLeft + STRIP_SIDE_PX}px`, top: `${startBySlot.get(slot)}px`};
+      Object.assign(box.style, {...place, width: `${widthBySlot.get(slot)}px`, height: `${height}px`});
       // its caption stays inside the content area, away from the player's bottom bar
       box.style.setProperty("--caption-bottom", `${Math.max(26, bottom - (area.bottom - 26))}px`);
       reel.appendChild(box);
@@ -256,6 +296,7 @@
     data.frames.forEach((frame, order) => {
       const box = addSlot(order + 1);
       const frameHeight = gateBySlot.get(order + 1).height;
+      const cellWidth = widthBySlot.get(order + 1);
       // the frame's picture group is hidden until the strip rolls the frame into the light (see the rolls below)
       const art = document.createElement("div");
       art.className = "fr-art";
@@ -266,14 +307,14 @@
       if (!size) {
         throw new Error(`${frame.src}: the browser cannot read this picture file`);
       }
-      const keptShare = Math.min(frameWidth / frameHeight / (size.width / size.height),
-                                 (size.width / size.height) / (frameWidth / frameHeight));
+      const keptShare = Math.min(cellWidth / frameHeight / (size.width / size.height),
+                                 (size.width / size.height) / (cellWidth / frameHeight));
       if (keptShare < FILL_MIN_KEPT_SHARE) {
-        throw new Error(`${frame.src} is ${size.width} x ${size.height}: filling the ${Math.round(frameWidth)} x `
+        throw new Error(`${frame.src} is ${size.width} x ${size.height}: filling the ${Math.round(cellWidth)} x `
                         + `${Math.round(frameHeight)} film frame would keep only ${Math.round(keptShare * 100)}% of it `
                         + `(at least ${Math.round(FILL_MIN_KEPT_SHARE * 100)}%); choose a photo of the frame's shape`);
       }
-      kit.findCoverScale(size.width, size.height, Math.round(frameWidth), Math.round(frameHeight), frame.src);
+      kit.findCoverScale(size.width, size.height, Math.round(cellWidth), Math.round(frameHeight), frame.src);
       const photo = document.createElement("div");
       photo.className = "fr-photo";
       art.appendChild(photo);
@@ -283,7 +324,7 @@
       const focus = frame.focus === undefined ? 50 : frame.focus;
       picture.style.objectPosition = `50% ${focus}%`;
       photo.style.transformOrigin = `50% ${focus}%`;
-      const motion = findFillMotion(size, frameWidth, frameHeight, focus);
+      const motion = findFillMotion(size, cellWidth, frameHeight, focus);
       const entry = {frame, box, art, photo, picture, motion, moveCount: 0, slot: order + 1, year: null, caption: null, firstCaption: null};
       if (frame.year) {
         entry.year = document.createElement("div");
@@ -305,9 +346,13 @@
         .forEach(([element, key]) => kit.markField(element, at, `${at}.${key}`));
       frameById.set(frame.id, entry);
     });
-    const reelYFor = (entry) => {
+    // where the reel stands so the entry's cell is in the light: moved down or up in a tall frame, sideways in a wide one
+    const placeReelFor = (entry) => {
+      if (isAcross) {
+        return {x: FRAME_W / 2 - (startBySlot.get(entry.slot) + widthBySlot.get(entry.slot) / 2)};
+      }
       const {gate, height} = gateBySlot.get(entry.slot);
-      return centreOf(gate) - (topBySlot.get(entry.slot) + height / 2);
+      return {y: centreOf(gate) - (startBySlot.get(entry.slot) + height / 2)};
     };
     const findGateShare = (entry) => `${(100 * centreOf(gateBySlot.get(entry.slot).gate) / FRAME_H).toFixed(1)}%`;
 
@@ -320,7 +365,7 @@
     const leaderEntry = {slot: 0, art: null, picture: null, year: null, caption: null, isLeader: true};
     const firstEntry = rollList.length > 0 && rollList[0].at < 0.5 ? rollList[0].entry
                        : (rollList.length > 0 ? leaderEntry : frameById.get(data.frames[0].id));
-    gsap.set(reel, {y: reelYFor(firstEntry)});
+    gsap.set(reel, placeReelFor(firstEntry));
     rootStyle.setProperty("--gate-share", findGateShare(firstEntry));   // the light falls where the frame stands
     if (firstEntry.art) {
       gsap.set(firstEntry.art, {opacity: 1});     // the frame in the light at the first moment shows its photo from the start
@@ -350,7 +395,7 @@
       const seconds = order === 0 ? 0 : Math.min(ROLL_SECONDS, Math.max(0.4, until - stop.at - 0.2));
       if (order > 0) {
         const before = stops[order - 1].entry;
-        masterTimeline.to(reel, {y: reelYFor(stop.entry), duration: seconds, ease: "power3.inOut"}, stop.at);
+        masterTimeline.to(reel, {...placeReelFor(stop.entry), duration: seconds, ease: "power3.inOut"}, stop.at);
         masterTimeline.to(document.documentElement, {"--gate-share": findGateShare(stop.entry), duration: seconds, ease: "power3.inOut"}, stop.at);
         masterTimeline.to(reel, {filter: "blur(7px)", duration: seconds / 2, ease: "power1.in"}, stop.at);
         masterTimeline.to(reel, {filter: "blur(0px)", duration: seconds / 2, ease: "power1.out"}, stop.at + seconds / 2);

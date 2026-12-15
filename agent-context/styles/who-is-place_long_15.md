@@ -124,9 +124,12 @@ Every rule of the short style's "Timeline research" and "Research enhancement" h
   gave all 10 chapters to `footage_mix`, and the build would have refused it.
 - Plan the photos by what each tool holds: `footage_mix` takes 12 clips and photos, `spotlight_photo` 6 photos and 6
   spots (each tag is a spot), `film_reel` 30 frames. With 2 scenes a tool, a long video's dated stretches (a people's
-  past, the years of an aftermath) go on one film reel each, a frame per line. In the wide frame a reel's frame is about
-  as tall as wide, so it takes landscape photos and small archive photos (refused only past 2 times their size), which
-  `footage_mix` and `spotlight_photo` refuse below about 960 x 540.
+  past, the years of an aftermath) go on one film reel each, a frame per line. In the wide frame the reel runs across the
+  screen and rolls sideways (the owner, of a strip running down a wide video that took "only a little bit from the whole
+  screen": "change ... the video strap from vertical to horizontal horizontal scrolling"): a landscape photo fills a
+  frame most of the screen wide, a taller photo a narrower one, and a photo under about 800 px wide is refused past 2
+  times its size. Give a reel landscape photos of at least about 1000 x 560, and cut a map or a document to its part
+  only when the part stays that large.
 - Pictures from space of one satellite pass are one shoot: the fall and the closing rise share its two uses, so give
   the rise only the widest picture.
 - A tool takes a limited number of pictures and texts in a scene (`footage_mix`: 12 and 8): a chapter with more is

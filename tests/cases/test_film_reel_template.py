@@ -471,6 +471,50 @@ def test_a_photo_moves_slowly_while_its_frame_stays_in_the_light_and_is_never_pi
                               second_half_growth >= MIN_SECOND_HALF_GROWTH, f"{second_half_growth:.3f}")
 
 
+READ_ACROSS = """
+await D2V.seek(SETTLED_AT);
+const box = (element) => { const rect = element.getBoundingClientRect(); return [rect.left, rect.top, rect.right, rect.bottom]; };
+const cells = [...document.querySelectorAll('#reel .fr-frame')].filter((cell) => cell.querySelector('img'));
+const shown = cells.find((cell) => Number(getComputedStyle(cell.querySelector('.fr-art')).opacity) > 0.5);
+return {frame: [innerWidth, innerHeight], cells: cells.map(box), shown: shown ? box(shown) : null,
+        holes: [...document.querySelectorAll('.fr-holes')].map(box)};
+"""
+MIN_ACROSS_FRAME_WIDTH_SHARE = 0.75               # in a wide frame a landscape photo's film frame spans at least this share of the width
+
+
+def test_the_strip_runs_across_a_wide_frame_and_rolls_sideways_defect():
+    # Defect: in a wide video the strip ran down the middle of the frame, a film frame about 840 x 800 px with dark empty sides,
+    # "which take only a little bit from the whole screen" (the owner). Fix: in a wide frame the strip runs across the screen,
+    # its holes along its top and bottom edges, the next frame stands to the right of the one in the light and the strip rolls
+    # sideways; a landscape photo gets a frame most of the screen wide.
+    path_dict = _make_pictures()
+    frame_list = [{"id": "w", "year": "1946"}, {"id": "s", "year": "1954"}, {"id": "b", "year": "1958"}]
+    data = {"frames": [{**frame, "src": STAND_IN_SOURCE} for frame in frame_list]}
+    event_list = [(index + 1, {"action": "roll", "targets": [frame["id"]]}) for index, frame in enumerate(frame_list)]
+    case = page_probe.make_case("film_reel", data, event_list, "", resolution=page_probe.WIDE)
+    for frame in case["timeline"]["data"]["frames"]:
+        frame["src"] = path_dict[PICTURE_OF_FRAME[frame["id"]]]
+    roll_start_list = [event["start"] for event in case["timeline"]["events"] if event["action"] == "roll"]
+    case["expression"] = f"async () => {{{READ_ACROSS.replace('SETTLED_AT', str(roll_start_list[1] + SETTLE_SECONDS))}}}"
+    result = page_probe.probe_results([case])[0]
+    harness.check("a wide reel with a landscape photo is built", "value" in result, str(result)[:300])
+    value = result.get("value") or {}
+    if not value:
+        return
+    width, height = value["frame"]
+    first, second, third = value["cells"]
+    harness.check("the frames stand side by side, the next one to the right", first[2] <= second[0] and second[2] <= third[0], str(value["cells"]))
+    harness.check("the second frame is the one in the light", value["shown"] == second, str(value["shown"]))
+    shown_left, shown_top, shown_right, shown_bottom = second
+    harness.check("the frame in the light stands in the middle of the width", abs((shown_left + shown_right) / 2 - width / 2) <= TOLERANCE_PX,
+                  str(second))
+    harness.check(f"the slightly wide photo's frame spans at least {MIN_ACROSS_FRAME_WIDTH_SHARE:.0%} of the width",
+                  shown_right - shown_left >= MIN_ACROSS_FRAME_WIDTH_SHARE * width, f"{shown_right - shown_left:.0f} of {width}")
+    harness.check("the strip's holes run along its top and bottom edges, across the screen",
+                  len(value["holes"]) == 2 and all(box[2] - box[0] >= width and box[3] - box[1] < 60 for box in value["holes"])
+                  and value["holes"][0][3] <= shown_top and value["holes"][1][1] >= shown_bottom, str(value["holes"]))
+
+
 def test_the_contract_tells_workers_the_photo_fills_its_frame_and_the_other_frames_are_empty():
     # The instruction a worker reads must match the page: a worker told "cropped at its edges" or "the others lie dim" plans for
     # the page's old look.
