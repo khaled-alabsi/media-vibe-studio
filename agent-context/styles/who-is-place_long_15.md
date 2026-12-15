@@ -113,7 +113,9 @@ Every rule of the short style's "Timeline research" and "Research enhancement" h
   least 5 tools. The tools that carry a place's real pictures: `footage_mix` for the chapters with the most clips,
   `place_dive` for "where it is" and the closing rise, `film_reel` for a run of events each with its year,
   `spotlight_photo` for photos the camera moves through, `screen_recording` for one film played and pointed at,
-  `brush_photo` for one or two photos the voice says more about than they show, and `map` for a journey or a path
+  `brush_photo` for one or two photos the voice says more about than they show (its first photo is cut in, never
+  `paint_in`, which paints it over a black screen in the middle of a long video; its first mark comes within about 5
+  seconds of the photo), and `map` for a journey or a path
   over land. Never give a place in the open sea (an atoll, an island far from any coast) a `map` scene, not even for a
   journey between islands: the map is plain blue water with one dot and one line, and a long Bikini Atoll video showed
   it for 56 seconds. Show such a way on a picture of its time (a fallout map of 1954 on a film reel frame), or on the
