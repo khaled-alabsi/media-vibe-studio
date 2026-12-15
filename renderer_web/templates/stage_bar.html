@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>stage_bar</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/music_looks.css">
+<style>
+  /* A second opening of a singer's story, as the owner asked for it: the singer's image fills the frame, and under the face a bar comes
+     in across the full width. The bar holds a small window that shows the singer on stage, in motion, and beside it the words that
+     introduce the singer: the song the singer is known for and the name, in the look of the singer's kind of music. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #000; }
+  #photo { position: absolute; inset: 0; background-repeat: no-repeat; will-change: background-size; }
+  /* the bar: dark glass with the mark colour along its upper edge */
+  #bar { position: absolute; left: 0; width: 100%; display: flex; align-items: center; box-sizing: border-box; will-change: transform;
+         background: linear-gradient(to bottom, rgba(20, 21, 26, 0.94) 0%, rgba(8, 8, 10, 0.97) 100%);
+         box-shadow: 0 -18px 40px rgba(0, 0, 0, 0.45), 0 18px 40px rgba(0, 0, 0, 0.45); }
+  #edge { position: absolute; left: 0; top: 0; width: 100%; height: 8px; transform-origin: 0 50%; }
+  /* the small window: the shape of a film picture, with a thin pale border */
+  #window { position: relative; flex: none; overflow: hidden; border-radius: 6px; box-shadow: 0 0 0 3px rgba(246, 242, 234, 0.9), 0 12px 26px rgba(0, 0, 0, 0.6); }
+  #windowCanvas { display: block; width: 100%; height: 100%; }
+  #words { flex: 1; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+  #words .line { will-change: transform; opacity: 0; line-height: 1.04; }
+  #kicker { font-family: "Inter", system-ui, sans-serif; font-size: 34px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px; }
+  #mark { width: 40px; height: 40px; margin: 8px 0 4px; opacity: 0; transform-origin: 0 50%; }
+  #mark svg { width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room">
+  <div id="photo"></div>
+  <div id="bar"><div id="edge"></div><div id="window"><canvas id="windowCanvas"></canvas></div>
+    <div id="words"><div class="line" id="kicker"></div><div class="line" id="song"></div><div id="mark"></div><div class="line" id="name"></div></div></div>
+</div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/music_look_kit.js"></script>
+<script>
+  // data: {src, face: {x, y, w, h}, genre, kicker, song, name, shots: [{src, from: {x, y}, to: {x, y}}]}. `face` is the face's box in
+  // shares of the photo, hairline to chin: the bar stands under the chin. `shots` are the stage photos the small window shows one after
+  // the other, the camera travelling across each from `from` to `to` (points of the photo, in shares of its width and height).
+  // events: bar (none: the bar comes in with its window), print (one of "song" and "name": those words come in).
+  const SAFE = {side: 120, bottom: 420};   // a Short's safe frame, constitution rule 8
+  const BAR_HEIGHT_PX = 380;               // high enough for the small line, a song on two lines, the ornament and the name
+  const CHIN_GAP_PX = 40;                  // the bar's upper edge stands at least this far under the chin
+  const WINDOW_PX = {width: 420, height: 236};   // the small window: 16 to 9, the shape of a film picture
+  const WINDOW_GAP_PX = 36;                // between the window and the words
+  const BAR_IN_SECONDS = 0.6;              // the bar comes in from the left in this long
+  const PRINT_SECONDS = 0.4;               // a block of words comes in in this long
+  const WORD_SLIDE_PX = 50;
+  const SHOT_CHANGE_SECONDS = 0.3;         // one stage photo gives way to the next in this long
+  const DRIFT_SHARE = 0.05;                // the image is this much larger at the scene's end than at its start
+  const WINDOW_ZOOM = 1.25;                // a stage photo is drawn this much larger than the window needs, so the camera has room to travel
+  const WORD_SIZE_PX = {song: {most: 56, least: 36}, name: {most: 46, least: 34}};
+  const SECONDS = {bar: BAR_IN_SECONDS, print: PRINT_SECONDS};
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const mix = (from, to, share) => from + (to - from) * share;
+  const smoothstep = (value) => {
+    const share = clamp(value, 0, 1);
+
+    return share * share * (3 - 2 * share);
+  };
+  const loadImage = async (source) => {
+    const image = new Image();
+    image.src = toPictureUrl(source);
+    await image.decode();
+
+    return image;
+  };
+  // the largest size at which no word is wider than the column
+  const fitWordSize = (element, sizes, columnWidth) => {
+    let size = sizes.most;
+    element.style.fontSize = `${size}px`;
+    while (size > sizes.least && element.scrollWidth > columnWidth) {
+      size -= 2;
+      element.style.fontSize = `${size}px`;
+    }
+  };
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const accent = kit.resolveColour("accent", "#e11d2a");
+    const look = MusicLookKit.findLook(data.genre, accent);
+    await document.fonts.ready;
+    await document.fonts.load(`40px "${look.font}"`);
+
+    // 1. The image covers the whole frame, the face's middle brought to the frame's middle from left to right.
+    const image = await loadImage(data.src);
+    const baseScale = kit.findCoverScale(image.naturalWidth, image.naturalHeight, FRAME_W, FRAME_H, data.src);
+    const face = data.face;
+    const photo = document.getElementById("photo");
+    photo.style.backgroundImage = `url("${toPictureUrl(data.src)}")`;
+    const placeAt = (scale) => PhotoCameraKit.placePhoto({photoWidth: image.naturalWidth, photoHeight: image.naturalHeight, scale,
+                                                         middleX: face.x + face.w / 2, middleY: 0.5, areaWidth: FRAME_W, areaHeight: FRAME_H});
+
+    // 2. The bar stands under the chin and ends where the safe frame ends; a photo whose chin is too low for it is refused.
+    const restPlace = placeAt(baseScale);
+    const chinY = restPlace.top + (face.y + face.h) * restPlace.height;
+    const barTop = FRAME_H - SAFE.bottom - BAR_HEIGHT_PX;
+    if (chinY + CHIN_GAP_PX > barTop) {
+      throw new Error(`${data.src}: the chin stands at row ${Math.round(chinY)}, and the bar starts at row ${barTop}; choose a portrait with the face higher in the picture`);
+    }
+    const bar = document.getElementById("bar");
+    Object.assign(bar.style, {top: `${barTop}px`, height: `${BAR_HEIGHT_PX}px`, padding: `0 ${SAFE.side}px`, gap: `${WINDOW_GAP_PX}px`});
+    document.getElementById("edge").style.background = look.markColour;
+    const windowBox = document.getElementById("window");
+    Object.assign(windowBox.style, {width: `${WINDOW_PX.width}px`, height: `${WINDOW_PX.height}px`});
+    const canvas = document.getElementById("windowCanvas");
+    canvas.width = WINDOW_PX.width * 2;
+    canvas.height = WINDOW_PX.height * 2;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    const kicker = document.getElementById("kicker");
+    const song = document.getElementById("song");
+    const name = document.getElementById("name");
+    const mark = document.getElementById("mark");
+    const columnWidth = FRAME_W - 2 * SAFE.side - WINDOW_PX.width - WINDOW_GAP_PX;
+    kicker.textContent = data.kicker || "";
+    kicker.style.color = look.markColour;
+    mark.innerHTML = look.ornamentSvg;
+    song.textContent = data.song;
+    name.textContent = data.name;
+    for (const [line, sizes] of [[song, WORD_SIZE_PX.song], [name, WORD_SIZE_PX.name]]) {
+      Object.assign(line.style, {fontFamily: `"${look.font}", "Inter", sans-serif`, textTransform: look.capitals ? "uppercase" : "none",
+                                 letterSpacing: look.spacing, color: look.colour});
+      fitWordSize(line, {most: Math.round(sizes.most * look.sizeShare), least: sizes.least}, columnWidth);
+    }
+    kit.registerText("bar:song", song);
+    kit.registerText("bar:name", name);
+
+    // 3. The events in the order of their words, and the stage photos of the window, which share the time from the bar's coming to the end.
+    const eventList = timeline.events.filter((event) => event.action in SECONDS)
+      .map((event) => ({event, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    const barIn = eventList.find((entry) => entry.event.action === "bar") || null;
+    const printStartById = new Map(eventList.filter((entry) => entry.event.action === "print").map((entry) => [entry.event.targets[0], entry.start]));
+    const shotList = [];
+    for (const shot of data.shots) {
+      const shotImage = await loadImage(shot.src);
+      const scale = WINDOW_ZOOM * kit.findCoverScale(shotImage.naturalWidth, shotImage.naturalHeight, canvas.width, canvas.height, shot.src);
+      shotList.push({...shot, image: shotImage, scale});
+    }
+    const windowStart = barIn ? barIn.start : 0;
+    const shotSeconds = (sceneEnd - windowStart) / shotList.length;
+    const drawShot = (shot, share, alpha) => {
+      const place = PhotoCameraKit.placePhoto({photoWidth: shot.image.naturalWidth, photoHeight: shot.image.naturalHeight, scale: shot.scale * (1 + 0.06 * share),
+                                               middleX: mix(shot.from.x, shot.to.x, share), middleY: mix(shot.from.y, shot.to.y, share),
+                                               areaWidth: canvas.width, areaHeight: canvas.height});
+      context.globalAlpha = alpha;
+      context.drawImage(shot.image, place.left, place.top, place.width, place.height);
+      context.globalAlpha = 1;
+    };
+
+    // 4. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
+    const drawMoment = (time) => {
+      const place = placeAt(baseScale * (1 + DRIFT_SHARE * clamp(time / sceneEnd, 0, 1)));
+      Object.assign(photo.style, {backgroundSize: `${place.width}px ${place.height}px`, backgroundPosition: `${place.left}px ${place.top}px`});
+      const barShare = barIn ? smoothstep((time - barIn.start) / BAR_IN_SECONDS) : 0;
+      bar.style.transform = `translateX(${-(1 - barShare) * FRAME_W}px)`;
+      // the window: each stage photo for its share of the time, the next one fading in over the end of the one before
+      const sinceWindow = Math.max(0, time - windowStart);
+      const number = Math.min(shotList.length - 1, Math.floor(sinceWindow / shotSeconds));
+      const inShot = sinceWindow - number * shotSeconds;
+      drawShot(shotList[number], PhotoCameraKit.glideEvenly(inShot / shotSeconds), 1);
+      if (number > 0 && inShot < SHOT_CHANGE_SECONDS) {
+        drawShot(shotList[number - 1], 1, 1 - smoothstep(inShot / SHOT_CHANGE_SECONDS));
+      }
+      const blockList = [{id: "song", lines: [kicker, song]}, {id: "name", lines: [mark, name]}];
+      for (const block of blockList) {
+        const start = printStartById.get(block.id);
+        const shown = start === undefined ? 0 : smoothstep((time - start) / PRINT_SECONDS);
+        for (const line of block.lines) {
+          line.style.opacity = String(shown);
+          line.style.transform = line === mark ? `scale(${shown})` : `translateX(${(1 - shown) * WORD_SLIDE_PX}px)`;
+        }
+      }
+      window.stageBarState = {time, barShare, chinY, bar: {top: barTop, height: BAR_HEIGHT_PX}, shotNumber: number + 1, frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`stage_bar: chin at row ${Math.round(chinY)}, bar from row ${barTop}, ${shotList.length} stage photos of ${shotSeconds.toFixed(1)} s each, words ${columnWidth} px wide`);
+
+    // 5. The layout report looks at the picture once each event's change is done.
+    for (const {event, start} of eventList) {
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + SECONDS[event.action] + 0.1));
+    }
+  });
+</script>
+</body>
+</html>
