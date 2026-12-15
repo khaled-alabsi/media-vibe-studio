@@ -105,9 +105,20 @@ Every rule of the short style's "Timeline research" and "Research enhancement" h
 
 ## Scene plan (replaces the short style's tools by part)
 
-- Most chapters are one `footage_mix` scene: the chapter's clips and photos in its `footage`, each taking the screen
-  at the word that names it. The tool takes at most 12 pictures and 8 texts in a scene: a chapter with more is split
-  in two at a change of time or place, each half with its own `context`.
+- Give the chapters different tools: a video of fewer than 24 scenes lets one tool build at most 2 scenes, and two
+  scenes in a row never share a tool (constitution rule 37, which the build checks). So 10 to 12 chapters need at
+  least 5 tools. The tools that carry a place's real pictures: `footage_mix` for the chapters with the most clips,
+  `place_dive` for "where it is" and the closing rise, `film_reel` for a run of events each with its year,
+  `spotlight_photo` for photos the camera moves through, `screen_recording` for one film played and pointed at, and
+  `map` for a journey or a path (people moved from island to island, the ash carried by the wind). Read each tool's
+  contract before you plan it, and count the tools of the whole video before the build. A long Bikini Atoll draft
+  gave all 10 chapters to `footage_mix`, and the build would have refused it.
+- A tool takes a limited number of pictures and texts in a scene (`footage_mix`: 12 and 8): a chapter with more is
+  split in two at a change of time or place, each half with its own `context`.
+- A clip in `footage_mix` is an `.mp4`; make an `.mp4` copy of a `.webm` before you plan it. A `crop` belongs to a
+  clip only: give a photo a cropped copy of its file instead.
+- A photo is used only when it covers the wide frame enlarged at most 2 times (about 960 x 540 pixels or more, more
+  for a camera that closes in): look for the larger original first, then another photo of the same thing.
 - Every line brings something new on screen at its words: its own picture or clip, a `cut` to the clip's next
   moment, a `focus` on the part of the picture the line names (a box read off the picture itself), or a `text` (a
   year, a name, a number the voice says, as spoken). One picture held still for more than about 10 seconds is a fault
