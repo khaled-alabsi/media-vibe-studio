@@ -11,10 +11,8 @@
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden;
           background: linear-gradient(to bottom, #f6f2ea 0%, #f1ece2 62%, #e4ddcf 62%, #ddd5c5 100%); }
   .sleeveBox { position: absolute; will-change: transform; }
-  .disc { position: absolute; border-radius: 50%; background: repeating-radial-gradient(circle, #0c0c0d 0 2px, #1a1a1c 2px 5px); will-change: transform; }
-  /* the plain paper label with its centre hole; the record never turns, since nothing in this style plays the singer's music */
-  .disc::after { content: ""; position: absolute; left: 34%; top: 34%; width: 32%; height: 32%; border-radius: 50%;
-                 background: radial-gradient(circle, #0c0c0d 0 9%, #f4efe4 9.5%); }
+  /* the record is a photo of a real one (record_photo_kit.js); it never turns, since nothing in this style plays the singer's music */
+  .disc { position: absolute; will-change: transform; }
   .sleeve { position: absolute; inset: 0; border-radius: 6px; overflow: hidden; box-shadow: 0 -2px 0 rgba(255, 255, 255, 0.35) inset, 0 10px 24px rgba(0, 0, 0, 0.28); }
   .sleeve .ring { position: absolute; border-radius: 50%; border-style: solid; border-color: rgba(255, 255, 255, 0.2); }
   .sleeve .title { position: absolute; font: 700 88px/0.98 "Inter", system-ui, sans-serif; letter-spacing: -0.01em; text-transform: uppercase; color: #fbfaf6; }
@@ -30,6 +28,7 @@
 <div id="stage"><div id="room"><div id="shadow"></div><div id="sleeves"></div><div id="crate"><div class="plank"></div><div class="plank"></div><div class="plank"></div><div class="plank"></div><div class="plank"></div></div></div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
+<script src="../kit/record_photo_kit.js"></script>
 <script>
   // data: {records: [{id, title, year}]}, in the order they stand in the crate, the first at the front.
   // events: pull (one record: its sleeve is pulled up out of the crate, and the one pulled before sinks back).
@@ -62,6 +61,7 @@
     const data = timeline.data;
     const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
     await document.fonts.ready;
+    await RecordPhotoKit.loadPhoto();
 
     // 1. The crate and the sleeves standing in it: the first record at the front, each one behind it a step higher and a little narrower.
     const crate = document.getElementById("crate");
@@ -76,6 +76,7 @@
       Object.assign(box.style, {left: `${sleeveLeft}px`, top: "0px", width: `${SLEEVE_PX}px`, height: `${SLEEVE_PX}px`, zIndex: String(100 - number)});
       const disc = Object.assign(document.createElement("div"), {className: "disc"});
       Object.assign(disc.style, {left: "20px", top: "20px", width: `${SLEEVE_PX - 40}px`, height: `${SLEEVE_PX - 40}px`});
+      RecordPhotoKit.showRecord(disc, SLEEVE_PX - 40);
       const sleeve = Object.assign(document.createElement("div"), {className: "sleeve"});
       sleeve.style.background = COLOUR_LIST[number % COLOUR_LIST.length];
       // each sleeve's one drawn shape: a ring, its size and corner changing from sleeve to sleeve

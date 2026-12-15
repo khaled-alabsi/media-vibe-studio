@@ -9,6 +9,15 @@
       "licence": "Public domain",
       "used_by": "the `place_dive` web template: the turning earth it starts on",
       "made": "the 24000 x 12000 original scaled to 8192 x 4096 (Lanczos), JPEG quality 88: 8192 px is the largest picture a browser's graphics card holds as one, and at that size one map pixel covers about 0.7 frame pixels where the earth fills a tall frame's width"
+    },
+    {
+      "file": "record/vinyl-lp-1920.jpg",
+      "what": "a black 12 inch vinyl record with an empty yellow label, seen almost from above, on white",
+      "source_url": "https://commons.wikimedia.org/wiki/File:12in-Vinyl-LP-Record-Angle.jpg",
+      "author": "Evan-Amos",
+      "licence": "Public domain (released by its author)",
+      "used_by": "the `record_label` and `record_crate` web templates, through `renderer_web/kit/record_photo_kit.js`: the record itself",
+      "made": "the 1920 x 1920 size Wikimedia Commons serves of the 4000 x 4000 original, unchanged; a record is drawn at most 900 px wide, so the photo is never enlarged"
     }
   ]
 }
