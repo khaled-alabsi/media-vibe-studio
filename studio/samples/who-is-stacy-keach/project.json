@@ -1,0 +1,797 @@
+{
+ "name": "Stacy Keach",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "night-detective-jazz-loop",
+ "scenes": [
+  {
+   "id": "s00-tape",
+   "title": "A film strip of his roles",
+   "context": "The video's first seconds: the roles a viewer may know him from roll past before the face.",
+   "template": "sketch_strip",
+   "data": {
+    "look": "negative",
+    "old_film": true,
+    "sketches": [
+     {
+      "id": "boxer",
+      "src": "resource:sketch-boxer.png"
+     },
+     {
+      "id": "hamlet",
+      "src": "resource:sketch-hamlet.png"
+     },
+     {
+      "id": "outlaw",
+      "src": "resource:sketch-outlaw.png"
+     },
+     {
+      "id": "narcotics-cop",
+      "src": "resource:sketch-narcotics-cop.png"
+     },
+     {
+      "id": "writer",
+      "src": "resource:sketch-writer.png"
+     },
+     {
+      "id": "warden",
+      "src": "resource:sketch-warden.png"
+     },
+     {
+      "id": "private-eye",
+      "src": "resource:sketch-private-eye.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [
+        "private-eye"
+       ],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s01-opening",
+   "title": "His face",
+   "context": "After the roles: his face, his best known role, what a critic once called him, and his name.",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:keach-2007.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:keach-1974-hamlet-tall.jpg",
+      "from_animation": 2
+     }
+    ],
+    "spots": [
+     {
+      "id": "face-2007",
+      "x": 0.36,
+      "y": 0.03,
+      "w": 0.27,
+      "h": 0.25,
+      "person": true
+     },
+     {
+      "id": "hamlet",
+      "x": 0.63,
+      "y": 0.16,
+      "w": 0.26,
+      "h": 0.2,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as Mike Hammer, the private detective in the fedora.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "face-2007"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "Years before that role, his Hamlet made the New York Times critic Clive Barnes call him the finest American classic actor since John Barrymore.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "hamlet"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "His name was Stacy Keach.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-time-rail",
+   "title": "His life in time order",
+   "context": "The opening named him; his life is now told from his birth, in time order.",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "born",
+      "src": "resource:savannah-house-1939.jpg",
+      "focus": 45,
+      "year": "1941"
+     },
+     {
+      "id": "school",
+      "src": "resource:keach-1959-yearbook.jpg",
+      "focus": 35
+     },
+     {
+      "id": "novels",
+      "src": "resource:spillane-1974.jpg",
+      "focus": 30
+     },
+     {
+      "id": "hammer",
+      "src": "resource:keach-1983-mike-hammer.jpg",
+      "focus": 30,
+      "year": "1983"
+     },
+     {
+      "id": "heathrow",
+      "src": "resource:heathrow-1984-square.jpg",
+      "focus": 50,
+      "year": "1984"
+     },
+     {
+      "id": "prison",
+      "src": "resource:reading-prison-2015.jpg",
+      "focus": 50
+     },
+     {
+      "id": "visits",
+      "src": "resource:reading-gaol-wall.jpg",
+      "focus": 50
+     },
+     {
+      "id": "release",
+      "src": "resource:reading-prison-watching.jpg",
+      "focus": 60,
+      "year": "1985"
+     }
+    ],
+    "marquee": {
+     "top": "CBS, 1983",
+     "name": "Murder Me, Murder You"
+    }
+   },
+   "animations": [
+    {
+     "words": "He was born in nineteen forty-one, in Savannah, Georgia, to a drama teacher and an actress.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "born"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He was born with a cleft lip, and other children teased him for it.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "school"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He later said that this made him work to excel at everything.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "The boy also kept reading the Mike Hammer novels of Mickey Spillane, although his mother called them trash.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "novels"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen eighty-three he got to play Mike Hammer himself, when he and the producer Jay Bernstein brought the detective back to television.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "hammer"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "marquee",
+       "targets": [],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "But away from the camera, he had been hooked on cocaine for years.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "In April nineteen eighty-four he was arrested at London's Heathrow Airport with cocaine hidden in a fake can of shaving cream.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "heathrow"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "An English court gave him nine months in Reading Prison, and he called the sentence the lowest moment of his life.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "prison"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "While he was inside, Malgosia Tomassi, a Polish actress from his Mike Hammer series, visited him often.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "visits"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "After six months he was released for good behaviour.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "release"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He later said that the arrest had saved his life.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-quote",
+   "title": "What he told Congress",
+   "context": "The reel just told his arrest, his six months in prison and his release; this scene says what he did with them after his release, and gives his own words.",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "There is no greater imprisonment than that of being dependent on a chemical substance for one's existence.",
+    "author": "Stacy Keach, speaking to Congress",
+    "face": {
+     "src": "resource:keach-1969-portrait.jpg",
+     "focus": 25
+    }
+   },
+   "animations": [
+    {
+     "words": "After his release he told the United States Congress what cocaine had done to him. These were his words. \"There is no greater imprisonment than that of being dependent on a chemical substance for one's existence.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.49
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.85
+      }
+     ],
+     "hold": 0.6
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-after",
+   "title": "His life after prison",
+   "context": "After his words to Congress: the life he built after prison, with Malgosia, who had visited him there, the part that won him his Golden Globe, and the night his heart failed in that same part.",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:white-house-1986-couple.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:hemingway.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:goodman-theatre-2014.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:goodman-theatre-2007.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "couple",
+      "x": 0.2,
+      "y": 0.06,
+      "w": 0.66,
+      "h": 0.26
+     },
+     {
+      "id": "hemingway-face",
+      "x": 0.22,
+      "y": 0.08,
+      "w": 0.45,
+      "h": 0.36,
+      "person": true
+     },
+     {
+      "id": "sign",
+      "x": 0.29,
+      "y": 0.18,
+      "w": 0.16,
+      "h": 0.5
+     },
+     {
+      "id": "entrance",
+      "x": 0.05,
+      "y": 0.7,
+      "w": 0.7,
+      "h": 0.2
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In nineteen eighty-six he married Malgosia, and they had two children, a son, Shannon, and a daughter, Karolina.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "couple"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "Back at work, he gained thirty-five pounds to play Ernest Hemingway on television, and won a Golden Globe in nineteen eighty-nine.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "hemingway-face"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "In twenty seventeen he played Hemingway again, alone on a Chicago stage.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "But on opening night he lost his lines. He was having a heart attack.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "sign"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "Days later he promised to come back, and a year later he played the whole run.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "entrance"
+       ],
+       "at": 0.5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-clip",
+   "title": "His own voice: balance",
+   "context": "After the heart attack and his return to the stage: what he himself said keeps a person steady.",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2013-planes-premiere-balance.mp4",
+    "recording_width": 1280,
+    "recording_height": 720,
+    "layout": "tv",
+    "clip_start": 20.4,
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "Years before that heart attack, at a film premiere, a young reporter had asked him how he stays grounded.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "You have to stay in balance. Balance is the most important ingredient in terms of any kind of endeavor.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "recording": "resource:2013-planes-premiere-balance.mp4@20.4-26.4"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-ending",
+   "title": "The end of his life",
+   "context": "After his own voice: the end of his life, of the heart that had failed him on stage.",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:keach-1969-central-park.jpg",
+    "face": {
+     "x": 0.25,
+     "y": 0.18,
+     "w": 0.5,
+     "h": 0.44
+    },
+    "name": "Stacy Keach",
+    "born": 1941,
+    "died": 2026,
+    "place": "Magdalenka, Poland"
+   },
+   "animations": [
+    {
+     "words": "Eight years after his return to the stage, on the tenth of November, twenty twenty-six, he died of heart failure at his home in Poland, aged eighty-five.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-question",
+   "title": "The question",
+   "context": "After his death: a pause on his last good photo, then the question.",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:keach-2018-alone.jpg"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What is your favourite Stacy Keach role?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 3.0
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ],
+ "pictures": [
+  {
+   "file": "sketch-boxer.png",
+   "prompt": "sketch-boxer",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A boxer alone in the ring, seen from behind: a shirtless man in black shorts and dark red boxing gloves in the corner of a ring under one hanging lamp. No face, no letters, no work's own design.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "sketch-hamlet.png",
+   "prompt": "sketch-hamlet",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Hamlet holding Yorick's skull: a man seen from behind in a dark coat and tall boots on a bare stage, a skull in his raised right hand, a spotlight behind him. A general subject, no production's own design. No face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "sketch-outlaw.png",
+   "prompt": "sketch-outlaw",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A lone rider in a Western town: a man on horseback seen from behind in a long pale coat and a tan hat, a pistol grip at the saddle, a dirt street of wooden buildings. No face, no letters, no work's own design.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "sketch-narcotics-cop.png",
+   "prompt": "sketch-narcotics-cop",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A plainclothes detective watching something far away through binoculars from his unmarked car in the desert: a man in a brown suit seen from behind at the open door of a tan sedan with a small red light on its roof. No face, no letters, no work's own design.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "sketch-writer.png",
+   "prompt": "sketch-writer",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "An elderly writer at his typewriter by a seaside window: a white-haired man in a dark sweater seen from behind at a desk with an old manual typewriter, palm trees and the sea outside. No face, no letters, no work's own design.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "sketch-warden.png",
+   "prompt": "sketch-warden",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A man in a 1970s suit standing on a prison walkway, seen from behind, both hands on the barred railings. No face, no letters, no work's own design.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "sketch-private-eye.png",
+   "prompt": "sketch-private-eye",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A film noir detective, a private eye in the rain: a man seen from behind in a trench coat and a fedora on a wet city street at night, smoke rising, street lamps glowing. The general detective type, no work's own design. No face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "keach-2007.jpg",
+   "prompt": "keach-2007",
+   "credit": "Susanne at https://www.flickr.com/photos/shine_like_stars/ | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:StacyKeachMay07.jpg"
+  },
+  {
+   "file": "keach-1983-mike-hammer.jpg",
+   "prompt": "keach-1983-mike-hammer",
+   "credit": "Columbia Pictures Television | Public domain | https://commons.wikimedia.org/wiki/File:Stacy_Keach_%22Murder_Me,_Murder_You%22_(1983_Columbia_Pictures_Television_press_photo).jpg"
+  },
+  {
+   "file": "keach-1969-portrait.jpg",
+   "prompt": "keach-1969-portrait",
+   "credit": "Gotfryd, Bernard, photographer | Public domain | https://commons.wikimedia.org/wiki/File:Stacy_Keach_1969.jpg"
+  },
+  {
+   "file": "keach-1969-central-park.jpg",
+   "prompt": "keach-1969-central-park",
+   "credit": "Gotfryd, Bernard, photographer | Public domain | https://commons.wikimedia.org/wiki/File:Stacy_Keach_Central_Park_1969_(cropped).jpg"
+  },
+  {
+   "file": "keach-1959-yearbook.jpg",
+   "prompt": "keach-1959-yearbook",
+   "credit": "Van Nuys High School | Public domain | https://commons.wikimedia.org/wiki/File:Stacey_Keach_high_school_yearbook_photo.jpg"
+  },
+  {
+   "file": "spillane-1974.jpg",
+   "prompt": "spillane-1974",
+   "credit": "NBC Television | Public domain | https://commons.wikimedia.org/wiki/File:Mickey_Spillane_Columbo_1974.JPG"
+  },
+  {
+   "file": "savannah-house-1939.jpg",
+   "prompt": "savannah-house-1939",
+   "credit": "Johnston, Frances Benjamin, 1864-1952, photographer | Public domain | https://commons.wikimedia.org/wiki/File:106_Harris_Street,_West,_Savannah,_Chatham_County,_Georgia.jpg"
+  },
+  {
+   "file": "goodman-theatre-2014.jpg",
+   "prompt": "goodman-theatre-2014",
+   "credit": "Michel Curi | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Goodman_Theatre_(14854249531).jpg"
+  },
+  {
+   "file": "goodman-theatre-2007.jpg",
+   "prompt": "goodman-theatre-2007",
+   "credit": "User:TonyTheTiger | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:20070513_Goodman_Theatre_Center.JPG"
+  },
+  {
+   "file": "hemingway.jpg",
+   "prompt": "hemingway",
+   "credit": "Lloyd Arnold | Public domain | https://commons.wikimedia.org/wiki/File:ErnestHemingway.jpg"
+  },
+  {
+   "file": "reading-gaol-wall.jpg",
+   "prompt": "reading-gaol-wall",
+   "credit": "yellow book | CC BY 2.0 | https://www.flickr.com/photo.gne?id=49069175728"
+  },
+  {
+   "file": "reading-prison-2015.jpg",
+   "prompt": "reading-prison-2015",
+   "credit": "smuconlaw | CC BY-SA 2.0 | https://www.flickr.com/photo.gne?id=20353950421"
+  },
+  {
+   "file": "reading-prison-watching.jpg",
+   "prompt": "reading-prison-watching",
+   "credit": "Owen Griffin | CC BY 2.0 | https://www.flickr.com/photo.gne?id=239348097"
+  },
+  {
+   "file": "2013-planes-premiere-balance.mp4",
+   "prompt": "2013-planes-premiere-balance",
+   "credit": "KidsPickFlicks, Disney's PLANES Red Carpet Interviews, 7 August 2013 | Creative Commons Attribution | https://www.youtube.com/watch?v=9BqTRAagRyc | seconds 160 to 212"
+  },
+  {
+   "file": "keach-2018-alone.jpg",
+   "prompt": "keach-2018-alone",
+   "credit": "Greg2600 | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Stacy_Keach_(40432840691).jpg | cropped"
+  },
+  {
+   "file": "keach-1974-hamlet-tall.jpg",
+   "prompt": "keach-1974-hamlet-tall",
+   "credit": "Tony Barnard, Los Angeles Times | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Avery_Schreiber_and_Stacy_Keach_in_production_of_Hamlet.jpg | cropped"
+  },
+  {
+   "file": "heathrow-1984-square.jpg",
+   "prompt": "heathrow-1984-square",
+   "credit": "M McBey | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Concorde_G-BOAB_at_Heathrow,_-_1984.jpg | cropped"
+  },
+  {
+   "file": "white-house-1986-couple.jpg",
+   "prompt": "white-house-1986-couple",
+   "credit": "President (1981-1989 : Reagan). White House Photographic Office. 1981-1989 | Public domain | https://commons.wikimedia.org/wiki/File:President_Ronald_Reagan_with_Stacy_Keach_and_Malgosia_Tomassi_During_State_Dinner_for_President_Julio_M_-_DPLA_-_d789c7c000f08dc8ffdec9b6650ee598_(cropped).jpg | cropped"
+  }
+ ]
+}
