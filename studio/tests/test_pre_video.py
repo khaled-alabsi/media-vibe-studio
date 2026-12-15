@@ -181,6 +181,32 @@ def test_a_footage_mix_line_shows_the_picture_its_show_brings_defect(tmp_path, m
         ["pictures/kili.jpg"], ["pictures/kili.jpg"], ["pictures/bravo.jpg"]]
 
 
+def test_a_film_reel_line_shows_the_frame_its_roll_brings_defect(tmp_path, monkeypatch):
+    # Defect: the long Bikini pre-video showed each film_reel scene's first photo under every line, since a reel's
+    # frames counted as shown from line 1; a reel says which frame comes in with a `roll` in the line.
+    # Fix: a reel frame shows from the first line whose `roll` names it, as a footage item does with `show`.
+    project_dir = tmp_path / "reel"
+    (project_dir / "media").mkdir(parents=True)
+    for name in ("people.jpg", "canoe.jpg"):
+        (project_dir / "media" / name).write_bytes(b"stand-in")
+    project = {"name": "Reel", "language": "en", "voice": "zonos3:x", "scenes": [
+        {"id": "sA2", "title": "People", "context": "Where it is.", "template": "film_reel",
+         "data": {"frames": [{"id": "f1", "src": "resource:people.jpg"}, {"id": "f2", "src": "resource:canoe.jpg"}]},
+         "animations": [{"words": "one two", "events": [{"action": "roll", "targets": ["f1"], "at": 0.0}]},
+                        {"words": "three", "events": [{"action": "caption", "targets": ["f1"], "at": 0.0}]},
+                        {"words": "four five", "events": [{"action": "roll", "targets": ["f2"], "at": 0.0}]}]}]}
+    (project_dir / "project.json").write_text(json.dumps(project), encoding="utf-8")
+    monkeypatch.setattr(pre_video_service, "SPEAKER_FACTORY", _StandInSpeaker)
+    monkeypatch.setattr(pre_video_service, "_make_picture", lambda source, target, crop, start_second: None)
+    monkeypatch.setattr(pre_video_service, "_write_mp3", lambda samples, rate, target: target.write_bytes(b"mp3"))
+
+    page = pre_video_service.build_pre_video(project_dir=project_dir, limit_seconds=900.0)
+    data = json.loads((page.parent / "data.json").read_text(encoding="utf-8"))
+
+    assert [line["pictures"] for line in data["scenes"][0]["lines"]] == [
+        ["pictures/people.jpg"], ["pictures/people.jpg"], ["pictures/canoe.jpg"]]
+
+
 def test_a_cropped_clip_shows_its_crop_in_the_pre_video_defect(tmp_path, monkeypatch):
     # Defect: the pre-video showed a clip's still uncropped, with the channel name burnt into its corner that the
     # video's own crop leaves out.

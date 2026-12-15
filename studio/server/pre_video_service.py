@@ -30,7 +30,8 @@ PICTURE_WIDTH = 1280                                      # wide enough for a ph
 CLIP_FRAME_SECOND = 1.0                                   # the second of a clip shown as its still
 MP3_BITRATE = "64k"                                       # speech only, one channel: small files for a phone
 CLIP_SUFFIXES = (".mp4", ".webm", ".mov", ".ogg", ".ogv")  # files shown by one still frame
-SHOW_ACTIONS = ("show", "insert")                         # the footage_mix actions that bring a picture on screen at their line
+SHOW_ACTIONS = ("show", "insert", "roll")                 # the actions that bring a named picture on screen at their line: footage_mix's show and insert, film_reel's roll
+SHOWN_ITEM_LISTS = ("footage", "frames")                  # the scene data lists whose items those actions name by id
 SPEAKER_FACTORY = preview_video_service.Speaker            # the voice; a test puts a stand-in here and gives the old one back
 MP4_FILE = "pre-video.mp4"                                # the same pre-video as one video file, sent where no page opens
 MP4_SHORT_SIDE = 720                                      # the video's short side in pixels: small enough to send to a phone
@@ -150,8 +151,8 @@ def _collect_picture_uses(value: object,
 
 
 def _find_shown_lines(scene: dict) -> dict[str, int]:
-    """Give me, for each footage item a `footage_mix` scene brings on screen, the first spoken line (counted from 1)
-    whose `show` or `insert` names it."""
+    """Give me, for each item a scene brings on screen by name (a footage item, a reel frame), the first spoken line
+    (counted from 1) whose `show`, `insert` or `roll` names it."""
 
     shown_line_dict: dict[str, int] = {}
     spoken_list = [animation for animation in scene.get("animations", []) if animation.get("words", "").strip()]
@@ -166,15 +167,18 @@ def _find_shown_lines(scene: dict) -> dict[str, int]:
 
 
 def _collect_scene_picture_uses(scene: dict) -> list[PictureUse]:
-    """Every picture a scene shows, each with the line it shows from: a footage item from the line that shows it."""
+    """Every picture a scene shows, each with the line it shows from: a footage item or a reel frame from the line that
+    shows or rolls it."""
 
     shown_line_dict = _find_shown_lines(scene=scene)
-    data = scene.get("data", {})
-    footage_list = []
-    for item in data.get("footage", []):
-        is_shown = isinstance(item, dict) and item.get("id") in shown_line_dict
-        footage_list.append({**item, "from_animation": shown_line_dict[item["id"]]} if is_shown else item)
-    timed_data = {**data, "footage": footage_list} if footage_list else data
+    timed_data = dict(scene.get("data", {}))
+    for list_name in SHOWN_ITEM_LISTS:
+        timed_list = []
+        for item in timed_data.get(list_name, []):
+            is_shown = isinstance(item, dict) and item.get("id") in shown_line_dict
+            timed_list.append({**item, "from_animation": shown_line_dict[item["id"]]} if is_shown else item)
+        if timed_list:
+            timed_data[list_name] = timed_list
 
     return _collect_picture_uses(value=timed_data)
 
