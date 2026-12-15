@@ -1,0 +1,538 @@
+{
+ "name": "Freddie Mercury (German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "rock-opera-piano-ballad-loop",
+ "pictures": [
+  {
+   "file": "mercury-1977-press-kit.jpg",
+   "prompt": "mercury-1977-press-kit",
+   "credit": "Christopher Hopper, distributed by Elektra Records | public domain | https://commons.wikimedia.org/wiki/File:Queen_News_Of_The_World_(1977_Press_Kit_Photo_04)_Freddie_Mercury.jpg"
+  },
+  {
+   "file": "mercury-1977-new-haven.jpg",
+   "prompt": "mercury-1977-new-haven",
+   "credit": "Carl Lender | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Freddie_Mercury_performing_in_New_Haven,_CT,_November_1977.jpg"
+  },
+  {
+   "file": "mercury-1985-live-aid.jpg",
+   "prompt": "mercury-1985-live-aid",
+   "credit": "unknown author | public domain, as Commons states it | https://commons.wikimedia.org/wiki/File:Freddie_Mercury_at_Live_Aid_(1985).jpg"
+  },
+  {
+   "file": "mercury-1975-elektra.png",
+   "prompt": "mercury-1975-elektra",
+   "credit": "Koh Hasebe, distributed by Elektra Records | public domain | https://commons.wikimedia.org/wiki/File:Freddie_Mercury_2_(1975_Elektra_publicity_photo).png"
+  },
+  {
+   "file": "zanzibar-birthplace-1999.jpg",
+   "prompt": "zanzibar-birthplace-1999",
+   "credit": "Moongateclimber | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Freddie_Mercury%27s_birthplace.jpg"
+  },
+  {
+   "file": "mercury-1985-ulm.jpg",
+   "prompt": "mercury-1985-ulm",
+   "credit": "Mike Ax | CC0 | https://commons.wikimedia.org/wiki/File:Freddie_Mercury_und_Manfred_Zauter.jpg"
+  },
+  {
+   "file": "montreux-statue-2022.jpg",
+   "prompt": "montreux-statue-2022",
+   "credit": "Markus Schweizer | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Freddie_Mercury_Birthday_Celebration_in_Montreux_Switzerland_05_Sept_2022.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-opening",
+   "title": "Opening: his portrait and the stage bar",
+   "context": "The video's first seconds: his face, the song he is best known for, the surprising fact and his name.",
+   "template": "stage_bar",
+   "data": {
+    "src": "resource:mercury-1977-press-kit.jpg",
+    "face": {
+     "x": 0.37,
+     "y": 0.045,
+     "w": 0.27,
+     "h": 0.29
+    },
+    "genre": "rock",
+    "kicker": "Known for",
+    "song": "Bohemian Rhapsody",
+    "name": "Freddie Mercury",
+    "shots": [
+     {
+      "src": "resource:mercury-1977-new-haven.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.2
+      },
+      "to": {
+       "x": 0.62,
+       "y": 0.26
+      }
+     },
+     {
+      "src": "resource:mercury-1985-live-aid.jpg",
+      "from": {
+       "x": 0.42,
+       "y": 0.19
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.27
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him from Bohemian Rhapsody, a song he himself called a mock opera.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "bar",
+       "targets": [],
+       "at": 0.2
+      },
+      {
+       "action": "print",
+       "targets": [
+        "song"
+       ],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "Du kennst ihn von Bohemian Rhapsody, einem Lied, das er selbst eine Schein-Oper nannte."
+    },
+    {
+     "words": "He once said he could barely read music, and yet, at the piano, he wrote songs that whole stadiums sing along to.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Er sagte einmal, er könne kaum Noten lesen, und doch schrieb er am Klavier Lieder, die ganze Stadien mitsingen."
+    },
+    {
+     "words": "This is the story of Freddie Mercury, the singer of Queen.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "print",
+       "targets": [
+        "name"
+       ],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "Das ist die Geschichte von Freddie Mercury, dem Sänger von Queen."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-start",
+   "title": "Where it started: Zanzibar to London",
+   "context": "After his name: his life in time order, from his birth on Zanzibar to the band he named in London.",
+   "template": "tour_photos",
+   "data": {
+    "genre": "rock",
+    "stops": [
+     {
+      "id": "born",
+      "src": "resource:zanzibar-birthplace-1999.jpg",
+      "year": 1946,
+      "place": "Zanzibar",
+      "from": {
+       "x": 0.5,
+       "y": 0.3
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.6
+      }
+     },
+     {
+      "id": "england",
+      "src": "resource:mercury-1975-elektra.png",
+      "year": 1964,
+      "place": "England",
+      "from": {
+       "x": 0.4,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.6,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "queen",
+      "src": "resource:mercury-1977-new-haven.jpg",
+      "year": 1970,
+      "place": "London",
+      "from": {
+       "x": 0.5,
+       "y": 0.3
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.5
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "His story began in nineteen forty-six, on the island of Zanzibar, where he was born as Farrokh Bulsara.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "born"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Seine Geschichte begann 1946 auf der Insel Sansibar, wo er als Farrokh Bulsara geboren wurde."
+    },
+    {
+     "words": "When he was seventeen, a revolution on the island drove his family to England.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "england"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Als er siebzehn war, trieb eine Revolution auf der Insel seine Familie nach England."
+    },
+    {
+     "words": "In London he studied art, and in nineteen seventy he became the singer of a band with the guitarist Brian May and the drummer Roger Taylor.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "In London studierte er Kunst, und 1970 wurde er der Sänger einer Band mit dem Gitarristen Brian May und dem Schlagzeuger Roger Taylor."
+    },
+    {
+     "words": "He named the band Queen, and he gave himself a new last name: Mercury.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "queen"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Er nannte die Band Queen, und sich selbst gab er einen neuen Nachnamen: Mercury."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-songs",
+   "title": "The songs he wrote",
+   "context": "After he named the band Queen: the songs he wrote for it, one after the other.",
+   "template": "gold_disc_wall",
+   "data": {
+    "genre": "rock",
+    "artist": "Queen",
+    "records": [
+     {
+      "id": "rhapsody",
+      "title": "Bohemian Rhapsody",
+      "year": 1975
+     },
+     {
+      "id": "somebody",
+      "title": "Somebody to Love",
+      "year": 1976
+     },
+     {
+      "id": "champions",
+      "title": "We Are the Champions",
+      "year": 1977
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "For the band he wrote Bohemian Rhapsody, which came out in nineteen seventy-five, built from three songs of his, with a ballad, an opera part and hard rock.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "award",
+       "targets": [
+        "rhapsody"
+       ],
+       "at": 0.15
+      }
+     ],
+     "subtitle": "Für die Band schrieb er Bohemian Rhapsody, das 1975 erschien, gebaut aus drei Liedern von ihm, mit einer Ballade, einem Opernteil und Hardrock."
+    },
+    {
+     "words": "After Bohemian Rhapsody, he kept pushing what a rock song could sound like. A year later he took its piled-up voices to gospel in Somebody to Love, sung like a choir of a hundred voices by just three singers.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "award",
+       "targets": [
+        "somebody"
+       ],
+       "at": 0.6
+      }
+     ],
+     "subtitle": "Nach Bohemian Rhapsody trieb er immer weiter, wie ein Rocklied klingen kann. Ein Jahr später brachte er die übereinandergelegten Stimmen in Somebody to Love zum Gospel, gesungen wie ein Chor aus hundert Stimmen von nur drei Sängern."
+    },
+    {
+     "words": "Those choirs were made in a studio, and in nineteen seventy-seven he wrote We Are the Champions for the whole crowd to sing. He said that the we of its title is everyone who sings it.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "award",
+       "targets": [
+        "champions"
+       ],
+       "at": 0.34
+      }
+     ],
+     "subtitle": "Diese Chöre entstanden im Studio, und 1977 schrieb er We Are the Champions, damit das ganze Publikum es singt. Er sagte, das Wir im Titel seien alle, die es singen."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-stage-years",
+   "title": "Munich and Live Aid",
+   "context": "After his songs made Queen famous: where he lived, and the concert that crowned the band.",
+   "template": "tour_photos",
+   "data": {
+    "genre": "rock",
+    "stops": [
+     {
+      "id": "munich",
+      "src": "resource:mercury-1985-ulm.jpg",
+      "year": 1979,
+      "place": "Munich",
+      "from": {
+       "x": 0.45,
+       "y": 0.35
+      },
+      "to": {
+       "x": 0.48,
+       "y": 0.3
+      }
+     },
+     {
+      "id": "liveaid",
+      "src": "resource:mercury-1985-live-aid.jpg",
+      "year": 1985,
+      "place": "Wembley",
+      "from": {
+       "x": 0.2,
+       "y": 0.4
+      },
+      "to": {
+       "x": 0.8,
+       "y": 0.4
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "With his songs everywhere, he wanted a life away from the press, so from nineteen seventy-nine to nineteen eighty-five he lived in Munich.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "munich"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Als seine Lieder überall liefen, wollte er ein Leben fern der Presse, und von 1979 bis 1985 lebte er in München."
+    },
+    {
+     "words": "His years away from the press ended on the biggest stage of all, when Queen played Live Aid at Wembley Stadium in nineteen eighty-five, a concert that raised money for the hungry in Africa.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "liveaid"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Seine Jahre fern der Presse endeten auf der größten Bühne von allen, als Queen 1985 im Wembley-Stadion bei Live Aid spielte, einem Konzert, das Geld für die Hungernden in Afrika sammelte."
+    },
+    {
+     "words": "One long note he sang there with no instruments became known as the note heard round the world.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Ein langer Ton, den er dort ohne Instrumente sang, wurde als der Ton bekannt, den die ganze Welt hörte."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-death",
+   "title": "His death",
+   "context": "After Live Aid and his greatest stage moment: how his life ended, six years later.",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:mercury-1975-elektra.png",
+    "face": {
+     "x": 0.44,
+     "y": 0.17,
+     "w": 0.18,
+     "h": 0.24
+    },
+    "name": "Freddie Mercury",
+    "died": 1991,
+    "place": "London"
+   },
+   "animations": [
+    {
+     "words": "The voice the whole world heard that night kept a secret for years after it, and on the twenty-third of November nineteen ninety-one he told the world that he had AIDS. The next evening he died at his home in London, at forty-five.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.55
+      }
+     ],
+     "subtitle": "Die Stimme, die in jener Nacht die ganze Welt hörte, hütete danach jahrelang ein Geheimnis, und am 23. November 1991 sagte er der Welt, dass er AIDS hatte. Am Abend darauf starb er mit 45 Jahren in seinem Haus in London."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-legacy",
+   "title": "What he left behind",
+   "context": "After his death: how his songs and his city of Montreux remember him.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:montreux-statue-2022.jpg",
+    "spots": [
+     {
+      "id": "statue",
+      "x": 0.4,
+      "y": 0.12,
+      "w": 0.22,
+      "h": 0.2,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "After his death, Bohemian Rhapsody went back to the top of the British chart for five more weeks.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Nach seinem Tod stand Bohemian Rhapsody noch einmal fünf Wochen an der Spitze der britischen Charts."
+    },
+    {
+     "words": "The chart was not the only place that remembered him, and in nineteen ninety-six his father unveiled a statue of him, almost three metres tall, in Montreux, above Lake Geneva. On his birthday, people still cover it with flowers.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "statue"
+       ],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "Nicht nur die Charts erinnerten sich an ihn: 1996 enthüllte sein Vater in Montreux, über dem Genfersee, eine fast drei Meter hohe Statue von ihm. An seinem Geburtstag bedecken die Leute sie noch immer mit Blumen."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-question",
+   "title": "The question to the viewer",
+   "context": "After what he left behind: a pause on his photo, then the closing question alone.",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:mercury-1977-press-kit.jpg"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "If you stood at that statue today, which of his songs would you sing for him?",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Wenn du heute vor dieser Statue stündest, welches seiner Lieder würdest du für ihn singen?"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}
