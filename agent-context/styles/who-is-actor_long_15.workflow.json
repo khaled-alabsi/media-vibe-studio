@@ -6,6 +6,6 @@
     "copyright-review": ["research-note"]
   },
   "settings": {
-    "design": {"opening_film_strip": true, "welcome_scene": true, "longest_video_seconds": 900, "shortest_video_seconds": 780}
+    "design": {"opening_film_strip": true, "welcome_scene": false, "longest_video_seconds": 900, "shortest_video_seconds": 780}
   }
 }

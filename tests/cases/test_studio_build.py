@@ -433,7 +433,12 @@ def test_a_long_place_video_with_a_welcome_scene_after_its_introduction_is_refus
                   str(refusal_list))
 
 
-def test_a_long_actor_video_has_its_welcome_after_the_film_strip_and_the_introduction():
+def test_a_long_actor_video_with_a_welcome_scene_after_its_introduction_is_refused_defect():
+    # Defect: the long actor style asked for a welcome scene after the film strip and the introduction, a greeting over
+    # a route of the video's stops, which the owner refused in a long video: "I don't like the welcome scene ... we
+    # don't need this roadmap thing ... drop the welcome scene and merge it to the first scene".
+    # Fix: the long actor style's workflow sets `welcome_scene` to false, and the build refuses a video of it whose
+    # third scene is made with `agenda`.
     project, _ = _make_project(kind="long",
                                avatar={"shape": "none"})
     scene = {**project["scenes"][0], "context": "The viewer knows the story so far."}
@@ -442,25 +447,24 @@ def test_a_long_actor_video_has_its_welcome_after_the_film_strip_and_the_introdu
     welcome_scene = {**scene, "id": "s02-welcome", "template": "agenda"}
     life_scene = {**scene, "id": "s03-life", "template": "film_reel"}
     long_project = {**project, "concept": "who-is", "videoStyle": "who-is-actor_long_15", "music": "x"}
-    unwelcomed_project = {**long_project, "scenes": [strip_scene, introduction_scene, life_scene]}
-    refusal_list = studio_project_service.list_concept_design_refusals(unwelcomed_project)
-    harness.check("a long actor video with no welcome scene is refused, naming the agenda tool and the third scene",
-                  any("welcome" in refusal and "agenda" in refusal and "third scene" in refusal for refusal in refusal_list),
+    story_project = {**long_project, "scenes": [strip_scene, introduction_scene, life_scene]}
+    refusal_list = studio_project_service.list_concept_design_refusals(story_project)
+    harness.check("a long actor video that goes from its introduction straight into the life passes it",
+                  not any("welcome" in refusal for refusal in refusal_list),
                   str(refusal_list))
-    early_project = {**long_project, "scenes": [strip_scene, welcome_scene, introduction_scene]}
-    harness.check("a welcome that comes before the introduction is refused too",
-                  any("welcome" in refusal for refusal in studio_project_service.list_concept_design_refusals(early_project)), "")
     welcomed_project = {**long_project, "scenes": [strip_scene, introduction_scene, welcome_scene]}
-    harness.check("the film strip, the introduction, then the agenda welcome passes it",
-                  not any("welcome" in refusal for refusal in studio_project_service.list_concept_design_refusals(welcomed_project)),
-                  str(studio_project_service.list_concept_design_refusals(welcomed_project)))
+    refusal_list = studio_project_service.list_concept_design_refusals(welcomed_project)
+    harness.check("a video whose third scene is an agenda welcome is refused, naming the style and what to do instead",
+                  any("welcome scene" in refusal and "who-is-actor_long_15" in refusal and "last part of the introduction" in refusal
+                      for refusal in refusal_list),
+                  str(refusal_list))
     harness.check("the long actor video still opens on the film strip",
-                  studio_project_service.list_video_style_refusals(welcomed_project) == []
-                  and len(studio_project_service.list_video_style_refusals({**long_project, "scenes": [introduction_scene, welcome_scene]})) == 1,
+                  studio_project_service.list_video_style_refusals(story_project) == []
+                  and len(studio_project_service.list_video_style_refusals({**long_project, "scenes": [introduction_scene, life_scene]})) == 1,
                   "")
     harness.check("the long actor style allows 13 to 15 minutes",
-                  (studio_project_service.find_shortest_seconds(welcomed_project),
-                   studio_project_service.find_longest_seconds(welcomed_project)) == (780.0, 900.0),
+                  (studio_project_service.find_shortest_seconds(story_project),
+                   studio_project_service.find_longest_seconds(story_project)) == (780.0, 900.0),
                   "")
 
 

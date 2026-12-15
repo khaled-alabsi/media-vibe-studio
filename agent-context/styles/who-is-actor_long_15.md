@@ -61,9 +61,13 @@ be the workflow for this style", and "just send me the final version when you're
 - Lasts as close to 15:00 as the life and the works fill with real detail, at least 13:00, never more than 15:00. The
   length comes from more of the life told in detail and from the works discussed, never from slower or longer
   sentences about the same fact.
-- Opens on the film strip of the actor's roles, then the introduction on the actor's photos, then the welcome as a
-  scene of its own. The build refuses a video whose first scene is not the strip, and one whose third scene is not
-  the welcome.
+- Opens on the film strip of the actor's roles, then the introduction on the actor's photos, and goes from there
+  straight into the life. The video has no welcome scene, no line that greets the viewer or starts with "Welcome",
+  and no roadmap: no list of what the video will show, spoken or as stops on screen. The owner, of a long video that
+  had such a scene: "I don't like the welcome scene. Starting with welcome also I don't like it ... Only the part that
+  say this is the story and then XXX, this part I like. So we don't need this roadmap thing ... drop the welcome scene
+  and merge it to the first scene and make it the last part of it." The build refuses a video whose first scene is not
+  the strip, and one with an `agenda` scene right after the introduction.
 - Is told in chapters, each one stretch of the life or one work, in time order. A chapter is one scene, or two or
   three when its story or its quotation needs a tool of its own; a video of 14 to 15 minutes has about 30 scenes.
 - Discusses the works that made the actor, each in a chapter of its own, by "Talking about a work" below.
@@ -148,14 +152,13 @@ chapter is not said again in another (constitution rule 35).
   seconds, with no words and only the music, as the short style says.
 - **The introduction**, the second scene, about 30 seconds on the actor's newest photos, one photo to a sentence: the
   best known role, the most surprising true fact, the name, then two or three sentences on what else this life
-  holds, each over a photo that shows it. No greeting, and never a question that asks who.
-- **The welcome**, the third scene, made with `agenda`: the greeting, then whose story this is and what was at stake
-  for the actor, in two or three whole sentences. The stops of the life are labels on screen, each named by its part
-  of the story in at most 24 letters ("A mill town", "The long wait", "The captain's chair"), lit while the sentences
-  are said, never read out as a list. ❌ "Welcome. In this video we go from his childhood, to the stage, to
-  Hollywood." ✅ A welcome that says, from the research note, what the actor had at the start, what they wanted,
-  and how long or how hard the way to the best known part was, so the viewer has a person to follow and a reason to
-  stay.
+  holds, each over a photo that shows it. Its last part is one sentence that says whose story this is: from the
+  research note, what the actor had at the start, what they wanted, and how long or how hard the way to the best
+  known part was, spoken over a photo of the actor, so the viewer has a person to follow and a reason to stay.
+  ✅ "This is the story of a boy from a mill town who left school at fifteen and waited almost thirty years on the
+  stage for the part that made his name." ❌ "Welcome. In this video we go from his childhood, to the stage, to
+  Hollywood." ❌ A scene of its own after the introduction that greets the viewer while the stops of the life light
+  up. No greeting, no welcome scene after it, no roadmap, and never a question that asks who.
 - **The chapters**, one scene each, in time order:
   - where the actor came from, and what they carried from it;
   - how they found acting, and who put them on that way;
@@ -217,8 +220,8 @@ The research of a long video is a loop, and it keeps two lists.
 
 - There is no separate content step: you read the research note, the usable media and the gap list yourself and plan
   from them. Every fact is from the note.
-- Plan the scenes of "The parts of the video" in its order: the film strip, the introduction, the welcome, the
-  chapters, the closing chapter, the question. Give each chapter its minutes, and let them add up to 14 to 15
+- Plan the scenes of "The parts of the video" in its order: the film strip, the introduction, the chapters, the
+  closing chapter, the question. Give each chapter its minutes, and let them add up to 14 to 15
   minutes. When the full events and works do not fill that, the research goes on, never the words.
 - Give about a third of the minutes to the work chapters and the rest to the life. A `main` work gets one to two
   minutes, a `told` work two or three sentences inside the life chapter of its years.
@@ -229,8 +232,8 @@ The research of a long video is a loop, and it keeps two lists.
 - A scene you plan whose events have no usable picture gets one now: search and fetch it (the concept's "Fetch a
   missing picture the moment a step finds it missing"), and for a work's moment order a drawing.
 - A scene's `kind` is a first guess at its tool. The scene plan chooses the tool.
-- The welcome is the one `agenda` scene, and its stops are the parts of the story. The year line's stops are the
-  years of the life, oldest first, the last one the year the actor died, or this year for a living actor.
+- Plan no `agenda` scene. The year line's stops are the years of the life, oldest first, the last one the year the
+  actor died, or this year for a living actor.
 - Name the year and the place of every chapter, so the life is told in time order.
 
 ## Scriptwriter
@@ -238,7 +241,8 @@ The research of a long video is a loop, and it keeps two lists.
 - Write the introduction and the closing chapter first, then the chapters between them, so each chapter leads to the
   next and the closing goes back to the introduction.
 - The introduction holds the best known role, the most surprising fact and the name, then two or three sentences on
-  what else this life holds; the dates and the other roles go to the chapters. Nothing said there is said again in a
+  what else this life holds, and ends on the one sentence that says whose story this is ("The parts of the video");
+  the dates and the other roles go to the chapters. Nothing said there is said again in a
   chapter in the same words (constitution rule 35): the chapter tells it whole.
 - Write each work chapter by "Talking about a work": open with why this work stands at this point of the actor's
   life, give the background, tell its developments and the character's decisions in your own order, then what came
@@ -348,8 +352,8 @@ They are editorial estimates, never legal findings.
 
 ## Scene review
 
-- Refuse as `major` a video whose third scene is not the welcome, a welcome that reads the stops as a list, and a
-  work chapter whose pictures follow the work scene by scene.
+- Refuse as `major` a greeting, a roadmap and a welcome scene, an introduction that does not end on whose story this
+  is, and a work chapter whose pictures follow the work scene by scene.
 - Refuse as `major` a drawing that shows the work's own design of a ship, a costume, an emblem or a face, and any
   picture of a work's poster, logo or frame.
 - Refuse as `major` a reel the video comes back to after leaving it.
