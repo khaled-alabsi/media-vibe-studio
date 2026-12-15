@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>framed_singer</title>
 <link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/music_looks.css">
 <style>
   /* The opening of a singer's story, as the owner asked for it: a real photo of the singer (or the band) in action fills the frame, then
      steps back into a picture frame on a dark stage wall, and the song the singer is known for and the name come in beside the frame.
@@ -18,11 +19,12 @@
   /* the words run up along the picture's side, from its lower corner, as on a concert poster: in a tall frame a column beside a large
      picture is too narrow for words that lie flat. Turned half round, the lines stand from the picture outwards. */
   #words { position: absolute; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
-  #words .line { font-family: "Inter", system-ui, sans-serif; color: #f6f2ea; text-transform: uppercase; will-change: transform; opacity: 0; line-height: 1.08; }
-  #kicker { font-size: 36px; font-weight: 600; letter-spacing: 0.12em; color: var(--accent, #e11d2a) !important; }
-  #song { font-weight: 800; letter-spacing: -0.01em; }
-  #rule { width: 8px; height: 96px; background: var(--accent, #e11d2a); margin: 0 12px 0 14px; opacity: 0; transform-origin: 50% 0; }
-  #name { font-weight: 600; letter-spacing: 0.02em; }
+  /* the font, the colours and the ornament of the words come from the look of the singer's kind of music (music_look_kit.js) */
+  #words .line { will-change: transform; opacity: 0; line-height: 1.12; }
+  #kicker { font-family: "Inter", system-ui, sans-serif; font-size: 36px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+  /* the ornament between the song and the name; turned so it stands upright for someone who reads the words */
+  #rule { width: 56px; height: 56px; margin: 0 10px 0 12px; opacity: 0; }
+  #rule svg { width: 100%; height: 100%; transform: rotate(90deg); }
 </style>
 </head>
 <body>
@@ -33,8 +35,10 @@
 </div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
+<script src="../kit/music_look_kit.js"></script>
 <script>
-  // data: {src, focus: {x, y}, side, kicker, song, name}. `focus` is the point of the photo, in shares of its width and height, kept in
+  // data: {src, focus: {x, y}, side, genre, kicker, song, name}. `genre` is the singer's kind of music (rock, metal, pop, soul, country,
+  // hiphop): the words take its font, colours and ornament. `focus` is the point of the photo, in shares of its width and height, kept in
   // the middle (the singer's face); `side` is where the picture frame hangs, "left" or "right", and the words stand on the other side;
   // `kicker` is the small line over the song ("Known for").
   // events: frame (none: the photo steps back into the picture frame), print (one of "song" and "name": those words come in).
@@ -103,9 +107,18 @@
     const song = document.getElementById("song");
     const name = document.getElementById("name");
     const rule = document.getElementById("rule");
+    const look = MusicLookKit.findLook(data.genre, accent);
+    for (const line of [song, name]) {
+      Object.assign(line.style, {fontFamily: `"${look.font}", "Inter", sans-serif`, textTransform: look.capitals ? "uppercase" : "none",
+                                 letterSpacing: look.spacing, color: look.colour});
+    }
+    kicker.style.color = look.markColour;
+    rule.innerHTML = look.ornamentSvg;
     kicker.textContent = data.kicker || "";
-    fitLineSize(song, data.song, WORD_SIZE_PX.song, hung.height);
-    fitLineSize(name, data.name, WORD_SIZE_PX.name, hung.height);
+    await document.fonts.load(`40px "${look.font}"`);
+    const sizesOf = (sizes) => ({most: Math.round(sizes.most * look.sizeShare), least: sizes.least});
+    fitLineSize(song, data.song, sizesOf(WORD_SIZE_PX.song), hung.height);
+    fitLineSize(name, data.name, sizesOf(WORD_SIZE_PX.name), hung.height);
     kit.registerText("words:song", song);
     kit.registerText("words:name", name);
     const wall = document.getElementById("wall");
@@ -138,8 +151,8 @@
         const shown = start === undefined ? 0 : smoothstep((time - start) / PRINT_SECONDS);
         for (const line of block.lines) {
           line.style.opacity = String(shown);
-          // the words rise along the picture's side; the bar between them grows from its lower end
-          line.style.transform = line === rule ? `scaleY(${shown})` : `translateY(${-(1 - shown) * WORD_SLIDE_PX}px)`;
+          // the words rise along the picture's side; the ornament between them grows from nothing
+          line.style.transform = line === rule ? `scale(${shown})` : `translateY(${-(1 - shown) * WORD_SLIDE_PX}px)`;
         }
       }
       window.framedSingerState = {time, stepBackShare: share, picture: hung, column, frame: {width: FRAME_W, height: FRAME_H}};

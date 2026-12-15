@@ -1,0 +1,8 @@
+/* The fonts of a singer video's words, one for each kind of music (music_look_kit.js names which look takes which). `mvs fetch-assets`
+   downloads them; all are under the SIL Open Font License 1.1. */
+@font-face { font-family: "Bebas Neue"; src: url("../../assets/downloaded/fonts/BebasNeue-Regular.ttf"); }
+@font-face { font-family: "Metal Mania"; src: url("../../assets/downloaded/fonts/MetalMania-Regular.ttf"); }
+@font-face { font-family: "Pacifico"; src: url("../../assets/downloaded/fonts/Pacifico-Regular.ttf"); }
+@font-face { font-family: "Limelight"; src: url("../../assets/downloaded/fonts/Limelight-Regular.ttf"); }
+@font-face { font-family: "Rye"; src: url("../../assets/downloaded/fonts/Rye-Regular.ttf"); }
+@font-face { font-family: "Bungee"; src: url("../../assets/downloaded/fonts/Bungee-Regular.ttf"); }
