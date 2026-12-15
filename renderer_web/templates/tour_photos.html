@@ -159,6 +159,8 @@
       const swing = SWING_START_DEGREES * Math.exp(-SWING_FADE_A_SECOND * Math.max(0, sinceDrop)) * Math.cos(2 * Math.PI * SWINGS_A_SECOND * Math.max(0, sinceDrop));
       const wayOut = pass.offsetHeight + 40;
       pass.style.transform = `translateY(${-(1 - inShare) * wayOut}px) rotate(${swing.toFixed(3)}deg)`;
+      // a pass wholly above the frame is hidden, so its year and place never count as words shown outside the picture
+      pass.style.visibility = inShare > 0 ? "visible" : "hidden";
       window.tourPhotosState = {time, stopNumber: number + 1, stopCount: stopList.length, whipShare, year: stop.year, place: stop.place,
                                 pass: {left: PASS_LEFT_PX, width: pass.offsetWidth, height: pass.offsetHeight, inShare, swing},
                                 frame: {width: FRAME_W, height: FRAME_H}};
