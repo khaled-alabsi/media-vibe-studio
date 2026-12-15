@@ -36,7 +36,10 @@ workflow for this style." So every long video is made in these steps, and the ow
    missing information, the transitions and context, the introduction and the closing, and what can be better; each
    round's findings and fixes written down. The owner: "I want you to do three or four iterations before building the
    video ... see if all requirements are fulfilled, quality gate, missing information, anything that need to be
-   enhanced and so on."
+   enhanced and so on." Each round also runs every check the build refuses a project on (each tool's contract, rule
+   37's tool count, a credit for every picture, a photo large enough for the frame, the length) on the project as
+   saved, and fixes what they name: a long Bikini Atoll draft passed three rounds that read only the words and the
+   pictures, and its critic then found the build would refuse it four times over.
 5. **One fresh critic helper** for the last round, just before the build: it made none of the video, and it judges the
    content, what is spoken against what is shown and written on screen, every quality gate, the transitions, the
    production and the closing, briefed with the owner's remarks as a numbered list in his words. Its findings are fixed
