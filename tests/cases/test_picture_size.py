@@ -376,3 +376,17 @@ def test_synthesize_picture_draws_the_requests_width_and_height_and_an_edit_with
     harness.check("an edit with a size of that model is drawn at the size",
                   (sized_edit["width_px"], sized_edit["height_px"], sized_edit["is_following_reference"]) == (512, 512, False),
                   str(sized_edit))
+
+
+def test_an_nvidia_card_loads_klein_in_its_own_number_format_as_a_mac_does_and_the_processor_in_float32_defect():
+    # The defect: on a machine with an NVIDIA card klein loaded in 32-bit numbers, which take twice the card memory of
+    # its own 16-bit format, because only a Mac's graphics chip was given that format.
+    # The fix: every graphics device loads a model in its own format, and only the processor keeps 32-bit numbers.
+    klein = image_generation_service.find_model(name="klein")
+    find_dtype_name = image_generation_service.find_dtype_name
+    harness.check("a Mac's graphics chip loads klein in bfloat16",
+                  find_dtype_name(spec=klein, device="mps") == "bfloat16", find_dtype_name(spec=klein, device="mps"))
+    harness.check("an NVIDIA card loads klein in bfloat16",
+                  find_dtype_name(spec=klein, device="cuda") == "bfloat16", find_dtype_name(spec=klein, device="cuda"))
+    harness.check("the processor loads klein in float32",
+                  find_dtype_name(spec=klein, device="cpu") == "float32", find_dtype_name(spec=klein, device="cpu"))

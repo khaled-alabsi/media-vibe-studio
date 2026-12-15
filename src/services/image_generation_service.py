@@ -188,6 +188,16 @@ def load_image_model(name: str,
         _load_pipeline(spec=spec, device=device)
 
 
+def find_dtype_name(spec: ImageModelSpec,
+                    device: str) -> str:
+    """Give me the name of the torch number format a diffusers model loads in on `device`."""
+
+    if device == "cpu":
+        return "float32"                          # the processor has no fast 16-bit arithmetic
+
+    return spec.gpu_dtype
+
+
 def _load_pipeline(spec: ImageModelSpec,
                    device: str):
     if (spec.name, device) in _loaded:
@@ -209,7 +219,7 @@ def _load_pipeline(spec: ImageModelSpec,
         library.utils.logging.disable_progress_bar()
     if spec.extra_module:
         importlib.import_module(spec.extra_module)
-    dtype = getattr(torch, spec.gpu_dtype) if device == "mps" else torch.float32
+    dtype = getattr(torch, find_dtype_name(spec=spec, device=device))
     cache_dir = models_folder_service.find_hub_cache_dir(repository=spec.repository, file_patterns=spec.file_patterns)
     pipeline = getattr(diffusers, spec.pipeline_class).from_pretrained(spec.repository,
                                                                        cache_dir=cache_dir,
