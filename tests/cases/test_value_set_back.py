@@ -31,7 +31,7 @@ def test_a_staged_number_change_is_found_with_its_old_value():
 
 
 def test_a_number_written_another_way_is_no_change_defect():
-    # Defect: a Studio sample saved again wrote "at": 0.0 where it had "at": 0, and the commit printed 60 warnings that 0
+    # Defect: a Studio sample saved again wrote "at": 0.0 where it had "at": 0, and the commit printed a warning for each that 0
     # went "back" to 0.0. Fix: the numbers are compared as numbers, so 0 and 0.0 are the same value.
     script = _load_script()
     diff_text = "\n".join(["--- a/p.json", "+++ b/p.json", "@@ -1 +1 @@", '-  "at": 0,', '+  "at": 0.0,',
