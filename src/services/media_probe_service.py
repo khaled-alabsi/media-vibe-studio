@@ -12,16 +12,33 @@ DECODE_TIMEOUT_S = 300                                        # a full decode of
 SIGNAL_PREFIX = "lavfi.signalstats."                          # how FFmpeg's picture statistics name each value
 
 
+def _run_probe(path: Path,
+               is_counting: bool) -> subprocess.CompletedProcess:
+    count_options = ["-count_frames"] if is_counting else []
+
+    return subprocess.run(["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams",
+                           *count_options, str(path)], capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", timeout=PROBE_TIMEOUT_S)
+
+
 def probe_media(path: Path) -> dict:
     """Give me the file's duration, its video stream (codec, size, frame rate, frames, pixel format) and audio streams."""
 
-    completed = subprocess.run(["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams",
-                                "-count_frames", str(path)], capture_output=True, text=True, encoding="utf-8",
-                               errors="replace", timeout=PROBE_TIMEOUT_S)
+    # the frame count a file stores (an MP4 does) is read as it is; a file that stores none is decoded whole to count them,
+    # which took 8 s for each 1080p scene of a long video
+    completed = _run_probe(path=path, is_counting=False)
     if completed.returncode != 0:
         return {"ok": False, "error": completed.stderr.strip()[:400] or "ffprobe could not read the file"}
     payload = json.loads(completed.stdout)
     video = next((stream for stream in payload.get("streams", []) if stream.get("codec_type") == "video"), None)
+    if video is not None and str(video.get("nb_frames", "")).isdigit():
+        video["nb_read_frames"] = video["nb_frames"]
+    elif video is not None:
+        completed = _run_probe(path=path, is_counting=True)
+        if completed.returncode != 0:
+            return {"ok": False, "error": completed.stderr.strip()[:400] or "ffprobe could not read the file"}
+        payload = json.loads(completed.stdout)
+        video = next((stream for stream in payload.get("streams", []) if stream.get("codec_type") == "video"), None)
     audio = [stream for stream in payload.get("streams", []) if stream.get("codec_type") == "audio"]
     facts = {"ok": True, "duration": float(payload.get("format", {}).get("duration", 0.0)),
              "audioStreams": [{"codec": stream.get("codec_name"), "sampleRate": int(stream.get("sample_rate", 0)),

@@ -977,6 +977,36 @@ def test_a_wide_video_with_nothing_drawn_over_it_encodes_only_its_last_scene_def
         harness.check("the held end fades to black", max(picture.convert("L").getdata()) < 40, str(max(picture.convert("L").getdata())))
 
 
+def test_an_mp4s_frames_are_read_from_its_container_and_only_a_file_that_stores_none_is_decoded_defect():
+    # Defect: joining a 13-minute video spent 95 of its 139 s measuring its 12 scene clips, since each was decoded whole
+    # only to count its frames, a number an MP4 already stores. Fix: the stored count is read; a file that stores none (a
+    # WebM) is still decoded and counted.
+    root = Path(tempfile.mkdtemp())
+    for name, codec in (("clip.mp4", "libx264"), ("clip.webm", "libvpx-vp9")):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=160x90:r=30:d=1.5", "-c:v", codec,
+                        str(root / name)], check=True)
+    command_list = []
+    real_run = subprocess.run
+
+    def recording_run(command, *args, **kwargs):
+        command_list.append(command)
+        return real_run(command, *args, **kwargs)
+
+    media_probe_service.subprocess.run = recording_run
+    try:
+        mp4_facts = media_probe_service.probe_media(root / "clip.mp4")
+        mp4_commands, command_list[:] = list(command_list), []
+        webm_facts = media_probe_service.probe_media(root / "clip.webm")
+    finally:
+        media_probe_service.subprocess.run = real_run
+    harness.check("the MP4's 45 frames are read", mp4_facts["video"]["frames"] == 45, str(mp4_facts["video"]))
+    harness.check("the MP4 is never decoded to count them", not any("-count_frames" in command for command in mp4_commands),
+                  str(mp4_commands))
+    harness.check("the WebM, which stores no count, is decoded and counted: 45 frames",
+                  webm_facts["video"]["frames"] == 45 and any("-count_frames" in command for command in command_list),
+                  f"{webm_facts['video']} {command_list}")
+
+
 def test_burned_subtitles_show_on_the_picture_only_while_their_cue_lasts():
     root = Path(tempfile.mkdtemp())
     _make_clip(root / "clip.mp4", 2.0, size="640x360")
