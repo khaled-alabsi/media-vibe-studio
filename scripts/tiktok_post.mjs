@@ -175,9 +175,16 @@ export async function publish(page, { isScheduled = false } = {}) {
   return link.evaluate((element) => element.href);
 }
 
-/** Open a browser with the saved login, and give me its context. */
-async function openBrowser(isVisible) {
-  const browser = await chromium.launch({ channel: "chrome", headless: !isVisible });
+/** Open a visible browser with the saved login, and give me its context. It carries none of the marks a program-driven
+ * browser shows ("--enable-automation", navigator.webdriver, a hidden window): TikTok showed every video posted from
+ * such a browser to nobody (0 views), and the same kind of video posted without them got views. */
+export async function openBrowser() {
+  const browser = await chromium.launch({
+    channel: "chrome",
+    headless: false,
+    ignoreDefaultArgs: ["--enable-automation"],
+    args: ["--disable-blink-features=AutomationControlled"],
+  });
   const storageState = existsSync(LOGIN_FILE) ? LOGIN_FILE : undefined;
 
   return browser.newContext({ locale: LOCALE, storageState, viewport: { width: 1400, height: 1000 } });
@@ -192,7 +199,7 @@ async function saveLogin(context) {
 
 /** Let the owner sign in, and save the login. */
 async function login() {
-  const context = await openBrowser(true);
+  const context = await openBrowser();
   try {
     const page = await context.newPage();
     await page.goto(LOGIN_ADDRESS);
@@ -214,7 +221,7 @@ async function login() {
 async function post({ video, captionFile, cover, hasAiLabel, isTry, publishTime }) {
   if (!existsSync(LOGIN_FILE)) throw new TikTokPostError("there is no saved login: run `login` first");
   const caption = readFileSync(captionFile, "utf8").replace(/^﻿/, "").trim();
-  const context = await openBrowser(false);
+  const context = await openBrowser();
   const page = await context.newPage();
   try {
     await page.goto(UPLOAD_ADDRESS);

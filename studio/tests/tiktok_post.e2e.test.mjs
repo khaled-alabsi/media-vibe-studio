@@ -7,7 +7,7 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright";
 
-import { fillUploadPage, publish, TikTokPostError } from "../../scripts/tiktok_post.mjs";
+import { fillUploadPage, openBrowser, publish, TikTokPostError } from "../../scripts/tiktok_post.mjs";
 
 const UPLOAD_ADDRESS = "https://www.tiktok.com/tiktokstudio/upload";
 const CAPTION = "He was an actor.\n\nWhich film?\n\n#OneTag #TwoTag\n\nCredits: youtube.com/watch?v=1";
@@ -155,4 +155,18 @@ test("a caption that TikTok cuts is refused before the post", async () => {
   await assert.rejects(fillUploadPage(page, { video, caption: CAPTION, cover: undefined, hasAiLabel: false }),
                        (error) => error instanceof TikTokPostError && error.message.includes("caption"));
   assert.equal(await page.evaluate(() => window.sent), undefined);
+});
+
+test("the posting browser does not tell TikTok a program drives it defect", async () => {
+  // Defect: every video posted from a hidden, program-marked browser stayed public with 0 views, while the same kind of
+  // video posted from a visible browser without the marks got views. Fix: the browser opens visible, without the marks.
+  const context = await openBrowser();
+  try {
+    const page = await context.newPage();
+    const { isDriven, agent } = await page.evaluate(() => ({ isDriven: navigator.webdriver, agent: navigator.userAgent }));
+    assert.equal(isDriven, false);
+    assert.equal(agent.includes("Headless"), false, agent);
+  } finally {
+    await context.browser().close();
+  }
 });
