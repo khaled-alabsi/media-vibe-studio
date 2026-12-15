@@ -249,15 +249,23 @@ def _write_mp3(samples,
 
 
 def build_pre_video(project_dir: Path,
-                    limit_seconds: float) -> Path:
+                    limit_seconds: float,
+                    draft_engine: str = "") -> Path:
     """Give me the pre-video page of a project, written into its `pre-video` folder: every line spoken, every picture
-    made small, and the page that shows them; `limit_seconds` is the length the page counts the video against."""
+    made small, and the page that shows them; `limit_seconds` is the length the page counts the video against, and
+    `draft_engine` the stand-in voice the narrator drafts in (Kokoro or VelvetVoice; empty for the language's default)."""
 
     project = json.loads((project_dir / project_store.PROJECT_FILE).read_text(encoding="utf-8"))
     out_dir = project_dir / PRE_VIDEO_DIR_NAME
     (out_dir / AUDIO_DIR).mkdir(parents=True, exist_ok=True)
     (out_dir / PICTURE_DIR).mkdir(parents=True, exist_ok=True)
-    speaker = SPEAKER_FACTORY(language=project.get("language", "en"), voice=project.get("voice", ""))
+    language = project.get("language", "en")
+    if not draft_engine:
+        draft_engine = preview_video_service.find_default_draft_engine(language=language)
+    speaker = SPEAKER_FACTORY(language=language,
+                              voice=project.get("voice", ""),
+                              draft_engine=draft_engine,
+                              voice_speed=project.get("voiceSpeed"))
     made_picture_set: set[str] = set()
     scene_list = []
 
@@ -438,8 +446,13 @@ def main() -> None:
                         help="the length the page counts the video against (900: the long place style's 15 minutes)")
     parser.add_argument("--mp4", action="store_true",
                         help="also write the pre-video as one MP4 (pre-video.mp4) to send where the page cannot be opened")
+    parser.add_argument("--draft-voice", choices=preview_video_service.DRAFT_ENGINES, default="",
+                        help="the stand-in voice the narrator drafts in; without it the language's default, which the "
+                             "voice server must hold")
     arguments = parser.parse_args()
-    page = build_pre_video(project_dir=arguments.project_dir, limit_seconds=arguments.limit_seconds)
+    page = build_pre_video(project_dir=arguments.project_dir,
+                           limit_seconds=arguments.limit_seconds,
+                           draft_engine=arguments.draft_voice)
     print(page)
     if arguments.mp4:
         project = json.loads((arguments.project_dir / project_store.PROJECT_FILE).read_text(encoding="utf-8"))

@@ -14,9 +14,14 @@ RATE = 24000                                                  # the stand-in voi
 class _StandInSpeaker:
     """Half a second of silence per word, so a line's length is known."""
 
+    made_list: list[dict] = []                                # what each speaker was made with, newest last
+
     def __init__(self, language: str,
-                 voice: str) -> None:
+                 voice: str,
+                 draft_engine: str,
+                 voice_speed: object) -> None:
         self.voice = voice
+        _StandInSpeaker.made_list.append({"draft_engine": draft_engine, "voice_speed": voice_speed})
 
     def speak(self, text: str,
               mood: str) -> tuple[np.ndarray, int]:
@@ -144,6 +149,31 @@ def test_the_page_holds_every_spoken_line_with_its_length_sound_and_pictures(tmp
     assert second["lines"][0]["pictures"] == ["pictures/clip.jpg"]
     assert sorted(made_list) == ["a.jpg", "b.jpg", "c.jpg", "clip.jpg"]
     assert all((page.parent / line["audio"]).is_file() for scene in data["scenes"] for line in scene["lines"])
+
+
+def test_the_pre_video_speaks_in_the_stand_in_voice_asked_for_at_the_projects_narrator_speed_defect(tmp_path, monkeypatch):
+    # Defect: the pre-video always asked the voice server for the default stand-in voice (VelvetVoice) and stopped at its
+    # first line on a server that holds only Kokoro; it also spoke at the voice's own pace, whatever narrator speed
+    # (`voiceSpeed`) the project set, so its length was not the video's.
+    # Fix: `build_pre_video` takes the stand-in voice (`draft_engine`, the language's default when none is named) and
+    # gives it and the project's `voiceSpeed` to the speaker.
+    project_dir = tmp_path / "test-place"
+    _make_project(project_dir=project_dir)
+    project_path = project_dir / "project.json"
+    project = json.loads(project_path.read_text(encoding="utf-8"))
+    project_path.write_text(json.dumps({**project, "voiceSpeed": 1.1}), encoding="utf-8")
+    monkeypatch.setattr(pre_video_service, "SPEAKER_FACTORY", _StandInSpeaker)
+    monkeypatch.setattr(pre_video_service, "_make_picture", lambda source, target, crop, start_second: None)
+    monkeypatch.setattr(pre_video_service, "_write_mp3", lambda samples, rate, target: target.write_bytes(b"mp3"))
+
+    pre_video_service.build_pre_video(project_dir=project_dir, limit_seconds=900.0, draft_engine="kokoro")
+    asked = _StandInSpeaker.made_list[-1]
+    pre_video_service.build_pre_video(project_dir=project_dir, limit_seconds=900.0)
+    default = _StandInSpeaker.made_list[-1]
+
+    assert asked == {"draft_engine": "kokoro", "voice_speed": 1.1}
+    assert default == {"draft_engine": pre_video_service.preview_video_service.find_default_draft_engine(language="en"),
+                       "voice_speed": 1.1}
 
 
 def _write_stand_in_mp4(out_dir,
