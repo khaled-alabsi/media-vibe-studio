@@ -88,6 +88,16 @@ def _look_at_frames(argument_list: list[str],
             seen_list.append((argument_list, frame_path.name, frame.size, bottom.getextrema()[1]))
 
 
+def test_the_mp4_writes_accented_letters_defect():
+    # Defect: the MP4 wrote "Louis R□ard" for "Louis Réard", since Pillow's built-in font has no accented letters.
+    # Fix: the words are written in Inter, the font of the finished videos' subtitles.
+    font = pre_video_service._load_mp4_font(size=30)
+    missing_glyph = bytes(font.getmask("\U000F0000"))           # a code point no font draws: its empty-glyph box
+
+    assert bytes(font.getmask("é")) != missing_glyph
+    assert bytes(font.getmask("ü")) != missing_glyph
+
+
 def test_the_mp4_is_made_by_an_ffmpeg_with_no_subtitles_filter_defect(tmp_path, monkeypatch):
     # Defect: the pre-video MP4 stopped with ffmpeg's exit 234, since Homebrew's ffmpeg has no subtitles filter.
     # Fix: each line's words are drawn onto its picture first, and ffmpeg only joins the finished frames.

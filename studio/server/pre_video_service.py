@@ -38,6 +38,7 @@ MP4_WORDS_SHARE = 0.042                                   # the spoken words' le
 MP4_SUBTITLE_SHARE = 0.034                                # the subtitle's letter size, under the words
 MP4_TEXT_WIDTH_SHARE = 0.9                                # the widest row of words, a share of the frame's width
 MP4_BAND_ALPHA = 170                                      # how dark the band behind the words is, of 255
+MP4_FONT_FILE = repo_paths.REPO_ROOT / "assets" / "downloaded" / "fonts" / "Inter-SemiBold.ttf"  # the finished videos' subtitle font; `mvs fetch-assets` brings it
 
 
 @dataclass
@@ -64,6 +65,12 @@ class PreVideoMp4Plan:
 
     frame_list: list[PreVideoMp4Frame]
     audio_list: list[str]
+
+
+def _load_mp4_font(size: int) -> ImageFont.FreeTypeFont:
+    """Give me the MP4's font at `size` pixels."""
+
+    return ImageFont.truetype(font=str(MP4_FONT_FILE), size=size)
 
 
 def _wrap_words(text: str,
@@ -96,8 +103,8 @@ def _draw_line_frame(frame: PreVideoMp4Frame,
     canvas.paste(im=fitted, box=((width - fitted.width) // 2, (height - fitted.height) // 2))
 
     # The words and the subtitle as rows, bottom up, on a band dark enough to read over any picture
-    words_font = ImageFont.load_default(size=round(min(size) * MP4_WORDS_SHARE))
-    subtitle_font = ImageFont.load_default(size=round(min(size) * MP4_SUBTITLE_SHARE))
+    words_font = _load_mp4_font(size=round(min(size) * MP4_WORDS_SHARE))
+    subtitle_font = _load_mp4_font(size=round(min(size) * MP4_SUBTITLE_SHARE))
     max_width = round(width * MP4_TEXT_WIDTH_SHARE)
     words_rows = [(row, words_font, "white") for row in _wrap_words(text=frame.words, font=words_font, max_width=max_width)]
     subtitle_rows = [(row, subtitle_font, "#bbbbbb")
