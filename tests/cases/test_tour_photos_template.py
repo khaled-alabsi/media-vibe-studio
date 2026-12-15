@@ -58,6 +58,61 @@ def _read_pages(time_list: list[float]) -> list[dict | None]:
                               "expression": f"async () => {{{READ_SCRIPT}}}"} for time in time_list])
 
 
+TWO_PEOPLE_DATA = {"genre": "rock", "stops": [
+    {"id": "pair", "src": "resource:pair.png", "year": 1985, "place": "London", "from": {"x": 0.3, "y": 0.4}, "to": {"x": 0.4, "y": 0.5}},
+    {"id": "after", "src": "resource:after.png", "year": 1986, "place": "Munich", "from": {"x": 0.5, "y": 0.4}, "to": {"x": 0.5, "y": 0.5}}]}
+TWO_FACE_LIST = [{"x": 0.10, "y": 0.20, "w": 0.10, "h": 0.15},     # the larger face, on the left
+                 {"x": 0.72, "y": 0.25, "w": 0.06, "h": 0.09}]     # a smaller one, far right
+
+
+def _read_two_people_pages(time_list: list[float]) -> list[dict | None]:
+    """Open the page on one stop of a wide photo of two people whose camera travels across the left face, and give me its state."""
+
+    folder = Path(tempfile.mkdtemp())
+    Image.new(mode="RGB", size=(2400, 1600), color=(120, 90, 160)).save(folder / "pair.png")
+    Image.new(mode="RGB", size=(1200, 1800), color=(40, 60, 90)).save(folder / "after.png")
+    spec = {"template": "tour_photos", "header": "Life", "web_data": TWO_PEOPLE_DATA,
+            "animations": [{"animation": 1, "events": [{"action": "stop", "targets": ["pair"], "at": 0.0}]},
+                           {"animation": 2, "events": [{"action": "stop", "targets": ["after"], "at": 0.0}]}]}
+    plan = ScenePlanRequest(template="tour_photos", cast_dict={}, on_screen_dict={}, resource_dir=folder)
+    animation_list = [{"index": 1, "start": 0.0, "end": 8.0}, {"index": 2, "start": 8.0, "end": 16.0}]
+    timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
+                                                                 {"slug": "s02-life", "duration": 16.4, "animations": animation_list},
+                                                                 page_probe.TALL, 15, plan)
+    harness.check("the scene of two people compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
+    # the faces as the program's face search hands them to the page (a plain test picture holds none it could find)
+    timeline["data"]["photo_faces"] = [{"src": timeline["data"]["stops"][0]["src"], "faces": TWO_FACE_LIST}]
+    placed = page_probe.event_timing.place_event_starts(timeline=timeline)
+    page_probe.theme.apply_style(page_probe.STYLE_NAME)
+    look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
+    look["NAME"] = page_probe.STYLE_NAME
+    look["HEADER"] = page_probe.theme.find_header_colour()
+
+    return page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": time,
+                              "expression": f"async () => {{{READ_SCRIPT}}}"} for time in time_list])
+
+
+def test_a_face_of_a_photo_of_two_people_is_never_cut_by_the_frame_defect():
+    # Defect: a singer video's life scene filled the tall frame from a wide photo of two people, and its camera stopped
+    # with a face cut at the frame's edge; the owner: "I only want to see the nose of someone ... then zoom to his lips".
+    # Fix: the page reads the faces the program found and holds the camera so every face it shows stays whole.
+    time_list = [0.5, 2.0, 4.0, 6.0, 7.9]                      # the pair's stop, before the move to the next photo at 8 s
+    for time, result in zip(time_list, _read_two_people_pages(time_list=time_list)):
+        photo = result["photo"]
+        frame = result["frame"]
+        for number, face in enumerate(TWO_FACE_LIST):
+            left = photo["left"] + face["x"] * photo["width"]
+            right = photo["left"] + (face["x"] + face["w"]) * photo["width"]
+            top = photo["top"] + face["y"] * photo["height"]
+            bottom = photo["top"] + (face["y"] + face["h"]) * photo["height"]
+            is_whole = left >= 0 and right <= frame["width"] and top >= 0 and bottom <= frame["height"]
+            is_out = right <= 0 or left >= frame["width"] or bottom <= 0 or top >= frame["height"]
+            harness.check(f"at {time} s face {number + 1} is whole in the frame or wholly out of it", is_whole or is_out,
+                          f"face from {left:.0f} to {right:.0f} px across, {top:.0f} to {bottom:.0f} px down, frame {frame}")
+            if number == 0:
+                harness.check(f"at {time} s the larger face is whole in the frame", is_whole, f"face from {left:.0f} to {right:.0f} px across")
+
+
 def test_the_tour_photos_contract_and_example_hold_together_and_every_tool_list_knows_it():
     contract = web_template_contract_service.load_web_template_contracts()["tour_photos"]
     report = ValidationReport(subject="tour_photos")

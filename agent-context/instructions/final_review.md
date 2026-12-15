@@ -55,7 +55,8 @@ in a list or caption beside it (`major`, rule 34); a fact the narration says tha
 words, the opening's hook included (`repeat`, `major`, rule 35, the later scene to redo); a video that stops on its
 last word, with no held last picture fading out with the sound (`major`, rule 36, the last scene to redo); in a style
 whose part for the director asks for a face zoom on photos of several people, such a photo shown whole with no zoom on
-a face (`major`); a second brush circle in the video (`major`, rule 37, the later scene to redo); a circle round a face that is the
+a face (`major`); a face cut by any edge of the frame, or a photo of one or two people zoomed so close that only part of
+a face shows, in any still (`major`, rule 12, the scene to redo); a second brush circle in the video (`major`, rule 37, the later scene to redo); a circle round a face that is the
 only face in the view (`major`, rule 37); a scene, a person or a step of the story that comes in with no smooth
 transition, as a jump (`major`, rule 5); a fact inside a scene said with nothing before it that leads there, a
 "second" thing whose first was never told, or a leap of years with nothing said between ("throwing fact", `major`,

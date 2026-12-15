@@ -61,8 +61,10 @@ country name and no border is "a grey shape with no country name", not a country
 - A camera that zooms in on a photo whose face already fills the picture, so the view ends on a mouth, an eye or a nose,
   is `other` and `major`. Compare the scene's first still with its last: when the face stood large in the first, it must
   not stand larger in the last. The owner: "you cannot zoom in it because it already zoomed ... You need to detect such
-  a situation". A head the frame's edge cuts off, in any still of the scene, is `clutter` and `major`: look at the top
-  edge of every still that shows people, above all a photo of one or two people standing, which is taller than a wide
+  a situation". A head or a face any edge of the frame cuts off, top, side or bottom, in any still of the scene, is
+  `clutter` and `major`, and so is a still that shows only part of a face (a nose, lips, half a head) on a photo of one
+  or two people (constitution rule 12): look at every edge of every still that shows people, the sides of a tall frame
+  filled from a wide photo above all, and at the top edge of above all a photo of one or two people standing, which is taller than a wide
   frame and has no room for a camera move. Such a photo is shown still, placed so every head is inside. The owner: "no
   need to zoom in when it's two person only image ... if there are no zooming possibilities, you don't need to do that."
 - Words of a person the voice says as that person's own (a quote) with no words on the picture while they are said are

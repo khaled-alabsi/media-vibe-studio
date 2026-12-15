@@ -19,7 +19,7 @@ FACES_FIELD = "photo_faces"                                    # the scene data'
 SEARCH_SIDE_PX = 640                                           # the photo's longer side while faces are searched: the actor videos' portraits were all found at it
 MIN_FACE_SCORE = 0.7                                           # the actor videos' real portraits score 0.89 to 0.95
 PHOTO_SUFFIXES = (".jpg", ".jpeg", ".png", ".webp")            # the picture files a face is searched in
-FACE_READING_TOOLS = ("spotlight_photo", "film_reel")          # the tools whose page reads `photo_faces`: they place a photo so its faces stay whole in the frame
+FACE_READING_TOOLS = ("spotlight_photo", "film_reel", "tour_photos")   # the tools whose page reads `photo_faces`: they place a photo so its faces stay whole in the frame
 
 
 @lru_cache(maxsize=256)

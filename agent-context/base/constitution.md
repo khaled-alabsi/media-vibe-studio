@@ -211,7 +211,12 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
    the frame is never padded out with a copy of itself: choose a photo that fills it, or show it where its shape fits
    (a frame of a film reel).
 
-12. **The picture shows what the sentence says at that moment, whole.** A crop cuts on whole elements, never through a word or number. A number
+12. **The picture shows what the sentence says at that moment, whole.** A crop cuts on whole elements, never through a word or number. A
+    face is a whole element too: a crop, a zoom or a camera move shows each face whole or leaves it wholly out, and on a photo
+    of one or two people it never comes so close that only part of a face shows. The owner, in his words: "When there is one
+    or two person in an image you don't zoom in to hide their faces or show part of their faces ... why the fuck I only want
+    to see the nose of someone in a video and then zoom to his lips." A tool that moves a camera over a photo reads the faces
+    the program finds on it and keeps them whole, and refuses by name a photo whose face it cannot keep whole. A number
     on screen is written as spoken (12.3 spoken is 12.3 shown). A dimmed part stays readable. A year written on a
     picture is the year the voice says over it, never the date the photo was taken: under "In nineteen ninety-six he
     got a star" a photo of the star from 2009 is labelled 1996. The owner, on that 2009 label: "Which year?", then "Add
