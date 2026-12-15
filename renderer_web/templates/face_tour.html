@@ -69,9 +69,13 @@
     const PHOTO_W = photoImage.naturalWidth;
     const PHOTO_H = photoImage.naturalHeight;
     Object.assign(world.style, {width: `${PHOTO_W}px`, height: `${PHOTO_H}px`});
-    // the whole photo fits the content area, and is never drawn over MAX_PIXEL_SIZE; what the zoom may add on top of that
-    // is the cap: a photo whose pixels are already stretched to the most has no zoom at all
-    const baseScale = Math.min(MAX_PIXEL_SIZE, area.width / PHOTO_W, area.height / PHOTO_H);
+    // a wide frame's whole view covers the frame edge to edge when the photo's pixels allow it, so no dark band stands
+    // beside the photo (constitution rule 4); the frame cuts what the photo has more above and below its faces
+    const coverScale = Math.max(FRAME_W / PHOTO_W, FRAME_H / PHOTO_H);
+    const coversWideFrame = !area.isTall && coverScale <= MAX_PIXEL_SIZE;
+    // otherwise the whole photo fits the content area, and is never drawn over MAX_PIXEL_SIZE; what the zoom may add on top
+    // of that is the cap: a photo whose pixels are already stretched to the most has no zoom at all
+    const baseScale = coversWideFrame ? coverScale : Math.min(MAX_PIXEL_SIZE, area.width / PHOTO_W, area.height / PHOTO_H);
     const zoomCap = MAX_PIXEL_SIZE / baseScale;
     const isZoomOn = zoomCap >= MIN_USEFUL_ZOOM;
     world.dataset.baseScale = baseScale.toFixed(4);
@@ -84,15 +88,18 @@
 
     // 2. Where the camera can stand: {scale, x, y} puts the photo at `scale` with its top left corner at x, y. A photo wider than
     // the frame covers it side to side, a photo taller than the content area covers that area, and a smaller one stands in its middle.
+    // The rows the photo covers: the whole frame's when it covers a wide frame, the content area's otherwise.
     const areaMiddleX = area.left + area.width / 2;
-    const areaMiddleY = area.top + area.height / 2;
+    const rowsTop = coversWideFrame ? 0 : area.top;
+    const rowsBottom = coversWideFrame ? FRAME_H : area.bottom;
+    const rowsMiddleY = (rowsTop + rowsBottom) / 2;
     const placeCamera = (photoX, photoY, scale) => {
       const spanX = scale * PHOTO_W;
       const spanY = scale * PHOTO_H;
       const wantedX = areaMiddleX - scale * photoX;
-      const wantedY = areaMiddleY - scale * photoY;
+      const wantedY = rowsMiddleY - scale * photoY;
       const x = spanX <= FRAME_W ? areaMiddleX - spanX / 2 : clamp(wantedX, FRAME_W - spanX, 0);
-      const y = spanY <= area.height ? areaMiddleY - spanY / 2 : clamp(wantedY, area.bottom - spanY, area.top);
+      const y = spanY <= rowsBottom - rowsTop ? rowsMiddleY - spanY / 2 : clamp(wantedY, rowsBottom - spanY, rowsTop);
 
       return {scale, x, y};
     };
@@ -102,7 +109,10 @@
     const fillScale = FRAME_H / PHOTO_H;
     const canFillHeight = area.isTall && fillScale <= MAX_PIXEL_SIZE && fillScale * PHOTO_W > FRAME_W;
     const panCamera = (share) => ({scale: fillScale, x: -share * (fillScale * PHOTO_W - FRAME_W), y: 0});
-    const overviewCamera = canFillHeight ? panCamera(0.5) : placeCamera(PHOTO_W / 2, PHOTO_H / 2, baseScale);
+    // a covered wide frame's whole view is centred on the middle of the faces, so the frame cuts sky or floor, never a head
+    const faceMiddleYList = data.faces.map((face) => face.y + face.h / 2);
+    const facesMiddleY = coversWideFrame ? (Math.min(...faceMiddleYList) + Math.max(...faceMiddleYList)) / 2 : 0.5;
+    const overviewCamera = canFillHeight ? panCamera(0.5) : placeCamera(PHOTO_W / 2, facesMiddleY * PHOTO_H, baseScale);
     const faceList = data.faces.map((face, order) => ({...face, order}));
     const faceById = new Map(faceList.map((face) => [face.id, face]));
     const placeCameraOnFace = (face) => {

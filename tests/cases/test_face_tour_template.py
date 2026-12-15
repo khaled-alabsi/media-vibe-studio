@@ -85,10 +85,12 @@ def _compile(photo_size: tuple[int, int],
 def _read_pages(photo_size: tuple[int, int],
                 event_list: list[dict],
                 time_list: list[float],
-                face_list: list[dict] | None = None) -> list[dict | None]:
+                face_list: list[dict] | None = None,
+                resolution: tuple[int, int] = page_probe.TALL) -> list[dict | None]:
     """Open the page on a scene over a photo of `photo_size`, seek to each of `time_list` and give me what it drew at each."""
 
-    timeline, report = _compile(photo_size=photo_size, face_list=face_list or FACE_LIST, event_list=event_list)
+    timeline, report = _compile(photo_size=photo_size, face_list=face_list or FACE_LIST, event_list=event_list,
+                                resolution=resolution)
     harness.check(f"the face tour over a {photo_size[0]} x {photo_size[1]} photo compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
     placed = page_probe.event_timing.place_event_starts(timeline=timeline)
     page_probe.theme.apply_style(page_probe.STYLE_NAME)
@@ -261,6 +263,28 @@ def test_a_tall_overview_fills_the_frame_height_and_pans_across_the_group_with_n
     harness.check("the overview draws the photo as tall as the frame", drawn_height >= end["height"] - EDGE_PX, f"{drawn_height:.0f} of {end['height']}")
     harness.check("never over the pixel cap", end["drawnScale"] <= MAX_PIXEL_SIZE + SCALE_TOLERANCE, str(end["drawnScale"]))
     harness.check("the overview pans across the group", abs(end["x"] - start["x"]) >= 100, f"x {start['x']:.0f} then {end['x']:.0f}")
+
+
+def test_a_wide_frame_is_covered_by_the_photo_with_no_dark_band_beside_it_defect():
+    # Defect: in a wide video the whole photo was fitted into the content area, so a 1600 x 1200 photo stood at about 57% of
+    # the frame's width between two dark bands (constitution rule 4).
+    # Fix: when the photo's pixels allow it, the photo covers the wide frame edge to edge, on the whole view and on a face.
+    photo_size = (1600, 1200)
+    frame_width, frame_height = page_probe.WIDE
+    event_list = [_visit("left"), {"action": "overview", "targets": []}]
+    at_start, on_face = _read_pages(photo_size=photo_size, event_list=event_list, time_list=[0.1, 2.9], resolution=page_probe.WIDE)
+    for moment, result in (("at the start", at_start), ("on a face", on_face)):
+        right = result["x"] + result["drawnScale"] * photo_size[0]
+        bottom = result["y"] + result["drawnScale"] * photo_size[1]
+        harness.check(f"{moment} the photo reaches the frame's left and right edges",
+                      result["x"] <= EDGE_PX and right >= frame_width - EDGE_PX, f"{result['x']:.0f} to {right:.0f}")
+        harness.check(f"{moment} it reaches the frame's top and bottom edges",
+                      result["y"] <= EDGE_PX and bottom >= frame_height - EDGE_PX, f"{result['y']:.0f} to {bottom:.0f}")
+        harness.check(f"{moment} it is never over the pixel cap", result["drawnScale"] <= MAX_PIXEL_SIZE + SCALE_TOLERANCE,
+                      str(result["drawnScale"]))
+    small = _read_pages(photo_size=(800, 600), event_list=event_list, time_list=[0.1], resolution=page_probe.WIDE)[0]
+    harness.check("a photo too small to cover the wide frame stays whole at the pixel cap",
+                  abs(small["drawnScale"] - MAX_PIXEL_SIZE) < SCALE_TOLERANCE and small["x"] > EDGE_PX, str(small))
 
 
 def test_the_page_draws_no_arrow_and_no_ring_and_the_overview_shows_no_card():
