@@ -1,0 +1,57 @@
+{
+  "template": "role_run",
+  "hint": "A person's best known roles, with no words: each drawing fills the frame and the next pushes it out upwards, resting on the last one",
+  "use_for": "the opening run over a person's best known roles in a video with a light look, with no words and only the music: each picture fills the whole frame, and the next one pushes it out upwards like film running through a camera's gate, every picture for the same short time; the run rests on the last picture, the best known role, and the camera closes in on it slowly to the scene's end. Needs three to eight pictures drawn for this video in the frame's shape (tall for a tall video), each as one of the request's pictures (`resource:<file>`), in the order they pass, the best known role last. One animation with empty words; in a dark look use `sketch_strip`, a film strip of small frames",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["frames"],
+    "properties": {
+      "frames": {
+        "title": "The pictures",
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 8,
+        "shown_text": "id",
+        "description": "the pictures in the order they pass, the best known role last",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The picture",
+              "type": "string",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, a drawing of one role made for this video, in the frame's shape and with no margin round it"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ids": {"frame": "frames[].id"},
+  "actions": {
+    "run": {
+      "hint": "Every picture passes once and the run rests on the last one",
+      "targets": "none",
+      "does": "the pictures pass in their order, each filling the frame for the same share of the run's seconds and then pushed out upwards by the next; the last picture stays, and the camera closes in on it slowly until the scene ends. With six pictures and 4 seconds each one is on screen for about two thirds of a second",
+      "event_fields": {"seconds": {"title": "How long the whole run takes", "type": "number", "minimum": 2, "maximum": 8, "default": 4}}
+    }
+  },
+  "design_notes": [
+    "Draw every picture in the frame's own shape (tall, 9:16, for a tall video) and cut off any margin the image model left round it: each picture fills the whole frame, so a margin shows as a border.",
+    "Give the pictures one look (the same few colours, the same kind of shapes), so the run reads as one set; each shows one role by the sign a viewer knows it by, with every person seen from behind.",
+    "Six pictures in 4 seconds is the pace the eye can follow; with eight, give the run 5 seconds.",
+    "Put the best known role last: the run rests on it, and the scene after it opens on the person's photo."
+  ],
+  "example": {
+    "data": {"frames": [
+      {"id": "first", "src": "sample:example-photo.jpg"},
+      {"id": "second", "src": "sample:example-photo.jpg"},
+      {"id": "third", "src": "sample:example-photo.jpg"}
+    ]},
+    "events": [{"animation": 1, "action": "run", "targets": []}]
+  }
+}

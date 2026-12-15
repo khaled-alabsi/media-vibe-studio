@@ -134,6 +134,7 @@
             "lobby_wall",
             "map",
             "matrix",
+            "memorial_fade",
             "memorial_photo",
             "memory",
             "mind_map",
@@ -149,11 +150,13 @@
             "request_response",
             "results_table",
             "retro_dialogue",
+            "role_run",
             "sankey",
             "scatter",
             "scene_3d",
             "score_screen",
             "screen_recording",
+            "set_take",
             "sketch_strip",
             "split_title",
             "spotlight_photo",
@@ -167,7 +170,8 @@
             "unit_chart",
             "venn",
             "versus",
-            "video_shelf"
+            "video_shelf",
+            "year_ruler"
           ],
           "title": "Template",
           "type": "string"

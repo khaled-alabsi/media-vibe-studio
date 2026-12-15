@@ -163,6 +163,13 @@
 - The sign shows the role and the year so the voice need not say them: write nothing on the screen that the voice says at that moment, and give the scene no title.
 - The tool keeps the bottom of the tall frame (row 1500 and below) free of everything but the wall's dark panelling: the burnt subtitles stand there.
 
+## `memorial_fade`
+
+- Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed. `x` and `y` are the box's top left corner, `w` and `h` its width and height, all as shares of the whole photo.
+- Choose a photo of the person late in life with the face in its upper third: the paper covers the frame from about its middle down, so a face low in the photo would be covered. Cut a wide photo tall around the person first.
+- Every year on the screen is a year the voice says: give `born` only when the video has said the year of birth.
+- Use it once in a video, for the death of the video's own person, in a light look. A sentence spoken before `remember` (what the person left, how the last years went) is heard over the photo in colour.
+
 ## `memorial_photo`
 
 - Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed. `x` and `y` are the box's top left corner, `w` and `h` its width and height, all as shares of the whole photo.
@@ -207,6 +214,13 @@
 - Give each party a short name of at most 16 characters and a `label` that is what the viewer calls it; pick the `icon` that fits (a phone, a database, a cloud). Send the messages in the list's order: the first `send` is the first message in the list.
 - A message that needs no answer leaves out `response`; `reply` on it is refused. Five parties leave each card only a part of the frame's width: keep the words (`method` and `path`) short, and the `body` small, since a card shows its body on one line.
 
+## `role_run`
+
+- Draw every picture in the frame's own shape (tall, 9:16, for a tall video) and cut off any margin the image model left round it: each picture fills the whole frame, so a margin shows as a border.
+- Give the pictures one look (the same few colours, the same kind of shapes), so the run reads as one set; each shows one role by the sign a viewer knows it by, with every person seen from behind.
+- Six pictures in 4 seconds is the pace the eye can follow; with eight, give the run 5 seconds.
+- Put the best known role last: the run rests on it, and the scene after it opens on the person's photo.
+
 ## `scene_3d`
 
 - A `scene_3d` scene is staged like a small film set. Stand people where the place's description says they stand (on a street's pavement, never on its road unless they cross it), at least 2 m apart so their names stay clear of each other.
@@ -229,6 +243,14 @@
 - A recording of a game is played with its own sound: set `film_sound` to true on the scene's content and give the scene few words. While the scene lasts the project's background music fades out (half a second before the scene) and comes back after it, the recording's own sound plays, levelled to sit a little under the voice and ducking under it, and the voice stays on top. The sound follows the picture: it starts at `clip_start`, plays at `speed` (pitch kept), stops while a `pause` holds the recording, jumps with a `play`'s `jump_to`, and a clip that comes in with `next` brings its own sound in place of the one before it. `film_sound_level_db` makes it quieter (below 0) or louder (above 0) than the usual level, never past the voice's own peak. A recording with no sound track leaves the music on. Leave `film_sound` out for every other scene.
 - An interview, a talk or a film clip (never a game or an app) plays on a TV with `layout` tv: the TV stands in a dark room lit by its own screen, the clip whole on its screen. At the first `play` the TV's volume bar shows on the screen and fills, and the clip's sound rises from silent to full with it over 1.5 seconds; over the scene's last 1.5 seconds the bar empties and the sound goes down to silent with it, so the next scene comes after the TV was turned down and never cuts the clip off. Give the clip `film_sound` true, start it at the start of a sentence, let it play on about 3 seconds past the last words you want so the turning down falls after them and the person is never cut off, and let the scene's wordless animations last as long as the clip plays. When the clip's sound comes from a line's `recording:` cut instead and that line ends the scene, the program plays the person on for 2 seconds past the cut while the sound fades to silent, and the clip's picture plays on with it.
 - The camera follows the words in a wide video: in a Short a zoom leaves the whole film as it is and the circle or the arrow on the place does the pointing. `zoom` onto the place the words name, `zoom` onto the next place as the words move on, `zoom` with no target when the words need the whole picture. The scene's last 2 seconds hold the whole recording still; when the last event left the view zoomed in, the scene zooms back out by itself before them.
+
+## `set_take`
+
+- Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed. The board needs at least 330 px of the frame under the chin, so choose a photo with the head in its upper half; a photo with less room is refused.
+- A row never shows before its own word: give every row its `write` on the word of the voice it holds, and give `slate` no earlier than the sentence of the first row.
+- When the photo itself is the picture of the first sentence (the person as the role the voice names), let it stand whole through that sentence: put `slate` on the second sentence and give the board the rows of the second and third.
+- Two or three rows at most, the name last and `big`. The burned-in subtitles show every spoken word, so keep a row to the few words that name the thing.
+- Use it once in a video, for the opening on the person's photo; it has no zoom of its own beyond a slow push in.
 
 ## `sketch_strip`
 
@@ -263,3 +285,11 @@
 - A scene that asks the viewer to choose a role ("which of these would you watch first") tips each box once, left to right, about one box every 3 to 4 seconds; the camera follows by itself.
 - The box's title is printed on its cover when it comes close, so tip a box at a moment the voice does not say that title.
 - Use a photo of the role as free of rights (a stage still, a press photo), never a film poster, and give each box the year of that role only when the photo shows that role.
+
+## `year_ruler`
+
+- One photo to an event, in time order, and every event of the scene's words gets its own `show` on its first word; an event with no photo of its time is spoken over the photo before it, and never gets a frame of another year.
+- Each frame's `year` is the year the voice says over it. A photo taken in another year than its event is not shown with that event.
+- Give a `caption` only where it adds a place or a name; it needs its own `caption` event or it never shows. Keep it off the person's face: the tab stands over the lower part of the photo.
+- Cut a wide photo tall around its subject before you give it: each photo fills the frame under the band, so a wide one would lose its sides.
+- The band is low on purpose and takes its colour from the photo; never ask for a white band.

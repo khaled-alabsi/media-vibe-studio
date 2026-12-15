@@ -1,0 +1,71 @@
+{
+  "template": "year_ruler",
+  "hint": "A life in time order: a ruler of years runs under a needle in a band at the top, and each event's photo fills the frame below and pushes the one before out",
+  "use_for": "the events of a life in time order, one photo to an event: a low band at the top of the frame holds the year in large numerals and a ruler of year ticks under a needle in the accent colour; the photo of the event fills the frame below it. At each `show` the ruler runs to the event's year and its photo pushes the one before out to the side; a white tab with a bar in the accent colour slides in at `caption` with a place or a name. The band is never white: it takes the colour of the top edge of the photo on screen and runs softly into it, so the photo seems to go on behind the year. Needs two to twelve photos as the request's pictures (`resource:<file>`), each with the year the voice says over it. Stay in this one scene for the whole life: enter it once and leave it only when the life is told",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["frames"],
+    "properties": {
+      "frames": {
+        "title": "The events' photos",
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 12,
+        "shown_text": "id",
+        "description": "the photos in time order, one to an event; the first is on screen from the scene's start",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src", "year"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, a photo of this event, large enough to fill the frame under the band; a wide photo is cut tall around its subject first"
+            },
+            "year": {"title": "The year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year of the event the voice tells over this photo, as the voice says it; the ruler runs to it"},
+            "caption": {"title": "Place or name", "type": "string", "maxLength": 22, "hint": "Rome", "description": "a place or a name of this event for its tab: one the voice says over this photo or leaves out, never the sentence's own words"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"frame": "frames[].id"},
+  "actions": {
+    "show": {
+      "hint": "The ruler runs to the event's year and its photo pushes in",
+      "targets": "one frame id",
+      "target_ids": "frame",
+      "does": "the ruler runs under the needle to the named frame's year while the numerals count to it, the band turns into the colour of the new photo's top edge, and the photo pushes the one before out to the left. Put it on the word that starts the event; the first frame needs none"
+    },
+    "caption": {
+      "hint": "The frame's tab slides in",
+      "targets": "one frame id",
+      "target_ids": "frame",
+      "does": "the named frame's white tab slides in over the lower part of its photo with its place or name; it leaves as the next photo pushes in. Put it on the word that names the place or the person"
+    }
+  },
+  "design_notes": [
+    "One photo to an event, in time order, and every event of the scene's words gets its own `show` on its first word; an event with no photo of its time is spoken over the photo before it, and never gets a frame of another year.",
+    "Each frame's `year` is the year the voice says over it. A photo taken in another year than its event is not shown with that event.",
+    "Give a `caption` only where it adds a place or a name; it needs its own `caption` event or it never shows. Keep it off the person's face: the tab stands over the lower part of the photo.",
+    "Cut a wide photo tall around its subject before you give it: each photo fills the frame under the band, so a wide one would lose its sides.",
+    "The band is low on purpose and takes its colour from the photo; never ask for a white band."
+  ],
+  "example": {
+    "data": {"frames": [
+      {"id": "start", "src": "sample:example-photo.jpg", "year": 1958, "caption": "Lisbon"},
+      {"id": "break", "src": "sample:example-photo.jpg", "year": 1967},
+      {"id": "later", "src": "sample:example-photo.jpg", "year": 1972, "caption": "Rome"}
+    ]},
+    "events": [
+      {"animation": 1, "action": "caption", "targets": ["start"]},
+      {"animation": 2, "action": "show", "targets": ["break"]},
+      {"animation": 3, "action": "show", "targets": ["later"]},
+      {"animation": 3, "action": "caption", "targets": ["later"]}
+    ]
+  }
+}

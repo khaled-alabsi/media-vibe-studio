@@ -582,7 +582,7 @@ Use for: a person's life or a body of work told photo by photo as a strip of 35 
 `web_data` shape:
 
 ```json
-{"required":["frames"],"properties":{"frames":{"type":"array","minItems":1,"maxItems":30,"items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>` (a picture of the request), `scenery:<2 to 5 plain words>` (a photo of a real place, searched) or `photo:<words>`; the photo fills its frame, cropped round `focus`; a photo whose shape the frame would crop below half of it (a landscape photo in a tall frame) is refused"},"year":{"type":"string","maxLength":12,"description":"the year the photo was taken; the year of the moment the words tell (born 1933) goes in the caption, never on a photo of another year"},"caption":{"type":"string","maxLength":26},"focus":{"type":"number","minimum":0,"maximum":100,"description":"which part of the photo stays in the frame when the frame crops it (the focus): 0 its top, 50 its middle, 20 a face near the top"},"fill":{"type":"boolean","description":"changes nothing: every photo fills its frame, cropped round `focus`, and a photo whose shape the frame would crop below half of it is refused; kept so older projects still open"}}}},"marquee":{"required":["name"],"properties":{"top":{"type":"string","maxLength":22},"name":{"type":"string","minLength":1,"maxLength":22},"then":{"type":"string","maxLength":22}}}}}
+{"required":["frames"],"properties":{"frames":{"type":"array","minItems":1,"maxItems":30,"items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>` (a picture of the request), `scenery:<2 to 5 plain words>` (a photo of a real place, searched) or `photo:<words>`; the photo fills its frame, cropped round `focus`; a photo whose shape the frame would crop below half of it (a landscape photo in a tall frame) is refused"},"year":{"type":"string","maxLength":12,"description":"the year the photo was taken; the year of the moment the words tell (born 1933) goes in the caption, never on a photo of another year"},"caption":{"type":"string","maxLength":26},"focus":{"type":"number","minimum":0,"maximum":100,"description":"which part of the photo stays in the frame when the frame crops it (the focus): 0 its top, 50 its middle, 20 a face near the top"},"keep":{"required":["x","y","w","h"],"properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1},"w":{"type":"number","minimum":0.01,"maximum":1},"h":{"type":"number","minimum":0.01,"maximum":1}},"description":"the box of the photo the frame never cuts: in a photo of people, one box round every head; else the thing the words name. The photo is placed so the whole box shows, its slow push stops before the box reaches an edge, and a box the frame cannot hold is refused. Give it for every photo of people the frame crops (a photo taller than the frame's shape loses its top and bottom)"},"still":{"type":"boolean","description":"true stops the photo's slow push or pan. Set it for one or two people who already fill the picture, and for any photo with nothing to move towards; leave it out for a landscape, a crowd or a wide view, where the slow move keeps the picture alive"},"fill":{"type":"boolean","description":"changes nothing: every photo fills its frame, cropped round `focus`, and a photo whose shape the frame would crop below half of it is refused; kept so older projects still open"}}}},"marquee":{"required":["name"],"properties":{"top":{"type":"string","maxLength":22},"name":{"type":"string","minLength":1,"maxLength":22},"then":{"type":"string","maxLength":22}}}}}
 ```
 
 Ids:
@@ -591,6 +591,7 @@ Ids:
 Actions:
 - `roll` (targets: one frame id): the strip rolls the named frame into the light, with a blur and a flicker as it runs, and its photo appears as the roll starts, at the word, never before; the frame left behind becomes an empty cell; its year comes in as it stops. A roll on the scene's first words puts that frame in the light from the first moment; with no roll the first frame stands there
 - `caption` (targets: frame ids): the named frames' captions come in on their photos; with `text`, a caption already shown changes to these words (a second fact said over the same photo), or a frame with no caption gets them Event settings, optional: `seconds` (how long it takes, 0.5 s without it).
+- `quote` (targets: one frame id): the words of `text` come in over the named frame's photo, in quotation marks on a see-through dark band at the bottom of the photo, above its caption, and stay until the frame rolls away; a second quote on the same photo takes the first one's place. Give it at the animation that speaks the quote, on the photo of the person who said it
 - `marquee` (targets: none): the theatre sign drops in over the frame in the light and its bulbs chase round it; it lifts away as the next frame rolls in, so give it at the frame it names
 - `rename` (targets: none): the sign's name flips away, its bulbs flash, and its new name flips in where it stood: a person who took a new name, a film retitled
 
@@ -1256,6 +1257,25 @@ Actions:
 {"template":"matrix","header":"Matrix","web_data":{"x_axis":{"name":"Effort","low":"Small","high":"Large"},"y_axis":{"name":"Value","low":"Low","high":"High"},"quadrants":{"top_left":"Quick wins","top_right":"Big bets"},"items":[{"id":"cache","text":"Add a cache","x":0.2,"y":0.8}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"place"}]},{"animation":3,"events":[{"action":"highlight","targets":["top_left"]}]}]}
 ```
 
+## `memorial_fade`
+
+Use for: the moment the voice tells that the person the video is about died, in a video with a light look: the colour photo fills the tall frame; at the words of the death (`remember`) its colour drains away while the camera draws back, the lower part of the photo pales into light paper of the photo's own tone, and on that paper the name, a thin line in the accent colour, the years (born to died) and the place rise in one after the other. Needs one photo of the person as one of the request's pictures (`resource:<file>`), tall or cut tall, with the face in its upper third, and the box of the face, which you read off the photo yourself. Fits only the death of the video's own person, once in a video; in a dark look use `memorial_photo`, which frames the portrait on a dark wall.
+
+`web_data` shape:
+
+```json
+{"required":["src","face","name","died"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person that fills the tall frame; the face box is read off this very picture"},"face":{"required":["x","y","w","h"],"description":"the box of the person's face in the photo, from hairline to chin and ear to ear; the photo is placed so the face rests in the upper part of the frame, clear of the paper","properties":{"x":{"type":"number","minimum":0,"maximum":1,"description":"the box's left edge, as a share of the photo's width"},"y":{"type":"number","minimum":0,"maximum":1,"description":"the box's top edge, as a share of the photo's height"},"w":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's width, as a share of the photo's width"},"h":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's height, as a share of the photo's height"}}},"name":{"type":"string","maxLength":26,"description":"the person's name as the video calls them"},"born":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person was born; give it only when the voice says that year in this scene or the video has said it (a year on the screen is a year the voice says)"},"died":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person died, as the voice says it in this scene"},"place":{"type":"string","maxLength":28,"description":"where the person died, when the voice says it"}}}
+```
+
+Ids:
+
+Actions:
+- `remember` (targets: none): the colour photo that fills the frame drains to black and white while the camera draws back a little; light paper of the photo's own tone rises softly over its lower part; then the name, a thin line, the years and the place rise in on the paper one after the other, and stay to the scene's end. Put it on the words of the death; before it the photo fills the frame in colour, still Event settings, optional: `seconds` (how long the colour and the paper take, 3.2 s without it).
+
+```json
+{"template":"memorial_fade","header":"Memorial fade","web_data":{"src":"sample:example-photo.jpg","face":{"x":0.395,"y":0.16,"w":0.115,"h":0.21},"name":"Ada Example","born":1931,"died":2019,"place":"Lisbon"},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]}]}
+```
+
 ## `memorial_photo`
 
 Use for: the moment the voice tells that the person the video is about died: at the words of the death the colour photo that fills the tall frame drains to black and white and draws back into a framed portrait on a dark wall (`remember`), and under it the name, a thin line, the years (born to died) and the place rise in one line after the other, as on a memorial page. Needs one photo of the person as one of the request's pictures (`resource:<file>`) and the box of the face, which you read off the photo yourself. Fits only the death of the video's own person, once in a video, never a birth, an honour or another person's death; for a date or a place beside a living person use `spotlight_photo`'s `label`.
@@ -1625,6 +1645,26 @@ Actions:
 {"template":"retro_dialogue","header":"Retro dialogue","web_data":{"characters":[{"id":"mia","name":"Mia","look":"hacker"},{"id":"sam","name":"Sam","look":"android"}],"lines":[{"id":"q","by":"mia","text":"Why is the site slow on Mondays?"},{"id":"a","by":"sam","text":"Everyone logs in at nine."}]},"animations":[{"animation":1,"events":[{"action":"enter","targets":["mia","sam"]}]},{"animation":2,"events":[{"action":"say","targets":["q"]}]},{"animation":3,"events":[{"action":"say","targets":["a"]}]}]}
 ```
 
+## `role_run`
+
+Use for: the opening run over a person's best known roles in a video with a light look, with no words and only the music: each picture fills the whole frame, and the next one pushes it out upwards like film running through a camera's gate, every picture for the same short time; the run rests on the last picture, the best known role, and the camera closes in on it slowly to the scene's end. Needs three to eight pictures drawn for this video in the frame's shape (tall for a tall video), each as one of the request's pictures (`resource:<file>`), in the order they pass, the best known role last. One animation with empty words; in a dark look use `sketch_strip`, a film strip of small frames.
+
+`web_data` shape:
+
+```json
+{"required":["frames"],"properties":{"frames":{"type":"array","minItems":3,"maxItems":8,"description":"the pictures in the order they pass, the best known role last","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a drawing of one role made for this video, in the frame's shape and with no margin round it"}}}}}}
+```
+
+Ids:
+- frame: frames[].id
+
+Actions:
+- `run` (targets: none): the pictures pass in their order, each filling the frame for the same share of the run's seconds and then pushed out upwards by the next; the last picture stays, and the camera closes in on it slowly until the scene ends. With six pictures and 4 seconds each one is on screen for about two thirds of a second Event settings, optional: `seconds` (how long the whole run takes, 4 s without it).
+
+```json
+{"template":"role_run","header":"Role run","web_data":{"frames":[{"id":"first","src":"sample:example-photo.jpg"},{"id":"second","src":"sample:example-photo.jpg"},{"id":"third","src":"sample:example-photo.jpg"}]},"animations":[{"animation":1,"events":[{"action":"run","targets":[]}]}]}
+```
+
 ## `sankey`
 
 Use for: amounts that split and join (a Sankey diagram): where a budget goes, where energy is lost, where users come from; each band as thick as its amount, bands filling column by column, one path traced through.
@@ -1748,6 +1788,29 @@ Actions:
 
 ```json
 {"template":"screen_recording","header":"Screen recording","web_data":{"src":"sample:screen-recording.mp4","clip_start":0,"speed":1,"marks":[{"id":"title-box","x":0.74,"y":0.18,"width":0.255,"height":0.09,"shape":"circle","kind":"strength","label":"The title counts its letters"},{"id":"make","x":0.88,"y":0.012,"width":0.083,"height":0.035,"shape":"arrow","kind":"fault","label":"Make sits far from the scenes"}],"texts":[{"id":"verdict","text":"Clear at first sight","place":"bottom_left","effect":"slide"}]},"animations":[{"animation":1,"events":[{"action":"title"},{"action":"play"}]},{"animation":2,"events":[{"action":"point","targets":["title-box"]},{"action":"zoom","targets":["title-box"]}]},{"animation":3,"events":[{"action":"zoom"},{"action":"point","targets":["make"]},{"action":"text","targets":["verdict"]}]}]}
+```
+
+## `set_take`
+
+Use for: the opening on one photo of an actor, in a film set's own things: the photo fills the tall frame inside a camera viewfinder's corner marks with a red lamp, soft at first; the focus pulls sharp (`focus`); a white clapperboard comes up under the chin (`slate`), a marker writes one row at each sentence's own word (`write`), and the board claps and drops away (`clap`). Needs one tall photo of the person as one of the request's pictures (`resource:<file>`), with at least a third of the frame's height free under the chin, and the box of the face, which you read off the photo. The rows hold what the voice says in this scene and nothing else: the best known role, the surprising fact, the name. Leave `focus` out to show the photo sharp from the first frame, and give `slate` at the second sentence to let the photo stand whole and uncovered through the first.
+
+`web_data` shape:
+
+```json
+{"required":["src","face","rows"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a tall photo of the person that fills the frame; the face box is read off this very picture"},"face":{"required":["x","y","w","h"],"description":"the box of the person's face in the photo, from hairline to chin and ear to ear; the board comes up under its lower edge and never covers it","properties":{"x":{"type":"number","minimum":0,"maximum":1,"description":"the box's left edge, as a share of the photo's width"},"y":{"type":"number","minimum":0,"maximum":1,"description":"the box's top edge, as a share of the photo's height"},"w":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's width, as a share of the photo's width"},"h":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's height, as a share of the photo's height"}}},"rows":{"type":"array","minItems":1,"maxItems":3,"description":"the board's rows from top to bottom: each a small printed label and the words the marker writes after it at the row's `write`","items":{"required":["id","label","text"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"label":{"type":"string","maxLength":14,"description":"the small printed word at the row's start, as on a clapperboard (\"Known as\", \"As a boy\", \"Name\")"},"text":{"type":"string","maxLength":34,"description":"what the marker writes: a few words the voice says in this scene, in the voice's own words"},"big":{"type":"boolean","description":"writes this row large; give it to one row, the person's name"}}}}}}
+```
+
+Ids:
+- row: rows[].id
+
+Actions:
+- `focus` (targets: none): the photo, soft and a little larger from the scene's start, pulls sharp as a hand turns a lens: it passes the face, comes back and rests. Put it on the first word of the scene; without it the photo is sharp from the first frame Event settings, optional: `seconds` (how long the focus takes, 1.1 s without it).
+- `slate` (targets: none): the white clapperboard is pushed up into the frame under the chin, its arm open and its rows still empty after their printed labels; it stays, held a little crooked and swaying, until `clap`
+- `write` (targets: one row id): the marker writes the named row's words after its label, in half a second. Put it on the word of the voice that the row holds
+- `clap` (targets: none): the arm snaps shut with a short flash, the board stays a moment, then drops out of the frame, and the viewfinder's corner marks and lamp go; the photo stays to the scene's end
+
+```json
+{"template":"set_take","header":"Set take","web_data":{"src":"sample:example-photo.jpg","face":{"x":0.395,"y":0.16,"w":0.115,"h":0.21},"rows":[{"id":"role","label":"Known as","text":"the ship's captain"},{"id":"name","label":"Name","text":"Ada Example","big":true}]},"animations":[{"animation":1,"events":[{"action":"focus","targets":[]},{"action":"slate","targets":[]},{"action":"write","targets":["role"]}]},{"animation":2,"events":[{"action":"write","targets":["name"]},{"action":"clap","targets":[]}]}]}
 ```
 
 ## `sketch_strip`
@@ -2087,4 +2150,25 @@ Actions:
 
 ```json
 {"template":"video_shelf","header":"Video shelf","web_data":{"boxes":[{"id":"young","src":"sample:example-young.jpg","title":"First role","year":"1956","focus_x":40},{"id":"later","src":"sample:example-later.jpg","title":"Later role","year":"1966","focus_x":50},{"id":"latest","src":"sample:example-photo.jpg","title":"Last role","year":"1971","focus_x":45}]},"animations":[{"animation":1,"events":[{"action":"tip","targets":["young"]}]},{"animation":2,"events":[{"action":"tip","targets":["latest"]}]}]}
+```
+
+## `year_ruler`
+
+Use for: the events of a life in time order, one photo to an event: a low band at the top of the frame holds the year in large numerals and a ruler of year ticks under a needle in the accent colour; the photo of the event fills the frame below it. At each `show` the ruler runs to the event's year and its photo pushes the one before out to the side; a white tab with a bar in the accent colour slides in at `caption` with a place or a name. The band is never white: it takes the colour of the top edge of the photo on screen and runs softly into it, so the photo seems to go on behind the year. Needs two to twelve photos as the request's pictures (`resource:<file>`), each with the year the voice says over it. Stay in this one scene for the whole life: enter it once and leave it only when the life is told.
+
+`web_data` shape:
+
+```json
+{"required":["frames"],"properties":{"frames":{"type":"array","minItems":2,"maxItems":12,"description":"the photos in time order, one to an event; the first is on screen from the scene's start","items":{"required":["id","src","year"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of this event, large enough to fill the frame under the band; a wide photo is cut tall around its subject first"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year of the event the voice tells over this photo, as the voice says it; the ruler runs to it"},"caption":{"type":"string","maxLength":22,"description":"a place or a name of this event for its tab: one the voice says over this photo or leaves out, never the sentence's own words"}}}}}}
+```
+
+Ids:
+- frame: frames[].id
+
+Actions:
+- `show` (targets: one frame id): the ruler runs under the needle to the named frame's year while the numerals count to it, the band turns into the colour of the new photo's top edge, and the photo pushes the one before out to the left. Put it on the word that starts the event; the first frame needs none
+- `caption` (targets: one frame id): the named frame's white tab slides in over the lower part of its photo with its place or name; it leaves as the next photo pushes in. Put it on the word that names the place or the person
+
+```json
+{"template":"year_ruler","header":"Year ruler","web_data":{"frames":[{"id":"start","src":"sample:example-photo.jpg","year":1958,"caption":"Lisbon"},{"id":"break","src":"sample:example-photo.jpg","year":1967},{"id":"later","src":"sample:example-photo.jpg","year":1972,"caption":"Rome"}]},"animations":[{"animation":1,"events":[{"action":"caption","targets":["start"]}]},{"animation":2,"events":[{"action":"show","targets":["break"]}]},{"animation":3,"events":[{"action":"show","targets":["later"]},{"action":"caption","targets":["later"]}]}]}
 ```

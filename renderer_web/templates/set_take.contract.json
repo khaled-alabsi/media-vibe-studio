@@ -1,0 +1,100 @@
+{
+  "template": "set_take",
+  "hint": "An actor's opening on a film set: the photo fills the frame, the focus pulls sharp, and a clapperboard written by hand comes up under the chin",
+  "use_for": "the opening on one photo of an actor, in a film set's own things: the photo fills the tall frame inside a camera viewfinder's corner marks with a red lamp, soft at first; the focus pulls sharp (`focus`); a white clapperboard comes up under the chin (`slate`), a marker writes one row at each sentence's own word (`write`), and the board claps and drops away (`clap`). Needs one tall photo of the person as one of the request's pictures (`resource:<file>`), with at least a third of the frame's height free under the chin, and the box of the face, which you read off the photo. The rows hold what the voice says in this scene and nothing else: the best known role, the surprising fact, the name. Leave `focus` out to show the photo sharp from the first frame, and give `slate` at the second sentence to let the photo stand whole and uncovered through the first",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "face", "rows"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "Choose where the photo comes from, then name it",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, a tall photo of the person that fills the frame; the face box is read off this very picture"
+      },
+      "face": {
+        "title": "The face",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["x", "y", "w", "h"],
+        "description": "the box of the person's face in the photo, from hairline to chin and ear to ear; the board comes up under its lower edge and never covers it",
+        "properties": {
+          "x": {"title": "Left edge", "type": "number", "minimum": 0, "maximum": 1, "description": "the box's left edge, as a share of the photo's width"},
+          "y": {"title": "Top edge", "type": "number", "minimum": 0, "maximum": 1, "description": "the box's top edge, as a share of the photo's height"},
+          "w": {"title": "Width", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's width, as a share of the photo's width"},
+          "h": {"title": "Height", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's height, as a share of the photo's height"}
+        }
+      },
+      "rows": {
+        "title": "The clapperboard's rows",
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 3,
+        "shown_text": "text",
+        "description": "the board's rows from top to bottom: each a small printed label and the words the marker writes after it at the row's `write`",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "label", "text"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "label": {"title": "Printed label", "type": "string", "maxLength": 14, "hint": "Name", "description": "the small printed word at the row's start, as on a clapperboard (\"Known as\", \"As a boy\", \"Name\")"},
+            "text": {"title": "Written words", "type": "string", "maxLength": 34, "hint": "Chuck Norris", "description": "what the marker writes: a few words the voice says in this scene, in the voice's own words"},
+            "big": {"title": "A large row", "type": "boolean", "description": "writes this row large; give it to one row, the person's name"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"row": "rows[].id"},
+  "actions": {
+    "focus": {
+      "hint": "The soft picture pulls sharp",
+      "targets": "none",
+      "does": "the photo, soft and a little larger from the scene's start, pulls sharp as a hand turns a lens: it passes the face, comes back and rests. Put it on the first word of the scene; without it the photo is sharp from the first frame",
+      "event_fields": {"seconds": {"title": "How long the focus takes", "type": "number", "minimum": 0.4, "maximum": 3, "default": 1.1}}
+    },
+    "slate": {
+      "hint": "The clapperboard comes up under the chin",
+      "targets": "none",
+      "does": "the white clapperboard is pushed up into the frame under the chin, its arm open and its rows still empty after their printed labels; it stays, held a little crooked and swaying, until `clap`"
+    },
+    "write": {
+      "hint": "The marker writes one row",
+      "targets": "one row id",
+      "target_ids": "row",
+      "does": "the marker writes the named row's words after its label, in half a second. Put it on the word of the voice that the row holds"
+    },
+    "clap": {
+      "hint": "The board claps and drops away",
+      "targets": "none",
+      "does": "the arm snaps shut with a short flash, the board stays a moment, then drops out of the frame, and the viewfinder's corner marks and lamp go; the photo stays to the scene's end"
+    }
+  },
+  "design_notes": [
+    "Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed. The board needs at least 330 px of the frame under the chin, so choose a photo with the head in its upper half; a photo with less room is refused.",
+    "A row never shows before its own word: give every row its `write` on the word of the voice it holds, and give `slate` no earlier than the sentence of the first row.",
+    "When the photo itself is the picture of the first sentence (the person as the role the voice names), let it stand whole through that sentence: put `slate` on the second sentence and give the board the rows of the second and third.",
+    "Two or three rows at most, the name last and `big`. The burned-in subtitles show every spoken word, so keep a row to the few words that name the thing.",
+    "Use it once in a video, for the opening on the person's photo; it has no zoom of its own beyond a slow push in."
+  ],
+  "example": {
+    "data": {
+      "src": "sample:example-photo.jpg",
+      "face": {"x": 0.395, "y": 0.16, "w": 0.115, "h": 0.21},
+      "rows": [
+        {"id": "role", "label": "Known as", "text": "the ship's captain"},
+        {"id": "name", "label": "Name", "text": "Ada Example", "big": true}
+      ]
+    },
+    "events": [
+      {"animation": 1, "action": "focus", "targets": []},
+      {"animation": 1, "action": "slate", "targets": []},
+      {"animation": 1, "action": "write", "targets": ["role"]},
+      {"animation": 2, "action": "write", "targets": ["name"]},
+      {"animation": 2, "action": "clap", "targets": []}
+    ]
+  }
+}
