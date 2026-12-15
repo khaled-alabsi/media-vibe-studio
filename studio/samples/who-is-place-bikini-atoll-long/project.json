@@ -18,7 +18,7 @@
     "corner": "top-right",
     "size": "small"
    },
-   "context": "The video's first seconds: the bombs over the atoll, the hole they left, the people who have not come back, then its name.",
+   "context": "The video's first seconds: the atoll named with the bombs set off over it, the hole they left, the people who have not come back, then the greeting.",
    "template": "footage_mix",
    "data": {
     "footage": [
@@ -67,7 +67,7 @@
    },
    "animations": [
     {
-     "words": "The United States set off twenty-three nuclear bombs over this ring of islands.",
+     "words": "The United States set off twenty-three nuclear bombs over Bikini Atoll.",
      "mood": "serious",
      "events": [
       {
@@ -93,7 +93,7 @@
      ]
     },
     {
-     "words": "The biggest was a thousand times stronger than the bomb on Hiroshima, and it blew a hole in the reef that you can still see from space.",
+     "words": "The biggest was a thousand times stronger than the Hiroshima bomb, and it blew a hole in the reef that you can still see from space.",
      "mood": "serious",
      "events": [
       {
@@ -108,7 +108,7 @@
        "targets": [
         "crater"
        ],
-       "at": 0.622
+       "at": 0.614
       }
      ]
     },
@@ -126,7 +126,7 @@
      ]
     },
     {
-     "words": "Welcome to Bikini Atoll. In this video, we follow its people from their lagoon to the islands they were sent to, and down to the sunken fleet in its water.",
+     "words": "Welcome. In this video, we follow its people from their lagoon to the islands they were sent to, and down to the sunken fleet in its water.",
      "mood": "serious",
      "events": [
       {
@@ -1259,7 +1259,7 @@
     "frames": [
      {
       "id": "f1",
-      "src": "resource:bravo-fallout-map-1954-crop.png"
+      "src": "resource:bravo-fallout-map-1954.png"
      },
      {
       "id": "f2",
