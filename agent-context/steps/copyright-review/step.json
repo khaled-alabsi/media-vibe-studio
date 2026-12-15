@@ -1,0 +1,8 @@
+{
+  "short": "a separate reviewer judges how the words and the planned drawings talk about existing works",
+  "does": "Has a reviewer that wrote none of the words judge every part about an existing work (a film, a series, a book, its characters), then the whole script and its planned drawings together: do they tell the audience about the work, or rebuild the work for them. Each part gets a risk level; only a part at very low or low risk goes on, and any other is rewritten and judged again.",
+  "runner": "worker",
+  "reads": ["script"],
+  "writes": ["copyright-review"],
+  "parts": ["Copyright review"]
+}

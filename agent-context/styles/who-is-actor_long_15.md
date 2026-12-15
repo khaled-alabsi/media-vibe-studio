@@ -1,0 +1,357 @@
+# Style: who is actor, long, up to 15 minutes
+
+Fits: a long portrait of one actor whose life and work fill about 15 minutes: the life told as a story with its people
+and reasons, and the works that made the actor discussed one by one (what the film or series is about, who the
+character is, how the actor came to the part and what came of it), told by a narrator over photos, interview clips and
+drawings, as a normal wide YouTube video. The short version of the same kind is `who-is-actor`, a Short of under 3
+minutes. The owner: "Currently we have only short video for the actor style. I want you to plan to make the long
+video. Fifteen minutes is the maximum and the goal to reach", and "the focus will be to talk more about the character
+and the work itself using sketching and ... discussion storytelling."
+
+Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: none yet.
+
+Example: the Studio project `who-is-patrick-stewart-long`, made by this file's workflow; it becomes the style's sample
+and template once the owner keeps it (constitution rule 39).
+
+**This style keeps every part of `who-is-actor.md` that this file does not change.** Read that file first, then this
+one. Where a part below says "replaces", it takes the part of that name away, in the short style and in the concept;
+where it says nothing, it goes on top of them. Three sentences of the short style do not hold here, and the parts
+below say what stands in their place: its length of a Short and its tall frame ("Every video"), its rule that the
+film reel is never left once entered ("Scene plan"), and its limit of the brush to a tenth of a Short's time, which
+here is a tenth of the long video's time.
+
+## The workflow
+
+Every long video is made in these steps, and the owner sees only the last one. The owner set this flow for long
+videos: "Just you keep iterate and enhance and fill the gap until final version. I like this flow ... I want that to
+be the workflow for this style", and "just send me the final version when you're done."
+
+1. **The research loop** ("Timeline research" below): the list of the life's events and the list of the works, each
+   one filled, the links between them, then the thin ones searched again until each is full or marked "not to be
+   told".
+2. **The outline** ("Planner" below): the chapters with their minutes, adding up to 14 to 15.
+3. **The script**, scene by scene, from the full note, written by `agent-context/instructions/script.md`, each line
+   with what comes on screen at it (a photo, a clip, a drawing, a text, a focus).
+4. **The copyright review** ("Copyright review" below): a reviewer that wrote none of the words judges each work's
+   part, then the whole script and its planned drawings together. The owner: "I would use a separate copyright-review
+   agent rather than relying exclusively on the storytelling agent to evaluate its own output."
+5. **The drawings** ("Draw sketches" below): the opening strip's and each work chapter's, each passed by a fresh
+   picture critic.
+6. **The pre-video**, your own check and never sent to the owner: one frame per line, its picture with its words,
+   spoken in the video's own voice, with the running length.
+7. **Three or four review rounds** over the script and the scene design before the build. Each round goes through
+   every requirement (the constitution, the concept, this style and the short one, `warning.md`, the owner's
+   remarks), the missing information, the transitions and context, the introduction and the closing, and what can be
+   better, and writes down its findings and fixes. Each round also runs every check the build refuses a project on
+   (each tool's contract, rule 37's tool count, a credit for every picture, a photo large enough for the frame, an
+   accepted review for every drawing, the length) on the project as saved, and fixes what they name. The owner: "I
+   want you to do three or four iterations before building the video ... see if all requirements are fulfilled,
+   quality gate, missing information, anything that need to be enhanced and so on."
+8. **One fresh critic helper** for the last round, just before the build: it made none of the video, and it judges
+   the content, what is spoken against what is shown and written on screen, every quality gate, the transitions, the
+   production and the closing, briefed with the owner's remarks as a numbered list in his words and with "Talking
+   about a work" below. Its findings are fixed before the build. The owner: "just before creating the final version
+   you dispatch a sub-agent ... So a fresh agent will do the last iteration."
+9. **The build**, then its checks (every line read back, the dark-screen check, frames every 2 seconds), then the
+   final video goes to the owner, alone.
+
+## Every video
+
+- Is wide, 1920 x 1080: a normal YouTube video, never a Short.
+- Lasts as close to 15:00 as the life and the works fill with real detail, at least 13:00, never more than 15:00. The
+  length comes from more of the life told in detail and from the works discussed, never from slower or longer
+  sentences about the same fact.
+- Opens on the film strip of the actor's roles, then the introduction on the actor's photos, then the welcome as a
+  scene of its own. The build refuses a video whose first scene is not the strip, and one whose third scene is not
+  the welcome.
+- Is told in chapters, each one stretch of the life or one work, each its own scene, in time order (14 to 22 scenes
+  in all).
+- Discusses the works that made the actor, each in a chapter of its own, by "Talking about a work" below.
+- Closes with a chapter on what the actor left behind, which goes back to the introduction and thanks the viewer,
+  and then the question to the viewer alone in the last scene, as the concept says.
+- Has background music made for the actor, as the concept's "Voice" part says, under the whole video.
+
+## Talking about a work
+
+This part holds for every step that touches a film, a series, a play, a book or one of its characters: the research,
+the outline, the words, the drawings and every check. It is the owner's editorial policy, and its governing
+principle is his: "Tell the audience about the original work. Do not recreate the original work for the audience.
+Maximize informational value within the permitted editorial boundaries."
+
+**What you may tell.** The owner's list:
+
+- The work, its episodes, characters, places and organisations by their own names.
+- The central story from its beginning through its main developments to its end, with its twists and its ending.
+- How the characters stand to each other, what each wants, decides and fights with, and how each changes.
+- The work's invented technologies, peoples, systems of rule and history.
+- What a main event leads to and why it matters.
+- Links between several works, and comparisons of characters, stories, themes and readings.
+- What the work says about culture, philosophy, history and science.
+- How it was made, and by whom.
+
+"Storytelling is permitted and encouraged when it serves the editorial purpose. Do not force artificial commentary
+into every paragraph merely to justify describing an event."
+
+**How you tell it.** Give a viewer who never saw the work enough of it to follow, and no more than the video's
+subject needs:
+
+- Choose the events that matter for the actor and the character, and say a minor event in a clause or leave it out.
+- Say what happened, in your own words and your own order, built round the actor and the character. Never follow the
+  work's own order of scenes because it is the work's.
+- Tell a conversation in the narrator's words, as what one told the other and what came of it.
+- Stay on developments, reasons, relations and consequences.
+- Keep facts and readings apart: what the work shows and what its makers said are told as facts from the research
+  note; a reading of it is said to be one ("many viewers read the captain as ...").
+
+The viewer leaves knowing what the work is and why it matters, and still has every reason to watch it.
+
+**What you never do.** The owner's list:
+
+- A line of the work's dialogue, script or text, or a long passage of it.
+- The work's dialogue again line by line in other words.
+- A whole scene or a whole conversation told step by step, even in your own words.
+- The work retold scene by scene.
+- The work's own pacing, suspense, staging or way of showing a moment.
+- A character speaking: no character gets a voice, and no conversation is played out between voices.
+- The voice of the work's actor copied or imitated.
+- A new adventure invented for the work's characters.
+- The work's music, sounds or songs.
+- The work's official pictures, posters, logos or advertising material.
+- Any word or picture that makes the video read as official, licensed or backed by the work's owner.
+- The belief that naming the source, a disclaimer, other wording or a picture model's hand makes any of this safe.
+
+❌ "Picard walks onto the bridge, looks at the screen, and says ... His first officer answers ..."
+✅ "The captain is offered a way to win that would cost him what he stands for, and he refuses it. The series comes
+back to that choice again and again."
+
+**Each work, in this order** (the owner's steps for one work):
+
+1. Why it matters for this actor.
+2. The background a viewer needs: what kind of work it is, when and by whom it was made.
+3. Its most significant developments.
+4. Those developments told in your own narration.
+5. What the character decides, and why.
+6. What came of it, in the work and for the actor.
+7. Its links to the actor's other works.
+8. Take out every detail that mainly gives the experience of the work again.
+9. The copyright review ("Copyright review" below).
+
+"Adapt the depth to the importance of the work. Do not mechanically apply the same length or structure to every
+work." The role that made the actor gets the most time, a small role a sentence. A fact about a work said in one
+chapter is not said again in another (constitution rule 35).
+
+## The parts of the video (replaces)
+
+- A year line runs across the top of the whole video, from the oldest year to the newest, and its marker moves on to
+  the year of each scene, as in every video of the concept.
+- **The film strip**, the first scene: six to eight drawings of the best known roles rolling past for about 4
+  seconds, with no words and only the music, as the short style says.
+- **The introduction**, the second scene, about 30 seconds on the actor's newest photos, one photo to a sentence: the
+  best known role, the most surprising true fact, the name, then two or three sentences on what else this life
+  holds, each over a photo that shows it. No greeting, and never a question that asks who.
+- **The welcome**, the third scene, made with `agenda`: the greeting, then whose story this is and what was at stake
+  for the actor, in two or three whole sentences. The stops of the life are labels on screen, each named by its part
+  of the story in at most 24 letters ("A mill town", "The long wait", "The captain's chair"), lit while the sentences
+  are said, never read out as a list. ❌ "Welcome. In this video we go from his childhood, to the stage, to
+  Hollywood." ✅ A welcome that says, from the research note, what the actor had at the start, what they wanted,
+  and how long or how hard the way to the best known part was, so the viewer has a person to follow and a reason to
+  stay.
+- **The chapters**, one scene each, in time order:
+  - where the actor came from, and what they carried from it;
+  - how they found acting, and who put them on that way;
+  - the years before they were known;
+  - each work that made them, as a work chapter ("Talking about a work");
+  - what the fame cost and gave in their own life: marriages, children, friends, with their reasons;
+  - what they believed in and worked for outside acting, with their own words;
+  - the honours;
+  - the late years, and the death when the actor died.
+  A life chapter and a work chapter follow each other as the years do: the work stands where the actor made it. Each
+  chapter's `context` says what the viewer knows when it starts, its first sentence says how it follows from the one
+  before, and a chapter that goes back in time says so in its first words with the year.
+- **Telling, in every chapter.** The viewer follows the actor from the first chapter to the last: say what the actor
+  wants and what stands in the way, and tell each chapter as moments with a place, a time and people in it, never as
+  a row of dates, titles and awards. End each chapter on what is still open, so the next chapter answers it.
+- **The closing chapter**: what the actor left behind, one sentence that goes back to the introduction and says where
+  it stands now, then thanks to the viewer.
+- **The question**, alone in the last scene, after a pause of about 1.5 seconds over a new photo, as the concept
+  says. Nothing told after the death is dated later than it.
+
+## For every worker
+
+- The video is wide (1920 x 1080) and lasts between 13:00 and 15:00.
+- Savannah speaks every line at speed 1.1 (`voiceSpeed` 1.1), with no mood: every line `neutral`, so the scenes sound
+  like one narrator. Plan the length from her pace at that speed, measured on spoken lines alone (about 3.4 words a
+  second), then add the pauses the build adds (`warning.md`, on the words a second taken from a whole video), and
+  fill 13:00 to 15:00 with more of the life and the works, never with slower words.
+- The whole video is in the look `black`, as the short style says.
+- Every other rule of the short style's part holds.
+
+## Timeline research
+
+The research of a long video is a loop, and it keeps two lists.
+
+1. **The event list.** Every event and thread of the life in time order, each with an id: the family and the place,
+   the schools, each person who changed the way, each move, each marriage and parting with its reason, each illness,
+   each cause the actor worked for, each honour, the last years.
+2. **The works list.** Every work the note names, each with an id, its year, what it is and the part the actor has
+   in it, marked `main` (it made the actor, or the actor is known by it), `told` (worth a few sentences) or
+   `named` (a title in a sentence). Three to five works are `main`.
+3. **Fill each event, one at a time**, as the concept's research part says: what happened, why, who took part, what
+   came of it, each with a source, and the media that show it, each with its licence.
+4. **Fill each `main` and `told` work.** What it is about from its start to its end, who the character is, what the
+   character wants and decides, how the actor came to the part and who gave it, what the actor and the makers said
+   about it, how it was received, what it changed for the actor, and its links to the other works. Take the story of
+   a work from sources about it (its encyclopedia pages, its makers' interviews, reviews), never from memory, and
+   mark each line as a fact of the work or as somebody's reading of it, with who reads it so. Note one or two
+   moments of the work whose meaning a drawing can show, in your own words.
+5. **Links.** For each event and work, which others it caused or came from, and what it shares with another (a
+   person, a theme, a fear, a wish). The script's transitions come from these links.
+6. **Loop.** After each pass, list the thin events and works (an answer missing, no picture) and search again for
+   those only, until each is full or marked "not to be told" with the reason. A long video needs about 60 to 90 free
+   photos, clips and drawings; when Wikimedia Commons' search refuses, list its categories (the actor, each person
+   and place the story names, each festival and premiere) and look each file up by its title.
+7. **Interviews.** A long video has room for two or three of the actor's own recordings, each chosen as the concept
+   says, and for two quotations worth quoting.
+
+## Planner (replaces)
+
+- There is no separate content step: you read the research note, the usable media and the gap list yourself and plan
+  from them. Every fact is from the note.
+- Plan the scenes of "The parts of the video" in its order: the film strip, the introduction, the welcome, the
+  chapters, the closing chapter, the question. Give each chapter its minutes, and let them add up to 14 to 15
+  minutes. When the full events and works do not fill that, the research goes on, never the words.
+- Give about a third of the minutes to the work chapters and the rest to the life. A `main` work gets one to two
+  minutes, a `told` work two or three sentences inside the life chapter of its years.
+- The owner's rule for the life: "I prefer more detail, and only the major facts if the length of the video is
+  limiting the time of the detail. Especially for personal things like marriage or divorce or any other personal
+  thing", and "if you have to decide to use the time between a fact or a story, try to choose the story."
+- Beside each scene's year and place, list the events and works of the note it tells, by their ids.
+- A scene you plan whose events have no usable picture gets one now: search and fetch it (the concept's "Fetch a
+  missing picture the moment a step finds it missing"), and for a work's moment order a drawing.
+- A scene's `kind` is a first guess at its tool. The scene plan chooses the tool.
+- The welcome is the one `agenda` scene, and its stops are the parts of the story. The year line's stops are the
+  years of the life, oldest first, the last one the year the actor died, or this year for a living actor.
+- Name the year and the place of every chapter, so the life is told in time order.
+
+## Scriptwriter
+
+- Write the introduction and the closing chapter first, then the chapters between them, so each chapter leads to the
+  next and the closing goes back to the introduction.
+- The introduction holds the best known role, the most surprising fact and the name, then two or three sentences on
+  what else this life holds; the dates and the other roles go to the chapters. Nothing said there is said again in a
+  chapter in the same words (constitution rule 35): the chapter tells it whole.
+- Write each work chapter by "Talking about a work": open with why this work stands at this point of the actor's
+  life, give the background, tell its developments and the character's decisions in your own order, then what came
+  of it for the actor. One or two sentences may say a reading of the character, named as a reading.
+- A work chapter leads back into the life: its last sentence says what the work changed for the actor, and the next
+  chapter starts from that.
+- Never quote a line of a work. The actor's own words about a role, from an interview, are a quotation of a person
+  and are quoted as the concept says.
+
+## Fact critic
+
+- Refuse as `major` a sentence about a work that is not in the research note's lines for that work, and a reading of
+  a work told as a fact.
+- Refuse as `major` each thing "Talking about a work" lists under "What you never do": read every sentence of a work
+  chapter for a quoted line, a conversation told turn by turn, a scene told step by step, and a character who
+  speaks.
+- Refuse as `major` a work chapter that does not say why the work matters for the actor, or that ends with no word
+  on what it changed for the actor.
+
+## Copyright review
+
+You are a reviewer who wrote none of these words. Read "Talking about a work", then judge first each work's part
+alone, then the whole script with its planned pictures together: parts that are safe alone can add up to the work
+retold. The owner: "The reviewer should also examine the complete assembled report after the loop finishes.
+Individual summaries might be relatively safe in isolation, while their combination could amount to an excessively
+detailed reconstruction."
+
+Answer the owner's eight questions for each part and for the whole:
+
+1. Does it have an editorial purpose of its own?
+2. Is the story told in the video's own language?
+3. Is the amount of detail in proportion to that purpose?
+4. Does it keep from rebuilding single scenes?
+5. Does it keep from giving dialogue and acted performances again?
+6. Could it stand in for watching or reading the work?
+7. Are the planned drawings designed independently of the work's own pictures?
+8. Does it keep from reading as official or backed by the work's owner?
+
+Then give the part one risk level, in the owner's words:
+
+- `VERY LOW`: "Independent factual reporting, contextual explanation, thematic discussion or analysis with limited
+  plot description."
+- `LOW`: "Selective plot summaries integrated into independent editorial reporting."
+- `MODERATE`: "Extensive narrative detail, recognizable protected visual elements or close adherence to the original
+  storytelling structure."
+- `HIGH`: "Scene reconstruction, dialogue reproduction, dramatization or substantial recreation."
+
+Only a part at `VERY LOW` or `LOW` goes on. For a part at `MODERATE` or `HIGH`, name the sentences or the drawings
+that raise it and what to change; the writer changes them and you judge the part again. A part you cannot bring down
+is flagged for the owner, and the video waits for him.
+
+Write for each part: the work, its risk level, the concerns you found, the changes made, and what stays uncertain.
+These notes go into the video's working files and never into a spoken line, a text on screen or the description.
+They are editorial estimates, never legal findings.
+
+## Scene plan
+
+- Give the chapters different tools: a video of fewer than 24 scenes lets one tool build at most 2 scenes, and two
+  scenes in a row never share a tool (constitution rule 37, which the build checks). Lay the scenes out in a list
+  and count the tools of the whole video before the build.
+- The tools that carry an actor's life in the wide frame: `film_reel` for a stretch of dated events, each frame a
+  photo with its year; `spotlight_photo` for one photo the voice says more about; `face_tour` for a group photo
+  whose people are named; `text_card` of kind `quote` for the actor's words with their face; `screen_recording` with
+  `layout` tv for the actor's own recording; `clipping_photo` when the voice quotes a newspaper; `brush_photo` for
+  one or two photos the voice says more about than they show; `memorial_photo` for the death; `film_archive` or
+  another of the short style's shelves for the works in one place.
+- A work chapter is a `footage_mix` scene of its drawings and of every free photo or clip of the work's making (a
+  premiere, a set visit, a trailer in the public domain), each filling the screen with the camera moving through
+  it, or a `spotlight_photo` scene on one drawing whose parts the voice names one after the other.
+- The film reel runs across the wide screen and rolls sideways: give it landscape photos of at least about
+  1000 x 560, and a portrait photo only where a narrower frame is right. A reel scene tells one stretch of years and
+  is left when that stretch is told; the video goes on to the next chapter in another tool and never comes back to a
+  reel it left. This replaces the short style's rule that the reel is never left.
+- Each reel of the life's events holds at most 2 drawings, as the concept says. A work chapter's drawings are its
+  own and do not count there.
+- Every line brings something new on screen at its words: its own photo, clip or drawing, a `focus` on the part of
+  the picture the line names, or a `text` (a year, a name, a title the voice says, as spoken). One picture held
+  still for more than about 10 seconds is a fault (constitution rule 18).
+- A picture is shown at most twice in the whole video, and photos of one shoot are one photo (rule 28). A long life
+  needs photos from many years: count them per chapter before the script is final, and cut a line that has none.
+- A photo is used only when it covers the wide frame enlarged at most 2 times (about 960 x 540 pixels or more): look
+  for the larger original first, then another photo of the same moment. A tall portrait goes where a tall picture
+  fits: a reel's narrower frame, the quote card, or a `spotlight_photo` that moves down it.
+- A clip names the seconds it plays, read off a sheet of its frames, and is cut at least 3 seconds longer than the
+  lines it plays under.
+
+## Draw sketches
+
+- Draw every picture wide, 16:9, except the opening strip's, which are square as the short style says.
+- A work chapter's drawings are your own editorial sketches. The owner: "Illustrate the general meaning of an event
+  rather than reproducing its original visual composition", and "Illustrations must support the report rather than
+  collectively reconstruct the original work."
+- Describe what the moment means, in your own picture: a lone figure at a wide window of stars for a captain who
+  must decide alone, a chair at the head of an empty table for a king nobody visits. Never describe a known shot, a
+  camera angle, a scene's layout or a run of pictures that follows a scene.
+- Draw the kind of thing a viewer knows the role by (a starship's bridge, a wheelchair, a crown), in your own
+  design, never the work's own design of it: its ship, its uniform, its costume, its emblem. No logo and no
+  lettering.
+- No face and no likeness of the actor or of any other real person: every figure is seen from the back, as the
+  concept says.
+- A work gets two to six drawings by its minutes. Read the drawings of one work side by side before you keep them:
+  when they tell the work's story picture by picture, take out the ones that only carry the story on.
+- Give the picture critic of the concept's gate one more question for a work's drawing: does it show a design a
+  viewer would know as the work's own? A yes sends the description back.
+
+## Scene review
+
+- Refuse as `major` a video whose third scene is not the welcome, a welcome that reads the stops as a list, and a
+  work chapter whose pictures follow the work scene by scene.
+- Refuse as `major` a drawing that shows the work's own design of a ship, a costume, an emblem or a face, and any
+  picture of a work's poster, logo or frame.
+- Refuse as `major` a reel the video comes back to after leaving it.
+
+## Assembly (replaces)
+
+- The finished file lasts between 13:00 and 15:00; a longer one is cut back at the script, never sped up.

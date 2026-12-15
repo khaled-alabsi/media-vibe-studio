@@ -431,6 +431,37 @@ def test_a_long_place_video_whose_welcome_is_inside_its_introduction_is_refused_
                   "")
 
 
+def test_a_long_actor_video_has_its_welcome_after_the_film_strip_and_the_introduction():
+    project, _ = _make_project(kind="long",
+                               avatar={"shape": "none"})
+    scene = {**project["scenes"][0], "context": "The viewer knows the story so far."}
+    strip_scene = {**scene, "id": "s00-strip", "template": "sketch_strip"}
+    introduction_scene = {**scene, "id": "s01-introduction", "template": "spotlight_photo"}
+    welcome_scene = {**scene, "id": "s02-welcome", "template": "agenda"}
+    life_scene = {**scene, "id": "s03-life", "template": "film_reel"}
+    long_project = {**project, "concept": "who-is", "videoStyle": "who-is-actor_long_15", "music": "x"}
+    unwelcomed_project = {**long_project, "scenes": [strip_scene, introduction_scene, life_scene]}
+    refusal_list = studio_project_service.list_concept_design_refusals(unwelcomed_project)
+    harness.check("a long actor video with no welcome scene is refused, naming the agenda tool and the third scene",
+                  any("welcome" in refusal and "agenda" in refusal and "third scene" in refusal for refusal in refusal_list),
+                  str(refusal_list))
+    early_project = {**long_project, "scenes": [strip_scene, welcome_scene, introduction_scene]}
+    harness.check("a welcome that comes before the introduction is refused too",
+                  any("welcome" in refusal for refusal in studio_project_service.list_concept_design_refusals(early_project)), "")
+    welcomed_project = {**long_project, "scenes": [strip_scene, introduction_scene, welcome_scene]}
+    harness.check("the film strip, the introduction, then the agenda welcome passes it",
+                  not any("welcome" in refusal for refusal in studio_project_service.list_concept_design_refusals(welcomed_project)),
+                  str(studio_project_service.list_concept_design_refusals(welcomed_project)))
+    harness.check("the long actor video still opens on the film strip",
+                  studio_project_service.list_video_style_refusals(welcomed_project) == []
+                  and len(studio_project_service.list_video_style_refusals({**long_project, "scenes": [introduction_scene, welcome_scene]})) == 1,
+                  "")
+    harness.check("the long actor style allows 13 to 15 minutes",
+                  (studio_project_service.find_shortest_seconds(welcomed_project),
+                   studio_project_service.find_longest_seconds(welcomed_project)) == (780.0, 900.0),
+                  "")
+
+
 def test_a_who_is_video_may_have_music_of_its_own_defect():
     # Defect: the build refused every who-is video whose music was not the one track made for an actor of space films,
     # while the concept asks for new music that fits each person.

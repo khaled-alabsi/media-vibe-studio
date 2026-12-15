@@ -27,6 +27,8 @@ Styles:
   place.
 - `who-is-place_long_15`: a wide video of 13 to 15 minutes about one interesting place, told in chapters from a looped
   research of its events.
+- `who-is-actor_long_15`: a wide video of 13 to 15 minutes about one actor, the life told in chapters and the works
+  that made the actor discussed one by one, with a copyright review of every part about a work.
 
 A project of this concept names its style in `videoStyle` (`"videoStyle": "who-is-actor"`), beside `concept`. The build
 refuses one without it, since it checks there which parts every video of that style keeps.
@@ -209,7 +211,7 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   is his story". **Why:** an opening said "before
   he played Batman's butler", part 2 said it again, and the owner: "You fucked up the introductory".
 - The first scene holds the best-known role, the surprising fact and the person's name, and nothing more: their dates and their other
-  roles go to part 2. The owner: "Specially the first scene, where too much talking in one scene." A reviewer
+  roles go to part 2. A long style says in its own file what its introduction adds to these three. The owner: "Specially the first scene, where too much talking in one scene." A reviewer
   refuses a first scene with more than that as `major`.
 - Tell where the person came from as plain facts with their year and place (the anti-pattern "Never humiliate
   the person" above).

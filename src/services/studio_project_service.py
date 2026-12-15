@@ -68,6 +68,9 @@ PLAIN_NARRATOR_SETTING = "narrator_without_moods"              # a concept's des
 PLAIN_MOOD = "neutral"                                         # the mood that asks the voice for none
 WELCOME_SETTING = "welcome_scene"                              # a style's design setting: the greeting is a scene of its own right after the introduction
 WELCOME_TOOL = "agenda"                                        # the tool that draws that welcome: the video's stops as a route
+WELCOME_PLACE = 2                                              # the welcome's place among the scenes: right after the introduction
+WELCOME_PLACE_AFTER_FILM_STRIP = 3                             # its place in a style that opens on a film strip: the strip, the introduction, the welcome
+PLACE_WORDS = {2: "second", 3: "third"}                        # how a refusal names each of those places
 CLOSING_QUESTION_SETTING = "closing_question_scene"           # a concept's design setting: its closing question has its own last scene after a pause
 LONGEST_VIDEO_SETTING = "longest_video_seconds"               # a style's design setting: the longest its video may last, which the build refuses past
 SHORTEST_VIDEO_SETTING = "shortest_video_seconds"             # a style's design setting: the least its video must last, which the build refuses under
@@ -678,11 +681,13 @@ def list_concept_design_refusals(project: dict) -> list[str]:
                                 f"asks for the narrator's own plain reading in every line: set their mood to "
                                 f"{PLAIN_MOOD!r} ({', '.join(moody_list[:5])})")
     scene_list = project["scenes"]
-    if workflow.design.get(WELCOME_SETTING) and (len(scene_list) < 2 or scene_list[1].get("template") != WELCOME_TOOL):
+    welcome_place = WELCOME_PLACE_AFTER_FILM_STRIP if workflow.design.get(FILM_STRIP_SETTING) else WELCOME_PLACE
+    if workflow.design.get(WELCOME_SETTING) and (len(scene_list) < welcome_place
+                                                 or scene_list[welcome_place - 1].get("template") != WELCOME_TOOL):
         refusal_list.append(f"the video has no welcome scene right after its introduction, while "
                             f"{setting_source_dict[WELCOME_SETTING]} asks for one in every video of it: add a "
-                            f"`{WELCOME_TOOL}` scene as the second scene, with the greeting and the video's stops, and take "
-                            f"the greeting out of the introduction")
+                            f"`{WELCOME_TOOL}` scene as the {PLACE_WORDS[welcome_place]} scene, with the greeting and the "
+                            f"video's stops, and take the greeting out of the introduction")
 
     return refusal_list
 
