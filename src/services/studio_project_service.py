@@ -30,6 +30,7 @@ from services import announcer_opening_service
 from services import avatar_look_service
 from services import clip_band_service
 from services import photo_repeat_service
+from services import narration_service
 from services import recording_trim_service
 from services import run_input_service
 from services import subtitle_image_service
@@ -429,7 +430,7 @@ def check_project(project: dict) -> None:
 
     _check_scenes(project)
     refusal_list = list_tall_template_refusals(project) + list_tool_use_refusals(project) + list_drawn_picture_refusals(project) \
-        + list_recording_scene_refusals(project) + list_scene_context_refusals(project) + list_concept_design_refusals(project) \
+        + list_recording_scene_refusals(project) + list_recording_length_refusals(project) + list_scene_context_refusals(project) + list_concept_design_refusals(project) \
         + list_camera_move_refusals(project) \
         + list_closing_question_refusals(project) + list_video_style_refusals(project) + list_scene_title_refusals(project) \
         + list_missing_credit_refusals(project)
@@ -516,6 +517,20 @@ def list_recording_scene_refusals(project: dict) -> list[str]:
         if scene.get("template") != "screen_recording" or (scene.get("data") or {}).get("layout") != "tv":
             continue
         refusal_list += [f"scene {scene.get('title')!r}: {fault} (constitution rule 33)" for fault in _list_tv_clip_faults(scene)]
+
+    return refusal_list
+
+
+def list_recording_length_refusals(project: dict) -> list[str]:
+    """Give me every recording cut the voice step would refuse for its length, by its scene, before anything is spoken."""
+
+    refusal_list = []
+    for scene in project["scenes"]:
+        for animation in scene.get("animations", []):
+            recording = str(animation.get("recording") or "")
+            fault = narration_service.find_recording_length_fault(recording=recording) if recording else ""
+            if fault:
+                refusal_list.append(f"scene {scene.get('title')!r}: {fault}")
 
     return refusal_list
 

@@ -81,9 +81,9 @@ def _write_recording_audio(recording: str,
     source = output_root / request_sections.RUN_RESOURCES_DIR / name
     if not source.is_file():
         raise ValueError(f"the recording `{recording}` names no file of the request's resources ({source.name} is missing)")
-    if not 0 < end_s - start_s <= MAX_RECORDING_S:
-        raise ValueError(f"the recording `{recording}` lasts {end_s - start_s:.1f} s; a cut lasts more than 0 and at most "
-                         f"{MAX_RECORDING_S:.0f} s")
+    length_fault = find_recording_length_fault(recording=recording)
+    if length_fault:
+        raise ValueError(length_fault)
     # 1. The chosen words and what follows them, in one cut, so both have one loudness; what follows is faded where it is
     #    laid (`narrate_scene`), since it fades one way under a next line and another way at the scene's end
     cut_s = end_s - start_s
@@ -526,3 +526,18 @@ def narrate_script(script: dict,
     total = round(sum(scene["duration"] for scene in scenes), 3)
 
     return {"schemaVersion": 1, "language": language, "totalSeconds": total, "scenes": scenes}
+
+
+def find_recording_length_fault(recording: str) -> str:
+    """Give me why the voice step would refuse the cut `recording` (`resource:<file>@<from>-<to>`) for its length, "" when it would not."""
+
+    _, _, span = recording.rpartition("@")
+    start_text, _, end_text = span.partition("-")
+    try:
+        length_s = float(end_text) - float(start_text)
+    except ValueError:
+        return f"the recording `{recording}` names no seconds as <from>-<to>"
+    if 0 < length_s <= MAX_RECORDING_S:
+        return ""
+
+    return f"the recording `{recording}` lasts {length_s:.1f} s; a cut lasts more than 0 and at most {MAX_RECORDING_S:.0f} s"

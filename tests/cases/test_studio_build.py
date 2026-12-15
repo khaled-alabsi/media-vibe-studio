@@ -278,6 +278,24 @@ def _make_tv_scene(play_animation: int,
             "data": {"src": "resource:talk.mp4", "layout": "tv", "clip_start": clip_start, "film_sound": film_sound}}
 
 
+def test_a_recording_cut_longer_than_the_voice_step_takes_is_refused_before_the_build_defect():
+    # Defect: a long video's project passed every check before the build with a recording cut of 22.4 s, and the voice step
+    # refused it 7 minutes into the build, after other lines were spoken.
+    # Fix: the project check refuses a cut the voice step would refuse, by the same rule, before anything is spoken.
+    def make_project(recording: str) -> dict:
+        return {"scenes": [{"title": "his own voice", "template": "screen_recording",
+                            "animations": [{"words": "He told the room why.", "events": []},
+                                           {"words": "", "recording": recording, "events": []}]}]}
+
+    good_list = studio_project_service.list_recording_length_refusals(make_project("resource:talk.mp4@19.3-37.2"))
+    harness.check("a cut of 17.9 s passes", good_list == [], str(good_list))
+    long_list = studio_project_service.list_recording_length_refusals(make_project("resource:talk.mp4@19.3-41.7"))
+    harness.check("a cut of 22.4 s is refused by its scene and its length", len(long_list) == 1 and "his own voice" in long_list[0]
+                  and "22.4 s" in long_list[0], str(long_list))
+    empty_list = studio_project_service.list_recording_length_refusals(make_project("resource:talk.mp4@30.0-30.0"))
+    harness.check("a cut of no length is refused", len(empty_list) == 1, str(empty_list))
+
+
 def test_a_tv_clip_that_plays_under_the_voice_or_out_of_step_is_refused_defect():
     # Defect: a TV clip of a talk started playing while the voice spoke, so the man on the TV talked with no sound, and its
     # sound came later from another second of the talk than the picture showed: picture and sound were out of step.
