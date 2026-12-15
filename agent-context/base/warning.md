@@ -137,6 +137,10 @@ when it is relevant to your work. The constitution's opening says what this file
   speech alone, the final voice's lines held 17% silence, and a script the pre-video timed at 13:47 was 19 minutes long
   in the build. The pace now counts whole lines; still read the build log's "the narration lasts" line as soon as the
   voice phase ends, and stop the build when it passes the style's limit.
+- A script written straight into a Studio project gets a mood on every line from habit (serious, sad, surprised), and
+  a long video spoken that way swings between moods so its scenes sound like different films, though the who-is concept
+  already asks for no moods; the owner had to say it again: "we don't use any sound emotion". The build now refuses a
+  who-is line with a mood; write `neutral` from the first draft, never set moods and strip them later.
 - A scene's first animation with no event is refused at the end of the drawing ("animation 1 shows nothing"), minutes
   into the build: a lead-in sentence before a quote card or a memorial goes into the same animation as the words that
   make the card appear.
