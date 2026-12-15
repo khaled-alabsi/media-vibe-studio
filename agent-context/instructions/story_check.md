@@ -58,9 +58,12 @@ follow or easy to leave, whatever it is.
 
 # What to return
 
-`links`: one row for each animation after the first, with `scene`, `animation`, `ledBy` (your few words from pass 1,
-or `nothing`) and, on a row whose `ledBy` is `nothing`, `fix`: the words that link it. Write `nothing` also when the
-only link is a time or an order. The program counts every `nothing` row as a thrown fact, `major`, so never list it
+`links`: one short row for each animation after the first, every one of them, in order: `[scene, animation, leads,
+link, fix]`. Write `leads` first: in a few words, what in the sentence before leads to this one ("it said the food would
+last weeks, this says it ran out"), or "only a new name" or "only a time". Then decide `link` from it: one of the four
+links of pass 1, `question`, `cause`, `goes_on` or `contrast`, or `nothing` when `leads` names no question, cause,
+person going on or contrast. Words a person says right after a sentence that introduces them (", in these words.") are
+led to: `goes_on`. `fix` is empty, except on a `nothing` row, where it gives the words that would link the sentence. The program counts every `nothing` row as a thrown fact, `major`, so never list it
 again under `issues`.
 
 `issues`: one entry for each other fault, with `scene`, `animation` (the first animation of the fault; `0` for a fault

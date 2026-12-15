@@ -72,6 +72,9 @@ def cmd_check_story(args: argparse.Namespace) -> int:
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:
             answer = json.loads(response.read())
+        if answer["choices"][0].get("finish_reason") == "length":
+            print(f"The model's reading was cut off at its length limit of {body['max_tokens']} tokens; nothing was read.")
+            return 2
         result = story_check_service.read_result(answer_text=answer["choices"][0]["message"]["content"] or "")
     except (urllib.error.URLError, TimeoutError) as error:   # the host is down or too slow: say so, read nothing
         print(f"No language host answered at {url}: {error}")

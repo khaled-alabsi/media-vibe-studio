@@ -39,7 +39,7 @@ export function FactCheckDialog({project, onSaveNow, onClose, onOpenScene = () =
           <Text role="status" mb="xs">{result.notFound === 0
             ? "Every fact the narrator says is in the sources."
             : `${result.notFound} of ${result.sentences.length} sentences say something the sources do not say.`}</Text>
-          <ul className="made-list" aria-label="Each sentence and whether the sources say it">
+          <ul className="made-list text-only"aria-label="Each sentence and whether the sources say it">
             {result.sentences.map((sentence) => (
               <li key={sentence.number}>
                 <div>

@@ -31,6 +31,9 @@ def check_story(settings: maker_service.MakerSettings,
         raise StudioRequestError(str(error)) from error
     answer = maker_service._post_json(url=f"{settings.language_url}/chat/completions", body=body, api_key=settings.language_key,
                                       timeout_s=settings.timeout_s, what="language model")
+    if (answer.get("choices") or [{}])[0].get("finish_reason") == "length":
+        raise StudioHostError("The language model's reading was cut off at its length limit. Try a model that writes "
+                              "faster, or fewer scenes at once.")
     try:
         answer_text = answer["choices"][0]["message"]["content"] or ""
         return story_check_service.read_result(answer_text=answer_text)

@@ -531,6 +531,7 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 .made-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
 .made-list li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px; align-items: start; }
 .made-list li > div { display: grid; gap: 4px; justify-items: start; min-width: 0; overflow-wrap: anywhere; }
+.made-list.text-only li { grid-template-columns: minmax(0, 1fr); }   /* a list of findings with no picture to show */
 .made-thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 6px; }
 .face-gallery { margin-top: 8px; }
 .face-gallery .disclosure-header { font-size: 13px; color: var(--mantine-color-dimmed); }

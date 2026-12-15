@@ -50,7 +50,7 @@ export function StoryCheckDialog({project, onSaveNow, onClose, onOpenScene = () 
             ? "A viewer follows every sentence and has a reason to keep watching."
             : `${majorCount} places lose the viewer, ${result.thrownFacts} of them sentences that nothing before them leads to.`}</Text>
           {result.viewer && <Text size="sm" mb="sm" fs="italic">“{result.viewer}”</Text>}
-          <ul className="made-list" aria-label="Each place a viewer loses the thread">
+          <ul className="made-list text-only"aria-label="Each place a viewer loses the thread">
             {result.issues.map((issue, index) => (
               <li key={`${issue.scene}-${issue.animation}-${index}`}>
                 <div>

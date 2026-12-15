@@ -33,8 +33,8 @@ def _answer_with(monkeypatch,
 def test_a_sentence_nothing_leads_to_is_a_major_thrown_fact_with_the_critics_link(monkeypatch):
     sent_list = []
     _answer_with(monkeypatch=monkeypatch, sent_list=sent_list,
-                 decoded={"links": [{"scene": 1, "animation": 2, "ledBy": "the castle named before"},
-                                    {"scene": 2, "animation": 2, "ledBy": "`nothing`", "fix": "Two centuries later, a duke bought it."}],
+                 decoded={"links": [[1, 2, "the castle named before", "goes_on", ""],
+                                    [2, 2, "only a time", "`nothing`", "Two centuries later, a duke bought it."]],
                           "issues": [{"scene": 1, "animation": 0, "kind": "flat_opening", "severity": "major",
                                       "detail": "a list of stops", "fix": "Welcome. This castle changed hands ..."}],
                           "viewer": "I would stop at scene 2."})
@@ -90,6 +90,14 @@ def test_an_answer_with_no_json_asks_to_try_again(monkeypatch):
     monkeypatch.setattr(maker_service, "_post_json", lambda **_: {"choices": [{"message": {"content": "I liked it."}}]})
 
     with pytest.raises(StudioHostError, match="Try again"):
+        story_check_service.check_story(settings=SETTINGS, project=PROJECT)
+
+
+def test_a_reading_cut_off_at_the_length_limit_says_so(monkeypatch):
+    monkeypatch.setattr(maker_service, "_post_json",
+                        lambda **_: {"choices": [{"finish_reason": "length", "message": {"content": "{\"links\": [[1, 2"}}]})
+
+    with pytest.raises(StudioHostError, match="cut off at its length limit"):
         story_check_service.check_story(settings=SETTINGS, project=PROJECT)
 
 

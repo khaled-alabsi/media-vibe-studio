@@ -18,9 +18,30 @@ NO_LINK = "nothing"                                       # the `ledBy` of a sen
 THROWN_FACT = "thrown_fact"                               # the kind of fault a sentence with no link is
 ALWAYS_MAJOR_KINDS = {"flat_opening", "no_thread", "list_scene"}   # story_check.md: "always `major`"; a model marked a list scene minor
 MAX_ANSWER_TOKENS = 12_000                                # the critic test's Gemma run wrote 2,485 tokens for 114 sentences
-ANSWER_SHAPE = ("Answer with JSON only, in this shape: {\"links\": [{\"scene\": 1, \"animation\": 2, \"ledBy\": \"...\", "
-                "\"fix\": \"...\"}], \"issues\": [{\"scene\": 1, \"animation\": 0, \"kind\": \"...\", \"severity\": "
+ANSWER_SHAPE = ("Answer with JSON only, in this shape: {\"links\": [[1, 2, \"...\", \"cause\", \"\"], "
+                "[1, 3, \"...\", \"nothing\", \"...\"]], "
+                "\"issues\": [{\"scene\": 1, \"animation\": 0, \"kind\": \"...\", \"severity\": "
                 "\"major\", \"detail\": \"...\", \"fix\": \"...\"}], \"viewer\": \"...\"}.")
+
+
+ANSWER_SCHEMA = {                                         # the host holds the answer to this shape, so no bracket goes missing
+    "type": "object",
+    "properties": {
+        "links": {"type": "array", "items": {"type": "array", "minItems": 5, "maxItems": 5,
+                                             "prefixItems": [{"type": "integer"}, {"type": "integer"}, {"type": "string"},
+                                                             {"enum": ["question", "cause", "goes_on", "contrast", NO_LINK]},
+                                                             {"type": "string"}]}},
+        "issues": {"type": "array", "items": {"type": "object",
+                                              "properties": {"scene": {"type": "integer"}, "animation": {"type": "integer"},
+                                                             "kind": {"enum": ["flat_opening", "no_thread", "list_scene",
+                                                                               "no_pull", "other"]},
+                                                             "severity": {"enum": ["major", "minor"]},
+                                                             "detail": {"type": "string"}, "fix": {"type": "string"}},
+                                              "required": ["scene", "animation", "kind", "severity", "detail", "fix"]}},
+        "viewer": {"type": "string"},
+    },
+    "required": ["links", "issues", "viewer"],
+}
 
 
 def _list_scene_text(scene_list: list[dict]) -> str:
@@ -46,7 +67,7 @@ def _build_thrown_facts(link_list: list[dict]) -> list[dict]:
             fault_list.append({"scene": link.get("scene"), "animation": link.get("animation"), "kind": THROWN_FACT,
                                "severity": "major",
                                "detail": "Nothing in the sentence before leads to this one: it is a fact thrown in.",
-                               "fix": str(link.get("fix") or "").strip()})
+                               "fix": link["fix"].strip()})
 
     return fault_list
 
@@ -62,6 +83,7 @@ def build_request_body(scene_list: list[dict],
 
     return {"model": model, "temperature": 0, "max_tokens": MAX_ANSWER_TOKENS, "reasoning_effort": "none",
             "chat_template_kwargs": {"enable_thinking": False},
+            "response_format": {"type": "json_schema", "json_schema": {"name": "story_check", "schema": ANSWER_SCHEMA}},
             "messages": [{"role": "system", "content": system_prompt_builder.build_system_prompt(phase=WORKER)},
                          {"role": "user", "content": user_text}]}
 
@@ -75,7 +97,9 @@ def read_result(answer_text: str) -> dict:
         raise StoryCheckAnswerError("The language model did not answer with its reading of the words. Try again.") from error
     if not isinstance(decoded, dict):
         raise StoryCheckAnswerError("The language model did not answer with its reading of the words. Try again.")
-    link_list = [link for link in decoded.get("links") or [] if isinstance(link, dict)]
+    link_list = [{"scene": row[0], "animation": row[1], "leads": str(row[2]), "ledBy": str(row[3]),
+                  "fix": str(row[4]) if len(row) > 4 else ""}
+                 for row in decoded.get("links") or [] if isinstance(row, list) and len(row) >= 4]
     issue_list = [issue for issue in decoded.get("issues") or [] if isinstance(issue, dict)]
     for issue in issue_list:
         if issue.get("kind") in ALWAYS_MAJOR_KINDS:

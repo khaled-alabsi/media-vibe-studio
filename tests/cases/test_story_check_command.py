@@ -12,8 +12,8 @@ from support import harness
 
 from cli import story_check_command
 
-READING = {"links": [{"scene": 1, "animation": 2, "ledBy": "the castle named before"},
-                     {"scene": 2, "animation": 1, "ledBy": "nothing", "fix": "Two centuries later, a duke bought it."}],
+READING = {"links": [[1, 2, "the castle named before", "goes_on", ""],
+                     [2, 1, "only a time", "nothing", "Two centuries later, a duke bought it."]],
            "issues": [{"scene": 3, "animation": 0, "kind": "list_scene", "severity": "minor", "detail": "sizes in a row",
                        "fix": ""}],
            "viewer": "I would stop at scene 3."}
