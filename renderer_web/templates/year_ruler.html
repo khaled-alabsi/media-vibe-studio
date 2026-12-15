@@ -34,7 +34,7 @@
 <script>
   // data: {frames: [{id, src, year, caption}]}: the events' photos in time order, each with its year; `caption` is a place or a name.
   // events: show (one frame: the ruler runs to its year and its photo pushes in; the first frame is on from the scene's start),
-  // caption (one frame: its tab slides in).
+  // caption (one frame: its tab slides in), focus (one frame: the camera moves in on its `focus` box and rests there).
   const BAND_HEIGHT_SHARE = 0.105;         // the band's share of the frame's height: in a tall frame it ends at row 202 (317 was too big for the owner), so the year stands at the top of its picture (constitution rule 8); chosen on the tall preview
   const RULER_HEIGHT_PX = 44;             // the ruler's strip at the band's lower edge; chosen on the tall preview
   const TICK_STEP_PX = 44;                 // from one year's tick to the next; chosen on the tall preview
@@ -45,6 +45,10 @@
   const SEAM_HEIGHT_PX = 90;               // the band's colour runs out over this many rows of the photo's top
   const LIGHT_BAND_FROM = 0.55;            // a band at least this bright (0 black, 1 white) gets dark numerals, a darker one light numerals
   const TAB_SECONDS = 0.5;                // a tab slides in or out in this long, as in daylight_photo
+  const MAX_PIXEL_SIZE = 1.25;             // the most screen pixels a focus draws one photo pixel over, as in spotlight_photo
+  const FOCUS_HEIGHT_SHARE = 0.42;         // a focused part stands this share of the photo area's height, as in spotlight_photo
+  const FOCUS_SECONDS = 1.2;               // the camera's move in on a focus box takes this long, as spotlight_photo's focus
+  const FOCUS_MIN_ZOOM = 1.15;             // a focus that cannot come at least this much closer shows no change a viewer sees
   const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const smoothstep = (value) => {
@@ -121,7 +125,7 @@
       image.src = toPictureUrl(frame.src);
       await image.decode();
       const baseScale = kit.findCoverScale(image.naturalWidth, image.naturalHeight, FRAME_W, areaHeight, frame.src);
-      frameList.push({...frame, image, baseScale, edgeColour: findEdgeColour(image), start: 0, captionAt: Infinity});
+      frameList.push({...frame, image, baseScale, edgeColour: findEdgeColour(image), start: 0, captionAt: Infinity, focusAt: Infinity, focusZoom: 1});
     }
     const frameById = new Map(frameList.map((frame) => [frame.id, frame]));
     // the first frame is on from the scene's start; each later one comes in at its `show`
@@ -131,24 +135,44 @@
         frame.start = kit.findEventStart(timeline, event);
       } else if (event.action === "caption") {
         frame.captionAt = kit.findEventStart(timeline, event);
+      } else if (event.action === "focus") {
+        if (!frame.focus) {
+          throw new Error(`year_ruler: a focus names the frame ${frame.id}, which has no focus box`);
+        }
+        frame.focusAt = kit.findEventStart(timeline, event);
+        // as close as the box asks, never past MAX_PIXEL_SIZE with the push-in on top
+        const wantedZoom = FOCUS_HEIGHT_SHARE * areaHeight / (frame.focus.h * frame.image.naturalHeight * frame.baseScale);
+        const maxZoom = MAX_PIXEL_SIZE / (frame.baseScale * (1 + PUSH_IN_SHARE));
+        frame.focusZoom = clamp(wantedZoom, 1, Math.max(1, maxZoom));
+        if (frame.focusZoom < FOCUS_MIN_ZOOM) {
+          throw new Error(`year_ruler: the photo of ${frame.id} (${frame.image.naturalWidth} x ${frame.image.naturalHeight}) is too small for a `
+                          + `focus: it can come only ${frame.focusZoom.toFixed(2)} times closer before it shows its pixels; give the event a `
+                          + "larger photo, or a second photo of the event with its own show");
+        }
       }
     }
     const shownList = frameList.filter((frame, number) => number === 0 || frame.start > 0).sort((one, other) => one.start - other.start);
     shownList.forEach((frame, number) => { frame.end = number + 1 < shownList.length ? shownList[number + 1].start : sceneEnd; });
     const frameAt = (time) => shownList.reduce((found, frame, number) => (frame.start <= time ? number : found), 0);
 
-    // 3. Drawing one moment; the frame's picture depends only on the time.
+    // 3. Drawing one moment; the frame's picture depends only on the time. Gives back the scale the photo is drawn at.
     const drawPhoto = (frame, time, offsetX) => {
       const share = clamp((time - frame.start) / Math.max(0.1, frame.end + PUSH_SECONDS - frame.start), 0, 1);
-      const scale = frame.baseScale * (1 + PUSH_IN_SHARE * share);
+      // after a focus the camera has moved in on the frame's box and rests there
+      const closer = smoothstep((time - frame.focusAt) / FOCUS_SECONDS);
+      const scale = frame.baseScale * (1 + PUSH_IN_SHARE * share) * mix(1, frame.focusZoom, closer);
+      const middleX = frame.focus ? mix(0.5, frame.focus.x + frame.focus.w / 2, closer) : 0.5;
+      const middleY = frame.focus ? mix(0.4, frame.focus.y + frame.focus.h / 2, closer) : 0.4;
       const place = PhotoCameraKit.placePhoto({photoWidth: frame.image.naturalWidth, photoHeight: frame.image.naturalHeight, scale,
-                                               middleX: 0.5, middleY: 0.4, areaWidth: FRAME_W, areaHeight});
+                                               middleX, middleY, areaWidth: FRAME_W, areaHeight});
       context.save();
       context.beginPath();
       context.rect(offsetX, 0, FRAME_W, areaHeight);
       context.clip();
       context.drawImage(frame.image, offsetX + place.left, place.top, place.width, place.height);
       context.restore();
+
+      return scale;
     };
     const drawRuler = (yearNow, tickColour) => {
       ruler.clearRect(0, 0, FRAME_W, RULER_HEIGHT_PX);
@@ -196,7 +220,7 @@
       if (pushed < 1) {
         drawPhoto(before, time, -FRAME_W * pushed);
       }
-      drawPhoto(frame, time, FRAME_W * (1 - pushed));
+      const scaleNow = drawPhoto(frame, time, FRAME_W * (1 - pushed));
       // the ruler runs from the year before to this frame's year while the photo pushes in, and the numerals count with it
       const yearNow = before ? mix(before.year, frame.year, pushed) : frame.year;
       // the band has the colour of the photo's top edge, turning from the photo before to this one while it pushes in
@@ -214,6 +238,7 @@
       }
       // what a test or a reviewer reads off the page: which frame is on, how far it is pushed in, the year shown and the tab
       window.yearRulerState = {time, frameId: frame.id, frameNumber: number + 1, frameCount: shownList.length, pushed, yearShown: Math.round(yearNow),
+                               scaleNow, maxPixelSize: Math.max(MAX_PIXEL_SIZE, frame.baseScale * (1 + PUSH_IN_SHARE)),
                                tab: captioned, band: {top: 0, height: bandHeight}, photoArea: {top: areaTop, height: areaHeight},
                                frame: {width: FRAME_W, height: FRAME_H}};
     };
@@ -226,7 +251,8 @@
     // 4. The layout report looks at the picture once each frame has pushed in and once each tab stands.
     for (const event of timeline.events) {
       const frame = frameById.get(event.targets[0]);
-      const at = event.action === "caption" ? frame.captionAt + TAB_SECONDS + 0.1 : frame.start + PUSH_SECONDS + 0.1;
+      const settleAt = {caption: frame.captionAt + TAB_SECONDS, focus: frame.focusAt + FOCUS_SECONDS, show: frame.start + PUSH_SECONDS};
+      const at = settleAt[event.action] + 0.1;
       kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, at));
     }
     if (timeline.events.length === 0) {

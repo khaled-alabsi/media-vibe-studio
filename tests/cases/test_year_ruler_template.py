@@ -1,0 +1,94 @@
+"""The `year_ruler` web template: its contract and example hold together, and a scene compiles with its photos as files. On the page
+a `focus` moves the camera in on a part of the frame's photo at its word, so a photo the voice stays on long still changes, and the
+camera never draws the photo over 1.25 screen pixels per photo pixel."""
+
+import tempfile
+from functools import lru_cache
+from pathlib import Path
+
+from PIL import Image
+
+from support import harness
+from support import page_probe
+
+import config
+from models.scene_plan_request import ScenePlanRequest
+from models.validation_report import ValidationReport
+from schemas.visual_spec import VisualSpec
+from services import timeline_compile_service
+from services import web_template_contract_service
+
+PAGE = config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "year_ruler.html"
+SCALE_TOLERANCE = 0.002                                       # a drawn scale may pass the limit by this much (rounding)
+ANIMATION_SECONDS = 4.0                                       # each animation of the test scene lasts this long
+FOCUS_BOX = {"x": 0.55, "y": 0.1, "w": 0.3, "h": 0.25}        # the part of the late photo the camera moves in on
+READ_SCRIPT = "return window.yearRulerState;"
+
+
+@lru_cache(maxsize=None)
+def _write_photos() -> Path:
+    """Give me a folder that holds `early.png`, a small photo, and `late.png`, a large one with room to come closer."""
+
+    folder = Path(tempfile.mkdtemp())
+    Image.new(mode="RGB", size=(1200, 1800), color=(150, 120, 90)).save(folder / "early.png")
+    Image.new(mode="RGB", size=(2600, 3900), color=(90, 120, 150)).save(folder / "late.png")
+
+    return folder
+
+
+def _compile(event_list: list[dict]) -> tuple[dict | None, ValidationReport]:
+    """Compile a `year_ruler` scene of an early and a late frame; each event of `event_list` is one animation, in order."""
+
+    animation_list = [{"index": number, "start": ANIMATION_SECONDS * (number - 1), "end": ANIMATION_SECONDS * number}
+                      for number in range(1, len(event_list) + 1)]
+    spec_animation_list = [{"animation": number, "events": [event]} for number, event in enumerate(event_list, start=1)]
+    frame_list = [{"id": "early", "src": "resource:early.png", "year": 1958, "caption": "Korea"},
+                  {"id": "late", "src": "resource:late.png", "year": 1972, "focus": FOCUS_BOX}]
+    spec = {"template": "year_ruler", "header": "", "web_data": {"frames": frame_list}, "animations": spec_animation_list}
+    plan = ScenePlanRequest(template="year_ruler", cast_dict={}, on_screen_dict={}, resource_dir=_write_photos())
+    scene = {"slug": "s01-life", "duration": ANIMATION_SECONDS * len(event_list) + 0.6, "animations": animation_list}
+
+    return timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec), scene, page_probe.TALL, 15, plan)
+
+
+def _read_pages(event_list: list[dict],
+                time_list: list[float]) -> list[dict | None]:
+    """Open the page on the scene of `event_list`, seek to each of `time_list` and give me the page's state at each."""
+
+    timeline, report = _compile(event_list=event_list)
+    harness.check("the year ruler scene compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
+    placed = page_probe.event_timing.place_event_starts(timeline=timeline)
+    page_probe.theme.apply_style(page_probe.STYLE_NAME)
+    look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
+    look["NAME"] = page_probe.STYLE_NAME
+    look["HEADER"] = page_probe.theme.find_header_colour()
+
+    return page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": time,
+                              "expression": f"async () => {{{READ_SCRIPT}}}"} for time in time_list])
+
+
+def test_the_year_ruler_contract_and_example_hold_together():
+    contract = web_template_contract_service.load_web_template_contracts()["year_ruler"]
+    report = ValidationReport(subject="year_ruler")
+    web_template_contract_service.check_scene(template="year_ruler", scene_data=contract.example["data"], events=contract.example["events"], report=report)
+    harness.check("the example passes the contract", report.ok, str([finding.as_dict() for finding in report.findings]))
+    harness.check("the contract's actions are caption, focus and show", sorted(contract.actions) == ["caption", "focus", "show"],
+                  str(sorted(contract.actions)))
+    page_text = PAGE.read_text(encoding="utf-8")
+    harness.check("the page has a branch for each action of the contract", all(f'"{action}"' in page_text for action in contract.actions), str(contract.actions))
+
+
+def test_a_focus_moves_the_camera_in_on_the_part_of_a_photo_the_voice_stays_on_defect():
+    # Defect: a life scene held one photo 10 to 12 seconds with nothing changing but a 5% push-in (constitution rule 18), since the
+    # year ruler had no move of its own. Fix: a frame names a `focus` box, and a `focus` event moves the camera in on it at its word.
+    event_list = [{"action": "caption", "targets": ["early"]}, {"action": "show", "targets": ["late"]},
+                  {"action": "focus", "targets": ["late"]}]
+    before, after = _read_pages(event_list=event_list, time_list=[ANIMATION_SECONDS * 2 - 0.2, ANIMATION_SECONDS * 3 - 0.2])
+    harness.check("the page draws both moments", before is not None and after is not None, f"{before} {after}")
+    harness.check("the late frame is on screen at both moments", before["frameId"] == "late" and after["frameId"] == "late",
+                  f"{before['frameId']} {after['frameId']}")
+    harness.check("the camera comes at least a third closer at the focus", after["scaleNow"] >= before["scaleNow"] * 1.33,
+                  f"{before['scaleNow']} then {after['scaleNow']}")
+    for name, state in (("before the focus", before), ("after the focus", after)):
+        harness.check(f"{name} the photo is drawn at most 1.25 screen pixels per photo pixel",
+                      state["scaleNow"] <= state["maxPixelSize"] + SCALE_TOLERANCE, str(state["scaleNow"]))

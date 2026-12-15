@@ -315,3 +315,4 @@
 - Give a `caption` only where it adds a place or a name; it needs its own `caption` event or it never shows. Keep it off the person's face: the tab stands over the lower part of the photo.
 - Cut a wide photo tall around its subject before you give it: each photo fills the frame under the band, so a wide one would lose its sides.
 - The band is low on purpose and takes its colour from the photo; never ask for a white band.
+- A photo the voice stays on for more than about 6 seconds changes once more: a `focus` on the part the words name, or a second photo of the same event (a frame of the same year with its own `show`). A small photo has no room for a `focus`.
