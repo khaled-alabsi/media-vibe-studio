@@ -12,6 +12,7 @@ from pathlib import Path
 from support import harness
 
 from cli import story_check_command
+from models.story_check_errors import StoryCheckAnswerError, StoryCheckInputError
 from services import story_check_service
 
 READING = {"links": [[1, 2, "the castle named before", "goes_on", ""],
@@ -131,6 +132,21 @@ def test_words_that_point_back_without_saying_at_what_are_found_by_the_program_d
                                            "detail": "the start of what?", "fix": "say the start of this video"}]})
     harness.check("a fault the model already named for that sentence is listed once",
                   len(story_check_service.read_result(answer_text=named_answer, scene_list=scene_list)["issues"]) == 1, "")
+
+
+def test_scenes_with_no_spoken_words_and_an_answer_with_no_reading_are_refused_by_name():
+    try:
+        story_check_service.build_request_body(scene_list=[{"title": "The castle", "words": ["", "  "]}], model="the-critic")
+        refusal = ""
+    except StoryCheckInputError as error:
+        refusal = str(error)
+    harness.check("scenes of titles alone are refused: there is nothing to read", "no spoken words" in refusal, refusal)
+    try:
+        story_check_service.read_result(answer_text="I could not read it.", scene_list=[])
+        refusal = ""
+    except StoryCheckAnswerError as error:
+        refusal = str(error)
+    harness.check("an answer that holds no reading is refused, so the caller asks again", "Try again" in refusal, refusal)
 
 
 def test_with_no_model_named_nothing_is_sent_and_it_exits_2():
