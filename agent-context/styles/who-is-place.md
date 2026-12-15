@@ -410,8 +410,9 @@ Anti-patterns, never in any video of this style:
 
 ## Voice
 
-- The narrator is the VelvetVoice voice Michael (`velvet:michael`), every line in take 7. The owner chose it from
-  samples of that voice in several settings: "Stay by take 2", the second take he heard, which is take 7.
+- The narrator is the woman's voice of the actor videos, ZONOS3 `default_de4d191ca7574982` (the project's `voice`
+  `zonos3:default_de4d191ca7574982`; its seed, tone and pace come from the program's settings). The owner: "the
+  default voice has changed for this style from the male Michael to the female, the one used in the actor style."
 - The music is made new for each video by the music model, from a request of two parts: the mood, which the taste
   gives, and the sound of the place's own country or region (its instruments and its rhythm). The owner: "if it's a
   city in Spain, we can ask it to create excited Spain music background theme or horror Spain music scene depending
