@@ -58,19 +58,19 @@ workflow for this style." So every long video is made in these steps, and the ow
 - Opens with an introduction and closes with a closing of its own. The owner: "make sure in the final version you have
   a nice introduction and a final and a nice closing." The introduction shows the place from the first second, names
   it in its first sentence together with its strongest fact ("The United States set off twenty-three nuclear bombs over
-  Bikini Atoll."), and says its other strong facts over clips of them. The greeting is never inside it: it is the
-  welcome scene right after it, a scene of its own made with the `agenda` tool, the standard scene of every video of
-  this style. There the voice greets the viewer and says, in two or three whole sentences, whose story this is, what
-  they had and what happened to it, so the viewer has people to follow and a reason to stay. The route's stops light on
-  screen while those sentences are said; the voice never reads the stops as a list. ❌ "Welcome. In this video, we follow
-  its people from their lagoon, to the islands they were sent to, and down to the sunken fleet." The owner, of that
-  welcome: "I don't like the welcome", and its critic: "a table of contents that lists the stops rather than the
-  stakes". ✅ "Welcome. This is the story of a village of four hundred fishermen who were moved inland for a dam that
-  was meant to stand ten years, and who are still waiting to go back sixty years later." The owner, of a welcome said at the end of the
-  introduction over its last clip: "when it say welcome it seems like it's the same sentence, the same section as
-  before. It doesn't feel like a new scene ... Maybe we create a scene between the intro and the rest of the video. A
-  standard scene for the channel." A reviewer refuses an introduction that greets the viewer, and a video with no
-  welcome scene after it. Never open on "this ring of islands" or "this place" and name it
+  Bikini Atoll."), and says its other strong facts over clips of them. Its last part is one sentence that says whose
+  story this is, what they had and what happened to it, spoken over a picture of those people or of the place, so the
+  viewer has people to follow and a reason to stay. ✅ "This is the story of a village of four hundred fishermen who
+  were moved inland for a dam that was meant to stand ten years, and who are still waiting to go back sixty years
+  later." The video has no welcome scene, no line that greets the viewer or starts with "Welcome", and no roadmap: no
+  list of what the video will show, spoken or as stops on screen. ❌ "Welcome. In this video, we follow its people from
+  their lagoon, to the islands they were sent to, and down to the sunken fleet." ❌ A scene of its own after the
+  introduction that greets the viewer while a route's stops light up. The owner, of a video that had such a scene: "I
+  don't like the welcome scene. Starting with welcome also I don't like it ... Only the part that say this is the story
+  and then XXX, this part I like. So we don't need this roadmap thing. Let's drop it and let's [put] this text on some
+  image from the topic. So drop the welcome scene and merge it to the first scene and make it the last part of it." A
+  reviewer refuses a greeting, a roadmap and a welcome scene, and the build refuses an `agenda` scene right after the
+  introduction. Never open on "this ring of islands" or "this place" and name it
   sentences later: the owner called such an opening "weird" (constitution rule 2: the video's first words name it). The closing is its own last
   scene: one sentence that goes back to the introduction and says where it stands now, then thanks and a goodbye.
 - Is told in chapters, each one stretch of the story in time order and each its own scene (6 to 10 scenes), never in
@@ -81,12 +81,9 @@ workflow for this style." So every long video is made in these steps, and the ow
 ## The parts of the video (replaces)
 
 - **The introduction**, one scene of about 30 seconds: the place named in the first sentence with its strongest fact,
-  then its other strong facts over the clips that show them. No greeting.
-- **The welcome**, its own scene right after it, made with `agenda` (`look` `road_trip`, or another look that fits the
-  place): the greeting, then whose story this is and what is at stake, in whole sentences ("Every video" shows a bad and
-  a good one). The two to four stops are labels on screen, each named by its part of the story in at most 24 letters
-  ("Their lagoon", "The islands of exile", "The sunken fleet"), lit while the sentences are said, never read out as a
-  list.
+  then its other strong facts over the clips that show them, then, as its last part, the one sentence "This is the
+  story of ..." over a picture of the people or the place ("Every video" shows a good one). No greeting, no welcome
+  scene after it, no roadmap.
 - **Telling, in every chapter.** The viewer follows the place's people from the first chapter to the last: name them
   (a leader, a family, one person who was there), say what they want and what stands in their way, and tell each
   chapter as moments with a place, a time and people in it, never as a row of dates, sizes or sums. End each chapter on

@@ -147,6 +147,12 @@ when it is relevant to your work. The constitution's opening says what this file
   a long video spoken that way swings between moods so its scenes sound like different films, though the who-is concept
   already asks for no moods; the owner had to say it again: "we don't use any sound emotion". The build now refuses a
   who-is line with a mood; write `neutral` from the first draft, never set moods and strip them later.
+- A long video's welcome was remade three times and refused each time: said at the end of the introduction ("it
+  seems like it's the same sentence"), then as a scene of its own with the video's stops as a route, then with new
+  words; the owner: "I don't like the welcome scene. Starting with welcome also I don't like it ... we don't need this
+  roadmap thing." What he kept was one sentence, "This is the story of ...", over a picture of the subject, as the last
+  part of the first scene. Before you add a greeting scene, a "Welcome" line or a list of what the video will show to
+  any video, read its style for whether it wants one, and build none on your own.
 - A scene's first animation with no event is refused at the end of the drawing ("animation 1 shows nothing"), minutes
   into the build: a lead-in sentence before a quote card or a memorial goes into the same animation as the words that
   make the card appear.

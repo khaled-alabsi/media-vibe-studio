@@ -77,7 +77,8 @@ What the narration says and what facts appear.
 5. **Talk like a person.** Whole sentences that run on the way one person explains something to another, at most one
    number each, a pause after each. The consequence is the main clause; a colon or ", so" never joins two clauses; no
    fragments such as "Five cities, all in 3D."; no packed lists (the "Flow" part of `site/writing-docs.md` holds the
-   same rules with examples). A greeting and introduction open the video, a goodbye closes it. A trade word is
+   same rules with examples). A greeting and introduction open the video, a goodbye closes it; a style may leave
+   the greeting out and say so (the owner, of a long place video: "Starting with welcome also I don't like it"). A trade word is
    explained the first time it is said. A question the voice asks is one the words before it have not answered: never
    say who or what something is, then ask who or what it is (the owner, of a video that named its actor, then asked
    "Who was he?": "Why the fuck you define a person then you ask who is this?"). Every new scene and every new person or step of the story comes in with a

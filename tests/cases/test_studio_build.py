@@ -412,23 +412,25 @@ def test_a_who_is_video_whose_narrator_acts_moods_is_refused_defect():
                   studio_project_service.list_concept_design_refusals({**moody_project, "concept": ""}) == [], "")
 
 
-def test_a_long_place_video_whose_welcome_is_inside_its_introduction_is_refused_defect():
-    # Defect: a long place video said "Welcome. In this video ..." over the introduction's last clip; the owner: "it
-    # seems like it's the same sentence, the same section as before. It doesn't feel like a new scene."
-    # Fix: the long place style's workflow sets `welcome_scene`, and the build refuses a video whose second scene is not
-    # the welcome made with `agenda`.
+def test_a_long_place_video_with_a_welcome_scene_after_its_introduction_is_refused_defect():
+    # Defect: a long place video greeted its viewer in a scene of its own, with the video's stops as a route; the owner:
+    # "I don't like the welcome scene ... we don't need this roadmap thing ... drop the welcome scene".
+    # Fix: the long place style's workflow sets `welcome_scene` to false, and the build refuses a video of it whose
+    # second scene is made with `agenda`.
     project, _ = _make_project(kind="long",
                                avatar={"shape": "none"})
     scene_list = [{**scene, "context": "The viewer knows the story so far."} for scene in project["scenes"]]
     long_project = {**project, "concept": "who-is", "videoStyle": "who-is-place_long_15", "music": "x", "scenes": scene_list}
-    refusal_list = studio_project_service.list_concept_design_refusals(long_project)
-    harness.check("a video with no welcome scene after its introduction is refused, naming the agenda tool",
-                  any("welcome" in refusal and "agenda" in refusal for refusal in refusal_list), str(refusal_list))
+    harness.check("a video that goes from its introduction straight into the story passes it",
+                  not any("welcome" in refusal for refusal in studio_project_service.list_concept_design_refusals(long_project)),
+                  str(studio_project_service.list_concept_design_refusals(long_project)))
     welcome_scene = {**scene_list[1], "template": "agenda"}
     welcomed_project = {**long_project, "scenes": [scene_list[0], welcome_scene]}
-    harness.check("a video whose second scene is the agenda welcome passes it",
-                  not any("welcome" in refusal for refusal in studio_project_service.list_concept_design_refusals(welcomed_project)),
-                  "")
+    refusal_list = studio_project_service.list_concept_design_refusals(welcomed_project)
+    harness.check("a video whose second scene is an agenda welcome is refused, naming the style and what to do instead",
+                  any("welcome scene" in refusal and "who-is-place_long_15" in refusal and "last part of the introduction" in refusal
+                      for refusal in refusal_list),
+                  str(refusal_list))
 
 
 def test_a_long_actor_video_has_its_welcome_after_the_film_strip_and_the_introduction():

@@ -68,7 +68,7 @@ DRAWN_PICTURE_CREDITS = ("Picture made by", "Illustration made by")  # how a cre
 BACKGROUND_MUSIC_SETTING = "background_music_required"         # a concept's design setting: every video of it has background music, each its own track
 PLAIN_NARRATOR_SETTING = "narrator_without_moods"              # a concept's design setting: every line is spoken in the narrator's own plain reading
 PLAIN_MOOD = "neutral"                                         # the mood that asks the voice for none
-WELCOME_SETTING = "welcome_scene"                              # a style's design setting: the greeting is a scene of its own right after the introduction
+WELCOME_SETTING = "welcome_scene"                              # a style's design setting: true, the greeting is a scene of its own right after the introduction; false, the video has no such scene
 WELCOME_TOOL = "agenda"                                        # the tool that draws that welcome: the video's stops as a route
 WELCOME_PLACE = 2                                              # the welcome's place among the scenes: right after the introduction
 WELCOME_PLACE_AFTER_FILM_STRIP = 3                             # its place in a style that opens on a film strip: the strip, the introduction, the welcome
@@ -704,6 +704,12 @@ def list_concept_design_refusals(project: dict) -> list[str]:
                             f"{setting_source_dict[WELCOME_SETTING]} asks for one in every video of it: add a "
                             f"`{WELCOME_TOOL}` scene as the {PLACE_WORDS[welcome_place]} scene, with the greeting and the "
                             f"video's stops, and take the greeting out of the introduction")
+    if (workflow.design.get(WELCOME_SETTING) is False and len(scene_list) >= welcome_place
+            and scene_list[welcome_place - 1].get("template") == WELCOME_TOOL):
+        refusal_list.append(f"the video has a welcome scene right after its introduction, while "
+                            f"{setting_source_dict[WELCOME_SETTING]} asks for none in every video of it: take that "
+                            f"`{WELCOME_TOOL}` scene out, and say whose story this is in one sentence as the last part of "
+                            f"the introduction, with no greeting and no list of what the video will show")
 
     return refusal_list
 
