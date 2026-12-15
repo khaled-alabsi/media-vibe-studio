@@ -412,6 +412,25 @@ def test_a_who_is_video_whose_narrator_acts_moods_is_refused_defect():
                   studio_project_service.list_concept_design_refusals({**moody_project, "concept": ""}) == [], "")
 
 
+def test_a_long_place_video_whose_welcome_is_inside_its_introduction_is_refused_defect():
+    # Defect: a long place video said "Welcome. In this video ..." over the introduction's last clip; the owner: "it
+    # seems like it's the same sentence, the same section as before. It doesn't feel like a new scene."
+    # Fix: the long place style's workflow sets `welcome_scene`, and the build refuses a video whose second scene is not
+    # the welcome made with `agenda`.
+    project, _ = _make_project(kind="long",
+                               avatar={"shape": "none"})
+    scene_list = [{**scene, "context": "The viewer knows the story so far."} for scene in project["scenes"]]
+    long_project = {**project, "concept": "who-is", "videoStyle": "who-is-place_long_15", "music": "x", "scenes": scene_list}
+    refusal_list = studio_project_service.list_concept_design_refusals(long_project)
+    harness.check("a video with no welcome scene after its introduction is refused, naming the agenda tool",
+                  any("welcome" in refusal and "agenda" in refusal for refusal in refusal_list), str(refusal_list))
+    welcome_scene = {**scene_list[1], "template": "agenda"}
+    welcomed_project = {**long_project, "scenes": [scene_list[0], welcome_scene]}
+    harness.check("a video whose second scene is the agenda welcome passes it",
+                  not any("welcome" in refusal for refusal in studio_project_service.list_concept_design_refusals(welcomed_project)),
+                  "")
+
+
 def test_a_who_is_video_may_have_music_of_its_own_defect():
     # Defect: the build refused every who-is video whose music was not the one track made for an actor of space films,
     # while the concept asks for new music that fits each person.

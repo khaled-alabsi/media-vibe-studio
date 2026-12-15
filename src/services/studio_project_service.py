@@ -66,6 +66,8 @@ DRAWN_PICTURE_CREDITS = ("Picture made by", "Illustration made by")  # how a cre
 BACKGROUND_MUSIC_SETTING = "background_music_required"         # a concept's design setting: every video of it has background music, each its own track
 PLAIN_NARRATOR_SETTING = "narrator_without_moods"              # a concept's design setting: every line is spoken in the narrator's own plain reading
 PLAIN_MOOD = "neutral"                                         # the mood that asks the voice for none
+WELCOME_SETTING = "welcome_scene"                              # a style's design setting: the greeting is a scene of its own right after the introduction
+WELCOME_TOOL = "agenda"                                        # the tool that draws that welcome: the video's stops as a route
 CLOSING_QUESTION_SETTING = "closing_question_scene"           # a concept's design setting: its closing question has its own last scene after a pause
 LONGEST_VIDEO_SETTING = "longest_video_seconds"               # a style's design setting: the longest its video may last, which the build refuses past
 NO_TITLES_SETTING = "no_scene_titles"                         # a concept's design setting: no scene of it prints its title
@@ -674,6 +676,12 @@ def list_concept_design_refusals(project: dict) -> list[str]:
             refusal_list.append(f"{len(moody_list)} spoken line(s) carry a mood, while {setting_source_dict[PLAIN_NARRATOR_SETTING]} "
                                 f"asks for the narrator's own plain reading in every line: set their mood to "
                                 f"{PLAIN_MOOD!r} ({', '.join(moody_list[:5])})")
+    scene_list = project["scenes"]
+    if workflow.design.get(WELCOME_SETTING) and (len(scene_list) < 2 or scene_list[1].get("template") != WELCOME_TOOL):
+        refusal_list.append(f"the video has no welcome scene right after its introduction, while "
+                            f"{setting_source_dict[WELCOME_SETTING]} asks for one in every video of it: add a "
+                            f"`{WELCOME_TOOL}` scene as the second scene, with the greeting and the video's stops, and take "
+                            f"the greeting out of the introduction")
 
     return refusal_list
 
