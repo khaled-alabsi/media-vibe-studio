@@ -29,6 +29,7 @@ from validators import scene_validator  # noqa: E402
 CHECK_FPS = 2                                             # the checks read the layout at each animation, so few frames are drawn
 CACHE_SIZE = 64                                           # an unchanged scene is not drawn again
 RENDER_FAILED_CODE = "RENDER_FAILED"                      # d2v's own code for a scene its renderer refuses
+NOT_DRAWN_CODE = "SCENE_NOT_DRAWN"                        # the compile refused the scene, so nothing was drawn and nothing checked
 PAGE_ERROR_LINE = re.compile(r"(?:^|\s)[A-Za-z]*Error: (.+)$")   # "Error: ..." and "TypeError: ..." alike
 STACK_LINE = re.compile(r"^at\s")                         # a line of the error's stack, which says nothing to the person editing
 RENDER_LOCK = threading.Lock()                            # one drawing at a time: each one starts a browser
@@ -51,23 +52,34 @@ def _refusal_text(error: str) -> str:
 
 def check_scene(scene: dict,
                 resolution: tuple[int, int],
-                style_name: str) -> list[dict]:
-    """Give me what d2v finds when it draws this scene: the page's refusal, or the layout check's findings. A scene d2v's
-    compile checks already refuse has nothing to draw: those findings come with the live view."""
+                style_name: str,
+                project_dir: Path | None = None) -> list[dict]:
+    """Give me what d2v finds when it draws this scene: the page's refusal, or the layout check's findings. `project_dir`
+    is the scene's project, whose kept pictures (made or uploaded) a `resource:` name draws, as in the live view. A scene
+    d2v's compile refuses is not drawn: it gets one finding that says so and why, never an empty list."""
 
-    # the tool's page and the kit are in the key, so a fix to the page checks the scene again instead of giving old findings
+    picture_dir = project_dir / scene_preview_service.MEDIA_DIR_NAME if project_dir is not None else None
+    # the tool's page and the kit are in the key, so a fix to the page checks the scene again instead of giving old findings;
+    # the pictures' folder is in it too, so a scene checked without its pictures is checked again with them
     page_print = preview_video_service.find_template_fingerprint(template=str(scene.get("template", "")))
-    key = hashlib.sha256(json.dumps([scene, list(resolution), style_name, page_print], sort_keys=True).encode("utf-8")).hexdigest()
+    key_parts = [scene, list(resolution), style_name, page_print, str(picture_dir or "")]
+    key = hashlib.sha256(json.dumps(key_parts, sort_keys=True).encode("utf-8")).hexdigest()
     with CACHE_LOCK:
         cached_list = CACHE.get(key)
         if cached_list is not None:
             CACHE.move_to_end(key)
             return cached_list
     timing = animation_timing_service.estimate_timing_for_scene(scene=scene)
-    timeline, _ = scene_preview_service.compile_scene_timeline(scene=scene, timing=timing, resolution=resolution,
-                                                               style_name=style_name, fps=CHECK_FPS)
+    timeline, compile_finding_list = scene_preview_service.compile_scene_timeline(scene=scene, timing=timing,
+                                                                                  resolution=resolution,
+                                                                                  style_name=style_name, fps=CHECK_FPS,
+                                                                                  picture_dir=picture_dir)
     finding_list: list[dict] = []
-    if timeline is not None:
+    if timeline is None:
+        reason = "; ".join(str(finding.get("detail") or finding.get("code")) for finding in compile_finding_list)
+        finding_list = [{"code": NOT_DRAWN_CODE, "detail": f"the scene could not be drawn: {reason or 'the compile refused it'}",
+                         "fix": ""}]
+    else:
         timeline["videoSeed"] = "studio-check"
         timeline["language"] = "en"
         with RENDER_LOCK, tempfile.TemporaryDirectory(prefix="studio-check-") as scene_folder:

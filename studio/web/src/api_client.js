@@ -49,8 +49,9 @@ export const saveProject = (project) => callApi("PUT", `projects/${encodeURIComp
 export const buildPreview = (scene, resolution, style, colours, folder) => callApi("POST", "preview", {scene, resolution, style, colours, folder});
 // The small pictures of scenes: each item is {scene, resolution, style, colours}; the answer has one {key} or {error} each
 export const makeThumbnails = (items) => callApi("POST", "thumbnails", {items});
-// What d2v refuses only once it draws the scene: the page errors of the template and the layout check
-export const checkScene = (scene, resolution, style) => callApi("POST", "check", {scene, resolution, style});
+// What d2v refuses only once it draws the scene: the page errors of the template and the layout check; `folder` is the scene's
+// project, so a picture the project keeps (made or uploaded) is drawn, as in the live view
+export const checkScene = (scene, resolution, style, folder) => callApi("POST", "check", {scene, resolution, style, folder});
 
 // What the details panel makes: the words by a language model, the voice by Kokoro, a picture and a face by a picture model.
 export const makeWords = (folder, scene, language) => callApi("POST", "make/words", {folder, scene, language});

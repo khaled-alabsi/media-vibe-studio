@@ -535,7 +535,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
         // the scene d2v's compile checks accept is drawn once by d2v, which refuses what its template page cannot show
         setCheckDict((old) => ({...old, [scene.id]: []}));
         if (preview.timeline) {
-          api.checkScene(scene, project.resolution, look)
+          api.checkScene(scene, project.resolution, look, project.folder)
             .then((answer) => { if (token === checkToken.current) setCheckDict((old) => ({...old, [scene.id]: answer.findings})); })
             .catch(() => {});
         }

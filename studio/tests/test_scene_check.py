@@ -4,6 +4,8 @@ layout check), beside the problems d2v's compile checks already show, so the own
 import copy
 import json
 
+from PIL import Image
+
 import repo_paths
 import scene_check_service
 import scene_preview_service
@@ -32,10 +34,13 @@ def _hash_table_scene_naming_a_key_the_table_lacks() -> dict:
 
 
 def _findings_of_the_page(scene: dict) -> list[dict]:
-    """What the page lists: the live view's compile findings and the drawn scene's findings."""
+    """What the page lists: the live view's compile findings and, when the live view compiled the scene, the drawn scene's
+    findings (the page asks for the drawing check only then)."""
 
     preview = scene_preview_service.build_scene_preview(scene=scene, resolution=TALL, style_name="dark")
-    return preview["findings"] + scene_check_service.check_scene(scene=scene, resolution=TALL, style_name="dark")
+    drawn_list = scene_check_service.check_scene(scene=scene, resolution=TALL, style_name="dark") if preview["timeline"] else []
+
+    return preview["findings"] + drawn_list
 
 
 def test_a_hash_table_step_naming_a_key_the_table_does_not_hold_yet_is_listed_with_its_reason():
@@ -101,6 +106,32 @@ def test_a_fix_to_the_tools_page_checks_an_unchanged_scene_again_defect(monkeypa
     scene_check_service.check_scene(scene=scene, resolution=TALL, style_name="dark")
 
     assert len(drawn) == 2
+
+
+def test_a_scene_with_a_picture_of_its_project_is_drawn_and_one_the_compile_refuses_is_said_so_defect(monkeypatch, tmp_path):
+    # Defect: "Check scene" said nothing was wrong with every scene that shows a picture the project keeps, because the check
+    # compiled the scene without the project's pictures, the compile refused it, and the refusal was thrown away.
+    # Fix: the check takes the project's folder and draws the scene with its pictures; a scene the compile refuses gets one
+    # finding that says it could not be drawn and why, never an empty list.
+    (tmp_path / "media").mkdir()
+    Image.new(mode="RGB", size=(1600, 2880), color=(120, 90, 160)).save(tmp_path / "media" / "photo.png")
+    drawn = []
+    monkeypatch.setattr(scene_check_service.scene_render_service, "render_scene",
+                        lambda **arguments: drawn.append(1) or {"ok": False, "error": "Error: stand-in drawing"})
+    data = {"src": "resource:photo.png", "spots": [{"id": "oia", "x": 0.3, "y": 0.3, "w": 0.3, "h": 0.15, "note": "Oia, 1956"}]}
+    scene = _scene("spotlight_photo", data, [{"animation": 1, "action": "light_up", "targets": []},
+                                             {"animation": 2, "action": "focus", "targets": ["oia"]}])
+    scene["id"] = "scene-project-picture-check"
+
+    with_folder = scene_check_service.check_scene(scene=scene, resolution=TALL, style_name="dark", project_dir=tmp_path)
+    without_folder = scene_check_service.check_scene(scene=scene, resolution=TALL, style_name="dark")
+
+    assert len(drawn) == 1
+    assert [finding["code"] for finding in with_folder] == ["RENDER_FAILED"]
+    assert with_folder[0]["detail"] == "stand-in drawing"
+    assert [finding["code"] for finding in without_folder] == ["SCENE_NOT_DRAWN"]
+    assert without_folder[0]["detail"].startswith("the scene could not be drawn: ")
+    assert "resource:photo.png" in without_folder[0]["detail"]
 
 
 def test_the_server_answers_a_check_with_d2vs_findings(server_url, admin_cookie):  # noqa: F811

@@ -568,8 +568,15 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         if method == "POST" and part_list == ["check"]:
             request = self._read_json()
             resolution = tuple(request.get("resolution") or project_store.KIND_SETTINGS["short"]["resolution"])
+            # the scene's project, as for the live view: its kept pictures are drawn; the user must be allowed to open it
+            folder_name = str(request.get("folder") or "")
+            project_dir = None
+            if folder_name:
+                project_store.load_project(projects_dir=self.projects_dir, folder_name=folder_name, user_name=user_name)
+                project_dir = self.projects_dir / folder_name
             finding_list = scene_check_service.check_scene(scene=request["scene"], resolution=resolution,
-                                                           style_name=str(request.get("style") or "dark"))
+                                                           style_name=str(request.get("style") or "dark"),
+                                                           project_dir=project_dir)
             self._send_json(status=HTTPStatus.OK, body={"findings": finding_list})
             return
         self._send_json(status=HTTPStatus.NOT_FOUND, body={"error": "The studio does not know this request. Reload the page; if it comes back, the page and the studio are of different versions."})

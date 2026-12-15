@@ -327,7 +327,7 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         if (!preview.timeline) {
           return {scene, findings: preview.findings};
         }
-        const answer = await api.checkScene(chosen, editor.project.resolution, look);
+        const answer = await api.checkScene(chosen, editor.project.resolution, look, editor.project.folder);
         return {scene, findings: answer.findings};
       }, true),
   ];
