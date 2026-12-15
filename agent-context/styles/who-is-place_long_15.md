@@ -1,0 +1,131 @@
+# Style: who is place, long, up to 15 minutes
+
+Fits: a long portrait of one place whose story has enough real events to fill about 15 minutes (a place with a dark
+history, a place changed by one event, a wonder with a long past), told by a narrator over real clips of the place,
+photos the camera moves through, and maps, as a normal wide YouTube video. The short version of the same kind is
+`who-is-place`, a Short of under 3 minutes. The owner: "we need a workflow for the long video format and we name it
+... long then underscore then 15. 15 is maximal time the video can reach and I like it to try to hit this maximal
+time."
+
+Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: the four of the short place style, `vacation`,
+`hidden-gem`, `horror` and `special`; read the taste's file in `agent-context/tastes/who-is-place/` for its look,
+music and tone.
+
+Example: the Studio project `who-is-place-bikini-atoll-long` (Bikini Atoll, the horror taste), made by this file's
+workflow; it becomes the style's sample and template once the owner keeps it (constitution rule 39).
+
+**This style keeps every part of `who-is-place.md` that this file does not change.** Read that file first, then this
+one. Where a part below says "replaces", it takes the short style's part of that name away; where it says "adds", it
+goes on top of it. Read "the place" wherever a part of the concept says "the person", as the short style says.
+
+## The workflow (replaces the short style's draft rounds)
+
+The owner, after the first long pre-video: "remove this drafting step, remake of the video. Just you keep iterate and
+enhance and fill the gap until final version. I like this flow, I like what you are doing now. I want that to be the
+workflow for this style." So every long video is made in these steps, and the owner sees only the last one.
+
+1. **The research loop** ("Timeline research" below): the event list, each event filled, the links between events,
+   then the thin events searched again until each is full or marked "not to be told".
+2. **The script**, scene by scene, from the full note, written by `agent-context/instructions/script.md`, each line
+   with what comes on screen at it (a picture or a clip, a text, a focus, a cut).
+3. **The pre-video**, the maker's own check and never sent to the owner: one frame per line, its picture with its
+   words, spoken in the video's own voice, with the running length. The owner: "you don't need to send me the remake
+   each time, just send me the final version when you're done."
+4. **Three or four review rounds** over the script and the scene design before the build, each going through every
+   requirement (the constitution, the concept, this style and the short one, `warning.md`, the owner's remarks), the
+   missing information, the transitions and context, the introduction and the closing, and what can be better; each
+   round's findings and fixes written down. The owner: "I want you to do three or four iterations before building the
+   video ... see if all requirements are fulfilled, quality gate, missing information, anything that need to be
+   enhanced and so on."
+5. **One fresh critic helper** for the last round, just before the build: it made none of the video, and it judges the
+   content, what is spoken against what is shown and written on screen, every quality gate, the transitions, the
+   production and the closing, briefed with the owner's remarks as a numbered list in his words. Its findings are fixed
+   before the build. The owner: "just before creating the final version you dispatch a sub-agent ... So a fresh agent
+   will do the last iteration", and "this is how should be the flow for each new created video ... One subagent for
+   the final critic round."
+6. **The build**, then its checks (every line read back, the dark-screen check, frames every 2 seconds), then the final
+   video goes to the owner, alone. The owner: "I expect in the final version, as [the] instruction[s say], a smooth
+   transition and context and everything else."
+
+## Every video (adds)
+
+- Is wide, 1920 x 1080: a normal YouTube video, never a Short.
+- Lasts as close to 15:00 as the place's story fills with real events, at least 13:00, never more than 15:00. The
+  length comes from more events told in detail, never from slower or longer sentences about the same fact.
+- Opens with an introduction and closes with a closing of its own. The owner: "make sure in the final version you have
+  a nice introduction and a final and a nice closing." The introduction shows the place from the first second, says
+  its strongest facts over clips of them, then greets the viewer, names the place and says in one sentence what the
+  video follows ("Welcome to Bikini Atoll. In this video, we follow its people from the lagoon they lived on, to the
+  islands they were sent to, and down to the sunken fleet that still lies in its water."). The closing is its own last
+  scene: one sentence that goes back to the introduction and says where it stands now, then thanks and a goodbye.
+- Is told in chapters, each one stretch of the story in time order and each its own scene (6 to 10 scenes), never in
+  the short style's eight parts. "Where it is" and "Going there" are said inside the chapters they belong to, in a
+  sentence or two, when the place has a fact for them.
+- Has background music made for the place, as the short style's "Voice" part says, under the whole video.
+
+## The parts of the video (replaces)
+
+- **The introduction**, one scene of about 30 seconds: the strongest facts of the story over the clips that show
+  them, then the greeting, the name and what the video follows.
+- **The chapters**, one scene each, in time order: where it is and what it was before the story; each stretch of the
+  story; what came of it for the people; what the place is today. Each chapter's `context` says what the viewer knows
+  when it starts, and its first sentence says how it follows from the one before. A chapter that goes back in time
+  says so in its first words ("But go back to nineteen forty-six.").
+- **The closing**, its own last scene, as "Every video" says.
+
+## For every worker (replaces the short style's length and frame)
+
+- The video is wide (1920 x 1080) and lasts between 13:00 and 15:00.
+- Plan the length from the narrator's own pace measured on spoken lines alone (Savannah, about 3.09 words a second),
+  then add the pauses the build adds: 2,700 words are about 14.5 minutes of speech (`warning.md`, on the words a second
+  taken from a whole video).
+- Every other rule of the short style's part holds.
+
+## Timeline research (replaces)
+
+The owner: "I would assume that the research should be longer and it should be kind of loop ... we start with
+collecting all ... event timeline depending on the story ... and for each, we collect much data and detail as possible
+and maybe relationship to another topic, correlation with another stuff."
+
+1. **The event list.** Every event and thread of the place's story, in time order: what it was before people, who
+   lived there, each turning point, the people who changed it, what it is today. Give each event an id.
+2. **Fill each event, one at a time.** What happened, why, who took part, what came of it for the people and the
+   place, the numbers with their sources, and the media that show it (clips, photos, recordings, maps), each with its
+   licence. An event is full when each of these has an answer with a source.
+3. **Links.** For each event, which events it caused or came from, and what it shares with another (a person, a
+   place, a decision). The script's transitions come from these links.
+4. **Loop.** After each pass, list the thin events (an answer missing, no picture) and search again for those only,
+   until each is full or marked "not to be told" with the reason. A long video needs about 60 to 90 free pictures and
+   clips: when Wikimedia Commons' search refuses, list its categories (the place, its history, the people and the
+   things the story names) and look each file up by its title.
+5. **The outline.** Only a full note goes on. Each chapter gets a minute budget, the budgets add up to 14 to 15
+   minutes, and when the full events do not fill that, the research goes on, never the words.
+
+Every rule of the short style's "Timeline research" and "Research enhancement" holds as well.
+
+## Scene plan (replaces the short style's tools by part)
+
+- Most chapters are one `footage_mix` scene: the chapter's clips and photos in its `footage`, each taking the screen
+  at the word that names it. The tool takes at most 12 pictures and 8 texts in a scene: a chapter with more is split
+  in two at a change of time or place, each half with its own `context`.
+- Every line brings something new on screen at its words: its own picture or clip, a `cut` to the clip's next
+  moment, a `focus` on the part of the picture the line names (a box read off the picture itself), or a `text` (a
+  year, a name, a number the voice says, as spoken). One picture held still for more than about 10 seconds is a fault
+  (constitution rule 18); a quote or a short question may stay on the picture before it.
+- A picture is shown at most twice in the whole video (rule 28), and a picture of a place or time other than the
+  sentence's is never used (rule 40): a line with no such picture is cut (rule 25, `warning.md`).
+- A clip with words or a logo burnt in is shown only with a `crop` that leaves them out, checked on frames across
+  the seconds it plays.
+- The fall from space ("Where it is") and the closing rise of the short style are kept when the place has pictures
+  from space for them.
+- Tags stand top left as the short style says.
+
+## Scriptwriter (adds)
+
+- Write the introduction and the closing first, then the chapters between them, so each chapter leads to the next
+  and the closing goes back to the introduction.
+- A chapter that starts earlier in time than the one before ends says so in its first sentence, with the year.
+
+## Assembly (replaces)
+
+- The finished file lasts between 13:00 and 15:00; a longer one is cut back at the script, never sped up.
