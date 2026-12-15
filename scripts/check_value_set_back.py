@@ -41,7 +41,8 @@ def _list_changed_numbers(diff_text: str) -> list[tuple[str, str, str, str]]:
         elif line.startswith("+") and file_name:
             text = line[1:].strip()
             match = ASSIGNED_NUMBER.match(text)
-            if match and match["name"] in removed_by_name and removed_by_name[match["name"]] != match["value"]:
+            # compared as numbers, so 0 written again as 0.0 is no change
+            if match and match["name"] in removed_by_name and float(removed_by_name[match["name"]]) != float(match["value"]):
                 found_list.append((file_name, match["name"], removed_by_name[match["name"]], text))
 
     return found_list
