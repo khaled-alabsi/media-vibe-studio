@@ -5,6 +5,7 @@ seconds of plain colour written by the test."""
 
 import argparse
 import json
+import re
 import tempfile
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -158,6 +159,29 @@ def test_the_judge_is_told_what_can_be_read_on_a_picture():
     harness.check("the words on a picture reach the judge beside what the picture shows",
                   "Picture 1: a stone castle on a hill; on it one can read: the year 1220" in body["messages"][1]["content"],
                   body["messages"][1]["content"][:300])
+
+
+def test_the_judge_is_told_which_edge_cuts_off_a_head_and_can_name_that_fault_defect():
+    # The defect: a photo of two men stood in a video with both heads cut off by the frame's top edge, and the check named
+    # no fault: the reader was never asked how the frame cuts a picture, and the judge had no kind of fault for it.
+    # The fix: the reader writes a fourth thing, how the frame cuts the picture; it reaches the judge, who has `cut_subject`.
+    cut_answer = {"pictures": [[1, "two men standing in a yard", "King Juda", "both heads cut off above the eyes by the top edge"],
+                               [2, "a stone castle on a hill", "", "Nothing cut."]]}
+    description_list = picture_check_service.read_description_list(answer_text=json.dumps(cut_answer))
+    sentence_list = [{"number": 1, "words": "Their leader answered."}, {"number": 2, "words": "The castle stood."}]
+    body = picture_check_service.build_critic_request(sentence_list=sentence_list, description_list=description_list,
+                                                      model=JUDGE_MODEL)
+
+    user_text = body["messages"][1]["content"]
+    harness.check("how the frame cuts a picture reaches the judge",
+                  "how the frame cuts it: both heads cut off above the eyes by the top edge" in user_text, user_text[:400])
+    harness.check("a picture with nothing cut says nothing of a cut",
+                  "Picture 2: a stone castle on a hill\n" in user_text + "\n" and "Nothing cut" not in user_text, user_text[:400])
+    kind_list = re.findall(r"^- `(\w+)`:", body["messages"][0]["content"], flags=re.MULTILINE)
+    answer_shape_text = json.dumps(body.get("response_format"))
+    missing_list = [kind for kind in kind_list if f'"{kind}"' not in answer_shape_text]
+    harness.check("the judge's instruction names the cut-off head as a kind of fault", "cut_subject" in kind_list, str(kind_list))
+    harness.check("the answer the host is held to takes every kind the instruction names", missing_list == [], str(missing_list))
 
 
 def test_a_reader_that_describes_no_picture_and_a_scene_with_no_sentence_are_refused_by_name():

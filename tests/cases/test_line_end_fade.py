@@ -61,6 +61,23 @@ def test_a_line_that_ends_loud_is_written_faded_out_with_quiet_room_defect():
     harness.check("the line is longer by exactly that quiet room", len(written) == RATE + quiet_room, str(len(written)))
 
 
+def test_a_quiet_takes_soft_last_sound_is_kept_whole_defect():
+    # Defect: a voice model's take came back quiet (its speech 30 dB under full scale), and the last sound of its last
+    # word, softer still, lay under the fixed level the ends were cut at: the line was cut 0.04 s into that sound, and
+    # the owner heard the last word "hard cut off". Fix: the line is brought to its loudness first and its ends are cut
+    # after, so the cut level lies as far under the speech in a quiet take as in a loud one.
+    speech = 0.09 * _make_tone(1.0)                      # a tone of amplitude 0.045, a quiet take's speech
+    soft_end = 0.016 * _make_tone(0.25)                  # amplitude 0.008, under SILENCE_LEVEL as the take comes back
+    silence = np.zeros(int(0.3 * RATE), dtype=np.float32)
+    written = _write_line(np.concatenate([speech, soft_end, silence]))
+
+    kept_seconds = len(written) / RATE
+    harness.check("the line lasts as long as its speech and its soft last sound", kept_seconds > 1.2, f"{kept_seconds:.2f} s")
+    soft_part = written[int(1.05 * RATE):int(1.15 * RATE)]
+    soft_rms = float(np.sqrt(np.mean(soft_part ** 2))) if len(soft_part) else 0.0
+    harness.check("the soft last sound is still heard", soft_rms > tts_service.SILENCE_LEVEL, f"RMS {soft_rms:.4f}")
+
+
 def test_a_line_that_already_ends_in_silence_keeps_its_length_defect():
     # Defect: the fade must not lengthen or reshape a line whose take already ended in quiet. Fix: only a line whose sound
     # runs to its last sample gets quiet room added; a line with its own quiet tail is written as long as it was.

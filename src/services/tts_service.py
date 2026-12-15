@@ -54,7 +54,7 @@ CHATTERBOX_OWN_VOICE = "default"                              # Chatterbox's own
 CHATTERBOX_COPY_VOICE = "chatterbox-copy"                   # Chatterbox copying the owner's own recording (the page's choice)
 SILENCE_LEVEL = 0.01                                          # samples quieter than this at the ends are trimmed
 EDGE_PAD_S = 0.04                                             # sound kept before the first and after the last loud sample
-LINE_FORMAT = 2                                               # how a written line is made (trim, level, fade); raise it when that changes, so cached lines are made again
+LINE_FORMAT = 3                                               # how a written line is made (trim, level, fade); raise it when that changes, so cached lines are made again
 LINE_FADE_OUT_S = 0.07                                       # the end of every written line fades to silence over this long
 LINE_TARGET_DB = -18.0                                        # every written line's voiced part is brought to this RMS level
 LINE_PEAK_LIMIT = 0.95                                        # the gain never lifts a line's peak above this (full scale is 1.0)
@@ -658,13 +658,14 @@ def _find_single_word_recording(text: str,
 def _write_trimmed_animation(target: Path,
                         samples: np.ndarray,
                         sample_rate: int) -> None:
-    """Write `samples` to `target` without the silence at its ends, at the loudness every line has, and with its end faded out;
-    the file appears only once it is whole."""
+    """Write `samples` to `target` at the loudness every line has, without the silence at its ends, and with its end faded out;
+    the file appears only once it is whole. The line is brought to its loudness before its ends are cut, so a quiet take
+    keeps the soft last sound of its last word, which lies under `SILENCE_LEVEL` as the take comes back."""
 
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     partial = target.with_suffix(".partial.wav")
-    trimmed = _trim_silence(samples, sample_rate)
-    soundfile.write(partial, _fade_out_end(_level_line(trimmed, sample_rate), sample_rate), sample_rate, subtype="PCM_16")
+    trimmed = _trim_silence(_level_line(samples, sample_rate), sample_rate)
+    soundfile.write(partial, _fade_out_end(trimmed, sample_rate), sample_rate, subtype="PCM_16")
     partial.replace(target)
 
 

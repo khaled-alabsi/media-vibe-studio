@@ -18,12 +18,14 @@ from prompts import system_prompt_builder
 
 READER_WORKER = "picture-read"                            # the picture reader's name in context_map.json
 CRITIC_WORKER = "picture-check"                           # the picture critic's name in context_map.json
-ALWAYS_MAJOR_KINDS = {"other_subject", "wrong_text"}      # picture_check.md: "always `major`"
-ISSUE_KINDS = ["other_subject", "held", "repeated", "empty_frame", "wrong_text", "other"]   # picture_check.md's kinds of fault
+ALWAYS_MAJOR_KINDS = {"other_subject", "wrong_text", "cut_subject"}   # picture_check.md: "always `major`"
+ISSUE_KINDS = ["other_subject", "held", "repeated", "empty_frame", "wrong_text", "cut_subject", "other"]   # picture_check.md's kinds of fault
 DECISIONS = ["fits", "fault", "unsure"]                   # what the critic says of each pair
+NOTHING_CUT = "nothing cut"                               # picture_read.md: what the reader writes when every head and the main thing are whole
 MAX_READER_TOKENS = 6_000                                 # the pairs test: 22 pictures were described in 598 tokens, 15 in 681
 MAX_CRITIC_TOKENS = 6_000                                 # the pairs test: 15 descriptions were judged in 835 tokens, 22 in 655
-READER_SHAPE = "Answer with JSON only, in this shape: {\"pictures\": [[1, \"what the picture shows\", \"what you can read on it\"]]}."
+READER_SHAPE = ("Answer with JSON only, in this shape: {\"pictures\": [[1, \"what the picture shows\", \"what you can read "
+                "on it\", \"how the frame cuts it\"]]}.")
 CRITIC_SHAPE = ("Answer with JSON only, in this shape: {\"rows\": [[1, \"the moment the sentence tells\", \"the moment "
                 "the picture shows\", \"fits\"], [2, \"...\", \"...\", \"fault\"]], \"issues\": "
                 "[{\"sentence\": 2, \"kind\": \"...\", \"severity\": \"major\", \"detail\": \"...\"}]}.")
@@ -31,9 +33,9 @@ CRITIC_SHAPE = ("Answer with JSON only, in this shape: {\"rows\": [[1, \"the mom
 
 READER_SCHEMA = {                                         # the host holds each answer to its shape, so no bracket goes missing
     "type": "object",
-    "properties": {"pictures": {"type": "array", "items": {"type": "array", "minItems": 3, "maxItems": 3,
+    "properties": {"pictures": {"type": "array", "items": {"type": "array", "minItems": 4, "maxItems": 4,
                                                            "prefixItems": [{"type": "integer"}, {"type": "string"},
-                                                                           {"type": "string"}]}}},
+                                                                           {"type": "string"}, {"type": "string"}]}}},
     "required": ["pictures"],
 }
 CRITIC_SCHEMA = {
@@ -108,11 +110,18 @@ def build_reader_request(sentence_list: list[dict],
 
 
 def read_description_list(answer_text: str) -> list[dict]:
-    """Give me what the reader saw: one {"number", "shows", "reads"} for each picture it described."""
+    """Give me what the reader saw: one {"number", "shows", "reads", "cuts"} for each picture it described; `cuts` says
+    which edge of the frame cuts off a head or the picture's main thing, and is empty when nothing is cut."""
 
     decoded = _decode_answer(answer_text=answer_text, what="what the pictures show")
-    description_list = [{"number": row[0], "shows": str(row[1]).strip(), "reads": str(row[2]).strip() if len(row) > 2 else ""}
-                        for row in decoded.get("pictures") or [] if isinstance(row, list) and len(row) >= 2]
+    description_list = []
+    for row in decoded.get("pictures") or []:
+        if not isinstance(row, list) or len(row) < 2:
+            continue
+        cut_words = str(row[3]).strip() if len(row) > 3 else ""
+        description_list.append({"number": row[0], "shows": str(row[1]).strip(),
+                                 "reads": str(row[2]).strip() if len(row) > 2 else "",
+                                 "cuts": "" if cut_words.lower().rstrip(".") == NOTHING_CUT else cut_words})
     if not description_list:
         raise PictureCheckAnswerError("The model described no picture. Try again.")
 
@@ -127,7 +136,8 @@ def build_critic_request(sentence_list: list[dict],
     seen_line_list = []
     for description in description_list:
         read_text = f"; on it one can read: {description['reads']}" if description["reads"] else ""
-        seen_line_list.append(f"Picture {description['number']}: {description['shows']}{read_text}")
+        cut_text = f"; how the frame cuts it: {description['cuts']}" if description.get("cuts") else ""
+        seen_line_list.append(f"Picture {description['number']}: {description['shows']}{read_text}{cut_text}")
     seen_text = "\n".join(seen_line_list)
     user_text = (f"The sentences of one scene, in order:\n{list_sentence_text(sentence_list=sentence_list)}\n\n"
                  f"What the picture reader saw on screen as each sentence ended:\n{seen_text}\n\n{CRITIC_SHAPE}")

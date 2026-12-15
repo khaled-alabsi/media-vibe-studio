@@ -16,7 +16,7 @@ from prompts import system_prompt_builder
 WORKER = "story-check"                                    # the worker's name in context_map.json
 NO_LINK = "nothing"                                       # the `ledBy` of a sentence nothing before leads to
 THROWN_FACT = "thrown_fact"                               # the kind of fault a sentence with no link is
-ALWAYS_MAJOR_KINDS = {"flat_opening", "no_thread", "list_scene"}   # story_check.md: "always `major`"; a model marked a list scene minor
+ALWAYS_MAJOR_KINDS = {"flat_opening", "no_thread", "list_scene", "unclear_sentence"}   # story_check.md: "always `major`"; a model marked a list scene minor
 ISSUE_KINDS = ALWAYS_MAJOR_KINDS | {"no_pull", "other"}   # the kinds of a whole-video fault; a local model wrote them as link rows
 MAX_ANSWER_TOKENS = 12_000                                # the critic test's Gemma run wrote 2,485 tokens for 114 sentences
 ANSWER_SHAPE = ("Answer with JSON only, in this shape: {\"links\": [[1, 2, \"...\", \"cause\", \"\"], "
@@ -34,8 +34,7 @@ ANSWER_SCHEMA = {                                         # the host holds the a
                                                              {"type": "string"}]}},
         "issues": {"type": "array", "items": {"type": "object",
                                               "properties": {"scene": {"type": "integer"}, "animation": {"type": "integer"},
-                                                             "kind": {"enum": ["flat_opening", "no_thread", "list_scene",
-                                                                               "no_pull", "other"]},
+                                                             "kind": {"enum": sorted(ISSUE_KINDS)},
                                                              "severity": {"enum": ["major", "minor"]},
                                                              "detail": {"type": "string"}, "fix": {"type": "string"}},
                                               "required": ["scene", "animation", "kind", "severity", "detail", "fix"]}},

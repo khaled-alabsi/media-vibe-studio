@@ -87,7 +87,12 @@ tickets").
 - **Check that every "it", "it all" and "that" points at something already said.** A pointing word for a thing the voice
   has not named ("He told a reporter where it all began.") is an `unclear_step` and `major`. The `fix` names the thing.
   So is an outcome told with "it" ("It still worked."): ask what worked, and for whom, and give the sentence that says
-  it with the people in it.
+  it with the people in it. So is a word that points back and does not say at what: "the one you saw at the start"
+  (the start of what?), "earlier", "before", "back then". The `fix` names it ("at the start of this video").
+- **Check who acts in every sentence.** A thing or an animal that does what it cannot do ("a letter that had dated
+  itself, by the ink in it") is an `unclear_step` and `major`: the listener asks what the thing did, and how. The `fix`
+  says who or what really did it and what happened, one step per sentence, from the sources, with the "how" in a
+  sentence of its own.
 - **Read every animation once, as a listener who cannot go back.** A phrase tacked onto a sentence after a comma, such
   as "her question came out wrong, the silliest ever, she said later", is an `unclear_step` and `major`: the listener
   asks "what?". The `fix` gives it a sentence of its own with its subject and verb.

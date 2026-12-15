@@ -3,6 +3,7 @@ stand-in on this machine that answers with a fixed reading and keeps the request
 
 import argparse
 import json
+import re
 import tempfile
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -94,6 +95,17 @@ def test_a_script_that_keeps_its_projects_settings_beside_its_scenes_has_its_wor
     harness.check("the script's words reach the critic, its settings block beside them",
                   "Scene 1: The castle\n  1. Here is the castle.\n  2. It was built in 1220." in user_text,
                   f"exit {exit_code}, sent: {user_text[:200]!r}")
+
+
+def test_every_kind_of_fault_the_instruction_names_can_be_written_in_the_answer():
+    exit_code, request = _run_command(data=SCRIPT, model="the-critic")
+
+    kind_list = re.findall(r"^- `(\w+)`:", request["messages"][0]["content"], flags=re.MULTILINE)
+    answer_shape_text = json.dumps(request.get("response_format"))
+    missing_list = [kind for kind in kind_list if f'"{kind}"' not in answer_shape_text]
+    harness.check("the instruction names its kinds of fault as a list", "unclear_sentence" in kind_list, str(kind_list))
+    harness.check("the answer the host is held to takes every kind the instruction names", missing_list == [],
+                  f"exit {exit_code}, not in the answer's shape: {missing_list}")
 
 
 def test_with_no_model_named_nothing_is_sent_and_it_exits_2():

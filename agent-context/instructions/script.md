@@ -144,12 +144,21 @@ You have no tools. Everything you need is in the message.
   answered it all the same." A time between two events is a link to the listener too: ❌ "Her brother died, and six
   months later she died." tells that one caused the other. Join two events only when your sources say how one led to
   the other. Otherwise tell each in its own place, with what it meant, and put no count of months between them.
+- **A thing or an animal does only what it can do.** When your sentence makes a thing the one who acts, the listener
+  asks what it did and how, and gets no answer. Say who or what really did it and what happened, one step per sentence,
+  and give a surprising "how" a sentence of its own, never a half sentence hung on the thing. ❌ "The detective showed
+  the judge a letter that had dated itself, by the ink in it." ✅ "The detective showed the judge a letter. Its ink was
+  first sold in nineteen thirty, so nobody could have written it in nineteen twenty." The owner, of a fish that "had
+  made its own X-ray picture": "I don't understand what the fish done. It sounds like the fish did some action."
 - **Name a thing before you point at it.** Never write "it", "it all" or "that" for something the voice has not said
   yet, least of all in the line that leads into a recording. ❌ "He told a reporter where it all began." ✅ "He also loved
   horses. He told a reporter where that love began." Tell an outcome with the people in it, never with "it": a listener
   cannot tell what "it" was. Tack no phrase onto a sentence after a comma, such as a judgement and who gave it; give it a
   sentence of its own. ❌ "Her question came out wrong, the silliest ever, she said later. It still worked." ✅ "Her
   question came out wrong. She later called it the silliest she had ever asked. Even so, he invited her to lunch."
+  A word that points back in time or in the video says at what: "the start", "earlier", "before" and "back then" alone
+  leave the listener asking of what. ❌ "It was the bridge you saw at the start." ✅ "It was the bridge you saw at the
+  start of this video." The owner, of such a line: "Which start, start of what?"
 - **Say when and why somebody said it.** Words you report in your own voice need their occasion as much as a quote
   does. ❌ "His sons said his songs will live on." ✅ "When they announced his death, his sons said that his songs will
   live on."

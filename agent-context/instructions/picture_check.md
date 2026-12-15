@@ -42,21 +42,23 @@ Call a pair a `fault` only for one of these kinds:
   wedding party under a sentence about a factory closing; a modern street with cars under a sentence about 1940; a
   cheerful holiday snapshot under a sentence about a flood taking a village; a funeral under a sentence about the
   morning before the accident. Always `major`.
-- `wrong_text`: words, a name or a year written on the picture say something else than the sentence says, or are cut
-  off or too small to read. Always `major`.
+- `wrong_text`: words, a name or a year written on the picture say something else than the sentence says, are cut
+  off or too small to read, or stand partly outside the picture they belong to, on a band beside it. Always `major`.
+- `cut_subject`: the frame cuts off a person's head, or cuts through the main thing of the picture: the reader wrote
+  which edge cuts it. A viewer sees two bodies with no faces and asks who they are. Always `major`.
 - `held`: the same picture stays on screen over three sentences or more, so the viewer looks at one still while the
   story moves on. Name the first sentence of the run. Two sentences on one picture are no fault. `minor`, and `major`
   from five sentences.
 - `repeated`: a picture that was gone comes back later in the scene under another sentence. Name the sentence where it
   comes back. `minor`.
-- `empty_frame`: a large part of the frame is empty or black beside the picture. `minor`, and `major` when more than
-  half of the frame is empty.
+- `empty_frame`: a part of the frame beside the picture is empty, black, grey, or a blurred copy of the picture, so
+  the picture does not fill the frame. `minor`, and `major` when more than half of the frame is empty.
 - `other`: anything else a viewer would stumble over. Say what.
 
 # What you never do
 
 - Never guess a name or a place that is neither in the reader's description nor in the sentence.
-- Never mark a pair `fault` without listing why. Mark a pair `fault` for `other_subject`, `wrong_text` or
-  `empty_frame`. A picture that is only held or repeated still `fits` its own sentence: mark it `fits` and list the
+- Never mark a pair `fault` without listing why. Mark a pair `fault` for `other_subject`, `wrong_text`,
+  `cut_subject` or `empty_frame`. A picture that is only held or repeated still `fits` its own sentence: mark it `fits` and list the
   `held` or `repeated` fault.
 - Never judge the sentences themselves; another critic reads the words.

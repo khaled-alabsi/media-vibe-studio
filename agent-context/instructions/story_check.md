@@ -44,6 +44,17 @@ same of the scene's first sentence against the last sentence of the scene before
 4. **The pull.** At the end of each scene, does the viewer have a reason to want the next one: a question the story
    itself left open, a change still to come? Name every scene where a viewer would stop watching, and why.
 5. **The ending.** Does the last scene close the thread the video opened, and is it led to?
+6. **Each sentence on first hearing.** Go through the words twice more, each time with one search, and list every hit
+   as an `unclear_sentence`.
+   - **Search 1, a word that points back.** Find every "at the start", "at the beginning", "earlier", "before",
+     "back then", "you saw", "as we saw" and "the one you saw". For each, ask: the start of what, earlier than what,
+     saw where? When the sentence itself does not say it ("at the start of this video", "earlier that year"), it is a
+     hit: a listener asks "which start?".
+   - **Search 2, a thing that acts.** Find every sentence, and every half sentence that begins with "that" or
+     "which", where the one who does something is a thing or an animal, and the doing is something only a person or a
+     machine can do: make a picture, write, date, decide, show, prove, tell. "A letter that had dated itself, by the
+     ink in it" and "a fish that had made its own X-ray picture" are hits: a listener asks what the thing did, and
+     how. A thing doing what things do ("the ship sank", "the ash fell") is no hit.
 
 # Examples of faults, not the whole list
 
@@ -74,6 +85,9 @@ of the whole video), `kind`, `severity`, `detail` (what a viewer hears and why i
 - `no_thread`: the video, or a stretch of scenes, has no one to follow and reads as a list.
 - `list_scene`: a scene of facts or numbers in a row, with no moment to picture.
 - `no_pull`: a scene end where the viewer has no reason to go on.
+- `unclear_sentence`: a sentence of question 6, which a listener cannot picture on first hearing. Its `detail` says
+  what the listener asks ("what did the letter do?", "the start of what?"), and its `fix` says who or what really did
+  it, or what the word points at.
 - `other`: anything else that makes the viewer stop following or stop watching.
 
 A `fix` gives the words to say instead, about as long as the words it replaces. It uses only facts the words of the
@@ -81,6 +95,6 @@ video already hold, moved, joined or cut. When the right link needs a fact the w
 fact is missing ("say why they were moved"), and never makes one up.
 
 An issue is `major` when a viewer would lose the thread or stop watching there, otherwise `minor`. A flat opening, a
-video with no thread and a list scene are always `major`.
+video with no thread, a list scene and an unclear sentence are always `major`.
 
 `viewer`: two sentences. Where in the video would you have stopped watching, and why? What would have kept you?

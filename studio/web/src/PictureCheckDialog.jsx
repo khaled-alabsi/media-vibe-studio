@@ -12,6 +12,7 @@ const KIND_NAMES = {
   repeated: "This picture was already shown earlier in the scene",
   empty_frame: "Almost nothing is on screen",
   wrong_text: "The words on the picture do not fit the sentence",
+  cut_subject: "The frame cuts off a head or the main thing of the picture",
   other: "The picture does not fit its sentence",
 };
 
