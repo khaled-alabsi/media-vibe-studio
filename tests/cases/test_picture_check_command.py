@@ -17,7 +17,7 @@ from support import harness
 
 from cli import picture_check_command
 from models.picture_check_errors import PictureCheckAnswerError, PictureCheckInputError
-from services import picture_check_service
+from services import picture_check_service, picture_still_service
 
 READER_MODEL = "the-picture-reader"                       # the stand-in answers this model with DESCRIPTIONS
 JUDGE_MODEL = "the-judge"                                 # and this one with JUDGEMENT
@@ -173,6 +173,30 @@ def test_a_reader_that_describes_no_picture_and_a_scene_with_no_sentence_are_ref
     except PictureCheckInputError as error:
         refusal = str(error)
     harness.check("a range with no sentence is refused", "no sentence in that range" in refusal, refusal)
+
+
+def test_a_scenes_pairs_count_its_seconds_from_the_videos_start_and_a_missing_scene_is_refused():
+    with tempfile.TemporaryDirectory() as folder:
+        run_folder, video_file = _write_run(folder=Path(folder))
+        sentence_list = picture_still_service.list_scene_sentences(run_folder=run_folder,
+                                                                   scene_number=2,
+                                                                   first=1,
+                                                                   last=0)
+        picture_list = picture_still_service.list_sentence_pictures(video_file=video_file, sentence_list=sentence_list)
+        try:
+            picture_still_service.list_scene_sentences(run_folder=run_folder, scene_number=3, first=1, last=0)
+            refusal = ""
+        except PictureCheckInputError as error:
+            refusal = str(error)
+
+    end_list = [round(sentence["end"], 1) for sentence in sentence_list]
+    harness.check("scene 2's sentences end at seconds 1.6, 2.2 and 3.0 of the video, after scene 1's one second",
+                  end_list == [1.6, 2.2, 3.0], f"{end_list}")
+    harness.check("each sentence has its own JPEG",
+                  len(picture_list) == 3 and all(picture.startswith(b"\xff\xd8") for picture in picture_list),
+                  f"{len(picture_list)} pictures")
+    harness.check("a scene the video does not have is refused by its number",
+                  refusal == "The video has 2 scenes; there is no scene 3.", refusal)
 
 
 def test_with_no_picture_reader_named_nothing_is_sent_and_it_exits_2():
