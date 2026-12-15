@@ -16,8 +16,7 @@ PAGE = config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "record_crate.html"
 DATA = {"genre": "rock", "records": [{"id": "first", "title": "Bohemian Rhapsody", "year": 1975},
                                      {"id": "second", "title": "Somebody to Love", "year": 1976},
                                      {"id": "third", "title": "We Are the Champions", "year": 1977}]}
-READ_SCRIPT = ("return {...window.recordCrateState, wordsVisibility: [...document.querySelectorAll('.sleeveBox')]"
-               ".map((box) => getComputedStyle(box.querySelector('.title')).visibility)};")
+READ_SCRIPT = "return {...window.recordCrateState, shownIdList: window.D2V.listShownTexts().map((shown) => shown.id)};"
 
 
 def _read_page(time: float) -> dict | None:
@@ -62,4 +61,5 @@ def test_the_words_of_sleeves_still_in_the_crate_are_hidden_so_they_never_count_
     state = _read_page(time=1.5)
     harness.check("the first record stands pulled up", state["up"]["first"] == 1, str(state["up"]))
     harness.check("the two records still in the crate are down", state["up"]["second"] == 0 and state["up"]["third"] == 0, str(state["up"]))
-    harness.check("only the pulled sleeve shows its words", state["wordsVisibility"] == ["visible", "hidden", "hidden"], str(state["wordsVisibility"]))
+    sleeve_id_list = [text_id for text_id in state["shownIdList"] if text_id.startswith("sleeve:")]
+    harness.check("the words the scene check reads are the pulled sleeve's only", sleeve_id_list == ["sleeve:first"], str(state["shownIdList"]))

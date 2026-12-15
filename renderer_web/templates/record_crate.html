@@ -16,6 +16,7 @@
   .disc { position: absolute; will-change: transform; }
   .sleeve { position: absolute; inset: 0; border-radius: 6px; overflow: hidden; box-shadow: 0 -2px 0 rgba(255, 255, 255, 0.35) inset, 0 10px 24px rgba(0, 0, 0, 0.28); }
   .sleeve .ring { position: absolute; border-radius: 50%; border-style: solid; border-color: rgba(255, 255, 255, 0.2); }
+  .sleeve .words { position: absolute; inset: 0; }
   .sleeve .title { position: absolute; font: 700 88px/0.98 "Inter", system-ui, sans-serif; letter-spacing: -0.01em; text-transform: uppercase; color: #fbfaf6; }
   .sleeve .year { position: absolute; font: 600 116px/1 "Inter", system-ui, sans-serif; letter-spacing: -0.02em; color: #fbfaf6; }
   /* the crate's front: five planks on a dark back, over the sleeves' lower parts, so no sleeve's words show before it is pulled */
@@ -98,12 +99,15 @@
       Object.assign(title.style, {left: "56px", top: "60px", width: `${SLEEVE_PX - 140}px`, ...wordStyle, fontSize: `${Math.round(TITLE_PX * look.sizeShare)}px`});
       const year = Object.assign(document.createElement("div"), {className: "year", textContent: record.year === undefined ? "" : String(record.year)});
       Object.assign(year.style, {left: "56px", bottom: "50px", ...wordStyle, fontSize: `${Math.round(YEAR_PX * look.sizeShare)}px`});
-      sleeve.append(ring, title, year);
+      // the title and the year stand in one block, the text the scene check reads; it is hidden while the sleeve is down in the crate
+      const words = Object.assign(document.createElement("div"), {className: "words"});
+      words.append(title, year);
+      sleeve.append(ring, words);
       box.append(disc, sleeve);
       holder.append(box);
-      kit.registerText(`sleeve:${record.id}`, sleeve);
+      kit.registerText(`sleeve:${record.id}`, words);
 
-      return {...record, box, disc, title, year, restTop, restScale: 1 - number * BACK_SHRINK, pulls: []};
+      return {...record, box, disc, words, restTop, restScale: 1 - number * BACK_SHRINK, pulls: []};
     });
 
     // 2. The pulls in the order of their words: a sleeve is up from its pull until the next pull starts.
@@ -128,9 +132,7 @@
         // the record slides out to the right once its sleeve is nearly up
         record.disc.style.transform = `translateX(${SLIDE_PX * smoothstep((up - 0.8) / 0.2)}px)`;
         // a sleeve shows its words only while it is up: down in the crate they stand behind the planks, and would count as words on screen
-        const wordsVisibility = up > 0 ? "visible" : "hidden";
-        record.title.style.visibility = wordsVisibility;
-        record.year.style.visibility = wordsVisibility;
+        record.words.style.visibility = up > 0 ? "visible" : "hidden";
         upList[record.id] = Number(up.toFixed(3));
       }
       window.recordCrateState = {time, up: upList, pulledTop: PULLED_TOP_PX, sleeve: {left: sleeveLeft, size: SLEEVE_PX}, frame: {width: FRAME_W, height: FRAME_H}};

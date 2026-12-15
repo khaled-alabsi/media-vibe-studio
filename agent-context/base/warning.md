@@ -175,4 +175,6 @@ when it is relevant to your work. The constitution's opening says what this file
 - The scene check reads every word a page holds, also words covered by another part (a sleeve behind a crate's planks)
   or moved out of the frame (a pass pulled up), and refuses them as cut by the frame or laid over each other. Two new
   tools of one style were refused for it in two builds, each found only after the voice was spoken. A page you write
-  hides a part's words with `visibility` whenever the viewer cannot see them, and its test seeks to such a moment.
+  hides a part's words with `visibility` on the element it registers as text (the check looks at that element and
+  its parents, never at its children), and its test seeks to such a moment and reads `D2V.listShownTexts()`, the list
+  the check reads. A fix that hid the children passed its own test and was refused by the next build.
