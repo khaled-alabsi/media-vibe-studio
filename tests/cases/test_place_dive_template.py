@@ -230,14 +230,18 @@ def test_a_dive_onto_an_atoll_crosses_the_empty_sea_in_half_a_second_defect():
     # Defect: the Bikini Atoll dive showed about 1 s of almost empty dark ocean with a pin before the first picture from space,
     # because the zoom slowed down at its end, which over open sea is the stretch where the earth's photo shows only sea.
     # Fix: over open sea the zoom into the first picture eases in: slow while the land round it still shows, fast over the sea.
-    result = _read_states(frame_name="tall", picture_list=_make_picture_list("tall"), where=BIKINI_ATOLL, has_map=False)
-    harness.check("the atoll dive draws its scene", "value" in result, str(result.get("error"))[:600])
-    if "value" not in result:
-        return
-    sea_alone = [round(state["time"], 2) for state in result["value"]
-                 if [layer["id"] for layer in state["layers"]] == ["earth"] and state["kmAcross"] < SEA_ONLY_KM_ACROSS]
-    harness.check(f"the earth's photo is shown alone under {SEA_ONLY_KM_ACROSS} km across for at most {MAX_SEA_ALONE_SECONDS} s",
-                  len(sea_alone) * SAMPLE_SECONDS <= MAX_SEA_ALONE_SECONDS, str(sea_alone))
+    # Defect, again: a long Bikini Atoll video whose dive had a `map` step showed about 5 s of that dark ocean with one pin, since
+    # the map step's move fell to the map's scale over the sea and the camera sank there until the next word.
+    # Fix: over open sea a `map` step moves nothing; the earth stays until the first zoom crosses the sea.
+    for has_map in (False, True):
+        result = _read_states(frame_name="tall", picture_list=_make_picture_list("tall"), where=BIKINI_ATOLL, has_map=has_map)
+        harness.check(f"the atoll dive draws its scene (map step: {has_map})", "value" in result, str(result.get("error"))[:600])
+        if "value" not in result:
+            continue
+        sea_alone = [round(state["time"], 2) for state in result["value"]
+                     if [layer["id"] for layer in state["layers"]] == ["earth"] and state["kmAcross"] < SEA_ONLY_KM_ACROSS]
+        harness.check(f"the earth's photo is shown alone under {SEA_ONLY_KM_ACROSS} km across for at most {MAX_SEA_ALONE_SECONDS} s "
+                      f"(map step: {has_map})", len(sea_alone) * SAMPLE_SECONDS <= MAX_SEA_ALONE_SECONDS, str(sea_alone))
 
 
 def test_a_closing_rise_opens_on_the_closest_picture_and_ends_on_the_whole_earth_held_still():

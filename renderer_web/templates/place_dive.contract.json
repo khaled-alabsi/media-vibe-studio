@@ -81,7 +81,7 @@
     "map": {
       "hint": "The camera falls into the map round the place",
       "targets": "none",
-      "does": "the camera falls from the earth into a map of the land round the place, about three times the ground of the first picture across the frame, the marker pinning the place and the country's name going. Put it on the words that name the region or the nearest city",
+      "does": "the camera falls from the earth into a map of the land round the place, about three times the ground of the first picture across the frame, the marker pinning the place and the country's name going. Put it on the words that name the region or the nearest city. A place in open sea (an atoll, a small island far from land) has no map round it: there this step moves nothing, so leave it out and let the first `zoom` cross the sea",
       "event_fields": {"seconds": {"title": "How long the fall takes", "type": "number", "minimum": 1, "maximum": 4, "default": 2.4}}
     },
     "zoom": {

@@ -78,7 +78,9 @@ owner: "A video that has all only generic photos or images is not accepted. I me
 street and building."); in a video about a person, no interview video, no known film scene and no audio from an
 interview anywhere in it (`major`; the owner: "There are no interviews videos or some known filems scenes or audios from
 some interviews. Videos should have been rejected");
-a still that stays blank or nearly blank after its scene's first second (an opening with no picture is `major`,
+a still that stays blank or nearly blank after its scene's first second, a screen of one dark colour with only a pin, a
+dot or a line on it for more than a second inside a scene included (a fall from space over open sea, a map of open water:
+look at the frames every half second where a scene moves from the earth to a place) (an opening with no picture is `major`,
 except under an animation a face fills, below, and except a chalkboard lesson's grid page: a dark blue-violet page with a
 faint grid, 3D axes turning under the title and the presenter in a large round window at the top right is that
 style's opening, and a photo or a drawn picture behind a chalkboard lesson's title is `major`); a picture squeezed into one part of

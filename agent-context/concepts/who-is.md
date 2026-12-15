@@ -25,6 +25,8 @@ Styles:
 - `who-is-politician`: the same for a politician; empty until the first politician video.
 - `who-is-place`: a tall YouTube Short about one interesting place, in eight parts, with a taste for each kind of
   place.
+- `who-is-place_long_15`: a wide video of 13 to 15 minutes about one interesting place, told in chapters from a looped
+  research of its events.
 
 A project of this concept names its style in `videoStyle` (`"videoStyle": "who-is-actor"`), beside `concept`. The build
 refuses one without it, since it checks there which parts every video of that style keeps.

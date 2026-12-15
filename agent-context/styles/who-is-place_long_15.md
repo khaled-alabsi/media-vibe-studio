@@ -18,7 +18,7 @@ workflow; it becomes the style's sample and template once the owner keeps it (co
 one. Where a part below says "replaces", it takes the short style's part of that name away; where it says "adds", it
 goes on top of it. Read "the place" wherever a part of the concept says "the person", as the short style says.
 
-## The workflow (replaces the short style's draft rounds)
+## The workflow
 
 The owner, after the first long pre-video: "remove this drafting step, remake of the video. Just you keep iterate and
 enhance and fill the gap until final version. I like this flow, I like what you are doing now. I want that to be the
@@ -50,7 +50,7 @@ workflow for this style." So every long video is made in these steps, and the ow
    video goes to the owner, alone. The owner: "I expect in the final version, as [the] instruction[s say], a smooth
    transition and context and everything else."
 
-## Every video (adds)
+## Every video
 
 - Is wide, 1920 x 1080: a normal YouTube video, never a Short.
 - Lasts as close to 15:00 as the place's story fills with real events, at least 13:00, never more than 15:00. The
@@ -87,7 +87,7 @@ workflow for this style." So every long video is made in these steps, and the ow
   says so in its first words ("But go back to nineteen forty-six.").
 - **The closing**, its own last scene, as "Every video" says.
 
-## For every worker (replaces the short style's length and frame)
+## For every worker
 
 - The video is wide (1920 x 1080) and lasts between 13:00 and 15:00.
 - Savannah speaks every line of a long video at speed 1.1 (`voiceSpeed` 1.1), with no mood: every line `neutral`, so
@@ -120,7 +120,7 @@ and maybe relationship to another topic, correlation with another stuff."
 
 Every rule of the short style's "Timeline research" and "Research enhancement" holds as well.
 
-## Scene plan (replaces the short style's tools by part)
+## Scene plan
 
 - Give the chapters different tools: a video of fewer than 24 scenes lets one tool build at most 2 scenes, and two
   scenes in a row never share a tool (constitution rule 37, which the build checks). So 10 to 12 chapters need at
@@ -133,7 +133,8 @@ Every rule of the short style's "Timeline research" and "Research enhancement" h
   over land. Never give a place in the open sea (an atoll, an island far from any coast) a `map` scene, not even for a
   journey between islands: the map is plain blue water with one dot and one line, and a long Bikini Atoll video showed
   it for 56 seconds. Show such a way on a picture of its time (a fallout map of 1954 on a film reel frame), or on the
-  places' own photos. Read each tool's
+  places' own photos. For the same reason its `place_dive` has no `map` step: go from `country` straight to the first
+  `zoom` (a long Bikini Atoll video with a `map` step showed about 5 seconds of dark sea with one pin). Read each tool's
   contract before you plan it, and count the tools of the whole video before the build. A long Bikini Atoll draft
   gave all 10 chapters to `footage_mix`, and the build would have refused it.
 - Plan the photos by what each tool holds: `footage_mix` takes 12 clips and photos, `spotlight_photo` 6 photos and 6
@@ -170,7 +171,7 @@ Every rule of the short style's "Timeline research" and "Research enhancement" h
   from space for them.
 - Tags stand top left as the short style says.
 
-## Scriptwriter (adds)
+## Scriptwriter
 
 - Write the introduction and the closing first, then the chapters between them, so each chapter leads to the next
   and the closing goes back to the introduction.

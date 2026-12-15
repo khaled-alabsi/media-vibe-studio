@@ -106,7 +106,9 @@ when it is relevant to your work. The constitution's opening says what this file
   `ffmpeg -i <video> -vf blackdetect=d=0.1:pix_th=0.1 -an -f null -` on every draft, and look at each dark stretch it
   names that is not a scene's fade. It came back a third time in a closing scene that plays the fall backwards, with
   the place's picture held still for 4.5 s before it: a tool used in a new way repeats the old faults of its first
-  way, so look at the new way's frames every half second too.
+  way, so look at the new way's frames every half second too. It came back a fourth time, for about 5 s, in a long
+  video whose dive had a `map` step the style already said to leave out over open sea; the tool now moves nothing at
+  such a step, but still run blackdetect and look at every dark stretch inside a scene.
 - A script cut to fit a Short keeps the event and drops its outcome: ash fell on a boat's crew, islanders were
   measured and taken away, and the video never said what it did to them. The owner had called a draft "missing a lot
   of information" before and asked again: "Was it harmful? In which way?" Before the voice is made, read each sentence

@@ -339,7 +339,11 @@
       const room = (next ? next.start : planEnd) - start;
       const seconds = clamp(kit.readEventSeconds(event, MOVE_SECONDS[event.action] ?? 0), MIN_MOVE_SECONDS, Math.max(MIN_MOVE_SECONDS, room));
       if (event.action === "map") {
-        moveList.push({start, seconds, to: mapScale});
+        // over open sea the map step moves nothing: its fall would end in the earth's empty sea, a dark screen with one pin held
+        // until the next word; the earth stays while its land shows, and the first zoom crosses the sea fast
+        if (!isOpenSea) {
+          moveList.push({start, seconds, to: mapScale});
+        }
       } else if (event.action === "zoom") {
         const isSeaCrossing = isOpenSea && lastPicture === null;
         lastPicture = pictureList.find((one) => one.id === event.targets[0]);

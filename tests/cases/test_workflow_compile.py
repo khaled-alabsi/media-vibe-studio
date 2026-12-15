@@ -395,6 +395,28 @@ def test_unknown_steps_tools_settings_and_parts_are_refused_by_name():
     harness.check("a part for a step the workflow does not hold", "Clips" in refusal, refusal)
 
 
+def test_a_steps_part_heading_with_a_note_other_than_replaces_is_refused_by_name_defect():
+    # Defect: a long style headed its parts "Scene plan (replaces the short style's tools by part)" and "Scriptwriter (adds)";
+    # the program matched neither to its step, so every worker read them and the scene plan's rules replaced nothing.
+    # Fix: a heading that names a step's part with any note in brackets but " (replaces)" is refused, naming both forms.
+    for heading in ("Planner (adds)", "Planner (replaces the short style's tools)"):
+        context_dir = _make_context()
+        _write_level(context_dir=context_dir,
+                     relative="styles/demo-style",
+                     markdown=f"# Style: demo-style\n\nConcept: `demo`.\n\n## {heading}\n\n- Style planner rule.\n",
+                     workflow=None)
+        refusal = _refusal(context_dir=context_dir, style="demo-style")
+        harness.check(f"the heading {heading!r} is refused, naming the part and the replaces mark",
+                      heading in refusal and "Planner (replaces)" in refusal, refusal)
+    context_dir = _make_context()
+    _write_level(context_dir=context_dir,
+                 relative="styles/demo-style",
+                 markdown="# Style: demo-style\n\nConcept: `demo`.\n\n## Worked example (v2)\n\n- An example.\n",
+                 workflow=None)
+    harness.check("a free part with a note in brackets still builds",
+                  _refusal(context_dir=context_dir, style="demo-style") == "")
+
+
 def test_a_style_and_a_concept_that_do_not_match_are_refused():
     context_dir = _make_context()
     _write_level(context_dir=context_dir,

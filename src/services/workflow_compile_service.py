@@ -28,6 +28,7 @@ STEP_FILE = "step.json"                                       # a step's own fil
 WORKFLOW_SUFFIX = ".workflow.json"                            # a level's workflow file, beside its `.md`
 DESIGN_SETTINGS = "design"                                    # the settings key of the look every step shares
 REPLACES_MARK = " (replaces)"                                 # ending a heading, replaces the parents' parts of it
+NOTED_HEADING = re.compile(r"(.+?) \([^()]*\)")               # a heading with a note in brackets at its end: its name first
 YOU_ARE_HERE = "  <- you are here"                            # the mark of a step's own line in its list of all steps
 CONCEPT_LINE = re.compile(r"^Concept: `([a-z0-9-]+)`", re.M)  # a style's line naming its concept
 TASTES_FOLDER = "tastes"                                      # the tastes, one folder per style: tastes/<style>/<taste>.md
@@ -361,6 +362,12 @@ def compile_workflow(context_dir: Path,
             part_heading = heading.removesuffix(REPLACES_MARK)  # the worker reads the heading without the mark
             part = InstructionPartSpec(source=f"{source}.md", heading=part_heading, text=text)
             if part_heading not in heading_dict:
+                noted = NOTED_HEADING.fullmatch(part_heading)
+                if noted and noted.group(1) in heading_dict:
+                    raise WorkflowRefused(f"{source}.md has the part {heading!r}: a step's part is headed "
+                                          f"{noted.group(1)!r} to add to its parents' part, or "
+                                          f"{noted.group(1) + REPLACES_MARK!r} to replace it; any other note in "
+                                          f"brackets gives it to every worker instead of its step")
                 target_list = shared_list
             else:
                 step_id = heading_dict[part_heading]
