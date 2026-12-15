@@ -136,7 +136,7 @@
     "corner": "top-right",
     "size": "small"
    },
-   "context": "The viewer has heard the atoll's strongest facts; now the narrator greets them and lays out the route the video takes.",
+   "context": "The viewer has heard the atoll's strongest facts; now the narrator greets them and says whose story this is and what it cost them, while the route lights on screen.",
    "template": "agenda",
    "data": {
     "look": "road_trip",
@@ -154,7 +154,7 @@
    },
    "animations": [
     {
-     "words": "Welcome. In this video, we follow the people of Bikini from their lagoon,",
+     "words": "Welcome. This is the story of the one hundred and sixty-seven people of Bikini, who gave up their lagoon because they were told it was only for a while,",
      "mood": "neutral",
      "events": [
       {
@@ -167,12 +167,12 @@
        "targets": [
         1
        ],
-       "at": 0.904
+       "at": 0.645
       }
      ]
     },
     {
-     "words": "to the islands they were sent to,",
+     "words": "and who were then sent to islands where they went hungry, while the bombs fell on their home.",
      "mood": "neutral",
      "events": [
       {
@@ -180,12 +180,12 @@
        "targets": [
         2
        ],
-       "at": 0.212
+       "at": 0.28
       }
      ]
     },
     {
-     "words": "and down to the sunken fleet in its water.",
+     "words": "They lost more than land, since that lagoon had fed them, and the fleet the bombs sank still lies on its floor.",
      "mood": "neutral",
      "events": [
       {
@@ -193,7 +193,7 @@
        "targets": [
         3
        ],
-       "at": 0.548
+       "at": 0.595
       }
      ]
     }
@@ -242,19 +242,19 @@
    },
    "animations": [
     {
-     "words": "Bikini lies in the Marshall Islands, about eight hundred and fifty kilometres northwest of their capital, Majuro.",
+     "words": "Their home lies in the Marshall Islands, about eight hundred and fifty kilometres northwest of the capital, Majuro.",
      "mood": "neutral",
      "events": [
       {
        "action": "country",
        "targets": [],
        "seconds": 1.6,
-       "at": 0.168
+       "at": 0.2
       }
      ]
     },
     {
-     "words": "It is a ring of twenty-three low islands of coral and sand around a lagoon.",
+     "words": "It is a ring of twenty-three low islands of coral and sand around that lagoon.",
      "mood": "neutral",
      "events": [
       {
@@ -262,29 +262,29 @@
        "targets": [
         "region"
        ],
-       "at": 0.107
+       "at": 0.103
       },
       {
        "action": "name",
        "targets": [],
-       "at": 0.44
+       "at": 0.423
       },
       {
        "action": "zoom",
        "targets": [
         "atoll58"
        ],
-       "at": 0.907
+       "at": 0.91
       }
      ]
     },
     {
-     "words": "Together its islands hold a lagoon of five hundred and ninety-four square kilometres, and the land rises only about two metres above the low tide.",
+     "words": "The land around it rises only about two metres above the low tide, and on it the people grew their coconuts.",
      "mood": "neutral",
      "events": []
     },
     {
-     "words": "The largest island, Bikini itself, is four kilometres long, and in Marshallese its name, Pikinni, means the surface of coconuts.",
+     "words": "The largest island, Bikini itself, is named for them, since in Marshallese Pikinni means the surface of coconuts.",
      "mood": "neutral",
      "events": [
       {
@@ -292,7 +292,7 @@
        "targets": [
         "atoll43"
        ],
-       "at": 0.031
+       "at": 0.035
       }
      ]
     }
@@ -379,7 +379,7 @@
    },
    "animations": [
     {
-     "words": "People have lived in these islands since the first centuries after Christ, and on Bikini they lived from the lagoon.",
+     "words": "People have lived from that lagoon and those coconuts since the first centuries after Christ.",
      "mood": "neutral",
      "events": [
       {
@@ -440,7 +440,7 @@
      ]
     },
     {
-     "words": "Japan took them from Germany in nineteen fourteen, and in the Second World War it put a watchtower on Bikini, an outpost of its base on Kwajalein.",
+     "words": "Japan took them from Germany in nineteen fourteen. In the Second World War it had a base on Kwajalein, and it put a watchtower on Bikini as an outpost of that base.",
      "mood": "neutral",
      "events": [
       {
@@ -456,7 +456,7 @@
         "f4"
        ],
        "text": "Kwajalein",
-       "at": 0.932
+       "at": 0.561
       }
      ]
     },
@@ -482,7 +482,7 @@
      ]
     },
     {
-     "words": "So in February nineteen forty-six, the military governor, Commodore Ben Wyatt, asked the one hundred and sixty-seven people of Bikini to leave for a while, for the good of mankind and to end all world wars.",
+     "words": "So in February nineteen forty-six, the military governor, Commodore Ben Wyatt, asked the people of Bikini to leave, for the good of mankind and to end all world wars.",
      "mood": "neutral",
      "events": [
       {
@@ -498,7 +498,7 @@
         "f6"
        ],
        "text": "For the good of mankind",
-       "at": 0.796
+       "at": 0.747
       }
      ]
     },
@@ -577,7 +577,7 @@
      ]
     },
     {
-     "words": "And the islanders believed that Rongerik was haunted by the Demon Girls of Ujae.",
+     "words": "They feared the place too, since they believed Rongerik was haunted by the Demon Girls of Ujae.",
      "mood": "neutral",
      "events": []
     },
@@ -767,9 +767,9 @@
       "move": "push_in"
      },
      {
-      "id": "rats-cage",
+      "id": "rats-cage-full",
       "kind": "clip",
-      "src": "resource:rats-cage.mp4",
+      "src": "resource:rats-cage-full.mp4",
       "clip_start": 0,
       "clip_end": 22
      },
@@ -781,10 +781,10 @@
       "clip_end": 13
      },
      {
-      "id": "able",
+      "id": "able-full",
       "kind": "clip",
-      "src": "resource:able.mp4",
-      "clip_start": 1,
+      "src": "resource:able-full.mp4",
+      "clip_start": 3,
       "clip_end": 18
      },
      {
@@ -825,7 +825,7 @@
    },
    "animations": [
     {
-     "words": "But go back to nineteen forty-six. While its people waited on Rongerik, the navy filled their lagoon with ninety-five target ships.",
+     "words": "All of that was the price of the tests. While the people waited on Rongerik in nineteen forty-six, the navy filled their lagoon with ninety-five target ships.",
      "mood": "neutral",
      "events": [
       {
@@ -898,7 +898,7 @@
      ]
     },
     {
-     "words": "To learn what radiation does to living bodies, the vice admiral in charge, William Blandy, put animals on the ships.",
+     "words": "Scientists also warned that the test ignored what radiation does to sailors, so the vice admiral in charge, William Blandy, put animals on the ships.",
      "mood": "neutral",
      "events": [
       {
@@ -906,14 +906,14 @@
        "targets": [
         "blandy-1945"
        ],
-       "at": 0.44
+       "at": 0.564
       },
       {
        "action": "text",
        "targets": [
         "t4"
        ],
-       "at": 0.647
+       "at": 0.725
       }
      ]
     },
@@ -924,7 +924,7 @@
       {
        "action": "show",
        "targets": [
-        "rats-cage"
+        "rats-cage-full"
        ],
        "at": 0.0
       }
@@ -962,7 +962,7 @@
       {
        "action": "show",
        "targets": [
-        "able"
+        "able-full"
        ],
        "at": 0.0
       }
@@ -1216,7 +1216,7 @@
      "events": []
     },
     {
-     "words": "In nineteen ninety-six, a government study found that the death rate of these sailors was four point six percent higher.",
+     "words": "For the sailors who had scrubbed those decks, the harm showed decades later, when a government study in nineteen ninety-six found their death rate four point six percent higher.",
      "mood": "neutral",
      "events": [
       {
@@ -1225,7 +1225,7 @@
         "label8"
        ],
        "place": "top_left",
-       "at": 0.025
+       "at": 0.588
       }
      ]
     }
@@ -1273,7 +1273,7 @@
    },
    "animations": [
     {
-     "words": "Eight years after Baker, the bombs had grown more than six hundred times stronger.",
+     "words": "The halt did not last. The tests at Bikini went on, and eight years after Baker the bombs had grown more than six hundred times stronger.",
      "mood": "neutral",
      "events": [
       {
@@ -1353,7 +1353,7 @@
      },
      {
       "id": "f3",
-      "src": "resource:rongelap-return-1957.jpg"
+      "src": "resource:bravo-fallout-map-1954.png"
      },
      {
       "id": "f4",
@@ -1361,105 +1361,109 @@
      },
      {
       "id": "f5",
-      "src": "resource:fukuryu-crew-1954.jpg"
+      "src": "resource:castle-bravo-cloud-1954.jpg"
      },
      {
       "id": "f6",
-      "src": "resource:fukuryu-crewman-burns-1954.jpg"
+      "src": "resource:fukuryu-crew-1954.jpg"
      },
      {
       "id": "f7",
-      "src": "resource:tuna-testing-1954.png"
+      "src": "resource:fukuryu-crewman-burns-1954.jpg"
      },
      {
       "id": "f8",
-      "src": "resource:tuna-sign-1954.png"
+      "src": "resource:tuna-testing-1954.png"
      },
      {
       "id": "f9",
-      "src": "resource:kuboyama-deathbed-1954.png"
+      "src": "resource:tuna-sign-1954.png"
      },
      {
       "id": "f10",
+      "src": "resource:kuboyama-deathbed-1954.png"
+     },
+     {
+      "id": "f11",
       "src": "resource:rongelap-return-1957.jpg",
       "year": "1957"
      },
      {
-      "id": "f11",
+      "id": "f12",
       "src": "resource:rongelap-space-2002.jpg"
      },
      {
-      "id": "f12",
+      "id": "f13",
       "src": "resource:rainbow-warrior-1985.jpg",
       "year": "1985"
      },
      {
-      "id": "f13",
+      "id": "f14",
       "src": "resource:kili-atoll-2001.jpg"
      },
      {
-      "id": "f14",
+      "id": "f15",
       "src": "resource:castle-bravo-cloud-1954.jpg"
      },
      {
-      "id": "f15",
+      "id": "f16",
       "src": "resource:lyndon-johnson-portrait.jpg"
      },
      {
-      "id": "f16",
+      "id": "f17",
       "src": "resource:hd-return-village.jpg"
      },
      {
-      "id": "f17",
+      "id": "f18",
       "src": "resource:hd-return-landing.jpg"
      },
      {
-      "id": "f18",
+      "id": "f19",
       "src": "resource:coconut-crab-a.jpg"
      },
      {
-      "id": "f19",
+      "id": "f20",
       "src": "resource:hd-scientist-samples.jpg"
      },
      {
-      "id": "f20",
+      "id": "f21",
       "src": "resource:hd-coconut-grove.jpg"
      },
      {
-      "id": "f21",
+      "id": "f22",
       "src": "resource:hd-people-scientist.jpg"
      },
      {
-      "id": "f22",
+      "id": "f23",
       "src": "resource:survey-helicopter-1978.jpg",
       "year": "1978"
      },
      {
-      "id": "f23",
-      "src": "resource:kili-remembrance-2014.jpg"
-     },
-     {
       "id": "f24",
-      "src": "resource:majuro-aerial-2013.jpg"
+      "src": "resource:kili-remembrance-2014.jpg"
      },
      {
       "id": "f25",
-      "src": "resource:capitol-2020.jpg"
+      "src": "resource:majuro-aerial-2013.jpg"
      },
      {
       "id": "f26",
-      "src": "resource:juda-rongerik-1947.jpg"
+      "src": "resource:capitol-2020.jpg"
      },
      {
       "id": "f27",
-      "src": "resource:kili-remembrance-2014.jpg"
+      "src": "resource:juda-rongerik-1947.jpg"
      },
      {
       "id": "f28",
-      "src": "resource:kili-eo1-2011.png"
+      "src": "resource:kili-remembrance-2014.jpg"
      },
      {
       "id": "f29",
+      "src": "resource:kili-eo1-2011.png"
+     },
+     {
+      "id": "f30",
       "src": "resource:kili-children-2014.jpg"
      }
     ]
@@ -1542,11 +1546,6 @@
     {
      "words": "Its crew saw the sky in the west light up like a sunset.",
      "mood": "neutral",
-     "events": []
-    },
-    {
-     "words": "Hours later, white dust of burnt coral fell on them, and they scooped it into bags with their bare hands.",
-     "mood": "neutral",
      "events": [
       {
        "action": "roll",
@@ -1558,12 +1557,17 @@
      ]
     },
     {
+     "words": "Hours later, white dust of burnt coral fell on them, and they scooped it into bags with their bare hands.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
      "words": "One of them, Oishi Matashichi, even took a lick of it. He said it was gritty like powdered snow, and had no taste.",
      "mood": "neutral",
      "events": []
     },
     {
-     "words": "They called it death ash. That evening they fell sick, and a week later their hair fell out.",
+     "words": "They called it death ash, and that evening they fell sick.",
      "mood": "neutral",
      "events": [
       {
@@ -1576,7 +1580,7 @@
      ]
     },
     {
-     "words": "One of them kept a pouch of the ash, and in Japan scientists found in it the proof of a hydrogen bomb, which the United States had kept secret.",
+     "words": "A week later, their hair fell out.",
      "mood": "neutral",
      "events": [
       {
@@ -1589,7 +1593,7 @@
      ]
     },
     {
-     "words": "Japan feared its own tuna, and the boat's story started a movement against the bomb.",
+     "words": "One of them kept a pouch of the ash, and in Japan scientists found in it the proof of a hydrogen bomb, which the United States had kept secret.",
      "mood": "neutral",
      "events": [
       {
@@ -1602,7 +1606,7 @@
      ]
     },
     {
-     "words": "The radio operator, Aikichi Kuboyama, died that September, the first victim of the hydrogen bomb.",
+     "words": "Japan feared its own tuna, and the boat's story started a movement against the bomb.",
      "mood": "neutral",
      "events": [
       {
@@ -1611,19 +1615,11 @@
         "f9"
        ],
        "at": 0.0
-      },
-      {
-       "action": "caption",
-       "targets": [
-        "f9"
-       ],
-       "text": "Aikichi Kuboyama",
-       "at": 0.206
       }
      ]
     },
     {
-     "words": "Rongelap's people were sent home in nineteen fifty-seven, told it was clean and safe.",
+     "words": "The radio operator, Aikichi Kuboyama, died that September, the first victim of the hydrogen bomb.",
      "mood": "neutral",
      "events": [
       {
@@ -1632,11 +1628,19 @@
         "f10"
        ],
        "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f10"
+       ],
+       "text": "Aikichi Kuboyama",
+       "at": 0.206
       }
      ]
     },
     {
-     "words": "In the years that followed, twenty of the twenty-nine children of nineteen fifty-four grew tumours of the thyroid. Children died of leukemia, among them the son of the island's magistrate, John Anjain.",
+     "words": "The crew had sailed home, away from the ash. Rongelap's people were sent back to it in nineteen fifty-seven, told their island was clean and safe.",
      "mood": "neutral",
      "events": [
       {
@@ -1649,7 +1653,7 @@
      ]
     },
     {
-     "words": "Rongelap was still poisoned, so in nineteen eighty-five Greenpeace's ship, the Rainbow Warrior, took its people away.",
+     "words": "In the years that followed, twenty of the twenty-nine children of nineteen fifty-four grew tumours of the thyroid. Children died of leukemia, among them the son of the island's magistrate, John Anjain.",
      "mood": "neutral",
      "events": [
       {
@@ -1662,7 +1666,7 @@
      ]
     },
     {
-     "words": "On Kili, Bikini's own people had no say. In nineteen fifty-seven, with no lawyer, they signed their atoll over to the United States.",
+     "words": "Rongelap was still poisoned, so in nineteen eighty-five Greenpeace's ship, the Rainbow Warrior, took its people away.",
      "mood": "neutral",
      "events": [
       {
@@ -1671,14 +1675,27 @@
         "f13"
        ],
        "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "That ash had come from Bikini, and through all those years its own people sat on Kili with no say in it. In nineteen fifty-seven, with no lawyer, they signed their atoll over to the United States.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f14"
+       ],
+       "at": 0.0
       },
       {
        "action": "caption",
        "targets": [
-        "f13"
+        "f14"
        ],
        "text": "1957",
-       "at": 0.333
+       "at": 0.551
       }
      ]
     },
@@ -1689,7 +1706,7 @@
       {
        "action": "caption",
        "targets": [
-        "f13"
+        "f14"
        ],
        "text": "25,000 dollars",
        "at": 0.17
@@ -1697,70 +1714,49 @@
      ]
     },
     {
-     "words": "The tests went on until nineteen fifty-eight, and three of the atoll's islands were blown away.",
+     "words": "The atoll they had signed away was bombed for one more year, until the tests ended in nineteen fifty-eight, and by then three of its islands were blown away.",
      "mood": "neutral",
      "events": [
       {
        "action": "roll",
        "targets": [
-        "f14"
+        "f15"
        ],
        "at": 0.0
       },
       {
        "action": "caption",
        "targets": [
-        "f14"
+        "f15"
        ],
        "text": "Tests until 1958",
-       "at": 0.253
+       "at": 0.548
       }
      ]
     },
     {
-     "words": "Ten years after the last test, President Lyndon Johnson promised the people of Bikini that they could go home.",
+     "words": "Ten years after the last test, the answer the people had waited for seemed to come, when President Lyndon Johnson promised that they could go home.",
      "mood": "neutral",
      "events": [
       {
        "action": "roll",
        "targets": [
-        "f15"
+        "f16"
        ],
        "at": 0.0
       },
       {
        "action": "caption",
        "targets": [
-        "f15"
+        "f16"
        ],
        "text": "Lyndon Johnson",
-       "at": 0.373
+       "at": 0.673
       }
      ]
     },
     {
-     "words": "The rubble was cleared, and in nineteen seventy-two coconut trees were planted again.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "f16"
-       ],
-       "at": 0.0
-      },
-      {
-       "action": "caption",
-       "targets": [
-        "f16"
-       ],
-       "text": "1972",
-       "at": 0.365
-      }
-     ]
-    },
-    {
-     "words": "The Bikini council voted to wait, but three families, about a hundred people, went back that year.",
+     "words": "To make it ready, the rubble was cleared, and in nineteen seventy-two coconut trees were planted again.",
      "mood": "neutral",
      "events": [
       {
@@ -1769,11 +1765,19 @@
         "f17"
        ],
        "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f17"
+       ],
+       "text": "1972",
+       "at": 0.476
       }
      ]
     },
     {
-     "words": "But the coconut crabs were still too radioactive to eat.",
+     "words": "The Bikini council voted to wait, but three families, about a hundred people, went back that year.",
      "mood": "neutral",
      "events": [
       {
@@ -1786,7 +1790,7 @@
      ]
     },
     {
-     "words": "Then tests in nineteen seventy-five found the pandanus and breadfruit unsafe to eat, and plutonium in the people's bodies.",
+     "words": "But the coconut crabs were still too radioactive to eat.",
      "mood": "neutral",
      "events": [
       {
@@ -1795,11 +1799,24 @@
         "f19"
        ],
        "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Then tests in nineteen seventy-five found the pandanus and breadfruit unsafe to eat, and plutonium in the people's bodies.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f20"
+       ],
+       "at": 0.0
       },
       {
        "action": "caption",
        "targets": [
-        "f19"
+        "f20"
        ],
        "text": "1975",
        "at": 0.115
@@ -1813,7 +1830,7 @@
       {
        "action": "roll",
        "targets": [
-        "f20"
+        "f21"
        ],
        "at": 0.0
       }
@@ -1826,7 +1843,7 @@
       {
        "action": "roll",
        "targets": [
-        "f21"
+        "f22"
        ],
        "at": 0.0
       }
@@ -1839,34 +1856,34 @@
       {
        "action": "roll",
        "targets": [
-        "f22"
+        "f23"
        ],
        "at": 0.0
       }
      ]
     },
     {
-     "words": "In nineteen forty-six they had been told they would leave for a while. Now, told their home was safe, they had to leave it again.",
+     "words": "In nineteen forty-six they had been told they would leave for a while. Now they had to leave their home again, after they had been told it was safe.",
      "mood": "neutral",
      "events": [
       {
        "action": "caption",
        "targets": [
-        "f22"
+        "f23"
        ],
        "text": "Sent away again",
-       "at": 0.884
+       "at": 0.588
       }
      ]
     },
     {
-     "words": "In return for all they had lost, the United States had paid ninety million dollars since nineteen seventy-five to clean their atoll.",
+     "words": "What they got for a home lost twice was money. To clean their atoll, the United States had paid ninety million dollars since nineteen seventy-five.",
      "mood": "neutral",
      "events": [
       {
        "action": "roll",
        "targets": [
-        "f23"
+        "f24"
        ],
        "at": 0.0
       }
@@ -1879,14 +1896,14 @@
       {
        "action": "roll",
        "targets": [
-        "f24"
+        "f25"
        ],
        "at": 0.0
       },
       {
        "action": "caption",
        "targets": [
-        "f24"
+        "f25"
        ],
        "text": "2001",
        "at": 0.031
@@ -1900,20 +1917,20 @@
       {
        "action": "roll",
        "targets": [
-        "f25"
+        "f26"
        ],
        "at": 0.0
       }
      ]
     },
     {
-     "words": "By then, seventy of the one hundred and sixty-seven people who had left in nineteen forty-six were still alive.",
+     "words": "Many it was meant for were already gone, and by then only seventy of the one hundred and sixty-seven people who had left in nineteen forty-six were still alive.",
      "mood": "neutral",
      "events": [
       {
        "action": "roll",
        "targets": [
-        "f26"
+        "f27"
        ],
        "at": 0.0
       }
@@ -1926,14 +1943,14 @@
       {
        "action": "roll",
        "targets": [
-        "f27"
+        "f28"
        ],
        "at": 0.0
       },
       {
        "action": "caption",
        "targets": [
-        "f27"
+        "f28"
        ],
        "text": "2017",
        "at": 0.273
@@ -1952,44 +1969,44 @@
       {
        "action": "roll",
        "targets": [
-        "f28"
+        "f29"
        ],
        "at": 0.0
       }
      ]
     },
     {
-     "words": "Since twenty eleven, the highest tides of the year have flooded Kili again and again, and spoiled its wells.",
+     "words": "And then Kili itself began to fail them. Since twenty eleven, the highest tides of the year have flooded the island again and again, and spoiled its wells.",
      "mood": "neutral",
      "events": [
       {
        "action": "caption",
        "targets": [
-        "f28"
+        "f29"
        ],
        "text": "Floods since 2011",
-       "at": 0.0
+       "at": 0.265
       }
      ]
     },
     {
-     "words": "In twenty fifteen, the council asked to move the people once more, this time out of the Marshall Islands.",
+     "words": "With their island flooding, in twenty fifteen the council asked to move the people once more, this time out of the Marshall Islands.",
      "mood": "neutral",
      "events": [
       {
        "action": "roll",
        "targets": [
-        "f29"
+        "f30"
        ],
        "at": 0.0
       },
       {
        "action": "caption",
        "targets": [
-        "f29"
+        "f30"
        ],
        "text": "2015",
-       "at": 0.095
+       "at": 0.288
       }
      ]
     }
@@ -2051,14 +2068,6 @@
       "y": 0.48,
       "w": 0.42,
       "h": 0.36
-     },
-     {
-      "id": "label8",
-      "x": 0.05,
-      "y": 0.05,
-      "w": 0.3,
-      "h": 0.2,
-      "note": "2020"
      }
     ],
     "tag": {
@@ -2069,7 +2078,7 @@
    },
    "animations": [
     {
-     "words": "Today, the people of Bikini number about five thousand four hundred, and almost none of them lives at home.",
+     "words": "While Kili floods, their own atoll stands almost empty, and of the five thousand four hundred people of Bikini today, almost none lives at home.",
      "mood": "neutral",
      "events": [
       {
@@ -2078,7 +2087,7 @@
         "sign"
        ],
        "seconds": 2.5,
-       "at": 0.953
+       "at": 0.965
       }
      ]
     },
@@ -2133,16 +2142,7 @@
     {
      "words": "Edward Maddison led these dives until he died in twenty twenty.",
      "mood": "neutral",
-     "events": [
-      {
-       "action": "label",
-       "targets": [
-        "label8"
-       ],
-       "place": "top_left",
-       "at": 0.778
-      }
-     ]
+     "events": []
     }
    ]
   },
@@ -2165,7 +2165,7 @@
      },
      {
       "src": "resource:bikini-reef-aerial-2005.jpg",
-      "from_animation": 3
+      "from_animation": 4
      }
     ],
     "spots": [
@@ -2204,7 +2204,7 @@
    },
    "animations": [
     {
-     "words": "In twenty ten, UNESCO made Bikini a World Heritage Site, as the dawn of the nuclear age.",
+     "words": "The wrecks he showed, and the atoll around them, now belong to the whole world.",
      "mood": "neutral",
      "events": [
       {
@@ -2212,9 +2212,14 @@
        "targets": [
         "shore"
        ],
-       "at": 0.307
+       "at": 0.38
       }
      ]
+    },
+    {
+     "words": "In twenty ten, UNESCO made Bikini a World Heritage Site, as the dawn of the nuclear age.",
+     "mood": "neutral",
+     "events": []
     },
     {
      "words": "Its people still asked the same question: could they go home?",
@@ -2225,7 +2230,7 @@
        "targets": [
         "sand"
        ],
-       "at": 0.918
+       "at": 0.066
       }
      ]
     },
@@ -2262,7 +2267,7 @@
        "targets": [
         "island"
        ],
-       "at": 0.836
+       "at": 0.055
       }
      ]
     }
@@ -2301,7 +2306,7 @@
    },
    "animations": [
     {
-     "words": "Eighty years after they left for a while, the lagoon is quiet, and its people have not come home.",
+     "words": "The lagoon is quiet now, and the people it fed are still waiting to come home.",
      "mood": "neutral",
      "events": [
       {
@@ -2771,6 +2776,16 @@
    "file": "bravo-fallout-map-1954-crop.png",
    "prompt": "",
    "credit": "The path of Castle Bravo's fallout plume, 1954, public domain, U.S. Department of Energy (cropped)"
+  },
+  {
+   "file": "able-full.mp4",
+   "prompt": "",
+   "credit": "Operations Crossroads, atom bomb test, Bikini Atoll, 111-ADC-7171, United States Army, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "rats-cage-full.mp4",
+   "prompt": "",
+   "credit": "Operations Crossroads, atom bomb test, Bikini Atoll, 111-ADC-7171, United States Army, public domain, Wikimedia Commons"
   }
  ]
 }
