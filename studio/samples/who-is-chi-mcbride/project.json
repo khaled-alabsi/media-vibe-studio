@@ -1,0 +1,715 @@
+{
+ "name": "Chi McBride",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "island-police-surf-guitar-loop",
+ "scenes": [
+  {
+   "id": "s00-strip",
+   "title": "A film strip of his roles",
+   "context": "The video's first seconds: the roles a viewer may know him from roll past before the face.",
+   "template": "sketch_strip",
+   "data": {
+    "look": "negative",
+    "old_film": true,
+    "sketches": [
+     {
+      "id": "ghost",
+      "src": "resource:strip-ghost.png"
+     },
+     {
+      "id": "janitor",
+      "src": "resource:strip-janitor.png"
+     },
+     {
+      "id": "principal",
+      "src": "resource:strip-principal.png"
+     },
+     {
+      "id": "lieutenant",
+      "src": "resource:strip-lieutenant.png"
+     },
+     {
+      "id": "detective",
+      "src": "resource:strip-detective.png"
+     },
+     {
+      "id": "captain",
+      "src": "resource:strip-captain.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [
+        "captain"
+       ],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s01-opening",
+   "title": "His face",
+   "context": "After the roles: his face, his best known role, the surprising fact and his name.",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:hickam-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:green-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:paley-tall.jpg",
+      "from_animation": 3
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as Captain Lou Grover of Hawaii Five-0.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He did not act at all until he was thirty-one.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "His name was Chi McBride.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-time-rail",
+   "title": "His life in time order",
+   "context": "The opening named him; his life is now told from his birth, in time order.",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "born",
+      "src": "resource:chicago-1969-street-a.jpg",
+      "focus": 45,
+      "year": "1961"
+     },
+     {
+      "id": "phone",
+      "src": "resource:rail-phone-room.png",
+      "focus": 45,
+      "year": "1984"
+     },
+     {
+      "id": "television",
+      "src": "resource:television-1980.jpg",
+      "focus": 45
+     },
+     {
+      "id": "california",
+      "src": "resource:california-tall.jpg",
+      "focus": 30
+     },
+     {
+      "id": "video-set",
+      "src": "resource:rail-video-set.png",
+      "focus": 45
+     },
+     {
+      "id": "fresh-prince",
+      "src": "resource:will-smith-1993.jpg",
+      "focus": 30,
+      "year": "1992",
+      "caption": "Will Smith, the star"
+     },
+     {
+      "id": "shakespeare",
+      "src": "resource:shakespeare-portrait.jpg",
+      "focus": 30
+     },
+     {
+      "id": "lincoln",
+      "src": "resource:lincoln-1863.jpg",
+      "focus": 30,
+      "year": "1998"
+     },
+     {
+      "id": "paramount",
+      "src": "resource:paramount-gate.jpg",
+      "focus": 45
+     },
+     {
+      "id": "kelley",
+      "src": "resource:kelley-2003-peabody-a.jpg",
+      "focus": 30
+     },
+     {
+      "id": "harper",
+      "src": "resource:mcbride-2008-comic-con.jpg",
+      "focus": 30
+     },
+     {
+      "id": "grover",
+      "src": "resource:waikiki-highsmith-square.jpg",
+      "focus": 45,
+      "year": "2013"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He was born Kenneth McBride in Chicago in nineteen sixty-one.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "born"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He lived there until nineteen eighty-four, when he moved to Atlanta and took a job at the phone company.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "phone"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "For years people there told him that he was funny and belonged on television, and he grew tired of hearing it.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "television"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "So one day he took his one hundred and seventy-nine dollars out of the bank and drove to California.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "california"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "There he was filming a music video when a producer saw him do impressions, and encouraged him to act.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "video-set"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "In nineteen ninety-two came his first parts, among them a guest spot in the comedy series The Fresh Prince of Bel-Air.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "fresh-prince"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "fresh-prince"
+       ],
+       "at": 0.42
+      }
+     ]
+    },
+    {
+     "words": "His uncle watched it, said he had thought his nephew was doing Shakespeare, and asked what this garbage was.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "shakespeare"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "Bigger parts followed, and by nineteen ninety-eight he had the lead in a comedy series of his own, as an English nobleman who becomes Abraham Lincoln's valet.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "lincoln"
+       ],
+       "at": 0.25
+      }
+     ]
+    },
+    {
+     "words": "The series was set in the time of slavery, people protested before it even began, and it was pulled within a month.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "paramount"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He tried again two years later, when the writer David Kelley was casting Boston Public, a drama about the teachers of a Boston high school.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "kelley"
+       ],
+       "at": 0.15
+      }
+     ]
+    },
+    {
+     "words": "McBride auditioned three times, and he got the part of the school's principal, Steven Harper.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "harper"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "After Boston Public ended, he worked on in films and series until twenty thirteen, when he took the part of an old-school policeman new to Hawaii.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "grover"
+       ],
+       "at": 0.5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-quote",
+   "title": "How he looked at every job",
+   "context": "The reel ended on his longest job, begun in 2013; these are his words of that year on every job.",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "I look at every job as, 'We're here till we're not here.' Every ounce of whatever meager talent I have, I'm going to throw at my job until we're done.",
+    "author": "Chi McBride, 2013",
+    "face": {
+     "src": "resource:green-face.jpg",
+     "focus": 25
+    }
+   },
+   "animations": [
+    {
+     "words": "That year the Boston Globe reported how he looked at every job. These are his words. \"I look at every job as, we're here till we're not here. Every ounce of whatever meager talent I have, I'm going to throw at my job until we're done.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.42
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.85
+      }
+     ],
+     "hold": 0.6
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-ending",
+   "title": "The end of his life",
+   "context": "After his words on working until the work is done: where and when his life ended, and his son.",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:memorial-portrait.jpg",
+    "face": {
+     "x": 0.34,
+     "y": 0.18,
+     "w": 0.28,
+     "h": 0.22
+    },
+    "name": "Chi McBride",
+    "born": 1961,
+    "died": 2026
+   },
+   "animations": [
+    {
+     "words": "He kept working until twenty twenty-six, and died in Los Angeles that December, at sixty-five.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "He was survived by one son, whom he had with the actress Julissa Marquez.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-tribute",
+   "title": "What Bryan Fuller wrote",
+   "context": "After his death: what Bryan Fuller, who made a series with him, wrote when the news came.",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "Chi McBride changed the molecules in the air when he walked into a room and filled it with his light.",
+    "author": "Bryan Fuller, December 2026",
+    "face": {
+     "src": "resource:fuller-face.jpg",
+     "focus": 25
+    }
+   },
+   "animations": [
+    {
+     "words": "Among those who mourned him was Bryan Fuller, who made the fantasy series Pushing Daisies, where McBride played a private detective. When the news came, Fuller wrote these words. \"Chi McBride changed the molecules in the air when he walked into a room and filled it with his light.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.5
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.9
+      }
+     ],
+     "hold": 0.6
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-question",
+   "title": "The question",
+   "context": "After his death: a pause on a photo of him, then the question.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:hickam-question.jpg",
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.39,
+      "y": 0.05,
+      "w": 0.24,
+      "h": 0.2,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What is your favourite Chi McBride role?",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0
+      }
+     ],
+     "hold": 3.0
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ],
+ "pictures": [
+  {
+   "file": "california-tall.jpg",
+   "prompt": "california-tall",
+   "credit": "Famartin | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:2015-11-03_13_16_00_%22Welcome_to_California%22_sign_along_southbound_Interstate_15_entering_San_Bernardino_County,_California_from_Clark_County,_Nevada.jpg"
+  },
+  {
+   "file": "chicago-1969-street-a.jpg",
+   "prompt": "chicago-1969-street-a",
+   "credit": "David Wilson from Oak Park, Illinois, USA | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:19690200_08_North_State_Pkwy._(6965685433).jpg"
+  },
+  {
+   "file": "fuller-face.jpg",
+   "prompt": "fuller-face",
+   "credit": "Kristin Dos Santos | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Chi_McBride_and_Bryan_Fuller.jpg"
+  },
+  {
+   "file": "green-face.jpg",
+   "prompt": "green-face",
+   "credit": "Cameron Yee | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:ChiMcBrideSDCCJuly10.jpg"
+  },
+  {
+   "file": "green-tall.jpg",
+   "prompt": "green-tall",
+   "credit": "Cameron Yee | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:ChiMcBrideSDCCJuly10.jpg"
+  },
+  {
+   "file": "hickam-question.jpg",
+   "prompt": "hickam-question",
+   "credit": "Tech. Sgt. Jerome Tayborn, U.S. Air Force | Public domain | https://commons.wikimedia.org/wiki/File:Hickam_Airmen_highlighted_on_'Hawaii_Five-0'_episode.jpg"
+  },
+  {
+   "file": "hickam-tall.jpg",
+   "prompt": "hickam-tall",
+   "credit": "Tech. Sgt. Jerome Tayborn, U.S. Air Force | Public domain | https://commons.wikimedia.org/wiki/File:Hickam_Airmen_highlighted_on_'Hawaii_Five-0'_episode.jpg"
+  },
+  {
+   "file": "kelley-2003-peabody-a.jpg",
+   "prompt": "kelley-2003-peabody-a",
+   "credit": "Peabody Awards | CC BY 2.0 | https://www.flickr.com/photos/peabodyawards/"
+  },
+  {
+   "file": "lincoln-1863.jpg",
+   "prompt": "lincoln-1863",
+   "credit": "Alexander Gardner | Public domain | https://commons.wikimedia.org/wiki/File:Abraham_Lincoln_head_on_shoulders_photo_portrait.jpg"
+  },
+  {
+   "file": "mcbride-2008-comic-con.jpg",
+   "prompt": "mcbride-2008-comic-con",
+   "credit": "watchwithkristin | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Chi_McBride.jpg"
+  },
+  {
+   "file": "memorial-portrait.jpg",
+   "prompt": "memorial-portrait",
+   "credit": "rwoan | CC BY-SA 2.0 | https://www.flickr.com/photos/8502118@N08/4854985180"
+  },
+  {
+   "file": "paley-tall.jpg",
+   "prompt": "paley-tall",
+   "credit": "Kristin Dos Santos | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Chi_McBride_and_Bryan_Fuller.jpg"
+  },
+  {
+   "file": "paramount-gate.jpg",
+   "prompt": "paramount-gate",
+   "credit": "Coolcaesar | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Paramountpicturesmelrosegate_(cropped).jpg"
+  },
+  {
+   "file": "rail-phone-room.png",
+   "prompt": "rail-phone-room",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A watercolour and ink drawing of a man seen from behind in a light short-sleeved shirt and a headset, at a wooden desk with a cream desk phone and an open notebook with a pencil, in a large bright office with rows of the same desks and phones. A viewer would call it a call center worker, a man at a phone desk in a large office. No face, no readable words, only the phone's small keypad marks; no film's own design; it reads at once as a drawing (third drawing, judged after its white edge was cut away).",
+    "accepted": true
+   }
+  },
+  {
+   "file": "rail-video-set.png",
+   "prompt": "rail-video-set",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A watercolour and ink drawing of a man seen from behind in a tan jacket and jeans, arms stretched wide, on a low stage with a drum kit, a video camera on a tripod and an electric guitar, two big studio lights on stands and a warm orange backdrop. A viewer would call it a man with arms spread in a studio, facing a drum kit, a camera and a guitar. No face, two arms and two legs, five fingers on each hand; no film's or band's own design; faint scribbles on the jacket's hem, almost invisible at phone size; it reads at once as a drawing (judged after its white edge was cut away).",
+    "accepted": true
+   }
+  },
+  {
+   "file": "shakespeare-portrait.jpg",
+   "prompt": "shakespeare-portrait",
+   "credit": "Attributed to John Taylor | Public domain | https://commons.wikimedia.org/wiki/File:Shakespeare.jpg"
+  },
+  {
+   "file": "strip-captain.png",
+   "prompt": "strip-captain",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A uniformed police officer seen from behind on a sandy beach beside a dark police car with a light bar, a palm tree, the sea and a volcano-like mountain. A viewer would call it a cop on a tropical beach, most likely Hawaii. No face, no readable letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-detective.png",
+   "prompt": "strip-detective",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A man seen from behind in a fedora and a dark pinstripe suit holding up a magnifying glass at a shop window full of pies and cakes. A viewer would call it a detective at a bakery window. No face, no readable letters (judged after a sign with cut-off letters was cut away).",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-ghost.png",
+   "prompt": "strip-ghost",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A person seen from behind in a glowing white 1970s suit with flared trousers and a large round afro, standing in a graveyard at night among blank gravestones. A viewer would call it a ghost in a white suit in a graveyard. No face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-janitor.png",
+   "prompt": "strip-janitor",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A man seen from behind in a grey work overall holding a mop beside a bucket in a bus station hall at night, buses parked beyond the glass doors. A viewer would call it a night cleaner at a bus station, the janitor. No face, no readable letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-lieutenant.png",
+   "prompt": "strip-lieutenant",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A man in a long dark coat and a peaked cap seen from behind in a bright hall, eight white humanoid robots standing in two groups beyond him. A viewer would call it a uniformed man facing rows of white robots. No face, no readable letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "strip-principal.png",
+   "prompt": "strip-principal",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A man in a dark suit seen from behind in the middle of a school hallway lined with grey metal lockers, bags on the floor. A viewer would call it the principal in the locker corridor. No face, no readable letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "television-1980.jpg",
+   "prompt": "television-1980",
+   "credit": "Don Christie | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Pye_CT205_television_1980.jpg"
+  },
+  {
+   "file": "waikiki-highsmith-square.jpg",
+   "prompt": "waikiki-highsmith-square",
+   "credit": "Carol M. Highsmith (Library of Congress) | CC0 1.0 | https://www.rawpixel.com/image/433933/free-photo-image-beach-hawaii-diamond"
+  },
+  {
+   "file": "will-smith-1993.jpg",
+   "prompt": "will-smith-1993",
+   "credit": "Alan Light | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Will_Smith_(2078379272)_(cropped).jpg"
+  }
+ ]
+}
