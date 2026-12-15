@@ -128,7 +128,7 @@ def test_the_page_holds_every_spoken_line_with_its_length_sound_and_pictures(tmp
     made_list = []
     monkeypatch.setattr(pre_video_service, "SPEAKER_FACTORY", _StandInSpeaker)
     monkeypatch.setattr(pre_video_service, "_make_picture",
-                        lambda source, target, crop: made_list.append(target.name))
+                        lambda source, target, crop, start_second: made_list.append(target.name))
     monkeypatch.setattr(pre_video_service, "_write_mp3", lambda samples, rate, target: target.write_bytes(b"mp3"))
 
     page = pre_video_service.build_pre_video(project_dir=project_dir, limit_seconds=900.0)
@@ -155,8 +155,8 @@ def _make_footage_mix_project(project_dir) -> None:
     project = {"name": "Mix", "language": "en", "voice": "zonos3:x", "scenes": [
         {"id": "sF", "title": "Money", "context": "After the return.", "template": "footage_mix",
          "data": {"footage": [{"id": "kili", "kind": "photo", "src": "resource:kili.png"},
-                              {"id": "bravo", "kind": "clip", "src": "resource:bravo.webm",
-                               "crop": {"x": 0.36, "y": 0, "width": 0.64, "height": 0.82}}],
+                              {"id": "bravo", "kind": "clip", "src": "resource:bravo.webm", "clip_start": 30,
+                               "clip_end": 40, "crop": {"x": 0.36, "y": 0, "width": 0.64, "height": 0.82}}],
                   "texts": [{"id": "t1", "text": "1982"}]},
          "animations": [{"words": "one two", "events": [{"action": "show", "targets": ["kili"], "at": 0.0}]},
                         {"words": "three", "events": [{"action": "text", "targets": ["t1"], "at": 0.0}]},
@@ -171,7 +171,7 @@ def test_a_footage_mix_line_shows_the_picture_its_show_brings_defect(tmp_path, m
     project_dir = tmp_path / "mix"
     _make_footage_mix_project(project_dir=project_dir)
     monkeypatch.setattr(pre_video_service, "SPEAKER_FACTORY", _StandInSpeaker)
-    monkeypatch.setattr(pre_video_service, "_make_picture", lambda source, target, crop: None)
+    monkeypatch.setattr(pre_video_service, "_make_picture", lambda source, target, crop, start_second: None)
     monkeypatch.setattr(pre_video_service, "_write_mp3", lambda samples, rate, target: target.write_bytes(b"mp3"))
 
     page = pre_video_service.build_pre_video(project_dir=project_dir, limit_seconds=900.0)
@@ -190,12 +190,29 @@ def test_a_cropped_clip_shows_its_crop_in_the_pre_video_defect(tmp_path, monkeyp
     crop_dict = {}
     monkeypatch.setattr(pre_video_service, "SPEAKER_FACTORY", _StandInSpeaker)
     monkeypatch.setattr(pre_video_service, "_make_picture",
-                        lambda source, target, crop: crop_dict.update({target.name: crop}))
+                        lambda source, target, crop, start_second: crop_dict.update({target.name: crop}))
     monkeypatch.setattr(pre_video_service, "_write_mp3", lambda samples, rate, target: target.write_bytes(b"mp3"))
 
     pre_video_service.build_pre_video(project_dir=project_dir, limit_seconds=900.0)
 
     assert crop_dict == {"kili.jpg": None, "bravo.jpg": {"x": 0.36, "y": 0, "width": 0.64, "height": 0.82}}
+
+
+def test_a_clip_still_comes_from_the_seconds_the_scene_plays_defect(tmp_path, monkeypatch):
+    # Defect: the pre-video showed a newsreel's title card ("United News") for a line that plays the newsreel from
+    # second 24, since every clip's still was taken at second 1 of the file.
+    # Fix: a clip's still is taken from its `clip_start`.
+    project_dir = tmp_path / "mix"
+    _make_footage_mix_project(project_dir=project_dir)
+    start_dict = {}
+    monkeypatch.setattr(pre_video_service, "SPEAKER_FACTORY", _StandInSpeaker)
+    monkeypatch.setattr(pre_video_service, "_make_picture",
+                        lambda source, target, crop, start_second: start_dict.update({target.name: start_second}))
+    monkeypatch.setattr(pre_video_service, "_write_mp3", lambda samples, rate, target: target.write_bytes(b"mp3"))
+
+    pre_video_service.build_pre_video(project_dir=project_dir, limit_seconds=900.0)
+
+    assert start_dict == {"kili.jpg": 0.0, "bravo.jpg": 30.0}
 
 
 def test_the_crop_filter_cuts_the_share_of_the_picture_it_names():

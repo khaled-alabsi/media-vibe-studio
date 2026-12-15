@@ -179,16 +179,16 @@ def _collect_scene_picture_uses(scene: dict) -> list[PictureUse]:
     return _collect_picture_uses(value=timed_data)
 
 
-def _find_picture_crops(scene: dict) -> dict[str, dict]:
-    """Give me the crop of each picture a scene's footage cuts, by the picture's file name."""
+def _find_footage_items(scene: dict) -> dict[str, dict]:
+    """Give me each footage item of a scene (its `crop`, its `clip_start`), by its picture's file name."""
 
-    crop_dict = {}
+    item_dict = {}
     for item in scene.get("data", {}).get("footage", []):
         source = item.get("src", "") if isinstance(item, dict) else ""
-        if source.startswith(RESOURCE_PREFIX) and item.get("crop"):
-            crop_dict[source[len(RESOURCE_PREFIX):]] = item["crop"]
+        if source.startswith(RESOURCE_PREFIX):
+            item_dict[source[len(RESOURCE_PREFIX):]] = item
 
-    return crop_dict
+    return item_dict
 
 
 def build_crop_filter(crop: dict | None) -> str:
@@ -215,10 +215,12 @@ def find_line_pictures(use_list: list[PictureUse],
 
 def _make_picture(source: Path,
                   target: Path,
-                  crop: dict | None) -> None:
-    """A small JPEG of a picture, or of one still of a clip, cut by its `crop` when it has one."""
+                  crop: dict | None,
+                  start_second: float) -> None:
+    """A small JPEG of a picture, or of one still of a clip from the second it plays from, cut by its `crop`."""
 
-    seek_list = ["-ss", str(CLIP_FRAME_SECOND)] if source.suffix.lower() in CLIP_SUFFIXES else []
+    seek_second = start_second + CLIP_FRAME_SECOND
+    seek_list = ["-ss", str(seek_second)] if source.suffix.lower() in CLIP_SUFFIXES else []
     filter_text = f"{build_crop_filter(crop=crop)}scale='min({PICTURE_WIDTH},iw)':-2"
     subprocess.run(["ffmpeg", "-v", "error", "-y", *seek_list, "-i", str(source), "-frames:v", "1",
                     "-vf", filter_text, "-q:v", "4", str(target)], check=True)
@@ -252,13 +254,14 @@ def build_pre_video(project_dir: Path,
     for scene_number, scene in enumerate(project["scenes"], start=1):
         # 1. The pictures the scene names, each with the line it shows from
         use_list = _collect_scene_picture_uses(scene=scene)
-        crop_dict = _find_picture_crops(scene=scene)
+        item_dict = _find_footage_items(scene=scene)
         for use in use_list:
             source = project_dir / MEDIA_DIR / use.name
             if use.name in made_picture_set or not source.is_file():
                 continue
+            item = item_dict.get(use.name, {})
             _make_picture(source=source, target=out_dir / PICTURE_DIR / f"{Path(use.name).stem}.jpg",
-                          crop=crop_dict.get(use.name))
+                          crop=item.get("crop"), start_second=float(item.get("clip_start", 0)))
             made_picture_set.add(use.name)
 
         # 2. Each line spoken in the project's voice, with its length and the pictures on screen during it
