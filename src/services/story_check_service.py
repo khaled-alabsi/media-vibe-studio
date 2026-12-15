@@ -17,6 +17,7 @@ WORKER = "story-check"                                    # the worker's name in
 NO_LINK = "nothing"                                       # the `ledBy` of a sentence nothing before leads to
 THROWN_FACT = "thrown_fact"                               # the kind of fault a sentence with no link is
 ALWAYS_MAJOR_KINDS = {"flat_opening", "no_thread", "list_scene"}   # story_check.md: "always `major`"; a model marked a list scene minor
+ISSUE_KINDS = ALWAYS_MAJOR_KINDS | {"no_pull", "other"}   # the kinds of a whole-video fault; a local model wrote them as link rows
 MAX_ANSWER_TOKENS = 12_000                                # the critic test's Gemma run wrote 2,485 tokens for 114 sentences
 ANSWER_SHAPE = ("Answer with JSON only, in this shape: {\"links\": [[1, 2, \"...\", \"cause\", \"\"], "
                 "[1, 3, \"...\", \"nothing\", \"...\"]], "
@@ -66,7 +67,7 @@ def _build_thrown_facts(link_list: list[dict]) -> list[dict]:
         if str(link.get("ledBy") or "").strip().lower().strip("`. ") == NO_LINK:
             fault_list.append({"scene": link.get("scene"), "animation": link.get("animation"), "kind": THROWN_FACT,
                                "severity": "major",
-                               "detail": "Nothing in the sentence before leads to this one: it is a fact thrown in.",
+                               "detail": f"Nothing in the sentence before leads to this one; before it: {link['leads'].strip()}.",
                                "fix": link["fix"].strip()})
 
     return fault_list
@@ -97,10 +98,14 @@ def read_result(answer_text: str) -> dict:
         raise StoryCheckAnswerError("The language model did not answer with its reading of the words. Try again.") from error
     if not isinstance(decoded, dict):
         raise StoryCheckAnswerError("The language model did not answer with its reading of the words. Try again.")
-    link_list = [{"scene": row[0], "animation": row[1], "leads": str(row[2]), "ledBy": str(row[3]),
-                  "fix": str(row[4]) if len(row) > 4 else ""}
-                 for row in decoded.get("links") or [] if isinstance(row, list) and len(row) >= 4]
+    row_list = [{"scene": row[0], "animation": row[1], "leads": str(row[2]), "ledBy": str(row[3]),
+                 "fix": str(row[4]) if len(row) > 4 else ""}
+                for row in decoded.get("links") or [] if isinstance(row, list) and len(row) >= 4]
+    link_list = [row for row in row_list if row["leads"].strip() not in ISSUE_KINDS]
     issue_list = [issue for issue in decoded.get("issues") or [] if isinstance(issue, dict)]
+    issue_list += [{"scene": row["scene"], "animation": row["animation"], "kind": row["leads"].strip(), "severity": "minor",
+                    "detail": "", "fix": row["fix"]}
+                   for row in row_list if row["leads"].strip() in ISSUE_KINDS]   # a fault written as a link row
     for issue in issue_list:
         if issue.get("kind") in ALWAYS_MAJOR_KINDS:
             issue["severity"] = "major"

@@ -62,6 +62,20 @@ def test_a_list_scene_the_model_marked_minor_counts_as_major_defect(monkeypatch)
     assert [issue["severity"] for issue in result["issues"]] == ["major", "minor"]
 
 
+def test_a_whole_video_fault_written_as_a_link_row_is_listed_as_that_fault_defect(monkeypatch):
+    # Defect: a local critic put "the welcome is flat" in its link rows, and the page showed it as a sentence nothing leads to.
+    # Fix: a link row whose reason is a fault's kind becomes that fault, major when the kind always is.
+    _answer_with(monkeypatch=monkeypatch, sent_list=[],
+                 decoded={"links": [[1, 2, "flat_opening", "nothing", "Welcome. This is the story of a castle."]],
+                          "issues": [], "viewer": ""})
+
+    result = story_check_service.check_story(settings=SETTINGS, project=PROJECT)
+
+    assert result["thrownFacts"] == 0
+    assert [(issue["kind"], issue["severity"], issue["fix"]) for issue in result["issues"]] == [
+        ("flat_opening", "major", "Welcome. This is the story of a castle.")]
+
+
 def test_the_critic_gets_its_workers_instruction_the_numbered_words_and_the_critic_model(monkeypatch):
     sent_list = []
     _answer_with(monkeypatch=monkeypatch, sent_list=sent_list, decoded={"links": [], "issues": [], "viewer": ""})
