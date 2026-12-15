@@ -35,6 +35,7 @@ STICKER_PREFIX = "sticker:"                                   # `sticker:face wi
 MAKE_PREFIX = "make:"                                         # `make:salt shaker`: made by an image model, cut out
 SCENE_PREFIX = "scene:"                                       # `scene:kitchen counter`: a place an image model draws whole
 RESOURCE_PREFIX = "resource:"                                 # `resource:logo.png`: the owner's own picture, as it is
+PICTURE_FIELD_NAMES = ("src", "photo")                        # the data fields that name a picture to turn into a file
 CLIP_SUFFIX = ".mp4"                                          # `resource:step-pc.mp4`: the owner's screen recording
 SCREEN_PREFIX = "screen:"                                     # `screen:ad {...}`: an ad, a shop page, a chat or a receipt
 SAMPLE_PREFIX = "sample:"                                     # `sample:screen-recording.mp4`: a file the program ships for a tool's example
@@ -138,6 +139,19 @@ def _find_objects(node) -> list[dict]:
         return found + [item for value in node.values() for item in _find_objects(value)]
     if isinstance(node, list):
         return [item for value in node for item in _find_objects(value)]
+
+    return []
+
+
+def _find_picture_fields(node) -> list[tuple[dict, str]]:
+    """Every dict in a scene's data, from `node` down, with the name of its field that names a picture: its `src`, or its
+    `photo` (a film shelf's portrait and each can's still)."""
+
+    if isinstance(node, dict):
+        found = [(node, key) for key in PICTURE_FIELD_NAMES if isinstance(node.get(key), str)]
+        return found + [item for value in node.values() for item in _find_picture_fields(value)]
+    if isinstance(node, list):
+        return [item for value in node for item in _find_picture_fields(value)]
 
     return []
 
@@ -695,15 +709,16 @@ def resolve_picture_sources(scene_data: dict,
 
     resolved = copy.deepcopy(scene_data)
     credit_list: list[str] = []
-    for item in _find_objects(resolved):
-        if not is_picture_name(item["src"]):
+    for item, field_name in _find_picture_fields(resolved):
+        if not is_picture_name(item[field_name]):
             continue
-        path = resolve_look(source=item["src"], report=report, credit_list=credit_list, resource_dir=resource_dir,
+        path = resolve_look(source=item[field_name], report=report, credit_list=credit_list, resource_dir=resource_dir,
                             language=language)
         if path is not None:
-            if item["src"].startswith(RESOURCE_PREFIX) and path.lower().endswith(CLIP_SUFFIX):
+            is_clip = item[field_name].startswith(RESOURCE_PREFIX) and path.lower().endswith(CLIP_SUFFIX)
+            if field_name == "src" and is_clip:
                 _attach_clip_facts(item=item, path=path, report=report)
-            item["src"] = path
+            item[field_name] = path
     if not report.ok:
         return None
     if credit_list:

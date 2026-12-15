@@ -278,6 +278,28 @@ def test_an_empty_section_adds_nothing_to_its_workers_message():
                   and "Planner" not in with_request["outline"][1].split(OWNER_HEADING)[-1])
 
 
+def test_a_film_shelfs_portrait_and_can_photos_are_drawn_from_the_runs_copy_defect():
+    # Defect: a long actor video's closing film shelf failed to draw, "resource:portrait.jpg: the browser cannot read
+    # this picture file": the shelf names its pictures in `photo` fields, and only `src` fields were turned into files.
+    # Fix: a `photo` field that names a picture is turned into the run's copy like a `src`.
+    resource_dir = Path(tempfile.mkdtemp()) / request_sections.RUN_RESOURCES_DIR
+    portrait = _write_picture(resource_dir / "portrait.jpg")
+    still = _write_picture(resource_dir / "still.jpg")
+    report = ValidationReport("film_archive")
+    resolved = picture_source_service.resolve_picture_sources(
+        scene_data={"photo": "resource:portrait.jpg", "cans": [{"id": "a", "name": "A", "year": "2000",
+                                                                "photo": "resource:still.jpg"}]},
+        report=report, resource_dir=resource_dir)
+    harness.check("the portrait and the can's photo are the run's copies",
+                  report.ok and resolved["photo"] == str(portrait) and resolved["cans"][0]["photo"] == str(still),
+                  str(resolved))
+    unknown = ValidationReport("film_archive")
+    picture_source_service.resolve_picture_sources(scene_data={"photo": "resource:missing.jpg", "cans": []},
+                                                   report=unknown, resource_dir=resource_dir)
+    harness.check("a portrait that names no picture is refused by name", harness.codes(unknown) == {"RESOURCE_UNKNOWN"},
+                  str(unknown.findings))
+
+
 def test_a_resource_name_is_drawn_from_the_runs_copy_and_an_unknown_one_is_refused_by_name():
     resource_dir = Path(tempfile.mkdtemp()) / request_sections.RUN_RESOURCES_DIR
     logo = _write_picture(resource_dir / "logo.png")
