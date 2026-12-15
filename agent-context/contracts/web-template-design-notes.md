@@ -127,6 +127,13 @@
 - Leave `camera` on `grow`: the picture starts close on the first points and zooms out as parts and moved points arrive, so nothing is small at the start and nothing leaves the frame. Give `view` only to hold one window for the whole scene. Names, values and the line under the figure are placed by the page where they touch no line and no other word: write only their words (a name of at most 16 characters), never positions.
 - A tall frame keeps the figure at the width of the content area with larger words and wraps the line under it, so write the caption as one sentence of at most 70 characters.
 
+## `gold_disc_wall`
+
+- Give every work its own `award`, on the word of the voice that names it, in the order of `records`, and only works the voice names.
+- The year on a plate is the year the work came out, from the research note.
+- Leave about 3 seconds after the last `award` before the scene ends: the camera then zooms out to the whole wall and holds it.
+- Name the kind of music once for the video, the same one every singer tool takes.
+
 ## `hardware_stack`
 
 - The machine's numbers come from a measurement of that machine (the model server's load lines, the system's memory report), never from memory: give every part the exact gigabytes it takes in every block it sits on, one decimal, and the context as its own part, because the prompt's memory is what makes a long prompt fit or not.

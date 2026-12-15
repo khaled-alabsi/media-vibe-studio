@@ -885,6 +885,26 @@ Actions:
 {"template":"globe","header":"Globe","web_data":{"start_lon":10,"start_lat":40,"places":[{"id":"fra","label":"Frankfurt","lon":8.68,"lat":50.11},{"id":"tyo","label":"Tokyo","lon":139.69,"lat":35.69}],"arcs":[{"id":"flight","from":"fra","to":"tyo"}]},"animations":[{"animation":1,"events":[{"action":"mark","targets":["fra","tyo"]}]},{"animation":2,"events":[{"action":"turn","targets":["tyo"]},{"action":"arc","targets":["flight"]}]}]}
 ```
 
+## `gold_disc_wall`
+
+Use for: a singer's or a band's best known songs or albums, one after the other, any number of them: each is a real gold record award on red felt, its disc above a brass plate, hung in a zigzag down the wall, three to a part, the parts side by side. Every award hangs dark until its `award`; then the camera is close on it (the disc and its plate fill the frame), a light comes on over the disc, a shine runs across the gold, and the plate is engraved with the work's name and year. For the next work the camera moves down to its award, and sideways when it hangs on the other side or on the next part; at the scene's end it zooms out to the whole wall and holds it. Each disc's paper label is printed with the artist, the work and its year. Nothing turns or plays, as the singer's own recordings are never played. The plates' words take the font of the singer's kind of music (`genre`). Needs no picture: two or more works with their years, and the artist's name.
+
+`web_data` shape:
+
+```json
+{"required":["genre","artist","records"],"properties":{"genre":{"type":"string","enum":["rock","metal","pop","soul","country","hiphop"],"description":"the singer's kind of music; the plates' words take its font"},"artist":{"type":"string","maxLength":24,"description":"the singer's or the band's name as it stands on the records, printed on every disc's label"},"records":{"type":"array","minItems":2,"maxItems":12,"description":"the works in the order the voice names them; three hang on each part of the wall, from the top down","items":{"required":["id","title","year"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"title":{"type":"string","maxLength":32,"description":"the song's or the album's name, as the voice says it"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the work came out, from the research note"}}}}}}
+```
+
+Ids:
+- record: records[].id
+
+Actions:
+- `award` (targets: one record id): the camera arrives close on the named work's award, the light comes on over its gold disc, a shine runs across it and its plate is engraved with the name and the year; it stays lit. Put it on the word that names the work
+
+```json
+{"template":"gold_disc_wall","header":"Gold disc wall","web_data":{"genre":"rock","artist":"The Example Band","records":[{"id":"first","title":"The Long Road Home","year":1975},{"id":"second","title":"Morning Light","year":1977}]},"animations":[{"animation":1,"events":[{"action":"award","targets":["first"]}]},{"animation":2,"events":[{"action":"award","targets":["second"]}]}]}
+```
+
 ## `graph_walk`
 
 Use for: walking a graph as breadth-first or depth-first search does: the node visited now, the nodes already visited, and the queue or stack of nodes waiting their turn beside the graph.

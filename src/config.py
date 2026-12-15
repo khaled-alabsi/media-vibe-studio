@@ -490,7 +490,7 @@ class RenderSettings(_Overlayable):
         "transform_plane", "versus", "results_table", "screen_recording", "process_path", "breakdown", "hardware_stack", "bar_panels", "score_screen", "pixel_fx", "face_off", "stat_blocks", "game_cabinet", "arcade_machine", "laptop_xray",
         "svg_drawing", "film_reel", "face_tour", "brush_photo", "spotlight_photo", "memorial_photo", "clipping_photo", "depth_photo", "sketch_strip", "split_title",
         "video_shelf", "lobby_wall", "film_cans", "film_archive", "place_dive", "footage_mix",
-        "role_run", "set_take", "year_ruler", "memorial_fade", "stage_bar", "tour_photos", "record_crate"])
+        "role_run", "set_take", "year_ruler", "memorial_fade", "stage_bar", "tour_photos", "record_crate", "gold_disc_wall"])
 
 
 class ImageSettings(_Overlayable):

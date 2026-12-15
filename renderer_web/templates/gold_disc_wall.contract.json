@@ -1,0 +1,73 @@
+{
+  "template": "gold_disc_wall",
+  "hint": "A singer's songs as a wall of real gold record awards: at the word that names a song the camera is close on its award, the light comes on over its gold disc and its brass plate is engraved with the name and the year",
+  "use_for": "a singer's or a band's best known songs or albums, one after the other, any number of them: each is a real gold record award on red felt, its disc above a brass plate, hung in a zigzag down the wall, three to a part, the parts side by side. Every award hangs dark until its `award`; then the camera is close on it (the disc and its plate fill the frame), a light comes on over the disc, a shine runs across the gold, and the plate is engraved with the work's name and year. For the next work the camera moves down to its award, and sideways when it hangs on the other side or on the next part; at the scene's end it zooms out to the whole wall and holds it. Each disc's paper label is printed with the artist, the work and its year. Nothing turns or plays, as the singer's own recordings are never played. The plates' words take the font of the singer's kind of music (`genre`). Needs no picture: two or more works with their years, and the artist's name",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["genre", "artist", "records"],
+    "properties": {
+      "genre": {
+        "title": "Kind of music",
+        "type": "string",
+        "enum": ["rock", "metal", "pop", "soul", "country", "hiphop"],
+        "enum_titles": {"rock": "Rock", "metal": "Metal", "pop": "Pop", "soul": "Soul and jazz", "country": "Country", "hiphop": "Hip-hop"},
+        "description": "the singer's kind of music; the plates' words take its font"
+      },
+      "artist": {
+        "title": "Name on the labels",
+        "type": "string",
+        "maxLength": 24,
+        "hint": "Queen",
+        "description": "the singer's or the band's name as it stands on the records, printed on every disc's label"
+      },
+      "records": {
+        "title": "The works",
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 12,
+        "shown_text": "title",
+        "description": "the works in the order the voice names them; three hang on each part of the wall, from the top down",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "title", "year"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "title": {"title": "The work's name", "type": "string", "maxLength": 32, "hint": "Bohemian Rhapsody", "description": "the song's or the album's name, as the voice says it"},
+            "year": {"title": "Its year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the work came out, from the research note"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"record": "records[].id"},
+  "actions": {
+    "award": {
+      "hint": "A work's gold record is lit",
+      "targets": "one record id",
+      "target_ids": "record",
+      "does": "the camera arrives close on the named work's award, the light comes on over its gold disc, a shine runs across it and its plate is engraved with the name and the year; it stays lit. Put it on the word that names the work"
+    }
+  },
+  "design_notes": [
+    "Give every work its own `award`, on the word of the voice that names it, in the order of `records`, and only works the voice names.",
+    "The year on a plate is the year the work came out, from the research note.",
+    "Leave about 3 seconds after the last `award` before the scene ends: the camera then zooms out to the whole wall and holds it.",
+    "Name the kind of music once for the video, the same one every singer tool takes."
+  ],
+  "example": {
+    "data": {
+      "genre": "rock",
+      "artist": "The Example Band",
+      "records": [
+        {"id": "first", "title": "The Long Road Home", "year": 1975},
+        {"id": "second", "title": "Morning Light", "year": 1977}
+      ]
+    },
+    "events": [
+      {"animation": 1, "action": "award", "targets": ["first"]},
+      {"animation": 2, "action": "award", "targets": ["second"]}
+    ]
+  }
+}

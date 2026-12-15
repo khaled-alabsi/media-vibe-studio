@@ -1,0 +1,86 @@
+"""The `gold_disc_wall` web template, a singer's works as a wall of real gold record awards: its contract and example
+hold together, every tool list knows it, and its page shows only the plates it has named, close, for any number of
+works."""
+
+from support import harness
+from support import page_probe
+
+import config
+from models.scene_plan_request import ScenePlanRequest
+from models.validation_report import ValidationReport
+from schemas.visual_spec import VisualSpec
+from services import timeline_compile_service
+from services import tool_index_service
+from services import web_template_contract_service
+
+PAGE = config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "gold_disc_wall.html"
+DATA = {"genre": "rock", "artist": "Queen",
+        "records": [{"id": "killer", "title": "Killer Queen", "year": 1974},
+                    {"id": "rhapsody", "title": "Bohemian Rhapsody", "year": 1975},
+                    {"id": "somebody", "title": "Somebody to Love", "year": 1976},
+                    {"id": "champions", "title": "We Are the Champions", "year": 1977},
+                    {"id": "dontstop", "title": "Don't Stop Me Now", "year": 1978}]}
+ANIMATION_SECONDS = 3.5
+SCENE_SECONDS = 21.0
+# the plates' words the scene check reads (the test's own scene title is left out)
+READ_SCRIPT = ("return {...window.goldDiscWallState, shownIdList: window.D2V.listShownTexts().map((shown) => shown.id)"
+               ".filter((id) => id.startsWith('plate:'))};")
+
+
+def _read_page(time: float) -> dict | None:
+    """Open the page on five works named one after another, 3.5 seconds apart, seek to `time` and give me its state."""
+
+    record_count = len(DATA["records"])
+    animation_list = [{"index": number, "start": ANIMATION_SECONDS * (number - 1),
+                       "end": SCENE_SECONDS if number == record_count else ANIMATION_SECONDS * number}
+                      for number in range(1, record_count + 1)]
+    spec = {"template": "gold_disc_wall", "header": "Songs", "web_data": DATA,
+            "animations": [{"animation": number, "events": [{"action": "award", "targets": [record["id"]], "at": 0.0}]}
+                           for number, record in enumerate(DATA["records"], start=1)]}
+    plan = ScenePlanRequest(template="gold_disc_wall", cast_dict={}, on_screen_dict={}, resource_dir=config.PLAYBOOK_ROOT)
+    timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
+                                                                 {"slug": "s03-songs", "duration": SCENE_SECONDS, "animations": animation_list},
+                                                                 page_probe.TALL, 15, plan)
+    harness.check("the songs scene compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
+    placed = page_probe.event_timing.place_event_starts(timeline=timeline)
+    page_probe.theme.apply_style(page_probe.STYLE_NAME)
+    look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
+    look["NAME"] = page_probe.STYLE_NAME
+    look["HEADER"] = page_probe.theme.find_header_colour()
+
+    return page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": time,
+                              "expression": f"async () => {{{READ_SCRIPT}}}"}])[0]
+
+
+def test_the_gold_disc_wall_contract_and_example_hold_together_and_every_tool_list_knows_it():
+    contract = web_template_contract_service.load_web_template_contracts()["gold_disc_wall"]
+    report = ValidationReport(subject="gold_disc_wall")
+    web_template_contract_service.check_scene(template="gold_disc_wall", scene_data=contract.example["data"], events=contract.example["events"], report=report)
+    harness.check("the example passes the contract", report.ok, str([finding.as_dict() for finding in report.findings]))
+    harness.check("the contract's one action is award", sorted(contract.actions) == ["award"], str(sorted(contract.actions)))
+    harness.check("the page has a branch for award", '"award"' in PAGE.read_text(encoding="utf-8"))
+    use_case_list = tool_index_service.load_use_cases()
+    harness.check("gold_disc_wall is the home of one use case", tool_index_service.find_tools_with_two_homes(use_case_list) == []
+                  and "gold_disc_wall" not in tool_index_service.find_tools_without_home(use_case_list))
+    harness.check("gold_disc_wall is offered in a tall video", "gold_disc_wall" in config.settings.render.tall_templates)
+    harness.check("the tool index names gold_disc_wall", "- `gold_disc_wall`:" in tool_index_service.TOOL_INDEX_FILE.read_text(encoding="utf-8"))
+
+
+def test_the_words_on_screen_are_the_named_works_plate_only_and_the_camera_is_close_on_it():
+    # The scene check reads every word the page registers; plates not yet named, and plates the close camera cuts or
+    # leaves out of the frame, must not count as words on screen.
+    state = _read_page(time=1.6)   # the plate is engraved; the camera rests on it until it glides on at 1.9 s
+    harness.check("only the first work is lit", state["lit"]["killer"] == 1 and state["lit"]["rhapsody"] == 0, str(state["lit"]))
+    harness.check("the words the scene check reads are the first plate's only", state["shownIdList"] == ["plate:killer"], str(state["shownIdList"]))
+    harness.check("the camera is close on the award, larger than the wall's own size", state["camera"]["zoom"] > 1, str(state["camera"]))
+
+
+def test_more_works_than_one_part_holds_go_on_a_second_part_and_the_end_zooms_out():
+    # The owner: "what if some singer in the future have more than three, four, five? ... make the tool support zoom out
+    # and go left and right as a [chalk]board".
+    fourth, end = _read_page(time=12.0), _read_page(time=SCENE_SECONDS - 0.5)   # the fourth is named at 10.5 s
+    harness.check("five works make two parts of the wall", fourth["parts"] == 2, str(fourth["parts"]))
+    harness.check("the camera went right to the second part for the fourth work", fourth["camera"]["x"] > 1500, str(fourth["camera"]))
+    harness.check("the fourth work's plate is the words on screen", fourth["shownIdList"] == ["plate:champions"], str(fourth["shownIdList"]))
+    harness.check("at the end the camera has zoomed out from the close view", end["camera"]["zoom"] < fourth["camera"]["zoom"] * 0.6,
+                  f"{end['camera']} / {fourth['camera']}")
