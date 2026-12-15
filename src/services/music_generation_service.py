@@ -202,7 +202,17 @@ def _run_music_program(command: list[str],
 
 def _connect_checkpoints(link_path: Path,
                          checkpoint_dir: Path) -> None:
+    """Make `link_path` a folder that shows the weights in `checkpoint_dir`, without copying them."""
+
     link_path.parent.mkdir(parents=True, exist_ok=True)
+    if os.name == "nt":
+        # Windows refuses a symbolic link to an account without a special right; a folder junction needs none
+        junction = subprocess.run(["cmd", "/c", "mklink", "/J", str(link_path), str(checkpoint_dir)], capture_output=True, text=True)
+        if junction.returncode != 0:
+            raise MusicNotMadeError(f"Windows could not link the weights folder {checkpoint_dir} into {link_path}: "
+                                    f"{junction.stdout.strip()} {junction.stderr.strip()}")
+        return
+
     link_path.symlink_to(checkpoint_dir, target_is_directory=True)
 
 
@@ -349,7 +359,9 @@ def make_music(model: str,
         finished = _run_music_program(command=job.command, environment={**environment, **job.environment},
                                       work_folder=work_folder)
         if finished.returncode != 0:
-            last_line = (finished.stderr or finished.stdout).strip().splitlines()[-1:] or ["no output"]
+            # the whole output goes to the server's log: the reply holds only its last line, which often names no cause
+            print(f"{model}'s program failed, its output:\n{finished.stdout}\n{finished.stderr}", file=sys.stderr, flush=True)
+            last_line =(finished.stderr or finished.stdout).strip().splitlines()[-1:] or ["no output"]
             raise MusicNotMadeError(f"{model}'s program ended with code {finished.returncode}: {last_line[0]}")
         sound_path = _find_sound_path(job=job, work_folder=work_folder)
         if sound_path is None:
