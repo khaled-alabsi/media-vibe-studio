@@ -34,10 +34,10 @@
   // width and height, that stand in the frame's middle when the take starts and when it ends: the camera travels between them.
   // events: take (one take: the camera moves on to that photo and a new strip of tape with its year and place is pressed on).
   const WHIP_SECONDS = 0.5;                // the fast sideways move from one photo to the next; chosen on the tall preview
-  const SHUTTER_SECONDS = 0.035;           // how long the shutter is open, which sets how far a fast move smears; chosen on the tall preview
+  const SHUTTER_SECONDS = 0.012;           // how long the shutter is open, which sets how far a fast move smears; a longer one drew streaks across a newspaper photo
   const SMEAR_SAMPLES = 12;                // copies drawn across the smear
   const PUSH_IN_SHARE = 0.04;              // a photo is this much larger at its take's end than at its start
-  const TAPE_PLACE = {left: 120, top: 120};    // the tape's top left corner: constitution rule 8, "always top left, with some little bit margin"
+  const TAPE_PLACE = {left: 120, top: 136};    // the tape's top left corner: constitution rule 8, "always top left, with some little bit margin"; its tilt lifts the right end 16 px, which stays 120 px from the top
   const TAPE_TILT_DEGREES = -2;            // the tape is pressed on a little crooked; chosen on the tall preview
   const PRESS_SECONDS = 0.14;              // the tape is pressed on in this long
   const WRITE_SECONDS = 0.4;               // the marker writes the year, then the place, each in this long

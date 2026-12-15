@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>year_ruler</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A life's events in time order in a light look: a band of the page's colour across the top holds the year in large numerals and a
+     ruler with one tick per year under a needle in the accent colour; below it the event's photo fills the rest of the frame. At each
+     event the ruler runs to its year, the numerals count to it, and the next photo pushes the one before out to the left, the way the
+     ruler moves. A tab of the page's colour slides in from the left with a place or a name. Nothing is ever laid over a photo. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: var(--page, #ffffff); }
+  #photoCanvas { position: absolute; left: 0; pointer-events: none; }
+  #band { position: absolute; left: 0; top: 0; width: 100%; background: var(--page, #ffffff); }
+  #year { position: absolute; color: var(--ink, #111111); font: 800 200px/1 "Inter", system-ui, sans-serif; letter-spacing: -0.03em;
+          font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #rulerCanvas { position: absolute; left: 0; pointer-events: none; }
+  #tabClip { position: absolute; left: 0; overflow: hidden; pointer-events: none; }
+  #tab { display: inline-flex; align-items: stretch; background: var(--page, #ffffff); color: var(--ink, #111111); white-space: nowrap; will-change: transform; }
+  #tab .bar { width: 14px; background: var(--accent, #e11d2a); }
+  /* the tab's capitals stand 40 px tall at 56 px type: a Short's words are at least 34 px tall (constitution rule 8) */
+  #tab .words { padding: 22px 40px 24px 28px; font: 700 56px/1.15 "Inter", system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="photoCanvas"></canvas><div id="band"><div id="year"></div><canvas id="rulerCanvas"></canvas></div>
+<div id="tabClip"><div id="tab"></div></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script>
+  // data: {frames: [{id, src, year, caption}]}: the events' photos in time order, each with its year; `caption` is a place or a name.
+  // events: show (one frame: the ruler runs to its year and its photo pushes in; the first frame is on from the scene's start),
+  // caption (one frame: its tab slides in).
+  const BAND_HEIGHT_SHARE = 0.165;         // the band's share of the frame's height: in a tall frame it ends at row 317, so the year stands at the top of its picture (constitution rule 8); chosen on the tall preview
+  const RULER_HEIGHT_PX = 64;              // the ruler's strip at the band's lower edge; chosen on the tall preview
+  const TICK_STEP_PX = 44;                 // from one year's tick to the next; chosen on the tall preview
+  const TICK_WIDTH_PX = 4;
+  const PUSH_SECONDS = 0.9;                // the ruler's run and the photo's push take this long; chosen on the tall preview
+  const PUSH_IN_SHARE = 0.05;              // a photo is this much larger at its end than at its start, as in spotlight_photo
+  const TAB_SECONDS = 0.5;                 // a tab slides in or out in this long, as in daylight_photo
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const smoothstep = (value) => {
+    const share = clamp(value, 0, 1);
+
+    return share * share * (3 - 2 * share);
+  };
+  const mix = (from, to, share) => from + (to - from) * share;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const {isTall} = kit.contentArea();
+    const sideInset = isTall ? kit.contentArea().left : FRAME_W * 0.06;
+    // the look's own page, text and accent colours, as the kit set them on the page
+    const lookColours = getComputedStyle(document.documentElement);
+    const page = lookColours.getPropertyValue("--background").trim() || "#ffffff";
+    const ink = lookColours.getPropertyValue("--text").trim() || "#111111";
+    const accent = kit.resolveColour("accent", "#e11d2a");
+    const style = document.documentElement.style;
+    style.setProperty("--page", page);
+    style.setProperty("--ink", ink);
+    style.setProperty("--accent", accent);
+
+    // 1. The band at the top and the photo area under it.
+    const bandHeight = Math.round(FRAME_H * BAND_HEIGHT_SHARE);
+    const areaTop = bandHeight;
+    const areaHeight = FRAME_H - bandHeight;
+    document.getElementById("band").style.height = `${bandHeight}px`;
+    const yearElement = document.getElementById("year");
+    // the year stands in the band's middle, over the needle that points at its tick
+    Object.assign(yearElement.style, {left: "0", width: "100%", textAlign: "center", bottom: `${RULER_HEIGHT_PX + 14}px`});
+    const rulerCanvas = document.getElementById("rulerCanvas");
+    rulerCanvas.width = FRAME_W;
+    rulerCanvas.height = RULER_HEIGHT_PX;
+    rulerCanvas.style.top = `${bandHeight - RULER_HEIGHT_PX}px`;
+    const ruler = rulerCanvas.getContext("2d");
+    const canvas = document.getElementById("photoCanvas");
+    canvas.width = FRAME_W;
+    canvas.height = areaHeight;
+    canvas.style.top = `${areaTop}px`;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    const tab = document.getElementById("tab");
+    const tabClip = document.getElementById("tabClip");
+
+    // 2. The frames: each photo covers the photo area (constitution rule 4); the kit refuses one that would be enlarged too far.
+    const frameList = [];
+    for (const frame of data.frames) {
+      const image = new Image();
+      image.src = toPictureUrl(frame.src);
+      await image.decode();
+      const baseScale = kit.findCoverScale(image.naturalWidth, image.naturalHeight, FRAME_W, areaHeight, frame.src);
+      frameList.push({...frame, image, baseScale, start: 0, captionAt: Infinity});
+    }
+    const frameById = new Map(frameList.map((frame) => [frame.id, frame]));
+    // the first frame is on from the scene's start; each later one comes in at its `show`
+    for (const event of timeline.events) {
+      const frame = frameById.get(event.targets[0]);
+      if (event.action === "show" && frame !== frameList[0]) {
+        frame.start = kit.findEventStart(timeline, event);
+      } else if (event.action === "caption") {
+        frame.captionAt = kit.findEventStart(timeline, event);
+      }
+    }
+    const shownList = frameList.filter((frame, number) => number === 0 || frame.start > 0).sort((one, other) => one.start - other.start);
+    shownList.forEach((frame, number) => { frame.end = number + 1 < shownList.length ? shownList[number + 1].start : sceneEnd; });
+    const frameAt = (time) => shownList.reduce((found, frame, number) => (frame.start <= time ? number : found), 0);
+
+    // 3. Drawing one moment; the frame's picture depends only on the time.
+    const drawPhoto = (frame, time, offsetX) => {
+      const share = clamp((time - frame.start) / Math.max(0.1, frame.end + PUSH_SECONDS - frame.start), 0, 1);
+      const scale = frame.baseScale * (1 + PUSH_IN_SHARE * share);
+      const place = PhotoCameraKit.placePhoto({photoWidth: frame.image.naturalWidth, photoHeight: frame.image.naturalHeight, scale,
+                                               middleX: 0.5, middleY: 0.4, areaWidth: FRAME_W, areaHeight});
+      context.save();
+      context.beginPath();
+      context.rect(offsetX, 0, FRAME_W, areaHeight);
+      context.clip();
+      context.drawImage(frame.image, offsetX + place.left, place.top, place.width, place.height);
+      context.restore();
+    };
+    const drawRuler = (yearNow) => {
+      ruler.clearRect(0, 0, FRAME_W, RULER_HEIGHT_PX);
+      ruler.fillStyle = ink;
+      const middle = FRAME_W / 2;
+      const firstYear = Math.floor(yearNow - middle / TICK_STEP_PX) - 1;
+      const lastYear = Math.ceil(yearNow + middle / TICK_STEP_PX) + 1;
+      for (let year = firstYear; year <= lastYear; year += 1) {
+        const x = middle + (year - yearNow) * TICK_STEP_PX;
+        // a tick outside the side margins would be cut off by a phone's player
+        if (x < sideInset || x > FRAME_W - sideInset) {
+          continue;
+        }
+        // a decade's tick is the strip's whole height, a fifth year's two thirds, every other year's a third
+        const height = RULER_HEIGHT_PX * (year % 10 === 0 ? 1 : year % 5 === 0 ? 0.66 : 0.33);
+        ruler.fillRect(Math.round(x - TICK_WIDTH_PX / 2), RULER_HEIGHT_PX - height, TICK_WIDTH_PX, height);
+      }
+      // the needle: the accent colour over the tick of the year the numerals show
+      ruler.fillStyle = accent;
+      ruler.fillRect(middle - TICK_WIDTH_PX, 0, TICK_WIDTH_PX * 2, RULER_HEIGHT_PX);
+    };
+    const drawTab = (frame, time) => {
+      tab.textContent = "";
+      tab.append(Object.assign(document.createElement("div"), {className: "bar"}),
+                 Object.assign(document.createElement("div"), {className: "words", textContent: frame.caption}));
+      const tabW = tab.offsetWidth;
+      const tabH = tab.offsetHeight;
+      // the tab stands low in the photo, above the subtitles: 420 px from a tall frame's bottom (constitution rule 8)
+      const top = (isTall ? FRAME_H - 420 : FRAME_H * 0.86) - tabH;
+      const comeIn = smoothstep((time - frame.captionAt) / TAB_SECONDS);
+      const goOut = 1 - smoothstep((time - (frame.end - TAB_SECONDS)) / TAB_SECONDS);
+      const shown = Math.min(comeIn, goOut);
+      Object.assign(tabClip.style, {top: `${top}px`, width: `${sideInset + tabW}px`, height: `${tabH}px`, opacity: shown > 0 ? "1" : "0"});
+      tab.style.transform = `translateX(${sideInset - (1 - shown) * (sideInset + tabW)}px)`;
+
+      return {left: sideInset, top, width: tabW, height: tabH, shown, text: frame.caption};
+    };
+    const drawMoment = (time) => {
+      const number = frameAt(time);
+      const frame = shownList[number];
+      const before = number > 0 ? shownList[number - 1] : null;
+      const pushed = before ? smoothstep((time - frame.start) / PUSH_SECONDS) : 1;
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, FRAME_W, areaHeight);
+      if (pushed < 1) {
+        drawPhoto(before, time, -FRAME_W * pushed);
+      }
+      drawPhoto(frame, time, FRAME_W * (1 - pushed));
+      // the ruler runs from the year before to this frame's year while the photo pushes in, and the numerals count with it
+      const yearNow = before ? mix(before.year, frame.year, pushed) : frame.year;
+      drawRuler(yearNow);
+      yearElement.textContent = String(Math.round(yearNow));
+      const captioned = frame.caption && time >= frame.captionAt ? drawTab(frame, time) : null;
+      if (!captioned) {
+        tabClip.style.opacity = "0";
+      }
+      // what a test or a reviewer reads off the page: which frame is on, how far it is pushed in, the year shown and the tab
+      window.yearRulerState = {time, frameId: frame.id, frameNumber: number + 1, frameCount: shownList.length, pushed, yearShown: Math.round(yearNow),
+                               tab: captioned, band: {top: 0, height: bandHeight}, photoArea: {top: areaTop, height: areaHeight},
+                               frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.registerText("year", yearElement);
+    kit.registerText("caption", tab);
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`year_ruler: ${shownList.length} of ${frameList.length} frames shown, band ${bandHeight} px, photo area ${FRAME_W}x${areaHeight}`);
+
+    // 4. The layout report looks at the picture once each frame has pushed in and once each tab stands.
+    for (const event of timeline.events) {
+      const frame = frameById.get(event.targets[0]);
+      const at = event.action === "caption" ? frame.captionAt + TAB_SECONDS + 0.1 : frame.start + PUSH_SECONDS + 0.1;
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, at));
+    }
+    if (timeline.events.length === 0) {
+      kit.addLayoutMoment(timeline.animations[0].index, Math.min(sceneEnd - 0.1, 0.3));
+    }
+  });
+</script>
+</body>
+</html>
