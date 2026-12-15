@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import soundfile
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 import preview_video_service
 import project_store
@@ -30,6 +31,13 @@ CLIP_FRAME_SECOND = 1.0                                   # the second of a clip
 MP3_BITRATE = "64k"                                       # speech only, one channel: small files for a phone
 CLIP_SUFFIXES = (".mp4", ".webm", ".mov", ".ogg", ".ogv")  # files shown by one still frame
 SPEAKER_FACTORY = preview_video_service.Speaker            # the voice; a test puts a stand-in here and gives the old one back
+MP4_FILE = "pre-video.mp4"                                # the same pre-video as one video file, sent where no page opens
+MP4_SHORT_SIDE = 720                                      # the video's short side in pixels: small enough to send to a phone
+MP4_FRAME_RATE = 10                                       # still pictures need few frames a second
+MP4_WORDS_SHARE = 0.042                                   # the spoken words' letter size, a share of the frame's short side
+MP4_SUBTITLE_SHARE = 0.034                                # the subtitle's letter size, under the words
+MP4_TEXT_WIDTH_SHARE = 0.9                                # the widest row of words, a share of the frame's width
+MP4_BAND_ALPHA = 170                                      # how dark the band behind the words is, of 255
 
 
 @dataclass
@@ -38,6 +46,81 @@ class PictureUse:
 
     name: str
     from_line: int
+
+
+@dataclass
+class PreVideoMp4Frame:
+    """One spoken line in the pre-video's MP4: the picture on screen, how long, and the words written over it."""
+
+    picture: str
+    seconds: float
+    words: str
+    subtitle: str
+
+
+@dataclass
+class PreVideoMp4Plan:
+    """What the pre-video's MP4 shows: one frame per spoken line, and the line sounds in order."""
+
+    frame_list: list[PreVideoMp4Frame]
+    audio_list: list[str]
+
+
+def _wrap_words(text: str,
+                font: ImageFont.FreeTypeFont,
+                max_width: int) -> list[str]:
+    """Give me the text broken into rows no wider than `max_width` pixels in this font."""
+
+    row_list: list[str] = []
+    for word in text.split():
+        candidate = f"{row_list[-1]} {word}" if row_list else word
+        if row_list and font.getlength(candidate) <= max_width:
+            row_list[-1] = candidate
+        else:
+            row_list.append(word)
+
+    return row_list
+
+
+def _draw_line_frame(frame: PreVideoMp4Frame,
+                     out_dir: Path,
+                     size: tuple[int, int],
+                     target: Path) -> None:
+    """One frame of the MP4: the line's picture whole on black, its words at the bottom on a dark band, its subtitle under
+    them in grey."""
+
+    width, height = size
+    canvas = Image.new(mode="RGB", size=size, color="black")
+    with Image.open(out_dir / frame.picture) as picture:
+        fitted = ImageOps.contain(image=picture.convert("RGB"), size=size)
+    canvas.paste(im=fitted, box=((width - fitted.width) // 2, (height - fitted.height) // 2))
+
+    # The words and the subtitle as rows, bottom up, on a band dark enough to read over any picture
+    words_font = ImageFont.load_default(size=round(min(size) * MP4_WORDS_SHARE))
+    subtitle_font = ImageFont.load_default(size=round(min(size) * MP4_SUBTITLE_SHARE))
+    max_width = round(width * MP4_TEXT_WIDTH_SHARE)
+    words_rows = [(row, words_font, "white") for row in _wrap_words(text=frame.words, font=words_font, max_width=max_width)]
+    subtitle_rows = [(row, subtitle_font, "#bbbbbb")
+                     for row in _wrap_words(text=frame.subtitle, font=subtitle_font, max_width=max_width)]
+    row_list = words_rows + subtitle_rows
+    row_height_list = [round(font.size * 1.3) for _, font, _ in row_list]
+    margin = round(min(size) * 0.03)
+    band_top = height - margin * 2 - sum(row_height_list)
+    shade = Image.new(mode="RGBA", size=(width, height - band_top), color=(0, 0, 0, MP4_BAND_ALPHA))
+    canvas.paste(im=shade, box=(0, band_top), mask=shade)
+    draw = ImageDraw.Draw(im=canvas)
+    row_top = band_top + margin
+    for (row, font, colour), row_height in zip(row_list, row_height_list):
+        draw.text(xy=(width // 2, row_top), text=row, font=font, fill=colour, anchor="mt")
+        row_top += row_height
+    canvas.save(fp=target, quality=88)
+
+
+def _run_ffmpeg(argument_list: list[str],
+                folder: Path) -> None:
+    """Run ffmpeg in `folder`, stopping on its failure; a test puts a stand-in here."""
+
+    subprocess.run(["ffmpeg", *argument_list], check=True, cwd=folder)
 
 
 def _collect_picture_uses(value: object,
@@ -140,14 +223,74 @@ def build_pre_video(project_dir: Path,
     return out_dir / "index.html"
 
 
+def plan_pre_video_mp4(data: dict) -> PreVideoMp4Plan:
+    """Give me what the pre-video's MP4 shows, from the page's data: one frame per spoken line, with the line's first
+    picture (a line with none keeps the picture before it, and lines before any picture show the video's first picture)
+    and its words and subtitle, and the line sounds in order."""
+
+    line_list = [line for scene in data["scenes"] for line in scene["lines"]]
+    current_picture = next((line["pictures"][0] for line in line_list if line["pictures"]), "")
+    frame_list = []
+    for line in line_list:
+        if line["pictures"]:
+            current_picture = line["pictures"][0]
+        frame_list.append(PreVideoMp4Frame(picture=current_picture, seconds=line["seconds"], words=line["words"],
+                                           subtitle=line["subtitle"]))
+    audio_list = [line["audio"] for line in line_list]
+
+    return PreVideoMp4Plan(frame_list=frame_list, audio_list=audio_list)
+
+
+def write_pre_video_mp4(out_dir: Path,
+                        resolution: list[int]) -> Path:
+    """Give me the pre-video as one MP4 in `out_dir`, made from the page's data, pictures and sounds already there, in the
+    project's shape (`resolution`, wide or tall) with its short side at `MP4_SHORT_SIDE` pixels."""
+
+    data = json.loads((out_dir / DATA_FILE).read_text(encoding="utf-8"))
+    plan = plan_pre_video_mp4(data=data)
+    scale = MP4_SHORT_SIDE / min(resolution)
+    width, height = (round(side * scale / 2) * 2 for side in resolution)
+    target = (out_dir / MP4_FILE).resolve()                # ffmpeg runs in the temporary folder below
+    with tempfile.TemporaryDirectory() as temp_dir:
+        folder = Path(temp_dir)
+        # 1. One finished frame per line, its words drawn on its picture (no ffmpeg filter is needed for the words, so an
+        #    ffmpeg built without the subtitles filter makes it too)
+        frame_text = ""
+        for frame_number, frame in enumerate(plan.frame_list, start=1):
+            frame_name = f"frame-{frame_number:04d}.jpg"
+            _draw_line_frame(frame=frame, out_dir=out_dir, size=(width, height), target=folder / frame_name)
+            frame_text += f"file '{frame_name}'\nduration {frame.seconds}\n"
+
+        # 2. The lists ffmpeg joins: the frames with their seconds (the last one named twice, as ffmpeg's join needs) and
+        #    the line sounds
+        (folder / "frames.txt").write_text(f"{frame_text}file 'frame-{len(plan.frame_list):04d}.jpg'\n", encoding="utf-8")
+        audio_text = "".join(f"file '{(out_dir / name).resolve()}'\n" for name in plan.audio_list)
+        (folder / "sounds.txt").write_text(audio_text, encoding="utf-8")
+
+        # 3. One video of the frames with the sounds under them
+        _run_ffmpeg(argument_list=["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", "frames.txt",
+                                   "-f", "concat", "-safe", "0", "-i", "sounds.txt", "-r", str(MP4_FRAME_RATE),
+                                   "-c:v", "libx264", "-crf", "30", "-pix_fmt", "yuv420p", "-c:a", "aac",
+                                   "-b:a", MP3_BITRATE, "-shortest", str(target)],
+                    folder=folder)
+
+    return target
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Write a project's pre-video page: its scenes as cards, every line "
                                                  "spoken in the project's voice, its pictures made small.")
     parser.add_argument("project_dir", type=Path, help="the project's folder, the one that holds project.json")
     parser.add_argument("--limit-seconds", type=float, default=900.0,
                         help="the length the page counts the video against (900: the long place style's 15 minutes)")
+    parser.add_argument("--mp4", action="store_true",
+                        help="also write the pre-video as one MP4 (pre-video.mp4) to send where the page cannot be opened")
     arguments = parser.parse_args()
-    print(build_pre_video(project_dir=arguments.project_dir, limit_seconds=arguments.limit_seconds))
+    page = build_pre_video(project_dir=arguments.project_dir, limit_seconds=arguments.limit_seconds)
+    print(page)
+    if arguments.mp4:
+        project = json.loads((arguments.project_dir / project_store.PROJECT_FILE).read_text(encoding="utf-8"))
+        print(write_pre_video_mp4(out_dir=page.parent, resolution=project.get("resolution", [1920, 1080])))
 
 
 if __name__ == "__main__":

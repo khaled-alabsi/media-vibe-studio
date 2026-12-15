@@ -4,6 +4,7 @@ any video is built."""
 import json
 
 import numpy as np
+from PIL import Image
 
 import pre_video_service
 
@@ -55,6 +56,60 @@ def test_pictures_without_a_line_of_their_own_all_show_from_the_first_line():
 
     assert [(use.name, use.from_line) for use in use_list] == [("x.webm", 1), ("y.webm", 1)]
     assert pre_video_service.find_line_pictures(use_list=use_list, line_number=1) == ["x.webm", "y.webm"]
+
+
+def test_the_mp4_shows_each_line_with_its_picture_and_its_words():
+    data = {"scenes": [{"lines": [{"words": "one two", "subtitle": "", "audio": "audio/01-01.mp3", "seconds": 1.0,
+                                   "pictures": []},
+                                  {"words": "three four five", "subtitle": "drei vier fünf", "audio": "audio/01-02.mp3",
+                                   "seconds": 1.5, "pictures": ["pictures/a.jpg"]}]},
+                       {"lines": [{"words": "six", "subtitle": "", "audio": "audio/02-01.mp3", "seconds": 0.5,
+                                   "pictures": []},
+                                  {"words": "seven", "subtitle": "", "audio": "audio/02-02.mp3", "seconds": 2.0,
+                                   "pictures": ["pictures/b.jpg", "pictures/c.jpg"]}]}]}
+
+    plan = pre_video_service.plan_pre_video_mp4(data=data)
+
+    # a line with no picture before any picture shows the first picture of the video; later, the picture before it
+    assert [(frame.picture, frame.seconds, frame.words, frame.subtitle) for frame in plan.frame_list] == [
+        ("pictures/a.jpg", 1.0, "one two", ""), ("pictures/a.jpg", 1.5, "three four five", "drei vier fünf"),
+        ("pictures/a.jpg", 0.5, "six", ""), ("pictures/b.jpg", 2.0, "seven", "")]
+    assert plan.audio_list == ["audio/01-01.mp3", "audio/01-02.mp3", "audio/02-01.mp3", "audio/02-02.mp3"]
+
+
+def _look_at_frames(argument_list: list[str],
+                    folder,
+                    seen_list: list) -> None:
+    """A stand-in for ffmpeg: keep its arguments and the size and brightest bottom pixel of each frame it was given."""
+
+    for frame_path in sorted(folder.glob("frame-*.jpg")):
+        with Image.open(frame_path) as frame:
+            bottom = frame.convert("L").crop((0, frame.height * 3 // 4, frame.width, frame.height))
+            seen_list.append((argument_list, frame_path.name, frame.size, bottom.getextrema()[1]))
+
+
+def test_the_mp4_is_made_by_an_ffmpeg_with_no_subtitles_filter_defect(tmp_path, monkeypatch):
+    # Defect: the pre-video MP4 stopped with ffmpeg's exit 234, since Homebrew's ffmpeg has no subtitles filter.
+    # Fix: each line's words are drawn onto its picture first, and ffmpeg only joins the finished frames.
+    out_dir = tmp_path / "pre-video"
+    (out_dir / "pictures").mkdir(parents=True)
+    Image.new(mode="RGB", size=(400, 300), color="black").save(out_dir / "pictures" / "a.jpg")
+    data = {"scenes": [{"lines": [{"words": "one two", "subtitle": "eins zwei", "audio": "audio/01-01.mp3",
+                                   "seconds": 1.0, "pictures": ["pictures/a.jpg"]}]}]}
+    (out_dir / "data.json").write_text(json.dumps(data), encoding="utf-8")
+    seen_list = []
+    monkeypatch.setattr(pre_video_service, "_run_ffmpeg",
+                        lambda argument_list, folder: _look_at_frames(argument_list=argument_list, folder=folder,
+                                                                      seen_list=seen_list))
+
+    pre_video_service.write_pre_video_mp4(out_dir=out_dir, resolution=[1920, 1080])
+
+    assert len(seen_list) == 1
+    argument_list, frame_name, frame_size, brightest = seen_list[0]
+    assert "subtitles" not in " ".join(argument_list)
+    assert frame_name == "frame-0001.jpg"
+    assert frame_size == (1280, 720)
+    assert brightest > 200                                    # the white words stand on the black picture's bottom
 
 
 def test_the_page_holds_every_spoken_line_with_its_length_sound_and_pictures(tmp_path, monkeypatch):
