@@ -163,6 +163,11 @@ tickets").
   viewer asking who that is and why now. The `fix` opens on the video's subject and the scene's point first ("Late in
   life, the honours came: in 2003 the Air Force named him Veteran of the Year."). **Why:** the owner, of that scene:
   "The honor scene starts with none sence or no introduction".
+  The video's own first sentence names its subject by its name. An opening that speaks of "this ring of islands",
+  "this man" or "this place" and gives the name sentences later is an `unclear_step` and `major` (constitution rule 2);
+  the `fix` puts the name in the first sentence with its strongest fact ("The United States set off twenty-three
+  nuclear bombs over Bikini Atoll."). **Why:** the owner, of an opening that named its atoll only in its fifth
+  sentence: "The start text is either weird".
 - **Check that every fact is prepared by the sentence before it, inside a scene too.** Read the animations in order and
   ask of each new fact whether the one before it leads there: a question it answers, a cause it follows from, or a link
   word with the true link. A fact that just comes next ("throwing fact", in the owner's words), a thing named "the

@@ -56,10 +56,12 @@ workflow for this style." So every long video is made in these steps, and the ow
 - Lasts as close to 15:00 as the place's story fills with real events, at least 13:00, never more than 15:00. The
   length comes from more events told in detail, never from slower or longer sentences about the same fact.
 - Opens with an introduction and closes with a closing of its own. The owner: "make sure in the final version you have
-  a nice introduction and a final and a nice closing." The introduction shows the place from the first second, says
-  its strongest facts over clips of them, then greets the viewer, names the place and says in one sentence what the
-  video follows ("Welcome to Bikini Atoll. In this video, we follow its people from the lagoon they lived on, to the
-  islands they were sent to, and down to the sunken fleet that still lies in its water."). The closing is its own last
+  a nice introduction and a final and a nice closing." The introduction shows the place from the first second, names
+  it in its first sentence together with its strongest fact ("The United States set off twenty-three nuclear bombs over
+  Bikini Atoll."), says its other strong facts over clips of them, then greets the viewer and says in one sentence what
+  the video follows ("Welcome. In this video, we follow its people from their lagoon to the islands they were sent to,
+  and down to the sunken fleet in its water."). Never open on "this ring of islands" or "this place" and name it
+  sentences later: the owner called such an opening "weird" (constitution rule 2: the video's first words name it). The closing is its own last
   scene: one sentence that goes back to the introduction and says where it stands now, then thanks and a goodbye.
 - Is told in chapters, each one stretch of the story in time order and each its own scene (6 to 10 scenes), never in
   the short style's eight parts. "Where it is" and "Going there" are said inside the chapters they belong to, in a

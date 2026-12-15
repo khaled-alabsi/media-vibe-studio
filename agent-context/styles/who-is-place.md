@@ -48,7 +48,9 @@ the part of the worker it concerns, as how to do it right, in the turn it is giv
 Every video of this style:
 
 - Opens on the place's most interesting clips, cut together, filling the frame from the first second, with the
-  music made for the place under them and the most surprising true fact about it, then its name. The owner: "we
+  music made for the place under them and the most surprising true fact about it, said with the place's name in the
+  first sentence (constitution rule 2; the owner called an opening that named the place only in its fifth sentence
+  "weird"). The owner: "we
   start with the clips that more most interesting, somehow merged or remixed together with some background music
   that fit to the theme." It never opens on a map, a title or a question such as "What is ...?": the video is the
   answer.
