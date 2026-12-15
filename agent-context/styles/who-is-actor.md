@@ -5,7 +5,9 @@ politician has `who-is-politician`. Not for a news event (`news`) or a lesson (`
 owner: "we make it actor style ... maybe we make a style for actors, another one for politician ... rename the
 current one to actors."
 
-Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: none yet (`agent-context/tastes/who-is-actor/`).
+Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: `film-reel`, the style as it
+is written here, on black with the film strip and the reel, and `film-set`, a light look set on a film set in
+daylight, with its own tools for five scenes (`agent-context/tastes/who-is-actor/`).
 
 Example and template: `agent-context/styles/examples/who-is-actor/` (`README.md` lists them). The example is the Studio
 sample "Who was Patrick Stewart" (`studio/samples/who-is-patrick-stewart-v4/`); read its `project.json` before you plan.
