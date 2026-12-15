@@ -64,6 +64,8 @@ RECORDING_STEP_TOLERANCE_SECONDS = 0.1                       # a clip's picture 
 RESOURCE_PREFIX = "resource:"                                  # how a scene names a file of its project, with or without seconds after `@`
 DRAWN_PICTURE_CREDITS = ("Picture made by", "Illustration made by")  # how a credit starts for a picture an image model made
 BACKGROUND_MUSIC_SETTING = "background_music_required"         # a concept's design setting: every video of it has background music, each its own track
+PLAIN_NARRATOR_SETTING = "narrator_without_moods"              # a concept's design setting: every line is spoken in the narrator's own plain reading
+PLAIN_MOOD = "neutral"                                         # the mood that asks the voice for none
 CLOSING_QUESTION_SETTING = "closing_question_scene"           # a concept's design setting: its closing question has its own last scene after a pause
 LONGEST_VIDEO_SETTING = "longest_video_seconds"               # a style's design setting: the longest its video may last, which the build refuses past
 NO_TITLES_SETTING = "no_scene_titles"                         # a concept's design setting: no scene of it prints its title
@@ -664,6 +666,14 @@ def list_concept_design_refusals(project: dict) -> list[str]:
         refusal_list.append(f"the project has no background music, while {setting_source_dict[BACKGROUND_MUSIC_SETTING]} asks "
                             f"every video of it for music that fits its person: set the project's music to a track of the "
                             f"sound library, or make a new one")
+    if workflow.design.get(PLAIN_NARRATOR_SETTING):
+        moody_list = [f"{scene.get('id')} ({animation['mood']!r})" for scene in project["scenes"]
+                      for animation in scene.get("animations", [])
+                      if animation.get("words", "").strip() and animation.get("mood", PLAIN_MOOD) != PLAIN_MOOD]
+        if moody_list:
+            refusal_list.append(f"{len(moody_list)} spoken line(s) carry a mood, while {setting_source_dict[PLAIN_NARRATOR_SETTING]} "
+                                f"asks for the narrator's own plain reading in every line: set their mood to "
+                                f"{PLAIN_MOOD!r} ({', '.join(moody_list[:5])})")
 
     return refusal_list
 

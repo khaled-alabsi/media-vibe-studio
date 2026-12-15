@@ -58,9 +58,15 @@ workflow for this style." So every long video is made in these steps, and the ow
 - Opens with an introduction and closes with a closing of its own. The owner: "make sure in the final version you have
   a nice introduction and a final and a nice closing." The introduction shows the place from the first second, names
   it in its first sentence together with its strongest fact ("The United States set off twenty-three nuclear bombs over
-  Bikini Atoll."), says its other strong facts over clips of them, then greets the viewer and says in one sentence what
-  the video follows ("Welcome. In this video, we follow its people from their lagoon to the islands they were sent to,
-  and down to the sunken fleet in its water."). Never open on "this ring of islands" or "this place" and name it
+  Bikini Atoll."), and says its other strong facts over clips of them. The greeting is never inside it: it is the
+  welcome scene right after it, a scene of its own made with the `agenda` tool, the standard scene of every video of
+  this style. There the voice greets the viewer and says what the video follows, one stop of the route per part
+  ("Welcome. In this video, we follow its people from their lagoon", "to the islands they were sent to", "and down to
+  the sunken fleet in its water."), each line lighting its stop. The owner, of a welcome said at the end of the
+  introduction over its last clip: "when it say welcome it seems like it's the same sentence, the same section as
+  before. It doesn't feel like a new scene ... Maybe we create a scene between the intro and the rest of the video. A
+  standard scene for the channel." A reviewer refuses an introduction that greets the viewer, and a video with no
+  welcome scene after it. Never open on "this ring of islands" or "this place" and name it
   sentences later: the owner called such an opening "weird" (constitution rule 2: the video's first words name it). The closing is its own last
   scene: one sentence that goes back to the introduction and says where it stands now, then thanks and a goodbye.
 - Is told in chapters, each one stretch of the story in time order and each its own scene (6 to 10 scenes), never in
@@ -70,8 +76,11 @@ workflow for this style." So every long video is made in these steps, and the ow
 
 ## The parts of the video (replaces)
 
-- **The introduction**, one scene of about 30 seconds: the strongest facts of the story over the clips that show
-  them, then the greeting, the name and what the video follows.
+- **The introduction**, one scene of about 30 seconds: the place named in the first sentence with its strongest fact,
+  then its other strong facts over the clips that show them. No greeting.
+- **The welcome**, its own scene right after it, made with `agenda` (`look` `road_trip`, or another look that fits the
+  place): the greeting and what the video follows, two to four stops each named by its part of the story in at most
+  24 letters ("Their lagoon", "The islands of exile", "The sunken fleet"), one line per stop.
 - **The chapters**, one scene each, in time order: where it is and what it was before the story; each stretch of the
   story; what came of it for the people; what the place is today. Each chapter's `context` says what the viewer knows
   when it starts, and its first sentence says how it follows from the one before. A chapter that goes back in time
@@ -81,9 +90,12 @@ workflow for this style." So every long video is made in these steps, and the ow
 ## For every worker (replaces the short style's length and frame)
 
 - The video is wide (1920 x 1080) and lasts between 13:00 and 15:00.
-- Plan the length from the narrator's own pace measured on spoken lines alone (Savannah, about 3.09 words a second),
-  then add the pauses the build adds: 2,700 words are about 14.5 minutes of speech (`warning.md`, on the words a second
-  taken from a whole video).
+- Savannah speaks every line of a long video at speed 1.1 (`voiceSpeed` 1.1), with no mood: every line `neutral`, so
+  she reads in her own plain voice and the scenes sound like one narrator. The owner, of a long video spoken at 1.0
+  with a mood per line: "the sound is too slow. A little bit faster", and "the mood are swinging too much and they are
+  too extreme". Plan the length from her pace at that speed, measured on spoken lines alone (about 3.4 words a second at
+  1.1, from 3.09 at 1.0), then add the pauses the build adds (`warning.md`, on the words a second taken from a whole
+  video), and fill 13:00 to 15:00 with more events, never with slower words.
 - Every other rule of the short style's part holds.
 
 ## Timeline research (replaces)

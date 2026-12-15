@@ -399,9 +399,12 @@ language, shown as the animation's subtitle)
 and `mood`, how the
 voice says it: `warm` for a greeting, a welcome or a thanks, `happy` for good news, `excited` for a big headline, a
 breakthrough and every animation of the agenda scene, `curious` for a question, `surprised` for a reveal, a twist or a quote, `serious` for hard facts,
-`calm` for explaining, `sad` for losses, `angry` almost never. Change
-the mood along with the story, as a person telling it would; a whole scene in one mood sounds flat. The voice's mood is
-subtle, so carry it in the words too: a happy animation says "wonderful!" or "and the best part?", a surprised one asks
+`calm` for explaining, `sad` for losses, `angry` almost never. When the concept asks for the narrator's own plain
+reading, every animation's mood is `neutral` and none of the above applies. Otherwise keep one narrator: change the
+mood only where the story truly turns, by one step at a time (`calm` to `serious`, never `surprised` after `sad`), and
+let most animations of a scene share one mood, so the scenes sound like one person telling one story. The owner, of a
+video whose lines swung between moods: "the mood are swinging too much and they are too extreme ... some scene feels
+like are collected from different movies". Carry the feeling in the words too: a happy animation says "wonderful!" or "and the best part?", a surprised one asks
 "really?" or starts with "wait...", a sad one slows with "..." and softer words.
 
 Write each scene once and move on; do not rewrite earlier scenes after they are done.

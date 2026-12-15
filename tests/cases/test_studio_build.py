@@ -40,14 +40,15 @@ PLACE_TOOLS = {"spotlight_photo", "place_dive", "map", "screen_recording", "clip
 
 def _make_project(kind: str,
                   avatar: dict) -> tuple[dict, Path]:
-    """A project the studio made: its opening title card and one pie scene, both with words; gives it and its file."""
+    """A project the studio made: its opening title card and one pie scene, both with words in the narrator's plain
+    reading (the tests turn it into a who-is project, whose lines carry no mood); gives it and its file."""
 
     projects_dir = Path(tempfile.mkdtemp())
     project = project_store.create_project(projects_dir, "Traffic report", kind, "admin")
-    project["scenes"][0]["animations"] = [{"words": "Welcome to the traffic report.", "mood": "warm",
+    project["scenes"][0]["animations"] = [{"words": "Welcome to the traffic report.", "mood": "neutral",
                                       "events": [{"action": "show", "targets": []}]}]
     project["scenes"].append({"id": "scene-2", "title": "Traffic sources", "template": "pie", "data": PIE_DATA,
-                              "animations": [{"words": "Search brings more than half of the visits.", "mood": "happy",
+                              "animations": [{"words": "Search brings more than half of the visits.", "mood": "neutral",
                                          "events": [{"action": "highlight", "targets": ["search"]}]}],
                               "avatar": avatar})
     project_store.save_project(projects_dir, project["folder"], project, "admin")
@@ -68,6 +69,7 @@ def _write_folder(project: dict) -> tuple[Path, list[str]]:
 
 def test_the_project_is_written_as_the_files_every_run_reads():
     project, _ = _make_project("short", {"shape": "circle", "corner": "top-right", "size": "small"})
+    project["scenes"][1]["animations"][0]["mood"] = "happy"   # a project with no concept may give a line a mood
     root, slug_list = _write_folder(project)
     harness.check("the scenes' ids are s01-, s02- and the title's words",
                   slug_list == ["s01-traffic-report", "s02-traffic-sources"], str(slug_list))
@@ -386,6 +388,28 @@ def test_a_who_is_video_with_no_music_is_refused_defect():
         refused_text = str(error)
     harness.check("the build's project check refuses the video without music, naming the concept that asks for it",
                   "no background music, while the concept who-is asks" in refused_text, refused_text)
+
+
+def test_a_who_is_video_whose_narrator_acts_moods_is_refused_defect():
+    # Defect: a long who-is video was spoken with a mood on every line (serious, sad, calm, surprised), so its scenes swung
+    # between moods and sounded "collected from different movies", while the concept asks for no moods at all.
+    # Fix: the concept's workflow sets `narrator_without_moods`, and the build refuses a line of it with another mood.
+    project, _ = _make_project(kind="short",
+                               avatar={"shape": "none"})
+    first_scene = project["scenes"][0]
+    sad_animation = {**first_scene["animations"][0], "words": "They were sent away.", "mood": "sad"}
+    moody_scene = {**first_scene, "context": "The viewer knows the story so far.", "animations": [sad_animation]}
+    moody_project = {**project, "concept": "who-is", "music": "space-adventure-orchestra-loop", "scenes": [moody_scene]}
+    refusal_list = studio_project_service.list_concept_design_refusals(moody_project)
+    harness.check("a line spoken sad is refused, naming the mood and the scene",
+                  len(refusal_list) == 1 and "'sad'" in refusal_list[0] and first_scene["id"] in refusal_list[0],
+                  str(refusal_list))
+    plain_scene = {**moody_scene, "animations": [{**sad_animation, "mood": "neutral"}]}
+    harness.check("a line in the narrator's plain reading passes",
+                  studio_project_service.list_concept_design_refusals({**moody_project, "scenes": [plain_scene]}) == [],
+                  "")
+    harness.check("a project with no concept may give its lines moods",
+                  studio_project_service.list_concept_design_refusals({**moody_project, "concept": ""}) == [], "")
 
 
 def test_a_who_is_video_may_have_music_of_its_own_defect():
