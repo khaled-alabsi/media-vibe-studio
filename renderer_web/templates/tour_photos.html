@@ -6,26 +6,30 @@
 <link rel="stylesheet" href="../kit/page_kit.css">
 <style>
   /* A singer's life told photo after photo, as the stops of a tour: each photo fills the frame while the camera travels across it, a
-     fast sideways move brings the next photo, and a concert ticket in the top left corner carries its year and its place. */
+     fast sideways move brings the next photo, and a backstage pass drops in on its strap from the top edge with the year and the
+     place, swings, and is pulled up again. Nothing with the date stays on a photo: the owner sent back every tag that did
+     ("Something that is stuck on the image, I don't like it"). */
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #000; }
   #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
-  /* the ticket: a coloured stub on its left, a row of holes where the stub tears off, and a bite out of the top and the bottom edge there */
-  #ticket { position: absolute; display: flex; align-items: stretch; height: 116px; white-space: nowrap; will-change: transform;
-            filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.4)); }
-  #ticket .stub { width: 64px; background: var(--accent, #e11d2a); border-radius: 12px 0 0 12px; }
-  #ticket .body { display: flex; align-items: baseline; gap: 20px; padding: 0 40px 0 30px; background: #fbfaf6; border-radius: 0 12px 12px 0;
-                  border-left: 5px dotted #15191f;
-                  -webkit-mask: radial-gradient(circle 13px at 0 0, transparent 98%, #000) top left / 100% 51% no-repeat,
-                                radial-gradient(circle 13px at 0 100%, transparent 98%, #000) bottom left / 100% 51% no-repeat; }
-  #ticket .words { font-family: "Inter", system-ui, sans-serif; color: #15191f; line-height: 116px; }
-  #year { font-size: 84px; font-weight: 700; letter-spacing: -0.02em; }
-  #place { font-size: 42px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+  /* the pass hangs from the frame's top edge and swings round that point */
+  #pass { position: absolute; top: 0; display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; will-change: transform;
+          white-space: nowrap; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45)); }
+  #pass .strap { width: 16px; height: 74px; background: var(--accent, #e11d2a); }
+  #pass .clip { width: 30px; height: 16px; margin-top: -2px; border: 5px solid #c9ccd1; border-radius: 0 0 12px 12px; border-top: 0; box-sizing: border-box; }
+  #pass .card { margin-top: -4px; min-width: 190px; background: #fbfaf6; border-radius: 12px; overflow: hidden; text-align: center; }
+  /* the coloured head of the card, with the slot the clip goes through */
+  #pass .head { height: 30px; background: var(--accent, #e11d2a); display: flex; justify-content: center; align-items: center; }
+  #pass .slot { width: 46px; height: 10px; border-radius: 5px; background: #15191f; }
+  #pass .words { display: block; font-family: "Inter", system-ui, sans-serif; color: #15191f; padding: 0 20px; }
+  #year { font-size: 58px; font-weight: 800; letter-spacing: -0.01em; line-height: 62px; padding-top: 4px; }
+  #place { font-size: 34px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; line-height: 40px; padding-bottom: 10px; }
 </style>
 </head>
 <body>
 <div id="stage"><div id="room">
   <canvas id="photoCanvas"></canvas>
-  <div id="ticket"><div class="stub"></div><div class="body"><span class="words" id="year"></span><span class="words" id="place"></span></div></div>
+  <div id="pass"><div class="strap"></div><div class="clip"></div>
+    <div class="card"><div class="head"><div class="slot"></div></div><span class="words" id="year"></span><span class="words" id="place"></span></div></div>
 </div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
@@ -33,14 +37,18 @@
 <script>
   // data: {stops: [{id, src, year, place, from: {x, y}, to: {x, y}}]}; `from` and `to` are the points of the photo, in shares of its
   // width and height, that stand in the frame's middle when the stop starts and when it ends: the camera travels between them.
-  // events: stop (one stop: the camera moves on to that photo and a ticket with its year and place comes in).
+  // events: stop (one stop: the camera moves on to that photo, and the pass with its year and place drops in, swings and is pulled up).
   const WHIP_SECONDS = 0.5;                // the fast sideways move from one photo to the next; the owner liked it at this length
   const SHUTTER_SECONDS = 0.035;           // how long the shutter is open, which sets how far a fast move smears; chosen on the tall preview
   const SMEAR_SAMPLES = 12;                // copies drawn across the smear
   const PUSH_IN_SHARE = 0.04;              // a photo is this much larger at its stop's end than at its start
-  const TICKET_PLACE = {left: 120, top: 120};  // the ticket's top left corner: constitution rule 8, "always top left, with some little bit margin"
-  const TICKET_IN_SECONDS = 0.35;          // a ticket comes in from the left edge in this long
-  const TICKET_OUT_SECONDS = 0.2;          // and leaves to the left in this long, as the camera starts to move
+  const PASS_LEFT_PX = 170;                // the pass's left edge: its card stays 120 px in from the side at the widest of its swing
+  const PASS_DROP_SECONDS = 0.4;           // the pass falls in from above the frame in this long
+  const PASS_SHOWN_SECONDS = 2.9;          // from the start of its fall to the start of its way up: long enough to read a year and a place
+  const PASS_UP_SECONDS = 0.3;             // it is pulled up out of the frame in this long
+  const SWING_START_DEGREES = 11;          // how far the pass hangs to the side as it falls in
+  const SWINGS_A_SECOND = 1.15;            // how fast it swings
+  const SWING_FADE_A_SECOND = 1.6;         // how fast the swing dies down
   const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const mix = (from, to, share) => from + (to - from) * share;
@@ -80,11 +88,11 @@
     canvas.height = FRAME_H;
     const context = canvas.getContext("2d");
     context.imageSmoothingQuality = "high";
-    const ticket = document.getElementById("ticket");
+    const pass = document.getElementById("pass");
     const yearLine = document.getElementById("year");
     const placeLine = document.getElementById("place");
-    Object.assign(ticket.style, {left: `${TICKET_PLACE.left}px`, top: `${TICKET_PLACE.top}px`});
-    kit.registerText("ticket", ticket);
+    pass.style.left = `${PASS_LEFT_PX}px`;
+    kit.registerText("pass", pass);
 
     // 2. Where a stop's photo stands at one moment: the camera travels from `from` to `to` over the stop, and pushes in a little.
     const placeOf = (stop, time) => {
@@ -126,29 +134,29 @@
         drawSmeared(stop, time, 0, 0);
       }
 
-      // the ticket: the old one leaves to the left as the camera starts to move, the new one comes in as the photo lands
-      const landTime = stop.start + (number > 0 ? WHIP_SECONDS : 0.25);
-      const sinceLand = time - landTime;
-      const shown = sinceLand < 0 && number > 0 ? stopList[number - 1] : stop;
-      if (yearLine.textContent !== String(shown.year)) {
-        yearLine.textContent = String(shown.year);
-        placeLine.textContent = shown.place;
+      // the pass: it falls in as the photo lands, swings on its strap, and is pulled up again before the camera moves on
+      if (yearLine.textContent !== String(stop.year)) {
+        yearLine.textContent = String(stop.year);
+        placeLine.textContent = stop.place;
       }
-      const wayOut = TICKET_PLACE.left + ticket.offsetWidth + 40;
-      const isOld = shown !== stop;
-      const inShare = isOld ? 1 - Math.pow(clamp((time - stop.start) / TICKET_OUT_SECONDS, 0, 1), 2) : (sinceLand < 0 ? 0 : settleBack(sinceLand / TICKET_IN_SECONDS));
-      ticket.style.transform = `translateX(${-(1 - inShare) * wayOut}px)`;
-      window.tourPhotosState = {time, stopNumber: number + 1, stopCount: stopList.length, whipShare, year: shown.year, place: shown.place,
-                                ticket: {left: TICKET_PLACE.left, top: TICKET_PLACE.top, width: ticket.offsetWidth, height: ticket.offsetHeight, inShare},
+      const dropTime = stop.start + (number > 0 ? WHIP_SECONDS : 0.25);
+      const upTime = Math.min(dropTime + PASS_SHOWN_SECONDS, stop.end - PASS_UP_SECONDS);
+      const sinceDrop = time - dropTime;
+      const inShare = sinceDrop < 0 ? 0 : (time < upTime ? settleBack(sinceDrop / PASS_DROP_SECONDS) : 1 - Math.pow(clamp((time - upTime) / PASS_UP_SECONDS, 0, 1), 2));
+      const swing = SWING_START_DEGREES * Math.exp(-SWING_FADE_A_SECOND * Math.max(0, sinceDrop)) * Math.cos(2 * Math.PI * SWINGS_A_SECOND * Math.max(0, sinceDrop));
+      const wayOut = pass.offsetHeight + 40;
+      pass.style.transform = `translateY(${-(1 - inShare) * wayOut}px) rotate(${swing.toFixed(3)}deg)`;
+      window.tourPhotosState = {time, stopNumber: number + 1, stopCount: stopList.length, whipShare, year: stop.year, place: stop.place,
+                                pass: {left: PASS_LEFT_PX, width: pass.offsetWidth, height: pass.offsetHeight, inShare, swing},
                                 frame: {width: FRAME_W, height: FRAME_H}};
     };
     kit.onSeek(drawMoment);
     drawMoment(0);
     console.log(`tour_photos: ${stopList.map((stop) => `${stop.id} ${stop.image.naturalWidth}x${stop.image.naturalHeight} at ${stop.baseScale.toFixed(3)}`).join(", ")}`);
 
-    // 4. The layout report looks at the picture once each stop's photo has landed and its ticket is in.
+    // 4. The layout report looks at the picture once each stop's photo has landed and its pass hangs nearly still.
     for (const stop of stopList) {
-      kit.addLayoutMoment(stop.animation, Math.min(sceneEnd - 0.1, stop.start + WHIP_SECONDS + TICKET_IN_SECONDS + 0.2));
+      kit.addLayoutMoment(stop.animation, Math.min(sceneEnd - 0.1, stop.start + WHIP_SECONDS + PASS_DROP_SECONDS + 1.6));
     }
   });
 </script>

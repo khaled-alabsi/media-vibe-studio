@@ -12,9 +12,9 @@
           background: linear-gradient(to bottom, #f6f2ea 0%, #f1ece2 62%, #e4ddcf 62%, #ddd5c5 100%); }
   .sleeveBox { position: absolute; will-change: transform; }
   .disc { position: absolute; border-radius: 50%; background: repeating-radial-gradient(circle, #0c0c0d 0 2px, #1a1a1c 2px 5px); will-change: transform; }
-  /* the label, with a dark bar across it so the eye sees the record turn */
+  /* the plain paper label with its centre hole; the record never turns, since nothing in this style plays the singer's music */
   .disc::after { content: ""; position: absolute; left: 34%; top: 34%; width: 32%; height: 32%; border-radius: 50%;
-                 background: linear-gradient(to bottom, #f4efe4 0 44%, #15191f 44% 56%, #f4efe4 56% 100%); }
+                 background: radial-gradient(circle, #0c0c0d 0 9%, #f4efe4 9.5%); }
   .sleeve { position: absolute; inset: 0; border-radius: 6px; overflow: hidden; box-shadow: 0 -2px 0 rgba(255, 255, 255, 0.35) inset, 0 10px 24px rgba(0, 0, 0, 0.28); }
   .sleeve .ring { position: absolute; border-radius: 50%; border-style: solid; border-color: rgba(255, 255, 255, 0.2); }
   .sleeve .title { position: absolute; font: 700 88px/0.98 "Inter", system-ui, sans-serif; letter-spacing: -0.01em; text-transform: uppercase; color: #fbfaf6; }
@@ -42,7 +42,6 @@
   const PULL_SECONDS = 0.55;               // a sleeve comes up in this long
   const SINK_SECONDS = 0.4;                // and sinks back in this long
   const SLIDE_PX = 180;                   // how far the record slides out of a pulled sleeve: its rim stays inside the frame's right edge
-  const TURN_DEGREES_A_SECOND = 200;       // a 33 rpm record turns 200 degrees a second
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const mix = (from, to, share) => from + (to - from) * share;
   const smoothstep = (value) => {
@@ -117,7 +116,7 @@
         const scale = mix(record.restScale, 1, clamp(up, 0, 1));
         record.box.style.transform = `translateY(${top}px) scale(${scale}) rotate(${-2.5 * clamp(up, 0, 1)}deg)`;
         // the record slides out to the right once its sleeve is nearly up
-        record.disc.style.transform = `translateX(${SLIDE_PX * smoothstep((up - 0.8) / 0.2)}px) rotate(${TURN_DEGREES_A_SECOND * time}deg)`;
+        record.disc.style.transform = `translateX(${SLIDE_PX * smoothstep((up - 0.8) / 0.2)}px)`;
         upList[record.id] = Number(up.toFixed(3));
       }
       window.recordCrateState = {time, up: upList, pulledTop: PULLED_TOP_PX, sleeve: {left: sleeveLeft, size: SLEEVE_PX}, frame: {width: FRAME_W, height: FRAME_H}};

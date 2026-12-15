@@ -2,30 +2,34 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>needle_drop</title>
+<title>record_label</title>
 <link rel="stylesheet" href="../kit/page_kit.css">
 <style>
   /* The opening of a singer's story: the portrait fills the frame in a dim hall, a round light opens on the face, a vinyl record comes up
-     under the chin and its paper label is printed at the words (the song the singer is known for, then the name), a tone arm swings in
-     and its needle drops, and the record turns and sinks away while the face stays in full light. */
+     under the chin and its paper label is printed at the words (the song the singer is known for, then the name), then a plain sleeve
+     comes up over the record and takes it away while the face stays in full light. Nothing here plays: no tone arm, no needle and no
+     turning record, since the singer's own recordings are never played and the owner called a playing record we cannot play a bad idea. */
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #000; }
   #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
   #record { position: absolute; border-radius: 50%; will-change: transform; filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.55)); }
-  /* the grooves, and the two bands of light a record shows under a lamp; neither turns, since a turning record's shine stands still */
+  /* the grooves, and the two bands of light a record shows under a lamp */
   #disc { position: absolute; inset: 0; border-radius: 50%; background: repeating-radial-gradient(circle, #0c0c0d 0 2px, #1a1a1c 2px 5px); }
   #sheen { position: absolute; inset: 0; border-radius: 50%;
            background: conic-gradient(from 20deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,0.2) 22deg, rgba(255,255,255,0) 46deg,
                                       rgba(255,255,255,0) 180deg, rgba(255,255,255,0.16) 202deg, rgba(255,255,255,0) 226deg, rgba(255,255,255,0) 360deg); }
   #label { position: absolute; left: 25%; top: 25%; width: 50%; height: 50%; will-change: transform; }
   #label text { font-family: "Inter", system-ui, sans-serif; text-anchor: middle; fill: #15191f; }
-  #arm { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.5)); }
+  /* the sleeve: plain card in the style's accent colour with a thin printed ring, its opening at the top */
+  #sleeve { position: absolute; border-radius: 6px; will-change: transform; filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.55));
+            background: radial-gradient(circle, rgba(255,255,255,0) 0 37%, rgba(255,255,255,0.28) 37% 38.5%, rgba(255,255,255,0) 38.5%),
+                        linear-gradient(rgba(0,0,0,0.28), rgba(0,0,0,0) 22px), var(--accent, #e11d2a); }
 </style>
 </head>
 <body>
 <div id="stage"><div id="room">
   <canvas id="photoCanvas"></canvas>
   <div id="record"><div id="disc"></div><div id="sheen"></div><svg id="label" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"></svg></div>
-  <svg id="arm" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="sleeve"></div>
 </div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
@@ -34,7 +38,7 @@
   // data: {src, face: {x, y, w, h}, kicker, song, name}; the face's box is given in shares of the photo's width and height, hairline to
   // chin. `kicker` is the small line over the song ("Known for").
   // events: light (none: the round light opens on the face), record (none: the record comes up), print (one of "song" and "name": that
-  // part of the label is printed), drop (none: the tone arm swings in, the needle lands, the record turns and sinks away).
+  // part of the label is printed), sleeve (none: the sleeve comes up over the record, and both sink away).
   const DIM_LEVEL = 0.6;                   // how dark the hall is before the light opens; chosen on the tall preview
   const PUSH_IN_SHARE = 0.05;              // the photo is this much larger at the scene's end than at its start, as in spotlight_photo
   const SAFE = {left: 120, top: 240, bottom: 420};   // a Short's safe frame, constitution rule 8
@@ -42,12 +46,11 @@
   const RECORD_PX = {least: 800, most: 900};   // the record's width: under 800 px its label's small line is under 34 px tall (rule 8)
   const RISE_SECONDS = 0.6;                // the record comes up in this long
   const PRINT_SECONDS = 0.3;               // a part of the label is printed in this long
-  const SWING_SECONDS = 0.55;              // the tone arm swings over the record in this long
-  const SWING_DEGREES = 24;                // how far the arm rests from the record; chosen on the tall preview
-  const HOLD_AFTER_DROP_SECONDS = 0.7;     // the record turns in place this long before it sinks
-  const SINK_SECONDS = 0.6;                // the record sinks out of the frame in this long
-  const TURN_DEGREES_A_SECOND = 200;       // a 33 rpm record turns 200 degrees a second
-  const SECONDS = {light: 1.2, record: RISE_SECONDS, print: PRINT_SECONDS, drop: SWING_SECONDS};
+  const SLEEVE_SECONDS = 0.5;              // the sleeve comes up over the record in this long
+  const SLEEVE_MARGIN_PX = 14;             // the sleeve is this much wider than the record on each side
+  const HOLD_IN_SLEEVE_SECONDS = 0.35;     // the sleeved record stands this long before it sinks
+  const SINK_SECONDS = 0.6;                // the sleeved record sinks out of the frame in this long
+  const SECONDS = {light: 1.2, record: RISE_SECONDS, print: PRINT_SECONDS, sleeve: SLEEVE_SECONDS};
   const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const smoothstep = (value) => {
@@ -129,24 +132,12 @@
     kit.registerText("label:song", partById.song);
     kit.registerText("label:name", partById.name);
 
-    // 3. The tone arm: its pivot stands at the frame's right, above the record; its needle lands on the record's outer grooves.
-    const arm = document.getElementById("arm");
-    arm.setAttribute("viewBox", `0 0 ${FRAME_W} ${FRAME_H}`);
-    const radius = recordSize / 2;
-    const LANDING_DEGREES = -38;            // where on the record the needle lands, from its middle: up and to the right; chosen on the tall preview
-    const landing = {x: centre.x + 0.9 * radius * Math.cos(LANDING_DEGREES * Math.PI / 180), y: centre.y + 0.9 * radius * Math.sin(LANDING_DEGREES * Math.PI / 180)};
-    const pivot = {x: FRAME_W - 70, y: Math.max(SAFE.top, recordTop - 150)};
-    const armLength = Math.hypot(landing.x - pivot.x, landing.y - pivot.y);
-    const playDegrees = Math.atan2(landing.y - pivot.y, landing.x - pivot.x) * 180 / Math.PI;
-    arm.innerHTML = `
-      <g id="armGroup">
-        <line x1="-70" y1="0" x2="${armLength - 40}" y2="0" stroke="#d9dbe0" stroke-width="16" stroke-linecap="round"/>
-        <rect x="-118" y="-30" width="74" height="60" rx="12" fill="#2a2c31"/>
-        <rect x="${armLength - 64}" y="-22" width="78" height="44" rx="8" fill="#2a2c31"/>
-        <rect x="${armLength - 6}" y="12" width="8" height="22" fill="#d9dbe0"/>
-        <circle cx="0" cy="0" r="34" fill="#2a2c31"/><circle cx="0" cy="0" r="13" fill="#d9dbe0"/>
-      </g>`;
-    const armGroup = arm.querySelector("#armGroup");
+    // 3. The sleeve: a square a little wider than the record, which comes up from under the frame and stands over the whole record.
+    document.documentElement.style.setProperty("--accent", accent);
+    const sleeve = document.getElementById("sleeve");
+    const sleeveSize = recordSize + 2 * SLEEVE_MARGIN_PX;
+    const sleeveTop = recordTop - SLEEVE_MARGIN_PX;
+    Object.assign(sleeve.style, {left: `${centre.x - sleeveSize / 2}px`, top: `${sleeveTop}px`, width: `${sleeveSize}px`, height: `${sleeveSize}px`});
 
     // 4. The events in the order of their words.
     const eventList = timeline.events.filter((event) => event.action in SECONDS)
@@ -154,7 +145,7 @@
     const findEvent = (action) => eventList.find((entry) => entry.event.action === action) || null;
     const light = findEvent("light");
     const rise = findEvent("record");
-    const drop = findEvent("drop");
+    const sleeving = findEvent("sleeve");
     const lightSeconds = light ? clamp(kit.readEventSeconds(light.event, SECONDS.light), 0.4, 3) : SECONDS.light;
     const printStartById = new Map(eventList.filter((entry) => entry.event.action === "print").map((entry) => [entry.event.targets[0], entry.start]));
     const fullReach = Math.hypot(FRAME_W, FRAME_H);
@@ -187,37 +178,30 @@
         context.drawImage(shadeCanvas, 0, 0);
       }
 
-      // the record: it comes up, takes a small knock when the needle lands, turns, and sinks
+      // the record comes up and stands still; the sleeve comes up over it, and the two sink together
       const isRisen = rise && time >= rise.start;
       const riseShare = rise ? settleBack((time - rise.start) / RISE_SECONDS) : 0;
-      const sinceLanding = drop ? time - drop.start - SWING_SECONDS : -1;
-      const sinkShare = sinceLanding < HOLD_AFTER_DROP_SECONDS ? 0 : Math.pow(clamp((sinceLanding - HOLD_AFTER_DROP_SECONDS) / SINK_SECONDS, 0, 1), 2);
-      const wayDown = FRAME_H - recordTop + 60;
-      const knock = sinceLanding >= 0 ? 7 * Math.exp(-sinceLanding / 0.08) * Math.cos(sinceLanding * 44) : 0;
-      // the record gets up to its speed over its first half second
-      const turned = sinceLanding <= 0 ? 0 : TURN_DEGREES_A_SECOND * (sinceLanding < 0.5 ? sinceLanding * sinceLanding : sinceLanding - 0.25);
-      const offsetY = ((1 - riseShare) + sinkShare) * wayDown + knock;
+      const sinceSleeved = sleeving ? time - sleeving.start - SLEEVE_SECONDS : -1;
+      const sleeveShare = sleeving ? smoothstep((time - sleeving.start) / SLEEVE_SECONDS) : 0;
+      const sinkShare = sinceSleeved < HOLD_IN_SLEEVE_SECONDS ? 0 : Math.pow(clamp((sinceSleeved - HOLD_IN_SLEEVE_SECONDS) / SINK_SECONDS, 0, 1), 2);
+      const wayDown = FRAME_H - sleeveTop + 60;
+      const offsetY = ((1 - riseShare) + sinkShare) * wayDown;
       record.style.visibility = isRisen && sinkShare < 1 ? "visible" : "hidden";
       record.style.transform = `translateY(${offsetY}px)`;
-      label.style.transform = `rotate(${turned}deg)`;
+      sleeve.style.visibility = sleeveShare > 0 && sinkShare < 1 ? "visible" : "hidden";
+      sleeve.style.transform = `translateY(${((1 - sleeveShare) + sinkShare) * wayDown}px)`;
       for (const [id, part] of Object.entries(partById)) {
         const start = printStartById.get(id);
         const share = start === undefined ? 0 : smoothstep((time - start) / PRINT_SECONDS);
         part.setAttribute("opacity", String(share));
         part.setAttribute("transform", `translate(500 500) scale(${1 + 0.12 * (1 - share)}) translate(-500 -500)`);
       }
-
-      // the tone arm: it rests off the record, swings over it and follows it down
-      const swingShare = drop ? smoothstep((time - drop.start) / SWING_SECONDS) : 0;
-      const armShown = isRisen ? smoothstep((time - rise.start - RISE_SECONDS * 0.5) / 0.3) * (1 - smoothstep(sinkShare * 2)) : 0;
-      arm.style.opacity = String(armShown);
-      armGroup.setAttribute("transform", `translate(${pivot.x} ${pivot.y + (sinkShare > 0 ? sinkShare * wayDown : 0)}) rotate(${playDegrees - SWING_DEGREES * (1 - swingShare)})`);
-      window.needleDropState = {time, lightShare, chinY, record: {top: recordTop, size: recordSize, offsetY, risen: Boolean(isRisen), sinkShare, turned},
-                                swingShare, frame: {width: FRAME_W, height: FRAME_H}};
+      window.recordLabelState = {time, lightShare, chinY, record: {top: recordTop, size: recordSize, offsetY, risen: Boolean(isRisen), sinkShare},
+                                 sleeveShare, frame: {width: FRAME_W, height: FRAME_H}};
     };
     kit.onSeek(drawMoment);
     drawMoment(0);
-    console.log(`needle_drop: ${photoW}x${photoH} at ${baseScale.toFixed(3)} screen px per photo px, chin at row ${Math.round(chinY)}, record ${Math.round(recordSize)} px from row ${Math.round(recordTop)}`);
+    console.log(`record_label:${photoW}x${photoH} at ${baseScale.toFixed(3)} screen px per photo px, chin at row ${Math.round(chinY)}, record ${Math.round(recordSize)} px from row ${Math.round(recordTop)}`);
 
     // 6. The layout report looks at the picture once each event's change is done.
     for (const {event, start} of eventList) {
