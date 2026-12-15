@@ -4,6 +4,8 @@ model here is a stand-in held in the place the service keeps it: no model is loa
 from __future__ import annotations
 
 import functools
+import os
+import subprocess
 import sys
 
 from support import harness
@@ -128,7 +130,8 @@ def test_velvet_ben3_molmo3_and_whisper_are_loaded_and_released_from_the_diction
              transcription_service.load_model)
     held_dict_list = [velvet_speech_service._loaded, background_removal_service._loaded, pointing_service._loaded,
                       transcription_service._model_cache]
-    velvet_speech_service._load_speaker = lambda: velvet_speech_service._loaded.setdefault("speaker", object())
+    velvet_speech_service._load_speaker = lambda: velvet_speech_service._loaded.setdefault("speaker",
+                                                                                           (object(), _StandInNumberReader()))
     background_removal_service._load_ben3 = lambda device: background_removal_service._loaded.setdefault(device, object())
     pointing_service._load_molmo3 = lambda: pointing_service._loaded.setdefault("molmo3", object())
     transcription_service.load_model = lambda: transcription_service._model_cache.setdefault("model", object())
@@ -146,6 +149,60 @@ def test_velvet_ben3_molmo3_and_whisper_are_loaded_and_released_from_the_diction
          transcription_service.load_model) = saved
         for held_dict in held_dict_list:
             held_dict.clear()
+
+
+class _StandInNumberReader:
+    """Stands in for VelvetVoice's number reader, and counts how often it was closed; prints `closed` when it is."""
+
+    def __init__(self) -> None:
+        self.close_count = 0
+
+    def close(self) -> None:
+        self.close_count += 1
+        print("closed", flush=True)
+
+
+# a program that loads VelvetVoice with a stand-in number reader and ends the normal way
+_EXIT_PROBE = """
+from services import velvet_speech_service
+
+class StandInNumberReader:
+    def close(self):
+        print("closed", flush=True)
+
+velvet_speech_service._loaded["speaker"] = (object(), StandInNumberReader())
+print("exiting", flush=True)
+"""
+
+
+def test_a_velvet_release_closes_its_number_reader_defect():
+    # defect: a release dropped VelvetVoice's number reader without closing it, so its llama.cpp model kept its memory
+    # fix: a release closes the number reader before it lets it go
+    number_reader = _StandInNumberReader()
+    velvet_speech_service._loaded["speaker"] = (object(), number_reader)
+    counter = _MemoryCounter()
+    try:
+        velvet_speech_service.release_velvet()
+    finally:
+        counter.restore()
+        velvet_speech_service._loaded.clear()
+    harness.check("a release closes the number reader once", number_reader.close_count == 1, str(number_reader.close_count))
+
+
+def test_velvet_closes_its_number_reader_when_the_program_exits_defect():
+    # defect: Python quit with "Python wurde unerwartet beendet" at every exit after VelvetVoice spoke: llama.cpp stops the
+    #   program when its graphics memory is still held at exit, and the number reader was never closed
+    # fix: the program closes the number reader when it exits
+    child_environment = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
+    result = subprocess.run([sys.executable, "-c", _EXIT_PROBE],
+                            env=child_environment,
+                            capture_output=True,
+                            text=True,
+                            timeout=120,
+                            check=False)
+    harness.check("the program exits cleanly", result.returncode == 0, result.stderr[-2000:])
+    harness.check("the number reader is closed after the program's last line", result.stdout.split() == ["exiting", "closed"],
+                  result.stdout)
 
 
 class _StandInProcess:

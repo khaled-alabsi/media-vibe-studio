@@ -10,6 +10,7 @@ Host side: torch and velvet_tts are imported when the first line is spoken, so t
 
 from __future__ import annotations
 
+import atexit
 import importlib
 import io
 import threading
@@ -80,6 +81,20 @@ def _load_speaker():
     return _loaded["speaker"]
 
 
+def _close_speaker() -> None:
+    """Close VelvetVoice's number reader and drop its speaker: llama.cpp stops the program at exit with "Python quit
+    unexpectedly" while the number reader still holds its graphics memory."""
+
+    with _lock:
+        loaded_speaker = _loaded.pop("speaker", None)
+        if loaded_speaker is not None:
+            _, normalizer = loaded_speaker
+            normalizer.close()
+
+
+atexit.register(_close_speaker)
+
+
 def _load_voice_maker():
     """Give me VelvetVoice's maker of voices from a description, loaded once."""
 
@@ -107,6 +122,7 @@ def load_velvet() -> None:
 def release_velvet() -> None:
     """Free the memory VelvetVoice's speaker and its maker of voices hold."""
 
+    _close_speaker()
     with _lock:
         _loaded.clear()
     memory_release_service.release_unused_memory()
