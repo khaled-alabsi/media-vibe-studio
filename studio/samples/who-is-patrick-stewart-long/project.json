@@ -1,0 +1,2835 @@
+{
+ "name": "Who is Patrick Stewart, long",
+ "kind": "long",
+ "resolution": [
+  1920,
+  1080
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "scenes": [
+  {
+   "id": "s00-strip",
+   "title": "Opening: the film strip of his roles",
+   "titleIsDefault": true,
+   "context": "The first seconds: the viewer knows nothing yet, so his roles pass by before his face is shown.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "sketch_strip",
+   "data": {
+    "look": "negative",
+    "old_film": true,
+    "sketches": [
+     {
+      "id": "two-men-road",
+      "src": "resource:negative-two-men-road.png"
+     },
+     {
+      "id": "whaling-captain",
+      "src": "resource:negative-whaling-captain.png"
+     },
+     {
+      "id": "skull-stage",
+      "src": "resource:negative-v5-skull-stage.png"
+     },
+     {
+      "id": "king-dagger",
+      "src": "resource:negative-king-dagger.png"
+     },
+     {
+      "id": "professor-mind",
+      "src": "resource:negative-professor-mind.png"
+     },
+     {
+      "id": "captain-window",
+      "src": "resource:negative-captain-window.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "run",
+       "targets": [
+        "captain-window"
+       ],
+       "seconds": 4
+      }
+     ],
+     "seconds": 4
+    }
+   ]
+  },
+  {
+   "id": "s01-introduction",
+   "title": "The introduction: the captain, the surprise, his name",
+   "titleIsDefault": true,
+   "context": "After the strip of his roles, the voice starts from the role he is best known for, Captain Picard.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:2023-memoir-evening-portrait.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2012-peabody-luncheon.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2017-berlinale-logan-photo-call.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2011-las-vegas-star-trek-convention.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:2013-comic-con-days-of-future-past.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.12,
+      "y": 0.08,
+      "w": 0.6,
+      "h": 0.42
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as Captain Jean-Luc Picard, who commands the starship Enterprise in Star Trek.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "When he got that part in nineteen eighty-seven, the Los Angeles Times called him an unknown British Shakespearean actor.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "His name was Patrick Stewart.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "He was no longer unknown after it, and he went on to play Professor Charles Xavier in the X-Men films.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "Long before the starship he was a boy in a house where he had to protect his mother from his father.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "This is the story of that boy, who was set on becoming an actor, who worked as an actor for twenty-eight years before the part came that the world knows him by, and who carried what he had seen at home until he found a way to speak about it.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "seconds": 2.5,
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sA0-birthplace",
+   "title": "1940: where the story starts",
+   "titleIsDefault": true,
+   "context": "The introduction ended on the boy whose story this is; the story starts at his birth, and the map shows where.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "map",
+   "data": {
+    "view": [
+     -11,
+     49.5,
+     3,
+     59.5
+    ],
+    "places": [
+     {
+      "id": "mirfield",
+      "label": "Mirfield",
+      "lon": -1.69,
+      "lat": 53.67
+     }
+    ],
+    "shades": [
+     {
+      "country": "United Kingdom",
+      "style": "muted"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "His story began on the thirteenth of July, nineteen forty, in Mirfield, in the West Riding of Yorkshire.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "shade",
+       "targets": [
+        "United Kingdom"
+       ],
+       "at": 0
+      },
+      {
+       "action": "mark",
+       "targets": [
+        "mirfield"
+       ],
+       "at": 0.596
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sA1-mirfield",
+   "title": "1940: Mirfield, the house and the father",
+   "titleIsDefault": true,
+   "context": "The map showed where he was born; this scene tells what kind of house it was.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "f1",
+      "src": "resource:1940s-power-loom-masson-mills-stand-in.jpg"
+     },
+     {
+      "id": "f2",
+      "src": "resource:draw-yard-houses.png"
+     },
+     {
+      "id": "f3",
+      "src": "resource:1944-british-paratroopers.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "His mother, Gladys, worked as a weaver. He was the youngest of three brothers.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f1"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The family was poor. He later said that the house had cold water only and no kitchen, and that they shared an outdoor toilet with the other houses in the yard.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f2"
+       ],
+       "at": 0.252
+      }
+     ]
+    },
+    {
+     "words": "His father, Alfred, spent those first years away in the Second World War, where he rose to regimental sergeant major in a parachute brigade.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f3"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sA2-home",
+   "title": "The violence at home",
+   "titleIsDefault": true,
+   "context": "The viewer knows the father was away as a soldier in the boy's first years; this scene tells what happened at home after he came back.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "draw-house-at-night",
+      "kind": "photo",
+      "src": "resource:draw-house-at-night.png",
+      "move": "push_in"
+     },
+     {
+      "id": "draw-ambulance-night",
+      "kind": "photo",
+      "src": "resource:draw-ambulance-night.png",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "door",
+        "x": 0.68,
+        "y": 0.28,
+        "w": 0.2,
+        "h": 0.4
+       }
+      ]
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "After the war Alfred came home. Stewart described him as a weekend alcoholic. When Alfred was drunk he could turn violent, and most of it fell on Stewart's mother.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "draw-house-at-night"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Sometimes the family had to call an ambulance. The police came to the house as well, and he remembered remarks such as that she must have provoked him.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "draw-ambulance-night"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Stewart and his brother stepped in between their parents, to keep their father from hurting her.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "door"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sA3-his-words",
+   "title": "His words on stepping between his parents",
+   "titleIsDefault": true,
+   "context": "The scene before told that he and his brother stepped between their parents; here are his own words about it, written in 2019.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "I knew the exact moment when I should move to put myself between my father's fist and my mother's body.",
+    "author": "Patrick Stewart, 2019",
+    "face": {
+     "src": "resource:2009-head-shot.jpg",
+     "focus": 30
+    }
+   },
+   "animations": [
+    {
+     "words": "In twenty nineteen he wrote in a magazine about those moments. These are his words. \"I knew the exact moment when I should move to put myself between my father's fist and my mother's body.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.45
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.693
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sB1-teacher",
+   "title": "1952: the teacher and Shylock",
+   "titleIsDefault": true,
+   "context": "The viewer knows what the house was like; this scene tells where the boy found another place, at school.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "lobby_wall",
+   "data": {
+    "frames": [
+     {
+      "id": "folio",
+      "src": "resource:1951-shakespeare-first-folio.jpg",
+      "role": "Shakespeare",
+      "focus_x": 50,
+      "focus_y": 40
+     },
+     {
+      "id": "shylock",
+      "src": "resource:1775-macklin-shylock-print.jpg",
+      "role": "Shylock",
+      "focus_x": 50,
+      "focus_y": 35
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "School gave him somewhere else to be. When he was about twelve, his English teacher Cecil Dormand put Shakespeare's play The Merchant of Venice in front of him.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light",
+       "targets": [
+        "folio"
+       ],
+       "at": 0.637
+      }
+     ]
+    },
+    {
+     "words": "He had never seen Shakespeare before. They read the play's trial scene, and Dormand gave him the part of Shylock.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light",
+       "targets": [
+        "shylock"
+       ],
+       "at": 0.929
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sB2-safest-place",
+   "title": "His own voice: the safest place",
+   "titleIsDefault": true,
+   "context": "The viewer knows the home and the school play; here he says in his own voice what the stage was to that boy.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2011-cambridge-union-safest-place.mp4",
+    "recording_width": 1280,
+    "recording_height": 720,
+    "layout": "tv",
+    "clip_start": 18.2,
+    "crop": {
+     "x": 0.48,
+     "y": 0.05,
+     "width": 0.52,
+     "height": 0.65
+    },
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "Many years later, in a talk at the Cambridge Union in twenty eleven, he described the moment when, at twelve, he first walked on to a stage.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "And so when I first walked on to a stage, brightly lit, and there was a darkened auditorium with a couple of hundred people sitting out there, I felt I was in the safest place I had ever been.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0
+      }
+     ],
+     "recording": "resource:2011-cambridge-union-safest-place.mp4@18.2-36.9"
+    }
+   ]
+  },
+  {
+   "id": "sB3-newspaper",
+   "title": "1955: the newspaper and the mill fire",
+   "titleIsDefault": true,
+   "context": "The viewer knows the stage was his safe place at twelve; this scene tells how he chose it over a job at fifteen.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "draw-newsroom-typewriter",
+      "kind": "photo",
+      "src": "resource:draw-newsroom-typewriter.png",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "typewriter",
+        "x": 0.34,
+        "y": 0.28,
+        "w": 0.31,
+        "h": 0.38
+       }
+      ]
+     },
+     {
+      "id": "draw-mill-fire",
+      "kind": "photo",
+      "src": "resource:draw-mill-fire.png",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "crowd",
+        "x": 0.3,
+        "y": 0.68,
+        "w": 0.44,
+        "h": 0.32
+       }
+      ]
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "Dormand was also the first to tell him that he could become a professional actor. He left school at fifteen and took a job as a reporter on a local newspaper.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "draw-newsroom-typewriter"
+       ],
+       "at": 0.538
+      }
+     ]
+    },
+    {
+     "words": "He was rehearsing with six amateur theatre companies at once, and he sometimes sent others to the evening events he was meant to report.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "typewriter"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "One night he was thought to be at a council meeting, and a large mill in the centre of town burned down next door to that meeting while he was at a rehearsal.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "draw-mill-fire"
+       ],
+       "at": 0.361
+      }
+     ]
+    },
+    {
+     "words": "His editor told him to learn to be a reporter or to get off the paper. He packed up his typewriter and left that same afternoon, determined to become a professional actor.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "crowd"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sB4-stage-years",
+   "title": "1957 to 1982: Bristol and the Royal Shakespeare Company",
+   "titleIsDefault": true,
+   "context": "The viewer knows he walked out of the newspaper to become an actor; this scene tells how he got to a drama school, on to a stage, and into the long years of stage work.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "f1",
+      "src": "resource:1950s-bristol-old-vic-theatre-school.jpg"
+     },
+     {
+      "id": "f2",
+      "src": "resource:1959-bristol-old-vic-auditorium.jpg"
+     },
+     {
+      "id": "f3",
+      "src": "resource:1957-stratford-theatre.jpg"
+     },
+     {
+      "id": "f4",
+      "src": "resource:1968-royal-shakespeare-theatre.jpg"
+     },
+     {
+      "id": "f5",
+      "src": "resource:1980-hamlet-claudius-pbs.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "On a drama course as a schoolboy he had become friends with the actor Brian Blessed. Grants later took both of them to the Bristol Old Vic Theatre School.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f1"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f1"
+       ],
+       "text": "Bristol",
+       "at": 0.799
+      }
+     ]
+    },
+    {
+     "words": "At eighteen he walked on to a professional stage for the first time, in Bristol.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f2"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The stage he wanted most was Shakespeare's. On a December evening in Stratford-upon-Avon he auditioned for the Royal Shakespeare Company with a speech of Shylock.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f3"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f3"
+       ],
+       "text": "Stratford-upon-Avon",
+       "at": 0.426
+      }
+     ]
+    },
+    {
+     "words": "The director John Barton had him try the speech in different ways. Then Peter Hall, who led the company, told him that he would be cast and should come back in September.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f4"
+       ],
+       "at": 0.394
+      }
+     ]
+    },
+    {
+     "words": "He joined the company in nineteen sixty-six. He stayed for sixteen years, and in that time he played in more than sixty productions.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "f5"
+       ],
+       "text": "1966",
+       "at": 0.189
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "f5"
+       ],
+       "at": 0.788
+      }
+     ]
+    },
+    {
+     "words": "One of those parts, Enobarbus in Antony and Cleopatra, won him the Laurence Olivier Award for the best actor in a supporting role, in nineteen seventy-nine.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "f5"
+       ],
+       "text": "1979",
+       "at": 0.859
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sD1-found",
+   "title": "1986: found at a lecture",
+   "titleIsDefault": true,
+   "context": "The viewer knows he was a respected stage actor whose name few people knew; this scene tells how a lecture in California changed that.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:1976-santa-barbara-news-press.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2010-ucla-royce-hall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:1998-ucla-royce-hall-auditorium.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:1967-gene-roddenberry-nasa-dryden.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:1976-shuttle-enterprise-star-trek-cast.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "label1",
+      "x": 0.05,
+      "y": 0.05,
+      "w": 0.3,
+      "h": 0.2,
+      "note": "Santa Barbara"
+     },
+     {
+      "id": "label2",
+      "x": 0.05,
+      "y": 0.05,
+      "w": 0.3,
+      "h": 0.2,
+      "note": "Los Angeles, 1986"
+     },
+     {
+      "id": "seats",
+      "x": 0.5,
+      "y": 0.68,
+      "w": 0.5,
+      "h": 0.32
+     },
+     {
+      "id": "roddenberry",
+      "x": 0.53,
+      "y": 0.27,
+      "w": 0.16,
+      "h": 0.22
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "For twenty years few people outside the theatre knew his name. In the nineteen seventies a professor in Santa Barbara, in California, had asked him to help teach Shakespeare to American students.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "label1"
+       ],
+       "place": "top_left",
+       "at": 0.533
+      }
+     ]
+    },
+    {
+     "words": "That work led him on to Los Angeles. In nineteen eighty-six he was helping another professor, David Rodes, with public lectures on Shakespeare at the University of California there.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "label2"
+       ],
+       "place": "top_left",
+       "at": 0.133
+      }
+     ]
+    },
+    {
+     "words": "In the audience sat Robert Justman, a producer of a new Star Trek series. Stewart said that Justman turned to his wife and told her that they had found the captain.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "seats"
+       ],
+       "seconds": 2.5,
+       "at": 0.61
+      }
+     ]
+    },
+    {
+     "words": "The next day he was called to the house of Gene Roddenberry, the man who had created Star Trek. Roddenberry did not want him.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "He had pictured a captain who was masculine, virile and had a lot of hair, and he thought Stewart massively unsuitable. Justman and Rick Berman kept naming him, and after weeks of discussion Roddenberry agreed.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "roddenberry"
+       ],
+       "seconds": 2.5,
+       "at": 0.91
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sD2-contract",
+   "title": "1987: the contract nobody feared",
+   "titleIsDefault": true,
+   "context": "The viewer knows he was chosen as the captain against the creator's first wish; this scene tells why he signed for six years.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "globe",
+   "data": {
+    "start_lon": -60,
+    "start_lat": 45,
+    "places": [
+     {
+      "id": "london",
+      "label": "London",
+      "lon": -0.13,
+      "lat": 51.51
+     },
+     {
+      "id": "hollywood",
+      "label": "Hollywood",
+      "lon": -118.33,
+      "lat": 34.1
+     }
+    ],
+    "arcs": [
+     {
+      "id": "move",
+      "from": "london",
+      "to": "hollywood"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In Hollywood the studio offered him the standard contract of six years, and he told his agent that six years was impossible.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "hollywood"
+       ],
+       "at": 0
+      },
+      {
+       "action": "mark",
+       "targets": [
+        "hollywood"
+       ],
+       "at": 0.024
+      }
+     ]
+    },
+    {
+     "words": "His agent answered that he had nothing to worry about, because the series would be a failure.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "arc",
+       "targets": [
+        "move"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "The actor Ian McKellen advised him not to throw away his theatre career for television. Stewart signed, sure that he would soon be back on the London stage.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "london"
+       ],
+       "at": 0.365
+      },
+      {
+       "action": "mark",
+       "targets": [
+        "london"
+       ],
+       "at": 0.917
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sW1a-series",
+   "title": "Star Trek: The Next Generation, and who the captain is",
+   "titleIsDefault": true,
+   "context": "The viewer knows he signed because everybody expected the series to fail; this chapter tells what the series is and who its captain is.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "lobby_wall",
+   "data": {
+    "frames": [
+     {
+      "id": "ship",
+      "src": "resource:negative-captain-window.png",
+      "role": "The starship",
+      "focus_x": 50,
+      "focus_y": 50
+     },
+     {
+      "id": "chair",
+      "src": "resource:negative-captain-chair.png",
+      "role": "The captain",
+      "focus_x": 50,
+      "focus_y": 50
+     },
+     {
+      "id": "desk",
+      "src": "resource:draw-captain-desk.png",
+      "role": "The reader",
+      "focus_x": 50,
+      "focus_y": 50
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "They were all wrong. The series ran for seven seasons, and it won eighteen Emmy Awards. Star Trek, The Next Generation is set in the twenty-fourth century, on a starship of exploration.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light",
+       "targets": [
+        "ship"
+       ],
+       "at": 0.476
+      }
+     ]
+    },
+    {
+     "words": "Its captain, Jean-Luc Picard, settles a conflict by talking and by law before he uses force. Stewart wrote that he played him as if he were a character in Shakespeare's Henry the Fourth, a play about brave men.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light",
+       "targets": [
+        "chair"
+       ],
+       "at": 0.019
+      }
+     ]
+    },
+    {
+     "words": "Away from his duty the captain reads Shakespeare and digs for ancient ruins, and he has no family of his own.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light",
+       "targets": [
+        "desk"
+       ],
+       "at": 0.284
+      },
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.807
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sW1b-stories",
+   "title": "Two stories of the captain",
+   "titleIsDefault": true,
+   "context": "The viewer knows who the captain is; this scene tells two of his stories and what each one did to him.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "draw-rows-of-machines",
+      "kind": "photo",
+      "src": "resource:draw-rows-of-machines.png",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "figure",
+        "x": 0.44,
+        "y": 0.27,
+        "w": 0.19,
+        "h": 0.7
+       },
+       {
+        "id": "rows",
+        "x": 0.08,
+        "y": 0.28,
+        "w": 0.4,
+        "h": 0.68
+       }
+      ]
+     },
+     {
+      "id": "draw-old-man-flute",
+      "kind": "photo",
+      "src": "resource:draw-old-man-flute.png",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "sphere",
+        "x": 0.38,
+        "y": 0.0,
+        "w": 0.24,
+        "h": 0.34
+       }
+      ]
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "Two of its stories show what the writers did to him. In nineteen ninety the Borg, a people of machines who share one mind, capture him.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "draw-rows-of-machines"
+       ],
+       "at": 0.393
+      }
+     ]
+    },
+    {
+     "words": "They make him their speaker and use everything he knows against his own side, until his crew takes him back.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "figure"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Stewart had asked for the captain to stay among them a few episodes longer, which he thought more interesting.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "rows"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Two years later the writers gave this man without a family a whole life. A probe from a dead world makes him live forty years as a man of that world, with a wife and children.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "draw-old-man-flute"
+       ],
+       "at": 0.417
+      }
+     ]
+    },
+    {
+     "words": "The people of that world had put their memory into the probe, because they could not save themselves. That episode was Stewart's favourite, and the captain's son in it was played by his own son, Daniel.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "sphere"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sW1c-price",
+   "title": "1994: what the seven years cost and gave",
+   "titleIsDefault": true,
+   "context": "The viewer knows the captain's stories; this scene tells how the series ended and what it did to the actor.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "f1",
+      "src": "resource:1990-emmy-awards.jpg"
+     },
+     {
+      "id": "f2",
+      "src": "resource:1999-washington-dc.jpg"
+     },
+     {
+      "id": "f3",
+      "src": "resource:2005-albery-theatre-christmas-carol-london.jpg"
+     },
+     {
+      "id": "f4",
+      "src": "resource:2006-antony-and-cleopatra-stratford-stage.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The series ran until May nineteen ninety-four, when the studio, Paramount, ended it to move its cast to films. For Stewart the fame had a price.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f1"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He told of a director he had worked hard to meet about an important film. After fifteen minutes the director asked him this. \"Why would I want Jean-Luc Picard in my movie?\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f2"
+       ],
+       "at": 0.064
+      }
+     ]
+    },
+    {
+     "words": "The fame gave him something as well. During the series he had missed the stage, and he made a version of A Christmas Carol in which he alone played all of its more than forty characters. In nineteen ninety-four it won him a second Olivier Award.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f3"
+       ],
+       "at": 0.429
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f3"
+       ],
+       "text": "1994",
+       "at": 0.776
+      }
+     ]
+    },
+    {
+     "words": "Because his name now filled seats, he came back to the Royal Shakespeare Company as a leading actor. He said that he could feel like an artist for the first time in his life.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f4"
+       ],
+       "at": 0.201
+      }
+     ]
+    },
+    {
+     "words": "With the company, in two thousand nine, his King Claudius in Hamlet won him a third Olivier Award.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "f4"
+       ],
+       "text": "2009",
+       "at": 0.214
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sW1d-chair",
+   "title": "His own voice: the large chair",
+   "titleIsDefault": true,
+   "context": "The viewer knows the series made him famous and fixed him as one man; here he says in his own voice what he thinks of being remembered for it.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2011-cambridge-union-large-chair.mp4",
+    "recording_width": 1280,
+    "recording_height": 720,
+    "layout": "tv",
+    "clip_start": 19.3,
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "In that same talk he said how he would feel if the captain turned out to be all that people remembered of him.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "That largely what I would be remembered for would be sitting in a large chair saying, engage. Or make it so. That would be fine by me.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0
+      }
+     ],
+     "recording": "resource:2011-cambridge-union-large-chair.mp4@19.3-37.2"
+    }
+   ]
+  },
+  {
+   "id": "sE1-marriages",
+   "title": "1990 to 2003: two marriages end",
+   "titleIsDefault": true,
+   "context": "The viewer knows he gave seven years to the series in Hollywood; this scene tells what happened to his marriages in those years.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "brush_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:1990-emmy-awards.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1996-walk-of-fame-star-2009-photo.jpg",
+      "from_animation": 2
+     }
+    ],
+    "spots": [
+     {
+      "id": "name",
+      "x": 0.28,
+      "y": 0.35,
+      "w": 0.42,
+      "h": 0.09
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He had married Sheila Falconer in nineteen sixty-six, and they had a son, Daniel, and a daughter, Sophie. While he was making the series, in nineteen ninety, the marriage ended.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "In his autobiography he wrote what broke it. During the marriage he had an affair with the American actress Jennifer Hetrick.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "In the year two thousand he married again, to Wendy Neuss, one of the producers of the series. The marriage ended in divorce three years later. In twenty eleven he said that both of his major regrets had to do with his own failure in his marriages.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "underline",
+       "targets": [
+        "name"
+       ],
+       "at": 0.867
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sW2a-xavier",
+   "title": "1997: the part he first refused",
+   "titleIsDefault": true,
+   "context": "The viewer knows film had fixed him as one captain; this scene tells the second film part that made him known, and why he first refused it.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:2001-moby-dick-anniversary-nps.jpg",
+    "spots": [
+     {
+      "id": "stewart",
+      "x": 0.62,
+      "y": 0.02,
+      "w": 0.38,
+      "h": 0.96
+     },
+     {
+      "id": "face",
+      "x": 0.64,
+      "y": 0.08,
+      "w": 0.24,
+      "h": 0.4
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "One director did want him after the captain. Back in nineteen ninety-seven, Bryan Singer had asked him to play Professor Charles Xavier in a film of the X-Men comics, and Stewart first said no.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "stewart"
+       ],
+       "seconds": 2.5,
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Stewart did not know the comics, and he did not want to tie himself to another series of films. Singer then told him what the story is about.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "seconds": 2.5,
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sW2a-world",
+   "title": "2000: X-Men and Professor Xavier",
+   "titleIsDefault": true,
+   "context": "The viewer knows the director explained the story of the X-Men to him; this chapter tells that story, who the professor is, and what made Stewart accept.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "lobby_wall",
+   "data": {
+    "frames": [
+     {
+      "id": "mutants",
+      "src": "resource:draw-figure-on-roof.png",
+      "role": "The mutants",
+      "focus_x": 50,
+      "focus_y": 50
+     },
+     {
+      "id": "xavier",
+      "src": "resource:negative-professor-mind.png",
+      "role": "Xavier",
+      "focus_x": 50,
+      "focus_y": 50
+     },
+     {
+      "id": "magneto",
+      "src": "resource:negative-two-chairs.png",
+      "role": "Magneto",
+      "focus_x": 50,
+      "focus_y": 50
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The story he heard is set in a world where some people are born as mutants, with powers that make other people fear and distrust them.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light",
+       "targets": [
+        "mutants"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "Xavier can read minds. He uses a wheelchair, and he runs a school that shelters young mutants, because he believes that mutants and other people can live together in peace.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light",
+       "targets": [
+        "xavier"
+       ],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "Against him stands his old friend Magneto, who survived a concentration camp as a boy and is sure that humans will never accept mutants.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light",
+       "targets": [
+        "magneto"
+       ],
+       "at": 0.25
+      }
+     ]
+    },
+    {
+     "words": "When Singer had explained that conflict between two old friends, Stewart signed. X-Men opened in the year two thousand.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sG1-speaks",
+   "title": "2006: he speaks about the violence",
+   "titleIsDefault": true,
+   "context": "The viewer knows what he saw at home as a boy and that he carried it; this scene tells when he spoke of it in public, and what he did then.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "f1",
+      "src": "resource:2007-london-film-comic-con.jpg"
+     },
+     {
+      "id": "f2",
+      "src": "resource:2009-head-shot.jpg",
+      "year": "2009"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "What he had seen as a boy had stayed with him through all of this. In two thousand six he made a short film for Amnesty International, in which he recalled his father's attacks on his mother and what they had done to him as a child.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f1"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "f1"
+       ],
+       "text": "2006",
+       "at": 0.302
+      }
+     ]
+    },
+    {
+     "words": "His childhood also led him to become a patron of Refuge, a British charity for abused women. In two thousand nine he spoke at the launch of a book about women's rights.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "f2"
+       ],
+       "at": 0.554
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sG2-choice",
+   "title": "His words: violence is a choice",
+   "titleIsDefault": true,
+   "context": "The scene before told that he spoke in 2009 at the launch of a book about women's rights; here is what he said there about violence.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "Violence is a choice, and it's a choice a man makes.",
+    "author": "Patrick Stewart, 2009",
+    "face": {
+     "src": "resource:2010-emmys.jpg",
+     "focus": 18
+    }
+   },
+   "animations": [
+    {
+     "words": "There he said what he believed about violence. These are his words. \"Violence is a choice, and it's a choice a man makes.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.566
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.746
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sG3-mirror",
+   "title": "2007: Macbeth, and his father's face",
+   "titleIsDefault": true,
+   "context": "The viewer knows he spoke in public about his father's violence; this scene tells how he met his father's face in a play in those same years, and ends on what is still open: what he learned about his father five years later.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "1820-john-martin-macbeth",
+      "kind": "photo",
+      "src": "resource:1820-john-martin-macbeth-painting.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "draw-dressing-room-mirro",
+      "kind": "photo",
+      "src": "resource:draw-dressing-room-mirror.png",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "shape",
+        "x": 0.52,
+        "y": 0.12,
+        "w": 0.26,
+        "h": 0.6
+       }
+      ]
+     }
+    ],
+    "texts": [
+     {
+      "id": "t1",
+      "text": "Macbeth"
+     },
+     {
+      "id": "t2",
+      "text": "2012"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In those same years his father's face met him in a theatre. In two thousand seven he played Macbeth, Shakespeare's Scottish general, who murders his king to take the crown.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "1820-john-martin-macbeth"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "t1"
+       ],
+       "at": 0.535
+      }
+     ]
+    },
+    {
+     "words": "For the part he grew a moustache. Just before he went on stage he looked in the mirror, and he said that he saw his father's face staring straight back at him.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "draw-dressing-room-mirro"
+       ],
+       "at": 0.214
+      }
+     ]
+    },
+    {
+     "words": "Five years after that mirror, in twenty twelve, he learned something new about his father.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "shape"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "t2"
+       ],
+       "at": 0.367
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sG3-father",
+   "title": "2012: what the war did to his father",
+   "titleIsDefault": true,
+   "context": "The viewer knows he saw his father's face in the mirror as Macbeth, and the scene before ended on the words that in 2012 he learned something new about his father; this scene tells what he learned, and from whom.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "brush_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:1940-dunkirk-evacuation.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2011-peabody-great-performances-macbeth.jpg",
+      "from_animation": 2,
+      "focus": {
+       "x": 0.5,
+       "y": 0.3
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "For the television series Who Do You Think You Are, Robert Bieber of the armed forces charity Combat Stress told him that his father had probably come home from the war with post-traumatic stress disorder.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "Stewart said that until then his father had not been a human being for him. He became an ambassador for Combat Stress, and he wrote that he wished his family had known about it at the time.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sH1-sunny",
+   "title": "2008: Sunny Ozell",
+   "titleIsDefault": true,
+   "context": "The viewer knows he played Macbeth in 2007; this scene tells whom he met while he played it in New York.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "face_tour",
+   "data": {
+    "src": "resource:2013-sunny-ozell-met-opera-2010-photo.jpg",
+    "faces": [
+     {
+      "id": "ozell",
+      "name": "Sunny Ozell",
+      "x": 0.6,
+      "y": 0.24,
+      "w": 0.21,
+      "h": 0.36
+     },
+     {
+      "id": "stewart",
+      "name": "Patrick Stewart",
+      "x": 0.34,
+      "y": 0.13,
+      "w": 0.18,
+      "h": 0.36
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Macbeth had also brought him something good, back in two thousand eight. While he played the part in Brooklyn, he met Sunny Ozell.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "visit",
+       "targets": [
+        "stewart"
+       ],
+       "at": 0.131
+      },
+      {
+       "action": "visit",
+       "targets": [
+        "ozell"
+       ],
+       "at": 0.908
+      }
+     ]
+    },
+    {
+     "words": "She is an American singer and songwriter, and she is thirty-eight years younger than he was.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "overview",
+       "targets": [],
+       "at": 0.576
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sH1-knight",
+   "title": "2010: the knighthood, and his teacher",
+   "titleIsDefault": true,
+   "context": "The viewer knows the teacher Cecil Dormand, who gave him Shylock at twelve; this scene tells his country's honours of 2001 and 2010 and what Dormand said at the second.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:2010-buckingham-palace.jpg",
+    "spots": [
+     {
+      "id": "palace",
+      "x": 0.3,
+      "y": 0.42,
+      "w": 0.4,
+      "h": 0.2,
+      "note": "2 June 2010"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "His country honoured his work as well. In two thousand one he was made an Officer of the Order of the British Empire, for services to acting. In two thousand ten Queen Elizabeth the Second made him a knight, for his services to drama.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0
+      },
+      {
+       "action": "scribble_note",
+       "targets": [
+        "palace"
+       ],
+       "at": 0.855
+      }
+     ]
+    },
+    {
+     "words": "At the lunch afterwards sat his old teacher, Cecil Dormand. Dormand said that Patrick had once called him Sir, and that now he had to call Patrick the same.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "underline",
+       "targets": [
+        "palace"
+       ],
+       "at": 0.679
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sF1-mckellen",
+   "title": "The friend: Ian McKellen",
+   "titleIsDefault": true,
+   "context": "The viewer knows Ian McKellen warned him against television in 1987 and that Magneto is Xavier's old friend in the X-Men films; this scene tells who played Magneto and what the two actors became, before the play they shared.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "face_tour",
+   "data": {
+    "src": "resource:2013-godot-no-mans-land-press-junket.jpg",
+    "faces": [
+     {
+      "id": "mckellen",
+      "name": "Ian McKellen",
+      "x": 0.15,
+      "y": 0.09,
+      "w": 0.19,
+      "h": 0.24
+     },
+     {
+      "id": "crudup",
+      "name": "Billy Crudup",
+      "x": 0.43,
+      "y": 0.16,
+      "w": 0.18,
+      "h": 0.19
+     },
+     {
+      "id": "stewart",
+      "name": "Patrick Stewart",
+      "x": 0.71,
+      "y": 0.13,
+      "w": 0.19,
+      "h": 0.22
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "One old friend stood beside him through these years. Ian McKellen had played Magneto in the X-Men films.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "visit",
+       "targets": [
+        "mckellen"
+       ],
+       "at": 0.51
+      }
+     ]
+    },
+    {
+     "words": "In the long waits on the film sets the two had become close friends.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "visit",
+       "targets": [
+        "stewart"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "overview",
+       "targets": [],
+       "at": 0.85
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sH2-godot",
+   "title": "2009 to 2013: Godot and the wedding",
+   "titleIsDefault": true,
+   "context": "The viewer knows Ian McKellen became his close friend on the X-Men sets and that he met Sunny Ozell; this scene tells the play the two friends shared, and the wedding.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "globe",
+   "data": {
+    "start_lon": -30,
+    "start_lat": 45,
+    "places": [
+     {
+      "id": "london",
+      "label": "London, 2009",
+      "lon": -0.13,
+      "lat": 51.51
+     },
+     {
+      "id": "broadway",
+      "label": "Broadway, 2013",
+      "lon": -73.99,
+      "lat": 40.76
+     }
+    ],
+    "arcs": [
+     {
+      "id": "transfer",
+      "from": "london",
+      "to": "broadway"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "A year before the knighthood, in two thousand nine, the two friends had shared a stage in London, in Waiting for Godot. Samuel Beckett's play is about two men who wait by a road for somebody who never comes.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "london"
+       ],
+       "at": 0
+      },
+      {
+       "action": "mark",
+       "targets": [
+        "london"
+       ],
+       "at": 0.435
+      }
+     ]
+    },
+    {
+     "words": "Stewart had wanted to play it since he saw it at seventeen. In twenty thirteen they took it to Broadway.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "arc",
+       "targets": [
+        "transfer"
+       ],
+       "at": 0.808
+      },
+      {
+       "action": "mark",
+       "targets": [
+        "broadway"
+       ],
+       "at": 0.913
+      }
+     ]
+    },
+    {
+     "words": "In September of that year he and Sunny Ozell married, five years after they had met, and Ian McKellen led the ceremony.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "broadway"
+       ],
+       "at": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sW2b-logan",
+   "title": "2017: Logan, the professor's last story",
+   "titleIsDefault": true,
+   "context": "The viewer knows Professor Xavier and his school; this chapter tells the film in which Stewart played him as a dying old man.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "lobby_wall",
+   "data": {
+    "frames": [
+     {
+      "id": "dry-land",
+      "src": "resource:draw-wheelchair-dry-land.png",
+      "role": "Logan",
+      "year": "2017",
+      "focus_x": 50,
+      "focus_y": 50
+     },
+     {
+      "id": "road",
+      "src": "resource:draw-road-north.png",
+      "role": "The road north",
+      "focus_x": 50,
+      "focus_y": 50
+     },
+     {
+      "id": "jackman",
+      "src": "resource:2017-berlinale-stewart-and-jackman.jpg",
+      "role": "Hugh Jackman",
+      "focus_x": 50,
+      "focus_y": 30
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He had played Professor Xavier for seventeen years when a film made the professor an old man. The film is Logan, from twenty seventeen, named for the mutant Logan, whom Hugh Jackman plays. It is set in a near future where no mutant has been born for twenty-five years.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light",
+       "targets": [
+        "dry-land"
+       ],
+       "at": 0.396
+      }
+     ]
+    },
+    {
+     "words": "Xavier is very old and his mind is failing. Logan, the last of his pupils, hides him and cares for him. The two men take a mutant child north to safety, and Xavier dies on the way.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light",
+       "targets": [
+        "road"
+       ],
+       "at": 0.756
+      }
+     ]
+    },
+    {
+     "words": "The film was directed by James Mangold, and its screenplay was the first of a live-action superhero film to be nominated for an Academy Award. The New York Times critic Manohla Dargis wrote that Stewart does some beautiful work in it, especially with Hugh Jackman.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light",
+       "targets": [
+        "jackman"
+       ],
+       "at": 0.807
+      },
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.95
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sI1-return",
+   "title": "2018 to 2023: the captain once more, and the memoir",
+   "titleIsDefault": true,
+   "context": "The viewer knows he played the professor into old age; this scene tells that he went back to the captain too, and wrote his life down.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:2019-comic-con-picard-panel-with-spiner.jpg",
+    "spots": [
+     {
+      "id": "stewart",
+      "x": 0.27,
+      "y": 0.02,
+      "w": 0.2,
+      "h": 0.34
+     },
+     {
+      "id": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "w": 1.0,
+      "h": 1.0
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He went back to the captain as well, though he had once felt that the part had run its natural course.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    },
+    {
+     "words": "In twenty eighteen the makers of a new series brought him a story in which Picard is an old man on his family's vineyard, a story different enough from the earlier series for him to return.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "stewart"
+       ],
+       "seconds": 2.5,
+       "at": 0.397
+      }
+     ]
+    },
+    {
+     "words": "Star Trek, Picard ran until twenty twenty-three.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "panel"
+       ],
+       "seconds": 2.5,
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In that year he published his memoir. He turned down the ghostwriters, wrote it himself, and named it Making It So, after the captain's catchphrase.",
+     "mood": "neutral",
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "sJ-death",
+   "title": "2026: his death",
+   "titleIsDefault": true,
+   "context": "The viewer knows he wrote his life down in 2023; this scene tells his death three years later.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:2010-met-opera-portrait.jpg",
+    "face": {
+     "x": 0.29,
+     "y": 0.07,
+     "w": 0.41,
+     "h": 0.46
+    },
+    "name": "Patrick Stewart",
+    "died": 2026,
+    "place": "Los Angeles"
+   },
+   "animations": [
+    {
+     "words": "Patrick Stewart died at his home in Los Angeles on the twenty-eighth of October, twenty twenty-six. He was eighty-six. His publicist announced that he had been in the care of his wife, Sunny Ozell, through Alzheimer's disease and Lewy body dementia.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.064
+      }
+     ]
+    },
+    {
+     "words": "He was survived by her and by his two children, Daniel and Sophie.",
+     "mood": "neutral",
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "sK-closing",
+   "title": "What he left",
+   "titleIsDefault": true,
+   "context": "The viewer knows the whole life and the death; the closing says what he left, goes back to the newspaper's words from the introduction, and thanks the viewer.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "film_archive",
+   "data": {
+    "photo": "resource:2019-comic-con-panel-face.jpg",
+    "cans": [
+     {
+      "id": "tng",
+      "name": "Star Trek: The Next Generation",
+      "year": "1987"
+     },
+     {
+      "id": "xmen",
+      "name": "X-Men",
+      "year": "2000"
+     },
+     {
+      "id": "logan",
+      "name": "Logan",
+      "year": "2017"
+     },
+     {
+      "id": "picard",
+      "name": "Star Trek: Picard",
+      "year": "2020"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "What he left can still be watched. The captain is there, and the professor.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "visit",
+       "targets": [
+        "tng"
+       ],
+       "at": 0.52
+      },
+      {
+       "action": "visit",
+       "targets": [
+        "xmen"
+       ],
+       "at": 0.867
+      }
+     ]
+    },
+    {
+     "words": "A newspaper once called him an unknown British Shakespearean actor. When he died, the Royal Shakespeare Company called him one of the finest classical Shakespearean actors of his generation.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "visit",
+       "targets": [
+        "photo"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Thank you for watching.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sL-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "context": "After his death and what he left, a pause on his last good photo, then the closing question about his films.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:2023-memoir-evening-chair.jpg"
+   },
+   "animations": [
+    {
+     "words": "",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0
+      }
+     ],
+     "seconds": 1.5
+    },
+    {
+     "words": "What is your favourite Patrick Stewart film?",
+     "mood": "neutral",
+     "events": []
+    }
+   ]
+  }
+ ],
+ "concept": "who-is",
+ "videoStyle": "who-is-actor_long_15",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceSpeed": 1.1,
+ "pictures": [
+  {
+   "file": "negative-two-men-road.png",
+   "prompt": "illustration for: the two men who wait in an empty place (two old men from behind on a crate at the edge of a bare field)",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Two elderly men with white hair, seen from behind, sit side by side on a wooden pallet in a bare, flat brown field under a pale empty sky. Two old men on a bench in an empty field. No design of a work, no limb fault, no letters, no face.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "negative-whaling-captain.png",
+   "prompt": "film negative: a sea captain in a storm, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Captain Ahab and the whale, Moby Dick; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "negative-v5-skull-stage.png",
+   "prompt": "film negative: an actor holding up a skull on a stage, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Hamlet holding Yorick's skull; no human face, only the skull's.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "negative-king-dagger.png",
+   "prompt": "illustration for: the king with the dagger (a man in a greatcoat from behind with a dagger before an empty throne)",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A man in a long black coat, seen from behind, stands in a bare stone cell holding a knife in his lowered right hand, facing an empty throne-like wooden chair under a small window. Man with a knife in a stone cell, dark medieval scene. No design of a work, no limb fault, no letters, no face.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "negative-professor-mind.png",
+   "prompt": "film negative: an older bald man in a wheelchair in a school hall, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Professor X in wheelchair, X-Men; no face, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "negative-captain-window.png",
+   "prompt": "film negative: an older bald man at a spaceship window, from behind",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "Picard looking at stars, Star Trek; a bald older man seen from behind at a spaceship window; no eyes seen.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "2023-memoir-evening-portrait.jpg",
+   "prompt": "Patrick Stewart at the Royal Festival Hall, 21 October 2023",
+   "credit": "Raph_PH | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:PatrickStew211023_(5_of_23)_(53275504860)_(cropped).jpg"
+  },
+  {
+   "file": "2012-peabody-luncheon.jpg",
+   "prompt": "Patrick Stewart at the Peabody Awards luncheon, 21 May 2012",
+   "credit": "Anders Krusberg, Peabody Awards | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_2012.jpg"
+  },
+  {
+   "file": "2017-berlinale-logan-photo-call.jpg",
+   "prompt": "Patrick Stewart at the Logan photo call, Berlinale, 17 Feb 2017",
+   "credit": "Maximilian Bühn | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_Photo_Call_Logan_Berlinale_2017.jpg"
+  },
+  {
+   "file": "2011-las-vegas-star-trek-convention.jpg",
+   "prompt": "Patrick Stewart at the Las Vegas Star Trek Convention, 14 Aug 2011",
+   "credit": "Beth Madison | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart,_2011_ST_Con.jpg"
+  },
+  {
+   "file": "2013-comic-con-days-of-future-past.jpg",
+   "prompt": "Patrick Stewart at the San Diego Comic-Con, 20 July 2013",
+   "credit": "Gage Skidmore | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_by_Gage_Skidmore.jpg"
+  },
+  {
+   "file": "1940s-power-loom-masson-mills-stand-in.jpg",
+   "prompt": "A Yorkshire power loom with cloth on it in the weaving shed of the Masson Mills textile museum, 2011 (stands for his mother's work as a weaver)",
+   "credit": "Clem Rutter, Rochester, Kent | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Masson_Mills_WTM_12b_Power_Loom_5980.JPG"
+  },
+  {
+   "file": "draw-yard-houses.png",
+   "prompt": "illustration for: the house had cold water only and they shared an outdoor toilet (a paved yard between soot-black workers' houses, a tap and a bucket)",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A narrow paved courtyard between two brick cottages with slate roofs, a wall tap with a metal bucket, a washing line. A rainy, grey terraced-house yard; working-class industrial-era Britain. No people, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "1944-british-paratroopers.jpg",
+   "prompt": "British paratroopers, 1944 (stand-in for his father's brigade)",
+   "credit": "Sergeant James Mapham, War Office official photographer | Public domain | https://commons.wikimedia.org/wiki/File:British_paratroopers_April_1944.jpg"
+  },
+  {
+   "file": "draw-house-at-night.png",
+   "prompt": "illustration for: when Alfred was drunk he could turn violent (a bare front room at night, a chair knocked over, a smashed plate, a broken cup)",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A bare room with one hanging bulb, an open door, a broken wooden chair on the floor, smashed white pieces and a plate, a cup with a chipped rim, and a crumpled cloth. The room after a fight: someone broke the chair and a dish in anger and left through the open door. No design of a work, no people, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "draw-ambulance-night.png",
+   "prompt": "illustration for: sometimes the family had to call an ambulance (an old ambulance with its rear doors open at night before a terraced house, a small boy in pyjamas from behind)",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "An open-backed, old-fashioned white ambulance-like van with a lit bed and a brass bell, parked on a wet cobbled street in front of a dark brick house with an open front door; a boy in white pyjamas stands with his back to us between them. The ambulance has come at night. No design of a work, the boy's limbs right, no letters, no face.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "2009-head-shot.jpg",
+   "prompt": "Patrick Stewart, 2009",
+   "credit": "Urbantog | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_Head_Shot.jpg"
+  },
+  {
+   "file": "1951-shakespeare-first-folio.jpg",
+   "prompt": "Title page of the Shakespeare First Folio, 1623 (a picture of the work, not his copy)",
+   "credit": "Martin Droeshout, 1623 | Public domain | https://commons.wikimedia.org/wiki/File:Title_page_William_Shakespeare%27s_First_Folio_1623.jpg"
+  },
+  {
+   "file": "1775-macklin-shylock-print.jpg",
+   "prompt": "Mr. Macklin in the character of Shylock, 1775",
+   "credit": "John Lodge | CC0 | https://commons.wikimedia.org/wiki/File:Mr._Macklin_in_the_Character_of_Shylock,_in_Shakespeare%27s_The_Merchant_of_Venice_MET_DP869153.jpg"
+  },
+  {
+   "file": "2011-cambridge-union-safest-place.mp4",
+   "prompt": "Patrick Stewart speaking at the Cambridge Union, 30 Nov 2011",
+   "credit": "Cambridge Union | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Sir_Patrick_Stewart_-_The_Cambridge_Union.webm"
+  },
+  {
+   "file": "draw-newsroom-typewriter.png",
+   "prompt": "illustration for: he left school at fifteen and took a job as a reporter (a boy from behind at a typewriter in a dark empty newspaper office)",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A boy seen from behind sits at a wooden desk in a dark, empty room at night, typing on an old typewriter, with tall tied stacks of paper and two old telephones. A boy at a typewriter in a dark classroom; a mid-20th-century newsroom or office. One hand right, no letters, no face.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "draw-mill-fire.png",
+   "prompt": "illustration for: a large mill in the centre of town burned down (a mill burning at night, a crowd in flat caps from behind)",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A four-storey brick building burns at its roof and chimney; a crowd of about 15 men in flat caps and long coats stands on the cobbles with their backs to us. Night fire on a town street; a British industrial town of the 19th or early 20th century. No limb fault, no letters, no face.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "1950s-bristol-old-vic-theatre-school.jpg",
+   "prompt": "The Bristol Old Vic Theatre School building, photographed in 2019",
+   "credit": "Simon Cobb, 23 June 2019 | CC0 | https://commons.wikimedia.org/wiki/File:Bristol_Old_Vic_Theatre_School.jpg"
+  },
+  {
+   "file": "1959-bristol-old-vic-auditorium.jpg",
+   "prompt": "The Bristol Old Vic auditorium (the Theatre Royal, Bristol), photographed in 2019",
+   "credit": "Rodw, 15 Sep 2019 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Bristol_Old_Vic_auditorium.jpg"
+  },
+  {
+   "file": "1957-stratford-theatre.jpg",
+   "prompt": "The Shakespeare Memorial Theatre, Stratford-upon-Avon, 1957",
+   "credit": "wilford peloquin | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Stratford_3_1957_(51179179945).jpg"
+  },
+  {
+   "file": "1968-royal-shakespeare-theatre.jpg",
+   "prompt": "The Royal Shakespeare Theatre, Stratford-upon-Avon, 1 October 1968",
+   "credit": "Geoff Charles, National Library of Wales | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Views_of_the_Royal_Shakespeare_Theatre,_Stratford-upon-Avon_(1528346).jpg"
+  },
+  {
+   "file": "1980-hamlet-claudius-pbs.jpg",
+   "prompt": "Patrick Stewart as King Claudius in Hamlet, PBS publicity photograph, 1980",
+   "credit": "PBS | Public domain (PD-US-1978-89) | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_Stars_As_King_Claudius_in_Hamlet_(PBS_publicity_photo,_1980).jpg"
+  },
+  {
+   "file": "1976-santa-barbara-news-press.jpg",
+   "prompt": "Patrick Stewart at the Santa Barbara City College studio in 1976 (newspaper photograph)",
+   "credit": "Claire Brawde, Brooks Institute of Photography, for the Santa Barbara News-Press | Public domain (PD-US-no-notice) | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_1976.jpg"
+  },
+  {
+   "file": "2010-ucla-royce-hall.jpg",
+   "prompt": "The front of Royce Hall of the University of California, Los Angeles, photographed in 2010 (stands for the university of his 1986 lecture)",
+   "credit": "NativeForeigner | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Royce_Hall_edit.jpg"
+  },
+  {
+   "file": "1998-ucla-royce-hall-auditorium.jpg",
+   "prompt": "The empty rows of seats in the auditorium of Royce Hall of the University of California, Los Angeles, photographed in 1998 (stands for the hall of his 1986 lecture)",
+   "credit": "Tom Bonner | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:UCLA,_Royce_Hall,_Auditorium,_1998.jpg"
+  },
+  {
+   "file": "1967-gene-roddenberry-nasa-dryden.jpg",
+   "prompt": "DeForest Kelley and Gene Roddenberry at NASA's Dryden centre, 1967",
+   "credit": "NASA | Public domain | https://commons.wikimedia.org/wiki/File:Star_Trek_Cast_and_Crew_Visit_NASA_Dryden_in_1967_(Kelley_and_Roddenberry).jpg"
+  },
+  {
+   "file": "1976-shuttle-enterprise-star-trek-cast.jpg",
+   "prompt": "Gene Roddenberry with the cast of the first Star Trek series before the space shuttle Enterprise, Palmdale, 1976",
+   "credit": "NASA | No known restrictions (NASA on The Commons) | https://commons.wikimedia.org/wiki/File:The_Shuttle_Enterprise_with_Star_Trek_cast_(9467279838).jpg"
+  },
+  {
+   "file": "negative-captain-chair.png",
+   "prompt": "illustration for: the captain who decides alone (an older man from behind on a plain chair before a window of stars)",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A man seen from behind sits on a wooden chair in a narrow, dim room and looks out of a window at a starry night sky. Old man watching the stars, lonely stargazer. No design of a work, no limb fault, no letters, no face.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "draw-captain-desk.png",
+   "prompt": "illustration for: the captain as a reader with a love of old digs (a desk with an open book, a trowel, a brush and broken clay pots)",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A wooden desk by a rain-streaked window: an open book with a small metal tool and a brush on it, two clay pots on a cloth, a clay shard, a desk lamp. Rainy day desk with archaeology tools and clay pots. No design of a work, no people, no readable letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "draw-rows-of-machines.png",
+   "prompt": "illustration for: a people of machines who share one mind (rows of identical men in dark suits seen from behind, one apart)",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "About 25 bald men in dark suits stand with their backs to the viewer, in two blocks facing a back wall; one man stands alone in the middle. Faceless men in suits, a crowd of identical men. No design of a work, no face, limbs right. A faint signature squiggle in the bottom right corner, cut off after the review.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "draw-old-man-flute.png",
+   "prompt": "illustration for: a probe from a dead world makes him live a whole life there (a man from behind on a cracked dry plain before a glowing sphere)",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A lone bald man in a long dark coat, seen from behind, stands on cracked dry ground and faces a large pale circle with a small glowing sun above it; bare trees on the horizon. A man facing the sun on a dry, cracked desert. No design of a work, no letters, no face.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "1990-emmy-awards.jpg",
+   "prompt": "Alan Light with Patrick Stewart at the 42nd Emmy Awards Governor's Ball, September 1990",
+   "credit": "Alan Light | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Alan_Light_with_Patrick_Stewart_(2081407633).jpg"
+  },
+  {
+   "file": "1999-washington-dc.jpg",
+   "prompt": "Patrick Stewart in Washington, D.C., 1999, in a dinner jacket, head and shoulders",
+   "credit": "Kingkongphoto & www.celebrity-photos.com | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_1999.jpg"
+  },
+  {
+   "file": "2005-albery-theatre-christmas-carol-london.jpg",
+   "prompt": "The Albery Theatre, London, with his name and A Christmas Carol over the entrance, 17 Dec 2005",
+   "credit": "tnarik (Flickr) | CC BY-SA 2.0 | https://www.flickr.com/photos/80075387@N00/75359678"
+  },
+  {
+   "file": "2006-antony-and-cleopatra-stratford-stage.jpg",
+   "prompt": "Patrick Stewart as Antony on the stage of the Royal Shakespeare Company's Antony and Cleopatra, Stratford-upon-Avon, 2006",
+   "credit": "diejule (Flickr) | CC BY 2.0 | https://www.flickr.com/photos/19358859@N00/244586590"
+  },
+  {
+   "file": "2011-cambridge-union-large-chair.mp4",
+   "prompt": "Patrick Stewart speaking at the Cambridge Union, 30 Nov 2011",
+   "credit": "Cambridge Union | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Sir_Patrick_Stewart_-_The_Cambridge_Union.webm"
+  },
+  {
+   "file": "1996-walk-of-fame-star-2009-photo.jpg",
+   "prompt": "His star on the Hollywood Walk of Fame, 31 March 2009",
+   "credit": "Like_the_Grand_Canyon | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_Hollywood_Star.jpg"
+  },
+  {
+   "file": "2001-moby-dick-anniversary-nps.jpg",
+   "prompt": "A park volunteer with a whaling harpoon and guest reader Patrick Stewart, 7 July 2001",
+   "credit": "National Park Service (NPGallery) | Public domain (US government work) | https://commons.wikimedia.org/wiki/File:2001-_Park_salutes_the_150th_anniversary_of_the_American_classic_MOBY_DICK_(a68f05ce-155d-4519-3e88-2222c7374c2c).jpg"
+  },
+  {
+   "file": "draw-figure-on-roof.png",
+   "prompt": "illustration for: young people whose powers frighten the world (a young person from behind in a street, dustbins, chairs and bricks hanging in the air)",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A man seen from behind stands in the middle of an empty city street; buckets with lids, wooden chairs and bricks hang in the air on both sides above him; small people walk in the background. The street where things fly. No design of a work, limbs right, no object misshapen, no letters, no face.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "negative-two-chairs.png",
+   "prompt": "illustration for: two old friends on opposite sides (two empty chairs at a long table in a school hall, one a wheelchair)",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A large, empty hall with a polished wooden floor, two long tables in the middle, many chairs along the walls, and an empty wheelchair beside the tables. An empty meeting hall with a wheelchair. No design of a work, no people, no readable letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "2007-london-film-comic-con.jpg",
+   "prompt": "Patrick Stewart at London Film and Comic Con, 2 Sept 2007",
+   "credit": "Cristiano Betta | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_(London_Film_and_Comic_Con,_2007).jpg"
+  },
+  {
+   "file": "2010-emmys.jpg",
+   "prompt": "Sir Patrick Stewart, 2010",
+   "credit": "Thomas Atilla Lewis | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Sir_Patrick_Stewart_at_the_2010_Emmys.jpg"
+  },
+  {
+   "file": "1820-john-martin-macbeth-painting.jpg",
+   "prompt": "John Martin's painting of Macbeth and Banquo meeting the witches, 1820",
+   "credit": "John Martin | Public domain | https://commons.wikimedia.org/wiki/File:John_Martin_-_Macbeth_-_Google_Art_Project.jpg"
+  },
+  {
+   "file": "draw-dressing-room-mirror.png",
+   "prompt": "illustration for: before he went on stage he looked in the mirror and saw his father's face (an older man from behind at a dressing-room mirror that shows another man's dark outline)",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A bald, white-haired older man seen from behind sits at a dressing-room table in front of a bulb-lit mirror; the mirror shows only a black silhouette of a bald head and shoulders. The actor and the empty mirror, an old actor before the show. No design of a work, one hand right, no letters, no face.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "1940-dunkirk-evacuation.jpg",
+   "prompt": "British troops at Dunkirk, May 1940 (stands for the war his father came home from)",
+   "credit": "Imperial War Museum, unknown author | Public domain (PD-UKGov) | https://commons.wikimedia.org/wiki/File:Dunkirk_1940_HU1137.jpg"
+  },
+  {
+   "file": "2011-peabody-great-performances-macbeth.jpg",
+   "prompt": "Patrick Stewart at the 70th Peabody Awards luncheon, 23 May 2011",
+   "credit": "Anders Krusberg, Peabody Awards | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_(8166691971).jpg"
+  },
+  {
+   "file": "2013-sunny-ozell-met-opera-2010-photo.jpg",
+   "prompt": "Patrick Stewart and the singer Sunny Ozell at the Metropolitan Opera's opening night, 27 Sept 2010",
+   "credit": "David Shankbone | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_Guest_Met_Opera_2010_Shankbone.jpg"
+  },
+  {
+   "file": "2010-buckingham-palace.jpg",
+   "prompt": "Buckingham Palace and the Victoria Memorial, seen from the gardens, 2014",
+   "credit": "Diliff | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Buckingham_Palace_from_gardens,_London,_UK_-_Diliff.jpg"
+  },
+  {
+   "file": "2013-godot-no-mans-land-press-junket.jpg",
+   "prompt": "Ian McKellen, Billy Crudup and Patrick Stewart, 2013",
+   "credit": "Luigi Novi | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:9.24.13WaitingForGodot-NoMansLandPressJunketByLuigiNovi8.jpg"
+  },
+  {
+   "file": "draw-wheelchair-dry-land.png",
+   "prompt": "illustration for: the old professor hidden away in a dry land (an empty wheelchair alone in a desert)",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A lone empty wheelchair stands on dry, cracked, reddish-brown desert ground, with a bare dead tree far behind it. Empty wheelchair in the desert. No design of a work, no people, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "draw-road-north.png",
+   "prompt": "illustration for: the drive north (one small old car on a long empty road to far mountains)",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A wide, straight two-lane road seen from above, running to the horizon between forested hills; one small light-coloured car drives on it. A car on an empty highway. No design of a work, no people, no letters.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "2017-berlinale-stewart-and-jackman.jpg",
+   "prompt": "Hugh Jackman and Patrick Stewart at the Logan photo call, Berlinale, 17 Feb 2017",
+   "credit": "Maximilian Bühn | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Hugh_Jackman_and_Patrick_Stewart_Photo_Call_Logan_Berlinale_2017_01.jpg"
+  },
+  {
+   "file": "2019-comic-con-picard-panel-with-spiner.jpg",
+   "prompt": "Patrick Stewart and Brent Spiner at the Star Trek: Picard panel, San Diego Comic-Con, 20 July 2019",
+   "credit": "Gage Skidmore | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_%26_Brent_Spiner_(48445235582).jpg"
+  },
+  {
+   "file": "2010-met-opera-portrait.jpg",
+   "prompt": "Patrick Stewart, 2010",
+   "credit": "David Shankbone | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_Met_Opera_2010_Shankbone.jpg"
+  },
+  {
+   "file": "2019-comic-con-panel-face.jpg",
+   "prompt": "Patrick Stewart, 2019",
+   "credit": "Gage Skidmore | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_(48445240507).jpg"
+  },
+  {
+   "file": "2023-memoir-evening-chair.jpg",
+   "prompt": "Patrick Stewart at the Royal Festival Hall, 21 October 2023",
+   "credit": "Raph_PH | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:PatrickStew211023_(11_of_23)_(53275039046).jpg"
+  }
+ ],
+ "music": "space-adventure-orchestra-loop"
+}
