@@ -139,7 +139,10 @@ Every rule of the short style's "Timeline research" and "Research enhancement" h
   the seconds it plays.
 - Every clip names the seconds it plays (`clip_start`, `clip_end`), read off a sheet of its frames a few seconds
   apart: a newsreel or a government film opens on title cards, and a clip played from its start shows them. A long
-  Bikini Atoll draft played a 1946 newsreel from second 0 onto 24 seconds of "United News" cards.
+  Bikini Atoll draft played a 1946 newsreel from second 0 onto 24 seconds of "United News" cards. Cut each clip at
+  least 3 seconds longer than the lines it plays under last in the pre-video, which speaks them at the final voice's
+  length: the build keeps a clip on screen about 2 seconds past its lines and refuses a scene whose clip runs out. A
+  long Bikini Atoll build refused a 10-second newsreel under a line of 12.6 seconds.
 - The fall from space ("Where it is") and the closing rise of the short style are kept when the place has pictures
   from space for them.
 - Tags stand top left as the short style says.
