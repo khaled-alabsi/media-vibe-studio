@@ -1122,7 +1122,9 @@ same change that builds it, and each one names the test that covers it. The page
   list scene are always major. The dialog lists each fault in red with its scene, what the viewer hears, the words the
   critic proposes and "Open scene N", and quotes where the critic would have stopped watching. The model is
   `MVS_CRITIC_MODEL` on the language host of `MVS_LM_URL` (else the language model), both from the environment only;
-  a local Gemma 4 26B (Q4) found the owner's three faults of a 13-minute place video in about a minute.
+  a local Gemma 4 26B (Q4) found the owner's three faults of a 13-minute place video in about a minute, but marked 15
+  and then 85 sentences on nearly the same words; a local Qwen4 35B A3B (Q5) gave the same 20 faults on two runs, in
+  about 95 s, and is the steadier reader. Run the check twice on a new model before you trust its sentence rows.
 - **Involved components:** `web/src/StoryCheckDialog.jsx`, `web/src/MakeMenu.jsx`, `web/src/api_client.js` (`checkStory`),
   `server/project_story_check_service.py`, the program's `services/story_check_service.py`, `server/studio_server.py`
   (`POST /api/make/story-check`). The same check runs from the command line: `mvs check-story <script or project .json>`.

@@ -365,8 +365,9 @@ Anti-patterns, never in any video of this style:
     we're showing number and color, okay, but is it relevant?" Say only the numbers a viewer can feel, and leave out a
     price or a season that adds nothing to the story.
   - **Ending**: `footage_mix`: a clip of the place today, not shown before in the video. With the hook and "What
-    you see there" this is the tool's third scene, which rule 37 allows in a video of 8 scenes or more; in a
-    shorter video the ending is a `spotlight_photo` with `light` set to `none`.
+    you see there" this is the tool's third scene, which the build allows only in a video of 24 scenes or more (one
+    tool builds 2 scenes, or one for every 8 scenes); in a shorter video the ending is a `spotlight_photo` with
+    `light` set to `none`.
   - **The closing line**: never `brush_photo`. The owner, of a closing painted in by the brush: "I want a new
     design. I think we can do better." Its picture is one no earlier scene showed, from another shoot, and plainly
     different from the picture the scene before ends on. Until the owner picks a design: `place_dive` with only the widest
