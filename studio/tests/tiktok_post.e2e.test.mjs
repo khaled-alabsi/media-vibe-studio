@@ -71,7 +71,16 @@ test("the film goes up with its caption, tags and cover, and is sent once", asyn
   assert.equal(await page.locator("#label").isChecked(), false, "the label stays off when nobody asks for it");
   assert.equal(await page.evaluate(() => window.isSettingChanged), undefined, "no setting of the account is changed");
   assert.equal(await page.evaluate(() => window.sent), undefined, "filling in posts nothing");
-  assert.equal(await publish(page), "https://www.tiktok.com/@me/video/2");
+  await publish(page);
+  assert.equal(await page.evaluate(() => window.sent), 1);
+});
+
+test("a post still in review is never named by an older post's link defect", async () => {
+  // Defect: after three posts the command printed the same link three times, an older post's, since a post in review
+  // has no link in TikTok Studio's list yet. Fix: the command names no link; the post is found by its caption.
+  const page = await openPage(PAGE.replace('<a href="/@me/video/2">new</a>', '<span>Inhalt wird überprüft</span>'));
+  await fillUploadPage(page, { video, caption: CAPTION, cover: undefined, hasAiLabel: false });
+  assert.equal(await publish(page), undefined);
   assert.equal(await page.evaluate(() => window.sent), 1);
 });
 

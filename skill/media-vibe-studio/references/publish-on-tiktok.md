@@ -85,15 +85,15 @@ node scripts/tiktok_post.mjs post film.mp4 caption.txt cover.png
 ```
 
 Use `try` in place of `post` to fill in the page without posting, and add `--ai-label` when the rule above asks for the
-label. TikTok shows a new video only to its owner until its review ends, which can take a few minutes.
+label. TikTok shows a new video only to its owner until its review ends, which can take a few minutes. The command
+prints no link, since a video in review has none yet: find it in TikTok Studio's list by its caption.
 
 The command opens a visible Chrome window that carries none of the marks of a browser driven by a program. Keep it that
 way: TikTok showed videos posted from a hidden, program-marked browser to nobody, each public with 0 views, while the
 same kind of video posted from a visible, unmarked window got views.
 
 Add `--at 2026-12-15T21:00:00Z` to plan the post instead: TikTok keeps the video and makes it public at that time. It
-takes a time at least 15 minutes and at most 30 days ahead, with minutes in steps of 5. The command then prints no link,
-so open `temp/tiktok/last-page.png` and check that the list shows the video with its time.
+takes a time at least 15 minutes and at most 30 days ahead, with minutes in steps of 5. Open `temp/tiktok/last-page.png` and check that the list shows the video with its time.
 
 TikTok's terms restrict automated use of its website, and a change of the page can stop the command. The way TikTok
 offers to programs is a draft, which leaves the last steps to the phone. Make its login once with

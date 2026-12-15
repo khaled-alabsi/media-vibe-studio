@@ -158,7 +158,8 @@ export async function fillUploadPage(page, { video, caption, cover, hasAiLabel, 
   if (publishTime) await setPublishTime(page, publishTime);
 }
 
-/** Press the post button once, and give me the new video's link; a planned one has none to give yet. */
+/** Press the post button once, and wait for TikTok Studio's list. It gives no link: a new post has none in the list
+ * while TikTok reviews it, so the first link there is an older post's. */
 export async function publish(page, { isScheduled = false } = {}) {
   await page.getByRole("button", { name: isScheduled ? WORDS.plan : WORDS.publish, exact: true }).click();
   await page.waitForURL(/\/tiktokstudio\/content/, { timeout: POST_WAIT_MS });
@@ -166,13 +167,7 @@ export async function publish(page, { isScheduled = false } = {}) {
     // the post is planned by now; the list is only waited for so the picture of the page shows the time in it, so a
     // list that does not come is no failure, which would invite a second post
     await page.getByText(/\(GMT/).first().waitFor().then(() => true, () => false);
-    return undefined;
   }
-  // the newest video stands first in the list
-  const link = page.locator('a[href*="/video/"]').first();
-  await link.waitFor();
-
-  return link.evaluate((element) => element.href);
 }
 
 /** Open a visible browser with the saved login, and give me its context. It carries none of the marks a program-driven
@@ -230,7 +225,10 @@ async function post({ video, captionFile, cover, hasAiLabel, isTry, publishTime 
     else if (publishTime) {
       await publish(page, { isScheduled: true });
       console.log(`planned for ${publishTime.toISOString()}; see temp/tiktok/last-page.png`);
-    } else console.log(`posted: ${await publish(page)}`);
+    } else {
+      await publish(page);
+      console.log("posted; find it in TikTok Studio's list by its caption once TikTok has reviewed it");
+    }
     await saveLogin(context); // TikTok renews the login while it is used
   } finally {
     await page.screenshot({ path: path.join(TIKTOK_FOLDER, "last-page.png"), fullPage: true });
