@@ -17,7 +17,8 @@ import config
 from models.story_check_errors import StoryCheckAnswerError, StoryCheckInputError
 from services import story_check_service
 
-TIMEOUT_S = 1800                                          # a first call may load the model; the Gemma test read 114 sentences in 62 s
+PROJECT_FILE = "project.json"                             # a Studio project's file: the reading is kept beside it for the build
+TIMEOUT_S = 1800                                         # a first call may load the model; the Gemma test read 114 sentences in 62 s
 
 
 def add_story_check_arguments(parser: argparse.ArgumentParser) -> None:
@@ -86,6 +87,8 @@ def cmd_check_story(args: argparse.Namespace) -> int:
     except (KeyError, IndexError, StoryCheckAnswerError) as error:
         print(f"The model gave no reading of the words: {error}")
         return 2
+    if args.file.name == PROJECT_FILE:                     # a Studio project: its build reads which words were read
+        story_check_service.write_record(project_dir=args.file.resolve().parent, result=result, scene_list=scene_list)
     if args.json:
         print(json.dumps(result, indent=1, ensure_ascii=False))
     else:

@@ -36,7 +36,10 @@ outline.
 
 **Judge every still on its own too, not only the cut between two.** A scene was checked animation by animation, but its checks
 can miss what a viewer sees at once. Report, as `other` at the cut of that still with its scene as `scene_to_redo`:
-a picture that stays the same for more than about 10 seconds, the opening included (`major`); a video about a person
+a picture that stays the same for more than about 10 seconds, the opening included (`major`); a sentence spoken over a
+picture of something else than it names, such as a role named over a photo from another work, or pictures that ran with
+no words before the words that name them (`major`: write for each sentence what the screen shows while it is spoken,
+the opening's sentences first); a video about a person
 whose face is not on screen in its first scene (`major`); the same photo or picture shown in two scenes (`major`,
 the later scene to redo), where photos of one shoot or one visit count as one photo (constitution rule 28): list each
 photo's source and day, and refuse a third photo of the same shoot; any text that runs past the frame's edge or is cut by it (`major`); in a tall video, a word,

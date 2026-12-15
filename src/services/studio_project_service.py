@@ -32,6 +32,7 @@ from services import clip_band_service
 from services import photo_repeat_service
 from services import recording_trim_service
 from services import run_input_service
+from services import story_check_service
 from services import subtitle_image_service
 from services import video_format_service
 from services import voice_personality_service
@@ -76,7 +77,8 @@ PLACE_WORDS = {2: "second", 3: "third"}                        # how a refusal n
 CLOSING_QUESTION_SETTING = "closing_question_scene"           # a concept's design setting: its closing question has its own last scene after a pause
 LONGEST_VIDEO_SETTING = "longest_video_seconds"               # a style's design setting: the longest its video may last, which the build refuses past
 SHORTEST_VIDEO_SETTING = "shortest_video_seconds"             # a style's design setting: the least its video must last, which the build refuses under
-NO_TITLES_SETTING = "no_scene_titles"                         # a concept's design setting: no scene of it prints its title
+STORY_CHECK_SETTING = "words_read_as_a_viewer"                # a concept's design setting: the build refuses words the story check has not passed as they are now
+NO_TITLES_SETTING = "no_scene_titles"                        # a concept's design setting: no scene of it prints its title
 VIDEO_STYLE_SETTING ="video_style_named"                     # a concept's design setting: a project of it names its style, so that style's settings are checked
 FILM_STRIP_SETTING = "opening_film_strip"                     # a style's design setting: every video of it opens on a film strip of the person's roles
 FILM_STRIP_TOOL = "sketch_strip"                              # the tool that draws that strip
@@ -755,6 +757,31 @@ def list_concept_design_refusals(project: dict) -> list[str]:
                                 f"out ({', '.join(goodbye_list[:5])})")
 
     return refusal_list
+
+
+def list_story_check_refusals(project: dict,
+                              project_dir: Path) -> list[str]:
+    """Give me why the words cannot be spoken yet: "Read as a viewer" has not read them as they are now, or found major
+    faults in them, while the project's concept, style or taste asks for it (`words_read_as_a_viewer`)."""
+
+    if not project.get("concept"):
+        return []
+    workflow, setting_source_dict, _ = _compile_project_workflow(project)
+    if workflow is None or not workflow.design.get(STORY_CHECK_SETTING):
+        return []
+    record_file = project_dir / story_check_service.RECORD_FILE
+    record = json_store_utils.read_json(record_file) if record_file.is_file() else {}
+    scene_list = story_check_service.list_project_scenes(project)
+    source = setting_source_dict.get(STORY_CHECK_SETTING, "the project's concept")
+    if record.get("words") != story_check_service.find_words_fingerprint(scene_list=scene_list):
+        return [f"the words were not read as a viewer in their present form, while {source} asks that every video of it "
+                f"is: run \"Read as a viewer\" (`mvs check-story <project.json>`, or the Studio's button) and change "
+                f"every major fault it lists, so the sentences lead into each other and the viewer wants to go on"]
+    if record.get("majorFaults"):
+        return [f"\"Read as a viewer\" found {record['majorFaults']} major fault(s) in the words: change them and read "
+                f"the words again"]
+
+    return []
 
 
 def list_camera_move_refusals(project: dict) -> list[str]:

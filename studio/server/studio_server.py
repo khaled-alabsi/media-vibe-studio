@@ -300,7 +300,7 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             body = fact_check_service.check_facts(settings=self.maker_settings, project=project,
                                                   sources=str(request.get("sources") or project.get("sources") or ""))
         elif what == "story-check":
-            body = project_story_check_service.check_story(settings=self.maker_settings, project=project)
+            body = project_story_check_service.check_story(settings=self.maker_settings, project=project, project_dir=project_dir)
         elif what == "picture-check":
             body = project_picture_check_service.check_pictures(settings=self.maker_settings, project_dir=project_dir,
                                                                 scene_number=self._read_whole_number(request=request, key="scene"))

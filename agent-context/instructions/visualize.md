@@ -19,6 +19,11 @@ guesses: an id you name must exist, an action must belong to the template.
   is drawn by the animation's end. A part appears in the animation whose shot first puts it on screen, not earlier. Every thing
   the shot or the animation's words name is on screen in that animation (a parcel the words call delivered is shown, with its
   mark), and stays until the animation ends; a place the shot gives ("between the two", "at the door") is where it stands.
+- **A picture is on screen while the words name it, never before them and never in silence.** A run of pictures (role
+  drawings, photos one after another) carries the words that name them, each picture at its word. A role or a work is
+  named over its own picture, never over a photo from another one. A fact is never said over an empty card or a frame
+  still fading in. The owner, of an opening whose drawings ran with no words: "in the first couple of scenes there is
+  out of sync".
 - **In a tall frame, keep every word and every part a viewer must see 120 px in from both sides.** A phone's player
   enlarges a tall video and cuts that band off each side; only a background or a photo that fills the frame runs into it.
   The scene check refuses words placed there.

@@ -135,7 +135,9 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
 6. **Read the words as a viewer first.** Before every build, run `mvs check-story
    output/studio-projects/<name>/project.json --model <a model on your language host>` (or "Read as a viewer" in the
    Make menu). It lists each sentence nothing before it leads to, a flat welcome, no one to follow and scenes of
-   numbers; change the words of every major fault and run it again until it exits 0.
+   numbers; change the words of every major fault and run it again until it exits 0. It keeps its reading beside the
+   project (`story-check.json`), and the build of a who-is video refuses words it has not passed as they are now, so
+   read them again after every change to the words.
    **Build the video**, in the background, from the repository root:
 
    ```bash

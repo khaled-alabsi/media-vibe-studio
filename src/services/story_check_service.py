@@ -8,13 +8,17 @@ its callers (the Studio, `mvs check-story`) send the request to the language hos
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
+from pathlib import Path
 
 from models.story_check_errors import StoryCheckAnswerError, StoryCheckInputError
 from prompts import system_prompt_builder
+from utils import json_store_utils
 
 WORKER = "story-check"                                    # the worker's name in context_map.json
+RECORD_FILE = "story-check.json"                          # beside a Studio project's project.json: which words the story check read, and its major faults
 NO_LINK = "nothing"                                       # the `ledBy` of a sentence nothing before leads to
 THROWN_FACT = "thrown_fact"                               # the kind of fault a sentence with no link is
 ALWAYS_MAJOR_KINDS = {"flat_opening", "no_thread", "list_scene", "unclear_sentence"}   # story_check.md: "always `major`"; a model marked a list scene minor
@@ -145,3 +149,33 @@ def read_result(answer_text: str,
 
     return {"links": link_list, "issues": thrown_fact_list + issue_list, "thrownFacts": len(thrown_fact_list),
             "viewer": str(decoded.get("viewer") or "").strip()}
+
+
+def list_project_scenes(project: dict) -> list[dict]:
+    """Give me a Studio project's scenes as the story check reads them: {"title", "words": [...]}, one word line per animation."""
+
+    return [{"title": scene.get("title") or scene.get("id") or "",
+             "words": [str(animation.get("words") or "") for animation in scene.get("animations") or []]}
+            for scene in project.get("scenes") or []]
+
+
+def find_words_fingerprint(scene_list: list[dict]) -> str:
+    """Give me one mark of the video's spoken words in their order, which changes when any word does."""
+
+    word_lists = [list(scene["words"]) for scene in scene_list]
+
+    return hashlib.sha256(json.dumps(word_lists, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def write_record(project_dir: Path,
+                 result: dict,
+                 scene_list: list[dict]) -> dict:
+    """Keep beside a Studio project which words the story check read and how many major faults it found in them, for the
+    build that refuses words it has not passed."""
+
+    major_count = sum(1 for issue in result["issues"] if issue.get("severity") == "major")
+    record = {"words": find_words_fingerprint(scene_list=scene_list), "majorFaults": major_count,
+              "checkedAt": json_store_utils.format_utc_now()}
+    json_store_utils.write_json(path=project_dir / RECORD_FILE, payload=record)
+
+    return record

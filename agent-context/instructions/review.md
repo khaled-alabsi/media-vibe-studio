@@ -37,6 +37,12 @@ country name and no border is "a grey shape with no country name", not a country
   of that sentence show. The owner: "You said the two daughters and you showed only one." A sentence about one named
   brand's advert, product or show over a thing of its kind with no name on it (a plain cup for a coffee brand's
   advert) is `generic` and `major`.
+- A sentence spoken while the screen shows something else than it names is `mismatch` and `major`. For each sentence,
+  write what the screen shows from its first word to its last, and compare. Faults of this kind: a role or a work named
+  over a photo from another role or work; a fact said over an empty card or a frame that is still fading in; pictures
+  that run with no words while the words that name them come later, over another picture. The owner, of an opening
+  whose role drawings ran in silence before the voice named one role over a photo from another film: "in the first
+  couple of scenes there is out of sync".
 - A quotation that only gives a verdict on somebody ("he is good", "she was the best person"), spoken or on a card,
   is `other` and `major`, and the scene is rejected (constitution rule 43).
 - A clip of a person speaking where the speaker is a small figure in a wide shot of a hall or a room (the face smaller
