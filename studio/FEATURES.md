@@ -1131,6 +1131,27 @@ same change that builds it, and each one names the test that covers it. The page
 - **Tests:** `tests/test_project_story_check.py` (a stand-in language model); the program's
   `tests/cases/test_story_check_command.py` (a stand-in host).
 
+## Check the pictures
+
+- **What it does:** Make, then "Check the pictures", checks one scene of the project's newest finished full video. The
+  owner picks the scene (the one open in the editor is chosen first). The server reads each sentence of that scene
+  from the build's run folder (`full/video-N/03_timing.json`), cuts the picture on screen 0.3 seconds before the
+  sentence ends from `full/video-N.mp4`, and sends the pairs to a model that reads pictures (the worker
+  `picture-read`), which says what each picture shows and what can be read on it. A second model (the worker
+  `picture-check`) then judges those descriptions against the sentences: a picture of another subject, one held over
+  three sentences or more, one shown again, an empty frame, words on the picture that do not fit. The dialog lists each
+  picture it names with its sentence, what the reader saw and the picture itself, red when the fault is major (another
+  subject and wrong words always are), with "Open scene N". The check can be wrong, so the owner judges each named
+  picture by eye. The reader is `MVS_PICTURE_READER_MODEL` and the judge `MVS_CRITIC_MODEL` (else the language model),
+  both on the language host of `MVS_LM_URL` and both from the environment only; `MVS_PICTURE_MODEL` is another
+  setting, the model that makes pictures. A project with no finished full video is told to make one first.
+- **Involved components:** `web/src/PictureCheckDialog.jsx`, `web/src/MakeMenu.jsx`, `web/src/api_client.js`
+  (`checkPictures`), `server/project_picture_check_service.py`, the program's `services/picture_still_service.py` and
+  `services/picture_check_service.py`, `server/studio_server.py` (`POST /api/make/picture-check`). The same check runs
+  from the command line: `mvs check-pictures <run folder> --scene N`.
+- **Tests:** `tests/test_project_picture_check.py` (two stand-in models and a three-second video); the program's
+  `tests/cases/test_picture_check_command.py` (a stand-in host).
+
 ## Upload to YouTube
 
 - **What it does:** Make, then "Upload to YouTube", opens a dialog with the title (the project's name), the description

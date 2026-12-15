@@ -36,6 +36,7 @@ import photo_search_service
 import picture_tools_service
 import plain_findings
 import pre_video_service
+import project_picture_check_service
 import preview_video_service
 import project_store
 import project_story_check_service
@@ -300,6 +301,9 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
                                                   sources=str(request.get("sources") or project.get("sources") or ""))
         elif what == "story-check":
             body = project_story_check_service.check_story(settings=self.maker_settings, project=project)
+        elif what == "picture-check":
+            body = project_picture_check_service.check_pictures(settings=self.maker_settings, project_dir=project_dir,
+                                                                scene_number=self._read_whole_number(request=request, key="scene"))
         elif what == "photo-search":
             body = {"photos": photo_search_service.find_photos(query=str(request.get("query", "")))}
         elif what == "photo":

@@ -85,7 +85,9 @@ The server (`server/`, Python, standard library only, plus d2v's own packages):
   Kokoro (made by the speech model server, English only, the face's own voice), a picture and a face from an
   OpenAI-compatible images host (`POST <url>/images/generations`, base64 answer); each as a file in the project's
   `media/` folder. The hosts come from `MVS_LM_URL` (else d2v's `lmstudioBaseUrl`), `MVS_LM_MODEL`, `MVS_LM_API_KEY`,
-  `MVS_PICTURE_URL`, `MVS_PICTURE_MODEL`, `MVS_PICTURE_API_KEY` and `MVS_HOST_TIMEOUT_S`; a host that is not set or does
+  `MVS_PICTURE_URL`, `MVS_PICTURE_MODEL`, `MVS_PICTURE_API_KEY` and `MVS_HOST_TIMEOUT_S` (`MVS_CRITIC_MODEL` and
+  `MVS_PICTURE_READER_MODEL` name the models on the language host that read a project's words as a viewer and that
+  read a built video's pictures); a host that is not set or does
   not answer is a `StudioHostError`, shown to the owner as a plain line. The studio calls no model on its own: only a
   button press does.
 - `picture_tools_service.py` answers two questions about a kept picture of the project: `cut_out_picture` has the program's

@@ -83,6 +83,8 @@ export const keepOwnPicture = (folder, name, data) => callApi("POST", "make/own-
 export const checkFacts = (folder, sources) => callApi("POST", "make/fact-check", {folder, sources});
 // the project's words read as a viewer hears them: {links, issues, thrownFacts, viewer}
 export const checkStory = (folder) => callApi("POST", "make/story-check", {folder});
+// one scene's pictures in the newest full video, each judged against its sentence: {video, scene, pictureCount, issues}
+export const checkPictures = (folder, scene) => callApi("POST", "make/picture-check", {folder, scene});
 export const readCredits = (folder) => callApi("GET", `projects/${encodeURIComponent(folder)}/credits`);
 export const uploadToYouTube = (folder, request) => callApi("POST", `projects/${encodeURIComponent(folder)}/youtube`, request);
 export const readYouTubeUpload = (folder) => callApi("GET", `projects/${encodeURIComponent(folder)}/youtube`);

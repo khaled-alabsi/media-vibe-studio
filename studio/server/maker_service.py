@@ -11,7 +11,9 @@ by the environment, so no machine's address is written here:
     MVS_LM_API_KEY      sent as the bearer key when the host wants one
     MVS_CRITIC_MODEL    the model on the language host that reads a project's words as a viewer (the story check);
                         without it, the language model
-    MVS_PICTURE_URL     the picture host; without it no picture is made and the page says so
+    MVS_PICTURE_READER_MODEL  the model on the language host that reads pictures (the picture check of a built
+                        video); without it that check is not offered
+    MVS_PICTURE_URL    the picture host; without it no picture is made and the page says so
     MVS_PICTURE_MODEL   the picture model's name sent with each request
     MVS_PICTURE_API_KEY sent as the bearer key when the host wants one
     MVS_HOST_TIMEOUT_S  how long a host may take to answer (default 300)
@@ -117,6 +119,7 @@ class MakerSettings:
     picture_key: str
     timeout_s: float
     critic_model: str = ""                                # the model that reads a project's words as a viewer; "" means the language model
+    picture_reader_model: str = ""                        # the model on the language host that reads pictures; "" means none is named
 
 
 def _with_constitution(system_prompt: str) -> str:
@@ -155,7 +158,8 @@ def read_maker_settings(environment: dict[str, str]) -> MakerSettings:
                          picture_model=environment.get("MVS_PICTURE_MODEL", ""),
                          picture_key=environment.get("MVS_PICTURE_API_KEY", ""),
                          timeout_s=float(environment.get("MVS_HOST_TIMEOUT_S") or 300),
-                         critic_model=environment.get("MVS_CRITIC_MODEL", ""))
+                         critic_model=environment.get("MVS_CRITIC_MODEL", ""),
+                         picture_reader_model=environment.get("MVS_PICTURE_READER_MODEL", ""))
 
 
 def _post_json(url: str,
