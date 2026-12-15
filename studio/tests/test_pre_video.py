@@ -127,7 +127,8 @@ def test_the_page_holds_every_spoken_line_with_its_length_sound_and_pictures(tmp
     _make_project(project_dir=project_dir)
     made_list = []
     monkeypatch.setattr(pre_video_service, "SPEAKER_FACTORY", _StandInSpeaker)
-    monkeypatch.setattr(pre_video_service, "_make_picture", lambda source, target: made_list.append(target.name))
+    monkeypatch.setattr(pre_video_service, "_make_picture",
+                        lambda source, target, crop: made_list.append(target.name))
     monkeypatch.setattr(pre_video_service, "_write_mp3", lambda samples, rate, target: target.write_bytes(b"mp3"))
 
     page = pre_video_service.build_pre_video(project_dir=project_dir, limit_seconds=900.0)
@@ -143,3 +144,61 @@ def test_the_page_holds_every_spoken_line_with_its_length_sound_and_pictures(tmp
     assert second["lines"][0]["pictures"] == ["pictures/clip.jpg"]
     assert sorted(made_list) == ["a.jpg", "b.jpg", "c.jpg", "clip.jpg"]
     assert all((page.parent / line["audio"]).is_file() for scene in data["scenes"] for line in scene["lines"])
+
+
+def _make_footage_mix_project(project_dir) -> None:
+    """A `footage_mix` scene: a photo shown at line 1, a text at line 2, a cropped clip shown at line 3."""
+
+    (project_dir / "media").mkdir(parents=True)
+    for name in ("kili.png", "bravo.webm"):
+        (project_dir / "media" / name).write_bytes(b"stand-in")
+    project = {"name": "Mix", "language": "en", "voice": "zonos3:x", "scenes": [
+        {"id": "sF", "title": "Money", "context": "After the return.", "template": "footage_mix",
+         "data": {"footage": [{"id": "kili", "kind": "photo", "src": "resource:kili.png"},
+                              {"id": "bravo", "kind": "clip", "src": "resource:bravo.webm",
+                               "crop": {"x": 0.36, "y": 0, "width": 0.64, "height": 0.82}}],
+                  "texts": [{"id": "t1", "text": "1982"}]},
+         "animations": [{"words": "one two", "events": [{"action": "show", "targets": ["kili"], "at": 0.0}]},
+                        {"words": "three", "events": [{"action": "text", "targets": ["t1"], "at": 0.0}]},
+                        {"words": "four five", "events": [{"action": "show", "targets": ["bravo"], "at": 0.0}]}]}]}
+    (project_dir / "project.json").write_text(json.dumps(project), encoding="utf-8")
+
+
+def test_a_footage_mix_line_shows_the_picture_its_show_brings_defect(tmp_path, monkeypatch):
+    # Defect: the long Bikini pre-video showed each footage_mix scene's first picture under every line, since a picture
+    # counted as shown from line 1 unless it had `from_animation`; footage_mix says it with a `show` in the line.
+    # Fix: a footage item shows from the first line whose `show` or `insert` names it.
+    project_dir = tmp_path / "mix"
+    _make_footage_mix_project(project_dir=project_dir)
+    monkeypatch.setattr(pre_video_service, "SPEAKER_FACTORY", _StandInSpeaker)
+    monkeypatch.setattr(pre_video_service, "_make_picture", lambda source, target, crop: None)
+    monkeypatch.setattr(pre_video_service, "_write_mp3", lambda samples, rate, target: target.write_bytes(b"mp3"))
+
+    page = pre_video_service.build_pre_video(project_dir=project_dir, limit_seconds=900.0)
+    data = json.loads((page.parent / "data.json").read_text(encoding="utf-8"))
+
+    assert [line["pictures"] for line in data["scenes"][0]["lines"]] == [
+        ["pictures/kili.jpg"], ["pictures/kili.jpg"], ["pictures/bravo.jpg"]]
+
+
+def test_a_cropped_clip_shows_its_crop_in_the_pre_video_defect(tmp_path, monkeypatch):
+    # Defect: the pre-video showed a clip's still uncropped, with the channel name burnt into its corner that the
+    # video's own crop leaves out.
+    # Fix: the still of a footage item is cut by the item's `crop`.
+    project_dir = tmp_path / "mix"
+    _make_footage_mix_project(project_dir=project_dir)
+    crop_dict = {}
+    monkeypatch.setattr(pre_video_service, "SPEAKER_FACTORY", _StandInSpeaker)
+    monkeypatch.setattr(pre_video_service, "_make_picture",
+                        lambda source, target, crop: crop_dict.update({target.name: crop}))
+    monkeypatch.setattr(pre_video_service, "_write_mp3", lambda samples, rate, target: target.write_bytes(b"mp3"))
+
+    pre_video_service.build_pre_video(project_dir=project_dir, limit_seconds=900.0)
+
+    assert crop_dict == {"kili.jpg": None, "bravo.jpg": {"x": 0.36, "y": 0, "width": 0.64, "height": 0.82}}
+
+
+def test_the_crop_filter_cuts_the_share_of_the_picture_it_names():
+    assert pre_video_service.build_crop_filter(crop={"x": 0.36, "y": 0, "width": 0.64, "height": 0.82}) == \
+        "crop=iw*0.64:ih*0.82:iw*0.36:ih*0,"
+    assert pre_video_service.build_crop_filter(crop=None) == ""

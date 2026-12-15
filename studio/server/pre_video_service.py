@@ -30,6 +30,7 @@ PICTURE_WIDTH = 1280                                      # wide enough for a ph
 CLIP_FRAME_SECOND = 1.0                                   # the second of a clip shown as its still
 MP3_BITRATE = "64k"                                       # speech only, one channel: small files for a phone
 CLIP_SUFFIXES = (".mp4", ".webm", ".mov", ".ogg", ".ogv")  # files shown by one still frame
+SHOW_ACTIONS = ("show", "insert")                         # the footage_mix actions that bring a picture on screen at their line
 SPEAKER_FACTORY = preview_video_service.Speaker            # the voice; a test puts a stand-in here and gives the old one back
 MP4_FILE = "pre-video.mp4"                                # the same pre-video as one video file, sent where no page opens
 MP4_SHORT_SIDE = 720                                      # the video's short side in pixels: small enough to send to a phone
@@ -148,6 +149,57 @@ def _collect_picture_uses(value: object,
     return []
 
 
+def _find_shown_lines(scene: dict) -> dict[str, int]:
+    """Give me, for each footage item a `footage_mix` scene brings on screen, the first spoken line (counted from 1)
+    whose `show` or `insert` names it."""
+
+    shown_line_dict: dict[str, int] = {}
+    spoken_list = [animation for animation in scene.get("animations", []) if animation.get("words", "").strip()]
+    for line_number, animation in enumerate(spoken_list, start=1):
+        for event in animation.get("events", []):
+            if event.get("action") not in SHOW_ACTIONS:
+                continue
+            for target in event.get("targets", []):
+                shown_line_dict.setdefault(target, line_number)
+
+    return shown_line_dict
+
+
+def _collect_scene_picture_uses(scene: dict) -> list[PictureUse]:
+    """Every picture a scene shows, each with the line it shows from: a footage item from the line that shows it."""
+
+    shown_line_dict = _find_shown_lines(scene=scene)
+    data = scene.get("data", {})
+    footage_list = []
+    for item in data.get("footage", []):
+        is_shown = isinstance(item, dict) and item.get("id") in shown_line_dict
+        footage_list.append({**item, "from_animation": shown_line_dict[item["id"]]} if is_shown else item)
+    timed_data = {**data, "footage": footage_list} if footage_list else data
+
+    return _collect_picture_uses(value=timed_data)
+
+
+def _find_picture_crops(scene: dict) -> dict[str, dict]:
+    """Give me the crop of each picture a scene's footage cuts, by the picture's file name."""
+
+    crop_dict = {}
+    for item in scene.get("data", {}).get("footage", []):
+        source = item.get("src", "") if isinstance(item, dict) else ""
+        if source.startswith(RESOURCE_PREFIX) and item.get("crop"):
+            crop_dict[source[len(RESOURCE_PREFIX):]] = item["crop"]
+
+    return crop_dict
+
+
+def build_crop_filter(crop: dict | None) -> str:
+    """Give me the ffmpeg filter that keeps the share of the picture a `crop` names, ending in a comma, or nothing."""
+
+    if not crop:
+        return ""
+
+    return f"crop=iw*{crop['width']}:ih*{crop['height']}:iw*{crop['x']}:ih*{crop['y']},"
+
+
 def find_line_pictures(use_list: list[PictureUse],
                        line_number: int) -> list[str]:
     """Give me the pictures on screen during a line: those that came in last at or before it."""
@@ -162,12 +214,14 @@ def find_line_pictures(use_list: list[PictureUse],
 
 
 def _make_picture(source: Path,
-                  target: Path) -> None:
-    """A small JPEG of a picture, or of one still of a clip."""
+                  target: Path,
+                  crop: dict | None) -> None:
+    """A small JPEG of a picture, or of one still of a clip, cut by its `crop` when it has one."""
 
     seek_list = ["-ss", str(CLIP_FRAME_SECOND)] if source.suffix.lower() in CLIP_SUFFIXES else []
+    filter_text = f"{build_crop_filter(crop=crop)}scale='min({PICTURE_WIDTH},iw)':-2"
     subprocess.run(["ffmpeg", "-v", "error", "-y", *seek_list, "-i", str(source), "-frames:v", "1",
-                    "-vf", f"scale='min({PICTURE_WIDTH},iw)':-2", "-q:v", "4", str(target)], check=True)
+                    "-vf", filter_text, "-q:v", "4", str(target)], check=True)
 
 
 def _write_mp3(samples,
@@ -197,12 +251,14 @@ def build_pre_video(project_dir: Path,
 
     for scene_number, scene in enumerate(project["scenes"], start=1):
         # 1. The pictures the scene names, each with the line it shows from
-        use_list = _collect_picture_uses(value=scene.get("data", {}))
+        use_list = _collect_scene_picture_uses(scene=scene)
+        crop_dict = _find_picture_crops(scene=scene)
         for use in use_list:
             source = project_dir / MEDIA_DIR / use.name
             if use.name in made_picture_set or not source.is_file():
                 continue
-            _make_picture(source=source, target=out_dir / PICTURE_DIR / f"{Path(use.name).stem}.jpg")
+            _make_picture(source=source, target=out_dir / PICTURE_DIR / f"{Path(use.name).stem}.jpg",
+                          crop=crop_dict.get(use.name))
             made_picture_set.add(use.name)
 
         # 2. Each line spoken in the project's voice, with its length and the pictures on screen during it
