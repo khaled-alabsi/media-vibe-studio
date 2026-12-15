@@ -18,6 +18,33 @@
       "licence": "Public domain (released by its author)",
       "used_by": "the `record_label` and `record_crate` web templates, through `renderer_web/kit/record_photo_kit.js`: the record itself",
       "made": "the 1920 x 1920 size Wikimedia Commons serves of the 4000 x 4000 original, unchanged; a record is drawn at most 900 px wide, so the photo is never enlarged"
+    },
+    {
+      "file": "record/gold-disc.png",
+      "what": "a real gold record from a framed sales award, cut round its rim onto a transparent ground; its own paper label is covered by the song's label the page draws",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Polygram_Gold_Disc_Award_Wet_Wet_Wet_Ralph_Ruppert_1987.jpg",
+      "author": "Knersi1",
+      "licence": "CC BY-SA 4.0",
+      "used_by": "the `gold_disc_wall` web template: each song's gold record",
+      "made": "the disc cut from the 2553 x 3019 original (middle 1276, 1117, radius 903 px) and made 1200 x 1200"
+    },
+    {
+      "file": "record/gold-felt.jpg",
+      "what": "the red felt of the same award's frame, as the wall the gold records hang on",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Polygram_Gold_Disc_Award_Wet_Wet_Wet_Ralph_Ruppert_1987.jpg",
+      "author": "Knersi1",
+      "licence": "CC BY-SA 4.0",
+      "used_by": "the `gold_disc_wall` web template: the wall",
+      "made": "a 710 x 160 strip of felt under the disc, widened to 1080, laid in mirrored rows to 1080 x 1920 and softened by a 1 px blur"
+    },
+    {
+      "file": "record/brass-plate.jpg",
+      "what": "the brushed brass of the same award's plate, with no engraving, as the plate each song's title and year are set on",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Polygram_Gold_Disc_Award_Wet_Wet_Wet_Ralph_Ruppert_1987.jpg",
+      "author": "Knersi1",
+      "licence": "CC BY-SA 4.0",
+      "used_by": "the `gold_disc_wall` web template: each song's plate",
+      "made": "the plate's blank top band (710 x 78 px of the original) made 710 x 300"
     }
   ]
 }
