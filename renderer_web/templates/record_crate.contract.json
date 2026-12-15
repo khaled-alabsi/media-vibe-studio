@@ -1,0 +1,64 @@
+{
+  "template": "record_crate",
+  "hint": "A singer's songs or albums as records in a crate: at the word that names a work its sleeve is pulled up with the name and the year, and its record slides out a little",
+  "use_for": "a singer's best known songs or albums, one after the other: the sleeves stand in a wooden crate with only their top edges showing; at each `pull` the named sleeve is pulled up out of the crate with the work's name and year printed on it, the photo of a real record slides a little out of it, and the sleeve pulled before sinks back. Every sleeve is plain, in one colour: no real cover is shown, and nothing turns or plays, as the singer's own recordings are never played. The sleeves' words take the font of the singer's kind of music (`genre`). Needs no picture: two to six works with their years",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["genre", "records"],
+    "properties": {
+      "genre": {
+        "title": "Kind of music",
+        "type": "string",
+        "enum": ["rock", "metal", "pop", "soul", "country", "hiphop"],
+        "enum_titles": {"rock": "Rock", "metal": "Metal", "pop": "Pop", "soul": "Soul and jazz", "country": "Country", "hiphop": "Hip-hop"},
+        "description": "the singer's kind of music; the sleeves' words take its font"
+      },
+      "records": {
+        "title": "The works",
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 6,
+        "shown_text": "title",
+        "description": "the works in the order they stand in the crate, the first at the front",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "title", "year"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "title": {"title": "The work's name", "type": "string", "maxLength": 32, "hint": "Bohemian Rhapsody", "description": "the song's or the album's name, as the voice says it"},
+            "year": {"title": "Its year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the work came out, from the research note"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"record": "records[].id"},
+  "actions": {
+    "pull": {
+      "hint": "A work's sleeve is pulled up",
+      "targets": "one record id",
+      "target_ids": "record",
+      "does": "the named sleeve is pulled up out of the crate with its name and year, the record slides a little out of it, and the sleeve pulled before sinks back. Put it on the word that names the work"
+    }
+  },
+  "design_notes": [
+    "Give every work its own `pull`, on the word of the voice that names it, and only works the voice names.",
+    "The year printed on a sleeve is the year the work came out, from the research note.",
+    "Name the kind of music once for the video, the same one every singer tool takes."
+  ],
+  "example": {
+    "data": {
+      "genre": "rock",
+      "records": [
+        {"id": "first", "title": "The Long Road Home", "year": 1975},
+        {"id": "second", "title": "Morning Light", "year": 1977}
+      ]
+    },
+    "events": [
+      {"animation": 1, "action": "pull", "targets": ["first"]},
+      {"animation": 2, "action": "pull", "targets": ["second"]}
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-// The photo of a real vinyl record that the singer templates (`record_label`, `record_crate`) show as their record: the owner asked
+// The photo of a real vinyl record that the singer template `record_crate` shows as its record: the owner asked
 // for a real record in place of a drawn disc. The photo stands on white, so the element is cut to the record's outline.
 // Its credit is in assets/template-pictures/credits.json.
 (function () {

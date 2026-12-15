@@ -1568,6 +1568,26 @@ Actions:
 {"template":"racing_bars","header":"Racing bars","web_data":{"items":[{"id":"a","name":"Apples"},{"id":"b","name":"Bananas"}],"periods":[{"label":2000,"values":{"a":5,"b":3}},{"label":2020,"values":{"a":4,"b":9}}],"unit":" t"},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"play"}]},{"animation":3,"events":[{"action":"highlight","targets":["b"]}]}]}
 ```
 
+## `record_crate`
+
+Use for: a singer's best known songs or albums, one after the other: the sleeves stand in a wooden crate with only their top edges showing; at each `pull` the named sleeve is pulled up out of the crate with the work's name and year printed on it, the photo of a real record slides a little out of it, and the sleeve pulled before sinks back. Every sleeve is plain, in one colour: no real cover is shown, and nothing turns or plays, as the singer's own recordings are never played. The sleeves' words take the font of the singer's kind of music (`genre`). Needs no picture: two to six works with their years.
+
+`web_data` shape:
+
+```json
+{"required":["genre","records"],"properties":{"genre":{"type":"string","enum":["rock","metal","pop","soul","country","hiphop"],"description":"the singer's kind of music; the sleeves' words take its font"},"records":{"type":"array","minItems":2,"maxItems":6,"description":"the works in the order they stand in the crate, the first at the front","items":{"required":["id","title","year"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"title":{"type":"string","maxLength":32,"description":"the song's or the album's name, as the voice says it"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the work came out, from the research note"}}}}}}
+```
+
+Ids:
+- record: records[].id
+
+Actions:
+- `pull` (targets: one record id): the named sleeve is pulled up out of the crate with its name and year, the record slides a little out of it, and the sleeve pulled before sinks back. Put it on the word that names the work
+
+```json
+{"template":"record_crate","header":"Record crate","web_data":{"genre":"rock","records":[{"id":"first","title":"The Long Road Home","year":1975},{"id":"second","title":"Morning Light","year":1977}]},"animations":[{"animation":1,"events":[{"action":"pull","targets":["first"]}]},{"animation":2,"events":[{"action":"pull","targets":["second"]}]}]}
+```
+
 ## `request_response`
 
 Use for: messages between two to five parties over time, like a sequence chart (a client, a server, a database): each message is a card that travels from its sender to its receiver, and its answer comes back; with no list of parties, one call to an API between a client and a server.
@@ -1869,10 +1889,31 @@ Actions:
 - `light_up` (targets: none): the photo comes up from black to full light, as a projector's lamp warms, while the camera already pushes in. Put it on the scene's first words; without it the photo is on from the first moment Event settings, optional: `seconds` (how long it takes, 1.4 s without it).
 - `focus` (targets: one spot id): the camera glides towards the named box and closes in on it as far as the photo stays sharp, and a soft round light falls on it while the rest of the photo dims (with `light` `none` the photo stays in even light and only the camera moves); on a photo whose face already fills the picture only the light moves, and for a part of a face the camera stays on the whole face. Put it on the words that name the part Event settings, optional: `seconds` (how long the move takes, 1.2 s without it).
 - `label` (targets: one spot id): the spot's `note` rises in as a documentary caption, a thin gold line, then the place in small spaced capitals and the year large, over a soft dark gradient, at the frame's left in the low band above the subtitles, or in the high band when the spot's box fills the low band more; it stays while the camera stays close, and a new caption takes the one before it away. With `place` `top_left` the note comes in instead as a tag in the top left corner (a dark plate with an accent bar, the same tag the other place tools draw), on one line as written, and goes the same way. Put it where the voice does not say the card's words
+- `quote` (targets: none): the words of `text` come in over the photo on screen, in quotation marks on a see-through dark band at the bottom of the frame, and stay until the next photo comes or the next quote takes their place. Give it at the animation that speaks the quote, on the photo of the person who said it
 - `wide` (targets: none): the card goes and the camera pulls back to the whole photo in even light: the words that sum the photo up, or the scene's last words Event settings, optional: `seconds` (how long the move takes, 1.2 s without it).
 
 ```json
 {"template":"spotlight_photo","header":"Spotlight photo","web_data":{"src":"sample:example-photo.jpg","spots":[{"id":"face","x":0.395,"y":0.16,"w":0.115,"h":0.21,"person":true,"note":"age 38"},{"id":"title","x":0.16,"y":0.545,"w":0.385,"h":0.078,"note":"1971"}]},"animations":[{"animation":1,"events":[{"action":"light_up","targets":[]}]},{"animation":2,"events":[{"action":"focus","targets":["face"]},{"action":"label","targets":["face"]}]},{"animation":3,"events":[{"action":"focus","targets":["title"]}]},{"animation":4,"events":[{"action":"wide","targets":[]}]}]}
+```
+
+## `stage_bar`
+
+Use for: the opening of a singer's or a band's story on one portrait: the photo fills the tall frame and drifts slowly; under the chin a dark bar runs across the whole width (`bar`), its upper edge in the colour of the kind of music; on its left a small window shows the singer on stage, the camera travelling across one stage photo after the other; on its right the song the singer is best known for prints at its word, with a small line above it (`print` song), then an ornament of the kind of music and the name (`print` name). The words take the font, the ornament and the colours of the singer's kind of music (`genre`): rock, metal (with a skull), pop, soul, country or hip-hop. Needs one tall portrait with the face in its upper half and one to four photos of the singer on stage, all as the request's pictures (`resource:<file>`), and the box of the face, which you read off the portrait.
+
+`web_data` shape:
+
+```json
+{"required":["src","face","genre","song","name","shots"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a tall portrait of the singer that fills the frame, the face in its upper half; the face box is read off this very picture"},"face":{"required":["x","y","w","h"],"description":"the box of the singer's face in the portrait, from hairline to chin and ear to ear; the bar comes in under its lower edge and never covers it","properties":{"x":{"type":"number","minimum":0,"maximum":1,"description":"the box's left edge, as a share of the photo's width"},"y":{"type":"number","minimum":0,"maximum":1,"description":"the box's top edge, as a share of the photo's height"},"w":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's width, as a share of the photo's width"},"h":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's height, as a share of the photo's height"}}},"genre":{"type":"string","enum":["rock","metal","pop","soul","country","hiphop"],"description":"the singer's kind of music; the words take its font, its ornament and its colours (metal has a skull, pop a heart, country a star)"},"kicker":{"type":"string","maxLength":24,"description":"a few small words above the song, in the colour of the kind of music"},"song":{"type":"string","maxLength":36,"description":"the song the singer is best known for, as the voice names it"},"name":{"type":"string","maxLength":30,"description":"the singer's or the band's name, as the voice says it"},"shots":{"type":"array","minItems":1,"maxItems":4,"description":"photos of the singer on stage, shown one after the other in the small window from `bar` to the scene's end, each sharing the time evenly","items":{"required":["src","from","to"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the singer performing; never the portrait itself"},"from":{"required":["x","y"],"description":"the point of the stage photo the window's camera starts on, in shares of its width and height","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"to":{"required":["x","y"],"description":"the point the window's camera travels to; end on the singer's face or hands","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}}}}}}}
+```
+
+Ids:
+
+Actions:
+- `bar` (targets: none): the dark bar slides in from the left across the whole width under the chin, its window already showing the first stage photo; the window's camera starts travelling. Put it on the first word that names the song
+- `print` (targets: ["song" or "name"]): `song`: the small line and the song slide in beside the window; `name`: the ornament of the kind of music pops up and the name slides in under it. Put each on the word of the voice that says it
+
+```json
+{"template":"stage_bar","header":"Stage bar","web_data":{"src":"sample:example-photo.jpg","face":{"x":0.395,"y":0.16,"w":0.115,"h":0.21},"genre":"rock","kicker":"Known for","song":"The Long Road Home","name":"Ada Example","shots":[{"src":"sample:example-photo.jpg","from":{"x":0.4,"y":0.3},"to":{"x":0.5,"y":0.25}},{"src":"sample:example-photo.jpg","from":{"x":0.6,"y":0.4},"to":{"x":0.45,"y":0.3}}]},"animations":[{"animation":1,"events":[{"action":"bar","targets":[]},{"action":"print","targets":["song"]}]},{"animation":2,"events":[{"action":"print","targets":["name"]}]}]}
 ```
 
 ## `stat_blocks`
@@ -1992,6 +2033,26 @@ Actions:
 
 ```json
 {"template":"text_card","header":"Text card","web_data":{"kind":"myth_fact","claim":"Incognito mode hides you from your internet provider.","fact":"It only keeps history off your own device."},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"stamp"}]},{"animation":3,"events":[{"action":"fact"}]}]}
+```
+
+## `tour_photos`
+
+Use for: the events of a singer's life in time order, one photo to an event, as the stops of a tour: each photo fills the tall frame while the camera travels slowly across it, from one point to another; at each `stop` a fast sideways move with a blur brings the next photo, and a backstage pass on its strap drops in from the top edge with the year and the place, swings, and is pulled up again about three seconds later, so nothing with the date stays on a photo. The pass's year and place take the font of the singer's kind of music (`genre`), and its strap the colour of it. Needs two to eight photos as the request's pictures (`resource:<file>`), each with the year and the place the voice tells over it.
+
+`web_data` shape:
+
+```json
+{"required":["genre","stops"],"properties":{"genre":{"type":"string","enum":["rock","metal","pop","soul","country","hiphop"],"description":"the singer's kind of music; the pass's words take its font and its strap its colour"},"stops":{"type":"array","minItems":2,"maxItems":8,"description":"the photos in time order, one to an event; every one gets its own `stop`, the first one on the scene's first word","items":{"required":["id","src","year","place","from","to"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of this event that fills the tall frame"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the voice says over this photo, never the year the photo was taken"},"place":{"type":"string","maxLength":22,"description":"the place of this event, as the voice names it or leaves it out"},"from":{"required":["x","y"],"description":"the point of the photo in the frame's middle when the stop starts, in shares of its width and height","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"to":{"required":["x","y"],"description":"the point in the frame's middle when the stop ends; keep the face in the frame all the way","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}}}}}}}
+```
+
+Ids:
+- stop: stops[].id
+
+Actions:
+- `stop` (targets: one stop id): a fast sideways move brings the named stop's photo, the camera starts travelling across it, and the backstage pass falls in on its strap from the top edge with the stop's year and place, swings, and is pulled up out of the frame about three seconds later. Put it on the word that starts the event; the first stop's photo is on screen from the scene's start
+
+```json
+{"template":"tour_photos","header":"Tour photos","web_data":{"genre":"rock","stops":[{"id":"born","src":"sample:example-photo.jpg","year":1946,"place":"Lisbon","from":{"x":0.5,"y":0.35},"to":{"x":0.5,"y":0.55}},{"id":"band","src":"sample:example-photo.jpg","year":1970,"place":"London","from":{"x":0.45,"y":0.4},"to":{"x":0.5,"y":0.3}}]},"animations":[{"animation":1,"events":[{"action":"stop","targets":["born"]}]},{"animation":2,"events":[{"action":"stop","targets":["band"]}]}]}
 ```
 
 ## `transform_plane`

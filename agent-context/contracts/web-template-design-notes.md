@@ -208,6 +208,12 @@
 - The photo at the end shows the place on the ground; it is a picture of this scene only (constitution rule 28).
 - A closing scene that goes back to where the video began gives the same pictures and one `rise` step at its first word: the camera rises from the closest picture to the earth while the closing line is spoken.
 
+## `record_crate`
+
+- Give every work its own `pull`, on the word of the voice that names it, and only works the voice names.
+- The year printed on a sleeve is the year the work came out, from the research note.
+- Name the kind of music once for the video, the same one every singer tool takes.
+
 ## `request_response`
 
 - With `parties` (two to five) and `messages` the scene is a sequence chart: the parties stand in a row from left to right, each with a dashed line down, and each message is a row under the one before, in the order of the list. A message goes from its `from` party to its `to` party, and its `response`, when it has one, gets a row of its own and comes back.
@@ -267,6 +273,22 @@
 - A card never repeats a word the voice says at that moment (the subtitles already show it), and never stands on a face.
 - This tool draws nothing on the photo: it is the choice when a video must not use the brush more (the brush takes at most ten percent of a video's time).
 - To show a place's photo as if it were filmed, set `light` to `none`, leave out `light_up`, and give one `focus` per sentence on the part it names, each with `seconds` 2.5 to 3, so the camera glides from box to box at an even pace; end with `wide`. The slow push-in keeps the photo moving between the moves.
+
+## `stage_bar`
+
+- Open the portrait's file and look at it before you write the face box: it is read off the picture, never guessed. The bar takes the frame from 380 px above the safe bottom, so choose a portrait whose chin stands above that; a photo with the chin lower is refused.
+- The window is a small picture on the portrait: the owner allowed it for this one opening only. Use this tool for the first scene of a singer's video, once, and never put another picture on a photo elsewhere.
+- The stage photos are of the singer performing, never the portrait and never one used again later in the video. Aim each one's camera so it ends on the face or the hands.
+- Nothing in the window plays: a still stage photo with a moving camera promises no sound, as the singer's own recordings are never played.
+- Name the kind of music once for the video, and give every scene that takes `genre` the same one.
+
+## `tour_photos`
+
+- One photo to an event, in time order; the year on the pass is the year the voice says over the photo, so a photo of another year is shown only when it shows the person or the place of that sentence.
+- Give every stop its own `stop` event, the first one on the scene's first word, so its pass drops in too.
+- The pass stays about three seconds and never past its stop's end: leave each stop at least three seconds before the next `stop`.
+- Aim each stop's camera along the photo's own subject (down a building, across a stage), ending on the face when there is one; never move the camera off the person.
+- Name the kind of music once for the video, the same one every singer tool takes.
 
 ## `transform_plane`
 
