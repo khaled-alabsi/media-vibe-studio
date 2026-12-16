@@ -118,7 +118,11 @@ when it is relevant to your work. The constitution's opening says what this file
   back.
 - The photo tools that fill their frame (`film_reel`, `spotlight_photo`, `memorial_photo`, `brush_photo`,
   `clipping_photo`) refuse a photo they must enlarge more than 2 times: a small archive photo may not fit a frame, so
-  check its size before you plan it.
+  check its size before you plan it. Never drop a small free photo for it: send it to the model server's photo enlarger
+  first (`curl -F image=@photo.jpg <server>/v1/images/upscale`, 4xNomos8kDAT), which gives it back four times as wide
+  and as tall without blocks, about 30 s a photo on the owner's Mac, and plan the enlarged file. Credit it in the
+  description: "Photos enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0". The owner, shown a 517 px photo
+  enlarged to 2,068 px: "Ok it work".
 - A dive from space onto a place in open sea can pass through a dark screen of empty water with one pin. It came back
   in a later draft after the drawn map was taken out of the fall, and a sheet of frames 2 seconds apart hid it. Run
   `ffmpeg -i <video> -vf blackdetect=d=0.1:pix_th=0.1 -an -f null -` on every draft, and look at each dark stretch it

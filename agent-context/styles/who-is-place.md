@@ -163,8 +163,11 @@ Anti-patterns, never in any video of this style:
   each one true of this place only. Look where a travel page does not: its history before it was known, what was
   lost or hidden there, a record it holds, a number nobody expects, what a famous view really shows, a rule or a
   ban of its own, what scientists found there. For each fact, find the picture or the clip that shows it, and write
-  the fact with no picture on the gap list. A place with fewer than 5 such facts that have a picture is not made:
-  say so, with the facts you found.
+  the fact with no picture on the gap list. A place is never dropped because its free pictures are few or small
+  (constitution rule 28): fill the gaps with what the style can make of them. A small photo is enlarged (Research
+  enhancement), a picture from space shows the place's change over the years (a lake that turned colour, a town that
+  is gone), and the story walk's 2 drawings show the moments no picture holds. The owner: "we cannot always find what
+  the taste want there is not always free resources ... You will not just ignore these free resources".
 - For a place, the events are: how the land or the building came to be, who lived or worked there, each change of
   owner or use, the event that made it known, what was lost or saved, and what it is today.
 - Collect the facts of the place beside its story: the country and region, the coordinates, the nearest city and the
@@ -195,8 +198,11 @@ Anti-patterns, never in any video of this style:
   logo are burnt in. A clip nobody looked at is not usable media.
 - Mark the 3 to 5 most interesting moments of the clips for the opening cut, each with its clip and its seconds and
   why a viewer would stop for it, and the best picture or clip for the closing line.
-- For each photo write its size in pixels: a photo the camera moves through is enlarged, so a small one is marked
-  as too small for it.
+- For each photo write its size in pixels. Send every photo under about 2700 px tall that the camera will move
+  through to the model server's photo enlarger (`POST /v1/images/upscale`, four times as wide and as tall), and list
+  the enlarged file as the usable one, with the credit "Photos enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY
+  4.0". Look at the enlarged photo at full size before you list it: a face or a word the enlarger made up is not
+  usable.
 
 ## Planner (replaces)
 
@@ -349,7 +355,7 @@ Anti-patterns, never in any video of this style:
   - **The story walk**: one picture for each event, in time order: `spotlight_photo` with `photos` and `light`
     set to `none`, so each photo fills the frame in even light and the camera glides to what the sentence names
     like filmed footage, with the year as the caption of each. Use photos about 2700 px tall or more, so the
-    camera can close in. An event whose
+    camera can close in, a small one enlarged first (Research enhancement). An event whose
     trace was filmed (the dug-out town, the ruin, the dam) is told over that clip in the scene of "The turning
     point" or "What you see there" when its words belong there. All events of the walk go on this one scene, never
     on several scenes of the tool.
