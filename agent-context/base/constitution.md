@@ -274,8 +274,12 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     second time only when no other can be found anywhere, and never a third. A scene that needs the same person again
     uses another photo of them. **Pictures of one shoot are one picture**: the same clothes and the same background,
     however the head is turned or the picture is cut, the frames of one video too. When pictures or facts run short,
-    search the internet for more, in whatever step you are: the steps are no one-way road. The Studio build refuses a
-    photo shown more than twice. **Why:** a draft showed one plaque photo in five scenes, and a later video one talk's
+    search the internet for more, in whatever step you are: the steps are no one-way road. When the search finds
+    nothing that fits the style or the taste (pictures too few, too small, no film), work with what you have: extend
+    the tool or the design so they carry it (enlarge a small photo, a new layout, pictures from space, the drawings a
+    style allows), and never drop the subject or leave a found resource unused because a style cannot take it. The
+    owner: "we have to deal with the resources we have ... we need to find a way to work with what we have, like
+    extending the tool or extending the design." The Studio build refuses a photo shown more than twice. **Why:** a draft showed one plaque photo in five scenes, and a later video one talk's
     photos in scene after scene: "one photo can be maximal used two times ... it's the same closes, the same
     background, so it is one photo", and "You can do search in any step for more information on the Internet."
 
