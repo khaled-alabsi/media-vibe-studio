@@ -201,6 +201,23 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   father's violence in its time rail, then two scenes later showed a card "Violence is a choice" with nothing before
   it, and the owner: "why you suddenly say that the main character said something about violence without any
   context about it".
+- Tell the life as one story with a thread, never as the life's stages in the order they happened. Before the first
+ sentence, write the thread in one sentence: what the person wanted, what stood in the way, and what it cost them.
+ Every part moves that thread: it says what the part before left open, and it leaves something open for the next. A
+ part that only adds the next year, the next role or the next honour is the calendar read aloud, and is a fault of the
+ whole video however well its sentences link. ❌ "He joined the company in nineteen sixty-six. He stayed for sixteen
+ years. One of those parts won him the Laurence Olivier Award." ✅ He wanted the stage and had to wait for it: the
+ sixteen years are told as the wait, the award as the moment the wait broke, and the next part opens on what it still
+ left him wanting. The owner, of a video that was all calendar: "It was not natural, bad transition in scene, and just
+ fact throwing without relationship. It was not entertaining at all."
+- Write every sentence for the ear: the person first, then what they did, one clause to a sentence. No sentence waits
+ three clauses for its person ("A year before the knighthood, in two thousand nine, the two friends had shared a
+ stage"), no chain of -ing clauses before the subject, and no noun that stands for what a person did ("his publicist
+ announced that he had been in the care of his wife through"). A year is never a link: say what the sentence before
+ left open that this one answers. Read the whole script aloud in one go before any voice is made: sentence-by-sentence
+ checks pass a video no listener would stay with.
+- The person's own recordings and quotations come where the story turns, never to close a part. A recording that agrees
+ with what the narrator just said adds nothing and is left out.
 - The ending asks the viewer one question they can answer in a comment ("Would you have quit?").
 - Say the person's biggest wins (an Oscar, a title, a record) with what each was for and the story the research note
   gives of it ("He won his first Oscar for Hannah and Her Sisters, and could not collect it: he was filming a shark

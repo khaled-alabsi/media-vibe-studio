@@ -47,6 +47,11 @@ be the workflow for this style", and "just send me the final version when you're
    accepted review for every drawing, the length) on the project as saved, and fixes what they name. The owner: "I
    want you to do three or four iterations before building the video ... see if all requirements are fulfilled,
    quality gate, missing information, anything that need to be enhanced and so on."
+   7a. One round reads the whole spoken script aloud as one speech, in one go, and answers three questions in writing:
+   what is the thread in one sentence; what changes in each chapter; and where a listener would stop watching. A
+   chapter with no turn, and a strong moment of the research that the video never tells, are faults of the whole video.
+   Sentence-by-sentence checks passed a 15-minute video the owner called "not entertaining at all": the whole speech is
+   judged as a whole.
 8. **One fresh critic helper** for the last round, just before the build: it made none of the video, and it judges
    the content, what is spoken against what is shown and written on screen, every quality gate, the transitions, the
    production and the closing, briefed with the owner's remarks as a numbered list in his words and with "Talking
@@ -74,6 +79,28 @@ be the workflow for this style", and "just send me the final version when you're
 - Closes with a chapter on what the actor left behind, which goes back to the introduction and thanks the viewer,
   and then the question to the viewer alone in the last scene, as the concept says.
 - Has background music made for the actor, as the concept's "Voice" part says, under the whole video.
+
+## The thread (for every step)
+
+A long video is one story the viewer follows, not the life's stages in the order they happened. Before any chapter is
+ planned, write the thread in one sentence: what the actor wanted, what stood in the way, and what it cost them. Name
+ the question the whole video answers, and the place where it is answered. Every chapter must move that thread
+ forward: its first sentence says what the chapter before left open, and its last says what is still open.
+
+- A chapter that tells only the next years, or a row of parts, marriages, prizes or honours, is not a chapter: it is
+ the calendar read aloud. Give it a turn, or cut it, or fold its facts into the chapter that has the turn.
+- A strong moment the research holds (a decision, a refusal, a reversal, the actor's own words at the point they were
+ said) goes into the chapter where it happened, before more of the same kind of fact. Write the list of these moments
+ at the end of the research, and place every one of them in the plan.
+- The actor's own recordings and quotations come where the story turns, not to close a chapter. A recording that only
+ agrees with what the narrator just said adds nothing and is left out.
+- The life is told in time order, and one chapter after another never jumps back a year. A chapter that must go back
+ says in its first sentence why it goes back.
+
+❌ A video of one actor whose chapters were, in order: the house, the teacher, the first job, the first part, the long
+ years, the fame, the marriages, the honours, the death. Every sentence was true, each chapter was read as the next
+ stage, and the owner: "It was not natural, bad transition in scene, and just fact throwing without relationship. It
+ was not entertaining at all."
 
 ## Talking about a work
 
@@ -213,7 +240,12 @@ The research of a long video is a loop, and it keeps two lists.
    those only, until each is full or marked "not to be told" with the reason. A long video needs about 60 to 90 free
    photos, clips and drawings; when Wikimedia Commons' search refuses, list its categories (the actor, each person
    and place the story names, each festival and premiere) and look each file up by its title.
-7. **Interviews.** A long video has room for two or three of the actor's own recordings, each chosen as the concept
+7. **The strongest moments.** When the events and the works are full, write a list of the life's strongest moments: the
+   decision, the refusal, the reversal, the thing said about the actor that the actor later proved wrong, and each
+   recording or quotation with the point in the life where it lands. The plan places every one of them, and the
+   Scriptwriter's words give them their weight. The list is the first thing the review rounds check against: a moment
+   on it that the video leaves out is a fault of the whole video.
+8. **Interviews.** A long video has room for two or three of the actor's own recordings, each chosen as the concept
    says, and for two quotations worth quoting.
 
 ## Planner (replaces)
@@ -238,6 +270,19 @@ The research of a long video is a loop, and it keeps two lists.
 
 ## Scriptwriter
 
+- Read your own words aloud, all of them in one go, before the voice is made. A long video is judged as one speech, and
+ every check that looks at one sentence at a time can pass it. Ask of each chapter: what changes here for the actor, and
+ would a viewer say at the end of it that they want the next one? A chapter whose sentences you could put in another
+ order, or move elsewhere in the video, is a list: rewrite it round its turn.
+- Write for the ear. One clause to a sentence, the person first, then what they did. No sentence that opens with a year
+ or a place and waits three clauses for the person ("A year before the knighthood, in two thousand nine, the two friends
+ had shared a stage"). No chain of -ing clauses before the subject ("Asked why the captain still spoke to fans, he
+ laughed"). No noun-phrase that stands in for what happened ("his publicist announced that he had been in the care of
+ his wife through"): say who did what, and what it meant.
+- A year is not a link. A sentence that begins "In nineteen ninety" or "In two thousand ten" and tells the next thing
+ that happened is a thrown fact: say what the last sentence left open, and that this one answers it.
+- The introduction and the closing chapter are written first, and the thread's answer comes in the closing: the
+ closing says what the thread's question came to, in the actor's own terms, and then thanks the viewer.
 - Write the introduction and the closing chapter first, then the chapters between them, so each chapter leads to the
   next and the closing goes back to the introduction.
 - The introduction holds the best known role, the most surprising fact and the name, then two or three sentences on
@@ -254,6 +299,13 @@ The research of a long video is a loop, and it keeps two lists.
 
 ## Fact critic
 
+- Refuse as `major` a chapter that tells only what happened next in the years, the parts, the marriages or the
+  honours, with nothing that changes for the actor: the calendar read aloud. Name the turn the chapter is missing, and
+  the strong moment of the research it should tell instead.
+- Refuse as `major` the strongest moments of the research being left out while the video spends its time on a lesser
+  fact: read the research's list of the life's strongest moments and name every one the script does not tell.
+- Refuse as `major` an actor's own recording or quotation that only agrees with what the narrator had just said, and a
+  jump back in time with nothing said between it and the year the chapter before reached.
 - Refuse as `major` a sentence about a work that is not in the research note's lines for that work, and a reading of
   a work told as a fact.
 - Refuse as `major` each thing "Talking about a work" lists under "What you never do": read every sentence of a work
@@ -357,6 +409,12 @@ They are editorial estimates, never legal findings.
 - Refuse as `major` a drawing that shows the work's own design of a ship, a costume, an emblem or a face, and any
   picture of a work's poster, logo or frame.
 - Refuse as `major` a reel the video comes back to after leaving it.
+- Refuse as `major`, and name the chapter, a chapter that is a row of dates, parts, marriages or honours with no turn
+ in it; a jump back in time with nothing said between it and the year the chapter before reached; a strong moment the
+ research holds that the video never tells while it spends its time on a lesser fact; and an actor's own recording or
+ quotation that only repeats what the narrator just said.
+- Read the whole chapter's words as one speech before you judge a chapter at all: a chapter that reads as the calendar,
+ however linked sentence by sentence, is `major` for the whole video.
 
 ## Assembly (replaces)
 

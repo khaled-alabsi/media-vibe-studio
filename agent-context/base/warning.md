@@ -57,6 +57,12 @@ when it is relevant to your work. The constitution's opening says what this file
 - A who-is script that keeps every event of a long life and cuts words to fit the length turns each into one thin
   sentence, a marriage or a divorce too. Three critic rounds passed such a draft, and the owner sent it back: "too many
   fact with less details". Write each event in detail first; when that passes the length, drop the minor ones.
+- A long video can pass every sentence-by-sentence link check, and every fact check, and still be thrown away whole:
+  its scenes were the stages of a life in order, each true, each led to by the one before it, and nothing changed in any
+  of them. The owner's words: "not natural, bad transition in scene, and just fact throwing without relationship. It
+  was not entertaining at all." Before any voice is made, read the whole spoken script aloud in one go, write the
+  thread in one sentence, and name what changes in each scene; a scene with no turn goes back to the plan. Link checks
+  cannot see this fault, and a fresh critic that only marks a checklist will not either.
 - A script cut down to "one fact per sentence" for a short video reads as a list of facts with no link between
   them, though the constitution already asks for smooth transitions; the owner had to say it again ("throwing
   fact"). Before the voice is made, read the words aloud in order and check that each sentence is led to by the one

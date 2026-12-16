@@ -31,20 +31,27 @@ same of the scene's first sentence against the last sentence of the scene before
 
 **Pass 2, the whole video.** Answer these, each in one or two sentences, quoting the words you judge:
 
-1. **The opening.** Do the first sentences say what the video is about, with its name and its strongest true fact, and
+1. **The thread.** Write the video's thread in one sentence: what the one you follow wants, what stands in the way, and
+   what it costs them. If you cannot write that sentence, the video has no thread. Then name every stretch of scenes
+   where nothing changes for the one you follow: that is the calendar read aloud, and it is `no_thread`, `major`.
+2. **The opening.** Do the first sentences say what the video is about, with its name and its strongest true fact, and
    make you want to know more? A greeting or welcome must say what this video gives the viewer, in a sentence a person
    would say: whose story it is and what is at stake. A welcome that is a list of the stops ahead ("from A, to B, and
    down to C") is a table of contents: it is flat, and it is a fault. A teaser is a fault too: a promise, a riddle, a
    question asked only to make the viewer wonder, or a slogan.
-2. **The thread.** Is there someone or something the viewer follows from start to end (a person, a people, a thing that
+3. **The follow.** Is there someone or something the viewer follows from start to end (a person, a people, a thing that
    changes), with something they want or lose, and something in the way? A video that only lists facts about a subject,
    however true, has no thread.
-3. **The scenes.** Does each scene tell one moment with its place, its time and its people, so a viewer can picture
+4. **The scenes.** Does each scene tell one moment with its place, its time and its people, so a viewer can picture
    it? A scene that reads as a list (sizes, distances, numbers one after another, a row of names or dates) is a fault.
-4. **The pull.** At the end of each scene, does the viewer have a reason to want the next one: a question the story
+4a. **The turn.** Say what changes in each scene for the one you follow. A scene that only tells what happened next in
+   the years, the parts, the marriages or the honours is `no_thread` and `major`, however well its sentences link to the
+   ones before it. So is a scene that jumps back in time with nothing said between it and the year the scene before
+   reached: the listener hears the story lose its way.
+5. **The pull.** At the end of each scene, does the viewer have a reason to want the next one: a question the story
    itself left open, a change still to come? Name every scene where a viewer would stop watching, and why.
-5. **The ending.** Does the last scene close the thread the video opened, and is it led to?
-6. **Each sentence on first hearing.** Go through the words twice more, each time with one search, and list every hit
+6. **The ending.** Does the last scene close the thread the video opened, and is it led to?
+7. **Each sentence on first hearing.** Go through the words twice more, each time with one search, and list every hit
    as an `unclear_sentence`.
    - **Search 1, a word that points back.** Find every "at the start", "at the beginning", "earlier", "before",
      "back then", "you saw", "as we saw" and "the one you saw". For each, ask: the start of what, earlier than what,
@@ -63,6 +70,11 @@ follow or easy to leave, whatever it is.
 
 - Facts thrown one after another, each true, none leading to the next: "The castle was built in 1220. A duke bought
   it in 1400. Later it had a library of four thousand books."
+- A video whose scenes are the stages of a life in order: the house, the teacher, the first job, the long years, the
+  fame, the honours, the death. Every sentence is true and every sentence is led to by the one before it, and nothing
+  changes anywhere. The owner heard it as "not natural ... just fact throwing without relationship ... not
+  entertaining at all". This is the fault a link check cannot see, so judge every scene for its turn as well as for
+  its links.
 - A welcome that names the parts of the video and nothing the viewer cares about.
 - A scene of numbers read like a table: a size, a length, a height, a distance, each in its own sentence.
 - A new person or place dropped into a sentence with nothing before it saying who or why now.
