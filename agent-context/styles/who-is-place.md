@@ -29,8 +29,9 @@ its line. A named place is rarely on a stock site: what such a site shows under 
 
 A video of this style names its taste, since the kind of place decides the look, the music and the tone of the
 words. When the request names no taste, choose it by the place: a place people travel to for a holiday is
-`vacation`, a place few people know is `hidden-gem`, a place known for a dark story (abandoned, a disaster, a
-haunting people tell of) is `horror`, and a wonder, natural or built, is `special`.
+`vacation`, a place few people know is `hidden-gem`, a place known for a dark story (abandoned, a haunting people
+tell of, or a disaster or catastrophe made by nature, by people or by both) is `horror`, and a wonder, natural or built, is
+`special`.
 
 Every video keeps five parts: the opening cut of the place's most interesting clips, where it is (the earth, then
 the map), the story walk (the place's story in time order), going there, and the closing line in its own scene. Every other
