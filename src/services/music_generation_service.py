@@ -75,9 +75,11 @@ STABLE_AUDIO_CREDIT = "Powered by Stability AI"
 STABLE_AUDIO_SMALL_MODEL = ServerModelSpec(
     kind="music", name="stable-audio-3-small-music", repository="stabilityai/stable-audio-3-small-music",
     file_patterns=STABLE_AUDIO_FILE_PATTERNS,
-    does="Makes up to 2 minutes of new instrumental music from a description; Stability says a few seconds on a MacBook Pro M4",
+    does="Makes up to 2 minutes of new instrumental music from a description; on the owner's MacBook Pro M1 Pro 32 GB a 30 s "
+         "piece took 2.5 s after a 40.7 s load, holding at most 4.04 GB (bench-lab experiments/music-models)",
     full_name="Stable Audio 3 small-music", maker="Stability AI", licence="Stability AI Community License",
-    conditions=STABLE_AUDIO_CONDITIONS, credit_line=STABLE_AUDIO_CREDIT, is_gated=True)
+    conditions=STABLE_AUDIO_CONDITIONS, credit_line=STABLE_AUDIO_CREDIT, is_gated=True, memory_gb=4.04,
+    seconds_per_item=2.5)
 STABLE_AUDIO_MEDIUM_MODEL = ServerModelSpec(
     kind="music", name="stable-audio-3-medium", repository="stabilityai/stable-audio-3-medium",
     file_patterns=STABLE_AUDIO_FILE_PATTERNS,
@@ -100,7 +102,9 @@ ACE_MUSIC_MODEL = ServerModelSpec(
     licence="ACE Music v1 Flash Community License", conditions=ACE_MUSIC_CONDITIONS,
     credit_line="ACE Music (https://acemusic.ai)",
     seconds_per_item=12.1)                    # a 30 s instrumental on the PC (bench-lab experiments/music-models/records.jsonl)
-MUSIC_MODEL_LIST = [ACE_STEP_MODEL, MAGENTA_MODEL, HEARTMULA_MODEL, STABLE_AUDIO_SMALL_MODEL, STABLE_AUDIO_MEDIUM_MODEL,
+# the first is the default of a request that names no model: Stable Audio 3 small-music, since ACE-Step 1.5 holds up to
+# 30.9 GB while it works and restarted the owner's 32 GB Mac
+MUSIC_MODEL_LIST = [STABLE_AUDIO_SMALL_MODEL, ACE_STEP_MODEL, MAGENTA_MODEL, HEARTMULA_MODEL, STABLE_AUDIO_MEDIUM_MODEL,
                     ACE_MUSIC_MODEL]
 
 # the longest piece this server makes with each model: ACE-Step's own limit is 10 minutes, but only a 10 second piece has been

@@ -331,8 +331,12 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   music, so it carries no copyright problem. The owner: "We need also some background's music. Something fit to his
   best known works ( clone to avoid copy write problems)". You set it in
   the project (`music`, a track of `assets/sound/index.json`), never the track made for another person, and the build
-  refuses a video of this concept without music. New music is made with ACE-Step 1.5, never with MusicGen, whose
-  licence is for non-commercial use only. The owner: "never use the music gen, use the other one in the next videos".
+  refuses a video of this concept without music. New music is made with Stable Audio 3 small-music
+  (`stable-audio-3-small-music`), the music model the model server uses when a request names none, and the video's
+  description carries its credit, "Powered by Stability AI". Never ACE-Step 1.5, which holds up to 30.9 GB while it
+  works and restarted a 32 GB Mac mid-video; the owner: "set it to default instead the one that crashing my mac".
+  Never MusicGen, whose licence is for non-commercial use only; the owner: "never use the music gen, use the other one
+  in the next videos".
   No sound effects. The owner, of a video built with no music:
   "No background's music", then "Its a muss in this concept", and that it belongs here, not in the constitution.
 - Never Qwen3-TTS. **Why:** the owner: "Dont use qwen".

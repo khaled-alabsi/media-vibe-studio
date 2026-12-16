@@ -146,6 +146,14 @@ def _make(model: str,
     return program, seams, samples, rate
 
 
+def test_a_music_request_that_names_no_model_is_made_by_stable_audio_small_not_by_ace_step_defect():
+    # Defect: a music request with no model went to ACE-Step 1.5, which holds up to 30.9 GB while it works and restarted
+    # the owner's 32 GB Mac. Fix: Stable Audio 3 small-music, which held 4.04 GB there, is first in the list, the default.
+    first_model = music_generation_service.MUSIC_MODEL_LIST[0]
+    harness.check("the server's default music model is Stable Audio 3 small-music", first_model.name == STABLE_SMALL,
+                  first_model.name)
+
+
 def test_acestep_is_run_by_its_entry_script_in_its_own_python_on_the_weights_of_the_models_folder_with_no_network():
     program, seams, samples, rate = _make(model=ACE_STEP)
     command = program.command_list[0]
@@ -417,7 +425,7 @@ def test_a_model_this_machine_cannot_run_says_why_in_plain_words_and_one_it_can_
 def test_every_music_model_has_a_licence_with_its_conditions_and_credit_and_none_is_non_commercial():
     model_list = music_generation_service.MUSIC_MODEL_LIST
     harness.check("the six models are listed under the names a request takes",
-                  [model.name for model in model_list] == [ACE_STEP, MAGENTA, HEARTMULA, STABLE_SMALL, STABLE_MEDIUM,
+                  [model.name for model in model_list] == [STABLE_SMALL, ACE_STEP, MAGENTA, HEARTMULA, STABLE_MEDIUM,
                                                            ACE_MUSIC],
                   str([model.name for model in model_list]))
     harness.check("every one is the music kind with a licence, a repository and a longest piece",

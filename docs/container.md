@@ -212,7 +212,8 @@ model whose memory the server does not control (`own-process`, `other-program`) 
 ### Music
 
 `POST /v1/audio/music` with `{"model", "input", "seconds"}` answers a WAV of new music; `model` picks one of the six
-music models (the first, ACE-Step 1.5, when the request names none). Each runs as a program of its own in its own Python
+music models (the first, Stable Audio 3 small-music, when the request names none; ACE-Step 1.5 holds up to 30.9 GB while
+it works, too much for a 32 GB Mac). Each runs as a program of its own in its own Python
 environment, folder named in `playbook.local.json` under `music`.
 
 | Model | Weights licence | Conditions | Credit line | Longest piece | Where it runs | `music` setting |
@@ -225,8 +226,9 @@ environment, folder named in `playbook.local.json` under `music`.
 | `ace-music-v1-flash` | ACE Music v1 Flash Community License | free commercial use while revenue stays under USD 500,000; a service whose main purpose is making music for others needs ACE Music's own licence | ACE Music (https://acemusic.ai) | 75 s | any machine with the `acemusic` program | `music.aceMusic.directory`, the folder of the `acemusic` program |
 
 A model whose credit line is not "none" asks for that line in the description of a published video that uses its music.
-Only ACE-Step 1.5 has been run on the owner's Mac (10 seconds of music in about 20 seconds after a 3 minute first load
-from a disk; it holds up to 30.9 GB in memory while it works). On the owner's PC with an RTX 3070 Ti 8 GB, the `acemusic`
+Stable Audio 3 small-music has been run on the owner's MacBook Pro M1 Pro 32 GB (30 seconds of music in 2.5 seconds after
+a 40.7 second load, holding at most 4.04 GB). ACE-Step 1.5 has been run there too (10 seconds of music in about 20
+seconds after a 3 minute first load from a disk; it holds up to 30.9 GB in memory while it works). On the owner's PC with an RTX 3070 Ti 8 GB, the `acemusic`
 program made a 30 second instrumental in 12.1 seconds. The other models have runner code written from the makers'
 instructions and show as not available until their program folder is set and their weights are installed.
 

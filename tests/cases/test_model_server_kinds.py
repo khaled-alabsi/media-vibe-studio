@@ -1167,10 +1167,10 @@ def test_every_kind_the_serve_models_command_serves_is_listed_with_its_model():
     harness.check("on macOS it draws SVGs with Unlimited SVG; elsewhere it has no SVG route",
                   (handles.draw_svg is not None and handles.svg_drawing_model_name == "unlimited-svg")
                   if sys.platform == "darwin" else handles.draw_svg is None, handles.svg_drawing_model_name)
-    harness.check("it makes music with ACE-Step 1.5 first and offers the other five music models",
+    harness.check("it makes music with Stable Audio 3 small-music first and offers the other five music models",
                   handles.make_music is not None
                   and handles.music_model_name_list == [spec.name for spec in music_generation_service.MUSIC_MODEL_LIST]
-                  and handles.music_model_name_list[0] == "ace-step-1.5", str(handles.music_model_name_list))
+                  and handles.music_model_name_list[0] == "stable-audio-3-small-music", str(handles.music_model_name_list))
     harness.check("the clip is the program's function that runs on this machine",
                   handles.make_clip is presenter_service.make_clip_here, str(handles.make_clip))
     harness.check("it makes clips with FlashHead first and offers Vidu S3 Avatar",
