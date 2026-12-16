@@ -1,7 +1,7 @@
 """The answer to each request the model server takes, in the known providers' shapes: a model list for `GET /v1/models`,
 a WAV file for `POST /v1/audio/speech`, the stock voices and saved sounds for `GET /v1/voices` and the new voice
 `{"id"}` for `POST /v1/voices`, `{"text"}` for `/v1/audio/transcriptions`, `{"data": [{"b64_json"}]}` for
-`/v1/images/generations` and `/v1/images/background-removal`, `{"data": [{"label", "x", "y"}]}` for
+`/v1/images/generations`, `/v1/images/background-removal` and `/v1/images/upscale`, `{"data": [{"label", "x", "y"}]}` for
 `/v1/images/points`, `{"data": [{"svg"}]}` for `/v1/images/svg`, a WAV file of new music for `/v1/audio/music`, and a job for `/v1/videos`; a refusal is `{"error":
 {"message", "type"}}` with the HTTP status that fits: 404 for a model the server does not know, 503 for one it serves
 but this machine has not installed."""
@@ -102,8 +102,8 @@ def _build_picture_item_reply(picture: Image.Image) -> RouteReply:
 
 def _list_installed_kind_by_name(handles: HostHandles) -> list[tuple[str, str]]:
     """Give me `(id, kind)` of every model the server lists by default: every voice engine, every installed image model, and
-    the transcription, presenter, background removal, pointing, SVG drawing and music models when they are served (and,
-    for the last four, installed)."""
+    the transcription, presenter, background removal, photo enlarger, pointing, SVG drawing and music models when they are
+    served (and, for the last five, installed)."""
 
     kind_by_name_list = [(engine, "speech") for engine in handles.speech_engine_name_list]
     if handles.transcribe is not None:
@@ -114,6 +114,8 @@ def _list_installed_kind_by_name(handles: HostHandles) -> list[tuple[str, str]]:
                                  if model not in handles.missing_model_name_list)
     if handles.remove_background is not None and handles.background_removal_model_name not in handles.missing_model_name_list:
         kind_by_name_list.append((handles.background_removal_model_name, "background-removal"))
+    if handles.upscale is not None and handles.upscale_model_name not in handles.missing_model_name_list:
+        kind_by_name_list.append((handles.upscale_model_name, "upscale"))
     if handles.find_points is not None and handles.pointing_model_name not in handles.missing_model_name_list:
         kind_by_name_list.append((handles.pointing_model_name, "pointing"))
     if handles.draw_svg is not None and handles.svg_drawing_model_name not in handles.missing_model_name_list:
@@ -571,6 +573,35 @@ def build_background_removal_reply(request: RouteRequest,
         return _build_bad_request_reply(message=str(unreadable))
 
     return _build_picture_item_reply(picture=cutout)
+
+
+def build_upscale_reply(request: RouteRequest,
+                        model_name: str,
+                        missing_model_name_list: list[str],
+                        upscale: Callable[[bytes], Image.Image],
+                        model_lock: threading.Lock) -> RouteReply:
+    """Give me the photo a `POST /v1/images/upscale` request carries as its `image`, four times as wide and as tall, made
+    by `upscale` while no other request holds a model, as a PNG; the form's `model` field may name the model, and a form
+    with no picture or a file that is no picture is refused with its reason."""
+
+    try:
+        form = _read_form(request=request, file_name_list=["image"])
+    except MultipartFormRefusedError as refused:
+        return _build_bad_request_reply(message=str(refused))
+    model = form.field_dict.get("model") or model_name
+    if model in missing_model_name_list:
+        return build_missing_model_reply(kind="upscale", model=model)
+    if model != model_name:
+        return build_error_reply(status=404, error_type="model_not_found",
+                                 message=f"no model {model!r}: the photo enlarger is {model_name!r}")
+    try:
+        with model_lock:
+            enlarged = upscale(form.file_dict["image"].content)
+    except ValueError as unreadable:
+        # the enlarger refuses a file it cannot open as a picture with a ValueError whose message says so
+        return _build_bad_request_reply(message=str(unreadable))
+
+    return _build_picture_item_reply(picture=enlarged)
 
 
 def build_points_reply(request: RouteRequest,

@@ -27,6 +27,7 @@ TRANSCRIPTION_PATH = "/v1/audio/transcriptions"
 IMAGES_PATH = "/v1/images/generations"
 IMAGE_EDITS_PATH = "/v1/images/edits"                         # words and reference pictures in, a new picture out
 BACKGROUND_REMOVAL_PATH = "/v1/images/background-removal"     # a picture in, its cut-out with the background clear out
+UPSCALE_PATH = "/v1/images/upscale"                           # a photo in, the photo four times as wide and as tall out
 POINTS_PATH = "/v1/images/points"                             # a picture and a sentence in, the points it names out
 SVG_PATH = "/v1/images/svg"                                   # a picture in, its SVG drawing in named parts out
 VIDEOS_PATH = "/v1/videos"
@@ -35,8 +36,8 @@ VIDEOS_PREFIX = VIDEOS_PATH + "/"                             # a route whose ke
 RouteFunction = Callable[[RouteRequest], RouteReply]
 # the kind of model each run's path uses: a run that names no model counts as a use of every model of its kind in memory
 PATH_KIND_DICT = {SPEECH_PATH: "speech", TRANSCRIPTION_PATH: "transcription", IMAGES_PATH: "image", IMAGE_EDITS_PATH: "image",
-                  BACKGROUND_REMOVAL_PATH: "background-removal", POINTS_PATH: "pointing", SVG_PATH: "svg-drawing",
-                  MUSIC_PATH: "music", VIDEOS_PATH: "presenter"}
+                  BACKGROUND_REMOVAL_PATH: "background-removal", UPSCALE_PATH: "upscale", POINTS_PATH: "pointing",
+                  SVG_PATH: "svg-drawing", MUSIC_PATH: "music", VIDEOS_PATH: "presenter"}
 
 
 def _is_valid_length(header: str | None) -> bool:
@@ -182,6 +183,10 @@ def _build_route_dict(handles: HostHandles,
             endpoint_replies.build_background_removal_reply, model_name=handles.background_removal_model_name,
             missing_model_name_list=handles.missing_model_name_list, remove_background=handles.remove_background,
             model_lock=model_lock)
+    if handles.upscale is not None:
+        route_dict[("POST", UPSCALE_PATH)] = functools.partial(
+            endpoint_replies.build_upscale_reply, model_name=handles.upscale_model_name,
+            missing_model_name_list=handles.missing_model_name_list, upscale=handles.upscale, model_lock=model_lock)
     if handles.find_points is not None:
         route_dict[("POST", POINTS_PATH)] = functools.partial(
             endpoint_replies.build_points_reply, model_name=handles.pointing_model_name,

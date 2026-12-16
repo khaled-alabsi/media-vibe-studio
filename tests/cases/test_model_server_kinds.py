@@ -621,6 +621,80 @@ def test_the_background_removal_route_refuses_a_form_with_no_picture_a_file_that
                           and wanted in str(refused), str(refused))
 
 
+class _StandInEnlarger:
+    """Makes the picture four times as wide and as tall, as a photo enlarger would; keeps the bytes it was sent."""
+
+    def __init__(self) -> None:
+        self.picture_list: list[bytes] = []
+
+    def __call__(self,
+                 picture_bytes: bytes) -> Image.Image:
+        self.picture_list.append(picture_bytes)
+        try:
+            picture = Image.open(io.BytesIO(picture_bytes)).convert("RGB")
+        except OSError as unreadable:
+            raise ValueError(f"the file is not a picture: {unreadable}") from unreadable
+
+        return picture.resize((picture.width * 4, picture.height * 4))
+
+
+def _send_picture_to_enlarge(endpoint: ModelEndpointSpec,
+                             field_dict: dict[str, str],
+                             picture_bytes: bytes | None) -> dict:
+    file_dict = {} if picture_bytes is None else {
+        "image": MultipartFileSpec(file_name="photo.png", content=picture_bytes, media_type="image/png")}
+
+    return model_endpoint_client.send_multipart(endpoint=endpoint, path="images/upscale", field_dict=field_dict,
+                                                file_dict=file_dict)
+
+
+def test_a_photo_sent_to_the_upscale_route_comes_back_four_times_as_large_as_a_png():
+    enlarger = _StandInEnlarger()
+    photo = _build_png(Image.new("RGB", (40, 20), (200, 120, 40)))
+    server = _build_server(HostHandles(upscale_model_name="4x-nomos8k-dat", upscale=enlarger))
+    with model_server_fakes.serving(server):
+        endpoint = _build_endpoint(server)
+        listed = model_endpoint_client.get_json(endpoint=endpoint, path="models")
+        answer = _send_picture_to_enlarge(endpoint=endpoint, field_dict={"model": "4x-nomos8k-dat"}, picture_bytes=photo)
+        answer_named_by_nothing = _send_picture_to_enlarge(endpoint=endpoint, field_dict={}, picture_bytes=photo)
+    enlarged = Image.open(io.BytesIO(base64.b64decode(answer["data"][0]["b64_json"])))
+    harness.check("`GET /v1/models` lists 4x-nomos8k-dat as an upscaler",
+                  {"id": "4x-nomos8k-dat", "kind": "upscale"} in [{"id": m["id"], "kind": m["kind"]} for m in listed["data"]],
+                  str(listed))
+    harness.check("the answer is a PNG four times as wide and as tall as the photo",
+                  enlarged.format == "PNG" and enlarged.size == (160, 80), str((enlarged.format, enlarged.size)))
+    harness.check("the enlarger got the photo's exact bytes, and a request naming no model is served by it too",
+                  enlarger.picture_list == [photo, photo] and "b64_json" in answer_named_by_nothing["data"][0],
+                  str(len(enlarger.picture_list)))
+
+
+def test_the_upscale_route_refuses_no_picture_a_file_that_is_no_picture_an_unknown_and_a_missing_model():
+    photo = _build_png(Image.new("RGB", (8, 8), (0, 0, 0)))
+    server = _build_server(HostHandles(upscale_model_name="4x-nomos8k-dat", upscale=_StandInEnlarger()))
+    missing_server = _build_server(HostHandles(upscale_model_name="4x-nomos8k-dat", upscale=_StandInEnlarger(),
+                                               missing_model_name_list=["4x-nomos8k-dat"]))
+    with model_server_fakes.serving(server):
+        endpoint = _build_endpoint(server)
+        for name, field_dict, picture_bytes, status, wanted in (
+                ("a form with no picture", {"model": "4x-nomos8k-dat"}, None, 400, "'image'"),
+                ("a file that is no picture", {}, b"not a picture", 400, "not a picture"),
+                ("a model the server does not know", {"model": "esrgan"}, photo, 404, "'esrgan'")):
+            refused = _find_refusal(lambda: _send_picture_to_enlarge(endpoint=endpoint, field_dict=field_dict,
+                                                                     picture_bytes=picture_bytes))
+            harness.check(f"{name} is HTTP {status} naming {wanted!r}", refused is not None and refused.status == status
+                          and wanted in str(refused), str(refused))
+    with model_server_fakes.serving(missing_server):
+        missing_endpoint = _build_endpoint(missing_server)
+        listed = model_endpoint_client.get_json(endpoint=missing_endpoint, path="models")
+        not_installed = _find_refusal(lambda: _send_picture_to_enlarge(endpoint=missing_endpoint, field_dict={},
+                                                                       picture_bytes=photo))
+    harness.check("an enlarger the machine lacks is not listed",
+                  "4x-nomos8k-dat" not in [m["id"] for m in listed["data"] if m.get("installed", True)], str(listed))
+    harness.check("its request is HTTP 503 naming the setup command",
+                  not_installed is not None and not_installed.status == 503
+                  and "setup-model-server" in str(not_installed), str(not_installed))
+
+
 def test_a_model_the_machine_lacks_is_not_listed_and_its_request_is_http_503_naming_the_setup_command():
     remover, painter = _StandInRemover(), _StandInPainter()
     server = _build_server(HostHandles(background_removal_model_name="ben3", remove_background=remover,

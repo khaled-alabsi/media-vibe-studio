@@ -32,6 +32,7 @@ from services import ming_speech_service
 from services import model_facts_service
 from services import music_generation_service
 from services import nano_speech_service
+from services import photo_upscale_service
 from services import pocket_english_speech_service
 from services import pocket_speech_service
 from services import pointing_service
@@ -192,6 +193,10 @@ def build_residency_dict(device: HostDevice,
                            memory_control=server_control, is_loaded=background_removal_service.is_ben3_loaded,
                            load=functools.partial(background_removal_service.load_ben3, device=device.torch_device),
                            unload=background_removal_service.release_ben3),
+        ModelResidencySpec(model_id=photo_upscale_service.NOMOS_MODEL.name, kind="upscale",
+                           memory_control=server_control, is_loaded=photo_upscale_service.is_nomos_loaded,
+                           load=functools.partial(photo_upscale_service.load_nomos, device=device.torch_device),
+                           unload=photo_upscale_service.release_nomos),
         ModelResidencySpec(model_id=pointing_service.MOLMO3_MODEL.name, kind="pointing", memory_control=server_control,
                            is_loaded=pointing_service.is_molmo3_loaded, load=pointing_service.load_molmo3,
                            unload=pointing_service.release_molmo3),
@@ -210,7 +215,7 @@ def build_residency_dict(device: HostDevice,
 def build_host_handles(device: HostDevice,
                        missing_model_list: list[ServerModelSpec]) -> HostHandles:
     """Give me what this machine serves: every voice engine of the program, the image models it holds, BEN3's
-    background removal, the presenter's clip and Whisper, each run on this machine and on `device`. The models of
+    background removal, 4xNomos8kDAT's photo enlarging, the presenter's clip and Whisper, each run on this machine and on `device`. The models of
     `missing_model_list` are not here: their requests answer that they are not installed."""
 
     # imported by name here: the voice-to-text module loads av and faster-whisper, which no other command needs, and it is
@@ -235,6 +240,8 @@ def build_host_handles(device: HostDevice,
                        background_removal_model_name=background_removal_service.BEN3_MODEL.name,
                        remove_background=functools.partial(background_removal_service.remove_background,
                                                            device=device.torch_device),
+                       upscale_model_name=photo_upscale_service.NOMOS_MODEL.name,
+                       upscale=functools.partial(photo_upscale_service.upscale, device=device.torch_device),
                        # Molmo 3 runs on Apple's MLX, which exists on macOS only: elsewhere there is no points route
                        pointing_model_name=pointing_service.MOLMO3_MODEL.name if sys.platform == "darwin" else "",
                        find_points=pointing_service.find_points if sys.platform == "darwin" else None,

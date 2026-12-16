@@ -48,6 +48,8 @@ httpx2==2.16.0
 # BEN3's background removal (PramaLLC, MIT) builds its DINOv3 encoder with transformers; its own code comes with its
 # weights through `mvs setup-model-server`
 transformers==5.22.2
+# the photo enlarger 4xNomos8kDAT (Philip Hofmann, CC BY 4.0) is loaded by spandrel (MIT), which reads its DAT network
+spandrel==0.4.2
 sdnq==0.2.9
 diffusers @ https://github.com/huggingface/diffusers/archive/396d7a4696bff6b0bc2baa7d9e41965b8383f017.tar.gz
 # Krea 2 Turbo's 8-bit weights come as one GGUF file

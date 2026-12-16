@@ -139,7 +139,7 @@ OpenRouter, and `harness`. The other models are not in this list. They fall into
    `mvs serve-models` is one such server; a hosted provider or another local server can take its place. It serves
    only the models its machine has installed (`mvs setup-model-server` chooses and downloads them), and it also
    offers BEN3's background removal at `/v1/images/background-removal` (the cut-out of a photo asks it first, see
-   group 2) and, on a Mac, Molmo 3's pointing at `/v1/images/points`. The one step that calls pointing is the compile of a
+   group 2), 4xNomos8kDAT's photo enlarging at `/v1/images/upscale` and, on a Mac, Molmo 3's pointing at `/v1/images/points`. The one step that calls pointing is the compile of a
    `screen_recording` scene (`mark_pointing_service`, before the contract check): a mark that gives `find` ("the Save
    button") in place of x, y, width and height is located by `providers.pointing.url`, as `mark_pointing_service`'s
    header says. With no URL set, or when the server fails or finds nothing, the scene is refused and the program never

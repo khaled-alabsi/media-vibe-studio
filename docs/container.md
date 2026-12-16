@@ -125,10 +125,10 @@ The models other than the language model fall into three groups, each with its o
 | Cut-out of a photo | BEN3 on the model server, asked first; U^2-Net `silueta`, about 4 MB, when no server is set or it does not answer | BEN3 on the server of `providers.background_removal.url`. `silueta` inside the container, on the processor, with `onnxruntime` from `requirements.txt`: it is small and needs no card, so the container always has a way to cut a photo out. | `providers.background_removal.url` for BEN3's cleaner edges; with none the container uses `silueta`, whose weights are in the base kit (`mvs fetch-assets`), in the `/app/assets/downloaded` volume. Without them and without a server a photo stays framed. |
 | Presenter | a talking-face video model | A video server on a computer with a graphics card, or fal.ai. The image cannot hold it, and it is optional: with no URL the video has no presenter clips. | `providers.presenter.urls`, and `providers.presenter.style` for fal.ai |
 
-`mvs serve-models` runs on your machine and serves the voices, voice-to-text, pictures, background removal, pointing
-and drawings (both on a Mac) and the presenter, through the same kind of requests a hosted provider takes
-(`/v1/audio/speech`, `/v1/audio/transcriptions`, `/v1/images/generations`, `/v1/images/background-removal`,
-`/v1/images/points`, `/v1/images/svg`, `/v1/videos`; `GET /v1/models` lists what it serves). The
+`mvs serve-models` runs on your machine and serves the voices, voice-to-text, pictures, background removal, photo
+enlarging, pointing and drawings (both on a Mac) and the presenter, through the same kind of requests a hosted provider
+takes (`/v1/audio/speech`, `/v1/audio/transcriptions`, `/v1/images/generations`, `/v1/images/background-removal`,
+`/v1/images/upscale`, `/v1/images/points`, `/v1/images/svg`, `/v1/videos`; `GET /v1/models` lists what it serves). The
 container's settings then name it, one URL per kind:
 
 ```bash
@@ -143,7 +143,7 @@ docker run -e PB_PROVIDERS__SPEECH__URL=http://host.docker.internal:8791/v1 \
 ```
 
 Choose the server's models once with `mvs setup-model-server` on the machine that runs it. It lists the image models,
-BEN3's background removal and, on a Mac, Molmo 3's pointing with what each does, its download size and whether it is installed, and downloads only
+BEN3's background removal, 4xNomos8kDAT's photo enlarging and, on a Mac, Molmo 3's pointing with what each does, its download size and whether it is installed, and downloads only
 the ones you name (`--list` shows them and downloads nothing). The server starts with whatever is installed, names each
 missing model in a warning line, and answers a request for one with HTTP 503 and the command that installs it.
 
@@ -281,6 +281,16 @@ curl -F image=@portrait.jpg http://127.0.0.1:8791/v1/images/background-removal
 Every cut-out of a photo the program makes sends the photo there first, when `providers.background_removal.url` names
 the server. With no URL, or when the server does not answer, answers HTTP 503 (BEN3 not installed) or gives no picture,
 the program prints one `warning:` line saying why and `silueta` cuts the photo out.
+
+Photo enlarging takes a picture as the form field `image` and answers the same way, with the photo four times as wide
+and as tall as a PNG in `data[0].b64_json`. It runs 4xNomos8kDAT (Philip Hofmann, CC BY 4.0, 154 MB), a model made for
+real photos, so a small free photo can fill a frame a camera moves through. A video that shows an enlarged photo credits
+it: `Photos enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0`. On the owner's Mac (M1 Pro, 32 GB) a 640 x 428
+photo came out 2560 x 1712 in 31.2 s, at most 4.03 GB of memory.
+
+```bash
+curl -F image=@small-photo.jpg http://127.0.0.1:8791/v1/images/upscale
+```
 
 Pointing takes a picture as `image` and a sentence as `prompt`, and answers with every point the sentence names, in the
 picture's own pixels, each under the words Molmo 3 gave it. It runs on Apple's MLX, so only a server on a Mac offers it:
