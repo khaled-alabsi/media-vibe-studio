@@ -1,0 +1,725 @@
+{
+ "name": "Who is Eric Dane",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "eric-dane-hospital-and-sea",
+ "pictures": [
+  {
+   "file": "dane-2017-portrait.jpg",
+   "credit": "Photo: Gage Skidmore, CC BY-SA 3.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Eric_Dane_by_Gage_Skidmore.jpg"
+  },
+  {
+   "file": "dane-2015-lectern.jpg",
+   "credit": "Photo: DoD News Features, CC BY 2.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Eric_Dane_March_2015.jpg"
+  },
+  {
+   "file": "dane-2015-gala.jpg",
+   "credit": "Photo: Petty Officer 1st Class Daniel Hinton, US Navy, public domain",
+   "source_url": "https://commons.wikimedia.org/wiki/File:T.A.P.S._honor_gaurd_gala_150318-D-KC128-522.jpg"
+  },
+  {
+   "file": "dane-2017-memorial.jpg",
+   "credit": "Photo: Gage Skidmore, CC BY-SA 2.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Eric_Dane_(36115995651).jpg"
+  },
+  {
+   "file": "dane-2008-dinner-tall.jpg",
+   "credit": "Photo: angela n. / aon, CC BY 2.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Eric_Dane_-_White_House_Correspondents%27_Association_Dinner.jpg"
+  },
+  {
+   "file": "tall-sf2.jpg",
+   "credit": "Photo: AC Transit, CC BY 2.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Bay_Bridge_Toll_Plaza_early_1970s_(21292826331).jpg"
+  },
+  {
+   "file": "tall-school.jpg",
+   "credit": "Photo: Ed Bierman, CC BY 2.0",
+   "source_url": "https://www.flickr.com/photos/26216388@N02/7504064854"
+  },
+  {
+   "file": "tall-house.jpg",
+   "credit": "Photo: Glen Bowman, CC BY 2.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:View_of_Topanga_Hillside_houses_from_Santa_Monica_Pier_-_Los_Angeles.jpg"
+  },
+  {
+   "file": "tall-hospital.jpg",
+   "credit": "Photo: Carlos Ebert, CC BY 2.0",
+   "source_url": "https://www.flickr.com/photos/carlosbert/"
+  },
+  {
+   "file": "tall-set.jpg",
+   "credit": "Photo: Mass Communication Specialist, US Navy, public domain",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Filming_%22The_Last_Ship%22_at_Naval_Base_San_Diego_(7).jpg"
+  },
+  {
+   "file": "tall-bridge.jpg",
+   "credit": "Photo: Official US Navy Page, public domain",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Adm._Miller_speaks_with_a_Sailor_on_the_bridge_aboard_USS_Arleigh_Burke_(DDG-51).jpg"
+  },
+  {
+   "file": "tall-tennis.jpg",
+   "credit": "Photo: Shixart1985, CC BY 2.0",
+   "source_url": "https://www.flickr.com/photos/shixart1985/"
+  },
+  {
+   "file": "tall-hands.jpg",
+   "credit": "Photo: Dr. Jayesh Amin, CC BY-SA 3.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Laparoscopic_operating_theatre.jpg"
+  },
+  {
+   "file": "tall-bed.jpg",
+   "credit": "Photo: Diane A. Reid, US Government, public domain",
+   "source_url": "https://www.flickr.com/photos/81364639@N00/6612258681"
+  },
+  {
+   "file": "tall-capitol.jpg",
+   "credit": "Photo: Architect of the Capitol, public domain",
+   "source_url": "https://commons.wikimedia.org/wiki/File:United_States_Capitol_-_west_front.jpg"
+  },
+  {
+   "file": "hospital-operating-theatre.jpg",
+   "credit": "Photo: fw190a8, CC BY-SA 2.0",
+   "source_url": "https://www.flickr.com/photos/fw190a8/1140475593"
+  },
+  {
+   "file": "negative-strip-1.png",
+   "drawn": true,
+   "prompt": "Seen strictly from behind, a tall man in a black leather jacket standing at the foot of a wooden staircase in the hall of an old painted Victorian house, two oil lamps lit; no other people, we see only the back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "review": {
+    "critic_saw": "a man in a leather jacket from behind in the hall of an old house with a stair",
+    "accepted": true
+   }
+  },
+  {
+   "file": "negative-strip-2.png",
+   "drawn": true,
+   "prompt": "Seen strictly from behind, a man in a dark suit standing before a large wall board covered with photographs and pinned string in a dim office; no other people, we see only the back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "review": {
+    "critic_saw": "a man looking at a board of photographs, like a detective's evidence wall",
+    "accepted": true
+   }
+  },
+  {
+   "file": "negative-strip-3.png",
+   "drawn": true,
+   "prompt": "Seen strictly from behind, a man in a grey shirt at the near end of a long bright corridor, with three more figures in the same grey shirt standing further down the same corridor, all seen only from behind; no faces.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "review": {
+    "critic_saw": "a man followed by three copies of himself in a corridor",
+    "accepted": true
+   }
+  },
+  {
+   "file": "negative-strip-4.png",
+   "drawn": true,
+   "prompt": "Seen strictly from behind, a man in a rain coat walking a yellow Labrador on a leash along an empty grey beach; no other people, we see only the back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "review": {
+    "critic_saw": "a man walking a yellow Labrador on a beach",
+    "accepted": true
+   }
+  },
+  {
+   "file": "negative-strip-5.png",
+   "drawn": true,
+   "prompt": "Seen strictly from behind, a man in an expensive dark suit standing at a counter in a bright police station lobby, a metal badge holder on the counter; no other people, we see only the back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "review": {
+    "critic_saw": "a man in a suit at a counter in an office, seen from behind",
+    "accepted": true
+   }
+  },
+  {
+   "file": "negative-strip-6.png",
+   "drawn": true,
+   "prompt": "Seen strictly from behind, a man in a dark navy officer uniform standing at the wide front window of a warship bridge, open sea beyond at dusk; no other people, we see only the back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "review": {
+    "critic_saw": "an officer on the bridge of a ship looking at the sea",
+    "accepted": true
+   }
+  },
+  {
+   "file": "negative-strip-7.png",
+   "drawn": true,
+   "prompt": "Seen strictly from behind, a man in a light polo shirt standing on a floodlit tennis court at dusk beside a house with walls of glass; no other people, we see only the back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "review": {
+    "critic_saw": "a man on a lit tennis court at night",
+    "accepted": true
+   }
+  },
+  {
+   "file": "negative-strip-8.png",
+   "drawn": true,
+   "prompt": "Seen strictly from behind, a man in blue surgical scrubs and a surgical cap standing at a long steel sink with tall taps above it in a bright operating theatre; no other people, we see only the back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "review": {
+    "critic_saw": "a surgeon at the scrub sink of an operating theatre",
+    "accepted": true
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-tape",
+   "title": "Opening: a film strip of his best known roles",
+   "context": "The video's first seconds: the roles a viewer may know him from roll past before his face.",
+   "template": "sketch_strip",
+   "data": {
+    "look": "negative",
+    "old_film": true,
+    "sketches": [
+     {
+      "id": "witch-house",
+      "src": "resource:negative-strip-1.png"
+     },
+     {
+      "id": "fbi-board",
+      "src": "resource:negative-strip-2.png"
+     },
+     {
+      "id": "copies-corridor",
+      "src": "resource:negative-strip-3.png"
+     },
+     {
+      "id": "dog-beach",
+      "src": "resource:negative-strip-4.png"
+     },
+     {
+      "id": "police-lobby",
+      "src": "resource:negative-strip-5.png"
+     },
+     {
+      "id": "warship-sea",
+      "src": "resource:negative-strip-6.png"
+     },
+     {
+      "id": "tennis-dusk",
+      "src": "resource:negative-strip-7.png"
+     },
+     {
+      "id": "scrub-sink",
+      "src": "resource:negative-strip-8.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "run",
+       "targets": [
+        "scrub-sink"
+       ],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s01-opening",
+   "title": "His face, and who he was",
+   "context": "After the strip of his roles: the role he is best known for, the surprising fact of how he became an actor, and his name.",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:dane-2017-portrait.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:dane-2015-lectern.jpg",
+      "from_animation": 2
+     }
+    ],
+    "spots": [
+     {
+      "id": "face-2017",
+      "x": 0.31,
+      "y": 0.1,
+      "w": 0.38,
+      "h": 0.32,
+      "person": true
+     },
+     {
+      "id": "face-2015",
+      "x": 0.3,
+      "y": 0.06,
+      "w": 0.36,
+      "h": 0.3,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as McSteamy, the man who walked out of a bathroom in Grey's Anatomy with nothing but a towel.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "face-2017"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "He became an actor by accident. A drama class at school let him dodge the register, and a play caught him.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face-2015"
+       ],
+       "at": 0.15
+      }
+     ]
+    },
+    {
+     "words": "His name was Eric Dane.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face-2015"
+       ],
+       "at": 0.3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-time-rail",
+   "title": "The reel: his life from 1972 to 2025",
+   "context": "The opening named him; his life is told from his birth, in time order.",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "sf-1970s",
+      "src": "resource:tall-sf2.jpg",
+      "focus": 25
+     },
+     {
+      "id": "school",
+      "src": "resource:tall-school.jpg"
+     },
+     {
+      "id": "hollywood",
+      "src": "resource:tall-house.jpg",
+      "year": "1993"
+     },
+     {
+      "id": "hospital",
+      "src": "resource:tall-hospital.jpg",
+      "year": "2005"
+     },
+     {
+      "id": "set-sea",
+      "src": "resource:tall-set.jpg",
+      "year": "2014"
+     },
+     {
+      "id": "gala",
+      "src": "resource:dane-2015-gala.jpg",
+      "year": "2015",
+      "focus": 25
+     },
+     {
+      "id": "bridge",
+      "src": "resource:tall-bridge.jpg",
+      "year": "2017"
+     },
+     {
+      "id": "tennis",
+      "src": "resource:tall-tennis.jpg",
+      "year": "2019"
+     },
+     {
+      "id": "clinic",
+      "src": "resource:tall-hands.jpg"
+     },
+     {
+      "id": "wheelchair",
+      "src": "resource:tall-bed.jpg",
+      "year": "2025"
+     },
+     {
+      "id": "capitol",
+      "src": "resource:tall-capitol.jpg"
+     }
+    ],
+    "marquee": {
+     "name": "Eric Dane"
+    }
+   },
+   "animations": [
+    {
+     "words": "His story began in nineteen seventy-two, in San Francisco, and he grew up there with his mother, his father and his brother.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "sf-1970s"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "School took him to Redwood City, where he played water polo for the school team.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "school"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "In nineteen ninety-three he moved to Los Angeles and took one small television part after another.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "hollywood"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "In two thousand five he joined Grey's Anatomy as its plastic surgeon, and the audience kept him seven years.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "hospital"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "Then he went to sea as the captain of a Navy destroyer hunting a plague in The Last Ship.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "set-sea"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "The Navy made him a guest of honour at its gala for families who lost someone in uniform.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "gala"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "gala"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "In twenty seventeen filming stopped for a month, because he was going through depression.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "bridge"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "In twenty nineteen he became Cal Jacobs in Euphoria, a rich father with a secret life.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "tennis"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "His right hand began to fail him, and one doctor sent him to another who called the case above his pay grade.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "clinic"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "In April twenty twenty-five he told the world it was ALS, the disease that stops the muscles and has no cure.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "wheelchair"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "He worked for others with it instead of hiding it, and spoke to lawmakers about money for research.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "capitol"
+       ],
+       "at": 0.05
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-his-words",
+   "title": "His words about walking through it",
+   "context": "The reel told he went public with ALS and worked for others with it; here he says why, in his own words, and what he wanted for his daughters.",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "I'm just trying to, like, walk through this thing with as much grace and dignity as I can, so I can show my kids: this is how you do this.",
+    "author": "Eric Dane, for I AM ALS, 2025",
+    "face": {
+     "src": "resource:dane-2008-dinner-tall.jpg",
+     "focus": 40
+    }
+   },
+   "animations": [
+    {
+     "words": "He stayed with his wife and his two daughters, and in a film for the group that fights for a cure he said what he wanted for the girls. His words were, quote: I'm just trying to walk through this thing with as much grace and dignity as I can, so I can show my kids: this is how you do this.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.45
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.72
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-honour",
+   "title": "What the work gave back",
+   "context": "After his own words: the names his work left behind, and the honour for what he did in his last year.",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "hospital-name",
+      "src": "resource:hospital-operating-theatre.jpg"
+     },
+     {
+      "id": "advocacy",
+      "src": "resource:tall-capitol.jpg"
+     }
+    ],
+    "marquee": {
+     "name": "Eric Dane"
+    }
+   },
+   "animations": [
+    {
+     "words": "His show kept his name: its hospital is now Grey Sloan Memorial, after his character and the surgeon he loved on screen.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "hospital-name"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "The group that fights for people with ALS named him its advocate of the year for his last year of work.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "advocacy"
+       ],
+       "at": 0.05
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-ending",
+   "title": "The death",
+   "context": "After the honours: the end of his life, which is the last event of the time line.",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:dane-2017-memorial.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.08,
+     "w": 0.4,
+     "h": 0.34
+    },
+    "name": "Eric Dane",
+    "born": 1972,
+    "died": 2026,
+    "place": "Los Angeles"
+   },
+   "animations": [
+    {
+     "words": "He died in Los Angeles on the nineteenth of February, twenty twenty-six, aged fifty-three. His family said his last days were spent with friends, his wife and his daughters.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-question",
+   "title": "The question to the viewer",
+   "context": "After the death: a pause and a photo of him, then the closing question about his roles.",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:dane-2008-dinner-tall.jpg"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which of his roles would you most like to see again?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}
