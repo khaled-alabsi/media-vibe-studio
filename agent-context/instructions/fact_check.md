@@ -181,6 +181,21 @@ tickets").
   linking words for that animation, never "add a transition". A time or an order alone ("then", "later", "another",
   a year) is no link word: ask what in the sentence before leads to this one, and refuse the sentence whose only answer
   is that it happened next.
+- **Check that every sentence belongs to the video's story.** Ask of each sentence which part of the story it
+  belongs to: the thing the video is about, what caused it, the people it touched, or what came of it. A fact about the
+  country, the region or the time that the story did not cause and that changes nothing in it belongs to nothing, also
+  when the style asks for its kind of fact (a "Going there" part, a safety line): it is `other` and `major`, and the
+  `fix` takes it out, or gives the version of that fact the story holds. Bad, the last words of a video about a lake's
+  gas: "Armed groups and the security forces have fought there many times." Good: "The British government warns
+  travellers that the lake could let its gas out again with little warning." **Why:** the owner, of that last
+  sentence: "It's belong to nothing", after many rules against sentences out of context.
+- **Check that the thing at the heart of the story is explained.** Name the thing that drives the video's story: what
+  killed, destroyed, built or made the subject what it is (a gas, a wave, a machine, a law). The words must say what it
+  is, why it does what it does (why a gas kills), and how it came about here (why the lake held the gas, what set it
+  free), each from the sources, before or while the event is told. A video that names the thing and leaves out one of
+  the three is a `missing_step` and `major`; the `fix` gives the sentences and says which words of the video to drop
+  for them. **Why:** a Short about a lake's gas cloud said the gas came out and killed, and the owner: "the video lack
+  of some explanation of this gas, like why it's deadly, how, why it's happening."
 - **Check that every event is told whole and every named thing is explained.** An event a viewer cannot picture (an
   injury, a fight, a part taken over, with nothing on how it happened or what was taken over), and a work, a role, a
   prize or a group named with no words on what it is or is about, is an `unclear_step` and `major`. The `fix` gives the

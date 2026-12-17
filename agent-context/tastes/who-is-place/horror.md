@@ -15,7 +15,10 @@ human. It also should be part of it", and "Disaster is also part of the horror t
   seventy-four. Fishermen say they still see lights on the island."
 - People who died are told with respect: how many, when, and why, as the sources give it. Never how a body looked.
 - "Going there" says first whether anyone may enter and who decides it. For a closed or unsafe place it gives the
-  reason and from where the place can be seen, and never a way in.
+  reason the place's own story holds and from where the place can be seen, and never a way in. A danger of the region
+  the story did not cause is left out (the style's Scriptwriter part).
+- A disaster's killer is explained, not only named: what it is, why it kills, and why it struck here (the style's
+  Scriptwriter part).
 - The closing line stays sober: it goes back to the opening's dark fact and says where it stands now, the number or
   the ban the sources give ("Seventy years later, the lagoon is quiet, and its people still cannot come home."). No
   question to the viewer.
