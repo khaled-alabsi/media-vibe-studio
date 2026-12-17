@@ -260,3 +260,9 @@ when it is relevant to your work. The constitution's opening says what this file
   label was covered half the disc wide, the real label was under a third, and the owner, sent the photo's link as
   proof, answered "It's not the same at all". Measure the covered part on the photo, and look at the photo and a frame
   of the scene side by side before you call the thing real or send it.
+- The voice model starts some lines far higher than the narrator's usual pitch, and they sound surprised; how high
+  changes with the take and the wording, not with the mood. The owner named the fault without saying which line, one
+  line was guessed and rewritten, and the line he meant stayed: "I told you ... to change the text where the speaker
+  say out there". When the owner names a fault in the voice, measure every line's opening pitch against the
+  narrator's usual pitch (`librosa.pyin` on each `03_audio/<scene>/animation-NN.wav`), rewrite each line that starts
+  far above it, and measure the new wording in the video's own take before the build.

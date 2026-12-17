@@ -278,6 +278,11 @@ Anti-patterns, never in any video of this style:
   at its name.
   A sentence about the region's hills or green land is true of many places: leave it out.
 - Say how and when a thing started, with the year, never only that it happened.
+- When the story has a solution (a pipe, a dam, a wall, a law), tell the solution first, then the technical
+  explanation of why it works, in the same scene right after it: how the danger builds up, and what the solution does
+  to that. Never put the technical explanation before the event or the solution, where nothing yet asks for it. The
+  owner, of a Lake Nyos draft that explained the magma and the gas in the deep water before the night of the
+  disaster: "first we explain the solution, then we explain why it work by showing the technical explanation".
 - A legend is told as what people tell, in a sentence that says who tells it, and the documented fact beside it
   comes in its own sentence.
 - "Going there" says what a visitor needs in the order they need it: whether it is open, how to get there, when,
@@ -314,6 +319,9 @@ Anti-patterns, never in any video of this style:
   holds it and when they said it.
 - Refuse as `major` a person, a group or an animal the script puts in harm's way or moves without saying what came of
   them: after each such sentence, ask "and what happened to them?", and name the outcome the research note holds.
+- Refuse as `major` a technical explanation of how the danger works that comes before the solution, when the story
+  has one: find the sentence that names the solution and the sentences that explain the mechanism, and check the
+  explanation comes right after the solution.
 - Refuse as `major` a fact the sentence before it does not lead to, inside a scene too: read the script aloud in
   order and mark each sentence you could move elsewhere without anything breaking.
 - Refuse as `major` a sentence that is true of many places: read each sentence with another place's name in it.
