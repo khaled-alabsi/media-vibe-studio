@@ -359,12 +359,16 @@ this order:
    tyrannosaur, for a captain the starship's bridge. Never name the actor, a character, a film or a ship, and never ask
    for a logo or letters. Take his look from his free photos, the one nearest the role's year: ❌ "a man with short
    dark hair" for an actor whose photos show thick sandy curls.
-2. This style's look (the protocol's part 2): add it to the end of each: "Seen as a frame of old colour negative film held up against a bright white
-   light: the orange-amber film base glowing through, soft and blurred with very little detail, coarse film grain, a faint
-   glow at the frame's edges, no text, no letters, no numbers, no logos, no faces."
-3. Draw each one square, 1024 x 1024, with `klein`, from a free photo of the actor as its reference: the model server's
-   `POST /v1/images/edits` (`mvs serve-models`) with `model`, `prompt`, `size`, `seed` and the photo as `image[]`, one
-   picture at a time, so the back is his. A model that takes no reference picture (`zimage`) draws a stranger and is
+2. This style's look (the protocol's part 2): add it to the end of each: "A clear, evenly lit picture in natural
+   colours, the figure sharp and whole against a plain background, no text, no letters, no numbers, no logos, no
+   faces." The strip tool (`sketch_strip` with look `negative`) makes the old colour negative itself: it turns light
+   and dark around, tints the picture amber and softens it. Never ask the picture model for a negative, an amber film
+   base, grain or a glow: the tool turns that picture round a second time into a cold blue one, and a critic who reads
+   such a look sentence fails right pictures for being sharp. Give the critics this sentence as the look. **Why:** an
+   actor Short's strip was drawn from a negative look sentence; the critics failed half the drawings on their look,
+   and the tool, shown one of them, turned its amber edge blue.
+3. Draw each one square, 1024 x 1024, with `klein`, from a free photo of the actor as its reference, one picture at a
+   time, so the back is his: `mvs draw <list.json>`, as the concept's "Draw sketches" says. A model that takes no reference picture (`zimage`) draws a stranger and is
    used only for a role drawing with no person in it.
 4. Check each one yourself and put it through the critics, as the protocol's parts 6 and 7 say. Draw a refused one
    again with another description, then with the other model. Leave a role out when both fail, and keep at least six

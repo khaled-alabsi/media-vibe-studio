@@ -242,7 +242,9 @@ Figma or Illustrator.
 When the user wants more than flat shapes (realistic, 3D, engraved metal, a painted look), give that screenshot to a
 picture model that takes a reference picture (`canTakeReferencePicture` in `image-models.json`, such as FLUX.2 klein)
 through the model server's `POST /v1/images/edits`, one picture at a time, with words that name the look wanted and
-the layout to keep. The model keeps the composition and redraws the surface. Look at each result before you show it.
+the layout to keep. A video's list of drawings of a real person (the picture protocol, `agent-context/base/
+picture-protocol.md`) is drawn with `mvs draw <list.json>`: each picture from its words, its look sentence and the
+person's photo, its seconds printed as it lands, and the model server started first when nobody answers. The model keeps the composition and redraws the surface. Look at each result before you show it.
 A model draws text poorly, so put a name or a tagline on the model's picture afterwards, in the web page, rather than
 asking the model to write it.
 

@@ -46,8 +46,13 @@ A picture drawn from a weak description comes out generic, wrong for the video, 
    shows a type of place or thing next to the person, and not the event (an empty bed for "he had plastic surgery"),
    is `refuse`.
 
+7. **Print and pose**: a description that puts print in the picture (a newspaper page, a sign, a neon sign, a screen,
+   a poster) that the moment can be told without is `revise`: an image model fills such surfaces with garbled letters,
+   even when asked for blank ones. So is a person seen from behind whose head the description does not turn straight
+   away from the viewer: a head looking down or aside shows a profile.
+
 Accept when the description is good enough to draw; do not send it back for wording that changes nothing in the
 picture. Answer with `decision`, your points, and `reason` (one sentence even when you accept).
 
-Check each of the six points once, decide, and write the answer. Never check the answer again after you have written
+Check each of the seven points once, decide, and write the answer. Never check the answer again after you have written
 it: a second look at the same `reason` changes nothing, and the answer is read as it stands.

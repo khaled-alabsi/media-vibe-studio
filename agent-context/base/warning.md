@@ -241,6 +241,13 @@ when it is relevant to your work. The constitution's opening says what this file
   before let a project through with two drawings that lacked the picture protocol's reviews, which the day's new check
   refuses, and the rule checker found it only after the build. After a change to what the build checks or writes,
   restart the Studio server (read its start command with `ps` first) before the next build.
+- Drawings of a person seen from behind cost round after round: in an actor Short, six of eight drawings that passed
+  their maker's own check failed the fresh critics (side profiles from heads looking down or aside, garbled letters on
+  pages and signs the prompt called blank, a costume cut short, a hand belonging to no arm), and the redraws failed
+  again on the same faults. The strip's look was also asked of the model while the strip tool makes it, so right
+  pictures failed on their look. Write each prompt without print and with every head turned straight away, check your
+  own picture with the five looks of the picture protocol's question `body`, and send each picture to its critics as it
+  is drawn.
 - A thing cut from a real photo stops looking real when a page covers part of it at a guessed size: a gold record's
   label was covered half the disc wide, the real label was under a third, and the owner, sent the photo's link as
   proof, answered "It's not the same at all". Measure the covered part on the photo, and look at the photo and a frame

@@ -26,6 +26,7 @@ import config
 from cli import answer_command
 from cli import assets_command
 from cli import build_command
+from cli import draw_command
 from cli import model_server_setup_command
 from cli import picture_check_command
 from cli import render_scene_command
@@ -58,6 +59,7 @@ HANDLERS = {
     "render-scene": render_scene_command.cmd_render_scene,  # one scene rendered again from its spec, no model call
     "new-request": request_command.cmd_new_request,  # a request folder to fill: request.md and resources/
     "check-tall": tall_check_command.cmd_check_tall,  # is a video or picture a 9:16 screen its picture fills
+    "draw": draw_command.cmd_draw,            # a video's list of drawings, each from a real photo of its person, timed
     "check-story": story_check_command.cmd_check_story,  # where a viewer of a video's words loses the thread
     "check-pictures": picture_check_command.cmd_check_pictures,  # which pictures of a built scene do not belong to their sentences
     "step": step_command.cmd_step,            # one video made with the owner step by step, each step approved
@@ -234,6 +236,11 @@ def build_parser() -> argparse.ArgumentParser:
                                         help="write a request folder to fill: request.md with a section per worker, "
                                              "and resources/ for pictures; `run --request FOLDER` makes the video")
     request_command.add_new_request_arguments(new_request)
+    draw = subparsers.add_parser("draw", parents=[COMMON],
+                                 help="draw a video's list of pictures on the model server, each from its words, its "
+                                      "look and a real photo of its person, and print each one's seconds; starts the "
+                                      "model server when nobody answers")
+    draw_command.add_draw_arguments(draw)
     check_tall = subparsers.add_parser("check-tall", parents=[COMMON],
                                        help="say whether each video or picture is a 9:16 screen whose picture fills "
                                             "its height, read from its pixels; exit 1 when one is not")

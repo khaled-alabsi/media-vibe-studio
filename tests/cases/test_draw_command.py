@@ -1,0 +1,177 @@
+"""`mvs draw` draws a video's list of pictures on a model server, each from its words, its look sentence and a real
+photo of its person, and starts the server when nobody answers. A stand-in server answers here; no model runs."""
+
+import argparse
+import base64
+import contextlib
+import io
+import json
+import tempfile
+import threading
+from http.server import BaseHTTPRequestHandler
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+from PIL import Image
+
+from support import harness
+
+from cli import draw_command
+from models.drawing_job import DrawingJobSpec
+from services import drawing_list_service
+
+LOOK = "A clear picture in natural colours, no text."
+
+
+def _make_png_bytes() -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGB", (16, 16), (200, 120, 40)).save(buffer, format="PNG")
+
+    return buffer.getvalue()
+
+
+class _StandInHandler(BaseHTTPRequestHandler):
+    """Answers `/v1/models` and `/v1/images/edits` as the model server does, and keeps each edits body it got."""
+
+    body_list: list[bytes] = []
+
+    def log_message(self, format, *args) -> None:  # the stand-in prints nothing
+        return
+
+    def do_GET(self) -> None:
+        self._answer(payload={"data": [{"id": "klein"}]})
+
+    def do_POST(self) -> None:
+        type(self).body_list.append(self.rfile.read(int(self.headers["Content-Length"])))
+        self._answer(payload={"data": [{"b64_json": base64.b64encode(_make_png_bytes()).decode("ascii")}]})
+
+    def _answer(self, payload: dict) -> None:
+        content = json.dumps(payload).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(content)))
+        self.end_headers()
+        self.wfile.write(content)
+
+
+def _start_stand_in(port: int) -> ThreadingHTTPServer:
+    server = ThreadingHTTPServer(("127.0.0.1", port), _StandInHandler)
+    threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
+
+    return server
+
+
+def _stop_stand_in(server: ThreadingHTTPServer) -> None:
+    server.shutdown()
+    server.server_close()
+
+
+@contextlib.contextmanager
+def _serve_stand_in():
+    _StandInHandler.body_list = []
+    server = _start_stand_in(port=0)
+    try:
+        yield f"http://127.0.0.1:{server.server_address[1]}/v1"
+    finally:
+        _stop_stand_in(server=server)
+
+
+def _write_list(folder: Path) -> Path:
+    (folder / "refs").mkdir()
+    (folder / "refs" / "actor-2008.jpg").write_bytes(_make_png_bytes())
+    list_path = folder / "draw-jobs.json"
+    list_path.write_text(json.dumps({"ref_dir": str(folder / "refs"), "strip_look": LOOK,
+                                     "jobs": [{"id": "strip-1", "look": "strip", "ref": "actor-2008.jpg", "seed": 7,
+                                               "prompt": "A captain seen from behind on a bridge."},
+                                              {"id": "strip-2", "look": "strip", "ref": "actor-2008.jpg", "seed": 8,
+                                               "prompt": "A surgeon seen from behind."}]}), encoding="utf-8")
+
+    return list_path
+
+
+def _parse(*argument_list: str) -> argparse.Namespace:
+    parser = argparse.ArgumentParser()
+    draw_command.add_draw_arguments(parser)
+
+    return parser.parse_args(list(argument_list))
+
+
+def test_each_picture_of_the_list_is_drawn_from_its_words_its_look_and_the_persons_photo():
+    with tempfile.TemporaryDirectory() as folder, _serve_stand_in() as server_url:
+        list_path = _write_list(folder=Path(folder))
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            exit_code = draw_command.cmd_draw(_parse(str(list_path), "--only", "strip-2", "--suffix=-c",
+                                                     "--server", server_url))
+        picture_path = Path(folder) / "drawings" / "strip-2-c.png"
+        harness.check("the command ends well", exit_code == 0, printed.getvalue())
+        harness.check("the one asked for is drawn under its name with the suffix, and the other is not",
+                      picture_path.is_file() and not (Path(folder) / "drawings" / "strip-1-c.png").exists(),
+                      str(list(Path(folder).rglob("*.png"))))
+        harness.check("it prints the seconds the picture took", "strip-2 drawn in" in printed.getvalue(),
+                      printed.getvalue())
+        body = _StandInHandler.body_list[0] if _StandInHandler.body_list else b""
+        harness.check("the model reads the prompt with the look sentence at its end",
+                      f"A surgeon seen from behind. {LOOK}".encode("utf-8") in body, body[:400].decode("utf-8", "replace"))
+        harness.check("the person's photo goes as the reference picture with the job's seed",
+                      b'name="image[]"; filename="actor-2008.jpg"' in body and b'name="seed"\r\n\r\n8' in body,
+                      body[:400].decode("utf-8", "replace"))
+
+
+def test_a_drawings_words_end_with_the_videos_look():
+    job = DrawingJobSpec(job_id="strip-1", prompt="A captain seen from behind.", look_sentence=LOOK,
+                         reference_path=Path("actor.jpg"), seed=1)
+    harness.check("the look sentence follows the prompt", job.build_full_prompt() == f"A captain seen from behind. {LOOK}",
+                  job.build_full_prompt())
+    with tempfile.TemporaryDirectory() as folder:
+        job_list = drawing_list_service.load_drawing_jobs(list_path=_write_list(folder=Path(folder)))
+    harness.check("the list's drawings come in its order, each with its look sentence and seed",
+                  [(one.job_id, one.look_sentence, one.seed) for one in job_list] == [("strip-1", LOOK, 7),
+                                                                                       ("strip-2", LOOK, 8)],
+                  str(job_list))
+
+
+def test_a_drawing_whose_reference_photo_is_missing_is_refused_by_name():
+    with tempfile.TemporaryDirectory() as folder:
+        list_path = _write_list(folder=Path(folder))
+        (Path(folder) / "refs" / "actor-2008.jpg").unlink()
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            exit_code = draw_command.cmd_draw(_parse(str(list_path), "--server", "http://127.0.0.1:9/v1"))
+        harness.check("the list is refused, naming the drawing and its photo",
+                      exit_code == 2 and "strip-1" in printed.getvalue() and "actor-2008.jpg" in printed.getvalue(),
+                      printed.getvalue())
+
+
+def test_a_model_server_that_does_not_answer_is_started_before_the_first_drawing_defect():
+    # Defect: the model server died twice with the session that started it, and every drawing loop then failed until a
+    # person started it again by hand. Fix: `mvs draw` starts `mvs serve-models` at its address when nobody answers.
+    with tempfile.TemporaryDirectory() as folder:
+        list_path = _write_list(folder=Path(folder))
+        _StandInHandler.body_list = []
+        probe = _start_stand_in(port=0)                       # a free port, closed again so nobody answers there
+        port = probe.server_address[1]
+        _stop_stand_in(server=probe)
+        start_list = []
+        started_server_list = []
+
+        def start_stand_in(host: str, port: int, log_path: Path) -> None:
+            start_list.append((host, port))
+            started_server_list.append(_start_stand_in(port=port))
+
+        replaced_starter = draw_command.set_server_starter(start_stand_in)
+        replaced_sleeper = draw_command.set_sleeper(lambda seconds: None)
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                exit_code = draw_command.cmd_draw(_parse(str(list_path), "--only", "strip-1",
+                                                         "--server", f"http://127.0.0.1:{port}/v1"))
+        finally:
+            draw_command.set_server_starter(replaced_starter)
+            draw_command.set_sleeper(replaced_sleeper)
+            for server in started_server_list:
+                _stop_stand_in(server=server)
+        harness.check("the server is started once, at the address the drawings go to",
+                      start_list == [("127.0.0.1", port)], str(start_list))
+        harness.check("the picture is then drawn on it", exit_code == 0 and len(_StandInHandler.body_list) == 1
+                      and (Path(folder) / "drawings" / "strip-1.png").is_file(),
+                      f"{exit_code} {len(_StandInHandler.body_list)}")

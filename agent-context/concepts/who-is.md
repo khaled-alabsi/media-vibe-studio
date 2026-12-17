@@ -460,7 +460,11 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Draw only the sketches on the sketch list, one for each sentence that has no usable picture and an interesting
   moment, each by the picture protocol, the drawings of the opening strip as much as those of the time rail. Mark each
   drawing as an illustration, with the sentence it is for and the facts it was drawn from. Draw the video's person
-  through the model server's `POST /v1/images/edits` (FLUX.2 klein), the person's free photo as the reference.
+  through the model server's `POST /v1/images/edits` (FLUX.2 klein), the person's free photo as the reference: write
+  the drawings as one list file (`ref_dir`, a `<look>_look` sentence per look, and `jobs` with `id`, `look`, `ref`,
+  `seed` and the third pass as `prompt`) and draw it with `mvs draw <list.json>` (`--only <id>` and `--suffix=-b` for a
+  redraw), run in the background. It starts the model server when nobody answers and prints each picture's seconds the
+  moment it is drawn, so each picture goes to its critics while the next one draws.
 - For a drawing of a role or of a work, ask the blind critic of the protocol's part 7 a third question: does it show a
   design a viewer would know as that work's own? A role is kept only when the critic named it without being told
   ("a starship captain on his bridge" for Picard, "Scrooge with a candle and a ghost").

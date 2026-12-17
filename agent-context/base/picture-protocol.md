@@ -29,7 +29,9 @@ screen print in three colours, an ordinary unedited phone photo, a pencil sketch
 names its look in its drawing part, as the exact sentence that ends every prompt. When the style and the taste name no
 look, choose one that fits the video's look and its subject before the first prompt, write it in the video's plan as
 that sentence, and end every prompt of the video with it. Two drawings of one video in two looks read as pictures from
-two videos.
+two videos. When the tool that shows the picture changes its look itself (a filter that turns it into a negative,
+tints or softens it), the look sentence describes the picture before that change, and the critics get that sentence:
+a look asked of the model and made again by the tool comes out twice, and right pictures fail their look check.
 
 ## 3. Write the prompt in three passes
 
@@ -39,7 +41,11 @@ Draw only from the third pass, and keep all three. The owner: "I want the prompt
    under 20 words (some picture models read only the first 60 words), then each part a viewer will see: shape,
    material, colours, how many of each thing, where each stands from the front to the back, the angle, the light. Name
    nothing that is not part of the picture: a picture model draws every noun it reads, so "a hand would reach halfway
-   up" draws a hand.
+   up" draws a hand. Choose the moment's things so that none of them carries print (a newspaper page, a sign, a neon
+   sign, a screen, a poster, a label) unless the moment cannot be told without it: a picture model fills every such
+   surface with garbled letters, even when the prompt says "blank". Give every person seen from behind a head pose:
+   "his head facing straight ahead, away from us"; a head that looks down, aside or at another thing turns and shows
+   a cheek, an ear or a profile. In a square or tall frame, ask for each person whole, from head to feet.
 2. **The people and the time.** Each person's look (part 4 below), and the details of the sentence's year and place:
    clothes, cars, phones, buildings, as they were then. Leave out clothing true to its time that reads otherwise today
    (a 1940s mill worker's headscarf reads today as a religious veil).
@@ -103,7 +109,18 @@ these questions in writing, one line each, and keep the answers as the picture's
    is light, is no.
 5. `body`: count each person's head, arms, hands, legs and feet, and look for a face of a real person and for letters.
    A part too many or too few, a face, or garbled letters is no. **Why:** the owner, of a sketch of a man in a
-   wheelchair: "this image by the way has 3 feet".
+   wheelchair: "this image by the way has 3 feet". Do it as these five looks, one at a time, and write what each
+   found:
+   - the edges of every head: a cheek, the tip of a nose, a jaw line seen from the side, a mask or glasses is a face
+     (the back of an ear is not: a head seen from behind shows its ears);
+   - every surface that could carry print (paper, a sign, a screen, a wall, clothes): marks that read as letters are
+     letters, however small;
+   - every hand, followed along its arm to the shoulder it belongs to: a hand that belongs to no arm is a part too many;
+   - the clothes and things of the role, piece by piece against the prompt: a costume cut short or swapped (a jersey that
+     stops at the ribs, suit trousers for a sports uniform) is "not close";
+   - each person whole from head to feet when the prompt asks for it.
+   ❌ A maker passed eight drawings whose fresh critics then failed six: side profiles, print on pinned pages and neon
+   signs, a jersey cut at the ribs over suit trousers, a gloved hand that belonged to no arm.
 
 A picture passes only when `scene` is "very close" or "close enough" and every other answer is yes. Judge "close
 enough" by the sentence: a thing the sentence names that is missing or wrong is "not close"; a detail the sentence does
@@ -135,6 +152,13 @@ listed.
      surgery shows a surgeon marking a face, never a man beside an empty bed);
    - `people`: is every real person seen from behind and whole, and does the video's person match the reference
      photo's hair, head, height and build.
+
+Send each picture to all its critics at the same time, the moment it passes your own check, while the picture model
+draws the next one. Draw a picture again at the first check that fails it, with every fault that check named fixed in
+the prompt; never wait for its other checks or for the other pictures. When the other checks come back on the old
+picture, fix their faults in the prompt too before the next drawing. **Why:** a video's eight drawings were all drawn
+first and judged after, and every redraw waited for the slowest of three critics, so one round of faults cost the
+whole round's time.
 
 A picture that fails a check is drawn again from a new prompt; when that keeps failing, with another picture model.
 When no model passes, the sentence is spoken over a usable real picture or over no new picture, never over the failed
