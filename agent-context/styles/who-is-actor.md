@@ -379,7 +379,8 @@ this order:
    used only for a role drawing with no person in it.
 4. Judge each one yourself the moment it is drawn, with every check the critics make (the protocol's part 6), and
    send it to the critics (part 7) only when it passes all of them. Draw a refused one
-   again with another description, then with the other model. Leave a role out when both fail, and keep at least six
+   again by the protocol's order of tries: at most 5 in the strip's look, then 2 in a simpler style. A film's role
+   has no free picture on the internet, so when those fail, take another role instead, and keep at least six
    pictures.
 5. Cut off a wide white margin the model drew round a picture, keeping it square, so each picture fills its frame of the
    strip. Save the accepted ones in the project's `media/`, each with its `pictures` entry: `file`, `prompt`, `credit` ("Picture

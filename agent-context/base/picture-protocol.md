@@ -169,19 +169,27 @@ picture, fix their faults in the prompt too before the next drawing. **Why:** a 
 first and judged after, and every redraw waited for the slowest of three critics, so one round of faults cost the
 whole round's time.
 
-A picture that fails a check is drawn again from a new prompt. After two drawings of it fail with one picture model,
-draw the next one with another picture model, never a third time with the first. **Why:** one drawing failed five
-times with one model, about four minutes and four critics each time, and the second model passed it at its first
-try. When the other model cannot do the job (only one model on the machine takes a reference photo of the person, part
-4), make the job easier for the model you have, before you give up on the picture: a simpler hand-drawn look, such as a
-charcoal sketch on white paper in black and grey strokes, and a simpler moment with fewer things, fewer people and no
-surface that could carry print. A small picture model fails the same detailed look and the same crowded moment again and
-again, and a rough drawn look hides the small faults that make a picture read as a photo. The owner: "Maybe there is
-model limitation. This is why some images keep rejected. Maybe in this case we switch to sketching. Maybe it's easier
-for the model", naming charcoal. When no model passes, the sentence is spoken over a usable real picture or over no new
-picture, never over the failed one. The owner: "When reject you need to regenerate. If it never work, you try another model. Before you give up, if you
-want to give up, just don't show this image. Just don't draft it. Just speak it without showing anything or find
-something from the internet."
+A picture that fails your own check or a critic's is drawn again from a new prompt. Count every drawing of it as one
+try, and give up on it in this order, the owner's: "Make max tries 5. Otherwise 2x try other style. Or image from
+internet. Or at last nothing."
+
+1. **At most 5 tries in the video's look.** After two of them fail with one picture model, draw the next with another
+   picture model that can do the job, never a third time with the first. **Why:** one drawing failed five times with
+   one model, about four minutes and four critics each time, and the second model passed it at its first try.
+2. **Then 2 tries in another style**, a simpler hand-drawn one such as a charcoal sketch on white paper in black and
+   grey strokes, with a simpler moment: fewer things, fewer people and no surface that could carry print. A small
+   picture model fails the same detailed look and the same crowded moment again and again, and a rough drawn look
+   hides the small faults that make a picture read as a photo. The owner: "Maybe there is model limitation. This is why
+   some images keep rejected. Maybe in this case we switch to sketching. Maybe it's easier for the model", naming
+   charcoal.
+3. **Then a free picture from the internet** whose licence allows reuse, of the very thing the sentence names.
+4. **Last, no picture at all:** the sentence is spoken over the picture before it or leaves the video, never over a
+   failed drawing. The owner: "Just don't draft it. Just speak it without showing anything or find something from the
+   internet."
+
+Write each try in the picture's record as it is drawn (its file, its look, and the check that failed it), so the count
+is read, never remembered. **Why:** a drawing of the actor's daughter pulling him onto a boat was drawn 6 times in the
+video's look and kept being drawn again.
 
 ## 8. Write the review into the project
 
