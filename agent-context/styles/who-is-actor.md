@@ -56,6 +56,19 @@ mistakes.
 - A recording of the actor's own voice is introduced before it plays (rule 33): "He told the BBC in 2010 how
   he got the part."
 
+## Timeline research
+
+- Collect how known people describe the actor: public figures or people outside public life, political figures,
+  religious leaders or groups, and anyone else whose words are on record. For each one write who said it, their words,
+  when and where, and its source. Keep only the positive descriptions, and drop every negative or harmful one. The
+  owner: "how public character or non-character, political, [religious], or any other people describe the character.
+  In the actor style, I would like to prefer the positive description and ignore, drop the non-positive or harmful
+  text."
+
+## Research enhancement
+
+- For each description the research kept, search for a picture or a recording of that person saying it, free to use.
+
 ## Planner
 
 - Take the template's scene list (the table in the example's README) as a menu, never as the plan. Keep the three
@@ -147,6 +160,15 @@ mistakes.
   ("There is more personal information which I like, like the beer stuff"). Tell each one linked and whole.
 - Never take a fact, a name, a year or a sentence from the example. The template's placeholder sentence of a scene
   says only what that scene must tell: replace it with sentences from the research note.
+- Tell how a known person described the actor, from the research note, positive words only: say who said it and
+  when, in the narrator's words ("When he won the award, the director called him ..."). Put it on a quote card only
+  when the words hold a moment a viewer remembers (constitution rule 43); a bare "he is great" stays in the narrator's
+  sentence. Never a negative or harmful description.
+
+## Fact critic
+
+- Refuse as `major` a negative or harmful description of the actor by anyone, and a script that leaves out the
+  positive descriptions the research note holds.
 
 ## Scene plan
 
