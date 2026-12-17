@@ -164,19 +164,11 @@
         "rim"
        ],
        "at": 0.0
-      },
-      {
-       "action": "show",
-       "targets": [
-        "cow"
-       ],
-       "at": 0.5,
-       "how": "fade"
       }
      ]
     },
     {
-     "words": "It was a night in August nineteen eighty-six, and most of them died in their sleep.",
+     "words": "This is Lake Nyos.",
      "mood": "neutral",
      "events": [
       {
@@ -186,19 +178,27 @@
        ],
        "at": 0.0,
        "how": "fade"
-      }
-     ]
-    },
-    {
-     "words": "This is Lake Nyos.",
-     "mood": "neutral",
-     "events": [
+      },
       {
        "action": "text",
        "targets": [
         "name"
        ],
        "at": 0.35
+      }
+     ]
+    },
+    {
+     "words": "That night was in August nineteen eighty-six. Most of them died in their sleep, and so did three thousand five hundred of their animals.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cow"
+       ],
+       "at": 0.52,
+       "how": "fade"
       }
      ]
     }
@@ -313,7 +313,7 @@
      ]
     },
     {
-     "words": "The deep water did not mix with the water on top, so over the years it filled with more gas than it could hold.",
+     "words": "The deep water did not mix with the water on top. Over the years, it filled with more gas than it could hold.",
      "mood": "neutral",
      "events": []
     }
@@ -420,7 +420,7 @@
      ]
     },
     {
-     "words": "Carbon dioxide is heavier than air, so the gas ran down the valleys into the villages of Nyos, Kam, Cha and Subum.",
+     "words": "Carbon dioxide is heavier than air. The gas ran down the valleys into the villages of Nyos, Kam, Cha and Subum.",
      "mood": "neutral",
      "events": [
       {
@@ -587,7 +587,7 @@
      ]
     },
     {
-     "words": "In nineteen eighty-four, gas from Lake Monoun, also in Cameroon, had killed thirty-seven people.",
+     "words": "In nineteen eighty-four, gas from Lake Monoun, also in Cameroon, had already killed. Thirty-seven people died there.",
      "mood": "neutral",
      "events": [
       {
@@ -689,7 +689,7 @@
    },
    "animations": [
     {
-     "words": "The magma below still leaks gas into the deep water, so the lake could kill again.",
+     "words": "The magma below still leaks gas into the deep water. The lake could kill again.",
      "mood": "neutral",
      "events": [
       {
@@ -823,7 +823,7 @@
      ]
     },
     {
-     "words": "Forty years after that night in August, the pipes draw its gas out a little at a time.",
+     "words": "Forty years after that night in August, the gas in the lake is kept at a safe level.",
      "mood": "neutral",
      "events": []
     }
