@@ -366,7 +366,7 @@
      ]
     },
     {
-     "words": "Out there, Lake Nyos fills the crater of a volcano.",
+     "words": "The lake fills the crater of a volcano.",
      "mood": "neutral",
      "events": [
       {
@@ -379,7 +379,7 @@
       {
        "action": "name",
        "targets": [],
-       "at": 0.3
+       "at": 0.1
       },
       {
        "action": "zoom",
@@ -401,22 +401,18 @@
     "corner": "top-right",
     "size": "small"
    },
-   "context": "The viewer knows the lake fills a volcano's crater: now what lies under that crater, how the lake held its gas, the night the gas came out, where it went, and why it killed.",
+   "context": "The viewer knows the lake fills a volcano's crater: now the night its deep water rose, the gas that came out, where it went, and why it killed.",
    "template": "spotlight_photo",
    "data": {
     "light": "none",
     "photos": [
      {
-      "src": "resource:lake-layers-cut.png",
+      "src": "resource:night-foam-2.png",
       "from_animation": 1
      },
      {
-      "src": "resource:night-foam-2.png",
-      "from_animation": 5
-     },
-     {
       "src": "resource:night-gas-village-2.png",
-      "from_animation": 9
+      "from_animation": 4
      }
     ],
     "spots": [
@@ -472,60 +468,7 @@
    },
    "animations": [
     {
-     "words": "Deep under the crater lies magma.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "magma"
-       ],
-       "at": 0.2,
-       "seconds": 3
-      }
-     ]
-    },
-    {
-     "words": "It leaks carbon dioxide into the lake's deep water.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "deep"
-       ],
-       "at": 0.1,
-       "seconds": 3
-      }
-     ]
-    },
-    {
-     "words": "The cold bottom water held that gas, pressed down by the water above it.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "wide",
-       "targets": [],
-       "at": 0.3
-      }
-     ]
-    },
-    {
-     "words": "Over the years, it filled with more gas than it could hold.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "deep"
-       ],
-       "at": 0.1,
-       "seconds": 3
-      }
-     ]
-    },
-    {
-     "words": "It finally gave way on a night in August, nineteen eighty-six.",
+     "words": "On a night in August, nineteen eighty-six, the lake's deep water suddenly rose to the top.",
      "mood": "neutral",
      "events": [
       {
@@ -541,19 +484,8 @@
        "targets": [
         "lake"
        ],
-       "at": 0.7,
+       "at": 0.25,
        "place": "top_left"
-      }
-     ]
-    },
-    {
-     "words": "The deep water rose to the top.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "wide",
-       "targets": [],
-       "at": 0.2
       }
      ]
     },
@@ -586,7 +518,7 @@
      ]
     },
     {
-     "words": "Carbon dioxide is heavier than air.",
+     "words": "That gas, carbon dioxide, is heavier than air.",
      "mood": "neutral",
      "events": [
       {
@@ -827,7 +759,7 @@
     "corner": "top-right",
     "size": "small"
    },
-   "context": "The viewer knows what killed and that its cause was argued over: now the pipe put in to let the gas out, so it cannot happen again, who watches the lake, and what a traveller is warned of today.",
+   "context": "The viewer knows what killed and that its cause was argued over: now the pipe put in to let the gas out, why it works (the magma's gas held down in the cold bottom water), who watches the lake, and what a traveller is warned of today.",
    "template": "spotlight_photo",
    "data": {
     "light": "none",
@@ -837,11 +769,29 @@
       "from_animation": 1
      },
      {
-      "src": "resource:fountain-2006.png",
+      "src": "resource:lake-layers-cut.png",
       "from_animation": 4
+     },
+     {
+      "src": "resource:fountain-2006.png",
+      "from_animation": 7
      }
     ],
     "spots": [
+     {
+      "id": "magma",
+      "x": 0.0,
+      "y": 0.79,
+      "w": 0.92,
+      "h": 0.18
+     },
+     {
+      "id": "deep",
+      "x": 0.0,
+      "y": 0.49,
+      "w": 0.46,
+      "h": 0.19
+     },
      {
       "id": "pipes",
       "x": 0.52,
@@ -859,32 +809,18 @@
       "note": "2001"
      },
      {
-      "id": "base",
-      "x": 0.3,
-      "y": 0.66,
-      "w": 0.16,
-      "h": 0.12
-     },
-     {
       "id": "column",
       "x": 0.3,
-      "y": 0.33,
-      "w": 0.14,
-      "h": 0.46
-     },
-     {
-      "id": "cliff",
-      "x": 0.0,
-      "y": 0.38,
-      "w": 0.32,
-      "h": 0.38
+      "y": 0.6,
+      "w": 0.12,
+      "h": 0.18
      },
      {
       "id": "shore",
-      "x": 0.7,
-      "y": 0.64,
-      "w": 0.3,
-      "h": 0.12
+      "x": 0.8,
+      "y": 0.68,
+      "w": 0.1,
+      "h": 0.1
      }
     ],
     "tag": {
@@ -950,18 +886,48 @@
      ]
     },
     {
-     "words": "The gas itself drives the water up the pipe.",
+     "words": "Deep under the crater, magma leaks carbon dioxide into the lake's bottom water.",
      "mood": "neutral",
      "events": [
       {
        "action": "focus",
        "targets": [
-        "base"
+        "magma"
        ],
        "at": 0.1,
        "seconds": 3
       }
      ]
+    },
+    {
+     "words": "The cold water at the bottom holds that gas, pressed down by the water above.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "deep"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "The pipe lifts that water up, and as it rises, the weight on it falls.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "Then the gas itself drives the water up the pipe.",
+     "mood": "neutral",
+     "events": []
     },
     {
      "words": "The fountain in this photo rose about thirty-seven metres.",
