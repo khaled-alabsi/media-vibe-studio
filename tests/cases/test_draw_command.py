@@ -111,17 +111,19 @@ def test_each_picture_of_the_list_is_drawn_from_its_words_its_look_and_the_perso
         harness.check("it prints the seconds the picture took", "strip-2 drawn in" in printed.getvalue(),
                       printed.getvalue())
         body = _StandInHandler.body_list[0] if _StandInHandler.body_list else b""
-        harness.check("the model reads the prompt with the look sentence at its end",
-                      f"A surgeon seen from behind. {LOOK}".encode("utf-8") in body, body[:400].decode("utf-8", "replace"))
+        harness.check("the model reads the look sentence first, then the prompt",
+                      f"{LOOK} A surgeon seen from behind.".encode("utf-8") in body, body[:400].decode("utf-8", "replace"))
         harness.check("the person's photo goes as the reference picture with the job's seed",
                       b'name="image[]"; filename="actor-2008.jpg"' in body and b'name="seed"\r\n\r\n8' in body,
                       body[:400].decode("utf-8", "replace"))
 
 
-def test_a_drawings_words_end_with_the_videos_look():
+def test_a_drawings_words_open_with_the_videos_look_defect():
+    # Defect: the look sentence came after a 200-word prompt, and klein drew in colour for a charcoal look and like a
+    # photo for a pencil look. Fix: the look sentence opens the words the model reads, before the prompt.
     job = DrawingJobSpec(job_id="strip-1", prompt="A captain seen from behind.", look_sentence=LOOK,
                          reference_path=Path("actor.jpg"), seed=1)
-    harness.check("the look sentence follows the prompt", job.build_full_prompt() == f"A captain seen from behind. {LOOK}",
+    harness.check("the look sentence comes before the prompt", job.build_full_prompt() == f"{LOOK} A captain seen from behind.",
                   job.build_full_prompt())
     with tempfile.TemporaryDirectory() as folder:
         job_list = drawing_list_service.load_drawing_jobs(list_path=_write_list(folder=Path(folder)))

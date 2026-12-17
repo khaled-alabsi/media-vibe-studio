@@ -363,7 +363,7 @@ this order:
    screen or a sign cannot be drawn without letters or the faces of the people around it, so leave it out of the
    strip and take another role. ❌ A newspaper owner: four drawings showed printed pages, labels, a screen facing us or
    reporters' faces. ✅ A villain on a dock at night, a football player alone in a locker room.
-2. This style's look (the protocol's part 2): add it to the end of each: "Drawn as a charcoal sketch on white paper,
+2. This style's look (the protocol's part 2): put it first in each: "Drawn as a charcoal sketch on white paper,
    black and grey charcoal strokes with soft smudged shading, clearly a hand drawing and not a photo, the figure clear
    and whole, no text, no letters, no numbers, no logos, no faces." A drawing of a real person never looks like a photo
    of him (the protocol's part 4): a critic fails a strip picture that reads as a photo. **Why:** an actor Short's

@@ -26,9 +26,11 @@ face); those are drawn without a search.
 
 Every picture of one video has one look, and the prompt says it in words: a frame of old colour negative film, a flat
 screen print in three colours, an ordinary unedited phone photo, a pencil sketch, a 3D cartoon. The style or the taste
-names its look in its drawing part, as the exact sentence that ends every prompt. When the style and the taste name no
+names its look in its drawing part, as the exact sentence that opens every prompt. When the style and the taste name no
 look, choose one that fits the video's look and its subject before the first prompt, write it in the video's plan as
-that sentence, and end every prompt of the video with it. Two drawings of one video in two looks read as pictures from
+that sentence, and open every prompt of the video with it (`mvs draw` puts a list's look sentence before each prompt).
+A look said after a long prompt is drawn past: klein drew a charcoal look in full colour and a pencil look like a
+photo, and drew both right once the look came first. Two drawings of one video in two looks read as pictures from
 two videos. When the tool that shows the picture changes its look itself (a filter that turns it into a negative,
 tints or softens it), the look sentence describes the picture before that change, and the critics get that sentence:
 a look asked of the model and made again by the tool comes out twice, and right pictures fail their look check.
@@ -54,7 +56,7 @@ Draw only from the third pass, and keep all three. The owner: "I want the prompt
    it (an empty bed for "he had plastic surgery" is a stand-in); is it of this person's time and place; does it show an
    interesting moment, never an everyday one (someone walking, two people talking).
 
-End each pass with the look sentence of part 2. Write no letters, numbers or logos into a prompt unless the thing's job
+Open each pass with the look sentence of part 2. Write no letters, numbers or logos into a prompt unless the thing's job
 is to carry fixed words (a street sign), and then at most three short words.
 
 ## 4. Draw a person as that person, from a real photo of them

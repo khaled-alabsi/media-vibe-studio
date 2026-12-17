@@ -59,7 +59,7 @@ else the style says of that scene still holds (what it tells, when things come i
 
 - Draw each role tall, 864 x 1536, since each fills the tall frame, and cut off the white margin the model leaves
   round the print.
-- This taste's look (the picture protocol's part 2): add it to the end of each description, in place of the style's
+- This taste's look (the picture protocol's part 2): put it first in each description, in place of the style's
   film negative: "A flat screen print in
   exactly three colours on bright white paper: most of the picture is empty white paper, one flat signal red fills the
   sky or the ground as a single large field, and solid black is used only for the people and the things, never for the
