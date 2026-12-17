@@ -217,6 +217,9 @@ when it is relevant to your work. The constitution's opening says what this file
 - A scene's first animation with no event is refused at the end of the drawing ("animation 1 shows nothing"), minutes
   into the build: a lead-in sentence before a quote card or a memorial goes into the same animation as the words that
   make the card appear.
+- A quote card's `at` value has moved back and forth across builds (0.05, then 0.45, then 0.05): the build that set it to
+  0.45 left the card's words too short to read. Keep it at the lead-in's first word, and read the build log for
+  `TEXT_READ_TOO_SHORT` before the video goes out.
 - The scene check reads every word a page holds, also words covered by another part (a sleeve behind a crate's planks)
   or moved out of the frame (a pass pulled up), and refuses them as cut by the frame or laid over each other. Two new
   tools of one style were refused for it in two builds, each found only after the voice was spoken. A page you write
