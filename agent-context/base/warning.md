@@ -47,7 +47,9 @@ when it is relevant to your work. The constitution's opening says what this file
 - A place Short's words planned from an actor Short's pace come out too long: 440 words, planned from an actor Short
   of 430 words whose narration lasted 160 s, lasted 195.1 s in Savannah's voice at speed 1.0 across 8 scenes, and the
   build refused it after every line was spoken. Count about 2.2 words a second of the whole narration, pauses
-  between scenes included, and plan a place Short at about 370 words.
+  between scenes included, and plan a place Short at about 370 words. It came back after a critic's fixes were added
+  to rewritten words: 416 words spoke 181.2 s and were refused. Count the words again after every round of fixes,
+  before the build.
 - Jane, the draft voice, speaks slowly: a who-is Short with about 400 spoken words and a 20 s recording lasted 182.8 s
   and the build refused it only after every line was spoken. With 354 words and a 14 s recording it lasted 160 s.
   Explanations added after the owner's remarks then took it to 176 s, which the build accepts and the end logo refuses:
