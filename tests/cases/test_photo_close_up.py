@@ -158,6 +158,34 @@ def test_a_light_on_a_face_covers_the_whole_face_not_the_box_written_on_the_fore
                       json.dumps({"lit": shares, "written": nose}))
 
 
+def test_the_light_of_a_face_is_clear_from_its_hair_to_its_chin_defect():
+    # The owner, twice on the actor Shorts: "the light spot effect is not covering the whole face, it is on forehead and
+    # nose, it is very bad". The hole the light punches must be clear over the whole face the scene means, not only its
+    # middle, and a box the scene wrote above the face (on the hair) still takes the face it was aimed at.
+    face = photo_face_service.find_photo_faces(photo=_photos() / CLOSE_PORTRAIT)[0]
+    hair = {"id": "face", "x": face["x"], "y": max(0.0, face["y"] - 0.08), "w": face["w"], "h": 0.06, "person": True}
+    timeline = _compile(template="spotlight_photo", web_data={"src": f"resource:{CLOSE_PORTRAIT}", "spots": [hair]},
+                        event_dict={1: {"action": "light_up", "targets": []}, 2: {"action": "focus", "targets": ["face"]},
+                                    3: {"action": "focus", "targets": ["face"]}})
+    probe = ("const state = window.spotlightState;"
+             "const context = document.getElementById('photoCanvas').getContext('2d');"
+             "const bright = (x, y) => { const [red, green, blue] = context.getImageData(Math.round(x), Math.round(y), 1, 1).data;"
+             " return red + green + blue; };"
+             "const box = Object.values(state.spotBoxList)[0];"
+             "return {time: state.time, lit: box, atTop: bright(box.left + box.width / 2, box.top + 6),"
+             " atChin: bright(box.left + box.width / 2, box.top + box.height - 6), atSide: bright(box.left + 6, box.top + box.height / 2),"
+             " inCorner: bright(10, state.frame.height - 10)};")
+    state_list = _read_states(timeline=timeline, expression=probe, time_list=[0.1, 5.5, 9.0])
+    lit = [state for state in state_list if state and state["atChin"] >= 0]
+    if not lit:
+        harness.check("the page drew the lighted moments", False, str(state_list)[:200])
+        return
+    moment = lit[-1]
+    for place, value in (("hair", moment["atTop"]), ("chin", moment["atChin"]), ("side", moment["atSide"])):
+        harness.check(f"the light falls clear on the face's {place}", value > moment["inCorner"] + 60,
+                      json.dumps({"at": {k: v for k, v in moment.items() if k != "lit"}}))
+
+
 def test_a_drawing_with_no_face_still_pushes_in():
     folder = Path(tempfile.mkdtemp())
     Image.new(mode="RGB", size=(2400, 3000), color=(120, 90, 160)).save(folder / "wall.png")
