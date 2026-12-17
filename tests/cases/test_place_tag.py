@@ -186,6 +186,64 @@ def test_a_spotlight_label_can_stand_top_left_and_keeps_its_band_by_default():
                   .animations[0].events[0].place == "top_left", "")
 
 
+SHOWN_SCRIPT = """
+  const shownList = [];
+  for (const time of %(times)s) {
+    await window.D2V.seek(time);
+    const shown = [...document.querySelectorAll(".place-tag")]
+      .filter((element) => element.style.display !== "none" && Number(element.style.opacity) >= 0.999);
+    shownList.push(shown.map((element) => element.textContent).join("|"));
+  }
+  return shownList;
+"""
+
+
+def _read_spotlight_tags_at(event_list: list[list[dict]], time_list: list[float]) -> list[str] | None:
+    """Open a tall spotlight scene with two spots and these animations' events, and give me the words of the tags that stand
+    whole at each of these seconds ("" when none does)."""
+
+    data = {"src": "resource:photo.png", "spots": [{"id": "oia", "x": 0.3, "y": 0.3, "w": 0.3, "h": 0.15, "note": "1956"},
+                                                   {"id": "fira", "x": 0.4, "y": 0.7, "w": 0.3, "h": 0.15}]}
+    animation_list = [{"index": number, "start": SECONDS_PER_ANIMATION * (number - 1), "end": SECONDS_PER_ANIMATION * number}
+                      for number in range(1, len(event_list) + 1)]
+    spec = {"template": "spotlight_photo", "header": "", "web_data": data,
+            "animations": [{"animation": number, "events": events} for number, events in enumerate(event_list, start=1)]}
+    plan = ScenePlanRequest(template="spotlight_photo", cast_dict={}, on_screen_dict={}, resource_dir=_write_pictures())
+    timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
+                                                                 {"slug": "s01-tags", "duration": SECONDS_PER_ANIMATION * len(event_list),
+                                                                  "animations": animation_list},
+                                                                 page_probe.TALL, 15, plan)
+    harness.check("the spotlight scene with a year tag compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
+    if timeline is None:
+        return None
+    placed = page_probe.event_timing.place_event_starts(timeline=timeline)
+    page_probe.theme.apply_style(page_probe.STYLE_NAME)
+    look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
+    look["NAME"] = page_probe.STYLE_NAME
+    look["HEADER"] = page_probe.theme.find_header_colour()
+    script = SHOWN_SCRIPT % {"times": json.dumps(time_list)}
+    (value,) = page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": 0.0,
+                                  "expression": f"async () => {{{script}}}"}])
+
+    return value
+
+
+def test_a_spotlight_year_tag_stays_with_its_photo_through_the_camera_s_moves_defect():
+    # Defect: a year tag top left left at the camera's next move, while its picture stayed on screen 9 s longer (a place
+    # Short's "1986" over a night drawing). Fix: a top-left tag belongs to its photo, and stays until the photo is crossed
+    # over or the next label comes; a card beside its spot still leaves with the camera.
+    event_list = [[{"action": "label", "targets": ["oia"], "place": "top_left"}],
+                  [{"action": "focus", "targets": ["fira"]}],
+                  [{"action": "wide", "targets": []}]]
+    shown_list = _read_spotlight_tags_at(event_list=event_list, time_list=[2.5, 5.5, 8.5])
+    harness.check("the year tag stands at its label, after a focus on another spot, and after a wide move",
+                  shown_list == ["1956", "1956", "1956"], str(shown_list))
+    event_list = [[{"action": "label", "targets": ["oia"], "place": "top_left"}],
+                  [{"action": "label", "targets": ["fira"], "place": "top_left"}]]
+    harness.check("the next label still takes the corner over", (_read_spotlight_tags_at(event_list=event_list, time_list=[5.5]) or [""])[0] == "fira",
+                  "")
+
+
 def test_the_three_place_tools_draw_their_tag_with_the_one_shared_kit():
     kit_text = KIT_FILE.read_text(encoding="utf-8")
     # Defect: the tag stood 240 px down, and the owner read it as not in the top left corner. Fix: 120 px from the top.

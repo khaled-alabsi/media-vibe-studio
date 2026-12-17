@@ -221,7 +221,10 @@
         const target = kind === "focus" ? focusStateOf(segment, spotById.get(entry.event.targets[0])) : segment.wide;
         segment.moveList.push({start: entry.start, duration: entry.duration, from: stateBySegment[number], to: target});
         stateBySegment[number] = target;
-        cardList.filter((one) => one.endAt === Infinity && (kind === "wide" || one.spot.id !== target.spot.id)).forEach((one) => { one.endAt = entry.start; });
+        // a card beside its spot leaves when the camera leaves the spot; a year or name tag top left belongs to the photo, and stays
+        // until the photo is crossed over or the next label comes (constitution rule 18: a label of one picture leaves with it)
+        cardList.filter((one) => one.endAt === Infinity && one.place !== "top_left" && (kind === "wide" || one.spot.id !== target.spot.id))
+          .forEach((one) => { one.endAt = entry.start; });
       } else if (kind === "label") {
         cardList.filter((one) => one.endAt === Infinity).forEach((one) => { one.endAt = entry.start; });
         cardList.push({spot: spotById.get(entry.event.targets[0]), start: entry.start, endAt: Infinity, segmentNumber: number,

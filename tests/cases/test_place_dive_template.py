@@ -393,6 +393,95 @@ def test_a_next_picture_with_too_little_ground_is_refused_by_name():
                   "region" in error and "enlarged" in error and "island" in error, error[:400] or str(result)[:200])
 
 
+YAOUNDE = {"name": "Yaoundé", "lat": 3.848, "lon": 11.502}   # Cameroon's capital, 315 km from Lake Nyos
+WUM = {"name": "Wum", "lat": 6.383, "lon": 10.067}            # the town 30 km west of the lake
+
+
+def _build_city_timeline(city: dict) -> tuple[dict, dict, float]:
+    """Compile a tall Lake Nyos dive with a `city` step after the country: country, city, the three inland pictures, the name."""
+
+    picture_list = _make_picture_list("tall")
+    for picture, width_km in zip(picture_list, INLAND_PICTURE_KM):
+        picture["width_km"] = width_km
+    data = {**LAKE_NYOS, "pictures": picture_list, "city": city}
+    animation_events = [[{"action": "country", "targets": []}], [{"action": "city", "targets": []}]]
+    animation_events += [[{"action": "zoom", "targets": [picture["id"]]}] for picture in picture_list]
+    animation_events[-1].append({"action": "name", "targets": []})
+    animation_list = [{"index": number, "start": SECONDS_PER_ANIMATION * (number - 1), "end": SECONDS_PER_ANIMATION * number}
+                      for number in range(1, len(animation_events) + 1)]
+    spec = {"template": "place_dive", "header": "", "web_data": data,
+            "animations": [{"animation": number, "events": events} for number, events in enumerate(animation_events, start=1)]}
+    plan = ScenePlanRequest(template="place_dive", cast_dict={}, on_screen_dict={}, resource_dir=_write_pictures("tall"))
+    duration = SECONDS_PER_ANIMATION * len(animation_events) + 0.6
+    timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
+                                                                 {"slug": "s01-dive", "duration": duration, "animations": animation_list},
+                                                                 page_probe.TALL, 15, plan)
+    harness.check(f"the dive with the city {city['name']} compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
+    placed = page_probe.event_timing.place_event_starts(timeline=timeline)
+    page_probe.theme.apply_style("whiteboard")
+    look = dict(page_probe.theme.STYLES["whiteboard"])
+    look["NAME"] = "whiteboard"
+    look["HEADER"] = page_probe.theme.find_header_colour()
+
+    return placed, look, duration
+
+
+CITY_SCRIPT = """
+  const states = [];
+  for (let time = 0.05; time < %(end)s; time += %(step)s) {
+    await window.D2V.seek(time);
+    const state = window.placeDiveState;
+    states.push({time, city: state.city, tag: state.tag, layers: state.layers});
+  }
+  return states;
+"""
+
+
+def test_where_a_place_is_shows_the_nearest_city_a_viewer_knows_and_the_way_to_it_defect():
+    # Defect: a place Short said only "the green hills of the country's northwest": the dive could show the country and the
+    # place, never the city a viewer knows and how far it is, which the place style asks for. Fix: a `city` step closes in until
+    # the city stands beside the place, lands a dot with its name on it and draws a dashed line to the place.
+    placed, look, duration = _build_city_timeline(city=YAOUNDE)
+    script = CITY_SCRIPT % {"end": duration - 0.6, "step": SAMPLE_SECONDS}
+    (result,) = page_probe.probe_results([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": 0.0,
+                                           "expression": f"async () => {{{script}}}"}])
+    harness.check("the dive with a city draws its scene", "value" in result, str(result.get("error"))[:600])
+    states = result.get("value", [])
+    city_start = SECONDS_PER_ANIMATION
+    shown = [state for state in states if state["city"] and state["city"]["shown"] > 0.99]
+    # in a 3 s sentence before the next zoom; the build's reading-time check holds the name to its own limit in a real scene
+    harness.check("the city's dot, line and name stand whole for at least 1.5 s", len(shown) * SAMPLE_SECONDS >= 1.5, str(len(shown)))
+    harness.check("nothing of the city shows before its word", all(not state["city"] or state["city"]["shown"] == 0
+                                                                     for state in states if state["time"] < city_start), "")
+    harness.check("the city stands at least 90 px from the place while it shows", all(state["city"]["distancePx"] >= 90 for state in shown),
+                  str([round(state["city"]["distancePx"]) for state in shown][:4]))
+    safe_left, safe_top, safe_right, safe_bottom = TALL_SAFE_BOX
+    outside = [(round(state["time"], 2), state["city"]["tagBox"]) for state in shown
+               if state["city"]["tagBox"]["left"] < safe_left or state["city"]["tagBox"]["right"] > safe_right
+               or state["city"]["tagBox"]["top"] < safe_top or state["city"]["tagBox"]["bottom"] > safe_bottom]
+    harness.check("the city's name stays inside the part of a Short a phone shows", outside == [], str(outside[:3]))
+    harness.check("the country's name has gone while the city's name stands", all(state["tag"] < 0.01 for state in shown),
+                  str([round(state["tag"], 2) for state in shown][:4]))
+    first = INLAND_PICTURE_KM and _make_picture_list("tall")[0]["id"]
+    after_first = [round(state["time"], 2) for state in states
+                   if any(layer["id"] == first and layer["alpha"] >= 0.999 for layer in state["layers"]) and state["city"]["shown"] > 0]
+    harness.check("the city goes as the first picture from space is up", after_first == [], str(after_first[:4]))
+    blurred = [(round(state["time"], 2), layer["id"]) for state in states for layer in state["layers"]
+               if layer["rect"] is not None and layer["enlargement"] > MAX_ENLARGE + ENLARGE_TOLERANCE]
+    harness.check("no picture from space is enlarged more than 2 times with the city step", blurred == [], str(blurred[:3]))
+    findings = page_probe.find_scene_check_findings(timeline=placed, style=look)
+    harness.check("the build's scene check finds nothing on the dive with a city", findings == [],
+                  str([finding.as_dict() for finding in findings])[:900])
+
+
+def test_a_city_too_near_the_place_to_stand_apart_is_refused_by_name():
+    placed, look, _ = _build_city_timeline(city=WUM)
+    (result,) = page_probe.probe_results([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": 0.0,
+                                           "expression": "async () => Boolean(window.placeDiveState)"}])
+    error = str(result.get("error", ""))
+    harness.check("the page refuses a city 30 km away, naming it", "Wum" in error and "too near" in error, error[:400] or str(result)[:200])
+
+
 def test_the_builds_scene_check_finds_nothing_on_the_dive_tall_and_wide():
     for frame_name in ("tall", "wide"):
         placed, look, _ = _build_timeline(frame_name=frame_name, picture_list=_make_picture_list(frame_name))

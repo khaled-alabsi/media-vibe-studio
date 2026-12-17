@@ -272,7 +272,8 @@ Anti-patterns, never in any video of this style:
   these people?" Good: "Its ash fell on a Japanese fishing boat, and all twenty-three men fell sick. Their radio
   operator, Aikichi Kuboyama, died seven months later."
 - "Where it is" names the country, then the nearest city a viewer knows, then the distance as a trip ("three hours
-  by road from Almaty").
+  by road from Almaty"), each from the research note, in their own sentences, since the fall shows the city at its word.
+  A sentence about the region's hills or green land is true of many places: leave it out.
 - Say how and when a thing started, with the year, never only that it happened.
 - A legend is told as what people tell, in a sentence that says who tells it, and the documented fact beside it
   comes in its own sentence.
@@ -355,7 +356,9 @@ Anti-patterns, never in any video of this style:
     that is shorter than its words. A clip is an `.mp4`; the tool cuts it to the tall frame's film place itself. A
     place with no free clip puts its photos into the same `footage`, each with a `move`.
   - **Where it is**, one scene: `place_dive`, one fall from space: the earth turns to the country at the word that
-    names it (`country`), the camera falls into the map round the place (`map`), then on through real pictures
+    names it (`country`), the nearest city a viewer knows comes in beside the place with a line to it at the word that
+    names the city (`city`, the scene's `city` with its name, latitude and longitude; a city under about 50 km away is
+    refused, so name a bigger city farther off), the camera falls into the map round the place (`map`), then on through real pictures
     from space, from the widest to the closest (`zoom`), the place's name comes in at its word (`name`), and a
     photo or the place seen from above closes it (`photo`). The owner, of this fall kept in real pictures:
     "Nice". Every video of this style keeps it. Give each picture from space the width of ground it shows in

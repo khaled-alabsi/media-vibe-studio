@@ -51,6 +51,19 @@
           "top": {"title": "From the top, px", "type": "integer", "minimum": 0, "maximum": 600, "default": 120}
         }
       },
+      "city": {
+        "title": "The nearest city a viewer knows",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "lat", "lon"],
+        "hint": "Yaoundé, the capital, for a lake 315 km away",
+        "description": "a city the viewer knows near the place, shown at the `city` step as a dot with its name, joined to the place by a dashed line; it must be at least about 50 km away, or it cannot stand apart from the place's marker on the earth",
+        "properties": {
+          "name": {"title": "The city's name", "type": "string", "minLength": 1, "maxLength": 28},
+          "lat": {"title": "Latitude", "type": "number", "minimum": -85, "maximum": 85},
+          "lon": {"title": "Longitude", "type": "number", "minimum": -180, "maximum": 180}
+        }
+      },
       "photo": {
         "title": "The photo at the end",
         "type": "object",
@@ -77,6 +90,12 @@
       "targets": "none",
       "does": "the earth, turned away and turning slowly, turns to face the place; the marker lands on it and the country's name slides out under it. Put it on the word that names the country; without it the earth faces the place from the first moment",
       "event_fields": {"seconds": {"title": "How long the turn takes", "type": "number", "minimum": 1, "maximum": 4, "default": 2.4}}
+    },
+    "city": {
+      "hint": "The nearest city a viewer knows comes in beside the place",
+      "targets": "none",
+      "does": "after the `country` step, the camera closes in until the scene's `city` stands beside the place (as close as the earth's photo stays sharp); a dot lands on the city with its name, a dashed line joins it to the place, and the country's name goes. Put it on the word that names the city, in the sentence that says how far it is",
+      "event_fields": {"seconds": {"title": "How long the move takes", "type": "number", "minimum": 1, "maximum": 4, "default": 1.4}}
     },
     "map": {
       "hint": "The camera falls into the map round the place",
@@ -110,7 +129,7 @@
   "design_notes": [
     "Read each picture's ground width from its source (a satellite service's box, a photo's caption): the zoom is only continuous when the widths are right.",
     "Order the pictures widest first. A picture's km across, divided by its width in pixels and times 540 (tall) or 960 (wide), is the least width the next picture may show: a 1320 px picture 330 km wide is followed by one at least 135 km wide in a tall frame.",
-    "Give the steps in their order: `country`, `map`, one `zoom` per picture, `name`, `photo`; each at the word that names what it shows. The scene's words and the camera then fall together.",
+    "Give the steps in their order: `country`, `city` when the scene names the nearest city, `map`, one `zoom` per picture, `name`, `photo`; each at the word that names what it shows. The scene's words and the camera then fall together.",
     "The photo at the end shows the place on the ground; it is a picture of this scene only (constitution rule 28).",
     "A closing scene that goes back to where the video began gives the same pictures and one `rise` step at its first word: the camera rises from the closest picture to the earth while the closing line is spoken."
   ],
