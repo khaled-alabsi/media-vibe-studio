@@ -197,6 +197,8 @@ Anti-patterns, never in any video of this style:
 
 - For each event of the story walk, look for a picture taken in its time (an old photo, an old postcard, a press
   photo that is free to use), before one of today.
+- For each voice the research collected (political, religious or public), search for a picture or a recording of
+  them saying it, free to use: the speech, the statement, the protest, the service.
 - For each usable item, write also the year it was taken and from where it looks at the place (from the air, from
   the sea, inside), so the scene plan can order a visitor's walk.
 - Look at every clip before it counts as usable (a sheet of its frames a few seconds apart). For each one write
