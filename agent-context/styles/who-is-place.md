@@ -346,7 +346,9 @@ Anti-patterns, never in any video of this style:
     kilometres; the tool refuses a step that would enlarge a picture more than 2 times. With no free picture of
     the place from space: two scenes, `globe`, then `map`. For a place in open sea (an island far from any
     coast, an atoll), leave out the `map` step: the map round it is plain blue water, and a draft showed a flat
-    blue screen with one dot there. Go from `country` straight to the widest picture from space. A satellite
+    blue screen with one dot there. Go from `country` straight to the widest picture from space. The same holds deep
+    inside one country (a lake far from any border or coast): the map round it is one flat colour, and a Lake Nyos
+    draft showed a beige screen with one dot. The tool leaves its map out by itself wherever it would be one colour. A satellite
     scene lies tilted in its file with empty corners round it: cut each picture inside the scene, in the tall
     frame's shape, with the place and a margin round it, before you give it its width. A whole Landsat scene of
     Bikini Atoll showed grey triangles for 2 seconds of the fall.

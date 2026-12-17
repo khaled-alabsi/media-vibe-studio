@@ -143,7 +143,10 @@ when it is relevant to your work. The constitution's opening says what this file
   the place's picture held still for 4.5 s before it: a tool used in a new way repeats the old faults of its first
   way, so look at the new way's frames every half second too. It came back a fourth time, for about 5 s, in a long
   video whose dive had a `map` step the style already said to leave out over open sea; the tool now moves nothing at
-  such a step, but still run blackdetect and look at every dark stretch inside a scene.
+  such a step, but still run blackdetect and look at every dark stretch inside a scene. It came back a fifth time as a
+  light beige screen with one dot, which blackdetect does not see: a fall onto a lake deep inland, with no `map` step,
+  still crossed the tool's own drawn map, one country's flat colour round the lake. The tool now leaves its map out
+  wherever it would be one colour; still look at the fall's frames every half second for any flat screen.
 - A script cut to fit a Short keeps the event and drops its outcome: ash fell on a boat's crew, islanders were
   measured and taken away, and the video never said what it did to them. The owner had called a draft "missing a lot
   of information" before and asked again: "Was it harmful? In which way?" Before the voice is made, read each sentence

@@ -261,6 +261,25 @@
       }
       return count > 0 && landCount / count < MIN_LAND_SHARE;
     };
+    // deep inside one country (a lake far from any border or coast) the drawn map is one flat colour too, a beige screen with a
+    // dot, at the scale where the first picture takes over: there the earth's photo stays until that picture covers, as at sea.
+    // The ground is sampled at that scale, each point counted by the country it lies in, or as sea
+    const isMapOneColourAt = (scale) => {
+      const lookout = d3.geoOrthographic().clipAngle(90).rotate([-data.lon, -data.lat]).scale(scale).translate([place.x, place.y]);
+      const countByKind = new Map();
+      let count = 0;
+      for (let row = 0; row < SEA_SAMPLE_ROWS; row += 1) {
+        for (let column = 0; column < SEA_SAMPLE_COLUMNS; column += 1) {
+          const point = lookout.invert([FRAME_W * (column + 0.5) / SEA_SAMPLE_COLUMNS, FRAME_H * (row + 0.5) / SEA_SAMPLE_ROWS]);
+          if (point && Number.isFinite(point[0])) {
+            const kind = countries.findIndex((feature) => d3.geoContains(feature, point));
+            countByKind.set(kind, (countByKind.get(kind) || 0) + 1);
+            count += 1;
+          }
+        }
+      }
+      return count > 0 && Math.max(...countByKind.values()) / count > 1 - MIN_LAND_SHARE;
+    };
 
     // 2. The steps in the order of their words, and the camera's moves: each move starts at its word and lasts until the next word
     // (between MIN_MOVE_SECONDS and MOVE_SECONDS); between moves the camera keeps sinking slowly
@@ -289,6 +308,8 @@
     const mapScale = Math.max(earthFadeScale * EARTH_FADE_SPAN * 1.1,
                               FRAME_W * EARTH_RADIUS_KM / (MAP_WIDTHS_OF_FIRST_PICTURE * pictureList[0].width_km));
     const isOpenSea = isOpenSeaAt(earthFadeScale * EARTH_FADE_SPAN);
+    // the drawn map is left out wherever it would be one flat colour: round a place in open sea, or deep inside one country
+    const isMapBare = isOpenSea || isMapOneColourAt(pictureList[0].coverScale);
     const zoomStart = new Map();
     const moveList = [];
 
@@ -341,11 +362,11 @@
       if (event.action === "map") {
         // over open sea the map step moves nothing: its fall would end in the earth's empty sea, a dark screen with one pin held
         // until the next word; the earth stays while its land shows, and the first zoom crosses the sea fast
-        if (!isOpenSea) {
+        if (!isMapBare) {
           moveList.push({start, seconds, to: mapScale});
         }
       } else if (event.action === "zoom") {
-        const isSeaCrossing = isOpenSea && lastPicture === null;
+        const isSeaCrossing = isMapBare && lastPicture === null;
         lastPicture = pictureList.find((one) => one.id === event.targets[0]);
         zoomStart.set(lastPicture.id, start);
         lastPicture.zoomEnd = start + seconds;
@@ -413,8 +434,8 @@
     const layersAt = (time) => {
       const scale = scaleAt(time);
       const list = [];
-      // in open sea the earth's photo stays under the first picture from space; the drawn map is never shown
-      const earthAlpha = isOpenSea ? 1 : earthAlphaAt(scale);
+      // where the drawn map is bare the earth's photo stays under the first picture from space; the drawn map is never shown
+      const earthAlpha = isMapBare ? 1 : earthAlphaAt(scale);
       if (earthAlpha < 1) {
         list.push({id: "map", alpha: 1, enlargement: 0});
       }
@@ -573,7 +594,7 @@
       const nameElement = nameTag.element;
       const nameBox = nameShown > 0 ? {left: nameElement.offsetLeft, top: nameElement.offsetTop, width: nameElement.offsetWidth,
                                        height: nameElement.offsetHeight, shown: nameShown} : null;
-      window.placeDiveState = {time, scale, kmAcross: FRAME_W * EARTH_RADIUS_KM / scale, place, isOpenSea,
+      window.placeDiveState = {time, scale, kmAcross: FRAME_W * EARTH_RADIUS_KM / scale, place, isOpenSea, isMapBare,
                                layers: list.map((one) => ({id: one.id, alpha: one.alpha, enlargement: one.enlargement,
                                                            rect: one.picture ? pictureRectAt(one.picture, scale) : (one.id === "photo" ? photoRectAt(time) : null)})),
                                marker: Number(marker.style.opacity), tag: tagShown, name: nameShown, nameBox,

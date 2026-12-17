@@ -34,6 +34,8 @@ STEPS = [("country", []), ("map", []), ("zoom", None), ("name", []), ("photo", [
 SANTORINI = {"name": "Santorini", "country": "Greece", "lat": 36.4, "lon": 25.43}
 EMPTY_CORNER_SHARE = 0.15               # a tilted scene's black corners: triangles with legs this share of each side
 BIKINI_ATOLL = {"name": "Bikini Atoll", "country": "Marshall Islands", "lat": 11.6018, "lon": 164.9975}   # in open sea
+LAKE_NYOS = {"name": "Lake Nyos", "country": "Cameroon", "lat": 6.441, "lon": 10.298}   # inland, far from any coast
+INLAND_PICTURE_KM = (48, 24, 12)        # the Lake Nyos Short's pictures from space: round the lake 48 km show Cameroon only
 SAMPLE_SECONDS = 0.25
 SEA_ONLY_KM_ACROSS = 2000               # round Bikini Atoll the frame holds no land once it shows less ground than this
 MAX_SEA_ALONE_SECONDS = 0.5             # how long the dive may show the earth's photo of empty sea before the first picture
@@ -174,7 +176,9 @@ def test_each_layer_comes_up_in_the_order_of_its_words():
             top = state["layers"][-1]["id"] if state["layers"][-1]["alpha"] >= 0.999 else None
             if top and (not shown_order or shown_order[-1] != top):
                 shown_order.append(top)
-        expected = ["earth", "map", *[Path(name).stem for name, _, _, _ in PICTURES[frame_name]], "photo"]
+        # round Santorini the wide frame's first picture shows 300 km, 96.5 percent of it sea: there the drawn map is left out
+        map_list = [] if frame_name == "wide" else ["map"]
+        expected = ["earth", *map_list, *[Path(name).stem for name, _, _, _ in PICTURES[frame_name]], "photo"]
         harness.check(f"{frame_name}: the earth, the map, each picture and the photo fill the frame one after another, in order",
                       shown_order == expected, f"{shown_order} against {expected}")
 
@@ -224,6 +228,29 @@ def test_a_dive_onto_an_atoll_in_open_sea_goes_from_the_earth_straight_into_the_
         bare = [round(state["time"], 2) for state in before_first if not any(layer["id"] == "earth" and layer["alpha"] >= 0.999 for layer in state["layers"])]
         harness.check(f"until the first picture is fully up the earth's photo is drawn whole, never faded (map step: {has_map})",
                       bare == [], str(bare[:6]))
+
+
+def test_a_dive_and_a_rise_onto_a_place_deep_in_one_country_never_show_the_flat_drawn_map_defect():
+    # Defect: the Lake Nyos fall and its closing rise each showed about 1.5 s of flat beige with one dot, with no `map` step: the
+    # page drew its own map between the earth and the first picture from space, and round the lake it is all one country.
+    # Fix: where the drawn map would be one colour when the first picture takes over, the earth's photo stays until it covers.
+    picture_list = _make_picture_list("tall")
+    for picture, width_km in zip(picture_list, INLAND_PICTURE_KM):
+        picture["width_km"] = width_km
+    for has_map, is_rising in ((False, False), (True, False), (False, True)):
+        result = _read_states(frame_name="tall", picture_list=picture_list, where=LAKE_NYOS, has_map=has_map, is_rising=is_rising)
+        case = f"map step: {has_map}, rise: {is_rising}"
+        harness.check(f"the inland dive draws its scene ({case})", "value" in result, str(result.get("error"))[:600])
+        if "value" not in result:
+            continue
+        states = result["value"]
+        map_times = [round(state["time"], 2) for state in states if any(layer["id"] == "map" for layer in state["layers"])]
+        harness.check(f"the flat drawn map is never shown ({case})", map_times == [], str(map_times[:6]))
+        first = picture_list[0]["id"]
+        before_first = [state for state in states if not any(layer["id"] == first and layer["alpha"] >= 0.999 for layer in state["layers"])
+                        and not any(layer["id"] not in ("earth", first) for layer in state["layers"])]
+        bare = [round(state["time"], 2) for state in before_first if not any(layer["id"] == "earth" and layer["alpha"] >= 0.999 for layer in state["layers"])]
+        harness.check(f"until the first picture is fully up the earth's photo is drawn whole, never faded ({case})", bare == [], str(bare[:6]))
 
 
 def test_a_dive_onto_an_atoll_crosses_the_empty_sea_in_half_a_second_defect():
@@ -330,6 +357,10 @@ def test_a_rise_mixed_with_the_falls_own_steps_is_refused_by_name():
 def test_a_dive_onto_a_place_with_land_round_it_still_crosses_its_map():
     for frame_name, states in _cached_states():
         harness.check(f"{frame_name}: Santorini is not taken for a place in open sea", not any(state.get("isOpenSea") for state in states), "")
+    # round Santorini the tall frame's first picture shows 150 km, 6 percent of it land: the drawn map is not one colour there
+    tall_states = dict(_cached_states()).get("tall", ())
+    harness.check("tall: the drawn map round Santorini is not taken for one colour", bool(tall_states)
+                  and not any(state.get("isMapBare") for state in tall_states), "")
 
 
 def test_a_picture_from_space_with_empty_corners_in_the_part_shown_is_refused_by_name_defect():
