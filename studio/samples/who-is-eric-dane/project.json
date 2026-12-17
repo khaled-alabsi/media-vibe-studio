@@ -1,0 +1,1090 @@
+{
+ "name": "Who is Eric Dane",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "eric-dane-hospital-and-sea",
+ "pictures": [
+  {
+   "file": "template-s00-tape-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s00-tape-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s00-tape-3.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s00-tape-4.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "strip-4-burlesque-charcoal.png",
+   "drawn": true,
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "person": "Eric Dane",
+   "reference": "Eric_Dane_WHCA_dinner_2008_b_cropped.jpg (Wikimedia Commons)",
+   "prompt": "Drawn as a charcoal sketch on white paper, black and grey charcoal strokes with soft smudged shading, clearly a hand drawing and not a photo, the figure clear and whole, no text, no letters, no numbers, no logos, no signature, no faces. A man in a dark suit, seen strictly from behind, stands upright in the middle of a wide dim office at night, small in the frame, his shoes on the dark floor in full view, facing a big window straight ahead of him, a low table with a tall white skyscraper model directly between him and the window. His head faces straight ahead, away from us, square to the window, so no cheek, no nose, no eye and no glasses show beside it, only the round back of his head and his ears; both hands in his trouser pockets. A high-backed office chair stands to one side, reaching only to his waist. The model is one tall tower of white card on a small block of buildings, as tall as his chest; the big dark window in front of him shows only a soft grey glow from the street below, with no sign, no lettering and no other tower. Soft lamp light on the model, the room dark; everything in black and grey only. He is a tall, broad-shouldered man of about 37 with thick tousled sandy light-brown hair swept up and back on top, a long oval head on a solid neck, in an elegant dark suit; he is alone, we see him whole from head to feet, only his back.",
+   "review": {
+    "critic_saw": "a businessman or executive seen from behind looking out over a city at night, a tower model on the desk",
+    "accepted": true,
+    "prompt_passes": [
+     "Seen strictly from behind, a man in an elegant dark suit looks down at a white architect's model of a tall glass skyscraper on a table, in a dim room with red velvet curtains and stage lights of a nightclub behind the window.",
+     "He is a tall broad-shouldered man of about 37 with short light-brown hair, an oval head; no other people, we see only his back.",
+     "Fresh critics and seven redraws against the whole story and the picture protocol: no signs or lettering, his real hair (thick, tousled, swept up and back), his head square to the window, his hands in his pockets, whole from head to feet, the look said first as black and grey charcoal, no colour named, no signature; the drawn prompt is the one above."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a rich man in a suit at night before a big window, his skyscraper model on the desk",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: office at night, tower model on the table, office chair; he is larger than asked and city towers show in the window",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "short swept-up hair, oval head, solid neck, tall and broad, beside the 2008 photo",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "black and grey charcoal on white paper, clearly a drawing",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "head edges: back of head only, no cheek, nose or glasses; print: none, no signature (bottom edge and book enlarged); hands: both in the pockets, each on its arm; costume: dark suit whole; whole from head to feet",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "close enough: figure, model and chair larger than asked, a skyline in the window, a small book; the role's suited man and tower model are there",
+      "passed": true
+     },
+     {
+      "pass": "real",
+      "critic_saw": "two legs, two shoes, two arms, no loose hands, a normal chair base, no letters",
+      "passed": true
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a man in a suit at night looking at a lit skyscraper model by a city window: the role's sign",
+      "passed": true
+     },
+     {
+      "pass": "people",
+      "critic_saw": "seen strictly from behind, whole, no face; could be the man in the photo, hair tidier and greyer",
+      "passed": true
+     }
+    ]
+   }
+  },
+  {
+   "file": "strip-7-badboys.png",
+   "drawn": true,
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "person": "Eric Dane",
+   "reference": "Eric_Dane_(35417208454)_(cropped).jpg (Wikimedia Commons)",
+   "prompt": "Drawn as a charcoal sketch on white paper, black and grey charcoal strokes with soft smudged shading, no colour, clearly a hand drawing and not a photo. A former army ranger turned mercenary leader, a small figure seen strictly from behind, stands alone and whole far away at the end of a long dark wooden dock at night, about one third of the picture's height, the long dock filling the lower half of the picture, his boots on the planks in full view, facing the black water of a wide bay and the night skyline of Miami far across it. His head is held dead straight, facing ahead, away from us: only the back of his head and both ears show, no cheek, no jaw, no nose and no eye. He wears plain black tactical clothes: a black long-sleeved shirt, a black plate-carrier vest with plain pouches, black cargo trousers and black boots, no badges, no patches and no writing anywhere; a black assault rifle hangs muzzle down along his back on a plain sling over his right shoulder; both arms hang straight at his sides, the hands hidden in front of his thighs. He is a tall, broad, heavily built man of about 51 with thick, full, curly sandy-brown hair, grey only at the temples, a broad square head on a thick neck; he is alone, whole from head to feet, only his back. Drawn as a charcoal sketch on white paper, black and grey charcoal strokes with soft smudged shading, clearly a hand drawing and not a photo, the figure clear and whole, no text, no letters, no numbers, no logos, no faces.",
+   "review": {
+    "critic_saw": "an armed tactical officer seen from behind on a pier at night, looking at a city skyline",
+    "accepted": true,
+    "prompt_passes": [
+     "Seen strictly from behind, the villain of a Miami action film, a former army ranger who leads a mercenary group, stands on a dock at night facing the Miami skyline, in black tactical clothes with a rifle on his back.",
+     "He is a tall, broad, heavily built man of about 51 with thick full curly sandy-brown hair grey at the temples, a broad square head on a thick neck, as his 2017 photo shows; no badges, no writing, no other people.",
+     "Critic notes applied over three tries: rifle muzzle down on a sling, head dead straight with only the back and ears, the hands at his sides, whole from head to boots, and the look sentence said first so the drawing comes out as charcoal."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an armed man in black tactical gear on a dock at night facing a city skyline",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: dock, night bay, Miami skyline, tactical clothes, rifle muzzle down; he is larger in the frame than the third asked and the hands show as fists",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "tall and broad, curly sandy hair, square-ish head beside the 2017 photo; curls tighter than the photo's",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "black and grey charcoal on white paper, reads at once as a drawing",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "head edges: back of head and ears only; print: none on vest, planks or skyline; hands: two, each on its arm; costume: shirt, vest, cargo trousers, boots, rifle as asked; whole from head to boots",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "close enough: the role's moment is all there; larger and nearer than asked, hands show as fists, right ear hidden by hair",
+      "passed": true
+     },
+     {
+      "pass": "real",
+      "critic_saw": "two arms, two fists, two legs, two boots, each hand on its arm, no letters, rifle believable",
+      "passed": true
+     },
+     {
+      "pass": "story",
+      "critic_saw": "an armed man in black tactical gear at night on a dock facing a city skyline: a soldier or mercenary leader by Miami's water",
+      "passed": true
+     },
+     {
+      "pass": "people",
+      "critic_saw": "seen only from behind, whole, no face; could be the man in the photo, curls tighter and head rounder than his",
+      "passed": true
+     }
+    ]
+   }
+  },
+  {
+   "file": "strip-2-xmen.png",
+   "drawn": true,
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "person": "Eric Dane",
+   "reference": "Eric_Dane_WHCA_dinner_2008_b_cropped.jpg (Wikimedia Commons)",
+   "prompt": "Drawn as a charcoal sketch on white paper, black and grey charcoal strokes with soft smudged shading, clearly a hand drawing and not a photo, the figure clear and whole, no text, no letters, no numbers, no logos, no signature, no faces. Three exact copies of one same man stand still side by side in a straight row, seen strictly from behind, on an empty concrete floor at night, all three the same size and the same distance from us, as if one figure were pasted three times. Each stands upright with his arms straight at his sides and his head held dead straight, facing ahead, away from us, so only the back of each head and both ears show; no face, no cheek, no glasses. Each is a tall, heavy, broad-shouldered man of about 33 with a thick neck, short dusty sandy-brown hair tousled up on top and short at the sides, a long solid head, in the same plain work jacket and jeans; each whole from head to feet. Plain dark background, no other people.",
+   "review": {
+    "critic_saw": "a lineup of three identical men seen from behind: clones or one man copied",
+    "accepted": true,
+    "prompt_passes": [
+     "Seen strictly from behind, a mutant who copies himself: several exact copies of one same man stand together, the role's sign being one man many times.",
+     "Each copy is a tall, heavy, broad-shouldered man of about 33 with short sandy-brown hair tousled on top and short at the sides, a long solid head, as his 2008 photo shows; plain clothes of 2006, no glasses.",
+     "Critic notes over nine tries: heads dead straight with only the backs and ears, the copies the same size and pose, no walking (strides differed), no door or yard (a hangar was drawn), and the look said first so it comes out as charcoal; the moment simplified to three copies standing in a row."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "three identical men standing in a row seen from behind: one man copied",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: three copies, same size and pose, heads straight, plain dark background; the floor reads light",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "heavy, broad, short sandy hair tousled on top, solid head, beside the 2008 photo",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "black and grey charcoal with ink lines, clearly a drawing",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "head edges: backs and ears only; print: none, no signature; hands: two each, on their arms; costume: jacket, jeans, shoes as asked; each whole from head to feet",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close: kept every part; the floor reads bright not night, copies not pixel-identical",
+      "passed": true
+     },
+     {
+      "pass": "real",
+      "critic_saw": "two arms, two hands, two legs, two feet each; no melted parts, no letters, no signature",
+      "passed": true
+     },
+     {
+      "pass": "story",
+      "critic_saw": "three same-looking men in the same clothes and pose read as one man copied three times",
+      "passed": true
+     },
+     {
+      "pass": "people",
+      "critic_saw": "all seen from behind and whole, no face; could be him, shoulders slope more than the photo's",
+      "passed": true
+     }
+    ]
+   }
+  },
+  {
+   "file": "strip-5-last-ship.png",
+   "drawn": true,
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "person": "Eric Dane",
+   "reference": "T.A.P.S._honor_gaurd_gala_150318-D-KC128-514.jpg (Wikimedia Commons, US Department of Defense)",
+   "prompt": "A navy captain, seen from behind, stands on a warship's bridge facing a rough grey sea. Through the bridge's wide slanted front windows lies the long grey bow of the destroyer with one gun turret, cutting into dark grey waves under a low grey sky. Rows of dark consoles reach to his hip and a tall captain's chair stands beside him; the ceiling lights hang a hand above his head. He is a tall, broad-shouldered man of about 41 with short light-blond hair and an oval head, in a plain dark blue shipboard coverall of 2014 with a plain dark cap hanging in his right hand; he is alone, we see only his back. Seen as a frame of old colour negative film held up against a bright white light: the orange-amber film base glowing through, soft and blurred with very little detail, coarse film grain, a faint glow at the frame's edges, no text, no letters, no numbers, no logos, no faces.",
+   "review": {
+    "critic_saw": "A blond man in a dark navy coverall stands with his back to us on a ship's bridge, facing a grey warship at sea through slanted windows: a naval officer on the bridge, a warship at sea.",
+    "accepted": false,
+    "prompt_passes": [
+     "A navy ship's captain seen strictly from behind stands on the bridge of a grey warship, looking through the wide front windows at a rough grey sea and the ship's long bow.",
+     "He is a tall broad-shouldered man of about 41 with short light-blond hair, clean shaven, an oval head, in a plain dark blue navy working uniform and a plain dark cap held in his hand; no other people, we see only his back.",
+     "A fresh critic against the whole story: a gun turret so it reads as a warship, the cap plain and in his hand; the drawn prompt is the one above."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a navy officer on a warship's bridge looking out at another warship",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: bridge, slanted windows, consoles, captain's chair, cap in hand; another ship is seen instead of his own bow",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "short light-blond hair, oval head, tall and broad, as the 2015 photo",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "warm film frame with grain and an amber edge",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one head, two arms, two hands, two legs; no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "close enough; another warship seen instead of his own bow, pale sea; person matches the 2015 photo",
+      "passed": true
+     },
+     {
+      "pass": "real",
+      "critic_saw": "one head, two arms and hands, one holding a dark cap, two legs",
+      "passed": true
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a navy coverall, a warship bridge and a warship at sea read as a Navy captain",
+      "passed": true
+     },
+     {
+      "pass": "people",
+      "critic_saw": "from behind, short light-blond hair matches the 2015 photo, oval head, broad shoulders",
+      "passed": true
+     }
+    ]
+   }
+  },
+  {
+   "file": "template-s00-tape-6.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s00-tape-7.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s00-tape-8.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "rail-stage.png",
+   "drawn": true,
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "person": "Eric Dane",
+   "reference": "Eric_Dane_WHCA_dinner_2008_b_cropped.jpg (Wikimedia Commons)",
+   "prompt": "A teenage boy, seen from behind, stands on a school stage in a bright spotlight facing a painted house. The wooden stage floor, dark curtains at both sides, and a plain painted backdrop of a white wooden house with a porch and a garden fence; his long shadow falls across the backdrop. The house's door beside him is hardly taller than he is. He is a tall, broad-shouldered, lean boy of 17 with short light-brown hair and an oval head, in a white shirt with rolled sleeves and dark trousers of 1990; he is alone, we see only his back. Drawn as a soft charcoal and pastel illustration on warm grey paper, muted colours, visible strokes, clearly a drawing and not a photo, no text, no letters, no logos, no faces.",
+   "review": {
+    "critic_saw": "A colored-pencil drawing of a man in a white shirt with rolled sleeves, seen from behind, on a wooden stage between two grey curtains, facing a small white clapboard house lit by a spotlight: a man on a stage, a play.",
+    "accepted": true,
+    "prompt_passes": [
+     "A teenage boy seen strictly from behind stands alone on a small wooden school stage under one bright spotlight, facing rows of empty folding chairs in a dark school hall; a plain painted backdrop of a house behind him.",
+     "He is a tall slim teenager of about 17 with short light-brown hair, an oval head, in a plain white shirt and dark trousers of about 1990; no other people, we see only his back.",
+     "A fresh critic against the whole story: empty chairs are a stand-in, so he faces the painted house of the play he acted in; the drawn prompt is the one above."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a young man on a lit stage facing a painted house set",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: stage, curtains, spotlight, house set, white shirt; the set reads as a real house",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "light-brown hair, oval head, tall and lean beside the door, as the 2008 photo made younger",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a pencil and pastel drawing with visible strokes",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one head, two arms, two hands, two legs, two feet; no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "close enough; the backdrop reads as a real house, he looks about 20; look yes, no face, no letters",
+      "passed": true
+     },
+     {
+      "pass": "real",
+      "critic_saw": "one head, two arms and hands, two legs and feet, no letters",
+      "passed": true
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a figure on a wooden stage in a spotlight with curtains and a painted house reads as a play",
+      "passed": true
+     },
+     {
+      "pass": "people",
+      "critic_saw": "from behind and whole, short blond hair, oval head, slim build; no face",
+      "passed": true
+     }
+    ]
+   }
+  },
+  {
+   "file": "template-s02-time-rail-12.jpg",
+   "prompt": "template placeholder, the ocean drawing comes here",
+   "credit": ""
+  },
+  {
+   "file": "opening-e-2017-comic-con.jpg",
+   "prompt": "Eric Dane at the Last Ship panel, San Diego Comic-Con, 23 July 2017",
+   "credit": "Photo: Gage Skidmore, CC BY-SA 2.0 (https://commons.wikimedia.org/wiki/File:Eric_Dane_(35417208454)_(cropped).jpg)"
+  },
+  {
+   "file": "rail-01-san-francisco-1972.jpg",
+   "prompt": "The San Francisco Bay Area seen by the satellite ERTS-1, October 1972",
+   "credit": "Photo: NASA, public domain (https://commons.wikimedia.org/wiki/File:ERTS-1_San_Francisco_(ARC-1972-AC78-1116).jpg)"
+  },
+  {
+   "file": "rail-02-p3-vp46-1965.png",
+   "prompt": "A P-3A Orion of Patrol Squadron 46 at Naval Air Station Moffett Field, 1965, enlarged",
+   "credit": "Photo: US Navy, public domain (https://commons.wikimedia.org/wiki/File:P-3A_VP-46_at_NAS_Moffett_Field_1965.jpeg); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "rail-05-rebecca-gayheart-2019.jpg",
+   "prompt": "Rebecca Gayheart, Hollywood, 26 June 2019",
+   "credit": "Photo: Glenn Francis, www.PacificProDigital.com, CC BY-SA 4.0 (https://commons.wikimedia.org/wiki/File:Rebecca_Gayheart_2019_by_Glenn_Francis.jpg)"
+  },
+  {
+   "file": "rail-07-whca-dinner-2008-b.png",
+   "prompt": "Eric Dane at the White House Correspondents' Association dinner, Washington, 26 April 2008, enlarged",
+   "credit": "Photo: angela n., CC BY 2.0 (https://commons.wikimedia.org/wiki/File:Eric_Dane_-_White_House_Correspondents%27_Association_Dinner_-_b_(cropped).jpg); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "rail-09-uss-halsey-2014.jpg",
+   "prompt": "The flight deck of the destroyer USS Halsey, 28 January 2014",
+   "credit": "Photo: US Navy, public domain (https://commons.wikimedia.org/wiki/File:140128-N-IU636-136_(12304113706).jpg)"
+  },
+  {
+   "file": "rail-10-shadowbox-2015.jpg",
+   "prompt": "Navy Secretary Ray Mabus gives Eric Dane a shadowbox for his father's Navy service, Washington, 12 June 2015",
+   "credit": "Photo: US Navy, public domain (https://commons.wikimedia.org/wiki/File:Ray_Mabus_presents_actor_Eric_Dane_a_shadow_box_representing_his_father%27s_naval_service._(18680902319).jpg)"
+  },
+  {
+   "file": "rail-14-capitol-dawn.jpg",
+   "prompt": "The US Capitol's west front at dawn, 22 February 2013",
+   "credit": "Photo: Architect of the Capitol, public domain (https://commons.wikimedia.org/wiki/File:Capitol_West_Front_at_Dawn_(8498066918).jpg)"
+  },
+  {
+   "file": "quote-b-march-2015.jpg",
+   "prompt": "Eric Dane in Washington, 17 March 2015",
+   "credit": "Photo: DoD News Features, CC BY 2.0 (https://commons.wikimedia.org/wiki/File:Eric_Dane_March_2015.jpg)"
+  },
+  {
+   "file": "tribute-alyssa-milano-2025.jpg",
+   "prompt": "Alyssa Milano at the New York premiere of Is This Thing On, 2025",
+   "credit": "Photo: Bryan Berlin, CC BY-SA 4.0 (https://commons.wikimedia.org/wiki/File:Alyssa_Milano_Is_This_Thing_On-64_(cropped).jpg)"
+  },
+  {
+   "file": "memorial-c-taps-gala-2015.jpg",
+   "prompt": "Eric Dane at the TAPS Honor Guard Gala, Washington, 18 March 2015",
+   "credit": "Photo: Petty Officer 1st Class Daniel Hinton, US Navy, public domain (https://commons.wikimedia.org/wiki/File:T.A.P.S._honor_gaurd_gala_150318-D-KC128-514.jpg)"
+  },
+  {
+   "file": "question-d-naval-base-2017.jpg",
+   "prompt": "Eric Dane with Captain Roy Love while filming The Last Ship at Naval Base San Diego, 23 March 2017",
+   "credit": "Photo: MC2 Indra Bosko, US Navy, public domain (https://commons.wikimedia.org/wiki/File:Filming_%22The_Last_Ship%22_at_Naval_Base_San_Diego_(7).jpg)"
+  },
+  {
+   "file": "question-d-naval-base-2017-tall.jpg",
+   "prompt": "Eric Dane at Naval Base San Diego, 23 March 2017, a tall cut of the same photo",
+   "credit": "Photo: MC2 Indra Bosko, US Navy, public domain (https://commons.wikimedia.org/wiki/File:Filming_%22The_Last_Ship%22_at_Naval_Base_San_Diego_(7).jpg)"
+  },
+  {
+   "file": "rail-02-p3-vp46-1965-tall.png",
+   "prompt": "A P-3A Orion of Patrol Squadron 46, 1965, a tall cut of the same photo",
+   "credit": "Photo: US Navy, public domain (https://commons.wikimedia.org/wiki/File:P-3A_VP-46_at_NAS_Moffett_Field_1965.jpeg); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "rail-09-uss-halsey-2014-tall.jpg",
+   "prompt": "The flight deck of the destroyer USS Halsey, 2014, a tall cut of the same photo",
+   "credit": "Photo: US Navy, public domain (https://commons.wikimedia.org/wiki/File:140128-N-IU636-136_(12304113706).jpg)"
+  },
+  {
+   "file": "rail-10-shadowbox-2015-tall.jpg",
+   "prompt": "Navy Secretary Ray Mabus gives Eric Dane a shadowbox, 2015, a tall cut of the same photo",
+   "credit": "Photo: US Navy, public domain (https://commons.wikimedia.org/wiki/File:Ray_Mabus_presents_actor_Eric_Dane_a_shadow_box_representing_his_father%27s_naval_service._(18680902319).jpg)"
+  },
+  {
+   "file": "rail-14-capitol-dawn-tall.jpg",
+   "prompt": "The US Capitol's west front at dawn, a tall cut of the same photo",
+   "credit": "Photo: Architect of the Capitol, public domain (https://commons.wikimedia.org/wiki/File:Capitol_West_Front_at_Dawn_(8498066918).jpg)"
+  },
+  {
+   "file": "dvids-army-navy-2014.mp4",
+   "prompt": "Eric Dane, as the captain of The Last Ship, greets the Navy's football team before the Army-Navy game, 10 December 2014",
+   "credit": "U.S. Navy video via DVIDS (https://www.dvidshub.net/video/381017), public domain"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-tape",
+   "title": "Opening: a film strip of the best known roles",
+   "context": "The video's first seconds: the roles a viewer may know Eric Dane from roll past before his face, stopping on Mark Sloan of Grey's Anatomy.",
+   "template": "sketch_strip",
+   "data": {
+    "look": "negative",
+    "old_film": true,
+    "sketches": [
+     {
+      "id": "sketch-1",
+      "src": "resource:strip-4-burlesque-charcoal.png"
+     },
+     {
+      "id": "sketch-2",
+      "src": "resource:strip-7-badboys.png"
+     },
+     {
+      "id": "sketch-3",
+      "src": "resource:strip-2-xmen.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [
+        "sketch-3"
+       ],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: Eric Dane's photo",
+   "context": "After the strip stops on Mark Sloan: his face, the role he is known for, the surprising fact that the part was planned for one episode, and his name.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:opening-e-2017-comic-con.jpg",
+    "spots": [
+     {
+      "id": "spot-face",
+      "x": 0.25,
+      "y": 0.12,
+      "w": 0.55,
+      "h": 0.5,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as Mark Sloan, the plastic surgeon of Grey's Anatomy.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Fans called him McSteamy, and the show had planned him for one episode only.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "spot-face"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "His name was Eric Dane.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-time-rail",
+   "title": "The time rail: his life in time order",
+   "context": "After his name: his life from his birth in 1972, through his Navy father, Grey's Anatomy, the pills, the Navy captain's part and ALS, to his visit to Capitol Hill in the autumn of 2025.",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "frame-sf",
+      "src": "resource:rail-01-san-francisco-1972.jpg",
+      "year": "1972",
+      "focus": 50,
+      "caption": "The Bay Area from space"
+     },
+     {
+      "id": "frame-p3",
+      "src": "resource:rail-02-p3-vp46-1965-tall.png",
+      "focus": 50,
+      "keep": {
+       "x": 0.49,
+       "y": 0.42,
+       "w": 0.34,
+       "h": 0.3
+      },
+      "caption": "Patrol Squadron 46"
+     },
+     {
+      "id": "frame-stage",
+      "src": "resource:rail-stage.png",
+      "focus": 40
+     },
+     {
+      "id": "frame-rebecca",
+      "src": "resource:rail-05-rebecca-gayheart-2019.jpg",
+      "focus": 25,
+      "caption": "Married in Las Vegas"
+     },
+     {
+      "id": "frame-2008",
+      "src": "resource:rail-07-whca-dinner-2008-b.png",
+      "focus": 25,
+      "keep": {
+       "x": 0.38,
+       "y": 0.18,
+       "w": 0.32,
+       "h": 0.25
+      }
+     },
+     {
+      "id": "frame-halsey",
+      "src": "resource:rail-09-uss-halsey-2014-tall.jpg",
+      "year": "2014",
+      "focus": 50,
+      "keep": {
+       "x": 0.2,
+       "y": 0.3,
+       "w": 0.45,
+       "h": 0.35
+      },
+      "caption": "Aboard USS Halsey"
+     },
+     {
+      "id": "frame-shadowbox",
+      "src": "resource:rail-10-shadowbox-2015-tall.jpg",
+      "year": "2015",
+      "focus": 30,
+      "keep": {
+       "x": 0.3,
+       "y": 0.05,
+       "w": 0.5,
+       "h": 0.5
+      }
+     },
+     {
+      "id": "frame-sea",
+      "src": "resource:question-d-naval-base-2017-tall.jpg",
+      "year": "2025",
+      "focus": 50,
+      "keep": {
+       "x": 0.2,
+       "y": 0.03,
+       "w": 0.5,
+       "h": 0.4
+      }
+     },
+     {
+      "id": "frame-capitol",
+      "src": "resource:rail-14-capitol-dawn-tall.jpg",
+      "focus": 50,
+      "keep": {
+       "x": 0.3,
+       "y": 0.35,
+       "w": 0.45,
+       "h": 0.4
+      },
+      "caption": "Washington"
+     }
+    ],
+    "marquee": {
+     "top": "Navy Secretary Mabus",
+     "name": "Eric Dane"
+    }
+   },
+   "animations": [
+    {
+     "words": "His story began in nineteen seventy-two, in San Francisco.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "frame-sf"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "frame-sf"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "His father had served in the Navy, and died when Eric was seven.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "frame-p3"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "frame-p3"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "At school Eric took a drama class only because he thought he could skip it.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "frame-stage"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Instead a school play by Arthur Miller made him want to act, so at twenty-one he moved to Los Angeles.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "While he still got only small parts, he met the actress Rebecca Gayheart, and in two thousand four they married. They had two daughters.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "frame-rebecca"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "frame-rebecca"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "That one episode came in two thousand six, and soon he was in the main cast.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "frame-2008"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But a neck injury left him addicted to painkillers, and in twenty eleven he went into rehab.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "In twenty fourteen he played the captain of a Navy destroyer in The Last Ship.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "frame-halsey"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "frame-halsey"
+       ],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "In June twenty fifteen the Navy gave him a case honouring his father's service, and he called playing a Navy captain a nice nod to his dad.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "frame-shadowbox"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "marquee",
+       "targets": [],
+       "at": 0.15
+      }
+     ]
+    },
+    {
+     "words": "Years later his right hand grew weak, and in April twenty twenty-five he told the world he had A L S, a disease that weakens the muscles.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "frame-sea"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "That autumn he asked lawmakers on Capitol Hill to renew a law that gives people with A L S drugs still being tested.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "frame-capitol"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "frame-capitol"
+       ],
+       "at": 0.35
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-his-words",
+   "title": "His words to his daughters",
+   "context": "Right after his visit to Capitol Hill, filmed for the I AM ALS documentary: what he wanted his daughters, who had just pulled him from the sea, to see in how he faced ALS.",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "I'm just trying to, like, walk through this thing with as much grace and dignity as I can, so I can show my kids: this is how you do this.",
+    "author": "Eric Dane, to the I AM ALS crew, 2025",
+    "face": {
+     "src": "resource:quote-b-march-2015.jpg",
+     "focus": 30
+    }
+   },
+   "animations": [
+    {
+     "words": "That year he told the film crew of an A L S documentary what he wanted his daughters to see. \"I'm just trying to, like, walk through this thing with as much grace and dignity as I can, so I can show my kids: this is how you do this.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.3
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.9
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-own-voice",
+   "title": "His own voice, as the Navy captain",
+   "context": "After his words to his daughters, the video goes back to the part that tied him to his father's Navy: his own voice in December 2014, as the captain of The Last Ship.",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:dvids-army-navy-2014.mp4",
+    "recording_width": 1280,
+    "recording_height": 720,
+    "layout": "tv",
+    "clip_start": 0,
+    "speed": 1,
+    "film_sound": false,
+    "marks": [
+     {
+      "id": "navy-patch",
+      "x": 0.6,
+      "y": 0.63,
+      "width": 0.1,
+      "height": 0.08,
+      "shape": "arrow",
+      "kind": "strength"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Years before his illness, he had recorded a greeting for the Navy's football team, in his role from that show.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "point",
+       "targets": [
+        "navy-patch"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "This is Eric Dane from TNT's The Last Ship, Commanding Officer Tom Chandler, USS Nathan James.",
+     "mood": "neutral",
+     "recording": "resource:dvids-army-navy-2014.mp4@0-8.12",
+     "events": [
+      {
+       "action": "clear",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-tribute",
+   "title": "What a co-star saw in him",
+   "context": "After his own voice as the Navy captain: how a woman who acted with him saw him with his family, the daughters and Rebecca the video already named.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:tribute-alyssa-milano-2025.jpg",
+    "spots": [
+     {
+      "id": "spot-milano",
+      "x": 0.3,
+      "y": 0.06,
+      "w": 0.4,
+      "h": 0.36,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Alyssa Milano, who acted with him in the show Charmed, once wrote that his voice changed whenever he said the names of his daughters and Rebecca.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "spot-milano"
+       ],
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-death",
+   "title": "His death",
+   "context": "The last event of his life, after his fight with ALS; only the closing question's own scene follows.",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:memorial-c-taps-gala-2015.jpg",
+    "face": {
+     "x": 0.27,
+     "y": 0.17,
+     "w": 0.27,
+     "h": 0.22
+    },
+    "name": "Eric Dane",
+    "died": 2026,
+    "place": "Los Angeles"
+   },
+   "animations": [
+    {
+     "words": "Eric Dane died in Los Angeles on the nineteenth of February, twenty twenty-six. He was fifty-three.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-question",
+   "title": "The question to the viewer",
+   "context": "After his death: a pause on his last good photo, smiling at the Navy base where The Last Ship was filmed, then the closing question alone.",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:question-d-naval-base-2017-tall.jpg"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What is your favourite Eric Dane show?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}
