@@ -1128,6 +1128,27 @@ def list_tools_for_kind(kind: str) -> list[str]:
     return video_format_service.find_allowed_templates({"videoFormat": KINDS_TO_FORMAT[kind]})
 
 
+BUILD_FREE_DISK_BYTES = 2 * 1024 ** 3                          # a Short's build folder and video take about 0.7 GB; a long video more
+
+
+def read_free_bytes(folder: Path) -> int:
+    """Give me the free bytes of the disk that holds `folder` (a test replaces this)."""
+
+    return shutil.disk_usage(folder).free
+
+
+def find_free_disk_refusal(folder: Path) -> str | None:
+    """Give me why a build cannot start on the disk that holds `folder`, or None when it has room: a build that runs out of
+    disk dies after its voice was spoken (a place Short died twice at its scene renders, about 20 minutes each)."""
+
+    free_bytes = read_free_bytes(folder)
+    if free_bytes >= BUILD_FREE_DISK_BYTES:
+        return None
+
+    return (f"the disk holding {folder} has {free_bytes / 1024 ** 3:.1f} GB free and a build needs "
+            f"{BUILD_FREE_DISK_BYTES / 1024 ** 3:.0f} GB: remove older builds of this project or make room first")
+
+
 def list_tall_template_refusals(project: dict) -> list[str]:
     """Give me one line for each scene of a Short whose tool does not draw whole inside the tall frame; none for a Long."""
 

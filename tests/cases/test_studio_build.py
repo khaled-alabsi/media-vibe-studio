@@ -264,6 +264,27 @@ def test_a_video_that_uses_one_tool_too_much_is_refused_defect():
                   str(studio_project_service.list_tool_use_refusals(json.loads(template_file.read_text()))))
 
 
+def test_a_build_on_a_nearly_full_disk_is_refused_before_its_voice_is_spoken_defect():
+    # Defect: a place Short's build ran out of disk twice at its scene renders, each after about 20 minutes of voice and
+    # drawing, and no video came out. Fix: a build refuses to start, naming the free space, when the disk holding the
+    # project has less room than a build needs.
+    _, project_file = _make_project("short", {"shape": "circle", "corner": "top-right", "size": "small"})
+    output_file = Path(tempfile.mkdtemp()) / "video.mp4"
+    real_read = studio_project_service.read_free_bytes
+    studio_project_service.read_free_bytes = lambda folder: 300 * 1024 ** 2
+    try:
+        exit_code, lines, model_calls = _build(project_file, output_file)
+    finally:
+        studio_project_service.read_free_bytes = real_read
+    harness.check("the build stops before anything is made", exit_code == 2 and not output_file.with_suffix("").exists(),
+                  f"{exit_code} {lines}")
+    harness.check("it names the free space and what to do",
+                  any("has 0.3 GB free and a build needs 2 GB" in line for line in lines), str(lines))
+    harness.check("enough room lets it through",
+                  studio_project_service.find_free_disk_refusal(project_file.parent) is None
+                  or studio_project_service.read_free_bytes(project_file.parent) < studio_project_service.BUILD_FREE_DISK_BYTES)
+
+
 def _make_tv_scene(play_animation: int,
                    clip_start: float,
                    film_sound: bool = False) -> dict:
