@@ -878,6 +878,9 @@
       masterTimeline.set("body", {backgroundColor: "#000", backgroundImage: "none"}, sceneDuration - TAIL_FADE_SECONDS);
     }
     masterTimeline.to("#stage", {opacity: 0, duration: TAIL_FADE_SECONDS}, sceneDuration - TAIL_FADE_SECONDS);
+    // and fades in over its first seconds: two scenes joined end to end pass through the background, never cutting in at
+    // full light after the one before faded out (constitution rule 36: no picture starts abruptly)
+    masterTimeline.fromTo("#stage", {opacity: 0}, {opacity: 1, duration: TAIL_FADE_SECONDS}, 0);
     masterTimeline.seek(0, false);
 
     return sceneDuration;
