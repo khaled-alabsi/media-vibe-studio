@@ -23,7 +23,8 @@ from services.ignore_list_service import IgnoreList
 
 BASE_STEPS = ["enumerate", "script", "narrate", "direct", "work", "finalize"]  # the program's six steps before workflows
 WHO_IS_STEPS = ["timeline-research", "research-enhancement", "enumerate", "script", "narrate", "scene-plan",
-                "words-against-plan", "draw-sketches", "work", "scene-review", "finalize"]  # the owner's eleven, in order
+                "words-against-plan", "draw-sketches", "work", "scene-review", "rule-check",
+                "finalize"]  # the owner's twelve, in order; the rule check comes right after the critic
 
 
 def _make_context() -> Path:
@@ -428,10 +429,10 @@ def test_a_style_and_a_concept_that_do_not_match_are_refused():
     harness.check("a taste with no style", "style" in _refusal(context_dir=context_dir, taste="neon"))
 
 
-def test_who_is_actor_makes_its_eleven_steps_in_order():
+def test_who_is_actor_makes_its_twelve_steps_in_order():
     who_is = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style="who-is-actor")
     harness.check("who-is researches, enhances the research, plans, writes, speaks, plans each scene sentence by sentence, "
-                  "checks the words against the plan, draws the sketches, builds, reviews and joins",
+                  "checks the words against the plan, draws the sketches, builds, reviews, checks the rules and joins",
                   _step_ids(who_is) == WHO_IS_STEPS, str(_step_ids(who_is)))
     harness.check("the director, the content step and the gap filling step are gone from who-is",
                   not {"direct", "content", "media-gap-filling"} & set(_step_ids(who_is)), str(_step_ids(who_is)))
@@ -448,14 +449,20 @@ def test_who_is_actor_makes_its_eleven_steps_in_order():
     harness.check("the sketches are drawn after the plan check that orders them",
                   "sketch-list" in reads["draw-sketches"], str(reads["draw-sketches"]))
     harness.check("assembly reads the scene review", "scene-review" in reads["finalize"], str(reads["finalize"]))
+    # the owner: "add a new step after the critic, which is rule check ... The input is the spoken text and the shown
+    # images and the temporal relation and the sequence. And output is a rule that is broken, zero for no broken rule.
+    # Warning for possible broken rule."
+    harness.check("the rule check reads the spoken words, the shown pictures and the scene review, and assembly reads it",
+                  {"narration", "scenes", "scene-review"} <= set(reads["rule-check"])
+                  and "rule-check" in reads["finalize"], str(reads))
     part_dict = {step.id: " ".join(part.text for part in step.parts) for step in who_is.steps}
     # the owner removed the plan check's own critic: "Remove this plan critic. It's not part of the style or the flow."
     harness.check("the plan check has a find part and an enhance part, and no critic of its own",
                   all(text in part_dict["words-against-plan"] for text in ("Part 1, find the issue", "Part 2, enhance it"))
                   and "subagent" not in part_dict["words-against-plan"] and "critic" not in part_dict["words-against-plan"],
                   part_dict["words-against-plan"][:300])
-    harness.check("the scene plan, the sketch step and the scene review are each given their own part",
-                  all(part_dict[step_id] for step_id in ("scene-plan", "draw-sketches", "scene-review")),
+    harness.check("the scene plan, the sketch step, the scene review and the rule check are each given their own part",
+                  all(part_dict[step_id] for step_id in ("scene-plan", "draw-sketches", "scene-review", "rule-check")),
                   str({step_id: bool(text) for step_id, text in part_dict.items()}))
     harness.check("the scriptwriter is told to write only the words", "Write only the words" in part_dict["script"],
                   part_dict["script"][:200])

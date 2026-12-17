@@ -9,9 +9,9 @@ The person is named in the request. When the request names nobody, the agent sug
 line on why now (in the news, a date, a surprising story), and the owner picks one. The person is asked or suggested
 again for every video.
 
-Every video of this concept is made by its workflow (`who-is.workflow.json`), in eleven steps: timeline research,
+Every video of this concept is made by its workflow (`who-is.workflow.json`), in twelve steps: timeline research,
 research enhancement, the planner, the scriptwriter, the voice, the scene plan, the words-against-plan check, drawing
-the sketches, the scene designer, the scene review and assembly. You do every step yourself, one after the other, each
+the sketches, the scene designer, the scene review, the rule check and assembly. You do every step yourself, one after the other, each
 reading what the steps before it wrote (the step's `reads` in the printed workflow); only the critics are played by a
 subagent. The voice comes before the scene plan, so the plan is made from the real seconds of every sentence, and no
 sketch is drawn before the plan that orders it is checked against the words. The order is not a waterfall for media:
@@ -550,3 +550,29 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   over a photo of the subject.
 - A fault goes back to the step that owns it: a wrong or missing picture or move to "Scene plan" and "Words against
   plan", a scene that is not built as planned to the scene designer. Judge again after each fix, at most three rounds.
+
+## Rule check
+
+The owner's words: "add a new step after the critic, which is rule check. Adjust focus on rule check. The input is the
+spoken text and the shown images and the temporal relation and the sequence. And output is a rule that is broken, zero
+for no broken rule. Warning for possible broken rule."
+
+- Run this step on the built video after the scene review's faults are fixed, with a fresh subagent that made none of
+  the video, and give it this part as its instruction. It checks only rules: it reads the constitution, this concept,
+  the style and the taste to their last line, and checks each numbered rule and each rule of those files against the
+  video, one by one. It gives no opinion on what is merely weak or could be nicer: that was the scene review's job.
+- Give it four things, all from the built video: every spoken sentence, word for word; the pictures shown, a still at
+  each sentence's start, one every 2 seconds inside it and one at each event of the scene; when each sentence and each
+  picture starts and ends; and the order of the sentences and pictures, scene by scene.
+- It checks each rule against all four together. A rule about one sentence (rule 5, rule 6) is read on the words. A
+  rule about what is seen while something is said (rules 3, 12, 25, 40) is read on the stills of that sentence's
+  seconds. A rule about time (rule 18, a picture held too long; rule 36, a hard cut) is read on the start and end
+  times. A rule about the order (rule 35, a fact said twice; rule 5, a jump with no transition; rule 28, a picture
+  shown again) is read on the whole sequence, from the first scene to the last.
+- It writes `rule-check.md` beside the video, one line per finding, and nothing else:
+  `broken · <the rule: its number, or the file and its part> · <scene>, <second> · <the words then> · <what the screen
+  shows then> · <why it breaks the rule>`. A rule it cannot settle from what it was given is a `warning` line in the
+  same shape, saying what it could not see. The last line is the count of rules broken, `0` when none is.
+- A rule broken goes back to the step that owns it, as a fault of the scene review does, and the check runs again on
+  the new build. The video goes to the owner only at 0. Look at every `warning` yourself on the full-size frames and
+  write beside it whether the rule is broken (then fix it) or not, and why.

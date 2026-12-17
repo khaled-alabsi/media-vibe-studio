@@ -1,0 +1,8 @@
+{
+  "short": "a fresh checker lists every rule the words and pictures break, 0 when none",
+  "does": "Has a fresh checker, after the critic, look only at the rules: given every spoken sentence, the pictures shown, when each starts and ends and their order, it checks every rule of the constitution, the concept, the style and the taste one by one, and lists each rule broken, 0 when none is, and each rule possibly broken as a warning. A broken rule goes back to the step that owns it.",
+  "runner": "worker",
+  "reads": ["scenes", "narration", "direction", "scene-review"],
+  "writes": ["rule-check"],
+  "parts": ["Rule check"]
+}
