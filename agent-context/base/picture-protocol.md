@@ -30,7 +30,9 @@ names its look in its drawing part, as the exact sentence that opens every promp
 look, choose one that fits the video's look and its subject before the first prompt, write it in the video's plan as
 that sentence, and open every prompt of the video with it (`mvs draw` puts a list's look sentence before each prompt).
 A look said after a long prompt is drawn past: klein drew a charcoal look in full colour and a pencil look like a
-photo, and drew both right once the look came first. Two drawings of one video in two looks read as pictures from
+photo, and drew both right once the look came first. When the look is black and grey, name no colour anywhere in
+the prompt ("dark scrubs", never "dark blue scrubs"): a colour the prompt names wins over the look, and a charcoal
+drawing came out with green walls and navy scrubs. Two drawings of one video in two looks read as pictures from
 two videos. When the tool that shows the picture changes its look itself (a filter that turns it into a negative,
 tints or softens it), the look sentence describes the picture before that change, and the critics get that sentence:
 a look asked of the model and made again by the tool comes out twice, and right pictures fail their look check.
