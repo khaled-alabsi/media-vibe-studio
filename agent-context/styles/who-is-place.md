@@ -177,6 +177,12 @@ Anti-patterns, never in any video of this style:
   unsafe, the source that says so.
 - A legend or a haunting goes into the note as what is told, with who tells it and since when, apart from the
   events that are documented.
+- Collect what the best-known voices said about the place's story: political figures and parties of any side (left,
+  right or other), religious leaders and religious groups, and public opinion (a known person, a movement, a group of
+  the people it touched). For each one write who said it, what they said in their own words, when and where, and its
+  source. The owner: "we want the most known political opinion to the topic. Maybe religious people and maybe public
+  opinion from any political side, left, right, whatever. I mean, what the people say, the most known people as a
+  person or as a group about the topic. That will be a very good enrichment for this video and future one."
 - For every person, group or animal the place's story hurt or moved, collect what came of them, with its source:
   who fell ill or died, how many, how soon, where they were taken, whether they came back. Write "no source found"
   beside one you searched for and did not find, so the script tells only what is known.
@@ -279,6 +285,10 @@ Anti-patterns, never in any video of this style:
   Part 2 goes on from the hook and never says its fact again (constitution rule 35).
 - A quote is word for word from the research note and said to be one, in a whole sentence before it, and it comes
   right after the story it belongs to.
+- Tell what the best-known voices said about the story, from the research note: a political figure or party, a
+  religious leader or group, or the public, whichever the note holds as the most known. Say it as theirs, with who
+  said it and when, right after the event they spoke of ("When the gas was found, the bishop of the region said
+  ..."), never as the video's own view.
 
 ## Fact critic (replaces)
 
@@ -293,6 +303,9 @@ Anti-patterns, never in any video of this style:
 - Refuse as `major` an advert word ("paradise", "must see", "best kept secret", "breathtaking"): the script says
   what is there.
 - What a newspaper reported is told as "the Guardian reported", never as plain fact.
+- Refuse as `major` a script that leaves out what the best-known voices said (political, religious or public) when
+  the research note holds it, and an opinion told as the video's own view or as a fact: read every opinion for who
+  holds it and when they said it.
 - Refuse as `major` a person, a group or an animal the script puts in harm's way or moves without saying what came of
   them: after each such sentence, ask "and what happened to them?", and name the outcome the research note holds.
 - Refuse as `major` a fact the sentence before it does not lead to, inside a scene too: read the script aloud in
