@@ -50,23 +50,131 @@
    "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
   },
   {
-   "file": "night-foam.png",
-   "prompt": "A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo: a round crater lake at night, ringed by steep dark grassy hills, under a faint moon behind thin cloud. From the middle of the black water a tall white column of water and foam rises high into the night sky, spray falling back around its foot and rings spreading on the water. No people, no animals, no buildings, no boats, no letters or numbers.",
-   "credit": "illustration made for this video with FLUX.2 klein 4B through the model server; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0",
+   "file": "night-foam-2.png",
+   "prompt": "A round crater lake at night, its dark water seething with white foam under a low pale gas cloud. Steep dark grassy hills ring the lake, with one low gap in the rim at the bottom of the frame. Across a wide patch in the middle of the black water, about half the lake across, the surface boils and fizzes with countless small bubbles and white froth, churned into low bulging mounds. From the foam a low, flat, heavy cloud of pale grey gas spreads outward across the water, hugging the surface and creeping toward the gap in the rim. Above, a waning gibbous moon shows faintly behind thin cloud and lights the foam. The hills are empty grassland, as in the Cameroon highlands in 1986. Seen from a high point on the rim. A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo.",
+   "credit": "illustration made for this video with FLUX.2 klein 4B (Black Forest Labs, Apache 2.0) through the model server, seed 23; two small poles on the horizon painted out; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0",
    "drawn": true,
    "review": {
-    "critic_saw": "A geyser erupting from a dark lake; a fountain in a crater lake at night. No writing, face, person or animal.",
-    "accepted": true
+    "critic_saw": "A tall night drawing of a round dark lake in a green grassy crater, with a big mass of white foam and bubbles boiling up across the middle and a thin plume of smoke or steam at the right rim; a viewer would call it a foaming crater lake under the full moon. No buildings, people, animals, faces or letters; no religion, culture or time it should not have.",
+    "accepted": true,
+    "prompt_passes": [
+     "A round crater lake at night whose deep water rises and foams up in its middle. Steep dark grassy hills ring the lake. In the middle of the black water a wide patch of white foam and bubbles rises and spreads in rings. Seen from a high point on the rim, under a faint moon. A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo.",
+     "A round crater lake at night whose deep water rises and foams up in its middle. Steep dark grassy hills of the Cameroon highlands ring the lake, bare of buildings, roads and lights, as in 1986. In the middle of the black water a wide patch of white foam and bubbles rises and spreads in rings. Seen from a high point on the rim, under a faint moon. A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo.",
+     "A round crater lake at night, its dark water seething with white foam under a low pale gas cloud. Steep dark grassy hills ring the lake, with one low gap in the rim at the bottom of the frame. Across a wide patch in the middle of the black water, about half the lake across, the surface boils and fizzes with countless small bubbles and white froth, churned into low bulging mounds. From the foam a low, flat, heavy cloud of pale grey gas spreads outward across the water, hugging the surface and creeping toward the gap in the rim. Above, a waning gibbous moon shows faintly behind thin cloud and lights the foam. The hills are empty grassland, as in the Cameroon highlands in 1986. Seen from a high point on the rim. A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a dark crater lake at night with a wide mass of white foam and gas mounds boiling up in its middle, under the moon",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the lake narrows to the gap at the bottom instead of being round, the moon is nearly full instead of waning, and the gas sits as mounds on the foam instead of a flat sheet creeping to the gap; the foam, the gas, the rim gap and the empty hills the sentences need are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "yes: dark ink lines with muted blue-grey and green-grey washes, clearly a drawing",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person or animal; no face; no letters; two small power poles on the horizon, wrong for 1986, were painted out",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Foam, bubbles, rim gap and empty hills are there; the lake is heart-shaped, the slopes gentle, the gas puffy mounds rather than a flat cloud creeping to the gap, the moon nearly full. Scene close enough, in the look.",
+      "passed": true
+     },
+     {
+      "pass": "real",
+      "critic_saw": "No melted or broken parts, no letters, faces or people; the pointed lake end reads as a spillway; two tiny smudges where the poles were, since painted out again.",
+      "passed": true
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A lake bubbling and foaming over at night, which is the moment the deep water rose and the gas burst free; right time and place, no person. The lake is gentler than Nyos's crater and a smoke wisp rises at the far shore.",
+      "passed": true
+     },
+     {
+      "pass": "people",
+      "critic_saw": "No person, face or figure; the foam, the crack, the grass and the rock read as what they are.",
+      "passed": true
+     }
+    ]
    }
   },
   {
-   "file": "night-gas-village.png",
-   "prompt": "A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo: a steep, narrow valley at night seen from above and behind, running from the top of the frame to the bottom, between dark grassy hills with a faint crater rim far up at the top. A thick pale mist pours down the valley floor from the top of the frame, spreading as it flows and reaching the roofs of a small scattered hamlet at the bottom. The hamlet has about ten plain rectangular houses with mud-brick walls and low pitched roofs, some of corrugated metal, with a few banana plants and small maize plots between them. The mist is already flowing between the first houses. The front house has a closed door and one small warm lit window, the only light in the picture. No people, no animals, no faces, no ghosts, no letters or numbers.",
-   "credit": "illustration made for this video with FLUX.2 klein 4B through the model server; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0",
+   "file": "night-gas-village-2.png",
+   "prompt": "At night, a thick, heavy grey gas fills the whole floor of a valley and floods a small hamlet of mud-brick houses up to their doors. Seen from a little above, at the edge of the hamlet, looking up the valley. The gas lies low and dense over all the ground, from wall to wall of the valley, about as high as the doors, rolling forward in heavy curling waves drawn with fine ink lines and soft grey washes; its top is level, and the dark air above it is clear. It hides the lower half of every house, every path and all the grass, and at its front edge it presses the banana leaves flat. About eight small rectangular houses with mud-brick walls and corrugated zinc roofs stand half sunk in the gas, dark and silent; every window is black and every door shut. At the far end the valley climbs to a long, low, dark ridge, the rim of a crater lake, under a night sky with a faint moon behind thin cloud. The whole picture is in night colours, dark blue-grey and black, the zinc roofs catching a little moonlight. The hamlet is in the Cameroon highlands in 1986, with no road, car or electric light. A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo.",
+   "credit": "illustration made for this video with Z-Image Turbo (Tongyi, Apache 2.0) through the model server, seed 7, after FLUX.2 klein failed five drawings of the gas; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0",
    "drawn": true,
    "review": {
-    "critic_saw": "A misty village in a valley below a crater; a foggy village at night: mist runs like a river down the valley between metal-roofed houses. No writing, face, person or animal; reads as rural tropical Africa, present day or recent.",
-    "accepted": true
+    "critic_saw": "A moonlit night over a hill village where thick swirling grey gas fills the valley around six brick huts with corrugated metal roofs, banana leaves in front; a viewer would call it a toxic cloud over an African village. Rural Central African highland village, recent era; no religion, face, person, animal or letters.",
+    "accepted": true,
+    "prompt_passes": [
+     "A pale gas cloud pours down a valley at night into a small hamlet of houses. Seen from above and behind on a hillside, the valley runs from a crater rim at the top of the frame to the hamlet at the bottom, between dark grassy hills. The gas flows down the valley floor and reaches the first houses. A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo.",
+     "A pale gas cloud pours down a valley at night into a small hamlet of houses. Seen from above and behind on a hillside, the valley runs from a crater rim at the top of the frame to the hamlet at the bottom, between dark grassy hills. The hamlet, in the Cameroon highlands in 1986, has about ten small rectangular houses with mud-brick walls and corrugated zinc roofs, with banana plants and small maize plots between them, and no road, car or electric light. The gas flows down the valley floor and reaches the first houses. A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo.",
+     "At night, a thick, heavy grey gas fills the whole floor of a valley and floods a small hamlet of mud-brick houses up to their doors. Seen from a little above, at the edge of the hamlet, looking up the valley. The gas lies low and dense over all the ground, from wall to wall of the valley, about as high as the doors, rolling forward in heavy curling waves drawn with fine ink lines and soft grey washes; its top is level, and the dark air above it is clear. It hides the lower half of every house, every path and all the grass, and at its front edge it presses the banana leaves flat. About eight small rectangular houses with mud-brick walls and corrugated zinc roofs stand half sunk in the gas, dark and silent; every window is black and every door shut. At the far end the valley climbs to a long, low, dark ridge, the rim of a crater lake, under a night sky with a faint moon behind thin cloud. The whole picture is in night colours, dark blue-grey and black, the zinc roofs catching a little moonlight. The hamlet is in the Cameroon highlands in 1986, with no road, car or electric light. A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a heavy swirling grey gas flooding down a valley at night and swallowing the back houses of a mud-brick village",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the gas buries the back houses but the three front houses stand at its edge on clear ground, there are 6 houses instead of about 8, and two doors stand dark and open; the gas pouring into the village at night, the zinc roofs, the dark windows and the low rim the sentences need are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "yes: dark ink lines with muted blue-grey washes, night colours, clearly a drawing",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person or animal; no face; no letters, signature checked in both bottom corners",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Gas floods the valley wall to wall in heavy curling ink waves into the hamlet at night, windows black, zinc roofs in moonlight, low ridge, faint moon; the three front houses stand clear, 6 houses, two doors open, no flattened banana leaves. Scene close enough, in the look.",
+      "passed": true
+     },
+     {
+      "pass": "real",
+      "critic_saw": "No bent or melted buildings, roofs and brick courses coherent; small oddities at full size only (two round holes in walls, a pale lump by a door, a shrub in the gas); no face or text.",
+      "passed": true
+     },
+     {
+      "pass": "story",
+      "critic_saw": "It shows the very thing: heavy gas running down a valley into a village of mud-brick houses with zinc roofs, dark shut-in houses for the sleepers; 1986 Cameroon highlands, no volcano cone or eruption. The swirls could read as water; the words settle it.",
+      "passed": true
+     },
+     {
+      "pass": "people",
+      "critic_saw": "No person, face or figure anywhere, every door and window checked at 2x to 4x; no ghost shape.",
+      "passed": true
+     }
+    ]
    }
   },
   {
@@ -80,9 +188,9 @@
    "credit": "Lake Nyos, 1986, Jack Lockwood, US Geological Survey, public domain (Wikimedia Commons, Lake Nyos 1986 001.jpg); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
   },
   {
-   "file": "monoun-2008.jpg",
+   "file": "lake-layers-cut.png",
    "prompt": "",
-   "credit": "Lake Monoun, 2008, Prosper Mekem, CC BY-SA 4.0 (Wikimedia Commons, Monoun.jpg)"
+   "credit": "Stratified meromictic lakes with dissolved CO2, Holly Hudson and Bob Kirschner, CC BY 4.0 (Wikimedia Commons, Meromictic stratified Lakes.jpg); changed: its right part cut tall and its labels removed"
   },
   {
    "file": "raft-2001.png",
@@ -110,25 +218,17 @@
     "corner": "top-right",
     "size": "small"
    },
-   "context": "The video's first seconds: the lake in its crater just after the gas, a cow the gas killed, then the lake from the air at its name.",
+   "context": "The video's first seconds: the night drawing of the foaming lake, the lake from the air just after the gas at the number of its dead, then the lake in its crater at its name.",
    "template": "footage_mix",
    "data": {
     "footage": [
      {
-      "id": "rim",
+      "id": "night",
       "kind": "photo",
-      "src": "resource:nyos-rim-1986.png",
+      "src": "resource:night-foam-2.png",
       "move": "push_in",
-      "x": 0.6,
-      "y": 0.5
-     },
-     {
-      "id": "cow",
-      "kind": "photo",
-      "src": "resource:cow-1986.png",
-      "move": "pull_out",
       "x": 0.5,
-      "y": 0.5
+      "y": 0.55
      },
      {
       "id": "aerial",
@@ -137,6 +237,14 @@
       "move": "push_in",
       "x": 0.42,
       "y": 0.55
+     },
+     {
+      "id": "rim",
+      "kind": "photo",
+      "src": "resource:nyos-rim-1986.png",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.5
      }
     ],
     "texts": [
@@ -155,15 +263,23 @@
    "musicInPauses": "up",
    "animations": [
     {
-     "words": "A gas cloud from a lake in Cameroon once killed one thousand seven hundred and forty-six people in a single night.",
+     "words": "In one night, a lake's gas killed one thousand seven hundred and forty-six people.",
      "mood": "neutral",
      "events": [
       {
        "action": "show",
        "targets": [
-        "rim"
+        "night"
        ],
        "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "aerial"
+       ],
+       "at": 0.5,
+       "how": "fade"
       }
      ]
     },
@@ -174,7 +290,7 @@
       {
        "action": "show",
        "targets": [
-        "aerial"
+        "rim"
        ],
        "at": 0.0,
        "how": "fade"
@@ -185,20 +301,6 @@
         "name"
        ],
        "at": 0.35
-      }
-     ]
-    },
-    {
-     "words": "That night was in August nineteen eighty-six. Most of them died in their sleep, and so did three thousand five hundred of their animals.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "show",
-       "targets": [
-        "cow"
-       ],
-       "at": 0.52,
-       "how": "fade"
       }
      ]
     }
@@ -213,13 +315,18 @@
     "corner": "top-right",
     "size": "small"
    },
-   "context": "The viewer knows the lake's name and its dead: now where it lies, where its gas comes from, and why the lake held that gas until it could hold no more.",
+   "context": "The viewer knows the lake's name and its dead: now where it lies, how far from the capital a viewer knows, and that it fills a volcano's crater.",
    "template": "place_dive",
    "data": {
     "name": "Lake Nyos",
     "country": "Cameroon",
     "lat": 6.441,
     "lon": 10.298,
+    "city": {
+     "name": "Yaoundé",
+     "lat": 3.848,
+     "lon": 11.502
+    },
     "pictures": [
      {
       "id": "w48",
@@ -235,11 +342,6 @@
       "id": "w12",
       "src": "resource:dive-12km.jpg",
       "width_km": 12
-     },
-     {
-      "id": "w6",
-      "src": "resource:dive-6km.png",
-      "width_km": 6
      }
     ],
     "tag": {
@@ -250,26 +352,37 @@
    },
    "animations": [
     {
-     "words": "It lies in Cameroon's northwest, about three hundred and fifteen kilometres from the capital, Yaoundé.",
+     "words": "It lies in the northwest of Cameroon.",
      "mood": "neutral",
      "events": [
       {
        "action": "country",
        "targets": [],
-       "at": 0.0,
+       "at": 0.7,
        "seconds": 1.4
+      }
+     ]
+    },
+    {
+     "words": "The capital, Yaoundé, is about three hundred and fifteen kilometres away.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "city",
+       "targets": [],
+       "at": 0.2
       },
       {
        "action": "zoom",
        "targets": [
         "w48"
        ],
-       "at": 0.45
+       "at": 0.95
       }
      ]
     },
     {
-     "words": "It fills the crater of an old volcano.",
+     "words": "Out there, Lake Nyos fills the crater of a volcano.",
      "mood": "neutral",
      "events": [
       {
@@ -282,40 +395,16 @@
       {
        "action": "name",
        "targets": [],
-       "at": 0.1
-      }
-     ]
-    },
-    {
-     "words": "About eighty kilometres below it lies magma, which leaks the gas, carbon dioxide, into the lake's deep water.",
-     "mood": "neutral",
-     "events": [
+       "at": 0.3
+      },
       {
        "action": "zoom",
        "targets": [
         "w12"
        ],
-       "at": 0.05
+       "at": 0.6
       }
      ]
-    },
-    {
-     "words": "That gas stayed in the lake's cold bottom water, pressed down by the weight of the water above it.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "zoom",
-       "targets": [
-        "w6"
-       ],
-       "at": 0.05
-      }
-     ]
-    },
-    {
-     "words": "The deep water did not mix with the water on top. Over the years, it filled with more gas than it could hold.",
-     "mood": "neutral",
-     "events": []
     }
    ]
   },
@@ -328,55 +417,67 @@
     "corner": "top-right",
     "size": "small"
    },
-   "context": "The viewer knows the deep water held more gas than it could hold: now the night it came out, where it went, and why it killed.",
+   "context": "The viewer knows the lake fills a volcano's crater: now what lies under that crater, how the lake held its gas, the night the gas came out, where it went, and why it killed.",
    "template": "spotlight_photo",
    "data": {
     "light": "none",
     "photos": [
      {
-      "src": "resource:night-foam.png",
+      "src": "resource:lake-layers-cut.png",
       "from_animation": 1
      },
      {
-      "src": "resource:night-gas-village.png",
-      "from_animation": 3
+      "src": "resource:night-foam-2.png",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:night-gas-village-2.png",
+      "from_animation": 9
      }
     ],
     "spots": [
      {
+      "id": "magma",
+      "x": 0.0,
+      "y": 0.79,
+      "w": 0.92,
+      "h": 0.18
+     },
+     {
+      "id": "deep",
+      "x": 0.0,
+      "y": 0.49,
+      "w": 0.46,
+      "h": 0.19
+     },
+     {
       "id": "lake",
-      "x": 0.1,
-      "y": 0.48,
-      "w": 0.8,
-      "h": 0.3
+      "x": 0.0,
+      "y": 0.36,
+      "w": 1.0,
+      "h": 0.5,
+      "note": "1986"
      },
      {
       "id": "column",
-      "x": 0.38,
-      "y": 0.02,
-      "w": 0.24,
-      "h": 0.6
-     },
-     {
-      "id": "valley",
-      "x": 0.35,
-      "y": 0.04,
-      "w": 0.3,
-      "h": 0.28
+      "x": 0.12,
+      "y": 0.47,
+      "w": 0.76,
+      "h": 0.22
      },
      {
       "id": "village",
       "x": 0.1,
-      "y": 0.52,
-      "w": 0.5,
+      "y": 0.18,
+      "w": 0.8,
       "h": 0.28
      },
      {
       "id": "hut",
-      "x": 0.6,
-      "y": 0.72,
-      "w": 0.35,
-      "h": 0.22
+      "x": 0.57,
+      "y": 0.71,
+      "w": 0.43,
+      "h": 0.23
      }
     ],
     "tag": {
@@ -387,7 +488,60 @@
    },
    "animations": [
     {
-     "words": "On the night of the twenty-first of August, the deep water rose to the top.",
+     "words": "Deep under the crater lies magma.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "magma"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "It leaks carbon dioxide into the lake's deep water.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "deep"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "The cold bottom water held that gas, pressed down by the water above it.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "Over the years, it filled with more gas than it could hold.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "deep"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "It finally gave way on a night in August, nineteen eighty-six.",
      "mood": "neutral",
      "events": [
       {
@@ -397,11 +551,44 @@
        ],
        "at": 0.05,
        "seconds": 3
+      },
+      {
+       "action": "label",
+       "targets": [
+        "lake"
+       ],
+       "at": 0.7,
+       "place": "top_left"
       }
      ]
     },
     {
-     "words": "As it came up, the weight on it fell, and at least a hundred thousand tons of gas bubbled out and burst free.",
+     "words": "The deep water rose to the top.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "As it came up, the weight on it fell.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "magma"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Scientists concluded the gas burst out in a foam fountain about a hundred metres high.",
      "mood": "neutral",
      "events": [
       {
@@ -409,40 +596,52 @@
        "targets": [
         "column"
        ],
-       "at": 0.3,
+       "at": 0.1,
        "seconds": 3
-      },
-      {
-       "action": "wide",
-       "targets": [],
-       "at": 0.8
       }
      ]
     },
     {
-     "words": "Carbon dioxide is heavier than air. The gas ran down the valleys into the villages of Nyos, Kam, Cha and Subum.",
+     "words": "Carbon dioxide is heavier than air.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "The gas ran down the valleys into the villages of Nyos, Kam, Cha and Subum.",
      "mood": "neutral",
      "events": [
       {
        "action": "focus",
        "targets": [
-        "valley"
-       ],
-       "at": 0.4,
-       "seconds": 3
-      },
-      {
-       "action": "focus",
-       "targets": [
         "village"
        ],
-       "at": 0.75,
+       "at": 0.2,
        "seconds": 3
       }
      ]
     },
     {
-     "words": "There it pushed out all the air, and the people who breathed it quickly lost consciousness and suffocated.",
+     "words": "There it pushed out all the air.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "column"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Most of the victims were asleep, and they quickly lost consciousness and suffocated.",
      "mood": "neutral",
      "events": [
       {
@@ -450,19 +649,36 @@
        "targets": [
         "hut"
        ],
-       "at": 0.35,
+       "at": 0.2,
        "seconds": 3
       }
      ]
     },
     {
-     "words": "In Subum, Joseph Nkwain survived, but he woke unable to speak and found his daughter and his neighbours dead.",
+     "words": "In Subum, Joseph Nkwain survived the night.",
      "mood": "neutral",
      "events": [
       {
-       "action": "wide",
-       "targets": [],
-       "at": 0.1
+       "action": "focus",
+       "targets": [
+        "deep"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "He woke unable to speak, and found his daughter and his neighbours dead.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "hut"
+       ],
+       "at": 0.2,
+       "seconds": 3
       }
      ]
     }
@@ -477,10 +693,18 @@
     "corner": "top-right",
     "size": "small"
    },
-   "context": "The viewer has heard of the night and of one man who woke from it: now what the lake and its shore looked like in the days after, and the people who fled.",
+   "context": "The viewer has heard of the people the gas killed, and of one man who woke to find his neighbours dead: now the animals it killed too, what the lake looked like after, what Cameroon's officials first said had caused it, and that nobody knows.",
    "template": "footage_mix",
    "data": {
     "footage": [
+     {
+      "id": "cow",
+      "kind": "photo",
+      "src": "resource:cow-1986.png",
+      "move": "pull_out",
+      "x": 0.5,
+      "y": 0.5
+     },
      {
       "id": "shore",
       "kind": "photo",
@@ -502,30 +726,20 @@
         "y": 0.1,
         "w": 0.6,
         "h": 0.35
-       }
-      ]
-     },
-     {
-      "id": "monoun",
-      "kind": "photo",
-      "src": "resource:monoun-2008.jpg",
-      "move": "push_in",
-      "x": 0.5,
-      "y": 0.45,
-      "boxes": [
-       {
-        "id": "far",
-        "x": 0.3,
-        "y": 0.22,
-        "w": 0.4,
-        "h": 0.22
        },
        {
-        "id": "open",
-        "x": 0.35,
-        "y": 0.4,
-        "w": 0.3,
-        "h": 0.2
+        "id": "near",
+        "x": 0.1,
+        "y": 0.5,
+        "w": 0.25,
+        "h": 0.15
+       },
+       {
+        "id": "torn",
+        "x": 0.55,
+        "y": 0.35,
+        "w": 0.4,
+        "h": 0.35
        }
       ]
      }
@@ -538,7 +752,20 @@
    },
    "animations": [
     {
-     "words": "At the lake, the clear water turned reddish brown, as iron-rich water from the bottom rusted in the air.",
+     "words": "The gas killed the villagers' animals too, three thousand five hundred of them.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cow"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The lake itself looked different.",
      "mood": "neutral",
      "events": [
       {
@@ -546,20 +773,41 @@
        "targets": [
         "shore"
        ],
-       "at": 0.0
-      },
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "Its clear water had turned reddish brown.",
+     "mood": "neutral",
+     "events": [
       {
        "action": "focus",
        "targets": [
         "water"
        ],
-       "at": 0.3,
+       "at": 0.1,
        "seconds": 3
       }
      ]
     },
     {
-     "words": "About four thousand survivors fled, and many developed breathing problems, sores and paralysis.",
+     "words": "The iron in that bottom water had rusted in the air.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "near"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "What had pushed that water up?",
      "mood": "neutral",
      "events": [
       {
@@ -567,49 +815,49 @@
        "targets": [
         "hills"
        ],
-       "at": 0.2,
-       "seconds": 4
-      }
-     ]
-    },
-    {
-     "words": "It was not the first time.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "show",
-       "targets": [
-        "monoun"
-       ],
-       "at": 0.05,
-       "how": "fade"
-      }
-     ]
-    },
-    {
-     "words": "In nineteen eighty-four, gas from Lake Monoun, also in Cameroon, had already killed. Thirty-seven people died there.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "open"
-       ],
-       "at": 0.05,
+       "at": 0.1,
        "seconds": 3
       }
      ]
     },
     {
-     "words": "Yet nobody had expected the same of Nyos.",
+     "words": "Cameroon's officials first said an eruption under the lake was most likely.",
      "mood": "neutral",
      "events": [
       {
        "action": "focus",
        "targets": [
-        "far"
+        "water"
        ],
-       "at": 0.05,
+       "at": 0.1,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Independent scientists doubted it, since the volcano was believed to be extinct.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "torn"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Most geologists now suspect a landslide set it off.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "hills"
+       ],
+       "at": 0.1,
        "seconds": 3
       }
      ]
@@ -625,18 +873,14 @@
     "corner": "top-right",
     "size": "small"
    },
-   "context": "The viewer knows nobody had expected the lake to kill: now the pipe put in to let its gas out, so it cannot happen again, and what a traveller is warned of today.",
+   "context": "The viewer knows what killed and that its cause was argued over: now the pipe put in to let the gas out, so it cannot happen again, who watches the lake, and what a traveller is warned of today.",
    "template": "spotlight_photo",
    "data": {
     "light": "none",
     "photos": [
      {
-      "src": "resource:canoes-1992-cut.png",
-      "from_animation": 1
-     },
-     {
       "src": "resource:raft-2001.png",
-      "from_animation": 2
+      "from_animation": 1
      },
      {
       "src": "resource:fountain-2006.png",
@@ -645,40 +889,48 @@
     ],
     "spots": [
      {
-      "id": "boats",
-      "x": 0.05,
-      "y": 0.42,
-      "w": 0.85,
-      "h": 0.33
-     },
-     {
       "id": "pipes",
-      "x": 0.5,
+      "x": 0.52,
       "y": 0.38,
-      "w": 0.4,
-      "h": 0.16
+      "w": 0.14,
+      "h": 0.14,
+      "note": "1995"
      },
      {
       "id": "raft",
-      "x": 0.15,
-      "y": 0.36,
-      "w": 0.85,
-      "h": 0.24,
+      "x": 0.18,
+      "y": 0.39,
+      "w": 0.7,
+      "h": 0.2,
       "note": "2001"
      },
      {
-      "id": "column",
-      "x": 0.28,
-      "y": 0.3,
-      "w": 0.22,
-      "h": 0.36
+      "id": "base",
+      "x": 0.3,
+      "y": 0.66,
+      "w": 0.16,
+      "h": 0.12
      },
      {
-      "id": "water",
-      "x": 0.0,
+      "id": "column",
+      "x": 0.3,
       "y": 0.33,
-      "w": 1.0,
-      "h": 0.4
+      "w": 0.14,
+      "h": 0.46
+     },
+     {
+      "id": "cliff",
+      "x": 0.0,
+      "y": 0.38,
+      "w": 0.32,
+      "h": 0.38
+     },
+     {
+      "id": "shore",
+      "x": 0.7,
+      "y": 0.64,
+      "w": 0.3,
+      "h": 0.12
      }
     ],
     "tag": {
@@ -689,37 +941,34 @@
    },
    "animations": [
     {
-     "words": "The magma below still leaks gas into the deep water. The lake could kill again.",
+     "words": "Whatever set it off, the deep water could fill with gas again.",
      "mood": "neutral",
      "events": [
       {
-       "action": "focus",
-       "targets": [
-        "water"
-       ],
-       "at": 0.1,
-       "seconds": 3
-      },
-      {
-       "action": "focus",
-       "targets": [
-        "boats"
-       ],
-       "at": 0.6,
-       "seconds": 3
+       "action": "wide",
+       "targets": [],
+       "at": 0.1
       }
      ]
     },
     {
-     "words": "In nineteen ninety-five, a French team led by Michel Halbwachs showed that a pipe could let the gas out.",
+     "words": "In nineteen ninety-five, Michel Halbwachs's French team showed a pipe could let it out.",
      "mood": "neutral",
      "events": [
+      {
+       "action": "label",
+       "targets": [
+        "pipes"
+       ],
+       "at": 0.05,
+       "place": "top_left"
+      },
       {
        "action": "focus",
        "targets": [
         "pipes"
        ],
-       "at": 0.6,
+       "at": 0.8,
        "seconds": 3
       }
      ]
@@ -747,7 +996,21 @@
      ]
     },
     {
-     "words": "Once it runs, the gas drives the water up the pipe by itself, as a fountain about thirty-seven metres tall.",
+     "words": "The gas itself drives the water up the pipe.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "base"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "The fountain in this photo rose about thirty-seven metres.",
      "mood": "neutral",
      "events": [
       {
@@ -755,27 +1018,47 @@
        "targets": [
         "column"
        ],
-       "at": 0.3,
+       "at": 0.2,
        "seconds": 3
       }
      ]
     },
     {
-     "words": "The lake is watched closely now, but Britain still warns travellers that a new burst could come with little warning.",
+     "words": "Even with the pipe, Cameroon's authorities watch the lake closely.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "But Britain still warns travellers that a new burst could come with little warning.",
      "mood": "neutral",
      "events": [
       {
        "action": "focus",
        "targets": [
-        "water"
+        "cliff"
        ],
        "at": 0.1,
        "seconds": 3
-      },
+      }
+     ]
+    },
+    {
+     "words": "Out of caution, officials still restrict settling by the lake.",
+     "mood": "neutral",
+     "events": [
       {
-       "action": "wide",
-       "targets": [],
-       "at": 0.6
+       "action": "focus",
+       "targets": [
+        "shore"
+       ],
+       "at": 0.1,
+       "seconds": 3
       }
      ]
     }
@@ -823,7 +1106,7 @@
      ]
     },
     {
-     "words": "Forty years after that night in August, the gas in the lake is kept at a safe level.",
+     "words": "Since that night, three permanent pipes have gone into the lake.",
      "mood": "neutral",
      "events": []
     }
