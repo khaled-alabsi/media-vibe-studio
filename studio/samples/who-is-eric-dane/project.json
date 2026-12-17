@@ -41,29 +41,24 @@
    "source_url": "https://commons.wikimedia.org/wiki/File:Eric_Dane_-_White_House_Correspondents%27_Association_Dinner.jpg"
   },
   {
-   "file": "tall-sf2.jpg",
-   "credit": "Photo: AC Transit, CC BY 2.0",
-   "source_url": "https://commons.wikimedia.org/wiki/File:Bay_Bridge_Toll_Plaza_early_1970s_(21292826331).jpg"
+   "file": "tall-skidmore.jpg",
+   "credit": "Photo: Gage Skidmore, CC BY-SA 3.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Eric_Dane_(36116004541).jpg"
   },
   {
-   "file": "tall-school.jpg",
-   "credit": "Photo: Ed Bierman, CC BY 2.0",
-   "source_url": "https://www.flickr.com/photos/26216388@N02/7504064854"
+   "file": "tall-comiccon-2008.jpg",
+   "credit": "Photo: Gage Skidmore, CC BY-SA 3.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Eric_Dane_(36115995651).jpg"
   },
   {
-   "file": "tall-house.jpg",
-   "credit": "Photo: Glen Bowman, CC BY 2.0",
-   "source_url": "https://commons.wikimedia.org/wiki/File:View_of_Topanga_Hillside_houses_from_Santa_Monica_Pier_-_Los_Angeles.jpg"
+   "file": "tall-whcd.jpg",
+   "credit": "Photo: angela n. / aon, CC BY 2.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Eric_Dane_-_White_House_Correspondents%27_Association_Dinner.jpg"
   },
   {
-   "file": "tall-hospital.jpg",
-   "credit": "Photo: Carlos Ebert, CC BY 2.0",
-   "source_url": "https://www.flickr.com/photos/carlosbert/"
-  },
-  {
-   "file": "tall-set.jpg",
+   "file": "tall-set-2014.jpg",
    "credit": "Photo: Mass Communication Specialist, US Navy, public domain",
-   "source_url": "https://commons.wikimedia.org/wiki/File:Filming_%22The_Last_Ship%22_at_Naval_Base_San_Diego_(7).jpg"
+   "source_url": "https://commons.wikimedia.org/wiki/File:Filming_%22The_Last_Ship%22_at_Naval_Base_San_Diego.jpg"
   },
   {
    "file": "tall-bridge.jpg",
@@ -71,29 +66,9 @@
    "source_url": "https://commons.wikimedia.org/wiki/File:Adm._Miller_speaks_with_a_Sailor_on_the_bridge_aboard_USS_Arleigh_Burke_(DDG-51).jpg"
   },
   {
-   "file": "tall-tennis.jpg",
-   "credit": "Photo: Shixart1985, CC BY 2.0",
-   "source_url": "https://www.flickr.com/photos/shixart1985/"
-  },
-  {
-   "file": "tall-hands.jpg",
-   "credit": "Photo: Dr. Jayesh Amin, CC BY-SA 3.0",
-   "source_url": "https://commons.wikimedia.org/wiki/File:Laparoscopic_operating_theatre.jpg"
-  },
-  {
-   "file": "tall-bed.jpg",
-   "credit": "Photo: Diane A. Reid, US Government, public domain",
-   "source_url": "https://www.flickr.com/photos/81364639@N00/6612258681"
-  },
-  {
-   "file": "tall-capitol.jpg",
-   "credit": "Photo: Architect of the Capitol, public domain",
-   "source_url": "https://commons.wikimedia.org/wiki/File:United_States_Capitol_-_west_front.jpg"
-  },
-  {
-   "file": "hospital-operating-theatre.jpg",
-   "credit": "Photo: fw190a8, CC BY-SA 2.0",
-   "source_url": "https://www.flickr.com/photos/fw190a8/1140475593"
+   "file": "tall-march2015.jpg",
+   "credit": "Photo: DoD News Features, CC BY 2.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Eric_Dane_March_2015.jpg"
   },
   {
    "file": "negative-strip-1.png",
@@ -172,6 +147,16 @@
    "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
    "review": {
     "critic_saw": "a surgeon at the scrub sink of an operating theatre",
+    "accepted": true
+   }
+  },
+  {
+   "file": "negative-strip-9.png",
+   "drawn": true,
+   "prompt": "Seen strictly from behind, a man in a dark doorway of a tiled hospital bathroom holding a white towel, water on the floor; no other people, we see only the back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "review": {
+    "critic_saw": "a man in a white hospital gown standing in a tiled shower room, a folded white towel on the floor beside him",
     "accepted": true
    }
   }
@@ -255,8 +240,8 @@
       "from_animation": 1
      },
      {
-      "src": "resource:dane-2015-lectern.jpg",
-      "from_animation": 2
+      "src": "resource:dane-2015-gala.jpg",
+      "from_animation": 3
      }
     ],
     "spots": [
@@ -298,7 +283,7 @@
      ]
     },
     {
-     "words": "He became an actor by accident. A drama class at school let him dodge the register, and a play caught him.",
+     "words": "He became an actor almost by accident, and made famous a name that was not the one he was born with.",
      "mood": "neutral",
      "events": [
       {
@@ -339,27 +324,20 @@
    "data": {
     "frames": [
      {
-      "id": "sf-1970s",
-      "src": "resource:tall-sf2.jpg",
-      "focus": 25
+      "id": "family",
+      "src": "resource:tall-comiccon-2008.jpg"
      },
      {
       "id": "school",
-      "src": "resource:tall-school.jpg"
+      "src": "resource:dane-2008-dinner-tall.jpg"
      },
      {
-      "id": "hollywood",
-      "src": "resource:tall-house.jpg",
-      "year": "1993"
+      "id": "greys",
+      "src": "resource:negative-strip-9.png"
      },
      {
-      "id": "hospital",
-      "src": "resource:tall-hospital.jpg",
-      "year": "2005"
-     },
-     {
-      "id": "set-sea",
-      "src": "resource:tall-set.jpg",
+      "id": "sea",
+      "src": "resource:tall-bridge.jpg",
       "year": "2014"
      },
      {
@@ -369,27 +347,12 @@
       "focus": 25
      },
      {
-      "id": "bridge",
-      "src": "resource:tall-bridge.jpg",
-      "year": "2017"
+      "id": "later",
+      "src": "resource:tall-march2015.jpg"
      },
      {
-      "id": "tennis",
-      "src": "resource:tall-tennis.jpg",
-      "year": "2019"
-     },
-     {
-      "id": "clinic",
-      "src": "resource:tall-hands.jpg"
-     },
-     {
-      "id": "wheelchair",
-      "src": "resource:tall-bed.jpg",
-      "year": "2025"
-     },
-     {
-      "id": "capitol",
-      "src": "resource:tall-capitol.jpg"
+      "id": "als",
+      "src": "resource:negative-strip-9.png"
      }
     ],
     "marquee": {
@@ -398,20 +361,20 @@
    },
    "animations": [
     {
-     "words": "His story began in nineteen seventy-two, in San Francisco, and he grew up there with his mother, his father and his brother.",
+     "words": "His story began in nineteen seventy-two, in San Francisco: his father was a Navy veteran who drew buildings, and took his own life when Eric was seven.",
      "mood": "neutral",
      "events": [
       {
        "action": "roll",
        "targets": [
-        "sf-1970s"
+        "family"
        ],
        "at": 0.0
       }
      ]
     },
     {
-     "words": "School took him to Redwood City, where he played water polo for the school team.",
+     "words": "He went into a drama class to dodge the register, because he knew the girl who checked it, and the school play of All My Sons roped him in for good.",
      "mood": "neutral",
      "events": [
       {
@@ -424,46 +387,38 @@
      ]
     },
     {
-     "words": "In nineteen ninety-three he moved to Los Angeles and took one small television part after another.",
+     "words": "In nineteen ninety-three he moved to Los Angeles, and for twelve years he took whatever came: Saved by the Bell, Roseanne, one small part after another.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "In two thousand five he became the plastic surgeon Mark Sloan on Grey's Anatomy: for seven years audiences called him McSteamy.",
      "mood": "neutral",
      "events": [
       {
        "action": "roll",
        "targets": [
-        "hollywood"
+        "greys"
        ],
        "at": 0.05
       }
      ]
     },
     {
-     "words": "In two thousand five he joined Grey's Anatomy as its plastic surgeon, and the audience kept him seven years.",
+     "words": "Then he went to sea as the captain of a Navy destroyer hunting the source of a plague that had killed most of the world.",
      "mood": "neutral",
      "events": [
       {
        "action": "roll",
        "targets": [
-        "hospital"
+        "sea"
        ],
        "at": 0.05
       }
      ]
     },
     {
-     "words": "Then he went to sea as the captain of a Navy destroyer hunting a plague in The Last Ship.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "set-sea"
-       ],
-       "at": 0.05
-      }
-     ]
-    },
-    {
-     "words": "The Navy made him a guest of honour at its gala for families who lost someone in uniform.",
+     "words": "The Navy brought him on stage at its gala for families who had lost someone in uniform, and he introduced Admiral Michelle Howard.",
      "mood": "neutral",
      "events": [
       {
@@ -483,39 +438,31 @@
      ]
     },
     {
-     "words": "In twenty seventeen filming stopped for a month, because he was going through depression.",
+     "words": "Filming stopped for a month in twenty seventeen, because he was going through depression.",
      "mood": "neutral",
      "events": [
       {
        "action": "roll",
        "targets": [
-        "bridge"
+        "later"
        ],
        "at": 0.05
       }
      ]
     },
     {
-     "words": "In twenty nineteen he became Cal Jacobs in Euphoria, a rich father with a secret life.",
+     "words": "In twenty nineteen he became Cal Jacobs in Euphoria: a rich father the town believed in, with a life he hid.",
      "mood": "neutral",
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "tennis"
-       ],
-       "at": 0.05
-      }
-     ]
+     "events": []
     },
     {
-     "words": "His right hand began to fail him, and one doctor sent him to another who called the case above his pay grade.",
+     "words": "His right hand began to fail him; he thought it was the texting, and one doctor sent him to another who said the case was above his pay grade.",
      "mood": "neutral",
      "events": [
       {
        "action": "roll",
        "targets": [
-        "clinic"
+        "als"
        ],
        "at": 0.05
       }
@@ -524,28 +471,7 @@
     {
      "words": "In April twenty twenty-five he told the world it was ALS, the disease that stops the muscles and has no cure.",
      "mood": "neutral",
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "wheelchair"
-       ],
-       "at": 0.05
-      }
-     ]
-    },
-    {
-     "words": "He worked for others with it instead of hiding it, and spoke to lawmakers about money for research.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "capitol"
-       ],
-       "at": 0.05
-      }
-     ]
+     "events": []
     }
    ],
    "avatar": {
@@ -565,7 +491,7 @@
     "text": "I'm just trying to, like, walk through this thing with as much grace and dignity as I can, so I can show my kids: this is how you do this.",
     "author": "Eric Dane, for I AM ALS, 2025",
     "face": {
-     "src": "resource:dane-2008-dinner-tall.jpg",
+     "src": "resource:dane-2017-portrait.jpg",
      "focus": 40
     }
    },
@@ -603,11 +529,7 @@
     "frames": [
      {
       "id": "hospital-name",
-      "src": "resource:hospital-operating-theatre.jpg"
-     },
-     {
-      "id": "advocacy",
-      "src": "resource:tall-capitol.jpg"
+      "src": "resource:negative-strip-8.png"
      }
     ],
     "marquee": {
@@ -629,17 +551,9 @@
      ]
     },
     {
-     "words": "The group that fights for people with ALS named him its advocate of the year for his last year of work.",
+     "words": "He spoke in Washington for money to research the disease, and joined the board of a foundation that pays for it.",
      "mood": "neutral",
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "advocacy"
-       ],
-       "at": 0.05
-      }
-     ]
+     "events": []
     }
    ],
    "avatar": {
