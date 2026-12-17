@@ -46,6 +46,8 @@ workers' own instructions.
 
 ## Picture
 
+- Every picture of this part is drawn and checked by the picture protocol (`agent-context/base/picture-protocol.md`);
+  this style's look is the plain phone photo described below.
 - One wide picture (1344 x 768) of both hosts side by side at one table, each behind a microphone, drawn with FLUX.2
   klein 4B from the two face pictures as references, left face first.
 - It looks like an ordinary unedited phone photo of a real room. Everything is sharp, the background as sharp as the

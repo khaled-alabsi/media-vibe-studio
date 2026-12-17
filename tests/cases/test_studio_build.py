@@ -348,7 +348,9 @@ def test_a_drawing_without_three_prompt_passes_three_checks_and_the_persons_phot
     # its people), and a drawing of the video's person is drawn from a free photo of him as its reference.
     def build_review(check_list: list[dict]) -> dict:
         return {"critic_saw": "a man on a hospital ward", "accepted": True,
-                "prompt_passes": ["first", "second", "third"], "checks": check_list}
+                "prompt_passes": ["first", "second", "third"], "checks": check_list,
+                "self_check": [{"question": name, "answer": "a doctor marks a face", "passed": True}
+                               for name in studio_project_service.DRAWING_SELF_CHECK_QUESTIONS]}
 
     passed_list = [{"pass": name, "critic_saw": "a doctor marks the face of a man for surgery", "passed": True}
                    for name in studio_project_service.DRAWING_CHECK_PASSES]
@@ -377,6 +379,50 @@ def test_a_drawing_without_three_prompt_passes_three_checks_and_the_persons_phot
                   str(refusal_list))
 
 
+def test_a_drawing_its_maker_did_not_check_or_no_critic_held_against_its_prompt_is_refused_defect():
+    # Defect: drawn people did not look like the person the video is about (another height, another build), and the
+    # pictures missed what their prompts asked for: the maker never looked at its own picture, and no critic saw the
+    # prompt a picture was drawn from. The owner: "the critical agent should see the prompt that used to generate the
+    # images", and the maker "should validate the output images and ... ask itself couple of questions".
+    # Fix: the picture protocol's self-check (shows, scene, person, look, body) and a critic's `prompt` check are kept in
+    # the review, and the build refuses a drawing that lacks either or failed either.
+    self_check_list = [{"question": name, "answer": "close enough: the window is smaller", "passed": True}
+                       for name in studio_project_service.DRAWING_SELF_CHECK_QUESTIONS]
+    check_list = [{"pass": name, "critic_saw": "a tall broad man at a window of stars", "passed": True}
+                  for name in studio_project_service.DRAWING_CHECK_PASSES]
+
+    def build_picture(file: str, self_list: list[dict], critic_list: list[dict]) -> dict:
+        return {"file": file, "credit": "Picture made by FLUX.2 klein", "drawn": True,
+                "review": {"critic_saw": "a captain on his bridge", "accepted": True,
+                           "prompt_passes": ["first", "second", "third"], "self_check": self_list, "checks": critic_list}}
+
+    picture_list = [build_picture("good.png", self_check_list, check_list),
+                    build_picture("unchecked.png", [], check_list),
+                    build_picture("no-person-line.png", [line for line in self_check_list if line["question"] != "person"],
+                                  check_list),
+                    build_picture("not-close.png", [{**line, "answer": "not close: no window", "passed": False}
+                                                    if line["question"] == "scene" else line for line in self_check_list],
+                                  check_list),
+                    build_picture("no-prompt-check.png", self_check_list,
+                                  [check for check in check_list if check["pass"] != "prompt"]),
+                    build_picture("prompt-failed.png", self_check_list,
+                                  [{**check, "passed": False} if check["pass"] == "prompt" else check
+                                   for check in check_list])]
+    refusal_list = studio_project_service.list_drawn_picture_refusals({"pictures": picture_list})
+    refused_file_list = [picture["file"] for picture in picture_list
+                         if any(repr(picture["file"]) in line for line in refusal_list)]
+
+    harness.check("no self-check, a missing self-check question, a failed one, no prompt check and a failed one are "
+                  "refused; a drawing with both passes",
+                  refused_file_list == ["unchecked.png", "no-person-line.png", "not-close.png", "no-prompt-check.png",
+                                        "prompt-failed.png"], str(refusal_list))
+    harness.check("the missing self-check question and the failed one are named",
+                  any("'person'" in line for line in refusal_list if "'no-person-line.png'" in line)
+                  and any("'scene'" in line for line in refusal_list if "'not-close.png'" in line), str(refusal_list))
+    harness.check("the missing prompt check is named",
+                  any("'prompt'" in line for line in refusal_list if "'no-prompt-check.png'" in line), str(refusal_list))
+
+
 def test_a_drawn_picture_no_fresh_critic_accepted_is_refused_defect():
     # Defect: a video's drawings went out checked only by the agent that ordered them: the owner recognised one role of
     # fourteen, and a drawing of the person's mother wore a headscarf a viewer reads as a religious veil.
@@ -385,7 +431,9 @@ def test_a_drawn_picture_no_fresh_critic_accepted_is_refused_defect():
                        "prompt_passes": ["a captain on a bridge", "seen from behind, a man at a window of stars",
                                          "seen from behind, a man in a plain dark jacket at a wide window of stars"],
                        "checks": [{"pass": name, "critic_saw": "a man on a starship's bridge", "passed": True}
-                                  for name in studio_project_service.DRAWING_CHECK_PASSES]}
+                                  for name in studio_project_service.DRAWING_CHECK_PASSES],
+                       "self_check": [{"question": name, "answer": "a man at a window of stars", "passed": True}
+                                      for name in studio_project_service.DRAWING_SELF_CHECK_QUESTIONS]}
     picture_list = [{"file": "photo.jpg", "credit": "Photo by someone, CC BY-SA 4.0"},
                     {"file": "bridge.png", "credit": "Picture made by FLUX.2 klein", "drawn": True, "review": accepted_review},
                     {"file": "mother.png", "credit": "Picture made by FLUX.2 klein", "drawn": True,

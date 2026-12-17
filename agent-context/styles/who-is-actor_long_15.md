@@ -397,9 +397,10 @@ They are editorial estimates, never legal findings.
   camera angle, a scene's layout or a run of pictures that follows a scene.
 - Draw the sign of a role in your own design, as the concept's "Draw sketches" part says, and ask the picture critic
   its question about the work's own design for every drawing of a work chapter too.
-- No face of the actor or of any other real person: every figure is seen from the back, as the concept says. A figure
-  of the actor has his own hair style, hair colour, head shape and build, drawn from a free photo of him as the
-  reference, as the concept's "Draw sketches" part says.
+- Every drawing is made by the picture protocol (`agent-context/base/picture-protocol.md`): no face of a real person,
+  and a figure of the actor drawn from a free photo of him with his own hair, head, height and body shape.
+- This style's look (the protocol's part 2) is the short style's for the opening strip. For a work chapter's
+  drawings, choose one look before the first of them and give it to all of them, as the protocol says.
 - A work gets two to six drawings by its minutes. Read the drawings of one work side by side before you keep them:
   when they tell the work's story picture by picture, take out the ones that only carry the story on.
 

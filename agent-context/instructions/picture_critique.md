@@ -38,9 +38,10 @@ A picture drawn from a weak description comes out generic, wrong for the video, 
    is sent back too: the scene's label shows values and changes them, and a printed one contradicts the narration. Writing in a scene is short (at most three words or one number), since an image model draws
    letters badly.
 
-5. **The real person**: when the picture shows a real person the video is about, the description gives their hair
-   style, hair colour, head shape, build and age in that year, as the reference photo shows them. A description that
-   would fit any man or woman is `revise`, with the look it must name.
+5. **The real person**: when the picture shows a real person the video is about, the description gives their look as
+   the picture protocol's part 4 lists it (hair style, hair colour, head shape, height, body shape and width, age in
+   that year), as the reference photo shows them. A description that would fit any man or woman is `revise`, with
+   the look it must name.
 6. **The story**: the picture shows the very thing the sentence names, read against the whole video. A picture that
    shows a type of place or thing next to the person, and not the event (an empty bed for "he had plastic surgery"),
    is `refuse`.

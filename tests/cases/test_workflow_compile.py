@@ -474,8 +474,11 @@ def test_who_is_and_recording_run_their_own_steps():
     harness.check("the timeline research step is given the concept's timeline research part",
                   any("Wikipedia" in part.text for part in research.parts), str(research.parts))
     sketches = next(step for step in who_is.steps if step.id == "draw-sketches")
-    harness.check("the sketch step is told never to copy a protected picture",
-                  any("never copied" in part.text for part in sketches.parts), str(sketches.parts))
+    # every drawing rule of every style is in one picture protocol, and the sketch step is sent to it before its first prompt
+    protocol_text = (config.AGENT_CONTEXT_DIR / "base" / "picture-protocol.md").read_text(encoding="utf-8")
+    harness.check("the sketch step is sent to the picture protocol, which forbids a protected picture as a reference",
+                  any("base/picture-protocol.md" in part.text for part in sketches.parts)
+                  and "No protected photo or film frame is ever" in protocol_text, str(sketches.parts)[:300])
     enhancement = next(step for step in who_is.steps if step.id == "research-enhancement")
     harness.check("research enhancement writes one line on what each item shows and the gap list",
                   "what it really shows" in " ".join(part.text for part in enhancement.parts)

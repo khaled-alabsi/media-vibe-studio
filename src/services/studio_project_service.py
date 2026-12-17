@@ -68,7 +68,8 @@ RESOURCE_PREFIX = "resource:"                                  # how a scene nam
 WHOLE_FRAME_CLIP_TOOLS = ("footage_mix",)                      # the tools that play a film clip over the whole frame; a game tool (`screen_recording`, `arcade_machine`) cuts its own area out of a recording
 DRAWN_PICTURE_CREDITS = ("Picture made by", "Illustration made by")  # how a credit starts for a picture an image model made
 DRAWING_PROMPT_PASSES = 3                                      # a drawing's prompt is written, then improved twice, before it is drawn
-DRAWING_CHECK_PASSES = ("real", "story", "people")             # the drawn picture's three checks: it looks real enough, it fits the story, its people are right
+DRAWING_CHECK_PASSES = ("prompt", "real", "story", "people")   # picture-protocol.md part 7: a critic's checks of the drawn picture: against its prompt, it looks real enough, it fits the story, its people are right
+DRAWING_SELF_CHECK_QUESTIONS = ("shows", "scene", "person", "look", "body")  # picture-protocol.md part 6: the questions the drawing's maker answers about its own picture before a critic sees it
 BACKGROUND_MUSIC_SETTING = "background_music_required"         # a concept's design setting: every video of it has background music, each its own track
 PLAIN_NARRATOR_SETTING = "narrator_without_moods"              # a concept's design setting: every line is spoken in the narrator's own plain reading
 PLAIN_MOOD = "neutral"                                         # the mood that asks the voice for none
@@ -547,11 +548,17 @@ def _is_drawn(picture: dict) -> bool:
 
 def _find_drawing_pass_fault(picture: dict,
                              picture_dict: dict[str, dict]) -> str:
-    """Give me what is missing from the three prompt passes, the three checks and the reference photo of the drawn
-    picture `picture`, in a few words; empty when nothing is. `picture_dict` holds the project's pictures by file."""
+    """Give me what is missing from the prompt passes, the maker's own check, the critics' checks and the reference photo
+    of the drawn picture `picture` (picture-protocol.md, parts 3 to 8), in a few words; empty when nothing is.
+    `picture_dict` holds the project's pictures by file."""
 
     review = picture.get("review") or {}
     prompt_list = [prompt for prompt in review.get("prompt_passes") or [] if str(prompt).strip()]
+    answer_dict = {line.get("question"): line for line in review.get("self_check") or []}
+    missing_question_list = [name for name in DRAWING_SELF_CHECK_QUESTIONS
+                             if name not in answer_dict or not str(answer_dict[name].get("answer") or "").strip()]
+    failed_question_list = [name for name in DRAWING_SELF_CHECK_QUESTIONS
+                            if name in answer_dict and answer_dict[name].get("passed") is not True]
     check_dict = {check.get("pass"): check for check in review.get("checks") or []}
     missing_check_list = [name for name in DRAWING_CHECK_PASSES
                           if name not in check_dict or not str(check_dict[name].get("critic_saw") or "").strip()]
@@ -563,24 +570,31 @@ def _find_drawing_pass_fault(picture: dict,
     if len(prompt_list) < DRAWING_PROMPT_PASSES:
         return (f"has {len(prompt_list)} prompt passes in its review's `prompt_passes`, and a drawing's prompt is written, "
                 f"then improved twice, {DRAWING_PROMPT_PASSES} in all, before it is drawn")
-    # 2. a fresh critic checks the picture three times, each pass for one question
+    # 2. its maker looks at it first and answers the protocol's questions about it, before any critic sees it
+    if missing_question_list:
+        return (f"has no answer to its maker's question {missing_question_list[0]!r} in its review's `self_check`, and "
+                f"the maker answers {', '.join(DRAWING_SELF_CHECK_QUESTIONS)} about every drawing before a critic sees it")
+    if failed_question_list:
+        return (f"failed its maker's own question {failed_question_list[0]!r}: draw it again from a prompt changed for "
+                f"what failed")
+    # 3. fresh critics check the picture, one against its prompt and the others for one question each
     if missing_check_list:
         return (f"has no check {missing_check_list[0]!r} with what its critic saw in its review's `checks`, and every "
                 f"drawing is checked {len(DRAWING_CHECK_PASSES)} times: {', '.join(DRAWING_CHECK_PASSES)}")
     if failed_check_list:
         return f"failed its check {failed_check_list[0]!r}: draw it again from a new prompt"
-    # 3. a drawing of the video's person is drawn from a real photo of him, so its hair, head and build are his
+    # 4. a drawing of the video's person is drawn from a real photo of them, so their hair, head, height and build are theirs
     if picture.get("person") and (not reference or _is_drawn(reference)):
         return ("shows the video's person and names no real photo of them in `reference`: draw the person from a free "
-                "photo of them given to a picture model that takes a reference picture, so the hair, the head and the "
-                "build are theirs")
+                "photo of them given to a picture model that takes a reference picture, so the hair, the head, the "
+                "height and the build are theirs")
 
     return ""
 
 
 def list_drawn_picture_refusals(project: dict) -> list[str]:
     """Give me every drawn picture of the project that no fresh critic accepted (constitution rule 42), or that lacks its
-    three prompt passes, its three checks or its person's reference photo, one sentence each."""
+    prompt passes, its maker's own check, its critics' checks or its person's reference photo, one sentence each."""
 
     picture_dict = {str(picture.get("file")): picture for picture in project.get("pictures") or []}
     refusal_list = []

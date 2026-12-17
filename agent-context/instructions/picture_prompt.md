@@ -50,11 +50,8 @@ the words the designer gave. When a critic sent your last description back, you 
 # A real person in the picture
 
 When the picture shows a real person the video is about, you get a photo of them as the reference. Describe them as
-that photo shows them, so the drawing is that person and nobody else: the hair style, the hair colour, the head shape,
-the build and the height, and their age in the year the sentence speaks of. "A man" or "an actor" alone gives a
-stranger. ❌ "Seen from behind, a man in a dark jacket at a window." ✅ "Seen from behind, a broad-shouldered man of
-about 40 with thick sandy-brown hair in loose curls over his collar, a round head, in a dark jacket at a window." The
-picture model keeps the person from the reference photo, and your words tell it what to keep.
+that photo shows them, by the picture protocol's part 4 (hair, head, height, body shape and width, age): the picture
+model keeps the person from the reference photo, and your words tell it what to keep.
 
 # Colour of a cut-out object
 

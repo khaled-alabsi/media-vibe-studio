@@ -118,6 +118,8 @@ mistakes.
   movement inside a part.
 - Each character keeps one face for the whole video, its gender matching its voice, and has a name that fits the
   channel. The regular cast is Miss Muzzle and Kicky; a name is changed only when the owner asks for another.
+- A face drawn again, or a new one, is drawn and checked by the picture protocol
+  (`agent-context/base/picture-protocol.md`); this style's look is the one the prompts below end with.
 - The two faces, as drawn (a 1024 x 1024 picture each, made by the picture model
   `Disty0/FLUX.2-klein-4B-SDNQ-4bit-dynamic`, 4 steps, guidance 1.0, seed 7; the talking-clip tool is given the same
   picture at 512 x 512). Both prompts open "square portrait, the whole character small in the frame with a wide empty

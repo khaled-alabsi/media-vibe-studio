@@ -1,0 +1,165 @@
+# Picture protocol: how every picture a picture model draws is asked for, drawn and checked
+
+This protocol holds for every picture a picture model draws for a video, in every concept, style and taste: a drawing of
+a moment, a drawing of a role, a whole scene, a cut-out object, a presenter's face or a new angle of a room. Read it to
+its last line before you write the first prompt, before you draw the first picture, and before you judge one. You read
+it whether you write prompts, draw, or judge drawn pictures. A concept, a style or a taste adds only what is its own
+(its look, its sizes, how many drawings it allows, which moments it draws); it never repeats this file, and where it
+says nothing, this file holds.
+
+The owner's words: "some generated images could be much better that fit more the context and if it has a person in it,
+the person look more similar to the main character, mean the body shape, tall, height, width. And also the style of the
+images. Is it sketch, is it a drawing ... the instructions are not in one place for that, but I think they should be
+the same for any style or any taste."
+
+A drawn picture is good when a viewer who has not heard the sentence sees in it the very person, place, thing and
+moment the sentence names, in the look of the video, with nothing in it that is wrong for that person, time or place.
+
+## 1. Draw only what no real picture shows
+
+Look for a real picture first: the program's own libraries, then a search of the internet for a picture whose licence
+allows reuse. Draw only when both find nothing, and write the searches you made (the words and the sites) beside the
+picture you order. A concept or a style may name the pictures it always draws (an opening strip of roles, a presenter's
+face); those are drawn without a search.
+
+## 2. Name the picture's look before the first prompt
+
+Every picture of one video has one look, and the prompt says it in words: a frame of old colour negative film, a flat
+screen print in three colours, an ordinary unedited phone photo, a pencil sketch, a 3D cartoon. The style or the taste
+names its look in its drawing part, as the exact sentence that ends every prompt. When the style and the taste name no
+look, choose one that fits the video's look and its subject before the first prompt, write it in the video's plan as
+that sentence, and end every prompt of the video with it. Two drawings of one video in two looks read as pictures from
+two videos.
+
+## 3. Write the prompt in three passes
+
+Draw only from the third pass, and keep all three. The owner: "I want the prompt ... to be enhanced in three passes."
+
+1. **The moment.** From the sentence and the research: the thing and how it looks at a glance in the first sentence,
+   under 20 words (some picture models read only the first 60 words), then each part a viewer will see: shape,
+   material, colours, how many of each thing, where each stands from the front to the back, the angle, the light. Name
+   nothing that is not part of the picture: a picture model draws every noun it reads, so "a hand would reach halfway
+   up" draws a hand.
+2. **The people and the time.** Each person's look (part 4 below), and the details of the sentence's year and place:
+   clothes, cars, phones, buildings, as they were then. Leave out clothing true to its time that reads otherwise today
+   (a 1940s mill worker's headscarf reads today as a religious veil).
+3. **The story.** A fresh critic reads the prompt against the whole story (every scene's words) and the shot it is
+   for, and you fix every note it gives. It asks: is this the very thing the sentence names, or a type of thing next to
+   it (an empty bed for "he had plastic surgery" is a stand-in); is it of this person's time and place; does it show an
+   interesting moment, never an everyday one (someone walking, two people talking).
+
+End each pass with the look sentence of part 2. Write no letters, numbers or logos into a prompt unless the thing's job
+is to carry fixed words (a street sign), and then at most three short words.
+
+## 4. Draw a person as that person, from a real photo of them
+
+A drawn person who is a real person of the video (the subject, their mother, their co-star) is drawn from a free photo
+of that person, given to a picture model that takes a reference picture (`canTakeReferencePicture` in
+`image-models.json`), the photo nearest the year of the moment. Write the photo's file as the picture's `reference` and
+the person's name as `person`. Describe in the prompt what the photo shows of them, so the drawing is that person and
+nobody else:
+
+- the hair style and the hair colour;
+- the head shape;
+- the height: tall, of middle height or short, and how they stand beside the other people and things in the picture
+  (a door, a chair, a car);
+- the body shape and width: slim, broad-shouldered, stocky, heavy, narrow;
+- the age in the year of the moment, and how they hold themselves.
+
+❌ "Seen from behind, a man in a dark jacket at a window." ✅ "Seen from behind, a tall broad-shouldered man of about
+40 with thick sandy-brown hair in loose curls over his collar, a round head, standing a head taller than the window
+frame, in a dark jacket." "A man" or "an actor" alone draws a stranger. The owner, of figures from behind with short
+dark hair and a slim back, for a man whose photos show thick sandy curls and broad shoulders: "the back of those
+characters will not look like the character in any way ... a different hair style, different body size, different hair
+color, different head shape."
+
+A real person is never drawn with a face: they are seen from behind, whole. The owner: "all the character inside it
+shows from back, never from front, because we don't want to show faces." A drawing of a real person never looks like a
+real photo of them: it reads at once as a drawing. An invented person (a presenter of the program, a host) is drawn as
+their own face picture describes them, from that picture as the reference. No protected photo or film frame is ever
+given to the model as a reference, and no prompt asks for a known shot of a film or a photographer's picture.
+
+## 5. Draw it in the frame's shape
+
+Draw a picture in the shape it fills on screen: tall (9:16) for a tall video, wide (16:9) for a wide one, square for a
+square frame such as a strip's. Cut off a white margin the model drew round the picture, keeping its shape. **Why:** 41
+drawings for a tall Short were drawn wide, and every scene showed a band of drawing between blurred empty areas; the
+owner: "Why its not short format".
+
+## 6. Check your own picture before anyone else sees it
+
+You drew it, so look at it first, at full size, before a critic sees it. The owner: "the model that generates the image
+itself should validate the output images and ... ask itself couple of questions like a quality gate." Answer each of
+these questions in writing, one line each, and keep the answers as the picture's `self_check`:
+
+1. `shows`: what does it show, in a few words, as a viewer would name it? Write this before you read the prompt again.
+2. `scene`: is it the scene the prompt describes? Go through the prompt's things one by one: each one there, where the
+   prompt puts it, in its colour and number. Answer "very close", "close enough" or "not close", and name every thing
+   that is missing or different.
+3. `person`: could this person be the one we want to draw? Put the reference photo beside it, and compare the hair
+   style, the hair colour, the head shape, the height and the body shape and width. Name each one that differs. Answer
+   "no person" when the picture has none.
+4. `look`: is it in the video's look (part 2)? A screen print that came out as a photo, or a dark picture where the look
+   is light, is no.
+5. `body`: count each person's head, arms, hands, legs and feet, and look for a face of a real person and for letters.
+   A part too many or too few, a face, or garbled letters is no. **Why:** the owner, of a sketch of a man in a
+   wheelchair: "this image by the way has 3 feet".
+
+A picture passes only when `scene` is "very close" or "close enough" and every other answer is yes. Judge "close
+enough" by the sentence: a thing the sentence names that is missing or wrong is "not close"; a detail the sentence does
+not need that differs (a cloud, the colour of a wall) is "close enough". A picture that fails is drawn again from a
+prompt you changed for what failed, before any critic sees it.
+
+## 7. Fresh critics judge every drawn picture, one of them with its prompt
+
+A drawn picture goes into a video only after critics who made none of it accept it (constitution rule 42). Each critic
+reads this protocol to its last line first. Its goal is the viewer: would a viewer see the very person, place, thing
+and moment the sentence names, in the video's look? The faults below are examples; its main job is to find what nobody
+listed.
+
+1. **Name it blind.** A critic that has seen nothing of the video gets the picture alone, without its sentence and
+   without its prompt, and says what the picture shows and what a viewer would call it in a few words. Compare that
+   name with the sentence's moment yourself: keep the picture only when the critic named the moment, the role or the
+   time without being told ("a starship captain on his bridge"), and nothing in it reads as a religion, a culture, a
+   country or a time the person did not have.
+2. **Judge it against its prompt.** The owner: "the critical agent should see the prompt that used to generate the
+   images and see if the image are good enough for the prompt." A fresh critic gets the picture, the prompt it was
+   drawn from, the reference photo when the picture shows a real person, and the look sentence. It goes through the
+   prompt part by part and names each part the picture lacks, changes or adds, then answers: is the scene very close,
+   close enough or not close to the prompt; could the person be the one in the reference photo (hair style, hair
+   colour, head shape, height, body shape and width); is it in the video's look. Any "not close", any "no", or a person
+   who could be someone else fails it. This is the `prompt` check.
+3. **Three more checks**, each by a fresh critic that sees the picture and answers one question:
+   - `real`: does it look right, with no bent hands, extra fingers, melted faces or broken letters;
+   - `story`: does it show the very thing the sentence names, judged against the whole story (a sentence on plastic
+     surgery shows a surgeon marking a face, never a man beside an empty bed);
+   - `people`: is every real person seen from behind and whole, and does the video's person match the reference
+     photo's hair, head, height and build.
+
+A picture that fails a check is drawn again from a new prompt; when that keeps failing, with another picture model.
+When no model passes, the sentence is spoken over a usable real picture or over no new picture, never over the failed
+one. The owner: "When reject you need to regenerate. If it never work, you try another model. Before you give up, if you
+want to give up, just don't show this image. Just don't draft it. Just speak it without showing anything or find
+something from the internet."
+
+## 8. Write the review into the project
+
+Each drawn picture's entry in the project's `pictures` holds `"drawn": true`, its `prompt`, its `credit` (the model
+that drew it), `person` and `reference` when it shows a real person, and its `review`:
+
+```json
+{"critic_saw": "<the blind critic's words>", "accepted": true,
+ "prompt_passes": ["<pass 1>", "<pass 2>", "<pass 3>"],
+ "self_check": [{"question": "shows", "answer": "<your words>", "passed": true},
+                {"question": "scene", "answer": "close enough: <what differs>", "passed": true},
+                {"question": "person", "answer": "<what you compared>", "passed": true},
+                {"question": "look", "answer": "<your words>", "passed": true},
+                {"question": "body", "answer": "<your count>", "passed": true}],
+ "checks": [{"pass": "prompt", "critic_saw": "<its words>", "passed": true},
+            {"pass": "real", "critic_saw": "<its words>", "passed": true},
+            {"pass": "story", "critic_saw": "<its words>", "passed": true},
+            {"pass": "people", "critic_saw": "<its words>", "passed": true}]}
+```
+
+The build refuses a drawn picture with no accepted review, fewer than three prompt passes, a self-check question
+missing or failed, a check missing or failed, or a real person drawn with no real photo as the reference.
