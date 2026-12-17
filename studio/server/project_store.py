@@ -78,6 +78,16 @@ def _find_project_file(projects_dir: Path,
     return projects_dir / folder_name / PROJECT_FILE
 
 
+def _load_project_file(project_file: Path) -> dict:
+    """Give me a saved project; one copied into its folder by hand (a style's `template/`) takes the folder's name and
+    the file's own time of change, which the page writes for every project it makes."""
+
+    project = retired_names_service.upgrade_retired_names(json.loads(project_file.read_text(encoding="utf-8")))   # a project saved with the old key opens
+    changed_at = datetime.datetime.fromtimestamp(project_file.stat().st_mtime).astimezone().isoformat(timespec="seconds")
+
+    return {"updatedAt": changed_at, **project, "folder": project_file.parent.name}
+
+
 def _read_owner(project: dict) -> str:
     return project.get("owner") or FIRST_OWNER
 
@@ -96,7 +106,7 @@ def _read_project_for(projects_dir: Path,
     project_file = _find_project_file(projects_dir=projects_dir, folder_name=folder_name)
     if not project_file.is_file():
         raise StudioRequestError("This project does not exist any more. Go back to the project list and pick another one.")
-    project = retired_names_service.upgrade_retired_names(json.loads(project_file.read_text(encoding="utf-8")))   # a project saved with the old key opens
+    project = _load_project_file(project_file=project_file)
     if not _can_open(project=project, user_name=user_name):
         raise StudioAccessError("This project belongs to someone else and is not shared with you. Ask its owner to share it with you.")
 
@@ -251,7 +261,7 @@ def list_projects(projects_dir: Path,
 
     summary_list = []
     for project_file in projects_dir.glob(f"*/{PROJECT_FILE}"):
-        project = retired_names_service.upgrade_retired_names(json.loads(project_file.read_text(encoding="utf-8")))
+        project = _load_project_file(project_file=project_file)
         if not _can_open(project=project, user_name=user_name):
             continue
         summary_list.append({"folder": project["folder"], "name": project["name"], "kind": project["kind"],

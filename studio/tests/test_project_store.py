@@ -6,6 +6,7 @@ import json
 import pytest
 
 import project_store
+import repo_paths
 from studio_errors import StudioAccessError, StudioRequestError
 
 OWNER = "admin"
@@ -70,6 +71,20 @@ def test_a_project_saved_with_the_old_beats_key_opens_with_animations(tmp_path):
     assert reopened["scenes"][0]["animations"][0]["words"] == "Hello." and "beats" not in reopened["scenes"][0]
     assert "beats" not in summary["firstScene"] and summary["firstScene"]["animations"][0]["words"] == "Hello."
     assert "animations" in saved["scenes"][0] and "beats" not in saved["scenes"][0]
+
+
+def test_a_project_copied_from_a_style_template_opens_and_lists_under_its_folder_defect(tmp_path):
+    # Defect: a video started, as a style says, as a copy of the style's `template/` folder had no `folder` key, so its
+    # Full video was refused with "The page left something out of its request". Fix: the folder name is the project's.
+    template_file = repo_paths.REPO_ROOT / "agent-context/styles/examples/who-is-actor/template/project.json"
+    (tmp_path / "who-is-someone").mkdir()
+    (tmp_path / "who-is-someone" / "project.json").write_text(template_file.read_text(encoding="utf-8"), encoding="utf-8")
+
+    opened = project_store.load_project(projects_dir=tmp_path, folder_name="who-is-someone", user_name=OWNER)
+    [summary] = project_store.list_projects(projects_dir=tmp_path, user_name=OWNER)
+
+    assert opened["folder"] == "who-is-someone"
+    assert summary["folder"] == "who-is-someone"
 
 
 def test_an_unknown_kind_and_a_name_with_no_letters_are_refused(tmp_path):
