@@ -654,6 +654,38 @@ def test_a_long_actor_video_with_a_welcome_scene_after_its_introduction_is_refus
                   "")
 
 
+def test_a_place_video_speaks_in_its_first_second_defect():
+    # Defect: every video waited the program's 2 s of silence before its first word, a place Short too, whose style asks
+    # for the voice in the first second; its first fact came after 3 s. Fix: a style sets its own `lead_in_seconds`, which
+    # the build writes into the run's input and the narration and the fast preview wait.
+    place_project = {"concept": "who-is", "videoStyle": "who-is-place", "taste": "horror"}
+    actor_project = {"concept": "who-is", "videoStyle": "who-is-actor"}
+    place_seconds = studio_project_service.find_lead_in_seconds(project=place_project)
+    harness.check("a place video waits under a second before its first word", place_seconds < 1.0, str(place_seconds))
+    actor_seconds = studio_project_service.find_lead_in_seconds(project=actor_project)
+    harness.check("a style that sets none keeps the program's silence",
+                  actor_seconds == config.settings.narration.lead_in_s,
+                  str(actor_seconds))
+    output_root = Path(tempfile.mkdtemp())
+    json_store_path = output_root / output_contract.INPUT_FILE
+    json_store_path.write_text(json.dumps({"topic": "x", "language": "en"}), encoding="utf-8")
+    run_input = run_input_service.write_studio_build(output_root=output_root,
+                                                     avatar_look_dict={},
+                                                     profile_name="",
+                                                     voice="",
+                                                     lead_in_s=place_seconds)
+    harness.check("the run reads the style's silence from its input",
+                  run_input_service.find_lead_in_seconds(run_input=run_input) == place_seconds,
+                  str(run_input))
+    plain_input = run_input_service.write_studio_build(output_root=output_root,
+                                                       avatar_look_dict={},
+                                                       profile_name="",
+                                                       voice="")
+    harness.check("a run built again with no style's silence keeps the program's, not the earlier build's",
+                  run_input_service.find_lead_in_seconds(run_input=plain_input) == config.settings.narration.lead_in_s,
+                  str(plain_input))
+
+
 def test_a_who_is_video_may_have_music_of_its_own_defect():
     # Defect: the build refused every who-is video whose music was not the one track made for an actor of space films,
     # while the concept asks for new music that fits each person.

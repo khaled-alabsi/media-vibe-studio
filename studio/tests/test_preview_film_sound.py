@@ -48,7 +48,7 @@ def _make_game_project(projects_dir, is_film_sound_on: bool) -> dict:
 class _FakeSpeaker(_BaseFakeSpeaker):
     speak = staticmethod(_fake_speak)
     read_gaps = staticmethod(lambda: GAPS)
-    read_lead_in = staticmethod(lambda: 0.0)
+    read_lead_in = staticmethod(lambda project: 0.0)
     read_check = staticmethod(lambda: None)
 
 

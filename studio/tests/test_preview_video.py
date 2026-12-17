@@ -163,7 +163,7 @@ def test_a_scene_d2vs_checks_refuse_stops_the_preview_with_the_reason(tmp_path, 
     class FakeSpeaker(_BaseFakeSpeaker):
         speak = staticmethod(_fake_speak)
         read_gaps = staticmethod(lambda: GAPS)
-        read_lead_in = staticmethod(lambda: 0.0)
+        read_lead_in = staticmethod(lambda project: 0.0)
         read_check = staticmethod(lambda: None)
 
     monkeypatch.setattr(preview_video_service, "Speaker", FakeSpeaker)
@@ -181,7 +181,7 @@ def test_an_unchanged_scene_is_not_drawn_again(tmp_path, monkeypatch):
     class FakeSpeaker(_BaseFakeSpeaker):
         speak = staticmethod(_fake_speak)
         read_gaps = staticmethod(lambda: GAPS)
-        read_lead_in = staticmethod(lambda: 0.0)
+        read_lead_in = staticmethod(lambda project: 0.0)
         read_check = staticmethod(lambda: None)
 
     def fake_render(timeline, style, clip_path, work_dir):
@@ -208,7 +208,7 @@ def test_the_old_screen_filter_reaches_the_scenes_it_is_chosen_for_and_draws_the
     class FakeSpeaker(_BaseFakeSpeaker):
         speak = staticmethod(_fake_speak)
         read_gaps = staticmethod(lambda: GAPS)
-        read_lead_in = staticmethod(lambda: 0.0)
+        read_lead_in = staticmethod(lambda project: 0.0)
         read_check = staticmethod(lambda: None)
 
     def fake_render(timeline, style, clip_path, work_dir):
@@ -275,7 +275,7 @@ def test_a_second_preview_of_an_unchanged_project_is_made_from_the_cached_clips_
     class FakeSpeaker(_BaseFakeSpeaker):
         speak = staticmethod(_fake_speak)
         read_gaps = staticmethod(lambda: GAPS)
-        read_lead_in = staticmethod(lambda: 0.0)
+        read_lead_in = staticmethod(lambda project: 0.0)
         read_check = staticmethod(lambda: None)
 
     monkeypatch.setattr(preview_video_service, "Speaker", FakeSpeaker)
@@ -303,7 +303,7 @@ def test_a_fix_to_a_tools_page_draws_its_cached_scene_again_defect(tmp_path, mon
     class FakeSpeaker(_BaseFakeSpeaker):
         speak = staticmethod(_fake_speak)
         read_gaps = staticmethod(lambda: GAPS)
-        read_lead_in = staticmethod(lambda: 0.0)
+        read_lead_in = staticmethod(lambda project: 0.0)
         read_check = staticmethod(lambda: None)
 
     def fake_render(timeline, style, clip_path, work_dir):

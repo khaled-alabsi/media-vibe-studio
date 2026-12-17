@@ -81,6 +81,7 @@ PLACE_WORDS = {2: "second", 3: "third"}                        # how a refusal n
 CLOSING_QUESTION_SETTING = "closing_question_scene"           # a concept's design setting: its closing question has its own last scene after a pause
 LONGEST_VIDEO_SETTING = "longest_video_seconds"               # a style's design setting: the longest its video may last, which the build refuses past
 SHORTEST_VIDEO_SETTING = "shortest_video_seconds"             # a style's design setting: the least its video must last, which the build refuses under
+LEAD_IN_SETTING = "lead_in_seconds"                           # a style's design setting: the silence before its video's first word, instead of `narration.lead_in_s`
 NO_TITLES_SETTING = "no_scene_titles"                        # a concept's design setting: no scene of it prints its title
 VIDEO_STYLE_SETTING ="video_style_named"                     # a concept's design setting: a project of it names its style, so that style's settings are checked
 FILM_STRIP_SETTING = "opening_film_strip"                     # a style's design setting: every video of it opens on a film strip of the person's roles
@@ -955,6 +956,20 @@ def find_shortest_seconds(project: dict) -> float:
     return _read_length_setting(project=project, setting=SHORTEST_VIDEO_SETTING)
 
 
+def find_lead_in_seconds(project: dict) -> float:
+    """Give me the silence before the project's first word: its concept's, style's or taste's `lead_in_seconds`, else
+    the program's `narration.lead_in_s`."""
+
+    default_seconds = config.settings.narration.lead_in_s
+    if not project.get("concept"):
+        return default_seconds
+    workflow, _, _ = _compile_project_workflow(project)
+    if workflow is None or LEAD_IN_SETTING not in workflow.design:
+        return default_seconds
+
+    return float(workflow.design[LEAD_IN_SETTING])
+
+
 def find_project_file(request_folder: Path) -> Path | None:
     """Give me the studio project a request folder carries (`studio-project.json`, which the studio's export writes
     beside `request.md`), or None when the folder has none."""
@@ -1005,7 +1020,8 @@ def write_run_folder(project: dict,
         longest_s=find_longest_seconds(project), shortest_s=find_shortest_seconds(project)))
     run_input_service.write_studio_build(output_root, avatar_look_dict, profile_name, project.get("voice") or "",
                                          is_talking, project.get("personality") or "",
-                                         is_subtitle_burnt=project.get("burnSubtitles") is True)
+                                         is_subtitle_burnt=project.get("burnSubtitles") is True,
+                                         lead_in_s=find_lead_in_seconds(project))
     _write_plan_files(project=project, output_root=output_root, slug_list=slug_list, face_list=face_list,
                       is_followed=False)
 

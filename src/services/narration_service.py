@@ -496,8 +496,10 @@ def narrate_script(script: dict,
                    output_root: Path,
                    face_voice: str = "",
                    face_looks: dict[str, dict[str, str]] | None = None,
-                   personality: str = "") -> dict:
-    """Give me phase 3's file: every scene's timing, in script order, and the narration's total length. The narrator
+                   personality: str = "",
+                   lead_in_s: float | None = None) -> dict:
+    """Give me phase 3's file: every scene's timing, in script order, and the narration's total length; the first word
+    comes after `lead_in_s` seconds of silence (None for `narration.lead_in_s`). The narrator
     speaks with the presenter face's own voice `face_voice` when the narration is English and its engine takes it, and
     a character shown by a face of `face_looks` speaks in that face's voice or kind of voice; every mood is spoken with the
     settings of the voice personality `personality` (the default table for none). With `narration.voiceLineCheck`
@@ -509,8 +511,9 @@ def narrate_script(script: dict,
     speaker_voices = tts_service.find_speaker_voices(characters=characters, language=language, face_voice=face_voice,
                                                      face_looks=face_looks)
     speaker_languages = tts_service.find_speaker_languages(characters=characters, language=language)
-    # the video's first word comes after a short silence, not with its first frame
-    lead_in_s = config.settings.narration.lead_in_s
+    # the video's first word comes after a short silence, not with its first frame; a studio project's style sets its own
+    if lead_in_s is None:
+        lead_in_s = config.settings.narration.lead_in_s
     speakers = SceneSpeakerSpec(voices=speaker_voices, languages=speaker_languages, personality=personality)
     # one state for every scene of the pass: a server that did not answer for the first line is not asked again
     run_state = VoiceCheckRunState()

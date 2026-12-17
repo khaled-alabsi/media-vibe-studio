@@ -98,6 +98,7 @@ class Speaker:
         from services import studio_project_service
 
         self.mood_director_service = mood_director_service
+        self.studio_project_service = studio_project_service
         # a real personality gives the moods and its own settings; none, or Custom, speaks the tags the person wrote
         self.personality = personality if voice_personality_service.is_personality(name=personality) else ""
         self.is_tag_written = not self.personality
@@ -233,10 +234,10 @@ class Speaker:
 
         return narration.animation_gap_s, narration.question_gap_s, narration.tail_s, narration.sentence_gap_s
 
-    def read_lead_in(self) -> float:
-        """The silence before the video's first word, as d2v's own narration keeps it."""
+    def read_lead_in(self, project: dict) -> float:
+        """The silence before the video's first word, as d2v's own narration keeps it for this project."""
 
-        return self.config.settings.narration.lead_in_s
+        return self.studio_project_service.find_lead_in_seconds(project=project)
 
 
 def split_sentences(words: str) -> list[str]:
@@ -516,7 +517,7 @@ def make_preview(project: dict,
     picture_dir = projects_dir / project["folder"] / scene_preview_service.MEDIA_DIR_NAME   # its kept pictures
     for number, scene in enumerate(scene_list, start=1):
         track, timing = speak_scene(scene=spoken_scene_list[number - 1], speak=speaker.speak, gap_seconds=speaker.read_gaps(),
-                                    lead_in=speaker.read_lead_in() if number == 1 else 0.0,
+                                    lead_in=speaker.read_lead_in(project=project) if number == 1 else 0.0,
                                     read_check=speaker.read_check, is_tag_written=speaker.is_tag_written)
         timing_list.append(timing)
         style_name = scene.get("style") or project.get("style") or "dark"

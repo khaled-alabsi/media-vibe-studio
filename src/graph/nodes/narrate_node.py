@@ -109,7 +109,8 @@ def narrate_node(state: RunState,
                                                       output_root=ctx.paths.output_root, face_voice=face_voice,
                                                       face_looks=presenter_service.find_face_looks(
                                                           script.get("characters") or []),
-                                                      personality=run_input.get("personality") or "")
+                                                      personality=run_input.get("personality") or "",
+                                                      lead_in_s=run_input_service.find_lead_in_seconds(run_input=run_input))
         except tts_service.NarrationUnavailable as missing:
             ctx.log.error(f"phase {PHASE_NUMBER} failed: {missing}")
             performance_log_service.record_phase(ctx, PHASE, "failed", handles)

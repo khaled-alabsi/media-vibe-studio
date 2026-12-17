@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import config
 from models import output_contract
 from models import output_kind
 from models import presenter_stage
@@ -15,6 +16,7 @@ from utils import json_store_utils
 MAX_DOCUMENT_WORDS = 8000                                     # above this the planner gets headings and first sentences
 PARAGRAPH_BREAK = re.compile(r"\n\s*\n")                      # a blank line separates two paragraphs
 SUPPORTED_LANGUAGES = ("en", "de", "tr")                      # requirement 2.5: English first, others where a voice exists
+LEAD_IN_KEY = "leadInSeconds"                                 # the silence before the first word a studio project's style sets
 
 
 def _split_paragraphs(text: str) -> list[dict]:
@@ -68,6 +70,16 @@ def write_run_input(output_root: Path,
     json_store_utils.write_json(output_root / output_contract.INPUT_FILE, run_input)
 
     return run_input
+
+
+def find_lead_in_seconds(run_input: dict) -> float:
+    """Give me the silence before the run's first word: the one its studio project's style set, else the program's
+    `narration.lead_in_s`."""
+
+    if LEAD_IN_KEY in run_input:
+        return float(run_input[LEAD_IN_KEY])
+
+    return config.settings.narration.lead_in_s
 
 
 def read_run_input(output_root: Path) -> dict:
@@ -178,15 +190,20 @@ def write_studio_build(output_root: Path,
                        voice: str,
                        is_presenter_required: bool = False,
                        personality: str = "",
-                       is_subtitle_burnt: bool = False) -> dict:
+                       is_subtitle_burnt: bool = False,
+                       lead_in_s: float | None = None) -> dict:
     """Give a run folder made by `build` from a studio project what that project chose and no worker could: each
     scene's avatar look by the scene's id, that the folder has no worker (so no final critic judges its cuts), the
     settings profile it runs with, the narrator's Kokoro voice the project chose ("" for the face's or the language's),
     the voice personality whose settings speak every mood ("" for the default table), whether a face that cannot be
-    made stops the video, and whether a wide video burns its subtitles into the picture; give me its input with them."""
+    made stops the video, whether a wide video burns its subtitles into the picture, and the silence before its first
+    word that its style sets (None for the program's); give me its input with them."""
 
     run_input = read_run_input(output_root)
     run_input["burnSubtitles"] = is_subtitle_burnt
+    run_input.pop(LEAD_IN_KEY, None)                          # a build again with no style's silence never keeps an earlier one
+    if lead_in_s is not None:
+        run_input[LEAD_IN_KEY] = lead_in_s
     run_input["studioVoice"] = voice
     run_input["personality"] = personality
     run_input["isPresenterRequired"] = is_presenter_required
