@@ -1,0 +1,883 @@
+{
+ "name": "Who is place, horror: Lake Nyos",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "lake-nyos-dark-cameroon",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "pictures": [
+  {
+   "file": "nyos-rim-1986.png",
+   "prompt": "",
+   "credit": "Lake Nyos, 1986, Jack Lockwood, US Geological Survey, public domain (Wikimedia Commons, Nyos Lake.jpg); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "cow-1986.png",
+   "prompt": "",
+   "credit": "Cow suffocated by CO2 from Lake Nyos, 1986, Jack Lockwood, US Geological Survey, public domain (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "dive-48km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "dive-24km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "dive-12km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "dive-6km.png",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "night-foam.png",
+   "prompt": "A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo: a round crater lake at night, ringed by steep dark grassy hills, under a faint moon behind thin cloud. From the middle of the black water a tall white column of water and foam rises high into the night sky, spray falling back around its foot and rings spreading on the water. No people, no animals, no buildings, no boats, no letters or numbers.",
+   "credit": "illustration made for this video with FLUX.2 klein 4B through the model server; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A geyser erupting from a dark lake; a fountain in a crater lake at night. No writing, face, person or animal.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "night-gas-village.png",
+   "prompt": "A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo: a steep, narrow valley at night seen from above and behind, running from the top of the frame to the bottom, between dark grassy hills with a faint crater rim far up at the top. A thick pale mist pours down the valley floor from the top of the frame, spreading as it flows and reaching the roofs of a small scattered hamlet at the bottom. The hamlet has about ten plain rectangular houses with mud-brick walls and low pitched roofs, some of corrugated metal, with a few banana plants and small maize plots between them. The mist is already flowing between the first houses. The front house has a closed door and one small warm lit window, the only light in the picture. No people, no animals, no faces, no ghosts, no letters or numbers.",
+   "credit": "illustration made for this video with FLUX.2 klein 4B through the model server; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A misty village in a valley below a crater; a foggy village at night: mist runs like a river down the valley between metal-roofed houses. No writing, face, person or animal; reads as rural tropical Africa, present day or recent.",
+    "accepted": true
+   }
+  },
+  {
+   "file": "shore-panorama-1986.png",
+   "prompt": "",
+   "credit": "Lake Nyos on 1 September 1986, US Geological Survey, public domain (Wikimedia Commons, Tml15-16 Nc.jpg); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "lake-aerial-1986.png",
+   "prompt": "",
+   "credit": "Lake Nyos, 1986, Jack Lockwood, US Geological Survey, public domain (Wikimedia Commons, Lake Nyos 1986 001.jpg); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "monoun-2008.jpg",
+   "prompt": "",
+   "credit": "Lake Monoun, 2008, Prosper Mekem, CC BY-SA 4.0 (Wikimedia Commons, Monoun.jpg)"
+  },
+  {
+   "file": "raft-2001.png",
+   "prompt": "",
+   "credit": "Degassing raft on Lake Nyos, 2001, Bill Evans, US Geological Survey, public domain (Wikimedia Commons, Lake Nyos 2001.jpg), cut; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "canoes-1992-cut.png",
+   "prompt": "",
+   "credit": "Lake Nyos, 1992, Bill Evans, US Geological Survey, public domain (Wikimedia Commons, Lake Nyos 1992.jpg), cut; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "fountain-2006.png",
+   "prompt": "",
+   "credit": "The Lake Nyos degassing pipe in operation, 2006, Bill Evans, US Geological Survey, public domain (Wikimedia Commons, Lake nyos co2 vent.jpg); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the lake in its crater just after the gas, a cow the gas killed, then the lake from the air at its name.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "rim",
+      "kind": "photo",
+      "src": "resource:nyos-rim-1986.png",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.5
+     },
+     {
+      "id": "cow",
+      "kind": "photo",
+      "src": "resource:cow-1986.png",
+      "move": "pull_out",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "aerial",
+      "kind": "photo",
+      "src": "resource:lake-aerial-1986.png",
+      "move": "push_in",
+      "x": 0.42,
+      "y": 0.55
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Lake Nyos",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "A gas cloud from a lake in Cameroon once killed one thousand seven hundred and forty-six people in a single night.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rim"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "cow"
+       ],
+       "at": 0.5,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "It was a night in August nineteen eighty-six, and most of them died in their sleep.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "aerial"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "This is Lake Nyos.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.35
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the lake's name and its dead: now where it lies, and the gas under it that made it a killer.",
+   "template": "place_dive",
+   "data": {
+    "name": "Lake Nyos",
+    "country": "Cameroon",
+    "lat": 6.441,
+    "lon": 10.298,
+    "pictures": [
+     {
+      "id": "w48",
+      "src": "resource:dive-48km.jpg",
+      "width_km": 48
+     },
+     {
+      "id": "w24",
+      "src": "resource:dive-24km.jpg",
+      "width_km": 24
+     },
+     {
+      "id": "w12",
+      "src": "resource:dive-12km.jpg",
+      "width_km": 12
+     },
+     {
+      "id": "w6",
+      "src": "resource:dive-6km.png",
+      "width_km": 6
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "It lies in the hills of Cameroon's Northwest Region, about three hundred and fifteen kilometres from the capital, Yaoundé.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 1.4
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w48"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "It fills the crater of an old volcano.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "w24"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.1
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w12"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "About eighty kilometres below it lies magma, which leaks carbon dioxide into the lake's deep water.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "w6"
+       ],
+       "at": 0.05
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03-night",
+   "title": "The night",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the gas was held down in the deep water: now the night it came out, what it did to the lake, and where it went.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:night-foam.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:night-gas-village.png",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "lake",
+      "x": 0.1,
+      "y": 0.48,
+      "w": 0.8,
+      "h": 0.3
+     },
+     {
+      "id": "foot",
+      "x": 0.3,
+      "y": 0.52,
+      "w": 0.4,
+      "h": 0.18
+     },
+     {
+      "id": "column",
+      "x": 0.38,
+      "y": 0.02,
+      "w": 0.24,
+      "h": 0.6
+     },
+     {
+      "id": "valley",
+      "x": 0.35,
+      "y": 0.04,
+      "w": 0.3,
+      "h": 0.28
+     },
+     {
+      "id": "village",
+      "x": 0.1,
+      "y": 0.52,
+      "w": 0.5,
+      "h": 0.28
+     },
+     {
+      "id": "hut",
+      "x": 0.6,
+      "y": 0.72,
+      "w": 0.35,
+      "h": 0.22
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "On the night of the twenty-first of August, the lake's gas-rich deep water rose.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "lake"
+       ],
+       "at": 0.05,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "As it rose, at least a hundred thousand tons of gas came out of it.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "foot"
+       ],
+       "at": 0.6,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Scientists concluded that a fountain of water and foam rose about a hundred metres high.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "column"
+       ],
+       "at": 0.4,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Heavier than air, the gas ran down the valleys into the villages of Nyos, Kam, Cha and Subum.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "valley"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "village"
+       ],
+       "at": 0.6,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "It pushed away the air people breathed.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "hut"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "In Subum, Joseph Nkwain woke unable to speak, and he found his daughter and his neighbours dead.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s04-morning",
+   "title": "The marks it left",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard of the night and of one man who woke from it: now what the lake and its shore looked like in the days after, and the people who fled.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "shore",
+      "kind": "photo",
+      "src": "resource:shore-panorama-1986.png",
+      "move": "push_in",
+      "x": 0.3,
+      "y": 0.55,
+      "boxes": [
+       {
+        "id": "water",
+        "x": 0.02,
+        "y": 0.42,
+        "w": 0.5,
+        "h": 0.3
+       },
+       {
+        "id": "torn",
+        "x": 0.55,
+        "y": 0.4,
+        "w": 0.35,
+        "h": 0.3
+       },
+       {
+        "id": "hills",
+        "x": 0.3,
+        "y": 0.1,
+        "w": 0.6,
+        "h": 0.35
+       }
+      ]
+     },
+     {
+      "id": "monoun",
+      "kind": "photo",
+      "src": "resource:monoun-2008.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45,
+      "boxes": [
+       {
+        "id": "far",
+        "x": 0.3,
+        "y": 0.22,
+        "w": 0.4,
+        "h": 0.22
+       },
+       {
+        "id": "open",
+        "x": 0.35,
+        "y": 0.4,
+        "w": 0.3,
+        "h": 0.2
+       }
+      ]
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "Soon after, iron-rich water from the bottom rusted in the air and turned the clear lake a reddish brown.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "shore"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "water"
+       ],
+       "at": 0.3,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "A wave at least twenty-five metres high had swept one shore.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "torn"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "About four thousand people fled, and many of them developed breathing problems, sores and paralysis.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "hills"
+       ],
+       "at": 0.2,
+       "seconds": 4
+      }
+     ]
+    },
+    {
+     "words": "Two years earlier, another lake in Cameroon had done the same.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "monoun"
+       ],
+       "at": 0.05,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "At Lake Monoun, its gas killed thirty-seven people.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "open"
+       ],
+       "at": 0.05,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Yet nobody had expected it of Nyos.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "far"
+       ],
+       "at": 0.05,
+       "seconds": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s06-pipe",
+   "title": "The pipe",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows nobody had expected the lake to kill: now the pipe put in to let its gas out, so it cannot happen again, and whether a visitor may go to the lake today.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:raft-2001.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:fountain-2006.png",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:canoes-1992-cut.png",
+      "from_animation": 6
+     }
+    ],
+    "spots": [
+     {
+      "id": "boats",
+      "x": 0.05,
+      "y": 0.42,
+      "w": 0.85,
+      "h": 0.33
+     },
+     {
+      "id": "pipes",
+      "x": 0.5,
+      "y": 0.38,
+      "w": 0.4,
+      "h": 0.16
+     },
+     {
+      "id": "raft",
+      "x": 0.15,
+      "y": 0.36,
+      "w": 0.85,
+      "h": 0.24,
+      "note": "2001"
+     },
+     {
+      "id": "column",
+      "x": 0.28,
+      "y": 0.3,
+      "w": 0.22,
+      "h": 0.36
+     },
+     {
+      "id": "foot",
+      "x": 0.2,
+      "y": 0.62,
+      "w": 0.4,
+      "h": 0.18
+     },
+     {
+      "id": "water",
+      "x": 0.0,
+      "y": 0.33,
+      "w": 1.0,
+      "h": 0.4
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "Nine years later, a French team led by Michel Halbwachs showed that a pipe could let the gas out.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "pipes"
+       ],
+       "at": 0.5,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "In two thousand one, the first permanent pipe went in.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "raft"
+       ],
+       "at": 0.05,
+       "seconds": 3
+      },
+      {
+       "action": "label",
+       "targets": [
+        "raft"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "It hangs two hundred metres down from a raft.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "foot"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Once it runs, the gas drives the water up the pipe by itself, as a fountain about thirty-seven metres tall.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "column"
+       ],
+       "at": 0.3,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "By two thousand nineteen, one pipe alone could keep the gas at a safe level.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "The lake is kept safe now, but the British government advises against all travel to Cameroon's Northwest Region, where it lies.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "water"
+       ],
+       "at": 0.05,
+       "seconds": 3
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "boats"
+       ],
+       "at": 0.55,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Armed groups and the security forces have fought there many times.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s08-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard what the lake is today: the camera rises from it back up to the earth, while one sentence goes back to the night it killed and says where it stands now.",
+   "template": "place_dive",
+   "data": {
+    "name": "Lake Nyos",
+    "country": "Cameroon",
+    "lat": 6.441,
+    "lon": 10.298,
+    "pictures": [
+     {
+      "id": "w48",
+      "src": "resource:dive-48km.jpg",
+      "width_km": 48
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Forty years after that night in August, the lake lets its gas out a little at a time, through a pipe.",
+     "mood": "neutral",
+     "events": []
+    }
+   ]
+  }
+ ]
+}
