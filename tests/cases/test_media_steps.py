@@ -977,6 +977,52 @@ def test_a_wide_video_with_nothing_drawn_over_it_encodes_only_its_last_scene_def
         harness.check("the held end fades to black", max(picture.convert("L").getdata()) < 40, str(max(picture.convert("L").getdata())))
 
 
+def test_the_held_end_holds_the_last_scene_s_lit_picture_not_its_black_tail_defect():
+    # Defect: a place Short ended on 1.2 s of black, then 1.5 s of black fading to black: every scene page fades to black
+    # over its last half second, and the assembly held that black last frame. Fix: the assembly holds the last frame
+    # before the scene's own fade, in a wide video joined as made and in a tall video drawn on its canvas alike.
+    page_kit = (Path(__file__).resolve().parents[2] / "renderer_web" / "kit" / "page_kit.js").read_text(encoding="utf-8")
+    harness.check("the assembly's scene fade is the page's",
+                  f"const TAIL_FADE_SECONDS = {video_assembly_service.SCENE_TAIL_FADE_S};" in page_kit)
+    saved = config.settings.video
+    config.settings.video = saved.model_copy(update={"width": 640, "height": 360, "shorts_width": 360,
+                                                     "shorts_height": 640, "shorts_safe_top_px": 80,
+                                                     "shorts_safe_bottom_px": 140, "shorts_caption_px": 22,
+                                                     "shorts_scene_width": 360, "shorts_scene_height": 346,
+                                                     "shorts_route_band_px": 73, "shorts_caption_chars": 16})
+    try:
+        for format_name in (video_format.LANDSCAPE, video_format.SHORTS):
+            root = Path(tempfile.mkdtemp())
+            scenes = []
+            for index, seconds in enumerate((1.0, 3.0), start=1):
+                slug = f"s0{index}-a"
+                # a white page that fades to black over its last half second, as every scene page does
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=white:s=320x180:r=30:d={seconds}",
+                                "-vf", f"fade=t=out:st={seconds - 0.5}:d=0.5", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                                str(root / f"{slug}.mp4")], check=True)
+                audio_dir = root / "03_audio" / slug
+                audio_dir.mkdir(parents=True)
+                soundfile.write(audio_dir / "scene.wav", np.zeros(int(24000 * seconds), dtype=np.float32), 24000)
+                scenes.append({"slug": slug, "duration": seconds, "sampleRate": 24000,
+                               "audio": f"03_audio/{slug}/scene.wav",
+                               "animations": [{"index": 1, "start": 0.0, "end": seconds - 0.6, "text": f"Scene {index}."}]})
+            clips = [{"slug": scene["slug"], "path": str(root / f"{scene['slug']}.mp4")} for scene in scenes]
+            video_assembly_service.assemble_video(clips, {"language": "en", "scenes": scenes}, root, root / "out.mp4",
+                                                  AssemblySettings(is_burning_captions=False, video_format_name=format_name))
+            facts = media_probe_service.probe_media(root / "out.mp4")
+            # the scenes end at 4.0 s, the held end lasts to 5.5 s and fades to black from 3.5 s
+            held, end = media_probe_service.extract_frames(root / "out.mp4", [4.2, 5.45], root / "end", width=160)
+            with Image.open(held) as picture:
+                held_light = max(picture.convert("L").getdata())
+            with Image.open(end) as picture:
+                end_light = max(picture.convert("L").getdata())
+            harness.check(f"{format_name}: 5.5 s long", abs(facts["duration"] - 5.5) < 0.05, str(facts))
+            harness.check(f"{format_name}: the held end shows the lit picture fading", held_light > 100, str(held_light))
+            harness.check(f"{format_name}: the video still ends black", end_light < 40, str(end_light))
+    finally:
+        config.settings.video = saved
+
+
 def test_an_mp4s_frames_are_read_from_its_container_and_only_a_file_that_stores_none_is_decoded_defect():
     # Defect: joining a 13-minute video spent 95 of its 139 s measuring its 12 scene clips, since each was decoded whole
     # only to count its frames, a number an MP4 already stores. Fix: the stored count is read; a file that stores none (a

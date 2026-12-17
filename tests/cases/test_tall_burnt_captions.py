@@ -51,6 +51,25 @@ def test_no_captions_still_keeps_a_tall_video_clear_of_words():
                   burns is False, str(burns))
 
 
+def test_a_shorts_caption_keeps_every_letter_out_of_the_side_band_a_phone_cuts_defect():
+    # Defect: a place Short's subtitle line started at x 115, inside the 120 px side band a phone's player cuts off
+    # (constitution rule 8), since a line wrapped by its letter count alone can be wider than the safe frame. Fix: a
+    # Short's line too wide for the safe frame wraps shorter.
+    video = config.settings.video
+    work_dir = Path(tempfile.mkdtemp())
+    cue = {"text": "WWWWWWWWW " * 5 + "Wide letters fill a line.", "start": 0.0, "end": 2.0}
+    subtitle_image_service.build_subtitle_overlay([cue], 2.0, work_dir, video_format.SHORTS)
+    with Image.open(work_dir / "subtitle-images" / "cue-001.png") as picture:
+        pixels = np.asarray(picture.convert("RGBA")).astype(int)
+    letters = (pixels[:, :, 0] > 200) & (pixels[:, :, 3] > 200)
+    columns = np.nonzero(letters.any(axis=0))[0]
+    harness.check("the cue drew letters", columns.size > 0)
+    harness.check("no letter lies in the side band",
+                  columns.min() >= video.shorts_safe_side_px
+                  and columns.max() < video.shorts_width - video.shorts_safe_side_px,
+                  f"letters from x {columns.min()} to {columns.max()}")
+
+
 def test_a_wide_video_is_unchanged():
     video = config.settings.video
     wide_narrated = finalize_run_node.should_burn_captions(run_input={"hasCaptions": True}, kind=output_kind.VIDEO,

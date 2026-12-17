@@ -354,7 +354,8 @@ def test_the_presenter_stands_in_its_corner_only_while_its_scene_plays():
     finally:
         config.settings.video = saved
     facts = media_probe_service.probe_media(root / "out.mp4")
-    harness.check("the video keeps its length", abs(facts["duration"] - 2.5) < 0.05, str(facts))
+    harness.check("the video keeps its length, the held end included",
+                  abs(facts["duration"] - (2.5 + video_assembly_service.ENDING_HOLD_S)) < 0.05, str(facts))
     frames = media_probe_service.extract_frames(root / "out.mp4", [0.5, 1.8], root / "frames", width=640)
     middle = (x + side // 2, y + side // 2)
     first, second = (Image.open(frame).convert("RGB").getpixel(middle) for frame in frames)

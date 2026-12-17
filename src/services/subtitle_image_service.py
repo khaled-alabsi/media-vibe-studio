@@ -51,15 +51,22 @@ def _draw_cue(text: str,
               target: Path,
               text_px: int | None = None,
               line_chars: int = WIDE_LINE_CHARS,
-              top_px: float | None = None) -> None:
+              top_px: float | None = None,
+              side_px: int = 0) -> None:
     """Draw one cue on a transparent picture the size of the video. A wide video takes its text size and bottom margin
-    from the height's shares; a tall one is given its text size in pixels and the row its band starts at, under the
-    scene."""
+    from the height's shares; a tall one is given its text size in pixels, the row its band starts at, under the
+    scene, and the side band (`side_px`) no letter may enter: a line too wide for it wraps shorter."""
 
     font = ImageFont.truetype(str(FONT_FILE), size=text_px or round(height * TEXT_HEIGHT_SHARE))
-    lines = textwrap.wrap(text, width=line_chars)
     picture = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(picture)
+    lines = textwrap.wrap(text, width=line_chars)
+    # a phone's player cuts about 100 px off each side of a Short (constitution rule 8): a 50-letter line of wide
+    # letters started at x 115
+    while side_px and line_chars > 1 and \
+            max(draw.textlength(line, font=font) for line in lines) > width - 2 * side_px:
+        line_chars -= 1
+        lines = textwrap.wrap(text, width=line_chars)
     boxes, line_height, band_width, band_height = _measure_band(lines, font, draw)
     # a tall video's band hangs from under the scene: anchored above the feeds' bottom margin, a four-line cue grew up
     # into the scene and covered a chart's last rows
@@ -161,7 +168,7 @@ def build_subtitle_overlay(cues: list[dict],
             raise ValueError(refusal)
         # the captions lie over the scene's bottom band, which every template keeps clear of words
         layout = {"text_px": video.shorts_caption_px, "line_chars": video.shorts_caption_chars,
-                  "top_px": video.shorts_caption_top_px}
+                  "top_px": video.shorts_caption_top_px, "side_px": video.shorts_safe_side_px}
     image_dir = work_dir / "subtitle-images"
     image_dir.mkdir(parents=True, exist_ok=True)
     blank = image_dir / "blank.png"

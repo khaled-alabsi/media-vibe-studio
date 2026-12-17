@@ -636,7 +636,8 @@ def test_the_assembly_draws_the_directors_live_layout_into_the_finished_tall_vid
     harness.check("with the layout switched off the middle of the screen is the drawing again", max(off_centre) < 40,
                   str(off_centre))
     harness.check("the video still has its picture for the whole scene",
-                  media_probe_service.probe_media(video)["video"]["frames"] == int(SECONDS * config.settings.video.fps),
+                  media_probe_service.probe_media(video)["video"]["frames"]
+                  == int((SECONDS + video_assembly_service.ENDING_HOLD_S) * config.settings.video.fps),
                   str(media_probe_service.probe_media(video)["video"]))
 
 

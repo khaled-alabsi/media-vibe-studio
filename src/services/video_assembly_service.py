@@ -42,6 +42,10 @@ EDGE_BLUR = 100                                               # softens those ro
 # (the owner, of a video that stopped 1.8 s after its last word: "The end of the video feel like hard cut off")
 ENDING_HOLD_S = 1.5                                           # the last picture held after the last scene ends
 ENDING_FADE_S = 2.0                                           # the picture fades to black over the video's last seconds, and the sound with it
+# every scene page fades its picture to black over its own last half second (`TAIL_FADE_SECONDS` in
+# renderer_web/kit/page_kit.js, which a test keeps equal to this): the held picture is the last lit frame before that
+# fade, never the black frame at the scene's very end (a place Short held 1.2 s of black, then faded black to black)
+SCENE_TAIL_FADE_S = 0.5
 
 
 def _run_ffmpeg(arguments: list[str]) -> None:
@@ -272,18 +276,31 @@ def _build_pause_scene_list(placed: list[dict],
             for scene in placed if "agendaReturn" not in scene]
 
 
+def _build_held_ending_filter(picture_seconds: float,
+                              fade_start: float) -> str:
+    """Give me the filter that ends a picture of `picture_seconds` on its last lit frame, held until ENDING_HOLD_S past
+    its end, fading to black from `fade_start` (seconds of that picture)."""
+
+    lit_seconds = max(0.0, picture_seconds - SCENE_TAIL_FADE_S)
+
+    return (f"trim=end={lit_seconds:.3f},setpts=PTS-STARTPTS,"
+            f"tpad=stop_mode=clone:stop_duration={picture_seconds - lit_seconds + ENDING_HOLD_S:.3f},"
+            f"fade=t=out:st={fade_start:.3f}:d={ENDING_FADE_S}")
+
+
 def _join_with_held_ending(scene_clips: list[dict],
                            last_start: float,
+                           last_seconds: float,
                            ending_fade_start: float,
                            work_dir: Path,
                            encode_options: list[str]) -> Path:
-    """Give me the scenes' picture joined as they were made, only the last scene encoded again with its last frame held
-    ENDING_HOLD_S and faded to black."""
+    """Give me the scenes' picture joined as they were made, only the last scene encoded again with its last lit frame
+    held ENDING_HOLD_S and faded to black."""
 
     ending = work_dir / "last-scene-ending.mp4"
     _run_ffmpeg(["-i", str(Path(scene_clips[-1]["path"]).resolve()), "-an",
-                 "-vf", f"tpad=stop_mode=clone:stop_duration={ENDING_HOLD_S},"
-                        f"fade=t=out:st={ending_fade_start - last_start:.3f}:d={ENDING_FADE_S}",
+                 "-vf", _build_held_ending_filter(picture_seconds=last_seconds,
+                                                  fade_start=ending_fade_start - last_start),
                  *encode_options, str(ending)])
     part_list = [Path(clip["path"]).resolve() for clip in scene_clips[:-1]] + [ending.resolve()]
     list_file = work_dir / "clips-with-ending.txt"
@@ -479,12 +496,12 @@ def assemble_video(scene_clips: list[dict],
     # encode of a whole long video took minutes, so a fix to one scene waited for all of them
     if not steps and last == "0:v" and not is_picture_ready:
         input_files[0] = _join_with_held_ending(scene_clips=scene_clips, last_start=placed[-1]["start"],
+                                                last_seconds=placed[-1]["seconds"],
                                                 ending_fade_start=ending_fade_start, work_dir=work_dir,
                                                 encode_options=encode_options)
         picture_options = ["-map", "0:v", "-c:v", "copy"]
     else:
-        steps.append(f"[{last}]tpad=stop_mode=clone:stop_duration={ENDING_HOLD_S},"
-                     f"fade=t=out:st={ending_fade_start:.3f}:d={ENDING_FADE_S}[ending]")
+        steps.append(f"[{last}]{_build_held_ending_filter(picture_seconds=offset, fade_start=ending_fade_start)}[ending]")
         picture_options = ["-filter_complex", ";".join(steps), "-map", "[ending]", *encode_options]
     input_options = _build_input_options(input_files=input_files, input_prefix=input_prefix)
     part_file = output_file.with_name(f"{output_file.stem}.part{output_file.suffix}")   # a failed run never leaves a half video at the final name
