@@ -272,7 +272,9 @@ Anti-patterns, never in any video of this style:
   these people?" Good: "Its ash fell on a Japanese fishing boat, and all twenty-three men fell sick. Their radio
   operator, Aikichi Kuboyama, died seven months later."
 - "Where it is" names the country, then the nearest city a viewer knows, then the distance as a trip ("three hours
-  by road from Almaty"), each from the research note, in their own sentences, since the fall shows the city at its word.
+  by road from Almaty"), each from the research note: the country in one sentence, then the city with its distance in
+  the next ("The capital, Yaoundé, is about three hundred and fifteen kilometres away."), since the fall shows the city
+  at its name.
   A sentence about the region's hills or green land is true of many places: leave it out.
 - Say how and when a thing started, with the year, never only that it happened.
 - A legend is told as what people tell, in a sentence that says who tells it, and the documented fact beside it
