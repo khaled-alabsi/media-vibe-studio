@@ -36,6 +36,30 @@
    "credit": ""
   },
   {
+   "file": "strip-3-valentines.png",
+   "drawn": true,
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "prompt": "Valentine's Day (2010): a football player seen from behind on a locker-room bench, charcoal, shown in the negative strip"
+  },
+  {
+   "file": "strip-5-last-ship-bridge.png",
+   "drawn": true,
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "prompt": "The Last Ship (2014): a ship's captain seen from behind on the bridge facing the sea, charcoal, shown in the negative strip"
+  },
+  {
+   "file": "strip-6-greys.png",
+   "drawn": true,
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "prompt": "Grey's Anatomy (2006): a surgeon seen from behind scrubbing in at a steel sink, charcoal, shown in the negative strip"
+  },
+  {
+   "file": "strip-8-openwater.png",
+   "drawn": true,
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "prompt": "Open Water 2: Adrift (2006): a swimmer seen from behind in deep water beside a yacht's hull, charcoal, shown in the negative strip"
+  },
+  {
    "file": "strip-4-burlesque-charcoal.png",
    "drawn": true,
    "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
@@ -391,6 +415,11 @@
    "credit": "Photo: Gage Skidmore, CC BY-SA 2.0 (https://commons.wikimedia.org/wiki/File:Eric_Dane_(35417208454)_(cropped).jpg)"
   },
   {
+   "file": "rail-03-sequoia-high-school.jpg",
+   "prompt": "Sequoia High School in Redwood City, where Eric Dane went to school, 22 May 2010",
+   "credit": "Photo: Eugene Zelenko, CC BY-SA 4.0 (https://commons.wikimedia.org/wiki/File:USA-Redwood_City-Sequoia_Union_High_School-3.jpg)"
+  },
+  {
    "file": "rail-01-san-francisco-1972.jpg",
    "prompt": "The San Francisco Bay Area seen by the satellite ERTS-1, October 1972",
    "credit": "Photo: NASA, public domain (https://commons.wikimedia.org/wiki/File:ERTS-1_San_Francisco_(ARC-1972-AC78-1116).jpg)"
@@ -492,25 +521,37 @@
      },
      {
       "id": "sketch-2",
-      "src": "resource:strip-7-badboys.png"
+      "src": "resource:strip-8-openwater.png"
      },
      {
       "id": "sketch-3",
-      "src": "resource:strip-2-xmen.png"
+      "src": "resource:strip-3-valentines.png"
+     },
+     {
+      "id": "sketch-4",
+      "src": "resource:strip-7-badboys.png"
+     },
+     {
+      "id": "sketch-5",
+      "src": "resource:strip-5-last-ship-bridge.png"
+     },
+     {
+      "id": "sketch-6",
+      "src": "resource:strip-6-greys.png"
      }
     ]
    },
    "animations": [
     {
      "words": "",
-     "seconds": 4,
+     "seconds": 6,
      "events": [
       {
        "action": "run",
        "targets": [
-        "sketch-3"
+        "sketch-6"
        ],
-       "seconds": 4
+       "seconds": 6
       }
      ]
     }
@@ -612,8 +653,9 @@
      },
      {
       "id": "frame-stage",
-      "src": "resource:rail-stage.png",
-      "focus": 40
+      "src": "resource:rail-03-sequoia-high-school.jpg",
+      "focus": 30,
+      "caption": "Sequoia High School"
      },
      {
       "id": "frame-rebecca",
@@ -709,7 +751,7 @@
      ]
     },
     {
-     "words": "His father had served in the Navy, and died when Eric was seven.",
+     "words": "His father had served in the Navy, and when Eric was seven his father died of a gunshot, which Eric believed was suicide.",
      "mood": "neutral",
      "events": [
       {
@@ -738,6 +780,13 @@
         "frame-stage"
        ],
        "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "frame-stage"
+       ],
+       "at": 0.3
       }
      ]
     },
