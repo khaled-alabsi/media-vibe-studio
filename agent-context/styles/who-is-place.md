@@ -123,7 +123,8 @@ Anti-patterns, never in any video of this style:
   watermark, no words burnt in and no person filling it. Take the moments a viewer would stop scrolling for, and
   order them so the last one shows the thing the surprising fact is about.
 - A place with no free clip opens on its 3 most striking photos the same way, the camera moving through each. Say
-  so in the plan, with the searches that found no clip.
+  so in the plan, with the searches that found no clip. The first of them is a real photo of the place, never one of
+  the story walk's drawings: a Lake Nyos draft opened on its drawn night and the owner: "Never start with drawing".
 - A clip or a picture used in the opening is not used again later (rule 28): the opening takes seconds of a clip no
   later scene plays.
 - Each event of the story walk shows its year as the caption of its picture, so the viewer always sees where in the
@@ -444,7 +445,9 @@ Anti-patterns, never in any video of this style:
 ## Scene designer
 
 - Build each scene as its checked scene plan says. In `spotlight_photo`, read each box off the picture itself: the
-  thing the sentence names, never the middle of the picture.
+  thing the sentence names, never the middle of the picture. On a wide photo the camera crosses it one way, each box
+  once: a Lake Nyos shore panorama went water, near bank, hills, water again, torn bank, hills again, and the owner:
+  "Never move left and right in image like drunk bitch".
 - In a `map` scene, the pin drops at the word that names the place and the route is drawn at the word of the
   distance; the map is zoomed so the place and the nearest city both stand inside the middle of the frame, away
   from the 120 px a phone cuts off each side.

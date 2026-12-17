@@ -298,6 +298,11 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   on another thing of the photo. The build reads every rendered scene each second and refuses one whose picture
   hardly changes for more than 10 seconds. **Why:** a fountain photo had a move at every sentence and still looked the
   same for 23 seconds, found only on the built video.
+- Before you give a photo its moves, list its boxes in the order the camera visits them, with each box's left-right
+  place. The camera visits each box once and travels one way across the photo (constitution rule 32): when the voice
+  names the parts in another order, plan fewer boxes or another photo, never a move back. ❌ water (left), hills
+  (middle), water (left), torn bank (right), hills (middle). ✅ water (left), hills (middle), torn bank (right).
+- The video's first picture is a real photo or clip of the subject, never a drawing (constitution rule 27).
 - Read the whole plan once before you hand it on: no photo in two neighbouring scenes, at most two scenes in a row
   with the same tool, and no scene whose words name something the plan never shows. Photos of one shoot or one visit
   (one photographer, one day) count as one photo: at most two of them in the video (constitution rule 28). The
@@ -543,6 +548,9 @@ video, never as a second helper.
   back with the photo you found.
 - Refuse as `major` a `film_reel` frame with a caption that no `caption` event names, and another person's words shown
   over a photo of the subject.
+- Refuse as `major` a video whose first picture is a drawing, and a photo the camera crosses back and forth: write down
+  each photo's camera stops in order, left or right, and mark a stop it already made or a turn back (constitution rules
+  27 and 32).
 - A fault goes back to the step that owns it: a wrong or missing picture or move to "Scene plan" and "Words against
   plan", a scene that is not built as planned to the scene designer. Judge again after each fix, at most three rounds.
 

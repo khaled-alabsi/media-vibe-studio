@@ -97,6 +97,8 @@ FILM_TOOL = "screen_recording"                                # the tool that pl
 FILM_WHOLE_LAYOUT = "full"                                    # its layout that plays the film over the whole video, and its default
 CAMERA_MOVE_ACTIONS = {"spotlight_photo": ("focus", "wide")}  # each photo tool's actions that move its camera
 MIN_CAMERA_HOLD_SECONDS = 3.0                                 # the camera rests at least this long before it moves again
+CAMERA_BOX_TOOLS = ("spotlight_photo", "footage_mix")          # the photo tools whose `focus` moves the camera onto a box
+MIN_SIDEWAYS_SHARE = 0.08                                     # a box centre this share of the photo's width aside is a move left or right
 
 
 def read_project(project_file: Path) -> dict:
@@ -438,7 +440,7 @@ def check_project(project: dict) -> None:
     _check_scenes(project)
     refusal_list = list_tall_template_refusals(project) + list_tool_use_refusals(project) + list_drawn_picture_refusals(project) \
         + list_recording_scene_refusals(project) + list_recording_length_refusals(project) + list_scene_context_refusals(project) + list_concept_design_refusals(project) \
-        + list_camera_move_refusals(project) \
+        + list_camera_move_refusals(project) + list_camera_swing_refusals(project) + list_drawn_opening_refusals(project) \
         + list_closing_question_refusals(project) + list_video_style_refusals(project) + list_scene_title_refusals(project) \
         + list_missing_credit_refusals(project)
     if refusal_list:
@@ -877,6 +879,100 @@ def list_camera_move_refusals(project: dict) -> list[str]:
             scene_seconds += animation_seconds
 
     return refusal_list
+
+
+def _list_camera_stops(scene: dict) -> list[tuple[str, str, float]]:
+    """Give me each box the camera of the photo scene `scene` goes to, in order: the photo shown then, the box's id and
+    the box's middle from the photo's left edge, as a share of its width."""
+
+    data = scene.get("data") or {}
+    footage_dict = {str(item.get("id")): item for item in data.get("footage") or []}
+    photo_list = data.get("photos") or []
+    stop_list = []
+    shown_id = ""
+    for number, animation in enumerate(scene.get("animations", []), start=1):
+        for event in list_animation_events(animation):
+            target_list = [str(target) for target in event.get("targets") or []]
+            if event.get("action") == "show" and target_list:
+                shown_id = target_list[0]
+            if event.get("action") != "focus" or not target_list:
+                continue
+            if footage_dict:
+                photo = str(footage_dict.get(shown_id, {}).get("src") or shown_id)
+                box_list = footage_dict.get(shown_id, {}).get("boxes") or []
+            else:
+                started_list = [item for item in photo_list if int(item.get("from_animation") or 1) <= number]
+                photo = str((started_list[-1] if started_list else (photo_list or [{}])[0]).get("src") or "")
+                box_list = data.get("spots") or []
+            box = next((box for box in box_list if str(box.get("id")) == target_list[0]), None)
+            if box is not None:
+                stop_list.append((photo, target_list[0], float(box.get("x") or 0.0) + float(box.get("w") or 0.0) / 2))
+
+    return stop_list
+
+
+def list_camera_swing_refusals(project: dict) -> list[str]:
+    """Give me every photo whose camera comes back to a box it left or turns back across the photo (constitution rule 32),
+    one sentence for the first such move of each photo."""
+
+    refusal_list = []
+    for scene in project["scenes"]:
+        if scene.get("template") not in CAMERA_BOX_TOOLS:
+            continue
+        visited_dict: dict[str, list[str]] = {}      # each photo's boxes, in the order the camera went to them
+        last_dict: dict[str, tuple[float, int]] = {}  # each photo's last box middle and the way the camera last went
+        refused_set = set()
+        for photo, box_id, middle in _list_camera_stops(scene):
+            if photo in refused_set:
+                continue
+            visited_list = visited_dict.setdefault(photo, [])
+            last_middle, last_way = last_dict.get(photo, (middle, 0))
+            shift = middle - last_middle
+            way = 0 if abs(shift) < MIN_SIDEWAYS_SHARE else (1 if shift > 0 else -1)
+            if box_id in visited_list and visited_list[-1] != box_id:
+                fault = f"comes back to the part {box_id!r} it left"
+            elif way and last_way and way != last_way:
+                fault = f"turns back {'left' if way < 0 else 'right'} to the part {box_id!r}"
+            else:
+                visited_list.append(box_id)
+                last_dict[photo] = (middle, way or last_way)
+                continue
+            refused_set.add(photo)
+            refusal_list.append(f"in the scene {scene.get('id')!r} the camera on {photo} {fault} after "
+                                f"{', '.join(repr(seen) for seen in visited_list)}, so it swings over the picture: visit "
+                                "each part once, in one way across the photo, left to right or right to left, or give "
+                                "the photo fewer moves (constitution rule 32)")
+
+    return refusal_list
+
+
+def _find_first_picture(scene: dict) -> str:
+    """Give me the file of the picture the scene `scene` shows first: the first `show` of its footage, or else the first
+    file it names."""
+
+    footage_dict = {str(item.get("id")): item for item in (scene.get("data") or {}).get("footage") or []}
+    for animation in scene.get("animations", []):
+        for event in list_animation_events(animation):
+            target_list = event.get("targets") or []
+            if event.get("action") == "show" and target_list and str(target_list[0]) in footage_dict:
+                shown_file_list = _list_resource_files(footage_dict[str(target_list[0])])
+                return shown_file_list[0] if shown_file_list else ""
+    file_list = _list_resource_files(scene.get("data") or {})
+
+    return file_list[0] if file_list else ""
+
+
+def list_drawn_opening_refusals(project: dict) -> list[str]:
+    """Give me why the video's first picture is a drawing (constitution rule 27), in one sentence; empty when it is not."""
+
+    scene_list = project.get("scenes") or []
+    first_file = _find_first_picture(scene_list[0]) if scene_list else ""
+    picture = next((picture for picture in project.get("pictures") or [] if picture.get("file") == first_file), None)
+    if picture is None or not _is_drawn(picture):
+        return []
+
+    return [f"the video's first picture {first_file!r} is a drawing: open on a real photo or clip of the subject, and "
+            "show the drawing later, where no photo holds its moment (constitution rule 27)"]
 
 
 def list_closing_question_refusals(project: dict) -> list[str]:

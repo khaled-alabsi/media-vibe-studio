@@ -271,6 +271,9 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     opening, filling the frame; a video about a place or a thing shows it. The viewer sees who or what it is before the
     words explain it. **Why:** a video about an actor opened on a title card with no photo of him for 20 seconds, and
     the owner: "We are speaking about someone that we didn't show his face in the introduction. That is very bad."
+    The first picture is a real photo or clip of it, never a drawing: the owner, of a place video whose first picture
+    was a drawn night scene, "Never start with drawing". A drawing comes later, where no photo holds its moment, and
+    the build refuses a video whose first picture is drawn.
 
 31. **A talking face on screen keeps moving while it says nothing.** Between its lines and in every pause inside a line,
     the face moves its head a little, its mouth closed; it is never a still picture. Its listening clip is made by
@@ -324,11 +327,16 @@ How the camera moves.
     part, and zooms out when the words need the bigger picture. The last seconds of every such scene zoom out to the
     whole picture and hold it still for about 2 seconds, so the viewer takes in all of it.
 
-32. **Never zoom in on a face, go away, and come back to it.** A tour of faces visits each person once, in the order the
-    voice names them, and a name card says the person's own name, never a film or a role. **Why:** a face tour zoomed in
-    on Caine, moved to Christian Bale with the card "The Dark Knight", then came back to Caine, and the owner: "Why the
-    fuck you zoom in? You put the name, you change to another character, you give it a wrong name, the Dark Knight, then
-    you go back to the character again. Why just zoom in, go away and go back ... Never do that."
+32. **Never zoom in on a part of a picture, go away, and come back to it, and never swing left and right.** A tour of
+    faces visits each person once, in the order the voice names them, and a name card says the person's own name, never
+    a film or a role. **Why:** a face tour zoomed in on Caine, moved to Christian Bale with the card "The Dark Knight",
+    then came back to Caine, and the owner: "Why the fuck you zoom in? You put the name, you change to another
+    character, you give it a wrong name, the Dark Knight, then you go back to the character again. Why just zoom in, go
+    away and go back ... Never do that." The same holds for every part of a photo: on one picture the camera visits each
+    part once and travels one way across it, left to right or right to left, never back the other way. Order the parts
+    the voice names by where they lie, or give the picture fewer moves. The owner, of a lake photo the camera crossed
+    left, right and left again over its water, hills and shore: "Never move left and right in image like drunk bitch".
+    The build refuses a picture whose camera comes back to a part or turns back across it.
 
 ## Resources and samples
 

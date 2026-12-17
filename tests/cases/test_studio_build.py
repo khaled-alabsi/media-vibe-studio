@@ -659,6 +659,72 @@ def test_two_camera_moves_on_a_photo_right_after_each_other_are_refused_defect()
                       {**project, "scenes": [project["scenes"][0], {**quick_scene, "template": "pie"}]}) == [], "")
 
 
+def test_a_camera_that_swings_back_and_forth_over_one_photo_is_refused_defect():
+    # Defect: a place Short's camera crossed a shore panorama water (left), near bank, hills (middle), water again, torn
+    # bank (right), hills again; the owner: "Never move left and right in image like drunk bitch".
+    # Fix: the build refuses a photo whose camera comes back to a part it left or turns back across the photo.
+    project, _ = _make_project(kind="long",
+                               avatar={"shape": "none"})
+    boxes = [{"id": "water", "x": 0.02, "y": 0.42, "w": 0.3, "h": 0.3}, {"id": "hills", "x": 0.35, "y": 0.1, "w": 0.3, "h": 0.3},
+             {"id": "torn", "x": 0.65, "y": 0.35, "w": 0.3, "h": 0.3}]
+    footage = [{"id": "shore", "kind": "photo", "src": "resource:shore.png", "move": "push_in", "boxes": boxes}]
+
+    def make_scene(target_list: list[str]) -> dict:
+        animation_list = [{"words": "The gas rolled down into the valleys below the lake.", "mood": "neutral",
+                           "events": ([{"action": "show", "targets": ["shore"], "at": 0.0}] if number == 0 else [])
+                           + [{"action": "focus", "targets": [target], "at": 0.1}]}
+                          for number, target in enumerate(target_list)]
+        return {"id": "scene-shore", "title": "Shore", "template": "footage_mix", "data": {"footage": footage},
+                "animations": animation_list}
+
+    swing_list = studio_project_service.list_camera_swing_refusals(
+        {**project, "scenes": [project["scenes"][0], make_scene(["water", "hills", "water", "torn"])]})
+    harness.check("a camera that goes back to the water is refused, naming the scene, the picture and the part",
+                  len(swing_list) == 1 and "'scene-shore'" in swing_list[0] and "'water'" in swing_list[0]
+                  and "shore.png" in swing_list[0], str(swing_list))
+    turn_list = studio_project_service.list_camera_swing_refusals(
+        {**project, "scenes": [project["scenes"][0], make_scene(["water", "torn", "hills"])]})
+    harness.check("a camera that crosses right, then turns back left, is refused",
+                  len(turn_list) == 1 and "'hills'" in turn_list[0] and "back" in turn_list[0], str(turn_list))
+    harness.check("a camera that crosses the photo one way passes",
+                  studio_project_service.list_camera_swing_refusals(
+                      {**project, "scenes": [project["scenes"][0], make_scene(["torn", "hills", "water"])]}) == [], "")
+    spot_scene = {"id": "scene-night", "title": "Night", "template": "spotlight_photo",
+                  "data": {"photos": [{"src": "resource:a.png", "from_animation": 1}, {"src": "resource:b.png", "from_animation": 3}],
+                           "spots": boxes},
+                  "animations": [{"words": "One.", "mood": "neutral", "events": [{"action": "focus", "targets": ["water"], "at": 0.1}]},
+                                 {"words": "Two.", "mood": "neutral", "events": [{"action": "focus", "targets": ["torn"], "at": 0.1}]},
+                                 {"words": "Three.", "mood": "neutral", "events": [{"action": "focus", "targets": ["water"], "at": 0.1}]}]}
+    harness.check("a part of the next photo may lie where the last one's camera already went",
+                  studio_project_service.list_camera_swing_refusals({**project, "scenes": [spot_scene]}) == [], "")
+
+
+def test_a_video_whose_first_picture_is_a_drawing_is_refused_defect():
+    # Defect: a place Short opened on a drawn night scene before any photo of the lake; the owner: "Never start with
+    # drawing".
+    # Fix: the build refuses a video whose first picture is a drawing (constitution rule 27).
+    project, _ = _make_project(kind="long",
+                               avatar={"shape": "none"})
+    footage = [{"id": "night", "kind": "photo", "src": "resource:night.png", "move": "push_in"},
+               {"id": "rim", "kind": "photo", "src": "resource:rim.png", "move": "push_in"}]
+    pictures = [{"file": "night.png", "drawn": True, "credit": "Drawing made for the video"},
+                {"file": "rim.png", "credit": "Lake rim, public domain"}]
+
+    def make_project(first: str) -> dict:
+        other = "rim" if first == "night" else "night"
+        hook = {"id": "hook", "title": "Hook", "template": "footage_mix", "data": {"footage": footage},
+                "animations": [{"words": "In one night the lake killed.", "mood": "neutral",
+                                "events": [{"action": "show", "targets": [first], "at": 0.0},
+                                           {"action": "show", "targets": [other], "at": 0.6}]}]}
+        return {**project, "pictures": pictures, "scenes": [hook] + project["scenes"][1:]}
+
+    refusal_list = studio_project_service.list_drawn_opening_refusals(make_project("night"))
+    harness.check("a video that shows a drawing first is refused, naming the drawing and what to do",
+                  len(refusal_list) == 1 and "night.png" in refusal_list[0] and "real photo" in refusal_list[0], str(refusal_list))
+    harness.check("a video that shows a photo first, and the drawing later, passes",
+                  studio_project_service.list_drawn_opening_refusals(make_project("rim")) == [], "")
+
+
 def test_a_long_actor_video_with_a_welcome_scene_after_its_introduction_is_refused_defect():
     # Defect: the long actor style asked for a welcome scene after the film strip and the introduction, a greeting over
     # a route of the video's stops, which the owner refused in a long video: "I don't like the welcome scene ... we
