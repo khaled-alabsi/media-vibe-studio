@@ -237,6 +237,10 @@ when it is relevant to your work. The constitution's opening says what this file
   rounds passed, and the owner: "It's belong to nothing." Take such a part's fact from the place's own story. The same
   Short named its killer gas and never said why it kills or why the lake held it, because the research note never
   collected it: for a disaster, collect how the killer works before the plan.
+- A Studio server left running since before a change to the program keeps the old checks: a server started the night
+  before let a project through with two drawings that lacked the picture protocol's reviews, which the day's new check
+  refuses, and the rule checker found it only after the build. After a change to what the build checks or writes,
+  restart the Studio server (read its start command with `ps` first) before the next build.
 - A thing cut from a real photo stops looking real when a page covers part of it at a guessed size: a gold record's
   label was covered half the disc wide, the real label was under a third, and the owner, sent the photo's link as
   proof, answered "It's not the same at all". Measure the covered part on the photo, and look at the photo and a frame
