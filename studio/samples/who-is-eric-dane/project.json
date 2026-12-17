@@ -66,6 +66,11 @@
    "source_url": "https://commons.wikimedia.org/wiki/File:Adm._Miller_speaks_with_a_Sailor_on_the_bridge_aboard_USS_Arleigh_Burke_(DDG-51).jpg"
   },
   {
+   "file": "tall-bridge-2.jpg",
+   "credit": "Photo: US Navy, public domain",
+   "source_url": "https://commons.wikimedia.org/wiki/File:USS_Arleigh_Burke_bridge_(DDG-51).jpg"
+  },
+  {
    "file": "tall-march2015.jpg",
    "credit": "Photo: DoD News Features, CC BY 2.0",
    "source_url": "https://commons.wikimedia.org/wiki/File:Eric_Dane_March_2015.jpg"
@@ -153,12 +158,7 @@
   {
    "file": "negative-strip-9.png",
    "drawn": true,
-   "prompt": "Seen strictly from behind, a man in a dark doorway of a tiled hospital bathroom holding a white towel, water on the floor; no other people, we see only the back.",
-   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
-   "review": {
-    "critic_saw": "a man in a white hospital gown standing in a tiled shower room, a folded white towel on the floor beside him",
-    "accepted": true
-   }
+   "credit": "refused by the owner: a stand-in of a type of place, not a thing of his story"
   }
  ],
  "scenes": [
@@ -332,12 +332,8 @@
       "src": "resource:dane-2008-dinner-tall.jpg"
      },
      {
-      "id": "greys",
-      "src": "resource:negative-strip-9.png"
-     },
-     {
       "id": "sea",
-      "src": "resource:tall-bridge.jpg",
+      "src": "resource:tall-bridge-2.jpg",
       "year": "2014"
      },
      {
@@ -352,7 +348,7 @@
      },
      {
       "id": "als",
-      "src": "resource:negative-strip-9.png"
+      "src": "resource:dane-2015-lectern.jpg"
      }
     ],
     "marquee": {
@@ -387,22 +383,9 @@
      ]
     },
     {
-     "words": "In nineteen ninety-three he moved to Los Angeles, and for twelve years he took whatever came: Saved by the Bell, Roseanne, one small part after another.",
-     "mood": "neutral",
-     "events": []
-    },
-    {
      "words": "In two thousand five he became the plastic surgeon Mark Sloan on Grey's Anatomy: for seven years audiences called him McSteamy.",
      "mood": "neutral",
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "greys"
-       ],
-       "at": 0.05
-      }
-     ]
+     "events": []
     },
     {
      "words": "Then he went to sea as the captain of a Navy destroyer hunting the source of a plague that had killed most of the world.",

@@ -3,6 +3,10 @@
 Things that can potentially waste time and cause issues, but not inevitably and not always. Consider each one only
 when it is relevant to your work. The constitution's opening says what this file is; the feedback protocol adds to it.
 
+- A picture a model drew fills a gap and becomes the filler the owner refuses: a drawn figure in a hospital gown, used
+  once for a plastic surgeon and once for a illness, brought the words "Where this shitty image about plastic surgery
+  came from". A drawing is judged as a photo is: of the real thing of this person's story, named by the words, or it does
+  not go in, and never twice in one video.
 - A Studio project's boxes for a face light and its photo crops are written by eye and land wrong: the light covered
   only a man's forehead and nose, and a film strip frame cut two standing men in half. The tools now take the face the
   program found (the light grows to the whole face; a strip frame refuses a photo whose face it cannot hold whole), but

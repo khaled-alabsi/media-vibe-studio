@@ -424,7 +424,12 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 
 - **The time rail, the scene that shows the life's events in time order, holds at most 2 drawings.** Every other
   event on it is a real photo from the internet. The owner: "Too much sketch used in time events", "max 2", "You need
-  to find resources in the internet".
+  to find resources in the internet."
+- A drawing is a picture like a photo and is judged by the same rules: of the thing the sentence names, and of that
+  thing's own story. A drawing of a type of place or thing (a hospital, a corridor, a bed, a figure in a gown) is a
+  stand-in, and the owner refused one: "Where this shitty image about plastic surgery came from". A drawing the video
+  shows twice is a repeat. When the words name a type of thing and no picture of the real thing exists, the sentence
+  goes, not the drawing.
 - Before you draw a sketch on the list, search the internet for a real photo of its moment, legal to use and taken in
   that time (constitution rule 40). When you find one, use it in place of the sketch, with its credit, and draw
   nothing. The owner's words: "I prefer generic real photo from the internet from self-sketched photo from the model in

@@ -52,7 +52,9 @@ Call a pair a `fault` only for one of these kinds:
   cheerful holiday snapshot under a sentence about a flood taking a village; a funeral under a sentence about the
   morning before the accident. A picture of a generic thing of its kind, that could stand for the same thing in anyone's
   story (an empty bed in any hospital, empty seats in any theatre, a street with nobody in it), is `other_subject` under a
-  sentence about a named person's life: the viewer learns nothing about that person from it. Always `major`.
+  sentence about a named person's life: the viewer learns nothing about that person from it. It makes no difference
+  whether the picture is a photo or a drawing: a drawn figure in a gown, a drawn corridor, a drawn bed are the same
+  stand-in, and the owner called one "shitty" ("Where this shitty image about plastic surgery came from?"). Always `major`.
 - `wrong_text`: words, a name or a year written on the picture say something else than the sentence says, are cut
   off or too small to read, or stand partly outside the picture they belong to, on a band beside it. Always `major`.
 - `cut_subject`: the frame cuts off a person's head, or cuts through the main thing of the picture: the reader wrote

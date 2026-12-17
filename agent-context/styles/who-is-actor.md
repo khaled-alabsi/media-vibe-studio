@@ -261,6 +261,11 @@ mistakes.
   ✅ A photo of him in that year; the set, the costume or the poster of the show he was in; the stage he stood on.
   The owner, on this video: "you show some bed in some hospital more than once. That is useless", then "the other
   images, they look so random and useless. Didn't you look at them yourself?"
+- A drawing is judged exactly as a photo is: a drawn man in a gown, a drawn bed, a drawn corridor is a stand-in of the
+  same kind, and a drawing shown twice in one video is a repeat. Draw only the one thing of his story the words name, and
+  name beside it what makes it his (the set of the show, the object he is known for), never a type of place.
+  ❌ A drawn figure in a hospital gown, used once for "he became the plastic surgeon" and again for "he told the world it
+  was ALS". The owner: "Where this shitty image about plastic surgery came from?"
 - Every video of this style has at least one `spotlight_photo` scene: the photo darkens, a light falls on the face, and
   the camera zooms in at the same time. The owner: "I do like this zooming and spotlight with zooming. It's very nice.
   Where you make the image darker and you drop a light on the face and you zoom at the same time. I like this. I want
