@@ -213,7 +213,7 @@
     "corner": "top-right",
     "size": "small"
    },
-   "context": "The viewer knows the lake's name and its dead: now where it lies, and the gas under it that made it a killer.",
+   "context": "The viewer knows the lake's name and its dead: now where it lies, where its gas comes from, and why the lake held that gas until it could hold no more.",
    "template": "place_dive",
    "data": {
     "name": "Lake Nyos",
@@ -250,7 +250,7 @@
    },
    "animations": [
     {
-     "words": "It lies in the hills of Cameroon's Northwest Region, about three hundred and fifteen kilometres from the capital, Yaoundé.",
+     "words": "It lies in Cameroon's northwest, about three hundred and fifteen kilometres from the capital, Yaoundé.",
      "mood": "neutral",
      "events": [
       {
@@ -283,18 +283,24 @@
        "action": "name",
        "targets": [],
        "at": 0.1
-      },
+      }
+     ]
+    },
+    {
+     "words": "About eighty kilometres below it lies magma, which leaks the gas, carbon dioxide, into the lake's deep water.",
+     "mood": "neutral",
+     "events": [
       {
        "action": "zoom",
        "targets": [
         "w12"
        ],
-       "at": 0.45
+       "at": 0.05
       }
      ]
     },
     {
-     "words": "About eighty kilometres below it lies magma, which leaks carbon dioxide into the lake's deep water.",
+     "words": "That gas stayed in the lake's cold bottom water, pressed down by the weight of the water above it.",
      "mood": "neutral",
      "events": [
       {
@@ -305,6 +311,11 @@
        "at": 0.05
       }
      ]
+    },
+    {
+     "words": "The deep water did not mix with the water on top, so over the years it filled with more gas than it could hold.",
+     "mood": "neutral",
+     "events": []
     }
    ]
   },
@@ -317,7 +328,7 @@
     "corner": "top-right",
     "size": "small"
    },
-   "context": "The viewer knows the gas was held down in the deep water: now the night it came out, what it did to the lake, and where it went.",
+   "context": "The viewer knows the deep water held more gas than it could hold: now the night it came out, where it went, and why it killed.",
    "template": "spotlight_photo",
    "data": {
     "light": "none",
@@ -328,7 +339,7 @@
      },
      {
       "src": "resource:night-gas-village.png",
-      "from_animation": 4
+      "from_animation": 3
      }
     ],
     "spots": [
@@ -338,13 +349,6 @@
       "y": 0.48,
       "w": 0.8,
       "h": 0.3
-     },
-     {
-      "id": "foot",
-      "x": 0.3,
-      "y": 0.52,
-      "w": 0.4,
-      "h": 0.18
      },
      {
       "id": "column",
@@ -383,7 +387,7 @@
    },
    "animations": [
     {
-     "words": "On the night of the twenty-first of August, the lake's gas-rich deep water rose.",
+     "words": "On the night of the twenty-first of August, the deep water rose to the top.",
      "mood": "neutral",
      "events": [
       {
@@ -397,21 +401,7 @@
      ]
     },
     {
-     "words": "As it rose, at least a hundred thousand tons of gas came out of it.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "foot"
-       ],
-       "at": 0.6,
-       "seconds": 3
-      }
-     ]
-    },
-    {
-     "words": "Scientists concluded that a fountain of water and foam rose about a hundred metres high.",
+     "words": "As it came up, the weight on it fell, and at least a hundred thousand tons of gas bubbled out and burst free.",
      "mood": "neutral",
      "events": [
       {
@@ -419,13 +409,18 @@
        "targets": [
         "column"
        ],
-       "at": 0.4,
+       "at": 0.3,
        "seconds": 3
+      },
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.8
       }
      ]
     },
     {
-     "words": "Heavier than air, the gas ran down the valleys into the villages of Nyos, Kam, Cha and Subum.",
+     "words": "Carbon dioxide is heavier than air, so the gas ran down the valleys into the villages of Nyos, Kam, Cha and Subum.",
      "mood": "neutral",
      "events": [
       {
@@ -433,7 +428,7 @@
        "targets": [
         "valley"
        ],
-       "at": 0.1,
+       "at": 0.4,
        "seconds": 3
       },
       {
@@ -441,13 +436,13 @@
        "targets": [
         "village"
        ],
-       "at": 0.6,
+       "at": 0.75,
        "seconds": 3
       }
      ]
     },
     {
-     "words": "It pushed away the air people breathed.",
+     "words": "There it pushed out all the air, and the people who breathed it quickly lost consciousness and suffocated.",
      "mood": "neutral",
      "events": [
       {
@@ -455,13 +450,13 @@
        "targets": [
         "hut"
        ],
-       "at": 0.1,
+       "at": 0.35,
        "seconds": 3
       }
      ]
     },
     {
-     "words": "In Subum, Joseph Nkwain woke unable to speak, and he found his daughter and his neighbours dead.",
+     "words": "In Subum, Joseph Nkwain survived, but he woke unable to speak and found his daughter and his neighbours dead.",
      "mood": "neutral",
      "events": [
       {
@@ -499,13 +494,6 @@
         "x": 0.02,
         "y": 0.42,
         "w": 0.5,
-        "h": 0.3
-       },
-       {
-        "id": "torn",
-        "x": 0.55,
-        "y": 0.4,
-        "w": 0.35,
         "h": 0.3
        },
        {
@@ -550,7 +538,7 @@
    },
    "animations": [
     {
-     "words": "Soon after, iron-rich water from the bottom rusted in the air and turned the clear lake a reddish brown.",
+     "words": "At the lake, the clear water turned reddish brown, as iron-rich water from the bottom rusted in the air.",
      "mood": "neutral",
      "events": [
       {
@@ -571,21 +559,7 @@
      ]
     },
     {
-     "words": "A wave at least twenty-five metres high had swept one shore.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "torn"
-       ],
-       "at": 0.2,
-       "seconds": 3
-      }
-     ]
-    },
-    {
-     "words": "About four thousand people fled, and many of them developed breathing problems, sores and paralysis.",
+     "words": "About four thousand survivors fled, and many developed breathing problems, sores and paralysis.",
      "mood": "neutral",
      "events": [
       {
@@ -599,7 +573,7 @@
      ]
     },
     {
-     "words": "Two years earlier, another lake in Cameroon had done the same.",
+     "words": "It was not the first time.",
      "mood": "neutral",
      "events": [
       {
@@ -613,7 +587,7 @@
      ]
     },
     {
-     "words": "At Lake Monoun, its gas killed thirty-seven people.",
+     "words": "In nineteen eighty-four, gas from Lake Monoun, also in Cameroon, had killed thirty-seven people.",
      "mood": "neutral",
      "events": [
       {
@@ -627,7 +601,7 @@
      ]
     },
     {
-     "words": "Yet nobody had expected it of Nyos.",
+     "words": "Yet nobody had expected the same of Nyos.",
      "mood": "neutral",
      "events": [
       {
@@ -651,22 +625,22 @@
     "corner": "top-right",
     "size": "small"
    },
-   "context": "The viewer knows nobody had expected the lake to kill: now the pipe put in to let its gas out, so it cannot happen again, and whether a visitor may go to the lake today.",
+   "context": "The viewer knows nobody had expected the lake to kill: now the pipe put in to let its gas out, so it cannot happen again, and what a traveller is warned of today.",
    "template": "spotlight_photo",
    "data": {
     "light": "none",
     "photos": [
      {
-      "src": "resource:raft-2001.png",
+      "src": "resource:canoes-1992-cut.png",
       "from_animation": 1
      },
      {
-      "src": "resource:fountain-2006.png",
-      "from_animation": 3
+      "src": "resource:raft-2001.png",
+      "from_animation": 2
      },
      {
-      "src": "resource:canoes-1992-cut.png",
-      "from_animation": 6
+      "src": "resource:fountain-2006.png",
+      "from_animation": 4
      }
     ],
     "spots": [
@@ -700,13 +674,6 @@
       "h": 0.36
      },
      {
-      "id": "foot",
-      "x": 0.2,
-      "y": 0.62,
-      "w": 0.4,
-      "h": 0.18
-     },
-     {
       "id": "water",
       "x": 0.0,
       "y": 0.33,
@@ -722,7 +689,29 @@
    },
    "animations": [
     {
-     "words": "Nine years later, a French team led by Michel Halbwachs showed that a pipe could let the gas out.",
+     "words": "The magma below still leaks gas into the deep water, so the lake could kill again.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "water"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "boats"
+       ],
+       "at": 0.6,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "In nineteen ninety-five, a French team led by Michel Halbwachs showed that a pipe could let the gas out.",
      "mood": "neutral",
      "events": [
       {
@@ -730,7 +719,7 @@
        "targets": [
         "pipes"
        ],
-       "at": 0.5,
+       "at": 0.6,
        "seconds": 3
       }
      ]
@@ -758,20 +747,6 @@
      ]
     },
     {
-     "words": "It hangs two hundred metres down from a raft.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "foot"
-       ],
-       "at": 0.1,
-       "seconds": 3
-      }
-     ]
-    },
-    {
      "words": "Once it runs, the gas drives the water up the pipe by itself, as a fountain about thirty-seven metres tall.",
      "mood": "neutral",
      "events": [
@@ -786,18 +761,7 @@
      ]
     },
     {
-     "words": "By two thousand nineteen, one pipe alone could keep the gas at a safe level.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "wide",
-       "targets": [],
-       "at": 0.2
-      }
-     ]
-    },
-    {
-     "words": "The lake is kept safe now, but the British government advises against all travel to Cameroon's Northwest Region, where it lies.",
+     "words": "The lake is watched closely now, but Britain still warns travellers that a new burst could come with little warning.",
      "mood": "neutral",
      "events": [
       {
@@ -805,27 +769,13 @@
        "targets": [
         "water"
        ],
-       "at": 0.05,
+       "at": 0.1,
        "seconds": 3
       },
       {
-       "action": "focus",
-       "targets": [
-        "boats"
-       ],
-       "at": 0.55,
-       "seconds": 3
-      }
-     ]
-    },
-    {
-     "words": "Armed groups and the security forces have fought there many times.",
-     "mood": "neutral",
-     "events": [
-      {
        "action": "wide",
        "targets": [],
-       "at": 0.1
+       "at": 0.6
       }
      ]
     }
@@ -873,7 +823,7 @@
      ]
     },
     {
-     "words": "Forty years after that night in August, the lake lets its gas out a little at a time, through a pipe.",
+     "words": "Forty years after that night in August, the pipes draw its gas out a little at a time.",
      "mood": "neutral",
      "events": []
     }

@@ -391,7 +391,10 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   credit).
 - Group the usable photos by their shoot: one photographer, one day, the same clothes and background are one photo
   (constitution rule 28), and the video may use it twice at most. Write the budget under the list: how many frames each
-  shoot can give, and how many frames the video needs. When the free photos of a person come from two or three shoots
+  shoot can give, and how many frames the video needs. Take out of the budget first the photos the style's fixed
+  designs need, such as the large photo of the speaker on a quote card, and plan the other frames with what is left:
+  a quote shown as bare words because the budget was spent on the reel breaks the style, and the build refuses it in a
+  style that asks for the photo. When the free photos of a person come from two or three shoots
   only, the frames that the budget cannot cover are the person's real places (the base his show was filmed at, the hall
   he stood in) or one of his role drawings, never a second photo of the same shoot and never a stand-in of a type of
   place. **Why:** an actor Short had three free shoots and ten frames to fill: the build refused the same shoot at its
@@ -452,9 +455,19 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - A sketch-list line with no searches beside it is sent back: make the searches yourself, and draw it only when they
   find nothing. The opening strip's role drawings are the one exception: they are always drawn (the style says why).
 - Draw only the sketches on the sketch list, one for each sentence that has no usable picture and an interesting
-  moment. Before you draw, describe each one in full detail and give the description to a fresh picture critic; draw
-  only an accepted description. Mark each drawing as an illustration, with the sentence it is for and the facts it
-  was drawn from.
+  moment. Write each prompt in three passes before anything is drawn: the first from the sentence and the research;
+  the second adds the person's look from a real photo of them and the details of that year (clothes, cars, phones);
+  in the third a fresh picture critic reads it against the whole story and you fix every note. Draw only the prompt
+  of the third pass. Write all three into the picture's `review` as `prompt_passes`. Mark each drawing as an
+  illustration, with the sentence it is for and the facts it was drawn from.
+- Draw the video's person from a real photo of them. Give a usable free photo of the person (never a protected one) to
+  a picture model that takes a reference picture (`canTakeReferencePicture` in `image-models.json`, such as FLUX.2
+  klein, through the model server's `POST /v1/images/edits`), and ask for the same man or woman seen from behind,
+  keeping the hair style, the hair colour, the head shape and the build of the photo, at the age of that year. Write
+  the photo's file into the picture's entry as `reference` and the person's name as `person`; the build refuses a
+  drawing of the person without one. ❌ A figure from behind with short dark hair and a slim back, for a man whose
+  photos show thick sandy curls and broad shoulders. The owner: "the back of those characters will not look like the
+  character in any way ... a different hair style, different body size, different hair color, different head shape."
 - Every drawing passes the picture gate (constitution rule 42) before a scene names it, the drawings of the opening
   strip as much as those of the time rail. Give each drawing alone to a fresh critic, one that has seen nothing of
   the video, and ask it two things only: what the picture shows, and what a viewer would call it in a few words. For
@@ -463,8 +476,15 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   sentence's moment or the role without being told ("a starship captain on his bridge" for Picard, "Scrooge with a
   candle and a ghost"), and nothing in it reads as a religion, a culture, a country or a time the person did not have.
   Clothing true to its time that reads otherwise today is left out of the description: a 1940s mill woman's headscarf
-  reads today as a religious veil. Write the result into the project's `pictures` entry of that file: `"drawn": true`
-  and `"review": {"critic_saw": "<the critic's words>", "accepted": true}`. A rejected drawing is drawn again from a
+  reads today as a religious veil. Then check the picture three times, each time with a fresh critic that sees the
+  picture alone and answers one question: `real`, does it look real enough, with no bent hands, extra fingers, melted
+  faces or broken letters; `story`, does it show the very thing the sentence names, judged against the whole story
+  (a sentence on plastic surgery shows a surgeon marking a face, never a man beside an empty bed); `people`, is every
+  person seen from behind and whole, and does the video's person match the reference photo's hair, head and build. A
+  drawing that fails one check is drawn again from a new prompt. Write the result into the project's `pictures` entry
+  of that file: `"drawn": true` and `"review": {"critic_saw": "<the critic's words>", "accepted": true,
+  "prompt_passes": [<three prompts>], "checks": [{"pass": "real", "critic_saw": "<its words>", "passed": true}, ...]}`
+  with all three checks; the build refuses a drawing that lacks one. A rejected drawing is drawn again from a
   new description, and when that keeps failing, with another image model. The owner's words: "When reject you need
   to regenerate. If it never work, you try another model. Before you give up, if you want to give up, just don't show
   this image. Just don't draft it. Just speak it without showing anything or find something from the internet."

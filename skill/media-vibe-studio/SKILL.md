@@ -215,7 +215,8 @@ picture of the real thing exists.
 
 Pictures of one shoot (one photographer, one day, the same clothes and background) are one photo, and a video may use it
 twice at most. So before the scene plan, group the free photos by shoot and write how many frames each shoot can give.
-What the budget cannot cover is the person's real places (the base his show was filmed at, the hall he stood in) or one
+Take out first the photos the style's fixed designs need (the speaker's large photo on a quote card); the build refuses a
+bare quote in a style that asks for the photo. What the budget cannot cover is the person's real places (the base his show was filmed at, the hall he stood in) or one
 of his role drawings - never a third photo of the same shoot, and never a stand-in of a type of place. The build refuses
 a shoot used three times, and each refusal costs a whole rebuild.
 

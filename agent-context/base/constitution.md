@@ -236,8 +236,13 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     king with a dagger), a time as that time. It is rejected when a viewer would read in it a religion, a culture, a
     country or a time the person did not have, when a face shows, when a body has a part too many or too few, or when
     it holds letters. A rejected picture is drawn again, then with another image model; when none passes, the
-    sentence is spoken over a usable photo from the internet or over no new picture, never over the rejected one. The project records each drawn picture's review (`pictures`: `drawn`, `review`), and the build refuses a
-    drawn picture with no accepted review. **Why:** the drawings of a whole video went out checked only by the agent
+    sentence is spoken over a usable photo from the internet or over no new picture, never over the rejected one. A
+    drawing's prompt is written in three passes before it is drawn, and the picture is checked three times after it:
+    it looks real enough, it shows the sentence's moment in the whole story, and its people are right, the person of
+    the video drawn from a real photo of them so their hair, head and build are theirs. The owner: "I want the prompt
+    ... to be enhanced in three passes. And I want the output of the model to be checked in the three passes." The
+    project records each drawn picture's review (`pictures`: `drawn`, `review` with `prompt_passes` and `checks`,
+    `person` and `reference`), and the build refuses a drawn picture with no accepted review or a pass missing. **Why:** the drawings of a whole video went out checked only by the agent
     who ordered them; the owner recognised one of fourteen roles, and the drawing of the person's mother showed a
     headscarf that a viewer reads as a religious veil: "They are all wrong. I need some quality gate".
 

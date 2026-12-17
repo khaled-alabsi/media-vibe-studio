@@ -6,7 +6,10 @@ when it is relevant to your work. The constitution's opening says what this file
 - A picture a model drew fills a gap and becomes the filler the owner refuses: a drawn figure in a hospital gown, used
   once for a plastic surgeon and once for a illness, brought the words "Where this shitty image about plastic surgery
   came from". A drawing is judged as a photo is: of the real thing of this person's story, named by the words, or it does
-  not go in, and never twice in one video.
+  not go in, and never twice in one video. The owner raised it a second time, with a figure beside an empty bed for
+  "he had plastic surgery". A drawing made from words alone also gives the person a stranger's back: other hair, other
+  colour, another build. Write the prompt in three passes, draw the person from a free photo of him as the reference,
+  and check the picture three times (real, story, people) before it goes in.
 - A Studio project's boxes for a face light and its photo crops are written by eye and land wrong: the light covered
   only a man's forehead and nose, and a film strip frame cut two standing men in half. The tools now take the face the
   program found (the light grows to the whole face; a strip frame refuses a photo whose face it cannot hold whole), but

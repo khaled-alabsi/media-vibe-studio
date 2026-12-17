@@ -30,6 +30,7 @@ from services import announcer_opening_service
 from services import avatar_look_service
 from services import clip_band_service
 from services import photo_repeat_service
+from services import quote_face_service
 from services import narration_service
 from services import recording_trim_service
 from services import run_input_service
@@ -66,6 +67,8 @@ RECORDING_STEP_TOLERANCE_SECONDS = 0.1                       # a clip's picture 
 RESOURCE_PREFIX = "resource:"                                  # how a scene names a file of its project, with or without seconds after `@`
 WHOLE_FRAME_CLIP_TOOLS = ("footage_mix",)                      # the tools that play a film clip over the whole frame; a game tool (`screen_recording`, `arcade_machine`) cuts its own area out of a recording
 DRAWN_PICTURE_CREDITS = ("Picture made by", "Illustration made by")  # how a credit starts for a picture an image model made
+DRAWING_PROMPT_PASSES = 3                                      # a drawing's prompt is written, then improved twice, before it is drawn
+DRAWING_CHECK_PASSES = ("real", "story", "people")             # the drawn picture's three checks: it looks real enough, it fits the story, its people are right
 BACKGROUND_MUSIC_SETTING = "background_music_required"         # a concept's design setting: every video of it has background music, each its own track
 PLAIN_NARRATOR_SETTING = "narrator_without_moods"              # a concept's design setting: every line is spoken in the narrator's own plain reading
 PLAIN_MOOD = "neutral"                                         # the mood that asks the voice for none
@@ -86,6 +89,7 @@ GOODBYE_SETTING = "goodbye_line"                              # a style's design
 GOODBYE_PHRASES = ("goodbye", "good bye", "thank you for watching", "thanks for watching", "see you next time",
                    "see you in the next")                     # how a line says goodbye, in small letters
 FILMS_FILL_SETTING = "films_fill_the_frame"                   # a style's design setting: a film played over the whole video has the video's shape
+QUOTE_FACE_SETTING = "quote_shows_speaker_face"               # a style's design setting: every quote card shows the large photo of the person who says it
 FILM_TOOL = "screen_recording"                                # the tool that plays one film or recording through a scene
 FILM_WHOLE_LAYOUT = "full"                                    # its layout that plays the film over the whole video, and its default
 CAMERA_MOVE_ACTIONS = {"spotlight_photo": ("focus", "wide")}  # each photo tool's actions that move its camera
@@ -541,14 +545,50 @@ def _is_drawn(picture: dict) -> bool:
     return bool(picture.get("drawn")) or str(picture.get("credit") or "").startswith(DRAWN_PICTURE_CREDITS)
 
 
-def list_drawn_picture_refusals(project: dict) -> list[str]:
-    """Give me every drawn picture of the project that no fresh critic accepted (constitution rule 42), one sentence each."""
+def _find_drawing_pass_fault(picture: dict,
+                             picture_dict: dict[str, dict]) -> str:
+    """Give me what is missing from the three prompt passes, the three checks and the reference photo of the drawn
+    picture `picture`, in a few words; empty when nothing is. `picture_dict` holds the project's pictures by file."""
 
+    review = picture.get("review") or {}
+    prompt_list = [prompt for prompt in review.get("prompt_passes") or [] if str(prompt).strip()]
+    check_dict = {check.get("pass"): check for check in review.get("checks") or []}
+    missing_check_list = [name for name in DRAWING_CHECK_PASSES
+                          if name not in check_dict or not str(check_dict[name].get("critic_saw") or "").strip()]
+    failed_check_list = [name for name in DRAWING_CHECK_PASSES
+                         if name in check_dict and check_dict[name].get("passed") is not True]
+    reference = picture_dict.get(str(picture.get("reference") or "")) or {}
+
+    # 1. the prompt is written and improved twice before the picture is drawn
+    if len(prompt_list) < DRAWING_PROMPT_PASSES:
+        return (f"has {len(prompt_list)} prompt passes in its review's `prompt_passes`, and a drawing's prompt is written, "
+                f"then improved twice, {DRAWING_PROMPT_PASSES} in all, before it is drawn")
+    # 2. a fresh critic checks the picture three times, each pass for one question
+    if missing_check_list:
+        return (f"has no check {missing_check_list[0]!r} with what its critic saw in its review's `checks`, and every "
+                f"drawing is checked {len(DRAWING_CHECK_PASSES)} times: {', '.join(DRAWING_CHECK_PASSES)}")
+    if failed_check_list:
+        return f"failed its check {failed_check_list[0]!r}: draw it again from a new prompt"
+    # 3. a drawing of the video's person is drawn from a real photo of him, so its hair, head and build are his
+    if picture.get("person") and (not reference or _is_drawn(reference)):
+        return ("shows the video's person and names no real photo of them in `reference`: draw the person from a free "
+                "photo of them given to a picture model that takes a reference picture, so the hair, the head and the "
+                "build are theirs")
+
+    return ""
+
+
+def list_drawn_picture_refusals(project: dict) -> list[str]:
+    """Give me every drawn picture of the project that no fresh critic accepted (constitution rule 42), or that lacks its
+    three prompt passes, its three checks or its person's reference photo, one sentence each."""
+
+    picture_dict = {str(picture.get("file")): picture for picture in project.get("pictures") or []}
     refusal_list = []
     for picture in project.get("pictures") or []:
         review = picture.get("review") or {}
         if not _is_drawn(picture):
             continue
+        pass_fault = _find_drawing_pass_fault(picture=picture, picture_dict=picture_dict) if review else ""
         if not picture.get("drawn"):
             fault = "is not marked `drawn: true`, though its credit names an image model"
         elif not review:
@@ -557,6 +597,8 @@ def list_drawn_picture_refusals(project: dict) -> list[str]:
             fault = "has a review with no words of what the critic saw"
         elif review.get("accepted") is not True:
             fault = f"was rejected by its critic, who saw {review.get('critic_saw')!r}"
+        elif pass_fault:
+            fault = pass_fault
         else:
             continue
         refusal_list.append(f"the drawn picture {picture.get('file')!r} {fault}: a drawn picture goes into a video only after "
@@ -851,6 +893,26 @@ def list_video_style_refusals(project: dict) -> list[str]:
                 f"pictures as the style's \"Draw sketches\" part says"]
 
     return []
+
+
+def list_quote_face_refusals(project: dict,
+                             media_dir: Path) -> list[str]:
+    """Give me every quote card that does not show the large photo of the person who says it, when the project's style
+    sets `quote_shows_speaker_face`, one sentence each; `media_dir` holds the project's pictures."""
+
+    if not project.get("concept"):
+        return []
+    workflow, _, _ = _compile_project_workflow(project)
+    if workflow is None:
+        return []                                              # the style check says why the workflow cannot be built
+    if not workflow.design.get(QUOTE_FACE_SETTING):
+        return []
+    width, height = project["resolution"]
+
+    return quote_face_service.list_refusals(scene_list=project["scenes"],
+                                            media_dir=media_dir,
+                                            frame_width=width,
+                                            frame_height=height)
 
 
 def _read_length_setting(project: dict,

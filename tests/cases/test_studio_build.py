@@ -341,11 +341,51 @@ def test_a_tv_clip_that_follows_another_picture_is_checked_by_its_own_start_seco
                   any("while the voice speaks" in line for line in unpaused_list), str(unpaused_list))
 
 
+def test_a_drawing_without_three_prompt_passes_three_checks_and_the_persons_photo_is_refused_defect():
+    # Defect: an actor Short's drawings were made from one prompt and judged once: a figure seen from behind had another
+    # man's hair, colour and build, and a sentence on plastic surgery got a man beside an empty bed; the owner found both.
+    # Fix: a drawing is kept only after three passes on its prompt and three checks of the picture (real, fits the story,
+    # its people), and a drawing of the video's person is drawn from a free photo of him as its reference.
+    def build_review(check_list: list[dict]) -> dict:
+        return {"critic_saw": "a man on a hospital ward", "accepted": True,
+                "prompt_passes": ["first", "second", "third"], "checks": check_list}
+
+    passed_list = [{"pass": name, "critic_saw": "a doctor marks the face of a man for surgery", "passed": True}
+                   for name in studio_project_service.DRAWING_CHECK_PASSES]
+    failed_story_list = [{**check, "passed": check["pass"] != "story"} for check in passed_list]
+    picture_list = [{"file": "real.jpg", "credit": "Photo by someone, CC BY-SA 4.0"},
+                    {"file": "good.png", "credit": "Picture made by FLUX.2 klein", "drawn": True, "person": "the actor",
+                     "reference": "real.jpg", "review": build_review(check_list=passed_list)},
+                    {"file": "one-prompt.png", "credit": "Picture made by FLUX.2 klein", "drawn": True,
+                     "review": {**build_review(check_list=passed_list), "prompt_passes": ["only one"]}},
+                    {"file": "two-checks.png", "credit": "Picture made by FLUX.2 klein", "drawn": True,
+                     "review": build_review(check_list=passed_list[:2])},
+                    {"file": "bed.png", "credit": "Picture made by FLUX.2 klein", "drawn": True,
+                     "review": build_review(check_list=failed_story_list)},
+                    {"file": "no-reference.png", "credit": "Picture made by FLUX.2 klein", "drawn": True, "person": "the actor",
+                     "review": build_review(check_list=passed_list)},
+                    {"file": "drawn-reference.png", "credit": "Picture made by FLUX.2 klein", "drawn": True,
+                     "person": "the actor", "reference": "good.png", "review": build_review(check_list=passed_list)}]
+    refusal_list = studio_project_service.list_drawn_picture_refusals({"pictures": picture_list})
+    refused_file_list = [picture["file"] for picture in picture_list
+                         if any(repr(picture["file"]) in line for line in refusal_list)]
+
+    harness.check("one prompt pass, two checks, a failed story check, no reference photo and a drawn reference are refused",
+                  refused_file_list == ["one-prompt.png", "two-checks.png", "bed.png", "no-reference.png",
+                                        "drawn-reference.png"], str(refusal_list))
+    harness.check("the failed check is named", any("'story'" in line for line in refusal_list if "'bed.png'" in line),
+                  str(refusal_list))
+
+
 def test_a_drawn_picture_no_fresh_critic_accepted_is_refused_defect():
     # Defect: a video's drawings went out checked only by the agent that ordered them: the owner recognised one role of
     # fourteen, and a drawing of the person's mother wore a headscarf a viewer reads as a religious veil.
     # Fix: a drawn picture is used only with a fresh critic's accepted review in the project (constitution rule 42).
-    accepted_review = {"critic_saw": "a starship captain on his bridge", "accepted": True}
+    accepted_review = {"critic_saw": "a starship captain on his bridge", "accepted": True,
+                       "prompt_passes": ["a captain on a bridge", "seen from behind, a man at a window of stars",
+                                         "seen from behind, a man in a plain dark jacket at a wide window of stars"],
+                       "checks": [{"pass": name, "critic_saw": "a man on a starship's bridge", "passed": True}
+                                  for name in studio_project_service.DRAWING_CHECK_PASSES]}
     picture_list = [{"file": "photo.jpg", "credit": "Photo by someone, CC BY-SA 4.0"},
                     {"file": "bridge.png", "credit": "Picture made by FLUX.2 klein", "drawn": True, "review": accepted_review},
                     {"file": "mother.png", "credit": "Picture made by FLUX.2 klein", "drawn": True,

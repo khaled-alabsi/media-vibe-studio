@@ -330,22 +330,26 @@ mistakes.
 The film strip's pictures are always drawn, never replaced by photos: free photos of an actor's roles hardly exist, and a
 film's own pictures are protected. Make them in this order:
 
-1. Write one description per role: "Seen strictly from behind, <the man or woman, the clothes of the role>, <the place>,
-   <the one sign a viewer knows the role by>; no other people, we see only the back." For a role in a dinosaur film the
-   sign is the tyrannosaur, for a captain the starship's bridge. Never name the actor, a character, a film or a ship, and
-   never ask for a logo or letters.
+1. Write one description per role: "Seen strictly from behind, <the man or woman with the actor's own hair style, hair
+   colour, head shape and build at the age of that role>, <the clothes of the role>, <the place>, <the one sign a viewer
+   knows the role by>; no other people, we see only the back." For a role in a dinosaur film the sign is the
+   tyrannosaur, for a captain the starship's bridge. Never name the actor, a character, a film or a ship, and never ask
+   for a logo or letters. Take his look from his free photos, the one nearest the role's year: ❌ "a man with short
+   dark hair" for an actor whose photos show thick sandy curls.
 2. Add the same look to the end of each: "Seen as a frame of old colour negative film held up against a bright white
    light: the orange-amber film base glowing through, soft and blurred with very little detail, coarse film grain, a faint
    glow at the frame's edges, no text, no letters, no numbers, no logos, no faces."
-3. Draw each one square, 1024 x 1024, with a model whose licence allows a published video: `klein`, or `zimage` for one
-   `klein` fails twice. The model server draws them one at a time (`mvs serve-models`, `POST /v1/images/generations`
-   with `model`, `prompt`, `size` and `seed`).
+3. Draw each one square, 1024 x 1024, with `klein`, from a free photo of the actor as its reference: the model server's
+   `POST /v1/images/edits` (`mvs serve-models`) with `model`, `prompt`, `size`, `seed` and the photo as `image[]`, one
+   picture at a time, so the back is his. A model that takes no reference picture (`zimage`) draws a stranger and is
+   used only for a role drawing with no person in it.
 4. Put each through the picture gate of the concept's drawing part. Draw a refused one again with another description,
    then with the other model. Leave a role out when both fail, and keep at least six pictures.
 5. Cut off a wide white margin the model drew round a picture, keeping it square, so each picture fills its frame of the
    strip. Save the accepted ones in the project's `media/`, each with its `pictures` entry: `file`, `prompt`, `credit` ("Picture
    made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0" or "Picture made by Z-Image (Tongyi-MAI), Apache 2.0"),
-   `"drawn": true` and `review`. Name them in the first scene's `sketches`, the best known role last.
+   `"drawn": true`, `person` and `reference` (the photo it was drawn from), and the `review` with its three prompt
+   passes and three checks, as the concept's drawing part says. Name them in the first scene's `sketches`, the best known role last.
 
 The example's `project.json` holds eight such pictures with their entries.
 
@@ -355,15 +359,17 @@ The example's `project.json` holds eight such pictures with their entries.
   pictures, and a strip that does not stop on his best known role.
 - Refuse as `major`, and name the frame: a strip frame where a person is cut by the frame; a light that does not cover
   the whole face; a picture of a generic thing that could stand for anyone's story (an empty bed, empty seats, a street
-  with nobody); a picture shown twice in the video. Count the frames of the whole video that show the actor: when fewer
+  with nobody); a picture shown twice in the video; a drawn figure of the actor whose hair style, hair colour, head
+  shape or build is not the one his photos show. Count the frames of the whole video that show the actor: when fewer
   than half of them do, refuse the video as `major` and name the frames that should show him instead.
 - Check every scene against the constitution and the owner's remarks first; the example comes after them and never
   excuses a fault. A part of the example that breaks a rule (a brush scene where the owner asked for none, a copy of a
   photo behind the photo, a clipping over a photo) is a fault in the new video too, never the look to reach. **Why:**
   a critic told to take the example as its bar passed a brush scene and photos over their blurred copies, because the
   example had both.
-- A quote whose speaker shows as a small round face on the card, where a large photo could fill the screen, is a `major`
-  fault: the quote keeps the large photo the owner chose for every video of this style.
+- A quote with no photo of its speaker, or whose speaker shows as a small round face on the card where a large photo
+  could fill the screen, is a `major` fault: the quote keeps the large photo the owner chose for every video of this
+  style. ❌ The actor's words on a black card with no face at all, because his free photos were spent on the reel.
 - Give the critic the example's scene of the same role (its entry in the example's `project.json` and its pictures)
   beside each new scene's pictures, as the bar for how alive a scene is. A new scene that is plainer or less alive than the example's is
   a `major` fault. A new scene that looks the same as the example's while its words call for another picture is a
