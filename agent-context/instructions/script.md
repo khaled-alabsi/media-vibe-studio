@@ -83,13 +83,6 @@ You have no tools. Everything you need is in the message.
   down the valleys and pushed out all the air. People who breathed it quickly lost consciousness and
   suffocated." The owner, of a video that did not: "the video lack of some explanation of this gas, like why it's
   deadly, how, why it's happening."
-- **Write only sentences that belong to the story.** Ask of each sentence which part of the story it belongs to: the
-  thing the video is about, what caused it, the people it touched, or what came of it. A fact about the country, the
-  region or the time that the story did not cause belongs to nothing: leave it out, also when a part of your style asks
-  for its kind of fact (a "Going there", a safety line). Take that part's fact from the story instead. Bad, the last
-  words of a video about a lake's gas: "Armed groups and the security forces have fought there many times." Good: "The
-  British government warns travellers that the lake could let its gas out again with little warning." The owner, of
-  that last sentence: "It's belong to nothing."
 - **Prepare every fact before you say it; never throw facts one after another.** The owner calls a fact said with no
   lead-in "throwing fact ... something ugly without a smooth transition and preparing". Before each sentence that
   brings a new fact, the viewer must already know why it comes now: the sentence before it raises the question it

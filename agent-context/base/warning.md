@@ -228,10 +228,9 @@ when it is relevant to your work. The constitution's opening says what this file
   the check reads. A fix that hid the children passed its own test and was refused by the next build.
 - A part of a style that asks for a kind of fact ("Going there": whether a place is unsafe, and why) pulls in a fact
   the story never touched: a place Short about a lake's gas ended on the region's armed fighting, which four critic
-  rounds passed, and the owner, who has many rules against sentences out of context: "It's belong to nothing." The
-  same Short named its killer gas and never said why it kills or why the lake held it, because the research note
-  never collected it. Before the voice is made, write beside each sentence the part of the story it belongs to, and
-  beside the disaster what the killer is, why it kills and why it struck here.
+  rounds passed, and the owner: "It's belong to nothing." Take such a part's fact from the place's own story. The same
+  Short named its killer gas and never said why it kills or why the lake held it, because the research note never
+  collected it: for a disaster, collect how the killer works before the plan.
 - A thing cut from a real photo stops looking real when a page covers part of it at a guessed size: a gold record's
   label was covered half the disc wide, the real label was under a third, and the owner, sent the photo's link as
   proof, answered "It's not the same at all". Measure the covered part on the photo, and look at the photo and a frame
