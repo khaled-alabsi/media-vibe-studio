@@ -365,7 +365,8 @@ this order:
    reporters' faces. ✅ A villain on a dock at night, a football player alone in a locker room.
 2. This style's look (the protocol's part 2): put it first in each: "Drawn as a charcoal sketch on white paper,
    black and grey charcoal strokes with soft smudged shading, clearly a hand drawing and not a photo, the figure clear
-   and whole, no text, no letters, no numbers, no logos, no faces." A drawing of a real person never looks like a photo
+   and whole, no text, no letters, no numbers, no logos, no signature, no faces." A hand-drawn look invites the
+   artist's signature in a corner, which reads as letters, so the sentence forbids it by name. A drawing of a real person never looks like a photo
    of him (the protocol's part 4): a critic fails a strip picture that reads as a photo. **Why:** an actor Short's
    strip drawn in natural colours, then as a pencil and ink sketch with colour washes, came out photo-like from klein
    again and again, and its critics refused it; the owner asked for charcoal, which is easier for the model. The strip tool (`sketch_strip` with look `negative`) makes the old colour negative itself: it turns light
