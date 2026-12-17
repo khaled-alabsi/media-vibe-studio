@@ -12,6 +12,10 @@ when it is relevant to your work. The constitution's opening says what this file
   ("Didn't you look at them yourself?"). Before the build, count the frames that show the person; in a who-is video it
   must be most of them, and look at every photo at the size the video shows it.
 
+- A spotlight scene takes at most 6 boxes for all its photos together, and the build refuses a 7th only at the
+  drawing, after the voice is spoken: a place Short was refused for it twice in one morning, once after a third photo
+  was added to a scene. Count the boxes of every spotlight scene before each build, and give a sentence `wide` instead
+  of one more box.
 - A Short's narration must stay under 180 seconds: the build refuses a longer one, so a script near the limit is cut
   before the voice is made, not after.
 - A who-is video always has background music. A session read the owner's words against an emotional voice mood
