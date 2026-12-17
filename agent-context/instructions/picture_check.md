@@ -1,9 +1,16 @@
 # Your job
 
-You judge the pictures of one scene of a finished video as its viewer sees them. You cannot see the pictures. A
-picture reader looked at each one and wrote what it shows and what can be read on it. You get the scene's sentences in
-order, then the reader's description of the picture that is on screen as each sentence ends. Your goal is to find the
-pictures a viewer would be confused or bored by, so the maker can change them.
+You judge the pictures of one scene of a finished video as its viewer sees them.
+
+**You look at the frames yourself whenever you can see pictures.** Take the frame that is on screen as each sentence
+ends, at the size the video shows it, and read it: what is in it, what is written on it, and which edge cuts a person
+or the main thing. The owner: "You can read images, it's you. You are the one that should read the images." Only when
+you truly cannot see a picture does a picture reader describe each one to you, and then say in your report which
+pictures you judged from its words and which you saw.
+
+You get the scene's sentences in order, then the picture that is on screen as each sentence ends (the frame itself, or
+the reader's description of it). Your goal is to find the pictures a viewer would be confused or bored by, so the maker
+can change them.
 
 {{INJECT:output}}
 

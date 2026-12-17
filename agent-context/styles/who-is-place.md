@@ -361,12 +361,15 @@ Anti-patterns, never in any video of this style:
     trace was filmed (the dug-out town, the ruin, the dam) is told over that clip in the scene of "The turning
     point" or "What you see there" when its words belong there. All events of the walk go on this one scene, never
     on several scenes of the tool.
-  - **The turning point**: the one picture of that event held, with `brush_photo`: it is painted in, the brush
-    writes the year beside the thing, and the video's one circle may ring the thing (the brush takes at most ten
-    percent of the video, constitution rule 37).
+  - **The turning point**: the one picture of that event held, with `brush_photo`: it is painted in, and the video's
+    one circle may ring the thing the voice names (the brush takes at most ten percent of the video, constitution
+    rule 37). The brush writes no year: a year is the style's tag, top left, and only where the voice says it. A
+    Lake Nyos draft had the brush scribble "1986" in the middle of a lake no sentence dated, and the final critic
+    sent it back.
   - **Facts**: a number is a `stat_blocks` scene, the number beside the same measure of a thing the viewer knows. A
-    fact about a thing in a picture, or one a source printed, is a `clipping_photo`: the picture, and the source's
-    own words on a clipping that keeps clear of the thing.
+    fact a source printed is said by the voice, with who printed it ("the BBC reported"), over the picture of the
+    thing, never as a clipping or a card laid over the photo: that is a picture on a picture (constitution rule 4),
+    and a Lake Nyos draft was sent back for it. Leave `clipping_photo` out of this style.
   - **Going there**: `map` with the way from the nearest city, when the way is part of the story. Its price, hours
     and season are said in words over a picture of the place, in the scene that tells who may go there, never as a
     chart of numbers: a flat chart of coloured blocks breaks the look of real footage the rest of the video has. The
@@ -382,7 +385,10 @@ Anti-patterns, never in any video of this style:
     different from the picture the scene before ends on. Until the owner picks a design: `place_dive` with only the widest
     picture of "Where it is" (the closer ones are cuts of one shoot, and the build counts each place they show) and
     one `rise` step at the pause, so the camera rises from the place back out to the
-    earth while the closing sentence is spoken, and the video ends where it began.
+    earth while the closing sentence is spoken, and the video ends where it began. Since the rise opens on that
+    widest picture from space, the scene before the closing shows no picture from space: a Lake Nyos draft ended
+    "Going there" on its 24 km picture, and the closing opened on the 48 km picture of the same shoot, the same green
+    screen twice.
 - This order of tools keeps rule 37 as it stands. When you change a scene's tool, count again.
 - A photo is shown whole and large. A wide photo goes to a tool that fills the tall frame by moving across it
   (`spotlight_photo`), never small between empty bands, and no tool pads a photo with a copy of itself
@@ -462,6 +468,8 @@ Anti-patterns, never in any video of this style:
 - A scene of this style that is plainer than the template's scene of the same part is a `major` fault.
 - Refuse as `major` a closing scene that opens on a picture like the one the scene before ended on, and a third photo
   of one visit in the video: put the two stills of each cut side by side, and list every photo's source and day.
+  Pictures from space of one shoot count as one picture too: they come in the fall and the closing rise only.
+- Refuse as `major` a clipping, a card or a quote box laid over a photo, and a year the brush writes on a picture.
 
 ## Assembly
 
