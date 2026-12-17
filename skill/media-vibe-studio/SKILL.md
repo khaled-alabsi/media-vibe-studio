@@ -208,8 +208,22 @@ a street with nobody) teaches the viewer nothing about him and reads as filler, 
 drawing of the one thing the story names, and look at every photo at the size the video shows it before you plan it. The
 rule of the choice is in the concept `agent-context/concepts/who-is.md`, part Scene plan; the checker is in
 `agent-context/instructions/picture_check.md`; the style's own examples are in `agent-context/styles/who-is-actor.md`.
+A picture a model draws is judged the same way: a drawn figure in a gown is a stand-in too, and the sentence goes when no
+picture of the real thing exists.
+
+#### Count the photos by shoot before you plan a single frame
+
+Pictures of one shoot (one photographer, one day, the same clothes and background) are one photo, and a video may use it
+twice at most. So before the scene plan, group the free photos by shoot and write how many frames each shoot can give.
+What the budget cannot cover is the person's real places (the base his show was filmed at, the hall he stood in) or one
+of his role drawings - never a third photo of the same shoot, and never a stand-in of a type of place. The build refuses
+a shoot used three times, and each refusal costs a whole rebuild.
 
 #### Pick a technique for one photo that stays while the voice keeps talking
+
+When the technique is the spotlight on a face, the light is not the box you write: the tool takes the face the program
+finds and lights it whole, from the hairline to the chin. Look at a frame of every face light at full size before the
+film goes out; the owner refused a light that sat on the forehead and the nose.
 
 When a scene holds one photo (a portrait of the person, a place, a thing) for more words than the photo can say, you
 design it as the scene designer does: read the card "One photo that stays while the voice keeps talking" in
