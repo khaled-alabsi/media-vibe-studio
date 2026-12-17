@@ -25,16 +25,24 @@ def _read_grey_seconds(video: Path) -> np.ndarray:
     return np.frombuffer(raw, np.uint8).reshape(-1, SAMPLE_HEIGHT, SAMPLE_WIDTH).astype(float)
 
 
-def find_longest_held_stretch(video: Path) -> tuple[float, float]:
+def find_longest_held_stretch(video: Path,
+                              own_voice_span_list: list[tuple[float, float]] | None = None) -> tuple[float, float]:
     """Give me the longest stretch of the video in which every second looks like the stretch's first (its start and its
     length in seconds): a camera move too small to see, or no move at all, counts as held. Measured on a place Short,
-    a fountain photo whose focus boxes barely moved the tall view held 23 s; a drawing with real moves held 9 s."""
+    a fountain photo whose focus boxes barely moved the tall view held 23 s; a drawing with real moves held 9 s.
+    `own_voice_span_list`: the stretches (start, end in seconds) where a person's own recording plays; a second there
+    is never held, since it is the person speaking on film, not one picture under the narrator (rule 33)."""
 
     seconds = _read_grey_seconds(video)
+    is_own_voice_list = [any(span_start <= second < span_end for span_start, span_end in own_voice_span_list or [])
+                         for second in range(len(seconds))]
     best_start, best_length = 0, 0
     for start in range(len(seconds)):
+        if is_own_voice_list[start]:
+            continue
         end = start
-        while end + 1 < len(seconds) and np.abs(seconds[end + 1] - seconds[start]).mean() < STILL_DIFFERENCE:
+        while (end + 1 < len(seconds) and not is_own_voice_list[end + 1]
+               and np.abs(seconds[end + 1] - seconds[start]).mean() < STILL_DIFFERENCE):
             end += 1
         if end - start > best_length:
             best_start, best_length = start, end - start

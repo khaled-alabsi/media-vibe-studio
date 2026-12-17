@@ -399,6 +399,27 @@ def test_a_scene_that_holds_one_picture_unchanged_past_ten_seconds_is_refused_de
                       (held_s > picture_hold_service.HELD_LIMIT_S) is is_refused, str(held_s))
 
 
+def test_a_persons_own_recording_playing_is_not_a_held_picture_defect():
+    # Defect: an actor Short's scene held his clip's first picture under the narrator's lead-in, as rule 33 asks, then
+    # played his own 8-second greeting from one still camera; the check read both as one picture held 17 s and refused
+    # the scene. Fix: the seconds of a line marked as the person's own recording never count toward a held stretch.
+    import subprocess
+    for name, recording_span, is_refused in (("narrated", None, True), ("own voice", (5.0, 14.0), False)):
+        paths = _build_scene_folder(frames=420)
+        clip = Path(paths.output_root) / output_contract.SCENES_DIR_NAME / SLUG / "video.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0x405060:s=108x192:r=30:d=14",
+                        "-c:v", "libx264", "-pix_fmt", "yuv420p", str(clip)], check=True)
+        animation_list = [{"index": 1, "start": 0.0, "end": 4.5}]
+        if recording_span:
+            animation_list.append({"index": 2, "start": recording_span[0], "end": 11.0, "isRecording": True})
+        _write(Path(paths.output_root) / output_contract.TIMING_FILE,
+               {"schemaVersion": 1, "scenes": [{"slug": SLUG, "duration": 14.0, "animations": animation_list}]})
+        report = scene_validator.validate_scene(paths, SceneCheckRequest(slug=SLUG, scene_duration=14.0, fps=30, min_text_px=24))
+        codes = harness.codes(report)
+        harness.check(f"{name}: refused as held only when no own recording plays",
+                      ("PICTURE_HELD" in codes) is is_refused, str(report.as_dict()))
+
+
 def test_a_compile_finding_is_the_attempt_s_finding_and_stops_the_checks():
     paths = _build_scene_folder()
     scene_dir = paths.output_root / output_contract.SCENES_DIR_NAME / SLUG

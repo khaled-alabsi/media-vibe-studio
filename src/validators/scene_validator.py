@@ -501,6 +501,25 @@ def _check_layout(report: ValidationReport,
         _add_short_reading_findings(report=report, shown=layout["shownTexts"])
 
 
+def _find_own_voice_spans(timing_path: Path,
+                          slug: str) -> list[tuple[float, float]]:
+    """Give me the stretches of the scene where a person's own recording plays: from each such line's start to the next
+    line's start, or to the scene's end, since the recording plays on under its fade."""
+
+    scene_list = (_read_json(timing_path) or {}).get("scenes", [])
+    scene = next((entry for entry in scene_list if entry.get("slug") == slug), None)
+    if not scene:
+        return []
+    animation_list = scene.get("animations", [])
+    span_list = []
+    for order, animation in enumerate(animation_list):
+        if animation.get("isRecording"):
+            end = animation_list[order + 1]["start"] if order + 1 < len(animation_list) else scene.get("duration", animation["end"])
+            span_list.append((float(animation["start"]), float(end)))
+
+    return span_list
+
+
 def is_clip_length_right(frames: int,
                          fps: int,
                          scene_duration: float) -> bool:
@@ -575,7 +594,10 @@ def validate_scene(paths,
     report.mark_ran("PICTURE_HELD")
     clip = scene_dir / "video.mp4"
     if clip.is_file():
-        held_from, held_s = picture_hold_service.find_longest_held_stretch(clip)
+        own_voice_span_list = _find_own_voice_spans(timing_path=Path(paths.output_root) / output_contract.TIMING_FILE,
+                                                    slug=slug)
+        held_from, held_s = picture_hold_service.find_longest_held_stretch(video=clip,
+                                                                           own_voice_span_list=own_voice_span_list)
         if held_s > picture_hold_service.HELD_LIMIT_S:
             report.add("PICTURE_HELD", f"from {held_from:.0f} s the picture hardly changes for {held_s:.0f} s, more than "
                                        f"{picture_hold_service.HELD_LIMIT_S:.0f} s (constitution rule 18)",
