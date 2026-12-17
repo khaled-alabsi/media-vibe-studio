@@ -382,6 +382,28 @@
         leaderBox = box;
       }
     }
+    // every photo fills its frame, cropped round `focus` (constitution rule 4: never a copy of the photo behind it, no
+    // empty band); a photo whose shape would lose too much to the crop is refused, and every such photo is named in one
+    // refusal, so one build finds them all instead of one a build
+    const shapeFaultList = [];
+    data.frames.forEach((frame, order) => {
+      const size = sizeList[order];
+      if (!size) {
+        throw new Error(`${frame.src}: the browser cannot read this picture file`);
+      }
+      const frameHeight = gateBySlot.get(order + 1).height;
+      const cellWidth = widthBySlot.get(order + 1);
+      const keptShare = Math.min(cellWidth / frameHeight / (size.width / size.height),
+                                 (size.width / size.height) / (cellWidth / frameHeight));
+      if (keptShare < FILL_MIN_KEPT_SHARE) {
+        shapeFaultList.push(`${frame.src} is ${size.width} x ${size.height}: filling the ${Math.round(cellWidth)} x `
+                            + `${Math.round(frameHeight)} film frame would keep only ${Math.round(keptShare * 100)}% of it `
+                            + `(at least ${Math.round(FILL_MIN_KEPT_SHARE * 100)}%)`);
+      }
+    });
+    if (shapeFaultList.length > 0) {
+      throw new Error(`${shapeFaultList.join("; ")}; choose a photo of the frame's shape for each`);
+    }
     const frameById = new Map();
     data.frames.forEach((frame, order) => {
       const box = addSlot(order + 1);
@@ -391,19 +413,8 @@
       const art = document.createElement("div");
       art.className = "fr-art";
       box.appendChild(art);
-      // every photo fills its frame, cropped round `focus` (constitution rule 4: never a copy of the photo behind it, no
-      // empty band); a photo whose shape would lose too much to the crop, or that would be enlarged too far, is refused
+      // a photo that would be enlarged too far is refused by findCoverScale
       const size = sizeList[order];
-      if (!size) {
-        throw new Error(`${frame.src}: the browser cannot read this picture file`);
-      }
-      const keptShare = Math.min(cellWidth / frameHeight / (size.width / size.height),
-                                 (size.width / size.height) / (cellWidth / frameHeight));
-      if (keptShare < FILL_MIN_KEPT_SHARE) {
-        throw new Error(`${frame.src} is ${size.width} x ${size.height}: filling the ${Math.round(cellWidth)} x `
-                        + `${Math.round(frameHeight)} film frame would keep only ${Math.round(keptShare * 100)}% of it `
-                        + `(at least ${Math.round(FILL_MIN_KEPT_SHARE * 100)}%); choose a photo of the frame's shape`);
-      }
       kit.findCoverScale(size.width, size.height, Math.round(cellWidth), Math.round(frameHeight), frame.src);
       const photo = document.createElement("div");
       photo.className = "fr-photo";

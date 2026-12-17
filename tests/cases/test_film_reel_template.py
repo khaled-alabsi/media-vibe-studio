@@ -49,7 +49,8 @@ MAX_SIGN_SPACE_PX = 70                            # and neither is larger: a boa
 
 PICTURE_SIZES = {"wide": (1500, 1000), "tall": (700, 1000), "tallbig": (1200, 1900), "narrow": (600, 1050), "tiny": (320, 560),
                  "square": (1024, 1024), "slightlywide": (1940, 1400)}
-PICTURE_OF_FRAME = {"a": "square", "b": "tall", "c": "tallbig", "d": "narrow", "e": "tall", "g": "tall", "w": "wide", "t": "tiny", "s": "slightlywide"}
+PICTURE_OF_FRAME = {"a": "square", "b": "tall", "c": "tallbig", "d": "narrow", "e": "tall", "g": "tall", "w": "wide", "t": "tiny", "s": "slightlywide",
+                    "v": "wide"}
 # (scene name, its frames, the second each frame's roll starts (the animations start at 0, 3 and 6), its sign if any, whether the
 # scene has a title: the "Who is Michael Caine" scenes have none); `fill` is read and changes nothing, as older projects carry it
 SCENES = [("mixed", [{"id": "a", "year": "1950", "caption": "First"}, {"id": "b", "year": "1960"}, {"id": "c", "fill": True, "focus": 30}],
@@ -281,6 +282,17 @@ def test_a_photo_that_cannot_fill_its_frame_is_refused_defect():
     for (frame_id, words), result in zip(REFUSED_FRAMES, page_probe.probe_results(case_list)):
         error = str(result.get("error", ""))
         harness.check(f"the {PICTURE_OF_FRAME[frame_id]} photo is refused, naming why", "value" not in result and words in error, error[:300])
+
+
+def test_every_photo_of_the_wrong_shape_is_named_in_one_refusal_defect():
+    # Defect: an actor Short's reel held five wide photos, and the page refused only the first it met, so each build
+    # found one more and two builds were lost after the voice. Fix: the page checks every frame's shape first and names
+    # every photo of the wrong shape in one refusal.
+    case = _make_case([{"id": "w", "year": "2000"}, {"id": "a", "year": "2001"}, {"id": "v", "year": "2002"}],
+                      {"w": 0.0, "a": 3.0, "v": 6.0}, None, False)
+    error = str(page_probe.probe_results([case])[0].get("error", ""))
+    harness.check("both wide photos are named in the one refusal",
+                  error.count("keep only") == 2 and _make_pictures()["wide"] in error, error[:600])
 
 
 def test_a_photo_whose_face_cannot_stand_whole_in_its_frame_is_refused_defect():
