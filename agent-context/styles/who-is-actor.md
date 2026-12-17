@@ -363,10 +363,12 @@ this order:
    screen or a sign cannot be drawn without letters or the faces of the people around it, so leave it out of the
    strip and take another role. ❌ A newspaper owner: four drawings showed printed pages, labels, a screen facing us or
    reporters' faces. ✅ A villain on a dock at night, a football player alone in a locker room.
-2. This style's look (the protocol's part 2): add it to the end of each: "Drawn as a clear pencil and ink sketch with
-   soft natural colour washes on white paper, visible pencil lines, clearly a drawing and not a photo, the figure
-   sharp and whole, no text, no letters, no numbers, no logos, no faces." A drawing of a real person never looks like
-   a photo of him (the protocol's part 4): a critic fails a strip picture that reads as a photo. The strip tool (`sketch_strip` with look `negative`) makes the old colour negative itself: it turns light
+2. This style's look (the protocol's part 2): add it to the end of each: "Drawn as a charcoal sketch on white paper,
+   black and grey charcoal strokes with soft smudged shading, clearly a hand drawing and not a photo, the figure clear
+   and whole, no text, no letters, no numbers, no logos, no faces." A drawing of a real person never looks like a photo
+   of him (the protocol's part 4): a critic fails a strip picture that reads as a photo. **Why:** an actor Short's
+   strip drawn in natural colours, then as a pencil and ink sketch with colour washes, came out photo-like from klein
+   again and again, and its critics refused it; the owner asked for charcoal, which is easier for the model. The strip tool (`sketch_strip` with look `negative`) makes the old colour negative itself: it turns light
    and dark around, tints the picture amber and softens it. Never ask the picture model for a negative, an amber film
    base, grain or a glow: the tool turns that picture round a second time into a cold blue one, and a critic who reads
    such a look sentence fails right pictures for being sharp. Give the critics this sentence as the look. **Why:** an
@@ -375,7 +377,8 @@ this order:
 3. Draw each one square, 1024 x 1024, with `klein`, from a free photo of the actor as its reference, one picture at a
    time, so the back is his: `mvs draw <list.json>`, as the concept's "Draw sketches" says. A model that takes no reference picture (`zimage`) draws a stranger and is
    used only for a role drawing with no person in it.
-4. Check each one yourself and put it through the critics, as the protocol's parts 6 and 7 say. Draw a refused one
+4. Judge each one yourself the moment it is drawn, with every check the critics make (the protocol's part 6), and
+   send it to the critics (part 7) only when it passes all of them. Draw a refused one
    again with another description, then with the other model. Leave a role out when both fail, and keep at least six
    pictures.
 5. Cut off a wide white margin the model drew round a picture, keeping it square, so each picture fills its frame of the

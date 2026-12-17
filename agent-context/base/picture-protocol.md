@@ -95,8 +95,16 @@ owner: "Why its not short format".
 ## 6. Check your own picture before anyone else sees it
 
 You drew it, so look at it first, at full size, before a critic sees it. The owner: "the model that generates the image
-itself should validate the output images and ... ask itself couple of questions like a quality gate." Answer each of
-these questions in writing, one line each, and keep the answers as the picture's `self_check`:
+itself should validate the output images and ... ask itself couple of questions like a quality gate." Judge it in the
+same step as the drawing, as hard as the critics of part 7 will: every check they make, you make first, and a picture
+that would fail one of them never reaches them. The owner: "Before passing the images to the critical step, I want you
+to do self-rejudge. This will save time ... you judge it yourself ... in the same step, before you jump to the next
+step." So in your answers below, go through the prompt line by line as the prompt critic does, put the reference photo
+beside the picture as the people critic does, name the picture blind before you read its sentence as the blind critic
+does, and ask whether it shows the sentence's very moment as the story critic does. ❌ A maker passed a football player
+whose critic then found bare knees under the jersey, and a figure that read as a photo: both were faults of the prompt's
+own lines that the maker never read against the picture. Answer each of these questions in writing, one line each, and
+keep the answers as the picture's `self_check`:
 
 1. `shows`: what does it show, in a few words, as a viewer would name it? Write this before you read the prompt again.
 2. `scene`: is it the scene the prompt describes? Go through the prompt's things one by one: each one there, where the
@@ -106,7 +114,8 @@ these questions in writing, one line each, and keep the answers as the picture's
    style, the hair colour, the head shape, the height and the body shape and width. Name each one that differs. Answer
    "no person" when the picture has none.
 4. `look`: is it in the video's look (part 2)? A screen print that came out as a photo, or a dark picture where the look
-   is light, is no.
+   is light, is no. A picture of a real person that could pass for a photo is no (part 4), whatever its look sentence
+   asked for.
 5. `body`: count each person's head, arms, hands, legs and feet, and look for a face of a real person and for letters.
    A part too many or too few, a face, or garbled letters is no. **Why:** the owner, of a sketch of a man in a
    wheelchair: "this image by the way has 3 feet". Do it as these five looks, one at a time, and write what each
@@ -163,8 +172,14 @@ whole round's time.
 A picture that fails a check is drawn again from a new prompt. After two drawings of it fail with one picture model,
 draw the next one with another picture model, never a third time with the first. **Why:** one drawing failed five
 times with one model, about four minutes and four critics each time, and the second model passed it at its first
-try. When no model passes, the sentence is spoken over a usable real picture or over no new picture, never over the failed
-one. The owner: "When reject you need to regenerate. If it never work, you try another model. Before you give up, if you
+try. When the other model cannot do the job (only one model on the machine takes a reference photo of the person, part
+4), make the job easier for the model you have, before you give up on the picture: a simpler hand-drawn look, such as a
+charcoal sketch on white paper in black and grey strokes, and a simpler moment with fewer things, fewer people and no
+surface that could carry print. A small picture model fails the same detailed look and the same crowded moment again and
+again, and a rough drawn look hides the small faults that make a picture read as a photo. The owner: "Maybe there is
+model limitation. This is why some images keep rejected. Maybe in this case we switch to sketching. Maybe it's easier
+for the model", naming charcoal. When no model passes, the sentence is spoken over a usable real picture or over no new
+picture, never over the failed one. The owner: "When reject you need to regenerate. If it never work, you try another model. Before you give up, if you
 want to give up, just don't show this image. Just don't draft it. Just speak it without showing anything or find
 something from the internet."
 
