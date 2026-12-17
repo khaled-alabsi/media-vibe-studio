@@ -192,6 +192,7 @@ def cmd_build(args: argparse.Namespace) -> int:
         project = studio_project_service.read_project(args.project_file.expanduser().resolve())
         media_dir = args.project_file.expanduser().resolve().parent / "media"
         refusal_list = studio_project_service.list_tall_template_refusals(project) + studio_project_service.list_tool_use_refusals(project) \
+            + studio_project_service.list_unknown_action_refusals(project) \
             + studio_project_service.list_repeated_photo_refusals(project=project, media_dir=media_dir) \
             + studio_project_service.list_banded_clip_refusals(project=project, media_dir=media_dir) \
             + studio_project_service.list_quote_face_refusals(project=project, media_dir=media_dir)

@@ -264,6 +264,25 @@ def test_a_video_that_uses_one_tool_too_much_is_refused_defect():
                   str(studio_project_service.list_tool_use_refusals(json.loads(template_file.read_text()))))
 
 
+def test_an_action_its_tool_does_not_have_is_refused_before_the_voice_is_spoken_defect():
+    # Defect: a place Short gave a photo mix scene the spotlight's `wide` move; the build spoke the whole narration and drew
+    # the other scenes before it refused that scene, about 25 minutes in. Fix: the build reads every event's action against
+    # its tool before the voice and refuses an unknown one by name, with the tool's own actions.
+    scene_list = [_make_scene(title="mix", template="footage_mix", action="wide"), _make_scene(title="light", template="spotlight_photo", action="wide")]
+    refusal_list = studio_project_service.list_unknown_action_refusals({"scenes": scene_list})
+    harness.check("the photo mix's `wide` is refused, naming the scene, the action and the tool's actions",
+                  len(refusal_list) == 1 and "'mix'" in refusal_list[0] and "`wide`" in refusal_list[0] and "show" in refusal_list[0],
+                  str(refusal_list))
+    _, project_file = _make_project("short", {"shape": "circle", "corner": "top-right", "size": "small"})
+    project = json.loads(project_file.read_text())
+    project["scenes"][0]["animations"][0].setdefault("events", []).append({"action": "no_such_move", "targets": []})
+    project_file.write_text(json.dumps(project))
+    exit_code, lines, model_calls = _build(project_file, Path(tempfile.mkdtemp()) / "video.mp4")
+    harness.check("the build stops before any voice, naming the unknown action",
+                  exit_code != 0 and any("no_such_move" in line for line in lines) and not any("phase 3" in line for line in lines),
+                  "\n".join(lines[-6:]))
+
+
 def test_a_build_on_a_nearly_full_disk_is_refused_before_its_voice_is_spoken_defect():
     # Defect: a place Short's build ran out of disk twice at its scene renders, each after about 20 minutes of voice and
     # drawing, and no video came out. Fix: a build refuses to start, naming the free space, when the disk holding the

@@ -36,6 +36,7 @@ from services import recording_trim_service
 from services import run_input_service
 from services import subtitle_image_service
 from services import video_format_service
+from services import web_template_contract_service
 from services import voice_personality_service
 from services import workflow_compile_service
 from utils import json_store_utils
@@ -465,6 +466,24 @@ def list_tool_use_refusals(project: dict) -> list[str]:
     if circle_count > MAX_BRUSH_CIRCLES:
         refusal_list.append(f"the brush paints {circle_count} circles: at most {MAX_BRUSH_CIRCLES} in a whole video "
                             "(constitution rule 37)")
+
+    return refusal_list
+
+
+def list_unknown_action_refusals(project: dict) -> list[str]:
+    """Give me each event whose action its scene's tool does not have, one sentence per scene and action, so the build refuses
+    it before the voice is spoken rather than at the drawing."""
+
+    contract_by_tool = web_template_contract_service.load_web_template_contracts()
+    refusal_list = []
+    for scene in project["scenes"]:
+        contract = contract_by_tool.get(scene.get("template"))
+        if contract is None:
+            continue
+        unknown_list = list(dict.fromkeys(str(event.get("action")) for animation in scene.get("animations", [])
+                                          for event in animation.get("events", []) if event.get("action") not in contract.actions))
+        refusal_list += [f"scene {scene.get('title')!r} uses the action `{action}`, which the tool {scene.get('template')} does not "
+                         f"have; its actions are: {', '.join(contract.actions)}" for action in unknown_list]
 
     return refusal_list
 
