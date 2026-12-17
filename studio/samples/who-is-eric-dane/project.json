@@ -289,7 +289,7 @@
      ]
     },
     {
-     "words": "He became an actor almost by accident, and made famous a name that was not the one he was born with.",
+     "words": "He became an actor almost by accident, and made famous a name he was not born with.",
      "mood": "neutral",
      "events": [
       {
@@ -334,6 +334,10 @@
       "src": "resource:dane-2008-dinner-tall.jpg"
      },
      {
+      "id": "marley",
+      "src": "resource:negative-strip-4.png"
+     },
+     {
       "id": "sea",
       "src": "resource:tall-bridge-2.jpg",
       "year": "2014"
@@ -347,6 +351,10 @@
      {
       "id": "later",
       "src": "resource:tall-march2015.jpg"
+     },
+     {
+      "id": "euph",
+      "src": "resource:negative-strip-7.png"
      }
     ],
     "marquee": {
@@ -376,6 +384,19 @@
      "words": "In two thousand five he became the plastic surgeon Mark Sloan on Grey's Anatomy: for seven years audiences called him McSteamy.",
      "mood": "neutral",
      "events": []
+    },
+    {
+     "words": "In two thousand eight he was the friend in Marley and Me, the biggest comedy of that year.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "marley"
+       ],
+       "at": 0.05
+      }
+     ]
     },
     {
      "words": "Then he went to sea as the captain of a Navy destroyer hunting the source of a plague that had killed most of the world.",
@@ -431,7 +452,15 @@
     {
      "words": "In twenty nineteen he became Cal Jacobs in Euphoria: a rich father the town believed in, with a life he hid.",
      "mood": "neutral",
-     "events": []
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "euph"
+       ],
+       "at": 0.05
+      }
+     ]
     },
     {
      "words": "His right hand began to fail him; he thought it was the texting, and one doctor sent him to another who said the case was above his pay grade.",
@@ -463,7 +492,7 @@
    },
    "animations": [
     {
-     "words": "In twenty twenty-five his wife asked the court to throw out the divorce they had started seven years before, and she became his carer.",
+     "words": "In twenty twenty-five his wife called off the divorce they had started seven years before, and she became his carer.",
      "mood": "neutral",
      "events": [
       {
@@ -536,7 +565,7 @@
    "context": "After the death: a pause and a photo of him, then the closing question about his roles.",
    "template": "brush_photo",
    "data": {
-    "src": "resource:negative-strip-7.png"
+    "src": "resource:negative-strip-2.png"
    },
    "animations": [
     {
