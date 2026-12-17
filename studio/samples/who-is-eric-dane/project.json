@@ -421,6 +421,11 @@
      ]
     },
     {
+     "words": "His show kept his name: its hospital is now Grey Sloan Memorial, after the surgeon he played and the woman he loved on screen.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
      "words": "Filming stopped for a month in twenty seventeen, because he was going through depression.",
      "mood": "neutral",
      "events": [
@@ -480,7 +485,7 @@
    },
    "animations": [
     {
-     "words": "He stayed with his wife and his two daughters, and in a film for the group that fights for a cure he said what he wanted for the girls. His words were, quote: I'm just trying to walk through this thing with as much grace and dignity as I can, so I can show my kids: this is how you do this.",
+     "words": "He spoke in Washington for money to research the disease. In a film for the group that fights for a cure he said what he wanted for his two daughters. His words were, quote: I'm just trying to walk through this thing with as much grace and dignity as I can, so I can show my kids: this is how you do this.",
      "mood": "neutral",
      "events": [
       {
@@ -494,49 +499,6 @@
        "at": 0.72
       }
      ]
-    }
-   ],
-   "avatar": {
-    "shape": "none",
-    "corner": "top-right",
-    "size": "small"
-   },
-   "titleIsDefault": true
-  },
-  {
-   "id": "s05-honour",
-   "title": "What the work gave back",
-   "context": "After his own words: the names his work left behind, and the honour for what he did in his last year.",
-   "template": "film_reel",
-   "data": {
-    "frames": [
-     {
-      "id": "hospital-name",
-      "src": "resource:negative-strip-8.png"
-     }
-    ],
-    "marquee": {
-     "name": "Eric Dane"
-    }
-   },
-   "animations": [
-    {
-     "words": "His show kept his name: its hospital is now Grey Sloan Memorial, after his character and the surgeon he loved on screen.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "hospital-name"
-       ],
-       "at": 0.05
-      }
-     ]
-    },
-    {
-     "words": "He spoke in Washington for money to research the disease, and joined the board of a foundation that pays for it.",
-     "mood": "neutral",
-     "events": []
     }
    ],
    "avatar": {
