@@ -187,8 +187,10 @@ def test_on_a_close_photo_the_camera_stays_while_the_light_moves_defect():
         harness.check("the page draws every moment", False, str(state_list)[:300])
         return
     moved = [(state["time"], state["photoRect"]["top"]) for state in state_list
-             if abs(state["photoRect"]["top"] + state["photoRect"]["height"] / 2 - state["frame"]["height"] / 2) > 1]
-    harness.check("the photo's middle stays in the frame's middle", moved == [], str(moved))
+             if abs(state["photoRect"]["top"] - state_list[0]["photoRect"]["top"]) > 1]
+    harness.check("the photo does not slide: its place is the same at every moment", moved == [], str(moved))
+    face_edge = [(state["time"], state["photoRect"]["top"]) for state in state_list if state["photoRect"]["top"] < 0]
+    harness.check("and the photo is held inside the frame, never pulled up over the top edge", face_edge == [], str(face_edge[:3]))
     harness.check("the focus still lights the face", state_list[-1]["litSpot"] == "face", str(state_list[-1]["litSpot"]))
 
 

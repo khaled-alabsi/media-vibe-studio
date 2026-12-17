@@ -370,7 +370,9 @@ Anti-patterns, never in any video of this style:
     fact a source printed is said by the voice, with who printed it ("the BBC reported"), over the picture of the
     thing, never as a clipping or a card laid over the photo: that is a picture on a picture (constitution rule 4),
     and a Lake Nyos draft was sent back for it. Leave `clipping_photo` out of this style.
-  - **Going there**: `map` with the way from the nearest city, when the way is part of the story. Its price, hours
+  - **Going there**: `map` with the way from the nearest city, when the way is part of the story. In a tall video
+    the map tool still draws a region on a card between black bands, inside the words' safe area (a Lake Nyos draft):
+    until the tool fills the frame, say "Going there" over a photo of the place in the scene before. Its price, hours
     and season are said in words over a picture of the place, in the scene that tells who may go there, never as a
     chart of numbers: a flat chart of coloured blocks breaks the look of real footage the rest of the video has. The
     owner, of such a chart before the closing scene: "why this scene is needed and why this design doesn't fit ...
