@@ -597,8 +597,12 @@ def list_repeated_photo_refusals(project: dict,
     """Give me every photo the project shows more often than constitution rule 28 lets it, one sentence each; `media_dir`
     holds the project's pictures."""
 
+    dive_scene_list = [scene for scene in project["scenes"] if scene.get("template") == "place_dive"]
+    space_set = set(_list_resource_files(dive_scene_list))
+
     return photo_repeat_service.list_refusals(used_file_list=_list_resource_files(project["scenes"]),
                                               picture_list=project.get("pictures") or [],
+                                              space_set=space_set,
                                               media_dir=media_dir)
 
 

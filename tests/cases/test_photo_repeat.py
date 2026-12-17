@@ -73,6 +73,34 @@ def test_two_uses_other_shoots_grey_photos_and_drawings_are_left_alone() -> None
     assert _list_refusals(file_list=["talk-left.png", "talk-middle.png", "talk-right.png"], picture_list=drawn_list) == []
 
 
+def test_pictures_from_space_of_one_fall_are_each_their_own_picture_defect() -> None:
+    # The defect: a place video's fall from space through four pictures of one lake (48, 24, 12 and 6 km wide) was
+    # refused as "the same photo comes 5 times", since the land round the lake gives every picture the same colours.
+    # The fix lets the pictures a place_dive scene falls through count only as themselves: each file still counts its uses.
+    with tempfile.TemporaryDirectory() as folder:
+        media_dir = Path(folder)
+        for name, head_left in (("space-48.png", 55), ("space-24.png", 75), ("space-12.png", 95)):
+            _write_photo(path=media_dir / name, background=(30, 110, 40), clothes=(150, 140, 110), head_left=head_left)
+        dive_scene = {"id": "s02-where", "template": "place_dive",
+                      "data": {"pictures": [{"id": "w48", "src": "resource:space-48.png"},
+                                            {"id": "w24", "src": "resource:space-24.png"},
+                                            {"id": "w12", "src": "resource:space-12.png"}]}}
+        closing_scene = {"id": "s08-closing", "template": "place_dive",
+                         "data": {"pictures": [{"id": "w48", "src": "resource:space-48.png"}]}}
+        today_scene = {"id": "s07-today", "template": "spotlight_photo",
+                       "data": {"photos": [{"src": "resource:space-12.png"}]}}
+        third_use_scene = {"id": "s09-again", "template": "spotlight_photo",
+                           "data": {"photos": [{"src": "resource:space-48.png"}]}}
+        fall_project = {"scenes": [dive_scene, today_scene, closing_scene], "pictures": []}
+        overused_project = {"scenes": [dive_scene, today_scene, closing_scene, third_use_scene], "pictures": []}
+        fall_refusal_list = studio_project_service.list_repeated_photo_refusals(project=fall_project, media_dir=media_dir)
+        overused_refusal_list = studio_project_service.list_repeated_photo_refusals(project=overused_project,
+                                                                                    media_dir=media_dir)
+
+    assert fall_refusal_list == [], fall_refusal_list
+    assert len(overused_refusal_list) == 1 and "space-48.png" in overused_refusal_list[0], overused_refusal_list
+
+
 def test_a_photo_too_large_to_read_is_refused_by_name_defect() -> None:
     # The defect: a satellite photo of 235 million pixels stopped the build's photo check with a traceback from the
     # picture library, naming no photo. The fix refuses that photo by name and asks for it cut to what the video shows.

@@ -46,6 +46,7 @@ def _is_too_large_to_read(path: Path) -> bool:
 def _find_alike_pairs(file_list: list[str],
                       source_dict: dict[str, str],
                       drawn_set: set[str],
+                      space_set: set[str],
                       media_dir: Path) -> set[frozenset[str]]:
     """Give me the pairs of different files that are one photo."""
 
@@ -53,7 +54,9 @@ def _find_alike_pairs(file_list: list[str],
     pair_set = set()
     for first, second in itertools.combinations(file_list, 2):
         has_one_source = bool(source_dict.get(first)) and source_dict.get(first) == source_dict.get(second)
-        has_colours = colour_dict[first] is not None and colour_dict[second] is not None
+        # pictures from space of one place share the land's colours at every width, and a fall shows each once
+        is_space_pair = first in space_set and second in space_set
+        has_colours = colour_dict[first] is not None and colour_dict[second] is not None and not is_space_pair
         is_one_shoot = has_colours and np.minimum(colour_dict[first], colour_dict[second]).sum() >= LIKE_SHOOT_SHARE
         if has_one_source or is_one_shoot:
             pair_set.add(frozenset((first, second)))
@@ -63,9 +66,11 @@ def _find_alike_pairs(file_list: list[str],
 
 def list_refusals(used_file_list: list[str],
                   picture_list: list[dict],
+                  space_set: set[str],
                   media_dir: Path) -> list[str]:
     """Give me one sentence for each photo the video shows more often than it may. `used_file_list` names a file once per
-    place it is shown, `picture_list` is the project's `pictures`, `media_dir` holds the files."""
+    place it is shown, `picture_list` is the project's `pictures`, `space_set` the pictures from space a fall goes
+    through (never one shoot by their colours), `media_dir` holds the files."""
 
     photo_list = [file for file in used_file_list if Path(file).suffix.lower() in PHOTO_SUFFIXES]
     source_dict = {}
@@ -79,7 +84,11 @@ def list_refusals(used_file_list: list[str],
                     f"{2 * Image.MAX_IMAGE_PIXELS // 1_000_000} million pixels): cut it to the part the video shows"
                     for file in too_large_list]
     file_list = [file for file in dict.fromkeys(photo_list) if file not in too_large_list]
-    pair_set = _find_alike_pairs(file_list=file_list, source_dict=source_dict, drawn_set=drawn_set, media_dir=media_dir)
+    pair_set = _find_alike_pairs(file_list=file_list,
+                                 source_dict=source_dict,
+                                 drawn_set=drawn_set,
+                                 space_set=space_set,
+                                 media_dir=media_dir)
 
     # one group per file (every place showing that photo), the largest first, so one shoot is named once
     group_list = [[used for used in photo_list if used == file or frozenset((used, file)) in pair_set] for file in file_list]
