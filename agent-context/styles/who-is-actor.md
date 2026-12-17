@@ -363,9 +363,10 @@ this order:
    screen or a sign cannot be drawn without letters or the faces of the people around it, so leave it out of the
    strip and take another role. ❌ A newspaper owner: four drawings showed printed pages, labels, a screen facing us or
    reporters' faces. ✅ A villain on a dock at night, a football player alone in a locker room.
-2. This style's look (the protocol's part 2): add it to the end of each: "A clear, evenly lit picture in natural
-   colours, the figure sharp and whole against a plain background, no text, no letters, no numbers, no logos, no
-   faces." The strip tool (`sketch_strip` with look `negative`) makes the old colour negative itself: it turns light
+2. This style's look (the protocol's part 2): add it to the end of each: "Drawn as a clear pencil and ink sketch with
+   soft natural colour washes on white paper, visible pencil lines, clearly a drawing and not a photo, the figure
+   sharp and whole, no text, no letters, no numbers, no logos, no faces." A drawing of a real person never looks like
+   a photo of him (the protocol's part 4): a critic fails a strip picture that reads as a photo. The strip tool (`sketch_strip` with look `negative`) makes the old colour negative itself: it turns light
    and dark around, tints the picture amber and softens it. Never ask the picture model for a negative, an amber film
    base, grain or a glow: the tool turns that picture round a second time into a cold blue one, and a critic who reads
    such a look sentence fails right pictures for being sharp. Give the critics this sentence as the look. **Why:** an
