@@ -359,6 +359,10 @@ this order:
    tyrannosaur, for a captain the starship's bridge. Never name the actor, a character, a film or a ship, and never ask
    for a logo or letters. Take his look from his free photos, the one nearest the role's year: ❌ "a man with short
    dark hair" for an actor whose photos show thick sandy curls.
+   Pick roles whose sign is a thing, a place or a body, never print. A role known by a newspaper, a book, a letter, a
+   screen or a sign cannot be drawn without letters or the faces of the people around it, so leave it out of the
+   strip and take another role. ❌ A newspaper owner: four drawings showed printed pages, labels, a screen facing us or
+   reporters' faces. ✅ A villain on a dock at night, a football player alone in a locker room.
 2. This style's look (the protocol's part 2): add it to the end of each: "A clear, evenly lit picture in natural
    colours, the figure sharp and whole against a plain background, no text, no letters, no numbers, no logos, no
    faces." The strip tool (`sketch_strip` with look `negative`) makes the old colour negative itself: it turns light
