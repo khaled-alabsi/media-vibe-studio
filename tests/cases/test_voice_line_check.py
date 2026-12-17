@@ -314,6 +314,31 @@ def test_a_line_the_server_heard_whole_passes_and_the_recording_and_language_rea
                   == (LINE, 1), str(result))
 
 
+def test_a_recording_checked_before_is_not_sent_to_the_server_again_defect():
+    # Defect: a rebuild whose 32 lines all came from the voice cache still sent each one to the speech-to-text server, and
+    # waited 35 minutes behind another job's pictures there. Fix: what the server wrote down is kept per recording,
+    # language and server; the same recording is compared again from it, with no call.
+    saved_dir = voice_line_check_service.HEARD_CACHE_DIR
+    voice_line_check_service.HEARD_CACHE_DIR = Path(tempfile.mkdtemp())
+    try:
+        recording = _write_recording()
+        with _serving_transcriber(_Transcriber([LINE])) as transcriber:
+            first = voice_line_check_service.check_voice_line(audio_path=recording, text=LINE, term="", language="en",
+                                                              run_state=VoiceCheckRunState())
+            second = voice_line_check_service.check_voice_line(audio_path=recording, text=LINE, term="", language="en",
+                                                               run_state=VoiceCheckRunState())
+            german = voice_line_check_service.check_voice_line(audio_path=recording, text=LINE, term="", language="de",
+                                                               run_state=VoiceCheckRunState())
+        harness.check("the server wrote the recording down once per language",
+                      transcriber.language_list == ["en", "de"], str(transcriber.language_list))
+        harness.check("the second check gives the first one's result",
+                      (first.state, first.heard_text) == (second.state, second.heard_text)
+                      and second.state == voice_line_check_result.STATE_PASSED, f"{first} {second}")
+        harness.check("another language is its own check", german.heard_text == LINE, str(german))
+    finally:
+        voice_line_check_service.HEARD_CACHE_DIR = saved_dir
+
+
 def test_a_line_with_a_skipped_sentence_fails_and_names_the_missed_words():
     with _serving_transcriber(_Transcriber(["An eigenvector keeps its direction."])):
         result = voice_line_check_service.check_voice_line(

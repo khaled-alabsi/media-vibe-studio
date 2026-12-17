@@ -4,6 +4,7 @@ spoken again. A server that cannot be asked is its own state (`not_run`), never 
 
 from __future__ import annotations
 
+import hashlib
 import re
 from pathlib import Path
 
@@ -22,7 +23,8 @@ TRANSCRIPTION_KIND = "transcription"                          # the kind of mode
 LETTER_WORD_PATTERN = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)*")   # a word of letters, with its inner apostrophes
 SENTENCE_END_MARKS = ".!?:…"                                  # the word after one of these opens a sentence, and its capital says nothing
 CAPITALISED_NOUN_LANGUAGES = ("de",)                          # every noun starts with a capital: a capital says nothing about a name
-SHOWN_HEARD_CHARS = 120                                       # how much of what was heard a log line shows
+HEARD_CACHE_DIR = config.PLAYBOOK_ROOT / ".cache" / "voice-line-check"   # what a server wrote down, one file per recording
+SHOWN_HEARD_CHARS = 120                                      # how much of what was heard a log line shows
 
 
 def _find_listed_word_set(language: str) -> frozenset[str]:
@@ -65,6 +67,16 @@ def _build_failure_detail(match: WordMatchResult,
         part_list.append(f"{match.extra_share:.0%} more words heard than the line has")
 
     return "; ".join(part_list)
+
+
+def _build_heard_file(audio_bytes: bytes,
+                      language: str,
+                      endpoint: str) -> Path:
+    """Give me the file that keeps what `endpoint` wrote down from this recording in this language."""
+
+    key = hashlib.sha256(audio_bytes + f"|{language}|{endpoint}".encode("utf-8")).hexdigest()
+
+    return HEARD_CACHE_DIR / f"{key}.txt"
 
 
 def _build_not_run_result(detail: str) -> VoiceLineCheckResult:
@@ -117,17 +129,24 @@ def check_voice_line(audio_path: Path,
 
         return _build_not_run_result(detail=run_state.not_run_detail)
 
-    # 2. the server writes the recording down; nobody answering ends the check for the pass, a refusal of this one recording
-    #    only for this line
-    try:
-        heard_text = transcription_wire_service.get_transcription(endpoint=endpoint_list[0],
-                                                                  audio_bytes=audio_path.read_bytes(),
-                                                                  language=language)
-    except ModelEndpointError as not_written:
-        if not_written.status is None:
-            run_state.not_run_detail = str(not_written)
+    # 2. the server writes the recording down, once per recording: a build of unchanged lines reads what it wrote last time
+    #    (a place Short's rebuild waited 35 minutes for 32 such lines behind another job's pictures); nobody answering ends
+    #    the check for the pass, a refusal of this one recording only for this line
+    audio_bytes = audio_path.read_bytes()
+    heard_file = _build_heard_file(audio_bytes=audio_bytes, language=language, endpoint=str(endpoint_list[0]))
+    if heard_file.is_file():
+        heard_text = heard_file.read_text(encoding="utf-8")
+    else:
+        try:
+            heard_text = transcription_wire_service.get_transcription(endpoint=endpoint_list[0], audio_bytes=audio_bytes,
+                                                                      language=language)
+        except ModelEndpointError as not_written:
+            if not_written.status is None:
+                run_state.not_run_detail = str(not_written)
 
-        return _build_not_run_result(detail=str(not_written))
+            return _build_not_run_result(detail=str(not_written))
+        heard_file.parent.mkdir(parents=True, exist_ok=True)
+        heard_file.write_text(heard_text, encoding="utf-8")
 
     # 3. the words heard against the words of the line, in order
     script_word_list = spoken_word_match_utils.build_word_list(text=text, language=language)
