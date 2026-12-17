@@ -33,6 +33,10 @@ when it is relevant to your work. The constitution's opening says what this file
   the opening scene's words in a new voice before the whole video is built in it.
 - A voice asked for a tone can speak slower than with none: a Short whose words fitted before lasted 186 s once its
   narrator spoke warm, and was refused after every line was spoken. After a change of voice or tone, cut the words first.
+- A place Short's words planned from an actor Short's pace come out too long: 440 words, planned from an actor Short
+  of 430 words whose narration lasted 160 s, lasted 195.1 s in Savannah's voice at speed 1.0 across 8 scenes, and the
+  build refused it after every line was spoken. Count about 2.2 words a second of the whole narration, pauses
+  between scenes included, and plan a place Short at about 370 words.
 - Jane, the draft voice, speaks slowly: a who-is Short with about 400 spoken words and a 20 s recording lasted 182.8 s
   and the build refused it only after every line was spoken. With 354 words and a 14 s recording it lasted 160 s.
   Explanations added after the owner's remarks then took it to 176 s, which the build accepts and the end logo refuses:
