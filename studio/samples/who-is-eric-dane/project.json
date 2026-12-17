@@ -156,6 +156,12 @@
    }
   },
   {
+   "file": "tall-panel-2017.jpg",
+   "drawn": false,
+   "credit": "not used: one shoot may appear twice in the film at most, and this photo is from the panel shoot already used",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Eric_Dane_(35417208454).jpg"
+  },
+  {
    "file": "negative-strip-9.png",
    "drawn": true,
    "credit": "refused by the owner: a stand-in of a type of place, not a thing of his story"
@@ -240,7 +246,7 @@
       "from_animation": 1
      },
      {
-      "src": "resource:dane-2015-gala.jpg",
+      "src": "resource:negative-strip-6.png",
       "from_animation": 3
      }
     ],
@@ -345,10 +351,6 @@
      {
       "id": "later",
       "src": "resource:tall-march2015.jpg"
-     },
-     {
-      "id": "als",
-      "src": "resource:dane-2015-lectern.jpg"
      }
     ],
     "marquee": {
@@ -357,7 +359,7 @@
    },
    "animations": [
     {
-     "words": "His story began in nineteen seventy-two, in San Francisco: his father was a Navy veteran who drew buildings, and took his own life when Eric was seven.",
+     "words": "His story began in nineteen seventy-two, in San Francisco. His father was a Navy veteran who drew buildings, and he died by his own gun when Eric was seven.",
      "mood": "neutral",
      "events": [
       {
@@ -421,7 +423,7 @@
      ]
     },
     {
-     "words": "His show kept his name: its hospital is now Grey Sloan Memorial, after the surgeon he played and the woman he loved on screen.",
+     "words": "His hospital on screen outlived him: Grey's Anatomy renamed its hospital Grey Sloan Memorial, after Mark Sloan and the woman he loved on screen, both killed in the same plane crash.",
      "mood": "neutral",
      "events": []
     },
@@ -446,15 +448,7 @@
     {
      "words": "His right hand began to fail him; he thought it was the texting, and one doctor sent him to another who said the case was above his pay grade.",
      "mood": "neutral",
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "als"
-       ],
-       "at": 0.05
-      }
-     ]
+     "events": []
     },
     {
      "words": "In April twenty twenty-five he told the world it was ALS, the disease that stops the muscles and has no cure.",
@@ -477,11 +471,7 @@
    "data": {
     "kind": "quote",
     "text": "I'm just trying to, like, walk through this thing with as much grace and dignity as I can, so I can show my kids: this is how you do this.",
-    "author": "Eric Dane, for I AM ALS, 2025",
-    "face": {
-     "src": "resource:dane-2017-portrait.jpg",
-     "focus": 40
-    }
+    "author": "Eric Dane, for I AM ALS, 2025"
    },
    "animations": [
     {
@@ -514,7 +504,7 @@
    "context": "After the honours: the end of his life, which is the last event of the time line.",
    "template": "memorial_photo",
    "data": {
-    "src": "resource:dane-2017-memorial.jpg",
+    "src": "resource:tall-whcd.jpg",
     "face": {
      "x": 0.3,
      "y": 0.08,
@@ -552,7 +542,7 @@
    "context": "After the death: a pause and a photo of him, then the closing question about his roles.",
    "template": "brush_photo",
    "data": {
-    "src": "resource:dane-2008-dinner-tall.jpg"
+    "src": "resource:negative-strip-7.png"
    },
    "animations": [
     {

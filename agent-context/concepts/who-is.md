@@ -389,6 +389,13 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Mark every item of the media list usable or not usable, with the reason (its licence, a watermark, too small). The
   credits of the usable ones go in the published video's description, never on the video (the owner's rule for every
   credit).
+- Group the usable photos by their shoot: one photographer, one day, the same clothes and background are one photo
+  (constitution rule 28), and the video may use it twice at most. Write the budget under the list: how many frames each
+  shoot can give, and how many frames the video needs. When the free photos of a person come from two or three shoots
+  only, the frames that the budget cannot cover are the person's real places (the base his show was filmed at, the hall
+  he stood in) or one of his role drawings, never a second photo of the same shoot and never a stand-in of a type of
+  place. **Why:** an actor Short had three free shoots and ten frames to fill: the build refused the same shoot at its
+  third use, then at its fifth, and each refusal cost a whole rebuild.
 - For every usable item write one line on what it really shows: who is in it, the year it was taken, what happens in
   it, and what it stands in for when it is a stand-in (a street of the same area). The scene plan names pictures
   only by this line. **Why:** words and pictures cannot be compared when only a file name is known.
