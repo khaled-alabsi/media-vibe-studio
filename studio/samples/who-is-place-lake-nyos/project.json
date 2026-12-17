@@ -223,14 +223,6 @@
    "data": {
     "footage": [
      {
-      "id": "night",
-      "kind": "photo",
-      "src": "resource:night-foam-2.png",
-      "move": "push_in",
-      "x": 0.5,
-      "y": 0.55
-     },
-     {
       "id": "aerial",
       "kind": "photo",
       "src": "resource:lake-aerial-1986.png",
@@ -269,22 +261,14 @@
       {
        "action": "show",
        "targets": [
-        "night"
-       ],
-       "at": 0.0
-      },
-      {
-       "action": "show",
-       "targets": [
         "aerial"
        ],
-       "at": 0.5,
-       "how": "fade"
+       "at": 0.0
       }
      ]
     },
     {
-     "words": "This is Lake Nyos.",
+     "words": "The lake is called Lake Nyos.",
      "mood": "neutral",
      "events": [
       {
@@ -300,7 +284,7 @@
        "targets": [
         "name"
        ],
-       "at": 0.35
+       "at": 0.6
       }
      ]
     }
@@ -659,28 +643,16 @@
      "mood": "neutral",
      "events": [
       {
-       "action": "focus",
-       "targets": [
-        "deep"
-       ],
-       "at": 0.1,
-       "seconds": 3
+       "action": "wide",
+       "targets": [],
+       "at": 0.1
       }
      ]
     },
     {
      "words": "He woke unable to speak, and found his daughter and his neighbours dead.",
      "mood": "neutral",
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "hut"
-       ],
-       "at": 0.2,
-       "seconds": 3
-      }
-     ]
+     "events": []
     }
    ]
   },
@@ -823,30 +795,12 @@
     {
      "words": "Cameroon's officials first said an eruption under the lake was most likely.",
      "mood": "neutral",
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "water"
-       ],
-       "at": 0.1,
-       "seconds": 3
-      }
-     ]
+     "events": []
     },
     {
      "words": "Independent scientists doubted it, since the volcano was believed to be extinct.",
      "mood": "neutral",
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "torn"
-       ],
-       "at": 0.1,
-       "seconds": 3
-      }
-     ]
+     "events": []
     },
     {
      "words": "Most geologists now suspect a landslide set it off.",
@@ -855,7 +809,7 @@
       {
        "action": "focus",
        "targets": [
-        "hills"
+        "torn"
        ],
        "at": 0.1,
        "seconds": 3
@@ -1041,9 +995,9 @@
       {
        "action": "focus",
        "targets": [
-        "cliff"
+        "shore"
        ],
-       "at": 0.1,
+       "at": 0.3,
        "seconds": 3
       }
      ]
@@ -1051,16 +1005,7 @@
     {
      "words": "Out of caution, officials still restrict settling by the lake.",
      "mood": "neutral",
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "shore"
-       ],
-       "at": 0.1,
-       "seconds": 3
-      }
-     ]
+     "events": []
     }
    ]
   },
