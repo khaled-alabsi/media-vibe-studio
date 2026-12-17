@@ -69,6 +69,7 @@ RESOURCE_PREFIX = "resource:"                                  # how a scene nam
 WHOLE_FRAME_CLIP_TOOLS = ("footage_mix",)                      # the tools that play a film clip over the whole frame; a game tool (`screen_recording`, `arcade_machine`) cuts its own area out of a recording
 DRAWN_PICTURE_CREDITS = ("Picture made by", "Illustration made by")  # how a credit starts for a picture an image model made
 DRAWING_PROMPT_PASSES = 3                                      # a drawing's prompt is written, then improved twice, before it is drawn
+DRAWING_MAX_TRIES = 6                                          # picture-protocol.md part 7: after 6 failed tries the best-scored one goes in
 DRAWING_CHECK_PASSES = ("prompt", "real", "story", "people")   # picture-protocol.md part 7: a critic's checks of the drawn picture: against its prompt, it looks real enough, it fits the story, its people are right
 DRAWING_SELF_CHECK_QUESTIONS = ("shows", "scene", "person", "look", "body")  # picture-protocol.md part 6: the questions the drawing's maker answers about its own picture before a critic sees it
 BACKGROUND_MUSIC_SETTING = "background_music_required"         # a concept's design setting: every video of it has background music, each its own track
@@ -579,13 +580,16 @@ def _find_drawing_pass_fault(picture: dict,
     answer_dict = {line.get("question"): line for line in review.get("self_check") or []}
     missing_question_list = [name for name in DRAWING_SELF_CHECK_QUESTIONS
                              if name not in answer_dict or not str(answer_dict[name].get("answer") or "").strip()]
+    is_best_of_all_tries = review.get("best_of_tries") == DRAWING_MAX_TRIES   # its failed checks are known and kept
     failed_question_list = [name for name in DRAWING_SELF_CHECK_QUESTIONS
-                            if name in answer_dict and answer_dict[name].get("passed") is not True]
+                            if name in answer_dict and answer_dict[name].get("passed") is not True
+                            and not is_best_of_all_tries]
     check_dict = {check.get("pass"): check for check in review.get("checks") or []}
     missing_check_list = [name for name in DRAWING_CHECK_PASSES
                           if name not in check_dict or not str(check_dict[name].get("critic_saw") or "").strip()]
     failed_check_list = [name for name in DRAWING_CHECK_PASSES
-                         if name in check_dict and check_dict[name].get("passed") is not True]
+                         if name in check_dict and check_dict[name].get("passed") is not True
+                         and not is_best_of_all_tries]
     reference = picture_dict.get(str(picture.get("reference") or "")) or {}
 
     # 1. the prompt is written and improved twice before the picture is drawn

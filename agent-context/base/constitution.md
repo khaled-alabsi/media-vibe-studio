@@ -235,11 +235,11 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     is accepted only when that name is the sentence's moment: a role is named as that role (a starship captain, a
     king with a dagger), a time as that time. It is rejected when a viewer would read in it a religion, a culture, a
     country or a time the person did not have, when a face shows, when a body has a part too many or too few, or when
-    it holds letters. A rejected picture is drawn again, at most 5 times in the video's look (with another image model
-    after two fail with one), then at most 2 times in another, simpler style; when none of those passes, it is replaced
-    by a free picture from the internet, and when there is none, the sentence is spoken over no new picture, never over
-    a rejected one. The owner: "Make max tries 5. Otherwise 2x try other style. Or image from internet. Or at last
-    nothing", and "In constitution". A drawing shown only in a sketch strip of the negative look needs no critic and
+    it holds letters. The critic also gives each try a score from 0 to 10, so the tries can be compared. A rejected
+    picture is drawn again, at most 6 tries in all (with another image model after two fail with one); when all 6 fail,
+    the try with the best score goes in, picked by you or by the critic. The owner: "Make it six try and if six try
+    failed you ask the critical or you pick the one with the least critic, the best image. So the critical should give
+    some scores ... at the end you can pick the best images after the sixth try." A drawing shown only in a sketch strip of the negative look needs no critic and
     no review: the negative hides what a critic would refuse, so its maker looks at it and puts it in. The owner, of an
     actor Short's strip of role drawings: "Since they are this negative effect, so you don't need a critic", and the
     build passes such a drawing with no review. How

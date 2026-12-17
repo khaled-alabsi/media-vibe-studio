@@ -176,25 +176,23 @@ first and judged after, and every redraw waited for the slowest of three critics
 whole round's time.
 
 A picture that fails your own check or a critic's is drawn again from a new prompt. Count every drawing of it as one
-try, and give up on it in this order, the owner's: "Make max tries 5. Otherwise 2x try other style. Or image from
-internet. Or at last nothing."
+try. The owner's rule: "Make it six try and if six try failed you ask the critical or you pick the one with the least
+critic, the best image. So the critical should give some scores ... at the end you can pick the best images after the
+sixth try."
 
-1. **At most 5 tries in the video's look.** After two of them fail with one picture model, draw the next with another
-   picture model that can do the job, never a third time with the first. **Why:** one drawing failed five times with
-   one model, about four minutes and four critics each time, and the second model passed it at its first try.
-2. **Then 2 tries in another style**, a simpler hand-drawn one such as a charcoal sketch on white paper in black and
-   grey strokes, with a simpler moment: fewer things, fewer people and no surface that could carry print. A small
-   picture model fails the same detailed look and the same crowded moment again and again, and a rough drawn look
-   hides the small faults that make a picture read as a photo. The owner: "Maybe there is model limitation. This is why
-   some images keep rejected. Maybe in this case we switch to sketching. Maybe it's easier for the model", naming
-   charcoal.
-3. **Then a free picture from the internet** whose licence allows reuse, of the very thing the sentence names.
-4. **Last, no picture at all:** the sentence is spoken over the picture before it or leaves the video, never over a
-   failed drawing. The owner: "Just don't draft it. Just speak it without showing anything or find something from the
-   internet."
+1. **Every critic gives the picture a score** from 0 to 10 beside its words: 10 for a picture that shows the moment
+   with no fault, 0 for one that shows something else. Write the scores into the try's record.
+2. **At most 6 tries.** After two of them fail with one picture model, draw the next with another picture model that
+   can do the job, never a third time with the first. **Why:** one drawing failed five times with one model, about
+   four minutes and four critics each time, and the second model passed it at its first try. When the same faults come
+   back, make the moment simpler (fewer things, fewer people, no surface that could carry print) or the look rougher
+   (a charcoal sketch): a small picture model fails the same crowded moment again and again.
+3. **When all 6 fail, the try with the best score goes in.** Add its scores (the lowest check counts first, then the
+   sum), pick the best yourself, or ask one fresh critic to pick the best of the six and say why. Write in its review
+   `"accepted": true` and `"best_of_tries": 6`, with every try's scores beside it.
 
-Write each try in the picture's record as it is drawn (its file, its look, and the check that failed it), so the count
-is read, never remembered. **Why:** a drawing of the actor's daughter pulling him onto a boat was drawn 6 times in the
+Write each try in the picture's record as it is drawn (its file, its look, the check that failed it and its scores), so
+the count is read, never remembered. **Why:** a drawing of the actor's daughter pulling him onto a boat was drawn 6 times in the
 video's look and kept being drawn again.
 
 ## 8. Write the review into the project
@@ -210,11 +208,14 @@ that drew it), `person` and `reference` when it shows a real person, and its `re
                 {"question": "person", "answer": "<what you compared>", "passed": true},
                 {"question": "look", "answer": "<your words>", "passed": true},
                 {"question": "body", "answer": "<your count>", "passed": true}],
- "checks": [{"pass": "prompt", "critic_saw": "<its words>", "passed": true},
-            {"pass": "real", "critic_saw": "<its words>", "passed": true},
-            {"pass": "story", "critic_saw": "<its words>", "passed": true},
-            {"pass": "people", "critic_saw": "<its words>", "passed": true}]}
+ "checks": [{"pass": "prompt", "critic_saw": "<its words>", "passed": true, "score": 8},
+            {"pass": "real", "critic_saw": "<its words>", "passed": true, "score": 9},
+            {"pass": "story", "critic_saw": "<its words>", "passed": true, "score": 8},
+            {"pass": "people", "critic_saw": "<its words>", "passed": true, "score": 7}]}
 ```
+
+A picture kept as the best of six failed tries carries `"best_of_tries": 6` and its own checks with `"passed": false`
+where they failed; the build takes it as accepted.
 
 The build refuses a drawn picture with no accepted review, fewer than three prompt passes, a self-check question
 missing or failed, a check missing or failed, or a real person drawn with no real photo as the reference.
