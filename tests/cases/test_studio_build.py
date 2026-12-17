@@ -463,6 +463,24 @@ def test_a_drawing_its_maker_did_not_check_or_no_critic_held_against_its_prompt_
                   any("'prompt'" in line for line in refusal_list if "'no-prompt-check.png'" in line), str(refusal_list))
 
 
+def test_a_drawing_shown_only_in_a_negative_sketch_strip_needs_no_critic():
+    # The owner, of an actor Short's opening strip of role drawings in the negative look: "Since they are this negative
+    # effect, so you don't need a critic." A drawing shown anywhere else still needs a fresh critic's accepted review.
+    picture_list = [{"file": "role.png", "credit": "Picture made by FLUX.2 klein", "drawn": True},
+                    {"file": "both.png", "credit": "Picture made by FLUX.2 klein", "drawn": True}]
+    strip = {"template": "sketch_strip", "data": {"look": "negative", "sketches": [{"id": "a", "src": "resource:role.png"},
+                                                                                   {"id": "b", "src": "resource:both.png"}]}}
+    reel = {"template": "film_reel", "data": {"frames": [{"id": "f", "src": "resource:both.png"}]}}
+    refusal_list = studio_project_service.list_drawn_picture_refusals({"pictures": picture_list, "scenes": [strip, reel]})
+    harness.check("the strip-only drawing passes and the one also on the reel is refused",
+                  not any("role.png" in line for line in refusal_list) and any("both.png" in line for line in refusal_list),
+                  str(refusal_list))
+    plain_strip = {"template": "sketch_strip", "data": {"look": "pencil", "sketches": [{"id": "a", "src": "resource:role.png"}]}}
+    refusal_list = studio_project_service.list_drawn_picture_refusals({"pictures": picture_list[:1], "scenes": [plain_strip]})
+    harness.check("a strip in another look still needs the critic", any("role.png" in line for line in refusal_list),
+                  str(refusal_list))
+
+
 def test_a_drawn_picture_no_fresh_critic_accepted_is_refused_defect():
     # Defect: a video's drawings went out checked only by the agent that ordered them: the owner recognised one role of
     # fourteen, and a drawing of the person's mother wore a headscarf a viewer reads as a religious veil.

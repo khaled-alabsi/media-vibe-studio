@@ -247,7 +247,9 @@ picture-protocol.md`) is drawn with `mvs draw <list.json>`: each picture from it
 person's photo, its seconds printed as it lands, and the model server started first when nobody answers. Judge each
 drawing the moment it lands with every check its critics make, and send it to them only when it passes. A failing
 picture gets at most 5 tries in the video's look, then 2 in a simpler hand-drawn style (a charcoal sketch, a simpler
-moment), then a free picture from the internet, and last no picture (the protocol's parts 6 and 7). The model keeps the composition and redraws the surface. Look at each result before you show it.
+moment), then a free picture from the internet, and last no picture (the protocol's parts 6 and 7). A drawing shown
+only in a sketch strip of the negative look goes to no critic: you look at it and put it in, and the build passes it
+with no review (constitution rule 42). The model keeps the composition and redraws the surface. Look at each result before you show it.
 A model draws text poorly, so put a name or a tagline on the model's picture afterwards, in the web page, rather than
 asking the model to write it.
 

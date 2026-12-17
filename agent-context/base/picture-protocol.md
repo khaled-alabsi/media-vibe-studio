@@ -20,7 +20,9 @@ moment the sentence names, in the look of the video, with nothing in it that is 
 Look for a real picture first: the program's own libraries, then a search of the internet for a picture whose licence
 allows reuse. Draw only when both find nothing, and write the searches you made (the words and the sites) beside the
 picture you order. A concept or a style may name the pictures it always draws (an opening strip of roles, a presenter's
-face); those are drawn without a search.
+face); those are drawn without a search. A drawing shown only in a sketch strip of the negative look skips the critics
+(parts 7 and 8): its maker looks at it and puts it in (constitution rule 42; the owner: "Since they are this negative
+effect, so you don't need a critic").
 
 ## 2. Name the picture's look before the first prompt
 

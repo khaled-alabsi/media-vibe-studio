@@ -614,15 +614,35 @@ def _find_drawing_pass_fault(picture: dict,
     return ""
 
 
+def _find_negative_strip_only_files(project: dict) -> set[str]:
+    """Give me the files the project shows only in sketch strips of the negative look: the owner, of such a strip, "Since
+    they are this negative effect, so you don't need a critic"."""
+
+    strip_file_set: set[str] = set()
+    elsewhere_file_set: set[str] = set()
+    for scene in project.get("scenes") or []:
+        is_negative_strip = scene.get("template") == "sketch_strip" and (scene.get("data") or {}).get("look") == "negative"
+        file_list = _list_resource_files(scene)
+        if is_negative_strip:
+            strip_file_set.update(file_list)
+        else:
+            elsewhere_file_set.update(file_list)
+
+    return strip_file_set - elsewhere_file_set
+
+
 def list_drawn_picture_refusals(project: dict) -> list[str]:
     """Give me every drawn picture of the project that no fresh critic accepted (constitution rule 42), or that lacks its
     prompt passes, its maker's own check, its critics' checks or its person's reference photo, one sentence each."""
 
     picture_dict = {str(picture.get("file")): picture for picture in project.get("pictures") or []}
+    negative_strip_only_set = _find_negative_strip_only_files(project)
     refusal_list = []
     for picture in project.get("pictures") or []:
         review = picture.get("review") or {}
         if not _is_drawn(picture):
+            continue
+        if str(picture.get("file")) in negative_strip_only_set:
             continue
         pass_fault = _find_drawing_pass_fault(picture=picture, picture_dict=picture_dict) if review else ""
         if not picture.get("drawn"):

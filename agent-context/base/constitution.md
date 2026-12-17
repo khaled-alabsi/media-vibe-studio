@@ -239,7 +239,10 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     after two fail with one), then at most 2 times in another, simpler style; when none of those passes, it is replaced
     by a free picture from the internet, and when there is none, the sentence is spoken over no new picture, never over
     a rejected one. The owner: "Make max tries 5. Otherwise 2x try other style. Or image from internet. Or at last
-    nothing", and "In constitution". How
+    nothing", and "In constitution". A drawing shown only in a sketch strip of the negative look needs no critic and
+    no review: the negative hides what a critic would refuse, so its maker looks at it and puts it in. The owner, of an
+    actor Short's strip of role drawings: "Since they are this negative effect, so you don't need a critic", and the
+    build passes such a drawing with no review. How
     every drawn picture is asked for, drawn and checked is one protocol for every concept, style and taste,
     `base/picture-protocol.md`: every worker that writes a picture's prompt, draws it or judges it reads it to its last
     line first. In short: the prompt is written in three passes, a real person is drawn from a real photo of them so

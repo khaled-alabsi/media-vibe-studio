@@ -378,16 +378,17 @@ this order:
 3. Draw each one square, 1024 x 1024, with `klein`, from a free photo of the actor as its reference, one picture at a
    time, so the back is his: `mvs draw <list.json>`, as the concept's "Draw sketches" says. A model that takes no reference picture (`zimage`) draws a stranger and is
    used only for a role drawing with no person in it.
-4. Judge each one yourself the moment it is drawn, with every check the critics make (the protocol's part 6), and
-   send it to the critics (part 7) only when it passes all of them. Draw a refused one
-   again by the protocol's order of tries: at most 5 in the strip's look, then 2 in a simpler style. A film's role
-   has no free picture on the internet, so when those fail, take another role instead, and keep at least six
-   pictures.
+4. Judge each one yourself the moment it is drawn: one figure seen from behind, his build and hair, the role's
+   place, no letters. Send it to no critic: the strip shows it in the negative look, which hides what a critic would
+   refuse, and the build passes a drawing shown only there with no review. The owner, of a strip of three drawings:
+   "It look useless for me. Maybe you generate more images from some scene. Since they are this negative effect, so
+   you not don't need a critic", and "It's a quick job, finished quickly". Keep six to eight pictures, never fewer:
+   draw a role again once or take another role, and never send a strip of three. A drawing that also goes into
+   another scene needs the critics there.
 5. Cut off a wide white margin the model drew round a picture, keeping it square, so each picture fills its frame of the
-   strip. Save the accepted ones in the project's `media/`, each with its `pictures` entry: `file`, `prompt`, `credit` ("Picture
-   made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0" or "Picture made by Z-Image (Tongyi-MAI), Apache 2.0"),
-   `"drawn": true`, `person` and `reference` (the photo it was drawn from), and the `review` the protocol's part 8
-   names. Name them in the first scene's `sketches`, the best known role last.
+   strip. Save each kept one in the project's `media/`, with its `pictures` entry: `file`, `prompt`, `credit` ("Picture
+   made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0" or "Picture made by Z-Image (Tongyi-MAI), Apache 2.0") and
+   `"drawn": true`. Name them in the first scene's `sketches`, the best known role last.
 
 The example's `project.json` holds eight such pictures with their entries.
 

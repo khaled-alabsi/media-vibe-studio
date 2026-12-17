@@ -248,6 +248,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - What a newspaper reported is told as "the Guardian reported", never as plain fact.
 - Refuse as `major` a script that leaves out how many children the person had, or names one of them and not the
   others: read the research note's family line and count.
+- Refuse as `major` a script that tells a death in the person's close family without the cause the research note
+  holds, a suicide included, or that leaves such a death out: read every death line of the note against the script.
 - Refuse as `major` a script that names a marriage, a divorce, a scandal, a motivation or another personal thing in one
   bare sentence, without how it began, what happened in it and what came of it, when the research note holds them. The `fix`
   writes it in detail from the note; only when the video's length is then passed does it name minor events to take out.
@@ -388,6 +390,12 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   event that still misses one after the search is marked "not to be told". **Why:** a video told that its person had
   dinner with soldiers and nothing more, and the owner: "A fact should mean something ... it might be valuable if you
   give it a context".
+- Never mark a death in the person's close family "not to be told", and never drop its cause, a suicide included: it
+  is part of the person's story even when no source says what came of it. Search the person's own interviews and
+  books for how it happened and what they said of it, write the plain fact and its cause with its source, and let the
+  script tell it in one plain sentence, never dramatised. **Why:** an actor Short said only that his father "died when
+  Eric was seven", and the owner: "I think you deleted the fact where his father killed himself. I don't know why you
+  removed that." The actor had said in his last interview that he believed it was suicide.
 - While you search, collect for each event everything that shows it: text, photos, videos, audio, pages of newspapers
   that report the fact, and pictures of the person's work (a film's poster or set, a stage, a book cover). Write each
   item into the media list under its event, with its link, its source and its licence as the source states it.
