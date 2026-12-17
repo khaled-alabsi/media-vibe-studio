@@ -63,12 +63,7 @@ transition, as a jump (`major`, rule 5); a fact inside a scene said with nothing
 rule 5); a sentence that gives a cause whose effect the words heard do not lead to, such as "so nervous that she
 called her question silly" with nothing on the question coming out wrong, or whose outcome is never said (`major`,
 rule 5, that scene to redo); two events joined only by a time between them that sounds like a cause, such as "he died,
-and six months later she died" (`major`, rule 5); a sentence with a subject missing or a wrong tense (`major`); a sentence that belongs to nothing in the
-story, a fact about the region, the country or the time that the story did not cause, such as "armed groups have fought
-there many times" at the end of a video about a lake's gas (`major`, rule 5, that scene to redo; the owner: "It's belong
-to nothing"); a video that names the thing at the heart of its story (what killed, destroyed or built) and never says
-what it is, why it does what it does and how it came about here, such as a gas cloud that killed with no word on why
-the gas kills or why the lake let it out (`major`, the scene that tells the event to redo); an
+and six months later she died" (`major`, rule 5); a sentence with a subject missing or a wrong tense (`major`); an
 outcome told with "it" ("It still worked.") or a phrase tacked on after a comma that a listener cannot place in one
 hearing (`major`, rule 5); words somebody said, reported with no word on when or on what occasion (`major`, rule 43); a video's last sentence that nothing before it leads to, such as a question to the viewer after a price
 ("it seems like pop up from nowhere", `major`, rule 5, the last scene to redo); people or animals put in harm's way or

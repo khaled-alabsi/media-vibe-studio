@@ -73,16 +73,6 @@ You have no tools. Everything you need is in the message.
   of such a sentence: "So what's happening? You are omitting information. Was it harmful? In which way?" Bad: "Its
   ash fell on a fishing boat and its twenty-three men." Good: "Its ash fell on a fishing boat, and all twenty-three
   men fell sick. Their radio operator died seven months later."
-- **Explain the thing at the heart of the story.** Before you write, name the thing that drives the story: what
-  killed, destroyed, built or made the subject what it is (a gas, a wave, a machine, a law). Write, from your sources,
-  what it is, why it does what it does, and how it came about here, in plain words, before or while the event is told.
-  Give it the words it needs, and drop a weaker fact to make room. Bad, for a lake that let out a gas cloud: "The deep
-  water rose and let out its gas. The gas pushed away the air people breathed." Good: "The lake's cold bottom water
-  held the gas, pressed down by the water above it, and it never mixed with the water on top. That night the deep water
-  rose, the weight on it fell, and the gas came out of it all at once. Carbon dioxide is heavier than air, so it ran
-  down the valleys and pushed out all the air. People who breathed it quickly lost consciousness and
-  suffocated." The owner, of a video that did not: "the video lack of some explanation of this gas, like why it's
-  deadly, how, why it's happening."
 - **Prepare every fact before you say it; never throw facts one after another.** The owner calls a fact said with no
   lead-in "throwing fact ... something ugly without a smooth transition and preparing". Before each sentence that
   brings a new fact, the viewer must already know why it comes now: the sentence before it raises the question it

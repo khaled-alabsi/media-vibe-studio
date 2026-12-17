@@ -168,11 +168,6 @@ Anti-patterns, never in any video of this style:
   enhancement), a picture from space shows the place's change over the years (a lake that turned colour, a town that
   is gone), and the story walk's 2 drawings show the moments no picture holds. The owner: "we cannot always find what
   the taste want there is not always free resources ... You will not just ignore these free resources".
-- For a disaster, collect how it works, each part with its source: what the thing that struck is (a gas, a wave, a
-  fire), why it kills or destroys, and why it happened at this place (what stored it, what set it free). Lake Nyos's
-  first note held the gas's tons and its dead, and not why the lake held the gas or why the gas kills; the video went
-  out without them, and the owner: "the video lack of some explanation of this gas, like why it's deadly, how, why
-  it's happening."
 - For a place, the events are: how the land or the building came to be, who lived or worked there, each change of
   owner or use, the event that made it known, what was lost or saved, and what it is today.
 - Collect the facts of the place beside its story: the country and region, the coordinates, the nearest city and the
@@ -275,16 +270,8 @@ Anti-patterns, never in any video of this style:
   comes in its own sentence.
 - "Going there" says what a visitor needs in the order they need it: whether it is open, how to get there, when,
   what it costs. A place that is closed or unsafe is said to be so, with the reason, and the script never tells a
-  way in. The reason comes from the place's own story. A danger of the region that the story did not cause (a war,
-  crime, strikes) belongs to nothing in the video and is left out: Lake Nyos's Short ended on "Armed groups and the
-  security forces have fought there many times", and the owner: "It's belong to nothing." Its travel advice also held
-  the lake's own danger, which the story leads to: "The British government warns travellers that the lake could let
-  its gas out again with little warning."
-- In a disaster's story, the thing that struck is explained where the event is told: what it is, why it kills, and
-  why it happened here, from the research note. For Lake Nyos: the cold deep water held the gas under the weight of
-  the water above and never mixed with the top; when it rose, the weight fell and the gas came out all at once; carbon
-  dioxide is heavier than air, so it ran down the valleys, pushed out the air, and people quickly lost consciousness
-  and suffocated.
+  way in. The reason comes from the place's own story, never a danger of the region the story did not cause (Lake
+  Nyos: the lake's own warning, never the region's armed fighting).
 - The ending is one closing sentence led to by the story: it goes back to the opening's fact and says where it stands
   now ("Seventy years after the last bomb, the lagoon is quiet again, and its people still cannot come home."). No
   question to the viewer.
@@ -310,8 +297,6 @@ Anti-patterns, never in any video of this style:
   them: after each such sentence, ask "and what happened to them?", and name the outcome the research note holds.
 - Refuse as `major` a fact the sentence before it does not lead to, inside a scene too: read the script aloud in
   order and mark each sentence you could move elsewhere without anything breaking.
-- Refuse as `major` a "Going there" reason the place's story did not cause (a war in the region), and a disaster
-  whose killer the words name without saying why it kills and why it struck here.
 - Refuse as `major` a sentence that is true of many places: read each sentence with another place's name in it.
   Refuse as `major` a script in which fewer than half of the sentences tell a fact of the research note's list of
   what people do not know, and name the facts of that list the script leaves out.
