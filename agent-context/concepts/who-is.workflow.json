@@ -5,14 +5,15 @@
     {"replace": "direct", "with": "scene-plan"},
     {"add": "words-against-plan", "after": "scene-plan"},
     {"add": "draw-sketches", "after": "words-against-plan"},
-    {"add": "scene-review", "before": "finalize"},
-    {"add": "rule-check", "after": "scene-review"}
+    {"add": "words-rule-check", "after": "script"},
+    {"add": "rule-check", "before": "finalize"}
   ],
   "reads": {
     "enumerate": ["research-note", "usable-media", "gap-list"],
     "script": ["research-note", "usable-media"],
+    "narrate": ["words-rule-check"],
     "work": ["usable-media", "sketches"],
-    "finalize": ["scene-review", "rule-check"]
+    "finalize": ["rule-check"]
   },
   "settings": {
     "design": {"background_music_required": true, "narrator_without_moods": true,"closing_question_scene": true, "video_style_named": true,

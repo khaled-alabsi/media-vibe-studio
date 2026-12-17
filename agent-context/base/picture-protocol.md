@@ -160,8 +160,10 @@ picture, fix their faults in the prompt too before the next drawing. **Why:** a 
 first and judged after, and every redraw waited for the slowest of three critics, so one round of faults cost the
 whole round's time.
 
-A picture that fails a check is drawn again from a new prompt; when that keeps failing, with another picture model.
-When no model passes, the sentence is spoken over a usable real picture or over no new picture, never over the failed
+A picture that fails a check is drawn again from a new prompt. After two drawings of it fail with one picture model,
+draw the next one with another picture model, never a third time with the first. **Why:** one drawing failed five
+times with one model, about four minutes and four critics each time, and the second model passed it at its first
+try. When no model passes, the sentence is spoken over a usable real picture or over no new picture, never over the failed
 one. The owner: "When reject you need to regenerate. If it never work, you try another model. Before you give up, if you
 want to give up, just don't show this image. Just don't draft it. Just speak it without showing anything or find
 something from the internet."

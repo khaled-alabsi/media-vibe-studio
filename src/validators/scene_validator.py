@@ -9,6 +9,7 @@ from models.scene_check_request import SceneCheckRequest
 from models.validation_report import ValidationReport
 from schemas.visual_spec import VisualSpec
 from services import call_log_service
+from services import picture_hold_service
 from services import record_file_service
 from services import spec_edit_service
 from utils import json_store_utils
@@ -43,6 +44,8 @@ CROSSING_MIN_S = 1.0
 REST_CROSSING_S = 3.0                                         # a crossing this long is an object resting on the words
 SAY_MOVER_PREFIX = "say:"                                     # a crossing whose mover is a speech bubble (motion.html)
 THINK_MOVER_PREFIX = "think:"                                 # ... or a thought cloud
+PICTURE_HELD_FIX = ("give each sentence of that stretch a change a viewer sees: another photo, or a camera move to a part "
+                    "of the picture that looks plainly different (a box that shows mostly the same view is no change)")
 READING_CHARACTERS_PER_SECOND = 15.0                          # a viewer reads this many characters a second (English, German, Turkish)
 READING_FIND_S = 1.5                                          # and needs this long first to find the words on the screen
 FLASHED_TEXT_TEMPLATES = ("kinetic_text",)                    # flashes the spoken phrases on the beat: heard, not read
@@ -569,6 +572,14 @@ def validate_scene(paths,
         report.add("DURATION_MISMATCH", f"the clip lasts {clip_seconds:.3f} s, the narration "
                                         f"{check.scene_duration:.3f} s",
                    fix="this is a playbook bug: the renderer plays exactly the timeline's length")
+    report.mark_ran("PICTURE_HELD")
+    clip = scene_dir / "video.mp4"
+    if clip.is_file():
+        held_from, held_s = picture_hold_service.find_longest_held_stretch(clip)
+        if held_s > picture_hold_service.HELD_LIMIT_S:
+            report.add("PICTURE_HELD", f"from {held_from:.0f} s the picture hardly changes for {held_s:.0f} s, more than "
+                                       f"{picture_hold_service.HELD_LIMIT_S:.0f} s (constitution rule 18)",
+                       fix=PICTURE_HELD_FIX)
     _check_layout(report, _read_json(scene_dir / LAYOUT_REPORT_FILE) or {}, check.min_text_px,
                   _read_template(scene_dir))
     report.mark_ran("VISUAL_ISSUE")

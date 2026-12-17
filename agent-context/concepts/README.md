@@ -71,8 +71,8 @@ The headings each step reads are in its `step.json` (`parts`): `enumerate` reads
 `Scriptwriter` and `Fact critic`, `narrate` reads `Voice`, `direct` reads `Director and casting`, `work` reads
 `Scene designer` and `Tools`, `finalize` reads `Assembly` and `Reviewers and final critic`. The who-is steps read
 `Timeline research`, `Research enhancement` (`research-enhancement`), `Scene plan` (`scene-plan`, which takes the
-place of `direct`), `Words against plan` (`words-against-plan`), `Draw sketches` (`draw-sketches`) and `Scene review`
-(`scene-review`). Any other heading is given to every step. A part for a step the workflow does not hold is refused,
+place of `direct`), `Words rule check` (`words-rule-check`), `Words against plan` (`words-against-plan`), `Draw
+sketches` (`draw-sketches`), and `Scene review` with `Rule check` (`rule-check`, the one checker of the built video). Any other heading is given to every step. A part for a step the workflow does not hold is refused,
 so a concept that replaces `direct` writes `Scene plan`, never `Director and casting`.
 
 `mvs workflow --style <style> [--taste <taste>]` prints a video's compiled workflow, and `mvs run --style <style>

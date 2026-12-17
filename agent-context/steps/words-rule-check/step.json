@@ -1,0 +1,8 @@
+{
+  "short": "a fresh checker lists every rule the words break, before any voice is made",
+  "does": "Has a fresh checker read the finished script, scene by scene, against every rule about words in the constitution, the concept, the style and the taste, and list each rule broken, 0 when none is; the voice is made only at 0, so a fault in the words never costs a build.",
+  "runner": "worker",
+  "reads": ["script", "research-note", "outline"],
+  "writes": ["words-rule-check"],
+  "parts": ["Words rule check"]
+}

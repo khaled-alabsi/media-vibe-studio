@@ -21,6 +21,7 @@ from prompts import outline_messages
 from services import call_log_service
 from services import chain_dispatch_service
 from services import narration_service
+from services import picture_hold_service
 from services import record_file_service
 from services import run_input_service
 from services import validation_service
@@ -373,6 +374,29 @@ def test_a_major_fault_the_reviewer_sees_again_refuses_the_scene_again_defect():
 def test_a_clip_longer_than_its_narration_is_refused():
     codes = harness.codes(_check(_build_scene_folder(frames=120)))
     harness.check("DURATION_MISMATCH", codes == {"DURATION_MISMATCH"}, str(codes))
+
+
+def test_a_scene_that_holds_one_picture_unchanged_past_ten_seconds_is_refused_defect():
+    # Defect: a place Short showed one fountain photo for 23 s; its camera moved at every sentence, but to boxes that
+    # showed almost the same tall view, and every check passed until a rule checker read the built video's frames. Fix:
+    # the scene check reads the rendered clip each second and refuses a stretch over 10 s that hardly changes.
+    import subprocess
+    for name, colours, is_refused in (("held", ["0x405060"] * 3, True), ("moving", ["0x405060", "0xd0b080", "0x203020"], False)):
+        paths = _build_scene_folder(frames=420)
+        clip = Path(paths.output_root) / output_contract.SCENES_DIR_NAME / SLUG / "video.mp4"
+        inputs = []
+        for colour in colours:
+            inputs += ["-f", "lavfi", "-i", f"color=c={colour}:s=108x192:r=30:d=4.667"]
+        subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex",
+                        "".join(f"[{index}:v]" for index in range(3)) + "concat=n=3:v=1[v]", "-map", "[v]",
+                        "-c:v", "libx264", "-pix_fmt", "yuv420p", str(clip)], check=True)
+        report = scene_validator.validate_scene(paths, SceneCheckRequest(slug=SLUG, scene_duration=14.0, fps=30, min_text_px=24))
+        codes = harness.codes(report)
+        harness.check(f"{name}: refused as held only when the picture stays the same",
+                      ("PICTURE_HELD" in codes) is is_refused, str(report.as_dict()))
+        _, held_s = picture_hold_service.find_longest_held_stretch(clip)
+        harness.check(f"{name}: the held stretch is measured over the limit only when held",
+                      (held_s > picture_hold_service.HELD_LIMIT_S) is is_refused, str(held_s))
 
 
 def test_a_compile_finding_is_the_attempt_s_finding_and_stops_the_checks():

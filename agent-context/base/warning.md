@@ -248,6 +248,11 @@ when it is relevant to your work. The constitution's opening says what this file
   pictures failed on their look. Write each prompt without print and with every head turned straight away, check your
   own picture with the five looks of the picture protocol's question `body`, and send each picture to its critics as it
   is drawn.
+- A Short can take twenty builds when each fault is found only on the built video: a place Short broke 13 rules in its
+  build 18, 7 of them in the words alone, and a photo looked the same for 23 seconds although its camera moved at every
+  sentence. The owner asked twice why the work was so slow. Check the words with the words rule check before the voice
+  is made, read the build log for `PICTURE_HELD`, and read the free disk before a build: two builds of that Short died
+  with no space left after 20 minutes each.
 - A thing cut from a real photo stops looking real when a page covers part of it at a guessed size: a gold record's
   label was covered half the disc wide, the real label was under a third, and the owner, sent the photo's link as
   proof, answered "It's not the same at all". Measure the covered part on the photo, and look at the photo and a frame

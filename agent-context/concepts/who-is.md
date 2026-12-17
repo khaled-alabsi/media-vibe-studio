@@ -10,8 +10,12 @@ line on why now (in the news, a date, a surprising story), and the owner picks o
 again for every video.
 
 Every video of this concept is made by its workflow (`who-is.workflow.json`), in twelve steps: timeline research,
-research enhancement, the planner, the scriptwriter, the voice, the scene plan, the words-against-plan check, drawing
-the sketches, the scene designer, the scene review, the rule check and assembly. You do every step yourself, one after the other, each
+research enhancement, the planner, the scriptwriter, the words rule check, the voice, the scene plan, the
+words-against-plan check, drawing the sketches, the scene designer, the rule check and assembly. Every fault is caught
+at the earliest step that can see it: a fault of the words before the voice is made, a picture held too long by the
+build's own scene check, and only what needs the built frames by the rule check at the end. A fault found only on
+the built video costs a whole build. The owner, after a Short went through twenty builds: "Why you are so slow ...
+make long term fixes ... So we next time we will be faster for next video." You do every step yourself, one after the other, each
 reading what the steps before it wrote (the step's `reads` in the printed workflow); only the critics are played by a
 subagent. The voice comes before the scene plan, so the plan is made from the real seconds of every sentence, and no
 sketch is drawn before the plan that orders it is checked against the words. The order is not a waterfall for media:
@@ -289,6 +293,11 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Every picture or word on screen comes in at the word that names it, never before (constitution rule 3). A sentence
   the voice needs more than about 6 seconds for gets a second change on screen: another picture, or a new move on the
   same one.
+- A move counts as a change only when it shows a plainly different part of the picture. On a wide photo in a tall
+  frame, a box that covers most of the width shows almost the view the scene already shows: give each sentence a box
+  on another thing of the photo. The build reads every rendered scene each second and refuses one whose picture
+  hardly changes for more than 10 seconds. **Why:** a fountain photo had a move at every sentence and still looked the
+  same for 23 seconds, found only on the built video.
 - Read the whole plan once before you hand it on: no photo in two neighbouring scenes, at most two scenes in a row
   with the same tool, and no scene whose words name something the plan never shows. Photos of one shoot or one visit
   (one photographer, one day) count as one photo: at most two of them in the video (constitution rule 28). The
@@ -499,9 +508,27 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - When a quote is another person's words about the subject, the face on the quote card is that person's: their words
   over a photo of the subject are heard as the subject's own.
 
+## Words rule check
+
+- Run this step on the finished script, before any voice is made, with a fresh subagent that wrote none of it, and
+  give it this part as its instruction. It reads the constitution, this concept, the style and the taste to their last
+  line, and checks every rule about words against the script, scene by scene, one by one: at most one number to a
+  sentence and each one a viewer can feel (rules 5, 6, 24); no sentence the voice needs more than about 6 seconds
+  for (count about 2.5 words a second); the hook's length and what it holds; each sentence led to by the one before
+  it, a new scene by its first words (rules 5, 43); each fact said once (rule 35); every person or animal the words
+  put in harm's way with what came of them; every claim as strong as its source line and no stronger; every fact,
+  number and name in the research note; the parts the style keeps (where it is, going there, the closing line).
+- It writes `words-rule-check.md` in the shape the rule check uses (below), `broken` and `warning` lines and the count
+  of rules broken last. The voice is made only at 0. A rule it cannot settle from the words alone (what the picture
+  shows) is left to the rule check on the built video. **Why:** of the 13 rules a Short's built video broke, 7 were in
+  its words alone, and each cost a whole build to find.
+
 ## Scene review
 
-- Judge each rendered scene against its words with a fresh subagent. Give it, for every sentence of the scene, a
+These are the checks of the built scenes. One fresh checker runs them together with the rule check below, on the built
+video, never as a second helper.
+
+- Judge each rendered scene against its words. Give the checker, for every sentence of the scene, a
   picture taken just after the sentence starts (and a second one in the middle of a sentence longer than about 6
   seconds) next to the words spoken then, with the constitution, the style and this concept. The reviewer's own
   instruction is `agent-context/instructions/review.md`.
@@ -525,10 +552,12 @@ The owner's words: "add a new step after the critic, which is rule check. Adjust
 spoken text and the shown images and the temporal relation and the sequence. And output is a rule that is broken, zero
 for no broken rule. Warning for possible broken rule."
 
-- Run this step on the built video after the scene review's faults are fixed, with a fresh subagent that made none of
-  the video, and give it this part as its instruction. It checks only rules: it reads the constitution, this concept,
-  the style and the taste to their last line, and checks each numbered rule and each rule of those files against the
-  video, one by one. It gives no opinion on what is merely weak or could be nicer: that was the scene review's job.
+- Run this step on the built video with one fresh subagent that made none of the video, and give it this part and the
+  scene review's part above as its instruction: it is the only checker of the built video. It checks only rules: it
+  reads the constitution, this concept, the style and the taste to their last line, and checks each numbered rule and
+  each rule of those files against the video, one by one, and the scene review's checks with them. It gives no
+  opinion on what is merely weak or could be nicer. Rules the words rule check already passed are read again only
+  where words changed since.
 - Give it four things, all from the built video: every spoken sentence, word for word; the pictures shown, a still at
   each sentence's start, one every 2 seconds inside it and one at each event of the scene; when each sentence and each
   picture starts and ends; and the order of the sentences and pictures, scene by scene.
@@ -541,6 +570,5 @@ for no broken rule. Warning for possible broken rule."
   `broken · <the rule: its number, or the file and its part> · <scene>, <second> · <the words then> · <what the screen
   shows then> · <why it breaks the rule>`. A rule it cannot settle from what it was given is a `warning` line in the
   same shape, saying what it could not see. The last line is the count of rules broken, `0` when none is.
-- A rule broken goes back to the step that owns it, as a fault of the scene review does, and the check runs again on
-  the new build. The video goes to the owner only at 0. Look at every `warning` yourself on the full-size frames and
+- A rule broken goes back to the step that owns it, and the check runs again on the new build. The video goes to the owner only at 0. Look at every `warning` yourself on the full-size frames and
   write beside it whether the rule is broken (then fix it) or not, and why.
