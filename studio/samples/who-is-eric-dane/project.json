@@ -331,10 +331,6 @@
     "frames": [
      {
       "id": "family",
-      "src": "resource:tall-comiccon-2008.jpg"
-     },
-     {
-      "id": "school",
       "src": "resource:dane-2008-dinner-tall.jpg"
      },
      {
@@ -374,15 +370,7 @@
     {
      "words": "He went into a drama class to dodge the register, because he knew the girl who checked it, and the school play of All My Sons roped him in for good.",
      "mood": "neutral",
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "school"
-       ],
-       "at": 0.1
-      }
-     ]
+     "events": []
     },
     {
      "words": "In two thousand five he became the plastic surgeon Mark Sloan on Grey's Anatomy: for seven years audiences called him McSteamy.",
@@ -466,7 +454,7 @@
   {
    "id": "s04-his-words",
    "title": "His words about walking through it",
-   "context": "The reel told he went public with ALS and worked for others with it; here he says why, in his own words, and what he wanted for his daughters.",
+   "context": "The reel told he went public with ALS and worked for others with it; here his wife came back to him, and he says why he kept working, in his own words.",
    "template": "text_card",
    "data": {
     "kind": "quote",
@@ -475,14 +463,20 @@
    },
    "animations": [
     {
-     "words": "He spoke in Washington for money to research the disease. In a film for the group that fights for a cure he said what he wanted for his two daughters. His words were, quote: I'm just trying to walk through this thing with as much grace and dignity as I can, so I can show my kids: this is how you do this.",
+     "words": "In twenty twenty-five his wife asked the court to throw out the divorce they had started seven years before, and she became his carer.",
      "mood": "neutral",
      "events": [
       {
        "action": "show",
        "targets": [],
-       "at": 0.45
-      },
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "He spoke in Washington for money to research the disease, and in a film for the group that fights for a cure he said what he wanted for their two daughters. His words were, quote: I'm just trying to walk through this thing with as much grace and dignity as I can, so I can show my kids: this is how you do this.",
+     "mood": "neutral",
+     "events": [
       {
        "action": "author",
        "targets": [],
@@ -504,7 +498,7 @@
    "context": "After the honours: the end of his life, which is the last event of the time line.",
    "template": "memorial_photo",
    "data": {
-    "src": "resource:tall-whcd.jpg",
+    "src": "resource:dane-2017-memorial.jpg",
     "face": {
      "x": 0.3,
      "y": 0.08,
