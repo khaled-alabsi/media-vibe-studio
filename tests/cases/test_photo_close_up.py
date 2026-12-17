@@ -2,7 +2,9 @@
 the page in the scene's data, and the spotlight's camera draws back from such a face while only its light moves."""
 
 import json
+import shutil
 import tempfile
+from functools import lru_cache
 from pathlib import Path
 
 from PIL import Image
@@ -16,10 +18,25 @@ from schemas.visual_spec import VisualSpec
 from services import photo_face_service
 from services import timeline_compile_service
 
-PHOTO_DIR = config.PLAYBOOK_ROOT / "studio" / "samples" / "who-is-sam-neill" / "media"
+PHOTO_DIR = config.PLAYBOOK_ROOT / "studio" / "samples" / "who-is-sam-neill"
+SAMPLE_MEDIA_STORE = config.PLAYBOOK_ROOT / "studio" / "samples" / "_media"   # a sample's pictures, each stored by its hash
 CLOSE_PORTRAIT = "2022-knighthood-portrait.jpg"               # the face stands about half the tall frame high
 FAR_PORTRAIT = "1989-nicole-kidman-2018-photo.jpg"            # head to waist, 2464 x 3752: the face stands under a third of the frame high
 SCENE_SECONDS = 9.6
+
+
+@lru_cache(maxsize=None)
+def _photos() -> Path:
+    """A folder with the sample's pictures under their own names, read from the store the samples keep them in."""
+
+    names = json.loads((PHOTO_DIR / "media.json").read_text(encoding="utf-8"))
+    folder = Path(tempfile.mkdtemp())
+    for name, digest in names.items():
+        shutil.copyfile(SAMPLE_MEDIA_STORE / digest, folder / name)
+
+    return folder
+
+
 ANIMATION_LIST = [{"index": number, "start": 3.0 * (number - 1), "end": 3.0 * number} for number in range(1, 4)]
 FACE_SPOT = {"id": "face", "x": 0.25, "y": 0.1, "w": 0.55, "h": 0.52, "person": True}
 MOUTH_SPOT = {"id": "mouth", "x": 0.35, "y": 0.4, "w": 0.35, "h": 0.2}
@@ -29,12 +46,12 @@ EDGE_TOLERANCE = 0.002                                        # a drawn scale ma
 def _compile(template: str,
              web_data: dict,
              event_dict: dict[int, dict],
-             resource_dir: Path = PHOTO_DIR) -> dict:
+             resource_dir: Path | None = None) -> dict:
     """Compile a scene of three 3 second animations in a tall video; `event_dict` holds each animation's one event."""
 
     spec = {"template": template, "header": "Portrait", "web_data": web_data,
             "animations": [{"animation": number, "events": [event]} for number, event in event_dict.items()]}
-    plan = ScenePlanRequest(template=template, cast_dict={}, on_screen_dict={}, resource_dir=resource_dir)
+    plan = ScenePlanRequest(template=template, cast_dict={}, on_screen_dict={}, resource_dir=resource_dir or _photos())
     timeline, report = timeline_compile_service.compile_timeline(spec=VisualSpec.model_validate(spec),
                                                                  scene={"slug": "s01-portrait", "duration": SCENE_SECONDS, "animations": ANIMATION_LIST},
                                                                  resolution=page_probe.TALL, fps=15, plan=plan)
@@ -69,21 +86,21 @@ def _compile_spotlight(photo: str,
 
 
 def test_a_face_is_found_where_it_stands_and_a_picture_with_none_gives_none():
-    face_list = photo_face_service.find_photo_faces(photo=PHOTO_DIR / CLOSE_PORTRAIT)
+    face_list = photo_face_service.find_photo_faces(photo=_photos() / CLOSE_PORTRAIT)
     harness.check("one face is found in the portrait", len(face_list) == 1, str(face_list))
     face = face_list[0]
     middle = (face["x"] + face["w"] / 2, face["y"] + face["h"] / 2)
     harness.check("its box lies on the face", 0.4 < middle[0] < 0.65 and 0.25 < middle[1] < 0.5 and 0.35 < face["h"] < 0.6, str(face))
-    harness.check("a storm seen from space has no face", photo_face_service.find_photo_faces(photo=PHOTO_DIR / "1992-hurricane-iniki-satellite.jpg") == [])
+    harness.check("a storm seen from space has no face", photo_face_service.find_photo_faces(photo=_photos() / "1992-hurricane-iniki-satellite.jpg") == [])
 
 
 def test_only_a_tool_that_zooms_on_a_photo_gets_the_faces_and_data_with_no_face_stays_as_it_is():
-    data = {"src": str(PHOTO_DIR / CLOSE_PORTRAIT)}
+    data = {"src": str(_photos() / CLOSE_PORTRAIT)}
     marked = photo_face_service.add_photo_faces(template="spotlight_photo", template_data=data)
     harness.check("the spotlight's photo carries its face", [entry["src"] for entry in marked["photo_faces"]] == [data["src"]], json.dumps(marked))
-    harness.check("the data given in is not changed", data == {"src": str(PHOTO_DIR / CLOSE_PORTRAIT)}, str(data))
+    harness.check("the data given in is not changed", data == {"src": str(_photos() / CLOSE_PORTRAIT)}, str(data))
     harness.check("a tool that does not zoom keeps its data", photo_face_service.add_photo_faces(template="diagram", template_data=data) is data)
-    storm = {"photos": [{"from_animation": 1, "src": str(PHOTO_DIR / "1992-hurricane-iniki-satellite.jpg")}]}
+    storm = {"photos": [{"from_animation": 1, "src": str(_photos() / "1992-hurricane-iniki-satellite.jpg")}]}
     harness.check("photos with no face leave the data as it is", photo_face_service.add_photo_faces(template="spotlight_photo", template_data=storm) is storm)
 
 
@@ -106,7 +123,7 @@ def test_a_portrait_that_is_already_close_is_never_zoomed_to_the_mouth_defect():
 
 def test_a_part_of_a_face_brings_the_camera_no_closer_than_the_whole_face():
     # A photo with room (head to waist) is still zoomed to the face, as the owner likes it; the mouth brings the light, never the camera.
-    face = photo_face_service.find_photo_faces(photo=PHOTO_DIR / FAR_PORTRAIT)[0]
+    face = photo_face_service.find_photo_faces(photo=_photos() / FAR_PORTRAIT)[0]
     mouth = {"id": "mouth", "x": face["x"] + face["w"] * 0.3, "y": face["y"] + face["h"] * 0.65, "w": face["w"] * 0.4, "h": face["h"] * 0.2}
     timeline = _compile_spotlight(photo=FAR_PORTRAIT, spot_list=[{**face, "id": "face", "person": True}, mouth])
     start, on_face, on_mouth = _read_states(timeline=timeline, expression="return window.spotlightState;", time_list=[0.1, 5.5, 9.0])
@@ -114,6 +131,31 @@ def test_a_part_of_a_face_brings_the_camera_no_closer_than_the_whole_face():
     face_height = face["h"] * on_mouth["photoRect"]["height"]
     harness.check("on the mouth the whole face still stands in the picture, at most half the frame high", face_height <= 0.5 * on_mouth["frame"]["height"],
                   f"{face_height} of {on_mouth['frame']['height']}")
+
+
+def test_a_light_on_a_face_covers_the_whole_face_not_the_box_written_on_the_forehead_defect():
+    # The owner, on an actor Short: "the light spot effect is not covering the whole face, it is on forehead and nose,
+    # it is very bad, this happened in multiple scenes". Fix: when the spot the scene wrote stands on a face the program
+    # found, the light takes that face's box, with room for the hair, the chin and the sides.
+    face = photo_face_service.find_photo_faces(photo=_photos() / FAR_PORTRAIT)[0]
+    nose = {"id": "nose", "x": face["x"] + face["w"] * 0.4, "y": face["y"] + face["h"] * 0.1,
+            "w": face["w"] * 0.2, "h": face["h"] * 0.3, "person": True}
+    timeline = _compile(template="spotlight_photo", web_data={"src": f"resource:{FAR_PORTRAIT}", "spots": [nose]},
+                        event_dict={1: {"action": "light_up", "targets": []}, 2: {"action": "focus", "targets": ["nose"]},
+                                    3: {"action": "focus", "targets": ["nose"]}})
+    state_list = _read_states(timeline=timeline, expression="return window.spotlightState;", time_list=[0.1, 5.5, 9.0])
+    lit = [state for state in state_list if state["litSpot"] == "nose"]
+    harness.check("the light falls on the face the words name", len(lit) == 2, str([state["litSpot"] for state in state_list]))
+    for state in lit:
+        rect, box = state["photoRect"], state["spotBoxList"]["nose"]
+        shares = {"x": (box["left"] - rect["left"]) / rect["width"], "y": (box["top"] - rect["top"]) / rect["height"],
+                  "w": box["width"] / rect["width"], "h": box["height"] / rect["height"]}
+        harness.check("the lit box holds the whole face with room for the hair and the chin",
+                      shares["x"] <= face["x"] and shares["y"] <= face["y"]
+                      and shares["x"] + shares["w"] >= face["x"] + face["w"]
+                      and shares["y"] + shares["h"] >= face["y"] + face["h"], json.dumps({"lit": shares, "face": face}))
+        harness.check("and it is not the thin box the scene wrote", shares["h"] > nose["h"] * 1.5,
+                      json.dumps({"lit": shares, "written": nose}))
 
 
 def test_a_drawing_with_no_face_still_pushes_in():

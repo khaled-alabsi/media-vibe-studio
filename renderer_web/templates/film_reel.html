@@ -139,7 +139,9 @@
 
   // The box to keep inside the frame for a photo the scene gave no `keep`: the faces the program found on it
   // (`photo_faces`: [{src, faces: [{x, y, w, h}]}], shares of the photo), each with room for its hair, chin and sides. When
-  // the frame cannot hold all of them, the largest face alone; when it cannot hold even that, or no face was found, none.
+  // the frame cannot hold all of them, the largest face alone; when it cannot hold that with room, the face without room;
+  // and when the frame cannot hold even the face itself, the photo is refused by name: a crop of `focus` cut a person in
+  // half, and the owner sent that back ("you show half of the first one and you show the second one ... not well fitted").
   // Two men standing in a photo taller than the wide frame lost their heads to the crop round the photo's middle.
   function findFaceBox(photoFaceList, src, size, frameWidth, frameHeight) {
     const entry = (photoFaceList || []).find((one) => one.src === src);
@@ -158,8 +160,16 @@
       return {x: left, y: top, w: right - left, h: bottom - top};
     };
     const largest = entry.faces.reduce((found, face) => (face.h > found.h ? face : found));
+    const faceAlone = {x: largest.x, y: largest.y, w: largest.w, h: largest.h};
+    const fits = (box) => box.w <= shownWidth && box.h <= shownHeight;
+    const keptBox = [boxOf(entry.faces), boxOf([largest]), faceAlone].find(fits);
+    if (!keptBox) {
+      throw new Error(`${src}: a face of it is ${Math.round(largest.h * size.height)} px tall in the photo and this film frame`
+                      + ` shows only ${Math.round(shownHeight * size.height)} px of it: no person can stand whole in the frame.`
+                      + " Choose another photo for this frame, or a frame that holds the person whole.");
+    }
 
-    return [boxOf(entry.faces), boxOf([largest])].find((box) => box.w <= shownWidth && box.h <= shownHeight) || null;
+    return keptBox;
   }
 
   // Where a cropped photo stands in its frame of frameWidth x frameHeight, as object-position shares, and the point its

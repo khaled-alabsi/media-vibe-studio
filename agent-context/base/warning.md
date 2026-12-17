@@ -3,6 +3,15 @@
 Things that can potentially waste time and cause issues, but not inevitably and not always. Consider each one only
 when it is relevant to your work. The constitution's opening says what this file is; the feedback protocol adds to it.
 
+- A Studio project's boxes for a face light and its photo crops are written by eye and land wrong: the light covered
+  only a man's forehead and nose, and a film strip frame cut two standing men in half. The tools now take the face the
+  program found (the light grows to the whole face; a strip frame refuses a photo whose face it cannot hold whole), but
+  still look at one frame of every face light and every strip frame at full size before the video goes out.
+- A media list built from a picture search fills with photos of things, not of the person: of 34 pictures in an actor
+  Short, 24 were a bed, theatre seats, a street and a laptop desk, and the owner called them "random and useless"
+  ("Didn't you look at them yourself?"). Before the build, count the frames that show the person; in a who-is video it
+  must be most of them, and look at every photo at the size the video shows it.
+
 - A Short's narration must stay under 180 seconds: the build refuses a longer one, so a script near the limit is cut
   before the voice is made, not after.
 - A who-is video always has background music. A session read the owner's words against an emotional voice mood

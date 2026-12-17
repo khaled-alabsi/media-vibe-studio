@@ -102,7 +102,7 @@
       const foundList = foundEntry ? foundEntry.faces : [];
       const faceList = foundList.length > 0 || photoSpecList.length > 1 ? foundList : (data.spots || []).filter((spot) => spot.person);
       const isClose = faceList.some((face) => face.h * image.naturalHeight * baseScale >= CLOSE_FACE_SHARE * FRAME_H);
-      segmentList.push({image, photoW: image.naturalWidth, photoH: image.naturalHeight, baseScale, src: photoSpec.src, faceList, isClose,
+      segmentList.push({image, photoW: image.naturalWidth, photoH: image.naturalHeight, baseScale, src: photoSpec.src, faceList, foundFaceList: foundList, isClose,
                         maxZoom: MAX_PIXEL_SIZE / (baseScale * (1 + PUSH_IN_SHARE)), start: number === 0 ? 0 : animationStartOf(photoSpec.from_animation),
                         moveList: []});
     }
@@ -124,6 +124,27 @@
     // 2. The events in the order of their words, and the camera's and the light's state after each: where it looks, how close, which spot is lit.
     // Each photo has its own camera, which starts wide on it; a card goes when its photo is crossed over.
     const spotById = new Map((data.spots || []).map((spot) => [spot.id, spot]));
+    // A spot that stands on a face lights the whole face, never the small box the scene wrote: those boxes are placed by eye
+    // and land on the forehead and the nose, and the owner sent that back ("it is not covering the whole face it is on
+    // forehead and nose, it is very bad"). The light takes the box of a face the program found, with room for the hair, the
+    // chin and the sides; a spot on a thing that is not a face keeps the box the scene wrote. Only the faces the program
+    // found give a box: a scene's own `person` box stays where the scene put it.
+    for (const segment of segmentList) {
+      for (const spot of spotById.values()) {
+        const middleX = spot.x + spot.w / 2, middleY = spot.y + spot.h / 2;
+        const face = segment.foundFaceList.find((one) => middleX >= one.x && middleX <= one.x + one.w
+                                                   && middleY >= one.y && middleY <= one.y + one.h);
+        if (!face) {
+          continue;
+        }
+        const left = Math.max(0, face.x - FACE_SIDE_ROOM_SHARE * face.w);
+        const top = Math.max(0, face.y - HAIR_ROOM_SHARE * face.h);
+
+        spot.litBox = {x: left, y: top,
+                       w: Math.min(1, face.x + face.w * (1 + FACE_SIDE_ROOM_SHARE)) - left,
+                       h: Math.min(1, face.y + face.h * (1 + CHIN_ROOM_SHARE)) - top};
+      }
+    }
     const readDuration = (event) => clamp(kit.readEventSeconds(event, SECONDS[event.action]), MIN_SECONDS[event.action], MAX_SECONDS[event.action]);
     const eventList = timeline.events.filter((event) => event.action in SECONDS)
       .map((event) => ({event, start: kit.findEventStart(timeline, event), duration: readDuration(event)})).sort((one, other) => one.start - other.start);
@@ -271,7 +292,7 @@
         if (!spot || weight <= 0) {
           continue;
         }
-        const box = toScreenBox(camera, spot);
+        const box = toScreenBox(camera, spot.litBox ?? spot);
         const radius = Math.max(box.width, box.height) * LIGHT_REACH / 2;
         const middleX = box.left + box.width / 2;
         const middleY = box.top + box.height / 2;
@@ -308,7 +329,7 @@
     // the card stands in one of two bands of the frame, the one the part's box covers less: the low band above the subtitles, or the high band
     const overlapHeight = (box, top, bottom) => Math.max(0, Math.min(box.top + box.height, bottom) - Math.max(box.top, top));
     const placeCard = (camera, entry, time) => {
-      const box = toScreenBox(camera, entry.spot);
+      const box = toScreenBox(camera, entry.spot.litBox ?? entry.spot);
       fillCard(entry.spot.note || "");
       const cardW = card.offsetWidth;
       const cardH = card.offsetHeight;
@@ -378,7 +399,7 @@
       // what a test or a reviewer reads off the page: which photo is on screen, where it is, each spot's box and the card on the screen now
       const spotBoxList = {};
       for (const spot of spotById.values()) {
-        spotBoxList[spot.id] = toScreenBox(camera, spot);
+        spotBoxList[spot.id] = toScreenBox(camera, spot.litBox ?? spot);
       }
       window.spotlightState = {time, lamp, photoNumber: number + 1, photoCount: segmentList.length, crossShare,
                                photoRect: {left: camera.left, top: camera.top, width: camera.width, height: camera.height},

@@ -201,6 +201,14 @@ model, a voice with feelings, a quick speaking test, and how to add the characte
 
 ### Design techniques
 
+#### Choose the pictures of a who-is video: the person, not a stand-in thing
+
+In a video about a person, most frames show that person. A photo of a generic thing (an empty bed, empty theatre seats,
+a street with nobody) teaches the viewer nothing about him and reads as filler, so it does not go in: use his photo, or a
+drawing of the one thing the story names, and look at every photo at the size the video shows it before you plan it. The
+rule of the choice is in the concept `agent-context/concepts/who-is.md`, part Scene plan; the checker is in
+`agent-context/instructions/picture_check.md`; the style's own examples are in `agent-context/styles/who-is-actor.md`.
+
 #### Pick a technique for one photo that stays while the voice keeps talking
 
 When a scene holds one photo (a portrait of the person, a place, a thing) for more words than the photo can say, you

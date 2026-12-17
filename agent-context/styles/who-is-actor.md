@@ -255,6 +255,12 @@ mistakes.
   The owner called both of these bad: ❌ "He was the best person." (a co-star) and ❌ "The most influential person in
   my life." (the actor on his partner). An actor's own words on the part that made him, on fear, failure or a wish,
   or a co-star's words that hold a moment a viewer can picture, are what to look for.
+- The strip's frames and the lights show him, not a stand-in thing. Look at each photo you put in the project's media
+  at the size the video shows it, and write beside it what a viewer sees and why it belongs to this man's story.
+  ❌ An empty bed in a hospital, shown twice; empty theatre seats; a street with nobody in it; a desk with a laptop.
+  ✅ A photo of him in that year; the set, the costume or the poster of the show he was in; the stage he stood on.
+  The owner, on this video: "you show some bed in some hospital more than once. That is useless", then "the other
+  images, they look so random and useless. Didn't you look at them yourself?"
 - Every video of this style has at least one `spotlight_photo` scene: the photo darkens, a light falls on the face, and
   the camera zooms in at the same time. The owner: "I do like this zooming and spotlight with zooming. It's very nice.
   Where you make the image darker and you drop a light on the face and you zoom at the same time. I like this. I want
@@ -342,6 +348,10 @@ The example's `project.json` holds eight such pictures with their entries.
 
 - Refuse as `major` a video whose first scene is not the film strip of the actor's roles, a strip of fewer than six
   pictures, and a strip that does not stop on his best known role.
+- Refuse as `major`, and name the frame: a strip frame where a person is cut by the frame; a light that does not cover
+  the whole face; a picture of a generic thing that could stand for anyone's story (an empty bed, empty seats, a street
+  with nobody); a picture shown twice in the video. Count the frames of the whole video that show the actor: when fewer
+  than half of them do, refuse the video as `major` and name the frames that should show him instead.
 - Check every scene against the constitution and the owner's remarks first; the example comes after them and never
   excuses a fault. A part of the example that breaks a rule (a brush scene where the owner asked for none, a copy of a
   photo behind the photo, a clipping over a photo) is a fault in the new video too, never the look to reach. **Why:**
@@ -360,6 +370,15 @@ The example's `project.json` holds eight such pictures with their entries.
 - Take from the example the data of a scene of the same tool (how its `spots`, `frames`, marks and events are written
   and timed in `project.json`) as a model of the care, and copy no value: every box, year, caption and event comes from
   your photo and your sentence. The template's grey placeholder cards hold no design to keep.
+- A spot of a `spotlight_photo` stands on the face: write it from hairline to chin, ear to ear, and after the build look
+  at a frame of the light and ask whether the whole face is lit and nothing above the eyebrows or below the chin. The
+  tool lights the face the program found, so a box aimed at the face lights the whole face; the owner sent a light that
+  covered only the forehead and the nose: "it is not covering the whole face it is on forehead and nose it is very bad,
+  this happened in multiple scenes".
+- A `film_reel` frame shows a person whole, or the photo is not used: the tool keeps the faces it finds inside the frame
+  and refuses a photo it cannot hold this way, so you choose another photo rather than a tighter `focus`. Look at every
+  frame of the strip at full size, and refuse any frame where a person is cut at the chin, the chest or the side.
+  The owner: "you show half of the first one and you show the second one ... some images are not well fitted".
 - Build each scene as its checked scene plan says. A `brush_photo` scene, when the plan chose it: the request's own photo held, filling the tall frame and pushing in slowly, while a brush draws on it at the
   words, so something is always being drawn. Mark things that stand near each other in the photo, so the photo stays large. List text burned into the photo (a film's credit
   line) in `keep`, so the camera never crops it at an edge. When the voice moves on to another photo inside the scene

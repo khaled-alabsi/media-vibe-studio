@@ -283,6 +283,22 @@ def test_a_photo_that_cannot_fill_its_frame_is_refused_defect():
         harness.check(f"the {PICTURE_OF_FRAME[frame_id]} photo is refused, naming why", "value" not in result and words in error, error[:300])
 
 
+def test_a_photo_whose_face_cannot_stand_whole_in_its_frame_is_refused_defect():
+    # Defect: the strip cropped round the photo's middle, and the owner sent that back: "some images are not well fit in the
+    # film strip ... you show half of the first one and you show the second one". Fix: when the faces the program found on a
+    # photo cannot stand whole inside the frame, the page refuses that photo by name instead of cutting a person.
+    case = _make_case([{"id": "s", "year": "1970"}], {"s": 0.0}, None, False)
+    case["timeline"]["data"]["photo_faces"] = [{"src": _make_pictures()["slightlywide"], "faces": [{"x": 0.2, "y": 0.1, "w": 0.6, "h": 0.9}]}]
+    result = page_probe.probe_results([case])[0]
+    error = str(result.get("error", ""))
+    harness.check("a photo whose face cannot stand whole in the frame is refused, naming the photo",
+                  "value" not in result and "stand whole" in error and "slightlywide.png" in error, error[:300])
+    fits_case = _make_case([{"id": "s", "year": "1970"}], {"s": 0.0}, None, False)
+    fits_case["timeline"]["data"]["photo_faces"] = [{"src": _make_pictures()["slightlywide"], "faces": [{"x": 0.3, "y": 0.3, "w": 0.2, "h": 0.2}]}]
+    fits_result = page_probe.probe_results([fits_case])[0]
+    harness.check("a face that stands whole in the frame is drawn", "value" in fits_result, str(fits_result.get("error", ""))[:300])
+
+
 def test_a_photo_a_little_wider_than_tall_gets_a_shorter_frame_defect():
     # Defect: every frame of a reel with a sign was as short as the sign's room, and once each frame had its own height a photo
     # a little wider than tall (2907 x 2096) was refused in the full frame. Fix: such a photo gets a frame as tall as it can fill

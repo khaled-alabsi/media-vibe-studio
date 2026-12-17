@@ -99,8 +99,8 @@ def test_the_spotlight_contract_and_example_hold_together_and_every_tool_list_kn
     report = ValidationReport(subject="spotlight_photo")
     web_template_contract_service.check_scene(template="spotlight_photo", scene_data=contract.example["data"], events=contract.example["events"], report=report)
     harness.check("the example passes the contract", report.ok, str([finding.as_dict() for finding in report.findings]))
-    harness.check("the contract's actions are light_up, focus, label and wide", sorted(contract.actions) == ["focus", "label", "light_up", "wide"],
-                  str(sorted(contract.actions)))
+    harness.check("the contract's actions are light_up, focus, label, quote and wide",
+                  sorted(contract.actions) == ["focus", "label", "light_up", "quote", "wide"], str(sorted(contract.actions)))
     page_text = PAGE.read_text(encoding="utf-8")
     harness.check("the page has a branch for each action of the contract", all(f'"{action}"' in page_text for action in contract.actions), str(contract.actions))
     use_case_list = tool_index_service.load_use_cases()

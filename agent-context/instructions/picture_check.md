@@ -34,14 +34,18 @@ Work in three passes.
    another picture was shown in between, it came back, which is `repeated`. A picture that comes back never passes
    without a fault: list it.
 3. **The faults.** List them, those of pass 1 and those of pass 2. Each one names its sentence, its kind, its weight, and one sentence that says what the
-   viewer sees and why it confuses or bores them.
+   viewer sees and why it confuses or bores them. Then count the pictures of the scene that show the person the video is
+   about: when most of them show a thing instead, and none of those things belongs to that person, write that as one
+   `other_subject` fault of the whole scene and name the pictures.
 
 Call a pair a `fault` only for one of these kinds:
 
 - `other_subject`: the picture shows another place, person, thing, time or moment than the sentence is about. A
   wedding party under a sentence about a factory closing; a modern street with cars under a sentence about 1940; a
   cheerful holiday snapshot under a sentence about a flood taking a village; a funeral under a sentence about the
-  morning before the accident. Always `major`.
+  morning before the accident. A picture of a generic thing of its kind, that could stand for the same thing in anyone's
+  story (an empty bed in any hospital, empty seats in any theatre, a street with nobody in it), is `other_subject` under a
+  sentence about a named person's life: the viewer learns nothing about that person from it. Always `major`.
 - `wrong_text`: words, a name or a year written on the picture say something else than the sentence says, are cut
   off or too small to read, or stand partly outside the picture they belong to, on a band beside it. Always `major`.
 - `cut_subject`: the frame cuts off a person's head, or cuts through the main thing of the picture: the reader wrote

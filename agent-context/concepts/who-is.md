@@ -271,6 +271,14 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   are and every name, and the picture shows none of them alone: show what they share, such as their home. Never drop
   a child or a partner from the words for lack of a photo, and never show one of two while the words name both. The
   owner: "he has two daughters you didn't mention that you mentioned only one".
+- Look at every picture you plan, whole, at the size the video shows it, and write beside it what a viewer sees in it
+  and why it belongs to this person's story. A picture that could stand for any such thing, of anyone (an empty bed in
+  any hospital, empty seats in any theatre, a street with nobody in it), is not a picture of this story: plan a drawing
+  of the thing the story names (the set of the show he was in, the stage he stood on), or plan no picture for that
+  sentence and let the person's own photo carry it. The person stands in most frames of the video.
+  **Why:** the owner, on an actor's Short: "you show some bed in some hospital more than once. That is useless. Why any
+  viewer would be interested in seeing empty bed in some hospital?", then "the other images, they look so random and
+  useless. Didn't you look at them yourself?"
 - A named product, advert, show or work is shown by a picture of that thing (the brand's own jar, the person who was
   in the advert with them), never by a thing of its kind with no name on it. The owner, of a plain coffee cup for a
   coffee brand's advert: "maybe you show a better image".
