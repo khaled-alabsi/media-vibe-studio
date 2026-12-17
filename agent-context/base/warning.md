@@ -247,7 +247,10 @@ when it is relevant to your work. The constitution's opening says what this file
   again on the same faults. The strip's look was also asked of the model while the strip tool makes it, so right
   pictures failed on their look. Write each prompt without print and with every head turned straight away, check your
   own picture with the five looks of the picture protocol's question `body`, and send each picture to its critics as it
-  is drawn.
+  is drawn. In the next actor Short it came back: 39 drawings were refused over the same roles, many for reading as a
+  photo, because klein, the one model here that takes the actor's photo, could not draw a detailed coloured look
+  reliably. When one model fails the same picture twice, ask it for a charcoal sketch and a simpler moment (the
+  protocol's part 7) instead of a third detailed try.
 - A Short can take twenty builds when each fault is found only on the built video: a place Short broke 13 rules in its
   build 18, 7 of them in the words alone, and a photo looked the same for 23 seconds although its camera moved at every
   sentence. The owner asked twice why the work was so slow. Check the words with the words rule check before the voice
