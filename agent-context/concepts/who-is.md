@@ -291,6 +291,13 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   are and every name, and the picture shows none of them alone: show what they share, such as their home. Never drop
   a child or a partner from the words for lack of a photo, and never show one of two while the words name both. The
   owner: "he has two daughters you didn't mention that you mentioned only one".
+- A sentence about another person of the story (a mother, a father, a husband, a brother) never lights, marks or zooms
+  the face of the video's person, and never brings in a new portrait of them at that sentence: a viewer takes the face
+  on screen at that moment for the person the words name. Show a photo of that person; when none is found, keep the
+  picture already on screen with no mark on its face, or show the place they share. ❌ "She lost her mother too, at
+  eighty" as a new close portrait of the singer comes in and the light closes on her face. ✅ The same words over the
+  stage photo already shown, with no face marked. The owner: "Here dead mother look exactly like her, or you used wrong
+  image".
 - Look at every picture you plan, whole, at the size the video shows it, and write beside it what a viewer sees in it
   and why it belongs to this person's story. A picture that could stand for any such thing, of anyone (an empty bed in
   any hospital, empty seats in any theatre, a street with nobody in it), is not a picture of this story: plan a drawing
@@ -583,6 +590,9 @@ video, never as a second helper.
   back with the photo you found.
 - Refuse as `major` a `film_reel` frame with a caption that no `caption` event names, and another person's words shown
   over a photo of the subject.
+- Refuse as `major` a sentence that names another person (a mother, a father, a partner) while the screen lights,
+  marks or zooms the subject's face, or brings in a new portrait of the subject: read every sentence with a family word
+  or another person's name beside its stills, and ask whose face a viewer would take it for.
 - Refuse as `major` a video whose first picture is a drawing, and a photo the camera crosses back and forth: write down
   each photo's camera stops in order, left or right, and mark a stop it already made or a turn back (constitution rules
   27 and 32).

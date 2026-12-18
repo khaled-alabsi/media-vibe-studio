@@ -21,6 +21,9 @@ singer video is published.
 - The words on screen take the look of the singer's kind of music, named once for the video as `genre` in every
   singer tool: `rock`, `metal`, `pop`, `soul`, `country` or `hiphop`. The owner: "the text should be dynamic depending
   on the character. So if it's hard metals, it would be like another font, maybe with some skulls on it."
+- A singer's mother, father or partner with no photo of their own is told over a stage photo of the singer already on
+  screen, never over a new close portrait of the singer: a viewer takes a glamour portrait that comes in at "she lost
+  her mother" for the mother (the concept's scene plan rule on another person).
 - No date stays on a photo: the year and the place come in at their word, stay about 2.5 seconds and leave again. The
   owner: "Something that is stuck on the image, I don't like it. If it's something it show and hide after that in very
   very creative way, it would be nicer."
