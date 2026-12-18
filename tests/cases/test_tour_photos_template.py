@@ -17,12 +17,14 @@ from schemas.visual_spec import VisualSpec
 from services import timeline_compile_service
 from services import tool_index_service
 from services import web_template_contract_service
+from validators import scene_validator
 
 PAGE = config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "tour_photos.html"
 DATA = {"genre": "rock", "stops": [
     {"id": "born", "src": "resource:one.png", "year": 1946, "place": "Lisbon", "from": {"x": 0.5, "y": 0.4}, "to": {"x": 0.5, "y": 0.5}},
     {"id": "band", "src": "resource:two.png", "year": 1970, "place": "London", "from": {"x": 0.5, "y": 0.4}, "to": {"x": 0.5, "y": 0.5}}]}
-READ_SCRIPT = ("return {...window.tourPhotosState, passVisibility: document.getElementById('pass').style.visibility};")
+READ_SCRIPT = ("return {...window.tourPhotosState, passVisibility: document.getElementById('pass').style.visibility, "
+               "layout: await window.D2V.measureLayout()};")
 
 
 @lru_cache(maxsize=None)
@@ -135,3 +137,14 @@ def test_a_pass_pulled_up_out_of_the_frame_is_hidden_so_its_words_never_count_ou
                   f"{hanging['pass']}, {hanging['passVisibility']}")
     harness.check("once pulled up out of the frame the pass is hidden", pulled_up["pass"]["inShare"] == 0 and pulled_up["passVisibility"] == "hidden",
                   f"{pulled_up['pass']}, {pulled_up['passVisibility']}")
+
+
+def test_the_words_of_a_hanging_pass_start_below_the_frame_edge_so_the_scene_check_reads_them_inside_defect():
+    # Defect: the scene check refused a singer's life scene ("'1966Georgia' is cut by the frame edge") whenever its
+    # layout moment caught a pass, since the page measured the pass with its strap, which hangs from the frame's top edge.
+    # Fix: the page measures only the pass's card, where its year and place are written.
+    hanging = _read_pages(time_list=[2.0])[0]
+    pass_box_list = [text["box"] for text in hanging["layout"]["texts"] if text["id"] == "pass"]
+    harness.check("the hanging pass is measured once", len(pass_box_list) == 1, str(hanging["layout"]["texts"]))
+    harness.check("its words start below the frame's top edge", pass_box_list[0][1] >= scene_validator.FRAME_MARGIN_PX,
+                  str(pass_box_list))

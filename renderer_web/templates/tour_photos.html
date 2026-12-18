@@ -168,7 +168,8 @@
       Object.assign(line.style, {fontFamily: `"${look.font}", "Inter", sans-serif`, fontWeight: "400", letterSpacing: look.spacing,
                                  textTransform: look.capitals ? "uppercase" : "none", fontSize: `${Math.round(sizePx * look.sizeShare)}px`});
     }
-    kit.registerText("pass", pass);
+    // the card holds the words; the strap above it hangs from the frame's top edge and would read as words cut by it
+    kit.registerText("pass", pass.querySelector(".card"));
 
     // 2. Where a stop's photo stands at one moment: the camera travels from `from` to `to` over the stop, and pushes in a little.
     const placeOf = (stop, time) => {
