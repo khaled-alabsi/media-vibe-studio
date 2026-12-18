@@ -279,3 +279,9 @@ when it is relevant to your work. The constitution's opening says what this file
   uploaded. Before you put a model's output in a video that may be published, read its `conditions` in the model
   server's record (`src/services/*_service.py`, `speech_engine_facts.py`) and tell the user any ban by place or revenue
   when you propose the model, not at the upload.
+- Words written straight into a Studio project skip the script step and the words check, and every fault they would
+  have caught reaches the owner one at a time: an actor Short went out nine times in a day, with a hook that named a
+  crying scene and told nothing, no work of the actor said, facts thrown one after another, photos of the wrong year
+  and a look shown twice, each named by the owner as a rule the constitution already holds. Before the first build, read
+  every sentence against the script instruction ("Prepare every fact before you say it", "Write no teaser") and
+  list each sentence's photo, its year and its look; and look at one contact sheet of the whole video before any send.
