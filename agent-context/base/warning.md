@@ -292,3 +292,6 @@ when it is relevant to your work. The constitution's opening says what this file
   and a look shown twice, each named by the owner as a rule the constitution already holds. Before the first build, read
   every sentence against the script instruction ("Prepare every fact before you say it", "Write no teaser") and
   list each sentence's photo, its year and its look; and look at one contact sheet of the whole video before any send.
+  The same Short had its intro film strip silent, then a spoken line put over it to answer "Nothing mentioned his
+  work", and the owner took the voice off again: "No speaking in the intro film strip". The style's silence is not a
+  place to fix a gap in the story: say the work in the hook and the time rail.
