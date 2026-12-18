@@ -57,12 +57,17 @@ starts from them instead of from a hand-made page:
   the song (the Demucs model on the model server). `sing` makes the avatar's singing clip and her listening clip with
   Vidu S3 Avatar; its licence bans any use in the European Union, the United Kingdom, the United States and South
   Korea without its maker's written permission, so read it before you cast her. `mouth` closes her mouth wherever the
-  voice is silent. `mask` makes the grey mask of her picture that the effects need.
+  voice is silent. `mask` makes the grey mask of her picture that the effects need; make a full body clip's mask from
+  that clip's own first frame, since the clip's size and framing can differ from the picture it was made from, and
+  name it as that face's `mask` in the spec.
 - `plan` writes the scene list from the beats (one scene about every 14 seconds, each starting on a strong beat, her
   faces taking turns), and `render` draws it as a tall 1080 x 1920 clip with the song's audio unchanged. `make` runs
   the whole path from song to clip.
 - The scenes are in the page `renderer_web/music_clip/music_clip.html`: the bottle scenes (`show`, `shelf`, `wine`,
-  `genie`, `spin`, `vanish`, `broken`, `rain`, `sea`) and `space`, her face floating among stars. Its drop effects are
+  `genie`, `spin`, `vanish`, `broken`, `rain`, `sea`), `space`, her face floating among stars, and the neon city's
+  scenes with no bottle (the owner: "Another design / Use all body sizes for our singer in this video", then "No
+  bottels"): `billboard`, `tvwall` and `arcade` show a face clip on a screen, `drive` and `train` a half body clip in a
+  car's and a train's window, `booth`, `grid` and `rooftop` a full body clip standing in the open. Its drop effects are
   `lightning`, `crack` (breaking glass) and `fire` for the solo. The contract
   `renderer_web/music_clip/music_clip.contract.json` lists every scene kind and effect and the plan's format. A scene
   idea this page cannot draw is a tool missing from it: add it to the page, never draw it in another one.

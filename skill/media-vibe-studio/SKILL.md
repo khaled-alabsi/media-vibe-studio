@@ -290,7 +290,8 @@ ask for the same work:
 | `render --spec spec.json --output clip.mp4` | every frame of the music clip page, tall, with the song under it unchanged | none |
 | `make --song S --faces a.mp4 --listening-clip listen.mp4 --output clip.mp4` | beats, the voice split, the mouths closed, the spec and the render in one go | the split |
 
-The scene kinds of the page (the bottle scenes, `space` with her face flying among stars) and the drop effects (lightning, a
+The scene kinds of the page (the bottle scenes, `space` with her face flying among stars, the neon city's scenes with no bottle
+for a face, a half body or a full body clip; a full body clip takes a `mask` made from its own first frame) and the drop effects (lightning, a
 full-screen breaking glass, fire) are in `renderer_web/music_clip/music_clip.contract.json`; the style says which to use. Read
 the model's licence before the clip is published: Vidu S3 Avatar's bans any use in the European Union, the United Kingdom, the
 United States and South Korea without a written authorization, and `sing` prints it every time. The server needs Wan2GP,
