@@ -22,8 +22,10 @@ const RENDERER_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPOSITORY_DIR = path.dirname(RENDERER_DIR);
 const PAGE_PATH = path.join(RENDERER_DIR, "music_clip", "music_clip.html");
 const FRAME_JPEG_QUALITY = 95;
-const FADE_IN_SECONDS = 0.5;       // a song cut from its middle fades in over this long
-const FADE_OUT_SECONDS = 1.5;      // the picture (and a cut song's sound) fades out over the clip's last this many seconds
+const FADE_IN_SECONDS = 0.5;       // the picture, and a cut or loud-starting song's sound, fade in over this long
+const FADE_OUT_SECONDS = 3.0;      // the picture (and a cut song's sound) fade out over the clip's last this many seconds:
+                                   // the constitution's rule 36 holds the last picture about 3 s while it fades
+const FADE_LENGTH_SHARE = 0.2;     // a short clip fades over at most this share of its length at each end
 const GL_FLAG_DICT = {swiftshader: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
                       metal: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"],
                       default: []};
@@ -163,11 +165,15 @@ async function main() {
 
   // 4. The song's same seconds under the picture: unchanged under the whole song, faded under a cut of it (the program's
   //    constitution forbids a hard cut of a sound, rule 36).
-  const fadeOutStart = Math.max(0, spec.duration - FADE_OUT_SECONDS);
-  const audioFilter = spec.audio_fades ? `afade=t=in:d=${FADE_IN_SECONDS},afade=t=out:st=${fadeOutStart}:d=${FADE_OUT_SECONDS}` : null;
+  //    The picture fades in from black too: a clip that opened on a full bright frame started hard.
+  const fadeInSeconds = Math.min(FADE_IN_SECONDS, spec.duration * FADE_LENGTH_SHARE);
+  const fadeOutSeconds = Math.min(FADE_OUT_SECONDS, spec.duration * FADE_LENGTH_SHARE);
+  const fadeOutStart = Math.max(0, spec.duration - fadeOutSeconds);
+  const audioFilter = spec.audio_fades
+    ? `afade=t=in:d=${fadeInSeconds},afade=t=out:st=${fadeOutStart}:d=${fadeOutSeconds}` : null;
   await runCommand("ffmpeg", ["-y", "-loglevel", "error", "-i", silentPath, "-ss", String(spec.start ?? 0),
                               "-t", String(spec.duration), "-i", spec.songPath, "-map", "0:v", "-map", "1:a",
-                              "-vf", `fade=t=out:st=${fadeOutStart}:d=${FADE_OUT_SECONDS}`,
+                              "-vf", `fade=t=in:d=${fadeInSeconds},fade=t=out:st=${fadeOutStart}:d=${fadeOutSeconds}`,
                               ...(audioFilter ? ["-af", audioFilter] : []),
                               "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
                               "-shortest", videoPath]);

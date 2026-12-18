@@ -53,7 +53,9 @@ when it is relevant to your work. The constitution's opening says what this file
   build refused it after every line was spoken. Count about 2.2 words a second of the whole narration, pauses
   between scenes included, and plan a place Short at about 370 words. It came back after a critic's fixes were added
   to rewritten words: 416 words spoke 181.2 s and were refused. Count the words again after every round of fixes,
-  before the build.
+  before the build. It came back a third time in a singer Short planned at 2.43 words a second: 412 words spoke
+  182.7 s in Savannah's voice at speed 1.0 and were refused after the whole voice was made. Divide by 2.2, never
+  more, and keep the narration under about 170 s, about 370 words.
 - Jane, the draft voice, speaks slowly: a who-is Short with about 400 spoken words and a 20 s recording lasted 182.8 s
   and the build refused it only after every line was spoken. With 354 words and a 14 s recording it lasted 160 s.
   Explanations added after the owner's remarks then took it to 176 s, which the build accepts and the end logo refuses:
@@ -280,6 +282,8 @@ when it is relevant to your work. The constitution's opening says what this file
   a whole-song clip: a grey room in the bottles song, a beige room with a framed picture in a neon song at 110 s. On a
   screen or behind an effect it shows as a picture in the wrong look. Before the render, look at a sheet of each singing
   clip every 2 seconds for a room behind her, and show those seconds only through a tinted screen, a mask or an effect.
+  It also changes her clothes (a beige top, a brown outfit), mostly in parts with no words; there `mouth --score` lays
+  her listening clip over it, so look at the mouth-closed clip at those seconds, not only the raw one.
 - A model chosen because its output looked best can have a licence that forbids the video's use: Vidu S3 Avatar made
   the singer the owner liked best, and its licence bans any use in the European Union, the United Kingdom, the United
   States and South Korea without its maker's written permission, which surfaced only when the clip was about to be
