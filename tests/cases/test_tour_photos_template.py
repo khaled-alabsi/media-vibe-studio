@@ -67,13 +67,22 @@ TWO_FACE_LIST = [{"x": 0.10, "y": 0.20, "w": 0.10, "h": 0.15},     # the larger 
                  {"x": 0.72, "y": 0.25, "w": 0.06, "h": 0.09}]     # a smaller one, far right
 
 
-def _read_two_people_pages(time_list: list[float]) -> list[dict | None]:
-    """Open the page on one stop of a wide photo of two people whose camera travels across the left face, and give me its state."""
+AIMED_DATA = {"genre": "country", "stops": [
+    {"id": "pair", "src": "resource:pair.png", "year": 1966, "place": "Georgia", "from": {"x": 0.25, "y": 0.3}, "to": {"x": 0.3, "y": 0.35}},
+    {"id": "after", "src": "resource:after.png", "year": 1967, "place": "Nashville", "from": {"x": 0.5, "y": 0.4}, "to": {"x": 0.5, "y": 0.5}}]}
+AIMED_FACE_LIST = [{"x": 0.62, "y": 0.30, "w": 0.08, "h": 0.12},   # the larger face, far right: the husband
+                   {"x": 0.20, "y": 0.25, "w": 0.06, "h": 0.09}]   # a smaller face, on the left, where the camera is aimed: the singer
+
+
+def _read_two_people_pages(time_list: list[float],
+                           data: dict = TWO_PEOPLE_DATA,
+                           face_list: list[dict] = TWO_FACE_LIST) -> list[dict | None]:
+    """Open the page on one stop of a wide photo of two people with the faces `face_list`, and give me its state."""
 
     folder = Path(tempfile.mkdtemp())
     Image.new(mode="RGB", size=(2400, 1600), color=(120, 90, 160)).save(folder / "pair.png")
     Image.new(mode="RGB", size=(1200, 1800), color=(40, 60, 90)).save(folder / "after.png")
-    spec = {"template": "tour_photos", "header": "Life", "web_data": TWO_PEOPLE_DATA,
+    spec = {"template": "tour_photos", "header": "Life", "web_data": data,
             "animations": [{"animation": 1, "events": [{"action": "stop", "targets": ["pair"], "at": 0.0}]},
                            {"animation": 2, "events": [{"action": "stop", "targets": ["after"], "at": 0.0}]}]}
     plan = ScenePlanRequest(template="tour_photos", cast_dict={}, on_screen_dict={}, resource_dir=folder)
@@ -83,7 +92,7 @@ def _read_two_people_pages(time_list: list[float]) -> list[dict | None]:
                                                                  page_probe.TALL, 15, plan)
     harness.check("the scene of two people compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
     # the faces as the program's face search hands them to the page (a plain test picture holds none it could find)
-    timeline["data"]["photo_faces"] = [{"src": timeline["data"]["stops"][0]["src"], "faces": TWO_FACE_LIST}]
+    timeline["data"]["photo_faces"] = [{"src": timeline["data"]["stops"][0]["src"], "faces": face_list}]
     placed = page_probe.event_timing.place_event_starts(timeline=timeline)
     page_probe.theme.apply_style(page_probe.STYLE_NAME)
     look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
@@ -113,6 +122,24 @@ def test_a_face_of_a_photo_of_two_people_is_never_cut_by_the_frame_defect():
                           f"face from {left:.0f} to {right:.0f} px across, {top:.0f} to {bottom:.0f} px down, frame {frame}")
             if number == 0:
                 harness.check(f"at {time} s the larger face is whole in the frame", is_whole, f"face from {left:.0f} to {right:.0f} px across")
+
+
+def test_the_face_the_camera_is_aimed_at_stays_whole_though_another_face_of_the_photo_is_larger_defect():
+    # Defect: a singer Short's life scene aimed its camera at the singer on a photo of her with her husband, and the camera
+    # showed only him for the whole stop, since the page kept the photo's largest face and left hers out.
+    # Fix: the page keeps the face nearest the point the plan aims the camera at, so the plan decides whose face is shown.
+    time_list = [0.5, 4.0, 7.9]
+    for time, result in zip(time_list, _read_two_people_pages(time_list=time_list, data=AIMED_DATA, face_list=AIMED_FACE_LIST)):
+        photo = result["photo"]
+        frame = result["frame"]
+        face = AIMED_FACE_LIST[1]
+        left = photo["left"] + face["x"] * photo["width"]
+        right = photo["left"] + (face["x"] + face["w"]) * photo["width"]
+        top = photo["top"] + face["y"] * photo["height"]
+        bottom = photo["top"] + (face["y"] + face["h"]) * photo["height"]
+        is_whole = left >= 0 and right <= frame["width"] and top >= 0 and bottom <= frame["height"]
+        harness.check(f"at {time} s the face the camera is aimed at is whole in the frame", is_whole,
+                      f"face from {left:.0f} to {right:.0f} px across, {top:.0f} to {bottom:.0f} px down, frame {frame}")
 
 
 def test_the_tour_photos_contract_and_example_hold_together_and_every_tool_list_knows_it():

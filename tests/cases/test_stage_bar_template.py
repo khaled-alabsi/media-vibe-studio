@@ -106,12 +106,16 @@ def _find_shown_range(area_px: float,
     return -left_px / shown_px, (area_px - left_px) / shown_px
 
 
-def test_the_stage_window_keeps_a_face_of_its_photo_whole_while_its_camera_moves_defect():
-    # Defect: a singer's opening slid the stage photo in its small window until the singer's face left the window and was cut;
-    # the owner: "Faces are moved in this video out of the box". Fix: the window's camera reads the faces the program found on
-    # the photo and moves its points so each face stays whole in the window, at the move's start and its end.
+CLOSE_STAGE_FACE = {"x": 0.32, "y": 0.12, "w": 0.34, "h": 0.45}    # a close stage portrait: the face fills half the photo's height
+
+
+def _check_face_whole_in_window(face: dict,
+                                photo_size: tuple[int, int]) -> None:
+    """Open an opening whose window shows one stage photo of `photo_size` with the face `face`, and check the face is whole in the
+    window at the move's start and its end."""
+
     folder = _write_photos()
-    Image.new(mode="RGB", size=(1600, 1000), color=(40, 60, 90)).save(folder / "stage-face.png")
+    Image.new(mode="RGB", size=photo_size, color=(40, 60, 90)).save(folder / "stage-face.png")
     data = {**DATA, "shots": [{"src": "resource:stage-face.png", "from": {"x": 0.4, "y": 0.3}, "to": {"x": 0.5, "y": 0.25}}]}
     animation_list = [{"index": 1, "start": 0.0, "end": 4.0}, {"index": 2, "start": 4.0, "end": 8.0}]
     spec = {"template": "stage_bar", "header": "Opening", "web_data": data,
@@ -123,7 +127,7 @@ def test_the_stage_window_keeps_a_face_of_its_photo_whole_while_its_camera_moves
                                                                  page_probe.TALL, 15, plan)
     harness.check("the opening with a stage face compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
     # the face as the program's face search hands it to the page (a plain test picture holds none it could find)
-    timeline["data"]["photo_faces"] = [{"src": timeline["data"]["shots"][0]["src"], "faces": [STAGE_FACE]}]
+    timeline["data"]["photo_faces"] = [{"src": timeline["data"]["shots"][0]["src"], "faces": [face]}]
     placed = page_probe.event_timing.place_event_starts(timeline=timeline)
     page_probe.theme.apply_style(page_probe.STYLE_NAME)
     look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
@@ -131,13 +135,29 @@ def test_the_stage_window_keeps_a_face_of_its_photo_whole_while_its_camera_moves
     look["HEADER"] = page_probe.theme.find_header_colour()
     state = page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": 5.0,
                                "expression": f"async () => {{{READ_SCRIPT}}}"}])[0]
+    harness.check("the page draws the opening", state is not None, "the page refused the stage photo")
+    if state is None:
+        return
     shot = state["shots"][0]
     window = state["window"]
     for point_name, scale in (("from", shot["scale"]), ("to", shot["scale"] * (1 + window["pushIn"]))):
         point = shot[point_name]
         low_x, high_x = _find_shown_range(window["width"], shot["width"], scale, point["x"])
         low_y, high_y = _find_shown_range(window["height"], shot["height"], scale, point["y"])
-        is_whole = (low_x <= STAGE_FACE["x"] and STAGE_FACE["x"] + STAGE_FACE["w"] <= high_x
-                    and low_y <= STAGE_FACE["y"] and STAGE_FACE["y"] + STAGE_FACE["h"] <= high_y)
+        is_whole = (low_x <= face["x"] and face["x"] + face["w"] <= high_x
+                    and low_y <= face["y"] and face["y"] + face["h"] <= high_y)
         harness.check(f"at the move's {point_name} the face is whole in the window", is_whole,
-                      f"window shows x {low_x:.2f} to {high_x:.2f}, y {low_y:.2f} to {high_y:.2f}; face {STAGE_FACE}")
+                      f"window shows x {low_x:.2f} to {high_x:.2f}, y {low_y:.2f} to {high_y:.2f}; face {face}")
+
+
+def test_the_stage_window_keeps_a_face_of_its_photo_whole_while_its_camera_moves_defect():
+    # Defect: a singer's opening slid the stage photo in its small window until the singer's face left the window and was cut;
+    # the owner: "Faces are moved in this video out of the box". Fix: the window's camera reads the faces the program found on
+    # the photo and moves its points so each face stays whole in the window, at the move's start and its end.
+    _check_face_whole_in_window(face=STAGE_FACE, photo_size=(1600, 1000))
+
+
+def test_a_close_stage_portrait_is_drawn_less_enlarged_so_its_face_fits_the_window_defect():
+    # Defect: a singer's opening was refused at its drawing, since its window drew a close stage portrait 1.25 times larger than
+    # the window needs and the face no longer fitted. Fix: the window draws such a photo less enlarged, down to just filling it.
+    _check_face_whole_in_window(face=CLOSE_STAGE_FACE, photo_size=(1280, 960))

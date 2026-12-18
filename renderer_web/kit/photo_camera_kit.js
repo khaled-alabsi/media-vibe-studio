@@ -46,21 +46,46 @@
 
   // The camera's middle points of one photo's move (`from`, `to`, shares of the photo) moved as little as needed so no face is
   // ever cut by the frame while the camera travels and pushes in: every face whole when the frame holds them all; else the
-  // largest whole and each other face whole or wholly out. `wideShown` and `closeShown` are the shares of the photo the frame
-  // shows at the move's start and end ({x, y}). A photo whose largest face the frame cannot hold whole is refused by name,
-  // `toolName` and `photoName` saying which.
+  // face nearest the point the plan aims the camera at (`move.from`) whole, and each other face whole or wholly out, so the
+  // plan, never a face's size, decides whose face is shown. `wideShown` and `closeShown` are the shares of the photo the
+  // frame shows at the move's start and end ({x, y}). A photo whose kept face the frame cannot hold whole is refused by
+  // name, `toolName` and `photoName` saying which.
+  // The face of `faceList` nearest the point the plan aims the camera at (`move.from`): the one kept whole when not all fit.
+  function findAimedFace(faceList, move) {
+    const distanceToAim = (face) => Math.hypot(face.x + face.w / 2 - move.from.x, face.y + face.h / 2 - move.from.y);
+    return faceList.reduce((found, face) => (distanceToAim(face) < distanceToAim(found) ? face : found));
+  }
+
+  // How much larger than just filling its frame a photo can be drawn (at most `wantedZoom`, at least 1) so the face its camera
+  // is aimed at, with room for hair and chin, still fits at the end of a push in of `pushInShare`; `coverShown` is the share
+  // of the photo ({x, y}) the frame shows when the photo just fills it. A close portrait is drawn less enlarged instead of
+  // being refused.
+  function findZoomThatHoldsFace({faceList, move, coverShown, wantedZoom, pushInShare}) {
+    if (faceList.length === 0) {
+      return wantedZoom;
+    }
+    const box = findRoomBox([findAimedFace(faceList, move)]);
+    const fittingZoom = Math.min(coverShown.x / ((box.right - box.left) * (1 + pushInShare)),
+                                 coverShown.y / ((box.bottom - box.top) * (1 + pushInShare)));
+
+    return clamp(fittingZoom, 1, wantedZoom);
+  }
+
   function holdFacesWhole({toolName, photoName, move, faceList, wideShown, closeShown}) {
     if (faceList.length === 0) {
       return {from: move.from, to: move.to};
     }
     const allBox = findRoomBox(faceList);
-    const largest = faceList.reduce((found, face) => (face.w * face.h > found.w * found.h ? face : found));
-    const largestBox = findRoomBox([largest]);
+    const aimed = findAimedFace(faceList, move);
+    const aimedBox = findRoomBox([aimed]);
     const isAllHeld = allBox.right - allBox.left <= closeShown.x && allBox.bottom - allBox.top <= closeShown.y;
-    const keptBox = isAllHeld ? allBox : largestBox;
+    const keptBox = isAllHeld ? allBox : aimedBox;
     if (keptBox.right - keptBox.left > closeShown.x || keptBox.bottom - keptBox.top > closeShown.y) {
-      throw new Error(`${toolName}: ${photoName}: its largest face, with room for hair and chin, is ${Math.round(100 * (keptBox.right - keptBox.left))}% `
-                      + `of the photo's width and the frame shows ${Math.round(100 * closeShown.x)}% of it, so the face would be cut; choose a photo where `
+      const isTooWide = keptBox.right - keptBox.left > closeShown.x;
+      const side = isTooWide ? "width" : "height";
+      const faceShare = isTooWide ? keptBox.right - keptBox.left : keptBox.bottom - keptBox.top;
+      throw new Error(`${toolName}: ${photoName}: the face its camera is aimed at, with room for hair and chin, is ${Math.round(100 * faceShare)}% `
+                      + `of the photo's ${side} and the frame shows ${Math.round(100 * (isTooWide ? closeShown.x : closeShown.y))}% of it, so the face would be cut; choose a photo where `
                       + "the face is smaller, or show this one with a tool that draws a photo whole");
     }
     // 1. Down the photo: the kept box whole.
@@ -68,7 +93,7 @@
     const highY = keptBox.top + closeShown.y / 2;
     // 2. Across: the kept box whole, then each face left out of it either whole or wholly out, which splits the room into parts.
     let partList = [[keptBox.right - closeShown.x / 2, keptBox.left + closeShown.x / 2]];
-    for (const face of isAllHeld ? [] : faceList.filter((one) => one !== largest)) {
+    for (const face of isAllHeld ? [] : faceList.filter((one) => one !== aimed)) {
       const box = findRoomBox([face]);
       const wholeFrom = box.right - closeShown.x / 2;
       const wholeTo = box.left + closeShown.x / 2;
@@ -89,5 +114,5 @@
     return {from: hold(move.from), to: hold(move.to)};
   }
 
-  window.PhotoCameraKit = {placeAxis, placePhoto, glideEvenly, holdFacesWhole};
+  window.PhotoCameraKit = {placeAxis, placePhoto, glideEvenly, holdFacesWhole, findZoomThatHoldsFace};
 })();

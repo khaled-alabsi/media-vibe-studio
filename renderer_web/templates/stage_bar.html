@@ -142,11 +142,15 @@
     const shotList = [];
     for (const shot of data.shots) {
       const shotImage = await loadImage(shot.src);
-      const scale = WINDOW_ZOOM * kit.findCoverScale(shotImage.naturalWidth, shotImage.naturalHeight, canvas.width, canvas.height, shot.src);
+      const coverScale = kit.findCoverScale(shotImage.naturalWidth, shotImage.naturalHeight, canvas.width, canvas.height, shot.src);
       // the window's camera keeps each face the program found whole inside the window (`photo_faces`, shares of the photo): the
-      // owner, of a singer's face slid half out of the window, "Faces are moved in this video out of the box"
+      // owner, of a singer's face slid half out of the window, "Faces are moved in this video out of the box"; a close portrait
+      // is drawn less enlarged than WINDOW_ZOOM, down to just filling the window, so its face fits instead of being refused
       const faceEntry = (data.photo_faces || []).find((one) => one.src === shot.src);
       const shownAt = (shownScale) => ({x: canvas.width / (shotImage.naturalWidth * shownScale), y: canvas.height / (shotImage.naturalHeight * shownScale)});
+      const zoom = PhotoCameraKit.findZoomThatHoldsFace({faceList: faceEntry ? faceEntry.faces : [], move: shot, coverShown: shownAt(coverScale),
+                                                         wantedZoom: WINDOW_ZOOM, pushInShare: SHOT_PUSH_IN_SHARE});
+      const scale = zoom * coverScale;
       const held = PhotoCameraKit.holdFacesWhole({toolName: "stage_bar", photoName: `stage photo ${shotList.length + 1}`, move: shot,
                                                   faceList: faceEntry ? faceEntry.faces : [], wideShown: shownAt(scale),
                                                   closeShown: shownAt(scale * (1 + SHOT_PUSH_IN_SHARE))});
