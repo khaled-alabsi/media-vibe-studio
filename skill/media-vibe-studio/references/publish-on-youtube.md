@@ -18,6 +18,8 @@ channel takes. The upload script refuses a video the channel does not take.
   `YT_STYLE="who-is-place"`, the style being the project's `videoStyle`.
 - Draw an Arabic channel's art with whole words or a picture, never letter abbreviations or monograms like "أع", which
   an Arabic reader cannot read as a name.
+- Keep a channel's art (banner, profile picture, animated logo, description and the scripts that draw them) in
+  `temp/youtube/channel-art/` and in the owner's Nextcloud, `media archive/youtube/channel-art/<channel>/`.
 - To add a channel, make its login (`docs/youtube-token.md`) and add it to `channels.json` with its language and styles
   (`null` for no limit).
 
