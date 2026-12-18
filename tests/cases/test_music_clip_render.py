@@ -188,6 +188,25 @@ def test_a_clip_is_rendered_tall_with_the_song_under_it_unchanged_and_a_picture_
     harness.check("the frame at 1.2 s is not black", float(frame.mean()) > 3.0, str(float(frame.mean())))
 
 
+def test_a_clip_opens_from_black_and_never_on_a_full_bright_frame_defect():
+    # Defect: a whole song's clip opened at full brightness on its first frame, a flash before the scene settled, while
+    # its sound faded in: the picture started hard.
+    # Fix: the picture fades in from black with the sound, over a share of the clip's length.
+    folder = _build_folder()
+    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    spec["duration"] = SONG_SECONDS
+    spec["drops"] = []
+    output_path = folder / "opening.mp4"
+    music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path, work_dir=folder / "work")
+    brightness_list = []
+    for second in (0.0, 0.8):
+        frame_bytes = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(second), "-i", str(output_path), "-frames:v", "1",
+                                      "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+        brightness_list.append(float(np.frombuffer(frame_bytes, dtype=np.uint8).mean()))
+    harness.check("the first frame is far darker than the scene once it has faded in",
+                  brightness_list[0] < 0.2 * brightness_list[1], str(brightness_list))
+
+
 def test_the_neon_city_scenes_render_her_face_half_and_full_body_with_a_mask_and_a_crack_hides_her():
     folder = _build_folder()
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=white:s=64x112", "-frames:v", "1",

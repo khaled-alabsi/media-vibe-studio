@@ -280,6 +280,8 @@ when it is relevant to your work. The constitution's opening says what this file
   a whole-song clip: a grey room in the bottles song, a beige room with a framed picture in a neon song at 110 s. On a
   screen or behind an effect it shows as a picture in the wrong look. Before the render, look at a sheet of each singing
   clip every 2 seconds for a room behind her, and show those seconds only through a tinted screen, a mask or an effect.
+  It also changes her clothes (a beige top, a brown outfit), mostly in parts with no words; there `mouth --score` lays
+  her listening clip over it, so look at the mouth-closed clip at those seconds, not only the raw one.
 - A model chosen because its output looked best can have a licence that forbids the video's use: Vidu S3 Avatar made
   the singer the owner liked best, and its licence bans any use in the European Union, the United Kingdom, the United
   States and South Korea without its maker's written permission, which surfaced only when the clip was about to be

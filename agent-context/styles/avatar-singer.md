@@ -105,6 +105,12 @@ starts from them instead of from a hand-made page:
 - A face with nothing around it (in space, after its glass bursts) only floats; it never pulses on the beat.
 - Anything that comes out of an object (smoke, sparks, a pour) starts exactly at its opening.
 - Nothing crosses the singing face: no pour, line or prop in front of it.
+- Keep her face, hair included, under about a fifth of the frame's width at every second of every scene, a camera's
+  last stop included: a screen, a billboard or a window holding her face clip stays under about two fifths of the
+  width. A camera that ended 25 units from a billboard showed her face two fifths wide and plain through the whole
+  opening, and the hologram, the arcade and the tunnel ended over a quarter wide.
+- A screen holding her face that the frame's edge cuts shows static, never half of her face (the page does it for the
+  arcade's row of screens and the TV wall).
 - An effect leaves no trace while it is off: no thin line of fire or light on the frame's edges.
 
 ## Reviewers and final critic
@@ -115,6 +121,8 @@ starts from them instead of from a hand-made page:
   an equalizer; a drop or the solo's start with no effect of its own.
 - Look at frames every quarter second at each drop and at the solo's start, and at the frame's top and bottom 60 px at
   a second with no effect.
+- Measure her face, hair included, on a full-size frame at each scene's first, middle and last second: wider than
+  about a fifth of the frame is `major`, and so is a screen showing part of her face at the frame's edge.
 - List the score's rests of 1.5 s or more (and the intro, the instrumental parts and the solo), and look at her mouth
   every half second in each: it is closed. Never judge it from the voice's loudness, which stays loud in parts with no
   words.

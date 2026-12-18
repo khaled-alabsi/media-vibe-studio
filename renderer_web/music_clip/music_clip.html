@@ -1523,11 +1523,12 @@
       toneMapped: false,
       uniforms: {map: {value: face.texture}, mask: {value: mask}, hasMask: {value: mask ? 1 : 0},
                  feather: {value: feather}, tint: {value: tint}, scan: {value: scan}, brightness: {value: brightness},
-                 opacity: {value: 1}, glitch: {value: 0}, time: {value: 0}},
+                 opacity: {value: 1}, glitch: {value: 0}, time: {value: 0}, staticMix: {value: 0}},
       vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
       fragmentShader: `
         uniform sampler2D map; uniform sampler2D mask; uniform float hasMask; uniform float feather; uniform vec3 tint;
         uniform float scan; uniform float brightness; uniform float opacity; uniform float glitch; uniform float time;
+        uniform float staticMix;
         varying vec2 vUv;
         float noise(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
         void main() {
@@ -1537,9 +1538,12 @@
           vec3 color = texture2D(map, uv).rgb * tint * brightness;
           color *= 1.0 - scan * 0.35 * step(0.5, fract(vUv.y * 260.0));
           color += glitch * 0.25 * vec3(noise(uv * 300.0 + time));
+          // a screen the frame's edge cuts shows static, never half of her face
+          color = mix(color, vec3(0.25 + 0.6 * noise(floor(vUv * 180.0) + floor(time * 24.0))), staticMix);
           float edge = min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y));
           float alpha = smoothstep(0.0, feather, edge);
-          if (hasMask > 0.5) { alpha *= texture2D(mask, vUv).r; }
+          // the mask's soft rim held the clip's dark backdrop, a dark halo round her on every bright or dark stage
+          if (hasMask > 0.5) { alpha *= smoothstep(0.45, 0.75, texture2D(mask, vUv).r); }
           gl_FragColor = vec4(color, alpha * opacity);
         }`,
     });
@@ -1547,6 +1551,48 @@
     sheet.userData.height = height;
     sheet.userData.isFace = true;        // a breaking screen carries her away: the scene then hides her
     return sheet;
+  }
+
+  function makeCarriageWindowTexture(seed) {
+    // the inside of a lit train carriage seen through one window: warm light under a ceiling strip, a hand pole, and one
+    // or two riders as dark head-and-shoulder shapes
+    const random = seededRandom(seed + 401);
+    return makePaintedTexture((context, width, height) => {
+      const gradient = context.createLinearGradient(0, 0, 0, height);
+      gradient.addColorStop(0, "#f6d7a8");
+      gradient.addColorStop(1, "#9a6a4a");
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, width, height);
+      context.fillStyle = "#fff6e6";
+      context.fillRect(0, height * 0.04, width, height * 0.06);
+      context.fillStyle = "#c9b8a0";
+      context.fillRect(width * (0.2 + 0.6 * random()), 0, width * 0.03, height);
+      const riderCount = 1 + Math.floor(random() * 2);
+      for (let index = 0; index < riderCount; index += 1) {
+        const centerX = width * (0.2 + 0.6 * random());
+        context.fillStyle = "rgba(30, 20, 28, 0.85)";
+        context.beginPath();
+        context.ellipse(centerX, height * 0.92, width * 0.2, height * 0.3, 0, 0, Math.PI * 2);
+        context.fill();
+        context.beginPath();
+        context.arc(centerX, height * 0.5, width * 0.09, 0, Math.PI * 2);
+        context.fill();
+      }
+    }, 128, 116);
+  }
+
+  function showStaticOnCutScreens(camera, screenList) {
+    // a screen holding her face that the frame's edge cuts shows static instead: a face shows whole or not at all (the
+    // constitution's rule 12; arcade screens at the frame's edge showed half her face)
+    camera.updateMatrixWorld();
+    screenList.forEach((screen) => {
+      screen.updateMatrixWorld();
+      const {width, height} = screen.geometry.parameters;
+      const ndcList = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, y]) =>
+        new THREE.Vector3(x * width / 2, y * height / 2, 0).applyMatrix4(screen.matrixWorld).project(camera));
+      const insideCount = ndcList.filter((point) => Math.abs(point.x) <= 1 && Math.abs(point.y) <= 1).length;
+      screen.material.uniforms.staticMix.value = insideCount > 0 && insideCount < 4 ? 1 : 0;
+    });
   }
 
   function makeWindowTexture(seed, columnCount, rowCount, litShare, colorList) {
@@ -1684,10 +1730,12 @@
       face.material.uniforms.glitch.value = beat.isStrong ? 0.6 * beat.pulse : 0;
       frame.userData.setGlow(on * (0.7 + 0.5 * beat.pulse));
       glowLight.intensity = 60 * on * (0.8 + 0.4 * beat.pulse);
-      // the camera rises from the street to look the billboard in the eye
+      // the camera rises from the street and swings across it to look at the billboard among the towers, stopping 58
+      // units off, so her face, hair included, stays under a fifth of the frame's width (a stop at 25 units showed it
+      // two fifths wide, plain, for most of the opening; one at 44 units still a quarter)
       const rise = smoothStep(local / length);
-      camera.position.set(0.6 * Math.sin(local * 0.15), 1.6 + rise * 17, 8 - rise * 10);
-      camera.lookAt(0, 22 - (1 - rise) * 4, -27);
+      camera.position.set(-5 + 10 * rise, 1.6 + rise * 20, 40 - rise * 9);
+      camera.lookAt(0, 22 - (1 - rise) * 6, -27);
       rain.update(local);
     }
     return {scene, camera, update};
@@ -1728,8 +1776,22 @@
     // the car: a body, a cabin with its glass, four wheels, head and tail lights and neon under it, facing the camera
     const car = new THREE.Group();
     const paint = new THREE.MeshStandardMaterial({color: "#3a2a66", roughness: 0.3, metalness: 0.6, envMapIntensity: 0.12});
-    const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.6, 4.4), paint);
-    body.position.y = 0.6;
+    // the body is a car's side outline (front bumper, sloping hood, deck, sloping trunk) pushed out to the car's width
+    // with rounded edges: a plain box read as a crude block, not a car
+    const outline = new THREE.Shape();
+    [[2.2, 0.32], [2.25, 0.6], [1.9, 0.78], [0.8, 0.92], [-1.6, 0.94], [-2.2, 0.82], [-2.2, 0.32]].forEach(([z, y], index) => {
+      if (index === 0) {
+        outline.moveTo(z, y);
+      } else {
+        outline.lineTo(z, y);
+      }
+    });
+    outline.closePath();
+    const bodyGeometry = new THREE.ExtrudeGeometry(outline, {depth: 1.8, bevelEnabled: true, bevelSize: 0.06,
+                                                             bevelThickness: 0.06, bevelSegments: 3});
+    bodyGeometry.translate(0, 0, -0.9);
+    bodyGeometry.rotateY(-Math.PI / 2);
+    const body = new THREE.Mesh(bodyGeometry, paint);
     // the cabin is a roof on four pillars with open glass between them, so she shows inside it (a solid cabin box hid
     // her body and left only her head poking out above its roof)
     const roof = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.07, 2.1), paint);
@@ -1741,7 +1803,7 @@
       car.add(pillar);
     });
     const wheelMaterial = new THREE.MeshStandardMaterial({color: "#0a0910", roughness: 0.7});
-    const wheelList = [[-0.95, 1.35], [0.95, 1.35], [-0.95, -1.4], [0.95, -1.4]].map(([x, z]) => {
+    const wheelList = [[-1.02, 1.35], [1.02, 1.35], [-1.02, -1.4], [1.02, -1.4]].map(([x, z]) => {
       const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.26, 24), wheelMaterial);
       wheel.rotation.z = Math.PI / 2;
       wheel.position.set(x, 0.34, z);
@@ -1761,7 +1823,7 @@
     car.add(glass);
     const frontLight = [-0.7, 0.7].map((x) => {
       const lamp = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.12), makeGlowMaterial(new THREE.Color("#fff6e0"), 0.95));
-      lamp.position.set(x, 0.68, 2.21);
+      lamp.position.set(x, 0.62, 2.31);
       car.add(lamp);
       return lamp;
     });
@@ -2025,6 +2087,7 @@
       const close = hero.position.clone().add(new THREE.Vector3(0, 0, 2.1));
       camera.position.lerpVectors(wide, close, push);
       camera.lookAt(new THREE.Vector3(0, 2.7, 0).lerp(hero.position, push));
+      showStaticOnCutScreens(camera, tvList.map((tv) => tv.userData.face));
     }
     return {scene, camera, update};
   }
@@ -2060,21 +2123,21 @@
       return pillar;
     });
 
-    // three carriages, each a steel body with a row of warm lit windows; her picture in the middle carriage's middle window
-    // steel lit enough to read as carriages, and plain warm window panes (a soft round spot as their picture drew
-    // round yellow blobs, not windows)
+    // three carriages, each a steel body with a row of lit windows; her picture in the middle carriage's middle window
+    // steel lit enough to read as carriages; each window shows a lit carriage inside, with a ceiling light, a hand pole
+    // and the dark shapes of riders (plain beige panes read as blank squares on a wall, not windows)
     const steel = new THREE.MeshStandardMaterial({color: "#6a6488", roughness: 0.35, metalness: 0.35});
-    const windowMaterial = new THREE.MeshBasicMaterial({color: "#e8b98a", transparent: true, opacity: 0.85,
-                                                        toneMapped: false});
     const train = new THREE.Group();
     [-7.4, 0, 7.4].forEach((x, carriageIndex) => {
       const carriage = new THREE.Mesh(new THREE.BoxGeometry(7.2, 2.6, 2.6), steel);
       carriage.position.set(x, 6.35, 0);
       train.add(carriage);
-      [-2.6, -1.3, 0, 1.3, 2.6].forEach((offset) => {
+      [-2.6, -1.3, 0, 1.3, 2.6].forEach((offset, windowIndex) => {
         if (carriageIndex === 1 && offset === 0) {
           return;
         }
+        const windowMaterial = new THREE.MeshBasicMaterial({map: makeCarriageWindowTexture(carriageIndex * 5 + windowIndex),
+                                                            toneMapped: false});
         const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.9), windowMaterial);
         pane.position.set(x + offset, 6.55, 1.31);
         train.add(pane);
@@ -2109,9 +2172,10 @@
       singer.material.uniforms.time.value = local;
       // the carriages sway a little on the rails
       train.position.y = 0.015 * Math.sin(local * 5.3) + (beat.isStrong ? 0.025 * beat.pulse : 0);
-      // the camera flies beside the train, from wide and low to nearer her window
+      // the camera flies beside the train, from wide and low to nearer her window, stopping 8.5 units off so her face
+      // stays under a fifth of the frame's width (a stop at 6.5 units showed it more than a fifth)
       const share = smoothStep(local / length);
-      camera.position.set(-3.5 + share * 3.0, 5.0 + share * 1.2, 15 - share * 8.5);
+      camera.position.set(-3.5 + share * 3.0, 5.0 + share * 1.2, 15 - share * 6.5);
       camera.lookAt(share * 0.2, 6.2, 0);
     }
     return {scene, camera, update};
@@ -2194,10 +2258,10 @@
     const heroIndex = 4;
     const face = context.faces[sceneSpec.face ?? 0];
     const screenList = cabinetList.map((cabinet, index) => {
-      const tint = new THREE.Color("#ffffff");
-      if (index !== heroIndex) {
-        tint.lerp(new THREE.Color([MAGENTA, CYAN, VIOLET][index % 3]), 0.35);
-      }
+      // her own screen is tinted lightly too: the video model sometimes draws a beige room behind her, which showed
+      // plainly on an untinted screen in a neon arcade
+      const tint = new THREE.Color("#ffffff").lerp(new THREE.Color([MAGENTA, CYAN, VIOLET][index % 3]),
+                                                   index === heroIndex ? 0.25 : 0.35);
       const screen = makeSingerSheet(face, 0.78, {feather: 0.05, scan: 0.8, brightness: index === heroIndex ? 1.1 : 0.9,
                                                   tint});
       screen.scale.y = 0.6 / screen.userData.height;
@@ -2226,13 +2290,15 @@
         cabinet.children[1].userData.glow.material.opacity = 0.35 + 0.45 * (index % 2 === beat.index % 2 ? beat.pulse : 0);
       });
       heroLight.intensity = 6 + 5 * beat.pulse;
-      // the camera glides along the row and turns to her cabinet over the first half, so her screen is never cut by the
-      // frame's edge, and stops with the whole cabinet in view: never large and plain (the style)
+      // the camera glides along the row and turns to her cabinet over the first half, and stops 7.1 units off with the
+      // cabinets beside hers in view, so her face, hair included, stays under a fifth of the frame's width: never large
+      // and plain (the style; a stop at 3.6 units showed her face a third wide, one at 4.9 units a quarter)
       const share = smoothStep(local / length);
       const lookShare = smoothStep(Math.min(1, local / (length * 0.5)));
       const heroX = cabinetList[heroIndex].position.x;
-      camera.position.set(-4 + share * (heroX + 4), 1.7, 7.0 - share * 3.4);
+      camera.position.set(-4 + share * (heroX + 4), 1.7, 9.5 - share * 2.4);
       camera.lookAt(heroX * lookShare + (-1.5) * (1 - lookShare), 1.6, 0);
+      showStaticOnCutScreens(camera, screenList);
     }
     return {scene, camera, update};
   }
@@ -2254,9 +2320,10 @@
     });
 
     function update(local, length, beat) {
-      // the camera flies from 16 to 7 units before her screen, so her face grows from small to about a fifth of the
-      // frame's width and never stays a speck far down the tunnel (a camera held 28 units off showed it at a tenth)
-      const cameraZ = -8 - 9 * smoothStep(local / length);
+      // the camera flies from 22 to 14.5 units before her screen, so her face grows from small to under a fifth of the
+      // frame's width, hair included, and never stays a speck far down the tunnel (a camera held 28 units off showed it
+      // at a tenth; one that came to 7 units showed it more than a quarter wide, and to 9.5 units still a quarter)
+      const cameraZ = -2 - 7.5 * smoothStep(local / length);
       const span = cameraZ + 1 - (-23);                        // the frames run between her screen and the camera
       ringList.forEach((ring, index) => {
         const travel = ((index * span / ringList.length + local * 7) % span + span) % span;
@@ -2314,8 +2381,9 @@
       disc.material.opacity = 0.6 + 0.3 * beat.pulse;
       glow.intensity = 10 + 6 * beat.pulse;
       const turn = -0.45 + smoothStep(local / length) * 0.9;
-      // far enough that the projector and the street show round her, never her face large and plain (the style)
-      camera.position.set(Math.sin(turn) * 6.4, 1.6, Math.cos(turn) * 6.4);
+      // far enough that the projector and the street show round her, never her face large and plain (the style; at 6.4
+      // units her face was more than a quarter of the frame's width, at 9.4 units still a quarter)
+      camera.position.set(Math.sin(turn) * 12.5, 1.8, Math.cos(turn) * 12.5);
       camera.lookAt(0, singer.position.y - 0.3, 0);
       rain.update(local);
     }
@@ -2384,7 +2452,11 @@
     scene.fog = new THREE.Fog("#0a0414", 6, 30);
     const camera = makeNeonCamera(context, 38);
     scene.add(new THREE.AmbientLight("#30244a", 0.8));
-    const singer = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 1.3, {feather: 0.08, brightness: 1.05});
+    // cut out by her mask when the clip has one, else faded over a wide edge: with a narrow edge and no mask, the clip's
+    // own backdrop showed as a pasted rectangle on the light wall
+    const clubFace = context.faces[sceneSpec.face ?? 0];
+    const singer = makeSingerSheet(clubFace, 1.3, {feather: clubFace.mask ? 0.05 : 0.22, brightness: 1.05,
+                                                   useMask: Boolean(clubFace.mask)});
     singer.position.set(0, 0.2, 0);
     scene.add(singer);
     const stage = new THREE.Mesh(new THREE.BoxGeometry(8, 0.3, 3), new THREE.MeshStandardMaterial({color: "#1c1830",
@@ -2408,10 +2480,11 @@
     // a wall of lights behind the stage, its cells changing colour on the beat, so the club reads as a club and not as
     // a dark wall with lines on it
     const cellList = [];
-    for (let row = 0; row < 7; row += 1) {
+    // twelve rows high, so the camera standing back behind the crowd sees no dark band above the wall
+    for (let row = 0; row < 12; row += 1) {
       for (let column = 0; column < 12; column += 1) {
         const cell = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), makeGlowMaterial(VIOLET, 0.2));
-        cell.position.set((column - 5.5) * 0.7, -0.9 + row * 0.7, -3.2);
+        cell.position.set((column - 5.5) * 0.7, -2.0 + row * 0.7, -3.2);
         scene.add(cell);
         cellList.push(cell);
       }
@@ -2455,7 +2528,8 @@
       const share = smoothStep(local / length);
       // back behind the crowd, so the stage, the light wall and the crowd show round her and her face stays small
       // (the style: never her face large and plain; a camera at 7 units showed it large enough to read Vidu's loose lips)
-      camera.position.set(-0.8 + share * 1.6, 0.1, 9.6 - share * 0.8);
+      // (at 8.8 units her face, hair included, was still a quarter of the frame's width)
+      camera.position.set(-0.8 + share * 1.6, 0.1, 12.5 - share * 0.8);
       camera.lookAt(0, 0.1, 0);
     }
     return {scene, camera, update};
