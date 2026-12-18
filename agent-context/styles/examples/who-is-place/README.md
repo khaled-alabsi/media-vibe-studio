@@ -3,7 +3,7 @@
 **The templates** are one for each taste, in `tastes/<taste>/template/`: the style's scenes in its order, each with the tool
 the style's scene plan names, every picture a grey card that names what goes there, every clip a grey placeholder clip,
 every spoken line a sentence that says what it tells in the taste's tone, and every name, year, number and quote a
-placeholder. A new video of this style starts as a copy of its taste's template in `output/studio-projects/<name>/` (the
+placeholder. A new video of this style starts as a copy of its taste's template in `output/<name>/` (the
 Studio's start screen offers each one): put the place's photos and clips into `media/`, its pictures from space and its
 coordinates into the fall from space and the closing, and write the words.
 

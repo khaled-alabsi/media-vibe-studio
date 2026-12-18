@@ -27,6 +27,8 @@ Styles:
 
 - `who-is-actor`: a tall YouTube Short of up to three minutes, in eight parts.
 - `who-is-politician`: the same for a politician; empty until the first politician video.
+- `who-is-singer`: the same for a singer or a band: the stage bar opening, the life on sliding photos, the songs on a
+  wall of gold record awards.
 - `who-is-place`: a tall YouTube Short about one interesting place, in eight parts, with a taste for each kind of
   place.
 - `who-is-place_long_15`: a wide video of 13 to 15 minutes about one interesting place, told in chapters from a looped
@@ -196,7 +198,11 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   after the voice exists.
 - Read the research note and the usable media before you write. One fact per sentence, each about one event of the
   note, and short sentences: a sentence the voice needs more than about 6 seconds for is split in two, so each part
-  has its own picture. Years are said as they are spoken ("in nineteen seventy-six").
+  has its own picture. Years are said as they are spoken ("in nineteen seventy-six"). When you write the words
+  straight into a Studio project, count every sentence's words with a command before you hand the script to the
+  words rule check, and split each one over 15 words (about 6 seconds). **Why:** two scripts written straight into
+  Studio projects each went to the words rule check with eight or nine sentences over 6 seconds, and each cost a
+  whole critic round.
 - Say how and when a thing started, with the year, never only that it happened.
 - A quote is word for word from the research note and said to be one, in a whole sentence before it ("These are his
   words about that day."), then the words in their own sentence inside quotation marks.
@@ -529,12 +535,21 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 
 - Run this step on the finished script, before any voice is made, with a fresh subagent that wrote none of it, and
   give it this part as its instruction. It reads the constitution, this concept, the style and the taste to their last
-  line, and checks every rule about words against the script, scene by scene, one by one: at most one number to a
+  line, and checks every rule about words against the script, scene by scene, one by one. Every fix it writes keeps
+  the script inside the style's length (about 2.4 words a second, recordings and pauses added): a fix that adds words
+  names the event it cuts to pay for them, the least one first, as the planner's rule on detail says. **Why:** two
+  rounds of this check on singer Shorts wrote fixes that together added 60 words to scripts already near 180 seconds,
+  and each round's rewrite came back with new faults from the cuts made blind. The rules it checks: at most one number to a
   sentence and each one a viewer can feel (rules 5, 6, 24); no sentence the voice needs more than about 6 seconds
   for (count about 2.5 words a second); the hook's length and what it holds; each sentence led to by the one before
   it, a new scene by its first words (rules 5, 43); each fact said once (rule 35); every person or animal the words
   put in harm's way with what came of them; every claim as strong as its source line and no stronger; every fact,
   number and name in the research note; the parts the style keeps (where it is, going there, the closing line).
+- When a script goes to a second round of this check, give the new critic the decisions the earlier rounds settled, each
+  with the rule that settled it ("the closing line names the song by its title, since the letter before it already said
+  nobody would play it: rule 35"), and tell it not to reopen them. A fix that puts back words an earlier round took out
+  breaks the rule that took them out. **Why:** fresh critics of singer Shorts put back, round after round, a line the
+  round before had cut for saying a fact twice, and a sentence cut as weak came back as a fix.
 - It writes `words-rule-check.md` in the shape the rule check uses (below), `broken` and `warning` lines and the count
   of rules broken last. The voice is made only at 0. A rule it cannot settle from the words alone (what the picture
   shows) is left to the rule check on the built video. **Why:** of the 13 rules a Short's built video broke, 7 were in

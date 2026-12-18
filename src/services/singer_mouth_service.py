@@ -30,8 +30,11 @@ SILENT_SECONDS_MIN = 0.6                                      # a shorter gap is
 SCORE_REST_SECONDS_MIN = 1.5                                  # a shorter rest in the score is a breath, and the score's timing may differ from the song's by a little
 SCORE_FIT_SECONDS = 2.5                                       # a score's rest can run this far off the song: each end is fitted to the voice within it
 SUNG_SECONDS_MIN = 0.3                                        # the voice loud this long is singing, never a click or a breath's edge
+SUNG_LINE_SECONDS_MIN = 1.0                                   # a sung line that runs on past a rest's start has sung this long; a shorter lone sound there is an echo or an ad-lib the score leaves out
 BLEND_SECONDS = 0.2                                           # the listening face fades in and out over this long
+JOIN_GAP_SECONDS = 2 * BLEND_SECONDS                          # two closed stretches nearer than this join: a gap that short only flickers her mouth open
 STEP_SECONDS = 0.05                                           # the voice's loudness is read every 50 ms
+ALIGN_STEP = 4                                                # her head's place in the two clips is compared on a quarter-size copy
 CHANNELS = 3                                                  # the frames go through FFmpeg as RGB
 CRF = "16"
 
@@ -60,12 +63,14 @@ def _fit_rest_to_voice(start: float,
     end_step = min(int(round(end / STEP_SECONDS)), step_count)
     reach_steps = int(round(SCORE_FIT_SECONDS / STEP_SECONDS))
     sung_steps = int(round(SUNG_SECONDS_MIN / STEP_SECONDS))
+    line_steps = int(round(SUNG_LINE_SECONDS_MIN / STEP_SECONDS))
 
-    # 1. the voice's sung stretches near the rest's ends, each at least 0.3 s, so a breath is not taken for an end
+    # 1. the voice's sung stretches near the rest's ends, each at least 0.3 s, so a breath is not taken for an end; the
+    #    reading starts 2.5 s before the rest, so a stretch that runs into it is measured from where it really began
     run_list = []
     run_start = None
     last_step = min(step_count, end_step + sung_steps)
-    for step in range(max(0, start_step - 1), last_step + 1):
+    for step in range(max(0, start_step - reach_steps), last_step + 1):
         is_sung = step < last_step and not is_quiet_array[step]
         if is_sung and run_start is None:
             run_start = step
@@ -78,8 +83,10 @@ def _fit_rest_to_voice(start: float,
     if any(run[0] <= start_step and run[1] >= end_step for run in run_list):
         return start_step * STEP_SECONDS, end_step * STEP_SECONDS
 
-    # 3. singing that goes on past the score's start: the rest starts where that stretch ends, within the reach
-    early_list = [run for run in run_list if run[0] <= start_step < run[1] <= start_step + reach_steps]
+    # 3. a sung line that goes on past the score's start: the rest starts where that stretch ends, within the reach; a
+    #    lone sound shorter than 1 s there (an echo, an ad-lib after the line ended) keeps the score's start
+    early_list = [run for run in run_list
+                  if run[0] <= start_step < run[1] <= start_step + reach_steps and run[1] - run[0] >= line_steps]
     if early_list:
         start_step = early_list[-1][1]
 
@@ -109,11 +116,11 @@ def find_silent_span_list(voice_path: Path) -> list[tuple[float, float]]:
 
 
 def _join_span_list(span_list: list[tuple[float, float]]) -> list[tuple[float, float]]:
-    """Give me the stretches sorted, with every two that overlap or touch joined into one."""
+    """Give me the stretches sorted, with every two that overlap or lie under 0.4 s apart joined into one."""
 
     joined_list: list[tuple[float, float]] = []
     for start, end in sorted(span_list):
-        if joined_list and start <= joined_list[-1][1]:
+        if joined_list and start < joined_list[-1][1] + JOIN_GAP_SECONDS:
             joined_list[-1] = (joined_list[-1][0], max(joined_list[-1][1], end))
         else:
             joined_list.append((start, end))
@@ -148,6 +155,37 @@ def calculate_listening_share(second: float,
         share = max(share, min(1.0, (second - start) / BLEND_SECONDS + 1, (end - second) / BLEND_SECONDS + 1))
 
     return max(0.0, min(1.0, share))
+
+
+def _find_face_offset(singing_frame: np.ndarray,
+                      listening_frame: np.ndarray) -> tuple[int, int]:
+    """Give me how many pixels `(down, right)` the listening frame must move so her head lies where the singing frame has
+    it, read by phase correlation on a quarter-size grey copy of both."""
+
+    singing_grey = singing_frame[::ALIGN_STEP, ::ALIGN_STEP].mean(axis=2)
+    listening_grey = listening_frame[::ALIGN_STEP, ::ALIGN_STEP].mean(axis=2)
+    cross_power = np.fft.fft2(singing_grey) * np.conj(np.fft.fft2(listening_grey))
+    correlation = np.fft.ifft2(cross_power / (np.abs(cross_power) + 1e-9)).real
+    peak_row, peak_column = np.unravel_index(np.argmax(correlation), correlation.shape)
+    row_count, column_count = correlation.shape
+    down = peak_row - row_count if peak_row > row_count // 2 else peak_row             # a peak past the middle is a move up
+    right = peak_column - column_count if peak_column > column_count // 2 else peak_column
+
+    return int(down * ALIGN_STEP), int(right * ALIGN_STEP)
+
+
+def _shift_frame(frame: np.ndarray,
+                 down: int,
+                 right: int) -> np.ndarray:
+    """Give me the frame moved `down` and `right` pixels, the edge it leaves filled with its own edge pixels."""
+
+    height, width = frame.shape[:2]
+    pad_down, pad_right = abs(down), abs(right)
+    padded = np.pad(frame, ((pad_down, pad_down), (pad_right, pad_right), (0, 0)), mode="edge")
+    top = pad_down - down
+    left = pad_right - right
+
+    return padded[top:top + height, left:left + width]
 
 
 def _read_frames(video_path: Path,
@@ -189,7 +227,8 @@ def close_mouths(singing_path: Path,
         raise VideoNotMadeError(f"the listening clip {listening_path} holds no frame")
     loop_list = [*listening_list, *listening_list[::-1]]
 
-    # 3. each frame is the singing face blended with the listening face by its share: (1 - share) * singing + share * listening
+    # 3. each frame is the singing face blended with the listening face by its share: (1 - share) * singing + share * listening;
+    #    inside a blend both faces slide onto one place, so two heads at different places never show at once
     output_path.parent.mkdir(parents=True, exist_ok=True)
     writer = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}",
                                "-r", str(frame_rate), "-i", "-", "-c:v", "libx264", "-crf", CRF, "-pix_fmt", "yuv420p",
@@ -198,6 +237,12 @@ def close_mouths(singing_path: Path,
     for frame_number, singing_frame in enumerate(_read_frames(video_path=singing_path, width=width, height=height)):
         share = calculate_listening_share(second=frame_number / frame_rate, span_list=span_list)
         listening_frame = loop_list[frame_number % len(loop_list)]
+        if 0 < share < 1:
+            down, right = _find_face_offset(singing_frame=singing_frame, listening_frame=listening_frame)
+            singing_frame = _shift_frame(frame=singing_frame, down=round(-share * down), right=round(-share * right))
+            listening_frame = _shift_frame(frame=listening_frame,
+                                           down=round((1 - share) * down),
+                                           right=round((1 - share) * right))
         mixed_frame = singing_frame * (1 - share) + listening_frame * share
         writer.stdin.write(mixed_frame.astype(np.uint8).tobytes())
         frame_count += 1

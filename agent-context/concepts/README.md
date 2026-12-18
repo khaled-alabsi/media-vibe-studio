@@ -125,7 +125,7 @@ designs so far; it is read first and kept up to date.
 - `who-is`: who an interesting public figure is and how they became that, a short biography; its workflow
   (`who-is.workflow.json`) makes eleven steps: timeline research, research enhancement, planner, scriptwriter, voice,
   scene plan (in place of the director), words-against-plan check, draw sketches, scene designer, scene review and
-  assembly; styles `who-is-actor`, `who-is-politician` and `who-is-place` (an interesting place in place of a
+  assembly; styles `who-is-actor`, `who-is-politician`, `who-is-singer` and `who-is-place` (an interesting place in place of a
   person, with the tastes `vacation`, `hidden-gem`, `horror` and `special`, one for each kind of place). The long
   actor style `who-is-actor_long_15` adds a twelfth step after the scriptwriter, the copyright review
   (`steps/copyright-review/`, part heading `Copyright review`): a separate reviewer judges every part about an
@@ -148,5 +148,6 @@ designs so far; it is read first and kept up to date.
 - `conversation`: real people talking with each other in one real place; style `podcast`, paused by the owner (its
   avatars failed).
 - `music-video`: a clip for a song a music model made, carried by a singing avatar shown at every body size and
-  hidden by effects, mixed with a video model's shots and animated design; styles `avatar-singer`,
-  `video-model-clip` (every shot by a video model) and `avatar-design-video-mix` (to be done).
+  hidden by effects, carried by animated design with short video model scenes cut in, never a whole clip from a video
+  model; styles `avatar-singer`, `video-model-clip` (the short video model scenes), `techno` and
+  `avatar-design-video-mix` (to be done).

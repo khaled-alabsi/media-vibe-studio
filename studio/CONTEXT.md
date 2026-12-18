@@ -31,7 +31,7 @@ a voice server started by hand. Its first line says which of these it chose; wit
 speak.
 
 Every setting can also come from an environment variable, and the flag wins over the variable: `MVS_HOST` (default
-`0.0.0.0`), `MVS_PORT` (8790), `MVS_PROJECTS_DIR` (`output/studio-projects` under the repository), `MVS_SAMPLES_DIR`
+`0.0.0.0`), `MVS_PORT` (8790), `MVS_PROJECTS_DIR` (`output` under the repository), `MVS_SAMPLES_DIR`
 (`studio/samples` under the repository), `MVS_USERS_FILE` (none) and `MVS_BASE_PATH` (`/`). No setting names a path of one machine, so a container needs only the environment and
 two mounted folders (the projects and the users file).
 
@@ -591,7 +591,8 @@ font; the d2v template pages in the frame are not restyled.
 
 ## The project file
 
-A project is a folder under `output/studio-projects/` (git ignores `output/`) holding `project.json`, written whole
+A project is a folder straight under `output/` (git ignores `output/`), beside the command-line runs' folders, holding
+`project.json`, written whole
 through a side file so a kill never leaves half of it. Its fields: `folder` (the name in small letters joined by
 dashes, the project's identity, unique across all users), `name`, `kind` (`short` or `long`), `owner` (the user who
 made it; a project with none belongs to `admin`), `sharedWith` (the other users who may open and edit it; a save from

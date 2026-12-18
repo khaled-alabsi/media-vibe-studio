@@ -22,8 +22,10 @@ Every video of this concept:
   when the character should not sings because there is no lyrics, but the [mouth] is moving". The song is made with
   its score, which says where the voice rests, and the mouth is closed by the score as well as by the voice's
   loudness.
-- Mixes its pictures freely: animated design rendered by the program, shots from a video model, and the avatar, each
-  where it serves the song best.
+- Is carried by animated design rendered by the program, with the avatar in it. A video model makes only short scenes
+  that are cut into that animated video, never the whole clip and never most of it. The owner, of a clip joined from
+  fifteen video model shots: "Stop it / It is failure / So we use the model for only short scenes to be merged in
+  video". Every reviewer refuses, as `major`, a clip made wholly or mostly of video model shots.
 - Cuts and moves on the song's beats and loud parts, and gives the song's drops and hits an effect of their own, so
   the clip feels live.
 - Puts every model's output in the clip only after its licence is read and allows publishing it.
@@ -32,10 +34,11 @@ Styles:
 
 - `avatar-singer`: the avatar sings through scenes of effects that hide her, with fire, thunder, breaking glass and
   her face floating through space among stars.
-- `video-model-clip`: every shot made by a video model, with the singer's pictures as its reference.
+- `video-model-clip`: how to make the short video model scenes the other styles cut in, with the singer's pictures
+  as the model's reference; never a whole clip on its own.
 - `avatar-design-video-mix`: the avatar, animated design and video model shots in one clip; to be done.
-- `techno`: a techno song with few words, shown by a video model's scenes of the singer listening, dancing and
-  banging her head on the song's parts, the camera moving around her, the avatar used little or not at all.
+- `techno`: a techno song with few words, carried by animated scenes, with short video model scenes of the singer
+  listening, dancing and banging her head cut in on the song's parts, the avatar used little.
 
 The owner has not decided yet how the styles and their tastes split: "We are not sure yet how we will do that. We
 might have different styles on the tastes."

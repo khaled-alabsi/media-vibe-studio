@@ -67,13 +67,17 @@ starts from them instead of from a hand-made page:
   that clip's own first frame, since the clip's size and framing can differ from the picture it was made from, and
   name it as that face's `mask` in the spec.
 - `plan` writes the scene list from the beats (one scene about every 14 seconds, each starting on a strong beat, her
-  faces taking turns), and `render` draws it as a tall 1080 x 1920 clip with the song's audio unchanged. `make` runs
+  faces taking turns), and `render` draws it as a tall 1080 x 1920 clip with the song's audio unchanged, but faded in
+  and out when the song starts or ends loud (the music model can cut a song off while it still plays). `make` runs
   the whole path from song to clip.
 - The scenes are in the page `renderer_web/music_clip/music_clip.html`: the bottle scenes (`show`, `shelf`, `wine`,
   `genie`, `spin`, `vanish`, `broken`, `rain`, `sea`), `space`, her face floating among stars, and the neon city's
   scenes with no bottle (the owner: "Another design / Use all body sizes for our singer in this video", then "No
   bottels"): `billboard`, `tvwall` and `arcade` show a face clip on a screen, `drive` and `train` a half body clip in a
-  car's and a train's window, `booth`, `grid` and `rooftop` a full body clip standing in the open. Its drop effects are
+  car's and a train's window, `booth`, `grid` and `rooftop` a full body clip standing in the open; `tunnel` shows a face
+  clip at the end of a neon tunnel, `hologram` and `club` a half body clip as a street hologram and on a club's stage with
+  lasers behind her, `highway` a full body clip on a highway with light trails. With these thirteen, no neon scene needs
+  to carry more than about 15 s of a three-minute song. Its drop effects are
   `lightning`, `crack` (breaking glass) and `fire` for the solo. The contract
   `renderer_web/music_clip/music_clip.contract.json` lists every scene kind and effect and the plan's format. A scene
   idea this page cannot draw is a tool missing from it: add it to the page, never draw it in another one.

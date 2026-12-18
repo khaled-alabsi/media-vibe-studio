@@ -67,8 +67,8 @@ the parent applies; where this file would contradict it, this file is wrong.
   language speaks Kokoro. The final voice is set back, and a copied or cloned voice made, only for the final version,
   after the user's changes.
 - **A video is a Studio project, so the user sees and edits it in the Studio.** Its scenes, words, pictures and
-  settings are its `project.json` under the Studio's projects folder (`output/studio-projects/<name>/`), and the
-  program builds it from there.
+  settings are its `project.json` in its own folder straight under the Studio's projects folder, `output/`
+  (`output/<name>/`), beside the command-line runs, and the program builds it from there.
 
 ## Setup check
 
@@ -112,7 +112,7 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
    example's look as the quality bar. The style's own parts give the details.
 4. **Start the video's Studio project as a copy of the style's template** (`agent-context/styles/examples/<style>/template/`,
    or the taste's own template, `agent-context/styles/examples/<style>/tastes/<taste>/template/`, when the taste has one)
-   in `output/studio-projects/<name>/`, its `folder` and `name` set to the new video. The copy is the project's shell
+   in `output/<name>/`, its `folder` and `name` set to the new video. The copy is the project's shell
    (its folder, its `media/` and its placeholder scenes): the planner decides which template scenes stay, and every
    scene the plan does not use is deleted from the project. A style without a template is
    started from its example's `project.json` with its words and pictures cleared, and the missing template is reported.
@@ -133,7 +133,7 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
    - **A `program` step** is the program's tool, called by you: the voice and the scenes are made and the video joined
      by the build below.
 6. **Read the words as a viewer first.** Before every build, run `mvs check-story
-   output/studio-projects/<name>/project.json --model <a model on your language host>` (or "Read as a viewer" in the
+   output/<name>/project.json --model <a model on your language host>` (or "Read as a viewer" in the
    Make menu). It lists each sentence nothing before it leads to, a flat welcome, no one to follow and scenes of
    numbers; change the words of every major fault and run it again until it exits 0. It keeps its reading beside the
    project (`story-check.json`), marked with the words it read. Its faults of the whole video (a flat opening, no
@@ -141,8 +141,8 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
    **Build the video**, in the background, from the repository root:
 
    ```bash
-   mvs build --project output/studio-projects/<name>/project.json --profile studio-full \
-     --output output/studio-projects/<name>/full/video-N.mp4
+   mvs build --project output/<name>/project.json --profile studio-full \
+     --output output/<name>/full/video-N.mp4
    ```
 
    It speaks every animation, checks each spoken line, renders every scene, runs the code checks and joins the video;
@@ -151,7 +151,7 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
 7. **Judge it, fix it, judge it again**: the three critic rounds of the Constitution, each on full-size frames of
    every scene. Fix a fault in the project and build again: the build reuses every scene that did not change.
    When your language host has a model that reads pictures, let it look first: `mvs check-pictures
-   output/studio-projects/<name>/full/video-N --scene <number> --reader-model <the model that reads pictures> --model
+   output/<name>/full/video-N --scene <number> --reader-model <the model that reads pictures> --model
    <a model that judges>` cuts the picture on screen as each sentence of that scene ends, has the first model say what
    it shows and the second judge whether it belongs to its sentence, a picture held over three sentences or shown
    again. Look yourself at every picture it names before you change it; it is a first reader, never the judge.
@@ -276,7 +276,8 @@ must stay see-through.
 Before you write a song's lyrics or prompt, read the song blueprint of its kind to its last line
 (`agent-context/blueprints/`, listed in its `README.md`) and make the song by it.
 
-A music video (concept `music-video`, styles `avatar-singer`, `video-model-clip` and `techno`) is made by one command with an action for
+A music video (concept `music-video`, styles `avatar-singer`, `video-model-clip` and `techno`) is carried by animated design, and a
+video model makes only short scenes cut into it, never the whole clip. It is made by one command with an action for
 each tool, from the repository root. Each tool is also a call of the model server, so a client that is not the command can
 ask for the same work:
 

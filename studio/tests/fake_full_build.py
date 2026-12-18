@@ -32,7 +32,7 @@ BUILD_LINES = [
     "    not made here: another program's language model holds this Mac's GPU",
     "  presenter: s01-adding-two-matrices (on mac-box)",
     "    made in 412 s on mac-box",
-    "video: output/studio-projects/adding-two-matrices/full/video-1.mp4",
+    "video: output/adding-two-matrices/full/video-1.mp4",
 ]
 FACE_STARTED_LINE_COUNT = 13          # the lines up to the face being asked of the other machine
 UNREACHED_LINES = [

@@ -1,12 +1,16 @@
 """Render a music clip: check its spec, write a copy of it with every path made whole, and run
 `renderer_web/render_music_clip.mjs` (Node and Chromium) on it, which draws every frame of the music clip page and lays the
-song under them, unchanged. The clip is tall, 1080 x 1920, unless the spec says another size."""
+song under them, unchanged but for a fade in and out where the clip would otherwise start or stop the sound hard. The clip
+is tall, 1080 x 1920, unless the spec says another size."""
 
 from __future__ import annotations
 
 import json
 import subprocess
 from pathlib import Path
+
+import numpy as np
+import soundfile
 
 import config
 from models.music_clip_errors import MusicClipRenderError
@@ -21,6 +25,8 @@ RENDER_SECONDS_PER_FRAME_LIMIT = 4.0                          # measured on the 
 FRAMES_TIMEOUT_MIN_S = 600
 SONG_END_TOLERANCE_SECONDS = 0.5                              # a clip that ends this close to the song's end holds the whole song
 FACE_FILE_FIELDS = ("video", "mask")                          # a face's fields that name a file, relative to the spec's folder
+EDGE_SECONDS = 0.5                                            # how much of the song's start and end is measured for loudness
+LOUD_EDGE_DB = -45.0                                          # a start or end louder than this is a hard cut: the music model can stop a song while it still plays
 
 
 def _find_song_seconds(song_path: Path) -> float:
@@ -31,10 +37,24 @@ def _find_song_seconds(song_path: Path) -> float:
     return facts["duration"]
 
 
+def _has_loud_edge(song_path: Path) -> bool:
+    """Tell me whether the song's first or last half second is louder than -45 dB, so playing it whole would start or stop
+    hard."""
+
+    sample_array, sample_rate = soundfile.read(song_path, always_2d=True)
+    mono_array = sample_array.mean(axis=1)
+    edge_samples = max(1, int(sample_rate * EDGE_SECONDS))
+    level_list = [20 * np.log10(np.sqrt((part ** 2).mean()) + 1e-9)
+                  for part in (mono_array[:edge_samples], mono_array[-edge_samples:])]
+
+    return bool(max(level_list) > LOUD_EDGE_DB)              # a plain bool: the render spec is written as JSON
+
+
 def build_render_spec(spec: dict,
                       spec_dir: Path) -> dict:
     """Give me the spec with its song, beats file, face clips, their masks and pictures as whole paths (they are relative to the spec's
-    folder), its beats read in and `audio_fades` set when the clip is a cut of the song and the spec says nothing; MusicClipSpecError
+    folder), its beats read in and `audio_fades` set when the clip is a cut of the song, or the whole of a song that starts
+    or ends loud, and the spec says nothing; MusicClipSpecError
     listing every problem, or the file that is missing."""
 
     problem_list = music_clip_spec_service.list_spec_problems(spec=spec)
@@ -65,7 +85,7 @@ def build_render_spec(spec: dict,
     if "audio_fades" not in render_spec:
         song_seconds = _find_song_seconds(song_path=song_path)
         is_whole_song = spec.get("start", 0) == 0 and spec["duration"] >= song_seconds - SONG_END_TOLERANCE_SECONDS
-        render_spec["audio_fades"] = not is_whole_song
+        render_spec["audio_fades"] = not is_whole_song or _has_loud_edge(song_path=song_path)
 
     return render_spec
 

@@ -102,6 +102,21 @@ def test_a_second_project_of_the_same_name_is_refused_and_the_first_is_kept(tmp_
     assert project_store.load_project(projects_dir=tmp_path, folder_name="same", user_name=OWNER) == first
 
 
+def test_a_new_project_never_writes_into_a_command_line_runs_folder_defect(tmp_path):
+    # Defect: the projects sit straight in output/ beside the command-line runs, and a new project named like a run
+    # would write its project file into that run's folder. Fix: a name is free only when no folder of any kind has it.
+    run_dir = tmp_path / "who-is-ada"
+    run_dir.mkdir()
+    (run_dir / "00_input.json").write_text("{}", encoding="utf-8")
+
+    with pytest.raises(StudioRequestError, match="who-is-ada"):
+        project_store.create_project(projects_dir=tmp_path, project_name="Who is Ada", kind="short", owner=OWNER)
+    free_name = project_store.find_free_project_name(projects_dir=tmp_path, project_name="Who is Ada")
+
+    assert free_name == "Who is Ada 2"
+    assert sorted(path.name for path in run_dir.iterdir()) == ["00_input.json"]
+
+
 def test_a_saved_project_opens_again_with_its_changes_and_a_new_time(tmp_path):
     project = project_store.create_project(projects_dir=tmp_path, project_name="Edit me", kind="short", owner=OWNER)
     changed = {**project, "updatedAt": "2000-01-01T00:00:00+00:00",

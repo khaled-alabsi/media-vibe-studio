@@ -1,0 +1,55 @@
+# Style: who is singer
+
+Fits: a short biography of one singer or band, told by a narrator over photos, as a tall YouTube Short of up to three
+minutes. An actor has `who-is-actor`, a place `who-is-place`.
+
+Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: none yet.
+
+Every rule of the concept holds: the eight parts, the face from the first second, one narrator with no moods, music
+made new for the person, real photos before drawings, the closing question in its own scene. This file adds only what
+is a singer's own: the designs of the stage and the record, and the music. The designs were built and kept one by one
+on the Freddie Mercury draft (`output/who-is-freddie-mercury-draft/project.json`), which is the example until a
+singer video is published.
+
+## Every worker
+
+- Nothing on screen plays the singer's music, since the singer's recordings are under copyright and are never played:
+  no turning record, no needle, no running tape, no play button. The owner: "showing a playing record that we cannot
+  play it's a bad idea."
+- Every object on screen is cut from a real photo, never drawn as flat shapes. The owner sent back a flat red sleeve
+  ("Cheap"), a drawn disc and a drawn record crate.
+- The words on screen take the look of the singer's kind of music, named once for the video as `genre` in every
+  singer tool: `rock`, `metal`, `pop`, `soul`, `country` or `hiphop`. The owner: "the text should be dynamic depending
+  on the character. So if it's hard metals, it would be like another font, maybe with some skulls on it."
+- No date stays on a photo: the year and the place come in at their word, stay about 2.5 seconds and leave again. The
+  owner: "Something that is stuck on the image, I don't like it. If it's something it show and hide after that in very
+  very creative way, it would be nicer."
+
+## Scene plan
+
+The parts every video of this style keeps, in this order:
+
+1. **The opening, `stage_bar`.** The portrait fills the frame; a bar across the full width comes in under the chin,
+   with the singer on stage in a small window on its left (stage photos with a moving camera) and the best-known song
+   and the name on its right, each printed at its word. The owner picked it: "Yes use this". The small window is a
+   picture on a picture, which the owner allows for this bar only.
+2. **The life, `tour_photos`.** The life photo after photo, each filling the frame while the camera travels across it,
+   a fast sideways move to the next, and a backstage pass with the year and the place that drops in and is pulled up.
+   The owner: "I like how you are sliding the images and the animation."
+3. **The songs, `gold_disc_wall`.** The best-known songs as real gold record awards on a red felt wall, the camera
+   close on each award at the word that names its song, then down to the next, and out to the whole wall at the end.
+   Never a drawn box or crate that a record pops out of.
+4. **The death, `memorial_photo`**, when the singer died, and **the closing question, `brush_photo`**, in its own
+   scene over a new photo.
+
+Between them, general tools fit the other parts: `spotlight_photo` (a place, a statue, an honour), and
+`screen_recording` with `layout` `tv` for the singer's own speaking voice from a free interview, never a song.
+
+## Voice and music
+
+- The narrator is the concept's: Savannah, with no moods.
+- The music is a new piece in the mood of the best-known song's most remembered part: its instruments, its tempo and
+  its feeling, never its tune or its words, a short part looped under the whole video. The owner, of Freddie
+  Mercury: "music similar to Bohemian, the song that says Mama, I Got to Go, just a small part of it and keep repeating
+  it." Write the song and the part it follows into the music prompt, and listen to the loop before it goes into a
+  video.

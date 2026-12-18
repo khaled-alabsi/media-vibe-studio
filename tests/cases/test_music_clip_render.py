@@ -72,7 +72,19 @@ def test_the_render_spec_has_whole_paths_the_beats_read_in_and_the_sound_fading_
     whole = copy.deepcopy(spec)
     whole["duration"] = SONG_SECONDS
     whole["scenes"][1]["start"] = 1.5
-    harness.check("a clip of the whole song leaves its sound as it is",
+    # the click track clicks at its first moment: a whole song that starts loud would start hard, so it fades
+    loud = music_clip_render_service.build_render_spec(spec=whole, spec_dir=folder)
+    harness.check("a clip of the whole song that starts loud fades its sound", loud["audio_fades"] is True, "loud")
+    harness.check("the render spec can be written as JSON, as the renderer reads it",
+                  json.loads(json.dumps(loud))["audio_fades"] is True, "json")
+    # Defect: a song the music model cut off at 180 s while it still played was laid under a whole clip unchanged, so the
+    # sound started and stopped at full level while the picture faded. Fix: a whole song fades only where its first or
+    # last half second is loud; a song that starts and ends quietly is kept as it is.
+    samples, _ = soundfile.read(folder / "song.wav")
+    quiet_edges = np.concatenate([np.zeros(int(RATE * 0.6), dtype=np.float32), samples[int(RATE * 0.6):-int(RATE * 0.6)],
+                                  np.zeros(int(RATE * 0.6), dtype=np.float32)])
+    soundfile.write(folder / "song.wav", quiet_edges, RATE)
+    harness.check("a clip of the whole song that starts and ends quietly leaves its sound as it is",
                   music_clip_render_service.build_render_spec(spec=whole, spec_dir=folder)["audio_fades"] is False, "whole")
     from_middle = copy.deepcopy(spec)
     from_middle["start"] = 1.0
@@ -84,7 +96,8 @@ def test_the_render_spec_has_whole_paths_the_beats_read_in_and_the_sound_fading_
                   music_clip_render_service.build_render_spec(spec=said, spec_dir=folder)["audio_fades"] is True, "said")
 
 
-NEON_SCENE_KIND_SET = {"billboard", "drive", "booth", "grid", "tvwall", "train", "arcade", "rooftop"}  # the neon city's scenes
+NEON_SCENE_KIND_SET = {"billboard", "drive", "booth", "grid", "tvwall", "train", "arcade", "rooftop",  # the neon city's scenes
+                       "tunnel", "hologram", "highway", "club"}
 PAGE_PATH = config.PLAYBOOK_ROOT / "renderer_web" / "music_clip" / "music_clip.html"  # the page that draws every scene
 
 
@@ -149,6 +162,7 @@ def test_a_clip_is_rendered_tall_with_the_song_under_it_unchanged_and_a_picture_
     folder = _build_folder()
     spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
     spec["duration"] = SONG_SECONDS                          # the whole song: its sound is laid under the picture as it is
+    spec["audio_fades"] = False                              # the click track starts loud, which would fade it by itself
     output_path = folder / "clip.mp4"
     record = music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path,
                                                    work_dir=folder / "work", still_second_list=[1.2])
@@ -178,18 +192,29 @@ def test_the_neon_city_scenes_render_her_face_half_and_full_body_with_a_mask_and
     folder = _build_folder()
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=white:s=64x112", "-frames:v", "1",
                     str(folder / "mask.png")], check=True)
-    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
-    kind_list = sorted(NEON_SCENE_KIND_SET)
-    spec["duration"] = SONG_SECONDS
-    spec["scenes"] = [{"kind": kind, "start": round(index * SONG_SECONDS / len(kind_list), 3), "face": index % 2}
-                      for index, kind in enumerate(kind_list)]
-    spec["faces"][1]["mask"] = "mask.png"
-    spec["drops"] = [{"at": 3.6, "effect": "crack"}]
-    output_path = folder / "neon.mp4"
-    second_list = [scene["start"] + 0.25 for scene in spec["scenes"]]
-    record = music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path,
-                                                   work_dir=folder / "work", still_second_list=second_list)
-    harness.check("every frame of the song was drawn", record["frames"] == 40, str(record))
+    base_spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    all_kind_list = sorted(NEON_SCENE_KIND_SET)
+    # six scenes to a clip, so each lasts about two thirds of a second and its frame at 0.25 s is past the fade between
+    # scenes (twelve in one 4 s clip put that frame inside the fade)
+    half = (len(all_kind_list) + 1) // 2
+    for part, kind_list in enumerate([all_kind_list[:half], all_kind_list[half:]]):
+        spec = copy.deepcopy(base_spec)
+        spec["duration"] = SONG_SECONDS
+        spec["scenes"] = [{"kind": kind, "start": round(index * SONG_SECONDS / len(kind_list), 3), "face": index % 2}
+                          for index, kind in enumerate(kind_list)]
+        spec["faces"][1]["mask"] = "mask.png"
+        spec["drops"] = [{"at": 3.6, "effect": "crack"}]
+        output_path = folder / f"neon-{part}.mp4"
+        second_list = [scene["start"] + 0.25 for scene in spec["scenes"]]
+        record = music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path,
+                                                       work_dir=folder / f"work-{part}", still_second_list=second_list)
+        harness.check("every frame of the song was drawn", record["frames"] == 40, str(record))
+        _check_scenes_draw(output_path=output_path, second_list=second_list, kind_list=kind_list)
+
+
+def _check_scenes_draw(output_path: Path,
+                       second_list: list[float],
+                       kind_list: list[str]) -> None:
     for second, kind in zip(second_list, kind_list):
         frame_bytes = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(second), "-i", str(output_path), "-frames:v", "1",
                                       "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
@@ -218,6 +243,33 @@ def test_the_arcade_shows_her_face_from_its_first_second_to_its_last_defect():
         frame = np.frombuffer(frame_bytes, dtype=np.uint8).reshape(-1, 3).astype(int)
         green_share = float((frame[:, 1] > 2 * (frame[:, 0] + frame[:, 2]) + 40).mean())
         harness.check(f"her face is on screen at {second} s of the arcade", green_share > 0.01, f"{second}: {green_share}")
+
+
+def test_the_grid_floor_never_covers_her_legs_defect():
+    # Defect: on the glowing grid her legs vanished below the floor's far line for part of the scene, then her feet came
+    # back: the see-through floor was sometimes drawn after her picture, which writes no depth, and painted over it.
+    # Fix: every see-through thing lying flat is drawn before the rest of the scene.
+    folder = _build_folder()
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=0x00ff00:s=256x256:r=25:d=4", "-c:v",
+                    "libx264", "-pix_fmt", "yuv420p", str(folder / "green.mp4")], check=True)
+    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    spec["duration"] = SONG_SECONDS
+    spec["scenes"] = [{"kind": "grid", "start": 0, "face": 0}]
+    spec["faces"] = [{"video": "green.mp4", "tint": "#ffffff"}]
+    spec["drops"] = []
+    output_path = folder / "grid.mp4"
+    music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path, work_dir=folder / "work")
+    # her square green stand-in shows whole, as tall as it is wide, at the scene's start, middle and end
+    for second in (0.8, SONG_SECONDS / 2, SONG_SECONDS - 0.8):
+        frame_bytes = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(second), "-i", str(output_path), "-frames:v", "1",
+                                      "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+        frame = np.frombuffer(frame_bytes, dtype=np.uint8).reshape(480, 270, 3).astype(int)
+        is_green = frame[:, :, 1] > 2 * (frame[:, :, 0] + frame[:, :, 2]) + 40
+        row_list, column_list = np.nonzero(is_green)
+        height = int(row_list.max() - row_list.min() + 1) if len(row_list) else 0
+        width = int(column_list.max() - column_list.min() + 1) if len(column_list) else 1
+        harness.check(f"her stand-in shows whole on the grid at {second} s", height >= 0.85 * width,
+                      f"{second}: {height} high, {width} wide")
 
 
 def test_a_still_drawn_after_a_crack_does_not_hide_her_face_before_the_crack_defect():
