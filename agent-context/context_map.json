@@ -239,7 +239,7 @@
       "why": "writes the book a project made step by step is planned from; without it, the planner knows only a topic line",
       "instruction": "content.md",
       "identity": {"number": "0", "label": "content", "doing": "writing the whole content a video is made from, before any scene is planned"},
-      "base": ["constitution.md", "warning.md"],
+      "base": ["constitution.md", "warning.md", "research-protocol.md"],
       "contracts": [],
       "templates": [],
       "output": [],

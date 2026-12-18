@@ -74,7 +74,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   (never credited on the video).
 - **Fetch a missing picture the moment a step finds it missing.** When you plan, check, draw or review and a sentence
   or a scene needs a picture or a clip that the usable media does not hold (a person it names, a place, a work, the
-  moment of a year), search the internet for it at once, the way "Research enhancement" says: the same sources, a
+  moment of a year), search the internet for it at once, by the research protocol and the way "Research enhancement"
+  says: the same sources, a
   licence that allows reuse, one line on what it really shows. Download it into the request's `resources/` (in a Studio
   project, its `media/`), add it to the usable media with its credit, and go on with it. A real photo or clip always
   beats a drawing: draw only after this search found nothing, and write the searches (the words and the sites) beside
@@ -369,6 +370,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 
 ## Timeline research
 
+- Read the research protocol, `agent-context/base/research-protocol.md`, to its last line before the first search. It
+  says how you research and how you write search queries; this part says only what the concept's research collects.
 - Search everything about the person that is on the internet: their whole story, from birth to now. Facts come from
   known sources only: the person's Wikipedia and Britannica pages, their own site, large newspapers, their own
   interviews and books.
@@ -404,6 +407,7 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 
 ## Research enhancement
 
+- Read the research protocol, `agent-context/base/research-protocol.md`, to its last line before the first search.
 - Read the research note and the media list, and find each event with little or no usable media.
 - For those events, search only for media whose licence allows reuse with credit: Wikimedia Commons and Openverse
   first, then the person's own free channels, public archives and press kits. Legal video clips of the person, and
