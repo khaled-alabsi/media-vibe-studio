@@ -1,0 +1,617 @@
+{
+ "name": "Who is Dolly Parton (German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-singer",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "dolly-parton-country-fingerpicking",
+ "pictures": [
+  {
+   "file": "2010-liseberg-applause-award-portrait.jpg",
+   "prompt": "2010-liseberg-applause-award-portrait",
+   "credit": "Curtis Hilbun | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Dolly_Parton_accepting_Liseberg_Applause_Award_2010_portrait.jpg"
+  },
+  {
+   "file": "2005-grand-ole-opry-dod-photo.jpg",
+   "prompt": "2005-grand-ole-opry-dod-photo",
+   "credit": "Tech. Sgt. Cherie A. Thurlby, US Air Force | Public domain | https://commons.wikimedia.org/wiki/File:Dolly_parton_grand_ole_opry.jpg"
+  },
+  {
+   "file": "2005-nashville-dod-photo.jpg",
+   "prompt": "2005-nashville-dod-photo",
+   "credit": "Tech. Sgt. Cherie A. Thurlby, US Air Force | Public domain | https://commons.wikimedia.org/wiki/File:Dolly_Parton_in_Nashville_april_2005.jpg"
+  },
+  {
+   "file": "2024-tennessee-mountain-home-replica-dollywood-4x.png",
+   "prompt": "2024-tennessee-mountain-home-replica-dollywood",
+   "credit": "Lorie Shaull | CC BY 2.0 | https://www.flickr.com/photos/number7cloud/53930817261/; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1970-rca-press-photo.jpg",
+   "prompt": "1970-rca-press-photo",
+   "credit": "RCA Records | Public domain | https://commons.wikimedia.org/wiki/File:Dolly_Parton_-_RCA_Press_Photo_(1970).jpg"
+  },
+  {
+   "file": "1984-with-husband-carl-dean-pool-alan-light-b-4x.png",
+   "prompt": "1984-with-husband-carl-dean-pool-alan-light-b",
+   "credit": "Alan Light | CC BY 2.0 | https://www.flickr.com/photos/alan-light/51689152926/; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2018-loc-interview-imagination-library.webm",
+   "prompt": "2018-loc-interview-imagination-library",
+   "credit": "Library of Congress | Public domain | https://commons.wikimedia.org/wiki/File:Dolly_Parton_Interview_Library_of_Congress.webm"
+  },
+  {
+   "file": "2000-kingkongphoto.jpg",
+   "prompt": "2000-kingkongphoto",
+   "credit": "Kingkongphoto and www.celebrity-photos.com | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Dolly_Parton_2000.jpg"
+  },
+  {
+   "file": "2014-blue-smoke-tour-knoxville.jpg",
+   "prompt": "2014-blue-smoke-tour-knoxville",
+   "credit": "Kristopher Harris | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Dolly_Parton_at_%27Blue_Smoke_World_Tour%27_in_Knoxville.jpg"
+  },
+  {
+   "file": "1969-porter-wagoner-and-dolly-parton-publicity.jpg",
+   "prompt": "1969-porter-wagoner-and-dolly-parton-publicity",
+   "credit": "Moeller Talent, Inc. Nashville (management) | Public domain | https://commons.wikimedia.org/wiki/File:Porter_Wagoner_and_Dolly_Parton_1969.jpg"
+  },
+  {
+   "file": "1959-age-12-goldband-records-portrait.jpg",
+   "prompt": "1959-age-12-goldband-records-portrait",
+   "credit": "Goldband Records | Public domain | https://commons.wikimedia.org/wiki/File:Dolly_Parton_at_age_12_(1959).jpg"
+  },
+  {
+   "file": "1965-monument-records-ad-portrait-cropped.jpg",
+   "prompt": "1965-monument-records-ad-portrait-cropped",
+   "credit": "Monument Records | Public domain | https://commons.wikimedia.org/wiki/File:Happy,_Happy_Birthday_Baby_-_ad_1965_(cropped).jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-opening",
+   "title": "Opening: Dolly Parton's face",
+   "context": "The first seconds: her face, the song she is best known for, the surprising fact that she turned Elvis Presley's manager down over it, and her name.",
+   "template": "stage_bar",
+   "data": {
+    "src": "resource:2010-liseberg-applause-award-portrait.jpg",
+    "face": {
+     "x": 0.27,
+     "y": 0.17,
+     "w": 0.21,
+     "h": 0.18
+    },
+    "genre": "country",
+    "kicker": "Known for",
+    "song": "I Will Always Love You",
+    "name": "Dolly Parton",
+    "shots": [
+     {
+      "src": "resource:2005-grand-ole-opry-dod-photo.jpg",
+      "from": {
+       "x": 0.62,
+       "y": 0.45
+      },
+      "to": {
+       "x": 0.76,
+       "y": 0.4
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know her song I Will Always Love You.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "bar",
+       "targets": [],
+       "at": 0.1
+      },
+      {
+       "action": "print",
+       "targets": [
+        "song"
+       ],
+       "at": 0.4
+      }
+     ],
+     "subtitle": "Du kennst ihren Song I Will Always Love You."
+    },
+    {
+     "words": "Elvis Presley wanted to record it, but his manager asked for half of the song's rights. She said no.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Elvis Presley wollte ihn aufnehmen, doch sein Manager verlangte die Hälfte der Rechte am Song. Sie sagte nein."
+    },
+    {
+     "words": "She was the singer and songwriter Dolly Parton.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "print",
+       "targets": [
+        "name"
+       ],
+       "at": 0.6
+      }
+     ],
+     "subtitle": "Sie war die Sängerin und Songwriterin Dolly Parton."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-start",
+   "title": "Where it started: the Smoky Mountains",
+   "context": "After her name, the story goes back to where she came from: a poor family in the Smoky Mountains, the brother she lost, and the music that got the family through.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:2024-tennessee-mountain-home-replica-dollywood-4x.png",
+    "light": "none",
+    "spots": [
+     {
+      "id": "home",
+      "x": 0.35,
+      "y": 0.05,
+      "w": 0.6,
+      "h": 0.4,
+      "note": "Smoky Mountains, 1946"
+     },
+     {
+      "id": "sign",
+      "x": 0.21,
+      "y": 0.41,
+      "w": 0.37,
+      "h": 0.35
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Her story began in nineteen forty-six, in a poor family in the Smoky Mountains.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "home"
+       ],
+       "at": 0.4
+      }
+     ],
+     "subtitle": "Ihre Geschichte begann 1946 in einer armen Familie in den Smoky Mountains."
+    },
+    {
+     "words": "In nineteen fifty-five, her pregnant mother fell ill with meningitis and was not expected to live.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "home"
+       ],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "1955 erkrankte ihre schwangere Mutter an Hirnhautentzündung, und niemand glaubte, dass sie überlebt."
+    },
+    {
+     "words": "She lived, but her brother Larry was born early and died one day later.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "sign"
+       ],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "Sie überlebte, doch ihr Bruder Larry kam zu früh zur Welt und starb einen Tag später."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-nashville",
+   "title": "Nashville and Carl Dean",
+   "context": "After music got her family through, she went where music was made: Nashville, where on her first day she met the man she married.",
+   "template": "tour_photos",
+   "data": {
+    "genre": "country",
+    "stops": [
+     {
+      "id": "nashville",
+      "src": "resource:1965-monument-records-ad-portrait-cropped.jpg",
+      "year": 1964,
+      "place": "Nashville",
+      "from": {
+       "x": 0.5,
+       "y": 0.25
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.35
+      }
+     },
+     {
+      "id": "laundromat",
+      "src": "resource:2005-nashville-dod-photo.jpg",
+      "year": 1964,
+      "place": "Laundromat, Nashville",
+      "from": {
+       "x": 0.5,
+       "y": 0.3
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.45
+      }
+     },
+     {
+      "id": "carl",
+      "src": "resource:1984-with-husband-carl-dean-pool-alan-light-b-4x.png",
+      "year": 1966,
+      "place": "Georgia",
+      "from": {
+       "x": 0.14,
+       "y": 0.3
+      },
+      "to": {
+       "x": 0.38,
+       "y": 0.35
+      }
+     },
+     {
+      "id": "porter",
+      "src": "resource:1969-porter-wagoner-and-dolly-parton-publicity.jpg",
+      "year": 1967,
+      "place": "Nashville",
+      "from": {
+       "x": 0.35,
+       "y": 0.35
+      },
+      "to": {
+       "x": 0.6,
+       "y": 0.35
+      }
+     },
+     {
+      "id": "solo",
+      "src": "resource:1970-rca-press-photo.jpg",
+      "year": 1974,
+      "place": "Nashville",
+      "from": {
+       "x": 0.5,
+       "y": 0.3
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.45
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "She wanted to sing. The day after she finished school, in nineteen sixty-four, she moved to Nashville.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "nashville"
+       ],
+       "at": 0.4
+      }
+     ],
+     "subtitle": "Sie wollte singen. Am Tag nach dem Schulabschluss, 1964, zog sie nach Nashville."
+    },
+    {
+     "words": "Her autobiography says that her first day there began at a laundromat.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Laut ihrer Autobiografie begann ihr erster Tag dort in einem Waschsalon."
+    },
+    {
+     "words": "A man named Carl Dean drove up. He said she might get sunburned because of her shirt.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "laundromat"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Ein Mann namens Carl Dean fuhr vor. Er meinte, sie könnte wegen ihrer Bluse einen Sonnenbrand bekommen."
+    },
+    {
+     "words": "They began talking, and in nineteen sixty-six they married.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "carl"
+       ],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "Sie kamen ins Gespräch, und 1966 heirateten sie."
+    },
+    {
+     "words": "Womb illness and surgery in her late thirties meant they never had children. She later said she had no regrets.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Eine Erkrankung der Gebärmutter und eine Operation Ende dreißig bedeuteten, dass sie nie Kinder bekamen. Später sagte sie, sie bereue es nicht."
+    },
+    {
+     "words": "As a singer, she said, duets were Nashville's most open role for women. In nineteen sixty-seven, singer Porter Wagoner invited her onto his television show.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "porter"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Als Sängerin, sagte sie, standen Frauen in Nashville vor allem Duette offen. 1967 holte der Sänger Porter Wagoner sie in seine Fernsehshow."
+    },
+    {
+     "words": "Their duets were country hits. Even so, she wanted a career of her own. In nineteen seventy-four she left his show.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "solo"
+       ],
+       "at": 0.65
+      }
+     ],
+     "subtitle": "Ihre Duette wurden Country-Hits. Trotzdem wollte sie eine eigene Karriere. 1974 verließ sie seine Show."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-songs",
+   "title": "Her songs: I Will Always Love You and Nine to Five",
+   "context": "After her marriage, her songs: the goodbye to Porter Wagoner that became the song of the opening, and the film song that was nominated for an Oscar.",
+   "template": "gold_disc_wall",
+   "data": {
+    "genre": "country",
+    "artist": "Dolly Parton",
+    "records": [
+     {
+      "id": "always",
+      "title": "I Will Always Love You",
+      "year": 1974,
+      "certified": "gold"
+     },
+     {
+      "id": "nine",
+      "title": "9 to 5",
+      "year": 1980,
+      "certified": "platinum"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "She wrote I Will Always Love You about that goodbye.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "award",
+       "targets": [
+        "always"
+       ],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "Über diesen Abschied schrieb sie I Will Always Love You."
+    },
+    {
+     "words": "Keeping the song's rights brought her millions in royalties.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Weil sie die Rechte am Song behielt, brachte er ihr Millionen an Tantiemen."
+    },
+    {
+     "words": "She went to Hollywood. In nineteen eighty, she played a secretary in her first film, Nine to Five. It is about women at work.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "award",
+       "targets": [
+        "nine"
+       ],
+       "at": 0.64
+      }
+     ],
+     "subtitle": "Sie ging nach Hollywood. 1980 spielte sie in ihrem ersten Film, Nine to Five, eine Sekretärin. Er handelt von Frauen im Beruf."
+    },
+    {
+     "words": "Her title song was nominated for an Oscar and won Grammys. She kept on making music.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Ihr Titelsong wurde für einen Oscar nominiert und gewann Grammys. Sie machte weiter Musik."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-death",
+   "title": "Her father, her husband, and her death",
+   "context": "After her songs, the end of her life: the death of Carl Dean, the man from the laundromat of the Nashville scene, then her own.",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:2000-kingkongphoto.jpg",
+    "face": {
+     "x": 0.26,
+     "y": 0.23,
+     "w": 0.49,
+     "h": 0.39
+    },
+    "name": "Dolly Parton",
+    "died": 2026,
+    "place": "Nashville"
+   },
+   "animations": [
+    {
+     "words": "In August twenty twenty-six, she died of cancer in Nashville. Carl Dean, the man from the laundromat, had died the year before, after almost sixty years of marriage.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.2
+      }
+     ],
+     "subtitle": "Im August 2026 starb sie in Nashville an Krebs. Carl Dean, der Mann aus dem Waschsalon, war ein Jahr zuvor gestorben, nach fast sechzig Jahren Ehe."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-library",
+   "title": "What she left: the Imagination Library, in her own voice",
+   "context": "After her death, what she left behind: the Imagination Library she started for her father. She tells in her own voice, at the Library of Congress in 2018, why she started it, and that her father lived to see it grow; then the narrator says when he died.",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2018-loc-interview-imagination-library.webm",
+    "recording_width": 1280,
+    "recording_height": 720,
+    "layout": "tv",
+    "clip_start": 32.3,
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "She left behind the Imagination Library.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Sie hinterließ die Imagination Library."
+    },
+    {
+     "words": "In twenty eighteen, at the Library of Congress, she told why she had started it.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "2018 erzählte sie in der Library of Congress, warum sie sie gegründet hatte."
+    },
+    {
+     "words": "But the actual beginning of the Imagination Library was based on my own life and my own dad, who was not able to read nor write, but one of the smarter people that one would ever want to know. And Daddy got to live long enough to see it begin to take off and do good, and to hear the kids call me the book lady.",
+     "mood": "neutral",
+     "recording": "resource:2018-loc-interview-imagination-library.webm@32.3-52.3",
+     "events": [
+      {
+       "action": "clear",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "„Der eigentliche Anfang der Imagination Library war mein eigenes Leben und mein eigener Vater, der weder lesen noch schreiben konnte, aber einer der klügsten Menschen war, die man sich vorstellen kann. Und Daddy hat noch erlebt, wie sie in Fahrt kam und Gutes tat, und wie die Kinder mich die Bücherfrau nannten.“"
+    },
+    {
+     "words": "Her father died in two thousand.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Ihr Vater starb im Jahr 2000."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-question",
+   "title": "A question for you",
+   "context": "After her own voice about her father and her library, a pause over a new photo of her on stage, then one question for the comments.",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:2014-blue-smoke-tour-knoxville.jpg"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which of her songs do you know by heart?",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Welchen ihrer Songs kannst du auswendig?"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}
