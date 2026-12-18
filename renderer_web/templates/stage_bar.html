@@ -52,6 +52,7 @@
   const SHOT_CHANGE_SECONDS = 0.3;         // one stage photo gives way to the next in this long
   const DRIFT_SHARE = 0.05;                // the image is this much larger at the scene's end than at its start
   const WINDOW_ZOOM = 1.25;                // a stage photo is drawn this much larger than the window needs, so the camera has room to travel
+  const SHOT_PUSH_IN_SHARE = 0.06;         // the window's camera pushes in this much over one stage photo
   const WORD_SIZE_PX = {song: {most: 56, least: 36}, name: {most: 46, least: 34}};
   const SECONDS = {bar: BAR_IN_SECONDS, print: PRINT_SECONDS};
   const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
@@ -142,12 +143,19 @@
     for (const shot of data.shots) {
       const shotImage = await loadImage(shot.src);
       const scale = WINDOW_ZOOM * kit.findCoverScale(shotImage.naturalWidth, shotImage.naturalHeight, canvas.width, canvas.height, shot.src);
-      shotList.push({...shot, image: shotImage, scale});
+      // the window's camera keeps each face the program found whole inside the window (`photo_faces`, shares of the photo): the
+      // owner, of a singer's face slid half out of the window, "Faces are moved in this video out of the box"
+      const faceEntry = (data.photo_faces || []).find((one) => one.src === shot.src);
+      const shownAt = (shownScale) => ({x: canvas.width / (shotImage.naturalWidth * shownScale), y: canvas.height / (shotImage.naturalHeight * shownScale)});
+      const held = PhotoCameraKit.holdFacesWhole({toolName: "stage_bar", photoName: `stage photo ${shotList.length + 1}`, move: shot,
+                                                  faceList: faceEntry ? faceEntry.faces : [], wideShown: shownAt(scale),
+                                                  closeShown: shownAt(scale * (1 + SHOT_PUSH_IN_SHARE))});
+      shotList.push({...shot, from: held.from, to: held.to, image: shotImage, scale});
     }
     const windowStart = barIn ? barIn.start : 0;
     const shotSeconds = (sceneEnd - windowStart) / shotList.length;
     const drawShot = (shot, share, alpha) => {
-      const place = PhotoCameraKit.placePhoto({photoWidth: shot.image.naturalWidth, photoHeight: shot.image.naturalHeight, scale: shot.scale * (1 + 0.06 * share),
+      const place = PhotoCameraKit.placePhoto({photoWidth: shot.image.naturalWidth, photoHeight: shot.image.naturalHeight, scale: shot.scale * (1 + SHOT_PUSH_IN_SHARE * share),
                                                middleX: mix(shot.from.x, shot.to.x, share), middleY: mix(shot.from.y, shot.to.y, share),
                                                areaWidth: canvas.width, areaHeight: canvas.height});
       context.globalAlpha = alpha;
@@ -178,7 +186,10 @@
           line.style.transform = line === mark ? `scale(${shown})` : `translateX(${(1 - shown) * WORD_SLIDE_PX}px)`;
         }
       }
-      window.stageBarState = {time, barShare, chinY, bar: {top: barTop, height: BAR_HEIGHT_PX}, shotNumber: number + 1, frame: {width: FRAME_W, height: FRAME_H}};
+      window.stageBarState = {time, barShare, chinY, bar: {top: barTop, height: BAR_HEIGHT_PX}, shotNumber: number + 1, frame: {width: FRAME_W, height: FRAME_H},
+                              window: {width: canvas.width, height: canvas.height, pushIn: SHOT_PUSH_IN_SHARE},
+                              shots: shotList.map((shot) => ({from: shot.from, to: shot.to, scale: shot.scale,
+                                                              width: shot.image.naturalWidth, height: shot.image.naturalHeight}))};
     };
     kit.onSeek(drawMoment);
     drawMoment(0);

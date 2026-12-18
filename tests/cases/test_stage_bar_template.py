@@ -89,3 +89,55 @@ def test_the_bar_comes_in_under_the_chin_and_the_words_show_only_from_their_own_
     harness.check("the song shows after its print, the name not yet", after_song["songShown"] == 1 and after_song["nameShown"] == 0,
                   f"song {after_song['songShown']}, name {after_song['nameShown']}")
     harness.check("the name shows after its own print", after_name["nameShown"] == 1, str(after_name["nameShown"]))
+
+
+STAGE_FACE = {"x": 0.55, "y": 0.62, "w": 0.2, "h": 0.3}             # a large face low on the stage photo, below the move's points
+
+
+def _find_shown_range(area_px: float,
+                      photo_px: float,
+                      scale: float,
+                      middle_share: float) -> tuple[float, float]:
+    """Give me the part of the photo, as shares from and to, that the window shows on one axis (PhotoCameraKit.placeAxis)."""
+
+    shown_px = photo_px * scale
+    left_px = min(0.0, max(area_px - shown_px, area_px / 2 - middle_share * shown_px))
+
+    return -left_px / shown_px, (area_px - left_px) / shown_px
+
+
+def test_the_stage_window_keeps_a_face_of_its_photo_whole_while_its_camera_moves_defect():
+    # Defect: a singer's opening slid the stage photo in its small window until the singer's face left the window and was cut;
+    # the owner: "Faces are moved in this video out of the box". Fix: the window's camera reads the faces the program found on
+    # the photo and moves its points so each face stays whole in the window, at the move's start and its end.
+    folder = _write_photos()
+    Image.new(mode="RGB", size=(1600, 1000), color=(40, 60, 90)).save(folder / "stage-face.png")
+    data = {**DATA, "shots": [{"src": "resource:stage-face.png", "from": {"x": 0.4, "y": 0.3}, "to": {"x": 0.5, "y": 0.25}}]}
+    animation_list = [{"index": 1, "start": 0.0, "end": 4.0}, {"index": 2, "start": 4.0, "end": 8.0}]
+    spec = {"template": "stage_bar", "header": "Opening", "web_data": data,
+            "animations": [{"animation": 1, "events": [{"action": "bar", "targets": [], "at": 0.25}]},
+                           {"animation": 2, "events": [{"action": "print", "targets": ["name"], "at": 0.5}]}]}
+    plan = ScenePlanRequest(template="stage_bar", cast_dict={}, on_screen_dict={}, resource_dir=folder)
+    timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
+                                                                 {"slug": "s01-opening", "duration": 8.4, "animations": animation_list},
+                                                                 page_probe.TALL, 15, plan)
+    harness.check("the opening with a stage face compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
+    # the face as the program's face search hands it to the page (a plain test picture holds none it could find)
+    timeline["data"]["photo_faces"] = [{"src": timeline["data"]["shots"][0]["src"], "faces": [STAGE_FACE]}]
+    placed = page_probe.event_timing.place_event_starts(timeline=timeline)
+    page_probe.theme.apply_style(page_probe.STYLE_NAME)
+    look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
+    look["NAME"] = page_probe.STYLE_NAME
+    look["HEADER"] = page_probe.theme.find_header_colour()
+    state = page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": 5.0,
+                               "expression": f"async () => {{{READ_SCRIPT}}}"}])[0]
+    shot = state["shots"][0]
+    window = state["window"]
+    for point_name, scale in (("from", shot["scale"]), ("to", shot["scale"] * (1 + window["pushIn"]))):
+        point = shot[point_name]
+        low_x, high_x = _find_shown_range(window["width"], shot["width"], scale, point["x"])
+        low_y, high_y = _find_shown_range(window["height"], shot["height"], scale, point["y"])
+        is_whole = (low_x <= STAGE_FACE["x"] and STAGE_FACE["x"] + STAGE_FACE["w"] <= high_x
+                    and low_y <= STAGE_FACE["y"] and STAGE_FACE["y"] + STAGE_FACE["h"] <= high_y)
+        harness.check(f"at the move's {point_name} the face is whole in the window", is_whole,
+                      f"window shows x {low_x:.2f} to {high_x:.2f}, y {low_y:.2f} to {high_y:.2f}; face {STAGE_FACE}")

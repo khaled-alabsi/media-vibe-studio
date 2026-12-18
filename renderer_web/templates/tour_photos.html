@@ -55,11 +55,8 @@
   const SWING_START_DEGREES = 11;          // how far the pass hangs to the side as it falls in
   const SWINGS_A_SECOND = 1.15;            // how fast it swings
   const SWING_FADE_A_SECOND = 1.6;         // how fast the swing dies down
-  // a found face is kept whole with room for its hair, chin and sides (film_reel's measures): the owner, of a face cut at the
-  // frame's edge, "I only want to see the nose of someone in a video and then zoom to his lips. Why the fuck should anyone do that?"
-  const HAIR_ROOM_SHARE = 0.6;             // the room kept above a found face, as a share of the face's height
-  const CHIN_ROOM_SHARE = 0.3;             // and below it
-  const FACE_SIDE_ROOM_SHARE = 0.3;        // and at each side, as a share of its width
+  // a found face is kept whole with room for its hair, chin and sides (PhotoCameraKit.holdFacesWhole): the owner, of a face cut at
+  // the frame's edge, "I only want to see the nose of someone in a video and then zoom to his lips. Why the fuck should anyone do that?"
   const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const mix = (from, to, share) => from + (to - from) * share;
@@ -73,60 +70,6 @@
     const share = clamp(value, 0, 1) - 1;
 
     return 1 + 2.70158 * share * share * share + 1.70158 * share * share;
-  };
-
-  // A face's box with its room, in shares of the photo, cut to the photo's edges; for several faces, the box round all of them.
-  const findRoomBox = (faceList) => {
-    const left = Math.max(0, Math.min(...faceList.map((face) => face.x - FACE_SIDE_ROOM_SHARE * face.w)));
-    const top = Math.max(0, Math.min(...faceList.map((face) => face.y - HAIR_ROOM_SHARE * face.h)));
-    const right = Math.min(1, Math.max(...faceList.map((face) => face.x + face.w * (1 + FACE_SIDE_ROOM_SHARE))));
-    const bottom = Math.min(1, Math.max(...faceList.map((face) => face.y + face.h * (1 + CHIN_ROOM_SHARE))));
-
-    return {left, top, right, bottom};
-  };
-
-  // The camera's middle points of one stop (`from`, `to`, shares of the photo) moved as little as needed so no face is ever cut by
-  // the frame while the camera travels and pushes in: every face whole when the frame holds them all; else the largest whole and
-  // each other face whole or wholly out. `wideShown` and `closeShown` are the shares of the photo the frame shows at the stop's
-  // start and end ({x, y}). A stop whose largest face the frame cannot hold whole is refused by name.
-  const holdFacesWhole = (stop, faceList, wideShown, closeShown) => {
-    if (faceList.length === 0) {
-      return {from: stop.from, to: stop.to};
-    }
-    const allBox = findRoomBox(faceList);
-    const largest = faceList.reduce((found, face) => (face.w * face.h > found.w * found.h ? face : found));
-    const largestBox = findRoomBox([largest]);
-    const isAllHeld = allBox.right - allBox.left <= closeShown.x && allBox.bottom - allBox.top <= closeShown.y;
-    const keptBox = isAllHeld ? allBox : largestBox;
-    if (keptBox.right - keptBox.left > closeShown.x || keptBox.bottom - keptBox.top > closeShown.y) {
-      throw new Error(`tour_photos: stop ${stop.id}: its largest face, with room for hair and chin, is ${Math.round(100 * (keptBox.right - keptBox.left))}% `
-                      + `of the photo's width and the frame shows ${Math.round(100 * closeShown.x)}% of it, so the face would be cut; choose a photo where `
-                      + "the face is smaller, or show this one with a tool that draws a photo whole");
-    }
-    // 1. Down the photo: the kept box whole.
-    const lowY = keptBox.bottom - closeShown.y / 2;
-    const highY = keptBox.top + closeShown.y / 2;
-    // 2. Across: the kept box whole, then each face left out of it either whole or wholly out, which splits the room into parts.
-    let partList = [[keptBox.right - closeShown.x / 2, keptBox.left + closeShown.x / 2]];
-    for (const face of isAllHeld ? [] : faceList.filter((one) => one !== largest)) {
-      const box = findRoomBox([face]);
-      const wholeFrom = box.right - closeShown.x / 2;
-      const wholeTo = box.left + closeShown.x / 2;
-      const outLeft = box.left - wideShown.x / 2;
-      const outRight = box.right + wideShown.x / 2;
-      const allowedList = [[-Infinity, outLeft], [outRight, Infinity]].concat(wholeFrom <= wholeTo ? [[wholeFrom, wholeTo]] : []);
-      partList = partList.flatMap(([low, high]) => allowedList.map(([from, to]) => [Math.max(low, from), Math.min(high, to)]))
-        .filter(([low, high]) => low <= high);
-    }
-    // 3. Both points in the one part nearest the wanted start, so the travel between them never crosses a cut face.
-    const nearestOf = (value) => partList.reduce((found, part) => {
-      const distance = Math.abs(clamp(value, part[0], part[1]) - value);
-      return !found || distance < found.distance ? {part, distance} : found;
-    }, null).part;
-    const part = nearestOf(stop.from.x);
-    const hold = (point) => ({x: clamp(point.x, part[0], part[1]), y: clamp(point.y, lowY, highY)});
-
-    return {from: hold(stop.from), to: hold(stop.to)};
   };
 
   D2V.defineTemplate(async ({timeline, kit}) => {
@@ -150,7 +93,9 @@
       // the faces the program found on this photo (`photo_faces`: [{src, faces: [{x, y, w, h}]}], shares of the photo)
       const faceEntry = (data.photo_faces || []).find((one) => one.src === stop.src);
       const shownAt = (scale) => ({x: FRAME_W / (image.naturalWidth * scale), y: FRAME_H / (image.naturalHeight * scale)});
-      const held = holdFacesWhole(stop, faceEntry ? faceEntry.faces : [], shownAt(baseScale), shownAt(baseScale * (1 + PUSH_IN_SHARE)));
+      const held = PhotoCameraKit.holdFacesWhole({toolName: "tour_photos", photoName: `stop ${stop.id}`, move: stop,
+                                                  faceList: faceEntry ? faceEntry.faces : [], wideShown: shownAt(baseScale),
+                                                  closeShown: shownAt(baseScale * (1 + PUSH_IN_SHARE))});
       stopList.push({...stop, from: held.from, to: held.to, image, baseScale, start: stopList.length === 0 ? 0 : kit.findEventStart(timeline, event), animation: event.animation});
     }
     stopList.forEach((stop, number) => { stop.end = number + 1 < stopList.length ? stopList[number + 1].start : sceneEnd; });
