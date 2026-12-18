@@ -551,6 +551,12 @@ class ProvidersSettings(_Overlayable):
     # an `svg_drawing` scene's picture. A drawing once made is kept in `assets/drawings-made/`, so a kept one needs no
     # server. Empty: a picture with no kept drawing is refused by this setting's name.
     svg_drawing: ProviderSettings = Field(default_factory=ProviderSettings)
+    # Where a shot is made from words and a reference picture (`POST /v1/videos` with a video model's name, Wan 2.1 on
+    # `mvs serve-models`): a music video's shots. Empty: a shot is refused by this setting's name.
+    video: ProviderSettings = Field(default_factory=ProviderSettings)
+    # Where a song's voice is split from its music (`POST /v1/audio/separations`, Demucs on `mvs serve-models`): a music
+    # video's singer is made from the voice alone. Empty: the split is refused by this setting's name.
+    voice_split: ProviderSettings = Field(default_factory=ProviderSettings)
     presenter: PresenterProviderSettings = Field(default_factory=PresenterProviderSettings)
 
 
@@ -574,6 +580,24 @@ class MusicSettings(_Overlayable):
     # ACE Music V1 Flash: the folder that holds the `acemusic` program (`~/.local/bin` after its one-line install), which
     # keeps its own Python environment, so `python` is not used
     ace_music: MusicProgramSettings = Field(default_factory=MusicProgramSettings)
+
+
+class VideoModelSettings(_Overlayable):
+    """Where the harness of the video models (`POST /v1/videos` with a video model's name) is on this machine."""
+
+    # Wan2GP's folder (its `wgp.py`) and the Python of its own environment, which holds its CUDA packages; set in the
+    # playbook.local.json of the computer that runs `mvs serve-models`. A shot is made by `wgp.py --process <settings>
+    # --output-dir <folder>`, with the weights of the models folder (or the model path a request names).
+    # their keys are written `wan2gpDir` and `wan2gpPython` (the generated camel case would write `wan2GpDir`)
+    wan2gp_dir: str = Field(default="", alias="wan2gpDir")
+    wan2gp_python: str = Field(default="", alias="wan2gpPython")
+
+
+class VoiceSplitSettings(_Overlayable):
+    """Where the voice split (`POST /v1/audio/separations`, Demucs) runs on this machine."""
+
+    # the Python of an environment that holds `demucs`; its weights come from the models folder, never from the network
+    python: str = ""
 
 
 class ModelServerSettings(_Overlayable):
@@ -610,6 +634,8 @@ class Settings(BaseSettings):
     music: MusicSettings = Field(default_factory=MusicSettings)
     providers: ProvidersSettings = Field(default_factory=ProvidersSettings)
     model_server: ModelServerSettings = Field(default_factory=ModelServerSettings)
+    video_models: VideoModelSettings = Field(default_factory=VideoModelSettings)
+    voice_split: VoiceSplitSettings = Field(default_factory=VoiceSplitSettings)
     # the folder every downloaded model lives in, on this machine: set in playbook.local.json (not in git), so
     # `mvs serve-models` needs no MVS_MODELS_DIR; empty for the repository's own assets/downloaded/models
     models_dir: str = ""

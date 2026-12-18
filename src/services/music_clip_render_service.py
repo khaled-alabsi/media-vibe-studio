@@ -1,0 +1,93 @@
+"""Render a music clip: check its spec, write a copy of it with every path made whole, and run
+`renderer_web/render_music_clip.mjs` (Node and Chromium) on it, which draws every frame of the music clip page and lays the
+song under them, unchanged. The clip is tall, 1080 x 1920, unless the spec says another size."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+from pathlib import Path
+
+import config
+from models.music_clip_errors import MusicClipRenderError
+from models.music_clip_errors import MusicClipSpecError
+from services import media_probe_service
+from services import music_clip_spec_service
+
+__all__ = ["RENDERER_PATH", "build_render_spec", "render_clip"]
+
+RENDERER_PATH = config.PLAYBOOK_ROOT / "renderer_web" / "render_music_clip.mjs"
+RENDER_SECONDS_PER_FRAME_LIMIT = 4.0                          # measured on the owner's Mac: 0.12 to 0.2 s a frame at 1080 x 1920
+FRAMES_TIMEOUT_MIN_S = 600
+SONG_END_TOLERANCE_SECONDS = 0.5                              # a clip that ends this close to the song's end holds the whole song
+
+
+def _find_song_seconds(song_path: Path) -> float:
+    facts = media_probe_service.probe_media(path=song_path)
+    if not facts["ok"]:
+        raise MusicClipSpecError(f"the song {song_path} cannot be read: {facts['error']}")
+
+    return facts["duration"]
+
+
+def build_render_spec(spec: dict,
+                      spec_dir: Path) -> dict:
+    """Give me the spec with its song, beats file, face clips and pictures as whole paths (they are relative to the spec's
+    folder), its beats read in and `audio_fades` set when the clip is a cut of the song and the spec says nothing; MusicClipSpecError
+    listing every problem, or the file that is missing."""
+
+    problem_list = music_clip_spec_service.list_spec_problems(spec=spec)
+    if problem_list:
+        raise MusicClipSpecError("the clip's spec is wrong:\n" + "\n".join(f"- {problem}" for problem in problem_list))
+    song_path = (spec_dir / spec["song"]).resolve()
+    face_path_list = [(spec_dir / face["video"]).resolve() for face in spec["faces"]]
+    picture_path_dict = {name: (spec_dir / path).resolve() for name, path in spec.get("pictures", {}).items()}
+    beats_path = (spec_dir / spec["beats_file"]).resolve() if "beats_file" in spec else None
+    missing_list = [str(path) for path in [song_path, *face_path_list, *picture_path_dict.values(),
+                                           *([beats_path] if beats_path else [])] if not path.is_file()]
+    if missing_list:
+        raise MusicClipSpecError("the clip's files are not there: " + ", ".join(missing_list))
+    render_spec = {**spec, "song": str(song_path),
+                   "faces": [{**face, "video": str(path)} for face, path in zip(spec["faces"], face_path_list)]}
+    if picture_path_dict:
+        render_spec["pictures"] = {name: str(path) for name, path in picture_path_dict.items()}
+    if beats_path is not None:
+        render_spec["beats"] = music_clip_spec_service.read_beats_file(path=beats_path)
+        del render_spec["beats_file"]
+    if "audio_fades" not in render_spec:
+        song_seconds = _find_song_seconds(song_path=song_path)
+        is_whole_song = spec.get("start", 0) == 0 and spec["duration"] >= song_seconds - SONG_END_TOLERANCE_SECONDS
+        render_spec["audio_fades"] = not is_whole_song
+
+    return render_spec
+
+
+def render_clip(spec: dict,
+                spec_dir: Path,
+                output_path: Path,
+                work_dir: Path,
+                still_second_list: list[float] | None = None) -> dict:
+    """Render the clip of `spec` (its paths relative to `spec_dir`) into `output_path`, keeping the work in `work_dir`, and
+    give me what the renderer recorded: its frames, seconds and time. `still_second_list` also writes a picture of each of
+    those seconds into `work_dir`. MusicClipSpecError for a spec that is wrong, MusicClipRenderError with the renderer's last
+    words when it fails."""
+
+    render_spec = build_render_spec(spec=spec, spec_dir=spec_dir)
+    work_dir.mkdir(parents=True, exist_ok=True)
+    spec_path = work_dir / "render-spec.json"
+    spec_path.write_text(json.dumps(render_spec, indent=1), encoding="utf-8")
+    command = ["node", str(RENDERER_PATH), "--spec", str(spec_path), "--output", str(output_path), "--work-dir", str(work_dir)]
+    if still_second_list:
+        command.extend(["--stills", ",".join(f"{second:g}" for second in still_second_list)])
+    frame_count = round(render_spec["duration"] * render_spec["fps"])
+    timeout = max(FRAMES_TIMEOUT_MIN_S, frame_count * RENDER_SECONDS_PER_FRAME_LIMIT)
+    try:
+        finished = subprocess.run(command, cwd=config.PLAYBOOK_ROOT, capture_output=True, text=True, encoding="utf-8",
+                                  errors="replace", timeout=timeout, check=False)
+    except subprocess.TimeoutExpired as late:
+        raise MusicClipRenderError(f"the renderer ran for more than {timeout:.0f} s and was stopped") from late
+    if finished.returncode != 0 or not output_path.is_file():
+        raise MusicClipRenderError(f"the renderer failed: {(finished.stderr or finished.stdout).strip()[-600:]}")
+    record_path = work_dir / f"{output_path.stem}-record.json"
+
+    return json.loads(record_path.read_text(encoding="utf-8"))

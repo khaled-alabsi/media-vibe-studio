@@ -15,6 +15,16 @@ the user about the feeling of this video. So you know what is good and what is b
 Every shot is a real-looking moving scene the video model makes, with the singer in it, so the clip looks filmed
 rather than drawn. The singer stays the same person in every shot.
 
+## Tools that build its shots
+
+The program makes each shot and joins them, called through `mvs music-video ACTION`:
+
+- `shot` makes one shot of up to 5 seconds on the model server: `wan2.1-vace-1.3b` from a prompt and the singer's
+  picture, `wan2.1-t2v-1.3b` from a prompt alone. Both models are Apache 2.0 licensed, and the maker claims no rights
+  over what they make. A video model's request can also name the model's own file or folder (`--model-path`).
+- `join` joins the shots into one tall clip, cutting on the song's strong beats with a short crossfade, and lays the
+  song under it unchanged. `beats` gives it the strong beats.
+
 ## For every worker
 
 - Make every clip tall, 1080 x 1920, about three minutes long: the whole song, as shots of about 5 s joined on the

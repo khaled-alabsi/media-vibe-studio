@@ -26,8 +26,8 @@ from models.model_endpoint import MultipartFileSpec
 from models.model_endpoint_errors import ModelEndpointError
 from services import model_endpoint_client
 
-__all__ = ["MODEL_PATH", "build_cutout", "build_cutout_image", "find_subject_mask", "is_available", "is_model_installed_here",
-           "is_server_named"]
+__all__ = ["MODEL_PATH", "build_cutout", "build_cutout_image", "build_whole_cutout", "find_subject_mask", "is_available",
+           "is_model_installed_here", "is_server_named"]
 
 MODEL_PATH = config.PLAYBOOK_ROOT / "assets" / "downloaded" / "cutout" / "silueta.onnx"   # `fetch-assets` puts it here
 MODEL_SIDE_PX = 320                                            # the model's square input
@@ -143,6 +143,18 @@ def build_cutout_image(image: Image.Image,
         return cutout
 
     return _build_subject_crop(cutout=cutout, is_subject_array=mask > 0.5)
+
+
+def build_whole_cutout(image: Image.Image) -> Image.Image | None:
+    """Give me the whole photo with its background clear, as a picture with an alpha channel the photo's own size: cut out by
+    the model server's BEN3 when `providers.background_removal.url` names one that answers, else by silueta; None when
+    neither can."""
+
+    server_picture = _find_server_picture(photo=image.convert("RGB"))
+    if server_picture is not None:
+        return server_picture
+
+    return build_cutout_image(image=image, is_cropped=False) if is_available() else None
 
 
 def find_subject_mask(image: Image.Image) -> np.ndarray | None:

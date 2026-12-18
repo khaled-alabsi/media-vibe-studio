@@ -248,6 +248,57 @@ presenter models, FlashHead when the request names none. The program picks the m
 - **Its weights:** `mvs setup-model-server` installs about 24 GB from `DeepBeepMeep/Vidu-S3`, `DeepBeepMeep/Wan2.1` and
   `DeepBeepMeep/Wan2.2` into the models folder, and Wan2GP reads them there without downloading anything.
 - **Its speed:** on an RTX 3070 Ti 8 GB it made a 7.6 second clip in 4 minutes 9 seconds, model load included.
+- **Singing:** the request's `prompt` says what the face does and Vidu S3 Avatar reads it: `She sings into the camera with
+  feeling, her mouth following the song, with small natural head moves.` over the song's voice makes a singer, and `She
+  listens to the music with her mouth closed, small natural head moves and blinks, calm.` over a silent WAV makes her
+  listening face. FlashHead has no prompt and ignores it. A request that names no `prompt` gets the model's own talking words.
+
+### Video models
+
+`POST /v1/videos` also makes a shot from words when its `model` names a video model. The request is OpenAI's video request:
+the form fields `model`, `prompt`, `seconds` (up to 5, the 81 frames the model was trained on; default 5), `size` (`480x832`,
+each side a multiple of 16 from 256 to 848; default `480x832`), `seed` (default 7), `negative_prompt` (default: no text, logo,
+blur, deformed hands or faces) and, for a model that takes one, the file part `input_reference`, a picture of the person who
+stays the same person in the shot (Wan2GP cuts her out of the picture first). The answer is a job at once
+(`{"id", "object": "video", "model", "status", "seconds", "size"}`); `GET /v1/videos/{id}?wait=1` answers when it ends and
+`GET /v1/videos/{id}/content` is the MP4, fetched once.
+
+The server runs a model directly or through a harness, from the weights the request points at: the form field `model_path`
+names a file or folder of weights on the server's machine, and the model reads that folder first, then the models folder
+(a model not installed from the setup runs from a `model_path` alone). Both video models run in Wan2GP, a harness with its
+own Python environment: `wgp.py --process <settings> --output-dir <folder>`, started for each shot, so the model's memory is
+free again when the shot is done. Name Wan2GP's folder and Python in the settings of the machine that runs `mvs serve-models`,
+never in the code:
+
+```json
+"videoModels": {"wan2gpDir": "D:/Wan2GP", "wan2gpPython": "D:/Wan2GP/venv/Scripts/python.exe"}
+```
+
+| Model | Weights licence | Conditions | Takes a reference picture | Weights |
+| --- | --- | --- | --- | --- |
+| `wan2.1-vace-1.3b` | Apache 2.0 | the maker claims no rights over what it makes, and you answer for your use: nothing that breaks the law, harms people, spreads personal data or false information, or targets vulnerable groups | yes | the Wan 2.1 text-to-video 1.3B base (16-bit), the VACE module, the 8-bit text encoder and the picture coder, from `DeepBeepMeep/Wan2.1` |
+| `wan2.1-t2v-1.3b` | Apache 2.0 | the same | no | the base, the text encoder and the picture coder |
+
+The licences were read from the models' cards (`Wan-AI/Wan2.1-VACE-1.3B`, `Wan-AI/Wan2.1-T2V-1.3B`). On the owner's PC (an RTX
+5060 Ti 16 GB) a 5 second VACE shot of 480 x 832 with 30 steps took 13 minutes. The program asks for a shot with
+`providers.video.url` (`mvs music-video shot`).
+
+### Voice split
+
+`POST /v1/audio/separations` takes a song as the file part `file` and answers one part of it as a WAV: the form field `stem` is
+`vocals` (the default), `drums`, `bass` or `other`, and `model` is `htdemucs` (Demucs, Meta, MIT). It runs as a program of its
+own on the processor, so the graphics card and the server's packages are left alone; a 3-minute song took under 2 minutes on
+the owner's PC. Name the Python of an environment that holds `demucs` in the settings of the machine that runs the server:
+`"voiceSplit": {"python": "C:/demucs-env/Scripts/python.exe"}`. `mvs setup-model-server` installs the one checkpoint file (84
+MB, `955717e8-8726e21a.th`, from Meta's file server) into the `demucs` folder of the models folder, and Demucs reads it there
+without reaching the network. The program asks for the split with `providers.voice_split.url` (`mvs music-video split-voice`).
+
+### The singer's mask
+
+The background remover (`POST /v1/images/background-removal`) also gives the singer's mask when the form field `output` is
+`mask` (the default is `cutout`): a grey PNG in `data[0].b64_json`, white where she is, grown by `grow` pixels (default 18, so
+her head moves stay inside it) and softened over `soften` pixels (default 9) at its edge. `mvs music-video mask` cuts the
+picture out the way `image_cutout_service` does (BEN3 on the server first, then silueta) and builds the same mask.
 
 ### Ideogram 4.6 dev
 

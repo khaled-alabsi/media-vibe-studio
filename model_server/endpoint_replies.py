@@ -14,6 +14,7 @@ import json
 import threading
 import time
 import urllib.parse
+from pathlib import Path
 from typing import Callable
 
 import numpy as np
@@ -38,8 +39,11 @@ from models.picture_request import PictureRequest
 from models.picture_request_errors import PictureRequestRefusedError
 from models.speech_request import SpeechRequest
 from models.speech_request_errors import SpeechRequestRefusedError
+from models.video_shot_request import VideoShotRequest
 from services import image_wire_service
+from services import singer_mask_service
 from services import speech_wire_service
+from services import video_generation_service
 from services.saved_voice_service import SavedVoiceError
 
 JSON_TYPE = "application/json"
@@ -47,6 +51,8 @@ MODELS_PATH = "/v1/models"
 OWNER_NAME = "media-vibe-studio"                              # `owned_by` of every model this server lists
 VIDEOS_PREFIX = "/v1/videos/"                                 # the path of one job: `/v1/videos/<id>`, `/v1/videos/<id>/content`
 SETUP_COMMAND = "mvs setup-model-server"                      # the command that installs a model this machine lacks
+CUTOUT_OUTPUT = "cutout"                                      # the background remover's answer: the picture with its background clear
+MASK_OUTPUT = "mask"                                          # or the singer's mask, white where she is
 
 
 def build_error_reply(status: int,
@@ -123,6 +129,11 @@ def _list_installed_kind_by_name(handles: HostHandles) -> list[tuple[str, str]]:
     if handles.make_music is not None:
         kind_by_name_list.extend((model, "music") for model in handles.music_model_name_list
                                  if model not in handles.missing_model_name_list)
+    if handles.make_video is not None:
+        kind_by_name_list.extend((model, "video") for model in handles.video_model_name_list
+                                 if model not in handles.missing_model_name_list)
+    if handles.split_voice is not None and handles.audio_separation_model_name not in handles.missing_model_name_list:
+        kind_by_name_list.append((handles.audio_separation_model_name, "audio-separation"))
 
     return kind_by_name_list
 
@@ -553,11 +564,20 @@ def build_background_removal_reply(request: RouteRequest,
                                    model_lock: threading.Lock) -> RouteReply:
     """Give me the cut-out of the picture a `POST /v1/images/background-removal` request carries as its `image`, made by
     `remove_background` while no other request holds a model, as a PNG with its background clear; the form's `model`
-    field may name the model, and a form with no picture or a file that is no picture is refused with its reason."""
+    field may name the model, and a form with no picture or a file that is no picture is refused with its reason. The form's
+    `output` field is `cutout` (the default) or `mask`: the singer's mask, white where she is, grown by `grow` pixels and
+    softened over `soften` pixels at its edge, as a grey PNG in the same answer."""
 
     try:
         form = _read_form(request=request, file_name_list=["image"])
-    except MultipartFormRefusedError as refused:
+        output = form.field_dict.get("output", CUTOUT_OUTPUT)
+        if output not in (CUTOUT_OUTPUT, MASK_OUTPUT):
+            raise ValueError(f"`output` must be {CUTOUT_OUTPUT!r} or {MASK_OUTPUT!r}, not {output!r}")
+        grow = int(form.field_dict.get("grow", singer_mask_service.GROW_PIXELS))
+        soften = int(form.field_dict.get("soften", singer_mask_service.SOFTEN_PIXELS))
+        if grow < 0 or soften < 0:
+            raise ValueError("`grow` and `soften` are a number of pixels, 0 or more")
+    except (MultipartFormRefusedError, ValueError) as refused:
         return _build_bad_request_reply(message=str(refused))
     model = form.field_dict.get("model") or model_name
     if model in missing_model_name_list:
@@ -571,8 +591,46 @@ def build_background_removal_reply(request: RouteRequest,
     except ValueError as unreadable:
         # the remover refuses a file it cannot open as a picture with a ValueError whose message says so
         return _build_bad_request_reply(message=str(unreadable))
+    if output == MASK_OUTPUT:
+        cutout = singer_mask_service.build_singer_mask(cutout=cutout, grow_pixels=grow, soften_pixels=soften)
 
     return _build_picture_item_reply(picture=cutout)
+
+
+def build_voice_split_reply(request: RouteRequest,
+                            model_name: str,
+                            missing_model_name_list: list[str],
+                            split_voice: Callable[[bytes, str], bytes],
+                            model_lock: threading.Lock,
+                            find_unavailable_reason: Callable[[str], str | None] | None = None) -> RouteReply:
+    """Give me the WAV of one part of the song a `POST /v1/audio/separations` request carries as its `file`, split by
+    `split_voice` while no other request holds a model; the form's `stem` field names the part (`vocals`, `drums`, `bass` or
+    `other`, default `vocals`) and its `model` field the model. A form with no song or a part the model does not give is
+    refused with its reason, an unknown model is HTTP 404, a model this machine cannot run is HTTP 503 `model_not_available`
+    and a model it has not installed is HTTP 503 `model_not_installed`."""
+
+    try:
+        form = _read_form(request=request, file_name_list=["file"])
+    except MultipartFormRefusedError as refused:
+        return _build_bad_request_reply(message=str(refused))
+    model = form.field_dict.get("model") or model_name
+    if model != model_name:
+        return build_error_reply(status=404, error_type="model_not_found",
+                                 message=f"no model {model!r}: the voice split model is {model_name!r}")
+    host_reason = find_unavailable_reason(model) if find_unavailable_reason is not None else None
+    if host_reason is not None:
+        return build_error_reply(status=503, error_type="model_not_available",
+                                 message=f"the voice split model {model!r} cannot run on this machine: {host_reason}")
+    if model in missing_model_name_list:
+        return build_missing_model_reply(kind="audio-separation", model=model)
+    try:
+        with model_lock:
+            part_bytes = split_voice(form.file_dict["file"].content, form.field_dict.get("stem", "vocals"))
+    except ValueError as refused:
+        # the splitter refuses a part it does not give with a ValueError whose message says so
+        return _build_bad_request_reply(message=str(refused))
+
+    return RouteReply(status=200, content_type="audio/wav", body=part_bytes)
 
 
 def build_upscale_reply(request: RouteRequest,
@@ -719,36 +777,96 @@ def build_music_reply(request: RouteRequest,
 
 def _build_job_reply(job: VideoJobState) -> RouteReply:
     body = {"id": job.job_id, "object": "video", "model": job.model, "status": job.status}
+    if job.seconds is not None:
+        body.update({"seconds": f"{job.seconds:g}", "size": job.size})
     if job.status == FAILED:
         body["error"] = {"message": job.error, "type": "server_error"}
 
     return _build_json_reply(body)
 
 
+def _read_shot_request(form: MultipartFormResult,
+                       model: str) -> VideoShotRequest:
+    """Give me the shot a `POST /v1/videos` form asks a video model for: the `prompt`, the `seconds` (default 5), the
+    `size` (default 480x832), the `seed` (default 7), the `negative_prompt` and the `model_path` of weights to use; ValueError
+    saying what is wrong. The reference picture is a file part, not read here."""
+
+    prompt = form.field_dict.get("prompt", "").strip()
+    if not prompt:
+        raise ValueError("the request needs `prompt`: what the shot shows, in words")
+    try:
+        seconds = float(form.field_dict.get("seconds", video_generation_service.MAX_SECONDS))
+        seed = int(form.field_dict.get("seed", video_generation_service.DEFAULT_SEED))
+    except ValueError as not_number:
+        raise ValueError("`seconds` must be a number and `seed` a whole number") from not_number
+    video_generation_service.calculate_frame_count(seconds=seconds)
+    width, height = video_generation_service.parse_size(size=form.field_dict.get("size", video_generation_service.DEFAULT_SIZE))
+    model_path_text = form.field_dict.get("model_path", "").strip()
+    model_path = Path(model_path_text).expanduser() if model_path_text else None
+    if model_path is not None and not model_path.exists():
+        raise ValueError(f"`model_path` names no file or folder on this machine: {model_path_text!r}")
+
+    return VideoShotRequest(model=model, prompt=prompt, negative_prompt=form.field_dict.get("negative_prompt", "").strip(),
+                            seconds=seconds, width=width, height=height, seed=seed, model_path=model_path)
+
+
+def _build_shot_create_reply(form: MultipartFormResult,
+                             model: str,
+                             registry: VideoJobRegistry,
+                             handles: HostHandles) -> RouteReply:
+    """Give me the job in which the video model `model` makes the shot the form asks for."""
+
+    try:
+        shot = _read_shot_request(form=form, model=model)
+    except ValueError as refused:
+        return _build_bad_request_reply(message=str(refused))
+    reference = form.file_dict.get("input_reference")
+    if reference is not None and model not in video_generation_service.REFERENCE_MODEL_NAME_LIST:
+        return _build_bad_request_reply(message=f"the model {model!r} takes no reference picture: send `input_reference` "
+                                                f"to {video_generation_service.REFERENCE_MODEL_NAME_LIST}")
+    host_reason = handles.find_unavailable_reason(model) if handles.find_unavailable_reason is not None else None
+    if host_reason is not None:
+        return build_error_reply(status=503, error_type="model_not_available",
+                                 message=f"the video model {model!r} cannot run on this machine: {host_reason}")
+    if model in handles.missing_model_name_list and shot.model_path is None:
+        return build_missing_model_reply(kind="video", model=model)
+
+    return _build_job_reply(job=registry.start_shot_job(shot=shot, reference=reference))
+
+
 def build_video_create_reply(request: RouteRequest,
                              registry: VideoJobRegistry,
                              handles: HostHandles) -> RouteReply:
-    """Give me the job a `POST /v1/videos` request starts: the presenter model its `model` names (the first presenter
-    model when it names none) makes the face (`input_reference`) speak the narration (`audio`) on a thread of its own;
-    the answer comes at once, with the job's id. A request that is wrong is HTTP 400, an unknown model HTTP 404, and a
-    presenter model this machine cannot run or has not installed is HTTP 503 (`model_not_available` with the reason,
-    `model_not_installed` naming the setup command), with no job started."""
+    """Give me the job a `POST /v1/videos` request starts, on a thread of its own; the answer comes at once, with the job's
+    id. A presenter model (the first one when the request names none) makes the face (`input_reference`) speak the narration
+    (`audio`); a video model makes a shot from the `prompt`, the `seconds`, the `size`, the `seed` and, for a model that takes
+    one, a reference picture (`input_reference`), from the weights of the file or folder `model_path` names when it names one.
+    A request that is wrong is HTTP 400, an unknown model HTTP 404, and a model this machine cannot run or has not installed
+    is HTTP 503 (`model_not_available` with the reason, `model_not_installed` naming the setup command), with no job
+    started."""
 
     try:
-        form = _read_form(request=request, file_name_list=["input_reference", "audio"])
+        form = _read_form(request=request, file_name_list=[])
     except MultipartFormRefusedError as refused:
         return _build_bad_request_reply(message=str(refused))
-    model = form.field_dict.get("model") or handles.presenter_model_name_list[0]
+    model_name_list = [*handles.presenter_model_name_list, *handles.video_model_name_list]
+    model = form.field_dict.get("model") or model_name_list[0]
+    if model in handles.video_model_name_list:
+        return _build_shot_create_reply(form=form, model=model, registry=registry, handles=handles)
     if model not in handles.presenter_model_name_list:
         return build_error_reply(status=404, error_type="model_not_found",
-                                 message=f"no model {model!r}: the presenter models are {handles.presenter_model_name_list}")
+                                 message=f"no model {model!r}: the presenter and video models are {model_name_list}")
+    missing_part_list = [name for name in ("input_reference", "audio") if name not in form.file_dict]
+    if missing_part_list:
+        return _build_bad_request_reply(message=f"the request has no file part {missing_part_list[0]!r}")
     host_reason = handles.find_unavailable_reason(model) if handles.find_unavailable_reason is not None else None
     if host_reason is not None:
         return build_error_reply(status=503, error_type="model_not_available",
                                  message=f"the presenter model {model!r} cannot run on this machine: {host_reason}")
     if model in handles.missing_model_name_list:
         return build_missing_model_reply(kind="presenter", model=model)
-    job = registry.start_job(model=model, face=form.file_dict["input_reference"], audio=form.file_dict["audio"])
+    job = registry.start_job(model=model, face=form.file_dict["input_reference"], audio=form.file_dict["audio"],
+                             prompt=form.field_dict.get("prompt", ""))
 
     return _build_job_reply(job=job)
 

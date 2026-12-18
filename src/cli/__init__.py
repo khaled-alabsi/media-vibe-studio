@@ -28,6 +28,7 @@ from cli import assets_command
 from cli import build_command
 from cli import draw_command
 from cli import model_server_setup_command
+from cli import music_video_command
 from cli import picture_check_command
 from cli import render_scene_command
 from cli import recording_import_command
@@ -71,6 +72,7 @@ HANDLERS = {
     "voice-from-recording": voice_sample_command.cmd_voice_from_recording,  # a saved voice made from a long recording of one voice
     "import-recording": recording_import_command.cmd_import_recording,  # the owner's game recording: cut to the game, with its words
     "workflow": workflow_command.cmd_workflow,  # the steps a video in a concept, style and taste is made by
+    "music-video": music_video_command.cmd_music_video,  # the tools of a music video: beats, voice split, singer, mouth, mask, shot, render
 }
 """Command name -> handler. Each handler is given the parsed arguments and returns an exit code."""
 
@@ -302,6 +304,11 @@ def build_parser() -> argparse.ArgumentParser:
                                           "step packet's base steps changed by each level, each step with its "
                                           "settings and the text it is given")
     workflow_command.add_workflow_arguments(workflow)
+    music_video = subparsers.add_parser("music-video", parents=[COMMON],
+                                        help="the tools that build a music video, one at a time (beats, split-voice, sing, "
+                                             "mouth, mask, shot, plan, render), and `make`, the whole path from a song and "
+                                             "the singer's clips to the tall clip under the song")
+    music_video_command.add_music_video_arguments(music_video)
 
     return parser
 

@@ -15,6 +15,11 @@
     "backgroundRemoval": {"url": "http://localhost:8791/v1"},
     "pointing": {"url": "http://localhost:8791/v1"},
     "svgDrawing": {"url": "http://localhost:8791/v1"},
+    "video": {"url": "http://localhost:8791/v1"},
+    "voiceSplit": {"url": "http://localhost:8791/v1"},
     "presenter": {"urls": ["http://localhost:8791/v1"]}
-  }
+  },
+  "_comment_music_video": "On the computer that runs `mvs serve-models` for the music video: Wan2GP's folder and Python (the video models run in it) and the Python of an environment that holds `demucs` (the voice split).",
+  "videoModels": {"wan2gpDir": "", "wan2gpPython": ""},
+  "voiceSplit": {"python": ""}
 }

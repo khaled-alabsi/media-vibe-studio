@@ -16,7 +16,7 @@ from models.model_endpoint_errors import ModelEndpointError
 from services import model_endpoint_client
 
 KIND_LIST = ["chat", "vision", "speech", "transcription", "image", "background_removal", "pointing", "svg_drawing",
-             "presenter"]
+             "video", "voice_split", "presenter"]
 
 
 def _build_endpoint(url: str,
@@ -26,7 +26,7 @@ def _build_endpoint(url: str,
 
 def test_every_kind_of_model_has_a_provider_that_is_empty_until_the_owner_sets_it():
     providers = config.Settings().providers
-    harness.check("the kinds are the nine the program calls", sorted(type(providers).model_fields) == sorted(KIND_LIST),
+    harness.check("the kinds are the eleven the program calls", sorted(type(providers).model_fields) == sorted(KIND_LIST),
                   str(sorted(type(providers).model_fields)))
     for kind in KIND_LIST[:-1]:
         provider = getattr(providers, kind)
@@ -88,10 +88,10 @@ def test_the_endpoints_of_a_kind_come_from_its_provider_in_order():
                       [(endpoint.base_url, endpoint.timeout_s) for endpoint in presenter]
                       == [("http://p1/v1", 99), ("http://p2/v1", 99)], str(presenter))
         try:
-            model_endpoint_client.find_endpoints(kind="video")
+            model_endpoint_client.find_endpoints(kind="hologram")
             harness.check("an unknown kind is refused", False, "it was accepted")
         except ValueError as refused:
-            harness.check("an unknown kind is refused by name", "video" in str(refused), str(refused))
+            harness.check("an unknown kind is refused by name", "hologram" in str(refused), str(refused))
     finally:
         config.settings.providers = saved
 

@@ -17,6 +17,7 @@ from model_server.idle_unloader import ModelUseClock
 from model_server.model_residency import ModelResidencySpec
 from models.picture_request import PictureRequest
 from models.speech_request import SpeechRequest
+from models.video_shot_request import VideoShotRequest
 
 
 @dataclass(frozen=True)
@@ -29,8 +30,12 @@ class HostHandles:
     picture_model_name_list: list[str] = field(default_factory=list)          # the image models that can draw
     reference_model_name_list: list[str] = field(default_factory=list)        # of those, the ones that take reference pictures
     draw_picture: Callable[[PictureRequest], Image.Image] | None = None       # one picture for a request
-    make_clip: Callable[[str, Path, Path, Path], None] | None = None           # model, face, narration, where the clip goes
+    make_clip: Callable[[str, Path, Path, Path, str], None] | None = None      # model, face, narration, where the clip goes, prompt
     presenter_model_name_list: list[str] = field(default_factory=list)        # the presenter models, the first is the default
+    video_model_name_list: list[str] = field(default_factory=list)            # the video models that make a shot from words
+    make_video: Callable[[VideoShotRequest, Path], None] | None = None         # a shot's request and where its clip goes
+    audio_separation_model_name: str = ""                                      # what `GET /v1/models` calls the voice splitter
+    split_voice: Callable[[bytes, str], bytes] | None = None                   # a song's bytes and a part to the part's WAV
     list_voices: Callable[[], list[dict]] | None = None                        # the stock voices and the saved sounds
     save_voice: Callable[[str, str, bytes], str] | None = None                 # name, file name and sound; gives `clone:<name>`
     voice_describing_model_name: str = ""                                      # the model that makes a voice from a description

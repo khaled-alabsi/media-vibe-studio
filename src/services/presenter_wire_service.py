@@ -25,7 +25,9 @@ from services import model_endpoint_client
 
 VIDEOS_PATH = "videos"
 PRESENTER_MODEL = "flashhead"                                 # the model's name in the program's own server's list
-PROMPT = "The face speaks the audio, looking at the camera."  # `prompt` is required by the providers' video request
+# what the face does, in the words Vidu S3 Avatar reads (the same as its own default, so a narrated video's clip is the
+# same as before); FlashHead has no prompt. The providers' video request requires one; a singer's request sends its own
+PROMPT = "The person looks into the camera and talks with lively expressions, with small natural nods."
 COMPLETED_STATUS = "completed"                                # a job's `status` when its clip can be fetched
 FAL_STYLE = "fal"
 FAL_COMPLETED = "COMPLETED"                                   # a fal request's `status` when its result can be fetched
@@ -46,15 +48,12 @@ def _write_clip(clip_path: Path,
     part_path.replace(clip_path)
 
 
-def _make_clip_through_openai_style(endpoint: ModelEndpointSpec,
-                                    face_path: Path,
-                                    audio_path: Path,
-                                    clip_path: Path) -> None:
-    created = model_endpoint_client.send_multipart(endpoint=endpoint,
-                                                   path=VIDEOS_PATH,
-                                                   field_dict={"model": endpoint.model or PRESENTER_MODEL, "prompt": PROMPT},
-                                                   file_dict={"input_reference": _build_file_part(path=face_path),
-                                                              "audio": _build_file_part(path=audio_path)})
+def read_clip_of_job(endpoint: ModelEndpointSpec,
+                     created: dict,
+                     clip_path: Path) -> None:
+    """Wait for the `/v1/videos` job `created` (the server's answer to the request that started it) to end, and write its clip
+    to `clip_path`; ModelEndpointError naming the URL and the reason the server gave when the job did not complete."""
+
     job_id = created.get("id")
     if not isinstance(job_id, str) or not job_id:
         raise ModelEndpointError(url=f"{endpoint.base_url}/{VIDEOS_PATH}", status=200,
@@ -68,6 +67,19 @@ def _make_clip_through_openai_style(endpoint: ModelEndpointSpec,
                                  detail=f"the clip was not made (status {finished.get('status')!r}): {reason}")
     _write_clip(clip_path=clip_path,
                 content=model_endpoint_client.get_bytes(endpoint=endpoint, path=f"{VIDEOS_PATH}/{job_id}/content"))
+
+
+def _make_clip_through_openai_style(endpoint: ModelEndpointSpec,
+                                    face_path: Path,
+                                    audio_path: Path,
+                                    clip_path: Path,
+                                    prompt: str) -> None:
+    created = model_endpoint_client.send_multipart(endpoint=endpoint,
+                                                   path=VIDEOS_PATH,
+                                                   field_dict={"model": endpoint.model or PRESENTER_MODEL, "prompt": prompt},
+                                                   file_dict={"input_reference": _build_file_part(path=face_path),
+                                                              "audio": _build_file_part(path=audio_path)})
+    read_clip_of_job(endpoint=endpoint, created=created, clip_path=clip_path)
 
 
 def _read_fal_address(endpoint: ModelEndpointSpec,
@@ -116,10 +128,14 @@ def _make_clip_through_fal_style(endpoint: ModelEndpointSpec,
 def make_clip_through_server(endpoint: ModelEndpointSpec,
                              face_path: Path,
                              audio_path: Path,
-                             clip_path: Path) -> None:
-    """Make the face speaking the narration into `clip_path` on the server, in the request style `endpoint.style` names;
-    ModelEndpointError naming the URL and the status, or the reason the server gave for a job that failed, when it
-    cannot."""
+                             clip_path: Path,
+                             prompt: str = PROMPT) -> None:
+    """Make the face speaking the narration into `clip_path` on the server, in the request style `endpoint.style` names,
+    doing what `prompt` says (a style that takes no prompt, fal's, ignores it); ModelEndpointError naming the URL and the
+    status, or the reason the server gave for a job that failed, when it cannot."""
 
-    make_clip = _make_clip_through_fal_style if endpoint.style == FAL_STYLE else _make_clip_through_openai_style
-    make_clip(endpoint=endpoint, face_path=face_path, audio_path=audio_path, clip_path=clip_path)
+    if endpoint.style == FAL_STYLE:
+        _make_clip_through_fal_style(endpoint=endpoint, face_path=face_path, audio_path=audio_path, clip_path=clip_path)
+        return
+    _make_clip_through_openai_style(endpoint=endpoint, face_path=face_path, audio_path=audio_path, clip_path=clip_path,
+                                    prompt=prompt)

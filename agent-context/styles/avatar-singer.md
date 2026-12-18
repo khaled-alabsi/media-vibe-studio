@@ -48,6 +48,25 @@ eye away from the face.
     drifts up and fades out among white sparks.
 - Use no equalizer (bars that jump with the sound).
 
+## Tools that build its scenes
+
+The program has a tool for each step of this style, all called through `mvs music-video ACTION`, so the next clip
+starts from them instead of from a hand-made page:
+
+- `beats` reads the song's beats, loud parts and drops into a beats file. `split-voice` takes the singing voice out of
+  the song (the Demucs model on the model server). `sing` makes the avatar's singing clip and her listening clip with
+  Vidu S3 Avatar; its licence bans any use in the European Union, the United Kingdom, the United States and South
+  Korea without its maker's written permission, so read it before you cast her. `mouth` closes her mouth wherever the
+  voice is silent. `mask` makes the grey mask of her picture that the effects need.
+- `plan` writes the scene list from the beats (one scene about every 14 seconds, each starting on a strong beat, her
+  faces taking turns), and `render` draws it as a tall 1080 x 1920 clip with the song's audio unchanged. `make` runs
+  the whole path from song to clip.
+- The scenes are in the page `renderer_web/music_clip/music_clip.html`: the bottle scenes (`show`, `shelf`, `wine`,
+  `genie`, `spin`, `vanish`, `broken`, `rain`, `sea`) and `space`, her face floating among stars. Its drop effects are
+  `lightning`, `crack` (breaking glass) and `fire` for the solo. The contract
+  `renderer_web/music_clip/music_clip.contract.json` lists every scene kind and effect and the plan's format. A scene
+  idea this page cannot draw is a tool missing from it: add it to the page, never draw it in another one.
+
 ## Planner
 
 - Read the song before the plan: its beats, its loud and quiet parts, its drops and the solo's start. Put one scene on

@@ -1,7 +1,8 @@
 """The models `mvs serve-models` can install on this machine: every image model of `image-models.json` this system can
 run, BEN3 for background removal, 4xNomos8kDAT to enlarge photos, on a Mac Molmo 3 for pointing and Unlimited SVG for SVG drawings, VelvetVoice's
 voice, six music models (ACE-Step 1.5, Magenta RealTime 2 small, HeartMuLa 3B, Stable Audio 3 small-music and medium,
-ACE Music V1 Flash) and Vidu S3 Avatar for the talking presenter. It says which of them are here, how large each download
+ACE Music V1 Flash), Vidu S3 Avatar for the talking presenter, two video models (Wan 2.1 VACE 1.3B and Wan 2.1
+text-to-video 1.3B) and Demucs for the voice split. It says which of them are here, how large each download
 is, and installs the ones
 asked for into the models folder. The server starts with the ones it finds and warns about the others; nothing is
 downloaded until `mvs setup-model-server` is asked to.
@@ -31,6 +32,8 @@ from services import pointing_service
 from services import svg_drawing_service
 from services import velvet_speech_service
 from services import vidu_avatar_service
+from services import video_generation_service
+from services import voice_split_service
 
 __all__ = ["REAL_HANDLES", "find_download_size_bytes", "install_model", "list_missing_models", "list_server_models"]
 
@@ -54,8 +57,8 @@ def _describe_image_model(spec: ImageModelSpec) -> str:
 def list_server_models(platform_name: str = sys.platform) -> list[ServerModelSpec]:
     """Give me every model the model server can install on this system: the allowed image models (an mflux one only on
     macOS, where Apple's MLX runs), BEN3, 4xNomos8kDAT, on macOS Molmo 3 and Unlimited SVG, which run on MLX too, VelvetVoice's voice,
-    which runs on the processor, the six music models and Vidu S3 Avatar, each of which the server lists as unavailable
-    on a machine that cannot run it."""
+    which runs on the processor, the six music models, Vidu S3 Avatar, the two video models and Demucs, each of which the
+    server lists as unavailable on a machine that cannot run it."""
 
     is_mac = platform_name == "darwin"
     image_spec_list = [spec for spec in image_generation_service.MODEL_LIST if spec.runner != "mflux" or is_mac]
@@ -69,13 +72,23 @@ def list_server_models(platform_name: str = sys.platform) -> list[ServerModelSpe
 
     return [*image_model_list, background_removal_service.BEN3_MODEL, photo_upscale_service.NOMOS_MODEL, *mlx_model_list,
             velvet_speech_service.VELVETVOICE_MODEL, *music_generation_service.MUSIC_MODEL_LIST,
-            vidu_avatar_service.VIDU_AVATAR_MODEL]
+            vidu_avatar_service.VIDU_AVATAR_MODEL, *video_generation_service.VIDEO_MODEL_LIST,
+            voice_split_service.DEMUCS_MODEL]
+
+
+def _list_repositories(model: ServerModelSpec) -> list[tuple[str, tuple[str, ...]]]:
+    """Give me the Hugging Face repositories of `model` with the files each one gives: its own, unless it has none (a model
+    whose only file comes from another server), then its helpers'."""
+
+    own_list = [(model.repository, model.file_patterns)] if model.repository else []
+
+    return [*own_list, *model.helper_repository_list]
 
 
 def _is_model_on_disk(model: ServerModelSpec) -> bool:
     if importlib.util.find_spec("huggingface_hub") is None:  # a machine set up with no model package holds no model
         return False
-    repository_list = [(model.repository, model.file_patterns), *model.helper_repository_list]
+    repository_list = _list_repositories(model=model)
     is_every_repository_held = all(asset_fetch_service.is_model_on_disk(repository=repository, file_patterns=patterns)
                                    for repository, patterns in repository_list)
 
@@ -104,7 +117,7 @@ def find_download_size_bytes(model: ServerModelSpec) -> int | None:
     huggingface_hub = importlib.import_module("huggingface_hub")
     transport_error = importlib.import_module("httpx2").HTTPError     # huggingface_hub's HTTP library: no connection
     size_list = []
-    for repository, patterns in [(model.repository, model.file_patterns), *model.helper_repository_list]:
+    for repository, patterns in _list_repositories(model=model):
         try:
             info = huggingface_hub.HfApi().model_info(repository, files_metadata=True)
         except (transport_error, huggingface_hub.errors.HfHubHTTPError):  # offline, or the repository refused: unknown
@@ -131,7 +144,7 @@ def install_model(model: ServerModelSpec) -> None:
     huggingface_hub = importlib.import_module("huggingface_hub")
     transport_error = importlib.import_module("httpx2").HTTPError     # huggingface_hub's HTTP library: no connection
     try:
-        for repository, patterns in [(model.repository, model.file_patterns), *model.helper_repository_list]:
+        for repository, patterns in _list_repositories(model=model):
             asset_fetch_service.fetch_model(repository=repository, file_patterns=patterns)
         missing_file_list = [(address, config.MODELS_DIR / path) for address, path in model.helper_file_list
                              if not (config.MODELS_DIR / path).is_file()]

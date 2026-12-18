@@ -30,6 +30,7 @@ BACKGROUND_REMOVAL_PATH = "/v1/images/background-removal"     # a picture in, it
 UPSCALE_PATH = "/v1/images/upscale"                           # a photo in, the photo four times as wide and as tall out
 POINTS_PATH = "/v1/images/points"                             # a picture and a sentence in, the points it names out
 SVG_PATH = "/v1/images/svg"                                   # a picture in, its SVG drawing in named parts out
+SEPARATIONS_PATH = "/v1/audio/separations"                    # a song in, one part of it (its voice) as a WAV out
 VIDEOS_PATH = "/v1/videos"
 VIDEOS_PREFIX = VIDEOS_PATH + "/"                             # a route whose key ends in `/` takes every path under it
 
@@ -37,7 +38,8 @@ RouteFunction = Callable[[RouteRequest], RouteReply]
 # the kind of model each run's path uses: a run that names no model counts as a use of every model of its kind in memory
 PATH_KIND_DICT = {SPEECH_PATH: "speech", TRANSCRIPTION_PATH: "transcription", IMAGES_PATH: "image", IMAGE_EDITS_PATH: "image",
                   BACKGROUND_REMOVAL_PATH: "background-removal", UPSCALE_PATH: "upscale", POINTS_PATH: "pointing",
-                  SVG_PATH: "svg-drawing", MUSIC_PATH: "music", VIDEOS_PATH: "presenter"}
+                  SVG_PATH: "svg-drawing", MUSIC_PATH: "music", VIDEOS_PATH: "presenter",
+                  SEPARATIONS_PATH: "audio-separation"}
 
 
 def _is_valid_length(header: str | None) -> bool:
@@ -199,6 +201,11 @@ def _build_route_dict(handles: HostHandles,
     if handles.make_music is not None:
         route_dict[("POST", MUSIC_PATH)] = functools.partial(endpoint_replies.build_music_reply, handles=handles,
                                                              model_lock=model_lock)
+    if handles.split_voice is not None:
+        route_dict[("POST", SEPARATIONS_PATH)] = functools.partial(
+            endpoint_replies.build_voice_split_reply, model_name=handles.audio_separation_model_name,
+            missing_model_name_list=handles.missing_model_name_list, split_voice=handles.split_voice, model_lock=model_lock,
+            find_unavailable_reason=handles.find_unavailable_reason)
     if registry is not None:
         route_dict[("POST", VIDEOS_PATH)] = functools.partial(endpoint_replies.build_video_create_reply, registry=registry,
                                                               handles=handles)
@@ -215,7 +222,9 @@ def build_model_server(host: str,
     of model `handles` has a function for, one model at a time."""
 
     model_lock = threading.Lock()
-    registry = VideoJobRegistry(make_clip=handles.make_clip, model_lock=model_lock) if handles.make_clip is not None else None
+    has_video_jobs = handles.make_clip is not None or handles.make_video is not None
+    registry = (VideoJobRegistry(make_clip=handles.make_clip, model_lock=model_lock, make_video=handles.make_video)
+                if has_video_jobs else None)
     route_dict = _build_route_dict(handles=handles, device=device, model_lock=model_lock, registry=registry)
     server = ModelServer(address=(host, port), route_dict=route_dict, model_lock=model_lock, handles=handles)
     if registry is not None:

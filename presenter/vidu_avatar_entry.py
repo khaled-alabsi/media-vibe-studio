@@ -52,6 +52,8 @@ def _parse_arguments() -> argparse.Namespace:
     parser.add_argument("--face", required=True, help="the picture of the face, the clip's first frame")
     parser.add_argument("--audio", required=True, help="the narration as a WAV")
     parser.add_argument("--output", required=True, help="where the clip is written")
+    parser.add_argument("--prompt", default=PROMPT, help="what the face does while the audio plays (default: it talks to the "
+                                                         "camera with small nods)")
 
     return parser.parse_args()
 
@@ -71,11 +73,12 @@ def _read_seconds(audio_path: Path) -> float:
 
 
 def _build_settings(face_path: Path,
-                    audio_path: Path) -> dict:
+                    audio_path: Path,
+                    prompt: str) -> dict:
     """Give me Wan2GP's settings for one clip: the face as the first frame, the narration driving it, as many frames as
-    the narration lasts."""
+    the narration lasts, and what the face does as `prompt` says."""
 
-    return {"model_type": MODEL_TYPE, "config": TEXT_ENCODER_CONFIG, "prompt": PROMPT,
+    return {"model_type": MODEL_TYPE, "config": TEXT_ENCODER_CONFIG, "prompt": prompt,
             "image_prompt_type": "S", "image_start": str(face_path),
             "audio_prompt_type": "A", "audio_guide": str(audio_path),
             "video_length": calculate_frame_count(seconds=_read_seconds(audio_path=audio_path)),
@@ -119,7 +122,8 @@ def main() -> int:
 
         # 1. the clip's settings and the config that points Wan2GP at the models folder
         settings_path = work_dir / "settings.json"
-        settings = _build_settings(face_path=Path(arguments.face).resolve(), audio_path=Path(arguments.audio).resolve())
+        settings = _build_settings(face_path=Path(arguments.face).resolve(), audio_path=Path(arguments.audio).resolve(),
+                                   prompt=arguments.prompt)
         settings_path.write_text(json.dumps(settings), encoding="utf-8")
         config_dir = work_dir / "config"
         config_dir.mkdir()

@@ -228,3 +228,16 @@ def send_multipart(endpoint: ModelEndpointSpec,
     answer = _send(endpoint=endpoint, path=path, body=body, content_type=f"multipart/form-data; boundary={boundary}")
 
     return _parse_json_answer(endpoint=endpoint, path=path, answer=answer)
+
+
+def send_multipart_for_bytes(endpoint: ModelEndpointSpec,
+                               path: str,
+                               field_dict: dict[str, str],
+                               file_dict: dict[str, MultipartFileSpec]) -> bytes:
+    """Give me the file the server answers a `multipart/form-data` request to `path` with (the WAV of
+    `/audio/separations`)."""
+
+    boundary = uuid.uuid4().hex
+    body = _build_multipart_body(boundary=boundary, field_dict=field_dict, file_dict=file_dict)
+
+    return _send(endpoint=endpoint, path=path, body=body, content_type=f"multipart/form-data; boundary={boundary}")

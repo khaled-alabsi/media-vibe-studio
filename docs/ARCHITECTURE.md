@@ -132,7 +132,7 @@ for the script and the pictures), director, casting,
 storyboarder (the scene designer and repairer), illustrator (writes a picture description) and reviewer (looks at
 frames). Each role can use its own model. A model entry in the settings names a provider and a model, such as
 `lmstudio:<model name>`. The providers are LM Studio, llama.cpp, any OpenAI-style URL (Ollama too), Gemini,
-OpenRouter, and `harness`. The other models are not in this list. They fall into three groups:
+OpenRouter, and `harness`. The other models are not in this list. They fall into four groups:
 
 1. **Replaceable models, one URL each (`providers.speech`, `providers.transcription`, `providers.image`).** They need a
    large download or a graphics card, and many providers answer the same request, so each is a server named by URL.
@@ -158,7 +158,33 @@ OpenRouter, and `harness`. The other models are not in this list. They fall into
 3. **The presenter, a video model (`providers.presenter`).** It is a video job, "portrait and speech in, a video of
    the face speaking out", in the shape of OpenAI's `/v1/videos` request. It stays a server because it needs a
    graphics card, and it is optional. `mvs serve-models` answers it on such a computer, and
-   `providers.presenter.style = "fal"` makes it ask fal.ai's queue instead.
+   `providers.presenter.style = "fal"` makes it ask fal.ai's queue instead. The request's `prompt` says what the face
+   does (Vidu S3 Avatar reads it: "She sings into the camera ..." makes a singer), and a request with the default
+   words gives the talking face a narrated video has.
+4. **The music video's models (`providers.video`, `providers.voice_split`).** `POST /v1/videos` also takes a video
+   model: Wan 2.1 VACE 1.3B (a shot from a `prompt` and a reference picture of the singer, `input_reference`) and Wan 2.1
+   text-to-video 1.3B (a shot from a `prompt`), with `seconds`, `size`, `seed`, `negative_prompt` and, to run a file or
+   folder of weights that sits on the server's machine, `model_path`. The server runs a model directly or through a
+   harness: both video models run in Wan2GP (`wgp.py --process <settings> --output-dir <folder>`), whose folder is the
+   server's setting `videoModels.wan2gpDir`. `POST /v1/audio/separations` splits a song and answers one part of it (its
+   voice) as a WAV, made by Demucs `htdemucs` on the processor in the environment `voiceSplit.python` names; the
+   background remover's `output=mask` answers the singer's mask. `mvs music-video` is the one command that calls them.
+
+## The music video
+
+`mvs music-video ACTION` holds the tools of the concept `music-video` and one path through all of them. `beats` reads a
+song's beats, loudness and drops (`song_beats_service`, librosa); `split-voice` asks the model server for the voice;
+`sing` makes the singer's face sing it (Vidu S3 Avatar through the presenter servers; `--listening` makes her listen
+with her mouth closed); `mouth` lays the listening clip over every silence of the voice so her mouth moves only while
+she sings (`singer_mouth_service`); `mask` cuts the singer out of a picture as a mask (`singer_mask_service`, on the
+background remover); `shot` makes a Wan 2.1 shot; `plan` writes the clip's spec from the beats and the singer's clips
+(`music_clip_spec_service`: one scene idea for about each 14 seconds, each on a strong beat, none twice, a drop effect for
+each of the loudest jumps); `render` draws the spec (`renderer_web/render_music_clip.mjs`, which opens the music clip page
+`renderer_web/music_clip/music_clip.html` in Chromium, seeks every frame and lays the song under it, unchanged) into a
+tall 1080 x 1920 clip; `make` runs beats, the voice split, the mouths, the plan and the render in that order. The page's
+scene kinds, the drop effects (lightning, a full-screen breaking glass, fire) and the spec are in
+`renderer_web/music_clip/music_clip.contract.json`. The music clip page is not a scene template of the narrated video:
+its scenes last as long as the song's parts, not as long as a narration, so it has its own renderer and its own contract.
 
 The providers that answer each kind, with a settings example, are in the settings page of the site.
 

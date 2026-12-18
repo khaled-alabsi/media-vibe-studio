@@ -998,14 +998,17 @@ class _StandInClipMaker:
         self.failure = failure
         self.call_list: list[tuple[str, str]] = []
         self.model_list: list[str] = []                       # the presenter model each call named
+        self.prompt_list: list[str] = []                      # the words each call was given for what the face does
 
     def __call__(self,
                  model: str,
                  face_path: Path,
                  audio_path: Path,
-                 clip_path: Path) -> None:
+                 clip_path: Path,
+                 prompt: str) -> None:
         self.call_list.append((face_path.name, audio_path.name))
         self.model_list.append(model)
+        self.prompt_list.append(prompt)
         if self.failure == "no clip":
             return
         if self.failure:
@@ -1098,9 +1101,10 @@ def test_the_video_job_is_made_while_the_model_lock_is_held_and_its_clip_is_fetc
                      model: str,
                      face_path: Path,
                      audio_path: Path,
-                     clip_path: Path) -> None:
+                     clip_path: Path,
+                     prompt: str) -> None:
             lock_state_list.append(model_lock.locked())
-            super().__call__(model, face_path, audio_path, clip_path)
+            super().__call__(model, face_path, audio_path, clip_path, prompt)
 
     maker = _LockedMaker()
     server = _build_server(HostHandles(make_clip=maker, presenter_model_name_list=[presenter_wire_service.PRESENTER_MODEL]))

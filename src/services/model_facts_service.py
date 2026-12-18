@@ -9,6 +9,7 @@ import fnmatch
 import re
 from pathlib import Path
 
+import config
 from models.image_model_spec import ImageModelSpec
 from models.server_model_spec import ServerModelSpec
 from services import image_generation_service
@@ -18,6 +19,8 @@ from services import server_model_service
 from services import speech_engine_facts
 from services import tts_service
 from services import velvet_speech_service
+from services import video_generation_service
+from services import voice_split_service
 from services import zonos3_speech_service
 
 __all__ = ["describe_model", "find_files_size_bytes", "find_size_on_disk_bytes", "list_model_id_list"]
@@ -119,6 +122,11 @@ def _build_setup_facts(spec: ServerModelSpec) -> dict:
     if spec.kind == "music":
         facts["details"] = {"max_seconds": music_generation_service.MAX_SECONDS_DICT[spec.name],
                             "conditions": spec.conditions or None, "credit_line": spec.credit_line or None}
+    elif spec.kind == "video":
+        facts["details"] = {"max_seconds": video_generation_service.MAX_SECONDS, "conditions": spec.conditions or None,
+                            "credit_line": spec.credit_line or None}
+    elif spec.kind == "audio-separation":
+        facts["details"] = {"parts": list(voice_split_service.STEM_LIST)}
     elif spec.conditions or spec.credit_line:
         facts["details"] = {"conditions": spec.conditions or None, "credit_line": spec.credit_line or None}
 
@@ -168,17 +176,23 @@ def describe_model(model_id: str) -> dict | None:
     file_patterns = spec.file_patterns if spec is not None else ALL_FILE_PATTERNS
     local_file_list = _list_local_files(model_id=model_id)
     helper_list = list(spec.helper_repository_list) if spec is not None else []
-    if local_file_list is not None:
+    if spec is not None and not spec.repository:
+        # a model whose only file comes from another server sits in a folder of the models folder
+        size_on_disk_bytes = find_files_size_bytes(path_list=[config.MODELS_DIR / path for _, path in spec.helper_file_list])
+    elif local_file_list is not None:
         size_on_disk_bytes = find_files_size_bytes(path_list=local_file_list)
     else:
         repository_size_list = [find_size_on_disk_bytes(repository=name, file_patterns=patterns)
                                 for name, patterns in [(repository, file_patterns), *helper_list]]
         size_on_disk_bytes = None if None in repository_size_list else sum(repository_size_list)
 
+    # a model with no Hugging Face repository names the address its one file comes from as its source
+    source = repository or spec.helper_file_list[0][0]
+
     return {"kind": spec.kind if spec is not None else engine_facts["kind"],
             "install_name": spec.name if spec is not None else model_id,
-            "name": facts["name"], "maker": facts["maker"], "repository": repository,
-            "huggingface_url": HUGGINGFACE_ADDRESS + repository, "licence": facts["licence"],
+            "name": facts["name"], "maker": facts["maker"], "repository": source,
+            "huggingface_url": HUGGINGFACE_ADDRESS + repository if repository else None, "licence": facts["licence"],
             "does": spec.does if spec is not None else engine_facts["does"],
             "is_gated": spec.is_gated if spec is not None else False,
             "size_on_disk_bytes": size_on_disk_bytes, "memory_gb": facts["memory_gb"],

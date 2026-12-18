@@ -87,8 +87,10 @@ def find_unavailable_reason() -> str | None:
 
 def make_clip(face_path: Path,
               audio_path: Path,
-              clip_path: Path) -> None:
-    """Make the face speak the narration into `clip_path` with Vidu S3 Avatar in Wan2GP's own process; PresenterNotMade
+              clip_path: Path,
+              prompt: str = "") -> None:
+    """Make the face speak the narration into `clip_path` with Vidu S3 Avatar in Wan2GP's own process, doing what `prompt`
+    says (empty: it talks to the camera with small nods; a song is sung with "She sings into the camera ..."); PresenterNotMade
     saying which setting or weights are missing, or Wan2GP's last words when it fails."""
 
     unavailable_reason = find_unavailable_reason()
@@ -102,6 +104,8 @@ def make_clip(face_path: Path,
     command = [sys.executable, str(ENTRY_PATH), "--wan2gp-dir", str(Path(presenter.wan2gp_dir).expanduser()),
                "--wan2gp-python", presenter.wan2gp_python, "--checkpoints", *checkpoint_dir_list,
                "--face", str(face_path), "--audio", str(audio_path), "--output", str(clip_path)]
+    if prompt:
+        command.extend(["--prompt", prompt])
     # Wan2GP's words are UTF-8; Windows would read them with its own code page and lose them on the first odd character
     finished = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace",
                               timeout=CLIP_TIMEOUT_S, check=False)

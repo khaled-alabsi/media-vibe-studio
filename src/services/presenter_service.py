@@ -290,13 +290,15 @@ def _build_fingerprint(face_path: Path,
 def make_clip_here(model: str,
                    face_path: Path,
                    audio_path: Path,
-                   clip_path: Path) -> None:
+                   clip_path: Path,
+                   prompt: str) -> None:
     """Make the face speaking the narration into `clip_path` on this machine with the presenter model `model`, never
-    through a server: what a model server that answers the presenter's request runs. PresenterNotMade saying why it
-    cannot be made here."""
+    through a server: what a model server that answers the presenter's request runs. `prompt` says what the face does
+    (Vidu S3 Avatar reads it, to sing for example; FlashHead has none; empty: the model's own words). PresenterNotMade
+    saying why it cannot be made here."""
 
     if model == vidu_avatar_service.VIDU_AVATAR_MODEL.name:
-        vidu_avatar_service.make_clip(face_path=face_path, audio_path=audio_path, clip_path=clip_path)
+        vidu_avatar_service.make_clip(face_path=face_path, audio_path=audio_path, clip_path=clip_path, prompt=prompt)
         return
     if model == presenter_wire_service.PRESENTER_MODEL:
         _clip_maker(face_path, audio_path, clip_path)

@@ -1,8 +1,8 @@
 """`mvs serve-models --port 8791`: run the model server on this machine, so the program in a container calls the host's
 models by URL (`providers.speech.url` and the others of `playbook.default.json`).
 
-It serves the voices, new music, pictures, background removal, pointing and SVG drawings (both on a Mac) and presenter clips of
-this machine and the
+It serves the voices, new music, pictures, background removal (the singer's mask too), pointing and SVG drawings (both on a
+Mac), presenter clips, video shots of Wan 2.1 and the voice split of Demucs of this machine and the
 studio's voice-to-text,
 through the known providers' REST requests. Its own settings must name no URL for these kinds: a server whose
 `providers.*.url` points at itself would ask itself.
@@ -45,8 +45,10 @@ from services import tiny_voca_speech_service
 from services import transcription_wire_service
 from services import tts_service
 from services import velvet_speech_service
+from services import video_generation_service
 from services import vidu_avatar_service
 from services import voice_catalogue_service
+from services import voice_split_service
 from services import zonos3_speech_service
 
 # `model_server/` is the repository's folder beside `src/`, so a program started through the installed `mvs` finds it
@@ -96,6 +98,10 @@ def _find_unavailable_reason(model_id: str,
         return presenter_service.find_flashhead_unavailable_reason()
     if model_id == vidu_avatar_service.VIDU_AVATAR_MODEL.name:
         return vidu_avatar_service.find_unavailable_reason()
+    if model_id in [model.name for model in video_generation_service.VIDEO_MODEL_LIST]:
+        return video_generation_service.find_unavailable_reason()
+    if model_id == voice_split_service.DEMUCS_MODEL.name:
+        return voice_split_service.find_unavailable_reason()
     if model_id == pocket_speech_service.POCKET_ENGINE:
         return pocket_speech_service.find_unavailable_reason()
     if model_id == ming_speech_service.MING_ENGINE:
@@ -189,6 +195,13 @@ def build_residency_dict(device: HostDevice,
         _build_own_process_residency(model_id=vidu_avatar_service.VIDU_AVATAR_MODEL.name, kind="presenter",
                                      load_note="Vidu S3 Avatar runs in Wan2GP, a program of its own for each clip, so it "
                                                "holds no memory between clips"),
+        *[_build_own_process_residency(model_id=model.name, kind="video",
+                                       load_note=f"{model.full_name} runs in Wan2GP, a program of its own for each shot, "
+                                                 f"so it holds no memory between shots")
+          for model in video_generation_service.VIDEO_MODEL_LIST],
+        _build_own_process_residency(model_id=voice_split_service.DEMUCS_MODEL.name, kind="audio-separation",
+                                     load_note="Demucs runs as a program of its own for each song, on the processor, so it "
+                                               "holds no memory between songs"),
         ModelResidencySpec(model_id=background_removal_service.BEN3_MODEL.name, kind="background-removal",
                            memory_control=server_control, is_loaded=background_removal_service.is_ben3_loaded,
                            load=functools.partial(background_removal_service.load_ben3, device=device.torch_device),
@@ -253,6 +266,10 @@ def build_host_handles(device: HostDevice,
                        find_unavailable_reason=functools.partial(_find_unavailable_reason, backend=device.backend),
                        make_clip=presenter_service.make_clip_here,
                        presenter_model_name_list=presenter_service.PRESENTER_MODEL_NAME_LIST,
+                       video_model_name_list=[model.name for model in video_generation_service.VIDEO_MODEL_LIST],
+                       make_video=video_generation_service.make_video,
+                       audio_separation_model_name=voice_split_service.DEMUCS_MODEL.name,
+                       split_voice=voice_split_service.split_voice,
                        list_voices=voice_catalogue_service.list_voices,
                        save_voice=saved_voice_service.save_voice,
                        voice_describing_model_name=velvet_speech_service.VELVETVOICE_MODEL.name,

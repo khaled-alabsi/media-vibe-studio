@@ -37,6 +37,8 @@ MFLUX_NAME_LIST = [spec.name for spec in image_generation_service.MODEL_LIST if 
 IMAGE_NAME_LIST = [spec.name for spec in image_generation_service.MODEL_LIST]
 MUSIC_NAME_LIST = [spec.name for spec in music_generation_service.MUSIC_MODEL_LIST]
 PRESENTER_NAME_LIST = [vidu_avatar_service.VIDU_AVATAR_MODEL.name]      # the presenter the setup installs; FlashHead is set up by hand
+# what follows the music models in the setup's list: the presenter, the two video models and the voice split
+TAIL_NAME_LIST = [*PRESENTER_NAME_LIST, "wan2.1-vace-1.3b", "wan2.1-t2v-1.3b", "htdemucs"]
 
 
 class _StandInHfApi:
@@ -76,13 +78,13 @@ def test_the_server_offers_every_image_model_and_ben3_and_mflux_models_and_molmo
     mac_name_list = [model.name for model in server_model_service.list_server_models(platform_name="darwin")]
     linux_name_list = [model.name for model in server_model_service.list_server_models(platform_name="linux")]
     harness.check("on macOS it offers every image model of the program, BEN3, the photo enlarger, Molmo 3, Unlimited SVG, "
-                  "VelvetVoice, the six music models and Vidu S3 Avatar",
-                  mac_name_list == [*IMAGE_NAME_LIST, "ben3", "4x-nomos8k-dat", "molmo3", "unlimited-svg", "velvetvoice", *MUSIC_NAME_LIST, *PRESENTER_NAME_LIST],
+                  "VelvetVoice, the six music models, Vidu S3 Avatar, the two video models and Demucs",
+                  mac_name_list == [*IMAGE_NAME_LIST, "ben3", "4x-nomos8k-dat", "molmo3", "unlimited-svg", "velvetvoice", *MUSIC_NAME_LIST, *TAIL_NAME_LIST],
                   str(mac_name_list))
     harness.check("there is an mflux model to leave out", MFLUX_NAME_LIST != [], str(MFLUX_NAME_LIST))
     harness.check("on Linux it leaves out the mflux models, Molmo 3 and Unlimited SVG, which run on Apple's MLX only, and "
                   "keeps the photo enlarger, VelvetVoice and the music models, which are listed on every machine",
-                  linux_name_list == [name for name in [*IMAGE_NAME_LIST, "ben3", "4x-nomos8k-dat", "velvetvoice", *MUSIC_NAME_LIST, *PRESENTER_NAME_LIST]
+                  linux_name_list == [name for name in [*IMAGE_NAME_LIST, "ben3", "4x-nomos8k-dat", "velvetvoice", *MUSIC_NAME_LIST, *TAIL_NAME_LIST]
                                       if name not in MFLUX_NAME_LIST],
                   str(linux_name_list))
     does_list = [model.does for model in server_model_service.list_server_models(platform_name="darwin")]
@@ -102,14 +104,14 @@ def test_a_model_counts_as_missing_only_when_this_machine_does_not_hold_it():
     harness.check("an image model the picture side holds and BEN3 on disk are not missing",
                   [model.name for model in some_held]
                   == [*[name for name in IMAGE_NAME_LIST if name != "klein"], "4x-nomos8k-dat", "molmo3", "unlimited-svg", "velvetvoice",
-                      *MUSIC_NAME_LIST, *PRESENTER_NAME_LIST],
+                      *MUSIC_NAME_LIST, *TAIL_NAME_LIST],
                   str([model.name for model in some_held]))
     asked_name_list = []
     server_model_service.list_missing_models(model_list=model_list,
                                              is_model_on_disk=lambda model: asked_name_list.append(model.name) or True,
                                              list_installed_image_names=lambda: frozenset())
     harness.check("an image model is never looked for on disk by its files: an mflux one also needs its command",
-                  asked_name_list == ["ben3", "4x-nomos8k-dat", "molmo3", "unlimited-svg", "velvetvoice", *MUSIC_NAME_LIST, *PRESENTER_NAME_LIST],
+                  asked_name_list == ["ben3", "4x-nomos8k-dat", "molmo3", "unlimited-svg", "velvetvoice", *MUSIC_NAME_LIST, *TAIL_NAME_LIST],
                   str(asked_name_list))
 
 

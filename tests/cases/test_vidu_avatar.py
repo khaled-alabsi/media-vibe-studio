@@ -115,7 +115,8 @@ def test_a_vidu_clip_runs_wan2gp_on_the_face_and_the_voice_with_the_weights_of_t
     face_path, audio_path, clip_path = _build_face_and_voice()
     seams = _Seams(wan2gp_dir=wan2gp_dir)
     try:
-        presenter_service.make_clip_here(model=VIDU, face_path=face_path, audio_path=audio_path, clip_path=clip_path)
+        presenter_service.make_clip_here(model=VIDU, face_path=face_path, audio_path=audio_path, clip_path=clip_path,
+                                          prompt="")
         weights_dir_list = [str(seams.find_weights_dir(repository=repository, file_patterns=()))
                             for repository in ("DeepBeepMeep/Vidu-S3", "DeepBeepMeep/Wan2.1", "DeepBeepMeep/Wan2.2")]
     finally:
@@ -150,7 +151,8 @@ def test_a_wan2gp_never_started_gets_its_own_whole_default_config_with_the_weigh
     face_path, audio_path, clip_path = _build_face_and_voice()
     seams = _Seams(wan2gp_dir=wan2gp_dir)
     try:
-        presenter_service.make_clip_here(model=VIDU, face_path=face_path, audio_path=audio_path, clip_path=clip_path)
+        presenter_service.make_clip_here(model=VIDU, face_path=face_path, audio_path=audio_path, clip_path=clip_path,
+                                          prompt="")
         weights_dir_list = [str(seams.find_weights_dir(repository=repository, file_patterns=()))
                             for repository in ("DeepBeepMeep/Vidu-S3", "DeepBeepMeep/Wan2.1", "DeepBeepMeep/Wan2.2")]
     finally:
@@ -171,7 +173,8 @@ def test_a_vidu_clip_wan2gp_fails_is_a_presenter_not_made_with_its_last_words_an
     seams = _Seams(wan2gp_dir=wan2gp_dir)
     try:
         try:
-            presenter_service.make_clip_here(model=VIDU, face_path=face_path, audio_path=audio_path, clip_path=clip_path)
+            presenter_service.make_clip_here(model=VIDU, face_path=face_path, audio_path=audio_path, clip_path=clip_path,
+                                          prompt="")
             harness.check("a failed Wan2GP raises", False, "a clip was made")
         except PresenterNotMade as refused:
             harness.check("the refusal names Vidu S3 Avatar and carries Wan2GP's last words",
@@ -254,7 +257,8 @@ def test_every_program_call_of_vidu_reads_its_output_as_utf_8_defect():
 def test_a_presenter_model_the_program_does_not_know_is_refused_by_name():
     face_path, audio_path, clip_path = _build_face_and_voice()
     try:
-        presenter_service.make_clip_here(model="hallo", face_path=face_path, audio_path=audio_path, clip_path=clip_path)
+        presenter_service.make_clip_here(model="hallo", face_path=face_path, audio_path=audio_path, clip_path=clip_path,
+                                          prompt="")
         harness.check("an unknown model raises", False, "a clip was made")
     except PresenterNotMade as refused:
         harness.check("the refusal names the model and the ones there are", "'hallo'" in str(refused)
