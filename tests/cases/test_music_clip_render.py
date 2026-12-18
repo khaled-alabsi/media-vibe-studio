@@ -242,6 +242,28 @@ def test_a_still_drawn_after_a_crack_does_not_hide_her_face_before_the_crack_def
     harness.check("her face is on the TV wall before the crack", green_share > 0.01, str(green_share))
 
 
+def test_the_falling_pieces_of_a_crack_carry_her_face_defect():
+    # Defect: the pieces of a broken screen showed the scene with her face already hidden, so they fell as dark glass
+    # and she was gone before the pieces fell.
+    # Fix: the picture the pieces show is taken with her face shown, and only the scene behind them hides her.
+    folder = _build_folder()
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=0x00ff00:s=256x256:r=25:d=4", "-c:v",
+                    "libx264", "-pix_fmt", "yuv420p", str(folder / "green.mp4")], check=True)
+    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    spec["duration"] = SONG_SECONDS
+    spec["scenes"] = [{"kind": "tvwall", "start": 0, "face": 0}]
+    spec["faces"] = [{"video": "green.mp4", "tint": "#ffffff"}]
+    spec["drops"] = [{"at": 0.8, "effect": "crack"}]
+    output_path = folder / "tvwall.mp4"
+    music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path, work_dir=folder / "work")
+    # the crack holds 1.4 s, so its pieces fall from 2.2 s on
+    frame_bytes = subprocess.run(["ffmpeg", "-v", "error", "-ss", "2.5", "-i", str(output_path), "-frames:v", "1",
+                                  "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    frame = np.frombuffer(frame_bytes, dtype=np.uint8).reshape(-1, 3).astype(int)
+    green_share = float((frame[:, 1] > 2 * (frame[:, 0] + frame[:, 2]) + 40).mean())
+    harness.check("the falling pieces show her face", green_share > 0.005, str(green_share))
+
+
 def test_a_renderer_that_fails_is_a_render_error_with_its_last_words():
     folder = _build_folder()
     spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))

@@ -2576,16 +2576,19 @@
         current.flash.material.color.set("#ffffff");
         current.flash.material.opacity = 0.7 * Math.max(0, 1 - sinceCut / 0.18);
       }
+      // the pieces of a broken screen carry her face away as they fall: the picture they show is taken with her face
+      // shown, and the scene behind them shows none for the rest of its time. Every frame decides it again from its own
+      // time, since a still drawn after the crack comes before the video's earlier frames
+      const setFaceShown = (isShown) => current.scene.traverse((object) => {
+        if (object.userData.isFace) object.visible = isShown;
+      });
       if (dropLayer.needsCapture(time)) {
+        setFaceShown(true);
         renderer.setRenderTarget(dropLayer.capture);
         renderer.render(current.scene, current.camera);
         renderer.setRenderTarget(null);
       }
-      // the pieces of a broken screen carry her face away as they fall (they show the picture taken just above), so
-      // the scene itself shows none for the rest of its time. Every frame decides it again from its own time, since a
-      // still drawn after the crack comes before the video's earlier frames
-      const isFaceGone = dropLayer.hasShattered(time, current.start);
-      current.scene.traverse((object) => { if (object.userData.isFace) object.visible = !isFaceGone; });
+      setFaceShown(!dropLayer.hasShattered(time, current.start));
       renderer.render(current.scene, current.camera);
       // d. the drop effects, drawn over the scene
       dropLayer.update(time);
