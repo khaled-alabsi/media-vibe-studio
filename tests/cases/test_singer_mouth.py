@@ -172,6 +172,23 @@ def test_a_lone_short_sound_at_a_rests_start_does_not_open_her_mouth_defect():
                   str(span_list))
 
 
+def test_a_blend_between_two_faces_at_different_places_shows_one_face_defect():
+    # Defect: her listening face sat higher in its clip than her singing face, and the 0.2 s blend between them showed
+    # two heads at once, one over the other, for a frame or two of a music video.
+    # Fix: the tool measures how far apart the two faces lie and slides both onto one place inside the blend.
+    random = np.random.default_rng(seed=5)
+    singing_frame = np.zeros((240, 160, 3), dtype=np.uint8)
+    singing_frame[60:140, 40:120] = random.integers(low=80, high=255, size=(80, 80, 3))
+    listening_frame = singing_frame[np.r_[24:240, 0:24]]                                # the same head, 24 px higher
+    down, right = singer_mouth_service._find_face_offset(singing_frame=singing_frame, listening_frame=listening_frame)
+    harness.check("the listening face is found 24 px above the singing face", (down, right) == (24, 0), str((down, right)))
+    share = 0.5
+    moved_singing = singer_mouth_service._shift_frame(frame=singing_frame, down=round(-share * down), right=0)
+    moved_listening = singer_mouth_service._shift_frame(frame=listening_frame, down=round((1 - share) * down), right=0)
+    harness.check("half way through the blend both faces lie on the same pixels",
+                  np.array_equal(moved_singing[40:200], moved_listening[40:200]))
+
+
 def test_a_singing_clip_shows_the_listening_face_only_in_the_voices_silence():
     folder = Path(tempfile.mkdtemp())
     singing_path = _build_colour_clip(path=folder / "singing.mp4", colour="red", seconds=5.5)

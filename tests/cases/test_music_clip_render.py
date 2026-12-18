@@ -245,6 +245,33 @@ def test_the_arcade_shows_her_face_from_its_first_second_to_its_last_defect():
         harness.check(f"her face is on screen at {second} s of the arcade", green_share > 0.01, f"{second}: {green_share}")
 
 
+def test_the_grid_floor_never_covers_her_legs_defect():
+    # Defect: on the glowing grid her legs vanished below the floor's far line for part of the scene, then her feet came
+    # back: the see-through floor was sometimes drawn after her picture, which writes no depth, and painted over it.
+    # Fix: every see-through thing lying flat is drawn before the rest of the scene.
+    folder = _build_folder()
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=0x00ff00:s=256x256:r=25:d=4", "-c:v",
+                    "libx264", "-pix_fmt", "yuv420p", str(folder / "green.mp4")], check=True)
+    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    spec["duration"] = SONG_SECONDS
+    spec["scenes"] = [{"kind": "grid", "start": 0, "face": 0}]
+    spec["faces"] = [{"video": "green.mp4", "tint": "#ffffff"}]
+    spec["drops"] = []
+    output_path = folder / "grid.mp4"
+    music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path, work_dir=folder / "work")
+    # her square green stand-in shows whole, as tall as it is wide, at the scene's start, middle and end
+    for second in (0.8, SONG_SECONDS / 2, SONG_SECONDS - 0.8):
+        frame_bytes = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(second), "-i", str(output_path), "-frames:v", "1",
+                                      "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+        frame = np.frombuffer(frame_bytes, dtype=np.uint8).reshape(480, 270, 3).astype(int)
+        is_green = frame[:, :, 1] > 2 * (frame[:, :, 0] + frame[:, :, 2]) + 40
+        row_list, column_list = np.nonzero(is_green)
+        height = int(row_list.max() - row_list.min() + 1) if len(row_list) else 0
+        width = int(column_list.max() - column_list.min() + 1) if len(column_list) else 1
+        harness.check(f"her stand-in shows whole on the grid at {second} s", height >= 0.85 * width,
+                      f"{second}: {height} high, {width} wide")
+
+
 def test_a_still_drawn_after_a_crack_does_not_hide_her_face_before_the_crack_defect():
     # Defect: a crack hid her face for the rest of its scene and never showed it again, so a still taken after the
     # crack, drawn before the video, left a whole TV wall scene of the video with no face before the crack too.

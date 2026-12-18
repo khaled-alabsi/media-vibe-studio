@@ -34,6 +34,7 @@ SUNG_LINE_SECONDS_MIN = 1.0                                   # a sung line that
 BLEND_SECONDS = 0.2                                           # the listening face fades in and out over this long
 JOIN_GAP_SECONDS = 2 * BLEND_SECONDS                          # two closed stretches nearer than this join: a gap that short only flickers her mouth open
 STEP_SECONDS = 0.05                                           # the voice's loudness is read every 50 ms
+ALIGN_STEP = 4                                                # her head's place in the two clips is compared on a quarter-size copy
 CHANNELS = 3                                                  # the frames go through FFmpeg as RGB
 CRF = "16"
 
@@ -156,6 +157,37 @@ def calculate_listening_share(second: float,
     return max(0.0, min(1.0, share))
 
 
+def _find_face_offset(singing_frame: np.ndarray,
+                      listening_frame: np.ndarray) -> tuple[int, int]:
+    """Give me how many pixels `(down, right)` the listening frame must move so her head lies where the singing frame has
+    it, read by phase correlation on a quarter-size grey copy of both."""
+
+    singing_grey = singing_frame[::ALIGN_STEP, ::ALIGN_STEP].mean(axis=2)
+    listening_grey = listening_frame[::ALIGN_STEP, ::ALIGN_STEP].mean(axis=2)
+    cross_power = np.fft.fft2(singing_grey) * np.conj(np.fft.fft2(listening_grey))
+    correlation = np.fft.ifft2(cross_power / (np.abs(cross_power) + 1e-9)).real
+    peak_row, peak_column = np.unravel_index(np.argmax(correlation), correlation.shape)
+    row_count, column_count = correlation.shape
+    down = peak_row - row_count if peak_row > row_count // 2 else peak_row             # a peak past the middle is a move up
+    right = peak_column - column_count if peak_column > column_count // 2 else peak_column
+
+    return int(down * ALIGN_STEP), int(right * ALIGN_STEP)
+
+
+def _shift_frame(frame: np.ndarray,
+                 down: int,
+                 right: int) -> np.ndarray:
+    """Give me the frame moved `down` and `right` pixels, the edge it leaves filled with its own edge pixels."""
+
+    height, width = frame.shape[:2]
+    pad_down, pad_right = abs(down), abs(right)
+    padded = np.pad(frame, ((pad_down, pad_down), (pad_right, pad_right), (0, 0)), mode="edge")
+    top = pad_down - down
+    left = pad_right - right
+
+    return padded[top:top + height, left:left + width]
+
+
 def _read_frames(video_path: Path,
                  width: int,
                  height: int):
@@ -195,7 +227,8 @@ def close_mouths(singing_path: Path,
         raise VideoNotMadeError(f"the listening clip {listening_path} holds no frame")
     loop_list = [*listening_list, *listening_list[::-1]]
 
-    # 3. each frame is the singing face blended with the listening face by its share: (1 - share) * singing + share * listening
+    # 3. each frame is the singing face blended with the listening face by its share: (1 - share) * singing + share * listening;
+    #    inside a blend both faces slide onto one place, so two heads at different places never show at once
     output_path.parent.mkdir(parents=True, exist_ok=True)
     writer = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}",
                                "-r", str(frame_rate), "-i", "-", "-c:v", "libx264", "-crf", CRF, "-pix_fmt", "yuv420p",
@@ -204,6 +237,12 @@ def close_mouths(singing_path: Path,
     for frame_number, singing_frame in enumerate(_read_frames(video_path=singing_path, width=width, height=height)):
         share = calculate_listening_share(second=frame_number / frame_rate, span_list=span_list)
         listening_frame = loop_list[frame_number % len(loop_list)]
+        if 0 < share < 1:
+            down, right = _find_face_offset(singing_frame=singing_frame, listening_frame=listening_frame)
+            singing_frame = _shift_frame(frame=singing_frame, down=round(-share * down), right=round(-share * right))
+            listening_frame = _shift_frame(frame=listening_frame,
+                                           down=round((1 - share) * down),
+                                           right=round((1 - share) * right))
         mixed_frame = singing_frame * (1 - share) + listening_frame * share
         writer.stdin.write(mixed_frame.astype(np.uint8).tobytes())
         frame_count += 1
