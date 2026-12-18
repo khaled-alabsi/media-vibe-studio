@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -15,10 +16,13 @@ import soundfile
 
 from support import harness
 
+import config
+
 from models.music_clip_errors import MusicClipRenderError
 from models.music_clip_errors import MusicClipSpecError
 from services import media_probe_service
 from services import music_clip_render_service
+from services import music_clip_spec_service
 
 RATE = 22050
 SONG_SECONDS = 4.0
@@ -80,6 +84,49 @@ def test_the_render_spec_has_whole_paths_the_beats_read_in_and_the_sound_fading_
                   music_clip_render_service.build_render_spec(spec=said, spec_dir=folder)["audio_fades"] is True, "said")
 
 
+NEON_SCENE_KIND_SET = {"billboard", "drive", "booth", "grid", "tvwall", "train", "arcade", "rooftop"}  # the neon city's scenes
+PAGE_PATH = config.PLAYBOOK_ROOT / "renderer_web" / "music_clip" / "music_clip.html"  # the page that draws every scene
+
+
+def _list_page_builder_kinds() -> set[str]:
+    """The scene kinds the page's own builder table holds, read from that table alone (not from the whole page, whose
+    comments name the kinds too)."""
+
+    page_text = PAGE_PATH.read_text(encoding="utf-8")
+    table_text = page_text.split("const SCENE_BUILDER_DICT = {", 1)[1].split("};", 1)[0]
+
+    return set(re.findall(r"(\w+):", table_text))
+
+
+def test_every_scene_kind_the_contract_offers_has_a_builder_in_the_page_the_neon_city_ones_too():
+    contract = json.loads(music_clip_spec_service.CONTRACT_PATH.read_text(encoding="utf-8"))
+    offered_set = set(contract["scene_kinds"])
+    enum_set = set(contract["data_schema"]["properties"]["scenes"]["items"]["properties"]["kind"]["enum"])
+    harness.check("the contract offers the neon city's scenes", NEON_SCENE_KIND_SET <= offered_set,
+                  str(sorted(NEON_SCENE_KIND_SET - offered_set)))
+    harness.check("a spec may name every offered kind, and `ghost` as the old name of `space`",
+                  enum_set == offered_set | {"ghost"}, str(sorted(enum_set ^ (offered_set | {"ghost"}))))
+    builder_set = _list_page_builder_kinds()
+    harness.check("the page draws every kind a spec may name", enum_set <= builder_set, str(sorted(enum_set - builder_set)))
+
+
+def test_a_face_mask_is_made_a_whole_path_and_a_mask_that_is_not_there_is_refused():
+    folder = _build_folder()
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=white:s=64x64", "-frames:v", "1",
+                    str(folder / "mask.png")], check=True)
+    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    spec["faces"][1]["mask"] = "mask.png"
+    cut = music_clip_render_service.build_render_spec(spec=spec, spec_dir=folder)
+    harness.check("the mask is a whole path, and a face with none has none", cut["faces"][1]["mask"]
+                  == str((folder / "mask.png").resolve()) and "mask" not in cut["faces"][0], str(cut["faces"]))
+    (folder / "mask.png").unlink()
+    try:
+        music_clip_render_service.build_render_spec(spec=spec, spec_dir=folder)
+        harness.check("a missing mask raises", False, "a render spec was made")
+    except MusicClipSpecError as refused:
+        harness.check("the refusal names the mask that is not there", "mask.png" in str(refused), str(refused))
+
+
 def test_a_spec_that_is_wrong_or_names_a_file_that_is_not_there_is_refused_before_the_renderer_starts():
     folder = _build_folder()
     spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
@@ -125,6 +172,29 @@ def test_a_clip_is_rendered_tall_with_the_song_under_it_unchanged_and_a_picture_
                                   "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
     frame = np.frombuffer(frame_bytes, dtype=np.uint8)
     harness.check("the frame at 1.2 s is not black", float(frame.mean()) > 3.0, str(float(frame.mean())))
+
+
+def test_the_neon_city_scenes_render_her_face_half_and_full_body_with_a_mask_and_a_crack_hides_her():
+    folder = _build_folder()
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=white:s=64x112", "-frames:v", "1",
+                    str(folder / "mask.png")], check=True)
+    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    kind_list = sorted(NEON_SCENE_KIND_SET)
+    spec["duration"] = SONG_SECONDS
+    spec["scenes"] = [{"kind": kind, "start": round(index * SONG_SECONDS / len(kind_list), 3), "face": index % 2}
+                      for index, kind in enumerate(kind_list)]
+    spec["faces"][1]["mask"] = "mask.png"
+    spec["drops"] = [{"at": 3.6, "effect": "crack"}]
+    output_path = folder / "neon.mp4"
+    second_list = [scene["start"] + 0.25 for scene in spec["scenes"]]
+    record = music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path,
+                                                   work_dir=folder / "work", still_second_list=second_list)
+    harness.check("every frame of the song was drawn", record["frames"] == 40, str(record))
+    for second, kind in zip(second_list, kind_list):
+        frame_bytes = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(second), "-i", str(output_path), "-frames:v", "1",
+                                      "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+        frame = np.frombuffer(frame_bytes, dtype=np.uint8)
+        harness.check(f"the {kind} scene draws something", float(frame.mean()) > 3.0, f"{kind}: {float(frame.mean())}")
 
 
 def test_a_renderer_that_fails_is_a_render_error_with_its_last_words():
