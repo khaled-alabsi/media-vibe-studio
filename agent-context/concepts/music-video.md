@@ -1,0 +1,28 @@
+# Concept: music video
+
+Fits: a video clip for a song a music model made, carried by a singing avatar and a design around it, mixing
+avatar, video model, music model and animated design, with the singer shown at every body size.
+
+Every video of this concept:
+
+- Gets its song from a music model, sung in a voice that matches the singer on screen (a young woman's voice gets a
+  young woman's face), and never changes the song's audio after it is made.
+- Shows its singer, a talking avatar, at every body size across the clip: her face, her half body and her full body.
+- Never shows the avatar's face plainly for long. The main goal is to hide what makes an avatar look made by a
+  computer: each shot of her face is short, and an effect lies over its details (glass, smoke, grain, colour, light,
+  distance, a dissolve). The owner: "when we use the avatar we will try to not show the face too long and always hide
+  the detail with some nice effect to hide [the] AI feeling ... that is the main goal I think in this concept".
+- Moves her mouth only while the song's voice sings; wherever the voice is silent, her mouth is closed.
+- Mixes its pictures freely: animated design rendered by the program, shots from a video model, and the avatar, each
+  where it serves the song best.
+- Cuts and moves on the song's beats and loud parts, and gives the song's drops and hits an effect of their own, so
+  the clip feels live.
+- Puts every model's output in the clip only after its licence is read and allows publishing it.
+
+Styles:
+
+- `avatar-singer`: the avatar sings through scenes of effects that hide her, with fire, thunder, breaking glass and
+  her face floating through space among stars.
+
+The owner has not decided yet how the styles and their tastes split: "We are not sure yet how we will do that. We
+might have different styles on the tastes."
