@@ -545,6 +545,11 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   it, a new scene by its first words (rules 5, 43); each fact said once (rule 35); every person or animal the words
   put in harm's way with what came of them; every claim as strong as its source line and no stronger; every fact,
   number and name in the research note; the parts the style keeps (where it is, going there, the closing line).
+- When a script goes to a second round of this check, give the new critic the decisions the earlier rounds settled, each
+  with the rule that settled it ("the closing line names the song by its title, since the letter before it already said
+  nobody would play it: rule 35"), and tell it not to reopen them. A fix that puts back words an earlier round took out
+  breaks the rule that took them out. **Why:** fresh critics of singer Shorts put back, round after round, a line the
+  round before had cut for saying a fact twice, and a sentence cut as weak came back as a fix.
 - It writes `words-rule-check.md` in the shape the rule check uses (below), `broken` and `warning` lines and the count
   of rules broken last. The voice is made only at 0. A rule it cannot settle from the words alone (what the picture
   shows) is left to the rule check on the built video. **Why:** of the 13 rules a Short's built video broke, 7 were in
