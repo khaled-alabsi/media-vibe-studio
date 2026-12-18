@@ -594,6 +594,9 @@ video, never as a second helper.
 - Refuse as `major` a sentence that names another person (a mother, a father, a partner) while the screen lights,
   marks or zooms the subject's face, or brings in a new portrait of the subject: read every sentence with a family word
   or another person's name beside its stills, and ask whose face a viewer would take it for.
+- Refuse as `major` a face cut by the edge of any picture's frame, a small window inside a scene too (constitution rule
+  12): look at every window's stills across its whole move, not only the main picture. The owner, of a singer's face
+  slid half out of the opening's stage window: "Faces are moved in this video out of the box".
 - Refuse as `major` a video whose first picture is a drawing, and a photo the camera crosses back and forth: write down
   each photo's camera stops in order, left or right, and mark a stop it already made or a turn back (constitution rules
   27 and 32).

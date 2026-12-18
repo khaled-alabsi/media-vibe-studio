@@ -35,7 +35,9 @@ The parts every video of this style keeps, in this order:
 1. **The opening, `stage_bar`.** The portrait fills the frame; a bar across the full width comes in under the chin,
    with the singer on stage in a small window on its left (stage photos with a moving camera) and the best-known song
    and the name on its right, each printed at its word. The owner picked it: "Yes use this". The small window is a
-   picture on a picture, which the owner allows for this bar only.
+   picture on a picture, which the owner allows for this bar only. The window's camera keeps every face of its photo
+   whole inside the window for its whole move: the owner, of a face slid half out of it, "Faces are moved in this
+   video out of the box".
 2. **The life, `tour_photos`.** The life photo after photo, each filling the frame while the camera travels across it,
    a fast sideways move to the next, and a backstage pass with the year and the place that drops in and is pulled up.
    The owner: "I like how you are sliding the images and the animation."

@@ -269,6 +269,10 @@ when it is relevant to your work. The constitution's opening says what this file
   measured the pass's strap, which hangs from the frame's top. When one refusal survives two fixes of the kind its own
   fix line names, read the layout report (`05_scenes/<scene>/layout-report.json`) for the box the check read before a
   third build.
+- A new tool that moves a camera over a photo cuts faces again until it reads the faces the program finds: the singer
+  opening's small stage window slid a face half out of its frame, a fault the owner had sent back on the big pictures
+  before ("Faces are moved in this video out of the box"). Give every new camera tool the shared face holding
+  (`PhotoCameraKit.holdFacesWhole`) and its name in `FACE_READING_TOOLS`, with a test that a face stays whole.
 - A thing cut from a real photo stops looking real when a page covers part of it at a guessed size: a gold record's
   label was covered half the disc wide, the real label was under a third, and the owner, sent the photo's link as
   proof, answered "It's not the same at all". Measure the covered part on the photo, and look at the photo and a frame
