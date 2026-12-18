@@ -148,5 +148,6 @@ designs so far; it is read first and kept up to date.
 - `conversation`: real people talking with each other in one real place; style `podcast`, paused by the owner (its
   avatars failed).
 - `music-video`: a clip for a song a music model made, carried by a singing avatar shown at every body size and
-  hidden by effects, mixed with a video model's shots and animated design; styles `avatar-singer`,
-  `video-model-clip` (every shot by a video model) and `avatar-design-video-mix` (to be done).
+  hidden by effects, carried by animated design with short video model scenes cut in, never a whole clip from a video
+  model; styles `avatar-singer`, `video-model-clip` (the short video model scenes), `techno` and
+  `avatar-design-video-mix` (to be done).

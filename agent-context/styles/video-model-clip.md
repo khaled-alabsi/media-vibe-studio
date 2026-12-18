@@ -1,7 +1,8 @@
 # Style: video model clip
 
-Fits: a music video for one sung song where every shot is made by a video model, with the singer's pictures given to
-the model as its reference, as a tall Short.
+Fits: the short video model scenes of a music video, with the singer's pictures given to the model as its reference,
+cut into a clip that animated design carries. Never a whole clip on its own: the owner, of a clip joined from fifteen
+of these shots, "Stop it / It is failure / So we use the model for only short scenes to be merged in video".
 
 Concept: `music-video` (`agent-context/concepts/music-video.md`). Tastes: none yet.
 
@@ -12,8 +13,8 @@ the user about the feeling of this video. So you know what is good and what is b
 
 ## Goal
 
-Every shot is a real-looking moving scene the video model makes, with the singer in it, so the clip looks filmed
-rather than drawn. The singer stays the same person in every shot.
+Each shot is a short, real-looking moving scene with the singer in it, cut into an animated clip where a filmed
+moment serves the song (a dance, a walk down a street). The singer stays the same person in every shot.
 
 ## Tools that build its shots
 
@@ -27,8 +28,8 @@ The program makes each shot and joins them, called through `mvs music-video ACTI
 
 ## For every worker
 
-- Make every clip tall, 1080 x 1920, about three minutes long: the whole song, as shots of about 5 s joined on the
-  beats.
+- Make every shot tall, 1080 x 1920 once joined, about 5 s, and give it to the clip of another style of this concept
+  as one of its short scenes; never join these shots alone into a whole song's clip.
 - Give the model the singer's picture of the body size the shot shows: her face for a close-up, her half body, her
   full body.
 - Write each prompt as one shot: who she is (her hair, her clothes), what she does, where, the light, the camera's
@@ -48,6 +49,9 @@ The program makes each shot and joins them, called through `mvs music-video ACTI
 - A jump at the cut between a video model's shot and the next scene: "the transition to the next scene is also not
   natural". Keep the same street, light and thing on both sides of a cut.
 - Letters on signs and labels come out garbled; keep signs and labels out of view or far away.
+- A whole clip of video model shots: the owner, of 61 s joined from fifteen VACE shots over the bottles song, "Stop it /
+  It is failure / So we use the model for only short scenes to be merged in video". Reviewers refuse such a clip as
+  `major`.
 
 ## Prompts used
 
@@ -70,7 +74,7 @@ VACE takes the reference picture with its background removed (`video_prompt_type
 
 ## Open
 
-- The whole clip of this style is being made (five VACE shots and the bar test joined over a song's first 30.6 s);
-  the owner's word on it goes here.
+- The whole clip of this style (39 shots over the bottles song) was stopped at 15 shots by the owner's word above;
+  its shots can still serve as short scenes in other clips.
 - A video model does not follow the song's voice, so her mouth does not match the words; choose shots where that does
   not show.

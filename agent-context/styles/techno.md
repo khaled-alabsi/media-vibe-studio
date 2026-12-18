@@ -1,8 +1,8 @@
 # Style: techno
 
 Fits: a music video for a techno song with few words, such as one made by the blueprint `techno-to-hard-rock`
-(`agent-context/blueprints/techno-to-hard-rock.md`), as a tall Short of about three minutes, where the singer is shown
-by a video model in scenes that follow the song's parts.
+(`agent-context/blueprints/techno-to-hard-rock.md`), as a tall Short of about three minutes, carried by animated
+scenes that follow the song's parts, with short video model scenes of the singer cut in.
 
 Concept: `music-video` (`agent-context/concepts/music-video.md`). Tastes: none yet.
 
@@ -21,8 +21,11 @@ scene. And maybe we use the avatar a little bit or not at all. It's depend. We c
 ## For every worker
 
 - Make every clip tall, 1080 x 1920, about three minutes long: the whole song.
-- Make the clip's scenes with the video model, Nova's picture of the shot's body size as its reference, so she is the
-  same person in every scene.
+- Carry the clip with the program's animated scenes (the neon scenes of `avatar-singer`, and new ones the song needs),
+  and cut in short video model scenes of Nova, never the whole clip or most of it from the video model. The owner, of a
+  clip joined from fifteen video model shots: "Stop it / It is failure / So we use the model for only short scenes to
+  be merged in video". Give the model Nova's picture of the shot's body size as its reference, so she is the same
+  person in every scene.
 - Use the singing avatar little or not at all. Where words are sung, it may show her singing for a short scene; try
   how much fits each song and write the result here.
 - Give every part of the song a scene of its own that shows what the music does there:
@@ -56,4 +59,5 @@ The style uses the tools of `video-model-clip` (`agent-context/styles/video-mode
 
 - Refuse, as `major`: a clip that is not tall or far from three minutes; a part of the song with no scene of its own;
   an intro where Nova and the camera both stand still; a techno part with no dance, or a hard rock part with no head
-  banging; a singer who is not the same person from shot to shot; an avatar that sings where no words are sung.
+  banging; a singer who is not the same person from shot to shot; an avatar that sings where no words are sung; a clip
+  made wholly or mostly of video model shots.

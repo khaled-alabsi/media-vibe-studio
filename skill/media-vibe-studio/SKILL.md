@@ -276,7 +276,8 @@ must stay see-through.
 Before you write a song's lyrics or prompt, read the song blueprint of its kind to its last line
 (`agent-context/blueprints/`, listed in its `README.md`) and make the song by it.
 
-A music video (concept `music-video`, styles `avatar-singer`, `video-model-clip` and `techno`) is made by one command with an action for
+A music video (concept `music-video`, styles `avatar-singer`, `video-model-clip` and `techno`) is carried by animated design, and a
+video model makes only short scenes cut into it, never the whole clip. It is made by one command with an action for
 each tool, from the repository root. Each tool is also a call of the model server, so a client that is not the command can
 ask for the same work:
 
