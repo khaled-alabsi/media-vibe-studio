@@ -198,7 +198,11 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   after the voice exists.
 - Read the research note and the usable media before you write. One fact per sentence, each about one event of the
   note, and short sentences: a sentence the voice needs more than about 6 seconds for is split in two, so each part
-  has its own picture. Years are said as they are spoken ("in nineteen seventy-six").
+  has its own picture. Years are said as they are spoken ("in nineteen seventy-six"). When you write the words
+  straight into a Studio project, count every sentence's words with a command before you hand the script to the
+  words rule check, and split each one over 15 words (about 6 seconds). **Why:** two scripts written straight into
+  Studio projects each went to the words rule check with eight or nine sentences over 6 seconds, and each cost a
+  whole critic round.
 - Say how and when a thing started, with the year, never only that it happened.
 - A quote is word for word from the research note and said to be one, in a whole sentence before it ("These are his
   words about that day."), then the words in their own sentence inside quotation marks.
