@@ -1045,6 +1045,9 @@ def list_video_style_refusals(project: dict) -> list[str]:
         return [f"the video opens on the scene {first_scene.get('id')!r}, while every video of the style {video_style} opens "
                 f"on a film strip of the person's best known roles: add a `{FILM_STRIP_TOOL}` scene before it, and draw its "
                 f"pictures as the style's \"Draw sketches\" part says"]
+    if workflow.design.get(FILM_STRIP_SETTING) and any((animation.get("words") or "").strip() for animation in first_scene.get("animations") or []):
+        return [f"the film strip scene {first_scene.get('id')!r} has spoken words, while the intro film strip of the style {video_style} "
+                f"is silent: take every word off it and say the person's works in the opening and the time rail"]
 
     return []
 

@@ -770,7 +770,7 @@ def test_a_long_actor_video_with_a_welcome_scene_after_its_introduction_is_refus
     project, _ = _make_project(kind="long",
                                avatar={"shape": "none"})
     scene = {**project["scenes"][0], "context": "The viewer knows the story so far."}
-    strip_scene = {**scene, "id": "s00-strip", "template": "sketch_strip"}
+    strip_scene = {**scene, "id": "s00-strip", "template": "sketch_strip", "animations": [{"words": "", "seconds": 4, "events": []}]}
     introduction_scene = {**scene, "id": "s01-introduction", "template": "spotlight_photo"}
     welcome_scene = {**scene, "id": "s02-welcome", "template": "agenda"}
     life_scene = {**scene, "id": "s03-life", "template": "film_reel"}
@@ -938,7 +938,7 @@ def test_an_actor_video_with_no_film_strip_opening_is_refused_defect():
     project, _ = _make_project(kind="short",
                                avatar={"shape": "none"})
     photo_scene = {**project["scenes"][0], "template": "spotlight_photo"}
-    strip_scene = {**project["scenes"][0], "id": "tape", "template": "sketch_strip"}
+    strip_scene = {**project["scenes"][0], "id": "tape", "template": "sketch_strip", "animations": [{"words": "", "seconds": 4, "events": []}]}
     actor_project = {**project, "concept": "who-is", "videoStyle": "who-is-actor", "scenes": [photo_scene]}
     refusal_list = studio_project_service.list_video_style_refusals(actor_project)
     harness.check("an actor video that opens on the photo is refused, naming the strip's tool",
@@ -1026,6 +1026,20 @@ def test_a_projects_taste_counts_in_the_build_and_a_taste_its_style_lacks_is_ref
     styleless_list = studio_project_service.list_video_style_refusals({**language_model_project, "videoStyle": "", "taste": "dual-retro"})
     harness.check("a taste with no style is refused, naming the field to set",
                   len(styleless_list) == 1 and "videoStyle" in styleless_list[0], str(styleless_list))
+
+
+def test_an_actors_intro_film_strip_with_a_spoken_word_over_it_is_refused_and_a_silent_one_passes():
+    project, _ = _make_project(kind="short",
+                               avatar={"shape": "none"})
+    strip_scene = {**project["scenes"][0], "template": "sketch_strip",
+                   "animations": [{"words": "He has played many roles.", "events": []}]}
+    silent_scene = {**strip_scene, "animations": [{"words": "", "seconds": 4, "events": []}]}
+    actor_project = {**project, "concept": "who-is", "videoStyle": "who-is-actor"}
+    spoken_list = studio_project_service.list_video_style_refusals({**actor_project, "scenes": [strip_scene]})
+    silent_list = studio_project_service.list_video_style_refusals({**actor_project, "scenes": [silent_scene]})
+    harness.check("an actor's film strip with a spoken word is refused in one sentence that says it is silent",
+                  len(spoken_list) == 1 and "silent" in spoken_list[0], str(spoken_list))
+    harness.check("an actor's film strip with no word passes", silent_list == [], str(silent_list))
 
 
 def test_a_style_that_does_not_exist_with_a_taste_is_refused_as_no_such_style_defect():
