@@ -1,4 +1,6 @@
-# Song blueprints
+# Blueprints
+
+The owner asked for the blueprints in their own folder: "Save it in the repo / In new folder named blue prints".
 
 A song blueprint lets you make another song of a kind the owner liked, with the same arc, words, prompt and settings.
 The owner: "blueprints for song. It is a general pattern to generate kind of song ... because it make it possible to

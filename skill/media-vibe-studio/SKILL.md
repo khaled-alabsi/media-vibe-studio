@@ -274,7 +274,7 @@ must stay see-through.
 #### Make a music video from a song with `mvs music-video`
 
 Before you write a song's lyrics or prompt, read the song blueprint of its kind to its last line
-(`agent-context/song-blueprints/`, listed in its `README.md`) and make the song by it.
+(`agent-context/blueprints/`, listed in its `README.md`) and make the song by it.
 
 A music video (concept `music-video`, styles `avatar-singer` and `video-model-clip`) is made by one command with an action for
 each tool, from the repository root. Each tool is also a call of the model server, so a client that is not the command can
