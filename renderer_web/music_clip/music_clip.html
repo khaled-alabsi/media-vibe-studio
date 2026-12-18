@@ -2582,10 +2582,10 @@
         renderer.setRenderTarget(null);
       }
       // the pieces of a broken screen carry her face away as they fall (they show the picture taken just above), so
-      // the scene itself shows none for the rest of its time
-      if (dropLayer.hasShattered(time, current.start)) {
-        current.scene.traverse((object) => { if (object.userData.isFace) object.visible = false; });
-      }
+      // the scene itself shows none for the rest of its time. Every frame decides it again from its own time, since a
+      // still drawn after the crack comes before the video's earlier frames
+      const isFaceGone = dropLayer.hasShattered(time, current.start);
+      current.scene.traverse((object) => { if (object.userData.isFace) object.visible = !isFaceGone; });
       renderer.render(current.scene, current.camera);
       // d. the drop effects, drawn over the scene
       dropLayer.update(time);

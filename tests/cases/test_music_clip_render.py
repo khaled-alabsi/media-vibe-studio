@@ -220,6 +220,28 @@ def test_the_arcade_shows_her_face_from_its_first_second_to_its_last_defect():
         harness.check(f"her face is on screen at {second} s of the arcade", green_share > 0.01, f"{second}: {green_share}")
 
 
+def test_a_still_drawn_after_a_crack_does_not_hide_her_face_before_the_crack_defect():
+    # Defect: a crack hid her face for the rest of its scene and never showed it again, so a still taken after the
+    # crack, drawn before the video, left a whole TV wall scene of the video with no face before the crack too.
+    # Fix: every frame decides again whether the crack has carried her away, from that frame's own time.
+    folder = _build_folder()
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=0x00ff00:s=256x256:r=25:d=4", "-c:v",
+                    "libx264", "-pix_fmt", "yuv420p", str(folder / "green.mp4")], check=True)
+    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    spec["duration"] = SONG_SECONDS
+    spec["scenes"] = [{"kind": "tvwall", "start": 0, "face": 0}]
+    spec["faces"] = [{"video": "green.mp4", "tint": "#ffffff"}]
+    spec["drops"] = [{"at": 2.0, "effect": "crack"}]
+    output_path = folder / "tvwall.mp4"
+    music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path, work_dir=folder / "work",
+                                          still_second_list=[3.7])
+    frame_bytes = subprocess.run(["ffmpeg", "-v", "error", "-ss", "1.0", "-i", str(output_path), "-frames:v", "1",
+                                  "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    frame = np.frombuffer(frame_bytes, dtype=np.uint8).reshape(-1, 3).astype(int)
+    green_share = float((frame[:, 1] > 2 * (frame[:, 0] + frame[:, 2]) + 40).mean())
+    harness.check("her face is on the TV wall before the crack", green_share > 0.01, str(green_share))
+
+
 def test_a_renderer_that_fails_is_a_render_error_with_its_last_words():
     folder = _build_folder()
     spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
