@@ -76,8 +76,11 @@ def _write_channel_file(folder: Path) -> Path:
     """Give me a channel list with one channel that takes only Arabic places videos and one with no limit."""
 
     channel_file = folder / "channels.json"
-    channel_file.write_text(json.dumps({"arabic": {"title": "A", "language": "ar", "styles": ["who-is-place"]},
-                                        "open": {"title": "B", "language": None, "styles": None}}), encoding="utf-8")
+    ending = {"wide": "w.mp4", "short": "s.mp4", "tool": "append.py"}
+    channel_file.write_text(json.dumps({"arabic": {"title": "A", "language": "ar", "styles": ["who-is-place"], "end_logo": None},
+                                        "open": {"title": "B", "language": None, "styles": None, "end_logo": None},
+                                        "ending": {"title": "C", "language": None, "styles": None, "end_logo": ending}}),
+                            encoding="utf-8")
 
     return channel_file
 
@@ -130,6 +133,26 @@ def test_a_channel_with_no_limits_accepts_any_video(tmp_path, monkeypatch):
                                    channel_file=_write_channel_file(folder=tmp_path))
 
 
+def test_a_channel_with_an_end_logo_refuses_a_video_that_did_not_get_it(tmp_path, monkeypatch):
+    module = _load_script_copy(folder=tmp_path, monkeypatch=monkeypatch)
+
+    with pytest.raises(SystemExit, match="YT_END_LOGO"):
+        module.require_channel_accepts(channel="ending",
+                                       language="",
+                                       style="",
+                                       channel_file=_write_channel_file(folder=tmp_path))
+
+
+def test_a_channel_with_an_end_logo_accepts_a_video_that_got_it(tmp_path, monkeypatch):
+    module = _load_script_copy(folder=tmp_path, monkeypatch=monkeypatch)
+
+    module.require_channel_accepts(channel="ending",
+                                   language="",
+                                   style="",
+                                   end_logo="yes",
+                                   channel_file=_write_channel_file(folder=tmp_path))
+
+
 def test_a_channel_missing_from_the_list_is_refused(tmp_path, monkeypatch):
     module = _load_script_copy(folder=tmp_path, monkeypatch=monkeypatch)
 
@@ -145,7 +168,9 @@ def test_the_arabic_atlas_channel_takes_arabic_places_videos_only(tmp_path, monk
     real_file = REPO_ROOT / "agent-context" / "youtube" / "channels.json"
 
     for style in ("who-is-place", "who-is-place_long_15"):
-        module.require_channel_accepts(channel="arabic-atlas", language="ar", style=style, channel_file=real_file)
+        module.require_channel_accepts(channel="arabic-atlas", language="ar", style=style, end_logo="yes", channel_file=real_file)
+    with pytest.raises(SystemExit, match="YT_END_LOGO"):
+        module.require_channel_accepts(channel="arabic-atlas", language="ar", style="who-is-place", channel_file=real_file)
     for style in ("who-is-actor", "who-is-politician"):
         with pytest.raises(SystemExit, match="style"):
             module.require_channel_accepts(channel="arabic-atlas", language="ar", style=style, channel_file=real_file)

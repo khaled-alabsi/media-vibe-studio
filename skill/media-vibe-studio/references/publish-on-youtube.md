@@ -12,10 +12,15 @@ channel takes. The upload script refuses a video the channel does not take.
 | --- | --- | --- |
 | MediaVibeStudios | (empty) | any video |
 | The Atlas of Everything | `culture-media-studios` | any video |
-| الاطلس العربي (Arabic Atlas) | `arabic-atlas` | only Arabic videos of the style `who-is-place` or `who-is-place_long_15` |
+| الاطلس العربي (Arabic Atlas) | `arabic-atlas` | only Arabic videos of the style `who-is-place` or `who-is-place_long_15`, each ending with the channel's end logo |
 
 - Give every upload to a channel with a language or styles its video's own: `YT_LANGUAGE="ar"` and
   `YT_STYLE="who-is-place"`, the style being the project's `videoStyle`.
+- End every Arabic Atlas video with the channel's end logo, the Atlas of Everything logo assembling with the name
+  "الأطلس العربي" under it, 4.5 seconds: the wide one after a long video, the Short one after a Short. Add it before the
+  upload with `--channel arabic-atlas` on the tool of the private repository, from the program folder:
+  `.venv/Scripts/python <private repository>/works/atlas-end-logo/append_end_logo.py <video.mp4> <video-with-logo.mp4> --channel arabic-atlas`.
+  Then upload the new file with `YT_END_LOGO="yes"`. The upload script refuses an Arabic Atlas video without it.
 - Draw an Arabic channel's art with whole words or a picture, never letter abbreviations or monograms like "أع", which
   an Arabic reader cannot read as a name.
 - Keep a channel's art (banner, profile picture, animated logo, description and the scripts that draw them) in

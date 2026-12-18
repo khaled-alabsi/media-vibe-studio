@@ -2,16 +2,23 @@
   "media-vibe-studios": {
     "title": "MediaVibeStudios",
     "language": null,
-    "styles": null
+    "styles": null,
+    "end_logo": null
   },
   "culture-media-studios": {
     "title": "The Atlas of Everything",
     "language": null,
-    "styles": null
+    "styles": null,
+    "end_logo": null
   },
   "arabic-atlas": {
     "title": "الاطلس العربي",
     "language": "ar",
-    "styles": ["who-is-place", "who-is-place_long_15"]
+    "styles": ["who-is-place", "who-is-place_long_15"],
+    "end_logo": {
+      "wide": "works/arabic-atlas-end-logo/arabic-atlas-end-logo-wide.mp4",
+      "short": "works/arabic-atlas-end-logo/arabic-atlas-end-logo-short.mp4",
+      "tool": "works/atlas-end-logo/append_end_logo.py"
+    }
   }
 }

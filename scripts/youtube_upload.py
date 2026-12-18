@@ -15,7 +15,8 @@ Archive: .venv/Scripts/python scripts/youtube_upload.py archive <video id> <vide
   ~/.agents/skills/_secrets/nextcloud-agents.env; `archive` does the same for a video already on YouTube.
 An upload goes only to a channel in agent-context/youtube/channels.json and is refused when the video's language
   (YT_LANGUAGE, "ar") or style (YT_STYLE, "who-is-place") is not one that channel takes: arabic-atlas takes only
-  Arabic videos of the style who-is-place or who-is-place_long_15.
+  Arabic videos of the style who-is-place or who-is-place_long_15, each ending with the channel's end logo
+  (YT_END_LOGO="yes" says it was added).
 An upload takes the video's tags from YT_TAGS ("word, word", or two, speed or old for the lists in
 scripts/youtube_description.py) and is refused when YT_TAGS is missing or empty.
 The description file comes from scripts/youtube_description.py. A video goes up private until the owner says public.
@@ -64,6 +65,7 @@ CHANNEL_LIST_FILE = Path(__file__).resolve().parent.parent / "agent-context" / "
 FIRST_CHANNEL_NAME = "media-vibe-studios"                           # the channel an upload with no YT_CHANNEL goes to
 VIDEO_LANGUAGE = os.environ.get("YT_LANGUAGE", "")                  # the language the video is spoken in, "ar" or "en"
 VIDEO_STYLE = os.environ.get("YT_STYLE", "")                        # the video's style, as its project names it in videoStyle
+VIDEO_END_LOGO = os.environ.get("YT_END_LOGO", "")                  # "yes" once the channel's end logo was added to the video
 
 
 def login() -> None:
@@ -269,9 +271,11 @@ def set_thumbnail(video_id: str, image: Path) -> None:
 def require_channel_accepts(channel: str,
                             language: str,
                             style: str,
+                            end_logo: str = "",
                             channel_file: Path = CHANNEL_LIST_FILE) -> None:
-    """Refuse a video the channel does not take: a channel missing from the list, or one with a language or styles that
-    the video's language or style is not among."""
+    """Refuse a video the channel does not take: a channel missing from the list, one with a language or styles that
+    the video's language or style is not among, or one that ends every video with its logo when this video was not
+    given it (`end_logo` is "yes" once the logo was added)."""
 
     channel_dict = json.loads(channel_file.read_text(encoding="utf-8"))
     if channel not in channel_dict:
@@ -285,6 +289,11 @@ def require_channel_accepts(channel: str,
     if allowed_style_list and style not in allowed_style_list:
         raise SystemExit(f"refused: the channel {channel!r} takes only the styles {', '.join(allowed_style_list)}, "
                          f'and this video is {style!r}; give its style as YT_STYLE="<style>"')
+    end_logo_rule = channel_dict[channel]["end_logo"]
+    if end_logo_rule and end_logo != "yes":
+        raise SystemExit(f"refused: every video of the channel {channel!r} ends with its end logo "
+                         f"({end_logo_rule['wide']} for a long video, {end_logo_rule['short']} for a Short, added with "
+                         f'{end_logo_rule["tool"]}); add it, then give YT_END_LOGO="yes"')
 
 
 def upload(video: Path, title: str, description: str, privacy: str, publish_at: str = "") -> None:
@@ -293,7 +302,8 @@ def upload(video: Path, title: str, description: str, privacy: str, publish_at: 
 
     require_channel_accepts(channel=CHANNEL or FIRST_CHANNEL_NAME,
                             language=VIDEO_LANGUAGE,
-                            style=VIDEO_STYLE)
+                            style=VIDEO_STYLE,
+                            end_logo=VIDEO_END_LOGO)
     if not TAGS:
         raise SystemExit('refused: the video has no tags; give its own search words as YT_TAGS="word, word"')
     description = read_description(description)
