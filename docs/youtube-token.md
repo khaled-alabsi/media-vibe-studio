@@ -51,6 +51,12 @@ The script prints a Google address and waits. Open it in a private window, then:
 The token is saved as `temp/youtube/youtube-token-my-second-channel.json`. Without `YT_CHANNEL` the
 script uses `temp/youtube/youtube-token.json`.
 
+## List the channel
+
+Add the channel to `agent-context/youtube/channels.json` under the same short name, with its title, its language
+(`"ar"`, or `null` for any) and the styles it takes (a list, or `null` for any). The upload script refuses a channel
+that is not listed, and a video whose language or style the channel does not take.
+
 ## Use the channel
 
 Set the same `YT_CHANNEL` for every command that should go to this channel, such as `upload`,

@@ -3,6 +3,22 @@
 Help for picking the hour, the title and the settings of a video you upload to YouTube, and for staying inside YouTube's
 limits. Upload only a video the user asked you to upload.
 
+## Channels
+
+Every upload goes to one channel, picked with `YT_CHANNEL`, and `agent-context/youtube/channels.json` says what each
+channel takes. The upload script refuses a video the channel does not take.
+
+| Channel | `YT_CHANNEL` | Takes |
+| --- | --- | --- |
+| MediaVibeStudios | (empty) | any video |
+| Culture In Focus | `culture-media-studios` | any video |
+| الاطلس العربي (Arabic Atlas) | `arabic-atlas` | only Arabic videos of the style `who-is-place` or `who-is-place_long_15` |
+
+- Give every upload to a channel with a language or styles its video's own: `YT_LANGUAGE="ar"` and
+  `YT_STYLE="who-is-place"`, the style being the project's `videoStyle`.
+- To add a channel, make its login (`docs/youtube-token.md`) and add it to `channels.json` with its language and styles
+  (`null` for no limit).
+
 ## When to publish
 
 YouTube says the publish time "is not known to impact a video's long-term performance"

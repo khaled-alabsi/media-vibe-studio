@@ -13,6 +13,9 @@ Archive: .venv/Scripts/python scripts/youtube_upload.py archive <video id> <vide
   Every upload also copies the video, with a metadata.json (id, link, title, description, tags, privacy, publish
   time), into the owner's Nextcloud: media archive/youtube/<date>-<title words>-<id>/. The login is
   ~/.agents/skills/_secrets/nextcloud-agents.env; `archive` does the same for a video already on YouTube.
+An upload goes only to a channel in agent-context/youtube/channels.json and is refused when the video's language
+  (YT_LANGUAGE, "ar") or style (YT_STYLE, "who-is-place") is not one that channel takes: arabic-atlas takes only
+  Arabic videos of the style who-is-place or who-is-place_long_15.
 An upload takes the video's tags from YT_TAGS ("word, word", or two, speed or old for the lists in
 scripts/youtube_description.py) and is refused when YT_TAGS is missing or empty.
 The description file comes from scripts/youtube_description.py. A video goes up private until the owner says public.
@@ -24,6 +27,7 @@ publishing the video as a short, why we need to tag it as a short? It takes a pl
 The OAuth client file (downloaded from the Google Cloud console) is read from temp/youtube/client_secret.json.
 """
 
+import json
 import re
 import subprocess
 import sys
@@ -54,6 +58,12 @@ CLIENT_FILE = Path(__file__).resolve().parent.parent / "temp" / "youtube" / "cli
 CHANNEL = os.environ.get("YT_CHANNEL", "")                          # which channel's token; empty means the first one
 TOKEN_NAME = f"youtube-token-{CHANNEL}.json" if CHANNEL else "youtube-token.json"
 TOKEN_FILE = Path(__file__).resolve().parent.parent / "temp" / "youtube" / TOKEN_NAME  # temp/ is git-ignored: never pushed
+
+# The channels the owner uploads to, each with the language and the styles it takes (agent-context/youtube/channels.json).
+CHANNEL_LIST_FILE = Path(__file__).resolve().parent.parent / "agent-context" / "youtube" / "channels.json"
+FIRST_CHANNEL_NAME = "media-vibe-studios"                           # the channel an upload with no YT_CHANNEL goes to
+VIDEO_LANGUAGE = os.environ.get("YT_LANGUAGE", "")                  # the language the video is spoken in, "ar" or "en"
+VIDEO_STYLE = os.environ.get("YT_STYLE", "")                        # the video's style, as its project names it in videoStyle
 
 
 def login() -> None:
@@ -256,10 +266,34 @@ def set_thumbnail(video_id: str, image: Path) -> None:
     print(f"thumbnail set on https://www.youtube.com/watch?v={video_id}")
 
 
+def require_channel_accepts(channel: str,
+                            language: str,
+                            style: str,
+                            channel_file: Path = CHANNEL_LIST_FILE) -> None:
+    """Refuse a video the channel does not take: a channel missing from the list, or one with a language or styles that
+    the video's language or style is not among."""
+
+    channel_dict = json.loads(channel_file.read_text(encoding="utf-8"))
+    if channel not in channel_dict:
+        raise SystemExit(f"refused: the channel {channel!r} is not in {channel_file.name}; add it there with its "
+                         "language and styles (null for no limit)")
+    allowed_language = channel_dict[channel]["language"]
+    allowed_style_list = channel_dict[channel]["styles"]
+    if allowed_language and language != allowed_language:
+        raise SystemExit(f"refused: the channel {channel!r} takes only videos in the language {allowed_language!r}, "
+                         f'and this one is {language!r}; give its language as YT_LANGUAGE="{allowed_language}"')
+    if allowed_style_list and style not in allowed_style_list:
+        raise SystemExit(f"refused: the channel {channel!r} takes only the styles {', '.join(allowed_style_list)}, "
+                         f'and this video is {style!r}; give its style as YT_STYLE="<style>"')
+
+
 def upload(video: Path, title: str, description: str, privacy: str, publish_at: str = "") -> None:
     """With `publish_at` (an ISO time in UTC, "2026-12-07T17:00:00Z") the video stays private and YouTube makes it
     public at that time by itself."""
 
+    require_channel_accepts(channel=CHANNEL or FIRST_CHANNEL_NAME,
+                            language=VIDEO_LANGUAGE,
+                            style=VIDEO_STYLE)
     if not TAGS:
         raise SystemExit('refused: the video has no tags; give its own search words as YT_TAGS="word, word"')
     description = read_description(description)

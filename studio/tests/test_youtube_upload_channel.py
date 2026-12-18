@@ -2,11 +2,14 @@
 temporary folder, so the token files it writes are never the real ones."""
 
 import importlib.util
+import json
 import os
 import shutil
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
+
+import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -67,3 +70,84 @@ def test_login_without_a_channel_name_saves_the_usual_token_file(tmp_path, monke
     _load_script_copy(folder=tmp_path, monkeypatch=monkeypatch).login()
 
     assert (tmp_path / "temp" / "youtube" / "youtube-token.json").read_text(encoding="utf-8") == '{"token": "new"}'
+
+
+def _write_channel_file(folder: Path) -> Path:
+    """Give me a channel list with one channel that takes only Arabic places videos and one with no limit."""
+
+    channel_file = folder / "channels.json"
+    channel_file.write_text(json.dumps({"arabic": {"title": "A", "language": "ar", "styles": ["who-is-place"]},
+                                        "open": {"title": "B", "language": None, "styles": None}}), encoding="utf-8")
+
+    return channel_file
+
+
+def test_a_channel_with_a_language_refuses_a_video_in_another_language(tmp_path, monkeypatch):
+    module = _load_script_copy(folder=tmp_path, monkeypatch=monkeypatch)
+
+    with pytest.raises(SystemExit, match="language"):
+        module.require_channel_accepts(channel="arabic",
+                                       language="en",
+                                       style="who-is-place",
+                                       channel_file=_write_channel_file(folder=tmp_path))
+
+
+def test_a_channel_with_styles_refuses_a_video_of_another_style(tmp_path, monkeypatch):
+    module = _load_script_copy(folder=tmp_path, monkeypatch=monkeypatch)
+
+    with pytest.raises(SystemExit, match="style"):
+        module.require_channel_accepts(channel="arabic",
+                                       language="ar",
+                                       style="who-is-actor",
+                                       channel_file=_write_channel_file(folder=tmp_path))
+
+
+def test_a_channel_with_a_language_refuses_a_video_that_names_no_language(tmp_path, monkeypatch):
+    module = _load_script_copy(folder=tmp_path, monkeypatch=monkeypatch)
+
+    with pytest.raises(SystemExit, match="YT_LANGUAGE"):
+        module.require_channel_accepts(channel="arabic",
+                                       language="",
+                                       style="who-is-place",
+                                       channel_file=_write_channel_file(folder=tmp_path))
+
+
+def test_a_channel_with_a_language_and_styles_accepts_a_video_of_both(tmp_path, monkeypatch):
+    module = _load_script_copy(folder=tmp_path, monkeypatch=monkeypatch)
+
+    module.require_channel_accepts(channel="arabic",
+                                   language="ar",
+                                   style="who-is-place",
+                                   channel_file=_write_channel_file(folder=tmp_path))
+
+
+def test_a_channel_with_no_limits_accepts_any_video(tmp_path, monkeypatch):
+    module = _load_script_copy(folder=tmp_path, monkeypatch=monkeypatch)
+
+    module.require_channel_accepts(channel="open",
+                                   language="",
+                                   style="",
+                                   channel_file=_write_channel_file(folder=tmp_path))
+
+
+def test_a_channel_missing_from_the_list_is_refused(tmp_path, monkeypatch):
+    module = _load_script_copy(folder=tmp_path, monkeypatch=monkeypatch)
+
+    with pytest.raises(SystemExit, match="channels.json"):
+        module.require_channel_accepts(channel="unknown",
+                                       language="ar",
+                                       style="who-is-place",
+                                       channel_file=_write_channel_file(folder=tmp_path))
+
+
+def test_the_arabic_atlas_channel_takes_arabic_places_videos_only(tmp_path, monkeypatch):
+    module = _load_script_copy(folder=tmp_path, monkeypatch=monkeypatch)
+    real_file = REPO_ROOT / "agent-context" / "youtube" / "channels.json"
+
+    for style in ("who-is-place", "who-is-place_long_15"):
+        module.require_channel_accepts(channel="arabic-atlas", language="ar", style=style, channel_file=real_file)
+    for style in ("who-is-actor", "who-is-politician"):
+        with pytest.raises(SystemExit, match="style"):
+            module.require_channel_accepts(channel="arabic-atlas", language="ar", style=style, channel_file=real_file)
+    with pytest.raises(SystemExit, match="language"):
+        module.require_channel_accepts(channel="arabic-atlas", language="en", style="who-is-place", channel_file=real_file)

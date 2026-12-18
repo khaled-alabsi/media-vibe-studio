@@ -1,0 +1,17 @@
+{
+  "media-vibe-studios": {
+    "title": "MediaVibeStudios",
+    "language": null,
+    "styles": null
+  },
+  "culture-media-studios": {
+    "title": "Culture In Focus",
+    "language": null,
+    "styles": null
+  },
+  "arabic-atlas": {
+    "title": "الاطلس العربي",
+    "language": "ar",
+    "styles": ["who-is-place", "who-is-place_long_15"]
+  }
+}
