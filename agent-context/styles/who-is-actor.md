@@ -385,7 +385,10 @@ this order:
    time, so the back is his: `mvs draw <list.json>`, as the concept's "Draw sketches" says. A model that takes no reference picture (`zimage`) draws a stranger and is
    used only for a role drawing with no person in it.
 4. Judge each one yourself the moment it is drawn: one figure seen from behind, his build and hair, the role's
-   place, no letters. Send it to no critic: the strip shows it in the negative look, which hides what a critic would
+   place, no letters. Put the picture beside a free photo of him and ask whether the back is his: the hair colour and
+   cut, the head's shape, the height and the build, never a stranger's back in his clothes. A picture that fails is
+   taken out and drawn again with the hair and build written in the description. The owner, of a strip picture of a
+   young man with a camera on a jetty: "Remove the image ... It doesn't look like his back". Send it to no critic: the strip shows it in the negative look, which hides what a critic would
    refuse, and the build passes a drawing shown only there with no review. The owner, of a strip of three drawings:
    "It look useless for me. Maybe you generate more images from some scene. Since they are this negative effect, so
    you not don't need a critic", and "It's a quick job, finished quickly". Keep six to eight pictures, never fewer:
