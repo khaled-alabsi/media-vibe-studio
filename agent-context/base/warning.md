@@ -266,3 +266,9 @@ when it is relevant to your work. The constitution's opening says what this file
   say out there". When the owner names a fault in the voice, measure every line's opening pitch against the
   narrator's usual pitch (`librosa.pyin` on each `03_audio/<scene>/animation-NN.wav`), rewrite each line that starts
   far above it, and measure the new wording in the video's own take before the build.
+- A model chosen because its output looked best can have a licence that forbids the video's use: Vidu S3 Avatar made
+  the singer the owner liked best, and its licence bans any use in the European Union, the United Kingdom, the United
+  States and South Korea without its maker's written permission, which surfaced only when the clip was about to be
+  uploaded. Before you put a model's output in a video that may be published, read its `conditions` in the model
+  server's record (`src/services/*_service.py`, `speech_engine_facts.py`) and tell the user any ban by place or revenue
+  when you propose the model, not at the upload.
