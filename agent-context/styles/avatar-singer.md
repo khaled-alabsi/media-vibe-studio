@@ -10,7 +10,9 @@ its example: https://www.youtube.com/watch?v=QeWZXJFNsP8.
 
 This style has no template, by the owner's word: every clip needs its own design, so the style says its goal, what we
 like and what we do not like instead. The owner: "I don't think we can give instruction what we want as a template ...
-We can only say what we like and what we don't like and what our goal."
+We can only say what we like and what we don't like and what our goal." The bottles clip's files (its page, its spec,
+its singer's scripts and stills) are in `styles/examples/avatar-singer/` as inspiration for the avatar and the
+effects, never as a template; its README points out the four parts to copy.
 
 ## Goal
 
@@ -33,7 +35,8 @@ eye away from the face.
 - Keep the singer's face short and hidden on screen: behind glass, smoke, grain, colour, light or distance, never
   large and plain for long.
 - Keep the parts the owner praised, and use them often:
-  - The face singing as if in space: only her face, travelling through space with stars all around her. The owner:
+  - The face singing as if in space: no bottle, only her face with an effect on it (grains, a flicker), and tiny
+    white star dots moving past, as if she flies through space. The owner:
     "I like this scene where there was avatar singing as if it sing in the space ... there was only the face as it
     traveled in space. There was these stars all around. That was a very nice thing that could be often used very
     often."

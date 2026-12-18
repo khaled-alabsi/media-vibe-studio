@@ -25,6 +25,8 @@ Styles:
 
 - `avatar-singer`: the avatar sings through scenes of effects that hide her, with fire, thunder, breaking glass and
   her face floating through space among stars.
+- `video-model-clip`: every shot made by a video model, with the singer's pictures as its reference.
+- `avatar-design-video-mix`: the avatar, animated design and video model shots in one clip; to be done.
 
 The owner has not decided yet how the styles and their tastes split: "We are not sure yet how we will do that. We
 might have different styles on the tastes."

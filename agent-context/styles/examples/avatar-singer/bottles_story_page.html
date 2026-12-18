@@ -1,0 +1,1892 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>singing faces in bottles, scene by scene</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000000; overflow: hidden; }
+  #scene3d { position: absolute; left: 0; top: 0; }
+</style>
+<!-- render_dancer.mjs writes a copy of this page with the importmap to the repository's three.js here -->
+<!--HEAD-->
+</head>
+<body>
+<canvas id="scene3d"></canvas>
+<script type="module">
+  // Taste 1 of the music video style, the whole song: a singing face small inside a glass bottle in every scene, and
+  // every scene its own idea where something happens to a bottle. The owner: "Different scenes mean different idea,
+  // different design ... some bottle is rolling, some bottle is showing, some bottle is disappear, some bottle like the
+  // Gini [genie] bottle, some bottle broken, some bottle filled with wine." The spec's `scenes` list names each
+  // scene's kind and start; a scene lasts until the next one starts. Scenes change under a short dip to black and a
+  // flash, never a hard cut. Every frame is computed from the time alone.
+  import * as THREE from "three";
+
+  const PULSE_SECONDS = 0.35;           // a light flares on its beat and fades over this long
+  const CHANGE_SECONDS = 0.3;           // a scene change dips to black over this long on each side
+  const FACE_SIZE = 0.62;               // a face's width inside its bottle
+  const CAMERA_FOV = 32;
+
+  // ---------- shared pieces ----------
+
+  function smoothStep(share) {
+    const clamped = Math.min(1, Math.max(0, share));
+    return clamped * clamped * (3 - 2 * clamped);
+  }
+
+  function seededRandom(seed) {
+    // the same numbers on every run, so a frame is the same however often it is rendered
+    let state = seed;
+    return () => {
+      state = (state * 16807) % 2147483647;
+      return (state - 1) / 2147483646;
+    };
+  }
+
+  const PROFILE_DICT = {
+    flask: [[0, 0], [0.3, 0.0], [0.5, 0.12], [0.56, 0.42], [0.5, 0.72], [0.3, 0.92], [0.13, 1.02], [0.12, 1.3],
+            [0.15, 1.34], [0.15, 1.38]],
+    tall: [[0, 0], [0.4, 0.0], [0.44, 0.05], [0.44, 0.9], [0.36, 1.08], [0.14, 1.2], [0.12, 1.42], [0.15, 1.46],
+           [0.15, 1.5]],
+    jar: [[0, 0], [0.5, 0.0], [0.56, 0.06], [0.58, 0.8], [0.5, 0.92], [0.4, 0.96], [0.42, 1.04], [0.42, 1.08]],
+    // a low, wide lamp: the genie's bottle
+    lamp: [[0, 0], [0.32, 0.0], [0.62, 0.18], [0.66, 0.34], [0.5, 0.52], [0.2, 0.62], [0.12, 0.9], [0.2, 0.96],
+           [0.2, 1.0]],
+    // a bar's bottles: a wine bottle with a long neck, and a liquor bottle with square shoulders
+    wine: [[0, 0], [0.3, 0.0], [0.32, 0.05], [0.32, 0.95], [0.28, 1.1], [0.12, 1.3], [0.11, 1.7], [0.13, 1.72],
+           [0.13, 1.75]],
+    liquor: [[0, 0], [0.38, 0.0], [0.4, 0.04], [0.4, 0.85], [0.3, 1.0], [0.12, 1.08], [0.11, 1.35], [0.14, 1.38],
+             [0.14, 1.42]],
+  };
+
+  function buildProfile(kind) {
+    // The outline turned into the bottle: a smooth curve through the kind's points, in many small steps. The points
+    // joined by straight pieces gave the bottles sharp corners at the shoulders and neck and flat faces, which the owner
+    // called "bad hard edges".
+    const curve = new THREE.CatmullRomCurve3(
+      PROFILE_DICT[kind].map(([radius, height]) => new THREE.Vector3(radius, height, 0)), false, "centripetal");
+    return curve.getPoints(120).map((point) => new THREE.Vector2(Math.max(0, point.x), point.y));
+  }
+
+  function radiusAt(kind, height) {
+    const pointList = PROFILE_DICT[kind];
+    for (let index = 1; index < pointList.length; index++) {
+      const [radiusA, heightA] = pointList[index - 1];
+      const [radiusB, heightB] = pointList[index];
+      if (height <= heightB) return radiusA + (radiusB - radiusA) * (height - heightA) / Math.max(1e-6, heightB - heightA);
+    }
+    return pointList[pointList.length - 1][0];
+  }
+
+  function makeCanvasTexture(paint, size = 256) {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    paint(canvas.getContext("2d"), size);
+    return new THREE.CanvasTexture(canvas);
+  }
+
+  // the face's soft oval: the face shows, its square clip's corners do not; the mouth sits at about 73% of the height
+  const faceMask = makeCanvasTexture((context, size) => {
+    const gradient = context.createRadialGradient(size / 2, size * 0.56, size * 0.31, size / 2, size * 0.56, size * 0.43);
+    gradient.addColorStop(0, "#ffffff");
+    gradient.addColorStop(1, "#000000");
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, size, size);
+  });
+
+  // a soft round spot for smoke, sparks and light shafts
+  const softSpot = makeCanvasTexture((context, size) => {
+    const gradient = context.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    gradient.addColorStop(0, "rgba(255,255,255,1)");
+    gradient.addColorStop(0.35, "rgba(255,255,255,0.45)");
+    gradient.addColorStop(1, "rgba(255,255,255,0)");
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, size, size);
+  });
+
+  function makeStripRoom() {
+    // The room the glass reflects: dark, with one tall light strip behind each side, so a round bottle's highlights
+    // fall near its left and right edges and never over the face in its middle.
+    const room = new THREE.Scene();
+    room.background = new THREE.Color("#000000");
+    for (const side of [-1, 1]) {
+      const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 8),
+                                   new THREE.MeshBasicMaterial({color: new THREE.Color(6, 6, 6), side: THREE.DoubleSide}));
+      strip.position.set(side * 3, 0, -2);
+      strip.lookAt(0, 0, 0);
+      room.add(strip);
+    }
+    return room;
+  }
+
+  function makeGlowWall(glowCount, baseColor) {
+    // a solid wall with round glows painted on it: solid, since the glass shows only solid objects through itself
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        baseColor: {value: new THREE.Color(baseColor)},
+        centerList: {value: Array.from({length: glowCount}, () => new THREE.Vector2())},
+        colorList: {value: Array.from({length: glowCount}, () => new THREE.Color())},
+        strengthList: {value: new Array(glowCount).fill(0)},
+        radius: {value: 2.3},
+      },
+      vertexShader: `
+        varying vec2 wallPoint;
+        void main() {
+          wallPoint = (modelMatrix * vec4(position, 1.0)).xy;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }`,
+      fragmentShader: `
+        uniform vec3 baseColor;
+        uniform vec2 centerList[${glowCount}];
+        uniform vec3 colorList[${glowCount}];
+        uniform float strengthList[${glowCount}];
+        uniform float radius;
+        varying vec2 wallPoint;
+        void main() {
+          vec3 color = baseColor;
+          for (int index = 0; index < ${glowCount}; index++) {
+            float share = 1.0 - smoothstep(0.0, radius, distance(wallPoint, centerList[index]));
+            color += colorList[index] * strengthList[index] * share * share;
+          }
+          gl_FragColor = vec4(color, 1.0);
+        }`,
+    });
+  }
+
+  // how thick each bottle's glass bends the light: a wide, low bottle bent the face behind it sideways at 0.35
+  const THICKNESS_DICT = {flask: 0.35, tall: 0.35, jar: 0.35, lamp: 0.08, wine: 0.3, liquor: 0.35};
+
+  function makeBottle(kind, tint, videoTexture) {
+    // a glass bottle with a singing face inside it; the group stands on its base at the origin
+    const group = new THREE.Group();
+    const glassMaterial = new THREE.MeshPhysicalMaterial({
+      color: "#ffffff", transmission: 1, thickness: THICKNESS_DICT[kind], roughness: 0.16, ior: 1.5,
+      attenuationColor: new THREE.Color(tint), attenuationDistance: 1.4,
+      clearcoat: 1, clearcoatRoughness: 0.05, specularIntensity: 1, side: THREE.DoubleSide});
+    const glass = new THREE.Mesh(new THREE.LatheGeometry(buildProfile(kind), 128), glassMaterial);
+    group.add(glass);
+    const height = Math.max(...PROFILE_DICT[kind].map(([, pointHeight]) => pointHeight));
+    // the face is never blended (a blended object is missing from the glass's transmission pass): its oval drops pixels
+    // at random (alphaHash), and the frosted glass blurs that grain into a soft edge
+    const faceMaterial = new THREE.MeshBasicMaterial({map: videoTexture, alphaMap: faceMask, alphaHash: true,
+                                                      toneMapped: false});
+    // the face fits its bottle: never wider than the glass round it, nor taller than half the bottle
+    const faceSize = Math.min(FACE_SIZE, radiusAt(kind, height * 0.38) * 1.25, height * 0.5);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(faceSize, faceSize), faceMaterial);
+    face.position.set(0, height * 0.38, 0);
+    face.userData.isFace = true;            // found and hidden once a breaking screen has carried the face away
+    group.add(face);
+    const inside = new THREE.PointLight(tint, 0.5, 2.2, 2);
+    inside.position.set(0, height * 0.3, -0.3);
+    group.add(inside);
+    return {group, glass, glassMaterial, face, faceMaterial, inside, height, kind, tint: new THREE.Color(tint),
+            faceRestY: face.position.y};
+  }
+
+  const GHOST_DISSOLVE_SECONDS = 2.2;
+
+  function ghostDissolve(bottle, since) {
+    // The ghost dissolve, the way a face leaves its bottle (the owner liked it: "It was very nice ... Lets give it a
+    // name"): free of its glass, the face falls apart into grains (its soft oval's random pixel drop, alphaHash, with
+    // a falling opacity), flickers fast, drifts slowly up and is gone after GHOST_DISSOLVE_SECONDS. `since` counts
+    // from the moment the glass went; before it the face is whole.
+    if (since < 0) {
+      bottle.faceMaterial.opacity = 1;
+      bottle.face.position.y = bottle.faceRestY;
+      return;
+    }
+    bottle.faceMaterial.opacity = Math.max(0, 1 - since / GHOST_DISSOLVE_SECONDS) * (0.85 + 0.15 * Math.sin(since * 40));
+    bottle.face.position.y = bottle.faceRestY + since * 0.12;
+  }
+
+  function ghostDissolveLoop(bottle, time) {
+    // The ghost dissolve held in a loop (the owner, of the 3 s clip of the face alone: "Whole loop"): the face stays in
+    // grains and keeps flickering, it breathes slowly in and out of sight and never fades to nothing. It floats up
+    // once, slowly, and stays there: a face with no bottle around it never bounces and never pulses on the beat (the
+    // owner, of a face that rose and settled every 1.5 s after its bottle burst: "the avatar keep bouncing. This
+    // bouncing make no sense").
+    bottle.faceMaterial.opacity = (0.6 + 0.1 * Math.sin(time * 0.9)) * (0.85 + 0.15 * Math.sin(time * 40));
+    bottle.faceMaterial.color.setScalar(0.9);
+    bottle.face.position.y = bottle.faceRestY + 0.18 * smoothStep(time / 4);
+  }
+
+  const parentQuaternion = new THREE.Quaternion();
+
+  function turnFaceToCamera(face, camera) {
+    // the face looks straight at the camera whatever its parent does (a spinning or rocking parent turned a face
+    // given the camera's own turn away, and it vanished)
+    face.parent.getWorldQuaternion(parentQuaternion);
+    face.quaternion.copy(parentQuaternion.invert().multiply(camera.quaternion));
+  }
+
+  function pulseBottle(bottle, flare) {
+    bottle.inside.intensity = 0.5 + 5 * flare;
+    bottle.faceMaterial.color.setScalar(0.75 + 0.45 * flare);
+  }
+
+  function makePoints(count, color, size) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(count * 3), 3));
+    const material = new THREE.PointsMaterial({map: softSpot, color, size, transparent: true, depthWrite: false,
+                                               blending: THREE.AdditiveBlending, toneMapped: false});
+    return new THREE.Points(geometry, material);
+  }
+
+  function addCameraFlash(camera, scene) {
+    // a sheet of light just in front of the camera: white over a cut, black over a scene change
+    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(2, 2),
+                                 new THREE.MeshBasicMaterial({color: "#ffffff", transparent: true, opacity: 0,
+                                                              depthTest: false, depthWrite: false, toneMapped: false}));
+    sheet.renderOrder = 10;
+    sheet.position.set(0, 0, -0.2);
+    camera.add(sheet);
+    scene.add(camera);
+    return sheet;
+  }
+
+  // ---------- the scenes ----------
+  // Each builder gets the shared context and returns {scene, camera, update(local, length, beat)}: `local` is the time
+  // since the scene began, `beat` says how far the music is (the pulse of the last beat, whether it was strong, the
+  // strong beats inside the scene).
+
+  function makeDustMotes(count, size, center, seed) {
+    // dust floating slowly in a light, catching it as it turns: a still room looks alive (the owner wants every scene
+    // "more alive and more realistic")
+    const motes = makePoints(count, "#fff3dd", 0.05);     // 0.025 was too small to see on a phone
+    const random = seededRandom(seed);
+    const seedList = Array.from({length: count}, () => [random() - 0.5, random() - 0.5, random() - 0.5, random() * 6]);
+    motes.material.opacity = 0.7;
+    return {motes, update(time) {
+      const positionList = motes.geometry.attributes.position;
+      seedList.forEach(([x, y, z, phase], index) => {
+        positionList.setXYZ(index, center.x + x * size.x + 0.08 * Math.sin(time * 0.3 + phase),
+                            center.y + ((y + 0.5 + time * 0.015 * (1 + phase % 1)) % 1 - 0.5) * size.y,
+                            center.z + z * size.z + 0.08 * Math.cos(time * 0.25 + phase));
+      });
+      positionList.needsUpdate = true;
+    }};
+  }
+
+  function buildShowScene(context, sceneSpec) {
+    // A bottle shown: alone on a turning pedestal under a spotlight in the dark, the camera circling closer.
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#020104");
+    const face = context.faces[sceneSpec.face ?? 0];
+    const bottle = makeBottle(sceneSpec.bottle ?? face.bottle, face.tint, face.texture);
+    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.9, 0.5, 64),
+                                    new THREE.MeshStandardMaterial({color: "#15111c", roughness: 0.35, metalness: 0.4}));
+    pedestal.position.y = -0.25;
+    scene.add(pedestal);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(12, 64),
+                                 new THREE.MeshStandardMaterial({color: "#07050a", roughness: 0.2, metalness: 0.6}));
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.5;
+    scene.add(floor);
+    scene.add(bottle.group);
+    const spot = new THREE.SpotLight("#ffffff", 40, 12, 0.32, 0.6, 1.5);
+    spot.position.set(0, 6, 0.6);
+    spot.target = bottle.group;
+    scene.add(spot);
+    // the light's beam, seen in the haze: a soft cone of the bottle's colour
+    const beam = new THREE.Mesh(new THREE.ConeGeometry(1.4, 6, 48, 1, true),
+                                new THREE.MeshBasicMaterial({color: face.tint, transparent: true, opacity: 0.07,
+                                                             blending: THREE.AdditiveBlending, depthWrite: false,
+                                                             side: THREE.DoubleSide}));
+    beam.position.set(0, 2.5, 0.3);
+    scene.add(beam);
+    scene.add(new THREE.AmbientLight("#2a2238", 0.6));
+    const dust = makeDustMotes(260, new THREE.Vector3(2.4, 5, 2.4), new THREE.Vector3(0, 2.2, 0.3), 41);
+    scene.add(dust.motes);
+    // the spotlight's pool of the bottle's colour on the floor around the pedestal
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(2.4, 64),
+                                new THREE.MeshBasicMaterial({map: softSpot, color: face.tint, transparent: true,
+                                                             opacity: 0.25, blending: THREE.AdditiveBlending,
+                                                             depthWrite: false}));
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.y = -0.49;
+    scene.add(pool);
+    const camera = new THREE.PerspectiveCamera(CAMERA_FOV, context.aspect, 0.1, 100);
+    return {scene, camera, update(local, length, beat) {
+      const share = smoothStep(local / length);
+      // the stage light comes on as a real lamp does: two short flickers, then full
+      const lampOn = local < 0.15 ? 0.6 : local < 0.3 ? 0.05 : local < 0.42 ? 0.8 : local < 0.55 ? 0.2 : 1;
+      spot.intensity = 40 * lampOn;
+      pool.material.opacity = 0.25 * lampOn * (0.85 + 0.3 * beat.pulse);
+      dust.update(local);
+      dust.motes.material.opacity = 0.7 * lampOn;
+      // the glass turns, the face keeps looking at the camera (a turning face plane showed its back, and the face
+      // was gone for seconds)
+      bottle.glass.rotation.y = local * 0.5;
+      pulseBottle(bottle, beat.pulse);
+      beam.material.opacity = (0.06 + 0.1 * beat.pulse) * lampOn;
+      const angle = -0.6 + 1.2 * share;
+      const distance = 6.5 - 2.2 * share;
+      camera.position.set(Math.sin(angle) * distance, 0.9 + 0.6 * (1 - share), Math.cos(angle) * distance);
+      camera.lookAt(0, bottle.height * 0.45, 0);
+    }};
+  }
+
+  function buildShelfScene(context, sceneSpec) {
+    // Three bottles on shelves down a tall cabinet, each colour glowing on the wall; a new shot on every strong beat.
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#07050c");
+    const shelfYList = [1.55, 0.0, -1.55];
+    const bottleXList = [-0.38, 0.32, -0.22];
+    const wall = makeGlowWall(3, "#0b0712");
+    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), wall);
+    backWall.position.set(0, 0, -1.2);
+    scene.add(backWall);
+    scene.add(new THREE.AmbientLight("#3a2a55", 1.2));
+    const bottleList = context.faces.slice(0, 3).map((face, index) => {
+      const bottle = makeBottle(face.bottle, face.tint, face.texture);
+      bottle.group.position.set(bottleXList[index], shelfYList[index], 0);
+      scene.add(bottle.group);
+      const shelf = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.06, 0.9),
+                                   new THREE.MeshStandardMaterial({color: "#1c1424", roughness: 0.6}));
+      shelf.position.set(0, shelfYList[index] - 0.03, -0.2);
+      scene.add(shelf);
+      const edge = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.012, 0.012),
+                                  new THREE.MeshBasicMaterial({color: face.tint, toneMapped: false}));
+      edge.position.set(0, shelfYList[index], 0.25);
+      scene.add(edge);
+      wall.uniforms.centerList.value[index].set(bottleXList[index] * 1.4, shelfYList[index] + bottle.height * 0.45);
+      wall.uniforms.colorList.value[index].copy(bottle.tint);
+      return bottle;
+    });
+    const dust = makeDustMotes(320, new THREE.Vector3(3, 5, 1.6), new THREE.Vector3(0, 0, 0.3), 43);
+    scene.add(dust.motes);
+    const camera = new THREE.PerspectiveCamera(CAMERA_FOV, context.aspect, 0.1, 100);
+    const shotList = ["wide", 1, 0, 2, "wide", 0, 2, 1];
+    return {scene, camera, update(local, length, beat) {
+      dust.update(local);
+      bottleList.forEach((bottle, index) => {
+        const isTurn = beat.isStrong || beat.index % 3 === index;
+        const flare = isTurn ? beat.pulse : 0;
+        pulseBottle(bottle, flare);
+        wall.uniforms.strengthList.value[index] = 0.5 + 0.5 * flare;
+        bottle.glass.rotation.y = local * 0.15 + index;
+      });
+      const shotIndex = beat.strongInScene.filter((strong) => strong <= local).length;
+      const shot = shotList[shotIndex % shotList.length];
+      const shotStart = shotIndex > 0 ? beat.strongInScene[shotIndex - 1] : 0;
+      const shotEnd = beat.strongInScene[shotIndex] ?? length;
+      const creep = 1 - 0.1 * smoothStep((local - shotStart) / Math.max(0.1, shotEnd - shotStart));
+      const drift = Math.sin(local * 0.3) * 0.12;
+      if (shot === "wide") {
+        camera.position.set(drift, 0.65, 8.8 * creep);
+        camera.lookAt(0, 0.65, 0);
+      } else {
+        const bottle = bottleList[shot];
+        const center = bottle.group.position.clone().add(bottle.face.position);
+        camera.position.set(center.x + drift * 0.5, center.y + 0.05, 4.4 * creep);
+        camera.lookAt(center.x, center.y, 0);
+      }
+      return shotIndex > 0 ? local - shotStart : Infinity;     // the time since the last cut, for its flash
+    }};
+  }
+
+  function buildBarScene(context, sceneSpec) {
+    // A bar's back wall (the owner, of the shelf cabinet: "Replace this [boring] shelf with a bar shelf with a million
+    // of bottles and this character ... will appear in some bottle, then appear in another, and so on. So the camera
+    // move to different bottles and we show the character one at a time"): five shelves packed with bottles of every
+    // shape and colour, liquor inside, warm light under each shelf. One bottle at a time holds the face; on each strong
+    // beat the face leaves it, the camera glides along the wall to another bottle, and the face appears there.
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#0a0604");
+    const face = context.faces[sceneSpec.face ?? 0];
+    const SCALE = 0.55;
+    const SHELF_YS = [-1.9, -0.95, 0, 0.95, 1.9];
+    const SLOT_SPACING = 0.42;
+    const SLOT_XS = Array.from({length: 15}, (_, index) => (index - 7) * SLOT_SPACING);
+    const wall = makeGlowWall(5, "#140c08");
+    wall.uniforms.radius.value = 1.6;
+    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), wall);
+    backWall.position.set(0, 0, -0.5);
+    scene.add(backWall);
+    const shelfMaterial = new THREE.MeshPhysicalMaterial({color: "#9fb8c0", roughness: 0.1, transmission: 0.6,
+                                                          thickness: 0.05, clearcoat: 1});
+    SHELF_YS.forEach((shelfY, index) => {
+      const shelf = new THREE.Mesh(new THREE.BoxGeometry(7, 0.035, 0.55), shelfMaterial);
+      shelf.position.set(0, shelfY - 0.02, -0.15);
+      scene.add(shelf);
+      // a warm light strip along the shelf's front edge, lighting the bottles above it from below
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(7, 0.012, 0.012),
+                                   new THREE.MeshBasicMaterial({color: "#ffb35a", toneMapped: false}));
+      strip.position.set(0, shelfY - 0.045, 0.12);
+      scene.add(strip);
+      const shelfLight = new THREE.PointLight("#ffa04a", 2.2, 3.5, 2);
+      shelfLight.position.set(0, shelfY + 0.05, 0.5);
+      scene.add(shelfLight);
+      wall.uniforms.centerList.value[index].set((index % 2 ? -1.2 : 1.2), shelfY + 0.45);
+      wall.uniforms.colorList.value[index].set("#ff8a3a");
+      wall.uniforms.strengthList.value[index] = 0.7;      // the wall lit behind the bottles, so their glass glows
+    });
+    scene.add(new THREE.AmbientLight("#3a2418", 0.7));
+    // the filler bottles: plain tinted glass with liquor inside, cheaper than the face's glass (no transmission pass)
+    const random = seededRandom(53);
+    const KIND_LIST = ["wine", "liquor", "tall", "flask", "wine", "liquor", "jar"];
+    const TINT_LIST = ["#3a7a3a", "#a86a1a", "#d8e8f0", "#2a4a8a", "#7a1a2a", "#c89a3a", "#1a5a4a", "#e0c070"];
+    const fillerList = [];
+    SHELF_YS.forEach((shelfY, row) => {
+      SLOT_XS.forEach((slotX, column) => {
+        const kind = KIND_LIST[Math.floor(random() * KIND_LIST.length)];
+        const tint = TINT_LIST[Math.floor(random() * TINT_LIST.length)];
+        const group = new THREE.Group();
+        const glass = new THREE.Mesh(new THREE.LatheGeometry(buildProfile(kind), 48),
+                                     new THREE.MeshPhysicalMaterial({color: tint, roughness: 0.05, transparent: true,
+                                                                     opacity: 0.32, clearcoat: 1, metalness: 0.1,
+                                                                     envMapIntensity: 2, depthWrite: false}));
+        group.add(glass);
+        const height = Math.max(...PROFILE_DICT[kind].map(([, pointHeight]) => pointHeight));
+        const fill = 0.35 + random() * 0.4;               // each bottle a different amount left in it
+        const liquid = new THREE.Mesh(
+          new THREE.LatheGeometry(buildProfile(kind).filter((point) => point.y <= height * fill)
+                                    .map((point) => new THREE.Vector2(point.x * 0.92, point.y)), 32),
+          // see-through liquor that glows with the light behind it (opaque liquor read as painted plastic)
+          new THREE.MeshStandardMaterial({color: tint, roughness: 0.2, emissive: tint, emissiveIntensity: 0.45,
+                                          transparent: true, opacity: 0.75, depthWrite: false}));
+        group.add(liquid);
+        group.scale.setScalar(SCALE * (0.9 + random() * 0.2));
+        group.position.set(slotX + (random() - 0.5) * 0.05, shelfY, (random() - 0.5) * 0.08);
+        group.rotation.y = random() * Math.PI * 2;
+        scene.add(group);
+        fillerList.push({group, row, column});
+      });
+    });
+    // two face bottles take turns: one holds the face, the other waits at the next bottle the camera goes to
+    const heroList = ["flask", "tall"].map((kind) => {
+      const bottle = makeBottle(kind, face.tint, face.texture);
+      bottle.group.scale.setScalar(SCALE);
+      bottle.group.visible = false;
+      scene.add(bottle.group);
+      return bottle;
+    });
+    // the bottles the face visits, spread over the wall, never two neighbours in a row
+    const VISIT_LIST = [[2, 7], [3, 3], [1, 11], [4, 9], [0, 4], [2, 12], [3, 6], [1, 2], [4, 13], [2, 9], [0, 10], [3, 1]];
+    function placeHero(hero, visit) {
+      const [row, column] = visit;
+      fillerList.forEach((filler) => { if (filler.row === row && filler.column === column) filler.group.visible = false; });
+      hero.group.position.set(SLOT_XS[column], SHELF_YS[row], 0.05);
+      hero.group.visible = true;
+    }
+    function aimAt(visit) {
+      const [row, column] = visit;
+      return new THREE.Vector3(SLOT_XS[column], SHELF_YS[row] + 0.4, 0);
+    }
+    const camera = new THREE.PerspectiveCamera(CAMERA_FOV, context.aspect, 0.1, 100);
+    const from = new THREE.Vector3();
+    const to = new THREE.Vector3();
+    const GLIDE_SECONDS = 0.9;
+    return {scene, camera, update(local, length, beat) {
+      const visitIndex = beat.strongInScene.filter((strong) => strong <= local).length;
+      const visitStart = visitIndex > 0 ? beat.strongInScene[visitIndex - 1] : 0;
+      const since = local - visitStart;
+      const visit = VISIT_LIST[visitIndex % VISIT_LIST.length];
+      const previous = VISIT_LIST[(visitIndex + VISIT_LIST.length - 1) % VISIT_LIST.length];
+      // every filler shows again, then the bottles holding the face (now and just before) take their places
+      fillerList.forEach((filler) => { filler.group.visible = true; });
+      heroList.forEach((hero) => { hero.group.visible = false; });
+      const current = heroList[visitIndex % 2];
+      const leaving = heroList[(visitIndex + 1) % 2];
+      placeHero(current, visit);
+      if (visitIndex > 0) placeHero(leaving, previous);
+      // the face leaves the last bottle as the camera sets off, and shows in the new one once the camera is there
+      const arrived = smoothStep((since - (visitIndex === 0 ? 1.6 : GLIDE_SECONDS * 0.7)) / 0.4);
+      current.faceMaterial.opacity = arrived;
+      leaving.faceMaterial.opacity = visitIndex === 0 ? 0 : 1 - smoothStep(since / 0.3);
+      current.face.visible = current.faceMaterial.opacity > 0.01;
+      leaving.face.visible = leaving.faceMaterial.opacity > 0.01;
+      pulseBottle(current, beat.pulse * arrived);
+      current.glass.rotation.y = local * 0.2;
+      // the camera glides from the last bottle to this one, then creeps closer while she sings there
+      // the scene opens on the whole wall, then the camera flies in to the first bottle
+      const OPENING_SECONDS = 2.2;
+      const glide = visitIndex === 0 ? smoothStep(since / OPENING_SECONDS) : smoothStep(since / GLIDE_SECONDS);
+      if (visitIndex === 0) from.set(0, 0.2, 0); else from.copy(aimAt(previous));
+      to.copy(aimAt(visit));
+      const target = from.lerp(to, glide);
+      // far enough to see the bottles round her, so the wall reads as packed (2.6 showed only three bottles)
+      const distance = visitIndex === 0
+        ? 9 - 5.6 * glide
+        : 3.4 - 0.3 * smoothStep((since - GLIDE_SECONDS) / 2.5) + 0.8 * Math.sin(glide * Math.PI);
+      camera.position.set(target.x + 0.12 * Math.sin(local * 0.4), target.y + 0.05, distance);
+      camera.lookAt(target.x, target.y, 0);
+      return Infinity;                                   // no white flash: the camera glides, it does not cut
+    }};
+  }
+
+  function buildRealBarScene(context, sceneSpec) {
+    // The bar with a real-looking back shelf (the owner, of v7's drawn bar: "very ugly ... doesn't look realistic at
+    // all. And too much movement on this bar"): a soft photo of a bar's packed shelves fills the back, two glass
+    // bottles stand on the counter in front, and her face sings in one of them at a time. Every second strong beat the
+    // face moves to the other bottle and the camera drifts over to it slowly; nothing zooms or bobs.
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#0a0604");
+    const face = context.faces[sceneSpec.face ?? 0];
+    const photo = new THREE.Mesh(new THREE.PlaneGeometry(5 * 0.571, 5),
+                                 new THREE.MeshBasicMaterial({map: context.pictures.bar, toneMapped: false}));
+    photo.position.set(0, 0.35, -3);
+    scene.add(photo);
+    // the counter the two bottles stand on: dark wood with a warm light strip along its front edge
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(3, 0.06, 0.7),
+                                   new THREE.MeshStandardMaterial({color: "#2a1a10", roughness: 0.35, metalness: 0.1}));
+    counter.position.set(0, -0.03, 0);
+    scene.add(counter);
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(3, 0.012, 0.012),
+                                 new THREE.MeshBasicMaterial({color: "#ffb35a", toneMapped: false}));
+    strip.position.set(0, -0.065, 0.35);
+    scene.add(strip);
+    const warm = new THREE.PointLight("#ffa04a", 3, 4, 2);
+    warm.position.set(0, 0.4, 0.8);
+    scene.add(warm);
+    const back = new THREE.PointLight("#ffb070", 2.5, 4, 2);
+    back.position.set(0, 0.8, -0.8);                    // behind the bottles, so their glass glows like the shelf's
+    scene.add(back);
+    scene.add(new THREE.AmbientLight("#3a2418", 0.8));
+    const SLOT_XS = [-0.45, 0.45];
+    const heroList = ["flask", "tall"].map((kind, index) => {
+      const bottle = makeBottle(kind, face.tint, face.texture);
+      bottle.group.scale.setScalar(0.55);
+      bottle.group.position.set(SLOT_XS[index], 0, 0);
+      scene.add(bottle.group);
+      return bottle;
+    });
+    const camera = new THREE.PerspectiveCamera(CAMERA_FOV, context.aspect, 0.1, 100);
+    const DRIFT_SECONDS = 1.6;
+    return {scene, camera, update(local, length, beat) {
+      // the face changes bottle on every second strong beat, never on every one
+      const changeList = beat.strongInScene.filter((_, index) => index % 2 === 1);
+      const visitIndex = changeList.filter((change) => change <= local).length;
+      const visitStart = visitIndex > 0 ? changeList[visitIndex - 1] : 0;
+      const since = local - visitStart;
+      const current = heroList[visitIndex % 2];
+      const leaving = heroList[(visitIndex + 1) % 2];
+      const arrived = visitIndex === 0 ? smoothStep(since / 0.6) : smoothStep((since - DRIFT_SECONDS * 0.6) / 0.5);
+      current.faceMaterial.opacity = arrived;
+      leaving.faceMaterial.opacity = visitIndex === 0 ? 0 : 1 - smoothStep(since / 0.4);
+      current.face.visible = current.faceMaterial.opacity > 0.01;
+      leaving.face.visible = leaving.faceMaterial.opacity > 0.01;
+      pulseBottle(current, 0.5 * beat.pulse * arrived);
+      // a slow drift to the bottle that sings, then almost still
+      const fromX = visitIndex === 0 ? 0 : SLOT_XS[(visitIndex + 1) % 2];
+      const toX = SLOT_XS[visitIndex % 2];
+      const x = fromX + (toX - fromX) * smoothStep(since / DRIFT_SECONDS);
+      camera.position.set(x + 0.03 * Math.sin(local * 0.3), 0.55, 2.4 - 0.1 * smoothStep(local / length));
+      camera.lookAt(x, 0.5, 0);
+      return Infinity;
+    }};
+  }
+
+  function buildRollScene(context, sceneSpec) {
+    // A bottle rolling: lying on its side, it rolls down a wet night street under street lamps, the camera running
+    // low beside it.
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#04060c");
+    scene.fog = new THREE.Fog("#04060c", 6, 26);
+    const face = context.faces[sceneSpec.face ?? 1];
+    const bottle = makeBottle("tall", face.tint, face.texture);
+    const roller = new THREE.Group();          // turns around the bottle's lying axis
+    roller.add(bottle.group);
+    bottle.group.rotation.z = -Math.PI / 2;    // lying down, its neck to the right
+    bottle.group.position.set(-bottle.height / 2, 0, 0);
+    const holder = new THREE.Group();
+    holder.add(roller);
+    scene.add(holder);
+    // damp asphalt, not a mirror: a shiny, metal-like street turned white under the lamps' glare from a low angle
+    const street = new THREE.Mesh(new THREE.PlaneGeometry(80, 12),
+                                  new THREE.MeshStandardMaterial({color: "#1a1d26", roughness: 0.5, metalness: 0.15,
+                                                                  envMapIntensity: 0.08}));
+    street.rotation.x = -Math.PI / 2;
+    street.position.y = -0.44;
+    scene.add(street);
+    // white lane marks, so the street and the roll read even where the lamps' light is thin
+    for (let index = 0; index < 30; index++) {
+      const mark = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.1),
+                                  new THREE.MeshStandardMaterial({color: "#d8d8d0", roughness: 0.5}));
+      mark.rotation.x = -Math.PI / 2;
+      mark.position.set(-30 + index * 2.2, -0.435, 1.1);
+      scene.add(mark);
+    }
+    const lampList = [];
+    // a cold moonlight from behind outlines the glass, and the lamps stand close to the bottle's path
+    const moon = new THREE.DirectionalLight("#9ab8ff", 1.6);
+    moon.position.set(-3, 5, -6);
+    scene.add(moon);
+    for (let index = 0; index < 12; index++) {
+      const x = -30 + index * 5;
+      const lamp = new THREE.PointLight("#ffb36b", 14, 10, 2);
+      lamp.position.set(x, 2.1, -1.6);
+      scene.add(lamp);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 16),
+                                  new THREE.MeshBasicMaterial({color: "#ffd9a8", toneMapped: false}));
+      bulb.position.copy(lamp.position);
+      scene.add(bulb);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 2.6, 8),
+                                  new THREE.MeshStandardMaterial({color: "#15171c", roughness: 0.5}));
+      pole.position.set(x, 0.85, -1.8);
+      scene.add(pole);
+      lampList.push(lamp);
+    }
+    scene.add(new THREE.AmbientLight("#1a2236", 0.8));
+    // with a photo of a real wet street (the owner, of v7: "the street is very ugly, not realistic"), the photo stands
+    // behind the bottle and the drawn poles and bulbs go; the lamps' light stays
+    const streetPhoto = context.pictures.street;
+    if (streetPhoto) {
+      scene.fog = null;
+      // the photo is wide enough to fill the frame behind every low angle (a first try at 9 x 5 floated as a small
+      // rectangle above the street, with black on both sides)
+      // the photo is the whole frame's background, its own wet street under the bottle (a plane behind the drawn street
+      // floated as a rectangle, and a larger one showed only a pink blur over a hard horizon); every drawn part of the
+      // street goes, and only the bottle, its light pools and its spray are drawn over the photo
+      scene.background = streetPhoto;
+      scene.children.filter((child) => child.isMesh).forEach((child) => { child.visible = false; });
+    }
+    // a warm pool of light on the wet street under each lamp, flaring with its lamp on the beat
+    const poolList = lampList.map((lamp) => {
+      const pool = new THREE.Mesh(new THREE.CircleGeometry(1.6, 32),
+                                  new THREE.MeshBasicMaterial({map: softSpot, color: "#ffb36b", transparent: true, opacity: 0.22,
+                                                               blending: THREE.AdditiveBlending, depthWrite: false}));
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.set(lamp.position.x, -0.43, -0.6);
+      scene.add(pool);
+      return pool;
+    });
+    // water thrown up from the wet street where the rolling glass touches it
+    // (drops of 0.05 at 0.7 could not be seen in a full-size frame)
+    const SPRAY_COUNT = 110;
+    const spray = makePoints(SPRAY_COUNT, "#dfeaff", 0.1);
+    spray.material.opacity = 0.95;
+    scene.add(spray);
+    const sprayRandom = seededRandom(17);
+    const sprayList = Array.from({length: SPRAY_COUNT}, () => ({born: sprayRandom(), side: sprayRandom() * 2 - 1,
+                                                                 lift: 0.6 + sprayRandom() * 0.8}));
+    // the face always looks at the camera; the glass rolls round it
+    holder.add(bottle.face);
+    bottle.face.position.set(0, 0, 0.05);
+    const camera = new THREE.PerspectiveCamera(CAMERA_FOV, context.aspect, 0.1, 100);
+    return {scene, camera, update(local, length, beat) {
+      const x = -6 + local * 1.1;
+      holder.position.set(x, 0, 0);
+      roller.rotation.x = -(local * 1.1) / 0.44;  // rolls without slipping: the distance over the bottle's radius
+      pulseBottle(bottle, beat.pulse);
+      lampList.forEach((lamp, index) => {
+        const flare = beat.index % lampList.length === index ? beat.pulse : 0;
+        lamp.intensity = 12 + 10 * flare;
+        poolList[index].material.opacity = 0.22 + 0.25 * flare;
+      });
+      // each drop lives 0.6 s: thrown back and up from the contact point behind the bottle, then falling
+      const positions = spray.geometry.attributes.position;
+      sprayList.forEach(({born, side, lift}, index) => {
+        const age = ((local / 0.6 + born) % 1) * 0.6;
+        const startX = x - age * 1.1;                // where the bottle touched the street when the drop was thrown
+        positions.setXYZ(index, startX - age * 0.6, -0.42 + lift * age * 1.6 - 4.9 * age * age, side * 0.35 + side * age * 0.5);
+      });
+      positions.needsUpdate = true;
+      // far enough to see the whole bottle roll and the street under it, the face small inside
+      // a new angle on every strong beat, so the long roll never holds one picture: beside it, low ahead of it as
+      // it rolls toward the camera, high above the street, and from the front at a slant. Every angle keeps the
+      // bottle whole in the frame and sees its face through its side (from behind, the face showed doubled and large
+      // through the bottle's base)
+      const angleIndex = beat.strongInScene.filter((strong) => strong <= local).length % 4;
+      const sway = 0.5 * Math.sin(local * 0.4);
+      const angleList = [
+        [x + 0.8 + sway, 0.9, 6.2, x, 0.1],
+        [x + 5.5, 0.4, 3.6 + sway, x, 0.1],
+        [x + sway, 4.8, 4.2, x, 0.0],
+        [x + 2.4, 1.6, 5.0 + sway, x, 0.1],
+      ];
+      // with the street photo behind, only the low angles that look along the street toward it, and the backdrop
+      // follows the bottle so it always fills the back of the frame
+      const lowAngleList = [angleList[0], angleList[3]];
+      const [cameraX, cameraY, cameraZ, targetX, targetY] = streetPhoto ? lowAngleList[angleIndex % 2] : angleList[angleIndex];
+      camera.position.set(cameraX, cameraY, cameraZ);
+      // over the photo the camera looks above the bottle, so the bottle lies low in the frame on the photo's asphalt
+      camera.lookAt(targetX, targetY + (streetPhoto ? 0.55 : 0), 0);     // 1.1 put the bottle on the frame's edge
+      camera.updateMatrixWorld(true);
+      turnFaceToCamera(bottle.face, camera);
+    }};
+  }
+
+  function buildWineScene(context, sceneSpec) {
+    // A bottle filled with wine: a stream of red wine pours into it from above, the level rising on the beats until
+    // the singing face is under the wine, lit red.
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#0a0306");
+    // Nothing crosses the singing face: the pour falls behind it, and the wine's surface lies behind it. The glass is
+    // clear and the wall a dark warm amber, so only the wine is red and its rise can be seen (the owner sent back a
+    // stiff stick of a pour in front of her face, red lines across it and a jar red all over: "This animation is
+    // broken").
+    const face = context.faces[sceneSpec.face ?? 2];
+    const bottle = makeBottle("jar", "#ffffff", face.texture);
+    scene.add(bottle.group);
+    // a warm light behind the jar: wine shows its ruby red only with light passing through it
+    const wall = makeGlowWall(1, "#070504");
+    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), wall);
+    backWall.position.set(0, 0, -1.5);
+    scene.add(backWall);
+    wall.uniforms.centerList.value[0].set(0, 0.6);
+    wall.uniforms.colorList.value[0].set("#ffd9a0");
+    const table = new THREE.Mesh(new THREE.BoxGeometry(6, 0.1, 3),
+                                 new THREE.MeshStandardMaterial({color: "#2a140c", roughness: 0.45}));
+    table.position.set(0, -0.05, 0);
+    scene.add(table);
+    // The wine is the jar's own glass below the level, made deep red and see-through: the same shape drawn twice,
+    // once as clear glass cut off below the level and once as wine cut off above it. Her face shows through the wine,
+    // darkened red by it, the way a thing does in a real glass of wine (the owner, of a red painted half-column
+    // behind the face: "Fix the wine scene, it look not real").
+    const aboveLevel = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const belowLevel = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+    bottle.glassMaterial.clippingPlanes = [aboveLevel];
+    const wineMaterial = new THREE.MeshPhysicalMaterial({
+      color: "#ffffff", transmission: 1, thickness: 1.0, roughness: 0.04, ior: 1.34,
+      // ruby, light enough that her face still shows through the full jar (0.45 hid it in near black)
+      attenuationColor: new THREE.Color("#b0182c"), attenuationDistance: 1.1,
+      clearcoat: 1, clearcoatRoughness: 0.03, side: THREE.DoubleSide, clippingPlanes: [belowLevel]});
+    const wine = new THREE.Mesh(bottle.glass.geometry, wineMaterial);
+    bottle.group.add(wine);
+    // bubbles: tiny solid beads (solid, so the wine shows them through itself) rising from the bottom to the surface
+    const random = seededRandom(5);
+    const bubbleMaterial = new THREE.MeshStandardMaterial({color: "#ffd0d8", emissive: "#a0405a", roughness: 0.2});
+    const bubbleList = Array.from({length: 40}, () => {
+      const bubble = new THREE.Mesh(new THREE.SphereGeometry(0.008 + random() * 0.01, 10, 10), bubbleMaterial);
+      scene.add(bubble);
+      return {bubble, angle: random() * Math.PI * 2, reach: 0.15 + random() * 0.33, born: random(), speed: 0.2 + random() * 0.3};
+    });
+    // the splash where the pour meets the wine: beads thrown up and falling back
+    const splashList = Array.from({length: 18}, () => {
+      const drop = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 8), wineMaterial.clone());
+      drop.material.clippingPlanes = [];
+      scene.add(drop);
+      return {drop, angle: random() * Math.PI * 2, spread: 0.03 + random() * 0.07, born: random()};
+    });
+    // the pour: a thin round stream that falls through the jar's mouth behind the face, swaying a little
+    // beside the face (half of it is 0.27 wide) and inside the jar's mouth (0.42 wide)
+    const STREAM_X = 0.32;
+    const STREAM_Z = -0.15;
+    const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.026, 1, 24),
+                                  new THREE.MeshPhysicalMaterial({color: "#9a0a22", roughness: 0.05, clearcoat: 1,
+                                                                  emissive: "#3a0008"}));
+    scene.add(stream);
+    scene.add(new THREE.AmbientLight("#40202a", 1.0));
+    const key = new THREE.PointLight("#ffd2b0", 8, 10, 2);
+    key.position.set(2, 3, 3);
+    scene.add(key);
+    const camera = new THREE.PerspectiveCamera(CAMERA_FOV, context.aspect, 0.1, 100);
+    return {scene, camera, update(local, length, beat) {
+      // the level climbs one step on each beat of the first three quarters, to just above the face
+      const fillShare = Math.min(1, local / (length * 0.75));
+      // up to the jar's shoulder (0.78 of its height), where its glass starts to narrow
+      const level = 0.04 + (bottle.height * 0.7) * smoothStep(fillShare);
+      // the glass is clear above the level and wine below it; the surface sways a little as the pour hits it
+      const surfaceY = level + 0.006 * Math.sin(local * 11);
+      aboveLevel.constant = -surfaceY;
+      belowLevel.constant = surfaceY;
+      bubbleList.forEach(({bubble, angle, reach, born, speed}) => {
+        const height = ((local * speed + born) % 1) * Math.max(0.01, level - 0.03);
+        const radius = Math.min(reach, radiusAt("jar", height) * 0.85);
+        bubble.position.set(Math.cos(angle + local * 0.3) * radius, height + 0.02, Math.sin(angle + local * 0.3) * radius);
+        bubble.visible = level > 0.08;
+      });
+      const isPouring = fillShare < 1;
+      splashList.forEach(({drop, angle, spread, born}) => {
+        const age = (local * 2.2 + born) % 1;
+        drop.visible = isPouring;
+        drop.position.set(STREAM_X + Math.cos(angle) * spread * age * 3, level + 0.12 * Math.sin(age * Math.PI),
+                          STREAM_Z + Math.sin(angle) * spread * age * 3);
+      });
+      stream.visible = isPouring;
+      const streamTop = 3.4;
+      stream.scale.y = streamTop - level;
+      stream.position.set(STREAM_X + 0.01 * Math.sin(local * 9), (streamTop + level) / 2, STREAM_Z);
+      pulseBottle(bottle, beat.pulse);
+      wall.uniforms.strengthList.value[0] = 0.55 + 0.25 * beat.pulse;
+      // the camera stays a little below the jar's rim, so the pour behind the face stays behind it in the picture
+      const share = smoothStep(local / length);
+      camera.position.set(0.6 - 1.2 * share, 0.7 + 0.2 * share, 4.6 - 0.6 * share);
+      camera.lookAt(0, 0.55, 0);
+    }};
+  }
+
+  function buildGenieScene(context, sceneSpec) {
+    // A genie's bottle: a low lamp-shaped bottle on desert sand at dusk; on the beats coloured smoke pours from its
+    // neck and climbs in a twisting column, with sparks, and the camera tilts up after it.
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#1a0a26");
+    scene.fog = new THREE.Fog("#3a1a3a", 10, 38);
+    const face = context.faces[sceneSpec.face ?? 0];
+    const bottle = makeBottle("lamp", "#ffcf5a", face.texture);
+    bottle.group.rotation.z = 0.08;
+    scene.add(bottle.group);
+    // a dusk sky (the owner wants this scene "more alive and more realistic"): deep violet above, a hot orange band at
+    // the horizon, a low sun half sunk behind the dunes, and the first stars
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(60, 48, 24), new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false,
+      vertexShader: "varying vec3 place; void main() { place = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: `varying vec3 place;
+        void main() {
+          float up = clamp(place.y, -0.1, 1.0);
+          vec3 color = mix(vec3(1.0, 0.45, 0.18), vec3(0.55, 0.16, 0.38), smoothstep(0.0, 0.12, up));
+          color = mix(color, vec3(0.07, 0.03, 0.16), smoothstep(0.12, 0.6, up));
+          gl_FragColor = vec4(color, 1.0);
+        }`}));
+    scene.add(sky);
+    const sunDisc = new THREE.Mesh(new THREE.CircleGeometry(2.6, 48),
+                                   new THREE.MeshBasicMaterial({color: "#ffd08a", fog: false, toneMapped: false}));
+    sunDisc.position.set(-14, 0.6, -40);
+    scene.add(sunDisc);
+    const stars = makePoints(260, "#fff6e0", 0.18);
+    stars.material.fog = false;
+    const starRandom = seededRandom(23);
+    for (let index = 0; index < 260; index++) {
+      const angle = starRandom() * Math.PI * 2;
+      const lift = 0.35 + starRandom() * 0.6;
+      stars.geometry.attributes.position.setXYZ(index, Math.cos(angle) * 55 * Math.cos(lift), 55 * Math.sin(lift),
+                                                Math.sin(angle) * 55 * Math.cos(lift));
+    }
+    scene.add(stars);
+    // the sand: big dunes, wind ripples across them, and a light and dark grain colour, never one flat colour
+    const sandGeometry = new THREE.PlaneGeometry(80, 80, 200, 200);
+    const positionList = sandGeometry.attributes.position;
+    const sandColorList = new Float32Array(positionList.count * 3);
+    const light = new THREE.Color("#e0a867");
+    const dark = new THREE.Color("#8a5430");
+    const mixed = new THREE.Color();
+    for (let index = 0; index < positionList.count; index++) {
+      const x = positionList.getX(index);
+      const y = positionList.getY(index);
+      const ripple = 0.035 * Math.sin(x * 4.2 + Math.sin(y * 0.8) * 2.0);
+      positionList.setZ(index, 0.6 * Math.sin(x * 0.25) * Math.cos(y * 0.18) + 0.25 * Math.sin(x * 0.7 + y * 0.4) + ripple);
+      mixed.copy(dark).lerp(light, 0.5 + 0.35 * Math.sin(x * 0.25 + 1.2) * Math.cos(y * 0.18) + 6 * ripple);
+      sandColorList.set([mixed.r, mixed.g, mixed.b], index * 3);
+    }
+    sandGeometry.setAttribute("color", new THREE.BufferAttribute(sandColorList, 3));
+    sandGeometry.computeVertexNormals();
+    const sand = new THREE.Mesh(sandGeometry, new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.95}));
+    sand.rotation.x = -Math.PI / 2;
+    sand.position.y = -0.3;
+    scene.add(sand);
+    const sun = new THREE.DirectionalLight("#ff9a5a", 2.6);
+    sun.position.set(-14, 1.6, -40);
+    scene.add(sun);
+    scene.add(new THREE.HemisphereLight("#7a4aa8", "#3a2010", 0.9));
+    // sand blown low along the ground by the wind, catching the low sun
+    const dustCount = 400;
+    const dust = makePoints(dustCount, "#ffc890", 0.05);
+    scene.add(dust);
+    const dustSeedList = Array.from({length: dustCount}, () => [starRandom() * 16 - 8, starRandom() * 10 - 6, starRandom()]);
+    // the magic glowing at the opening as the smoke leaves it
+    const neckGlow = new THREE.PointLight("#c77bff", 0, 3.5, 2);
+    scene.add(neckGlow);
+    const smokeCount = 900;
+    const smoke = makePoints(smokeCount, "#ffffff", 0.5);
+    smoke.material.vertexColors = true;
+    smoke.geometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(smokeCount * 3), 3));
+    scene.add(smoke);
+    // a second layer of large, faint puffs gives the column body, so it reads as smoke, not as a cloud of dots
+    const puffCount = 140;
+    const puffs = makePoints(puffCount, "#9a5ad8", 1.1);
+    scene.add(puffs);
+    const smokeLow = new THREE.Color("#ff6bd0");
+    const smokeHigh = new THREE.Color("#5a7aff");
+    const sparks = makePoints(200, "#ffe08a", 0.08);
+    scene.add(sparks);
+    const random = seededRandom(7);
+    const seedList = Array.from({length: smokeCount}, () => [random(), random(), random()]);
+    const sparkSeedList = Array.from({length: 200}, () => [random(), random(), random()]);
+    // the opening, taken from where the leaning bottle really stands, never typed by hand (a typed point beside the
+    // neck made the smoke start off the opening: "The dust from gini bottle is not coming from the bottel opening")
+    bottle.group.updateMatrixWorld(true);
+    const neck = bottle.group.localToWorld(new THREE.Vector3(0, bottle.height, 0));
+    smoke.material.size = 0.3;
+    const camera = new THREE.PerspectiveCamera(CAMERA_FOV, context.aspect, 0.1, 100);
+    const RATTLE_SECONDS = 1.6;
+    return {scene, camera, update(local, length, beat) {
+      pulseBottle(bottle, beat.pulse);
+      // first the bottle rattles on the sand, as if something inside wants out, then the smoke pours
+      const rattle = Math.max(0, 1 - local / RATTLE_SECONDS) * smoothStep(local / 0.4);
+      bottle.group.rotation.z = 0.08 + 0.05 * rattle * Math.sin(local * 38);
+      bottle.group.rotation.x = 0.03 * rattle * Math.sin(local * 29);
+      neckGlow.position.copy(neck);
+      // each smoke spot leaves the neck at its own time and climbs, widening, in a twisting column, pink at the
+      // opening and cooling to blue as it climbs; the column grows stronger after each strong beat
+      const smokePositions = smoke.geometry.attributes.position;
+      const smokeColors = smoke.geometry.attributes.color;
+      const pour = smoothStep((local - RATTLE_SECONDS * 0.6) / 1.5);
+      neckGlow.intensity = pour * (2.5 + 4 * beat.pulse);
+      seedList.forEach(([born, turn, spread], index) => {
+        const age = ((local * 0.35 + born) % 1);
+        const height = age * 5.5 * pour;
+        // narrow as the opening when it leaves it, widening as it climbs
+        const width = 0.03 + age * 1.2 * spread;
+        const angle = turn * Math.PI * 2 + age * 6 + local * 0.6;
+        smokePositions.setXYZ(index, neck.x + Math.cos(angle) * width + age * age * 0.5,
+                              neck.y + height, neck.z + Math.sin(angle) * width);
+        mixed.copy(smokeLow).lerp(smokeHigh, age);
+        const fade = Math.min(1, age * 8) * (1 - age);           // born from nothing at the opening, gone at the top
+        smokeColors.setXYZ(index, mixed.r * fade, mixed.g * fade, mixed.b * fade);
+      });
+      smokePositions.needsUpdate = true;
+      smokeColors.needsUpdate = true;
+      smoke.material.opacity = (0.45 + 0.35 * beat.pulse) * pour;
+      const puffPositions = puffs.geometry.attributes.position;
+      for (let index = 0; index < puffCount; index++) {
+        const age = ((local * 0.22 + index * 0.618) % 1);
+        const angle = index * 2.399 + local * 0.4;
+        const width = 0.05 + age * 0.9;
+        puffPositions.setXYZ(index, neck.x + Math.cos(angle) * width + age * age * 0.5, neck.y + 0.2 + age * 5.0 * pour,
+                             neck.z + Math.sin(angle) * width);
+      }
+      puffPositions.needsUpdate = true;
+      puffs.material.opacity = 0.12 * pour;
+      const dustPositions = dust.geometry.attributes.position;
+      dustSeedList.forEach(([x, z, lift], index) => {
+        const drift = ((x + 8 + local * (1.2 + lift)) % 16) - 8;     // the wind blows from left to right
+        dustPositions.setXYZ(index, drift, -0.2 + lift * 0.5 + 0.08 * Math.sin(local * 3 + index), z);
+      });
+      dustPositions.needsUpdate = true;
+      dust.material.opacity = 0.5;
+      const sparkPositions = sparks.geometry.attributes.position;
+      sparkSeedList.forEach(([born, turn, spread], index) => {
+        const age = ((local * 0.5 + born) % 1);
+        const angle = turn * Math.PI * 2 + age * 9;
+        sparkPositions.setXYZ(index, neck.x + Math.cos(angle) * (0.04 + spread * age * 1.6),
+                              neck.y + age * 4.5 * pour, neck.z + Math.sin(angle) * (0.04 + spread * age * 1.6));
+      });
+      sparkPositions.needsUpdate = true;
+      sparks.material.opacity = pour;
+      const share = smoothStep(local / length);
+      // the camera circles the bottle and rises with the smoke, never so high that the bottle leaves the frame
+      const orbit = -0.5 + 1.0 * share;
+      camera.position.set(Math.sin(orbit) * 5.6, 0.6 + 0.9 * share, Math.cos(orbit) * 5.6);
+      camera.lookAt(0, 0.8 + 0.7 * share, 0);
+    }};
+  }
+
+  function buildBrokenScene(context, sceneSpec) {
+    // A bottle broken: it stands on a black floor in a hard white light; on the scene's middle strong beat it bursts,
+    // its glass flies apart in slow motion, and the singing face hangs a moment in the air, then fades.
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#030303");
+    const face = context.faces[sceneSpec.face ?? 1];
+    const bottle = makeBottle("flask", face.tint, face.texture);
+    scene.add(bottle.group);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30),
+                                 new THREE.MeshStandardMaterial({color: "#060606", roughness: 0.15, metalness: 0.8}));
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+    const top = new THREE.SpotLight("#ffffff", 50, 14, 0.45, 0.5, 1.5);
+    top.position.set(0, 7, 1);
+    top.target = bottle.group;
+    scene.add(top);
+    scene.add(new THREE.AmbientLight("#202028", 0.6));
+    // the shards: small pieces of the bottle's own surface, each flying out from where it sat
+    const random = seededRandom(11);
+    // the shards glow a little in the bottle's colour, so they read as glass catching the light on a black floor
+    const shardMaterial = new THREE.MeshPhysicalMaterial({color: face.tint, emissive: face.tint, emissiveIntensity: 0.6,
+                                                          roughness: 0.05, metalness: 0.1, transparent: true,
+                                                          opacity: 0.85, clearcoat: 1, side: THREE.DoubleSide,
+                                                          envMapIntensity: 3});
+    const shardList = Array.from({length: 90}, () => {
+      const angle = random() * Math.PI * 2;
+      const height = random() * bottle.height * 0.95;
+      const radius = radiusAt("flask", height);
+      const center = new THREE.Vector3(Math.cos(angle) * radius, height, Math.sin(angle) * radius);
+      const size = 0.1 + random() * 0.2;
+      const geometry = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3((random() - 0.5) * size, (random() - 0.5) * size, 0),
+        new THREE.Vector3((random() - 0.5) * size, (random() - 0.5) * size, 0),
+        new THREE.Vector3((random() - 0.5) * size, (random() - 0.5) * size, 0)]);
+      geometry.computeVertexNormals();
+      const shard = new THREE.Mesh(geometry, shardMaterial);
+      shard.visible = false;
+      scene.add(shard);
+      const outward = new THREE.Vector3(Math.cos(angle), 0.3 + random() * 0.6, Math.sin(angle)).multiplyScalar(0.8 + random() * 1.4);
+      const spin = new THREE.Vector3(random(), random(), random()).multiplyScalar(6);
+      return {shard, center, outward, spin};
+    });
+    const sparks = makePoints(120, "#ffffff", 0.06);
+    scene.add(sparks);
+    const camera = new THREE.PerspectiveCamera(CAMERA_FOV, context.aspect, 0.1, 100);
+    return {scene, camera, update(local, length, beat) {
+      const breakAt = beat.strongInScene.find((strong) => strong >= length * 0.4) ?? length * 0.5;
+      const since = local - breakAt;
+      const isBroken = since >= 0;
+      bottle.glass.visible = !isBroken;
+      bottle.inside.visible = !isBroken;
+      pulseBottle(bottle, beat.pulse);
+      const slow = isBroken ? Math.pow(since, 0.6) : 0;       // fast at first, then slower and slower
+      shardList.forEach(({shard, center, outward, spin}) => {
+        shard.visible = isBroken;
+        if (!isBroken) return;
+        shard.position.copy(center).addScaledVector(outward, slow * 1.6);
+        shard.position.y = Math.max(0.01, shard.position.y - 0.25 * since * since);
+        shard.rotation.set(spin.x * slow, spin.y * slow, spin.z * slow);
+      });
+      // the face hangs on, flickers, and fades out over two seconds after the break
+      // after the burst the face stays, free of its glass, in the ghost dissolve's loop for the rest of the scene
+      // (a face that faded out left the frame black for about ten seconds of the song)
+      if (isBroken) ghostDissolveLoop(bottle, since);
+      else ghostDissolve(bottle, -1);
+      const sparkPositions = sparks.geometry.attributes.position;
+      for (let index = 0; index < 120; index++) {
+        const angle = index * 2.399;
+        const reach = isBroken ? slow * (1 + (index % 7) * 0.4) : 0;
+        sparkPositions.setXYZ(index, Math.cos(angle) * reach, bottle.height * 0.4 + Math.sin(index) * reach * 0.6,
+                              Math.sin(angle) * reach);
+      }
+      sparkPositions.needsUpdate = true;
+      sparks.material.opacity = isBroken ? Math.max(0, 1 - since / 1.5) : 0;
+      const push = smoothStep(local / Math.max(0.1, breakAt));
+      camera.position.set(0.3, 0.8, 5.2 - 1.2 * push + (isBroken ? Math.min(1.2, since * 0.8) : 0));
+      camera.lookAt(0, bottle.height * 0.45, 0);
+    }};
+  }
+
+  function buildVanishScene(context, sceneSpec) {
+    // Bottles disappearing: three bottles in a row on a black mirror floor; on the scene's strong beats one after
+    // another twists, shrinks into a burst of sparks of its colour and is gone, until the frame is empty.
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#04030a");
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30),
+                                 new THREE.MeshStandardMaterial({color: "#050409", roughness: 0.1, metalness: 0.9}));
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+    const top = new THREE.SpotLight("#c8b8ff", 70, 14, 0.7, 0.6, 1.5);
+    top.position.set(0, 7, 2);
+    scene.add(top);
+    scene.add(new THREE.AmbientLight("#3a3060", 1.4));
+    // a glow of each bottle's colour on a wall behind them, seen through the glass
+    const wall = makeGlowWall(3, "#06050c");
+    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), wall);
+    backWall.position.set(0, 0, -1.5);
+    scene.add(backWall);
+    const xList = [-0.85, 0, 0.85];
+    const itemList = context.faces.slice(0, 3).map((face, index) => {
+      const bottle = makeBottle(face.bottle, face.tint, face.texture);
+      bottle.group.position.set(xList[index], 0, 0);
+      scene.add(bottle.group);
+      // the face stands apart from the glass, so the glass can twist and shrink away while the face leaves by the
+      // ghost dissolve
+      const faceHolder = new THREE.Group();
+      faceHolder.position.set(xList[index], 0, 0);
+      faceHolder.add(bottle.face);
+      scene.add(faceHolder);
+      const burst = makePoints(80, face.tint, 0.09);
+      burst.position.set(xList[index], bottle.height * 0.45, 0);
+      scene.add(burst);
+      // what a vanished bottle leaves: a thin smoke of its colour rising, and a glow on the floor that fades
+      // (a smoke of 0.35 blended normally at 0.18 could not be seen in a full-size frame)
+      const smoke = makePoints(40, face.tint, 0.6);
+      smoke.position.set(xList[index], bottle.height * 0.3, 0);
+      scene.add(smoke);
+      const floorGlow = new THREE.Mesh(new THREE.CircleGeometry(0.7, 32),
+                                       new THREE.MeshBasicMaterial({map: softSpot, color: face.tint, transparent: true, opacity: 0,
+                                                                    blending: THREE.AdditiveBlending, depthWrite: false}));
+      floorGlow.rotation.x = -Math.PI / 2;
+      floorGlow.position.set(xList[index], 0.01, 0);
+      scene.add(floorGlow);
+      wall.uniforms.centerList.value[index].set(xList[index] * 1.3, bottle.height * 0.5);
+      wall.uniforms.colorList.value[index].copy(bottle.tint);
+      return {bottle, burst, smoke, floorGlow};
+    });
+    const camera = new THREE.PerspectiveCamera(CAMERA_FOV, context.aspect, 0.1, 100);
+    return {scene, camera, update(local, length, beat) {
+      // the first strong beats of the scene's second half take the bottles, the middle one last
+      const order = [0, 2, 1];
+      const goneAtList = [];
+      // spread over the scene: each bottle goes on the strong beat nearest a third, a half and three quarters of it,
+      // so the frame is never empty for long
+      order.forEach((bottleIndex, step) => {
+        const wanted = length * [0.3, 0.55, 0.8][step];
+        goneAtList[bottleIndex] = beat.strongInScene.length > 0
+          ? beat.strongInScene.reduce((best, strong) => (Math.abs(strong - wanted) < Math.abs(best - wanted) ? strong : best))
+          : wanted;
+      });
+      itemList.forEach(({bottle, burst, smoke, floorGlow}, index) => {
+        const since = local - goneAtList[index];
+        const vanish = smoothStep(since / 0.6);
+        const scale = Math.max(0.001, 1 - vanish);
+        bottle.group.scale.set(scale, scale * (1 + 0.4 * vanish), scale);
+        bottle.group.rotation.y = vanish * 4;
+        ghostDissolve(bottle, since);
+        bottle.group.visible = vanish < 1;
+        pulseBottle(bottle, index === beat.index % 3 ? beat.pulse : 0);
+        const positions = burst.geometry.attributes.position;
+        for (let point = 0; point < 80; point++) {
+          const angle = point * 2.399;
+          const lift = Math.sin(point * 1.7);
+          const reach = since > 0 ? Math.pow(since, 0.5) * (0.6 + (point % 5) * 0.25) : 0;
+          positions.setXYZ(point, Math.cos(angle) * reach, lift * reach, Math.sin(angle) * reach);
+        }
+        positions.needsUpdate = true;
+        burst.material.opacity = since > 0 ? Math.max(0, 1 - since / 1.6) : 0;
+        wall.uniforms.strengthList.value[index] = 0.5 * (1 - vanish);
+        // the smoke rises and spreads slowly for about 5 s; the floor glows where the bottle stood, then fades
+        const smokePositions = smoke.geometry.attributes.position;
+        for (let point = 0; point < 40; point++) {
+          const age = since > 0 ? (since * 0.25 + (point % 8) / 8) % 1 : 0;
+          const curl = Math.sin(point * 2.3 + since * 0.8) * (0.08 + age * 0.35);
+          smokePositions.setXYZ(point, curl, age * 1.8, Math.cos(point * 1.3 + since * 0.6) * age * 0.2);
+        }
+        smokePositions.needsUpdate = true;
+        smoke.material.opacity = since > 0 ? 0.35 * Math.min(1, since / 0.5) * Math.max(0, 1 - (since - 1) / 4) : 0;
+        floorGlow.material.opacity = since > 0 ? 0.6 * Math.max(0, 1 - since / 3) : 0;
+      });
+      const share = smoothStep(local / length);
+      camera.position.set(0, 1.0 + 0.4 * share, 5.6 + 0.8 * share);
+      camera.lookAt(0, 0.6, 0);
+    }};
+  }
+
+  function buildSeaScene(context, sceneSpec) {
+    // A message in a bottle: corked and lying low, it bobs on dark night waves under the moon and drifts slowly away,
+    // the camera low over the water.
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#050a18");
+    scene.fog = new THREE.Fog("#050a18", 8, 40);
+    const face = context.faces[sceneSpec.face ?? 0];
+    const bottle = makeBottle("tall", face.tint, face.texture);
+    const cork = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.11, 0.2, 24),
+                                new THREE.MeshStandardMaterial({color: "#8a6a44", roughness: 0.9}));
+    cork.position.y = bottle.height + 0.04;
+    bottle.group.add(cork);
+    const floater = new THREE.Group();
+    floater.add(bottle.group);
+    bottle.group.rotation.z = -1.25;                       // lying low in the water, its neck up a little
+    bottle.group.position.set(-bottle.height * 0.45, -0.05, 0);
+    floater.add(bottle.face);                              // the face keeps looking at the camera
+    // the middle of the lying bottle: its base at x -0.68, its axis leaning 1.25 rad, the face at 0.38 of its length
+    bottle.face.position.set(-0.13, 0.13, 0.05);
+    scene.add(floater);
+    const waveGeometry = new THREE.PlaneGeometry(60, 60, 90, 90);
+    // rough enough that the moon leaves a soft glitter path, never a white glare under the bottle; the moon and its
+    // light stand to the left, so the path runs beside the bottle
+    const water = new THREE.Mesh(waveGeometry, new THREE.MeshStandardMaterial({color: "#0a1a36", roughness: 0.42,
+                                                                               metalness: 0.2, envMapIntensity: 0.05}));
+    water.rotation.x = -Math.PI / 2;
+    scene.add(water);
+    const moonLight = new THREE.DirectionalLight("#c8d8ff", 1.1);
+    moonLight.position.set(-12, 6, -20);
+    scene.add(moonLight);
+    const moon = new THREE.Mesh(new THREE.CircleGeometry(1.4, 48), new THREE.MeshBasicMaterial({color: "#f4f0e0",
+                                                                                                fog: false}));
+    moon.position.set(-6, 7, -36);
+    scene.add(moon);
+    scene.add(new THREE.AmbientLight("#203050", 0.7));
+    const positionList = waveGeometry.attributes.position;
+    function waveHeight(x, y, time) {
+      return 0.12 * Math.sin(x * 0.6 + time * 1.3) + 0.08 * Math.sin(y * 0.9 - time * 1.7) + 0.04 * Math.sin((x + y) * 1.7 + time * 2.4);
+    }
+    // the moon's glitter path: sparkles on the wave tops in a strip from under the moon toward the viewer, left of the
+    // bottle so no sparkle lies over the face
+    const glitterCount = 500;
+    const glitter = makePoints(glitterCount, "#e8f0ff", 0.22);     // 0.09 barely showed
+    scene.add(glitter);
+    const glitterRandom = seededRandom(47);
+    const glitterSeedList = Array.from({length: glitterCount}, () => [glitterRandom(), glitterRandom() - 0.5, glitterRandom() * 6]);
+    // a soft glow along the moon path, under its sparkles
+    const pathGlow = new THREE.Mesh(new THREE.PlaneGeometry(4, 30),
+                                    new THREE.MeshBasicMaterial({map: softSpot, color: "#7f95c8", transparent: true,
+                                                                 opacity: 0.35, blending: THREE.AdditiveBlending,
+                                                                 depthWrite: false}));
+    pathGlow.rotation.x = -Math.PI / 2;
+    pathGlow.rotation.z = Math.atan2(6, 42.4);
+    pathGlow.position.set(-6 * (6.4 + 15) / 42.4, 0.03, -15);
+    scene.add(pathGlow);
+    // foam: a broken white ring where the water meets the glass, rocking with the bottle
+    const foamCount = 90;
+    const foam = makePoints(foamCount, "#ffffff", 0.1);
+    scene.add(foam);
+    const camera = new THREE.PerspectiveCamera(CAMERA_FOV, context.aspect, 0.1, 100);
+    return {scene, camera, update(local, length, beat) {
+      const glitterPositions = glitter.geometry.attributes.position;
+      glitterSeedList.forEach(([along, across, phase], index) => {
+        // on the line from the viewer to the moon, as a real moon path lies (shifted left of it, it fell out of frame)
+        const z = -30 + along * 29;
+        const x = -6 * (6.4 - z) / 42.4 + across * (0.5 + (1 - along) * 2.2);
+        // each sparkle shows only while its wave top faces the moon, so the path twinkles
+        const isLit = Math.sin(local * (3 + phase) + phase * 5) > 0.2;
+        glitterPositions.setXYZ(index, x, waveHeight(x, -z, local) + (isLit ? 0.02 : -1), z);
+      });
+      glitterPositions.needsUpdate = true;
+      glitter.material.opacity = 0.55 + 0.25 * Math.sin(local * 7);
+      for (let index = 0; index < positionList.count; index++) {
+        positionList.setZ(index, waveHeight(positionList.getX(index), positionList.getY(index), local));
+      }
+      positionList.needsUpdate = true;
+      waveGeometry.computeVertexNormals();
+      // the bottle drifts away from the camera and rides the waves
+      const z = -local * 0.12;
+      const height = waveHeight(0, -z, local);               // the plane is turned: its y is the world's -z
+      floater.position.set(0, height, z);
+      floater.rotation.z = 0.15 * Math.sin(local * 1.1);
+      floater.rotation.x = 0.1 * Math.sin(local * 0.8);
+      const foamPositions = foam.geometry.attributes.position;
+      for (let index = 0; index < foamCount; index++) {
+        const angle = index * 2.399 + local * 0.6;
+        const spread = 1 + 0.15 * Math.sin(local * 2 + index);
+        const fx = -0.35 + Math.cos(angle) * 0.8 * spread;
+        const fz = z + Math.sin(angle) * 0.28 * spread;
+        foamPositions.setXYZ(index, fx, waveHeight(fx, -fz, local) + 0.01, fz);
+      }
+      foamPositions.needsUpdate = true;
+      foam.material.opacity = 0.75;
+      pulseBottle(bottle, beat.pulse);
+      // far enough to see the whole bottle on the waves, the moon's light on the water behind it
+      camera.position.set(0.8 * Math.sin(local * 0.15), 1.1, 6.4);
+      camera.lookAt(0, 0.2, z);
+      camera.updateMatrixWorld(true);
+      turnFaceToCamera(bottle.face, camera);
+    }};
+  }
+
+  function buildSpinScene(context, sceneSpec) {
+    // Spin the bottle: a bottle lies on a round wooden table under a low lamp; it spins fast on a strong beat, slows
+    // down and stops, pointing at the camera, and spins again on the next strong beat.
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#0c0806");
+    const face = context.faces[sceneSpec.face ?? 0];
+    const bottle = makeBottle("flask", face.tint, face.texture);
+    const spinner = new THREE.Group();
+    spinner.add(bottle.group);
+    bottle.group.rotation.z = -Math.PI / 2;
+    bottle.group.position.set(-bottle.height / 2, 0.56, 0);
+    spinner.add(bottle.face);
+    bottle.face.position.set(-bottle.height / 2 + bottle.height * 0.38, 0.56, 0.05);   // the lying bottle's middle
+    scene.add(spinner);
+    const table = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 0.12, 96),
+                                 new THREE.MeshStandardMaterial({color: "#5a3620", roughness: 0.45}));
+    table.position.y = -0.06;
+    scene.add(table);
+    const lamp = new THREE.SpotLight("#ffcf94", 45, 12, 0.6, 0.5, 1.5);
+    lamp.position.set(0, 4.5, 0.5);
+    lamp.target = spinner;
+    scene.add(lamp);
+    scene.add(new THREE.AmbientLight("#3a2418", 0.8));
+    // a pool of the bottle's colour that floods the table when the bottle stops on the viewer
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(2.5, 64),
+                                new THREE.MeshBasicMaterial({map: softSpot, color: face.tint, transparent: true,
+                                                             opacity: 0, blending: THREE.AdditiveBlending,
+                                                             depthWrite: false, toneMapped: false}));
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.y = 0.005;
+    scene.add(pool);
+    const camera = new THREE.PerspectiveCamera(CAMERA_FOV, context.aspect, 0.1, 100);
+    // One spin that builds to an end, never the same spin again on every strong beat (the owner, of a bottle spun
+    // anew on each strong beat: "It was spinned multiple times ... it's boring"): flicked on the first strong beat, it
+    // slows down over most of the scene, creeps the last turn, stops side-on with its whole length and face to the
+    // viewer (end-on, the neck would hide the face), and on that stop the lamp flares, its colour floods the table and
+    // the camera moves in on the face.
+    const TURNS = 7;
+    const FACING_CAMERA = 0;                // the lying bottle's neck points along the spinner's +x: side-on to the camera
+    return {scene, camera, update(local, length, beat) {
+      const spinStart = beat.strongInScene.find((strong) => strong >= 0.3) ?? 0.5;
+      const stopAt = beat.strongInScene.find((strong) => strong >= length * 0.6) ?? length * 0.65;
+      const share = Math.min(1, Math.max(0, (local - spinStart) / (stopAt - spinStart)));
+      const eased = 1 - Math.pow(1 - share, 3);              // fast at first, slower and slower to the stop
+      const sinceStop = local - stopAt;
+      const settle = sinceStop > 0 ? 0.06 * Math.exp(-sinceStop * 6) * Math.sin(sinceStop * 30) : 0;
+      spinner.rotation.y = FACING_CAMERA - TURNS * Math.PI * 2 * (1 - eased) + settle;
+      const reveal = smoothStep(sinceStop / 1.2);
+      pool.material.opacity = 0.55 * reveal * (0.85 + 0.15 * beat.pulse);
+      lamp.intensity = 45 + 40 * reveal + 30 * Math.max(0, 1 - Math.abs(sinceStop) * 4);
+      pulseBottle(bottle, sinceStop > 0 ? beat.pulse : 0.2 * beat.pulse);
+      // the camera looks down on the whirling bottle, then moves in low on the face once it stops
+      const wide = smoothStep(local / stopAt);
+      // it stops 3.7 away, so the whole bottle stays inside the frame (2.8 cut its sides off)
+      camera.position.set(0.5 * Math.sin(local * 0.2) * (1 - reveal), 3.0 - 0.5 * wide - 1.2 * reveal,
+                          4.8 - 0.4 * wide - 0.7 * reveal);
+      camera.lookAt(0, 0.4 + 0.15 * reveal, 0);
+      camera.updateMatrixWorld(true);
+      turnFaceToCamera(bottle.face, camera);
+    }};
+  }
+
+  function buildRainScene(context, sceneSpec) {
+    // A bottle in the rain: it stands on wet stones at night under a street light, rain falls through the light,
+    // rings spread where the drops land, and drops run down the sides of the glass, never over the face.
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#04070c");
+    scene.fog = new THREE.Fog("#04070c", 5, 22);
+    const face = context.faces[sceneSpec.face ?? 0];
+    const bottle = makeBottle("tall", face.tint, face.texture);
+    scene.add(bottle.group);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40),
+                                  new THREE.MeshStandardMaterial({color: "#14181f", roughness: 0.35, metalness: 0.2,
+                                                                  envMapIntensity: 0.1}));
+    ground.rotation.x = -Math.PI / 2;
+    scene.add(ground);
+    const light = new THREE.SpotLight("#bcd4ff", 50, 14, 0.5, 0.6, 1.5);
+    light.position.set(0.8, 5.5, 0.8);
+    light.target = bottle.group;
+    scene.add(light);
+    scene.add(new THREE.AmbientLight("#1c2638", 0.9));
+    const random = seededRandom(13);
+    // the rain: short bright streaks falling
+    const dropCount = 500;
+    const rainGeometry = new THREE.BufferGeometry();
+    rainGeometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(dropCount * 6), 3));
+    const rain = new THREE.LineSegments(rainGeometry, new THREE.LineBasicMaterial({color: "#9fb8e0", transparent: true,
+                                                                                   opacity: 0.55}));
+    scene.add(rain);
+    const dropSeedList = Array.from({length: dropCount}, () => [random() * 6 - 3, random() * 4 - 3, random()]);
+    // rings where drops land on the ground
+    const ringList = Array.from({length: 14}, () => {
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 32),
+                                  new THREE.MeshBasicMaterial({color: "#9fb8e0", transparent: true, opacity: 0.4,
+                                                               side: THREE.DoubleSide, depthWrite: false}));
+      ring.rotation.x = -Math.PI / 2;
+      scene.add(ring);
+      return {ring, x: random() * 4 - 2, z: random() * 3 - 1.5, born: random()};
+    });
+    // drops on the glass, only on its sides (beyond 55 degrees from the front), sliding down
+    const glassDropMaterial = new THREE.MeshPhysicalMaterial({color: "#ffffff", roughness: 0.02, clearcoat: 1,
+                                                              transparent: true, opacity: 0.7});
+    const glassDropList = Array.from({length: 24}, () => {
+      const drop = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 10), glassDropMaterial);
+      drop.scale.y = 1.5;
+      bottle.group.add(drop);
+      const side = random() < 0.5 ? -1 : 1;
+      return {drop, angle: Math.PI / 2 + side * (0.95 + random() * 0.9), born: random(), speed: 0.15 + random() * 0.2};
+    });
+    // the street light's beam seen in the wet air, and its long blurred reflection on the wet stones
+    const beam = new THREE.Mesh(new THREE.ConeGeometry(2.2, 5.5, 48, 1, true),
+                                new THREE.MeshBasicMaterial({color: "#9fc0ff", transparent: true, opacity: 0.05,
+                                                             blending: THREE.AdditiveBlending, depthWrite: false,
+                                                             side: THREE.DoubleSide}));
+    beam.position.set(0.8, 2.75, 0.8);
+    scene.add(beam);
+    const reflection = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 6),
+                                      new THREE.MeshBasicMaterial({map: softSpot, color: "#9fc0ff", transparent: true,
+                                                                   opacity: 0.3, blending: THREE.AdditiveBlending,
+                                                                   depthWrite: false}));
+    reflection.rotation.x = -Math.PI / 2;
+    reflection.position.set(0.6, 0.004, 1.6);
+    scene.add(reflection);
+    // drops that hit the bottle's cap burst into a few droplets that fall back off it, above the face
+    const splashCount = 60;
+    const splashes = makePoints(splashCount, "#d8e6ff", 0.035);
+    scene.add(splashes);
+    const splashSeedList = Array.from({length: splashCount}, () => [random() * Math.PI * 2, random(), 0.4 + random() * 0.8]);
+    const camera = new THREE.PerspectiveCamera(CAMERA_FOV, context.aspect, 0.1, 100);
+    return {scene, camera, update(local, length, beat) {
+      const splashPositions = splashes.geometry.attributes.position;
+      splashSeedList.forEach(([angle, born, speed], index) => {
+        const age = (local * 1.6 + born) % 1;
+        const reach = age * 0.35 * speed;
+        splashPositions.setXYZ(index, Math.cos(angle) * (0.08 + reach), bottle.height + 0.02 + 0.5 * speed * age - 1.4 * age * age,
+                               Math.sin(angle) * (0.08 + reach));
+      });
+      splashPositions.needsUpdate = true;
+      splashes.material.opacity = 0.8;
+      reflection.material.opacity = 0.25 + 0.15 * beat.pulse;
+      const positions = rainGeometry.attributes.position;
+      dropSeedList.forEach(([x, z, born], index) => {
+        const y = 5 - ((local * 7 + born * 5) % 5);
+        positions.setXYZ(index * 2, x, y, z);
+        positions.setXYZ(index * 2 + 1, x - 0.02, y - 0.22, z);
+      });
+      positions.needsUpdate = true;
+      ringList.forEach(({ring, x, z, born}) => {
+        const age = (local * 1.3 + born) % 1;
+        ring.position.set(x, 0.005, z);
+        ring.scale.setScalar(0.05 + age * 0.25);
+        ring.material.opacity = 0.45 * (1 - age);
+      });
+      glassDropList.forEach(({drop, angle, born, speed}) => {
+        const height = bottle.height * 0.85 * (1 - ((local * speed + born) % 1));
+        const radius = radiusAt("tall", height) + 0.01;
+        drop.position.set(Math.cos(angle) * radius, height, Math.sin(angle) * radius);
+      });
+      pulseBottle(bottle, beat.pulse);
+      const share = smoothStep(local / length);
+      camera.position.set(-0.8 + 1.6 * share, 1.0, 4.6 - 0.6 * share);
+      camera.lookAt(0, bottle.height * 0.45, 0);
+    }};
+  }
+
+  function buildGhostScene(context, sceneSpec) {
+    // Only the face in the ghost dissolve, with no bottle (the owner: "Show me a scene for only this avatar with this
+    // effect, the whole 3 scondes, Without the bottel and the breaking", then "Whole loop"): the face hangs in the dark
+    // among sparks, in the ghost dissolve's loop for the whole scene.
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#020203");
+    const face = context.faces[sceneSpec.face ?? 1];
+    const bottle = makeBottle("flask", face.tint, face.texture);
+    bottle.glass.visible = false;
+    bottle.inside.visible = false;
+    scene.add(bottle.group);
+    const sparks = makePoints(160, "#ffffff", 0.05);
+    scene.add(sparks);
+    scene.add(new THREE.AmbientLight("#202028", 0.6));
+    const camera = new THREE.PerspectiveCamera(CAMERA_FOV, context.aspect, 0.1, 100);
+    return {scene, camera, update(local, length, beat) {
+      ghostDissolveLoop(bottle, local);
+      const sparkPositions = sparks.geometry.attributes.position;
+      for (let index = 0; index < 160; index++) {
+        const angle = index * 2.399;
+        const reach = 0.25 + ((local * 0.25 + index * 0.137) % 1) * 1.2;
+        sparkPositions.setXYZ(index, Math.cos(angle) * reach, bottle.face.position.y + Math.sin(index) * reach * 0.6,
+                              Math.sin(angle) * reach * 0.3);
+      }
+      sparkPositions.needsUpdate = true;
+      sparks.material.opacity = 0.7 + 0.3 * beat.pulse;
+      camera.position.set(0, bottle.face.position.y + 0.05, 3.2);
+      camera.lookAt(0, bottle.face.position.y, 0);
+    }};
+  }
+
+  const SCENE_BUILDER_DICT = {
+    ghost: buildGhostScene, sea: buildSeaScene, spin: buildSpinScene, rain: buildRainScene,
+    show: buildShowScene, shelf: buildShelfScene, bar: (context, sceneSpec) => (context.pictures.bar ? buildRealBarScene(context, sceneSpec) : buildBarScene(context, sceneSpec)), roll: buildRollScene, wine: buildWineScene,
+    genie: buildGenieScene, broken: buildBrokenScene, vanish: buildVanishScene,
+  };
+
+  // ---------- the page ----------
+
+  function waitForSeek(video, time) {
+    return new Promise((resolve) => {
+      if (Math.abs(video.currentTime - time) < 0.001 && video.readyState >= 2) {
+        resolve();
+        return;
+      }
+      video.addEventListener("seeked", () => resolve(), {once: true});
+      video.currentTime = time;
+    });
+  }
+
+  // Effects on the song's drops (the owner: "think of another effect when a drop down happen ... breaking glass,
+  // breaking screen, fire, some equilaser [equalizer] ... some thunder ... Maybe you try all of them"). They are drawn
+  // over every scene in the frame's own pixels, and they keep to its top, its bottom and its corners, so none crosses
+  // a singing face. `spec.drops` lists each drop: the song's second and the effect.
+  // no equalizer: the owner, "Remove the equaliser"
+  // a crack holds 1.4 s, its pieces fall for 1.6 s, then the black behind them fades into the scene for 0.8 s
+  const DROP_SECONDS_DICT = {lightning: 1.6, crack: 3.8, fire: 8.0};
+
+  function makeStrokes(pointList, strokeWidth, color) {
+    // line pieces drawn as flat strips of a given width in pixels (a WebGL line is always one pixel wide, and the
+    // first lightning and cracks were too thin to see)
+    const vertexList = [];
+    for (let index = 0; index < pointList.length; index += 6) {
+      const [x0, y0, , x1, y1] = pointList.slice(index, index + 6);
+      const length = Math.hypot(x1 - x0, y1 - y0) || 1;
+      const nx = -(y1 - y0) / length * strokeWidth / 2;
+      const ny = (x1 - x0) / length * strokeWidth / 2;
+      vertexList.push(x0 + nx, y0 + ny, 0, x0 - nx, y0 - ny, 0, x1 + nx, y1 + ny, 0,
+                      x1 + nx, y1 + ny, 0, x0 - nx, y0 - ny, 0, x1 - nx, y1 - ny, 0);
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertexList, 3));
+    return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({color, transparent: true, opacity: 0,
+                                                                 blending: THREE.AdditiveBlending, depthWrite: false,
+                                                                 side: THREE.DoubleSide, toneMapped: false}));
+  }
+
+  function makeDropLayer(spec, width, height) {
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-width / 2, width / 2, height / 2, -height / 2, -10, 10);
+    const random = seededRandom(31);
+    const dropList = (spec.drops ?? []).map((drop) => ({...drop, at: drop.at - spec.start}));
+    const loudnessList = spec.beats.loudness ?? [];
+    const loudnessStep = spec.beats.loudness_step_seconds ?? 0.1;
+    const loudnessAt = (time) => loudnessList[Math.max(0, Math.min(loudnessList.length - 1,
+                                                                   Math.round((time + spec.start) / loudnessStep)))] ?? 0.5;
+
+    // lightning: a cold flash of the whole frame and a forked bolt in the sky above the scene
+    const flash = new THREE.Mesh(new THREE.PlaneGeometry(width, height),
+                                 new THREE.MeshBasicMaterial({color: "#cfe0ff", transparent: true, opacity: 0,
+                                                              blending: THREE.AdditiveBlending, depthWrite: false}));
+    scene.add(flash);
+    function makeBolt(startX) {
+      const pointList = [];
+      let x = startX;
+      let y = height / 2;
+      const branchList = [];
+      while (y > height * 0.22) {
+        const nextX = x + (random() - 0.5) * 90;
+        const nextY = y - 30 - random() * 50;
+        pointList.push(x, y, 0, nextX, nextY, 0);
+        if (random() < 0.18) branchList.push([nextX, nextY]);
+        x = nextX;
+        y = nextY;
+      }
+      branchList.forEach(([branchX, branchY]) => {
+        let bx = branchX;
+        let by = branchY;
+        const side = random() < 0.5 ? -1 : 1;
+        for (let step = 0; step < 4; step++) {
+          const nx = bx + side * (20 + random() * 40);
+          const ny = by - 20 - random() * 40;
+          pointList.push(bx, by, 0, nx, ny, 0);
+          bx = nx;
+          by = ny;
+        }
+      });
+      // a white-hot core inside a wide blue glow
+      const glow = makeStrokes(pointList, 26, "#5a8cff");
+      const core = makeStrokes(pointList, 6, "#ffffff");
+      scene.add(glow, core);
+      return {glow, core};
+    }
+    const boltList = [makeBolt(-width * 0.3), makeBolt(width * 0.28)];
+
+    // Breaking glass over the whole screen (the owner: "The breaking glass effect should be full screen and more
+    // realistic"; a crack in one corner was too small). The frame is drawn into a picture first; then the screen is
+    // cut into pieces of glass from a point of impact: rays out to the frame's edges, crossed by rings. Each piece
+    // shows its own part of the picture, shifted and turned a little, so the picture looks broken and bent, with a
+    // light edge and a dark edge on every crack. After a moment the pieces fall away and the whole picture is back.
+    const capture = new THREE.WebGLRenderTarget(width, height, {type: THREE.HalfFloatType});
+    const shatter = new THREE.Group();
+    shatter.visible = false;
+    scene.add(shatter);
+    // behind the pieces is black, never the whole picture again: what falls stays gone (the owner, of v5: "When glass
+    // breaks / The singer breaks with it / But after glass fall, character stay, which is wired")
+    const backing = new THREE.Mesh(new THREE.PlaneGeometry(width, height),
+                                   new THREE.MeshBasicMaterial({color: "#000000", transparent: true, depthWrite: false}));
+    shatter.add(backing);
+    const impact = new THREE.Vector2(width * 0.12, height * 0.14);
+    const RAY_COUNT = 16;
+    const RING_RADIUS_LIST = [0, 45, 120, 230, 380, 600, 900, 1300, 2200];
+    const reachToEdge = (angle) => {
+      // how far a ray from the impact runs before it leaves the frame
+      const dx = Math.cos(angle);
+      const dy = Math.sin(angle);
+      const tx = dx > 0 ? (width / 2 - impact.x) / dx : (-width / 2 - impact.x) / dx;
+      const ty = dy > 0 ? (height / 2 - impact.y) / dy : (-height / 2 - impact.y) / dy;
+      return Math.min(Math.abs(tx), Math.abs(ty)) + 40;
+    };
+    const rayAngleList = Array.from({length: RAY_COUNT}, (_, index) => (index + (random() - 0.5) * 0.6) / RAY_COUNT * Math.PI * 2);
+    // the corner points of the grid, each ring point pushed a little so no crack runs straight
+    const cornerOf = (ray, ring) => {
+      // a ray wanders a little from ring to ring, so a long crack bends as real ones do
+      const angle = rayAngleList[ray % RAY_COUNT] + (ring > 1 ? (random() - 0.5) * 0.12 : 0);
+      const radius = Math.min(RING_RADIUS_LIST[ring] * (ring ? 0.85 + random() * 0.3 : 0), reachToEdge(angle) * (ring === RING_RADIUS_LIST.length - 1 ? 1 : 10));
+      return new THREE.Vector2(impact.x + Math.cos(angle) * radius, impact.y + Math.sin(angle) * radius);
+    };
+    const cornerGrid = Array.from({length: RAY_COUNT}, (_, ray) =>
+      RING_RADIUS_LIST.map((_, ring) => cornerOf(ray, ring)));
+    const pieceList = [];
+    // two kinds of crack line: a few main cracks that run to the frame's edge, wide and bright, and thin ones (rays
+    // that stop part way, short broken arcs, side branches, the crushed glass at the impact). The v4 try drew every
+    // crack the same width and closed most rings, and still read as a spider's web.
+    const mainCrackPointList = [];
+    const thinCrackPointList = [];
+    const rayStopList = Array.from({length: RAY_COUNT},
+                                   () => (random() < 0.45 ? RING_RADIUS_LIST.length - 1 : 3 + Math.floor(random() * 4)));
+    function pushJagged(pointList, start, end) {
+      // a crack never runs straight: it zigzags a little between its two ends
+      const steps = Math.max(1, Math.round(start.distanceTo(end) / 70));
+      let previous = start;
+      for (let step = 1; step <= steps; step++) {
+        const share = step / steps;
+        const next = step === steps ? end : new THREE.Vector2(
+          start.x + (end.x - start.x) * share + (random() - 0.5) * 14,
+          start.y + (end.y - start.y) * share + (random() - 0.5) * 14);
+        pointList.push(previous.x, previous.y, 0, next.x, next.y, 0);
+        previous = next;
+      }
+    }
+    for (let ray = 0; ray < RAY_COUNT; ray++) {
+      for (let ring = 0; ring < RING_RADIUS_LIST.length - 1; ring++) {
+        const a = cornerGrid[ray][ring];
+        const b = cornerGrid[(ray + 1) % RAY_COUNT][ring];
+        const c = cornerGrid[(ray + 1) % RAY_COUNT][ring + 1];
+        const d = cornerGrid[ray][ring + 1];
+        const center = new THREE.Vector2().add(a).add(b).add(c).add(d).multiplyScalar(0.25);
+        const cornerList = ring === 0 ? [a, c, d] : [a, b, c, a, c, d];
+        const positionList = [];
+        const uvList = [];
+        cornerList.forEach((corner) => {
+          positionList.push(corner.x - center.x, corner.y - center.y, 0);
+          uvList.push(corner.x / width + 0.5, corner.y / height + 0.5);
+        });
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.Float32BufferAttribute(positionList, 3));
+        geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvList, 2));
+        const shade = 0.85 + random() * 0.3;                 // each piece catches the light a little differently
+        const piece = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({map: capture.texture, transparent: true,
+                                                                            color: new THREE.Color(shade, shade, shade * 1.03),
+                                                                            depthWrite: false, side: THREE.DoubleSide}));
+        piece.position.set(center.x, center.y, 0.1);
+        shatter.add(piece);
+        const away = center.clone().sub(impact).normalize();
+        // pieces near the impact are pushed and turned most, far ones hardly move
+        const near = Math.max(0.15, 1 - center.distanceTo(impact) / 1400);
+        pieceList.push({piece, center, away, distance: center.distanceTo(impact),
+                        nudge: new THREE.Vector2((random() - 0.5) * 8, (random() - 0.5) * 8).addScaledVector(away, 4 + random() * 8).multiplyScalar(near),
+                        turn: (random() - 0.5) * 0.05 * near, spin: (random() - 0.5) * 3, fallDelay: random() * 0.5});
+        // 1. a ring crack is a short broken arc that starts at one ray and stops part way to the next, never a closed
+        //    ring; only the two rings round the impact close (the first full-screen tries were regular webs)
+        const ringChance = ring < 2 ? 1 : ring < 4 ? 0.4 : 0.18;
+        if (random() < ringChance) {
+          pushJagged(thinCrackPointList, a, ring < 2 ? b : a.clone().lerp(b, 0.35 + random() * 0.65));
+        }
+
+        // 2. the ray's own crack, as far as that ray runs; a ray that reaches the edge is a main crack
+        const rayIndex = (ray + 1) % RAY_COUNT;
+        if (ring < rayStopList[rayIndex]) {
+          const isMain = rayStopList[rayIndex] === RING_RADIUS_LIST.length - 1;
+          pushJagged(isMain ? mainCrackPointList : thinCrackPointList, b, c);
+
+          // 3. a main crack sends short side branches off now and then
+          if (isMain && ring > 0 && random() < 0.35) {
+            const along = Math.atan2(c.y - b.y, c.x - b.x) + (random() < 0.5 ? -1 : 1) * (0.4 + random() * 0.5);
+            const length = 40 + random() * 100;
+            pushJagged(thinCrackPointList, c, new THREE.Vector2(c.x + Math.cos(along) * length, c.y + Math.sin(along) * length));
+          }
+        }
+      }
+    }
+    // 4. crushed glass at the impact: many tiny cracks in every direction
+    for (let index = 0; index < 40; index++) {
+      const angle = random() * Math.PI * 2;
+      const start = impact.clone().add(new THREE.Vector2(Math.cos(angle), Math.sin(angle)).multiplyScalar(random() * 60));
+      const turn = angle + (random() - 0.5) * 2;
+      const length = 10 + random() * 35;
+      pushJagged(thinCrackPointList, start, start.clone().add(new THREE.Vector2(Math.cos(turn), Math.sin(turn)).multiplyScalar(length)));
+    }
+    // a crack is a bright edge beside a dark one, as broken glass catches the light on one side
+    const crackShade = makeStrokes([...mainCrackPointList, ...thinCrackPointList]
+                                     .map((value, index) => (index % 3 === 0 ? value + 2 : index % 3 === 1 ? value - 2 : value)),
+                                   3, "#000000");
+    crackShade.material.blending = THREE.NormalBlending;
+    const mainCrackEdge = makeStrokes(mainCrackPointList, 2.6, "#ffffff");
+    const thinCrackEdge = makeStrokes(thinCrackPointList, 1.1, "#ffffff");
+    // the crushed glass at the impact shows as a small whitish patch while the picture holds
+    const crushedSpot = new THREE.Mesh(new THREE.CircleGeometry(70, 32),
+                                       new THREE.MeshBasicMaterial({map: softSpot, color: "#ffffff", transparent: true, opacity: 0,
+                                                                    blending: THREE.AdditiveBlending, depthWrite: false}));
+    crushedSpot.position.set(impact.x, impact.y, 0.25);
+    crackShade.position.z = mainCrackEdge.position.z = thinCrackEdge.position.z = 0.2;
+    shatter.add(crackShade, mainCrackEdge, thinCrackEdge, crushedSpot);
+    const impactFlash = new THREE.Mesh(new THREE.CircleGeometry(260, 48),
+                                       new THREE.MeshBasicMaterial({map: softSpot, color: "#ffffff", transparent: true, opacity: 0,
+                                                                    blending: THREE.AdditiveBlending, depthWrite: false}));
+    impactFlash.position.set(impact.x, impact.y, 0.3);
+    shatter.add(impactFlash);
+    const HOLD_SECONDS = 1.4;                      // the broken picture holds, then its pieces fall away
+    const FALL_SECONDS = 1.6;
+
+    // fire: tongues of flame licking up from the bottom edge, drawn by a shader from moving noise (a first try of
+    // glowing dots read as a block of blur, not as fire)
+    const FIRE_HEIGHT = 520;
+    const fire = new THREE.Mesh(new THREE.PlaneGeometry(width, FIRE_HEIGHT), new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: {time: {value: 0}, strength: {value: 0}, loud: {value: 0.5}},
+      vertexShader: "varying vec2 place; void main() { place = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: `varying vec2 place;
+        uniform float time; uniform float strength; uniform float loud;
+        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float noise(vec2 p) {
+          vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+        }
+        float layered(vec2 p) {
+          float sum = 0.0; float amount = 0.5;
+          for (int octave = 0; octave < 5; octave++) { sum += amount * noise(p); p *= 2.03; amount *= 0.5; }
+          return sum;
+        }
+        void main() {
+          vec2 p = vec2(place.x * 9.0, place.y * 3.0);
+          float rising = layered(p - vec2(0.0, time * 2.2)) ;
+          float tongues = 0.55 + 0.45 * sin(place.x * 31.0 + layered(p * 0.7 + time) * 4.0);
+          // the flames climb to about half this strip when the song is loud (a first try reached only a tenth)
+          float reach = (0.55 + 0.45 * loud) * strength;
+          float heat = rising * tongues * 1.5 - place.y / max(reach, 0.01);
+          // with no fire on, nothing at all: the bottom pixel row once kept a thin white flame line in every frame
+          heat = clamp(heat * 1.8, 0.0, 1.0) * step(0.001, strength);
+          vec3 color = mix(vec3(0.6, 0.05, 0.0), vec3(1.0, 0.5, 0.05), smoothstep(0.1, 0.5, heat));
+          color = mix(color, vec3(1.0, 0.92, 0.6), smoothstep(0.6, 1.0, heat));
+          // the fire's warm light on the bottom of the picture
+          vec3 glow = vec3(0.45, 0.12, 0.0) * pow(1.0 - place.y, 3.0) * strength * 0.6;
+          gl_FragColor = vec4(color * heat + glow, max(heat, 0.0));
+        }`}));
+    fire.position.y = -height / 2 + FIRE_HEIGHT / 2;
+    scene.add(fire);
+
+    function strengthOf(effect, time) {
+      // how strong an effect is now: 0 when no drop of it is on, rising fast at its drop and fading by its end
+      let strength = 0;
+      let since = Infinity;
+      dropList.filter((drop) => drop.effect === effect).forEach((drop) => {
+        const passed = time - drop.at;
+        const lasts = drop.seconds ?? DROP_SECONDS_DICT[effect];     // a drop may burn longer (the owner, of the fire)
+        if (passed < 0 || passed > lasts) return;
+        const value = Math.min(1, passed / 0.08) * (passed > lasts - 1 ? lasts - passed : 1);
+        if (value > strength) {
+          strength = value;
+          since = passed;
+        }
+      });
+      return {strength, since};
+    }
+
+    function update(time) {
+      const lightning = strengthOf("lightning", time);
+      // two or three quick flickers, as real lightning does
+      const flicker = lightning.since < Infinity
+        ? Math.max(0, 1 - lightning.since / 0.12) + 0.7 * Math.max(0, 1 - Math.abs(lightning.since - 0.28) / 0.08)
+          + 0.4 * Math.max(0, 1 - Math.abs(lightning.since - 0.6) / 0.1)
+        : 0;
+      flash.material.opacity = 0.35 * Math.min(1, flicker);
+      boltList.forEach(({glow, core}, index) => {
+        const value = Math.min(1, flicker * (index === 0 ? 1 : 0.7));
+        glow.material.opacity = 0.45 * value;
+        core.material.opacity = value;
+      });
+      const cracked = strengthOf("crack", time);
+      shatter.visible = cracked.since < Infinity;
+      if (shatter.visible) {
+        const since = cracked.since;
+        // the cracks run out from the impact in the first tenth of a second, as glass breaks
+        const spread = Math.min(1, since / 0.12) * 2400;
+        const falling = Math.max(0, since - HOLD_SECONDS);
+        pieceList.forEach(({piece, center, away, distance, nudge, turn, spin, fallDelay}) => {
+          const isBroken = distance < spread;
+          const fall = Math.max(0, falling - fallDelay);
+          piece.position.set(center.x + (isBroken ? nudge.x : 0) + away.x * fall * 120,
+                             center.y + (isBroken ? nudge.y : 0) - 900 * fall * fall, 0.1);
+          piece.rotation.z = (isBroken ? turn : 0) + spin * fall;
+          piece.material.opacity = Math.max(0, 1 - fall / (FALL_SECONDS * 0.8));
+        });
+        const lines = since < HOLD_SECONDS ? 1 : Math.max(0, 1 - (since - HOLD_SECONDS) / 0.3);
+        crackShade.material.opacity = 0.55 * lines * Math.min(1, since / 0.12);
+        mainCrackEdge.material.opacity = 0.95 * lines * Math.min(1, since / 0.12);
+        thinCrackEdge.material.opacity = 0.6 * lines * Math.min(1, since / 0.12);
+        crushedSpot.material.opacity = 0.5 * lines * Math.min(1, since / 0.12);
+        impactFlash.material.opacity = Math.max(0, 1 - since / 0.25);
+        backing.material.opacity = Math.max(0, 1 - Math.max(0, since - HOLD_SECONDS - FALL_SECONDS) / 0.8);
+      }
+      const loud = loudnessAt(time);
+      fire.material.uniforms.time.value = time;
+      fire.material.uniforms.strength.value = strengthOf("fire", time).strength;
+      fire.material.uniforms.loud.value = loud;
+    }
+
+    // the frame must be drawn into the picture the glass pieces show while a crack is on
+    const needsCapture = (time) => strengthOf("crack", time).since < Infinity;
+    // whether a crack inside the scene that started at `sceneStart` has begun to fall: its face then stays gone
+    const hasShattered = (time, sceneStart) => dropList.some((drop) => drop.effect === "crack" && drop.at >= sceneStart
+                                                                      && time >= drop.at + HOLD_SECONDS);
+    return {scene, camera, update, capture, needsCapture, hasShattered};
+  }
+
+  async function loadVideo(url) {
+    const video = document.createElement("video");
+    video.src = url;
+    video.muted = true;
+    video.preload = "auto";
+    await new Promise((resolve, reject) => {
+      video.addEventListener("loadeddata", resolve, {once: true});
+      video.addEventListener("error", () => reject(new Error(`the face clip ${url} does not play`)), {once: true});
+    });
+    return video;
+  }
+
+  async function loadScene(spec) {
+    const canvas = document.getElementById("scene3d");
+    const [width, height] = spec.resolution;
+    const renderer = new THREE.WebGLRenderer({canvas, antialias: true, preserveDrawingBuffer: true});
+    renderer.localClippingEnabled = true;     // the wine is the jar's glass cut at the level
+    renderer.setPixelRatio(1);
+    renderer.setSize(width, height, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    const environment = new THREE.PMREMGenerator(renderer).fromScene(makeStripRoom(), 0.02).texture;
+
+    const faces = [];
+    for (const face of spec.faces) {
+      const video = await loadVideo(face.video);
+      const texture = new THREE.VideoTexture(video);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      faces.push({video, texture, bottle: face.bottle, tint: face.tint});
+    }
+    // real-looking photos behind some scenes, softened like a camera's background blur so no label can be read (the
+    // owner, of v7's drawn bar and street: "it doesn't look realistic at all")
+    const pictures = {};
+    for (const [name, url] of Object.entries(spec.pictures ?? {})) {
+      pictures[name] = await new THREE.TextureLoader().loadAsync(url);
+      pictures[name].colorSpace = THREE.SRGBColorSpace;
+    }
+    const context = {faces, pictures, aspect: width / height};
+
+    const beatList = spec.beats.beats.map((beat) => beat - spec.start).filter((beat) => beat > -1 && beat < spec.duration + 1);
+    const strongSet = new Set(spec.beats.strong_beats.map((beat) => Number((beat - spec.start).toFixed(3))));
+    const strongList = beatList.filter((beat) => strongSet.has(Number(beat.toFixed(3))));
+
+    const sceneList = spec.scenes.map((sceneSpec, index) => {
+      const built = SCENE_BUILDER_DICT[sceneSpec.kind](context, sceneSpec);
+      built.scene.environment = environment;
+      built.scene.environmentIntensity = 0.5;
+      const flash = addCameraFlash(built.camera, built.scene);
+      const end = spec.scenes[index + 1]?.start ?? spec.duration;
+      return {...built, flash, start: sceneSpec.start, end, kind: sceneSpec.kind};
+    });
+
+    const dropLayer = makeDropLayer(spec, width, height);
+
+    async function seek(time) {
+      // a. every face clip to this time (the faces sing the same seconds of the song); a test with faces shorter
+      //    than the clip loops them
+      // `face_start`: the second of the song where the face clips begin (0 for faces made from the whole song); a
+      // clip cut from the song's middle then shows the mouths of its own seconds. Without it the faces begin where
+      // the clip begins.
+      const faceOffset = spec.start - (spec.face_start ?? spec.start);
+      await Promise.all(faces.map((face) => {
+        const faceTime = spec.loop_faces ? time % (face.video.duration - 0.05)
+                                         : Math.min(time + faceOffset, face.video.duration - 0.04);
+        return waitForSeek(face.video, faceTime);
+      }));
+      faces.forEach((face) => { face.texture.needsUpdate = true; });
+      // b. the scene of this time and the music's state inside it
+      const current = sceneList[sceneList.findLastIndex((each) => each.start <= time)];
+      const local = time - current.start;
+      const length = current.end - current.start;
+      const beatIndex = beatList.findLastIndex((beat) => beat <= time);
+      const sinceBeat = beatIndex >= 0 ? time - beatList[beatIndex] : Infinity;
+      const beat = {
+        index: Math.max(0, beatIndex),
+        pulse: Math.max(0, 1 - sinceBeat / PULSE_SECONDS),
+        isStrong: beatIndex >= 0 && strongSet.has(Number(beatList[beatIndex].toFixed(3))),
+        strongInScene: strongList.filter((strong) => strong > current.start + 0.3 && strong < current.end - 0.3)
+                                 .map((strong) => strong - current.start),
+      };
+      const sinceCut = current.update(local, length, beat) ?? Infinity;
+      // c. a scene change dips to black and back; a cut inside a scene flashes white
+      // (the clip's own start and end have the renderer's fades instead)
+      const dipIn = current !== sceneList[0] ? Math.max(0, 1 - local / CHANGE_SECONDS) : 0;
+      const dipOut = current !== sceneList[sceneList.length - 1] ? Math.max(0, 1 - (current.end - time) / CHANGE_SECONDS) : 0;
+      const dip = Math.max(dipIn, dipOut);
+      if (dip > 0) {
+        current.flash.material.color.set("#000000");
+        current.flash.material.opacity = dip;
+      } else {
+        current.flash.material.color.set("#ffffff");
+        current.flash.material.opacity = 0.7 * Math.max(0, 1 - sinceCut / 0.18);
+      }
+      if (dropLayer.needsCapture(time)) {
+        renderer.setRenderTarget(dropLayer.capture);
+        renderer.render(current.scene, current.camera);
+        renderer.setRenderTarget(null);
+      }
+      // the pieces of a broken screen carry her face away as they fall (they show the picture taken just above), so
+      // the scene itself shows none for the rest of its time
+      if (dropLayer.hasShattered(time, current.start)) {
+        current.scene.traverse((object) => { if (object.userData.isFace) object.visible = false; });
+      }
+      renderer.render(current.scene, current.camera);
+      // d. the drop effects, drawn over the scene
+      dropLayer.update(time);
+      renderer.autoClear = false;
+      renderer.clearDepth();
+      renderer.render(dropLayer.scene, dropLayer.camera);
+      renderer.autoClear = true;
+    }
+
+    window.D2V.seek = seek;
+    await seek(0);
+  }
+
+  window.D2V = {loadScene};
+  window.D2V_READY = true;
+</script>
+</body>
+</html>

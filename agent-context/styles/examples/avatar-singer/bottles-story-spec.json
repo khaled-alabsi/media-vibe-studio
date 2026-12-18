@@ -1,0 +1,39 @@
+{
+ "about": "the bottles taste, the whole song (feedbacks 12, 13, 17 and 20): the 180 s song ACE Music V1 Flash sang on the PC from input/bottles-song.lyrics.txt, sung by a young woman, so only the young woman's face sings, in every bottle; eleven different scenes, none twice, each start on a strong beat: intro the shown bottle, verse 1 the shelves, chorus 1 the rolling bottle then the rain, verse 2 the wine, the wish the genie, chorus 2 spin the bottle, the bridge's 'one by one we disappear' the vanishing, the guitar solo the bursting bottle, the last chorus's 'let the voices out' the ghost, the outro the message in a bottle drifting away",
+ "page": "bottles_story_page.html",
+ "song": "output/story/song/bottles-song.mp3",
+ "beats_file": "input/bottles-song-beats.json",
+ "start": 0,
+ "duration": 179.9,
+ "fps": 25,
+ "resolution": [1080, 1920],
+ "scenes": [
+  {"kind": "show", "start": 0, "face": 0},
+  {"kind": "bar", "start": 10.63, "face": 0},
+  {"kind": "roll", "start": 30.6, "face": 1},
+  {"kind": "rain", "start": 44.61, "face": 2},
+  {"kind": "wine", "start": 58.6, "face": 0},
+  {"kind": "genie", "start": 78.59, "face": 1},
+  {"kind": "spin", "start": 92.61, "face": 2},
+  {"kind": "vanish", "start": 106.6},
+  {"kind": "broken", "start": 126.6, "face": 0},
+  {"kind": "ghost", "start": 146.61, "face": 1},
+  {"kind": "sea", "start": 162.6, "face": 1}
+ ],
+ "drops_about": "the song's biggest loudness jumps (the next 2 s against the last 2 s, read from the beats file's loudness), each with an effect of its own (feedback 24); one crack only, inside the spin scene, since a broken screen takes her face away for the rest of its scene (feedback 28) and a crack at 147.0 would have left the ghost scene empty for 14 s",
+ "drops": [
+  {"at": 34.5, "effect": "lightning"},
+  {"at": 81.8, "effect": "lightning"},
+  {"at": 98.6, "effect": "crack"},
+  {"at": 114.5, "effect": "lightning"},
+  {"at": 129.8, "effect": "fire", "seconds": 15},
+  {"at": 147.0, "effect": "lightning"},
+  {"at": 166.5, "effect": "lightning"}
+ ],
+ "pictures": {"bar": "output/story/backgrounds/bar-shelf-soft.png", "street": "output/story/backgrounds/night-street-soft.png"},
+ "faces": [
+  {"video": "output/story/faces/nova-vidu-singing-song-lipsync.mp4", "bottle": "flask", "tint": "#ff2d95"},
+  {"video": "output/story/faces/nova-vidu-singing-song-lipsync.mp4", "bottle": "tall", "tint": "#00e5ff"},
+  {"video": "output/story/faces/nova-vidu-singing-song-lipsync.mp4", "bottle": "jar", "tint": "#ffb000"}
+ ]
+}
