@@ -535,7 +535,11 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 
 - Run this step on the finished script, before any voice is made, with a fresh subagent that wrote none of it, and
   give it this part as its instruction. It reads the constitution, this concept, the style and the taste to their last
-  line, and checks every rule about words against the script, scene by scene, one by one: at most one number to a
+  line, and checks every rule about words against the script, scene by scene, one by one. Every fix it writes keeps
+  the script inside the style's length (about 2.4 words a second, recordings and pauses added): a fix that adds words
+  names the event it cuts to pay for them, the least one first, as the planner's rule on detail says. **Why:** two
+  rounds of this check on singer Shorts wrote fixes that together added 60 words to scripts already near 180 seconds,
+  and each round's rewrite came back with new faults from the cuts made blind. The rules it checks: at most one number to a
   sentence and each one a viewer can feel (rules 5, 6, 24); no sentence the voice needs more than about 6 seconds
   for (count about 2.5 words a second); the hook's length and what it holds; each sentence led to by the one before
   it, a new scene by its first words (rules 5, 43); each fact said once (rule 35); every person or animal the words
