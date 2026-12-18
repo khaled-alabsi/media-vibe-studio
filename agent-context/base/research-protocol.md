@@ -17,6 +17,11 @@ One query that finds nothing proves only that this wording found nothing on this
 have sent several queries in several formats to each site that holds its kind of information, and the last queries
 brought nothing new.
 
+A query that finds many results is read to its end, every page of it. Count what the site found and what you checked:
+"170 found, 50 checked" is a search left a third done, and the free photos in the other 120 are lost. When a site's
+page shows 20 results at a time, ask its API for more at once (Wikimedia Commons `srlimit=500`, then `sroffset` for the
+next page; Openverse `page_size=50` and `page=2`, `3`, ...).
+
 ## Work in this order
 
 1. **Who or what it is, and its timeline.** Read the encyclopedias and the official pages for the dates, the places and
@@ -26,6 +31,8 @@ brought nothing new.
 3. **Quotations.** Look for the subject's own words first, then the words of others about them, each with where and
    when it was said.
 4. **Media.** Search every free archive below for photos, film clips, recorded interviews and sound, for each event.
+   Collect every free photo of the subject you find, from every decade and every occasion of the life, never a handful:
+   the steps after the research choose among them, and they cannot choose a photo nobody downloaded.
 5. **Follow-up searches.** Each name, place, work or year a page mentions that you do not know yet is a new query. An
    event that still lacks how it began, what happened or what came of it gets its own queries.
 
@@ -106,17 +113,38 @@ information.
 **Each archive's own search**
 
 - Wikimedia Commons, in its search box or its API (`list=search` with `srnamespace=6`): `"Patrick Stewart"
-  filetype:video`, `"Patrick Stewart" filetype:audio`, `"Patrick Stewart" filetype:bitmap`, and `incategory:"Patrick
-  Stewart"`. Also open the subject's category page and each of its sub-categories (by year, by event).
+  filetype:video`, `"Patrick Stewart" filetype:audio`, `"Patrick Stewart" filetype:bitmap`, `incategory:"Patrick
+  Stewart"`, and `deepcat:"Patrick Stewart"`, which also finds the files of every sub-category (by year, by event, by
+  work). `deepcat:` also brings files of the works that do not show the subject, so look at each one.
 - Openverse's API: `https://api.openverse.org/v1/images/?q=Patrick%20Stewart&license_type=commercial,modification`,
   and the same with `/v1/audio/`. Read every page of results, never only the first.
-- The Internet Archive's advanced search: `"Patrick Stewart" AND mediatype:(movies OR audio)`, then the same query with
-  `AND licenseurl:*creativecommons*` and with `AND licenseurl:*publicdomain*`.
+- The Internet Archive's advanced search: `title:("Patrick Stewart") AND mediatype:(movies OR audio)`, then the same
+  with `subject:` and `creator:` in place of `title:`. A name searched in all fields brings every item whose description
+  mentions it once (about 1,000 hits for one actor, mostly about others); in the title it brought about 100. Then add
+  `AND licenseurl:*creativecommons*` and `AND licenseurl:*publicdomain*`, and open each candidate's page.
+- Flickr, the largest collection Openverse holds, searched directly with its licence filter:
+  `https://www.flickr.com/search/?text=Patrick%20Stewart&license=2%2C3%2C4%2C5%2C6%2C9`.
+- YouTube filtered to Creative Commons:
+  `https://www.youtube.com/results?search_query=Patrick+Stewart+interview&sp=EgIwAQ%253D%253D`.
 - The Library of Congress: `https://www.loc.gov/photos/?q=Patrick+Stewart`. The National Archives:
   `https://catalog.archives.gov/search?q=Patrick%20Stewart`. DVIDS: `https://www.dvidshub.net/search?q=Patrick+Stewart`.
 
-If a site answers "too busy" or "too many requests", wait, then send the same query again more slowly. A refused
-query is no search: never count that site as searched.
+## When a site refuses you or shows nothing
+
+A refused query is no search: never count that site as searched until one of these routes has answered.
+
+- **"Too busy" or "too many requests":** wait, then send the same query again more slowly. When the site says how long
+  it blocks you (Openverse can block an address for about a day), search what it collects directly: Wikimedia Commons
+  and Flickr hold most of Openverse's photos.
+- **A page that refuses a fetch (403, a "verify you are human" page) or loads empty:** many archives (the Library of
+  Congress, the National Archives, DVIDS) build their results in the browser or refuse scripts. Open the page in a
+  browser tool when you have one. Without one, find the same items through a web search with `site:loc.gov`,
+  `site:catalog.archives.gov` or `site:dvidshub.net` and the subject's name, and open each item's own page.
+- **A newspaper page that refuses you:** open its copy in the Wayback Machine, `https://web.archive.org/web/2015/<the
+  page's address>`, or find the same story in another newspaper or a news agency.
+- **Wikipedia's footnotes you cannot see:** read the article's source text,
+  `https://en.wikipedia.org/w/index.php?title=Patrick_Stewart&action=raw`, where each `<ref>` holds the cited page's
+  address and title.
 
 ## How far you trust a source
 
