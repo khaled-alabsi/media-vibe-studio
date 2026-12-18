@@ -6,8 +6,22 @@ through scenes of effects that hide her face's details.
 Concept: `music-video` (`agent-context/concepts/music-video.md`). Tastes: none yet.
 
 The owner has not decided yet how this style splits into tastes. Its first clip, a singer inside glass bottles, is
-its example: https://www.youtube.com/watch?v=QeWZXJFNsP8. Its template is not in the program yet: the first clips
-were drawn by a three.js page outside the program, and the template is built into the program from it.
+its example: https://www.youtube.com/watch?v=QeWZXJFNsP8.
+
+This style has no template, by the owner's word: every clip needs its own design, so the style says its goal, what we
+like and what we do not like instead. The owner: "I don't think we can give instruction what we want as a template ...
+We can only say what we like and what we don't like and what our goal."
+
+## Goal
+
+Draw the viewer's eye away from the avatar's face, so they see less of its flaws, and give them so many effects and
+so much colour that they watch the atmosphere, the music scene and the feeling more than the avatar. The owner: "we
+cannot make every video with bottles, but the idea behind the bottles is to make some diversion from the face, avatar
+face, so people see less imperfection of AI avatar that is the goal and give a lot of effect and some color and stuff
+just to entertain the viewer to focus less on the avatar and more on the atmospheric music scene and the feeling."
+
+The bottles were one way to reach this goal, never a part every clip keeps: each clip finds its own way to draw the
+eye away from the face.
 
 ## For every worker
 

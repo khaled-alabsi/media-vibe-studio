@@ -360,7 +360,10 @@ Where pictures, music and sounds come from, how they are credited, and what is k
     part of it, or have its own. A style file names its template and its example, and a video starts from the template.
     A template is guidance: the style names the parts every video must keep, and every other part can be redesigned,
     enhanced and extended. The owner's words: "the time rail and the start image of the actor are the things that must
-    be in the template. Another thing can be redesigned and enhanced and extended."
+    be in the template. Another thing can be redesigned and enhanced and extended." A style whose every video needs
+    a design of its own (a song's music video) has no template when the owner says so: its file names its example and
+    says its goal, what we like and what we do not like. The owner: "I don't think we can give instruction what we
+    want as a template ... We can only say what we like and what we don't like and what our goal."
 
 ## Shorts
 

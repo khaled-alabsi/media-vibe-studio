@@ -12,6 +12,8 @@ Every video of this concept:
   computer: each shot of her face is short, and an effect lies over its details (glass, smoke, grain, colour, light,
   distance, a dissolve). The owner: "when we use the avatar we will try to not show the face too long and always hide
   the detail with some nice effect to hide [the] AI feeling ... that is the main goal I think in this concept".
+- Fills the screen with effects and colour that entertain the viewer, so they watch the atmosphere, the music scene
+  and the feeling more than the avatar.
 - Moves her mouth only while the song's voice sings; wherever the voice is silent, her mouth is closed.
 - Mixes its pictures freely: animated design rendered by the program, shots from a video model, and the avatar, each
   where it serves the song best.
