@@ -100,6 +100,17 @@ def test_a_description_over_youtubes_limit_is_refused_before_it_is_sent_defect()
     harness.check("a description of 5,000 characters goes through", at_limit == "", at_limit)
 
 
+def test_a_title_over_youtubes_limit_is_refused_before_it_is_sent_defect():
+    # Defect: a 113-character title went up with the whole video, and YouTube answered only "invalid or empty video
+    # title" after the upload. The fix refuses a title over 100 characters on the first run, before anything is sent.
+    upload_script = _load_script("youtube_upload")
+    with mock.patch.dict(os.environ, {"YT_CHECKED": "yes"}):
+        too_long = _find_refusal(upload_script._require_checked_description, title="x" * 101, description="D")
+        at_limit = _find_refusal(upload_script._require_checked_description, title="x" * 100, description="D")
+    harness.check("a title of 101 characters is refused, naming the limit", "100" in too_long, too_long)
+    harness.check("a title of 100 characters goes through", at_limit == "", at_limit)
+
+
 def test_a_tall_video_of_three_minutes_or_more_is_refused_since_it_would_not_be_a_short_defect():
     # Defect: a tall video of 182 s went up as a normal video; the owner wanted to see it as a Short.
     upload_script = _load_script("youtube_upload")

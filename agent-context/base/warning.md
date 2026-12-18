@@ -261,6 +261,22 @@ when it is relevant to your work. The constitution's opening says what this file
   sentence. The owner asked twice why the work was so slow. Check the words with the words rule check before the voice
   is made, read the build log for `PICTURE_HELD`, and read the free disk before a build: two builds of that Short died
   with no space left after 20 minutes each.
+- A clip on a TV holds still on its first picture while the narration leads in to it, so the build counts the lead-in
+  as one picture held: a singer Short's three lead-in sentences held the TV 15 s, then two held it 11 s, each refused
+  after the voice was made. Keep the lead-in to a clip under about 9 seconds of speech, one or two short sentences.
+- A refusal that comes back after its stated fix moved the right value is a tool fault, not the project's: the singer
+  life scene's pass was refused as "cut by the frame edge" three times while its time was moved, because the page
+  measured the pass's strap, which hangs from the frame's top. When one refusal survives two fixes of the kind its own
+  fix line names, read the layout report (`05_scenes/<scene>/layout-report.json`) for the box the check read before a
+  third build.
+- A new tool that moves a camera over a photo cuts faces again until it reads the faces the program finds: the singer
+  opening's small stage window slid a face half out of its frame, a fault the owner had sent back on the big pictures
+  before ("Faces are moved in this video out of the box"). Give every new camera tool the shared face holding
+  (`PhotoCameraKit.holdFacesWhole`) and its name in `FACE_READING_TOOLS`, with a test that a face stays whole.
+- The singer opening's stage window is wide and short, so a close stage portrait (the face, with room for hair and chin,
+  over about 70% of the photo's height) never fits it, even drawn as small as the window allows: a build was refused
+  twice at its drawing for one such photo. Give the window stage photos where the singer stands at some distance, and
+  look at each one's face size before the build.
 - A thing cut from a real photo stops looking real when a page covers part of it at a guessed size: a gold record's
   label was covered half the disc wide, the real label was under a third, and the owner, sent the photo's link as
   proof, answered "It's not the same at all". Measure the covered part on the photo, and look at the photo and a frame

@@ -46,14 +46,17 @@ def _build_job(data: dict,
                seek: float,
                expression: str,
                look: str = "dark",
-               resolution: tuple[int, int] = RESOLUTION) -> dict:
+               resolution: tuple[int, int] = RESOLUTION,
+               recording_number: int | None = None) -> dict:
     animation_number_list = sorted({event["animation"] for event in events})
     animation_spec_list = [{"animation": number, "events": [{key: value for key, value in event.items() if key != "animation"}
                                                             for event in events if event["animation"] == number]}
                            for number in animation_number_list]
     spec = {"template": "screen_recording", "header": "A walk through the app", "web_data": data,
             "animations": animation_spec_list}
-    animation_list = [{"index": number, "start": ANIMATION_S * (number - 1), "end": ANIMATION_S * number}
+    # the line spoken by the person's own recorded voice is marked so, as the narration marks it
+    animation_list = [{"index": number, "start": ANIMATION_S * (number - 1), "end": ANIMATION_S * number,
+                       **({"isRecording": True} if number == recording_number else {})}
                       for number in animation_number_list]
     timeline, report = timeline_compile_service.compile_timeline(
         VisualSpec.model_validate(spec), {"slug": "s01-screen-recording", "animations": animation_list,
@@ -759,6 +762,29 @@ def test_the_tvs_volume_bar_fills_and_empties_its_steps_defect() -> None:
     assert 4 <= half <= 10, f"half its steps are out in the middle of the turning down: {half}"
     assert empty == 0, f"it is empty when the sound is down: {empty}"
     assert 4 <= filling <= 10, f"it fills step by step as a playing film starts: {filling}"
+
+
+def test_the_tvs_volume_bar_goes_down_while_the_recorded_voice_fades_out_defect() -> None:
+    # The defect: a TV that played a person's own recorded voice (a `recording` line) lost that voice while its volume bar
+    # still stood full, since the voice fades out over the 3 s after its chosen words and the bar went down only over the
+    # scene's last 1.5 s; the owner: "the sound of the video has been cut off before the sound down animation is shown".
+    # The fix empties the bar over the same seconds the recorded voice fades out.
+    example = _read_example()
+    data = {"src": example["data"]["src"], "layout": "tv", "recording_width": 1280, "recording_height": 720}
+    events = [{"animation": 1, "action": "pause"}, {"animation": 2, "action": "play"}, {"animation": 3, "action": "pause"},
+              {"animation": 4, "action": "pause"}]
+    lit_count = ("async () => {{ await window.D2V.seek({second}); return [...document.querySelectorAll('.rec-tv-volume-bar')]"
+                 ".filter(bar => parseFloat(getComputedStyle(bar).opacity) > 0.9).length; }}")
+    words_end_s = ANIMATION_S * 2                                # the recorded voice's chosen words end with animation 2
+
+    full, half, empty = _probe([_build_job(data=data, events=events, seek=words_end_s + offset,
+                                           expression=lit_count.format(second=words_end_s + offset), resolution=TALL_FRAME,
+                                           recording_number=2)
+                                for offset in (0.05, 1.5, 3.05)])
+
+    assert full == 14, f"the bar stands full as the recorded voice starts to fade: {full}"
+    assert 4 <= half <= 10, f"half its steps are out halfway through the voice's fade: {half}"
+    assert empty == 0, f"it is empty when the recorded voice is silent: {empty}"
 
 
 def _check_films(layout: dict, code: str = "FILM_CUT") -> list:

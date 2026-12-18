@@ -21,6 +21,9 @@ singer video is published.
 - The words on screen take the look of the singer's kind of music, named once for the video as `genre` in every
   singer tool: `rock`, `metal`, `pop`, `soul`, `country` or `hiphop`. The owner: "the text should be dynamic depending
   on the character. So if it's hard metals, it would be like another font, maybe with some skulls on it."
+- A singer's mother, father or partner with no photo of their own is told over a stage photo of the singer already on
+  screen, never over a new close portrait of the singer: a viewer takes a glamour portrait that comes in at "she lost
+  her mother" for the mother (the concept's scene plan rule on another person).
 - No date stays on a photo: the year and the place come in at their word, stay about 2.5 seconds and leave again. The
   owner: "Something that is stuck on the image, I don't like it. If it's something it show and hide after that in very
   very creative way, it would be nicer."
@@ -32,13 +35,20 @@ The parts every video of this style keeps, in this order:
 1. **The opening, `stage_bar`.** The portrait fills the frame; a bar across the full width comes in under the chin,
    with the singer on stage in a small window on its left (stage photos with a moving camera) and the best-known song
    and the name on its right, each printed at its word. The owner picked it: "Yes use this". The small window is a
-   picture on a picture, which the owner allows for this bar only.
+   picture on a picture, which the owner allows for this bar only. The window's camera keeps every face of its photo
+   whole inside the window for its whole move: the owner, of a face slid half out of it, "Faces are moved in this
+   video out of the box".
 2. **The life, `tour_photos`.** The life photo after photo, each filling the frame while the camera travels across it,
    a fast sideways move to the next, and a backstage pass with the year and the place that drops in and is pulled up.
    The owner: "I like how you are sliding the images and the animation."
-3. **The songs, `gold_disc_wall`.** The best-known songs as real gold record awards on a red felt wall, the camera
-   close on each award at the word that names its song, then down to the next, and out to the whole wall at the end.
-   Never a drawn box or crate that a record pops out of.
+3. **The songs, `gold_disc_wall`.** The best-known songs as records on a red felt wall, the camera close on each at the
+   word that names its song, then down to the next, and out to the whole wall at the end. Never a drawn box or crate
+   that a record pops out of. A song hangs as a gold or platinum record only when the research note holds that record
+   award for it (`certified`); a song with none hangs as a plain black record, the tool's default. A television or film
+   award the singer won (an Emmy, an Oscar) is shown as that award in a scene of its own, never on this wall. The owner,
+   of Dolly Parton's wall that showed "I Will Always Love You" and "9 to 5" as gold records with no such award in her
+   research: "if it's [an Emmy], you should show an [Emmy]. If it's a film reward, you should show film reward. If it's
+   got no reward, you should just show it as a normal, let's say, CD player or a tape."
 4. **The death, `memorial_photo`**, when the singer died, and **the closing question, `brush_photo`**, in its own
    scene over a new photo.
 

@@ -17,12 +17,14 @@ from schemas.visual_spec import VisualSpec
 from services import timeline_compile_service
 from services import tool_index_service
 from services import web_template_contract_service
+from validators import scene_validator
 
 PAGE = config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "tour_photos.html"
 DATA = {"genre": "rock", "stops": [
     {"id": "born", "src": "resource:one.png", "year": 1946, "place": "Lisbon", "from": {"x": 0.5, "y": 0.4}, "to": {"x": 0.5, "y": 0.5}},
     {"id": "band", "src": "resource:two.png", "year": 1970, "place": "London", "from": {"x": 0.5, "y": 0.4}, "to": {"x": 0.5, "y": 0.5}}]}
-READ_SCRIPT = ("return {...window.tourPhotosState, passVisibility: document.getElementById('pass').style.visibility};")
+READ_SCRIPT = ("return {...window.tourPhotosState, passVisibility: document.getElementById('pass').style.visibility, "
+               "layout: await window.D2V.measureLayout()};")
 
 
 @lru_cache(maxsize=None)
@@ -65,13 +67,22 @@ TWO_FACE_LIST = [{"x": 0.10, "y": 0.20, "w": 0.10, "h": 0.15},     # the larger 
                  {"x": 0.72, "y": 0.25, "w": 0.06, "h": 0.09}]     # a smaller one, far right
 
 
-def _read_two_people_pages(time_list: list[float]) -> list[dict | None]:
-    """Open the page on one stop of a wide photo of two people whose camera travels across the left face, and give me its state."""
+AIMED_DATA = {"genre": "country", "stops": [
+    {"id": "pair", "src": "resource:pair.png", "year": 1966, "place": "Georgia", "from": {"x": 0.25, "y": 0.3}, "to": {"x": 0.3, "y": 0.35}},
+    {"id": "after", "src": "resource:after.png", "year": 1967, "place": "Nashville", "from": {"x": 0.5, "y": 0.4}, "to": {"x": 0.5, "y": 0.5}}]}
+AIMED_FACE_LIST = [{"x": 0.62, "y": 0.30, "w": 0.08, "h": 0.12},   # the larger face, far right: the husband
+                   {"x": 0.20, "y": 0.25, "w": 0.06, "h": 0.09}]   # a smaller face, on the left, where the camera is aimed: the singer
+
+
+def _read_two_people_pages(time_list: list[float],
+                           data: dict = TWO_PEOPLE_DATA,
+                           face_list: list[dict] = TWO_FACE_LIST) -> list[dict | None]:
+    """Open the page on one stop of a wide photo of two people with the faces `face_list`, and give me its state."""
 
     folder = Path(tempfile.mkdtemp())
     Image.new(mode="RGB", size=(2400, 1600), color=(120, 90, 160)).save(folder / "pair.png")
     Image.new(mode="RGB", size=(1200, 1800), color=(40, 60, 90)).save(folder / "after.png")
-    spec = {"template": "tour_photos", "header": "Life", "web_data": TWO_PEOPLE_DATA,
+    spec = {"template": "tour_photos", "header": "Life", "web_data": data,
             "animations": [{"animation": 1, "events": [{"action": "stop", "targets": ["pair"], "at": 0.0}]},
                            {"animation": 2, "events": [{"action": "stop", "targets": ["after"], "at": 0.0}]}]}
     plan = ScenePlanRequest(template="tour_photos", cast_dict={}, on_screen_dict={}, resource_dir=folder)
@@ -81,7 +92,7 @@ def _read_two_people_pages(time_list: list[float]) -> list[dict | None]:
                                                                  page_probe.TALL, 15, plan)
     harness.check("the scene of two people compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
     # the faces as the program's face search hands them to the page (a plain test picture holds none it could find)
-    timeline["data"]["photo_faces"] = [{"src": timeline["data"]["stops"][0]["src"], "faces": TWO_FACE_LIST}]
+    timeline["data"]["photo_faces"] = [{"src": timeline["data"]["stops"][0]["src"], "faces": face_list}]
     placed = page_probe.event_timing.place_event_starts(timeline=timeline)
     page_probe.theme.apply_style(page_probe.STYLE_NAME)
     look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
@@ -113,6 +124,24 @@ def test_a_face_of_a_photo_of_two_people_is_never_cut_by_the_frame_defect():
                 harness.check(f"at {time} s the larger face is whole in the frame", is_whole, f"face from {left:.0f} to {right:.0f} px across")
 
 
+def test_the_face_the_camera_is_aimed_at_stays_whole_though_another_face_of_the_photo_is_larger_defect():
+    # Defect: a singer Short's life scene aimed its camera at the singer on a photo of her with her husband, and the camera
+    # showed only him for the whole stop, since the page kept the photo's largest face and left hers out.
+    # Fix: the page keeps the face nearest the point the plan aims the camera at, so the plan decides whose face is shown.
+    time_list = [0.5, 4.0, 7.9]
+    for time, result in zip(time_list, _read_two_people_pages(time_list=time_list, data=AIMED_DATA, face_list=AIMED_FACE_LIST)):
+        photo = result["photo"]
+        frame = result["frame"]
+        face = AIMED_FACE_LIST[1]
+        left = photo["left"] + face["x"] * photo["width"]
+        right = photo["left"] + (face["x"] + face["w"]) * photo["width"]
+        top = photo["top"] + face["y"] * photo["height"]
+        bottom = photo["top"] + (face["y"] + face["h"]) * photo["height"]
+        is_whole = left >= 0 and right <= frame["width"] and top >= 0 and bottom <= frame["height"]
+        harness.check(f"at {time} s the face the camera is aimed at is whole in the frame", is_whole,
+                      f"face from {left:.0f} to {right:.0f} px across, {top:.0f} to {bottom:.0f} px down, frame {frame}")
+
+
 def test_the_tour_photos_contract_and_example_hold_together_and_every_tool_list_knows_it():
     contract = web_template_contract_service.load_web_template_contracts()["tour_photos"]
     report = ValidationReport(subject="tour_photos")
@@ -135,3 +164,14 @@ def test_a_pass_pulled_up_out_of_the_frame_is_hidden_so_its_words_never_count_ou
                   f"{hanging['pass']}, {hanging['passVisibility']}")
     harness.check("once pulled up out of the frame the pass is hidden", pulled_up["pass"]["inShare"] == 0 and pulled_up["passVisibility"] == "hidden",
                   f"{pulled_up['pass']}, {pulled_up['passVisibility']}")
+
+
+def test_the_words_of_a_hanging_pass_start_below_the_frame_edge_so_the_scene_check_reads_them_inside_defect():
+    # Defect: the scene check refused a singer's life scene ("'1966Georgia' is cut by the frame edge") whenever its
+    # layout moment caught a pass, since the page measured the pass with its strap, which hangs from the frame's top edge.
+    # Fix: the page measures only the pass's card, where its year and place are written.
+    hanging = _read_pages(time_list=[2.0])[0]
+    pass_box_list = [text["box"] for text in hanging["layout"]["texts"] if text["id"] == "pass"]
+    harness.check("the hanging pass is measured once", len(pass_box_list) == 1, str(hanging["layout"]["texts"]))
+    harness.check("its words start below the frame's top edge", pass_box_list[0][1] >= scene_validator.FRAME_MARGIN_PX,
+                  str(pass_box_list))

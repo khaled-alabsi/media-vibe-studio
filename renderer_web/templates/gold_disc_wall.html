@@ -47,7 +47,7 @@
 <script src="../kit/page_kit.js"></script>
 <script src="../kit/music_look_kit.js"></script>
 <script>
-  // data: {genre, artist, records: [{id, title, year}]}, the songs in the order the wall shows them. `genre` is the singer's
+  // data: {genre, artist, records: [{id, title, year, certified?: gold|platinum|none}]}, the songs in the order the wall shows them. `genre` is the singer's
   // kind of music (music_look_kit.js): the plates' words are set in its font. `artist` is printed on every disc's label.
   // events: award (one record: the light comes on over its disc, a glint runs across it and its plate is engraved; it stays lit).
   //
@@ -69,6 +69,14 @@
   const LABEL_OF_DISC = 0.31;              // the photo's label, as a share of the disc's diameter: 560 of 1806 px, measured
                                            // on the award photo's middle row. A label drawn half the disc wide read as a hole.
   const DARK = 0.32;                       // a disc and its plate before their song is named: in the dark of the wall
+  // a work hangs as the record award it earned (`certified`): the gold disc photo as it is, the same photo without its colour
+  // for a platinum record, and darkened to a plain black record for a work that earned none (the owner: "if it's got no
+  // reward, you should just show it as a normal" record)
+  const CERTIFIED_FILTERS = {
+    gold: (brightness, light) => `brightness(${brightness}) saturate(${0.6 + 0.4 * light})`,
+    platinum: (brightness) => `grayscale(1) brightness(${(brightness * 1.12).toFixed(3)}) contrast(1.05)`,
+    none: (brightness) => `grayscale(1) brightness(${(0.2 + 0.08 * brightness).toFixed(3)}) contrast(1.4)`,
+  };
   const LIGHT_SECONDS = 0.8;               // the light comes on in this long
   const GLINT_SECONDS = 1.1;               // a glint crosses the disc in this long
   const GLINT_EVERY_SECONDS = 4.5;         // and crosses the newest lit disc again this often, so the wall is never a still picture
@@ -150,6 +158,8 @@
       const plateLeft = discLeft, plateTop = discTop + discSize + GAP_PX;
       const award = Object.assign(document.createElement("div"), {className: "award"});
       const disc = Object.assign(document.createElement("div"), {className: "disc"});
+      const certified = CERTIFIED_FILTERS[record.certified] ? record.certified : "none";
+      disc.dataset.certified = certified;
       Object.assign(disc.style, {left: `${discLeft}px`, top: `${discTop}px`, width: `${discSize}px`, height: `${discSize}px`});
       const labelSize = discSize * LABEL_OF_DISC / LABEL_SHARE;
       const label = Object.assign(document.createElement("div"), {className: "label"});
@@ -171,7 +181,7 @@
       holder.append(award);
       kit.registerText(`plate:${record.id}`, words);
 
-      return {...record, disc, glint, plate, words, part,
+      return {...record, certified, disc, glint, plate, words, part,
               // the room the plate's words take: the plate less its padding (`.plate .words`, 26 px a side)
               plateBox: {left: plateLeft + 26, top: plateTop, right: plateLeft + plateWidth - 26, bottom: plateTop + plateHeight},
               middle: {x: discLeft + discSize / 2, y: discTop + discSize / 2},
@@ -267,7 +277,7 @@
         const since = time - record.lightStart;
         const light = since >= 0 ? smoothstep(since / LIGHT_SECONDS) : 0;
         const brightness = DARK + (1 - DARK) * light;
-        record.disc.style.filter = `brightness(${brightness}) saturate(${0.6 + 0.4 * light})`;
+        record.disc.style.filter = CERTIFIED_FILTERS[record.certified](brightness, light);
         record.plate.style.filter = `brightness(${brightness})`;
         record.disc.style.transform = `scale(${0.94 + 0.06 * light})`;
         // the first glint as the light comes on, then again every few seconds while this disc is the newest lit one
