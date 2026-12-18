@@ -1322,6 +1322,49 @@ same change that builds it, and each one names the test that covers it. The page
   menu's three entries), and in d2v `tests/cases/test_studio_build_talking.py` (the face talks where the project chose and
   none where it said none, a face that cannot be made stops the build with no video).
 
+## Music videos
+
+- **What it does:** the start screen has a section "Music videos" with a name box and "Start a music video", and a tile for
+  each music video the user made; a tile opens the music video's own page (`#/music/<folder>`, with "All projects" in the
+  header to go back). The page has the jobs at the top and six tabs. (1) **Song:** bring a song from the computer, play it,
+  press "Find the beats and the loudest jumps of this song" (how many jumps get an effect, 0 to 5) and read one sentence
+  about it ("The song lasts 0:12 and has 24 beats at 120 beats a minute, 6 of them strong.") with the loudness drawn along its
+  time, its strong beats as ticks and each loud jump as a line with its effect; "Split the voice from the music of this
+  song" makes the voice on the model server. (2) **Singer:** bring her picture and make its grey mask; the licence of Vidu S3
+  Avatar stands in a framed box above "Make her sing this voice" and "Make her listen with her mouth closed", which stay off
+  until it has loaded (it says that the model's output is banned in the European Union, the United Kingdom, the United
+  States and South Korea without written authorization); "Close her mouth wherever the voice is silent" joins her
+  singing and listening clips. (3) **Shots:** a video model's shot from a prompt, with her picture for the model that takes
+  one, the length, size, seed and what to leave out, each model with its licence, and a list of shots to join in the order they
+  play. (4) **Scenes:** tick the singer clips (each with the colour of its glass and light), then "Plan the scenes of this song";
+  the planned scenes can be changed one by one: each scene's idea, the strong beat it starts on, its singer clip and glass,
+  each loud jump's effect and second, and each singer clip's colour and glass; the song's drawing shows the scenes as
+  bands, and a change the program's check refuses shows its reason and cannot be saved ("Save the scenes", "Put the saved
+  scenes back"). (5) **Clip:** "Draw the clip" with the time it takes said first, the seconds to also write a picture of,
+  the whole path from the song in one go, and the finished clips with a player and their pictures. (6) **Licences:** every
+  model the music video uses, with its maker, its licence, what the licence asks and whether the model server named in
+  the computer's settings has it.
+  Each tool runs as a job on the server: the jobs list shows what it says now, how far it is when that is known, how long it
+  has run and a Stop button, a job goes on when the page is closed, and a failed one shows the program's own reason ("The
+  model server at ... did not answer: ..."). A file the user brings or a tool makes is kept in the music video and offered in
+  every part that can use it, the newest first. Every label is a whole sentence; choices are the phone's own pickers; the
+  page runs from 320 px up, in light and dark.
+- **Involved components:** `web/src/MusicVideoSection.jsx`, `web/src/MusicVideoPage.jsx`, `web/src/MusicJobs.jsx`,
+  `web/src/MusicSongPart.jsx`, `web/src/SongChart.jsx`, `web/src/MusicSingerPart.jsx`, `web/src/MusicShotsPart.jsx`,
+  `web/src/MusicScenesPart.jsx`, `web/src/MusicSceneEditor.jsx`, `web/src/MusicClipChoice.jsx`, `web/src/MusicClipPart.jsx`,
+  `web/src/MusicModelsPart.jsx`, `web/src/ModelLicence.jsx`, `web/src/MusicChoice.jsx`, `web/src/MusicMedia.jsx`,
+  `web/src/job_starter.js`, `web/src/music_video_model.js`, `web/src/api_client.js`, `web/src/StartScreen.jsx`,
+  `web/src/App.jsx`, `web/src/app.css`; `server/music_video_workspace_service.py`, `server/music_video_job_service.py`,
+  `server/music_video_spec_service.py`, `server/music_video_models_service.py`, `server/process_group_service.py` (also
+  used by `server/full_video_service.py`), `server/studio_server.py` (`/api/music-videos`); the program's
+  `mvs music-video` command and `renderer_web/music_clip/music_clip.contract.json`.
+- **Tests:** `tests/test_music_video.py` (15 tests: the owner-only folders, uploads and their refusals, the jobs and the
+  files they make, the licence line and the model card for her clips, a failed tool's reason, the progress of the whole
+  path, the stop of a held job, a restart, the scene contract, the scenes' read, check and save, the program's real `plan`
+  command, the model cards with and without a model server), `tests/music_video_model.test.mjs` (25 tests of the plain
+  functions), `tests/music_video.e2e.test.mjs` (the whole path at 320, 390, 768 and 1440 px with the stand-in tool
+  `tests/fake_music_video.py`).
+
 ## An AI agent in the browser drives the studio (WebMCP)
 
 - **What it does:** an AI agent that runs in the user's own browser (Chrome 146 and later with its WebMCP flag, or any

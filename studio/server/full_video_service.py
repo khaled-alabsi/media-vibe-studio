@@ -14,13 +14,13 @@ import json
 import os
 import re
 import shutil
-import signal
 import subprocess
 import sys
 import threading
 import time
 from pathlib import Path
 
+import process_group_service
 import repo_paths
 
 sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
@@ -251,29 +251,13 @@ def find_failure_reason(line_list: list[str],
     return reason[:1].upper() + reason[1:]
 
 
-def _end_programs(process_group: int,
-                  signal_number: int) -> None:
-    """Send the signal to every program of the build's group (the build, FFmpeg, the browser, ssh)."""
-
-    if not hasattr(os, "killpg"):      # Windows has no process groups: end the build and every program it started
-        subprocess.run(["taskkill", "/T", "/F", "/PID", str(process_group)], check=False, capture_output=True)
-        return
-    try:
-        os.killpg(process_group, signal_number)
-    except ProcessLookupError:          # every program of the group has already ended
-        pass
-
-
 def _end_build(project_folder: str,
                child: subprocess.Popen) -> None:
     """Ask every program of the build to end, and kill the ones that have not ended after the grace time. The caller holds
     JOB_LOCK."""
 
-    _end_programs(process_group=child.pid, signal_number=signal.SIGTERM)
-    kill_timer = threading.Timer(STOP_GRACE_SECONDS, _end_programs, args=(child.pid, signal.SIGKILL))
-    kill_timer.daemon = True
-    KILL_TIMER_DICT[project_folder] = kill_timer
-    kill_timer.start()
+    KILL_TIMER_DICT[project_folder] = process_group_service.schedule_kill(process_group=child.pid,
+                                                                         grace_seconds=STOP_GRACE_SECONDS)
 
 
 def _run_build(job: dict,

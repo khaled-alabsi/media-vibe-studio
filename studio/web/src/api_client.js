@@ -108,6 +108,39 @@ export const readPreviewJob = (folder) => callApi("GET", `projects/${encodeURICo
 export const startPreVideo = (folder) => callApi("POST", `projects/${encodeURIComponent(folder)}/pre-video`, {});
 export const readPreVideoJob = (folder) => callApi("GET", `projects/${encodeURIComponent(folder)}/pre-video`);
 
+// The music videos: a user's workspaces of files, the tools that make each file as jobs in the background, the scenes' spec, and the
+// licence of each model. A file is named by its name in the music video, never by a path.
+const encodeName = (name) => name.split("/").map(encodeURIComponent).join("/");
+export const listMusicVideos = () => callApi("GET", "music-videos");
+export const createMusicVideo = (name) => callApi("POST", "music-videos", {name});
+export const readMusicVideo = (folder) => callApi("GET", `music-videos/${encodeURIComponent(folder)}`);
+export const readMusicContract = () => callApi("GET", "music-videos/contract");
+export const readMusicModels = () => callApi("GET", "music-videos/models");
+// `request` is the tool's name as `action` and what it needs, such as {action: "beats", song: "night.mp3", drops: 5}
+export const startMusicJob = (folder, request) => callApi("POST", `music-videos/${encodeURIComponent(folder)}/jobs`, request);
+export const stopMusicJob = (folder, jobId) => callApi("POST", `music-videos/${encodeURIComponent(folder)}/jobs/${encodeURIComponent(jobId)}/stop`, {});
+export const readMusicSpec = (folder, name) => callApi("GET", `music-videos/${encodeURIComponent(folder)}/spec/${encodeName(name)}`);
+export const saveMusicSpec = (folder, name, spec) => callApi("PUT", `music-videos/${encodeURIComponent(folder)}/spec/${encodeName(name)}`, {spec});
+export const checkMusicSpec = (folder, spec) => callApi("POST", `music-videos/${encodeURIComponent(folder)}/spec-check`, {spec});
+// a file of the music video that holds JSON (the beats): its content
+export async function readMusicJson(folder, name) {
+  const response = await fetch(`api/music-videos/${encodeURIComponent(folder)}/files/${encodeName(name)}`);
+  if (!response.ok) {
+    throw new Error((await response.json()).error || `GET ${name} answered ${response.status}`);
+  }
+  return response.json();
+}
+// bring a file in: the file is the request's body, `kind` is what it is (song, picture, voice, singing-clip, listening-clip, shot)
+export async function uploadMusicFile(folder, kind, file) {
+  const response = await fetch(`api/music-videos/${encodeURIComponent(folder)}/upload/${encodeURIComponent(kind)}/${encodeURIComponent(file.name)}`,
+                               {method: "POST", body: file});
+  const answer = await response.json();
+  if (!response.ok) {
+    throw new Error(answer.error || `Uploading ${file.name} answered ${response.status}`);
+  }
+  return answer;
+}
+
 // The full video (C): the whole video with the presenter's face talking, made on the server.
 export const startFullVideo = (folder) => callApi("POST", `projects/${encodeURIComponent(folder)}/full-video`, {});
 export const readFullVideoJob = (folder) => callApi("GET", `projects/${encodeURIComponent(folder)}/full-video`);

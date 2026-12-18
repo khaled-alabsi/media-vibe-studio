@@ -692,3 +692,70 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
                   color: var(--mantine-color-text); font-family: inherit; outline: none; }
 /* a dragged thing that lies over another one: its box turns red while it is dragged; the drop is never stopped */
 .pick-box.covering { border-color: var(--mantine-color-red-filled); }
+
+/* the music video's place: the start screen's section, then a page of its own with a header, the jobs and six parts in tabs */
+.music-section { display: grid; gap: 4px; }
+/* every grid of the page has one column that may be narrower than its widest part, so nothing makes the page wider than the screen */
+.music-section, .music-page, .music-body, .music-part, .music-file-list, .music-file-list > li, .music-sentences, .music-beats, .music-licence-first,
+.model-licence, .music-jobs, .music-job-list, .music-job, .music-scene-list, .music-scene, .music-editor, .music-join-list { grid-template-columns: minmax(0, 1fr); }
+.music-tabs { min-width: 0; }
+.music-new { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 16px; }
+.music-new .mantine-TextInput-root { flex: 1 1 14rem; min-width: 0; max-width: 28rem; }
+.music-list { margin-top: 8px; }
+.music-page { min-height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; }
+.music-header { display: flex; align-items: center; gap: 12px; padding: 8px 12px; min-width: 0; border-bottom: 1px solid var(--mantine-color-default-border); }
+.music-title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.music-body { width: 100%; max-width: 1100px; margin: 0 auto; padding: 16px 12px 48px; display: grid; gap: 16px; align-content: start; min-width: 0; }
+.music-tabs .mantine-Tabs-list { flex-wrap: nowrap; overflow-x: auto; }
+.music-tabs .mantine-Tabs-tab { flex: none; min-height: 44px; padding-inline: 8px; }
+/* a button's sentence is long, so it wraps to a second line inside the button instead of running past the screen's side */
+.music-page .mantine-Button-root { height: auto; min-height: 36px; max-width: 100%; padding-block: 6px; }
+.music-page .mantine-Button-inner, .music-page .mantine-Button-label { max-width: 100%; }
+.music-page .mantine-Button-label { white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.music-part { display: grid; gap: 12px; padding-top: 16px; min-width: 0; }
+.music-row { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; min-width: 0; }
+.music-row > .mantine-InputWrapper-root, .music-row > .mantine-NumberInput-root, .music-row > .mantine-Select-root { flex: 1 1 12rem; min-width: 0; }
+.music-bring { min-width: 0; }
+.music-file-list { display: grid; gap: 12px; }
+.music-file-list > li { display: grid; gap: 6px; min-width: 0; padding: 8px 0; border-top: 1px solid var(--mantine-color-default-border); }
+.music-masks { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); }
+.music-sentences { display: grid; gap: 4px; }
+.music-beats { display: grid; gap: 8px; min-width: 0; }
+.music-sound { width: 100%; max-width: 32rem; }
+.music-clip { max-width: 100%; }
+.music-clip-video { display: block; width: 100%; max-width: 20rem; max-height: 70vh; background: var(--mvs-stage-bg); }
+.music-picture { display: block; max-width: 100%; max-height: 14rem; object-fit: contain; background: var(--mvs-stage-bg); }
+.music-stills { display: flex; flex-wrap: wrap; gap: 8px; }
+.music-stills .music-picture { max-height: 8rem; }
+.music-licence-first { display: grid; gap: 8px; padding: 12px; border: 2px solid var(--mantine-primary-color-filled); border-radius: var(--mantine-radius-md); min-width: 0; }
+.model-licence { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.model-conditions { padding-left: 10px; border-left: 3px solid var(--mantine-primary-color-filled); }
+.music-jobs { display: grid; gap: 8px; min-width: 0; }
+.music-job-list { display: grid; gap: 8px; }
+.music-job { display: grid; gap: 6px; justify-items: start; padding: 12px; border: 1px solid var(--mantine-color-default-border);
+             border-radius: var(--mantine-radius-md); min-width: 0; max-width: 100%; }
+.music-job > * { max-width: 100%; }
+.music-job .mantine-Progress-root { width: 100%; justify-self: stretch; background: var(--mantine-color-default-border); }
+.music-job-lines { margin: 0; padding: 8px; max-width: 100%; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+                   font-size: var(--mantine-font-size-xs); background: var(--mantine-color-default-hover); }
+.music-scene-list { display: grid; gap: 12px; }
+.music-scene { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--mantine-color-default-border); border-radius: var(--mantine-radius-md); min-width: 0; }
+.music-editor { display: grid; gap: 12px; min-width: 0; }
+.music-join-list { display: grid; gap: 8px; }
+.music-join-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.music-join-order { display: inline-flex; gap: 4px; }
+
+/* a song drawn along its time: the loudness, its strong beats, the loud jumps with their effects, the scenes and the play line */
+.song-chart { margin: 0; min-width: 0; }
+.song-chart-plot { position: relative; height: 140px; overflow: hidden; border: 1px solid var(--mantine-color-default-border); }
+.song-chart-curve { position: absolute; inset: 0; width: 100%; height: 100%; }
+.song-chart-curve path { fill: var(--mantine-primary-color-light); stroke: var(--mantine-primary-color-filled); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.song-chart-tick { stroke: var(--mantine-color-dimmed); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.song-chart-scene { position: absolute; top: 0; bottom: 0; padding: 2px 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+                    font-size: var(--mantine-font-size-xs); border-left: 1px solid var(--mantine-color-default-border); }
+.song-chart-scene[data-odd="true"] { background: var(--mantine-color-default-hover); }
+.song-chart-drop { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--mantine-color-text); }
+.song-chart-drop-name { position: absolute; bottom: 14px; left: 4px; padding: 0 4px; white-space: nowrap; font-size: var(--mantine-font-size-xs);
+                        background: var(--mantine-color-body); color: var(--mantine-color-text); }
+.song-chart-play { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--mantine-color-red-filled); }
+.song-chart-axis { display: flex; justify-content: space-between; margin-top: 2px; font-size: var(--mantine-font-size-xs); color: var(--mantine-color-dimmed); }

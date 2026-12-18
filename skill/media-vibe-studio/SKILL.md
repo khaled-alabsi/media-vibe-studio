@@ -273,7 +273,10 @@ must stay see-through.
 
 #### Make a music video from a song with `mvs music-video`
 
-A music video (concept `music-video`, styles `avatar-singer` and `video-model-clip`) is made by one command with an action for
+Before you write a song's lyrics or prompt, read the song blueprint of its kind to its last line
+(`agent-context/blueprints/`, listed in its `README.md`) and make the song by it.
+
+A music video (concept `music-video`, styles `avatar-singer`, `video-model-clip` and `techno`) is made by one command with an action for
 each tool, from the repository root. Each tool is also a call of the model server, so a client that is not the command can
 ask for the same work:
 
@@ -282,15 +285,16 @@ ask for the same work:
 | `beats --song S --output beats.json` | the song's beats, strong beats, loudness and the drops with an effect each | none, librosa |
 | `split-voice --song S --output voice.wav` | the song's voice alone, the part a singing face is made from | `POST /v1/audio/separations` (Demucs) |
 | `sing --face F --voice voice.wav --output sing.mp4` | her face sings the voice; `--listening` makes her listen with her mouth closed | `POST /v1/videos`, model `vidu-s3-avatar` |
-| `mouth --singing sing.mp4 --listening-clip listen.mp4 --voice voice.wav --output closed.mp4` | her mouth closes wherever the voice is silent | none |
+| `mouth --singing sing.mp4 --listening-clip listen.mp4 --voice voice.wav --score song.abc --output closed.mp4` | her mouth closes wherever the voice is silent, and with `--score` (the song's ABC score, ACE Music's `--abc`) wherever the score's voice rests 1.5 s or more, since the split voice can stay loud where no words are sung | none |
 | `mask --picture F --output mask.png` | the singer cut out of a picture as a mask | `POST /v1/images/background-removal`, `output=mask` |
 | `shot --prompt "..." [--face F] --output shot.mp4` | a shot from words, and for `wan2.1-vace-1.3b` her picture | `POST /v1/videos`, model `wan2.1-vace-1.3b` or `wan2.1-t2v-1.3b` |
 | `join --song S --shots a.mp4 b.mp4 --output clip.mp4` | the shots joined, cut on the strong beats, under the song | none |
 | `plan --song S --faces a.mp4 b.mp4 --output spec.json` | a clip spec: a scene idea for each part of the song, each on a strong beat, a drop effect for each drop | none |
 | `render --spec spec.json --output clip.mp4` | every frame of the music clip page, tall, with the song under it unchanged | none |
-| `make --song S --faces a.mp4 --listening-clip listen.mp4 --output clip.mp4` | beats, the voice split, the mouths closed, the spec and the render in one go | the split |
+| `make --song S --faces a.mp4 --listening-clip listen.mp4 --score S.abc --output clip.mp4` | beats, the voice split, the mouths closed (by the score too), the spec and the render in one go | the split |
 
-The scene kinds of the page (the bottle scenes, `space` with her face flying among stars) and the drop effects (lightning, a
+The scene kinds of the page (the bottle scenes, `space` with her face flying among stars, the neon city's scenes with no bottle
+for a face, a half body or a full body clip; a full body clip takes a `mask` made from its own first frame) and the drop effects (lightning, a
 full-screen breaking glass, fire) are in `renderer_web/music_clip/music_clip.contract.json`; the style says which to use. Read
 the model's licence before the clip is published: Vidu S3 Avatar's bans any use in the European Union, the United Kingdom, the
 United States and South Korea without a written authorization, and `sing` prints it every time. The server needs Wan2GP,

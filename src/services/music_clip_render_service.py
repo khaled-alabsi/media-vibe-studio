@@ -20,6 +20,7 @@ RENDERER_PATH = config.PLAYBOOK_ROOT / "renderer_web" / "render_music_clip.mjs"
 RENDER_SECONDS_PER_FRAME_LIMIT = 4.0                          # measured on the owner's Mac: 0.12 to 0.2 s a frame at 1080 x 1920
 FRAMES_TIMEOUT_MIN_S = 600
 SONG_END_TOLERANCE_SECONDS = 0.5                              # a clip that ends this close to the song's end holds the whole song
+FACE_FILE_FIELDS = ("video", "mask")                          # a face's fields that name a file, relative to the spec's folder
 
 
 def _find_song_seconds(song_path: Path) -> float:
@@ -32,7 +33,7 @@ def _find_song_seconds(song_path: Path) -> float:
 
 def build_render_spec(spec: dict,
                       spec_dir: Path) -> dict:
-    """Give me the spec with its song, beats file, face clips and pictures as whole paths (they are relative to the spec's
+    """Give me the spec with its song, beats file, face clips, their masks and pictures as whole paths (they are relative to the spec's
     folder), its beats read in and `audio_fades` set when the clip is a cut of the song and the spec says nothing; MusicClipSpecError
     listing every problem, or the file that is missing."""
 
@@ -40,7 +41,13 @@ def build_render_spec(spec: dict,
     if problem_list:
         raise MusicClipSpecError("the clip's spec is wrong:\n" + "\n".join(f"- {problem}" for problem in problem_list))
     song_path = (spec_dir / spec["song"]).resolve()
-    face_path_list = [(spec_dir / face["video"]).resolve() for face in spec["faces"]]
+    face_list = []
+    for face in spec["faces"]:
+        whole_face = {**face, "video": (spec_dir / face["video"]).resolve()}
+        if "mask" in face:
+            whole_face["mask"] = (spec_dir / face["mask"]).resolve()
+        face_list.append(whole_face)
+    face_path_list = [face[name] for face in face_list for name in FACE_FILE_FIELDS if name in face]
     picture_path_dict = {name: (spec_dir / path).resolve() for name, path in spec.get("pictures", {}).items()}
     beats_path = (spec_dir / spec["beats_file"]).resolve() if "beats_file" in spec else None
     missing_list = [str(path) for path in [song_path, *face_path_list, *picture_path_dict.values(),
@@ -48,7 +55,8 @@ def build_render_spec(spec: dict,
     if missing_list:
         raise MusicClipSpecError("the clip's files are not there: " + ", ".join(missing_list))
     render_spec = {**spec, "song": str(song_path),
-                   "faces": [{**face, "video": str(path)} for face, path in zip(spec["faces"], face_path_list)]}
+                   "faces": [{**face, **{name: str(face[name]) for name in FACE_FILE_FIELDS if name in face}}
+                             for face in face_list]}
     if picture_path_dict:
         render_spec["pictures"] = {name: str(path) for name, path in picture_path_dict.items()}
     if beats_path is not None:

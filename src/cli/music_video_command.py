@@ -58,6 +58,9 @@ def add_music_video_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--singing", type=Path, help="mouth: the face singing the whole song")
     parser.add_argument("--listening-clip", dest="listening_clip", type=Path,
                         help="mouth, make: the same face with her mouth closed, a short clip")
+    parser.add_argument("--score", type=Path,
+                        help="mouth, make: the song's ABC score (ACE Music's --abc); her mouth also closes wherever its "
+                             "singing voice rests 1.5 s or more, where no words are sung")
     parser.add_argument("--picture", type=Path, help="mask: the picture her clip was made from")
     parser.add_argument("--grow", type=int, default=singer_mask_service.GROW_PIXELS, help="mask: pixels the mask reaches past her")
     parser.add_argument("--soften", type=int, default=singer_mask_service.SOFTEN_PIXELS,
@@ -134,8 +137,11 @@ def _run_sing(args: argparse.Namespace) -> int:
 
 
 def _run_mouth(args: argparse.Namespace) -> int:
-    result = singer_mouth_service.close_mouths(singing_path=args.singing, listening_path=args.listening_clip,
-                                               voice_path=args.voice, output_path=args.output)
+    result = singer_mouth_service.close_mouths(singing_path=args.singing,
+                                               listening_path=args.listening_clip,
+                                               voice_path=args.voice,
+                                               output_path=args.output,
+                                               score_path=args.score)
     args.logger.info(f"{result['silent_spans']} silent stretches, {result['silent_seconds']} s, closed over "
                      f"{result['frames']} frames -> {args.output}")
 
@@ -254,8 +260,11 @@ def _run_make(args: argparse.Namespace) -> int:
         closed_list = []
         for number, face_path in enumerate(args.faces):
             closed_path = work_dir / f"face-{number}-closed.mp4"
-            result = singer_mouth_service.close_mouths(singing_path=face_path, listening_path=args.listening_clip,
-                                                       voice_path=voice_path, output_path=closed_path)
+            result = singer_mouth_service.close_mouths(singing_path=face_path,
+                                                       listening_path=args.listening_clip,
+                                                       voice_path=voice_path,
+                                                       output_path=closed_path,
+                                                       score_path=args.score)
             closed_list.append(closed_path)
             args.logger.info(f"3. face {number + 1}: {result['silent_spans']} silent stretches closed -> {closed_path}")
         args.faces = closed_list
