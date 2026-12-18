@@ -1,0 +1,25 @@
+# Media Vibe Studio
+
+> Narrated videos with animated diagrams, made from a topic or a Markdown document, by command line, a web studio, or a container.
+
+Every link below points to the page's Markdown source.
+
+## Overview
+
+- [Media Vibe Studio](https://khaled-alabsi.github.io/media-vibe-studio/index.md): Media Vibe Studio turns a topic, like "How Apache Kafka works", or a Markdown document into an MP4 with spoken narration and animated diagrams.
+- [Making a video through an agent](https://khaled-alabsi.github.io/media-vibe-studio/agent-skill/index.md): An agent such as Claude Code can make a Media Vibe Studio video for you with the agent skill, with no language model set up for the program.
+- [Running in a container](https://khaled-alabsi.github.io/media-vibe-studio/container/index.md): A container runs the Studio with Podman or Docker, and keeps your models, settings, downloads, and videos on your own machine.
+- [Fixing a video](https://khaled-alabsi.github.io/media-vibe-studio/fixing-a-video/index.md): You can continue a stopped run, make one scene again, or go back to an earlier phase, without paying for the whole video a second time.
+- [How it works](https://khaled-alabsi.github.io/media-vibe-studio/how-it-works/index.md): Media Vibe Studio makes a video in six phases, and you can stop, look, and continue after each one.
+- [Installation](https://khaled-alabsi.github.io/media-vibe-studio/installation/index.md): This page gets Media Vibe Studio running on macOS (Apple Silicon), Linux, or Windows and checks that it works.
+- [Limitations](https://khaled-alabsi.github.io/media-vibe-studio/limitations/index.md): Check a video for what does not work yet before you publish it.
+- [Making a video](https://khaled-alabsi.github.io/media-vibe-studio/making-a-video/index.md): One command turns a topic or a Markdown document into a narrated video.
+- [Phase by phase](https://khaled-alabsi.github.io/media-vibe-studio/phase-by-phase/index.md): Read what each phase measures and refuses to understand a refusal in the console or a video that came out wrong.
+- [Request folders](https://khaled-alabsi.github.io/media-vibe-studio/request-folders/index.md): A request folder lets you write what each worker should do before the video is made.
+- [Settings](https://khaled-alabsi.github.io/media-vibe-studio/settings/index.md): Settings files let you choose the model hosts, the voices, and the image models that Media Vibe Studio uses on your machine.
+- [Setting up skill mode](https://khaled-alabsi.github.io/media-vibe-studio/skill-mode-setup/index.md): One command, `setup-skill-mode`, lets you choose which models the agent skill gets and downloads them.
+- [Step by step](https://khaled-alabsi.github.io/media-vibe-studio/step-by-step/index.md): The `step` commands make one video in five steps, and you approve each step before Media Vibe Studio makes the next.
+- [The Studio](https://khaled-alabsi.github.io/media-vibe-studio/studio/index.md): The Studio is a web page where you build a video scene by scene and watch each scene while you edit it.
+- [Technology choices](https://khaled-alabsi.github.io/media-vibe-studio/technology/index.md): Check which projects and licenses Media Vibe Studio builds on, and which measurements set its defaults, before you reuse a tool or change a default.
+- [Template gallery](https://khaled-alabsi.github.io/media-vibe-studio/templates/index.md): Pick a web template by what it is for, what its scenes can do, and how it looks in a tall frame and a wide one.
+- [What a video can show](https://khaled-alabsi.github.io/media-vibe-studio/what-a-video-can-show/index.md): This page lists the looks, scenes, pictures, sounds, voices, and presenters you can ask for in a video.
