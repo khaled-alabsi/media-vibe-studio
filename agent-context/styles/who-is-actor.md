@@ -17,7 +17,7 @@ check, the drawing of the strip's pictures, the scene designer and the scene rev
 
 Every video keeps three parts of the template: the opening film strip of the actor's best known roles, then the opening
 on a photo of the actor, and the time rail, which shows every important event the research collected, sorted in time.
-The honour comes after the time rail. The strip is about 4 seconds long and stands before the face, which the concept
+The honour comes after the time rail. The strip lasts as long as the one spoken line over it (about 8 seconds) and stands before the face, which the concept
 asks for in the first second: in this style the face comes right after the strip. The owner, of a video that started on
 the photo: "we forgot the intro that we used in the last film, which is a strip of film ... I need to figure out the
 problem for future film to come with it and how to create it, because you know you need to generate images." A project of
@@ -93,6 +93,13 @@ mistakes.
 - Hint, not a rule: the closing question asks for the viewer's favourite film of the actor, named the way people say
   it: "What is your favourite Patrick Stewart film?". The owner: "What is your favorite movie ... for the main
   character? ... the main character is a part of the film so we don't say from it."
+- The strip is not silent: one spoken line runs over its roll, names the roles the strip shows (the best known last)
+  and says which one he is best known for, so the viewer hears what the actor's work was before the face comes. The
+  strip's pictures are on screen while it is said, so each role named has its picture. ✅ "He has played a football
+  player, an FBI agent, a DJ, a dancer and a singer in a griffin costume, yet he is best known as Dawson." The line
+  names only the roles of the strip's drawings, one clause each, with no year and no more than one number. The opening
+  after it names the best known role again by what happened in it, never by its name alone. The owner, of a Short that
+  told a life and never said his work: "Nothing mentioned his work".
 - A hook names a film, then says more about the actor in a new sentence. ❌ "You know him as Colonel Kilgore of
   Apocalypse Now, who loved the smell of napalm in the morning." ✅ "You know him as Colonel Kilgore of Apocalypse Now.
   Kilgore is the man who loved the smell of napalm in the morning." The owner heard the first as a new sentence starting
@@ -395,7 +402,8 @@ The example's `project.json` holds eight such pictures with their entries.
 ## Scene review
 
 - Refuse as `major` a video whose first scene is not the film strip of the actor's roles, a strip of fewer than six
-  pictures, and a strip that does not stop on his best known role.
+  pictures, a strip that does not stop on his best known role, and a strip with no spoken line that names the roles it
+  shows.
 - Refuse as `major`, and name the frame: a strip frame where a person is cut by the frame; a light that does not cover
   the whole face; a picture of a generic thing that could stand for anyone's story (an empty bed, empty seats, a street
   with nobody); a picture shown twice in the video; a drawn figure of the actor whose hair style, hair colour, head

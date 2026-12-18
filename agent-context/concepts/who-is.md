@@ -193,6 +193,13 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   actor."). Never a greeting first. **Why:** a draft named Picard, then asked who he was; its next draft asked "who was
   the man behind the captain?", and the owner: "Why the fuck you define a person then you ask who is this?", then
   "Never ask who, fuck who, don't ask who."
+- A video about a person says what the person's work is, early and in plain words: at least three of their best-known
+  works (films, shows, songs, books, buildings, whatever the person made or played), each named with what the person
+  did in it, said while the screen shows that work or the person at that time. A video that tells a life and names
+  no work after the hook is refused. ❌ A life told through births, marriages and illnesses, and the viewer still does
+  not know what the person did for a living. ✅ "He has played a football player, an FBI agent, a DJ and a dancer, yet
+  he is best known as Dawson." The owner, of a video that told the life and said nothing of the work: "Nothing
+  mentioned his work", then "Long term fixes".
 - Write only the words. Never a tool, an action word or a picture file in a cue: where the program asks for a cue,
   write what the viewer sees in plain words ("the paratrooper photo"). The scene plan decides every picture and move
   after the voice exists.
