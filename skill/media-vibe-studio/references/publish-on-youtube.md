@@ -11,7 +11,7 @@ channel takes. The upload script refuses a video the channel does not take.
 | Channel | `YT_CHANNEL` | Takes |
 | --- | --- | --- |
 | MediaVibeStudios | (empty) | any video |
-| Culture In Focus | `culture-media-studios` | any video |
+| The Atlas of Everything | `culture-media-studios` | any video |
 | الاطلس العربي (Arabic Atlas) | `arabic-atlas` | only Arabic videos of the style `who-is-place` or `who-is-place_long_15` |
 
 - Give every upload to a channel with a language or styles its video's own: `YT_LANGUAGE="ar"` and
