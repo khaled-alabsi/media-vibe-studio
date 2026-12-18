@@ -222,7 +222,10 @@ when it is relevant to your work. The constitution's opening says what this file
   display aspect ratio) before it goes into a project; a style that sets `films_fill_the_frame` has it refused.
 - A scene's first animation with no event is refused at the end of the drawing ("animation 1 shows nothing"), minutes
   into the build: a lead-in sentence before a quote card or a memorial goes into the same animation as the words that
-  make the card appear.
+  make the card appear. The memorial has one event, `remember`, so every sentence before the death holds one still
+  photo: two singer scripts grew three and four sentences of family life before the death inside the memorial scene,
+  and both had to be split again before the voice. Keep the memorial to the death and at most one sentence before it,
+  and tell the life before it in a scene whose tool moves (`spotlight_photo` with `photos`).
 - A quote card's `at` value has moved back and forth across builds (0.05, then 0.45, then 0.05): the build that set it to
   0.45 left the card's words too short to read. Keep it at the lead-in's first word, and read the build log for
   `TEXT_READ_TOO_SHORT` before the video goes out.
@@ -273,6 +276,10 @@ when it is relevant to your work. The constitution's opening says what this file
   settle it either: whisper-small heard nothing in ten seconds of sung lines, and another reader made up words over a
   guitar part. Make every song with its score and close the mouth with `mouth --score`, and look at the mouth in each
   of the score's rests before the clip goes out.
+- Vidu S3 Avatar drifts from the plain backdrop of its picture into a room it makes up behind the singer, in parts of
+  a whole-song clip: a grey room in the bottles song, a beige room with a framed picture in a neon song at 110 s. On a
+  screen or behind an effect it shows as a picture in the wrong look. Before the render, look at a sheet of each singing
+  clip every 2 seconds for a room behind her, and show those seconds only through a tinted screen, a mask or an effect.
 - A model chosen because its output looked best can have a licence that forbids the video's use: Vidu S3 Avatar made
   the singer the owner liked best, and its licence bans any use in the European Union, the United Kingdom, the United
   States and South Korea without its maker's written permission, which surfaced only when the clip was about to be
