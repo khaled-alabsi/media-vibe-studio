@@ -73,7 +73,10 @@ starts from them instead of from a hand-made page:
   `genie`, `spin`, `vanish`, `broken`, `rain`, `sea`), `space`, her face floating among stars, and the neon city's
   scenes with no bottle (the owner: "Another design / Use all body sizes for our singer in this video", then "No
   bottels"): `billboard`, `tvwall` and `arcade` show a face clip on a screen, `drive` and `train` a half body clip in a
-  car's and a train's window, `booth`, `grid` and `rooftop` a full body clip standing in the open. Its drop effects are
+  car's and a train's window, `booth`, `grid` and `rooftop` a full body clip standing in the open; `tunnel` shows a face
+  clip at the end of a neon tunnel, `hologram` and `club` a half body clip as a street hologram and on a club's stage with
+  lasers behind her, `highway` a full body clip on a highway with light trails. With these thirteen, no neon scene needs
+  to carry more than about 15 s of a three-minute song. Its drop effects are
   `lightning`, `crack` (breaking glass) and `fire` for the solo. The contract
   `renderer_web/music_clip/music_clip.contract.json` lists every scene kind and effect and the plan's format. A scene
   idea this page cannot draw is a tool missing from it: add it to the page, never draw it in another one.

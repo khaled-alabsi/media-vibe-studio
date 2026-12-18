@@ -30,7 +30,9 @@ SILENT_SECONDS_MIN = 0.6                                      # a shorter gap is
 SCORE_REST_SECONDS_MIN = 1.5                                  # a shorter rest in the score is a breath, and the score's timing may differ from the song's by a little
 SCORE_FIT_SECONDS = 2.5                                       # a score's rest can run this far off the song: each end is fitted to the voice within it
 SUNG_SECONDS_MIN = 0.3                                        # the voice loud this long is singing, never a click or a breath's edge
+SUNG_LINE_SECONDS_MIN = 1.0                                   # a sung line that runs on past a rest's start has sung this long; a shorter lone sound there is an echo or an ad-lib the score leaves out
 BLEND_SECONDS = 0.2                                           # the listening face fades in and out over this long
+JOIN_GAP_SECONDS = 2 * BLEND_SECONDS                          # two closed stretches nearer than this join: a gap that short only flickers her mouth open
 STEP_SECONDS = 0.05                                           # the voice's loudness is read every 50 ms
 CHANNELS = 3                                                  # the frames go through FFmpeg as RGB
 CRF = "16"
@@ -60,12 +62,14 @@ def _fit_rest_to_voice(start: float,
     end_step = min(int(round(end / STEP_SECONDS)), step_count)
     reach_steps = int(round(SCORE_FIT_SECONDS / STEP_SECONDS))
     sung_steps = int(round(SUNG_SECONDS_MIN / STEP_SECONDS))
+    line_steps = int(round(SUNG_LINE_SECONDS_MIN / STEP_SECONDS))
 
-    # 1. the voice's sung stretches near the rest's ends, each at least 0.3 s, so a breath is not taken for an end
+    # 1. the voice's sung stretches near the rest's ends, each at least 0.3 s, so a breath is not taken for an end; the
+    #    reading starts 2.5 s before the rest, so a stretch that runs into it is measured from where it really began
     run_list = []
     run_start = None
     last_step = min(step_count, end_step + sung_steps)
-    for step in range(max(0, start_step - 1), last_step + 1):
+    for step in range(max(0, start_step - reach_steps), last_step + 1):
         is_sung = step < last_step and not is_quiet_array[step]
         if is_sung and run_start is None:
             run_start = step
@@ -78,8 +82,10 @@ def _fit_rest_to_voice(start: float,
     if any(run[0] <= start_step and run[1] >= end_step for run in run_list):
         return start_step * STEP_SECONDS, end_step * STEP_SECONDS
 
-    # 3. singing that goes on past the score's start: the rest starts where that stretch ends, within the reach
-    early_list = [run for run in run_list if run[0] <= start_step < run[1] <= start_step + reach_steps]
+    # 3. a sung line that goes on past the score's start: the rest starts where that stretch ends, within the reach; a
+    #    lone sound shorter than 1 s there (an echo, an ad-lib after the line ended) keeps the score's start
+    early_list = [run for run in run_list
+                  if run[0] <= start_step < run[1] <= start_step + reach_steps and run[1] - run[0] >= line_steps]
     if early_list:
         start_step = early_list[-1][1]
 
@@ -109,11 +115,11 @@ def find_silent_span_list(voice_path: Path) -> list[tuple[float, float]]:
 
 
 def _join_span_list(span_list: list[tuple[float, float]]) -> list[tuple[float, float]]:
-    """Give me the stretches sorted, with every two that overlap or touch joined into one."""
+    """Give me the stretches sorted, with every two that overlap or lie under 0.4 s apart joined into one."""
 
     joined_list: list[tuple[float, float]] = []
     for start, end in sorted(span_list):
-        if joined_list and start <= joined_list[-1][1]:
+        if joined_list and start < joined_list[-1][1] + JOIN_GAP_SECONDS:
             joined_list[-1] = (joined_list[-1][0], max(joined_list[-1][1], end))
         else:
             joined_list.append((start, end))

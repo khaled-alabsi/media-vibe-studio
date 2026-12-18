@@ -148,6 +148,30 @@ def test_a_score_rest_that_runs_into_the_singing_is_cut_back_to_where_the_voice_
                   abs(breath_span_list[0][1] - 4.0) < 0.1, str(breath_span_list))
 
 
+def test_a_lone_short_sound_at_a_rests_start_does_not_open_her_mouth_defect():
+    # Defect: in a song the line ended at 78.6 s, the voice was silent to 79.95 s, then a lone sound of 0.7 s with no
+    # words (an echo) came just before the score's rest began at 80.1 s; the tool took it for the line going on and
+    # opened her mouth to 80.65 s, inside a part with no words.
+    # Fix: only a sung stretch of 1 s or more moves a rest's start, measured from where it really began; closed stretches
+    # under 0.4 s apart join, so her mouth does not flicker open between them.
+    folder = Path(tempfile.mkdtemp())
+    tone = 0.5 * np.sin(2 * np.pi * 220 * np.arange(int(RATE * 2)) / RATE).astype(np.float32)
+    silence = lambda seconds: np.zeros(int(RATE * seconds), dtype=np.float32)  # noqa: E731
+    # sung 0 to 2 s, silent 2 to 2.9 s, a lone sound 2.9 to 3.6 s, silent 3.6 to 6 s, sung from 6 s
+    samples = np.concatenate([tone, silence(0.9), tone[:int(RATE * 0.7)], silence(2.4), tone])
+    voice_path = folder / "voice.wav"
+    soundfile.write(voice_path, samples, RATE)
+    # the score sings bar 1 and half of bar 2 (0 to 3 s), rests 3 to 6 s, then sings bar 4 (6 to 8 s)
+    score_text = "\n".join(["X:1", "M:4/4", "L:1/16", "Q:1/4=120", 'V: Vocal name="Vocal Melody"', "K:Am", "V: Vocal",
+                            "d16|d8z8|z16|d16|"])
+    score_path = folder / "song.abc"
+    score_path.write_text(score_text, encoding="utf-8")
+    span_list = singer_mouth_service.find_closed_span_list(voice_path=voice_path, score_path=score_path)
+    harness.check("one closed stretch from the line's end at 2 s to the singing at 6 s, the lone sound inside it",
+                  len(span_list) == 1 and abs(span_list[0][0] - 2.0) < 0.1 and abs(span_list[0][1] - 6.0) < 0.1,
+                  str(span_list))
+
+
 def test_a_singing_clip_shows_the_listening_face_only_in_the_voices_silence():
     folder = Path(tempfile.mkdtemp())
     singing_path = _build_colour_clip(path=folder / "singing.mp4", colour="red", seconds=5.5)

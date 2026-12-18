@@ -22,7 +22,11 @@
     "tvwall": "a wall of old TVs in an alley, each showing her face (a face clip) in its own colour, some falling to static on strong beats; the camera ends close on one",
     "train": "her half body (a half body clip) in the lit window of a night train, pillars and lights rushing past",
     "arcade": "a dark arcade: the camera glides along glowing cabinets to the one whose screen shows her face (a face clip)",
-    "rooftop": "her full body (a full body clip, best with its `mask`) on a rooftop's edge, the whole skyline and the moon behind her"
+    "rooftop": "her full body (a full body clip, best with its `mask`) on a rooftop's edge, the whole skyline and the moon behind her",
+    "tunnel": "her face (a face clip) on a glowing screen at the end of a neon tunnel, frames of light rushing past the camera as it flies in",
+    "hologram": "her half body (a half body clip) as a cyan hologram over a projector on a rainy street corner, flickering on strong beats",
+    "highway": "her full body (a full body clip, best with its `mask`) on a neon highway at night, cars' light trails rushing past on both sides",
+    "club": "her half body (a half body clip) on a club's stage, laser beams fanning and sweeping behind her on the beat"
   },
   "drop_effects": {
     "lightning": "lightning flashes in the frame's top corners and along its edges",
@@ -55,7 +59,8 @@
       "scenes": {"type": "array", "minItems": 1,
                  "items": {"type": "object", "additionalProperties": false, "required": ["kind", "start"],
                            "properties": {"kind": {"enum": ["show", "shelf", "bar", "roll", "rain", "wine", "genie", "spin", "vanish", "broken", "sea", "space", "ghost",
-                                                                   "billboard", "drive", "booth", "grid", "tvwall", "train", "arcade", "rooftop"]},
+                                                                   "billboard", "drive", "booth", "grid", "tvwall", "train", "arcade", "rooftop",
+                                                                   "tunnel", "hologram", "highway", "club"]},
                                           "start": {"type": "number", "minimum": 0, "description": "the second the scene starts at, on a strong beat; it lasts until the next one starts"},
                                           "face": {"type": "integer", "minimum": 0, "description": "which of `faces` sings in it"},
                                           "bottle": {"enum": ["flask", "tall", "jar", "lamp", "wine", "liquor"], "description": "the bottle's shape, when the scene should not take the face's own"}}}},

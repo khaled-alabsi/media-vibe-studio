@@ -1704,8 +1704,9 @@
     const singer = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 1.25, {feather: 0.08, brightness: 1.05});
     singer.position.set(0, 0.05, -0.6);
     scene.add(singer);
-    // the car round her: dark body, rounded windshield frame, a glowing dashboard line
-    const body = new THREE.MeshStandardMaterial({color: "#0c0a14", roughness: 0.35, metalness: 0.7});
+    // the car round her: a body lit enough to read as a car (a dark one read as empty black bands above and below her),
+    // the windshield's frame, a glowing dashboard line and neon along the roof's edge
+    const body = new THREE.MeshStandardMaterial({color: "#2a2244", roughness: 0.45, metalness: 0.3});
     const hood = new THREE.Mesh(new THREE.BoxGeometry(5, 1.6, 2), body);
     hood.position.set(0, -2.1, 0.6);
     const roof = new THREE.Mesh(new THREE.BoxGeometry(5, 0.6, 1.5), body);
@@ -1719,16 +1720,20 @@
     scene.add(hood, roof, pillarLeft, pillarRight);
     const dash = makeNeonTube(new THREE.Vector3(-1.5, -1.25, -0.3), new THREE.Vector3(1.5, -1.25, -0.3), 0.04, CYAN);
     scene.add(dash);
+    const roofEdge = makeNeonTube(new THREE.Vector3(-2.4, 1.33, 0.46), new THREE.Vector3(2.4, 1.33, 0.46), 0.04, MAGENTA);
+    scene.add(roofEdge);
     scene.add(new THREE.AmbientLight("#3a2a5a", 1.2));
+    scene.add(new THREE.HemisphereLight("#8a5cff", "#1a0f2a", 1.4));
     const keyLight = new THREE.PointLight(CYAN, 6, 8);
     keyLight.position.set(0.8, -0.6, 1.5);
     scene.add(keyLight);
 
-    // light bars sweeping across the windshield, as street lamps pass overhead
+    // light bars sweeping past behind her, as street lamps pass over the car: behind her sheet, so none crosses her face
+    // (the style: "Nothing crosses the singing face")
     const sweepList = Array.from({length: 4}, (_, index) => {
       const bar = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 6), makeGlowMaterial(index % 2 ? MAGENTA : AMBER, 0));
       bar.rotation.z = -0.5;
-      bar.position.z = 0.3;
+      bar.position.z = -1.2;
       scene.add(bar);
       return bar;
     });
@@ -1749,7 +1754,7 @@
         const phase = ((local + index * period / sweepList.length) % period) / period;
         bar.position.x = 4 - phase * 8;
         bar.position.y = 1.5 - phase * 3;
-        bar.material.opacity = 0.32 * Math.sin(phase * Math.PI);
+        bar.material.opacity = 0.5 * Math.sin(phase * Math.PI);
       });
       bokehList.forEach((spot) => {
         const [x, y, speed] = spot.userData.seed;
@@ -1975,8 +1980,10 @@
     const singer = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 1.1, {feather: 0.07, brightness: 1.05});
     singer.position.set(0, 0.15, -0.4);
     scene.add(singer);
-    // the carriage's side: a steel wall with a lit window opening round her
-    const steel = new THREE.MeshStandardMaterial({color: "#2a2836", roughness: 0.35, metalness: 0.85});
+    // the carriage's side: a steel wall with a lit window opening round her, lit enough to read as steel (a dark one read
+    // as empty black bands above and below her)
+    const steel = new THREE.MeshStandardMaterial({color: "#4a4660", roughness: 0.4, metalness: 0.35});
+    scene.add(new THREE.HemisphereLight("#9a7cff", "#1a0f2a", 1.3));
     const top = new THREE.Mesh(new THREE.BoxGeometry(12, 2, 0.2), steel);
     top.position.set(0, 2.35, 0);
     const bottom = new THREE.Mesh(new THREE.BoxGeometry(12, 2, 0.2), steel);
@@ -1992,18 +1999,19 @@
     inside.position.set(0, 1.0, -0.2);
     scene.add(inside);
 
-    // the outside world rushing by in front: pillars, and lamps streaking along the window's glass
+    // the world rushing by: the far platform's pillars seen through the window behind her, and lamps streaking along
+    // the glass's lower part, under her face (the style: "Nothing crosses the singing face")
     const pillarList = Array.from({length: 5}, (_, index) => {
       const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.35, 8, 0.35),
                                     new THREE.MeshStandardMaterial({color: "#0a0810", roughness: 0.9}));
-      pillar.position.set(index * 4, 0, 2.2);
+      pillar.position.set(index * 4, 0, -2.6);
       scene.add(pillar);
       return pillar;
     });
     const streakList = Array.from({length: 6}, (_, index) => {
       const streak = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.06),
                                     makeGlowMaterial([MAGENTA, AMBER, CYAN][index % 3], 0.5));
-      streak.position.set(0, -0.9 + index * 0.45, 0.25);
+      streak.position.set(0, -0.98 + index * 0.11, 0.25);
       scene.add(streak);
       return streak;
     });
@@ -2134,11 +2142,197 @@
         cabinet.children[1].userData.glow.material.opacity = 0.35 + 0.45 * (index % 2 === beat.index % 2 ? beat.pulse : 0);
       });
       heroLight.intensity = 6 + 5 * beat.pulse;
-      // the camera glides along the row and turns to her cabinet, ending close on its screen
+      // the camera glides along the row and turns to her cabinet over the first half, so her screen is never cut by the
+      // frame's edge, and stops with the whole cabinet in view: never large and plain (the style)
       const share = smoothStep(local / length);
+      const lookShare = smoothStep(Math.min(1, local / (length * 0.5)));
       const heroX = cabinetList[heroIndex].position.x;
-      camera.position.set(-4 + share * (heroX + 4), 1.7, 7.0 - share * 4.6);
-      camera.lookAt(heroX * share + (-1.5) * (1 - share), 1.6, 0);
+      camera.position.set(-4 + share * (heroX + 4), 1.7, 7.0 - share * 3.4);
+      camera.lookAt(heroX * lookShare + (-1.5) * (1 - lookShare), 1.6, 0);
+    }
+    return {scene, camera, update};
+  }
+
+  function buildTunnelScene(context, sceneSpec) {
+    // her face on a glowing screen at the end of a neon tunnel; frames of light rush past the camera as it flies in.
+    // The frames are hollow and wider than her screen, so none crosses her face
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#030108");
+    scene.fog = new THREE.Fog("#030108", 8, 48);
+    const camera = makeNeonCamera(context, 50);
+    const face = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 2.0, {feather: 0.08, scan: 0.6, brightness: 1.1});
+    face.position.set(0, 0, -24);
+    scene.add(face);
+    const ringList = Array.from({length: 14}, (_, index) => {
+      const ring = makeNeonFrame(3.6, 6.0, 0.06, [MAGENTA, CYAN, VIOLET][index % 3]);
+      scene.add(ring);
+      return ring;
+    });
+
+    function update(local, length, beat) {
+      const flown = 6 * smoothStep(local / length);            // the camera flies in 6 units over the scene
+      ringList.forEach((ring, index) => {
+        // the frames run from deep in the tunnel past the camera and come round again
+        const travel = ((index * 3 + local * 7) % 42 + 42) % 42;
+        ring.position.z = -40 + travel - flown;
+        ring.rotation.z = 0.08 * Math.sin(local * 0.7 + index);
+        ring.userData.setGlow(0.6 + 0.6 * beat.pulse);
+      });
+      face.material.uniforms.time.value = local;
+      face.material.uniforms.glitch.value = beat.isStrong ? 0.4 * beat.pulse : 0;
+      camera.position.set(0.3 * Math.sin(local * 0.5), 0.2 * Math.cos(local * 0.4), 4);
+      camera.lookAt(0, 0, -24);
+    }
+    return {scene, camera, update};
+  }
+
+  function buildHologramScene(context, sceneSpec) {
+    // her half body as a cyan hologram standing over a projector on a rainy street corner, flickering on strong beats,
+    // the camera circling slowly round her
+    const scene = new THREE.Scene();
+    scene.background = makeNightSky("#03020c", "#14062a");
+    scene.fog = new THREE.Fog("#0a0418", 10, 60);
+    const camera = makeNeonCamera(context, 40);
+    scene.add(new THREE.AmbientLight("#3a2a5a", 0.7));
+    scene.add(makeWetFloor(120, "#05040a"));
+    scene.add(makeCity(51, 30, {x: [-30, 30], z: [-70, -12]}, [10, 50]));
+    const singer = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 1.5,
+                                   {feather: 0.1, scan: 1, tint: new THREE.Color("#a8f4ff"), brightness: 1.2});
+    singer.position.set(0, 0.95 + singer.userData.height / 2, 0);
+    scene.add(singer);
+    const metal = new THREE.MeshStandardMaterial({color: "#2a2838", roughness: 0.4, metalness: 0.5});
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.75, 0.3, 40), metal);
+    base.position.y = 0.15;
+    scene.add(base);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(0.55, 40), makeGlowMaterial(CYAN, 0.8));
+    disc.rotation.x = -Math.PI / 2;
+    disc.position.y = 0.31;
+    scene.add(disc);
+    // the projector's beam, from the disc up to her lower edge, never over her face
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.5, 0.64, 40, 1, true), makeGlowMaterial(CYAN, 0.18));
+    beam.position.y = 0.63;
+    scene.add(beam);
+    const glow = new THREE.PointLight(CYAN, 12, 6);
+    glow.position.set(0, 1.0, 0.8);
+    scene.add(glow);
+    const rain = makeNeonRain(600, {x: [-4, 4], y: [0, 6], z: [-2, 4]}, 13);
+    scene.add(rain.lines);
+
+    function update(local, length, beat) {
+      // the hologram flickers down for a moment on strong beats, and its beam breathes
+      const dip = beat.isStrong ? 0.45 * beat.pulse : 0;
+      singer.material.uniforms.opacity.value = 0.95 - dip;
+      singer.material.uniforms.time.value = local;
+      singer.material.uniforms.glitch.value = beat.isStrong ? 0.6 * beat.pulse : 0;
+      beam.material.opacity = 0.14 + 0.12 * beat.pulse;
+      disc.material.opacity = 0.6 + 0.3 * beat.pulse;
+      glow.intensity = 10 + 6 * beat.pulse;
+      const turn = -0.45 + smoothStep(local / length) * 0.9;
+      // far enough that the projector and the street show round her, never her face large and plain (the style)
+      camera.position.set(Math.sin(turn) * 6.4, 1.6, Math.cos(turn) * 6.4);
+      camera.lookAt(0, singer.position.y - 0.3, 0);
+      rain.update(local);
+    }
+    return {scene, camera, update};
+  }
+
+  function buildHighwayScene(context, sceneSpec) {
+    // her full body standing on a neon highway at night, red and white light trails of cars rushing past in the lanes
+    // on both sides of her, the road's lines streaming under her feet
+    const scene = new THREE.Scene();
+    scene.background = makeNightSky("#04020e", "#2c0a40");
+    scene.fog = new THREE.Fog("#10051c", 20, 120);
+    const camera = makeNeonCamera(context, 42);
+    scene.add(new THREE.AmbientLight("#40305a", 0.8));
+    scene.add(makeWetFloor(240, "#06050b"));
+    scene.add(makeCity(61, 30, {x: [-40, -12], z: [-120, 0]}, [12, 55]));
+    scene.add(makeCity(62, 30, {x: [12, 40], z: [-120, 0]}, [12, 55]));
+    const singer = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 1.3, {feather: 0.05, useMask: true});
+    singer.position.set(0, singer.userData.height / 2, 0);
+    scene.add(singer);
+    // the lane marks, streaming toward the camera
+    const dashList = Array.from({length: 16}, (_, index) => {
+      const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 1.6), makeGlowMaterial(AMBER, 0.55));
+      dash.rotation.x = -Math.PI / 2;
+      dash.position.set(index % 2 ? -1.6 : 1.6, 0.02, 0);
+      scene.add(dash);
+      return dash;
+    });
+    // the cars' light trails in four lanes, two each side, never in her lane
+    const trailList = Array.from({length: 12}, (_, index) => {
+      const goingAway = index % 2 === 0;
+      // a lit bar along the lane, so it shows from the camera's low angle (a flat strip on the road was too thin to see)
+      const trail = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 7),
+                                   makeGlowMaterial(goingAway ? new THREE.Color("#ff2a3a") : new THREE.Color("#fff3d6"), 0.8));
+      const lane = [-3.4, -2.4, 2.4, 3.4][index % 4];
+      trail.position.set(lane, 0.45 + (index % 3) * 0.08, 0);
+      trail.userData = {lane, offset: index * 6.3, speed: goingAway ? -22 : 30};
+      scene.add(trail);
+      return trail;
+    });
+    const rim = new THREE.PointLight(MAGENTA, 10, 6);
+    rim.position.set(0, 2.2, -1.5);
+    scene.add(rim);
+
+    function update(local, length, beat) {
+      dashList.forEach((dash, index) => {
+        dash.position.z = ((Math.floor(index / 2) * 6 + local * 14) % 48 + 48) % 48 - 40;
+      });
+      trailList.forEach((trail) => {
+        const {offset, speed} = trail.userData;
+        trail.position.z = ((offset + local * speed) % 90 + 90) % 90 - 70;
+      });
+      rim.intensity = 8 + 8 * beat.pulse;
+      const share = smoothStep(local / length);
+      camera.position.set(0.6 * Math.sin(local * 0.2), 0.9 + share * 0.4, 7.5 - share * 3.0);
+      camera.lookAt(0, 1.1, 0);
+    }
+    return {scene, camera, update};
+  }
+
+  function buildClubScene(context, sceneSpec) {
+    // her half body on a club's stage, laser beams fanning behind her from the floor into the haze and sweeping on the
+    // beat; the beams stay behind her, so none crosses her face
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#040208");
+    scene.fog = new THREE.Fog("#0a0414", 6, 30);
+    const camera = makeNeonCamera(context, 38);
+    scene.add(new THREE.AmbientLight("#30244a", 0.8));
+    const singer = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 1.3, {feather: 0.08, brightness: 1.05});
+    singer.position.set(0, 0.2, 0);
+    scene.add(singer);
+    const stage = new THREE.Mesh(new THREE.BoxGeometry(8, 0.3, 3), new THREE.MeshStandardMaterial({color: "#1c1830",
+                                                                                                  roughness: 0.4}));
+    stage.position.set(0, -1.5, -0.5);
+    scene.add(stage);
+    const stageEdge = makeNeonTube(new THREE.Vector3(-4, -1.33, 1.0), new THREE.Vector3(4, -1.33, 1.0), 0.04, VIOLET);
+    scene.add(stageEdge);
+    const laserList = Array.from({length: 10}, (_, index) => {
+      const laser = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 14),
+                                   makeGlowMaterial([MAGENTA, CYAN, new THREE.Color("#5cff7a")][index % 3], 0.6));
+      laser.geometry.translate(0, 7, 0);                       // each beam grows up from its emitter
+      laser.position.set(index < 5 ? -2.2 : 2.2, -1.3, -2.5);
+      laser.userData.base = (index % 5 - 2) * 0.28 + (index < 5 ? 0.35 : -0.35);
+      scene.add(laser);
+      return laser;
+    });
+    const wash = new THREE.PointLight(MAGENTA, 10, 8);
+    wash.position.set(0, 2.0, 2.0);
+    scene.add(wash);
+
+    function update(local, length, beat) {
+      laserList.forEach((laser, index) => {
+        const sweep = 0.35 * Math.sin(local * 1.3 + index * 0.6);
+        laser.rotation.z = laser.userData.base + sweep;
+        laser.material.opacity = 0.35 + 0.5 * beat.pulse;
+      });
+      stageEdge.userData.glow.material.opacity = 0.4 + 0.4 * beat.pulse;
+      wash.intensity = 8 + 8 * beat.pulse;
+      singer.material.uniforms.time.value = local;
+      const share = smoothStep(local / length);
+      // far enough that the stage and the lasers show round her, never her face large and plain (the style)
+      camera.position.set(-0.6 + share * 1.2, 0.4, 7.4 - share * 0.8);
+      camera.lookAt(0, 0.5, 0);
     }
     return {scene, camera, update};
   }
@@ -2146,6 +2340,7 @@
   const SCENE_BUILDER_DICT = {
     billboard: buildBillboardScene, drive: buildDriveScene, booth: buildBoothScene, grid: buildGridScene,
     tvwall: buildTvWallScene, train: buildTrainScene, rooftop: buildRooftopScene, arcade: buildArcadeScene,
+    tunnel: buildTunnelScene, hologram: buildHologramScene, highway: buildHighwayScene, club: buildClubScene,
     space: buildGhostScene, ghost: buildGhostScene, sea: buildSeaScene, spin: buildSpinScene, rain: buildRainScene,
     show: buildShowScene, shelf: buildShelfScene, bar: (context, sceneSpec) => (context.pictures.bar ? buildRealBarScene(context, sceneSpec) : buildBarScene(context, sceneSpec)), roll: buildRollScene, wine: buildWineScene,
     genie: buildGenieScene, broken: buildBrokenScene, vanish: buildVanishScene,

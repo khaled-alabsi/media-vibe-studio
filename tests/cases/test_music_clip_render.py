@@ -72,7 +72,17 @@ def test_the_render_spec_has_whole_paths_the_beats_read_in_and_the_sound_fading_
     whole = copy.deepcopy(spec)
     whole["duration"] = SONG_SECONDS
     whole["scenes"][1]["start"] = 1.5
-    harness.check("a clip of the whole song leaves its sound as it is",
+    # the click track clicks at its first moment: a whole song that starts loud would start hard, so it fades
+    harness.check("a clip of the whole song that starts loud fades its sound",
+                  music_clip_render_service.build_render_spec(spec=whole, spec_dir=folder)["audio_fades"] is True, "loud")
+    # Defect: a song the music model cut off at 180 s while it still played was laid under a whole clip unchanged, so the
+    # sound started and stopped at full level while the picture faded. Fix: a whole song fades only where its first or
+    # last half second is loud; a song that starts and ends quietly is kept as it is.
+    samples, _ = soundfile.read(folder / "song.wav")
+    quiet_edges = np.concatenate([np.zeros(int(RATE * 0.6), dtype=np.float32), samples[int(RATE * 0.6):-int(RATE * 0.6)],
+                                  np.zeros(int(RATE * 0.6), dtype=np.float32)])
+    soundfile.write(folder / "song.wav", quiet_edges, RATE)
+    harness.check("a clip of the whole song that starts and ends quietly leaves its sound as it is",
                   music_clip_render_service.build_render_spec(spec=whole, spec_dir=folder)["audio_fades"] is False, "whole")
     from_middle = copy.deepcopy(spec)
     from_middle["start"] = 1.0
@@ -84,7 +94,8 @@ def test_the_render_spec_has_whole_paths_the_beats_read_in_and_the_sound_fading_
                   music_clip_render_service.build_render_spec(spec=said, spec_dir=folder)["audio_fades"] is True, "said")
 
 
-NEON_SCENE_KIND_SET = {"billboard", "drive", "booth", "grid", "tvwall", "train", "arcade", "rooftop"}  # the neon city's scenes
+NEON_SCENE_KIND_SET = {"billboard", "drive", "booth", "grid", "tvwall", "train", "arcade", "rooftop",  # the neon city's scenes
+                       "tunnel", "hologram", "highway", "club"}
 PAGE_PATH = config.PLAYBOOK_ROOT / "renderer_web" / "music_clip" / "music_clip.html"  # the page that draws every scene
 
 
@@ -149,6 +160,7 @@ def test_a_clip_is_rendered_tall_with_the_song_under_it_unchanged_and_a_picture_
     folder = _build_folder()
     spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
     spec["duration"] = SONG_SECONDS                          # the whole song: its sound is laid under the picture as it is
+    spec["audio_fades"] = False                              # the click track starts loud, which would fade it by itself
     output_path = folder / "clip.mp4"
     record = music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path,
                                                    work_dir=folder / "work", still_second_list=[1.2])
