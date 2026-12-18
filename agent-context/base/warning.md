@@ -273,6 +273,10 @@ when it is relevant to your work. The constitution's opening says what this file
   opening's small stage window slid a face half out of its frame, a fault the owner had sent back on the big pictures
   before ("Faces are moved in this video out of the box"). Give every new camera tool the shared face holding
   (`PhotoCameraKit.holdFacesWhole`) and its name in `FACE_READING_TOOLS`, with a test that a face stays whole.
+- The singer opening's stage window is wide and short, so a close stage portrait (the face, with room for hair and chin,
+  over about 70% of the photo's height) never fits it, even drawn as small as the window allows: a build was refused
+  twice at its drawing for one such photo. Give the window stage photos where the singer stands at some distance, and
+  look at each one's face size before the build.
 - A thing cut from a real photo stops looking real when a page covers part of it at a guessed size: a gold record's
   label was covered half the disc wide, the real label was under a third, and the owner, sent the photo's link as
   proof, answered "It's not the same at all". Measure the covered part on the photo, and look at the photo and a frame
