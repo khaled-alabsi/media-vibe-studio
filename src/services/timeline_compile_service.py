@@ -321,6 +321,17 @@ def _show_planned_cast(plan: ScenePlanRequest,
     return _find_and_mark_hidden(names=planned, scope=scope)
 
 
+def _copy_animation_timing(animation: dict) -> dict:
+    """Give me an animation's index, start and end for the page, marked when its words are the person's own recorded voice."""
+
+    timing = {"index": animation["index"], "start": animation["start"], "end": animation["end"]}
+    # a TV turns its volume down while that voice fades out after its words (screen_recording.html)
+    if animation.get("isRecording"):
+        timing["isRecording"] = True
+
+    return timing
+
+
 def _build_timeline(spec: VisualSpec,
                     scene: dict,
                     resolution: tuple[int, int],
@@ -329,7 +340,7 @@ def _build_timeline(spec: VisualSpec,
                     events: list[dict]) -> dict:
     return {"scene": scene["slug"], "template": spec.template, "title": spec.header, "titleLine": spec.header_line,
             "resolution": list(resolution), "fps": fps, "duration": scene["duration"],
-            "animations": [{"index": b["index"], "start": b["start"], "end": b["end"]} for b in scene["animations"]],
+            "animations": [_copy_animation_timing(animation=b) for b in scene["animations"]],
             "data": template_data, "events": events}
 
 

@@ -27,16 +27,18 @@ READ_SCRIPT = ("return {...window.goldDiscWallState, shownIdList: window.D2V.lis
                ".filter((id) => id.startsWith('plate:'))};")
 
 
-def _read_page(time: float) -> dict | None:
-    """Open the page on five works named one after another, 3.5 seconds apart, seek to `time` and give me its state."""
+def _read_page(time: float,
+               data: dict = DATA,
+               script: str = READ_SCRIPT) -> dict | None:
+    """Open the page on its works named one after another, 3.5 seconds apart, seek to `time` and give me its state."""
 
-    record_count = len(DATA["records"])
+    record_count = len(data["records"])
     animation_list = [{"index": number, "start": ANIMATION_SECONDS * (number - 1),
                        "end": SCENE_SECONDS if number == record_count else ANIMATION_SECONDS * number}
                       for number in range(1, record_count + 1)]
-    spec = {"template": "gold_disc_wall", "header": "Songs", "web_data": DATA,
+    spec = {"template": "gold_disc_wall", "header": "Songs", "web_data": data,
             "animations": [{"animation": number, "events": [{"action": "award", "targets": [record["id"]], "at": 0.0}]}
-                           for number, record in enumerate(DATA["records"], start=1)]}
+                           for number, record in enumerate(data["records"], start=1)]}
     plan = ScenePlanRequest(template="gold_disc_wall", cast_dict={}, on_screen_dict={}, resource_dir=config.PLAYBOOK_ROOT)
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
                                                                  {"slug": "s03-songs", "duration": SCENE_SECONDS, "animations": animation_list},
@@ -49,7 +51,7 @@ def _read_page(time: float) -> dict | None:
     look["HEADER"] = page_probe.theme.find_header_colour()
 
     return page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": time,
-                              "expression": f"async () => {{{READ_SCRIPT}}}"}])[0]
+                              "expression": f"async () => {{{script}}}"}])[0]
 
 
 def test_the_gold_disc_wall_contract_and_example_hold_together_and_every_tool_list_knows_it():
@@ -64,6 +66,35 @@ def test_the_gold_disc_wall_contract_and_example_hold_together_and_every_tool_li
                   and "gold_disc_wall" not in tool_index_service.find_tools_without_home(use_case_list))
     harness.check("gold_disc_wall is offered in a tall video", "gold_disc_wall" in config.settings.render.tall_templates)
     harness.check("the tool index names gold_disc_wall", "- `gold_disc_wall`:" in tool_index_service.TOOL_INDEX_FILE.read_text(encoding="utf-8"))
+
+
+def test_only_a_certified_work_hangs_as_a_gold_or_platinum_record_defect():
+    # The defect: every work on the wall hung as a gold record award, whatever it had earned, so a song with no gold record
+    # looked like one; the owner: "if it's got no reward, you should just show it as a normal ... CD player or a tape".
+    # The fix draws a work as a gold or a platinum record only when its `certified` says so, and as a plain black record
+    # otherwise.
+    data = {"genre": "country", "artist": "Example Singer",
+            "records": [{"id": "golden", "title": "Golden Song", "year": 1974, "certified": "gold"},
+                        {"id": "silver", "title": "Silver Song", "year": 1977, "certified": "platinum"},
+                        {"id": "plain", "title": "Plain Song", "year": 1980}]}
+    script = ("return Object.fromEntries([...document.querySelectorAll('.disc')]"
+              ".map((disc) => [disc.dataset.certified, getComputedStyle(disc).filter]));")
+    contract = web_template_contract_service.load_web_template_contracts()["gold_disc_wall"]
+    report = ValidationReport(subject="gold_disc_wall")
+
+    filter_by_kind = _read_page(time=12.0, data=data, script=script)
+    web_template_contract_service.check_scene(template="gold_disc_wall", scene_data=data, events=contract.example["events"][:0],
+                                              report=report)
+
+    harness.check("the contract takes a certification per work", report.ok, str([finding.as_dict() for finding in report.findings]))
+    harness.check("every work's disc says its certification", sorted(filter_by_kind or {}) == ["gold", "none", "platinum"],
+                  str(filter_by_kind))
+    harness.check("a gold record keeps its gold colour", "grayscale" not in (filter_by_kind or {}).get("gold", "grayscale"),
+                  str(filter_by_kind))
+    harness.check("a platinum record is drawn without colour", "grayscale(1)" in (filter_by_kind or {}).get("platinum", ""),
+                  str(filter_by_kind))
+    harness.check("a work with no certification is a plain dark record", "grayscale(1)" in (filter_by_kind or {}).get("none", "")
+                  and "brightness(0.2" in (filter_by_kind or {}).get("none", ""), str(filter_by_kind))
 
 
 def test_the_words_on_screen_are_the_named_works_plate_only_and_the_camera_is_close_on_it():

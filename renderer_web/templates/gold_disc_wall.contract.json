@@ -1,7 +1,7 @@
 {
   "template": "gold_disc_wall",
-  "hint": "A singer's songs as a wall of real gold record awards: at the word that names a song the camera is close on its award, the light comes on over its gold disc and its brass plate is engraved with the name and the year",
-  "use_for": "a singer's or a band's best known songs or albums, one after the other, any number of them: each is a real gold record award on red felt, its disc above a brass plate, hung in a zigzag down the wall, three to a part, the parts side by side. Every award hangs dark until its `award`; then the camera is close on it (the disc and its plate fill the frame), a light comes on over the disc, a shine runs across the gold, and the plate is engraved with the work's name and year. For the next work the camera moves down to its award, and sideways when it hangs on the other side or on the next part; at the scene's end it zooms out to the whole wall and holds it. Each disc's paper label is printed with the artist, the work and its year. Nothing turns or plays, as the singer's own recordings are never played. The plates' words take the font of the singer's kind of music (`genre`). Needs no picture: two or more works with their years, and the artist's name",
+  "hint": "A singer's songs as a wall of record awards: at the word that names a song the camera is close on its record, the light comes on over it and its brass plate is engraved with the name and the year; a song hangs as a gold or platinum record only when it earned one, as a plain black record otherwise",
+  "use_for": "a singer's or a band's best known songs or albums, one after the other, any number of them: each is a record on red felt, a gold or platinum record award when its `certified` says it earned one, a plain black record when it earned none, its disc above a brass plate, hung in a zigzag down the wall, three to a part, the parts side by side. Every award hangs dark until its `award`; then the camera is close on it (the disc and its plate fill the frame), a light comes on over the disc, a shine runs across the gold, and the plate is engraved with the work's name and year. For the next work the camera moves down to its award, and sideways when it hangs on the other side or on the next part; at the scene's end it zooms out to the whole wall and holds it. Each disc's paper label is printed with the artist, the work and its year. Nothing turns or plays, as the singer's own recordings are never played. The plates' words take the font of the singer's kind of music (`genre`). Needs no picture: two or more works with their years, and the artist's name",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -35,7 +35,10 @@
           "properties": {
             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
             "title": {"title": "The work's name", "type": "string", "maxLength": 32, "hint": "Bohemian Rhapsody", "description": "the song's or the album's name, as the voice says it"},
-            "year": {"title": "Its year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the work came out, from the research note"}
+            "year": {"title": "Its year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the work came out, from the research note"},
+            "certified": {"title": "Its record award", "type": "string", "enum": ["none", "gold", "platinum"], "default": "none",
+                          "enum_titles": {"none": "No record award", "gold": "A gold record", "platinum": "A platinum record"},
+                          "description": "the record award the work really earned, from the research note: a gold or platinum record hangs as that award; a work with none, or none the note holds, hangs as a plain black record"}
           }
         }
       }
@@ -53,6 +56,7 @@
   "design_notes": [
     "Give every work its own `award`, on the word of the voice that names it, in the order of `records`, and only works the voice names.",
     "The year on a plate is the year the work came out, from the research note.",
+    "Give a work `certified` gold or platinum only when the research note holds that record award for it, with its source; a work with no award in the note keeps the default, a plain black record. A television or film award is never shown on this wall: it is shown as that award in a scene of its own.",
     "Leave about 3 seconds after the last `award` before the scene ends: the camera then zooms out to the whole wall and holds it.",
     "Name the kind of music once for the video, the same one every singer tool takes."
   ],
@@ -61,7 +65,7 @@
       "genre": "rock",
       "artist": "The Example Band",
       "records": [
-        {"id": "first", "title": "The Long Road Home", "year": 1975},
+        {"id": "first", "title": "The Long Road Home", "year": 1975, "certified": "gold"},
         {"id": "second", "title": "Morning Light", "year": 1977}
       ]
     },

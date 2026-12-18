@@ -352,6 +352,10 @@
   const TV_VOLUME_BAR_COUNT = 20;
   const TV_VOLUME_LEVEL = 14;                 // bars lit at full volume
   const TV_VOLUME_HOLD_S = 0.8;               // the full bar stays this long before it goes
+  // a person's own recorded voice goes on this long after its chosen words, fading out (narration_service.py
+  // `RECORDING_TAIL_S`); when those words end the scene it first speaks on at full sound for `RECORDING_END_TAIL_HOLD_S`
+  const RECORDING_TAIL_S = 3.0;
+  const RECORDING_END_TAIL_HOLD_S = 1.5;
   // a recording that stood paused before its first play starts with its play button pressed, and no volume bar going up
   // (film_sound_service.py `TV_PAUSED_START_S` and `TV_PLAY_PRESS_FADE_S` hold the same seconds for the sound)
   const TV_PAUSED_START_S = 0.05;
@@ -524,15 +528,36 @@
     masterTimeline.fromTo(button, {scale: 0.84, opacity: 1}, {scale: 1.1, opacity: 0, duration: TV_PLAY_PRESS_S * 0.4, ease: "power2.out", immediateRender: false}, start);
   }
 
-  // The TV's volume going up from `start` (the bar fills to its level) and going down to nothing by `downEnd`; with
+  // When the TV's volume goes down, as [start, end] in scene seconds. A scene that plays a person's own recorded voice (a
+  // line marked `isRecording`, with `film_sound` off) loses that voice over the seconds after its chosen words, so the bar
+  // goes down with it: over all of those seconds when the next line speaks over it, over their second half when those
+  // words end the scene (narration_service.py `RECORDING_TAIL_S` and `RECORDING_END_TAIL_HOLD_S`). Any other TV scene
+  // turns its volume down over its last seconds, before its own closing fade.
+  function findTvVolumeDown(timeline) {
+    const closingEnd = timeline.duration - TV_CLOSING_FADE_S;
+    const animationList = timeline.animations ?? [];
+    const recordingList = timeline.data.film_sound === true ? [] : animationList.filter((animation) => animation.isRecording);
+    const lastRecording = recordingList[recordingList.length - 1];
+    if (!lastRecording) {
+      return [closingEnd - TV_VOLUME_RAMP_S, closingEnd];
+    }
+    const endsScene = lastRecording === animationList[animationList.length - 1];
+    const fadeStart = lastRecording.end + (endsScene ? RECORDING_END_TAIL_HOLD_S : 0);
+    const fadeEnd = Math.min(lastRecording.end + RECORDING_TAIL_S, closingEnd);
+
+    return [fadeStart, Math.max(fadeEnd, fadeStart + 0.1)];
+  }
+
+  // The TV's volume going up from `start` (the bar fills to its level) and going down to nothing from `downStart` to `downEnd`; with
   // `isUp` false the volume is already up when the recording starts (its play button was pressed) and only goes down.
   // Each step's light is worked out from the second itself: the runner jumps about the scene before it takes the frames, and
   // lights set at single seconds of the timeline then stayed dark.
-  function animateTvVolume(masterTimeline, kit, tvSet, upStart, downEnd, isUp) {
+  function animateTvVolume(masterTimeline, kit, tvSet, upStart, downStart, downEnd, isUp) {
     const step = TV_VOLUME_RAMP_S / TV_VOLUME_LEVEL;
-    const downStart = downEnd - TV_VOLUME_RAMP_S;
+    const downStep = (downEnd - downStart) / TV_VOLUME_LEVEL;
     const hasDown = downStart > upStart + TV_VOLUME_RAMP_S + TV_VOLUME_HOLD_S + 0.3;
     const countSteps = (seconds) => Math.min(TV_VOLUME_LEVEL, Math.max(0, Math.floor(seconds / step)));
+    const countDownSteps = (seconds) => Math.min(TV_VOLUME_LEVEL, Math.max(0, Math.floor(seconds / downStep)));
     masterTimeline.set(tvSet.volume, {opacity: 0}, 0);
     if (isUp) {
       masterTimeline.to(tvSet.volume, {opacity: 1, duration: 0.15}, upStart);
@@ -543,7 +568,7 @@
     }
     kit.onSeek((second) => {
       const risenCount = isUp ? countSteps(second - upStart) : TV_VOLUME_LEVEL;
-      const fallenCount = hasDown ? countSteps(second - downStart) : 0;
+      const fallenCount = hasDown ? countDownSteps(second - downStart) : 0;
       tvSet.barList.forEach((bar, index) => { bar.style.opacity = index < risenCount - fallenCount ? "1" : "0.18"; });
     });
   }
@@ -1158,7 +1183,8 @@
       if (stoodPaused) {
         animateTvPlayPress(masterTimeline, tvSet, firstPlay.start);
       }
-      animateTvVolume(masterTimeline, kit, tvSet, firstPlay.start, timeline.duration - TV_CLOSING_FADE_S, !stoodPaused);
+      const [downStart, downEnd] = findTvVolumeDown(timeline);
+      animateTvVolume(masterTimeline, kit, tvSet, firstPlay.start, downStart, downEnd, !stoodPaused);
     }
     const findRecordingSecond = buildRecordingClock(playChangeList, data.clip_start ?? 0, data.speed ?? 1);
     const lastSecond = Math.max(0, video.duration - LAST_FRAME_MARGIN_S);

@@ -131,6 +131,7 @@
 
 - Give every work its own `award`, on the word of the voice that names it, in the order of `records`, and only works the voice names.
 - The year on a plate is the year the work came out, from the research note.
+- Give a work `certified` gold or platinum only when the research note holds that record award for it, with its source; a work with no award in the note keeps the default, a plain black record. A television or film award is never shown on this wall: it is shown as that award in a scene of its own.
 - Leave about 3 seconds after the last `award` before the scene ends: the camera then zooms out to the whole wall and holds it.
 - Name the kind of music once for the video, the same one every singer tool takes.
 

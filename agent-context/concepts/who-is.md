@@ -28,7 +28,7 @@ Styles:
 - `who-is-actor`: a tall YouTube Short of up to three minutes, in eight parts.
 - `who-is-politician`: the same for a politician; empty until the first politician video.
 - `who-is-singer`: the same for a singer or a band: the stage bar opening, the life on sliding photos, the songs on a
-  wall of gold record awards.
+  wall of records, each hung as the record award it earned.
 - `who-is-place`: a tall YouTube Short about one interesting place, in eight parts, with a taste for each kind of
   place.
 - `who-is-place_long_15`: a wide video of 13 to 15 minutes about one interesting place, told in chapters from a looped
@@ -310,6 +310,12 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - A named product, advert, show or work is shown by a picture of that thing (the brand's own jar, the person who was
   in the advert with them), never by a thing of its kind with no name on it. The owner, of a plain coffee cup for a
   coffee brand's advert: "maybe you show a better image".
+- An award on screen is the award the research note holds for that work, of its own kind: a gold or platinum record
+  only for a record certified so, a television award as that award, a film award as that award. A work the note holds
+  no award for is shown as the work itself (a plain record, the person at work on it), never as an award it did not
+  win. ❌ Two songs on a wall of gold record awards while the note holds no certification for either. ✅ The same two
+  songs as plain records, and the Emmy the person won shown as an Emmy in its own scene. The owner: "if it's got no
+  reward, you should just show it as a normal, let's say, CD player or a tape."
 - When a sentence has no usable picture, search and fetch one first ("Fetch a missing picture the moment a step finds
   it missing"). Only when that finds nothing, order a sketch for an interesting moment of the gap list (the rule under
   "Draw sketches"), with the searches you made beside it. Otherwise hold the nearest true photo with a move, or show the
@@ -410,6 +416,9 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   story (who discovered, hired, taught or saved the person), how it happened, and for each work or role a few words on
   what it is about and what the person does in it. **Why:** the owner: "give more detail ... when you say someone take a
   role, you need to describe ... a role a bit".
+- For each best-known work, write the awards it really won, each by its kind and with its source: a gold or platinum
+  record (by whom and when it was certified), an Emmy, an Oscar, a Grammy, or "no award found". The scene plan shows a
+  work as an award only from this line.
 - Look up for each event what it is part of, what happened in it and what came of it, and write all three beside it. An
   event that still misses one after the search is marked "not to be told". **Why:** a video told that its person had
   dinner with soldiers and nothing more, and the owner: "A fact should mean something ... it might be valuable if you
@@ -597,6 +606,9 @@ video, never as a second helper.
 - Refuse as `major` a face cut by the edge of any picture's frame, a small window inside a scene too (constitution rule
   12): look at every window's stills across its whole move, not only the main picture. The owner, of a singer's face
   slid half out of the opening's stage window: "Faces are moved in this video out of the box".
+- Refuse as `major` an award on screen (a gold or platinum record, a statuette, a trophy) that the research note's
+  awards line does not hold for that work, or that is of another kind than the one it holds: read every award on the
+  stills beside the note's awards line for its work.
 - Refuse as `major` a video whose first picture is a drawing, and a photo the camera crosses back and forth: write down
   each photo's camera stops in order, left or right, and mark a stop it already made or a turn back (constitution rules
   27 and 32).

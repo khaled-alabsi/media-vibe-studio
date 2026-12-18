@@ -41,9 +41,14 @@ The parts every video of this style keeps, in this order:
 2. **The life, `tour_photos`.** The life photo after photo, each filling the frame while the camera travels across it,
    a fast sideways move to the next, and a backstage pass with the year and the place that drops in and is pulled up.
    The owner: "I like how you are sliding the images and the animation."
-3. **The songs, `gold_disc_wall`.** The best-known songs as real gold record awards on a red felt wall, the camera
-   close on each award at the word that names its song, then down to the next, and out to the whole wall at the end.
-   Never a drawn box or crate that a record pops out of.
+3. **The songs, `gold_disc_wall`.** The best-known songs as records on a red felt wall, the camera close on each at the
+   word that names its song, then down to the next, and out to the whole wall at the end. Never a drawn box or crate
+   that a record pops out of. A song hangs as a gold or platinum record only when the research note holds that record
+   award for it (`certified`); a song with none hangs as a plain black record, the tool's default. A television or film
+   award the singer won (an Emmy, an Oscar) is shown as that award in a scene of its own, never on this wall. The owner,
+   of Dolly Parton's wall that showed "I Will Always Love You" and "9 to 5" as gold records with no such award in her
+   research: "if it's [an Emmy], you should show an [Emmy]. If it's a film reward, you should show film reward. If it's
+   got no reward, you should just show it as a normal, let's say, CD player or a tape."
 4. **The death, `memorial_photo`**, when the singer died, and **the closing question, `brush_photo`**, in its own
    scene over a new photo.
 
