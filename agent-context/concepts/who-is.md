@@ -27,6 +27,8 @@ Styles:
 
 - `who-is-actor`: a tall YouTube Short of up to three minutes, in eight parts.
 - `who-is-politician`: the same for a politician; empty until the first politician video.
+- `who-is-singer`: the same for a singer or a band: the stage bar opening, the life on sliding photos, the songs on a
+  wall of gold record awards.
 - `who-is-place`: a tall YouTube Short about one interesting place, in eight parts, with a taste for each kind of
   place.
 - `who-is-place_long_15`: a wide video of 13 to 15 minutes about one interesting place, told in chapters from a looped

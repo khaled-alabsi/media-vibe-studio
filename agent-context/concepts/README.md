@@ -125,7 +125,7 @@ designs so far; it is read first and kept up to date.
 - `who-is`: who an interesting public figure is and how they became that, a short biography; its workflow
   (`who-is.workflow.json`) makes eleven steps: timeline research, research enhancement, planner, scriptwriter, voice,
   scene plan (in place of the director), words-against-plan check, draw sketches, scene designer, scene review and
-  assembly; styles `who-is-actor`, `who-is-politician` and `who-is-place` (an interesting place in place of a
+  assembly; styles `who-is-actor`, `who-is-politician`, `who-is-singer` and `who-is-place` (an interesting place in place of a
   person, with the tastes `vacation`, `hidden-gem`, `horror` and `special`, one for each kind of place). The long
   actor style `who-is-actor_long_15` adds a twelfth step after the scriptwriter, the copyright review
   (`steps/copyright-review/`, part heading `Copyright review`): a separate reviewer judges every part about an
