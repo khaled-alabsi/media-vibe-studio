@@ -1,0 +1,610 @@
+{
+ "name": "Who is Don McLean",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-singer",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "don-mclean-folk-rock-strum",
+ "pictures": [
+  {
+   "file": "2021-donmclean-walkoffame-cropped-1280px.jpg",
+   "prompt": "2021-donmclean-walkoffame-cropped-whole",
+   "credit": "Lisa O'Connor for AFF-USA | CC0 | https://commons.wikimedia.org/wiki/File:DonMcLean-WalkOfFame(cropped).jpg"
+  },
+  {
+   "file": "2021-donmclean-walkoffame-cropped-top-1280px.jpg",
+   "prompt": "2021-donmclean-walkoffame-cropped",
+   "credit": "Lisa O'Connor for AFF-USA | CC0 | https://commons.wikimedia.org/wiki/File:DonMcLean-WalkOfFame(cropped).jpg"
+  },
+  {
+   "file": "2012-don-mclean-in-2012-1280px.jpg",
+   "prompt": "2012-don-mclean-in-2012",
+   "credit": "Egghead06 | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Don_McLean_in_2012.jpg"
+  },
+  {
+   "file": "2013-don-mclean-at-the-nycb-theatre-at-westbury-2013-07-13-1280px.jpg",
+   "prompt": "2013-don-mclean-westbury",
+   "credit": "SolarScott | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Don_McLean_at_the_NYCB_Theatre_at_Westbury_2013-07-13.jpg"
+  },
+  {
+   "file": "1976-don-mclean-1976-1280px-4x.png",
+   "prompt": "1976-don-mclean",
+   "credit": "Herbert S. Gart, management | Public domain | https://commons.wikimedia.org/wiki/File:Don_McLean_1976.JPG; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1889-van-gogh-starry-night-1280px.jpg",
+   "prompt": "1889-van-gogh-starry-night",
+   "credit": "Vincent van Gogh | Public domain (1889) | https://commons.wikimedia.org/wiki/File:VanGogh-starry_night.jpg"
+  },
+  {
+   "file": "1957-buddy-holly-brunswick-publicity-1280px.jpg",
+   "prompt": "1957-buddy-holly-brunswick-publicity",
+   "credit": "Brunswick Records | Public domain | https://commons.wikimedia.org/wiki/File:Buddy_Holly.jpg"
+  },
+  {
+   "file": "2019-don-mclean-with-awards-cropped-1280px.jpg",
+   "prompt": "2019-don-mclean-with-awards-cropped",
+   "credit": "JeremyWestby | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Don_McLean_with_awards_(cropped).tif"
+  },
+  {
+   "file": "2017-20170706donmclean-1280px.jpg",
+   "prompt": "2017-don-mclean-on-stage",
+   "credit": "RCraig09 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:20170706DonMcLean.jpg"
+  },
+  {
+   "file": "2018-donmcleanpall90518-42062166281-cropped-1280px.jpg",
+   "prompt": "2018-don-mclean-close-up",
+   "credit": "Raph_PH | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:DonMcLeanPall90518_(42062166281)_(cropped).jpg"
+  },
+  {
+   "file": "2020-don-mclean-at-the-grand-ole-opry-1280px.jpg",
+   "prompt": "2020-don-mclean-grand-ole-opry",
+   "credit": "JeremyWestby | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Don_McLean_at_the_Grand_Ole_Opry.tif"
+  },
+  {
+   "file": "2009-don-mclean-westport-concert.jpg",
+   "prompt": "2009-don-mclean-westport-concert",
+   "credit": "Alan Howard | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Don_McLean.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-opening",
+   "title": "Opening: Don McLean's face",
+   "context": "The first seconds: his face, the song he is best known for, the surprising fact that as a paperboy he read the news the song begins with, and his name.",
+   "template": "stage_bar",
+   "data": {
+    "src": "resource:2021-donmclean-walkoffame-cropped-top-1280px.jpg",
+    "face": {
+     "x": 0.13,
+     "y": 0.0,
+     "w": 0.6,
+     "h": 0.55
+    },
+    "genre": "rock",
+    "kicker": "Known for",
+    "song": "American Pie",
+    "name": "Don McLean",
+    "shots": [
+     {
+      "src": "resource:2012-don-mclean-in-2012-1280px.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.3
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.42
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know his song American Pie, about the day the music died.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "bar",
+       "targets": [],
+       "at": 0.1
+      },
+      {
+       "action": "print",
+       "targets": [
+        "song"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "He was thirteen and delivered newspapers when he read that Buddy Holly had died.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "He was the singer and songwriter Don McLean.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "print",
+       "targets": [
+        "name"
+       ],
+       "at": 0.5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-start",
+   "title": "Where it started: New Rochelle, and his father",
+   "context": "After his name, the story goes back to the boy: a sick child who clung to singing, and the father whose death he foretold and then saw, a loss he said American Pie also carries.",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:1976-don-mclean-1976-1280px-4x.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2012-don-mclean-in-2012-1280px.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:2013-don-mclean-at-the-nycb-theatre-at-westbury-2013-07-13-1280px.jpg",
+      "from_animation": 6
+     },
+     {
+      "src": "resource:1957-buddy-holly-brunswick-publicity-1280px.jpg",
+      "from_animation": 7
+     },
+     {
+      "src": "resource:1976-don-mclean-1976-1280px-4x.png",
+      "from_animation": 8
+     }
+    ],
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.13,
+      "y": 0.22,
+      "w": 0.6,
+      "h": 0.6,
+      "person": true,
+      "note": "New Rochelle, 1945"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "His story began in nineteen forty-five, in New Rochelle, New York.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "label",
+       "targets": [
+        "face"
+       ],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "Asthma often kept him home from school.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "He clung to singing instead.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "At home, he saw his father as the king and the boss. At fifteen, he had a feeling his father would die.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "A few days later, his father died right in front of him.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "In twenty twenty he told the Irish Times about it, in these words. \"I cried for two years. I blamed myself.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The paper asked if American Pie's Buddy Holly verse was also about his father. He agreed.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "Singing had stayed with him. In nineteen sixty-four, he left Villanova University to sing full time.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-songs",
+   "title": "The hard start, Vincent and American Pie",
+   "context": "After he left college to sing, he was still unknown: he wrote Vincent as his first marriage broke up, and then the big song about America.",
+   "template": "tour_photos",
+   "data": {
+    "genre": "rock",
+    "stops": [
+     {
+      "id": "starry",
+      "src": "resource:1889-van-gogh-starry-night-1280px.jpg",
+      "year": 1970,
+      "place": "Massachusetts",
+      "from": {
+       "x": 0.35,
+       "y": 0.4
+      },
+      "to": {
+       "x": 0.7,
+       "y": 0.35
+      }
+     },
+     {
+      "id": "pie",
+      "src": "resource:2020-don-mclean-at-the-grand-ole-opry-1280px.jpg",
+      "year": 1971,
+      "place": "Philadelphia",
+      "from": {
+       "x": 0.5,
+       "y": 0.25
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.35
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "By nineteen seventy he was still an unknown, singing in school classrooms in Massachusetts.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "starry"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He had married the artist Carol Sauvion in nineteen sixty-nine. That marriage was breaking up too.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "In the middle of that, a biography of van Gogh gave him a song idea.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "He sat with a print of van Gogh's Starry Night. He wrote the song Vincent.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "He was writing American Pie, a song about modern America. He finished it in nineteen seventy-one.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "pie"
+       ],
+       "at": 0.15
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-records",
+   "title": "American Pie, Vincent and Crying",
+   "context": "After the song was written, what it and the next songs did: American Pie split in two and still at the top of the American charts, and Vincent at number one in Britain.",
+   "template": "gold_disc_wall",
+   "data": {
+    "genre": "rock",
+    "artist": "Don McLean",
+    "records": [
+     {
+      "id": "pie",
+      "title": "American Pie",
+      "year": 1972
+     },
+     {
+      "id": "vincent",
+      "title": "Vincent",
+      "year": 1972
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "His label split the long American Pie across two sides of a single.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "award",
+       "targets": [
+        "pie"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "It still topped the American charts in January nineteen seventy-two.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "That year, his song Vincent also reached number one in Britain.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "award",
+       "targets": [
+        "vincent"
+       ],
+       "at": 0.4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-marriage",
+   "title": "His second marriage, and how it ended",
+   "context": "After the hits, his own life: his second marriage and his children, then the night his wife went to the police and what the court decided.",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:2019-don-mclean-with-awards-cropped-1280px.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2021-donmclean-walkoffame-cropped-1280px.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2017-20170706donmclean-1280px.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2009-don-mclean-westport-concert.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.35,
+      "y": 0.04,
+      "w": 0.24,
+      "h": 0.2,
+      "person": true
+     },
+     {
+      "id": "stage",
+      "x": 0.45,
+      "y": 0.06,
+      "w": 0.3,
+      "h": 0.26,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In nineteen seventy-two, his first marriage ended. Nonstop work after the hits wore him down. In nineteen eighty-seven, he married Patrisha Shnier.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "They had two children, Jackie and Wyatt. Their marriage lasted twenty-nine years.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "In twenty sixteen, Patrisha told police he had pinned her to a bed for hours.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "Police arrested him and charged him with domestic violence.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "He pleaded guilty and paid fines, with no jail time.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "Their divorce was final that year. A court gave her a protection order for ten years.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-death",
+   "title": "His last years, his death and his song",
+   "context": "After the divorce, his last years with a new partner and still on stage, his death in December 2026, and the song he left behind.",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:2018-donmcleanpall90518-42062166281-cropped-1280px.jpg",
+    "face": {
+     "x": 0.25,
+     "y": 0.17,
+     "w": 0.46,
+     "h": 0.45
+    },
+    "name": "Don McLean",
+    "died": 2026,
+    "place": "California"
+   },
+   "animations": [
+    {
+     "words": "He kept performing. In December twenty twenty-six, he died of heart disease in California.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "His partner Paris Dylan and his children survive him.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "American Pie is in the Grammy Hall of Fame.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-question",
+   "title": "A question for you",
+   "context": "After his death and the song he left, a pause over a new photo of him on stage, then one question for the comments.",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:2020-don-mclean-at-the-grand-ole-opry-1280px.jpg"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which line of American Pie do you know by heart?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}
