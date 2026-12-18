@@ -4,7 +4,9 @@ anyway", since a talking-face model keeps moving the lips over a quiet stretch.
 `find_silent_span_list` finds the voice's silent stretches (quieter than 40 dB under its peak for at least 0.6 s). The
 voice split from a song can hold sound where no words are sung (echo, an instrument leaking in): the owner saw her mouth
 move there, "it's bad when the character should not sings because there is no lyrics". So when the song's score is
-given, every stretch of 1.5 s or more where its singing voice rests is closed too (`song_score_service`). `close_mouths`
+given, every stretch of 1.5 s or more where its singing voice rests is closed too (`song_score_service`); a score can
+run up to 2 s off the song, so each end of a rest is moved, at most 2.5 s, to where the voice really stops or starts
+(`find_closed_span_list`). `close_mouths`
 lays over each stretch a listening clip of the same face (its mouth closed), played forward and then backward in
 a loop and blended in and out over 0.2 s, into a new singing clip. The clips are read and written frame by frame through
 FFmpeg, so a three-minute clip never sits in memory whole."""
@@ -21,19 +23,21 @@ from models.video_generation_errors import VideoNotMadeError
 from services import media_probe_service
 from services import song_score_service
 
-__all__ = ["BLEND_SECONDS", "calculate_listening_share", "close_mouths", "find_silent_span_list"]
+__all__ = ["BLEND_SECONDS", "calculate_listening_share", "close_mouths", "find_closed_span_list", "find_silent_span_list"]
 
 SILENCE_DB_UNDER_PEAK = 40                                    # quieter than this under the voice's loudest moment counts as silent
 SILENT_SECONDS_MIN = 0.6                                      # a shorter gap is a breath inside a line: the mouth may move through it
 SCORE_REST_SECONDS_MIN = 1.5                                  # a shorter rest in the score is a breath, and the score's timing may differ from the song's by a little
+SCORE_FIT_SECONDS = 2.5                                       # a score's rest can run this far off the song: each end is fitted to the voice within it
+SUNG_SECONDS_MIN = 0.3                                        # the voice loud this long is singing, never a click or a breath's edge
 BLEND_SECONDS = 0.2                                           # the listening face fades in and out over this long
 STEP_SECONDS = 0.05                                           # the voice's loudness is read every 50 ms
 CHANNELS = 3                                                  # the frames go through FFmpeg as RGB
 CRF = "16"
 
 
-def find_silent_span_list(voice_path: Path) -> list[tuple[float, float]]:
-    """Give me the voice's silent stretches as `(start, end)` seconds: each at least 0.6 s of 40 dB under the voice's peak."""
+def _find_quiet_array(voice_path: Path) -> np.ndarray:
+    """Give me, for every 50 ms of the voice, whether it is 40 dB or more under the voice's loudest moment."""
 
     voice_array, sample_rate = soundfile.read(voice_path, always_2d=True)
     mono_array = voice_array.mean(axis=1)
@@ -41,7 +45,56 @@ def find_silent_span_list(voice_path: Path) -> list[tuple[float, float]]:
     loudness_list = [np.sqrt((mono_array[start:start + step_samples] ** 2).mean())
                      for start in range(0, len(mono_array) - step_samples, step_samples)]
     level_array = 20 * np.log10(np.array(loudness_list) + 1e-9)
-    is_quiet_array = level_array < level_array.max() - SILENCE_DB_UNDER_PEAK
+
+    return level_array < level_array.max() - SILENCE_DB_UNDER_PEAK
+
+
+def _fit_rest_to_voice(start: float,
+                       end: float,
+                       is_quiet_array: np.ndarray) -> tuple[float, float]:
+    """Give me a score's rest with each end moved, at most 2.5 s, to where the voice really stops or starts singing; an
+    end with no such place near it stays where the score put it."""
+
+    step_count = len(is_quiet_array)
+    start_step = min(int(round(start / STEP_SECONDS)), step_count)
+    end_step = min(int(round(end / STEP_SECONDS)), step_count)
+    reach_steps = int(round(SCORE_FIT_SECONDS / STEP_SECONDS))
+    sung_steps = int(round(SUNG_SECONDS_MIN / STEP_SECONDS))
+
+    # 1. the voice's sung stretches near the rest's ends, each at least 0.3 s, so a breath is not taken for an end
+    run_list = []
+    run_start = None
+    last_step = min(step_count, end_step + sung_steps)
+    for step in range(max(0, start_step - 1), last_step + 1):
+        is_sung = step < last_step and not is_quiet_array[step]
+        if is_sung and run_start is None:
+            run_start = step
+        if not is_sung and run_start is not None:
+            if step - run_start >= sung_steps:
+                run_list.append((run_start, step))
+            run_start = None
+
+    # 2. one sound over the whole rest is no singing the score knows of (an echo, an instrument leaking in): keep the rest
+    if any(run[0] <= start_step and run[1] >= end_step for run in run_list):
+        return start_step * STEP_SECONDS, end_step * STEP_SECONDS
+
+    # 3. singing that goes on past the score's start: the rest starts where that stretch ends, within the reach
+    early_list = [run for run in run_list if run[0] <= start_step < run[1] <= start_step + reach_steps]
+    if early_list:
+        start_step = early_list[-1][1]
+
+    # 4. singing that starts before the score's end: the rest ends where the first such stretch starts, within the reach
+    late_list = [run for run in run_list if start_step < run[0] < end_step and run[1] > end_step - reach_steps]
+    if late_list:
+        end_step = late_list[0][0]
+
+    return start_step * STEP_SECONDS, end_step * STEP_SECONDS
+
+
+def find_silent_span_list(voice_path: Path) -> list[tuple[float, float]]:
+    """Give me the voice's silent stretches as `(start, end)` seconds: each at least 0.6 s of 40 dB under the voice's peak."""
+
+    is_quiet_array = _find_quiet_array(voice_path=voice_path)
     span_list = []
     start_step = None
     for step, is_quiet in enumerate([*is_quiet_array, False]):
@@ -66,6 +119,23 @@ def _join_span_list(span_list: list[tuple[float, float]]) -> list[tuple[float, f
             joined_list.append((start, end))
 
     return joined_list
+
+
+def find_closed_span_list(voice_path: Path,
+                          score_path: Path | None = None) -> list[tuple[float, float]]:
+    """Give me every stretch where her mouth is closed: the voice's silences, and with `score_path` every rest of the
+    score's singing voice of 1.5 s or more, its ends fitted to where the voice really stops and starts."""
+
+    span_list = find_silent_span_list(voice_path=voice_path)
+    if score_path is None:
+        return span_list
+    is_quiet_array = _find_quiet_array(voice_path=voice_path)
+    rest_span_list = song_score_service.find_vocal_rest_span_list(score_path=score_path)
+    fitted_list = [_fit_rest_to_voice(start=start, end=end, is_quiet_array=is_quiet_array)
+                   for start, end in rest_span_list if end - start >= SCORE_REST_SECONDS_MIN]
+    long_rest_list = [(start, end) for start, end in fitted_list if end - start >= SILENT_SECONDS_MIN]
+
+    return _join_span_list(span_list=[*span_list, *long_rest_list])
 
 
 def calculate_listening_share(second: float,
@@ -107,11 +177,7 @@ def close_mouths(singing_path: Path,
     "silent_seconds"}`; VideoNotMadeError when a clip cannot be read."""
 
     # 1. the silent stretches (the voice's own, and the score's rests) and both clips' size and rate
-    span_list = find_silent_span_list(voice_path=voice_path)
-    if score_path is not None:
-        rest_span_list = song_score_service.find_vocal_rest_span_list(score_path=score_path)
-        long_rest_list = [(start, end) for start, end in rest_span_list if end - start >= SCORE_REST_SECONDS_MIN]
-        span_list = _join_span_list(span_list=[*span_list, *long_rest_list])
+    span_list = find_closed_span_list(voice_path=voice_path, score_path=score_path)
     facts = media_probe_service.probe_media(path=singing_path)
     if not facts["ok"] or "video" not in facts:
         raise VideoNotMadeError(f"the singing clip {singing_path} cannot be read: {facts.get('error', 'it holds no picture')}")

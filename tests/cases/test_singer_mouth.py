@@ -120,6 +120,34 @@ def test_her_mouth_closes_where_the_score_has_no_words_though_the_voice_is_loud_
                   str(((rest_red, rest_blue), (sung_red, sung_blue), (second_rest_red, second_rest_blue))))
 
 
+def test_a_score_rest_that_runs_into_the_singing_is_cut_back_to_where_the_voice_sings_defect():
+    # Defect: a song's score ran up to 2 s off the song, so a rest the score ended at 92.2 s closed her mouth while she
+    # already sang from 90 s.
+    # Fix: each end of a score's rest moves, at most 2.5 s, to where the voice really starts or stops singing.
+    folder = Path(tempfile.mkdtemp())
+    tone = 0.5 * np.sin(2 * np.pi * 220 * np.arange(int(RATE * 2)) / RATE).astype(np.float32)
+    samples = np.concatenate([tone, np.zeros(int(RATE * 2), dtype=np.float32), tone, tone])
+    voice_path = folder / "voice.wav"
+    soundfile.write(voice_path, samples, RATE)
+    # the score rests from 1.5 s to 4.5 s, half a second early and late around the voice's silence from 2 to 4 s
+    score_text = "\n".join(["X:1", "M:4/4", "L:1/16", "Q:1/4=120", 'V: Vocal name="Vocal Melody"', "K:Am", "V: Vocal",
+                            "d12z12z12d4|d16|"])
+    score_path = folder / "song.abc"
+    score_path.write_text(score_text, encoding="utf-8")
+    span_list = singer_mouth_service.find_closed_span_list(voice_path=voice_path, score_path=score_path)
+    harness.check("one stretch, cut back to the voice's silence from 2 to 4 s",
+                  len(span_list) == 1 and abs(span_list[0][0] - 2.0) < 0.1 and abs(span_list[0][1] - 4.0) < 0.1,
+                  str(span_list))
+    # the voice sings again from 4 s but breathes for 0.2 s right where the score's rest ends (4.4 to 4.6 s): the rest
+    # still ends where the singing starts
+    breath_samples = np.concatenate([tone, np.zeros(int(RATE * 2), dtype=np.float32), tone[:int(RATE * 0.4)],
+                                     np.zeros(int(RATE * 0.2), dtype=np.float32), tone, tone])
+    soundfile.write(voice_path, breath_samples, RATE)
+    breath_span_list = singer_mouth_service.find_closed_span_list(voice_path=voice_path, score_path=score_path)
+    harness.check("a breath at the rest's end does not hold her mouth closed over the singing before it",
+                  abs(breath_span_list[0][1] - 4.0) < 0.1, str(breath_span_list))
+
+
 def test_a_singing_clip_shows_the_listening_face_only_in_the_voices_silence():
     folder = Path(tempfile.mkdtemp())
     singing_path = _build_colour_clip(path=folder / "singing.mp4", colour="red", seconds=5.5)
