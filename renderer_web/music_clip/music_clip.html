@@ -2083,12 +2083,6 @@
                                                                                                    metalness: 0.5}));
     floor.rotation.x = -Math.PI / 2;
     scene.add(floor);
-    const bars = makePaintedTexture((context2d, width, height) => {
-      ["#ff2bd6", "#22e5ff", "#ffe36b", "#7a3cff", "#4dff9a", "#ff7a3c"].forEach((color, index) => {
-        context2d.fillStyle = color;
-        context2d.fillRect(index * width / 6, 0, width / 6, height);
-      });
-    }, 192, 64);
     const cabinetMaterial = new THREE.MeshStandardMaterial({color: "#16121f", roughness: 0.5, metalness: 0.4});
     const cabinetList = [];
     for (let index = 0; index < 7; index += 1) {
@@ -2103,17 +2097,18 @@
       scene.add(cabinet);
       cabinetList.push(cabinet);
     }
+    // every cabinet plays her face, so she is on screen from the scene's first second: the hero cabinet in her own
+    // colours, the others lightly tinted in their cabinet's neon colour
     const heroIndex = 4;
+    const face = context.faces[sceneSpec.face ?? 0];
     const screenList = cabinetList.map((cabinet, index) => {
-      let screen;
-      if (index === heroIndex) {
-        screen = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 0.78, {feather: 0.05, scan: 0.8, brightness: 1.1});
-        screen.scale.y = 0.6 / screen.userData.height;
-      } else {
-        screen = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.6), new THREE.MeshBasicMaterial({map: bars.clone(),
-                                                                                                toneMapped: false}));
-        screen.material.map.needsUpdate = true;
+      const tint = new THREE.Color("#ffffff");
+      if (index !== heroIndex) {
+        tint.lerp(new THREE.Color([MAGENTA, CYAN, VIOLET][index % 3]), 0.35);
       }
+      const screen = makeSingerSheet(face, 0.78, {feather: 0.05, scan: 0.8, brightness: index === heroIndex ? 1.1 : 0.9,
+                                                  tint});
+      screen.scale.y = 0.6 / screen.userData.height;
       screen.position.set(0, 1.65, 0.51);
       cabinet.add(screen);
       return screen;
@@ -2130,12 +2125,10 @@
 
     function update(local, length, beat) {
       screenList.forEach((screen, index) => {
-        if (index !== heroIndex) {
-          screen.material.map.offset.x = (local * (0.2 + index * 0.05)) % 1;
-        } else {
-          screen.material.uniforms.time.value = local;
-          screen.material.uniforms.glitch.value = beat.isStrong ? 0.5 * beat.pulse : 0;
-        }
+        screen.material.uniforms.time.value = local;
+        // the hero screen glitches on every strong beat, the others take turns on alternate beats
+        const isGlitching = index === heroIndex || index % 2 === beat.index % 2;
+        screen.material.uniforms.glitch.value = beat.isStrong && isGlitching ? 0.5 * beat.pulse : 0;
       });
       cabinetList.forEach((cabinet, index) => {
         cabinet.children[1].userData.glow.material.opacity = 0.35 + 0.45 * (index % 2 === beat.index % 2 ? beat.pulse : 0);

@@ -197,6 +197,29 @@ def test_the_neon_city_scenes_render_her_face_half_and_full_body_with_a_mask_and
         harness.check(f"the {kind} scene draws something", float(frame.mean()) > 3.0, f"{kind}: {float(frame.mean())}")
 
 
+def test_the_arcade_shows_her_face_from_its_first_second_to_its_last_defect():
+    # Defect: the arcade drew her face on one cabinet the camera reached only in the scene's last seconds, and colour
+    # bars on the other six, so most of a 15 s arcade scene showed no singer.
+    # Fix: every cabinet screen plays her face, each lightly tinted, so she is on screen for the whole scene.
+    folder = _build_folder()
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=0x00ff00:s=256x256:r=25:d=4", "-c:v",
+                    "libx264", "-pix_fmt", "yuv420p", str(folder / "green.mp4")], check=True)
+    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    spec["duration"] = SONG_SECONDS
+    spec["scenes"] = [{"kind": "arcade", "start": 0, "face": 0}]
+    spec["faces"] = [{"video": "green.mp4", "tint": "#ffffff"}]
+    spec["drops"] = []
+    output_path = folder / "arcade.mp4"
+    music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path, work_dir=folder / "work")
+    # seconds clear of the clip's fade in and fade out, at the scene's start, middle and end
+    for second in (0.8, SONG_SECONDS / 2, SONG_SECONDS - 0.8):
+        frame_bytes = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(second), "-i", str(output_path), "-frames:v", "1",
+                                      "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+        frame = np.frombuffer(frame_bytes, dtype=np.uint8).reshape(-1, 3).astype(int)
+        green_share = float((frame[:, 1] > 2 * (frame[:, 0] + frame[:, 2]) + 40).mean())
+        harness.check(f"her face is on screen at {second} s of the arcade", green_share > 0.01, f"{second}: {green_share}")
+
+
 def test_a_renderer_that_fails_is_a_render_error_with_its_last_words():
     folder = _build_folder()
     spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
