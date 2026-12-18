@@ -19,7 +19,7 @@ from services import drawing_list_service
 
 DEFAULT_MODEL = "klein"                                       # FLUX.2 klein: the picture model that keeps a person from a photo
 DEFAULT_SIZE = "1024x1024"                                    # a square, the shape of a strip's frame (picture protocol, part 5)
-DRAW_TIMEOUT_S = 900                                          # one drawing took up to 268 s on the owner's Mac, its first one more
+DRAW_TIMEOUT_S = 3600                                         # one drawing took up to 268 s on the owner's Mac, its first one more
 SERVER_START_WAIT_S = 120                                     # how long a server started here may take to answer
 SERVER_POLL_S = 2.0                                           # how often a starting server is asked whether it answers
 
