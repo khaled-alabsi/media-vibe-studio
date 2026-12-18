@@ -8,7 +8,7 @@ video of this taste: it shows every scene's tool, its data, its context, its spo
 **The template** is `template/`: the example's 7 scenes, tools, look, events and moves, with every picture a grey card of
 the same size that names what goes there, every spoken line a sentence that says what it tells, every caption, year,
 name and quote a placeholder, and the clip a grey placeholder clip. A new video of this taste starts as a copy of
-`template/` in `output/studio-projects/<name>/`: put the person's photos into `media/` and write the words. The roles,
+`template/` in `output/<name>/`: put the person's photos into `media/` and write the words. The roles,
 the opening on the actor's photo and the life under the ruler of years are kept in every video; every other scene is
 guidance and can be redesigned, enhanced and extended. The role pictures are drawn for each video, as the taste's "Draw
 sketches" part says.

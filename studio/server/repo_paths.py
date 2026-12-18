@@ -24,5 +24,5 @@ PAGE_DIR = Path(os.environ.get("MVS_PAGE_DIR") or WEB_DIR / "dist")   # the buil
 TEMPLATES_DIR = D2V_DIR / "renderer_web" / "templates"    # the web templates' pages and their contracts
 NODE_MODULES_DIR = REPO_ROOT / "node_modules"             # the libraries the page and the template pages load
 PRESENTERS_DIR = D2V_DIR / "assets" / "presenters"        # the avatar faces, one picture each
-DEFAULT_PROJECTS_DIR = REPO_ROOT / "output" / "studio-projects"   # the user's projects; git ignores `output/`
+DEFAULT_PROJECTS_DIR = REPO_ROOT / "output"               # the user's projects, one folder each beside the command-line runs; git ignores `output/`
 DEFAULT_SAMPLES_DIR = REPO_ROOT / "studio" / "samples"    # the finished videos kept as samples; git keeps this folder

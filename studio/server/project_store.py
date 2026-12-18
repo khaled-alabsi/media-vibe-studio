@@ -136,8 +136,8 @@ def create_project(projects_dir: Path,
         raise StudioRequestError(f"The studio does not make a project of the kind \"{kind}\". Pick one of: {', '.join(sorted(KIND_SETTINGS))}.")
     folder_name = make_folder_name(project_name=project_name)
     project_file = projects_dir / folder_name / PROJECT_FILE
-    if project_file.exists():
-        raise StudioRequestError(f"A project with the name \"{folder_name}\" exists already. Pick another name.")
+    if project_file.parent.exists():   # the projects sit beside command-line runs: any folder of that name is taken
+        raise StudioRequestError(f"A video with the name \"{folder_name}\" exists already. Pick another name.")
     created_at = _read_clock()
     project = {"folder": folder_name,
                "name": project_name,
@@ -162,7 +162,7 @@ def _find_free_short_name(projects_dir: Path,
 
     short_name = f"{long_name}{SHORT_NAME_SUFFIX}"
     count = 1
-    while (projects_dir / make_folder_name(project_name=short_name) / PROJECT_FILE).exists():
+    while (projects_dir / make_folder_name(project_name=short_name)).exists():
         count += 1
         short_name = f"{long_name} (Short {count})"
 
@@ -206,8 +206,8 @@ def make_short_from_project(projects_dir: Path,
     chosen_name = short_name.strip() or _find_free_short_name(projects_dir=projects_dir, long_name=source["name"])
     new_folder = make_folder_name(project_name=chosen_name)
     new_file = projects_dir / new_folder / PROJECT_FILE
-    if new_file.exists():
-        raise StudioRequestError(f"A project with the name \"{new_folder}\" exists already. Pick another name for the Short.")
+    if new_file.parent.exists():
+        raise StudioRequestError(f"A video with the name \"{new_folder}\" exists already. Pick another name for the Short.")
     created_at = _read_clock()
     kept = json.loads(json.dumps({key: value for key, value in source.items() if key not in SHORT_OWN_KEYS}))
     kept["scenes"] = [source["scenes"][number - 1] for number in scene_number_list]
@@ -226,7 +226,7 @@ def find_free_project_name(projects_dir: Path,
 
     free_name = project_name
     count = 1
-    while (projects_dir / make_folder_name(project_name=free_name) / PROJECT_FILE).exists():
+    while (projects_dir / make_folder_name(project_name=free_name)).exists():
         count += 1
         suffix = f" {count}"
         free_name = f"{project_name[:MAX_FOLDER_NAME_CHARS - len(suffix)].rstrip()}{suffix}"   # the number stays inside the folder name's length

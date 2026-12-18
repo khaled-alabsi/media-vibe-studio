@@ -8,8 +8,8 @@ import numpy as np
 from PIL import Image
 
 MAX_USES_OF_ONE_PHOTO = 2          # the owner: "one photo can be maximal used two times" (constitution rule 28)
-# Two colour photos whose colour counts overlap this much are one shoot. Measured on the photos of the Studio projects under
-# output/studio-projects: at 0.80 every match was one shoot or one photo; a talk's photos scored 0.65 to 0.91.
+# Two colour photos whose colour counts overlap this much are one shoot. Measured on the photos of the Studio projects in
+# output/: at 0.80 every match was one shoot or one photo; a talk's photos scored 0.65 to 0.91.
 LIKE_SHOOT_SHARE = 0.80
 MIN_COLOUR_SATURATION = 25         # mean saturation (of 255) below which a photo is grey: grey photos of different things scored 0.94
 MEASURE_SIDE_PX = 128              # a photo's side for the colour count

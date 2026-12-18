@@ -8,7 +8,7 @@ picture is.
 **The template** is `template/`: the example's 8 scenes, tools, looks, events and moves, with every picture a grey card
 that names what goes there, every spoken line a sentence that says what it tells, every caption, year, name and quote a
 placeholder, and the interview a grey placeholder clip. A new video of this style starts as a copy of `template/` in
-`output/studio-projects/<name>/`: put the person's photos into `media/` and write the words. The film strip of the
+`output/<name>/`: put the person's photos into `media/` and write the words. The film strip of the
 actor's roles, the opening on the actor's photo and the time rail (every important event, sorted in time) are kept in
 every video; every other scene is guidance and can be redesigned, enhanced and extended (the style, "Every video keeps
 three parts of the template"). The strip's pictures are drawn for each video, as the style's "Draw sketches" part says.

@@ -26,7 +26,7 @@ The `admin` login then stops working.
 | --- | --- | --- |
 | `--host` | `MVS_HOST` | `127.0.0.1` |
 | `--port` | `MVS_PORT` | `8790` |
-| `--projects-dir` | `MVS_PROJECTS_DIR` | `output/studio-projects` |
+| `--projects-dir` | `MVS_PROJECTS_DIR` | `output` |
 | `--users-file` | `MVS_USERS_FILE` | None, and only `admin` logs in |
 | `--base-path` | `MVS_BASE_PATH` | None, for a Studio served under an address like `/studio/` |
 
@@ -80,7 +80,7 @@ The Full video and the command line use the same programs. A finished project al
 without opening the Studio.
 
 ```bash
-mvs build --project output/studio-projects/<project folder>/project.json --talking
+mvs build --project output/<project folder>/project.json --talking
 ```
 
 Both the Fast preview and the Full video need the voice, and a Full video with a presenter needs the other
