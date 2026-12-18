@@ -1,0 +1,557 @@
+{
+ "name": "Who is Bonnie Tyler",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-singer",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "bonnie-tyler-power-ballad-piano",
+ "pictures": [
+  {
+   "file": "2016-2016_Bonnie_Tyler_by_2eight_DSC8647.jpg",
+   "prompt": "2016-bonnie-tyler-close-up-2eight",
+   "credit": "Stefan Brending (2eight) | CC BY-SA 3.0 DE | https://commons.wikimedia.org/wiki/File:2016_Bonnie_Tyler_-_by_2eight_-_DSC8647.jpg"
+  },
+  {
+   "file": "2012-Bonnie_Tyler_live_in_Berlin_2012.jpg",
+   "prompt": "2012-bonnie-tyler-live-in-berlin",
+   "credit": "Jana Natasha | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Bonnie_Tyler_live_in_Berlin_2012.jpg"
+  },
+  {
+   "file": "2013-ESC_United_Kingdom_01-2560px.JPG",
+   "prompt": "2013-bonnie-tyler-eurovision-rehearsal",
+   "credit": "Albin Olsson | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:ESC_-_United_Kingdom_01.JPG"
+  },
+  {
+   "file": "1997-Bonnie_Tyler_in_Moscow_6_May_1997_cropped_.jpg",
+   "prompt": "1997-bonnie-tyler-moscow-portrait",
+   "credit": "Nadir Chanyshev | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Bonnie_Tyler_in_Moscow,_6_May_1997_(cropped).jpg"
+  },
+  {
+   "file": "2006-Bonnie_Tyler_at_Soria_Spain_July_2006.jpg",
+   "prompt": "2006-bonnie-tyler-soria-stage",
+   "credit": "Monica Elena | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Bonnie_Tyler_at_Soria,_Spain,_July_2006.jpg"
+  },
+  {
+   "file": "1986-Bonnie_woman1_cropped_-4x.png",
+   "prompt": "1986-bonnie-tyler-portrait",
+   "credit": "Not named (uploaded by Bazsi888) | CC BY-SA 2.5 | https://commons.wikimedia.org/wiki/File:Bonnie_woman1_(cropped).JPG; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2011-Bonnie_Tyler_sound_check_in_Poland_May_2011.png",
+   "prompt": "2011-bonnie-tyler-sound-check-poland",
+   "credit": "Przemysław Zając | CC BY-SA 1.0 | https://commons.wikimedia.org/wiki/File:Bonnie_Tyler_sound_check_in_Poland,_May_2011.png"
+  },
+  {
+   "file": "2011-Bonnie_Tyler_in_Moscow_2011-4x.png",
+   "prompt": "2011-bonnie-tyler-moscow-portrait",
+   "credit": "Сергей Арзуманян | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Bonnie_Tyler_in_Moscow_2011.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2012-Bonnie_Tyler_live_in_Bucharest_Romania.jpg",
+   "prompt": "2012-bonnie-tyler-bucharest-black-and-white",
+   "credit": "Alin Craciun | GFDL | https://commons.wikimedia.org/wiki/File:Bonnie_Tyler_live_in_Bucharest,_Romania.jpg"
+  },
+  {
+   "file": "2016-2016_Bonnie_Tyler_by_2eight_DSC8564-1280px.jpg",
+   "prompt": "2016-bonnie-tyler-singing-2eight",
+   "credit": "Stefan Brending (2eight) | CC BY-SA 3.0 DE | https://commons.wikimedia.org/wiki/File:2016_Bonnie_Tyler_-_by_2eight_-_DSC8564.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-opening",
+   "title": "Opening: Bonnie Tyler's face",
+   "context": "The first seconds: her face, the song she is best known for, the surprising fact that its writer first wrote it for a vampire musical, and her name.",
+   "template": "stage_bar",
+   "data": {
+    "src": "resource:2016-2016_Bonnie_Tyler_by_2eight_DSC8647.jpg",
+    "face": {
+     "x": 0.22,
+     "y": 0.1,
+     "w": 0.55,
+     "h": 0.35
+    },
+    "genre": "rock",
+    "kicker": "Known for",
+    "song": "Total Eclipse of the Heart",
+    "name": "Bonnie Tyler",
+    "shots": [
+     {
+      "src": "resource:2012-Bonnie_Tyler_live_in_Berlin_2012.jpg",
+      "from": {
+       "x": 0.45,
+       "y": 0.35
+      },
+      "to": {
+       "x": 0.55,
+       "y": 0.4
+      }
+     },
+     {
+      "src": "resource:2013-ESC_United_Kingdom_01-2560px.JPG",
+      "from": {
+       "x": 0.45,
+       "y": 0.35
+      },
+      "to": {
+       "x": 0.55,
+       "y": 0.4
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know Total Eclipse of the Heart.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "bar",
+       "targets": [],
+       "at": 0.1
+      },
+      {
+       "action": "print",
+       "targets": [
+        "song"
+       ],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "Its writer first wrote it as a love song for a vampire musical.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "The Welsh singer Bonnie Tyler sang it.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "print",
+       "targets": [
+        "name"
+       ],
+       "at": 0.4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-start",
+   "title": "Where it started: Skewen",
+   "context": "After her name, the story goes back to the girl: a miner's daughter whose mother sang opera at home, a shy girl who sang into her hairbrush, and the competition that made her want to be a singer.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:1997-Bonnie_Tyler_in_Moscow_6_May_1997_cropped_.jpg",
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.3,
+      "y": 0.2,
+      "w": 0.42,
+      "h": 0.4,
+      "person": true,
+      "note": "Skewen, 1951"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "She was born Gaynor Hopkins in nineteen fifty-one, in Skewen, near Swansea.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "label",
+       "targets": [
+        "face"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "Her father was a coal miner. Her mother sang opera.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "The girl was shy, but at home she sang into her hairbrush.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "She yearned to sing in front of people. In nineteen sixty-nine, her aunt entered her in a talent competition.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-clubs-and-voice",
+   "title": "The clubs, her husband, her name and her voice",
+   "context": "After the competition made her want to sing, she sang in clubs, where she met her husband, was found by a talent scout, got a new name, and then nearly lost her voice.",
+   "template": "tour_photos",
+   "data": {
+    "genre": "rock",
+    "stops": [
+     {
+      "id": "club",
+      "src": "resource:2006-Bonnie_Tyler_at_Soria_Spain_July_2006.jpg",
+      "year": 1969,
+      "place": "Swansea",
+      "from": {
+       "x": 0.55,
+       "y": 0.3
+      },
+      "to": {
+       "x": 0.6,
+       "y": 0.4
+      }
+     },
+     {
+      "id": "voice",
+      "src": "resource:1986-Bonnie_woman1_cropped_-4x.png",
+      "year": 1976,
+      "place": "Britain",
+      "from": {
+       "x": 0.5,
+       "y": 0.2
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.35
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "After the competition, she sang in clubs. She started dating Robert Sullivan, the manager of her club.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "club"
+       ],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "After four years together, she married him.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "At a Swansea club, talent scout Roger Bell heard her.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "He invited her to London for a demo. Elvis's record company offered her a deal. It had her change her name to Bonnie Tyler.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "Her first hit, Lost in France, came in nineteen seventy-six. But she had growths removed from her vocal cords.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "voice"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Her doctor told her not to speak for six weeks.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "One day she screamed out of frustration.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "The scream damaged her voice.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "Six months later, it came back huskier.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-records",
+   "title": "It's a Heartache and Total Eclipse of the Heart",
+   "context": "After her voice came back huskier, it made her first hit in America, and it brought her to Jim Steinman and the song of the opening.",
+   "template": "gold_disc_wall",
+   "data": {
+    "genre": "rock",
+    "artist": "Bonnie Tyler",
+    "records": [
+     {
+      "id": "heartache",
+      "title": "It's a Heartache",
+      "year": 1977
+     },
+     {
+      "id": "eclipse",
+      "title": "Total Eclipse of the Heart",
+      "year": 1983
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "With her new voice, It's a Heartache became her hit in America.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "award",
+       "targets": [
+        "heartache"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "Her sound was country rock. She wanted rock, like Meat Loaf's Bat Out of Hell. So she asked her label to approach its writer, Jim Steinman.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "Her albums had not impressed Steinman, but her voice on her demos did.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "In nineteen eighty-two, she recorded his Total Eclipse of the Heart.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "award",
+       "targets": [
+        "eclipse"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "She wrote to a friend about it in these words. \"I recorded an incredible song today. The trouble is, it's so long, I don't think anybody will ever play it.\"",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "It went to number one in Britain and America. Britain's Variety Club named her Best Recording Artist.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-life",
+   "title": "The children she never had, and her mother",
+   "context": "After the song went round the world, her own life: the children she put off for her career and never had, and her mother's death.",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:2011-Bonnie_Tyler_in_Moscow_2011-4x.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2011-Bonnie_Tyler_sound_check_in_Poland_May_2011.png",
+      "from_animation": 2
+     }
+    ],
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.3,
+      "y": 0.14,
+      "w": 0.4,
+      "h": 0.42,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Her career was so big that she and Robert put off children. At thirty-nine, she miscarried, and they never had any.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "She lost her mother too, at eighty, to Alzheimer's disease.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-death",
+   "title": "Her death, and her song",
+   "context": "After her losses, she kept working until the illness of 2026, then her death in Portugal, and the song that still plays.",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:2012-Bonnie_Tyler_live_in_Bucharest_Romania.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.06,
+     "w": 0.4,
+     "h": 0.3
+    },
+    "name": "Bonnie Tyler",
+    "died": 2026,
+    "place": "Portugal"
+   },
+   "animations": [
+    {
+     "words": "She kept working, and in May twenty twenty-six she needed emergency intestinal surgery in Portugal. Doctors put her in a coma. In July she died there, at seventy-five. Her husband survived her.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "Total Eclipse of the Heart has passed a billion streams on Spotify.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-question",
+   "title": "A question for you",
+   "context": "After her death and her song under the eclipse, a pause over a new photo of her on stage, then one question for the comments.",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:2016-2016_Bonnie_Tyler_by_2eight_DSC8564-1280px.jpg"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which line of Total Eclipse of the Heart do you sing along to?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}
