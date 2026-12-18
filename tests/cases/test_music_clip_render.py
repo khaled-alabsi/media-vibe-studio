@@ -73,8 +73,10 @@ def test_the_render_spec_has_whole_paths_the_beats_read_in_and_the_sound_fading_
     whole["duration"] = SONG_SECONDS
     whole["scenes"][1]["start"] = 1.5
     # the click track clicks at its first moment: a whole song that starts loud would start hard, so it fades
-    harness.check("a clip of the whole song that starts loud fades its sound",
-                  music_clip_render_service.build_render_spec(spec=whole, spec_dir=folder)["audio_fades"] is True, "loud")
+    loud = music_clip_render_service.build_render_spec(spec=whole, spec_dir=folder)
+    harness.check("a clip of the whole song that starts loud fades its sound", loud["audio_fades"] is True, "loud")
+    harness.check("the render spec can be written as JSON, as the renderer reads it",
+                  json.loads(json.dumps(loud))["audio_fades"] is True, "json")
     # Defect: a song the music model cut off at 180 s while it still played was laid under a whole clip unchanged, so the
     # sound started and stopped at full level while the picture faded. Fix: a whole song fades only where its first or
     # last half second is loud; a song that starts and ends quietly is kept as it is.
@@ -190,18 +192,29 @@ def test_the_neon_city_scenes_render_her_face_half_and_full_body_with_a_mask_and
     folder = _build_folder()
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=white:s=64x112", "-frames:v", "1",
                     str(folder / "mask.png")], check=True)
-    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
-    kind_list = sorted(NEON_SCENE_KIND_SET)
-    spec["duration"] = SONG_SECONDS
-    spec["scenes"] = [{"kind": kind, "start": round(index * SONG_SECONDS / len(kind_list), 3), "face": index % 2}
-                      for index, kind in enumerate(kind_list)]
-    spec["faces"][1]["mask"] = "mask.png"
-    spec["drops"] = [{"at": 3.6, "effect": "crack"}]
-    output_path = folder / "neon.mp4"
-    second_list = [scene["start"] + 0.25 for scene in spec["scenes"]]
-    record = music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path,
-                                                   work_dir=folder / "work", still_second_list=second_list)
-    harness.check("every frame of the song was drawn", record["frames"] == 40, str(record))
+    base_spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    all_kind_list = sorted(NEON_SCENE_KIND_SET)
+    # six scenes to a clip, so each lasts about two thirds of a second and its frame at 0.25 s is past the fade between
+    # scenes (twelve in one 4 s clip put that frame inside the fade)
+    half = (len(all_kind_list) + 1) // 2
+    for part, kind_list in enumerate([all_kind_list[:half], all_kind_list[half:]]):
+        spec = copy.deepcopy(base_spec)
+        spec["duration"] = SONG_SECONDS
+        spec["scenes"] = [{"kind": kind, "start": round(index * SONG_SECONDS / len(kind_list), 3), "face": index % 2}
+                          for index, kind in enumerate(kind_list)]
+        spec["faces"][1]["mask"] = "mask.png"
+        spec["drops"] = [{"at": 3.6, "effect": "crack"}]
+        output_path = folder / f"neon-{part}.mp4"
+        second_list = [scene["start"] + 0.25 for scene in spec["scenes"]]
+        record = music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path,
+                                                       work_dir=folder / f"work-{part}", still_second_list=second_list)
+        harness.check("every frame of the song was drawn", record["frames"] == 40, str(record))
+        _check_scenes_draw(output_path=output_path, second_list=second_list, kind_list=kind_list)
+
+
+def _check_scenes_draw(output_path: Path,
+                       second_list: list[float],
+                       kind_list: list[str]) -> None:
     for second, kind in zip(second_list, kind_list):
         frame_bytes = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(second), "-i", str(output_path), "-frames:v", "1",
                                       "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout

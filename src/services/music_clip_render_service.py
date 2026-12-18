@@ -47,7 +47,7 @@ def _has_loud_edge(song_path: Path) -> bool:
     level_list = [20 * np.log10(np.sqrt((part ** 2).mean()) + 1e-9)
                   for part in (mono_array[:edge_samples], mono_array[-edge_samples:])]
 
-    return max(level_list) > LOUD_EDGE_DB
+    return bool(max(level_list) > LOUD_EDGE_DB)              # a plain bool: the render spec is written as JSON
 
 
 def build_render_spec(spec: dict,
