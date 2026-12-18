@@ -6,7 +6,9 @@ avatar, video model, music model and animated design, with the singer shown at e
 Every video of this concept:
 
 - Gets its song from a music model, sung in a voice that matches the singer on screen (a young woman's voice gets a
-  young woman's face), and never changes the song's audio after it is made.
+  young woman's face), and never changes the song's audio after it is made. A song of a kind that has a song
+  blueprint (`agent-context/song-blueprints/`) is made by that blueprint: read it to its last line before you write
+  the lyrics or the prompt.
 - Shows its singer, a talking avatar, at every body size across the clip: her face, her half body and her full body.
 - Never shows the avatar's face plainly for long. The main goal is to hide what makes an avatar look made by a
   computer: each shot of her face is short, and an effect lies over its details (glass, smoke, grain, colour, light,

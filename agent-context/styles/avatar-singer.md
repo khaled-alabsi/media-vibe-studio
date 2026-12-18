@@ -60,7 +60,8 @@ starts from them instead of from a hand-made page:
   the song (the Demucs model on the model server). `sing` makes the avatar's singing clip and her listening clip with
   Vidu S3 Avatar; its licence bans any use in the European Union, the United Kingdom, the United States and South
   Korea without its maker's written permission, so read it before you cast her. Make every song with its score (ACE
-  Music's `--abc --score-output <song>.abc`). `mouth` closes her mouth wherever the voice is silent, and with
+  Music's `--abc --score-output <song>.abc`), and by the song blueprint of its kind when one exists
+  (`agent-context/song-blueprints/`, such as `techno-to-hard-rock.md`). `mouth` closes her mouth wherever the voice is silent, and with
   `--score <song>.abc` also wherever the score's singing voice rests 1.5 s or more: the split voice can stay loud where
   no words are sung (the neon song's voice was loud with no words from 60 to 70 s, and her mouth moved). `mask` makes the grey mask of her picture that the effects need; make a full body clip's mask from
   that clip's own first frame, since the clip's size and framing can differ from the picture it was made from, and
