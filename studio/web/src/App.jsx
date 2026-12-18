@@ -32,6 +32,7 @@ import {SceneDetails} from "./SceneDetails.jsx";
 import {SceneList} from "./SceneList.jsx";
 import {SaveSceneDialog} from "./SaveSceneDialog.jsx";
 import {ShareDialog} from "./ShareDialog.jsx";
+import {MusicVideoPage} from "./MusicVideoPage.jsx";
 import {StartScreen} from "./StartScreen.jsx";
 import {setThumbnailsAvailable} from "./thumbnail_client.js";
 import {MOTION_MS} from "./theme.js";
@@ -44,6 +45,7 @@ const PREVIEW_WAIT_MS = 500;    // a pause this long rebuilds the live view of t
 const NOTICE_MS = 8000;         // the "Scene deleted. Undo" notice stays this long (the owner asked for some seconds)
 const PHONE_TABS = [["scenes", "Scenes"], ["view", "View"], ["details", "Details"]];
 const PROJECT_HASH = /^#\/project\/([a-z0-9-]+)$/;
+const MUSIC_HASH = /^#\/music\/([a-z0-9-]+)$/;   // the address of a music video's page
 const PHONE_WIDTH = 820;        // at this width and below the panels are tabs (app.css)
 const PHONE_QUERY = `(max-width: ${PHONE_WIDTH}px)`;
 const PANEL_STORE_KEY = "mvs-panels";   // the panels' widths and which are folded, kept in this browser (a convenience, never needed)
@@ -950,7 +952,14 @@ function readAddressFolder() {
   return match ? match[1] : "";
 }
 
+// Give me the folder of the music video the address names ("#/music/bottles-clip"), or "" when it names none.
+function readMusicFolder() {
+  const match = window.location.hash.match(MUSIC_HASH);
+  return match ? match[1] : "";
+}
+
 export function App() {
+  const [musicFolder, setMusicFolder] = useState(readMusicFolder);   // the music video whose page shows, "" for none
   const [me, setMe] = useState(null);               // the logged-in user and the others to share with
   const [isLoggedOut, setIsLoggedOut] = useState(false);
   const [catalogue, setCatalogue] = useState(null);
@@ -989,6 +998,7 @@ export function App() {
   // returns to the list and Forward to the project), and a change of the address (Back, Forward, a typed address) shows what it names.
   useEffect(() => {
     const onAddressChange = async () => {
+      setMusicFolder(readMusicFolder());
       const folder = readAddressFolder();
       const shown = projectRef.current;
       if (!folder && shown) {
@@ -1009,6 +1019,7 @@ export function App() {
     setMe(null);
     setProject(null);
     window.location.hash = "";
+    setMusicFolder("");
     setIsLoggedOut(true);
   };
 
@@ -1026,6 +1037,14 @@ export function App() {
     setStartDraft(false);
     setProject(null);
   };
+  const openMusicVideo = (folder) => {
+    window.location.hash = `#/music/${folder}`;
+    setMusicFolder(folder);
+  };
+  const closeMusicVideo = () => {
+    window.location.hash = "#/";
+    setMusicFolder("");
+  };
   usePublishApp({me, catalogue, open, close});
   if (problem) {
     return <Text c="red" role="alert" p="md">{problem}</Text>;
@@ -1036,7 +1055,10 @@ export function App() {
   if (!me || !catalogue || isOpeningProject) {
     return <Text c="dimmed" p="lg">Loading Media Vibe Studio…</Text>;
   }
+  if (musicFolder) {
+    return <MusicVideoPage key={musicFolder} folder={musicFolder} user={me.user} onLogOut={logOut} onClose={closeMusicVideo} />;
+  }
   return project
     ? <Editor key={project.folder} catalogue={catalogue} me={me} startProject={project} startTopic={startTopic} startDraft={startDraft} onClose={close} />
-    : <StartScreen user={me.user} catalogue={catalogue} onOpen={open} onLogOut={logOut} />;
+    : <StartScreen user={me.user} catalogue={catalogue} onOpen={open} onOpenMusicVideo={openMusicVideo} onLogOut={logOut} />;
 }

@@ -8,6 +8,7 @@ import {ColorSchemeMenu} from "./ColorSchemeMenu.jsx";
 import {CHALKBOARD_TOOL, startProject} from "./first_scene_model.js";
 import {InfoButton} from "./InfoButton.jsx";
 import {Logo} from "./Logo.jsx";
+import {MusicVideoSection} from "./MusicVideoSection.jsx";
 import {Thumb} from "./Thumb.jsx";
 import {sayChangedAgo} from "./time_words.js";
 import {ToolPicker} from "./ToolPicker.jsx";
@@ -19,7 +20,7 @@ const KIND_LIST = [
 ];
 const SEARCH_FROM_COUNT = 9;     // a search box shows once there are more projects than this
 
-export function StartScreen({user, catalogue, onOpen, onLogOut}) {
+export function StartScreen({user, catalogue, onOpen, onOpenMusicVideo, onLogOut}) {
   const [name, setName] = useState("");
   const [topic, setTopic] = useState("");   // what the video is about: when it is written, the new project opens with a plan of its scenes
   const [kind, setKind] = useState("short");
@@ -148,6 +149,7 @@ export function StartScreen({user, catalogue, onOpen, onLogOut}) {
         <TemplateSection templateList={templateList}
                          onStart={(template) => openNewFrom((picked) => api.startFromVideoTemplate(picked.styleName, picked.tasteName), template)} />
         <SampleSection sampleList={sampleList} onStart={(folder) => openNewFrom(api.startFromSample, folder)} />
+        <MusicVideoSection onOpen={onOpenMusicVideo} />
         {projectList.length >= SEARCH_FROM_COUNT && (
           <TextInput type="search" id="search-projects" name="search-projects" aria-label="Search projects" placeholder="Search your projects" value={search}
                      onChange={(event) => setSearch(event.currentTarget.value)} />

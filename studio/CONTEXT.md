@@ -149,6 +149,29 @@ The server (`server/`, Python, standard library only, plus d2v's own packages):
   `stopped` ("Stopped"), a job still waiting for the video before it is `stopped` at once, and the next build chooses the
   same run folder again and goes on from what was drawn and made. `MVS_FULL_BUILD_SCRIPT` names a script run in place of
   d2v's build, for the studio's own tests.
+- `process_group_service.py` ends a child program and everything it started: a termination signal to its process group at
+  once and a kill after a grace time (`taskkill` on Windows). The full video's Stop and the music video's Stop both use it.
+- The music video place has four server parts and no model of its own; each tool of it is the program's `mvs music-video
+  ACTION` run as a child process in its own process group.
+  `music_video_workspace_service.py` keeps a music video as a folder `<projects folder>/.music-videos/<folder>/` (hidden
+  from the project list) with `workspace.json` (name, owner, the list of files with their kind, what made each and what it was
+  made from) and `files/`; only its owner reads it. Uploads are raw request bodies of up to 120 MB, accepted by kind (song,
+  picture, voice, singing clip, listening clip, shot) and by file ending, and never overwrite a file.
+  `music_video_job_service.py` checks each tool's request against the registered files (a wrong kind or a missing file is
+  refused in a plain sentence), names the output files by number (`beats-1.json`, `singing-1.mp4`, `clip-1.mp4`), runs the
+  command, and keeps each job `{id, action, title, status running | done | failed | stopped, message, done, total,
+  lineList, outputList, failureReason, expectedSeconds, elapsedSeconds}` in memory and in `jobs/<id>.json`, with the
+  command's output in `jobs/<id>.log`; a job found running after a restart reads stopped. The jobs that load a model
+  or draw frames (mouth, join, render, make) run one at a time. A failed job gives the program's own reason (the line
+  `music-video <action>: ...` without its prefix). `MVS_MUSIC_VIDEO_SCRIPT` names a script run in place of the program's
+  command, for the studio's own tests.
+  `music_video_spec_service.py` reads the scene contract of the music clip page (`renderer_web/music_clip/music_clip.contract.json`:
+  the scene kinds, the drop effects, the glass shapes, the limits), and reads, checks and saves a clip's scenes with the
+  program's own check, refusing a save with every problem joined.
+  `music_video_models_service.py` gives one card for each model the music video uses (Vidu S3 Avatar, Demucs, the two
+  video models): its name, maker, licence and conditions from the program's record of the model, replaced by the model
+  server's own record when a server answers, and one sentence on whether the model server named in this computer's
+  settings has it. Its conditions are the same text the program prints before a tool starts the model.
 - `thumbnail_service.py` and `thumbnail_frames.mjs` draw the small pictures of scenes (the scene list, the tool cards,
   the project cards, the look cards, the Make dialogs): each is the scene's own tool page at the video's size at the end of
   its first animation, a JPEG up to 320 px on its long side, drawn by one Chromium (Playwright, no model) at a time under a lock
@@ -169,6 +192,22 @@ The page's one `package.json` is the repository's root one. The sources are in `
   notice's words right before its change, `changeProject` then keeps the project as it was (up to 30 steps), and the
   top bar's Undo, the notice's Undo and Ctrl+Z or Cmd+Z (not inside a text box, which keeps its own) put the newest
   one back and save it.
+- The music video place is a page of its own at `#/music/<folder>`, which `App.jsx` shows in place of the editor and the
+  start screen; the start screen's section "Music videos" (`MusicVideoSection.jsx`) lists the user's music videos and starts
+  a new one. `MusicVideoPage.jsx` holds the header, the jobs (`MusicJobs.jsx`: each running job with its sentence, its bar
+  when its length is known, the time it has run and a Stop button; the ended ones in a fold, with the program's reason for
+  a failed one) and six tabs, all kept mounted: Song (`MusicSongPart.jsx`: bring a song, find its beats and loud jumps,
+  drawn by `SongChart.jsx`, split its voice), Singer (`MusicSingerPart.jsx`: her picture and grey mask, her singing and
+  listening clips, her mouth closed in the silences), Shots (`MusicShotsPart.jsx`: a video model's shot from a prompt and
+  her picture, joining shots), Scenes (`MusicScenesPart.jsx` and `MusicSceneEditor.jsx`: plan the scenes, then change each
+  scene's idea, start and singer clip, each loud jump's effect and each singer clip's colour, with the contract's check
+  on every change), Clip (`MusicClipPart.jsx`: draw the clip, the whole path in one go, the player and the pictures of
+  chosen seconds) and Licences (`MusicModelsPart.jsx`, each card drawn by `ModelLicence.jsx`). The Singer tab shows the
+  Vidu S3 Avatar licence above the buttons that start the model, and those buttons stay off until the licence has loaded.
+  The plain functions (the words for a time, which file a choice stands at, the loudness drawn, each change of the scenes)
+  are in `music_video_model.js`, with no page. Choices are native selects and the glass colour is the browser's own colour
+  input, so a phone shows its own pickers. A job goes on when the page is closed, and the page finds it again by asking
+  the server every 2 s while one runs.
 - `StartScreen.jsx`, `LoginScreen.jsx`, `SceneList.jsx`, `LiveView.jsx`, `SceneDetails.jsx` are the screens and the three
   panels. The start screen shows, between the New project card and the project lists, a row "Start from a template" (each
   style's template and each taste's template by its first scene) and a row "Start from a sample" (each
@@ -538,6 +577,14 @@ font; the d2v template pages in the frame are not restyled.
   running one is handed back) and gives its job `{status: running | done | failed, phase: voice | mp4 | done, message}`,
   which `GET .../pre-video` keeps up to date and which ends `done` with `lineCount` and `seconds` (of speech); `GET
   .../pre-video/file` is its MP4 (`pre-video/pre-video.mp4`), answering `Range` requests like the preview's.
+- The music video place answers under `/api/music-videos`, for the logged-in owner of each music video: `GET` lists the
+  user's music videos and `POST` with `{name}` makes one; `GET /contract` gives the scene contract and `GET /models` the
+  model cards with their licences; `GET /<folder>` gives the music video with its files and jobs; `POST
+  /<folder>/upload/<kind>/<file name>` keeps the raw body as a file; `GET /<folder>/files/<name>` serves a file and answers
+  `Range` requests; `POST /<folder>/jobs` with `{action, ...}` starts a tool (a wrong or missing file answers 400 with a
+  plain sentence, a second heavy job waits for the first); `POST /<folder>/jobs/<id>/stop` ends one with every program it
+  started; `GET` and `PUT /<folder>/spec/<name>` read and save a clip's scenes (a save with a problem answers 400 with every
+  problem), and `POST /<folder>/spec-check` checks scenes the person has changed, without saving.
 - A request the server cannot carry out answers 400 with `{error}`, which the page shows.
 - Files are served only from the built page `studio/web/dist/` (at the root: `/`, `/assets/...`), `node_modules/`,
   `media-vibe-studio/renderer_web/` and `media-vibe-studio/assets/`; any other path is a 404.
@@ -780,6 +827,17 @@ side of the screen.
   colour checks the browser tests share. The program's own part is `tests/cases/test_studio_build_talking.py`.
   The stand-in can also hold with a helper program beside it, and say when it is held through a second pipe, so the
   stop tests check that both programs end.
+- `tests/test_music_video.py`, `tests/music_video_model.test.mjs` and `tests/music_video.e2e.test.mjs`: the music video place
+  against `tests/fake_music_video.py`, a stand-in for `mvs music-video ACTION` that prints the lines the command prints
+  (the Vidu licence line for her clips, the numbered steps of the whole path), writes a small sound, clip, picture, beats
+  file or scenes file where the job says, and fails or holds at a named pipe as a test says, so no model, renderer or model
+  server is used. The pytest file checks the owner-only folders, the uploads, the jobs and their files, the program's
+  reason for a failed one, the stop, the scenes' check and save, and the model cards against a stand-in model server; the
+  Node file checks the page's plain functions; the browser test makes a music video from a song to a clip at 320, 390, 768
+  and 1440 px (the last two with a mouse, the first two with touch), with the licence above her buttons, a job stopped
+  while it runs and a failed job, in light and dark, and keeps its screenshots in `temp/music-video-ui/shots/`. Run:
+  `.venv/bin/python -m pytest -q -c studio/pytest.ini studio/tests/test_music_video.py`, `node --test
+  studio/tests/music_video_model.test.mjs` and `node --test --test-timeout=900000 studio/tests/music_video.e2e.test.mjs`.
 - `tests/undo_and_stop.e2e.test.mjs` (Playwright, 1280 px and a 375 px phone with touch): each way to take back a delete,
   a tool change and a remove read back from the saved project, and the Stop of a full video held by the stand-in build.
   Run: `node --test --test-timeout=900000 studio/tests/undo_and_stop.e2e.test.mjs`.

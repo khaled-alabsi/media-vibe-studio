@@ -32,6 +32,10 @@ import fact_check_service
 import full_video_service
 import known_names_service
 import maker_service
+import music_video_job_service
+import music_video_models_service
+import music_video_spec_service
+import music_video_workspace_service
 import photo_search_service
 import picture_tools_service
 import plain_findings
@@ -537,6 +541,11 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             self._send_json(status=HTTPStatus.OK, body=body)
             return
 
+        # 2b3. The music videos: a user's workspaces, the song, the singer, the shots, the scenes and the clip, each tool a job in the background.
+        if part_list and part_list[0] == "music-videos":
+            self._route_music_videos(user_name=user_name, method=method, part_list=part_list[1:])
+            return
+
         # 2c. The ways to make the video: the export for the agent (A), the fast preview (B), the full video (C), and the
         # pre-video, every line spoken over its pictures before anything is drawn.
         if len(part_list) >= 3 and part_list[0] == "projects" \
@@ -588,6 +597,102 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
                                                            style_name=str(request.get("style") or "dark"),
                                                            project_dir=project_dir)
             self._send_json(status=HTTPStatus.OK, body={"findings": finding_list})
+            return
+        self._send_json(status=HTTPStatus.NOT_FOUND, body={"error": "The studio does not know this request. Reload the page; if it comes back, the page and the studio are of different versions."})
+
+    def _send_music_video_file(self,
+                               path: Path) -> None:
+        """Send a file of a music video: a sound or a clip by byte ranges (a player seeks by them), a picture or a spec whole."""
+
+        content_type = music_video_workspace_service.MEDIA_TYPE_DICT[path.suffix.lower()]
+        if path.suffix.lower() in music_video_workspace_service.RANGE_ENDINGS:
+            self._send_video(video=path, content_type=content_type)
+        else:
+            self._send_bytes(payload=path.read_bytes(), content_type=content_type, cache_control="no-cache")
+
+    def _route_music_video_files(self,
+                                 workspace_dir: Path,
+                                 method: str,
+                                 part_list: list[str]) -> bool:
+        """Take in a file the user brings (`POST upload/<kind>/<file name>`, the file as the body) or send one back
+        (`GET files/<name>`); give me whether the request was one of these."""
+
+        if method == "POST" and len(part_list) == 3 and part_list[0] == "upload":
+            length = int(self.headers.get("Content-Length") or 0)
+            if length > music_video_workspace_service.MAX_UPLOAD_BYTES:
+                raise StudioRequestError("The file is larger than the studio takes. Pick a smaller one.")
+            entry = music_video_workspace_service.save_upload(workspace_dir=workspace_dir, kind=part_list[1],
+                                                              file_name=unquote(part_list[2]), content=self.rfile.read(length))
+            self._send_json(status=HTTPStatus.CREATED, body=entry)
+            return True
+        if method == "GET" and len(part_list) >= 2 and part_list[0] == "files":
+            self._send_music_video_file(path=music_video_workspace_service.find_file_path(
+                workspace_dir=workspace_dir, name="/".join(unquote(part) for part in part_list[1:])))
+            return True
+
+        return False
+
+    def _route_music_video_work(self,
+                                workspace_dir: Path,
+                                method: str,
+                                part_list: list[str]) -> bool:
+        """The jobs and the scenes' spec of one music video; give me whether the request was one of these."""
+
+        if method == "POST" and part_list == ["jobs"]:
+            self._send_json(status=HTTPStatus.OK, body=music_video_job_service.start_job(workspace_dir=workspace_dir, request=self._read_json()))
+            return True
+        if method == "POST" and len(part_list) == 3 and part_list[0] == "jobs" and part_list[2] == "stop":
+            self._send_json(status=HTTPStatus.OK, body=music_video_job_service.stop_job(workspace_dir=workspace_dir, job_id=part_list[1]))
+            return True
+        if method == "POST" and part_list == ["spec-check"]:
+            self._send_json(status=HTTPStatus.OK, body=music_video_spec_service.check_spec(spec=self._read_json().get("spec")))
+            return True
+        if method in ("GET", "PUT") and len(part_list) >= 2 and part_list[0] == "spec":
+            spec_name = "/".join(unquote(part) for part in part_list[1:])
+            if method == "GET":
+                body = music_video_spec_service.read_spec(workspace_dir=workspace_dir, name=spec_name)
+            else:
+                body = music_video_spec_service.save_spec(workspace_dir=workspace_dir, name=spec_name, spec=self._read_json().get("spec"))
+            self._send_json(status=HTTPStatus.OK, body=body)
+            return True
+
+        return False
+
+    def _route_music_videos(self,
+                            user_name: str,
+                            method: str,
+                            part_list: list[str]) -> None:
+        """The music videos. `GET music-videos` lists the user's, `POST music-videos` with `{name}` makes one, `GET .../contract` and
+        `GET .../models` say what the page may offer and what each model's licence asks, `GET .../<folder>` gives one with its files and jobs,
+        and the rest of its addresses take a file in, send one out, start or stop a job, and read or save the scenes' spec."""
+
+        if method == "GET" and part_list == []:
+            self._send_json(status=HTTPStatus.OK, body=music_video_workspace_service.list_workspaces(projects_dir=self.projects_dir,
+                                                                                                     user_name=user_name))
+            return
+        if method == "POST" and part_list == []:
+            made = music_video_workspace_service.create_workspace(projects_dir=self.projects_dir, name=str(self._read_json().get("name", "")),
+                                                                  user_name=user_name)
+            self._send_json(status=HTTPStatus.CREATED, body=made)
+            return
+        if method == "GET" and part_list == ["contract"]:
+            self._send_json(status=HTTPStatus.OK, body=music_video_spec_service.read_contract())
+            return
+        if method == "GET" and part_list == ["models"]:
+            self._send_json(status=HTTPStatus.OK, body=music_video_models_service.list_model_cards())
+            return
+        if not part_list:
+            self._send_json(status=HTTPStatus.NOT_FOUND, body={"error": "The studio does not know this request. Reload the page."})
+            return
+        workspace_dir = music_video_workspace_service.find_workspace_dir(projects_dir=self.projects_dir, folder=part_list[0], user_name=user_name)
+        rest = part_list[1:]
+        if method == "GET" and not rest:
+            workspace = music_video_workspace_service.read_workspace(projects_dir=self.projects_dir, folder=part_list[0], user_name=user_name)
+            self._send_json(status=HTTPStatus.OK, body={**workspace, "jobList": music_video_job_service.list_jobs(workspace_dir=workspace_dir)})
+            return
+        if self._route_music_video_files(workspace_dir=workspace_dir, method=method, part_list=rest):
+            return
+        if self._route_music_video_work(workspace_dir=workspace_dir, method=method, part_list=rest):
             return
         self._send_json(status=HTTPStatus.NOT_FOUND, body={"error": "The studio does not know this request. Reload the page; if it comes back, the page and the studio are of different versions."})
 
@@ -681,8 +786,10 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         self.wfile.write(payload)
 
     def _send_video(self,
-                    video: Path) -> None:
-        """Send an MP4, or the part of it a `Range` header asks for: Safari plays a video only through range answers."""
+                    video: Path,
+                    content_type: str = "video/mp4") -> None:
+        """Send an MP4 (or another sound or clip of `content_type`), or the part of it a `Range` header asks for: Safari plays a video only
+        through range answers."""
 
         size = video.stat().st_size
         start, end, status = 0, size - 1, HTTPStatus.OK
@@ -704,7 +811,7 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             handle.seek(start)
             payload = handle.read(end - start + 1)
         self.send_response(status)
-        self.send_header("Content-Type", "video/mp4")
+        self.send_header("Content-Type", content_type)
         self.send_header("Accept-Ranges", "bytes")
         self.send_header("Content-Length", str(len(payload)))
         if status == HTTPStatus.PARTIAL_CONTENT:
