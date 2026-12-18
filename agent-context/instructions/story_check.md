@@ -94,6 +94,8 @@ again under `issues`.
 of the whole video), `kind`, `severity`, `detail` (what a viewer hears and why it loses them) and `fix`. The kinds:
 
 - `flat_opening`: an opening or welcome that does not make the viewer want to watch, or a teaser.
+- `no_work`: a video about a person that never says what the person's work is: fewer than three of their best-known
+  works named, each with what the person did in it. `animation` 0. Always `major`.
 - `no_thread`: the video, or a stretch of scenes, has no one to follow and reads as a list.
 - `list_scene`: a scene of facts or numbers in a row, with no moment to picture.
 - `no_pull`: a scene end where the viewer has no reason to go on.
