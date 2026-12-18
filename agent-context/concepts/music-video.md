@@ -9,7 +9,8 @@ Every video of this concept:
   young woman's face), and never changes the song's audio after it is made. A song of a kind that has a song
   blueprint (`agent-context/blueprints/`) is made by that blueprint: read it to its last line before you write
   the lyrics or the prompt.
-- Shows its singer, a talking avatar, at every body size across the clip: her face, her half body and her full body.
+- Shows its singer at every body size across the clip: her face, her half body and her full body, as a talking avatar
+  or in a video model's shots of her, as its style says.
 - Never shows the avatar's face plainly for long. The main goal is to hide what makes an avatar look made by a
   computer: each shot of her face is short, and an effect lies over its details (glass, smoke, grain, colour, light,
   distance, a dissolve). The owner: "when we use the avatar we will try to not show the face too long and always hide
@@ -33,6 +34,8 @@ Styles:
   her face floating through space among stars.
 - `video-model-clip`: every shot made by a video model, with the singer's pictures as its reference.
 - `avatar-design-video-mix`: the avatar, animated design and video model shots in one clip; to be done.
+- `techno`: a techno song with few words, shown by a video model's scenes of the singer listening, dancing and
+  banging her head on the song's parts, the camera moving around her, the avatar used little or not at all.
 
 The owner has not decided yet how the styles and their tastes split: "We are not sure yet how we will do that. We
 might have different styles on the tastes."
