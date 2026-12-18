@@ -1641,9 +1641,10 @@
   }
 
   function makeWetFloor(size, color) {
-    // a dark, glossy street that catches the neon
+    // a dark, glossy street that catches the neon; it mirrors the scene's bright strip-room only faintly, since seen
+    // from a low camera the full mirror turned the whole road white
     return new THREE.Mesh(new THREE.PlaneGeometry(size, size),
-                          new THREE.MeshStandardMaterial({color, roughness: 0.18, metalness: 0.6}))
+                          new THREE.MeshStandardMaterial({color, roughness: 0.18, metalness: 0.6, envMapIntensity: 0.06}))
       .rotateX(-Math.PI / 2);
   }
 
@@ -1726,12 +1727,19 @@
 
     // the car: a body, a cabin with its glass, four wheels, head and tail lights and neon under it, facing the camera
     const car = new THREE.Group();
-    const paint = new THREE.MeshStandardMaterial({color: "#3a2a66", roughness: 0.3, metalness: 0.6});
+    const paint = new THREE.MeshStandardMaterial({color: "#3a2a66", roughness: 0.3, metalness: 0.6, envMapIntensity: 0.12});
     const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.6, 4.4), paint);
     body.position.y = 0.6;
-    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.62, 2.1), paint);
-    cabin.position.set(0, 1.21, -0.35);
-    car.add(body, cabin);
+    // the cabin is a roof on four pillars with open glass between them, so she shows inside it (a solid cabin box hid
+    // her body and left only her head poking out above its roof)
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.07, 2.1), paint);
+    roof.position.set(0, 1.52, -0.35);
+    car.add(body, roof);
+    [[-0.82, 0.68], [0.82, 0.68], [-0.82, -1.38], [0.82, -1.38]].forEach(([x, z]) => {
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.62, 0.07), paint);
+      pillar.position.set(x, 1.21, z);
+      car.add(pillar);
+    });
     const wheelMaterial = new THREE.MeshStandardMaterial({color: "#0a0910", roughness: 0.7});
     const wheelList = [[-0.95, 1.35], [0.95, 1.35], [-0.95, -1.4], [0.95, -1.4]].map(([x, z]) => {
       const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.26, 24), wheelMaterial);
@@ -1741,10 +1749,11 @@
       return wheel;
     });
     // her half body in the driver's seat, seen through a windshield cut into the cabin's front
-    const singer = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 0.95, {feather: 0.08, brightness: 1.1});
-    singer.position.set(0, 0.95 + singer.userData.height / 2 - 0.25, 0.55);
+    // her half body sized so her head stays under the roof and the car's body hides her below the shoulders; seated in
+    // the cabin's middle, since at the front the left pillar stood on the camera's first line of sight to her face
+    const singer = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 0.5, {feather: 0.08, brightness: 1.1});
+    singer.position.set(0, 1.5 - singer.userData.height / 2, -0.3);
     car.add(singer);
-    cabin.scale.set(1, 1, 1);
     const glass = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.56),
                                  new THREE.MeshPhysicalMaterial({color: "#9ad9ff", transparent: true, opacity: 0.07,
                                                                  roughness: 0.05}));
@@ -1764,10 +1773,14 @@
     car.add(under);
     const roofEdge = makeNeonTube(new THREE.Vector3(-0.86, 1.53, 0.72), new THREE.Vector3(0.86, 1.53, 0.72), 0.03, CYAN);
     car.add(roofEdge);
-    const beamLight = new THREE.SpotLight("#fff1d6", 40, 30, 0.5, 0.6);
-    beamLight.position.set(0, 0.8, 2.3);
-    beamLight.target.position.set(0, 0, 12);
-    car.add(beamLight, beamLight.target);
+    // the headlights' beam is a faint glow laid on the road, never a lamp that lights it: a spot lamp washed the whole
+    // road beside the car white, even when made weaker
+    const beam = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 7), new THREE.MeshBasicMaterial({map: softSpot,
+      color: "#ffe6c8", transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false,
+      toneMapped: false}));
+    beam.rotation.x = -Math.PI / 2;
+    beam.position.set(0, 0.025, 5.6);
+    car.add(beam);
     const cabinLight = new THREE.PointLight(CYAN, 3, 2.5);
     cabinLight.position.set(0, 1.3, 1.2);
     car.add(cabinLight);
@@ -2048,8 +2061,11 @@
     });
 
     // three carriages, each a steel body with a row of warm lit windows; her picture in the middle carriage's middle window
-    const steel = new THREE.MeshStandardMaterial({color: "#4a4660", roughness: 0.35, metalness: 0.5});
-    const windowMaterial = new THREE.MeshBasicMaterial({map: softSpot, color: "#ffd7a8", toneMapped: false});
+    // steel lit enough to read as carriages, and plain warm window panes (a soft round spot as their picture drew
+    // round yellow blobs, not windows)
+    const steel = new THREE.MeshStandardMaterial({color: "#6a6488", roughness: 0.35, metalness: 0.35});
+    const windowMaterial = new THREE.MeshBasicMaterial({color: "#e8b98a", transparent: true, opacity: 0.85,
+                                                        toneMapped: false});
     const train = new THREE.Group();
     [-7.4, 0, 7.4].forEach((x, carriageIndex) => {
       const carriage = new THREE.Mesh(new THREE.BoxGeometry(7.2, 2.6, 2.6), steel);
@@ -2846,6 +2862,14 @@
       drawGroundFirst(built.scene);
       built.scene.environment = environment;
       built.scene.environmentIntensity = 0.5;
+      // three.js reads a material's own envMapIntensity only when the material holds the mirror itself, and uses the
+      // scene's strength for all others: a wet street set to mirror faintly still showed the room as a white road
+      built.scene.traverse((object) => {
+        const material = object.material;
+        if (material?.isMeshStandardMaterial && material.envMap === null && material.envMapIntensity !== 1) {
+          material.envMap = environment;
+        }
+      });
       const flash = addCameraFlash(built.camera, built.scene);
       const end = spec.scenes[index + 1]?.start ?? spec.duration;
       return {...built, flash, start: sceneSpec.start, end, kind: sceneSpec.kind};
