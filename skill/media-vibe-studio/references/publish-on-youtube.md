@@ -16,6 +16,8 @@ channel takes. The upload script refuses a video the channel does not take.
 
 - Give every upload to a channel with a language or styles its video's own: `YT_LANGUAGE="ar"` and
   `YT_STYLE="who-is-place"`, the style being the project's `videoStyle`.
+- Draw an Arabic channel's art with whole words or a picture, never letter abbreviations or monograms like "أع", which
+  an Arabic reader cannot read as a name.
 - To add a channel, make its login (`docs/youtube-token.md`) and add it to `channels.json` with its language and styles
   (`null` for no limit).
 
