@@ -67,7 +67,8 @@ starts from them instead of from a hand-made page:
   that clip's own first frame, since the clip's size and framing can differ from the picture it was made from, and
   name it as that face's `mask` in the spec.
 - `plan` writes the scene list from the beats (one scene about every 14 seconds, each starting on a strong beat, her
-  faces taking turns), and `render` draws it as a tall 1080 x 1920 clip with the song's audio unchanged. `make` runs
+  faces taking turns), and `render` draws it as a tall 1080 x 1920 clip with the song's audio unchanged, but faded in
+  and out when the song starts or ends loud (the music model can cut a song off while it still plays). `make` runs
   the whole path from song to clip.
 - The scenes are in the page `renderer_web/music_clip/music_clip.html`: the bottle scenes (`show`, `shelf`, `wine`,
   `genie`, `spin`, `vanish`, `broken`, `rain`, `sea`), `space`, her face floating among stars, and the neon city's
