@@ -46,6 +46,9 @@ eye away from the face.
     owner: "some thunder or glass effect or anything that make it more live maybe in the future, explosion or stuff."
   - The ghost dissolve: when the singer's face leaves its place, it falls apart into grains at its edge, flickers,
     drifts up and fades out among white sparks.
+  - The neon city design: her face on a billboard, a wall of TVs and game machines, her half body at a car's wheel and
+    in a train window, her full body in a phone booth, on a glowing grid and on a rooftop, in magenta, cyan and violet
+    light, with no bottle. The owner, of the neon city clip: "I love this design, very good job."
 - Use no equalizer (bars that jump with the sound).
 
 ## Tools that build its scenes
@@ -56,8 +59,10 @@ starts from them instead of from a hand-made page:
 - `beats` reads the song's beats, loud parts and drops into a beats file. `split-voice` takes the singing voice out of
   the song (the Demucs model on the model server). `sing` makes the avatar's singing clip and her listening clip with
   Vidu S3 Avatar; its licence bans any use in the European Union, the United Kingdom, the United States and South
-  Korea without its maker's written permission, so read it before you cast her. `mouth` closes her mouth wherever the
-  voice is silent. `mask` makes the grey mask of her picture that the effects need; make a full body clip's mask from
+  Korea without its maker's written permission, so read it before you cast her. Make every song with its score (ACE
+  Music's `--abc --score-output <song>.abc`). `mouth` closes her mouth wherever the voice is silent, and with
+  `--score <song>.abc` also wherever the score's singing voice rests 1.5 s or more: the split voice can stay loud where
+  no words are sung (the neon song's voice was loud with no words from 60 to 70 s, and her mouth moved). `mask` makes the grey mask of her picture that the effects need; make a full body clip's mask from
   that clip's own first frame, since the clip's size and framing can differ from the picture it was made from, and
   name it as that face's `mask` in the spec.
 - `plan` writes the scene list from the beats (one scene about every 14 seconds, each starting on a strong beat, her
@@ -83,7 +88,9 @@ starts from them instead of from a hand-made page:
 - Cast the singer whose voice the song has: a young woman's voice is sung by a young woman's face, never a man's or an
   older woman's.
 - Make the singer's face, half body and full body clips from pictures of the same person.
-- Make the mouth move only while the song's voice sings, and stay closed wherever the voice is silent.
+- Make the mouth move only where words are sung, and stay closed everywhere else: close it with `mouth --score`, from
+  the song's score, never from the voice's loudness alone. The owner, twice: "when there is no singing, the lips are
+  moving anyway", then "it's bad when the character should not sings because there is no lyrics".
 
 ## Scene designer
 
@@ -99,7 +106,10 @@ starts from them instead of from a hand-made page:
 
 - Refuse, as `major`: a clip that is not tall or far from three minutes; a scene idea that comes twice; a scene with
   one move repeated on every beat; a body size of the singer missing; her face large and plain for long; a mouth that
-  moves while the voice is silent; a face that pulses with no object around it; the singer back behind fallen glass;
+  moves where no words are sung; a face that pulses with no object around it; the singer back behind fallen glass;
   an equalizer; a drop or the solo's start with no effect of its own.
 - Look at frames every quarter second at each drop and at the solo's start, and at the frame's top and bottom 60 px at
   a second with no effect.
+- List the score's rests of 1.5 s or more (and the intro, the instrumental parts and the solo), and look at her mouth
+  every half second in each: it is closed. Never judge it from the voice's loudness, which stays loud in parts with no
+  words.

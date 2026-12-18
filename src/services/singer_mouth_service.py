@@ -1,8 +1,11 @@
 """Close the singer's mouth wherever the song's voice is silent: the owner saw "when there is no singing, the lips are moving
 anyway", since a talking-face model keeps moving the lips over a quiet stretch.
 
-`find_silent_span_list` finds the voice's silent stretches (quieter than 40 dB under its peak for at least 0.6 s), and
-`close_mouths` lays over each one a listening clip of the same face (its mouth closed), played forward and then backward in
+`find_silent_span_list` finds the voice's silent stretches (quieter than 40 dB under its peak for at least 0.6 s). The
+voice split from a song can hold sound where no words are sung (echo, an instrument leaking in): the owner saw her mouth
+move there, "it's bad when the character should not sings because there is no lyrics". So when the song's score is
+given, every stretch of 1.5 s or more where its singing voice rests is closed too (`song_score_service`). `close_mouths`
+lays over each stretch a listening clip of the same face (its mouth closed), played forward and then backward in
 a loop and blended in and out over 0.2 s, into a new singing clip. The clips are read and written frame by frame through
 FFmpeg, so a three-minute clip never sits in memory whole."""
 
@@ -16,11 +19,13 @@ import soundfile
 
 from models.video_generation_errors import VideoNotMadeError
 from services import media_probe_service
+from services import song_score_service
 
 __all__ = ["BLEND_SECONDS", "calculate_listening_share", "close_mouths", "find_silent_span_list"]
 
 SILENCE_DB_UNDER_PEAK = 40                                    # quieter than this under the voice's loudest moment counts as silent
 SILENT_SECONDS_MIN = 0.6                                      # a shorter gap is a breath inside a line: the mouth may move through it
+SCORE_REST_SECONDS_MIN = 1.5                                  # a shorter rest in the score is a breath, and the score's timing may differ from the song's by a little
 BLEND_SECONDS = 0.2                                           # the listening face fades in and out over this long
 STEP_SECONDS = 0.05                                           # the voice's loudness is read every 50 ms
 CHANNELS = 3                                                  # the frames go through FFmpeg as RGB
@@ -48,6 +53,19 @@ def find_silent_span_list(voice_path: Path) -> list[tuple[float, float]]:
             start_step = None
 
     return span_list
+
+
+def _join_span_list(span_list: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """Give me the stretches sorted, with every two that overlap or touch joined into one."""
+
+    joined_list: list[tuple[float, float]] = []
+    for start, end in sorted(span_list):
+        if joined_list and start <= joined_list[-1][1]:
+            joined_list[-1] = (joined_list[-1][0], max(joined_list[-1][1], end))
+        else:
+            joined_list.append((start, end))
+
+    return joined_list
 
 
 def calculate_listening_share(second: float,
@@ -82,12 +100,18 @@ def _read_frames(video_path: Path,
 def close_mouths(singing_path: Path,
                  listening_path: Path,
                  voice_path: Path,
-                 output_path: Path) -> dict:
-    """Write into `output_path` the singing clip with the listening face over every silent stretch of the voice, and give me
-    `{"frames", "silent_spans", "silent_seconds"}`; VideoNotMadeError when a clip cannot be read."""
+                 output_path: Path,
+                 score_path: Path | None = None) -> dict:
+    """Write into `output_path` the singing clip with the listening face over every silent stretch of the voice, and over
+    every rest of 1.5 s or more in the song's score when `score_path` is given, and give me `{"frames", "silent_spans",
+    "silent_seconds"}`; VideoNotMadeError when a clip cannot be read."""
 
-    # 1. the silent stretches and both clips' size and rate
+    # 1. the silent stretches (the voice's own, and the score's rests) and both clips' size and rate
     span_list = find_silent_span_list(voice_path=voice_path)
+    if score_path is not None:
+        rest_span_list = song_score_service.find_vocal_rest_span_list(score_path=score_path)
+        long_rest_list = [(start, end) for start, end in rest_span_list if end - start >= SCORE_REST_SECONDS_MIN]
+        span_list = _join_span_list(span_list=[*span_list, *long_rest_list])
     facts = media_probe_service.probe_media(path=singing_path)
     if not facts["ok"] or "video" not in facts:
         raise VideoNotMadeError(f"the singing clip {singing_path} cannot be read: {facts.get('error', 'it holds no picture')}")

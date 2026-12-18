@@ -14,7 +14,11 @@ Every video of this concept:
   the detail with some nice effect to hide [the] AI feeling ... that is the main goal I think in this concept".
 - Fills the screen with effects and colour that entertain the viewer, so they watch the atmosphere, the music scene
   and the feeling more than the avatar.
-- Moves her mouth only while the song's voice sings; wherever the voice is silent, her mouth is closed.
+- Moves her mouth only where the song's words are sung; wherever no words are sung, her mouth is closed, also where
+  the voice split from the song still holds sound (an echo, a hum, an instrument leaking in). The owner: "it's bad
+  when the character should not sings because there is no lyrics, but the [mouth] is moving". The song is made with
+  its score, which says where the voice rests, and the mouth is closed by the score as well as by the voice's
+  loudness.
 - Mixes its pictures freely: animated design rendered by the program, shots from a video model, and the avatar, each
   where it serves the song best.
 - Cuts and moves on the song's beats and loud parts, and gives the song's drops and hits an effect of their own, so

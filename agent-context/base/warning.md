@@ -266,6 +266,13 @@ when it is relevant to your work. The constitution's opening says what this file
   say out there". When the owner names a fault in the voice, measure every line's opening pitch against the
   narrator's usual pitch (`librosa.pyin` on each `03_audio/<scene>/animation-NN.wav`), rewrite each line that starts
   far above it, and measure the new wording in the video's own take before the build.
+- A singing avatar's mouth was closed only where the voice split from the song was quiet, and the owner saw it move
+  where no words are sung, twice ("when there is no singing, the lips are moving anyway", then "it's bad when the
+  character should not sings because there is no lyrics"). The split voice keeps an echo, a hum or a leaking
+  instrument in parts with no words: a song's voice was loud with no words from 60 to 70 s. A speech reader does not
+  settle it either: whisper-small heard nothing in ten seconds of sung lines, and another reader made up words over a
+  guitar part. Make every song with its score and close the mouth with `mouth --score`, and look at the mouth in each
+  of the score's rests before the clip goes out.
 - A model chosen because its output looked best can have a licence that forbids the video's use: Vidu S3 Avatar made
   the singer the owner liked best, and its licence bans any use in the European Union, the United Kingdom, the United
   States and South Korea without its maker's written permission, which surfaced only when the clip was about to be
