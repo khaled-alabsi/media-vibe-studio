@@ -2189,7 +2189,9 @@
       const stripe = makeNeonTube(new THREE.Vector3(x - 3.5, 5.55, 1.32), new THREE.Vector3(x + 3.5, 5.55, 1.32), 0.035, CYAN);
       train.add(stripe);
     });
-    const herWindow = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.05), new THREE.MeshBasicMaterial({color: "#2a1a1a"}));
+    // her window shows the same lit empty carriage as the others: a plain dark pane showed as a dark box round her
+    const herWindow = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.05),
+                                     new THREE.MeshBasicMaterial({map: makeCarriageWindowTexture(7), toneMapped: false}));
     herWindow.position.set(0, 6.55, 1.305);
     train.add(herWindow);
     // her mask, when her clip has one, so the clip's own dark backdrop shows as no rectangle round her
@@ -2280,12 +2282,32 @@
     scene.background = new THREE.Color("#030206");
     const camera = makeNeonCamera(context, 40);
     scene.add(new THREE.AmbientLight("#2a2040", 0.7));
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({color: "#09070f",
-                                                                                                   roughness: 0.3,
-                                                                                                   metalness: 0.5}));
-    floor.rotation.x = -Math.PI / 2;
-    scene.add(floor);
-    const cabinetMaterial = new THREE.MeshStandardMaterial({color: "#16121f", roughness: 0.5, metalness: 0.4});
+    scene.add(makeWetFloor(40, "#0b0814"));
+    // the frame above the cabinets and the floor before them were plain black, two thirds of the picture: a wall of
+    // glowing game tiles behind the row, a lit ceiling of neon tubes, and neon strips on the glossy floor fill it
+    const tileColorList = [MAGENTA, CYAN, VIOLET, AMBER];
+    const tileList = [];
+    for (let row = 0; row < 11; row += 1) {
+      for (let column = 0; column < 16; column += 1) {
+        const tile = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62),
+                                    makeGlowMaterial(tileColorList[(row * 3 + column) % tileColorList.length], 0.18));
+        tile.position.set((column - 7.5) * 0.7, 0.4 + row * 0.7, -1.3);
+        scene.add(tile);
+        tileList.push(tile);
+      }
+    }
+    const ceilingList = [0.5, 2.0, 3.5, 5.0].map((z, index) => {
+      const tube = makeNeonTube(new THREE.Vector3(-7, 5.2, z), new THREE.Vector3(7, 5.2, z), 0.05,
+                                [CYAN, MAGENTA, VIOLET, CYAN][index]);
+      scene.add(tube);
+      return tube;
+    });
+    [1.2, 2.1, 3.0, 3.9, 4.8, 5.7, 6.6].forEach((z, index) => {
+      scene.add(makeNeonTube(new THREE.Vector3(-8, 0.02, z), new THREE.Vector3(8, 0.02, z), 0.03,
+                             [MAGENTA, VIOLET, CYAN][index % 3]));
+    });
+    // cabinets light enough to read as violet shapes, not black slabs
+    const cabinetMaterial = new THREE.MeshStandardMaterial({color: "#3a2f5a", roughness: 0.45, metalness: 0.3});
     const cabinetList = [];
     for (let index = 0; index < 7; index += 1) {
       const cabinet = new THREE.Group();
@@ -2336,6 +2358,13 @@
         cabinet.children[1].userData.glow.material.opacity = 0.35 + 0.45 * (index % 2 === beat.index % 2 ? beat.pulse : 0);
       });
       heroLight.intensity = 6 + 5 * beat.pulse;
+      // a few game tiles flare on each beat, a new few each time, so the wall behind the row is alive
+      tileList.forEach((tile, index) => {
+        tile.material.opacity = 0.16 + 0.45 * ((index * 7 + beat.index * 5) % 13 < 2 ? beat.pulse : 0);
+      });
+      ceilingList.forEach((tube, index) => {
+        tube.userData.glow.material.opacity = 0.4 + 0.4 * (index % 2 === beat.index % 2 ? beat.pulse : 0);
+      });
       // the camera glides along the row and turns to her cabinet over the first half, and stops 7.1 units off with the
       // cabinets beside hers in view, so her face, hair included, stays under a fifth of the frame's width: never large
       // and plain (the style; a stop at 3.6 units showed her face a third wide, one at 4.9 units a quarter)

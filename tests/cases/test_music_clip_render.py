@@ -231,6 +231,44 @@ def test_the_neon_city_scenes_render_her_face_half_and_full_body_with_a_mask_and
         _check_scenes_draw(output_path=output_path, second_list=second_list, kind_list=kind_list)
 
 
+def test_the_train_window_behind_her_shows_a_lit_carriage_never_a_dark_box_defect():
+    # defect: her train window was a plain dark pane, so a dark box showed round her half body inside the lit window
+    # fix: her window shows the same lit empty carriage as every other window, and her masked clip stands in front of it
+    # her mask here is black everywhere, so only the window behind her shows; the dark pane was #2a1a1a, a dark red
+    folder = _build_folder()
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=black:s=64x112", "-frames:v", "1",
+                    str(folder / "mask.png")], check=True)
+    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    spec["scenes"] = [{"kind": "train", "start": 0, "face": 1}]
+    spec["faces"][1]["mask"] = "mask.png"
+    spec["drops"] = []
+    output_path = folder / "train.mp4"
+    music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path, work_dir=folder / "work")
+    frame_bytes = subprocess.run(["ffmpeg", "-v", "error", "-ss", "1.5", "-i", str(output_path), "-frames:v", "1",
+                                  "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    frame = np.frombuffer(frame_bytes, dtype=np.uint8).reshape(480, 270, 3).astype(int)
+    # her window sits at about x 80 to 179 and y 162 to 252 of this 270 x 480 frame; its inside, away from the frame
+    window_inside = frame[180:235, 100:160]
+    harness.check("her window is lit, never a dark pane", float(window_inside.mean()) > 50.0, str(float(window_inside.mean())))
+
+
+def test_the_arcade_fills_the_frame_and_is_never_mostly_black_defect():
+    # defect: the arcade's cabinets took a narrow band, and the frame above and below them was plain black, 61% of it
+    # fix: a wall of glowing game tiles behind the cabinets and neon strips on a glossy floor fill the frame
+    folder = _build_folder()
+    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    spec["scenes"] = [{"kind": "arcade", "start": 0, "face": 0}]
+    spec["drops"] = []
+    output_path = folder / "arcade.mp4"
+    music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path, work_dir=folder / "work")
+    for second in (0.5, 2.5):
+        frame_bytes = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(second), "-i", str(output_path), "-frames:v", "1",
+                                      "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+        frame = np.frombuffer(frame_bytes, dtype=np.uint8).reshape(-1, 3).astype(int)
+        black_share = float((frame.max(axis=1) < 14).mean())
+        harness.check(f"at {second} s under a third of the arcade frame is plain black", black_share < 0.33, str(black_share))
+
+
 def _check_scenes_draw(output_path: Path,
                        second_list: list[float],
                        kind_list: list[str]) -> None:
