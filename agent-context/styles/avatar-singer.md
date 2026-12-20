@@ -63,9 +63,12 @@ starts from them instead of from a hand-made page:
   Music's `--abc --score-output <song>.abc`), and by the song blueprint of its kind when one exists
   (`agent-context/blueprints/`, such as `techno-to-hard-rock.md`). `mouth` closes her mouth wherever the voice is silent, and with
   `--score <song>.abc` also wherever the score's singing voice rests 1.5 s or more: the split voice can stay loud where
-  no words are sung (the neon song's voice was loud with no words from 60 to 70 s, and her mouth moved). `mask` makes the grey mask of her picture that the effects need; make a full body clip's mask from
-  that clip's own first frame, since the clip's size and framing can differ from the picture it was made from, and
-  name it as that face's `mask` in the spec.
+  no words are sung (the neon song's voice was loud with no words from 60 to 70 s, and her mouth moved). `mask --clip
+  <her clip>` makes a mask clip that follows her through her own singing clip (a mask about every fifth of a second,
+  grown only 4 px), and the page plays it in step with her: make one for every full body and half body clip and name it
+  as that face's `mask` in the spec. A still mask (`mask --picture`) has to be grown 18 px for her moves, and that
+  margin showed the clip's dark backdrop as a ring round her whole body on every bright stage; her black clothes match
+  the backdrop's colour, so the ring cannot be keyed out.
 - `plan` writes the scene list from the beats (one scene about every 14 seconds, each starting on a strong beat, her
   faces taking turns), and `render` draws it as a tall 1080 x 1920 clip with the song's audio unchanged, but faded in
   and out when the song starts or ends loud (the music model can cut a song off while it still plays). `make` runs
@@ -110,7 +113,12 @@ starts from them instead of from a hand-made page:
   width. A camera that ended 25 units from a billboard showed her face two fifths wide and plain through the whole
   opening, and the hologram, the arcade and the tunnel ended over a quarter wide.
 - A screen holding her face that the frame's edge cuts shows static, never half of her face (the page does it for the
-  arcade's row of screens and the TV wall).
+  arcade's row of screens and the TV wall); a screen she left after breaking glass shows static too, never a dark
+  frame.
+- Draw no people besides her: no crowd of dark heads, no riders in a window (the constitution's rule 13). A club's
+  front is lit by stage light cans, a train's windows show an empty lit carriage.
+- Give every scene something that moves besides the camera (searchlights, rain, light trails, flickering windows), and
+  fill the frame: no plain black slab over most of it.
 - An effect leaves no trace while it is off: no thin line of fire or light on the frame's edges.
 
 ## Reviewers and final critic
@@ -121,7 +129,10 @@ starts from them instead of from a hand-made page:
   an equalizer; a drop or the solo's start with no effect of its own.
 - Look at frames every quarter second at each drop and at the solo's start, and at the frame's top and bottom 60 px at
   a second with no effect.
-- Measure her face, hair included, on a full-size frame at each scene's first, middle and last second: wider than
+- Refuse, as `major`: a dark ring round her body (look at every full body and half body scene on its brightest
+  frame at full size), a drawn person besides her, a screen or a frame left dark and empty for more than a second.
+- Measure her face, hair included, on a full-size frame at each scene's first, middle and last second, the face in
+  space included: wider than
   about a fifth of the frame is `major`, and so is a screen showing part of her face at the frame's edge.
 - List the score's rests of 1.5 s or more (and the intro, the instrumental parts and the solo), and look at her mouth
   every half second in each: it is closed. Never judge it from the voice's loudness, which stays loud in parts with no

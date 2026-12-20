@@ -176,8 +176,8 @@ OpenRouter, and `harness`. The other models are not in this list. They fall into
 song's beats, loudness and drops (`song_beats_service`, librosa); `split-voice` asks the model server for the voice;
 `sing` makes the singer's face sing it (Vidu S3 Avatar through the presenter servers; `--listening` makes her listen
 with her mouth closed); `mouth` lays the listening clip over every silence of the voice so her mouth moves only while
-she sings (`singer_mouth_service`); `mask` cuts the singer out of a picture as a mask (`singer_mask_service`, on the
-background remover); `shot` makes a Wan 2.1 shot; `plan` writes the clip's spec from the beats and the singer's clips
+she sings (`singer_mouth_service`); `mask` cuts the singer out of a picture as a mask, or out of her clip as a mask clip
+the page plays in step with her (`singer_mask_service`, on the background remover); `shot` makes a Wan 2.1 shot; `plan` writes the clip's spec from the beats and the singer's clips
 (`music_clip_spec_service`: one scene idea for about each 14 seconds, each on a strong beat, none twice, a drop effect for
 each of the loudest jumps); `render` draws the spec (`renderer_web/render_music_clip.mjs`, which opens the music clip page
 `renderer_web/music_clip/music_clip.html` in Chromium, seeks every frame and lays the song under it, unchanged) into a

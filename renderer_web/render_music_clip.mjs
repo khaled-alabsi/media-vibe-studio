@@ -84,12 +84,12 @@ async function writePage(workDir) {
   return pagePath;
 }
 
-async function makeWebmFace(faceDir, facePath, index) {
+async function makeWebmFace(faceDir, facePath, name) {
   // the page plays WebM only; a face clip already WebM is used where it is
   if (facePath.endsWith(".webm")) {
     return facePath;
   }
-  const webmPath = path.join(faceDir, `face-${index}.webm`);
+  const webmPath = path.join(faceDir, `${name}.webm`);
   await runCommand("ffmpeg", ["-y", "-loglevel", "error", "-i", facePath, "-an", "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "24",
                               "-pix_fmt", "yuv420p", webmPath]);
 
@@ -104,7 +104,12 @@ async function readSpec(specPath, workDir) {
   const faceDir = path.join(workDir, "faces");
   await mkdir(faceDir, {recursive: true});
   for (const [index, face] of spec.faces.entries()) {
-    face.video = pathToFileURL(await makeWebmFace(faceDir, path.resolve(specDir, face.video), index)).href;
+    face.video = pathToFileURL(await makeWebmFace(faceDir, path.resolve(specDir, face.video), `face-${index}`)).href;
+    // a mask clip that follows her (`mvs music-video mask --clip`) plays beside her clip; a still mask stays a picture
+    if (face.mask && /\.(mp4|webm|mov)$/i.test(face.mask)) {
+      face.mask = pathToFileURL(await makeWebmFace(faceDir, path.resolve(specDir, face.mask), `mask-${index}`)).href;
+      face.maskIsClip = true;
+    }
   }
   for (const name of Object.keys(spec.pictures ?? {})) {
     spec.pictures[name] = pathToFileURL(path.resolve(specDir, spec.pictures[name])).href;

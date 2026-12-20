@@ -1438,7 +1438,8 @@
       }
       sparkPositions.needsUpdate = true;
       sparks.material.opacity = 0.7 + 0.3 * beat.pulse;
-      camera.position.set(0, bottle.face.position.y + 0.05, 3.2);
+      // 6.8 away keeps her face, hair included, under a fifth of a tall frame's width (3.2 showed it 37% wide)
+      camera.position.set(0, bottle.face.position.y + 0.05, 6.8);
       camera.lookAt(0, bottle.face.position.y, 0);
     }};
   }
@@ -1554,29 +1555,37 @@
   }
 
   function makeCarriageWindowTexture(seed) {
-    // the inside of a lit train carriage seen through one window: warm light under a ceiling strip, a hand pole, and one
-    // or two riders as dark head-and-shoulder shapes
+    // the inside of an empty lit train carriage seen through one window: a dim violet light under a ceiling strip, a
+    // hand pole, hand straps and seat backs. No riders: drawn people read as pictograms (the constitution's rule 13),
+    // and a bright beige window was the brightest thing in the clip
     const random = seededRandom(seed + 401);
     return makePaintedTexture((context, width, height) => {
       const gradient = context.createLinearGradient(0, 0, 0, height);
-      gradient.addColorStop(0, "#f6d7a8");
-      gradient.addColorStop(1, "#9a6a4a");
+      gradient.addColorStop(0, "#6a5a8e");
+      gradient.addColorStop(1, "#2a2040");
       context.fillStyle = gradient;
       context.fillRect(0, 0, width, height);
-      context.fillStyle = "#fff6e6";
-      context.fillRect(0, height * 0.04, width, height * 0.06);
-      context.fillStyle = "#c9b8a0";
+      context.fillStyle = "#d8ccff";
+      context.fillRect(0, height * 0.04, width, height * 0.05);
+      context.strokeStyle = "#9c90c0";
+      context.lineWidth = 2;
+      for (let strap = 0; strap < 4; strap += 1) {
+        const strapX = width * (0.14 + 0.24 * strap);
+        context.beginPath();
+        context.moveTo(strapX, height * 0.1);
+        context.lineTo(strapX, height * 0.24);
+        context.stroke();
+        context.beginPath();
+        context.arc(strapX, height * 0.28, width * 0.035, 0, Math.PI * 2);
+        context.stroke();
+      }
+      context.fillStyle = "#a89cc8";
       context.fillRect(width * (0.2 + 0.6 * random()), 0, width * 0.03, height);
-      const riderCount = 1 + Math.floor(random() * 2);
-      for (let index = 0; index < riderCount; index += 1) {
-        const centerX = width * (0.2 + 0.6 * random());
-        context.fillStyle = "rgba(30, 20, 28, 0.85)";
-        context.beginPath();
-        context.ellipse(centerX, height * 0.92, width * 0.2, height * 0.3, 0, 0, Math.PI * 2);
-        context.fill();
-        context.beginPath();
-        context.arc(centerX, height * 0.5, width * 0.09, 0, Math.PI * 2);
-        context.fill();
+      context.fillStyle = "#3a2c5c";
+      const seatCount = 2 + Math.floor(random() * 2);
+      for (let seat = 0; seat < seatCount; seat += 1) {
+        const seatX = width * (0.06 + seat * 0.9 / seatCount);
+        context.fillRect(seatX, height * 0.62, width * 0.9 / seatCount - width * 0.06, height * 0.38);
       }
     }, 128, 116);
   }
@@ -1586,6 +1595,7 @@
     // constitution's rule 12; arcade screens at the frame's edge showed half her face)
     camera.updateMatrixWorld();
     screenList.forEach((screen) => {
+      screen.userData.isScreen = true;       // when glass breaks and carries her away, a screen shows static, never dark
       screen.updateMatrixWorld();
       const {width, height} = screen.geometry.parameters;
       const ndcList = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, y]) =>
@@ -1706,10 +1716,21 @@
     scene.add(makeCity(12, 26, {x: [7, 26], z: [-80, 4]}, [12, 46]));
     scene.add(makeCity(13, 18, {x: [-30, 30], z: [-110, -70]}, [20, 60]));
 
+    // the tower's face is lit windows, never a black slab: the plain slab filled most of a 17 s opening that barely changed
     const tower = new THREE.Mesh(new THREE.BoxGeometry(14, 40, 6),
-                                 new THREE.MeshStandardMaterial({color: "#0a0714", roughness: 0.9}));
+                                 new THREE.MeshBasicMaterial({map: makeWindowTexture(17, 10, 30, 0.35,
+                                                                                     ["#ffd9a0", "#ff6ad5", "#6ae8ff"])}));
     tower.position.set(0, 20, -30);
     scene.add(tower);
+    // two searchlights on the towers beside it, sweeping the sky and crossing on the strong beats
+    const searchlightList = [-1, 1].map((side) => {
+      const beam = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 90), makeGlowMaterial(side < 0 ? CYAN : MAGENTA, 0.12));
+      beam.geometry.translate(0, 45, 0);
+      beam.position.set(side * 17, 30, -40);
+      beam.userData.side = side;
+      scene.add(beam);
+      return beam;
+    });
     const face = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 7.5, {feather: 0.02, brightness: 1.15});
     face.position.set(0, 22, -26.9);
     scene.add(face);
@@ -1737,6 +1758,10 @@
       camera.position.set(-5 + 10 * rise, 1.6 + rise * 20, 40 - rise * 9);
       camera.lookAt(0, 22 - (1 - rise) * 6, -27);
       rain.update(local);
+      searchlightList.forEach((beam) => {
+        beam.rotation.z = beam.userData.side * (0.45 * Math.sin(local * 0.7 + beam.userData.side) - 0.15);
+        beam.material.opacity = 0.08 + 0.14 * beat.pulse;
+      });
     }
     return {scene, camera, update};
   }
@@ -1803,9 +1828,26 @@
       car.add(pillar);
     });
     const wheelMaterial = new THREE.MeshStandardMaterial({color: "#0a0910", roughness: 0.7});
+    // a wheel is a round tyre with a bright five-spoke rim and its hub, never a flat black disc: plain discs made the car
+    // read as a box
+    const rimMaterial = new THREE.MeshStandardMaterial({color: "#c8c4d8", roughness: 0.25, metalness: 0.9});
+    // a thin light along each side, between the wheels, so the body's sides show its car shape in the dark
+    [-0.93, 0.93].forEach((sideX) => {
+      car.add(makeNeonTube(new THREE.Vector3(sideX, 0.58, -0.95), new THREE.Vector3(sideX, 0.58, 0.9), 0.025, CYAN));
+    });
     const wheelList = [[-1.02, 1.35], [1.02, 1.35], [-1.02, -1.4], [1.02, -1.4]].map(([x, z]) => {
-      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.26, 24), wheelMaterial);
-      wheel.rotation.z = Math.PI / 2;
+      const wheel = new THREE.Group();
+      const tyre = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.09, 12, 32), wheelMaterial);
+      tyre.rotation.y = Math.PI / 2;
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.1, 24), rimMaterial);
+      rim.rotation.z = Math.PI / 2;
+      wheel.add(tyre, rim);
+      for (let spoke = 0; spoke < 5; spoke += 1) {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.36, 0.05), rimMaterial);
+        bar.rotation.x = spoke * Math.PI * 2 / 5;
+        bar.position.x = Math.sign(x) * 0.06;
+        wheel.add(bar);
+      }
       wheel.position.set(x, 0.34, z);
       car.add(wheel);
       return wheel;
@@ -1813,7 +1855,9 @@
     // her half body in the driver's seat, seen through a windshield cut into the cabin's front
     // her half body sized so her head stays under the roof and the car's body hides her below the shoulders; seated in
     // the cabin's middle, since at the front the left pillar stood on the camera's first line of sight to her face
-    const singer = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 0.5, {feather: 0.08, brightness: 1.1});
+    // her mask, when her clip has one, so the clip's own dark backdrop shows as no rectangle round her
+    const singer = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 0.5,
+                                   {feather: 0.08, brightness: 1.1, useMask: Boolean(context.faces[sceneSpec.face ?? 0].mask)});
     singer.position.set(0, 1.5 - singer.userData.height / 2, -0.3);
     car.add(singer);
     const glass = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.56),
@@ -2148,7 +2192,9 @@
     const herWindow = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.05), new THREE.MeshBasicMaterial({color: "#2a1a1a"}));
     herWindow.position.set(0, 6.55, 1.305);
     train.add(herWindow);
-    const singer = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 1.05, {feather: 0.08, brightness: 1.1});
+    // her mask, when her clip has one, so the clip's own dark backdrop shows as no rectangle round her
+    const singer = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 1.05,
+                                   {feather: 0.08, brightness: 1.1, useMask: Boolean(context.faces[sceneSpec.face ?? 0].mask)});
     singer.scale.y = 1.0 / singer.userData.height;
     singer.position.set(0, 6.55, 1.32);
     train.add(singer);
@@ -2350,7 +2396,8 @@
     scene.add(makeWetFloor(120, "#05040a"));
     scene.add(makeCity(51, 30, {x: [-30, 30], z: [-70, -12]}, [10, 50]));
     const singer = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 1.5,
-                                   {feather: 0.1, scan: 1, tint: new THREE.Color("#a8f4ff"), brightness: 1.2});
+                                   {feather: 0.1, scan: 1, tint: new THREE.Color("#a8f4ff"), brightness: 1.2,
+                                    useMask: Boolean(context.faces[sceneSpec.face ?? 0].mask)});
     singer.position.set(0, 0.95 + singer.userData.height / 2, 0);
     scene.add(singer);
     const metal = new THREE.MeshStandardMaterial({color: "#2a2838", roughness: 0.4, metalness: 0.5});
@@ -2490,21 +2537,27 @@
       }
     }
     const cellColorList = [MAGENTA, CYAN, VIOLET, AMBER];
-    // the crowd in front of the stage: dark heads and shoulders, low in the frame, below her chest, bobbing on the beat
-    const crowdMaterial = new THREE.MeshStandardMaterial({color: "#07050c", roughness: 0.9});
-    const crowdRandom = seededRandom(91);
-    const crowdList = Array.from({length: 26}, (_, index) => {
-      const person = new THREE.Group();
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), crowdMaterial);
-      head.position.y = 0.3;
-      const shoulders = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), crowdMaterial);
-      shoulders.scale.set(1.2, 0.6, 0.7);
-      person.add(head, shoulders);
-      person.position.set((index % 13 - 6) * 0.62 + (crowdRandom() - 0.5) * 0.2, -2.35 - Math.floor(index / 13) * 0.15,
-                          1.6 + Math.floor(index / 13) * 0.9 + crowdRandom() * 0.3);
-      person.userData = {baseY: person.position.y, phase: crowdRandom() * Math.PI * 2};
-      scene.add(person);
-      return person;
+    // a row of stage light cans along the stage's front edge, each throwing a beam up into the haze and flaring on the
+    // beat, so the frame's lower part is alive. No crowd: heads drawn as dark balls read as drawn people (the
+    // constitution's rule 13)
+    const canMaterial = new THREE.MeshStandardMaterial({color: "#14101e", roughness: 0.5, metalness: 0.6});
+    const canList = Array.from({length: 9}, (_, index) => {
+      const can = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.3, 20), canMaterial);
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.14, 20),
+                                  makeGlowMaterial(cellColorList[index % cellColorList.length], 0.9));
+      lens.rotation.x = -Math.PI / 2;
+      lens.position.y = 0.16;
+      const beam = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 4.5),
+                                  makeGlowMaterial(cellColorList[index % cellColorList.length], 0.15));
+      beam.geometry.translate(0, 2.25, 0);
+      beam.position.y = 0.16;
+      beam.rotation.z = (index - 4) * 0.08;
+      can.add(body, lens, beam);
+      can.position.set((index - 4) * 0.9, -1.2, 1.3);
+      can.userData = {lens, beam, phase: index * 0.7};
+      scene.add(can);
+      return can;
     });
 
     function update(local, length, beat) {
@@ -2519,8 +2572,11 @@
         cell.material.color.copy(cellColorList[(index + strongIndex) % cellColorList.length]);
         cell.material.opacity = lit ? 0.35 + 0.35 * beat.pulse : 0.08;
       });
-      crowdList.forEach((person) => {
-        person.position.y = person.userData.baseY + 0.08 * beat.pulse * (0.6 + 0.4 * Math.sin(person.userData.phase));
+      canList.forEach((can, index) => {
+        const isLit = (index + strongIndex) % 2 === 0;
+        can.userData.lens.material.opacity = isLit ? 0.55 + 0.45 * beat.pulse : 0.25;
+        can.userData.beam.material.opacity = isLit ? 0.08 + 0.18 * beat.pulse : 0.03;
+        can.userData.beam.rotation.z = (index - 4) * 0.08 + 0.12 * Math.sin(local * 0.9 + can.userData.phase);
       });
       stageEdge.userData.glow.material.opacity = 0.4 + 0.4 * beat.pulse;
       wash.intensity = 8 + 8 * beat.pulse;
@@ -2936,8 +2992,12 @@
       texture.colorSpace = THREE.SRGBColorSpace;
       // a still cut-out of her (white where she is) for a scene that stands her in the open, so her clip's own
       // background does not show
-      const mask = face.mask ? await new THREE.TextureLoader().loadAsync(face.mask) : null;
-      faces.push({video, texture, bottle: face.bottle, tint: face.tint, mask,
+      // A mask clip follows her through her clip and is seeked with it, so it needs no margin round her: a still mask
+      // grown for her moves showed the clip's dark backdrop as a ring round her body
+      const maskVideo = face.maskIsClip ? await loadVideo(face.mask) : null;
+      const mask = maskVideo ? new THREE.VideoTexture(maskVideo)
+                             : face.mask ? await new THREE.TextureLoader().loadAsync(face.mask) : null;
+      faces.push({video, texture, bottle: face.bottle, tint: face.tint, mask, maskVideo,
                   width: video.videoWidth, height: video.videoHeight});
     }
     // real-looking photos behind some scenes, softened like a camera's background blur so no label can be read (the
@@ -2987,9 +3047,14 @@
         const isPlayingShot = current.kind === "shot" && current.face === index;
         const songTime = spec.loop_faces ? time % (face.video.duration - 0.05) : time + faceOffset;
         const faceTime = Math.min(isPlayingShot ? local : songTime, face.video.duration - 0.04);
-        return waitForSeek(face.video, faceTime);
+        const maskSeek = face.maskVideo ? waitForSeek(face.maskVideo, Math.min(faceTime, face.maskVideo.duration - 0.04))
+                                        : Promise.resolve();
+        return Promise.all([waitForSeek(face.video, faceTime), maskSeek]);
       }));
-      faces.forEach((face) => { face.texture.needsUpdate = true; });
+      faces.forEach((face) => {
+        face.texture.needsUpdate = true;
+        if (face.maskVideo) face.mask.needsUpdate = true;
+      });
       // b. the music's state inside the scene of this time
       const length = current.end - current.start;
       const beatIndex = beatList.findLastIndex((beat) => beat <= time);
@@ -3017,8 +3082,16 @@
       // the pieces of a broken screen carry her face away as they fall: the picture they show is taken with her face
       // shown, and the scene behind them shows none for the rest of its time. Every frame decides it again from its own
       // time, since a still drawn after the crack comes before the video's earlier frames
+      // A screen she leaves goes on showing static: a TV wall of dark screens after the glass fell was 3 s of an empty
+      // dark frame
       const setFaceShown = (isShown) => current.scene.traverse((object) => {
-        if (object.userData.isFace) object.visible = isShown;
+        if (!object.userData.isFace) return;
+        if (object.userData.isScreen) {
+          object.visible = true;
+          if (!isShown) object.material.uniforms.staticMix.value = 1;
+        } else {
+          object.visible = isShown;
+        }
       });
       if (dropLayer.needsCapture(time)) {
         setFaceShown(true);

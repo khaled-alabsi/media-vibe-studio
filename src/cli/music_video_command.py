@@ -61,8 +61,12 @@ def add_music_video_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--score", type=Path,
                         help="mouth, make: the song's ABC score (ACE Music's --abc); her mouth also closes wherever its "
                              "singing voice rests 1.5 s or more, where no words are sung")
-    parser.add_argument("--picture", type=Path, help="mask: the picture her clip was made from")
-    parser.add_argument("--grow", type=int, default=singer_mask_service.GROW_PIXELS, help="mask: pixels the mask reaches past her")
+    parser.add_argument("--picture", type=Path, help="mask: the picture her clip was made from, for a still mask")
+    parser.add_argument("--clip", type=Path,
+                        help="mask: her singing clip, for a mask clip that follows her (an .mp4; no ring of the clip's backdrop)")
+    parser.add_argument("--grow", type=int, default=None,
+                        help=f"mask: pixels the mask reaches past her (default {singer_mask_service.GROW_PIXELS} for a picture, "
+                             f"{singer_mask_service.CLIP_GROW_PIXELS} for a clip)")
     parser.add_argument("--soften", type=int, default=singer_mask_service.SOFTEN_PIXELS,
                         help="mask: pixels its edge fades over")
     parser.add_argument("--model", default=video_generation_service.VACE_MODEL.name,
@@ -148,7 +152,26 @@ def _run_mouth(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cut_out_whole(picture: Image.Image) -> Image.Image | None:
+    return image_cutout_service.build_whole_cutout(image=picture.convert("RGB"))
+
+
 def _run_mask(args: argparse.Namespace) -> int:
+    if args.clip:
+        grow_pixels = singer_mask_service.CLIP_GROW_PIXELS if args.grow is None else args.grow
+        try:
+            mask_count = singer_mask_service.build_singer_mask_clip(clip_path=args.clip,
+                                                                    output_path=args.output,
+                                                                    cut_out=_cut_out_whole,
+                                                                    grow_pixels=grow_pixels,
+                                                                    soften_pixels=args.soften)
+        except ValueError as refused:                        # a picture nothing could cut out, or no picture at all
+            args.logger.error(f"music-video mask: {refused}")
+
+            return 1
+        args.logger.info(f"mask clip of {mask_count} masks -> {args.output}")
+
+        return 0
     with Image.open(args.picture) as picture:
         cutout = image_cutout_service.build_whole_cutout(image=picture.convert("RGB"))
     if cutout is None:
@@ -156,7 +179,8 @@ def _run_mask(args: argparse.Namespace) -> int:
                           "`providers.background_removal.url`, or run `mvs fetch-assets` for silueta")
 
         return 1
-    mask = singer_mask_service.build_singer_mask(cutout=cutout, grow_pixels=args.grow, soften_pixels=args.soften)
+    grow_pixels = singer_mask_service.GROW_PIXELS if args.grow is None else args.grow
+    mask = singer_mask_service.build_singer_mask(cutout=cutout, grow_pixels=grow_pixels, soften_pixels=args.soften)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     mask.save(args.output)
     args.logger.info(f"mask {mask.width} x {mask.height} -> {args.output}")
@@ -282,7 +306,7 @@ def _run_make(args: argparse.Namespace) -> int:
 
 
 ACTION_NEED_DICT = {"beats": ["song", "output"], "split-voice": ["song", "output"], "sing": ["face", "output"],
-                    "mouth": ["singing", "listening_clip", "voice", "output"], "mask": ["picture", "output"],
+                    "mouth": ["singing", "listening_clip", "voice", "output"], "mask": ["output"],
                     "shot": ["prompt", "output"], "join": ["song", "shots", "output"], "plan": ["song", "faces", "output"],
                     "render": ["spec", "output"], "make": ["song", "faces", "output"]}
 ACTION_RUN_DICT = {"beats": _run_beats, "split-voice": _run_split_voice, "sing": _run_sing, "mouth": _run_mouth,
@@ -297,6 +321,8 @@ def cmd_music_video(args: argparse.Namespace) -> int:
     missing = _require(args=args, name_list=ACTION_NEED_DICT[args.action])
     if missing is None and args.action == "sing" and not args.listening and not args.voice:
         missing = "`music-video sing` needs --voice, or --listening for her listening"
+    if missing is None and args.action == "mask" and not args.picture and not args.clip:
+        missing = "`music-video mask` needs --picture, or --clip for a mask clip that follows her"
     if missing is not None:
         args.logger.error(f"music-video: {missing}")
 
