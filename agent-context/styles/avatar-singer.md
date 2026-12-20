@@ -27,7 +27,9 @@ eye away from the face.
 
 ## For every worker
 
-- Make every clip tall, 1080 x 1920, and about three minutes long: the whole song.
+- Make every clip tall, 1080 x 1920, and about three minutes long: the whole song. Make a wide version of it too,
+  1920 x 1080, from the same spec with `resolution` [1920, 1080], and look at every scene of it on a full-size frame.
+  The owner: "I want you to do the music video also in long video format ... I want them also in long video format."
 - Give every part of the song its own scene idea and design, where something happens. Never use one idea twice in a
   clip, and never let one scene carry a long part of the song: give that part two scenes.
 - Make every scene's move build to something and end; never repeat the same move on every beat.
