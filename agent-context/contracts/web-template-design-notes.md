@@ -298,6 +298,13 @@
 - Aim each stop's camera along the photo's own subject (down a building, across a stage), ending on the face when there is one; never move the camera off the person.
 - Name the kind of music once for the video, the same one every singer tool takes.
 
+## `transcript_quote`
+
+- Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed. Choose a photo with the head in its upper half, so the strip has room under the chin above the subtitles.
+- Never write the quote's words anywhere in the scene: the subtitles show them, and the same words twice on screen break the rule to name a thing once.
+- Give `mark` on the quote's first word and `source` on the sentence that says where the words were said; in the closing scene both may stand at its start.
+- Use it at most twice in a video: for the opening on the person's words and for the closing that brings them back.
+
 ## `transform_plane`
 
 - One idea per animation, one event per sentence of the voice, in the order the voice says it. The eigenvector lesson is six animations: show the fan (many arrows of one length), apply the matrix (nearly every arrow turns off its line), eigen (two lines light up and the arrows on them have not turned), eigenvalues (×3 and ×0.5 stand at their tips), equation (A v = λ v), equation numbers (A v1 = 3 v1 and A v2 = 0.5 v2). A step takes at most 3.2 seconds, so give an animation 4 seconds or more.
