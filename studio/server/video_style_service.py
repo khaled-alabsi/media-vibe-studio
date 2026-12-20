@@ -29,8 +29,9 @@ def _read_fits(text: str) -> str:
 
 
 def list_video_styles() -> list[dict]:
-    """Give me every style a video can be planned in, as {name, fits, tastes}, by name, each taste as {name, changes}; a
-    style marked "Paused:" is left out."""
+    """Give me every style a video can be planned in, as {name, fits, tastes, defaultTaste}, by name, each taste as
+    {name, changes}, and `defaultTaste` the taste a new video takes, "" for the style as it is; a style marked "Paused:"
+    is left out."""
 
     style_list = []
     for style_file in sorted(STYLES_DIR.glob("*.md")):
@@ -38,7 +39,9 @@ def list_video_styles() -> list[dict]:
         if not text.startswith("# Style:") or re.search(r"^Paused:", text, re.MULTILINE):
             continue
         taste_list = workflow_compile_service.list_style_tastes(context_dir=CONTEXT_DIR, style=style_file.stem)
-        style_list.append({"name": style_file.stem, "fits": _read_fits(text=text), "tastes": taste_list})
+        default_taste = workflow_compile_service.find_default_taste(context_dir=CONTEXT_DIR, style=style_file.stem)
+        style_list.append({"name": style_file.stem, "fits": _read_fits(text=text), "tastes": taste_list,
+                           "defaultTaste": default_taste})
 
     return style_list
 

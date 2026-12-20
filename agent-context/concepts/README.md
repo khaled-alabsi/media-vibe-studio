@@ -114,7 +114,9 @@ designs so far; it is read first and kept up to date.
 
 - `concepts/<concept>.md`: `# Concept: <name>`, a `Fits:` line, the general description, and `Styles:` with one line
   per style.
-- `styles/<style>.md`: `# Style: <name>`, a `Fits:` line, a `Concept:` line, then one part per worker.
+- `styles/<style>.md`: `# Style: <name>`, a `Fits:` line, a `Concept:` line, then one part per worker. A style with
+  tastes may name the taste a new video takes when none is chosen with a `Default taste:` line (``Default taste:
+  `film-set` ``); a project that names no taste is made in the style as it is written.
 - `tastes/<style>/<taste>.md`: `# Taste: <name>`, a `Style:` line, a `Changes:` line naming what it changes in a few
   words, then only the worker parts it changes.
 

@@ -307,6 +307,14 @@ describe("Draft for me", () => {
         await page.getByLabel("Kind of video to draft").selectOption("news");
         await tasteMenu.waitFor({state: "detached", timeout: SEEN_LIMIT_MS});
         await shot("no-taste-menu");
+        await page.getByLabel("Kind of video to draft").selectOption("who-is-actor");
+        await tasteMenu.waitFor({timeout: SEEN_LIMIT_MS});
+        assert.deepEqual(await tasteMenu.locator("option").allTextContents(), ["The style as it is", "Film reel", "Film set (the default)"]);
+        assert.equal(await tasteMenu.inputValue(), "film-set", "the actor kind of video starts on its default taste");
+        await page.getByText(/^Changes the look and the tools of five scenes/).waitFor({timeout: SEEN_LIMIT_MS});
+        await tasteMenu.scrollIntoViewIfNeeded();
+        await expectNoSidewaysOverflow(page, "the Draft for me dialog with the actor's default taste");
+        await shot("default-taste");
       });
 
       test("holding the microphone button writes the spoken words into the idea and into the context", async () => {

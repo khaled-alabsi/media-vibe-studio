@@ -122,6 +122,14 @@ def test_each_kind_of_video_lists_its_tastes_with_what_each_changes_and_a_style_
     assert taste_dict["news"] == []
 
 
+def test_each_kind_of_video_names_the_taste_a_new_video_takes():
+    default_taste_dict = {style["name"]: style["defaultTaste"] for style in video_style_service.list_video_styles()}
+
+    assert default_taste_dict["who-is-actor"] == "film-set"
+    assert default_taste_dict["large-language-model"] == "", "a style with no Default taste line is planned as it is"
+    assert default_taste_dict["news"] == ""
+
+
 def test_a_chosen_taste_is_compiled_into_the_plan_guidance_and_a_taste_the_style_lacks_is_refused_by_its_tastes():
     plain = video_style_service.read_plan_guidance(name="large-language-model")
     tasted = video_style_service.read_plan_guidance(name="large-language-model", taste="dual-retro")
