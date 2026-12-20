@@ -294,6 +294,10 @@ when it is relevant to your work. The constitution's opening says what this file
   settle it either: whisper-small heard nothing in ten seconds of sung lines, and another reader made up words over a
   guitar part. Make every song with its score and close the mouth with `mouth --score`, and look at the mouth in each
   of the score's rests before the clip goes out.
+- A singer's mask came back wrong a second time after a fix: the still mask showed a dark ring round her, and the mask
+  clip that replaced it was cut by silueta, which lost her black clothes on the dark backdrop (her head alone in a car,
+  the club's wall through her body). `mask` now refuses to run without BEN3; still look at one frame of every half body
+  and full body scene at full size for a missing arm, sleeve or torso before the render's video goes out.
 - Vidu S3 Avatar drifts from the plain backdrop of its picture into a room it makes up behind the singer, in parts of
   a whole-song clip: a grey room in the bottles song, a beige room with a framed picture in a neon song at 110 s. On a
   screen or behind an effect it shows as a picture in the wrong look. Before the render, look at a sheet of each singing

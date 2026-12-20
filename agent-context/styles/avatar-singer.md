@@ -70,7 +70,10 @@ starts from them instead of from a hand-made page:
   grown only 4 px), and the page plays it in step with her: make one for every full body and half body clip and name it
   as that face's `mask` in the spec. A still mask (`mask --picture`) has to be grown 18 px for her moves, and that
   margin showed the clip's dark backdrop as a ring round her whole body on every bright stage; her black clothes match
-  the backdrop's colour, so the ring cannot be keyed out.
+  the backdrop's colour, so the ring cannot be keyed out. Her outline is cut by the background remover BEN3 (start
+  `mvs serve-models` and name it in `providers.background_removal.url`); `mask` refuses to run without it, since silueta
+  cut her black clothes away on the dark backdrop, and the scenes showed her head alone in a car and the club's wall
+  through her body.
 - `plan` writes the scene list from the beats (one scene about every 14 seconds, each starting on a strong beat, her
   faces taking turns), and `render` draws it as a tall 1080 x 1920 clip with the song's audio unchanged, but faded in
   and out when the song starts or ends loud (the music model can cut a song off while it still plays). `make` runs
@@ -131,8 +134,9 @@ starts from them instead of from a hand-made page:
   an equalizer; a drop or the solo's start with no effect of its own.
 - Look at frames every quarter second at each drop and at the solo's start, and at the frame's top and bottom 60 px at
   a second with no effect.
-- Refuse, as `major`: a dark ring round her body (look at every full body and half body scene on its brightest
-  frame at full size), a drawn person besides her, a screen or a frame left dark and empty for more than a second.
+- Refuse, as `major`: a dark ring or box round her body (look at every full body and half body scene on its brightest
+  frame at full size), a part of her body or clothes missing or the scene showing through her, a drawn person besides
+  her, a screen or a frame left dark and empty for more than a second, and a scene whose frame is mostly plain black.
 - Measure her face, hair included, on a full-size frame at each scene's first, middle and last second, the face in
   space included: wider than
   about a fifth of the frame is `major`, and so is a screen showing part of her face at the frame's edge.
