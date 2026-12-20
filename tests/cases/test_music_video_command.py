@@ -137,6 +137,22 @@ def test_mask_cuts_the_singer_out_by_the_background_remover_and_says_so_when_not
     harness.check("a picture that is not there exits 1 in words, never as a trace", code == 1 and "music-video mask" in text, text)
 
 
+def test_a_singer_mask_with_no_background_remover_named_is_refused_and_never_cut_by_silueta_defect():
+    # defect: with no model server named, the mask fell back to silueta, which cut the singer's black clothes away, so the
+    # scenes showed her head alone or the wall through her body
+    # fix: a singer's mask, of a picture or of a clip, is cut only by the background remover BEN3, and is refused without it
+    folder = Path(tempfile.mkdtemp())
+    picture_path = folder / "singer.png"
+    Image.new("RGB", (100, 100), (200, 120, 40)).save(picture_path)
+    providers = kinds._Providers({"background_removal": {"url": ""}})
+    try:
+        code, text = _run(["mask", "--picture", str(picture_path), "--output", str(folder / "mask.png")])
+    finally:
+        providers.restore()
+    harness.check("the mask is refused in words naming BEN3", code == 1 and "BEN3" in text, text)
+    harness.check("no mask was written", not (folder / "mask.png").exists(), str(list(folder.iterdir())))
+
+
 def test_shot_and_split_voice_and_sing_reach_their_servers_with_the_words_and_files_the_command_was_given():
     folder = Path(tempfile.mkdtemp())
     picture_path = folder / "singer.png"

@@ -153,10 +153,17 @@ def _run_mouth(args: argparse.Namespace) -> int:
 
 
 def _cut_out_whole(picture: Image.Image) -> Image.Image | None:
-    return image_cutout_service.build_whole_cutout(image=picture.convert("RGB"))
+    return image_cutout_service.build_server_cutout(image=picture.convert("RGB"))
 
 
 def _run_mask(args: argparse.Namespace) -> int:
+    # silueta cut the singer's black clothes away on her dark backdrop (her head alone in a car, a wall through her body),
+    # so a singer's mask is cut by BEN3 only
+    if not image_cutout_service.is_server_named():
+        args.logger.error("music-video mask: a singer's mask needs the background remover BEN3: name its model server in "
+                          "`providers.background_removal.url` (`mvs serve-models` serves it); silueta cuts dark clothes away")
+
+        return 1
     if args.clip:
         grow_pixels = singer_mask_service.CLIP_GROW_PIXELS if args.grow is None else args.grow
         try:
@@ -173,10 +180,9 @@ def _run_mask(args: argparse.Namespace) -> int:
 
         return 0
     with Image.open(args.picture) as picture:
-        cutout = image_cutout_service.build_whole_cutout(image=picture.convert("RGB"))
+        cutout = _cut_out_whole(picture=picture)
     if cutout is None:
-        args.logger.error("music-video mask: nothing can cut the picture out: name a background remover in "
-                          "`providers.background_removal.url`, or run `mvs fetch-assets` for silueta")
+        args.logger.error("music-video mask: the background remover BEN3 gave no cut-out of the picture")
 
         return 1
     grow_pixels = singer_mask_service.GROW_PIXELS if args.grow is None else args.grow

@@ -26,7 +26,8 @@ from models.model_endpoint import MultipartFileSpec
 from models.model_endpoint_errors import ModelEndpointError
 from services import model_endpoint_client
 
-__all__ = ["MODEL_PATH", "build_cutout", "build_cutout_image", "build_whole_cutout", "find_subject_mask", "is_available",
+__all__ = ["MODEL_PATH", "build_cutout", "build_cutout_image", "build_server_cutout", "build_whole_cutout", "find_subject_mask",
+           "is_available",
            "is_model_installed_here", "is_server_named"]
 
 MODEL_PATH = config.PLAYBOOK_ROOT / "assets" / "downloaded" / "cutout" / "silueta.onnx"   # `fetch-assets` puts it here
@@ -143,6 +144,13 @@ def build_cutout_image(image: Image.Image,
         return cutout
 
     return _build_subject_crop(cutout=cutout, is_subject_array=mask > 0.5)
+
+
+def build_server_cutout(image: Image.Image) -> Image.Image | None:
+    """Give me the whole photo with its background clear, cut out by the model server's BEN3 only; None when no server is
+    named or it gave no picture. A singer's mask uses it: silueta cuts dark clothes on a dark backdrop away."""
+
+    return _find_server_picture(photo=image.convert("RGB"))
 
 
 def build_whole_cutout(image: Image.Image) -> Image.Image | None:
