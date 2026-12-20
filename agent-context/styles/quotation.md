@@ -3,7 +3,7 @@
 Fits: a short story of one thing a person said (an actor, a singer, or a character of a film, a series or a book),
 told by a narrator as a YouTube Short: the words first, then the story behind them, then the person they open. The
 words are ones the person really said and quotation sites do not list. Not for a whole biography (`who-is-actor`,
-`who-is-singer`). The owner named it: "I suggest the quotation style." And of what it is for: "we're looking for those
+`who-is-singer`). **Why:** the owner named it: "I suggest the quotation style." And of what it is for: "we're looking for those
 stuff that never shown as quotation. That is our goal. And then we try to find the story behind it and then go deeper
 in the character."
 
