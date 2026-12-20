@@ -100,7 +100,9 @@ the video in it. Never draw a real person of the video by code: code copies nobo
 so that picture goes to the picture model as above, and the build refuses a drawing made by code that names a `person`.
 Keep the code beside the picture, start its credit with "Illustration made by code with Code2Image Master, style
 <id>", and give it the whole review of parts 3 and 5 to 8: its three passes are the three passes of the words you write
-the code from. The CLI's built-in model has no such skill and draws every picture with the picture model.
+the code from. When a critic's fix changes what the picture shows (a thing added, taken out or moved), rewrite pass 3
+first and change the code from it: the prompt critic judges the picture against pass 3, and a truck drawn while pass 3
+still named only its tyre track failed it as a thing the prompt never asked for. The CLI's built-in model has no such skill and draws every picture with the picture model.
 
 ## 5. Draw it in the frame's shape
 
