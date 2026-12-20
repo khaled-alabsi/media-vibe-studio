@@ -1,0 +1,13 @@
+{
+  "steps": [
+    {"add": "quote-hunt", "before": "timeline-research"}
+  ],
+  "reads": {
+    "timeline-research": ["quote-note"],
+    "enumerate": ["quote-note"],
+    "script": ["quote-note"]
+  },
+  "settings": {
+    "design": {"quote_shows_speaker_face": true}
+  }
+}

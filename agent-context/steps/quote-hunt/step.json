@@ -1,0 +1,9 @@
+{
+  "short": "the person's own words no quotation site lists, and the story behind them",
+  "does": "Searches what the person said in their own words where quotation sites do not look (whole interviews, talk shows, podcasts, books, letters, speeches, old newspapers, making-of material, the memories of people who worked with them), writes every candidate word for word with its source and its second or page, counts how many quotation sites list each, judges each for a belief, a wish, a lesson or a turning point with a story behind it, and picks one quotation and two reserves, with any free recording of the person saying them.",
+  "runner": "tools",
+  "tools": ["web-search", "image-search", "write-file"],
+  "reads": ["request"],
+  "writes": ["quote-note"],
+  "parts": ["Quote hunt"]
+}

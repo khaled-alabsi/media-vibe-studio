@@ -127,8 +127,11 @@ What the narration says and what facts appear.
     follows from. The scene's first words give that link before anything new. A person's words are shown or played
     right after the story they belong to, and the sentence before them, or the sentence that reports them in the
     narrator's words ("when they announced his death, his daughters said ..."), says what they are about and when they were
-    said. A scene or a quote that stands alone, with nothing before it that tells why it comes now, is left out. The
-    program refuses to build a workflow's project with a scene whose `context` is empty. The owner's words: "I want a
+    said. A scene or a quote that stands alone, with nothing before it that tells why it comes now, is left out. A video
+    whose style opens on a person's own words (the `quotation` style) is the one exception: the words come first, over
+    the photo of the one who said them, the very next sentence says who said them, when and where, the story they
+    belong to follows at once, and the words come back after that story. The owner: "We always start with the quotation
+    and the image of the one who said it." The program refuses to build a workflow's project with a scene whose `context` is empty. The owner's words: "I want a
     field that shows the context and quality gate for the context ... Similar cases should be avoided and detected."
     **Why:** a card of the person's words on violence came two scenes after the story they belonged to, with nothing
     before it, and the owner: "It was just out of context ... Help me create a rule against that for all future
@@ -196,7 +199,9 @@ What the viewer hears besides the narrator: recordings, clips and music, and how
 
 33. **Summarize and introduce a recorded sound before it plays.** When the video plays a recording from an interview
     (the person's own voice), the narration first says what it is about, then who speaks and where, and only then the
-    recording plays. The recording comes and goes without a hard cut (rule 36), and its words show as subtitles in
+    recording plays. In a video whose style opens on the person's own words (rule 43), the recording of those words may
+    play first, and the narrator's next sentence says who spoke, where and when. The recording comes and goes without a
+    hard cut (rule 36), and its words show as subtitles in
     quotation marks, as the person's own words. **Why:** Caine's 2010 BBC interview played straight after "the
     director called him back", and the owner: "You want to use the sound, recorded sound, for interview. You have to
     summarize it then introduce it because now it look very weird, make no sense." The next cut of it started and
