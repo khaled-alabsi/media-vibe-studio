@@ -26,7 +26,8 @@
     "tunnel": "her face (a face clip) on a glowing screen at the end of a neon tunnel, frames of light rushing past the camera as it flies in",
     "hologram": "her half body (a half body clip) as a cyan hologram over a projector on a rainy street corner, flickering on strong beats",
     "highway": "her full body (a full body clip, best with its `mask`) on a neon highway at night, cars' light trails rushing past on both sides",
-    "club": "her half body (a half body clip) on a club's stage, laser beams fanning and sweeping behind her on the beat"
+    "club": "her half body (a half body clip) on a club's stage, laser beams fanning and sweeping behind her on the beat",
+    "shot": "a short video model shot (a clip of `faces`, made by `shot`) filling the whole frame, played from its own first second at the scene's start and held on its last frame; keep the scene no longer than the shot"
   },
   "drop_effects": {
     "lightning": "lightning flashes in the frame's top corners and along its edges",
@@ -60,7 +61,7 @@
                  "items": {"type": "object", "additionalProperties": false, "required": ["kind", "start"],
                            "properties": {"kind": {"enum": ["show", "shelf", "bar", "roll", "rain", "wine", "genie", "spin", "vanish", "broken", "sea", "space", "ghost",
                                                                    "billboard", "drive", "booth", "grid", "tvwall", "train", "arcade", "rooftop",
-                                                                   "tunnel", "hologram", "highway", "club"]},
+                                                                   "tunnel", "hologram", "highway", "club", "shot"]},
                                           "start": {"type": "number", "minimum": 0, "description": "the second the scene starts at, on a strong beat; it lasts until the next one starts"},
                                           "face": {"type": "integer", "minimum": 0, "description": "which of `faces` sings in it"},
                                           "bottle": {"enum": ["flask", "tall", "jar", "lamp", "wine", "liquor"], "description": "the bottle's shape, when the scene should not take the face's own"}}}},

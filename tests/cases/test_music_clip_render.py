@@ -335,6 +335,28 @@ def test_the_falling_pieces_of_a_crack_carry_her_face_defect():
     harness.check("the falling pieces show her face", green_share > 0.005, str(green_share))
 
 
+def test_a_video_model_shot_fills_the_frame_and_plays_from_its_scene_start():
+    # a shot clip green for its first 2 s and red after; its scene starts at 2 s of the song, so a shot that played at
+    # the song's time would show red there
+    folder = _build_folder()
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=0x00ff00:s=256x448:r=25:d=2", "-f", "lavfi",
+                    "-i", "color=0xff0000:s=256x448:r=25:d=2", "-filter_complex", "[0:v][1:v]concat=n=2:v=1[v]", "-map",
+                    "[v]", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(folder / "shot.mp4")], check=True)
+    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    spec["duration"] = SONG_SECONDS
+    spec["scenes"] = [{"kind": "show", "start": 0, "face": 0}, {"kind": "shot", "start": 2.0, "face": 2}]
+    spec["faces"].append({"video": "shot.mp4", "tint": "#ffffff"})   # every face entry has a tint; a shot shows none
+    spec["drops"] = []
+    output_path = folder / "shot-clip.mp4"
+    music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path, work_dir=folder / "work")
+    frame_bytes = subprocess.run(["ffmpeg", "-v", "error", "-ss", "2.8", "-i", str(output_path), "-frames:v", "1",
+                                  "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    frame = np.frombuffer(frame_bytes, dtype=np.uint8).reshape(-1, 3).astype(int)
+    green_share = float((frame[:, 1] > 2 * (frame[:, 0] + frame[:, 2]) + 40).mean())
+    harness.check("the shot fills the frame with its own first seconds 0.8 s into its scene", green_share > 0.8,
+                  str(green_share))
+
+
 def test_a_renderer_that_fails_is_a_render_error_with_its_last_words():
     folder = _build_folder()
     spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
