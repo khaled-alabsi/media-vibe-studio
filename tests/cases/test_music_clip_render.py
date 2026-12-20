@@ -269,6 +269,24 @@ def test_the_arcade_fills_the_frame_and_is_never_mostly_black_defect():
         harness.check(f"at {second} s under a third of the arcade frame is plain black", black_share < 0.33, str(black_share))
 
 
+def test_the_highway_road_and_the_space_sky_are_never_mostly_plain_black_defect():
+    # defect: the highway's road was plain black over more than half the frame, and the space scene's sky over nine
+    # tenths of it (pixels under 8 of 255 in a whole video: 57% and 92%)
+    # fix: a wet road with the trails' glow, rails and street light pools; a sky with clouds of colour and far stars
+    folder = _build_folder()
+    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    spec["scenes"] = [{"kind": "highway", "start": 0, "face": 0}, {"kind": "space", "start": 2.0, "face": 0}]
+    spec["drops"] = []
+    output_path = folder / "dark.mp4"
+    music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path, work_dir=folder / "work")
+    for second, kind in ((1.0, "highway"), (2.8, "space")):
+        frame_bytes = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(second), "-i", str(output_path), "-frames:v", "1",
+                                      "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+        frame = np.frombuffer(frame_bytes, dtype=np.uint8).reshape(-1, 3).astype(int)
+        black_share = float((frame.max(axis=1) < 8).mean())
+        harness.check(f"under a third of the {kind} frame is plain black", black_share < 0.33, f"{kind}: {black_share}")
+
+
 def _check_scenes_draw(output_path: Path,
                        second_list: list[float],
                        kind_list: list[str]) -> None:

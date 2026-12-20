@@ -65,7 +65,9 @@ starts from them instead of from a hand-made page:
   Music's `--abc --score-output <song>.abc`), and by the song blueprint of its kind when one exists
   (`agent-context/blueprints/`, such as `techno-to-hard-rock.md`). `mouth` closes her mouth wherever the voice is silent, and with
   `--score <song>.abc` also wherever the score's singing voice rests 1.5 s or more: the split voice can stay loud where
-  no words are sung (the neon song's voice was loud with no words from 60 to 70 s, and her mouth moved). `mask --clip
+  no words are sung (the neon song's voice was loud with no words from 60 to 70 s, and her mouth moved). Before
+  `mouth`, look at the listening clip's lips every half second and cut it to the part where they stay closed: Vidu's
+  listening clip parts her lips for a second now and then, and `mouth` loops that clip over every silence. `mask --clip
   <her clip>` makes a mask clip that follows her through her own singing clip (a mask about every fifth of a second,
   grown only 4 px), and the page plays it in step with her: make one for every full body and half body clip and name it
   as that face's `mask` in the spec. A still mask (`mask --picture`) has to be grown 18 px for her moves, and that

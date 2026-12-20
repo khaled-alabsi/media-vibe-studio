@@ -1417,7 +1417,27 @@
     // effect, the whole 3 scondes, Without the bottel and the breaking", then "Whole loop"): the face hangs in the dark
     // among sparks, in the ghost dissolve's loop for the whole scene.
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#020203");
+    // deep space with soft clouds of colour and faint far stars behind her: a plain black sky was nine tenths of the frame
+    scene.background = makePaintedTexture((paint, width, height) => {
+      paint.fillStyle = "#06040f";
+      paint.fillRect(0, 0, width, height);
+      const random = seededRandom(91);
+      ["rgba(255,43,214,0.30)", "rgba(122,60,255,0.36)", "rgba(34,229,255,0.22)", "rgba(122,60,255,0.28)",
+       "rgba(255,43,214,0.20)", "rgba(34,229,255,0.16)"].forEach((color) => {
+        const x = width * (0.1 + random() * 0.8);
+        const y = height * (0.05 + random() * 0.9);
+        const radius = width * (0.35 + random() * 0.4);
+        const gradient = paint.createRadialGradient(x, y, 0, x, y, radius);
+        gradient.addColorStop(0, color);
+        gradient.addColorStop(1, "rgba(0,0,0,0)");
+        paint.fillStyle = gradient;
+        paint.fillRect(0, 0, width, height);
+      });
+      for (let index = 0; index < 500; index += 1) {
+        paint.fillStyle = `rgba(255,255,255,${0.25 + random() * 0.6})`;
+        paint.fillRect(random() * width, random() * height, 1 + (random() < 0.1 ? 1 : 0), 1 + (random() < 0.1 ? 1 : 0));
+      }
+    }, 540, 960);
     const face = context.faces[sceneSpec.face ?? 1];
     const bottle = makeBottle("flask", face.tint, face.texture);
     bottle.glass.visible = false;
@@ -1537,7 +1557,9 @@
           float band = floor(uv.y * 40.0 + time * 7.0);
           uv.x += glitch * 0.04 * (noise(vec2(band, floor(time * 20.0))) - 0.5);
           vec3 color = texture2D(map, uv).rgb * tint * brightness;
-          color *= 1.0 - scan * 0.35 * step(0.5, fract(vUv.y * 260.0));
+          // scan lines every 4 pixels of the frame: lines counted on the sheet aliased into thick diagonal bars over her
+          // face on a small screen
+          color *= 1.0 - scan * 0.35 * step(0.5, fract(gl_FragCoord.y / 4.0));
           color += glitch * 0.25 * vec3(noise(uv * 300.0 + time));
           // a screen the frame's edge cuts shows static, never half of her face
           color = mix(color, vec3(0.25 + 0.6 * noise(floor(vUv * 180.0) + floor(time * 24.0))), staticMix);
@@ -2444,8 +2466,13 @@
     const glow = new THREE.PointLight(CYAN, 12, 6);
     glow.position.set(0, 1.0, 0.8);
     scene.add(glow);
-    const rain = makeNeonRain(600, {x: [-4, 4], y: [0, 6], z: [-2, 4]}, 13);
+    // rain behind her and far to her sides, never between the camera and her: streaks crossed her face
+    const rain = makeNeonRain(500, {x: [-6, 6], y: [0, 6], z: [-6, -1.2]}, 13);
     scene.add(rain.lines);
+    const rainLeft = makeNeonRain(150, {x: [-6, -2.6], y: [0, 6], z: [-1.2, 4]}, 14);
+    scene.add(rainLeft.lines);
+    const rainRight = makeNeonRain(150, {x: [2.6, 6], y: [0, 6], z: [-1.2, 4]}, 15);
+    scene.add(rainRight.lines);
 
     function update(local, length, beat) {
       // the hologram flickers down for a moment on strong beats, and its beam breathes
@@ -2461,7 +2488,7 @@
       // units her face was more than a quarter of the frame's width, at 9.4 units still a quarter)
       camera.position.set(Math.sin(turn) * 12.5, 1.8, Math.cos(turn) * 12.5);
       camera.lookAt(0, singer.position.y - 0.3, 0);
-      rain.update(local);
+      [rain, rainLeft, rainRight].forEach((each) => each.update(local));
     }
     return {scene, camera, update};
   }
@@ -2477,6 +2504,38 @@
     scene.add(makeWetFloor(240, "#06050b"));
     scene.add(makeCity(61, 30, {x: [-40, -12], z: [-120, 0]}, [12, 55]));
     scene.add(makeCity(62, 30, {x: [12, 40], z: [-120, 0]}, [12, 55]));
+    // the road itself: wet asphalt that carries the light trails' red and white glow and the neon's colour, with glowing
+    // rails along both sides and pools of street light; a plain black road filled more than half the frame
+    const roadTexture = makePaintedTexture((paint, width, height) => {
+      paint.fillStyle = "#1a1230";
+      paint.fillRect(0, 0, width, height);
+      [[0.12, "rgba(255,42,58,0.55)"], [0.24, "rgba(255,42,58,0.35)"], [0.76, "rgba(255,243,214,0.35)"],
+       [0.88, "rgba(255,243,214,0.55)"], [0.5, "rgba(255,43,214,0.18)"]].forEach(([share, color]) => {
+        const gradient = paint.createLinearGradient(width * (share - 0.08), 0, width * (share + 0.08), 0);
+        gradient.addColorStop(0, "rgba(0,0,0,0)");
+        gradient.addColorStop(0.5, color);
+        gradient.addColorStop(1, "rgba(0,0,0,0)");
+        paint.fillStyle = gradient;
+        paint.fillRect(0, 0, width, height);
+      });
+    }, 256, 64);
+    roadTexture.wrapS = roadTexture.wrapT = THREE.RepeatWrapping;
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(9, 160),
+                                new THREE.MeshBasicMaterial({map: roadTexture, toneMapped: false}));
+    road.rotation.x = -Math.PI / 2;
+    road.position.set(0, 0.005, -60);
+    scene.add(road);
+    [[-4.6, MAGENTA], [4.6, CYAN]].forEach(([x, color]) => {
+      scene.add(makeNeonTube(new THREE.Vector3(x, 0.55, 20), new THREE.Vector3(x, 0.55, -140), 0.05, color));
+      scene.add(makeNeonTube(new THREE.Vector3(x * 1.06, 0.05, 20), new THREE.Vector3(x * 1.06, 0.05, -140), 0.04, color));
+    });
+    const poolList = Array.from({length: 12}, (_, index) => {
+      const pool = new THREE.Mesh(new THREE.CircleGeometry(2.2, 32), makeGlowMaterial(AMBER, 0.16));
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.set(index % 2 ? 3.2 : -3.2, 0.01, 8 - index * 12);
+      scene.add(pool);
+      return pool;
+    });
     const singer = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 1.3, {feather: 0.05, useMask: true});
     singer.position.set(0, singer.userData.height / 2, 0);
     scene.add(singer);
@@ -2511,6 +2570,11 @@
       trailList.forEach((trail) => {
         const {offset, speed} = trail.userData;
         trail.position.z = ((offset + local * speed) % 90 + 90) % 90 - 70;
+      });
+      // the street lights' pools stream past with the road
+      poolList.forEach((pool, index) => {
+        pool.position.z = ((index * 12 + local * 14) % 144 + 144) % 144 - 136;
+        pool.material.opacity = 0.14 + 0.06 * beat.pulse;
       });
       rim.intensity = 8 + 8 * beat.pulse;
       const share = smoothStep(local / length);
