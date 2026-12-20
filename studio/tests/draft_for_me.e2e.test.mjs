@@ -8,13 +8,14 @@
 // Set MVS_KEEP_BUILT_PAGE=1 to run on the page as it was last built, or MVS_PAGE_DIR=<folder of another build> to serve that build.
 import {after, before, describe, test} from "node:test";
 import assert from "node:assert/strict";
-import {spawn, spawnSync} from "node:child_process";
+import {spawn} from "node:child_process";
 import {mkdirSync, mkdtempSync, rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium, devices} from "playwright";
 import * as model from "../web/src/project_model.js";
+import {buildStudioPage, REPO_PYTHON} from "./local_programs.mjs";
 import {expectNoSidewaysOverflow} from "./page_checks.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -57,12 +58,9 @@ function startProcess(command, argumentList, readyPattern, environment = {}) {
 }
 
 before(async () => {
-  if (!process.env.MVS_KEEP_BUILT_PAGE && !process.env.MVS_PAGE_DIR) {
-    const build = spawnSync("npm", ["run", "build:studio"], {cwd: REPO_ROOT, encoding: "utf8"});
-    assert.equal(build.status, 0, `the page did not build: ${build.stdout}${build.stderr}`);
-  }
+  buildStudioPage();
   mkdirSync(SHOT_DIR, {recursive: true});
-  const python = path.join(REPO_ROOT, ".venv/bin/python");
+  const python = REPO_PYTHON;
   fakeUrl = await startProcess(python, ["studio/tests/fake_model_host.py"], /fake model host on (http:\/\/\S+)/);
   const projectsDir = mkdtempSync(path.join(tmpdir(), "mvs-draft-"));
   folderList.push(projectsDir);
