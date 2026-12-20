@@ -357,6 +357,31 @@ def test_a_video_model_shot_fills_the_frame_and_plays_from_its_scene_start():
                   str(green_share))
 
 
+def test_a_looped_face_clip_plays_back_and_forth_instead_of_jumping_to_its_start_defect():
+    # defect: a face clip shorter than the song jumped back to its first frame at its end, so her pose jumped
+    # fix: `loop_faces` plays the clip forward, then backward, then forward again, with no jump
+    # the face clip is green for 1 s, then red for 1 s; at 2.5 s a back-and-forth loop is in its red second again,
+    # while a jump to the start would be in its green second
+    folder = _build_folder()
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=0x00ff00:s=256x256:r=25:d=1", "-f", "lavfi",
+                    "-i", "color=0xff0000:s=256x256:r=25:d=1", "-filter_complex", "[0:v][1:v]concat=n=2:v=1[v]", "-map",
+                    "[v]", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(folder / "loop.mp4")], check=True)
+    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    spec["loop_faces"] = True
+    spec["scenes"] = [{"kind": "space", "start": 0, "face": 0}]
+    spec["faces"] = [{"video": "loop.mp4", "tint": "#ffffff"}]
+    spec["drops"] = []
+    output_path = folder / "loop-clip.mp4"
+    music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path, work_dir=folder / "work")
+    frame_bytes = subprocess.run(["ffmpeg", "-v", "error", "-ss", "2.5", "-i", str(output_path), "-frames:v", "1",
+                                  "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    frame = np.frombuffer(frame_bytes, dtype=np.uint8).reshape(-1, 3).astype(int)
+    green_count = int((frame[:, 1] > 2 * (frame[:, 0] + frame[:, 2]) + 40).sum())
+    red_count = int((frame[:, 0] > 2 * (frame[:, 1] + frame[:, 2]) + 40).sum())
+    harness.check("2.5 s into the clip the face shows its red second, played backward", red_count > 50 and green_count < 10,
+                  f"red {red_count}, green {green_count}")
+
+
 def test_a_renderer_that_fails_is_a_render_error_with_its_last_words():
     folder = _build_folder()
     spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))

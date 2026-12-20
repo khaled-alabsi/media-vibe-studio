@@ -3045,7 +3045,10 @@
       const faceOffset = spec.start - (spec.face_start ?? spec.start);
       await Promise.all(faces.map((face, index) => {
         const isPlayingShot = current.kind === "shot" && current.face === index;
-        const songTime = spec.loop_faces ? time % (face.video.duration - 0.05) : time + faceOffset;
+        // a looped clip plays forward, then backward, so her pose never jumps back to its first frame
+        const loopLength = face.video.duration - 0.05;
+        const loopTime = time % (2 * loopLength);
+        const songTime = spec.loop_faces ? (loopTime < loopLength ? loopTime : 2 * loopLength - loopTime) : time + faceOffset;
         const faceTime = Math.min(isPlayingShot ? local : songTime, face.video.duration - 0.04);
         const maskSeek = face.maskVideo ? waitForSeek(face.maskVideo, Math.min(faceTime, face.maskVideo.duration - 0.04))
                                         : Promise.resolve();
