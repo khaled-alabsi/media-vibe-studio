@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>transcript_quote</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A person's own words, opened on their photo: the portrait fills the frame and pushes in slowly, a strip of paper in the photo's
+     own tone comes up under the chin with a large quotation mark, and a transcript's header types in on it: where and when the words
+     were said. The words themselves are the burned-in subtitles', never written here. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #000; }
+  #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  #strip { position: absolute; box-sizing: border-box; display: flex; align-items: center; gap: 28px; padding: 0 40px 0 34px;
+           border-radius: 6px; will-change: transform; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.35));
+           background: var(--paper, #f4efe6); }
+  #mark { font: 700 230px/0.8 Georgia, "Times New Roman", serif; color: var(--accent, #e11d2a); height: 120px; overflow: visible;
+          transform: translateY(46px); }
+  #source { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; font: 600 44px/1.15 "Inter", system-ui, sans-serif;
+            letter-spacing: 0.06em; text-transform: uppercase; color: #22252a; }
+  #source .line { display: block; white-space: nowrap; overflow: hidden; }
+  #source .line + .line { font-weight: 500; color: #4a4f57; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room">
+  <canvas id="photoCanvas"></canvas>
+  <div id="strip"><span id="mark">&ldquo;</span><span id="source"></span></div>
+</div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script>
+  // data: {src, face: {x, y, w, h}, source}; the face's box is given in shares of the photo's width and height, hairline to chin.
+  // events: mark (none: the strip comes up with its quotation mark), source (none: the transcript's header types in on the strip).
+  const PUSH_IN_SHARE = 0.05;              // the photo is this much larger at the scene's end than at its start, as in set_take
+  const SAFE = {left: 120, bottom: 420};   // a Short's safe frame, constitution rule 8: the strip stays above the subtitles
+  const STRIP_HEIGHT_PX = 190;             // the strip's height: the quotation mark and one line of the source; chosen on the tall preview
+  const CHIN_GAP_PX = 30;                  // the least room between the chin and the strip's top
+  const RISE_SECONDS = 0.5;                // the strip comes up in this long
+  const TYPE_SECONDS = 0.5;                // the source types in in this long
+  const PAPER_WHITE_SHARE = 0.78;          // the paper is the photo's tone under the chin mixed this much with white: never plain white
+  const SOURCE_PX = {most: 44, least: 34}; // the source's size; 34 px is the least a phone reads in a Short
+  const SOURCE_JOIN = " · ";               // the contract joins the source, the year and the place with this
+  const SECONDS = {mark: RISE_SECONDS, source: TYPE_SECONDS};
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const smoothstep = (value) => {
+    const share = clamp(value, 0, 1);
+
+    return share * share * (3 - 2 * share);
+  };
+  // a move that passes its end a little and settles back, as a strip pushed up by hand
+  const settleBack = (value) => {
+    const share = clamp(value, 0, 1) - 1;
+
+    return 1 + 2.70158 * share * share * share + 1.70158 * share * share;
+  };
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    document.documentElement.style.setProperty("--accent", kit.resolveColour("accent", "#e11d2a"));
+
+    // 1. The photo covers the whole frame, the face's middle brought to the frame's middle from left to right.
+    const image = new Image();
+    image.src = toPictureUrl(data.src);
+    await image.decode();
+    const photoW = image.naturalWidth;
+    const photoH = image.naturalHeight;
+    const baseScale = kit.findCoverScale(photoW, photoH, FRAME_W, FRAME_H, data.src);
+    const face = data.face;
+    const canvas = document.getElementById("photoCanvas");
+    canvas.width = FRAME_W;
+    canvas.height = FRAME_H;
+    const context = canvas.getContext("2d", {willReadFrequently: true});
+    context.imageSmoothingQuality = "high";
+    const placeAt = (scale) => PhotoCameraKit.placePhoto({photoWidth: photoW, photoHeight: photoH, scale, middleX: face.x + face.w / 2, middleY: 0.5,
+                                                         areaWidth: FRAME_W, areaHeight: FRAME_H});
+
+    // 2. The strip stands at the bottom of the safe frame; a photo whose chin comes too close to it is refused.
+    const restPlace = placeAt(baseScale);
+    const chinY = restPlace.top + (face.y + face.h) * restPlace.height;
+    const stripBottom = FRAME_H - SAFE.bottom;
+    const stripTop = stripBottom - STRIP_HEIGHT_PX;
+    if (stripTop - chinY < CHIN_GAP_PX) {
+      throw new Error(`${data.src}: the chin stands at row ${Math.round(chinY)}, and the strip starts at row ${stripTop}; `
+                      + `choose a portrait with the head higher in the picture`);
+    }
+    const strip = document.getElementById("strip");
+    Object.assign(strip.style, {left: `${SAFE.left}px`, width: `${FRAME_W - 2 * SAFE.left}px`, top: `${stripTop}px`,
+                                height: `${STRIP_HEIGHT_PX}px`});
+    // The source is set in two lines: what the words were said in, then the year and the place, each line shrunk to fit the strip
+    // and never under the Short's smallest readable size; a source too long for that is refused by name.
+    const sourceText = document.getElementById("source");
+    const [sourceName, ...sourceRest] = data.source.split(SOURCE_JOIN);
+    for (const lineText of [sourceName, sourceRest.join(SOURCE_JOIN)].filter(Boolean)) {
+      const line = document.createElement("span");
+      line.className = "line";
+      line.textContent = lineText;
+      sourceText.appendChild(line);
+    }
+    await document.fonts.ready;
+    for (const line of sourceText.children) {
+      let size = SOURCE_PX.most;
+      line.style.fontSize = `${size}px`;
+      while (line.scrollWidth > line.clientWidth && size > SOURCE_PX.least) {
+        size -= 1;
+        line.style.fontSize = `${size}px`;
+      }
+      if (line.scrollWidth > line.clientWidth) {
+        throw new Error(`the source line "${line.textContent}" does not fit the strip at ${SOURCE_PX.least} px; `
+                        + `write it shorter, as "Radio interview · 1999 · London"`);
+      }
+    }
+    kit.registerText("source", sourceText);
+
+    // 3. The paper takes the tone of the photo where it stands, mixed with white.
+    context.drawImage(image, restPlace.left, restPlace.top, restPlace.width, restPlace.height);
+    const sample = context.getImageData(SAFE.left, stripTop, FRAME_W - 2 * SAFE.left, STRIP_HEIGHT_PX).data;
+    const sum = [0, 0, 0];
+    for (let index = 0; index < sample.length; index += 4) {
+      sum[0] += sample[index];
+      sum[1] += sample[index + 1];
+      sum[2] += sample[index + 2];
+    }
+    const pixelCount = sample.length / 4;
+    const paper = sum.map((channel) => Math.round(channel / pixelCount * (1 - PAPER_WHITE_SHARE) + 255 * PAPER_WHITE_SHARE));
+    strip.style.setProperty("--paper", `rgb(${paper.join(", ")})`);
+
+    // 4. The events in the order of their words.
+    const eventList = timeline.events.filter((event) => event.action in SECONDS)
+      .map((event) => ({event, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    const rise = eventList.find((entry) => entry.event.action === "mark") || null;
+    const typing = eventList.find((entry) => entry.event.action === "source") || null;
+
+    // 5. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
+    const drawMoment = (time) => {
+      const place = placeAt(baseScale * (1 + PUSH_IN_SHARE * clamp(time / sceneEnd, 0, 1)));
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, FRAME_W, FRAME_H);
+      context.drawImage(image, place.left, place.top, place.width, place.height);
+      const riseShare = rise ? settleBack((time - rise.start) / RISE_SECONDS) : 0;
+      const isRisen = Boolean(rise) && time >= rise.start;
+      strip.style.visibility = isRisen ? "visible" : "hidden";
+      strip.style.transform = `translateY(${(1 - riseShare) * (SAFE.bottom + STRIP_HEIGHT_PX)}px)`;
+      const typed = typing ? smoothstep((time - typing.start) / TYPE_SECONDS) : 0;
+      sourceText.style.clipPath = `inset(-20% ${(100 * (1 - typed)).toFixed(2)}% -20% 0)`;
+      window.transcriptQuoteState = {time, scaleNow: place.width / photoW, chinY, strip: {top: stripTop, bottom: stripBottom, risen: isRisen},
+                                     typed, paper, frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`transcript_quote: ${photoW}x${photoH} at ${baseScale.toFixed(3)} screen px per photo px, chin at row ${Math.round(chinY)}, strip rows ${stripTop} to ${stripBottom}`);
+
+    // 6. The layout report looks at the picture once each event's change is done.
+    for (const {event, start} of eventList) {
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + SECONDS[event.action] + 0.1));
+    }
+  });
+</script>
+</body>
+</html>
