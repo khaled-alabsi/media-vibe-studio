@@ -19,12 +19,14 @@ PLAN_STEP_IDS = ["enumerate", "script"]                    # the steps whose tex
 
 def _read_fits(text: str) -> str:
     """Give me the style's "Fits:" sentence, joined onto one line, in the words a person reads: a style's file name in
-    brackets ("(`large-language-model`)") is left out, or "" when it has none."""
+    brackets ("(`large-language-model`)") and its "**Why:**" note with the owner's words are left out, or "" when it
+    has none."""
 
     match = re.search(r"^Fits: (.+?)(?:\n\n|\Z)", text, re.MULTILINE | re.DOTALL)
     if not match:
         return ""
-    fits = re.sub(r"\s*\(`[^`]*`\)", "", " ".join(match.group(1).split()))
+    fits_text = match.group(1).split("**Why:**")[0]
+    fits = re.sub(r"\s*\(`[^`]*`\)", "", " ".join(fits_text.split()))
     return fits.replace("`", "")
 
 
