@@ -359,7 +359,7 @@ def compile_workflow(context_dir: Path,
 
     # 2. Each level's step changes, settings and text, in turn.
     for level, path in level_list:
-        source = str(path.relative_to(context_dir).with_suffix(""))
+        source = path.relative_to(context_dir).with_suffix("").as_posix()  # "styles/demo-style" on every system
         level_workflow = _read_level_workflow(path=path, source=source)
         for change in level_workflow.steps:      # a taste changes steps as a style does: the lowest level overrides all
             step_list = _apply_change(step_list=step_list, change=change, packet=packet, source=source)
@@ -405,7 +405,7 @@ def compile_workflow(context_dir: Path,
                                    shared_list=shared_list,
                                    part_list=part_dict.get(step_id, []))
                      for step_id in step_list]
-    level_names = [str(path.relative_to(context_dir)) for _, path in level_list]
+    level_names = [path.relative_to(context_dir).as_posix() for _, path in level_list]
     concept_name = next((path.stem for level, path in level_list if level == "concept"), "")
 
     return CompiledWorkflowSpec(concept=concept_name,
