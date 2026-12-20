@@ -2547,7 +2547,29 @@
     });
   }
 
+  function buildShotScene(context, sceneSpec) {
+    // a short video model shot of her (the techno style cuts a few into the animated clip) filling the whole frame: cut
+    // at its longer side, never stretched. `seek` plays it from its own first second at the scene's start
+    const face = context.faces[sceneSpec.face ?? 0];
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#000000");
+    const camera = new THREE.OrthographicCamera(-context.aspect, context.aspect, 1, -1, 0.1, 10);
+    camera.position.z = 1;
+    const shotAspect = face.width / face.height;
+    const planeWidth = shotAspect > context.aspect ? 2 * shotAspect : 2 * context.aspect;
+    const planeHeight = planeWidth / shotAspect;
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(planeWidth, planeHeight),
+                                 new THREE.MeshBasicMaterial({map: face.texture, toneMapped: false}));
+    scene.add(plane);
+
+    function update() {
+      return undefined;
+    }
+    return {scene, camera, update};
+  }
+
   const SCENE_BUILDER_DICT = {
+    shot: buildShotScene,
     billboard: buildBillboardScene, drive: buildDriveScene, booth: buildBoothScene, grid: buildGridScene,
     tvwall: buildTvWallScene, train: buildTrainScene, rooftop: buildRooftopScene, arcade: buildArcadeScene,
     tunnel: buildTunnelScene, hologram: buildHologramScene, highway: buildHighwayScene, club: buildClubScene,
@@ -2946,7 +2968,7 @@
       });
       const flash = addCameraFlash(built.camera, built.scene);
       const end = spec.scenes[index + 1]?.start ?? spec.duration;
-      return {...built, flash, start: sceneSpec.start, end, kind: sceneSpec.kind};
+      return {...built, flash, start: sceneSpec.start, end, kind: sceneSpec.kind, face: sceneSpec.face ?? 0};
     });
 
     const dropLayer = makeDropLayer(spec, width, height);
@@ -2957,16 +2979,18 @@
       // `face_start`: the second of the song where the face clips begin (0 for faces made from the whole song); a
       // clip cut from the song's middle then shows the mouths of its own seconds. Without it the faces begin where
       // the clip begins.
+      //    A video model shot is no singing face: it plays from its own first second at its scene's start.
+      const current = sceneList[sceneList.findLastIndex((each) => each.start <= time)];
+      const local = time - current.start;
       const faceOffset = spec.start - (spec.face_start ?? spec.start);
-      await Promise.all(faces.map((face) => {
-        const faceTime = spec.loop_faces ? time % (face.video.duration - 0.05)
-                                         : Math.min(time + faceOffset, face.video.duration - 0.04);
+      await Promise.all(faces.map((face, index) => {
+        const isPlayingShot = current.kind === "shot" && current.face === index;
+        const songTime = spec.loop_faces ? time % (face.video.duration - 0.05) : time + faceOffset;
+        const faceTime = Math.min(isPlayingShot ? local : songTime, face.video.duration - 0.04);
         return waitForSeek(face.video, faceTime);
       }));
       faces.forEach((face) => { face.texture.needsUpdate = true; });
-      // b. the scene of this time and the music's state inside it
-      const current = sceneList[sceneList.findLastIndex((each) => each.start <= time)];
-      const local = time - current.start;
+      // b. the music's state inside the scene of this time
       const length = current.end - current.start;
       const beatIndex = beatList.findLastIndex((beat) => beat <= time);
       const sinceBeat = beatIndex >= 0 ? time - beatList[beatIndex] : Infinity;
