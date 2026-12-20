@@ -1,4 +1,4 @@
-# Picture protocol: how every picture a picture model draws is asked for, drawn and checked
+# Picture protocol: how every picture a picture model or code draws is asked for, drawn and checked
 
 This protocol holds for every picture a picture model draws for a video, in every concept, style and taste: a drawing of
 a moment, a drawing of a role, a whole scene, a cut-out object, a presenter's face or a new angle of a room. Read it to
@@ -90,6 +90,17 @@ shows from back, never from front, because we don't want to show faces." A drawi
 real photo of them: it reads at once as a drawing. An invented person (a presenter of the program, a host) is drawn as
 their own face picture describes them, from that picture as the reference. No protected photo or film frame is ever
 given to the model as a reference, and no prompt asks for a known shot of a film or a photographer's picture.
+
+A picture with no real person of the video in it (a thing, a place, a moment told by its things, a role's sign with
+nobody in it) may be drawn by code instead, when you play the worker and have the Code2Image Master skill
+(https://github.com/Correr-Zhou/code2image-master): you write code that draws it in one of the skill's named styles,
+with no graphics card and no model server, and every line of it can be changed and drawn again. Pick the one style
+whose card (`node scripts/c2i.mjs styles show <id>`) matches the video's look sentence, and draw every code drawing of
+the video in it. Never draw a real person of the video by code: code copies nobody's hair, head or build from a photo,
+so that picture goes to the picture model as above, and the build refuses a drawing made by code that names a `person`.
+Keep the code beside the picture, start its credit with "Illustration made by code with Code2Image Master, style
+<id>", and give it the whole review of parts 3 and 5 to 8: its three passes are the three passes of the words you write
+the code from. The CLI's built-in model has no such skill and draws every picture with the picture model.
 
 ## 5. Draw it in the frame's shape
 
