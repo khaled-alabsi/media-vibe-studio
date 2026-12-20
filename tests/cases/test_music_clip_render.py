@@ -287,6 +287,127 @@ def test_the_highway_road_and_the_space_sky_are_never_mostly_plain_black_defect(
         harness.check(f"under a third of the {kind} frame is plain black", black_share < 0.33, f"{kind}: {black_share}")
 
 
+MOSTLY_BLACK_SHARE = 0.45     # the style refuses a frame that is mostly plain black; kept under half with a margin
+PLAIN_BLACK_LEVEL = 16        # a pixel whose every colour is under 16 of 255, as the final critic measures plain black
+BLACK_BAND_SHARE = 0.15       # a plain black band across the bottom over 15% of the height reads as an empty band (rule 4)
+
+
+def _read_frame(output_path: Path, second: float) -> np.ndarray:
+    """One frame of a rendered clip as rows of pixels, each red, green and blue."""
+
+    frame_bytes = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(second), "-i", str(output_path), "-frames:v", "1",
+                                  "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+
+    return np.frombuffer(frame_bytes, dtype=np.uint8).reshape(480, 270, 3).astype(int)
+
+
+def _build_green_face_folder() -> Path:
+    """The test folder with a plain green face clip and a white mask, so every pixel of her is pure green."""
+
+    folder = _build_folder()
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=0x00ff00:s=256x256:r=25:d=4", "-c:v",
+                    "libx264", "-pix_fmt", "yuv420p", str(folder / "green.mp4")], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=white:s=64x112", "-frames:v", "1",
+                    str(folder / "mask.png")], check=True)
+
+    return folder
+
+
+def _measure_show_through(frame: np.ndarray) -> tuple[float, int]:
+    """The share of the inner part of her green picture where another colour shows (red or blue over 40 of 255), and
+    how many of her pixels were found."""
+
+    is_green = frame[:, :, 1] > 2 * (frame[:, :, 0] + frame[:, :, 2]) + 40
+    row_array, column_array = np.nonzero(is_green)
+    if len(row_array) == 0:
+        return 0.0, 0
+    top, bottom = np.percentile(row_array, [10, 90]).astype(int)
+    left, right = np.percentile(column_array, [10, 90]).astype(int)
+    inner = frame[top:bottom + 1, left:right + 1]
+    other_share = float((np.maximum(inner[:, :, 0], inner[:, :, 2]) > 40).mean())
+
+    return other_share, len(row_array)
+
+
+def test_every_neon_scene_keeps_its_frame_from_being_mostly_plain_black_defect():
+    # defect: the billboard opening was 60% plain black (a dark tower and street), and the club had a black band over the
+    # bottom 28% of the frame below its stage; the hologram and the booth were over half black too
+    # fix: lit tower faces, a lit haze and glossy floors catching the neon, and a floor in front of the club's stage
+    folder = _build_folder()
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=0x404040:s=256x256:r=25:d=4", "-c:v",
+                    "libx264", "-pix_fmt", "yuv420p", str(folder / "dim.mp4")], check=True)
+    base_spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    for kind in sorted(NEON_SCENE_KIND_SET):
+        spec = copy.deepcopy(base_spec)
+        spec["duration"] = 2.0
+        spec["scenes"] = [{"kind": kind, "start": 0, "face": 0}]
+        spec["faces"] = [{"video": "dim.mp4", "tint": "#ffffff"}]
+        spec["drops"] = []
+        output_path = folder / f"{kind}.mp4"
+        music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path, work_dir=folder / f"w-{kind}")
+        for second in (0.6, 1.4):
+            frame = _read_frame(output_path, second)
+            black_share = float((frame.max(axis=2) < PLAIN_BLACK_LEVEL).mean())
+            harness.check(f"at {second} s the {kind} frame is not mostly plain black", black_share < MOSTLY_BLACK_SHARE,
+                          f"{kind} at {second} s: {black_share:.2f}")
+            # an empty band across the bottom (the constitution's rule 4): rows almost wholly plain black, counted up from
+            # the frame's lower edge
+            is_black_row = (frame.max(axis=2) < PLAIN_BLACK_LEVEL).mean(axis=1) > 0.9
+            band_row_count = int(np.argmin(is_black_row[::-1])) if not is_black_row.all() else len(is_black_row)
+            band_share = band_row_count / len(is_black_row)
+            harness.check(f"at {second} s the {kind} frame has no plain black band across its bottom",
+                          band_share < BLACK_BAND_SHARE, f"{kind} at {second} s: band {band_share:.2f}")
+
+
+def test_no_line_pattern_runs_across_her_face_on_a_screen_defect():
+    # defect: screens holding her face (the TV wall, the arcade, the tunnel, the hologram) drew dark scan lines every 4
+    # pixels across her face, and a reviewer refused them as lines over her face
+    # fix: the screens hide her face's details with fine moving grain instead, which draws no line
+    folder = _build_green_face_folder()
+    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    spec["scenes"] = [{"kind": "tunnel", "start": 0, "face": 0}]
+    spec["faces"] = [{"video": "green.mp4", "tint": "#ffffff"}]
+    spec["drops"] = []
+    output_path = folder / "tunnel.mp4"
+    music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path, work_dir=folder / "work")
+    frame = _read_frame(output_path, 2.2)
+    is_green = frame[:, :, 1] > 2 * (frame[:, :, 0] + frame[:, :, 2]) + 40
+    green_row_list = [frame[row, is_green[row], 1].mean() for row in range(frame.shape[0]) if is_green[row].sum() >= 20]
+    harness.check("her face is on the tunnel's screen", len(green_row_list) >= 20, str(len(green_row_list)))
+    step_array = np.abs(np.diff(green_row_list)) / np.mean(green_row_list)
+    harness.check("no row of her face is darker than the row beside it by a line's step", float(np.median(step_array)) < 0.08,
+                  f"median step between rows: {float(np.median(step_array)):.3f}")
+
+
+def test_the_scene_behind_her_never_shows_through_her_when_she_flickers_or_is_lit_defect():
+    # defect: the hologram flickered by turning her see-through on strong beats, so the city's windows and the rain
+    # showed through her face; in the club a stage light's beam stood in front of her and lay over her body
+    # fix: she flickers by brightness and a glitch only, never by turning see-through, and the club's lights stand behind
+    # her, with a desk in front of her that hides where her half body ends
+    # 1. a see-through flicker over a dark street only darkens her in a test frame, so the page's own code is read: her
+    # picture's opacity is set nowhere but on the mirror image the TV wall shows of her
+    page_text = PAGE_PATH.read_text(encoding="utf-8")
+    opacity_line_list = re.findall(r"(\w+)\.material\.uniforms\.opacity\.value = [^;]+;", page_text)
+    harness.check("her picture is never made see-through by a flicker or a beat, only the mirror image is",
+                  opacity_line_list == ["reflection"], str(opacity_line_list))
+
+    # 2. in the club, nothing lies over her picture at any moment around a strong beat (2.0 s), when the lights flare
+    folder = _build_green_face_folder()
+    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    spec["duration"] = SONG_SECONDS
+    spec["faces"] = [{"video": "green.mp4", "tint": "#ffffff", "mask": "mask.png"}]
+    spec["drops"] = []
+    spec["scenes"] = [{"kind": "club", "start": 0, "face": 0}]
+    output_path = folder / "club.mp4"
+    music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path, work_dir=folder / "w-club")
+    share_list = []
+    for tenth in range(15, 26):
+        other_share, green_count = _measure_show_through(_read_frame(output_path, tenth / 10))
+        harness.check(f"club at {tenth / 10} s: her picture is found", green_count > 200, str(green_count))
+        share_list.append(round(other_share, 3))
+    harness.check("in the club no light lies over her picture around a strong beat", max(share_list) < 0.02, str(share_list))
+
+
 def _check_scenes_draw(output_path: Path,
                        second_list: list[float],
                        kind_list: list[str]) -> None:

@@ -114,7 +114,11 @@ starts from them instead of from a hand-made page:
   and the singer does not come back behind them in that scene.
 - A face with nothing around it (in space, after its glass bursts) only floats; it never pulses on the beat.
 - Anything that comes out of an object (smoke, sparks, a pour) starts exactly at its opening.
-- Nothing crosses the singing face: no pour, line or prop in front of it.
+- Nothing crosses the singing face: no pour, line or prop in front of it. A screen hides her face's details with fine
+  moving grain, never with scan lines; a flicker (a hologram, a screen turning on) changes her brightness, never makes
+  her see-through, since the city's windows then show through her face; a stage light or beam stands behind her body,
+  never in front of it; and a half body ends behind something in front of her (a desk, a window's frame), never in a
+  soft cut floating over the wall.
 - Keep her face, hair included, under about a fifth of the frame's width at every second of every scene, a camera's
   last stop included: a screen, a billboard or a window holding her face clip stays under about two fifths of the
   width. A camera that ended 25 units from a billboard showed her face two fifths wide and plain through the whole

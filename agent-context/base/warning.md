@@ -302,6 +302,12 @@ when it is relevant to your work. The constitution's opening says what this file
   the listening clip it lays there parts her lips for about a second (Nova's half body clip from 5.0 to 6.0 s), and the
   loop brings that second into the silences. Tile the listening clip's lips every half second before `mouth`, and cut
   it to the closed part.
+- A singer's scenes came back from the final check twice for the same two faults after each was fixed: things showing
+  over her face (bars, then rain in front of her, then the city through her when the hologram flickered see-through,
+  then fine scan lines) and frames mostly plain black (the arcade, then the highway and space, then the billboard and
+  the club's bottom). A fix to one scene left the same fault in its neighbours. The page's test now renders every neon
+  scene and refuses one over 45% plain black, and refuses any other colour over her picture; run it after every change
+  to a scene, and look at a flicker's or a beat's peak frame, not only a still one.
 - Vidu S3 Avatar drifts from the plain backdrop of its picture into a room it makes up behind the singer, in parts of
   a whole-song clip: a grey room in the bottles song, a beige room with a framed picture in a neon song at 110 s. On a
   screen or behind an effect it shows as a picture in the wrong look. Before the render, look at a sheet of each singing
