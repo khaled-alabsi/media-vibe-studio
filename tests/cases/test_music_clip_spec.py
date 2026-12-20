@@ -55,6 +55,18 @@ def test_every_scene_idea_comes_once_and_a_song_of_a_minute_gets_a_scene_for_abo
     harness.check("her face in space among stars is planned, the part the owner liked most", "space" in kind_list, str(kind_list))
 
 
+def test_different_video_model_shots_are_no_repeated_scene_but_one_shot_shown_twice_is_defect():
+    # defect: five different video model shots cut into one clip were reported as the scene `shot` used five times
+    # fix: a shot is its own clip, so only the same clip shown twice counts as a repeat
+    spec = {"scenes": [{"kind": "shot", "start": 0, "face": 3}, {"kind": "grid", "start": 5, "face": 2},
+                       {"kind": "shot", "start": 10, "face": 4}]}
+    harness.check("two different shots are no repeat", music_clip_spec_service.list_repeated_scene_kinds(spec=spec) == [],
+                  str(music_clip_spec_service.list_repeated_scene_kinds(spec=spec)))
+    spec["scenes"].append({"kind": "shot", "start": 15, "face": 3})
+    harness.check("the same shot twice is a repeat", music_clip_spec_service.list_repeated_scene_kinds(spec=spec) == ["shot"],
+                  str(music_clip_spec_service.list_repeated_scene_kinds(spec=spec)))
+
+
 def test_the_faces_sing_in_turn_with_their_own_glass_and_a_picture_adds_the_scene_that_uses_it():
     spec = _build_spec(face_count=2)
     harness.check("the scenes take the two faces in turn", [scene["face"] for scene in spec["scenes"]] == [0, 1, 0, 1],

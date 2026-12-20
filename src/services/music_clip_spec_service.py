@@ -37,11 +37,15 @@ def _load_contract_schema() -> dict:
 
 def list_repeated_scene_kinds(spec: dict) -> list[str]:
     """Give me the scene kinds a spec uses twice (`space` and its old name `ghost` are one kind): the style never uses one
-    scene idea twice in a clip."""
+    scene idea twice in a clip; a video model shot is its own clip, so only the same shot shown twice is a repeat."""
 
-    kind_list = ["space" if scene["kind"] == "ghost" else scene["kind"] for scene in spec["scenes"]]
+    kind_list = ["space" if scene["kind"] == "ghost" else scene["kind"] for scene in spec["scenes"] if scene["kind"] != "shot"]
+    shot_face_list = [scene["face"] for scene in spec["scenes"] if scene["kind"] == "shot"]
+    repeated_kind_set = {kind for kind in kind_list if kind_list.count(kind) > 1}
+    if len(shot_face_list) > len(set(shot_face_list)):
+        repeated_kind_set.add("shot")
 
-    return sorted({kind for kind in kind_list if kind_list.count(kind) > 1})
+    return sorted(repeated_kind_set)
 
 
 def list_spec_problems(spec: dict) -> list[str]:
