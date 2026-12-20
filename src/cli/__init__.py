@@ -327,6 +327,9 @@ def _configure_logging(is_verbose: bool) -> logging.Logger:
 def main(argv: list[str] | None = None) -> int:
     """Parse one command line and dispatch it. What this returns is the process exit code."""
 
+    # A Windows console hands the program cp1252, which has no mark such as ❌ that a workflow or report prints
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     # A shell without Homebrew's folder on its search path (an agent's background shell) still finds ffmpeg
     ffmpeg_path_utils.add_ffmpeg_folder_to_search_path()
     parser = build_parser()
