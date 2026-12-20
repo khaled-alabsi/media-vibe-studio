@@ -53,6 +53,7 @@ model-server-ui/playwright-report/
 # this machine's own settings: its model hosts, keys and machines
 playbook.local.json
 playbook.*.local.json
+playbook.dell-outside.json
 
 # ready-made scenes made to copy scenes into the short project
 studio/scene_templates/short-*/

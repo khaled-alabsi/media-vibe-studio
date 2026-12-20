@@ -1,0 +1,142 @@
+# Style: quotation
+
+Fits: a short story of one thing a person said (an actor, a singer, or a character of a film, a series or a book),
+told by a narrator as a YouTube Short: the words first, then the story behind them, then the person they open. The
+words are ones the person really said and quotation sites do not list. Not for a whole biography (`who-is-actor`,
+`who-is-singer`). **Why:** the owner named it: "I suggest the quotation style." And of what it is for: "we're looking for those
+stuff that never shown as quotation. That is our goal. And then we try to find the story behind it and then go deeper
+in the character."
+
+Concept: `who-is` (`agent-context/concepts/who-is.md`). No tastes yet: the style as written here is drawn in the light
+film set look of `who-is-actor`'s `film-set` taste (`agent-context/tastes/who-is-actor/film-set.md`), whose tools and
+paper colours it takes.
+
+A project of this style names it (`"videoStyle": "quotation"`). Follow the concept's rules for every worker first;
+this style adds what is its own and replaces the parts headed `(replaces)`. The constitution's rules 43 and 33 hold
+with their exception for this style: the words open the video.
+
+This file is a living blueprint: every piece of the owner's feedback on a video made in this style is written into the
+part of the worker it concerns, as how to do it right, in the turn it is given.
+
+## Every video (replaces)
+
+Every video of this style:
+
+- Opens on the person's own words, over the photo of the one who said them, filling the frame and moving from the
+  first second. The owner: "We always start with the quotation and the image of the one who said it." The words are
+  real, said by the person, never a line made to catch the viewer (constitution rule 2), and the very next sentence
+  says who said them, when and where.
+- Tells the story behind the words as one story with a thread, then goes deeper into the person the words open. The
+  owner: "The whole thing should sound like a story and not like throwing fact or reading some boring document. We want
+  interesting things only, deep things."
+- Is told by one narrator voice over photos; no host on screen. The person's own recordings may play between the
+  narrator's lines.
+- Is a tall YouTube Short of about 170 seconds, never 180 or more, in English.
+- Ends on the words again, now heard with all the viewer knows, and one question to the viewer.
+
+A character of a film, a series or a book may be the one who said them: the words are a line of the work, and the
+story is how the line came to be (who wrote it, who said it first, what changed on the day). A line of a work is
+quoted in words only, never as a clip of the work.
+
+Anti-patterns, never in any video of this style:
+
+- **Never humiliate the person.** The owner's words: "The anti-pattern is not to humiliate people. You humiliate
+  this person when you said he was the son of fisherman."
+- **Never a well-known quotation when a new one exists.** A quotation every quotation site lists is taken only when the
+  quote hunt found no other words worth quoting.
+
+## The parts of the video (replaces)
+
+- The opening photo is a close-up portrait, head and shoulders: a tall photo, the face large and sharp in its upper
+  half, room under the chin, calm, on a plain or blurred background, big enough to fill the tall frame. Of several, the
+  one closest in time to the words wins.
+- The six parts, in this order:
+  1. **The words** (about 8 seconds): the quotation, over the portrait (`transcript_quote`, `mark` on the first word).
+     In the person's own voice when the quote note holds a free recording of it, else said by the narrator. The
+     subtitles show the words in quotation marks; nothing else on screen writes them.
+  2. **Who said it, and when** (about 10 seconds): the name, the year, the place, and to whom the words were said
+     (`set_take`, the clapperboard written with where and the name).
+  3. **The story behind it** (about 50 seconds): what led to the words: the people, the trouble, the day. Told as a
+     story with a thread, never as a list of facts.
+  4. **What came of it** (about 30 seconds): what happened after the words, and what they changed for the person.
+  5. **The person in depth** (about 60 seconds): two or three stories of the character the words open (a habit, a
+     fear, a choice), each told whole, each with its year and place.
+  6. **Back to the words** (about 15 seconds): the words once more (`transcript_quote` again, both events at its
+     start, on a photo not used before), then the question to the viewer in its own last scene, as the concept's
+     ending says: a pause of about 1.5 seconds with no words over a new photo of the person, then the question alone.
+- Each scene says its year and place when the story moves in time.
+
+## Quote hunt
+
+Read `internal/_usecases/research-material.md` to its last line before the first search: the quote hunt is research,
+and its notes and media go where that file says. Then:
+
+1. **Collect every candidate.** Search what the person said in their own words where quotation sites do not look:
+   whole interviews (video and sound, transcribed with the speech model when no transcript exists), talk shows,
+   podcasts, autobiographies and books, letters, speeches, court records, old newspapers (the Internet Archive and
+   national newspaper archives), behind-the-scenes and making-of material, and the memories of people who worked with
+   them. Write each candidate word for word with its source and the second or page where it is said. Collect at least
+   ten before you judge any.
+2. **Count where each candidate is already quoted.** Search its exact words in quotation sites (Wikiquote,
+   BrainyQuote, Goodreads, AZQuotes, IMDb quotes) and in a plain web search, and write how many pages list it. A
+   candidate quotation sites list is kept only as a last choice.
+3. **Judge each candidate.** Does it say a belief, a wish, a lesson or a turning point (constitution rule 43, never a
+   verdict on somebody)? Is there a story behind it the research can tell: when, where, to whom, what led to it, what
+   came of it? Does it open a door into the person's character? Is there a free recording of the person saying it?
+4. **Pick one quotation and two reserves**, each with the reasons, and write them first in the quote note: the words,
+   the source with its place in it, the count of quotation sites, the story in a few sentences, and the recording's
+   file and seconds when one exists.
+
+Never change the person's words to make them shorter or clearer: a cut is marked with "...", and a quotation over
+about 25 words is cut to its strongest sentence.
+
+## Timeline research
+
+- Research the life around the words of the quote note: the events that led to them, the moment itself, what came of
+  it, and the parts of the life that show the character the words open. The rest of the life gets one line each.
+
+## Planner (replaces)
+
+- Read the quote note, the research note, the usable media and the gap list yourself and plan from them. Every fact is
+  from a note.
+- Plan the six parts above as scenes, in that order: part 1 one scene, part 2 one, parts 3 to 5 two or three each,
+  part 6 two (the words again, then the question's own scene). One tool draws at most two scenes, and two scenes in a
+  row never share a tool (constitution rule 37).
+- Beside each scene's year and place, list the events of the notes it tells, by their ids.
+- A scene whose events have no usable picture gets one now: search and fetch it (the concept's "Fetch a missing picture
+  the moment a step finds it missing"), and only when nothing is found keep the event on the gap list.
+- A scene's `kind` is a first guess at its tool. The scene plan chooses the tool after the voice exists.
+- No agenda and no year line: the video tells one story, not a life in time order.
+- The opening's `opening_image` is the portrait of "The parts of the video".
+- The owner's rule on stories over facts holds: "if you have to decide to use the time between a fact or a story, try
+  to choose the story."
+
+## Scriptwriter (replaces)
+
+- The video's first words are the quotation itself, word for word from the quote note, inside quotation marks, with
+  no sentence before them. When the quote note holds a free recording of them, that line is the recording
+  (`recording: resource:<file>@<from>-<to>`, at most 20 s), and the program plays it in place of the narrator.
+- The second sentence says who said them, when and where, in plain words ("She said it to a radio reporter in London, in
+  nineteen ninety-nine.").
+- Never ask who: the owner's words, "Never ask who, fuck who, don't ask who."
+- Tell the story behind the words as one story with a thread. Before the first sentence, write the thread in one
+  sentence: what the person wanted, what stood in the way, and what the words had to do with it. Every part moves that
+  thread: it says what the part before left open, and it leaves something open for the next. A part that only adds the
+  next year or the next fact is the calendar read aloud. The owner: "The whole thing should sound like a story and not
+  like throwing fact or reading some boring document."
+- Write only the words. Never a tool, an action word or a picture file in a cue: write what the viewer sees in plain
+  words ("the photo at the premiere"). The scene plan decides every picture and move after the voice exists.
+- One fact per sentence, each from a note, and short sentences: a sentence the voice needs more than about 6 seconds
+  for is split in two. Years are said as they are spoken. When you write the words straight into a Studio project,
+  count every sentence's words with a command before you hand the script on, and split each one over 15 words.
+- Write every sentence for the ear: the person first, then what they did, one clause to a sentence. A year is never a
+  link: say what the sentence before left open that this one answers. Read the whole script aloud in one go before any
+  voice is made.
+- Any other words of the person (a second quote, an interview) come where the story turns, are introduced before they
+  play (constitution rule 33), and never only agree with what the narrator just said.
+- Part 5 tells two or three stories of the person's character, each whole: what happened, what the person did, what it
+  shows. Never a list of traits.
+- The words come back in part 6 exactly as in part 1, with one sentence before them that says what they mean now.
+- The ending asks the viewer one question they can answer in a comment, about the words ("Would you have said it?").
+- Tell where the person came from as plain facts with their year and place (the concept's "Never humiliate the
+  person").

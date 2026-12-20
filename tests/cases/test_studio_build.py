@@ -419,6 +419,29 @@ def test_a_drawing_without_three_prompt_passes_three_checks_and_the_persons_phot
                   str(refusal_list))
 
 
+def test_a_drawing_made_by_code_passes_the_same_review_and_never_shows_the_videos_person():
+    # A picture with no real person in it may be drawn by code (picture-protocol.md part 4): it passes the build on the
+    # same review as a model's drawing, and one that names the video's person is refused, since code copies no one's
+    # hair, head or build from a photo.
+    review = {"critic_saw": "a motorbike on a night road at a hairpin bend", "accepted": True,
+              "prompt_passes": ["a motorbike at night", "a motorbike leaning into a hairpin bend", "the same, wet road, one headlight"],
+              "self_check": [{"question": name, "answer": "a motorbike at a bend, no rider's face", "passed": True}
+                             for name in studio_project_service.DRAWING_SELF_CHECK_QUESTIONS],
+              "checks": [{"pass": name, "critic_saw": "a motorbike leaning into a bend at night", "passed": True}
+                         for name in studio_project_service.DRAWING_CHECK_PASSES]}
+    code_credit = f"{studio_project_service.CODE_DRAWN_CREDIT} with Code2Image Master, style graphite"
+    picture_list = [{"file": "real.jpg", "credit": "Photo by someone, CC BY-SA 4.0"},
+                    {"file": "bend.png", "credit": code_credit, "drawn": True, "review": review},
+                    {"file": "rider.png", "credit": code_credit, "drawn": True, "person": "the actor", "reference": "real.jpg",
+                     "review": review}]
+    refusal_list = studio_project_service.list_drawn_picture_refusals({"pictures": picture_list})
+
+    harness.check("a drawing made by code with its whole review passes", not any("'bend.png'" in line for line in refusal_list),
+                  str(refusal_list))
+    harness.check("a drawing made by code that shows the video's person is refused, even with a real photo as reference",
+                  any("'rider.png'" in line and "drawn by code" in line for line in refusal_list), str(refusal_list))
+
+
 def test_a_drawing_its_maker_did_not_check_or_no_critic_held_against_its_prompt_is_refused_defect():
     # Defect: drawn people did not look like the person the video is about (another height, another build), and the
     # pictures missed what their prompts asked for: the maker never looked at its own picture, and no critic saw the

@@ -100,6 +100,18 @@ def test_a_chosen_kind_of_video_hands_the_model_its_planner_and_scriptwriter_par
     assert "style below" not in _sent_prompt(fake_host)
 
 
+def test_what_a_kind_of_video_fits_leaves_out_the_owners_reasons_defect():
+    # Defect: the Draft for me page showed the actor style's "Fits:" paragraph with its "**Why:** the owner: ..." note,
+    # stars and the owner's own words included. Fix: what a kind of video fits ends before the style's "**Why:**" note.
+    style_dict = {style["name"]: style["fits"] for style in video_style_service.list_video_styles()}
+
+    quoting_list = [fits for fits in style_dict.values()
+                    if "Why:" in fits or "**" in fits or "the owner," in fits or "the owner:" in fits]
+
+    assert quoting_list == [], quoting_list
+    assert style_dict["who-is-actor"].endswith("Not for a news event or a lesson (teaching styles)."), style_dict["who-is-actor"]
+
+
 def test_the_kinds_of_video_offered_are_the_styles_with_what_each_fits_and_never_a_paused_one():
     style_dict = {style["name"]: style["fits"] for style in video_style_service.list_video_styles()}
 
@@ -120,6 +132,14 @@ def test_each_kind_of_video_lists_its_tastes_with_what_each_changes_and_a_style_
         "the page shows the taste's Changes line in words a person reads"
     assert language_model_list[1]["changes"].startswith("the colours, the opening scene and the setup scene")
     assert taste_dict["news"] == []
+
+
+def test_each_kind_of_video_names_the_taste_a_new_video_takes():
+    default_taste_dict = {style["name"]: style["defaultTaste"] for style in video_style_service.list_video_styles()}
+
+    assert default_taste_dict["who-is-actor"] == "film-set"
+    assert default_taste_dict["large-language-model"] == "", "a style with no Default taste line is planned as it is"
+    assert default_taste_dict["news"] == ""
 
 
 def test_a_chosen_taste_is_compiled_into_the_plan_guidance_and_a_taste_the_style_lacks_is_refused_by_its_tastes():

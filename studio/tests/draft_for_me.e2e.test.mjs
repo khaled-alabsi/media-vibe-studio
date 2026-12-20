@@ -8,13 +8,14 @@
 // Set MVS_KEEP_BUILT_PAGE=1 to run on the page as it was last built, or MVS_PAGE_DIR=<folder of another build> to serve that build.
 import {after, before, describe, test} from "node:test";
 import assert from "node:assert/strict";
-import {spawn, spawnSync} from "node:child_process";
+import {spawn} from "node:child_process";
 import {mkdirSync, mkdtempSync, rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium, devices} from "playwright";
 import * as model from "../web/src/project_model.js";
+import {buildStudioPage, REPO_PYTHON} from "./local_programs.mjs";
 import {expectNoSidewaysOverflow} from "./page_checks.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -57,12 +58,9 @@ function startProcess(command, argumentList, readyPattern, environment = {}) {
 }
 
 before(async () => {
-  if (!process.env.MVS_KEEP_BUILT_PAGE && !process.env.MVS_PAGE_DIR) {
-    const build = spawnSync("npm", ["run", "build:studio"], {cwd: REPO_ROOT, encoding: "utf8"});
-    assert.equal(build.status, 0, `the page did not build: ${build.stdout}${build.stderr}`);
-  }
+  buildStudioPage();
   mkdirSync(SHOT_DIR, {recursive: true});
-  const python = path.join(REPO_ROOT, ".venv/bin/python");
+  const python = REPO_PYTHON;
   fakeUrl = await startProcess(python, ["studio/tests/fake_model_host.py"], /fake model host on (http:\/\/\S+)/);
   const projectsDir = mkdtempSync(path.join(tmpdir(), "mvs-draft-"));
   folderList.push(projectsDir);
@@ -307,6 +305,14 @@ describe("Draft for me", () => {
         await page.getByLabel("Kind of video to draft").selectOption("news");
         await tasteMenu.waitFor({state: "detached", timeout: SEEN_LIMIT_MS});
         await shot("no-taste-menu");
+        await page.getByLabel("Kind of video to draft").selectOption("who-is-actor");
+        await tasteMenu.waitFor({timeout: SEEN_LIMIT_MS});
+        assert.deepEqual(await tasteMenu.locator("option").allTextContents(), ["The style as it is", "Film reel", "Film set (the default)"]);
+        assert.equal(await tasteMenu.inputValue(), "film-set", "the actor kind of video starts on its default taste");
+        await page.getByText(/^Changes the look and the tools of five scenes/).waitFor({timeout: SEEN_LIMIT_MS});
+        await tasteMenu.scrollIntoViewIfNeeded();
+        await expectNoSidewaysOverflow(page, "the Draft for me dialog with the actor's default taste");
+        await shot("default-taste");
       });
 
       test("holding the microphone button writes the spoken words into the idea and into the context", async () => {

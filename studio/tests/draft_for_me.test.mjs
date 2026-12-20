@@ -93,6 +93,18 @@ test("the Taste menu offers the style as it is first, then each taste of the cho
   assert.match(styleChoices.sayTasteHelp(STYLE_LIST, "large-language-model", ""), /as it is written/);
 });
 
+test("a kind of video with a default taste starts on it, and the Taste menu names it the default", () => {
+  const styleList = [{name: "who-is-actor", fits: "an actor's life", defaultTaste: "film-set", tastes: [
+    {name: "film-reel", changes: "nothing."}, {name: "film-set", changes: "the look and the tools of five scenes."}]}];
+
+  assert.equal(styleChoices.findDefaultTaste(styleList, "who-is-actor"), "film-set");
+  assert.equal(styleChoices.findDefaultTaste(STYLE_LIST, "large-language-model"), "", "a style with no default starts as it is");
+  assert.equal(styleChoices.findDefaultTaste(STYLE_LIST, ""), "");
+  assert.deepEqual(styleChoices.buildTasteOptions(styleList, "who-is-actor"),
+                   [{value: "", label: "The style as it is"}, {value: "film-reel", label: "Film reel"},
+                    {value: "film-set", label: "Film set (the default)"}]);
+});
+
 test("a kind of video with no tastes, and no kind of video, offer no Taste menu", () => {
   assert.deepEqual(styleChoices.buildTasteOptions(STYLE_LIST, "news"), []);
   assert.deepEqual(styleChoices.buildTasteOptions(STYLE_LIST, ""), []);

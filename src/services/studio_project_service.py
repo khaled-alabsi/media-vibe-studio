@@ -68,6 +68,7 @@ RECORDING_STEP_TOLERANCE_SECONDS = 0.1                       # a clip's picture 
 RESOURCE_PREFIX = "resource:"                                  # how a scene names a file of its project, with or without seconds after `@`
 WHOLE_FRAME_CLIP_TOOLS = ("footage_mix",)                      # the tools that play a film clip over the whole frame; a game tool (`screen_recording`, `arcade_machine`) cuts its own area out of a recording
 DRAWN_PICTURE_CREDITS = ("Picture made by", "Illustration made by")  # how a credit starts for a picture an image model made
+CODE_DRAWN_CREDIT = "Illustration made by code"  # how a credit starts for a picture an agent drew by code (picture-protocol.md part 4), which never shows a real person
 DRAWING_PROMPT_PASSES = 3                                      # a drawing's prompt is written, then improved twice, before it is drawn
 DRAWING_MAX_TRIES = 6                                          # picture-protocol.md part 7: after 6 failed tries the best-scored one goes in
 DRAWING_CHECK_PASSES = ("prompt", "real", "story", "people")   # picture-protocol.md part 7: a critic's checks of the drawn picture: against its prompt, it looks real enough, it fits the story, its people are right
@@ -609,7 +610,11 @@ def _find_drawing_pass_fault(picture: dict,
                 f"drawing is checked {len(DRAWING_CHECK_PASSES)} times: {', '.join(DRAWING_CHECK_PASSES)}")
     if failed_check_list:
         return f"failed its check {failed_check_list[0]!r}: draw it again from a new prompt"
-    # 4. a drawing of the video's person is drawn from a real photo of them, so their hair, head, height and build are theirs
+    # 4. code copies nobody's hair, head or build from a photo, so a drawing made by code shows no real person
+    if picture.get("person") and str(picture.get("credit") or "").startswith(CODE_DRAWN_CREDIT):
+        return ("shows the video's person and was drawn by code, which copies nobody's hair, head or build from a photo: "
+                "draw the person with a picture model that takes a free photo of them as its reference")
+    # 5. a drawing of the video's person is drawn from a real photo of them, so their hair, head, height and build are theirs
     if picture.get("person") and (not reference or _is_drawn(reference)):
         return ("shows the video's person and names no real photo of them in `reference`: draw the person from a free "
                 "photo of them given to a picture model that takes a reference picture, so the hair, the head, the "

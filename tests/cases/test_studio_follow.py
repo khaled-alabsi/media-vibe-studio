@@ -245,6 +245,19 @@ def test_a_run_on_a_studio_export_takes_the_projects_concept_style_and_taste_def
                       (names["concept"] or "", names["style"] or "", names["taste"] or "") == expected, str(names))
 
 
+def test_a_new_video_takes_its_styles_default_taste_and_a_project_keeps_its_own():
+    output_file = Path(tempfile.mkdtemp()) / "video.mp4"
+    for extra, expected in ((["--topic", "Chuck Norris", "--style", "who-is-actor"], "film-set"),
+                            (["--topic", "Chuck Norris", "--style", "who-is-actor", "--taste", "film-reel"], "film-reel"),
+                            (["--topic", "the news", "--style", "news"], "")):
+        names = run_command._find_workflow_names(args=_parse_run_line([*extra, "--output", str(output_file)]))
+        harness.check(f"the taste of a new video made with {extra}", names["taste"] == expected, str(names))
+    project = {**_make_project(), "concept": "who-is", "videoStyle": "who-is-actor", "taste": ""}
+    args = _parse_run_line(["--request", str(_export_folder(project)), "--output", str(output_file)])
+    names = run_command._find_workflow_names(args=args)
+    harness.check("a project that names no taste keeps the style as it is written", names["taste"] == "", str(names))
+
+
 def test_the_studio_project_in_a_request_folder_is_found_by_its_file_name():
     folder = _export_folder(_make_project())
     harness.check("found", studio_project_service.find_project_file(folder) == folder / "studio-project.json")

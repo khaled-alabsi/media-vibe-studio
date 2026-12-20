@@ -31,6 +31,7 @@ REPLACES_MARK = " (replaces)"                                 # ending a heading
 NOTED_HEADING = re.compile(r"(.+?) \([^()]*\)")               # a heading with a note in brackets at its end: its name first
 YOU_ARE_HERE = "  <- you are here"                            # the mark of a step's own line in its list of all steps
 CONCEPT_LINE = re.compile(r"^Concept: `([a-z0-9-]+)`", re.M)  # a style's line naming its concept
+DEFAULT_TASTE_LINE = re.compile(r"^Default taste: `([a-z0-9-]+)`", re.M)  # a style's line naming the taste a new video takes
 TASTES_FOLDER = "tastes"                                      # the tastes, one folder per style: tastes/<style>/<taste>.md
 TASTE_HEADING = "# Taste:"                                    # how a taste's file starts (agent-context/concepts/README.md, "Files")
 CHANGES_LINE = re.compile(r"^Changes: (.+?)(?:\n\n|\Z)", re.M | re.S)   # a taste's line naming what it changes, up to the blank line after it
@@ -305,6 +306,19 @@ def find_style_concept(context_dir: Path,
     return concept_line.group(1) if concept_line else ""
 
 
+def find_default_taste(context_dir: Path,
+                       style: str) -> str:
+    """Give me the taste a new video of the style takes when none is chosen, from the style's `Default taste:` line; ""
+    when the style names none, and a new video is made in the style as it is written."""
+
+    style_path = context_dir / "styles" / f"{style}.md"
+    if not style or not style_path.is_file():
+        return ""
+    default_taste_line = DEFAULT_TASTE_LINE.search(style_path.read_text(encoding="utf-8"))
+
+    return default_taste_line.group(1) if default_taste_line else ""
+
+
 def list_style_tastes(context_dir: Path,
                       style: str) -> list[dict]:
     """Give me the style's tastes as {name, changes}, by name: `changes` is the taste's `Changes:` line in the words a
@@ -345,7 +359,7 @@ def compile_workflow(context_dir: Path,
 
     # 2. Each level's step changes, settings and text, in turn.
     for level, path in level_list:
-        source = str(path.relative_to(context_dir).with_suffix(""))
+        source = path.relative_to(context_dir).with_suffix("").as_posix()  # "styles/demo-style" on every system
         level_workflow = _read_level_workflow(path=path, source=source)
         for change in level_workflow.steps:      # a taste changes steps as a style does: the lowest level overrides all
             step_list = _apply_change(step_list=step_list, change=change, packet=packet, source=source)
@@ -391,7 +405,7 @@ def compile_workflow(context_dir: Path,
                                    shared_list=shared_list,
                                    part_list=part_dict.get(step_id, []))
                      for step_id in step_list]
-    level_names = [str(path.relative_to(context_dir)) for _, path in level_list]
+    level_names = [path.relative_to(context_dir).as_posix() for _, path in level_list]
     concept_name = next((path.stem for level, path in level_list if level == "concept"), "")
 
     return CompiledWorkflowSpec(concept=concept_name,
@@ -493,6 +507,11 @@ def find_workflow_problems(context_dir: Path) -> list[str]:
     name_list += [{"style": path.stem} for path in sorted((context_dir / "styles").glob("*.md"))]
     name_list += [{"style": path.parent.name, "taste": path.stem}
                   for path in sorted((context_dir / "tastes").glob("*/*.md"))]
+    for style_path in sorted((context_dir / "styles").glob("*.md")):
+        default_names = {"style": style_path.stem,
+                         "taste": find_default_taste(context_dir=context_dir, style=style_path.stem)}
+        if default_names["taste"] and default_names not in name_list:
+            name_list.append(default_names)                   # a default taste with no file of its own is refused by name
     for names in name_list:
         try:
             compile_workflow(context_dir=context_dir, **names)

@@ -19,18 +19,21 @@ PLAN_STEP_IDS = ["enumerate", "script"]                    # the steps whose tex
 
 def _read_fits(text: str) -> str:
     """Give me the style's "Fits:" sentence, joined onto one line, in the words a person reads: a style's file name in
-    brackets ("(`large-language-model`)") is left out, or "" when it has none."""
+    brackets ("(`large-language-model`)") and its "**Why:**" note with the owner's words are left out, or "" when it
+    has none."""
 
     match = re.search(r"^Fits: (.+?)(?:\n\n|\Z)", text, re.MULTILINE | re.DOTALL)
     if not match:
         return ""
-    fits = re.sub(r"\s*\(`[^`]*`\)", "", " ".join(match.group(1).split()))
+    fits_text = match.group(1).split("**Why:**")[0]
+    fits = re.sub(r"\s*\(`[^`]*`\)", "", " ".join(fits_text.split()))
     return fits.replace("`", "")
 
 
 def list_video_styles() -> list[dict]:
-    """Give me every style a video can be planned in, as {name, fits, tastes}, by name, each taste as {name, changes}; a
-    style marked "Paused:" is left out."""
+    """Give me every style a video can be planned in, as {name, fits, tastes, defaultTaste}, by name, each taste as
+    {name, changes}, and `defaultTaste` the taste a new video takes, "" for the style as it is; a style marked "Paused:"
+    is left out."""
 
     style_list = []
     for style_file in sorted(STYLES_DIR.glob("*.md")):
@@ -38,7 +41,9 @@ def list_video_styles() -> list[dict]:
         if not text.startswith("# Style:") or re.search(r"^Paused:", text, re.MULTILINE):
             continue
         taste_list = workflow_compile_service.list_style_tastes(context_dir=CONTEXT_DIR, style=style_file.stem)
-        style_list.append({"name": style_file.stem, "fits": _read_fits(text=text), "tastes": taste_list})
+        default_taste = workflow_compile_service.find_default_taste(context_dir=CONTEXT_DIR, style=style_file.stem)
+        style_list.append({"name": style_file.stem, "fits": _read_fits(text=text), "tastes": taste_list,
+                           "defaultTaste": default_taste})
 
     return style_list
 

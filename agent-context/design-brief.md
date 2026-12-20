@@ -44,7 +44,10 @@ right. He should never have to repeat himself.
 ## How the work goes
 
 1. First suggestions are pictures of the first two scenes, then of each next scene as it is ready, sent one after the
-   other to the owner. He picks; only then the taste file is written and the whole video built.
+   other to the owner. He picks; only then the taste file is written and the whole video built. When he asked for
+   non-stop mode, you pick in the same turn the pictures go out: write which design you chose and why, build on it,
+   and never wait for his word or ask him to look. The owner: "You are in non stop mode. Don't wait for me. Do what is
+   right."
 2. Voice and music are offered as samples to choose from (several women, then effects on the one he picks, then several
    tracks); his pick is used exactly as picked and saved in the taste file.
 3. Before a draft is sent, an audit agent looks at the picture of every scene against this file and the style, fixes

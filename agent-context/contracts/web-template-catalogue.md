@@ -2076,6 +2076,26 @@ Actions:
 {"template":"tour_photos","header":"Tour photos","web_data":{"genre":"rock","stops":[{"id":"born","src":"sample:example-photo.jpg","year":1946,"place":"Lisbon","from":{"x":0.5,"y":0.35},"to":{"x":0.5,"y":0.55}},{"id":"band","src":"sample:example-photo.jpg","year":1970,"place":"London","from":{"x":0.45,"y":0.4},"to":{"x":0.5,"y":0.3}}]},"animations":[{"animation":1,"events":[{"action":"stop","targets":["born"]}]},{"animation":2,"events":[{"action":"stop","targets":["band"]}]}]}
 ```
 
+## `transcript_quote`
+
+Use for: the opening of a video that starts on a person's own words, and its closing where the words come back: the photo fills the tall frame and pushes in slowly; at the quote's first word a strip of paper in the photo's own tone comes up under the chin with a large quotation mark in the accent colour (`mark`); at the words that say where the quote was said, a transcript's header types in on the strip, the source, the year and the place (`source`). The quote's own words are never written on the strip: the burned-in subtitles show every spoken word, in quotation marks for the person's own voice, so the strip holds only where the words come from. Needs one tall photo of the person as one of the request's pictures (`resource:<file>`), with room under the chin, and the box of the face, which you read off the photo.
+
+`web_data` shape:
+
+```json
+{"required":["src","face","source"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a tall photo of the person who said the words, filling the frame; the face box is read off this very picture"},"face":{"required":["x","y","w","h"],"description":"the box of the person's face in the photo, from hairline to chin and ear to ear; the strip comes up under its lower edge and never covers it","properties":{"x":{"type":"number","minimum":0,"maximum":1,"description":"the box's left edge, as a share of the photo's width"},"y":{"type":"number","minimum":0,"maximum":1,"description":"the box's top edge, as a share of the photo's height"},"w":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's width, as a share of the photo's width"},"h":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's height, as a share of the photo's height"}}},"source":{"type":"string","maxLength":48,"description":"the transcript's header that types in at `source`: where, when and where on earth the person said the words, joined by ' · '; never words the voice says"}}}
+```
+
+Ids:
+
+Actions:
+- `mark` (targets: none): a strip of paper in the photo's own tone comes up under the chin with a large quotation mark in the accent colour, and stays to the scene's end. Put it on the quote's first word
+- `source` (targets: none): the transcript's header types in on the strip after the quotation mark, in half a second. Put it on the words of the voice that say where or when the quote was said
+
+```json
+{"template":"transcript_quote","header":"Transcript quote","web_data":{"src":"sample:example-photo.jpg","face":{"x":0.395,"y":0.16,"w":0.115,"h":0.21},"source":"Radio interview · 1999 · London"},"animations":[{"animation":1,"events":[{"action":"mark","targets":[]}]},{"animation":2,"events":[{"action":"source","targets":[]}]}]}
+```
+
 ## `transform_plane`
 
 Use for: a linear algebra lesson where a matrix moves the whole plane (2 x 2) or space (3 x 3) and the viewer must SEE it: the grid stretches, squeezes, slants, turns, flips or is pressed flat; the two basis arrows î and ĵ land on the columns of the matrix; shapes and arrows drawn on the grid (the letter F, a square, a circle, one arrow, a fan of arrows) move with it; the unit square's area after the move is the determinant; steps pile up (B·A) and an undo runs the last step backwards and shows the inverse; and eigenvectors show as the arrows that stay on their own line while all the others turn, each with its eigenvalue (×3, ×0.5, ×-3). Choose it for: what a matrix does to a picture, stretch, shear, rotation, reflection and projection as matrices, the determinant as an area or a volume (det 0 means flat), the product of two matrices as one step after another, the inverse as the way back, and eigenvectors and eigenvalues (also the idea behind the axes of PCA in machine learning). Choose `chalkboard` instead to WRITE the matrix and its working (the entries, the product row by row, the determinant formula, solving A v = λ v by hand): a lesson usually shows the move here and the working there. Choose `matrix` only for a 2 x 2 table of items placed in four named quadrants (urgent and important), never for a matrix of numbers. Choose `function_plot` for the graph of a formula and `geometry` for a figure with angles and lengths. Settings by lesson: a first look at a matrix needs only `matrix` actions; the eigenvector lesson takes a `fan` shape, a quiet grid (`grid_colour` muted, `show_faint_grid` false) and the actions eigen, eigenvalues and equation; the determinant lesson takes a `polygon` shape and the determinant action; a lesson on a flip takes the F shape; the 3D lesson sets `dimension` to 3d with a `cube`..

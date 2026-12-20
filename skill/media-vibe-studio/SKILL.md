@@ -256,6 +256,16 @@ asking the model to write it.
 Use it when a clear layout matters and a plain description would leave the model guessing. Skip it when the user
 wants a photo of a real place or person, or a free picture with no layout to keep.
 
+#### Draw by code a picture with no real person in it
+
+When you have the Code2Image Master skill (https://github.com/Correr-Zhou/code2image-master), draw a video's picture
+that holds no real person of the video (a thing, a place, a moment told by its things) by code in one of its named
+styles, as the picture protocol's part 4 says: no model server, and every line can be changed and drawn again. Read
+that skill's `SKILL.md` before the first drawing, pick one style for the whole video (`node scripts/c2i.mjs styles
+show <id>`), and draw at the frame's size. A real person of the video still goes to the picture model with their photo.
+The drawing gets the same review in the project as a model's drawing, with a credit that starts "Illustration made by
+code with Code2Image Master, style <id>".
+
 #### Cut out the background, then redraw the picture as SVG
 
 When a picture needs a see-through background (a logo to lay on any colour, a thing to place in a scene), send it to

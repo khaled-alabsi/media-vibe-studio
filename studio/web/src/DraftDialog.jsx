@@ -9,7 +9,7 @@ import {useMediaQuery} from "@mantine/hooks";
 import * as api from "./api_client.js";
 import {sayToolName} from "./project_model.js";
 import {PushToTalk} from "./PushToTalk.jsx";
-import {buildTasteOptions, sayStyleName, sayTasteHelp} from "./video_style_choices.js";
+import {buildTasteOptions, findDefaultTaste, sayStyleName, sayTasteHelp} from "./video_style_choices.js";
 
 const PHONE_QUERY = "(max-width: 820px)";
 const MAX_DRAFT_SCENES = 20;   // the most scenes one draft asks for (the server's limit)
@@ -103,7 +103,7 @@ export function DraftDialog({project, catalogue, initialTopic = "", isAutoDraft 
         {styleList.length > 0 && (
           <NativeSelect label="Kind of video" aria-label="Kind of video to draft" name="draft-video-style" value={style} data={styleOptions}
                         description={styleFits ? `For ${styleFits.charAt(0).toLowerCase()}${styleFits.slice(1)}` : "The model plans the scenes in this kind of video's order and voice."}
-                        onChange={(event) => { setStyle(event.currentTarget.value); setTaste(""); }} />
+                        onChange={(event) => { setStyle(event.currentTarget.value); setTaste(findDefaultTaste(styleList, event.currentTarget.value)); }} />
         )}
         {tasteOptions.length > 0 && (
           <NativeSelect label="Taste" aria-label="Taste of the kind of video" name="draft-video-taste" value={taste} data={tasteOptions}

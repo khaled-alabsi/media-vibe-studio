@@ -592,6 +592,31 @@ def test_a_styles_tastes_are_listed_with_what_each_changes_and_a_style_is_found_
                   == ("demo", None, None), "")
 
 
+def test_a_style_names_the_taste_a_new_video_takes_and_a_default_the_style_lacks_is_a_problem():
+    context_dir = _make_context()
+    harness.check("a style with no Default taste line has no default taste",
+                  workflow_compile_service.find_default_taste(context_dir=context_dir, style="demo-style") == "", "")
+    _write_level(context_dir=context_dir,
+                 relative="styles/demo-style",
+                 markdown="# Style: demo-style\n\nConcept: `demo`.\nDefault taste: `neon`.\n",
+                 workflow={"steps": [{"add": "clip-search", "after": "research"}]})
+    harness.check("the style's Default taste line names its default taste",
+                  workflow_compile_service.find_default_taste(context_dir=context_dir, style="demo-style") == "neon", "")
+    harness.check("the repository's actor style takes the film set taste for a new video",
+                  workflow_compile_service.find_default_taste(context_dir=config.AGENT_CONTEXT_DIR, style="who-is-actor")
+                  == "film-set", "")
+    harness.check("no style has no default taste",
+                  workflow_compile_service.find_default_taste(context_dir=context_dir, style="") == "", "")
+    _write_level(context_dir=context_dir,
+                 relative="styles/demo-style",
+                 markdown="# Style: demo-style\n\nConcept: `demo`.\nDefault taste: `gold`.\n",
+                 workflow={"steps": [{"add": "clip-search", "after": "research"}]})
+    problem_list = workflow_compile_service.find_workflow_problems(context_dir=context_dir)
+    harness.check("a default taste the style has no file for is a problem of the style",
+                  problem_list == ["demo-style / gold: the style 'demo-style' has no taste 'gold' "
+                                   "(tastes/demo-style/gold.md)"], str(problem_list))
+
+
 def test_every_concept_style_and_taste_of_the_repository_compiles():
     problem_list = workflow_compile_service.find_workflow_problems(context_dir=config.AGENT_CONTEXT_DIR)
     harness.check("every level compiles", problem_list == [], "\n".join(problem_list))

@@ -33,6 +33,8 @@ Styles:
   place.
 - `who-is-place_long_15`: a wide video of 13 to 15 minutes about one interesting place, told in chapters from a looped
   research of its events.
+- `quotation`: a tall YouTube Short that opens on one thing a person really said, which quotation sites do not list,
+  then tells the story behind the words and the person they open, after a quote hunt before the timeline research.
 - `who-is-actor_long_15`: a wide video of 13 to 15 minutes about one actor, the life told in chapters and the works
   that made the actor discussed one by one, with a copyright review of every part about a work.
 

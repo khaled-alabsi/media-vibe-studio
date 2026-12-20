@@ -482,7 +482,8 @@ def _report_run(ctx: RunContext,
 def _find_workflow_names(args: argparse.Namespace) -> dict:
     """Give me the concept, style and taste the run's workflow is built from: each one the line names, and for a request
     folder holding a Studio project, each one the line leaves out taken from the project (`concept`, `videoStyle`,
-    `taste`), so a project made in a style runs on that style's steps."""
+    `taste`), so a project made in a style runs on that style's steps. A new video that names no taste takes its style's
+    default taste; a project that names none keeps the style as it is written."""
 
     names = {"concept": args.concept_name, "style": args.style_name, "taste": args.taste_name}
     request_folder = getattr(args, "request_folder", None)
@@ -491,6 +492,9 @@ def _find_workflow_names(args: argparse.Namespace) -> dict:
         project = studio_project_service.read_project(project_file)
         for name, project_key in (("concept", "concept"), ("style", "videoStyle"), ("taste", "taste")):
             names[name] = names[name] or project.get(project_key) or names[name]
+    else:
+        names["taste"] = names["taste"] or workflow_compile_service.find_default_taste(context_dir=config.AGENT_CONTEXT_DIR,
+                                                                                       style=names["style"])
 
     return names
 

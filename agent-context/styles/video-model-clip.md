@@ -1,8 +1,8 @@
 # Style: video model clip
 
 Fits: the short video model scenes of a music video, with the singer's pictures given to the model as its reference,
-cut into a clip that animated design carries. Never a whole clip on its own: the owner, of a clip joined from fifteen
-of these shots, "Stop it / It is failure / So we use the model for only short scenes to be merged in video".
+cut into a clip that animated design carries. Never a whole clip on its own. **Why:** the owner, of a clip joined from
+fifteen of these shots, "Stop it / It is failure / So we use the model for only short scenes to be merged in video".
 
 Concept: `music-video` (`agent-context/concepts/music-video.md`). Tastes: none yet.
 
