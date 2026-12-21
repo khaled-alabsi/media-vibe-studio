@@ -14,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 import soundfile
+from PIL import Image
 
 from support import harness
 
@@ -625,6 +626,31 @@ def test_a_looped_face_clip_plays_back_and_forth_instead_of_jumping_to_its_start
     red_count = int((frame[:, 0] > 2 * (frame[:, 1] + frame[:, 2]) + 40).sum())
     harness.check("2.5 s into the clip the face shows its red second, played backward", red_count > 50 and green_count < 10,
                   f"red {red_count}, green {green_count}")
+
+
+def test_each_lightning_drop_draws_its_own_bolts_defect():
+    # Defect: a song's lightning drops all drew the same two bolts at the same places, so the strikes looked like one
+    # picture shown again and again. Each lightning drop now gets a pair of bolts of its own.
+    folder = _build_folder()
+    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    spec["duration"] = SONG_SECONDS
+    spec["scenes"] = [{"kind": "space", "start": 0, "face": 0}]
+    spec["drops"] = [{"at": 0.66, "effect": "lightning"}, {"at": 2.46, "effect": "lightning"}]
+    spec["windows"] = [{"at": 0.6, "seconds": 0.2, "about": "the first strike"}]    # the stills show the strikes; few frames are drawn
+    music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=folder / "bolts.mp4",
+                                          work_dir=folder / "work", still_second_list=[0.7, 2.5])
+    still_path_list = sorted((folder / "work").glob("bolts-t*.png"))
+    harness.check("a picture of each strike was written", len(still_path_list) == 2, str(still_path_list))
+    bolt_mask_list = []
+    for still_path in still_path_list:
+        frame = np.asarray(Image.open(still_path).convert("L"), dtype=float)
+        sky = frame[:int(frame.shape[0] * 0.28)]                 # a bolt runs from the frame's top to 22% above its middle
+        bolt_mask_list.append(sky > np.median(sky) + 60)
+    pixel_count_list = [int(mask.sum()) for mask in bolt_mask_list]
+    shared = int((bolt_mask_list[0] & bolt_mask_list[1]).sum())
+    harness.check("both strikes show bolts", min(pixel_count_list) > 50, str(pixel_count_list))
+    harness.check("the two strikes share less than half of their bolts' pixels", shared < 0.5 * min(pixel_count_list),
+                  str((pixel_count_list, shared)))
 
 
 def test_a_renderer_that_fails_is_a_render_error_with_its_last_words():

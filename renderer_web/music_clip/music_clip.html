@@ -2923,7 +2923,9 @@
                                  new THREE.MeshBasicMaterial({color: "#cfe0ff", transparent: true, opacity: 0,
                                                               blending: THREE.AdditiveBlending, depthWrite: false}));
     scene.add(flash);
+    const boltRandom = seededRandom(71);      // the bolts' own numbers, so more strikes never change how the glass breaks
     function makeBolt(startX) {
+      const random = boltRandom;
       const pointList = [];
       let x = startX;
       let y = height / 2;
@@ -2954,7 +2956,12 @@
       scene.add(glow, core);
       return {glow, core};
     }
-    const boltList = [makeBolt(-width * 0.3), makeBolt(width * 0.28)];
+    // each strike has two bolts of its own, one on each side, at another place each time: one pair for every strike read
+    // as the same picture shown again
+    const strikeList = dropList.filter((drop) => drop.effect === "lightning").map((drop) => ({
+      at: drop.at,
+      boltList: [makeBolt(-width * (0.12 + 0.3 * boltRandom())), makeBolt(width * (0.12 + 0.3 * boltRandom()))],
+    }));
 
     // Breaking glass over the whole screen (the owner: "The breaking glass effect should be full screen and more
     // realistic"; a crack in one corner was too small). The frame is drawn into a picture first; then the screen is
@@ -3155,10 +3162,13 @@
           + 0.4 * Math.max(0, 1 - Math.abs(lightning.since - 0.6) / 0.1)
         : 0;
       flash.material.opacity = 0.35 * Math.min(1, flicker);
-      boltList.forEach(({glow, core}, index) => {
-        const value = Math.min(1, flicker * (index === 0 ? 1 : 0.7));
-        glow.material.opacity = 0.45 * value;
-        core.material.opacity = value;
+      strikeList.forEach(({at, boltList}) => {
+        const isStriking = Math.abs(time - at - lightning.since) < 1e-6;      // only the strike the flicker belongs to
+        boltList.forEach(({glow, core}, index) => {
+          const value = isStriking ? Math.min(1, flicker * (index === 0 ? 1 : 0.7)) : 0;
+          glow.material.opacity = 0.45 * value;
+          core.material.opacity = value;
+        });
       });
       const cracked = strengthOf("crack", time);
       shatter.visible = cracked.since < Infinity;
