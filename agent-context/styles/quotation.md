@@ -83,9 +83,11 @@ Anti-patterns, never in any video of this style:
      relationship."
   6. **Why the words were said** (about 8 seconds): one or two sentences that say this is why the person said the words,
      over a photo not used before (`year_ruler`, running from the story's last year to the year of the words), never the quotation
-     again in the narrator's voice. Then the words once more (about 3 seconds): `transcript_quote` with `still` true, the
-     same `src`, `face` and `words` as part 1, one animation with `words` "", `seconds` 3 and `mark` at 0; the card stands
-     whole from the first moment and nothing moves. Then the question to the viewer in its own last scene, as the
+     again in the narrator's voice. Then the words once more (about 5 seconds): `transcript_quote` with `still` true, the
+     same `src`, `face` and `words` as part 1, one animation with `words` "", `seconds` 5 and `mark` at 0; the card stands
+     whole from the first moment and nothing moves. Five seconds, not three: a card of 80 characters or more needs about
+     7 seconds to read and the build's `TEXT_READ_TOO_SHORT` note names a card read in 3; the viewer has read the words
+     once, so five is the shortest that still lets them be read again. Then the question to the viewer in its own last scene, as the
      concept's ending says: a pause of about 1.5 seconds with no words over a new photo of the person, then the question
      alone.
 - Each scene says its year and place when the story moves in time.

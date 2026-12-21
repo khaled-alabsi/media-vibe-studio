@@ -304,7 +304,7 @@
 - Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it; a quotation that does not fit under the chin at the least size is refused by name: cut it to its strongest sentence, marked with "...".
 - Give `mark` on the quote's first word.
 - Never write where or when the words were said on this card: the next scene says it, at the sentence that names it.
-- Use it for the opening, and once more at the end with `still` true: the same words and the same photo as the opening on a card that stands whole from the first moment, with no voice, no rise, no word by word and no push in, for about 3 seconds (one animation with `words` "", `seconds` 3 and `mark` at 0). The build refuses any other later scene that shows or says the same words again: the narrator says why the person said them in the scene before.
+- Use it for the opening, and once more at the end with `still` true: the same words and the same photo as the opening on a card that stands whole from the first moment, with no voice, no rise, no word by word and no push in, for about 5 seconds, which a card of 80 characters or more needs to be read again at all (one animation with `words` "", `seconds` 5 and `mark` at 0). The build refuses any other later scene that shows or says the same words again: the narrator says why the person said them in the scene before.
 
 ## `transform_plane`
 
