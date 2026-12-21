@@ -106,6 +106,37 @@ def test_the_words_on_screen_are_the_named_works_plate_only_and_the_camera_is_cl
     harness.check("the camera is close on the award, larger than the wall's own size", state["camera"]["zoom"] > 1, str(state["camera"]))
 
 
+LATE_LAST_SONG = {"duration": 12.05, "animations": [{"index": 1, "start": 0.0, "end": 4.88}, {"index": 2, "start": 5.78, "end": 10.25}],
+                  "award_at": [0.4, 0.5]}   # a singer Short's wall: the second song named at 8.0 s, the scene's end at 12.05 s
+
+
+def test_a_wall_whose_last_song_comes_late_still_zooms_out_to_the_whole_wall_defect():
+    # Defect: a two-record wall whose last song was named 4 s before the scene's end never showed the whole wall, since the
+    # zoom out waited 2.5 s on the last song first and then found no room; the style asks for the whole wall at the end.
+    # Fix: the wait on the last song shortens, down to LIT_BEFORE_WHOLE_MIN_SECONDS, so the zoom out fits.
+    data = {"genre": "pop", "artist": "Ada Example",
+            "records": [{"id": "first", "title": "Laughter Example", "year": 1975}, {"id": "second", "title": "Second Example", "year": 1975}]}
+    spec = {"template": "gold_disc_wall", "header": "Songs", "web_data": data,
+            "animations": [{"animation": number, "events": [{"action": "award", "targets": [record["id"]], "at": at}]}
+                           for number, (record, at) in enumerate(zip(data["records"], LATE_LAST_SONG["award_at"]), start=1)]}
+    plan = ScenePlanRequest(template="gold_disc_wall", cast_dict={}, on_screen_dict={}, resource_dir=config.PLAYBOOK_ROOT)
+    timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
+                                                                 {"slug": "s05-songs", "duration": LATE_LAST_SONG["duration"],
+                                                                  "animations": LATE_LAST_SONG["animations"]},
+                                                                 page_probe.TALL, 15, plan)
+    harness.check("the late songs scene compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
+    placed = page_probe.event_timing.place_event_starts(timeline=timeline)
+    page_probe.theme.apply_style(page_probe.STYLE_NAME)
+    look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
+    look["NAME"] = page_probe.STYLE_NAME
+    look["HEADER"] = page_probe.theme.find_header_colour()
+    end = page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": LATE_LAST_SONG["duration"] - 0.5,
+                             "expression": "async () => window.goldDiscWallState"}])[0]
+    harness.check("the scene has its zoom out to the whole wall", end["hasWhole"] is True, str(end))
+    harness.check("half a second before the end the camera shows the whole wall", end["camera"]["zoom"] <= end["wholeZoom"] * 1.01,
+                  f"camera {end['camera']}, whole wall at zoom {end['wholeZoom']}")
+
+
 def test_more_works_than_one_part_holds_go_on_a_second_part_and_the_end_zooms_out():
     # The owner: "what if some singer in the future have more than three, four, five? ... make the tool support zoom out
     # and go left and right as a [chalk]board".

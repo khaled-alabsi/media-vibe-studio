@@ -87,6 +87,8 @@
   const WHOLE_IN_SECONDS = 1.6;            // the zoom out to the whole wall at the end, then held still
   const WHOLE_HOLD_SECONDS = 2;            // the whole wall stays in view this long before the scene ends
   const LIT_BEFORE_WHOLE_SECONDS = 2.5;    // the last named song is seen this long, close, before the zoom out begins
+  const LIT_BEFORE_WHOLE_MIN_SECONDS = 1.2; // when the last song comes late, at least this long: its plate's words engrave in ENGRAVE_SECONDS
+  const WHOLE_END_MARGIN_SECONDS = 0.5;    // the zoom out is done at least this long before the scene's end
   const WORD_MIN_PX = 34;                  // a Short's smallest word on screen (constitution rule 8), the zoom out's limit
   const TITLE_PX = 54;                     // a plate's title in the rock look's measure; a look scales it to how large its font reads
   const YEAR_PX = 44;
@@ -217,9 +219,18 @@
     const wholeView = {x: wallWidth / 2, y: partHeight / 2 + (FRAME_H / 2 - safeMiddle) / wholeZoom, zoom: wholeZoom};
     const blend = (from, to, share) => ({x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share,
                                          zoom: from.zoom * Math.pow(to.zoom / from.zoom, share)});
+    // the zoom out ends half a second before the scene does at the latest; when the last song comes late, the close look at
+    // it shortens down to LIT_BEFORE_WHOLE_MIN_SECONDS, and a wall with no room even then is refused by name, never drawn
+    // without its whole view (the singer style: "out to the whole wall at the end")
     const lastStart = awardList.length ? awardList[awardList.length - 1].start : 0;
-    const wholeBegin = Math.max(lastStart + LIT_BEFORE_WHOLE_SECONDS, sceneEnd - WHOLE_HOLD_SECONDS - WHOLE_IN_SECONDS);
-    const hasWhole = awardList.length > 0 && wholeBegin + WHOLE_IN_SECONDS <= sceneEnd - 0.5;
+    const latestWholeBegin = sceneEnd - WHOLE_END_MARGIN_SECONDS - WHOLE_IN_SECONDS;
+    const wholeBegin = Math.min(Math.max(lastStart + LIT_BEFORE_WHOLE_SECONDS, sceneEnd - WHOLE_HOLD_SECONDS - WHOLE_IN_SECONDS), latestWholeBegin);
+    const hasWhole = awardList.length > 0;
+    if (hasWhole && wholeBegin < lastStart + LIT_BEFORE_WHOLE_MIN_SECONDS) {
+      const needed = LIT_BEFORE_WHOLE_MIN_SECONDS + WHOLE_IN_SECONDS + WHOLE_END_MARGIN_SECONDS;
+      throw new Error(`gold_disc_wall: the last song is named at ${lastStart.toFixed(1)} s and the scene ends at ${sceneEnd.toFixed(1)} s; `
+                      + `the zoom out to the whole wall needs ${needed.toFixed(1)} s after the last song: name it earlier in its sentence, or give the scene a short sentence or a pause after it`);
+    }
     const glideList = [];
     awardList.forEach((award, number) => {
       const before = awardList[number - 1];
@@ -298,7 +309,7 @@
       }
       window.goldDiscWallState = {time, lit: litList, newest: newest ? newest.record.id : null, parts: partCount,
                                   camera: {x: Math.round(camera.x), y: Math.round(camera.y), zoom: Number(camera.zoom.toFixed(3))},
-                                  disc: discSize, plate: {width: plateWidth, height: plateHeight}};
+                                  disc: discSize, plate: {width: plateWidth, height: plateHeight}, hasWhole, wholeZoom: Number(wholeZoom.toFixed(3))};
     };
     kit.onSeek(drawMoment);
     drawMoment(0);
