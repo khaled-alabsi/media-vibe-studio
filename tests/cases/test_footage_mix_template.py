@@ -262,6 +262,23 @@ def test_a_short_s_clips_and_photos_fill_the_whole_frame_with_no_black_strip_und
     harness.check("every clip and photo covers the whole frame down to its bottom row", uncovered == [], str(uncovered[:4]))
 
 
+def test_a_clip_of_720_lines_fills_a_tall_frame_defect():
+    # Defect: a place whose only free film is 1280 x 720 got no clip at all in a Short, since filling 1080 x 1920 enlarges it 2.67
+    # times and the page refused more than 2. Fix: a clip may be enlarged 2.7 times, since its motion hides the softness a still
+    # photo shows; a clip of fewer lines is still refused, and a photo keeps its limit of 2.
+    show_clip = [[{"action": "show", "targets": ["clip-a"]}]]
+    film_720 = _with_item(0, crop={"x": 0, "y": 0, "width": 1, "height": 720 / 1080})[:1]
+    result = _read_page(spec=_build_spec(footage=film_720, animation_list=show_clip), seconds_list=[2])
+    if "value" in result:
+        enlargement_set = {round(layer["enlargement"], 2) for state in result["value"]["states"] for layer in state["layers"]}
+        harness.check("720 lines of a clip fill the tall frame, enlarged 2.67 times", enlargement_set == {2.67}, str(enlargement_set))
+    else:
+        harness.check("the page draws a clip of 720 lines", False, str(result.get("error"))[:600])
+    film_648 = _with_item(0, crop={"x": 0, "y": 0, "width": 1, "height": 648 / 1080})[:1]
+    error = str(_read_page(spec=_build_spec(footage=film_648, animation_list=show_clip), seconds_list=[2]).get("error", ""))
+    harness.check("648 lines of a clip are refused with the clip's own limit", "2.96 times" in error and "at most 2.7" in error, error[:300])
+
+
 def test_every_change_crosses_over_and_is_never_a_hard_cut():
     result = _read_page(spec=_build_spec(footage=BASE_FOOTAGE, animation_list=MIX_ANIMATIONS, texts=MIX_TEXTS), seconds_list=MIX_SECONDS)
     if "value" not in result:

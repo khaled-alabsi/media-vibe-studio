@@ -968,12 +968,13 @@
   const MAX_FILL_SCALE = 2.0;
 
   // The scale at which a photo of `photoWidth` x `photoHeight` covers the whole `areaWidth` x `areaHeight` with no empty
-  // band, and never a copy of itself around it. Throws when that scale is over MAX_FILL_SCALE, naming the photo `name`.
-  function findCoverScale(photoWidth, photoHeight, areaWidth, areaHeight, name) {
+  // band, and never a copy of itself around it. Throws when that scale is over `maxScale`, naming the photo `name`; a page
+  // that shows a film clip gives the clip's own limit.
+  function findCoverScale(photoWidth, photoHeight, areaWidth, areaHeight, name, maxScale = MAX_FILL_SCALE) {
     const scale = Math.max(areaWidth / photoWidth, areaHeight / photoHeight);
-    if (scale > MAX_FILL_SCALE) {
+    if (scale > maxScale) {
       throw new Error(`${name} is ${photoWidth} x ${photoHeight}: filling the ${areaWidth} x ${areaHeight} frame would `
-                      + `enlarge it ${scale.toFixed(2)} times (at most ${MAX_FILL_SCALE}); choose a larger photo of the `
+                      + `enlarge it ${scale.toFixed(2)} times (at most ${maxScale}); choose a larger photo of the `
                       + "frame's shape, or show it in a frame of a film_reel");
     }
 

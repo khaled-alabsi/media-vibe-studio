@@ -43,7 +43,8 @@
   const INSERT_SECONDS = 2;
   const STRETCH_SECONDS = 4;
   const MIN_STRETCH_SPEED_SHARE = 0.4;     // a stretch never slows a clip under this share of its own speed
-  const MAX_ENLARGE = 2;                   // page_kit MAX_FILL_SCALE: the most screen pixels one pixel of a clip or photo is drawn over
+  const MAX_ENLARGE = 2;                   // page_kit MAX_FILL_SCALE: the most screen pixels one pixel of a photo is drawn over
+  const MAX_CLIP_ENLARGE = 2.7;            // a clip's motion hides the softness a still shows: 720 lines of film fill a tall frame
   const CLIP_END_MARGIN = 0.05;            // a clip's last usable second is this much before its file's end
   const WIDE_TAG_EDGE = {left: 96, top: 72};   // the tag's corner in a wide frame
   const LOAD_LIMIT_MS = 20000;
@@ -108,7 +109,7 @@
         const crop = entry.item.crop || {x: 0, y: 0, width: 1, height: 1};
         const cropW = crop.width * entry.width;
         const cropH = crop.height * entry.height;
-        const scale = kit.findCoverScale(cropW, cropH, placeW, placeH, entry.item.src);
+        const scale = kit.findCoverScale(cropW, cropH, placeW, placeH, entry.item.src, MAX_CLIP_ENLARGE);
         const middleX = (crop.x + crop.width / 2) * entry.width;
         const middleY = (crop.y + crop.height / 2) * entry.height;
         entry.layers.forEach((one, number) => {
