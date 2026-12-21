@@ -21,6 +21,7 @@ made from it, both in this folder, in the same change that keeps the video.
 | local-model-configuration | none | none | none |
 | news | none | the worked example written in the style's own file | none |
 | podcast | none | none | none |
+| quotation | `quotation/` | the sample `studio/samples/keanu-reeves-quotation/` | `quotation/template/` |
 | software-explainer | none | none | none |
 | techno | none | none yet: its first clip becomes it | none, by the owner's word for music videos |
 | title-fight | none | none | none |

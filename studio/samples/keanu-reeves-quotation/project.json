@@ -1,0 +1,1163 @@
+{
+ "name": "Keanu Reeves: Going too slow",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "taste": "",
+ "voice": "velvet:jane",
+ "music": "slow-cinematic-piano",
+ "pictures": [
+  {
+   "file": "2019-sao-paulo-portrait.jpg",
+   "credit": "Keanu Reeves 2019, Governo do Estado de São Paulo (Flickr), CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2019.jpg"
+  },
+  {
+   "file": "2013-tiff-gabbot-portrait.jpg",
+   "credit": "Keanu Reeves 2013 TIFF, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_TIFF.jpg"
+  },
+  {
+   "file": "2015-topanga-canyon-ridge-tall.jpg",
+   "credit": "Topanga Canyon (cut tall), Alexandra Meyers, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Topanga_Canyon.JPG"
+  },
+  {
+   "file": "2025-tiff-02.jpg",
+   "credit": "Keanu Reeves at TIFF 2025, Gabriel Hutchinson, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_02.jpg"
+  },
+  {
+   "file": "2016-festival-of-speed-portrait.jpg",
+   "credit": "Keanu Reeves at the Festival of Speed 2016, Matthew Lamb, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:FoS20162016_0625_114718AA_(27290276714).jpg"
+  },
+  {
+   "file": "2019-e3-xbox-1.jpg",
+   "credit": "Keanu Reeves at Xbox E3 2019, Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Xbox_E3_2019_Keanu_Reeves_(1).jpg"
+  },
+  {
+   "file": "2011-manitoba-theatre-centre-door-tall.jpg",
+   "credit": "Winnipeg (cut), Herb Neufeld, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Winnipeg_(6408538681).jpg"
+  },
+  {
+   "file": "2013-fantastic-fest-portrait.jpg",
+   "credit": "Keanu Reeves 2013, Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_(10615146086)_(cropped).jpg"
+  },
+  {
+   "file": "2025-tiff-02.jpg",
+   "credit": "Keanu Reeves at TIFF 2025, Gabriel Hutchinson, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_02.jpg"
+  },
+  {
+   "file": "2005-westwood-cemetery-northeast.jpg",
+   "credit": "Westwood Village Memorial Park Cemetery view to northeast, Oleg Alexandrov, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Westwood_Village_Memorial_Park_Cemetery_view_to_northeast.jpg"
+  },
+  {
+   "file": "2024-lana-primavera-10-cropped.jpg",
+   "credit": "Keanu Reeves with Dogstar at Primavera Sound 2024, Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:LanaDRPrimavera310524_(10_of_155)_(53765300307)_(cropped).jpg"
+  },
+  {
+   "file": "2019-sao-paulo-portrait-2.jpg",
+   "credit": "Keanu Reeves 2019, Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves-2019.jpg"
+  },
+  {
+   "file": "2009-berlin-portrait.jpg",
+   "credit": "Keanu Reeves at the Berlin Film Festival 2009, Siebbi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(Berlin_Film_Festival_2009).jpg"
+  },
+  {
+   "file": "drawing-1988-demon-ride.png",
+   "drawn": true,
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "prompt": "A flat screen print in three colours: a 1988 hairpin bend of a canyon road near Los Angeles, a late-1980s motorcycle tipped on its side past the bend, a plain pickup truck's front tyre up on a full-face helmet; nobody is in the picture.",
+   "review": {
+    "accepted": true,
+    "best_of_tries": 6,
+    "critic_saw": "a road crash on a mountain pass: a motorcycle thrown at a hairpin bend, a pickup truck, a low rounded shape under its front wheel",
+    "prompt_passes": [
+     "A motorcycle thrown down at a hairpin bend of a canyon road in 1988.",
+     "On a hairpin bend of a canyon road in the hills by Los Angeles in 1988, a late-1980s motorcycle lies on its side just past the bend, and further down the road a plain late-1980s pickup truck's front tyre rolls onto a plain helmet; nobody is in the picture.",
+     "The look sentence, then: seen from the road, low, looking up the hillside; a narrow two-lane road makes a tight hairpin bend on a steep hillside of dry scrub and bare sandstone rock; a heavy late-1980s road motorcycle lies tipped on its side just past the bend; a plain late-1980s pickup truck's front tyre is up on a large full-face helmet pressed flat under it; nobody is in the picture."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a motorbike tipped on its side past a hairpin bend on a red hillside and a pickup truck with its front tyre on a helmet",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: every thing of pass 3 is there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "white, signal red and black only, the red one field",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the motorcycle floats tilted like a bike in a jump; the helmet reads as a small flattened car before a helmet",
+      "passed": false,
+      "score": 5
+     },
+     {
+      "pass": "real",
+      "critic_saw": "no broken shapes, no face, no letters; the three vehicles crowd together",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the hairpin, the motorcycle and the truck's wheel on the helmet: the things sentences 7 and 9 name",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no person and no face",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "drawing-hook-road-5.png",
+   "drawn": true,
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "prompt": "A flat screen print in three colours: a town street shaped like a question mark on red ground, ending at a barrier rail, a heavy 1990s motorcycle lying fallen as its dot; nobody is in the picture.",
+   "review": {
+    "accepted": true,
+    "best_of_tries": 6,
+    "critic_saw": "a road that turns into a question mark, and a fallen motorbike as its dot",
+    "prompt_passes": [
+     "A road that bends like a hook, with a motorcycle down at its end.",
+     "Seen from above, a white road curls across a red field in the shape of a hook, and at the end of its curl a motorcycle lies on its side; nobody is in the picture.",
+     "The look sentence, then: seen from high above at a slant under a straight horizon; a town street on red ground in the shape of a question mark, ending at a barrier rail; a heavy 1990s motorcycle lying fallen as the dot; nobody is in the picture."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a white street shaped like a question mark on red ground, ending at a barrier, a fallen motorcycle as the dot",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "white 50, red 44, black 6 percent above the captions",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "pass 3 met in substance",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the motorcycle is drawn as separate black parts with red gaps, and floats",
+      "passed": false,
+      "score": 5
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the 1996 fall and the question-mark scar he names, in one picture",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no person and no face",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "drawing-bass-stage-2.png",
+   "drawn": true,
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "prompt": "A flat screen print in three colours: the red back wall of a small club where a party goes on, a bass guitar on its stand beside an amplifier, two bar stools turned towards each other at a small table with two glasses; nobody is in the picture.",
+   "review": {
+    "accepted": true,
+    "critic_saw": "an electric guitar on a stand and a speaker box against a red wall, a small round table with two glasses and two bar stools",
+    "prompt_passes": [
+     "A bass guitar on an empty club stage in the 1990s.",
+     "A four-string electric bass guitar stands on its stand on the bare floor of a small club stage, beside a box amplifier and a microphone on its stand; nobody is on the stage.",
+     "The look sentence, then: seen from the front at stage height; the red back wall of a small club where a party goes on; a bass guitar on its stand beside a box amplifier at the back; in front, two bar stools turned towards each other and a small round table with two glasses; nobody is in the picture."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a bass on its stand and an amplifier before a red wall, two stools facing each other at a small table with two glasses",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "white, signal red and black only, the red one field, white the largest share",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters, no logo",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "every part of pass 3 there",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "every shape whole: a body with two horns, a neck, a head with four pegs",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the bass says his band, the two stools and two glasses say the party where they met",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no person and no face",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "drawing-winter-window-4.png",
+   "drawn": true,
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "prompt": "A flat screen print in three colours: a six-pane window seen from inside on Christmas Eve at dusk, the panes red as the evening sky, a wreath with a bow, a candle just put out on the sill with a thick trail of smoke; nobody is in the picture.",
+   "review": {
+    "accepted": true,
+    "critic_saw": "a Christmas window at night, the candle just blown out",
+    "prompt_passes": [
+     "A quiet window on a winter day, a candle unlit on its sill.",
+     "From inside a room, a tall window looks out on bare winter branches; on the sill stands one candle that is not lit; nobody is in the room.",
+     "The look sentence, then: seen from inside on Christmas Eve at dusk; a white wall; six red panes; a wreath with a bow; a candle just put out on the sill with a thick trail of smoke; nobody is in the picture."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a six-pane window with red panes, a wreath with a bow, a candle just put out with a thick curl of smoke",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "white 54, red 31, black 14 percent above the captions",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "every part of pass 3 there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "frame, bars and sill joined and square",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a quiet Christmas Eve at dusk, a candle just put out, nothing of a child or a hospital",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no person and no face",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "drawing-city-bus-2.png",
+   "drawn": true,
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "prompt": "A flat screen print in three colours: a plain long 1990s city bus racing to the right with speed lines behind it on a black road under a red sky, a palm tree on each side; no letters or numbers; nobody is seen.",
+   "review": {
+    "accepted": true,
+    "critic_saw": "a bus speeding along a road under palm trees",
+    "prompt_passes": [
+     "A city bus on a road in Los Angeles in 1994.",
+     "A plain 1990s city bus drives along a road, seen from the side, palm trees behind; no letters or numbers on it.",
+     "The look sentence, then: seen from the side at road level; a red sky; a plain long 1990s city bus races to the right with speed lines behind it on a black road with a broken centre line, a palm tree on each side; no letters, numbers or signs; nobody is seen."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a black city bus racing right with speed lines, a road with a dashed line, a palm at each edge, a red sky",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "white, signal red and black only, the red one field, white the largest share",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters or numbers",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "every part there; the bus leans back a little",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the bus is whole: a body, five side windows, a slanted front window and two wheels",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a fast bus is what Speed is about, the palms place it in Los Angeles",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no person and no face",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "drawing-empty-chair-5.png",
+   "drawn": true,
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "prompt": "A flat screen print in three colours: an empty director's chair turned three quarters on the end of a pier with posts, a closed blank script on its seat, a red sea, a small cruise ship with a bow sailing away on the horizon; nobody is in the picture.",
+   "review": {
+    "accepted": true,
+    "critic_saw": "an empty director's chair on the end of a wooden pier, a ship on the horizon, a red sea",
+    "prompt_passes": [
+     "An empty film set chair, turned away.",
+     "On an empty film studio floor, one folding canvas chair of the kind actors sit in on a set stands alone, its back to us and empty; nobody is in the picture.",
+     "The look sentence, then: an empty director's chair turned three quarters on the end of a pier with posts, a closed blank script on its seat, a red sea, a small cruise ship with a bow sailing away on the horizon; nobody is in the picture."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an empty director's chair with a closed script on its seat, on a pier over a red sea, a cruise ship sailing away",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "white 63, red 30, black 7 percent above the captions",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "every part of pass 3 there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the chair and the pier hold together and stand on something",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the empty chair, the unopened script and the ship sailing away tell the Speed 2 offer he turned down",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no person and no face",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "His words",
+   "template": "transcript_quote",
+   "context": "The video's first seconds: his own words over his face, then who said them, when and where.",
+   "data": {
+    "src": "resource:2019-sao-paulo-portrait.jpg",
+    "face": {
+     "x": 0.3883,
+     "y": 0.1512,
+     "w": 0.306,
+     "h": 0.3106
+    },
+    "source": "Rolling Stone · 2000 · San Francisco"
+   },
+   "animations": [
+    {
+     "words": "\"Too fast? Liberation. ... Going too slow.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Keanu Reeves said that to a Rolling Stone writer in San Francisco, in two thousand.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "source",
+       "targets": [],
+       "at": 0.35
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-filming",
+   "title": "Where he said it",
+   "template": "set_take",
+   "context": "The viewer knows who said the words and where; now why he was there and what the writer asked.",
+   "data": {
+    "src": "resource:2013-tiff-gabbot-portrait.jpg",
+    "face": {
+     "x": 0.3568,
+     "y": 0.1123,
+     "w": 0.3038,
+     "h": 0.3067
+    },
+    "rows": [
+     {
+      "id": "row-1",
+      "label": "Film",
+      "text": "Sweet November"
+     },
+     {
+      "id": "row-2",
+      "label": "Asked",
+      "text": "Liberation from what?",
+      "big": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He was filming there.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "slate",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "write",
+       "targets": [
+        "row-1"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "The writer had asked about the joy of going too fast, then liberation from what.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "write",
+       "targets": [
+        "row-2"
+       ],
+       "at": 0.62
+      },
+      {
+       "action": "clap",
+       "targets": [],
+       "at": 0.98
+      }
+     ],
+     "hold": 2.0
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-crash",
+   "title": "The crash of 1988",
+   "template": "year_ruler",
+   "context": "His words were about speed; the story behind them starts with the road that hurt him in 1988.",
+   "data": {
+    "frames": [
+     {
+      "id": "topanga",
+      "src": "resource:2015-topanga-canyon-ridge-tall.jpg",
+      "year": 1988,
+      "focus": {
+       "x": 0.15,
+       "y": 0.52,
+       "w": 0.7,
+       "h": 0.3
+      }
+     },
+     {
+      "id": "demon-ride",
+      "src": "resource:drawing-1988-demon-ride.png",
+      "year": 1988
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The road hurt him badly in the spring of nineteen eighty-eight. He rode a motorcycle on Topanga Canyon Boulevard.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "topanga"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "He hit a hairpin turn at about fifty miles an hour.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "He was thrown and lay on the road for half an hour.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "demon-ride"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "A truck ran over his helmet.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-demon-ride",
+   "title": "The demon ride",
+   "template": "text_card",
+   "context": "The crash was just told; in the same interview of 2000 he named that ride in his own words.",
+   "data": {
+    "kind": "quote",
+    "text": "I call that a demon ride. That's when things are going badly.",
+    "author": "Keanu Reeves, 2000",
+    "face": {
+     "src": "resource:2016-festival-of-speed-portrait.jpg",
+     "focus": 25
+    }
+   },
+   "animations": [
+    {
+     "words": "In the same interview, he gave that ride a name. \"I call that a demon ride. That's when things are going badly.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.42
+      }
+     ]
+    },
+    {
+     "words": "\"But there's other times when you go fast, or too fast, out of exhilaration.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.9
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-nineties",
+   "title": "1996 to 1999",
+   "template": "year_ruler",
+   "context": "After the demon ride of 1988, the road hurt him again, and his life off the road came to two losses, the second after the interview.",
+   "data": {
+    "frames": [
+     {
+      "id": "hook",
+      "src": "resource:drawing-hook-road-5.png",
+      "year": 1996
+     },
+     {
+      "id": "dogstar",
+      "src": "resource:drawing-bass-stage-2.png",
+      "year": 1998
+     },
+     {
+      "id": "christmas",
+      "src": "resource:drawing-winter-window-4.png",
+      "year": 1999
+     },
+     {
+      "id": "westwood",
+      "src": "resource:2005-westwood-cemetery-northeast.jpg",
+      "year": 2001,
+      "caption": "Los Angeles",
+      "focus": {
+       "x": 0.08,
+       "y": 0.58,
+       "w": 0.6,
+       "h": 0.36
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The road hurt him again in nineteen ninety-six. That accident left a curved scar on his right leg. He calls it his hook, or his question mark. In nineteen ninety-eight, off the road, he met Jennifer Syme at a party for his band, Dogstar.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "dogstar"
+       ],
+       "at": 0.58
+      }
+     ]
+    },
+    {
+     "words": "On Christmas Eve, nineteen ninety-nine, their daughter Ava was stillborn.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "christmas"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The next loss came in the spring of two thousand one, after the interview.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "westwood"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "Jennifer Syme died in a car crash in Los Angeles.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "westwood"
+       ],
+       "at": 0.75
+      }
+     ]
+    },
+    {
+     "words": "She was buried next to their daughter.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "westwood"
+       ],
+       "at": 0.2
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-grief",
+   "title": "What came after",
+   "template": "text_card",
+   "context": "The viewer just heard of the two deaths, Ava's in 1999 and Jennifer Syme's in 2001; eighteen years later he spoke of grief.",
+   "data": {
+    "kind": "quote",
+    "text": "Grief and loss, those are things that don't ever go away.",
+    "author": "Keanu Reeves, The Guardian, 2019",
+    "face": {
+     "src": "resource:2019-sao-paulo-portrait-2.jpg",
+     "focus": 25
+    }
+   },
+   "animations": [
+    {
+     "words": "Eighteen years later, he spoke of grief to the Guardian. \"Grief and loss, those are things that don't ever go away. They stay with you.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.4
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.92
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-hamlet",
+   "title": "Hamlet in Winnipeg",
+   "template": "tour_photos",
+   "context": "His grief was just heard; the story goes back before those deaths, to the money he turned down for the stage.",
+   "data": {
+    "genre": "rock",
+    "stops": [
+     {
+      "id": "signed",
+      "src": "resource:2011-manitoba-theatre-centre-door-tall.jpg",
+      "year": 1994,
+      "place": "Winnipeg",
+      "from": {
+       "x": 0.5,
+       "y": 0.7
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.3
+      }
+     },
+     {
+      "id": "first-night",
+      "src": "resource:2025-tiff-02.jpg",
+      "year": 1995,
+      "place": "Winnipeg",
+      "from": {
+       "x": 0.62,
+       "y": 0.45
+      },
+      "to": {
+       "x": 0.6,
+       "y": 0.4
+      }
+     },
+     {
+      "id": "bus",
+      "src": "resource:drawing-city-bus-2.png",
+      "year": 1996,
+      "place": "",
+      "from": {
+       "x": 0.5,
+       "y": 0.55
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.45
+      }
+     },
+     {
+      "id": "chair",
+      "src": "resource:drawing-empty-chair-5.png",
+      "year": 1996,
+      "place": "",
+      "from": {
+       "x": 0.5,
+       "y": 0.45
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.6
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Before those deaths, he took a stage role for very little pay.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "signed"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen ninety-four, he signed with a theatre in Winnipeg, Canada, to play Hamlet.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "His pay was one thousand dollars a week.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "He later said of the first night, in January nineteen ninety-five: \"I couldn't breathe.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "first-night"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "By then, his film Speed had made him an action hero.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "bus"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen ninety-six, Fox offered him Speed 2.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "chair"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The fee was twelve million dollars.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "He said no.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s09-why",
+   "title": "Why he said no",
+   "template": "set_take",
+   "context": "He turned down twelve million dollars; years later he said why, and what it cost him.",
+   "data": {
+    "src": "resource:2013-fantastic-fest-portrait.jpg",
+    "face": {
+     "x": 0.3268,
+     "y": 0.1204,
+     "w": 0.3531,
+     "h": 0.3616
+    },
+    "rows": [
+     {
+      "id": "row-1",
+      "label": "Year",
+      "text": "2015"
+     },
+     {
+      "id": "row-2",
+      "label": "Told",
+      "text": "The Telegraph",
+      "big": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In twenty fifteen, he told the Telegraph why.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "slate",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "write",
+       "targets": [
+        "row-1"
+       ],
+       "at": 0.15
+      },
+      {
+       "action": "write",
+       "targets": [
+        "row-2"
+       ],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "\"I really felt like I was fighting for my life.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "clap",
+       "targets": [],
+       "at": 0.9
+      }
+     ]
+    },
+    {
+     "words": "Fox did not hire him again for about ten years.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s10-words-again",
+   "title": "His words again",
+   "template": "transcript_quote",
+   "context": "The viewer now knows the two crashes, the losses and the money he turned down: the words come back.",
+   "data": {
+    "src": "resource:2009-berlin-portrait.jpg",
+    "face": {
+     "x": 0.3389,
+     "y": 0.0947,
+     "w": 0.2714,
+     "h": 0.2243
+    },
+    "source": "Rolling Stone · 2000 · San Francisco"
+   },
+   "animations": [
+    {
+     "words": "He said those words between two deaths, after years of turning down money to go at his own speed. \"Too fast? Liberation. ... Going too slow.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.62
+      },
+      {
+       "action": "source",
+       "targets": [],
+       "at": 0.63
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s11-question",
+   "title": "The question to the viewer",
+   "template": "brush_photo",
+   "context": "His words were just heard again; after a pause on a new photo, one question to the viewer.",
+   "data": {
+    "src": "resource:2024-lana-primavera-10-cropped.jpg"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What do you go fast for?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 4.5
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}

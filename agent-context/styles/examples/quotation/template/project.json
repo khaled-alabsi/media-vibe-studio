@@ -1,0 +1,785 @@
+{
+  "name": "Quotation: template",
+  "kind": "short",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "language": "en",
+  "face": "young-woman",
+  "style": "whiteboard",
+  "concept": "who-is",
+  "videoStyle": "quotation",
+  "taste": "",
+  "voice": "velvet:jane",
+  "music": "",
+  "pictures": [
+    {
+      "file": "template-s01-words-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-take-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-first-event-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-first-event-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-quote-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-years-between-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-years-between-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-years-between-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-years-between-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-later-quote-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-choices-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-choices-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-choices-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-choices-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-why-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s09-words-again-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s10-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01-words",
+      "title": "Part 1: the words, as a transcript",
+      "template": "transcript_quote",
+      "context": "The video's first seconds: the person's own words, typed as a transcript over their photo, with the source.",
+      "data": {
+        "src": "resource:template-s01-words-1.jpg",
+        "face": {
+          "x": 0.3883,
+          "y": 0.1512,
+          "w": 0.306,
+          "h": 0.3106
+        },
+        "source": "SOURCE · YEAR · CITY"
+      },
+      "animations": [
+        {
+          "words": "The quote, word for word, the person's best known words.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "mark",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "Who asked, where and when it was said, in one short sentence.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "source",
+              "targets": [],
+              "at": 0.35
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s02-take",
+      "title": "Part 2: the take, on a clapperboard",
+      "template": "set_take",
+      "context": "Right after the words: what the person was doing then, written on a clapperboard over their photo.",
+      "data": {
+        "src": "resource:template-s02-take-1.jpg",
+        "face": {
+          "x": 0.3568,
+          "y": 0.1123,
+          "w": 0.3038,
+          "h": 0.3067
+        },
+        "rows": [
+          {
+            "id": "row-1",
+            "label": "Film",
+            "text": "Title"
+          },
+          {
+            "id": "row-2",
+            "label": "Asked",
+            "text": "The question",
+            "big": true
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "What the person was doing when the words were said.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "slate",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "write",
+              "targets": [
+                "row-1"
+              ],
+              "at": 0.5
+            }
+          ]
+        },
+        {
+          "words": "The question that led to the words, said as the board writes it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "write",
+              "targets": [
+                "row-2"
+              ],
+              "at": 0.62
+            },
+            {
+              "action": "clap",
+              "targets": [],
+              "at": 0.98
+            }
+          ],
+          "hold": 2.0
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s03-first-event",
+      "title": "Part 3: the first event the words grow from",
+      "template": "year_ruler",
+      "context": "The story goes back to the first event behind the words: its place, then the moment, on a ruler of years.",
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s03-first-event-1.jpg",
+            "year": 1990,
+            "focus": {
+              "x": 0.15,
+              "y": 0.52,
+              "w": 0.7,
+              "h": 0.3
+            }
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s03-first-event-2.jpg",
+            "year": 1990
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "The event, with its season and year said aloud.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "focus",
+              "targets": [
+                "frame-1"
+              ],
+              "at": 0.62
+            }
+          ]
+        },
+        {
+          "words": "Where it happened, named as the place is named.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "What happened next, in one short sentence.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The detail that makes the moment real, as the source gives it.",
+          "mood": "neutral",
+          "events": []
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s04-quote",
+      "title": "Part 4: a quote, right after its story",
+      "template": "text_card",
+      "context": "The event was just told: the person's own name for it, on a quote card over their photo.",
+      "data": {
+        "kind": "quote",
+        "text": "The quote's first sentence, word for word.",
+        "author": "Who said it, where, the year",
+        "face": {
+          "src": "resource:template-s04-quote-1.jpg",
+          "focus": 25
+        }
+      },
+      "animations": [
+        {
+          "words": "When and where the person said it, then the first sentence of the quote.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [],
+              "at": 0.42
+            }
+          ]
+        },
+        {
+          "words": "The rest of the quote, word for word.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "author",
+              "targets": [],
+              "at": 0.9
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s05-years-between",
+      "title": "Part 5: the years between, on the ruler",
+      "template": "year_ruler",
+      "context": "The years between the first event and the words: one picture to an event, the ruler moving to each year.",
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s05-years-between-1.jpg",
+            "year": 1995
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s05-years-between-2.jpg",
+            "year": 1996
+          },
+          {
+            "id": "frame-3",
+            "src": "resource:template-s05-years-between-3.jpg",
+            "year": 1997
+          },
+          {
+            "id": "frame-4",
+            "src": "resource:template-s05-years-between-4.jpg",
+            "year": 1998,
+            "focus": {
+              "x": 0.08,
+              "y": 0.58,
+              "w": 0.6,
+              "h": 0.36
+            }
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "An event of those years, with its year said aloud.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.58
+            }
+          ]
+        },
+        {
+          "words": "An event of those years, with its year said aloud.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-3"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "An event of those years, with its year said aloud.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-4"
+              ],
+              "at": 0.3
+            }
+          ]
+        },
+        {
+          "words": "An event of those years, with its year said aloud.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "caption",
+              "targets": [
+                "frame-4"
+              ],
+              "at": 0.75
+            }
+          ]
+        },
+        {
+          "words": "An event of those years, with its year said aloud.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "focus",
+              "targets": [
+                "frame-4"
+              ],
+              "at": 0.2
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s06-later-quote",
+      "title": "Part 6: the person's words on what those years left",
+      "template": "text_card",
+      "context": "After the years between: what the person said of them later, on a quote card over a new photo.",
+      "data": {
+        "kind": "quote",
+        "text": "The quote's first sentence, word for word.",
+        "author": "Who said it, where, the year",
+        "face": {
+          "src": "resource:template-s06-later-quote-1.jpg",
+          "focus": 25
+        }
+      },
+      "animations": [
+        {
+          "words": "When and to whom the person said it, then the quote, word for word.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [],
+              "at": 0.4
+            },
+            {
+              "action": "author",
+              "targets": [],
+              "at": 0.92
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s07-choices",
+      "title": "Part 7: the choices behind the words, as stops of a tour",
+      "template": "tour_photos",
+      "context": "The choices the words speak of, one stop to each, each with its year and place.",
+      "data": {
+        "genre": "rock",
+        "stops": [
+          {
+            "id": "stop-1",
+            "src": "resource:template-s07-choices-1.jpg",
+            "year": 1995,
+            "place": "Place",
+            "from": {
+              "x": 0.5,
+              "y": 0.7
+            },
+            "to": {
+              "x": 0.5,
+              "y": 0.3
+            }
+          },
+          {
+            "id": "stop-2",
+            "src": "resource:template-s07-choices-2.jpg",
+            "year": 1996,
+            "place": "Place",
+            "from": {
+              "x": 0.62,
+              "y": 0.45
+            },
+            "to": {
+              "x": 0.6,
+              "y": 0.4
+            }
+          },
+          {
+            "id": "stop-3",
+            "src": "resource:template-s07-choices-3.jpg",
+            "year": 1997,
+            "place": "Place",
+            "from": {
+              "x": 0.5,
+              "y": 0.55
+            },
+            "to": {
+              "x": 0.5,
+              "y": 0.45
+            }
+          },
+          {
+            "id": "stop-4",
+            "src": "resource:template-s07-choices-4.jpg",
+            "year": 1998,
+            "place": "Place",
+            "from": {
+              "x": 0.5,
+              "y": 0.45
+            },
+            "to": {
+              "x": 0.5,
+              "y": 0.6
+            }
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "The choice the person made, said plainly, with its year and place.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "stop",
+              "targets": [
+                "stop-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The choice the person made, said plainly, with its year and place.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "The choice the person made, said plainly, with its year and place.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "The choice the person made, said plainly, with its year and place.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "stop",
+              "targets": [
+                "stop-2"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The choice the person made, said plainly, with its year and place.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "stop",
+              "targets": [
+                "stop-3"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The choice the person made, said plainly, with its year and place.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "stop",
+              "targets": [
+                "stop-4"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The choice the person made, said plainly, with its year and place.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "The choice the person made, said plainly, with its year and place.",
+          "mood": "neutral",
+          "events": []
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s08-why",
+      "title": "Part 8: why, in the person's words",
+      "template": "set_take",
+      "context": "After the choices: when the person said why, written on a clapperboard, then the words.",
+      "data": {
+        "src": "resource:template-s08-why-1.jpg",
+        "face": {
+          "x": 0.3268,
+          "y": 0.1204,
+          "w": 0.3531,
+          "h": 0.3616
+        },
+        "rows": [
+          {
+            "id": "row-1",
+            "label": "Year",
+            "text": "YEAR"
+          },
+          {
+            "id": "row-2",
+            "label": "Told",
+            "text": "The source",
+            "big": true
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "When and to whom the person said why.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "slate",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "write",
+              "targets": [
+                "row-1"
+              ],
+              "at": 0.15
+            },
+            {
+              "action": "write",
+              "targets": [
+                "row-2"
+              ],
+              "at": 0.7
+            }
+          ]
+        },
+        {
+          "words": "The person's words, word for word.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "clap",
+              "targets": [],
+              "at": 0.9
+            }
+          ]
+        },
+        {
+          "words": "What the choice cost, in one short sentence.",
+          "mood": "neutral",
+          "events": []
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s09-words-again",
+      "title": "Part 9: the words again, now understood",
+      "template": "transcript_quote",
+      "context": "The story is told: one sentence on what the words mean now, then the words again over a new photo.",
+      "data": {
+        "src": "resource:template-s09-words-again-1.jpg",
+        "face": {
+          "x": 0.3389,
+          "y": 0.0947,
+          "w": 0.2714,
+          "h": 0.2243
+        },
+        "source": "SOURCE · YEAR · CITY"
+      },
+      "animations": [
+        {
+          "words": "One sentence on what the words mean now, then the words again, word for word.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "mark",
+              "targets": [],
+              "at": 0.62
+            },
+            {
+              "action": "source",
+              "targets": [],
+              "at": 0.63
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s10-question",
+      "title": "Part 10: the question to the viewer",
+      "template": "brush_photo",
+      "context": "After the words: a pause on the person's last good photo, then the closing question alone.",
+      "data": {
+        "src": "resource:template-s10-question-1.jpg"
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "paint_in",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question to the viewer that the words lead to.",
+          "mood": "neutral",
+          "events": [],
+          "hold": 4.5
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    }
+  ]
+}
