@@ -629,6 +629,28 @@ def _find_data_schema_for_frame(template: str,
     return _fit_schema_to_frame(schema=load_web_template_contracts()[template].data_schema, frame=frame)
 
 
+def _list_schema_faults(template: str,
+                        scene_data: dict,
+                        frame: tuple[int, int]) -> list[tuple[str, str]]:
+    """Give me each way the scene's data breaks the template's shape in a video of this `frame`, with how to mend it."""
+
+    validator = jsonschema.Draft202012Validator(_find_data_schema_for_frame(template=template, frame=tuple(frame)))
+    fault_list = []
+    for error in validator.iter_errors(scene_data):
+        where = "/".join(str(part) for part in error.absolute_path) or "the data"
+        fault_list.append(_describe_schema_error(error=error, template=template, where=where))
+
+    return fault_list
+
+
+def list_data_shape_faults(template: str,
+                           scene_data: dict,
+                           frame: tuple[int, int]) -> list[str]:
+    """Give me one line for each way the scene's data breaks its tool's shape in a video of this `frame`."""
+
+    return [detail for detail, _ in _list_schema_faults(template=template, scene_data=scene_data, frame=frame)]
+
+
 def check_scene(template: str,
                 scene_data: dict,
                 events: list[dict],
@@ -638,10 +660,7 @@ def check_scene(template: str,
     contract = load_web_template_contracts()[template]
 
     # 1. The data has the shape the page draws, with the sizes that follow the frame (a tall frame's own) fitted to it.
-    validator = jsonschema.Draft202012Validator(_find_data_schema_for_frame(template=template, frame=tuple(frame)))
-    for error in validator.iter_errors(scene_data):
-        where = "/".join(str(part) for part in error.absolute_path) or "the data"
-        detail, fix = _describe_schema_error(error=error, template=template, where=where)
+    for detail, fix in _list_schema_faults(template=template, scene_data=scene_data, frame=frame):
         report.add("SPEC_SCHEMA", detail, fix=fix)
     if not report.ok:
         return

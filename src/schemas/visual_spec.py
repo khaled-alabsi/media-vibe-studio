@@ -82,6 +82,9 @@ class SpecEvent(BaseModel):
                                   "turns it on its top left corner (a mouth that bites); left out, wiggle")
     times: int | None = Field(default=None, ge=1, le=8, description="svg_drawing `move`: how often the part moves; "
                                                                     "left out, twice")
+    should_keep: bool | None = Field(default=None, alias="keep",
+                                     description="screen_recording `point`: true leaves the places pointed at before on "
+                                                 "screen beside the new one; left out, they go")
 
 
 class AnimationEvents(BaseModel):

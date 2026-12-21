@@ -431,7 +431,9 @@ Anti-patterns, never in any video of this style:
   `clip_end`, the last of the seconds the research marked worth using, and check that `clip_start` plus the scene's
   seconds times `speed` stays inside it: a film from space that starts its years over in its last seconds showed the
   full sea of another year under "the small northern sea came back" (an Aral Sea draft), and the build now refuses a
-  clip played past its `clip_end`.
+  clip played past its `clip_end`. Give every `point` after the first in such a scene `"keep": true`, so each place the
+  voice names stays on screen until the scene ends (constitution rule 18): without it each arrow went when the next
+  came, and an Aral Sea draft's dam arrow was gone while the voice still spoke of the sea behind it.
 - A picture from space or a map that a source annotated (drawn outlines, red rings, arrows, words such as "Land
   Bridge" or "laboratory") shows words and marks the voice never says (constitution rule 3), and a camera move carries
   them to the frame's edge (rule 8). Before you plan it, look for drawn marks on it: cut a copy without them, or remove

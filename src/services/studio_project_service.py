@@ -44,6 +44,7 @@ from utils import json_store_utils
 from utils import mood_tag_utils
 
 KINDS_TO_FORMAT = {"short": video_format.SHORTS, "long": video_format.LANDSCAPE}   # the studio's two kinds
+TALL_FRAME = (1080, 1920)                                     # a Short's frame, the size its scenes are drawn at
 SLUG_WORDS_CHARS = 36                                         # a scene's id keeps this many characters of its title
 WORDS_PER_SECOND = 3.1                                        # the pace the studio's animation timing uses before a voice exists
 MIN_SILENT_SECONDS = 0.5                                      # the shortest own length of an animation with no words (copy: studio/server/animation_timing_service.py)
@@ -439,14 +440,14 @@ def check_project(project: dict) -> None:
     """Refuse by name what no video can follow: a tool d2v lacks, an animation with no words, a Short's tool that does not
     fit the tall frame, an avatar shape, corner or size that does not exist, a drawn picture no fresh critic accepted, a
     workflow's scene with no context, a setting (the music) its concept sets otherwise, an opening its style asks for that
-    is missing, a title its concept never shows, a file with no credit."""
+    is missing, a title its concept never shows, a file with no credit, a scene's data its tool cannot take."""
 
     _check_scenes(project)
     refusal_list = list_tall_template_refusals(project) + list_tool_use_refusals(project) + list_drawn_picture_refusals(project) \
         + list_recording_scene_refusals(project) + list_recording_length_refusals(project) + list_scene_context_refusals(project) + list_concept_design_refusals(project) \
         + list_camera_move_refusals(project) + list_camera_swing_refusals(project) + list_drawn_opening_refusals(project) \
         + list_closing_question_refusals(project) + list_video_style_refusals(project) + list_scene_title_refusals(project) \
-        + list_missing_credit_refusals(project) + list_music_refusals(project)
+        + list_missing_credit_refusals(project) + list_music_refusals(project) + list_scene_data_refusals(project)
     if refusal_list:
         raise BadTarget("; ".join(refusal_list))
     for scene in project["scenes"]:
@@ -1325,3 +1326,21 @@ def list_tall_template_refusals(project: dict) -> list[str]:
     return ([caption_refusal] if caption_refusal else []) + [
         f"scene {position} ({scene['title']}) uses {scene['template']}, which does not fit the tall frame"
         for position, scene in enumerate(project["scenes"], start=1) if scene["template"] not in allowed]
+
+
+def list_scene_data_refusals(project: dict) -> list[str]:
+    """Give me one line for each scene whose data breaks its tool's shape (too many spots or photos), before the voice."""
+
+    is_short = KINDS_TO_FORMAT[project["kind"]] == video_format.SHORTS
+    frame = TALL_FRAME if is_short else web_template_contract_service.WIDE_FRAME
+    contract_dict = web_template_contract_service.load_web_template_contracts()
+    refusal_list = []
+    for position, scene in enumerate(project["scenes"], start=1):
+        if scene["template"] not in contract_dict:
+            continue
+        fault_list = web_template_contract_service.list_data_shape_faults(template=scene["template"],
+                                                                          scene_data=scene.get("data") or {},
+                                                                          frame=frame)
+        refusal_list += [f"scene {position} ({scene['title']}): {fault}" for fault in fault_list]
+
+    return refusal_list

@@ -1075,10 +1075,15 @@
       if (event.action === "play" || event.action === "pause") {
         playChangeList.push({start, action: event.action, jumpTo: event.jump_to});
       } else if (event.action === "point") {
-        takeMarksAway(start);
+        // `keep` leaves the places pointed at before on screen, so every place the voice names stays until the scene ends
+        const keptList = event.keep ? pointedList : [];
+        if (!event.keep) {
+          takeMarksAway(start);
+        }
         const seconds = kit.readEventSeconds(event, 0.7);
-        pointedList = targets.map(findMark);
-        pointedList.forEach((found) => {
+        const newList = targets.map(findMark);
+        pointedList = [...keptList, ...newList];
+        newList.forEach((found) => {
           masterTimeline.set(found.line, {opacity: 1, strokeDashoffset: found.length}, start);
           masterTimeline.to(found.line, {strokeDashoffset: 0, duration: seconds, ease: "power1.inOut"}, start);
           if (found.head) {

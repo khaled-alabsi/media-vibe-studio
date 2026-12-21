@@ -1408,3 +1408,34 @@ def test_a_large_opening_face_keeps_clear_of_the_title_and_the_card_defect():
     brightest = max(drawn.stdout, default=0)
     harness.check("the card's title is drawn before the first word is spoken", brightest > 180,
                   f"the brightest pixel in the title's box at 1.5 s is {brightest}")
+
+
+def test_a_scene_whose_data_breaks_its_tool_shape_is_refused_before_the_voice_defect():
+    # The defect: two Shorts' scenes held 7 spots and 7 photos where the photo tool takes 6; each was refused only at the
+    # drawing, after the voice was made. The fix: the project check, which runs before the voice, holds every scene's
+    # data against its tool's shape.
+    project, _ = _make_project(kind="short",
+                               avatar={"shape": "none"})
+    spot_list = [{"id": f"spot-{number}", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2} for number in range(7)]
+    spotlight_scene = {"id": "scene-3", "title": "The walk", "template": "spotlight_photo",
+                       "data": {"src": "resource:walk.jpg", "light": "none", "spots": spot_list},
+                       "animations": [{"words": "The town stood on old mud.", "mood": "neutral",
+                                       "events": [{"action": "focus", "targets": ["spot-0"]}]}],
+                       "avatar": {"shape": "none"}}
+    over_project = {**project, "scenes": [*project["scenes"], spotlight_scene]}
+    six_spot_scene = {**spotlight_scene, "data": {**spotlight_scene["data"], "spots": spot_list[:6]}}
+    six_project = {**project, "scenes": [*project["scenes"], six_spot_scene]}
+
+    over_list = studio_project_service.list_scene_data_refusals(over_project)
+    six_list = studio_project_service.list_scene_data_refusals(six_project)
+
+    harness.check("a scene with 7 spots is refused before the voice, naming the scene and the limit",
+                  len(over_list) == 1 and "The walk" in over_list[0] and "at most 6" in over_list[0], str(over_list))
+    harness.check("a scene with 6 spots is not refused", six_list == [], str(six_list))
+    try:
+        studio_project_service.check_project(over_project)
+        refused_text = ""
+    except BadTarget as error:
+        refused_text = str(error)
+    harness.check("the build's project check, which runs before the voice, refuses the 7 spots",
+                  "at most 6" in refused_text, refused_text[:300])

@@ -930,6 +930,25 @@ def test_the_page_reports_a_wide_film_in_a_tall_video_as_too_small_and_a_cropped
         assert _check_films(layout, code="FILM_TOO_SMALL") == [], f"{name}: no finding: {layout['films']}"
 
 
+def test_a_point_that_keeps_leaves_the_places_pointed_at_before_on_screen_defect() -> None:
+    # The defect: a place film pointed at a dam, then the sea behind it, then the sea that did not come back, and each
+    # arrow went when the next came, so every place the voice named was gone before the scene ended. The fix: a `point`
+    # with `keep` leaves the marks pointed at before on screen and adds its own.
+    example = _read_example()
+    kept_events = copy.deepcopy(example["events"])
+    second_point = [event for event in kept_events if event["action"] == "point"][1]
+    second_point["keep"] = True
+    expression = "() => [...document.querySelectorAll('.rec-pen')].map((pen) => parseFloat(getComputedStyle(pen).opacity))"
+
+    replaced, kept = _probe([
+        _build_job(data=example["data"], events=example["events"], seek=8.9, expression=expression),
+        _build_job(data=example["data"], events=kept_events, seek=8.9, expression=expression),
+    ])
+
+    assert replaced[0] == 0, "without keep the circle goes when the arrow comes"
+    assert kept == [1, 1, 1], f"with keep the circle stays beside the arrow: {kept}"
+
+
 def test_a_recording_played_past_its_clip_end_is_refused_by_name_and_one_inside_it_draws_defect() -> None:
     # The defect: a place film whose file returns to its first year in its last seconds played on into them, so the screen
     # showed another year than the words. The fix: `clip_end` names the last second the scene may use, and a scene whose
