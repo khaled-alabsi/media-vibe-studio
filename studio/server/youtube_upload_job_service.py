@@ -1,6 +1,6 @@
 """A project's finished full video sent to the owner's YouTube channel from the studio, through the program's own
 `scripts/youtube_upload.py`, so the studio refuses what that script refuses (no tags, no `Narrator voice:` line) and keeps
-the Nextcloud copy it makes.
+the copy it makes on the home share server.
 
 Two steps, as the script's rule asks: "check" gives back the title and the whole description as they would go out (with
 the disclaimer the script adds) and the check list, and sends nothing; "upload" sends the video, private, made public by
@@ -71,7 +71,7 @@ def _run_upload(folder_name: str,
         done = subprocess.run(command, cwd=repo_paths.REPO_ROOT, env=environment, capture_output=True, text=True)
     output = (done.stdout or "") + (done.stderr or "")
     link = LINK_PATTERN.search(output)
-    if link:                                              # the video is on YouTube: a failed Nextcloud copy after it is said, never a failure
+    if link:                                              # the video is on YouTube: a failed share copy after it is said, never a failure
         JOB_DICT[folder_name] = {"status": "done", "link": link.group(0), "message": output.strip().splitlines()[-1]}
     else:
         JOB_DICT[folder_name] = {"status": "failed", "link": "", "message": "\n".join(output.strip().splitlines()[-5:])}

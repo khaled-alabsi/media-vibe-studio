@@ -503,11 +503,11 @@ whole video.
 - The title names the local runner (HotRod, a fork of Strata) and the two models; the tags (search words) include HotRod, Strata and the model names. Both live in `scripts/youtube_description.py` (`TITLE`, `TAGS`) and the upload script sets them.
 - Upload and edit with `scripts/youtube_upload.py` (`upload`, `update`); the token and the client file live in `temp/youtube/`, which git ignores; never push them.
 - A video is never labelled "Shorts" in its title, its description or its tags. The owner: "when we want to publish a video we add tags. But one of the tags is short, which I find is stupid. Because if we're publishing the video as a short, why we need to tag it as a short? It takes a place." YouTube makes a tall video under 3 minutes a Short by itself. `youtube_upload.py` refuses an `upload` or an `update` whose title or description holds `#Shorts` (any capitals) or whose tags hold `Shorts`, and the Short titles and descriptions `youtube_description.py` writes carry no such label; their other hashtags stay.
-- Every video uploaded to YouTube is also kept in the owner's Nextcloud: the same video file and a `metadata.json`
-  (YouTube id, link, title, description, tags, privacy, publish time) in one folder per video,
-  `media archive/youtube/<upload date>-<title words>-<YouTube id>/`. `youtube_upload.py upload` does it by itself after the
+- Every video uploaded to YouTube is also kept on the owner's home share server: the same video file and a
+  `metadata.json` (YouTube id, link, title, description, tags, privacy, publish time) in one share per video,
+  `<upload date>-<title words>-<YouTube id>`, with no end date. `youtube_upload.py upload` does it by itself after the
   upload; `youtube_upload.py archive <video id> <video file>` does it for a video uploaded another way. The login
-  is `~/.agents/skills/_secrets/nextcloud-agents.env` (user `agents`, home network only).
+  is `~/.agents/skills/_secrets/pingvin-agents.env` (user `agents`, home network only).
 - Every description carries a CREDITS part and a disclaimer that fit this video. CREDITS names what the video
   really used, read from its project (`project.json`: `voice`, `music`, the style's fonts) and the licence of each
   from its own source (`assets/sound/index.json` for music, the model's licence for a voice). The disclaimer is the

@@ -11,8 +11,8 @@ Edit:   .venv/Scripts/python scripts/youtube_upload.py update <video id> "<title
 Privacy: .venv/Scripts/python scripts/youtube_upload.py privacy <video id> public|unlisted|private
 Archive: .venv/Scripts/python scripts/youtube_upload.py archive <video id> <video.mp4>
   Every upload also copies the video, with a metadata.json (id, link, title, description, tags, privacy, publish
-  time), into the owner's Nextcloud: media archive/youtube/<date>-<title words>-<id>/. The login is
-  ~/.agents/skills/_secrets/nextcloud-agents.env; `archive` does the same for a video already on YouTube.
+  time), to the owner's home share server, one share named <date>-<title words>-<id> (scripts/home_share_upload.py;
+  login ~/.agents/skills/_secrets/pingvin-agents.env); `archive` does the same for a video already on YouTube.
 An upload goes only to a channel in agent-context/youtube/channels.json and is refused when the video's language
   (YT_LANGUAGE, "ar") or style (YT_STYLE, "who-is-place") is not one that channel takes: arabic-atlas takes only
   Arabic videos of the style who-is-place or who-is-place_long_15, each ending with the channel's end logo
@@ -32,6 +32,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from google.auth.transport.requests import Request
@@ -43,6 +44,7 @@ from googleapiclient.http import MediaFileUpload
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import os  # noqa: E402
 
+import home_share_upload  # noqa: E402
 from youtube_description import SPEED_TAGS, TAGS as OLD_TAGS, TWO_TAGS  # noqa: E402
 from utils import ffmpeg_path_utils  # noqa: E402
 
@@ -194,64 +196,39 @@ def update(video_id: str, title: str, description: str) -> None:
     print(f"updated https://www.youtube.com/watch?v={video_id}")
 
 
-NEXTCLOUD_ENV = Path.home() / ".agents" / "skills" / "_secrets" / "nextcloud-agents.env"
-NEXTCLOUD_FOLDER = "media archive/youtube"
+def build_archive_share_id(video_id: str,
+                           title: str,
+                           published_at: str) -> str:
+    """Give me the video's own share on the home share server: its upload day, its title's words and its YouTube id,
+    since the same film can go up on two channels under one title."""
 
+    words = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+    day_and_words = f"{published_at[:10]}-{words}"[:home_share_upload.SHARE_ID_MAX - len(video_id) - 1].strip("-")
 
-def read_nextcloud_login() -> dict[str, str]:
-    login = {}
-    for line in NEXTCLOUD_ENV.read_text(encoding="utf-8").splitlines():
-        if "=" in line and not line.lstrip().startswith("#"):
-            key, value = line.split("=", 1)
-            login[key.strip()] = value.strip().strip('"').strip("'")
-
-    return login
-
-
-def build_archive_folder(video_id: str,
-                         title: str,
-                         published_at: str) -> str:
-    """Give me the video's own Nextcloud folder: its upload day, its title's words and its YouTube id, since the same
-    film can go up on two channels under one title."""
-
-    words = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:60]
-
-    return f"{NEXTCLOUD_FOLDER}/{published_at[:10]}-{words}-{video_id}"
+    return home_share_upload.build_share_id(name=f"{day_and_words}-{video_id}")
 
 
 def archive(video_id: str, video: Path) -> None:
-    """Copy the video and its metadata (read back from YouTube) into the owner's Nextcloud, one folder per video."""
-
-    import json
-    import subprocess
-    import tempfile
-    from urllib.parse import quote
+    """Copy the video and its metadata (read back from YouTube) to the owner's home share server, one share per video."""
 
     youtube = build("youtube", "v3", credentials=read_credentials())
     item = youtube.videos().list(part="snippet,status", id=video_id).execute()["items"][0]
     snippet, status = item["snippet"], item["status"]
-    folder = build_archive_folder(video_id=video_id,
-                                  title=snippet["title"],
-                                  published_at=snippet["publishedAt"])
+    share_id = build_archive_share_id(video_id=video_id,
+                                      title=snippet["title"],
+                                      published_at=snippet["publishedAt"])
     metadata = {"youtube_id": video_id, "link": f"https://www.youtube.com/watch?v={video_id}",
                 "title": snippet["title"], "description": snippet["description"], "tags": snippet.get("tags", []),
                 "privacy": status["privacyStatus"], "publish_at": status.get("publishAt"),
                 "uploaded_at": snippet["publishedAt"], "video_file": video.name}
-    login = read_nextcloud_login()
-    auth = f"{login['NEXTCLOUD_USER']}:{login['NEXTCLOUD_TOKEN']}"
-    base = f"{login['NEXTCLOUD_URL']}/remote.php/dav/files/{login['NEXTCLOUD_USER']}"
-    # each level of the folder is made in turn; an existing one answers 405, which is fine
-    path = ""
-    for part in folder.split("/"):
-        path = f"{path}/{quote(part)}"
-        subprocess.run(["curl", "-sS", "-m", "30", "-o", os.devnull, "-u", auth, "-X", "MKCOL", f"{base}{path}"], check=True)
     with tempfile.TemporaryDirectory() as scratch:
         metadata_file = Path(scratch) / "metadata.json"
         metadata_file.write_text(json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8")
-        for local, name in ((video, video.name), (metadata_file, "metadata.json")):
-            subprocess.run(["curl", "-fsS", "-m", "900", "-o", os.devnull, "-u", auth, "-T", str(local),
-                            f"{base}{path}/{quote(name)}"], check=True)
-    print(f"archived to Nextcloud: {folder}/ ({video.name}, metadata.json)")
+        share_link = home_share_upload.store_files(share_id=share_id,
+                                                   file_dict={video.name: video, "metadata.json": metadata_file},
+                                                   description=f"{snippet['title']}: the video as uploaded to YouTube "
+                                                               f"({metadata['link']}), with its metadata")
+    print(f"archived to the home share server: {share_link} ({video.name}, metadata.json)")
 
 
 def set_privacy(video_id: str, privacy: str) -> None:
@@ -332,12 +309,13 @@ def upload(video: Path, title: str, description: str, privacy: str, publish_at: 
         if status:
             print(f"uploaded {int(status.progress() * 100)} %")
     print(f"https://www.youtube.com/watch?v={response['id']}")
-    # The owner's rule: every uploaded video is kept in Nextcloud too. The upload itself is done here, so a Nextcloud
-    # that does not answer must not fail this command: a caller retrying on the failure uploaded the same video twice.
+    # The owner's rule: every uploaded video is kept on the home share server too. The upload itself is done here, so a
+    # server that does not answer must not fail this command: a caller retrying on the failure uploaded the same video
+    # twice.
     try:
         archive(response["id"], video)
-    except subprocess.CalledProcessError as error:
-        print(f"uploaded, but the Nextcloud copy failed (curl exit {error.returncode}); copy it later with: "
+    except (OSError, LookupError, KeyError, ValueError) as error:  # urllib's errors are OSError too
+        print(f"uploaded, but the home share server copy failed ({error}); copy it later with: "
               f"youtube_upload.py archive {response['id']} {video}")
 
 
