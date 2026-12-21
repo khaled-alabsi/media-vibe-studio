@@ -30,6 +30,7 @@ from services import ming_speech_service
 from services import nano_speech_service
 from services import pocket_speech_service
 from services import tts_service
+from services import velvet_speech_service
 
 TURKISH_REVISION = "0123456789abcdef"
 MODEL_FILE_LIST = ["config.yaml", "model.safetensors", "tokenizer.model"]
@@ -224,6 +225,28 @@ def test_a_speech_engine_this_machine_cannot_run_is_listed_not_available_and_a_r
                   refused is not None and refused.status == 503 and "cannot run on this machine" in str(refused)
                   and reason in str(refused), str(refused))
     harness.check("only the engine that can run was called", call_list == ["kokoro"], str(call_list))
+
+
+def test_velvet_whose_package_is_missing_says_which_package_and_where_it_is_pinned_defect():
+    # Defect: the model list called Velvet available on a machine whose environment lacked `velvet_tts`, and every line
+    # ended in HTTP 500 "No module named 'velvet_tts'".
+    # Fix: the list asks whether the package can be imported and names it with the file that pins it.
+    saved_package = velvet_speech_service.VELVET_PACKAGE
+    velvet_speech_service.VELVET_PACKAGE = "velvet_tts_missing_stand_in"
+    try:
+        missing_reason = serve_models_command._find_unavailable_reason(model_id="velvet", backend="cuda")
+    finally:
+        velvet_speech_service.VELVET_PACKAGE = saved_package
+    velvet_speech_service.VELVET_PACKAGE = "json"                # a package every Python has
+    try:
+        present_reason = velvet_speech_service.find_unavailable_reason()
+    finally:
+        velvet_speech_service.VELVET_PACKAGE = saved_package
+    harness.check("a missing package is named with the file that pins it",
+                  missing_reason is not None and "velvet_tts_missing_stand_in" in missing_reason
+                  and "requirements-host.txt" in missing_reason,
+                  str(missing_reason))
+    harness.check("an installed package gives no reason", present_reason is None, str(present_reason))
 
 
 def test_the_serve_models_command_asks_each_engine_whether_it_can_run_here():

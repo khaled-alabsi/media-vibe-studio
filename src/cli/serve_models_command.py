@@ -89,7 +89,7 @@ def _find_unavailable_reason(model_id: str,
                              backend: str) -> str | None:
     """Give me why this machine cannot run the model `model_id`, or None: only a music model or Ideogram can need a chip or
     a program this machine lacks, the presenters need FlashHead's or Wan2GP's folder named in the settings, Pocket TTS
-    Turkish its downloaded model, Ming its program named in the settings and Nano its server running."""
+    Turkish its downloaded model, Ming its program named in the settings, Nano its server running and Velvet its package."""
 
     ideogram_name_list = [spec.name for spec in image_generation_service.MODEL_LIST if spec.runner == "ideogram"]
     if model_id in ideogram_name_list:
@@ -108,6 +108,8 @@ def _find_unavailable_reason(model_id: str,
         return ming_speech_service.find_unavailable_reason(ming_settings=config.settings.narration.ming)
     if model_id == nano_speech_service.NANO_ENGINE:
         return nano_speech_service.find_unavailable_reason()
+    if model_id == velvet_speech_service.VELVET_ENGINE:
+        return velvet_speech_service.find_unavailable_reason()
     if model_id not in music_generation_service.MAX_SECONDS_DICT:
         return None
 

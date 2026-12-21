@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import atexit
 import importlib
+import importlib.util
 import io
 import threading
 
@@ -25,8 +26,9 @@ from services import models_folder_service
 from services import saved_voice_service
 from services import stock_voice_service
 
-__all__ = ["CREDIT_LINE", "VELVET_ENGINE", "VELVETVOICE_MODEL", "VelvetUnavailable", "find_voice_source", "is_velvet_loaded",
-           "load_velvet", "make_voice_from_description", "release_velvet", "speak_velvet"]
+__all__ = ["CREDIT_LINE", "VELVET_ENGINE", "VELVET_PACKAGE", "VELVETVOICE_MODEL", "VelvetUnavailable",
+           "find_unavailable_reason", "find_voice_source", "is_velvet_loaded", "load_velvet", "make_voice_from_description",
+           "release_velvet", "speak_velvet"]
 
 VELVET_ENGINE = "velvet"                                      # the engine name its voices are spoken under: `velvet:alba`
 BUNDLE_FILE = "tts_backbone/velvet_small.pt"                  # the voice model, its 27 voices and its sound enhancer
@@ -48,6 +50,7 @@ VELVETVOICE_MODEL = ServerModelSpec(
     helper_repository_list=(SENTENCE_READER, SOUND_CODER), helper_file_list=(WAVLM_FILE,),
     full_name="VelvetVoice", maker="Yatharth Sharma", licence="CC BY 4.0 (the model); Apache 2.0 (the code)")
 CREDIT_LINE = "Voice: VelvetVoice by Yatharth Sharma, CC-BY 4.0"
+VELVET_PACKAGE = "velvet_tts"                                 # the package that speaks, pinned in requirements-host.txt
 SEED = 101                                                    # the same line comes out the same, so the cache holds
 
 _loaded: dict[str, object] = {}
@@ -104,6 +107,16 @@ def _load_voice_maker():
                                                        models_path=_find_file(TRANSFORMS_FILE))
 
     return _loaded["voice_maker"]
+
+
+def find_unavailable_reason() -> str | None:
+    """Give me, in plain words, why VelvetVoice cannot speak on this machine, or None when its package is installed."""
+
+    if importlib.util.find_spec(VELVET_PACKAGE) is not None:
+        return None
+
+    return (f"VelvetVoice's package {VELVET_PACKAGE} is not installed in the server's Python: install the line of "
+            f"requirements-host.txt that pins it, then start the server again")
 
 
 def is_velvet_loaded() -> bool:
