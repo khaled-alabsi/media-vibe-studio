@@ -213,10 +213,14 @@ Anti-patterns, never in any video of this style:
   4.0". Look at the enlarged photo at full size before you list it: a face or a word the enlarger made up is not
   usable.
 
-## Planner (replaces)
+## Event ranking
 
-- There is no separate content step: you read the research note, the usable media and the gap list yourself and
-  plan from them. Every fact is from the note.
+- Score the facts people do not know about the place beside its events, on the same scale.
+
+## Story (replaces)
+
+- There is no separate content step: you read the ranked events, the research note, the usable media and the gap list
+  yourself and write the story from them. Every fact is from the note.
 - Build every scene round one thing the viewer does not know, taken from the research note's list of such facts,
   the strongest in the hook. Beside each scene write that fact in one line, and why a viewer would stay for it. A
   scene with no such fact is left out, "What you see there" and "Facts" included: "Where it is" and "Going there"
@@ -530,5 +534,5 @@ Anti-patterns, never in any video of this style:
 
 ## Assembly
 
-- The finished file is under 180 seconds; a longer one is not a Short and is cut back at the planner, never sped
+- The finished file is under 180 seconds; a longer one is not a Short and is cut back at the story step, never sped
   up.

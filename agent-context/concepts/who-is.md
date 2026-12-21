@@ -9,9 +9,9 @@ The person is named in the request. When the request names nobody, the agent sug
 line on why now (in the news, a date, a surprising story), and the owner picks one. The person is asked or suggested
 again for every video.
 
-Every video of this concept is made by its workflow (`who-is.workflow.json`), in twelve steps: timeline research,
-research enhancement, the planner, the scriptwriter, the words rule check, the voice, the scene plan, the
-words-against-plan check, drawing the sketches, the scene designer, your own look and assembly. Every fault is caught
+Every video of this concept is made by its workflow (`who-is.workflow.json`), in thirteen steps: timeline research,
+the event ranking, research enhancement, the story, the scriptwriter, the words rule check, the voice, the scene plan,
+the words-against-plan check, drawing the sketches, the scene designer, your own look and assembly. Every fault is caught
 at the earliest step that can see it: a fault of the words before the voice is made, a picture held too long by the
 build's own scene check, and only what needs the built frames by your own look at the end. A fault found only on
 the built video costs a whole build. The owner, after a Short went through twenty builds: "Why you are so slow ...
@@ -150,10 +150,43 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
      dead and then you ask directly ... that doesn't look right at least show a new photo from him last known good
      photo from him ... just make a new scene and ask what you your favorite for him".
 
-## Planner
+## Event ranking
 
-- There is no separate content step: you read the research note, the usable media and the gap list yourself and plan
-  from them. Give the story: where and when it started, the turning point and how it happened, how the person grew
+- Give every event of the research note a score from 0 to 10 for how interesting it is to a viewer who knows the
+  subject by name only. The owner: "This step should rank the event ... How interesting is an event between 0 and 10."
+- Score the story the event can be told as, never how important it was for the career or how famous it is:
+  - 9 or 10: the viewer tells it to somebody else the same day.
+  - 7 or 8: somebody decides, loses, risks or turns something round, and the note says what came of it.
+  - 4 to 6: worth a sentence on the way to a better event.
+  - 1 to 3: a date, a title or an honour with nothing that happens in it.
+  - 0: marked "not to be told" in the note.
+- A personal story scores above a career fact that is as well documented. The owner: "This is what is interesting for
+  the people more than uninteresting fact."
+- Compare each event with the ones beside it in the finished list, and correct the scores until you would tell a higher
+  one before a lower one. When most events have the same score, the list ranks nothing: score them again.
+- Write `must` beside an event the video tells whatever its score: what the subject is best known for, the biggest wins,
+  the children, and a death in the close family with its cause.
+- Write one line per event, the highest score first: its id, its score, `must` where it holds, and one sentence that says
+  why a viewer would listen. Add no fact the note does not hold.
+
+## Story events and images
+
+These hold for the story step in every style of this concept.
+
+- Take the `must` events first, then the events with the highest scores, until the video's length is full. The events
+  with the lowest scores are the ones left out. Then put the chosen events in the order the style tells them.
+- For each scene write the story in a few plain sentences: what happens, what it changes, and what it leaves open for the
+  next scene. The scriptwriter turns these sentences into the spoken words, so a scene that only names its events is not
+  finished.
+- Select the images of each scene from the usable media, in the order the scene needs them: the file, its line on what it
+  really shows, and the event it is for. Give each scene the best image of every event it tells, and one in reserve. An
+  image is selected for one scene only, within the budget of its shoot.
+- Between two events of the same score, take the one with the better image.
+
+## Story
+
+- There is no separate content step: you read the ranked events, the research note, the usable media and the gap list
+  yourself and write the story from them. Give the story: where and when it started, the turning point and how it happened, how the person grew
   (character, habits, a failure and what came next), and the most surprising facts. Every fact is from the note.
 - The owner's rule, in the owner's words: "I prefer more detail, and only the major facts if the length of the video
   is limiting the time of the detail. Especially for personal things like marriage or divorce or any other personal
@@ -281,6 +314,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 
 ## Scene plan
 
+- Start from the images the story selected for the scene (the outline). Take another only when a sentence names something
+  none of them shows, and write why beside it.
 - You plan one scene at a time, after the voice is made. For every sentence of the scene write one line: the second
   it starts (from the narration's timing), the picture on screen while it is spoken, what moves or changes in that
   picture, and the tool that shows it. A scene has one tool unless its words need a second.
@@ -456,8 +491,10 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 ## Research enhancement
 
 - Read the research protocol, `agent-context/base/research-protocol.md`, to its last line before the first search.
-- Read the research note and the media list, and find each event with little or no usable media.
-- For those events, search only for media whose licence allows reuse with credit: Wikimedia Commons and Openverse
+- Read the research note, the ranked events and the media list, and find each event with little or no usable media.
+- Go through those events in the order of the ranking, the `must` events and the highest scores first. Search nothing more
+  for an event that scored 3 or less and is no `must` event: the story leaves it out.
+- For the others, search only for media whose licence allows reuse with credit: Wikimedia Commons and Openverse
   first, then the person's own free channels, public archives and press kits. Legal video clips of the person, and
   public voices and interviews, are searched too (the rules under "Every worker").
 - Mark every item of the media list usable or not usable, with the reason (its licence, a watermark, too small). The
@@ -586,7 +623,7 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   line, and checks every rule about words against the script, scene by scene, one by one. Every fix it writes keeps
   the script inside the style's length (about 2.2 words a second for the whole narration, its pauses included, then the
   recordings added; a Short's narration stays under about 170 s): a fix that adds words
-  names the event it cuts to pay for them, the least one first, as the planner's rule on detail says. **Why:** two
+  names the event it cuts to pay for them, the one with the lowest score first. **Why:** two
   rounds of this check on singer Shorts wrote fixes that together added 60 words to scripts already near 180 seconds,
   and each round's rewrite came back with new faults from the cuts made blind. The rules it checks: at most one number to a
   sentence and each one a viewer can feel (rules 5, 6, 24); no sentence the voice needs more than about 6 seconds

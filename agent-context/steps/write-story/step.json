@@ -1,0 +1,10 @@
+{
+  "short": "the story from the most interesting events, scene by scene, with its images selected from the research",
+  "does": "Writes the story of the video from the events with the highest scores, scene by scene, as the outline the script is written from, and selects the images of each scene from the usable media.",
+  "runner": "worker",
+  "node": "enumerate",
+  "workers": ["enumerate"],
+  "reads": ["request", "research-note", "ranked-events", "usable-media", "gap-list"],
+  "writes": ["outline"],
+  "parts": ["Story", "Story events and images"]
+}

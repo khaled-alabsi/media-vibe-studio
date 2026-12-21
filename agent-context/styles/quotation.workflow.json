@@ -1,11 +1,13 @@
 {
   "steps": [
-    {"add": "quote-hunt", "before": "timeline-research"}
+    {"add": "quote-hunt", "before": "timeline-research"},
+    {"add": "select-quotation", "after": "quote-hunt"}
   ],
   "reads": {
-    "timeline-research": ["quote-note"],
-    "enumerate": ["quote-note"],
-    "script": ["quote-note"]
+    "timeline-research": ["chosen-quotation"],
+    "rank-events": ["chosen-quotation"],
+    "write-story": ["chosen-quotation"],
+    "script": ["chosen-quotation"]
   },
   "settings": {
     "design": {"quote_shows_speaker_face": true, "tools_left_out": ["set_take"]}

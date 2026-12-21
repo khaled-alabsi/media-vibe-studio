@@ -46,8 +46,7 @@ Anti-patterns, never in any video of this style:
 
 - **Never humiliate the person.** The owner's words: "The anti-pattern is not to humiliate people. You humiliate
   this person when you said he was the son of fisherman."
-- **Never a well-known quotation when a new one exists.** A quotation every quotation site lists is taken only when the
-  quote hunt found no other words worth quoting.
+- **Never a well-known quotation when a new one exists** ("Quotation selection" says when a listed one is taken).
 - **Never a quotation that only reports an event.** Words that say what happened to someone, with no belief, wish or
   lesson of the person's own, are no quotation, however moving the event. Cover the name and ask what the speaker
   thinks: when there is no answer, the video has the wrong words.
@@ -65,7 +64,7 @@ Anti-patterns, never in any video of this style:
 - The six parts, in this order:
   1. **The words** (about 8 seconds): the quotation, over the portrait (`transcript_quote` with the words in its
      `words`, `mark` on the first word): a card under the chin writes the words large, each word coming in as it is
-     spoken, and no subtitles are burned over the scene. In the person's own voice when the quote note holds a free
+     spoken, and no subtitles are burned over the scene. In the person's own voice when the chosen quotation has a free
      recording of it, else said by the narrator. The card holds the words only: where and when they were said comes in
      part 2, at the sentence that says it. The owner, of a quote shown only as subtitles under a card that read "People
      magazine, 1991": "Where is the quotation in this video?", "I see some text about people magazine that i don't
@@ -100,12 +99,18 @@ and its notes and media go where that file says. Then:
    whole interviews (video and sound, transcribed with the speech model when no transcript exists), talk shows,
    podcasts, autobiographies and books, letters, speeches, court records, old newspapers (the Internet Archive and
    national newspaper archives), behind-the-scenes and making-of material, and the memories of people who worked with
-   them. Write each candidate word for word with its source and the second or page where it is said. Collect at least
-   ten before you judge any.
+   them. Write each candidate word for word, the full passage it stands in, its source and the second or page where it is
+   said. Collect at least ten.
 2. **Count where each candidate is already quoted.** Search its exact words in quotation sites (Wikiquote,
-   BrainyQuote, Goodreads, AZQuotes, IMDb quotes) and in a plain web search, and write how many pages list it. A
-   candidate quotation sites list is kept only as a last choice.
-3. **Judge each candidate.** Does a viewer who knows nothing of the person understand what it means, from the words
+   BrainyQuote, Goodreads, AZQuotes, IMDb quotes) and in a plain web search, and write how many pages list it.
+3. **Write what the next step chooses by**, beside each candidate: when, where and to whom it was said, what led to it and
+   what came of it, and the file and seconds of a free recording when one exists. Choose none here.
+
+## Quotation selection
+
+The owner: "I want a special step for selecting the quotation and give them score and take the one with the highest."
+
+1. **Refuse the candidates the video cannot use**, each with its reason in a few words. Does a viewer who knows nothing of the person understand what it means, from the words
    alone, with no question or talk around it? A line that answers a question ("Going too slow", to "Liberation from
    what?") or a riddle the video has to explain is refused: the owner called such a pick "meaningless". Does it say a
    belief, a wish, a lesson or a turning point (constitution rule 43, never a verdict on somebody)? Words that only
@@ -113,13 +118,23 @@ and its notes and media go where that file says. Then:
    sentence what the person thinks, wants or has learned, from the cut words alone; when you cannot, refuse them. A
    name of someone the viewer does not know (two children, a doctor) in the words needs the point beside it in the
    same cut. The owner, of a quotation that named two sick boys and ended on the actor knowing they were dying: "the
-   script is shitty. All the script is meaningless. The quotation is meaningless." Is there a story behind it the research can tell: when, where, to whom, what led to it, what
-   came of it? Does it open a door into the person's character? Is there a free recording of the person saying it?
-4. **Pick one quotation and two reserves**, each with the reasons, and write them first in the quote note: the words,
-   the source with its place in it, the count of quotation sites, the story in a few sentences, and the recording's
-   file and seconds when one exists.
-5. **Pick the quotation yourself** by the test of point 3, write why in the quote note, and write the script from your
-   pick at once. Send the owner candidates only when he asks for them ("sent me another quotation suggestion to select
+   script is shitty. All the script is meaningless. The quotation is meaningless."
+2. **Cut each one left to its strongest sentence**, as the rules below say, and judge the cut, never the passage.
+3. **Give each one left a score from 0 to 10.** Start from what the words do to a viewer who reads them alone, then add or
+   take away for the rest:
+   - 9 or 10: the viewer stops, remembers the words and wants to know why they were said.
+   - 6 to 8: the words say something true and the person's own, in a way not heard before.
+   - 3 to 5: true, and many people said it like that.
+   - 0 to 2: a wish or a lesson anybody could have written.
+   - Higher when a whole story stands behind the words (when, to whom, what led to them, what came of them), when they
+     open a door into the person's character, and when a free recording of them exists.
+   - Lower when quotation sites list the words: one of those is taken only when no other scores above 5.
+4. **Take the one with the highest score.** Between two with the same score, take the one with the better story behind it.
+   Write it first in the file, then the next two as reserves, then every other candidate in one line with its score or
+   its reason for refusal. For the first three write the words, the full passage, the source with its place in it, the
+   count of quotation sites, the score with its reason, the story in a few sentences, and the recording's file and
+   seconds when one exists.
+5. **Go on with it at once.** Send the owner candidates only when he asks for them ("sent me another quotation suggestion to select
    from"), and then once: numbered, each with its words, who said it to whom and when, the story in one line, and which
    one you take. Never wait for his answer, never ask again, and never ask about the next video; when he names another,
    switch to it. The owner, asked to pick: "As you wish. Don't ask. Work.", and after the same choice was sent five
@@ -129,8 +144,7 @@ Never change the person's words to make them shorter or clearer: a cut is marked
 about 25 words is cut to its strongest sentence. The strongest sentence is the one that holds the point (what the
 person believed, wished or felt), never the setup in front of it: a cut that keeps the first words of a passage and
 drops the sentence the passage leads to, with "..." between, is the fault. Cut from the end of the passage backwards
-(the point first, then only as much setup as the viewer needs to follow it), and write the full passage beside the
-cut in the quote note.
+(the point first, then only as much setup as the viewer needs to follow it).
 
 A bad example and a good example of one passage, from a video on an actor who spoke of two boys with terminal cancer
 who wrote to him while his film was made (the passage, about 95 words: "There are two little kids, Ian and Taylor, who
@@ -152,12 +166,19 @@ outside the card; when the sentence is only what happened, take the sentence the
 
 ## Timeline research
 
-- Research the life around the words of the quote note: the events that led to them, the moment itself, what came of
+- Research the life around the words of the chosen quotation: the events that led to them, the moment itself, what came of
   it, and the parts of the life that show the character the words open. The rest of the life gets one line each.
 
-## Planner (replaces)
+## Event ranking
 
-- Read the quote note, the research note, the usable media and the gap list yourself and plan from them. Every fact is
+- Score each event by what it adds to the chosen quotation: why the words were said, what they cost, what came of them. An
+  event with no link to the words scores 3 or less, however good its own story is.
+- The moment the words were said, and what led to it, are `must`.
+
+## Story (replaces)
+
+- Read the chosen quotation, the ranked events, the research note, the usable media and the gap list yourself and write
+  the story from them. Every fact is
   from a note.
 - Plan the six parts above as scenes, in that order: part 1 one scene, part 2 one, parts 3 to 5 two or three each,
   part 6 two (why the words were said, then the question's own scene). One tool draws at most two scenes, and two scenes in a
@@ -173,8 +194,8 @@ outside the card; when the sentence is only what happened, take the sentence the
 
 ## Scriptwriter (replaces)
 
-- The video's first words are the quotation itself, word for word from the quote note, inside quotation marks, with
-  no sentence before them. When the quote note holds a free recording of them, that line is the recording
+- The video's first words are the chosen quotation itself, word for word, inside quotation marks, with
+  no sentence before them. When its file holds a free recording of them, that line is the recording
   (`recording: resource:<file>@<from>-<to>`, at most 20 s), and the program plays it in place of the narrator.
 - The second sentence says who said them, when and where, in plain words ("She said it to a radio reporter in London, in
   nineteen ninety-nine.").

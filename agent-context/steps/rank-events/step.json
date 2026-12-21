@@ -1,0 +1,8 @@
+{
+  "short": "a score from 0 to 10 for how interesting each event is",
+  "does": "Gives every event of the research note a score from 0 to 10 for how interesting it is to a viewer, with one line that says why, marks the events the video tells whatever their score, and lists them all with the highest score first.",
+  "runner": "worker",
+  "reads": ["research-note"],
+  "writes": ["ranked-events"],
+  "parts": ["Event ranking"]
+}

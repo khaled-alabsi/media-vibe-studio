@@ -1,7 +1,9 @@
 {
   "steps": [
     {"add": "timeline-research", "before": "enumerate"},
-    {"add": "research-enhancement", "after": "timeline-research"},
+    {"add": "rank-events", "after": "timeline-research"},
+    {"add": "research-enhancement", "after": "rank-events"},
+    {"replace": "enumerate", "with": "write-story"},
     {"replace": "direct", "with": "scene-plan"},
     {"add": "words-against-plan", "after": "scene-plan"},
     {"add": "draw-sketches", "after": "words-against-plan"},
@@ -9,9 +11,10 @@
     {"add": "own-look", "before": "finalize"}
   ],
   "reads": {
-    "enumerate": ["research-note", "usable-media", "gap-list"],
+    "research-enhancement": ["ranked-events"],
     "script": ["research-note", "usable-media"],
     "narrate": ["words-rule-check"],
+    "scene-plan": ["outline"],
     "work": ["usable-media", "sketches"],
     "finalize": ["own-look"]
   },

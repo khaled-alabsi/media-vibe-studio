@@ -1,0 +1,8 @@
+{
+  "short": "every quotation the hunt found gets a score, and the highest one is taken",
+  "does": "Refuses the quotations the video cannot use, gives every other one a score from 0 to 10, takes the one with the highest score and keeps the next two as reserves, each with its source, its story and any free recording of it.",
+  "runner": "worker",
+  "reads": ["quote-note"],
+  "writes": ["chosen-quotation"],
+  "parts": ["Quotation selection"]
+}

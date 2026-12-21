@@ -248,10 +248,15 @@ The research of a long video is a loop, and it keeps two lists.
 8. **Interviews.** A long video has room for two or three of the actor's own recordings, each chosen as the concept
    says, and for two quotations worth quoting.
 
-## Planner (replaces)
+## Event ranking
 
-- There is no separate content step: you read the research note, the usable media and the gap list yourself and plan
-  from them. Every fact is from the note.
+- Score the works of the works list too, each as the story of how the actor came to it and what it changed. Mark every
+  `main` work and every one of the strongest moments `must`.
+
+## Story (replaces)
+
+- There is no separate content step: you read the ranked events, the research note, the usable media and the gap list
+  yourself and write the story from them. Every fact is from the note.
 - Plan the scenes of "The parts of the video" in its order: the film strip, the introduction, the chapters, the
   closing chapter, the question. Give each chapter its minutes, and let them add up to 14 to 15
   minutes. When the full events and works do not fill that, the research goes on, never the words.

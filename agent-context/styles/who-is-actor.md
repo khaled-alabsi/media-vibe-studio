@@ -17,7 +17,7 @@ Example and template: `agent-context/styles/examples/who-is-actor/` (`README.md`
 sample "Who was Patrick Stewart" (`studio/samples/who-is-patrick-stewart-v4/`); read its `project.json` before you plan.
 Start a new video as a copy of its taste's template (constitution rule 39): the film set taste's
 `tastes/film-set/template/` in that folder, or the folder's own `template/` for the film reel taste. Seven steps take something
-from them again, each as its own part below says: the planner, the scriptwriter, the scene plan, the words-against-plan
+from them again, each as its own part below says: the story, the scriptwriter, the scene plan, the words-against-plan
 check, the drawing of the strip's pictures, the scene designer and the scene review. The other steps take nothing from them.
 
 Every video keeps three parts of the template: the opening film strip of the actor's best known roles, then the opening
@@ -74,7 +74,7 @@ mistakes.
 
 - For each description the research kept, search for a picture or a recording of that person saying it, free to use.
 
-## Planner
+## Story
 
 - Take the template's scene list (the table in the example's README) as a menu, never as the plan. Keep the three
   parts every video keeps: the film strip of his roles as the first scene, the opening on one photo of the actor, and
@@ -461,4 +461,4 @@ The example's `project.json` holds eight such pictures with their entries.
 
 ## Assembly
 
-- The finished file is under 180 seconds; a longer one is not a Short and is cut back at the planner, never sped up.
+- The finished file is under 180 seconds; a longer one is not a Short and is cut back at the story step, never sped up.

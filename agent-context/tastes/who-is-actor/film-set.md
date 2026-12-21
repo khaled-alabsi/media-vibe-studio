@@ -24,7 +24,7 @@ else the style says of that scene still holds (what it tells, when things come i
 - A band, a paper or a background beside a photo is never plain white: it takes its colour from the photo on screen,
   as if the photo went on behind it. The tools of this taste do that themselves.
 
-## Planner
+## Story
 
 - The scenes are the style's, in its order: the roles (4 seconds, no words), the opening on the actor's photo, the
   life in time order in one scene, the actor's own voice on a TV, the quote, the death, the closing question. The

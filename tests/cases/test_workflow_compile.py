@@ -22,9 +22,9 @@ from services import workflow_compile_service
 from services.ignore_list_service import IgnoreList
 
 BASE_STEPS = ["enumerate", "script", "narrate", "direct", "work", "finalize"]  # the program's six steps before workflows
-WHO_IS_STEPS = ["timeline-research", "research-enhancement", "enumerate", "script", "words-rule-check", "narrate",
-                "scene-plan", "words-against-plan", "draw-sketches", "work", "own-look",
-                "finalize"]  # twelve, in order: the words are checked before the voice, the maker looks at the built video
+WHO_IS_STEPS = ["timeline-research", "rank-events", "research-enhancement", "write-story", "script", "words-rule-check",
+                "narrate", "scene-plan", "words-against-plan", "draw-sketches", "work", "own-look",
+                "finalize"]  # thirteen, in order: the events are ranked before more media is searched and the story written
 
 
 def _make_context() -> Path:
@@ -429,7 +429,45 @@ def test_a_style_and_a_concept_that_do_not_match_are_refused():
     harness.check("a taste with no style", "style" in _refusal(context_dir=context_dir, taste="neon"))
 
 
-def test_who_is_actor_makes_its_twelve_steps_in_order():
+def test_every_who_is_style_ranks_its_events_then_writes_the_story_with_its_images():
+    for style in workflow_compile_service.list_concept_styles(context_dir=config.AGENT_CONTEXT_DIR, concept="who-is"):
+        workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style=style)
+        step_dict = {step.id: step for step in workflow.steps}
+        order_list = [step_id for step_id in _step_ids(workflow)
+                      if step_id in ("timeline-research", "rank-events", "research-enhancement", "write-story", "script")]
+        harness.check(f"{style}: the events are ranked after the research, and the story is written before the script",
+                      order_list == ["timeline-research", "rank-events", "research-enhancement", "write-story", "script"],
+                      str(order_list))
+        ranking_text = " ".join(part.text for part in step_dict["rank-events"].parts)
+        harness.check(f"{style}: the ranking gives a score from 0 to 10", "score from 0 to 10" in ranking_text, ranking_text)
+        story_text = " ".join(part.text for part in step_dict["write-story"].parts)
+        harness.check(f"{style}: the story takes the highest scores and selects the images of each scene",
+                      "events with the highest scores" in story_text and "Select the images of each scene" in story_text,
+                      story_text[:300])
+        harness.check(f"{style}: the media search and the story read the ranking",
+                      "ranked-events" in step_dict["research-enhancement"].reads
+                      and "ranked-events" in step_dict["write-story"].reads, "")
+        harness.check(f"{style}: the scene plan reads the images the story selected",
+                      "outline" in step_dict["scene-plan"].reads, str(step_dict["scene-plan"].reads))
+
+
+def test_the_quotation_style_scores_its_quotations_in_a_step_of_its_own():
+    workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style="quotation")
+    step_dict = {step.id: step for step in workflow.steps}
+    harness.check("the quotation is selected right after the hunt and before the research",
+                  _step_ids(workflow)[:3] == ["quote-hunt", "select-quotation", "timeline-research"], str(_step_ids(workflow)))
+    selection_text = " ".join(part.text for part in step_dict["select-quotation"].parts)
+    harness.check("the step gives scores and takes the highest",
+                  "a score from 0 to 10" in selection_text and "Take the one with the highest score" in selection_text,
+                  selection_text[:300])
+    hunt_text = " ".join(part.text for part in step_dict["quote-hunt"].parts)
+    harness.check("the hunt itself chooses none", "Choose none here" in hunt_text and "Pick" not in hunt_text, hunt_text[-300:])
+    for step_id in ("timeline-research", "rank-events", "write-story", "script"):
+        harness.check(f"{step_id} reads the chosen quotation", "chosen-quotation" in step_dict[step_id].reads,
+                      str(step_dict[step_id].reads))
+
+
+def test_who_is_actor_makes_its_thirteen_steps_in_order():
     who_is = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style="who-is-actor")
     harness.check("who-is researches, enhances the research, plans, writes, speaks, plans each scene sentence by sentence, "
                   "checks the words against the plan, draws the sketches, builds, reviews, checks the rules and joins",
@@ -437,8 +475,8 @@ def test_who_is_actor_makes_its_twelve_steps_in_order():
     harness.check("the director, the content step and the gap filling step are gone from who-is",
                   not {"direct", "content", "media-gap-filling"} & set(_step_ids(who_is)), str(_step_ids(who_is)))
     reads = {step.id: step.reads for step in who_is.steps}
-    harness.check("the planner reads the research the steps before it wrote",
-                  {"research-note", "usable-media", "gap-list"} <= set(reads["enumerate"]), str(reads["enumerate"]))
+    harness.check("the story step reads the research the steps before it wrote",
+                  {"research-note", "usable-media", "gap-list"} <= set(reads["write-story"]), str(reads["write-story"]))
     harness.check("the scriptwriter reads the research note and the usable media",
                   {"research-note", "usable-media"} <= set(reads["script"]), str(reads["script"]))
     harness.check("the scene designer reads the usable media and the drawn sketches",
