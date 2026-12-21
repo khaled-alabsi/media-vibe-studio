@@ -319,7 +319,11 @@ when it is relevant to your work. The constitution's opening says what this file
   other scenes again: her half body ending in a soft cut in the train and the hologram after the club got its desk,
   rain in front of her in the booth after the hologram's was moved, near-black floors under four scenes after two got
   lit ones. A fix to one scene is made in every scene that has the same part (every floor, every half body's lower
-  edge, every rain), and the shared part becomes one helper or one constant.
+  edge, every rain), and the shared part becomes one helper or one constant. The train's soft cut came back after
+  its sill was added: a half body clip cuts her shoulders at its own side edges, so her picture fades out at its sides
+  as well as at its bottom. Whatever stands in front of her (a sill, a dashboard, a window's posts) covers every soft
+  edge of her picture her body reaches, the sides included, and a window's size holding her counts against the two
+  fifths of the width too.
 - Vidu S3 Avatar drifts from the plain backdrop of its picture into a room it makes up behind the singer, in parts of
   a whole-song clip: a grey room in the bottles song, a beige room with a framed picture in a neon song at 110 s. On a
   screen or behind an effect it shows as a picture in the wrong look. Before the render, look at a sheet of each singing

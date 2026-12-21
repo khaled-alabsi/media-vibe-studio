@@ -1998,7 +1998,9 @@
       // the camera swings from the car's left side round to its front, coming a little closer
       const share = smoothStep(local / length);
       const angle = -1.05 + share * 1.15;
-      const distance = 7.6 - share * 2.0;
+      // far enough that the car's window holding her stays about two fifths of the frame's width: stopping 5.6 units
+      // off, the window was 62 to 85% of the width
+      const distance = 10.5 - share * 1.8;
       camera.position.set(Math.sin(angle) * distance, 1.7 - share * 0.25, Math.cos(angle) * distance);
       camera.lookAt(0, 1.05, 0.2);
     }
@@ -2276,13 +2278,16 @@
     singer.position.set(0, 6.55, 1.32);
     train.add(singer);
     // a steel frame round her window and a sill across its lower part, in front of her, so her half body ends behind
-    // the sill: it ended in a soft cut inside the lit window
+    // the sill: it ended in a soft cut inside the lit window. The side posts stand over her picture's soft side edges,
+    // where her shoulders reach the clip's frame: posts outside the picture left her shoulders fading out in the pane
     const sill = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.3, 0.08), steel);
     sill.position.set(0, 6.55 - 0.525 + 0.12, 1.36);
     train.add(sill);
-    [-0.6, 0.6].forEach((x) => {
-      const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.12, 0.08), steel);
-      jamb.position.set(x, 6.55, 1.36);
+    const singerHalfWidth = 1.05 / 2;
+    const featherWidth = 0.08 * 1.05;
+    [-1, 1].forEach((side) => {
+      const jamb = new THREE.Mesh(new THREE.BoxGeometry(featherWidth + 0.05, 1.12, 0.08), steel);
+      jamb.position.set(side * (singerHalfWidth - featherWidth / 2 + 0.01), 6.55, 1.36);
       train.add(jamb);
     });
     const inside = new THREE.PointLight("#ffe2c0", 4, 3);
@@ -2417,10 +2422,9 @@
     const heroIndex = 4;
     const face = context.faces[sceneSpec.face ?? 0];
     const screenList = cabinetList.map((cabinet, index) => {
-      // her own screen is tinted lightly too: the video model sometimes draws a beige room behind her, which showed
-      // plainly on an untinted screen in a neon arcade
-      const tint = new THREE.Color("#ffffff").lerp(new THREE.Color([MAGENTA, CYAN, VIOLET][index % 3]),
-                                                   index === heroIndex ? 0.25 : 0.35);
+      // her own screen is tinted too: the video model sometimes draws a grey or beige room behind her, which showed
+      // plainly on an untinted screen in a neon arcade, and still read as a room under a light quarter tint
+      const tint = new THREE.Color("#ffffff").lerp(new THREE.Color([MAGENTA, CYAN, VIOLET][index % 3]), 0.6);
       const screen = makeSingerSheet(face, 0.78, {feather: 0.05, scan: 0.8, brightness: index === heroIndex ? 1.1 : 0.9,
                                                   tint});
       screen.scale.y = 0.6 / screen.userData.height;
@@ -3138,7 +3142,9 @@
         thinCrackEdge.material.opacity = 0.6 * lines * Math.min(1, since / 0.12);
         crushedSpot.material.opacity = 0.5 * lines * Math.min(1, since / 0.12);
         impactFlash.material.opacity = Math.max(0, 1 - since / 0.25);
-        backing.material.opacity = Math.max(0, 1 - Math.max(0, since - HOLD_SECONDS - FALL_SECONDS) / 0.8);
+        // the black behind the pieces fades while the last of them still fall: held until every piece was gone, it left
+        // the frame 97% plain black for over a second
+        backing.material.opacity = Math.max(0, 1 - Math.max(0, since - HOLD_SECONDS - FALL_SECONDS * 0.6) / 0.8);
       }
       const loud = loudnessAt(time);
       fire.material.uniforms.time.value = time;
