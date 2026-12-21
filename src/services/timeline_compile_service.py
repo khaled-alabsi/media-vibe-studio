@@ -26,7 +26,8 @@ TEMPLATE_ACTIONS = {"title": set(), "bullets": set(), "diagram": {"connect", "se
 TARGET_ACTIONS = {"show", "hide", "highlight", "cross_out", "focus", "connect", "write", "box", "plot", "set_value", "say",
                   "mark", "flag"}  # take a `targets` list
 SCREEN_TRACKED_TEMPLATES = {"diagram", "log"}                 # templates whose events must act on what is on screen
-MAX_SAY_CHARS = 40                                            # a speech bubble holds two short lines
+SPOKEN_WORD_TEMPLATES = {"transcript_quote"}                # templates that write each word as the voice says it
+MAX_SAY_CHARS = 40                                           # a speech bubble holds two short lines
 MAX_VALUE_CHARS = 12                                         # a value badge on a box's corner: a number and a word
 MAX_CAPTION_CHARS = 60                                       # a caption is one line in the bottom strip
 MAX_HEADER_CHARS = 48                                         # the scene heading fits the top-left corner
@@ -321,10 +322,14 @@ def _show_planned_cast(plan: ScenePlanRequest,
     return _find_and_mark_hidden(names=planned, scope=scope)
 
 
-def _copy_animation_timing(animation: dict) -> dict:
-    """Give me an animation's index, start and end for the page, marked when its words are the person's own recorded voice."""
+def _copy_animation_timing(animation: dict,
+                           template: str) -> dict:
+    """Give me an animation's index, start and end for the page, marked when its words are the person's own recorded voice,
+    with when its voice speaks and how many words it says for a template that writes them as they are spoken."""
 
     timing = {"index": animation["index"], "start": animation["start"], "end": animation["end"]}
+    if template in SPOKEN_WORD_TEMPLATES and "speechStart" in animation:
+        timing.update({"speechStart": animation["speechStart"], "speechEnd": animation["speechEnd"], "wordCount": animation["words"]})
     # a TV turns its volume down while that voice fades out after its words (screen_recording.html)
     if animation.get("isRecording"):
         timing["isRecording"] = True
@@ -340,7 +345,7 @@ def _build_timeline(spec: VisualSpec,
                     events: list[dict]) -> dict:
     return {"scene": scene["slug"], "template": spec.template, "title": spec.header, "titleLine": spec.header_line,
             "resolution": list(resolution), "fps": fps, "duration": scene["duration"],
-            "animations": [_copy_animation_timing(animation=b) for b in scene["animations"]],
+            "animations": [_copy_animation_timing(animation=b, template=spec.template) for b in scene["animations"]],
             "data": template_data, "events": events}
 
 

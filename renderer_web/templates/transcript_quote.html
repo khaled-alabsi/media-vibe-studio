@@ -118,23 +118,42 @@
     const paper = sum.map((channel) => Math.round(channel / pixelCount * (1 - PAPER_WHITE_SHARE) + 255 * PAPER_WHITE_SHARE));
     card.style.setProperty("--paper", `rgb(${paper.join(", ")})`);
 
-    // 4. The card rises at `mark`, and the words come in one by one from then until just before the last spoken line ends, each
-    //    at its share of the letters, as the voice reads them.
+    // 4. The card rises at `mark`, and each word comes in as the voice says it: at its share of the letters of its own spoken
+    //    line, so nothing comes in during the pause between two lines.
     const eventList = timeline.events.filter((event) => event.action in SECONDS)
       .map((event) => ({event, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
     const rise = eventList.find((entry) => entry.event.action === "mark") || null;
     const lastSpokenEnd = Math.max(...timeline.animations.map((one) => one.end));
     // the words start once the card stands, so no word is ever below the frame while the card rises
     const wordsStart = rise ? rise.start + RISE_SECONDS : 0;
-    const wordsEnd = Math.max(wordsStart + WORD_FADE_SECONDS, lastSpokenEnd - WORDS_DONE_BEFORE_END_S);
-    const letterTotal = wordList.reduce((total, word) => total + word.textContent.length, 0);
-    let lettersBefore = 0;
-    const wordStartList = wordList.map((word) => {
-      const start = wordsStart + (wordsEnd - wordsStart) * (lettersBefore / letterTotal);
-      lettersBefore += word.textContent.length;
-
-      return start;
-    });
+    // The spoken lines that hold the quotation, counted back from the scene's last one: a sentence said before the words is no
+    // part of them. A scene whose voice is not made yet has no word counts, and its words share the time from the card's rise.
+    let lineList = [];
+    if (timeline.animations.every((one) => one.wordCount !== undefined)) {
+      let wordsLeft = wordList.length;
+      for (const one of [...timeline.animations].reverse()) {
+        if (wordsLeft <= 0) break;
+        lineList.unshift({start: one.speechStart, end: one.speechEnd, count: one.wordCount});
+        wordsLeft -= one.wordCount;
+      }
+      if (wordsLeft !== 0) {
+        throw new Error(`the card's words "${String(data.words).slice(0, 40)}..." are ${wordList.length} words, and the scene's last `
+                        + `spoken lines do not hold just those; write in \`words\` the quotation exactly as the voice says it`);
+      }
+    } else {
+      lineList = [{start: wordsStart, end: lastSpokenEnd - WORDS_DONE_BEFORE_END_S, count: wordList.length}];
+    }
+    const wordStartList = [];
+    for (const line of lineList) {
+      const lineWordList = wordList.slice(wordStartList.length, wordStartList.length + line.count);
+      const letterTotal = lineWordList.reduce((total, word) => total + word.textContent.length, 0);
+      let lettersBefore = 0;
+      for (const word of lineWordList) {
+        wordStartList.push(Math.max(wordsStart, line.start + (line.end - line.start) * (lettersBefore / letterTotal)));
+        lettersBefore += word.textContent.length;
+      }
+    }
+    const wordsEnd = wordStartList[wordStartList.length - 1];
 
     // 5. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
     const drawMoment = (time) => {

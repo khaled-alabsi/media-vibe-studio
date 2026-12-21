@@ -49,25 +49,32 @@ def _write_photo() -> Path:
 
 
 def _compile(face: dict,
-             words: str) -> tuple[dict | None, ValidationReport]:
-    """Compile a tall `transcript_quote` scene of two sentences of the quote, `mark` on the first."""
+             words: str,
+             animation_list: list[dict] | None = None,
+             mark_share: float = 0.0) -> tuple[dict | None, ValidationReport]:
+    """Compile a tall `transcript_quote` scene of `animation_list` (two sentences with no voice yet when left out), with
+    `mark` at `mark_share` of the first."""
 
-    animation_list = [{"index": number, "start": ANIMATION_SECONDS * (number - 1), "end": ANIMATION_SECONDS * number} for number in (1, 2)]
-    spec_animation_list = [{"animation": 1, "events": [{"action": "mark", "targets": []}]}, {"animation": 2, "events": []}]
+    if animation_list is None:
+        animation_list = [{"index": number, "start": ANIMATION_SECONDS * (number - 1), "end": ANIMATION_SECONDS * number} for number in (1, 2)]
+    mark_event = {"action": "mark", "targets": [], "at": mark_share}
+    spec_animation_list = [{"animation": one["index"], "events": [mark_event] if one["index"] == 1 else []} for one in animation_list]
     spec = {"template": "transcript_quote", "header": "", "web_data": {"src": "resource:photo.png", "face": face, "words": words},
             "animations": spec_animation_list}
     plan = ScenePlanRequest(template="transcript_quote", cast_dict={}, on_screen_dict={}, resource_dir=_write_photo())
-    scene = {"slug": "s01-quote", "duration": 2 * ANIMATION_SECONDS + 0.6, "animations": animation_list}
+    scene = {"slug": "s01-quote", "duration": animation_list[-1]["end"] + 0.6, "animations": animation_list}
 
     return timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec), scene, page_probe.TALL, 15, plan)
 
 
 def _read_pages(face: dict,
                 words: str,
-                time_list: list[float]) -> list[dict]:
+                time_list: list[float],
+                animation_list: list[dict] | None = None,
+                mark_share: float = 0.0) -> list[dict]:
     """Open the page on a scene with `face` and `words`, seek to each of `time_list` and give me what it drew, or the page's error."""
 
-    timeline, report = _compile(face=face, words=words)
+    timeline, report = _compile(face=face, words=words, animation_list=animation_list, mark_share=mark_share)
     harness.check("the scene compiles", report.ok and timeline is not None, str([finding.as_dict() for finding in report.findings]))
     placed = page_probe.event_timing.place_event_starts(timeline=timeline)
     page_probe.theme.apply_style(page_probe.STYLE_NAME)
@@ -128,6 +135,26 @@ def test_the_words_stay_hidden_while_the_card_rises_from_below_the_frame_defect(
     rising, standing = _read_pages(face=FACE, words=WORDS, time_list=[0.25, 0.9])
     harness.check("while the card rises, its words are hidden", not rising["value"]["isWordsShown"], str(rising["value"])[:300])
     harness.check("once the card stands, its words are shown", standing["value"]["isWordsShown"], str(standing["value"])[:300])
+
+
+def test_no_word_comes_in_before_the_voice_says_it_nor_in_the_pause_between_two_lines_defect():
+    # Defect: the card shared its words evenly over the whole scene, the pauses included, so in a quotation Short they came
+    # in up to a second before the voice said them. Fix: each word comes in inside its own spoken line. The lines are timed
+    # as the narration step writes them: a lead-in, then the quote's two lines with a pause of 0.9 s before each.
+    line_list = [(0.0, 1.686, 7), (2.586, 4.896, 5), (5.796, 9.101, 7)]
+    animation_list = [{"index": number, "start": start, "end": end, "speechStart": start + 0.04, "speechEnd": end - 0.06, "words": count}
+                      for number, (start, end, count) in enumerate(line_list, start=1)]
+    lead_in, first_line, pause, second_line, done = _read_pages(face=FACE, words=WORDS, time_list=[2.5, 4.85, 5.7, 7.5, 9.1],
+                                                                animation_list=animation_list, mark_share=0.95)
+    shown_count_list = [result["value"]["state"]["shownCount"] for result in (lead_in, first_line, pause, done)]
+    harness.check("no word before its line, the first line's 5 through the pause, all 12 at the end", shown_count_list == [0, 5, 5, 12],
+                  str(shown_count_list))
+    harness.check("inside the second line its words are still coming in", 5 < second_line["value"]["state"]["shownCount"] < 12,
+                  str(second_line["value"]["state"]))
+    animation_list[2]["words"] = 9
+    wrong = _read_pages(face=FACE, words=WORDS, time_list=[9.1], animation_list=animation_list, mark_share=0.95)[0]
+    harness.check("words that are not the ones spoken are refused, and the refusal says to write them as the voice says them",
+                  "exactly as the voice says it" in wrong.get("error", ""), str(wrong)[:400])
 
 
 def test_a_quote_too_long_for_the_room_under_the_chin_is_refused_by_name():
