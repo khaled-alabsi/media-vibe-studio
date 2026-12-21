@@ -202,7 +202,10 @@ sixth try."
    (a charcoal sketch): a small picture model fails the same crowded moment again and again.
 3. **When all 6 fail, the try with the best score goes in.** Add its scores (the lowest check counts first, then the
    sum), pick the best yourself, or ask one fresh critic to pick the best of the six and say why. Write in its review
-   `"accepted": true` and `"best_of_tries": 6`, with every try's scores beside it.
+   `"accepted": true` and `"best_of_tries": 6`, with every try's scores beside it. Only a try whose `story` check
+   passed can go in: a picture that reads as another moment shows the sentence wrong whatever its other scores (a
+   mother laughing drawn so she reads as crying). When no try passed `story`, the sentence gets a real photo, a picture
+   the scene already shows, or leaves the video.
 
 Write each try in the picture's record as it is drawn (its file, its look, the check that failed it and its scores), so
 the count is read, never remembered. **Why:** a drawing of the actor's daughter pulling him onto a boat was drawn 6 times in the

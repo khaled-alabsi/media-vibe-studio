@@ -72,6 +72,7 @@ CODE_DRAWN_CREDIT = "Illustration made by code"  # how a credit starts for a pic
 DRAWING_PROMPT_PASSES = 3                                      # a drawing's prompt is written, then improved twice, before it is drawn
 DRAWING_MAX_TRIES = 6                                          # picture-protocol.md part 7: after 6 failed tries the best-scored one goes in
 DRAWING_CHECK_PASSES = ("prompt", "real", "story", "people")   # picture-protocol.md part 7: a critic's checks of the drawn picture: against its prompt, it looks real enough, it fits the story, its people are right
+STORY_CHECK_PASS = "story"                                     # picture-protocol.md part 7: the one check a best of six must still pass
 DRAWING_SELF_CHECK_QUESTIONS = ("shows", "scene", "person", "look", "body")  # picture-protocol.md part 6: the questions the drawing's maker answers about its own picture before a critic sees it
 BACKGROUND_MUSIC_SETTING = "background_music_required"         # a concept's design setting: every video of it has background music, each its own track
 PLAIN_NARRATOR_SETTING = "narrator_without_moods"              # a concept's design setting: every line is spoken in the narrator's own plain reading
@@ -588,9 +589,11 @@ def _find_drawing_pass_fault(picture: dict,
     check_dict = {check.get("pass"): check for check in review.get("checks") or []}
     missing_check_list = [name for name in DRAWING_CHECK_PASSES
                           if name not in check_dict or not str(check_dict[name].get("critic_saw") or "").strip()]
+    # a best of six keeps its failed checks, except the story check: a drawing that reads as another moment shows its
+    # sentence wrong (a mother laughing that read as crying went in as the best of six)
     failed_check_list = [name for name in DRAWING_CHECK_PASSES
                          if name in check_dict and check_dict[name].get("passed") is not True
-                         and not is_best_of_all_tries]
+                         and (not is_best_of_all_tries or name == STORY_CHECK_PASS)]
     reference = picture_dict.get(str(picture.get("reference") or "")) or {}
 
     # 1. the prompt is written and improved twice before the picture is drawn

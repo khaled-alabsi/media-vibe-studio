@@ -51,7 +51,8 @@ Anti-patterns, never in any video of this style:
   half, room under the chin, calm, on a plain or blurred background, big enough to fill the tall frame. Of several, the
   one closest in time to the words wins.
 - The six parts, in this order:
-  1. **The words** (about 8 seconds): the quotation, over the portrait (`transcript_quote`, `mark` on the first word).
+  1. **The words** (about 8 seconds): the quotation, over the portrait (`transcript_quote`, `mark` on the first word
+     and `source` on the second line, so the strip never stands empty under its quotation mark).
      In the person's own voice when the quote note holds a free recording of it, else said by the narrator. The
      subtitles show the words in quotation marks; nothing else on screen writes them.
   2. **Who said it, and when** (about 10 seconds): the name, the year, the place, and to whom the words were said

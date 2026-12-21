@@ -504,6 +504,27 @@ def test_the_best_of_six_failed_tries_goes_in():
                   str(refusal_list))
 
 
+def test_the_best_of_six_goes_in_only_when_its_story_check_passed_defect():
+    # Defect: a drawing of a boy making his sick mother laugh went in as the best of six tries, and the mother read as
+    # crying, the opposite of the sentence; its story check had failed. Fix: a best-of-six drawing still needs its story
+    # check passed; its other failed checks are kept.
+    def make_review(failed_check: str) -> dict:
+        return {"critic_saw": "a boy beside a bed", "accepted": True, "best_of_tries": 6, "prompt_passes": ["a", "b", "c"],
+                "self_check": [{"question": name, "answer": "seen", "passed": True}
+                               for name in studio_project_service.DRAWING_SELF_CHECK_QUESTIONS],
+                "checks": [{"pass": name, "critic_saw": "seen", "passed": name != failed_check, "score": 5}
+                           for name in studio_project_service.DRAWING_CHECK_PASSES]}
+    picture_list = [{"file": "story-failed.png", "credit": "Picture made by FLUX.2 klein", "drawn": True,
+                     "review": make_review("story")},
+                    {"file": "prompt-failed.png", "credit": "Picture made by FLUX.2 klein", "drawn": True,
+                     "review": make_review("prompt")}]
+    refusal_list = studio_project_service.list_drawn_picture_refusals({"pictures": picture_list})
+    harness.check("the best of six whose story failed is refused, naming the story check",
+                  any("story-failed.png" in line and "'story'" in line for line in refusal_list), str(refusal_list))
+    harness.check("the best of six whose prompt check failed still goes in",
+                  not any("prompt-failed.png" in line for line in refusal_list), str(refusal_list))
+
+
 def test_a_drawing_shown_only_in_a_negative_sketch_strip_needs_no_critic():
     # The owner, of an actor Short's opening strip of role drawings in the negative look: "Since they are this negative
     # effect, so you don't need a critic." A drawing shown anywhere else still needs a fresh critic's accepted review.
