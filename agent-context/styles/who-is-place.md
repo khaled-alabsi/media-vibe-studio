@@ -422,6 +422,9 @@ Anti-patterns, never in any video of this style:
     "Going there" on its 24 km picture, and the closing opened on the 48 km picture of the same shoot, the same green
     screen twice.
 - This order of tools keeps rule 37 as it stands. When you change a scene's tool, count again.
+- A `screen_recording` scene of this style sets `film_under_captions` to true, so the place's film fills the frame down
+  to its bottom with the captions on it; without it the tool keeps a solid strip under the film for the captions, which
+  reads as a black band under the clip (an Aral Sea draft).
 - A photo is shown whole and large. A wide photo goes to a tool that fills the tall frame by moving across it
   (`spotlight_photo`), never small between empty bands, and no tool pads a photo with a copy of itself
   (constitution rule 4).

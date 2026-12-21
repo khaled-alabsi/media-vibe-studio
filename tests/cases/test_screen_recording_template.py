@@ -395,6 +395,29 @@ def test_a_tall_phone_film_is_fitted_whole_between_the_title_strip_and_the_capti
         f"a scene with no title event has no title strip: {untitled}"
 
 
+def test_a_place_film_in_a_short_runs_under_the_captions_to_the_frames_bottom_with_no_caption_strip_defect() -> None:
+    # The defect: footage of a place in a Short (a satellite film of a sea) stopped at the burnt captions' row and left a solid
+    # black strip of about 250 px under it, which a place video's review refuses as a black strip under a clip. The fix:
+    # `film_under_captions` lets the film run on to the frame's bottom, under the captions, with no strip; left out, a recording
+    # of an app keeps its caption strip, so no caption lies on the app's own words.
+    example = _read_example()
+    place = {key: value for key, value in example["data"].items() if key not in ("layout", "marks", "texts")}
+    place.update({"recording_width": 1080, "recording_height": 1920, "film_under_captions": True})
+    app = {key: value for key, value in place.items() if key != "film_under_captions"}
+    events = [{"animation": 1, "action": "play"}]
+
+    under, kept = _probe([_build_job(data=place, events=events, seek=1.0, expression=STRIPS_STATE, resolution=TALL_FRAME),
+                          _build_job(data=app, events=events, seek=1.0, expression=STRIPS_STATE, resolution=TALL_FRAME)])
+
+    assert under["captionStrip"] is None and under["titleStrip"] is None, f"a place film has no strip: {under}"
+    film = under["film"]
+    assert abs(film["top"]) <= 2 and abs(film["bottom"] - 1920) <= 2 and abs(film["width"] - 1080) <= 2, \
+        f"the place film fills the whole tall frame, down to its bottom: {film}"
+    assert under["backdrop"] is None, f"a film of the frame's shape needs no blurred copy: {under}"
+    assert kept["captionStrip"] is not None and kept["captionStrip"]["top"] == CAPTION_STRIP_TOP, \
+        f"an app's recording keeps its caption strip: {kept}"
+
+
 WORDS_STATE = ("() => { const stage = document.getElementById('stage').getBoundingClientRect(); "
                "return [...document.querySelectorAll('.rec-text')].map((element) => { const box = element.getBoundingClientRect(); "
                "return {opacity: parseFloat(getComputedStyle(element).opacity), "

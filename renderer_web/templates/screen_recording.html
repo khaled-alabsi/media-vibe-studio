@@ -615,7 +615,10 @@
     const hasTitle = Boolean(header) && header.textContent !== "";
     const hasTitleEvent = timeline.events.some((event) => event.action === "title");
     const titleStripBottom = isFull && tallArea.isTall && hasTitle && hasTitleEvent ? header.offsetTop + header.offsetHeight + TITLE_BAND_PAD_PX : 0;
-    const filmBand = isFull ? kit.findFilmBand(titleStripBottom) : {left: 0, top: 0, width: stageBox.width, height: stageBox.height};
+    // footage of a place (`film_under_captions`) runs on under the captions to the frame's bottom: its picture holds no words they
+    // could hide, and a strip under it reads as a black band under the clip
+    const bandAboveCaptions = isFull ? kit.findFilmBand(titleStripBottom) : {left: 0, top: 0, width: stageBox.width, height: stageBox.height};
+    const filmBand = isFull && data.film_under_captions ? {...bandAboveCaptions, height: stageBox.height - bandAboveCaptions.top} : bandAboveCaptions;
     const hasStrips = isFull && (filmBand.top > 0 || filmBand.top + filmBand.height < stageBox.height);
     // a film of another shape than the band (more than 5% off) stays whole: its scale fits the band's height or width, the room
     // beside or above and below it holds the blurred copy
