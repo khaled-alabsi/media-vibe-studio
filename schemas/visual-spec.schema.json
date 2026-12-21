@@ -1101,6 +1101,19 @@
           "default": null,
           "description": "svg_drawing `move`: how often the part moves; left out, twice",
           "title": "Times"
+        },
+        "keep": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "screen_recording `point`: true leaves the places pointed at before on screen beside the new one; left out, they go",
+          "title": "Keep"
         }
       },
       "required": [
