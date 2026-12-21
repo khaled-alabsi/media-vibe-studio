@@ -635,7 +635,9 @@ for no broken rule. Warning for possible broken rule."
   opinion on what is merely weak or could be nicer. Rules the words rule check already passed are read again only
   where words changed since.
 - Give it four things, all from the built video: every spoken sentence, word for word; the pictures shown, a still at
-  each sentence's start, one every 2 seconds inside it and one at each event of the scene; when each sentence and each
+  each sentence's start, one every 2 seconds inside it and one at each event of the scene, each cut at its second and
+  named by it (`t036.jpg` is second 36), never numbered in order, since a number in order was read one second off by
+  one checker and the other way by the next; when each sentence and each
   picture starts and ends; and the order of the sentences and pictures, scene by scene.
 - It checks each rule against all four together. A rule about one sentence (rule 5, rule 6) is read on the words. A
   rule about what is seen while something is said (rules 3, 12, 25, 40) is read on the stills of that sentence's
