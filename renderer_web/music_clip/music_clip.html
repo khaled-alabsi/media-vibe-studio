@@ -1476,6 +1476,9 @@
   const CYAN = new THREE.Color("#22e5ff");
   const VIOLET = new THREE.Color("#7a3cff");
   const AMBER = new THREE.Color("#ffb347");
+  // every wet street and floor: a near-black one (#06050b) left a plain black band of 9 to 16% under the drive, the
+  // booth, the train and the highway
+  const STREET_FLOOR_COLOR = "#2a2044";
   const WINDOW_COLOR_LIST = ["#ffd9a0", "#ffb36b", "#ff5fd2", "#5fe8ff", "#b08cff", "#fff1d6"];  // lit windows: warm and neon
 
   function makePaintedTexture(paint, width = 256, height = width) {
@@ -1735,8 +1738,7 @@
     scene.fog = new THREE.Fog("#12041e", 40, 160);
     const camera = makeNeonCamera(context, 42);
     scene.add(new THREE.AmbientLight("#5a3a8a", 0.6));
-    // a lighter street: the near-black one was a flat black band under the opening's towers
-    scene.add(makeWetFloor(200, "#2a2044"));
+    scene.add(makeWetFloor(200, STREET_FLOOR_COLOR));
     scene.add(makeCity(11, 26, {x: [-26, -7], z: [-80, 4]}, [12, 46]));
     scene.add(makeCity(12, 26, {x: [7, 26], z: [-80, 4]}, [12, 46]));
     scene.add(makeCity(13, 18, {x: [-30, 30], z: [-110, -70]}, [20, 60]));
@@ -1756,7 +1758,8 @@
       scene.add(beam);
       return beam;
     });
-    const face = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 7.5, {feather: 0.02, brightness: 1.15});
+    // grain over her face, as on every screen: plain, it was her face large and plain for the whole 17 s opening
+    const face = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 7.5, {feather: 0.02, brightness: 1.15, scan: 0.6});
     face.position.set(0, 22, -26.9);
     scene.add(face);
     const frame = makeNeonFrame(7.9, face.userData.height + 0.4, 0.12, MAGENTA);
@@ -1765,8 +1768,11 @@
     const glowLight = new THREE.PointLight(MAGENTA, 60, 40);
     glowLight.position.set(0, 20, -22);
     scene.add(glowLight);
-    const rain = makeNeonRain(500, {x: [-8, 8], y: [0, 14], z: [-6, 6]}, 5);
+    // rain to the street's sides, never between the camera and the billboard: streaks crossed her face as the camera rose
+    const rain = makeNeonRain(250, {x: [-16, -5], y: [0, 14], z: [-6, 6]}, 5);
     scene.add(rain.lines);
+    const rainRight = makeNeonRain(250, {x: [5, 16], y: [0, 14], z: [-6, 6]}, 6);
+    scene.add(rainRight.lines);
 
     function update(local, length, beat) {
       // the billboard flickers on at the scene's start, then holds; its frame pulses on the beat. It flickers by its
@@ -1784,6 +1790,7 @@
       camera.position.set(-5 + 10 * rise, 1.6 + rise * 20, 40 - rise * 9);
       camera.lookAt(0, 22 - (1 - rise) * 6, -27);
       rain.update(local);
+      rainRight.update(local);
       searchlightList.forEach((beam) => {
         beam.rotation.z = beam.userData.side * (0.45 * Math.sin(local * 0.7 + beam.userData.side) - 0.15);
         beam.material.opacity = 0.08 + 0.14 * beat.pulse;
@@ -1820,7 +1827,7 @@
     const camera = makeNeonCamera(context, 40);
     scene.add(new THREE.AmbientLight("#3a2a5a", 0.9));
     scene.add(new THREE.HemisphereLight("#8a5cff", "#1a0f2a", 1.0));
-    scene.add(makeWetFloor(240, "#06050b"));
+    scene.add(makeWetFloor(240, STREET_FLOOR_COLOR));
     const cityLeft = makeMovingCity(71, -1, 16);
     const cityRight = makeMovingCity(73, 1, 16);
 
@@ -1996,7 +2003,7 @@
     scene.fog = new THREE.Fog("#0c0418", 8, 40);
     const camera = makeNeonCamera(context, 38);
     scene.add(new THREE.AmbientLight("#40305a", 0.8));
-    scene.add(makeWetFloor(80, "#06050b"));
+    scene.add(makeWetFloor(80, STREET_FLOOR_COLOR));
     scene.add(makeCity(21, 20, {x: [-24, 24], z: [-60, -14]}, [10, 40]));
 
     const singer = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 1.25, {feather: 0.06, useMask: true});
@@ -2030,8 +2037,12 @@
     pool.rotation.x = -Math.PI / 2;
     pool.position.set(0, 0.01, 0.8);
     scene.add(pool);
-    const rain = makeNeonRain(600, {x: [-4, 4], y: [0, 6], z: [-2, 4]}, 9);
+    // rain behind the booth and to its sides, never between the camera and her: a streak ran down her face
+    const rain = makeNeonRain(300, {x: [-4, 4], y: [0, 6], z: [-4, -0.9]}, 9);
     scene.add(rain.lines);
+    const rainSides = [makeNeonRain(150, {x: [-4, -1.1], y: [0, 6], z: [-0.9, 4]}, 10),
+                       makeNeonRain(150, {x: [1.1, 4], y: [0, 6], z: [-0.9, 4]}, 11)];
+    rainSides.forEach((side) => scene.add(side.lines));
 
     function update(local, length, beat) {
       // the lamp flickers once at the start, then breathes with the beat
@@ -2043,6 +2054,7 @@
       camera.position.set(-1.6 + share * 1.2, 1.2, 6.5 - share * 2.6);
       camera.lookAt(0, 1.15, 0);
       rain.update(local);
+      rainSides.forEach((side) => side.update(local));
     }
     return {scene, camera, update};
   }
@@ -2116,7 +2128,9 @@
     // a wall of old TVs stacked in an alley, each showing her face in its own colour; on strong beats some fall to
     // static, and the camera ends close on one screen
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#040207");
+    // a dim violet alley behind the stack, never plain black: the sky above a five-high stack was a black band at the
+    // frame's top as the camera started low
+    scene.background = makeNightSky("#1c1032", "#2a1846");
     const camera = makeNeonCamera(context, 40);
     scene.add(new THREE.AmbientLight("#3a2b55", 0.6));
     const noise = makePaintedTexture((context2d, width, height) => {
@@ -2135,7 +2149,8 @@
     const tvList = [];
     const caseMaterial = new THREE.MeshStandardMaterial({color: "#1a1622", roughness: 0.7, metalness: 0.2});
     const random = seededRandom(17);
-    for (let row = 0; row < 5; row += 1) {
+    // seven rows high, so the stack reaches past the frame's top at the camera's lowest start
+    for (let row = 0; row < 7; row += 1) {
       for (let column = 0; column < 4; column += 1) {
         const tv = new THREE.Group();
         const box = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.05, 0.9), caseMaterial);
@@ -2196,7 +2211,7 @@
     const camera = makeNeonCamera(context, 40);
     scene.add(new THREE.AmbientLight("#3a2a5a", 0.8));
     scene.add(new THREE.HemisphereLight("#9a7cff", "#140a22", 1.0));
-    scene.add(makeWetFloor(260, "#06050b"));
+    scene.add(makeWetFloor(260, STREET_FLOOR_COLOR));
     const cityBack = makeMovingCity(81, -1, 0);
     const cityFront = makeMovingCity(83, 1, 0);
     // the train runs along x, so the towers slide along x: turn each block's street sideways
@@ -2249,6 +2264,16 @@
     singer.scale.y = 1.0 / singer.userData.height;
     singer.position.set(0, 6.55, 1.32);
     train.add(singer);
+    // a steel frame round her window and a sill across its lower part, in front of her, so her half body ends behind
+    // the sill: it ended in a soft cut inside the lit window
+    const sill = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.3, 0.08), steel);
+    sill.position.set(0, 6.55 - 0.525 + 0.12, 1.36);
+    train.add(sill);
+    [-0.6, 0.6].forEach((x) => {
+      const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.12, 0.08), steel);
+      jamb.position.set(x, 6.55, 1.36);
+      train.add(jamb);
+    });
     const inside = new THREE.PointLight("#ffe2c0", 4, 3);
     inside.position.set(0, 6.9, 2.2);
     train.add(inside);
@@ -2285,13 +2310,18 @@
     scene.fog = new THREE.Fog("#140826", 60, 280);
     const camera = makeNeonCamera(context, 40);
     scene.add(new THREE.AmbientLight("#4a3a7a", 0.9));
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(12, 0.4, 8), new THREE.MeshStandardMaterial({color: "#121018",
+    // a roof lit by the city's glow, with a neon strip along its ledge: a near-black roof and ledge were a black slab
+    // across the frame's whole width under her
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(12, 0.4, 8), new THREE.MeshStandardMaterial({color: "#3a3052",
+                                                                                                    emissive: "#1a1230",
                                                                                                     roughness: 0.6}));
     roof.position.set(0, -0.2, 0);
     scene.add(roof);
-    const ledge = new THREE.Mesh(new THREE.BoxGeometry(12, 0.5, 0.3), new THREE.MeshStandardMaterial({color: "#1d1a26"}));
+    const ledge = new THREE.Mesh(new THREE.BoxGeometry(12, 0.5, 0.3), new THREE.MeshStandardMaterial({color: "#4a3c66",
+                                                                                                     emissive: "#20163a"}));
     ledge.position.set(0, 0.25, -3.8);
     scene.add(ledge);
+    scene.add(makeNeonTube(new THREE.Vector3(-6, 0.52, -3.64), new THREE.Vector3(6, 0.52, -3.64), 0.04, MAGENTA));
     const city = makeCity(41, 60, {x: [-70, 70], z: [-160, -20]}, [8, 70]);
     city.position.y = -18;
     scene.add(city);
@@ -2300,7 +2330,8 @@
     moon.position.set(-18, 30, -120);
     scene.add(moon);
     const mastLightList = [[-30, 25, -90], [12, 34, -110], [40, 20, -80]].map(([x, y, z]) => {
-      const light = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), makeGlowMaterial("#ff3030", 0.9));
+      // round, as a mast's warning light is: a square one read as a red square floating in the sky
+      const light = new THREE.Mesh(new THREE.CircleGeometry(0.7, 24), makeGlowMaterial("#ff3030", 0.9));
       light.position.set(x, y, z);
       scene.add(light);
       return light;
@@ -2471,13 +2502,14 @@
     scene.fog = new THREE.Fog("#0a0418", 10, 60);
     const camera = makeNeonCamera(context, 40);
     scene.add(new THREE.AmbientLight("#3a2a5a", 0.7));
-    // a lighter street corner: the near-black one was a flat black band under the hologram
-    scene.add(makeWetFloor(120, "#2a2044"));
+    scene.add(makeWetFloor(120, STREET_FLOOR_COLOR));
     scene.add(makeCity(51, 30, {x: [-30, 30], z: [-70, -12]}, [10, 50]));
     const singer = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 1.5,
                                    {feather: 0.1, scan: 1, tint: new THREE.Color("#a8f4ff"), brightness: 1.2,
                                     useMask: Boolean(context.faces[sceneSpec.face ?? 0].mask)});
-    singer.position.set(0, 0.95 + singer.userData.height / 2, 0);
+    // she rises out of the projector: the lower edge of her half body sits inside its base, which stands in front of it
+    // (she floated above the projector, her body ending in a soft cut over the city)
+    singer.position.set(0, 0.12 + singer.userData.height / 2, 0);
     scene.add(singer);
     const metal = new THREE.MeshStandardMaterial({color: "#2a2838", roughness: 0.4, metalness: 0.5});
     const base = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.75, 0.3, 40), metal);
@@ -2487,9 +2519,10 @@
     disc.rotation.x = -Math.PI / 2;
     disc.position.y = 0.31;
     scene.add(disc);
-    // the projector's beam, from the disc up to her lower edge, never over her face
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.5, 0.64, 40, 1, true), makeGlowMaterial(CYAN, 0.18));
-    beam.position.y = 0.63;
+    // the projector's light, a thin glowing ring round the base's top: a beam cone would lie over her body
+    const beam = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.025, 8, 48), makeGlowMaterial(CYAN, 0.18));
+    beam.rotation.x = -Math.PI / 2;
+    beam.position.y = 0.31;
     scene.add(beam);
     const glow = new THREE.PointLight(CYAN, 12, 6);
     glow.position.set(0, 1.0, 0.8);
@@ -2509,7 +2542,7 @@
       singer.material.uniforms.brightness.value = 1.2 * (1 - dip);
       singer.material.uniforms.time.value = local;
       singer.material.uniforms.glitch.value = beat.isStrong ? 0.6 * beat.pulse : 0;
-      beam.material.opacity = 0.14 + 0.12 * beat.pulse;
+      beam.material.opacity = 0.5 + 0.4 * beat.pulse;
       disc.material.opacity = 0.6 + 0.3 * beat.pulse;
       glow.intensity = 10 + 6 * beat.pulse;
       const turn = -0.45 + smoothStep(local / length) * 0.9;
@@ -2530,7 +2563,7 @@
     scene.fog = new THREE.Fog("#10051c", 20, 120);
     const camera = makeNeonCamera(context, 42);
     scene.add(new THREE.AmbientLight("#40305a", 0.8));
-    scene.add(makeWetFloor(240, "#06050b"));
+    scene.add(makeWetFloor(240, STREET_FLOOR_COLOR));
     scene.add(makeCity(61, 30, {x: [-40, -12], z: [-120, 0]}, [12, 55]));
     scene.add(makeCity(62, 30, {x: [12, 40], z: [-120, 0]}, [12, 55]));
     // the road itself: wet asphalt that carries the light trails' red and white glow and the neon's colour, with glowing
@@ -2651,7 +2684,7 @@
     scene.add(deskEdge);
     // a glossy dance floor in front of the stage, lit by the stage, filling the frame's lower part: below the stage the
     // frame was a plain black band over its bottom quarter
-    const floor = makeWetFloor(40, "#2a2044");
+    const floor = makeWetFloor(40, STREET_FLOOR_COLOR);
     floor.position.set(0, -1.65, 8);
     scene.add(floor);
     const floorLight = new THREE.PointLight(VIOLET, 14, 10);

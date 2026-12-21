@@ -289,7 +289,7 @@ def test_the_highway_road_and_the_space_sky_are_never_mostly_plain_black_defect(
 
 MOSTLY_BLACK_SHARE = 0.45     # the style refuses a frame that is mostly plain black; kept under half with a margin
 PLAIN_BLACK_LEVEL = 16        # a pixel whose every colour is under 16 of 255, as the final critic measures plain black
-BLACK_BAND_SHARE = 0.15       # a plain black band across the bottom over 15% of the height reads as an empty band (rule 4)
+BLACK_BAND_SHARE = 0.08       # a plain black band across the bottom: the final critic refused bands of 11 to 16% (rule 4)
 
 
 def _read_frame(output_path: Path, second: float) -> np.ndarray:
@@ -314,7 +314,7 @@ def _build_green_face_folder() -> Path:
 
 
 def _measure_show_through(frame: np.ndarray) -> tuple[float, int]:
-    """The share of the inner part of her green picture where another colour shows (red or blue over 40 of 255), and
+    """The share of the inner part of her green picture where another colour shows (coloured light over 40 of 255), and
     how many of her pixels were found."""
 
     is_green = frame[:, :, 1] > 2 * (frame[:, :, 0] + frame[:, :, 2]) + 40
@@ -324,7 +324,12 @@ def _measure_show_through(frame: np.ndarray) -> tuple[float, int]:
     top, bottom = np.percentile(row_array, [10, 90]).astype(int)
     left, right = np.percentile(column_array, [10, 90]).astype(int)
     inner = frame[top:bottom + 1, left:right + 1]
-    other_share = float((np.maximum(inner[:, :, 0], inner[:, :, 2]) > 40).mean())
+    red, blue = inner[:, :, 0], inner[:, :, 2]
+    # her own glitch adds grey sparkle (red and blue equal, at most about 38 of 255), which is no other colour; a rain
+    # streak, a window or a beam adds red and blue unequally, or both past the sparkle (a magenta stage beam at its
+    # beat peak adds about 66 red and 56 blue)
+    is_other = (np.maximum(red, blue) > 40) & ((np.abs(red - blue) > 25) | (np.minimum(red, blue) > 48))
+    other_share = float(is_other.mean())
 
     return other_share, len(row_array)
 
@@ -350,12 +355,15 @@ def test_every_neon_scene_keeps_its_frame_from_being_mostly_plain_black_defect()
             black_share = float((frame.max(axis=2) < PLAIN_BLACK_LEVEL).mean())
             harness.check(f"at {second} s the {kind} frame is not mostly plain black", black_share < MOSTLY_BLACK_SHARE,
                           f"{kind} at {second} s: {black_share:.2f}")
-            # an empty band across the bottom (the constitution's rule 4): rows almost wholly plain black, counted up from
-            # the frame's lower edge
+            # an empty band across the frame (the constitution's rule 4): the longest run of rows almost wholly plain
+            # black, at the bottom or across the middle (a rooftop's dark slab)
             is_black_row = (frame.max(axis=2) < PLAIN_BLACK_LEVEL).mean(axis=1) > 0.9
-            band_row_count = int(np.argmin(is_black_row[::-1])) if not is_black_row.all() else len(is_black_row)
-            band_share = band_row_count / len(is_black_row)
-            harness.check(f"at {second} s the {kind} frame has no plain black band across its bottom",
+            longest_run = run = 0
+            for is_black in is_black_row:
+                run = run + 1 if is_black else 0
+                longest_run = max(longest_run, run)
+            band_share = longest_run / len(is_black_row)
+            harness.check(f"at {second} s the {kind} frame has no plain black band across it",
                           band_share < BLACK_BAND_SHARE, f"{kind} at {second} s: band {band_share:.2f}")
 
 
@@ -391,21 +399,25 @@ def test_the_scene_behind_her_never_shows_through_her_when_she_flickers_or_is_li
     harness.check("her picture is never made see-through by a flicker or a beat, only the mirror image is",
                   opacity_line_list == ["reflection"], str(opacity_line_list))
 
-    # 2. in the club, nothing lies over her picture at any moment around a strong beat (2.0 s), when the lights flare
+    # 2. in the club, the booth and the hologram, nothing lies over her picture at any moment around a strong beat
+    # (2.0 s), when the lights flare: a stage beam lay over her body in the club, and a rain streak ran down her face in
+    # the booth
     folder = _build_green_face_folder()
     spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
     spec["duration"] = SONG_SECONDS
     spec["faces"] = [{"video": "green.mp4", "tint": "#ffffff", "mask": "mask.png"}]
     spec["drops"] = []
-    spec["scenes"] = [{"kind": "club", "start": 0, "face": 0}]
-    output_path = folder / "club.mp4"
-    music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path, work_dir=folder / "w-club")
-    share_list = []
-    for tenth in range(15, 26):
-        other_share, green_count = _measure_show_through(_read_frame(output_path, tenth / 10))
-        harness.check(f"club at {tenth / 10} s: her picture is found", green_count > 200, str(green_count))
-        share_list.append(round(other_share, 3))
-    harness.check("in the club no light lies over her picture around a strong beat", max(share_list) < 0.02, str(share_list))
+    for kind in ("club", "booth", "hologram"):
+        spec["scenes"] = [{"kind": kind, "start": 0, "face": 0}]
+        output_path = folder / f"{kind}.mp4"
+        music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path, work_dir=folder / f"w-{kind}")
+        share_list = []
+        for tenth in range(15, 26):
+            other_share, green_count = _measure_show_through(_read_frame(output_path, tenth / 10))
+            harness.check(f"{kind} at {tenth / 10} s: her picture is found", green_count > 200, str(green_count))
+            share_list.append(round(other_share, 3))
+        harness.check(f"in the {kind} nothing lies over her picture around a strong beat", max(share_list) < 0.02,
+                      f"{kind}: {share_list}")
 
 
 def _check_scenes_draw(output_path: Path,

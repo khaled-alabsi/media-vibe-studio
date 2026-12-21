@@ -306,8 +306,13 @@ when it is relevant to your work. The constitution's opening says what this file
   over her face (bars, then rain in front of her, then the city through her when the hologram flickered see-through,
   then fine scan lines) and frames mostly plain black (the arcade, then the highway and space, then the billboard and
   the club's bottom). A fix to one scene left the same fault in its neighbours. The page's test now renders every neon
-  scene and refuses one over 45% plain black, and refuses any other colour over her picture; run it after every change
-  to a scene, and look at a flicker's or a beat's peak frame, not only a still one.
+  scene and refuses one over 45% plain black or with a plain black band over 8% of its height anywhere, and refuses any
+  coloured light over her picture in the club, the booth and the hologram; run it after every change to a scene, and
+  look at a flicker's or a beat's peak frame, not only a still one. The next round came back with the same faults in
+  other scenes again: her half body ending in a soft cut in the train and the hologram after the club got its desk,
+  rain in front of her in the booth after the hologram's was moved, near-black floors under four scenes after two got
+  lit ones. A fix to one scene is made in every scene that has the same part (every floor, every half body's lower
+  edge, every rain), and the shared part becomes one helper or one constant.
 - Vidu S3 Avatar drifts from the plain backdrop of its picture into a room it makes up behind the singer, in parts of
   a whole-song clip: a grey room in the bottles song, a beige room with a framed picture in a neon song at 110 s. On a
   screen or behind an effect it shows as a picture in the wrong look. Before the render, look at a sheet of each singing
