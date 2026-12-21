@@ -43,6 +43,7 @@
   const MAX_PIXEL_SIZE = 1.25;             // the most screen pixels one photo pixel is drawn over: past it the photo shows its pixels
   const PUSH_IN_SHARE = 0.05;              // a photo is this much larger at its end than at its start, on top of every move; one that is already close, this much smaller
   const FOCUS_HEIGHT_SHARE = 0.42;         // a part the camera focuses on stands this share of the frame's height, when the photo stays sharp
+  const FOCUS_WIDTH_SHARE = 0.9;           // and is never wider than this share of the frame's width, so a name on a wall is never cut
   // A face this share of the frame's height or more already fills the picture, and a zoom on it would end on the mouth (the owner: "you
   // cannot zoom in it because it already zoomed"). Measured on the actor videos' photos, brow to chin: head-and-shoulders portraits
   // 0.36 to 0.62, photos that show the chest or more 0.11 to 0.32.
@@ -224,7 +225,10 @@
       const middleY = spot.y + spot.h / 2;
       const face = segment.faceList.find((one) => middleX >= one.x && middleX <= one.x + one.w && middleY >= one.y && middleY <= one.y + one.h);
       const wantedHeight = Math.max(spot.h, face ? face.h : 0);
-      const zoom = segment.isClose ? 1 : clamp(FOCUS_HEIGHT_SHARE * FRAME_H / (wantedHeight * segment.photoH * segment.baseScale), 1, Math.max(1, segment.maxZoom));
+      // as close as the part's height asks and its whole width allows, the photo's slow push counted in
+      const widthZoomCap = FOCUS_WIDTH_SHARE * FRAME_W / (spot.w * segment.photoW * segment.baseScale * (1 + PUSH_IN_SHARE));
+      const wantedZoom = Math.min(FOCUS_HEIGHT_SHARE * FRAME_H / (wantedHeight * segment.photoH * segment.baseScale), widthZoomCap);
+      const zoom = segment.isClose ? 1 : clamp(wantedZoom, 1, Math.max(1, segment.maxZoom));
       // the camera's middle goes only as far as the photo's edge allows: a move aimed past it hits the edge early and stops dead
       const reachOf = (areaSize, photoSize, wanted, scale) => {
         const half = Math.min(0.5, areaSize / (2 * photoSize * scale));

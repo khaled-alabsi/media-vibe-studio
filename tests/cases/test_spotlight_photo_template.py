@@ -190,6 +190,24 @@ def test_with_the_light_none_the_camera_glides_through_the_photo_in_even_light_a
                       state["scaleNow"] <= state["maxPixelSize"] * 1.06 + SCALE_TOLERANCE, str(state["scaleNow"]))
 
 
+def test_a_focus_on_a_wide_low_part_shows_the_whole_part_defect():
+    # Defect: in the Villa Epecuén Short the camera closed in on a name on a wall and cut its last letters off: the zoom was
+    # measured by the part's height alone. Fix: the camera comes only as close as keeps the part's whole width in the frame.
+    spot_list = [{"id": "sign", "x": 0.35, "y": 0.5, "w": 0.3, "h": 0.05}]
+    event_list = [{"action": "focus", "targets": ["sign"], "seconds": 1.5}, {"action": "label", "targets": ["sign"]}]
+    state_list = _read_pages(photo_size=(5120, 3840), event_list=event_list, time_list=[0.05, 2.5, 4.0, 5.9],
+                             extra_data={"light": "none", "spots": spot_list})
+    if not all(state_list):
+        harness.check("the page draws every moment", False, str(state_list)[:300])
+        return
+    for state in state_list[1:]:
+        rect = state["photoRect"]
+        left = rect["left"] + spot_list[0]["x"] * rect["width"]
+        right = left + spot_list[0]["w"] * rect["width"]
+        harness.check(f"at {state['time']:.2f} s the part's whole width is in the frame", left >= 0 and right <= state["frame"]["width"],
+                      f"{left:.0f} to {right:.0f} of {state['frame']['width']}")
+
+
 def test_on_a_close_photo_the_camera_stays_while_the_light_moves_defect():
     # Defect: on a portrait that already filled the frame, a focus on the face still sent the camera toward it; the photo had
     # 2% of room, so the picture slid down for a quarter second and stopped dead. Fix: with the part whole in view, a close

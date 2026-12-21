@@ -38,6 +38,7 @@
   const DRIFT_PER_SECOND = 0.012;          // after its move the camera goes on pushing in this slowly, so it never stands still
   const FACE_DRIFT_SECONDS = 4;            // after a focus on a face the drift goes on this long, then rests: the room the focus leaves (as its zoom cap above)
   const FOCUS_HEIGHT_SHARE = 0.5;          // a box the camera goes to stands this share of the place's height, as far as it stays sharp
+  const FOCUS_WIDTH_SHARE = 0.9;           // and is never wider than this share of the place's width, so a name on a wall is never cut
   const FOCUS_SECONDS = 2;
   const INSERT_SECONDS = 2;
   const STRETCH_SECONDS = 4;
@@ -339,13 +340,17 @@
       const faceList = faceEntry ? faceEntry.faces : [];
       const shownAt = (zoom) => ({x: Math.min(1, placeW / (entry.width * entry.coverScale * zoom)), y: Math.min(1, placeH / (entry.height * entry.coverScale * zoom))});
       let faceZoomCap = Infinity;
+      let driftCap = Infinity;               // how much the slow push after the last focus may enlarge the photo before its box is cut
       for (const focus of shot.focusList) {
         if (time < focus.start) {
           break;
         }
         const box = focus.box;
-        const wantedZoom = FOCUS_HEIGHT_SHARE * placeH / (box.h * entry.height * entry.coverScale);
+        // as close as the box's height asks and its whole width allows, the slow push after it counted in
+        const widthZoomCap = FOCUS_WIDTH_SHARE * placeW / (box.w * entry.width * entry.coverScale);
+        const wantedZoom = Math.min(FOCUS_HEIGHT_SHARE * placeH / (box.h * entry.height * entry.coverScale), widthZoomCap / (1 + DRIFT_PER_SECOND * 4));
         const target = {x: box.x + box.w / 2, y: box.y + box.h / 2, zoom: clamp(wantedZoom, 1, entry.maxZoom / (1 + DRIFT_PER_SECOND * 4))};
+        driftCap = widthZoomCap > 1 ? Math.max(1, widthZoomCap / target.zoom) : Infinity;   // a box wider than the frame cannot be whole
         const coveredFaceList = faceList.filter((face) => face.x < box.x + box.w && face.x + face.w > box.x && face.y < box.y + box.h && face.y + face.h > box.y);
         if (coveredFaceList.length > 0) {
           const aim = {from: {x: target.x, y: target.y}, to: {x: target.x, y: target.y}};
@@ -361,7 +366,7 @@
         state = {x: state.x + (target.x - state.x) * glide, y: state.y + (target.y - state.y) * glide, zoom: state.zoom + (target.zoom - state.zoom) * glide};
         lastEnd = focus.start + focus.seconds;
       }
-      const drift = 1 + DRIFT_PER_SECOND * Math.max(0, time - lastEnd);
+      const drift = Math.min(driftCap, 1 + DRIFT_PER_SECOND * Math.max(0, time - lastEnd));
       const zoom = Math.min(entry.maxZoom, faceZoomCap, state.zoom * drift);
       return {zoom, ...PhotoCameraKit.placePhoto({photoWidth: entry.width, photoHeight: entry.height, scale: entry.coverScale * zoom,
                                                   middleX: state.x, middleY: state.y, areaWidth: placeW, areaHeight: placeH})};

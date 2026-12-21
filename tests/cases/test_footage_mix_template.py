@@ -358,6 +358,30 @@ def test_a_photo_never_stands_still_and_glides_to_its_box():
                       f"{before_focus['width']:.0f} then {after_focus['width']:.0f}")
 
 
+SIGN_BOX = {"id": "sign", "x": 0.2, "y": 0.5, "w": 0.5, "h": 0.06}  # a wide, low box, as round a name on a wall
+
+
+def test_a_focus_on_a_wide_low_box_shows_the_whole_box_defect():
+    # Defect: in the Plymouth Short the camera closed in on a bank's name until only "NK" of it was left: the zoom was measured
+    # by the box's height alone. Fix: the camera comes only as close as keeps the box's whole width in the frame, its drift too.
+    footage = [{"id": "photo-b", "kind": "photo", "src": WIDE_PHOTO, "move": "push_in", "boxes": [SIGN_BOX]}]
+    animation_list = [[{"action": "show", "targets": ["photo-b"]}], [{"action": "focus", "targets": ["sign"], "seconds": 1.2}]]
+    result = _read_page(spec=_build_spec(footage=footage, animation_list=animation_list), seconds_list=[2.0, 8.0])
+    harness.check("the page draws the scene", "value" in result, str(result.get("error"))[:600])
+    cut_list = []
+    for state in result["value"]["states"]:
+        rect = state["layers"][-1]["rect"]
+        left = rect["left"] + SIGN_BOX["x"] * rect["width"]
+        right = rect["left"] + (SIGN_BOX["x"] + SIGN_BOX["w"]) * rect["width"]
+        if state["time"] > 3.3 and (left < 0 or right > state["place"]["width"]):
+            cut_list.append(f"{state['time']:.2f} s: box {left:.0f} to {right:.0f} across")
+    harness.check("the whole width of the box is in the frame from the glide's end to the scene's end", cut_list == [], str(cut_list[:3]))
+    first_rect = result["value"]["states"][round(1.9 / SAMPLE_SECONDS)]["layers"][-1]["rect"]
+    last_rect = result["value"]["states"][-1]["layers"][-1]["rect"]
+    harness.check("the camera still comes closer at the focus", last_rect["width"] > first_rect["width"] * 1.1,
+                  f"{first_rect['width']:.0f} then {last_rect['width']:.0f}")
+
+
 SPEAKER_FACE = {"x": 0.3, "y": 0.3, "w": 0.25, "h": 0.14}       # a face in the upper middle of the tall photo
 UNDER_FACE_BOX = {"id": "microphone", "x": 0.2, "y": 0.43, "w": 0.5, "h": 0.15}  # a box round his chin and the microphone under it
 
