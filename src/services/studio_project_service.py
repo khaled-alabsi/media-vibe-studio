@@ -1106,6 +1106,15 @@ def list_quote_face_refusals(project: dict,
                                             frame_height=height)
 
 
+def list_covered_chin_refusals(project: dict,
+                               media_dir: Path) -> list[str]:
+    """Give me every scene whose card or board would lie over the person's chin (constitution rule 37), one sentence each;
+    `media_dir` holds the project's pictures."""
+
+    return quote_face_service.list_covered_chin_refusals(scene_list=project["scenes"],
+                                                         media_dir=media_dir)
+
+
 def _read_length_setting(project: dict,
                          setting: str) -> float:
     """Give me a length in seconds the project's concept's, style's and taste's workflow sets under `setting`; 0 when

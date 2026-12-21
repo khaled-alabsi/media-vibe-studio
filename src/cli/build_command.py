@@ -196,6 +196,7 @@ def cmd_build(args: argparse.Namespace) -> int:
             + studio_project_service.list_repeated_photo_refusals(project=project, media_dir=media_dir) \
             + studio_project_service.list_banded_clip_refusals(project=project, media_dir=media_dir) \
             + studio_project_service.list_quote_face_refusals(project=project, media_dir=media_dir) \
+            + studio_project_service.list_covered_chin_refusals(project=project, media_dir=media_dir) \
             + studio_project_service.list_ruler_focus_refusals(project=project, media_dir=media_dir)
         disk_refusal = studio_project_service.find_free_disk_refusal(media_dir.parent)
         refusal_list += [disk_refusal] if disk_refusal else []

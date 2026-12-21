@@ -2,7 +2,9 @@
 card refused before the build when it has no photo, or a photo too small to fill its part of the frame, since the card
 then stands as bare words or with a small round face. The photos are flat pictures written by the test."""
 
+import json
 import re
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -11,8 +13,10 @@ from PIL import Image
 import config
 from support import harness
 
-from services import quote_face_service, studio_project_service
+from services import photo_face_service, quote_face_service, studio_project_service
 
+PORTRAIT_SAMPLE_DIR = config.PLAYBOOK_ROOT / "studio" / "samples" / "who-is-sam-neill"   # a sample with real portraits
+PORTRAIT_NAME = "2022-knighthood-portrait.jpg"            # one face, about half the tall frame high
 TALL = [1080, 1920]                                       # the Short's frame
 WIDE = [1920, 1080]                                       # the long video's frame
 
@@ -78,6 +82,39 @@ def test_a_quote_with_a_large_photo_and_a_style_without_the_setting_pass():
     harness.check("a style that does not ask for the photo may show bare words", other_list == [], str(other_list))
     other_card = {**_build_quote_scene(face=None), "data": {"kind": "definition", "text": "ALS", "meaning": "a disease"}}
     harness.check("a card of another kind needs no photo", _list_refusals(scene=other_card) == [], "")
+
+
+def _list_chin_refusals(template: str,
+                        chin_moved_up: float) -> list[str]:
+    """Give me the check's refusals of a scene whose face box ends this share of the photo above the chin of a real portrait."""
+
+    digest_dict = json.loads((PORTRAIT_SAMPLE_DIR / "media.json").read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory() as folder:
+        media_dir = Path(folder)
+        portrait = media_dir / PORTRAIT_NAME
+        shutil.copyfile(PORTRAIT_SAMPLE_DIR.parent / "_media" / digest_dict[PORTRAIT_NAME], portrait)
+        _write_photo(path=media_dir / "no-face.jpg", size=(800, 1200))
+        found = photo_face_service.find_photo_faces(photo=portrait)[0]
+        box = {**found, "h": found["h"] - chin_moved_up}
+        scene_list = [{"id": f"s0{number}-words", "template": template, "data": {"src": f"resource:{name}", "face": box}}
+                      for number, name in enumerate((PORTRAIT_NAME, "no-face.jpg"), start=1)]
+
+        return studio_project_service.list_covered_chin_refusals(project={"scenes": scene_list}, media_dir=media_dir)
+
+
+def test_a_face_box_that_ends_above_the_chin_is_refused_before_the_voice_defect():
+    # The defect: a quotation Short's closing card lay over the person's chin, since the card stands under the face box its
+    # maker typed and that box ended above the chin. The fix: the build finds the face on the photo itself and refuses a
+    # box that ends above its chin, for each tool that places a card or a board under the chin.
+    for template in quote_face_service.UNDER_CHIN_TOOLS:
+        short_list = _list_chin_refusals(template=template, chin_moved_up=0.08)
+        harness.check(f"{template}: a box that ends above the chin is refused, naming the scene and where the chin is",
+                      len(short_list) == 1 and "'s01-words'" in short_list[0] and "chin" in short_list[0], str(short_list))
+        right_list = _list_chin_refusals(template=template, chin_moved_up=0.0)
+        harness.check(f"{template}: a box that ends at the chin passes, and so does a photo with no face found",
+                      right_list == [], str(right_list))
+    other_list = _list_chin_refusals(template="spotlight_photo", chin_moved_up=0.08)
+    harness.check("a tool that lays nothing under the chin is not looked at", other_list == [], str(other_list))
 
 
 def test_the_needed_size_follows_the_card_tool_and_the_page_kit():
