@@ -222,10 +222,11 @@ when it is relevant to your work. The constitution's opening says what this file
   onto a sign for a second and left ("zoomed out for no reason"). He likes the zoom where the photo has room for it.
   Before you give a photo a move, look at the photo: no move for one or two people standing, and a move only at the
   word that names its part, resting 3 seconds. The build refuses two moves of a photo scene under 3 seconds apart.
-  When you cut or shorten a sentence of a photo scene after the voice, or add or move a camera move in it, count the
-  seconds from each move's start plus its `seconds` to the next move's start, across sentences too, and keep one of
-  the two when that gap falls under 3. A long sentence that needs a second change often has it already: a new photo at
-  its start is one change, a move on it is the second.
+  When you cut or shorten a sentence of a photo scene after the voice, or add or move a camera move in it, run the
+  build's own check on the project before you build (`studio_project_service.list_camera_move_refusals(project)`): it
+  counts from each move's start to the next one's, across sentences too, from the words at the planning pace, and
+  costs no voice and no render. A long sentence that needs a second change often has it already: a new photo at its
+  start is one change, a move on it is the second.
 - The brush came back in video after video and was sent back each time: too much of it, a circle round the only face,
   and at last a ring round a far shore with notes on open water ("What is this circle around what? ... Don't use it
   again"). A style can name it in its workflow's `tools_left_out`, and the long place style does. Where a style still
