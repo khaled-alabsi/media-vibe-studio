@@ -327,9 +327,13 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   same one.
 - A move counts as a change only when it shows a plainly different part of the picture. On a wide photo in a tall
   frame, a box that covers most of the width shows almost the view the scene already shows: give each sentence a box
-  on another thing of the photo. The build reads every rendered scene each second and refuses one whose picture
-  hardly changes for more than 10 seconds. **Why:** a fountain photo had a move at every sentence and still looked the
-  same for 23 seconds, found only on the built video.
+  on another thing of the photo. Before you give a box, work out the view the tall frame already shows: the photo's
+  whole height and 0.56 of that height across. A box not plainly smaller than that view, or a box on a photo under
+  about 2,700 px tall, moves the camera only a few percent: give that sentence another picture instead. The build
+  reads every rendered scene each second and refuses one whose picture hardly changes for more than 10 seconds, so a
+  view held 8 or 9 seconds passes it and is found only by the rule check. **Why:** a fountain photo had a move at every
+  sentence and still looked the same for 23 seconds, found only on the built video; later a volcano photo 1,290 px tall
+  and a close portrait each looked the same for 8 to 9 seconds under their moves.
 - Before you give a photo its moves, list its boxes in the order the camera visits them, with each box's left-right
   place. The camera visits each box once and travels one way across the photo (constitution rule 32): when the voice
   names the parts in another order, plan fewer boxes or another photo, never a move back. ❌ water (left), hills
