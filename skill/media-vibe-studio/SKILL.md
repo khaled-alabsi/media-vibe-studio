@@ -83,9 +83,12 @@ because it is 33.56 GB:
 mvs setup-skill-mode              # asks which setup; --setup standard --yes skips the questions
 ```
 
-The voice and the pictures are served by the model server (`mvs serve-models`, port 8791). A build needs its address:
-`PB_PROVIDERS__SPEECH__URL=http://127.0.0.1:8791/v1` and `PB_PROVIDERS__TRANSCRIPTION__URL=http://127.0.0.1:8791/v1`
-in the build's environment (the Studio sets them by itself), and `ffmpeg` on the `PATH`.
+The voice and the pictures are served by the model server (`mvs serve-models`, port 8791). A build needs its address
+in `providers.*` of the settings it reads (the Studio's build sets it by itself), and `ffmpeg` on the `PATH`. The
+settings files win over a `PB_PROVIDERS__SPEECH__URL` variable, so a variable counts only for a key no settings file
+sets: when this machine's `playbook.local.json` names another address (one only a container answers), build with a
+profile of your own that names the address you reach, kept out of git as `playbook.<name>.local.json` or a name the
+`.gitignore` lists.
 
 Before a build, read the free memory for the models it loads (the voice, the picture model): `top -l 1 -n 0 | grep
 PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build only when they fit.
