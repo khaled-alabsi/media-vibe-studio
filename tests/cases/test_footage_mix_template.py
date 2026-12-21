@@ -387,6 +387,32 @@ def test_a_focus_on_a_box_over_part_of_a_face_keeps_the_face_whole_defect():
                   f"{first_rect['width']:.0f} then {last_rect['width']:.0f}")
 
 
+CLOSE_FACE = {"x": 0.2, "y": 0.2, "w": 0.6, "h": 0.34}           # a close portrait: the face alone takes 60% of the photo's width
+CHIN_BOX = {"id": "chin", "x": 0.3, "y": 0.45, "w": 0.4, "h": 0.15}  # a box round the chin and the neck under it
+
+
+def test_a_close_face_whose_margin_is_wider_than_the_frame_is_drawn_not_refused_defect():
+    # Defect: a hospital close-up of a face was refused by the build ("the face ... is 65% of the photo's width and the frame
+    # shows 65% of it"): the face fitted, only its room for hair, chin and sides did not. Fix: the camera narrows that room
+    # as far as needed, and refuses a photo only when the bare face itself cannot be held whole.
+    footage = [{"id": "photo-c", "kind": "photo", "src": WIDE_PHOTO, "move": "push_in", "boxes": [CHIN_BOX]}]
+    animation_list = [[{"action": "show", "targets": ["photo-c"]}], [{"action": "focus", "targets": ["chin"], "seconds": 1.2}]]
+    result = _read_page(spec=_build_spec(footage=footage, animation_list=animation_list), seconds_list=[2.0, 6.0], face_list=[CLOSE_FACE])
+    harness.check("the page draws the scene", "value" in result, str(result.get("error"))[:600])
+    if "value" not in result:
+        return
+    cut_list = []
+    for state in result["value"]["states"]:
+        rect = state["layers"][-1]["rect"]
+        left = rect["left"] + CLOSE_FACE["x"] * rect["width"]
+        right = rect["left"] + (CLOSE_FACE["x"] + CLOSE_FACE["w"]) * rect["width"]
+        top = rect["top"] + CLOSE_FACE["y"] * rect["height"]
+        bottom = rect["top"] + (CLOSE_FACE["y"] + CLOSE_FACE["h"]) * rect["height"]
+        if left < -0.5 or top < -0.5 or right > state["place"]["width"] + 0.5 or bottom > state["place"]["height"] + 0.5:
+            cut_list.append(f"{state['time']:.2f} s: face {left:.0f} to {right:.0f} across, {top:.0f} to {bottom:.0f} down")
+    harness.check("the bare face stays whole in the frame through the focus and the drift after it", cut_list == [], str(cut_list[:3]))
+
+
 def test_the_words_stay_where_a_short_shows_them_at_34_px_or_more():
     result = _read_page(spec=_build_spec(footage=BASE_FOOTAGE, animation_list=MIX_ANIMATIONS, texts=MIX_TEXTS), seconds_list=MIX_SECONDS, word_times=[4.5])
     if "value" not in result:

@@ -34,12 +34,15 @@
   const CHIN_ROOM_SHARE = 0.3;             // and below it
   const FACE_SIDE_ROOM_SHARE = 0.3;        // and at each side, as a share of its width
 
-  // A face's box with its room, in shares of the photo, cut to the photo's edges; for several faces, the box round all of them.
-  function findRoomBox(faceList) {
-    const left = Math.max(0, Math.min(...faceList.map((face) => face.x - FACE_SIDE_ROOM_SHARE * face.w)));
-    const top = Math.max(0, Math.min(...faceList.map((face) => face.y - HAIR_ROOM_SHARE * face.h)));
-    const right = Math.min(1, Math.max(...faceList.map((face) => face.x + face.w * (1 + FACE_SIDE_ROOM_SHARE))));
-    const bottom = Math.min(1, Math.max(...faceList.map((face) => face.y + face.h * (1 + CHIN_ROOM_SHARE))));
+  const ROOM_STEP_LIST = [1, 0.75, 0.5, 0.25, 0]; // the shares of that room tried in turn when the frame cannot hold all of it
+
+  // A face's box with its room (`roomShare` of it), in shares of the photo, cut to the photo's edges; for several faces, the
+  // box round all of them.
+  function findRoomBox(faceList, roomShare = 1) {
+    const left = Math.max(0, Math.min(...faceList.map((face) => face.x - roomShare * FACE_SIDE_ROOM_SHARE * face.w)));
+    const top = Math.max(0, Math.min(...faceList.map((face) => face.y - roomShare * HAIR_ROOM_SHARE * face.h)));
+    const right = Math.min(1, Math.max(...faceList.map((face) => face.x + face.w * (1 + roomShare * FACE_SIDE_ROOM_SHARE))));
+    const bottom = Math.min(1, Math.max(...faceList.map((face) => face.y + face.h * (1 + roomShare * CHIN_ROOM_SHARE))));
 
     return {left, top, right, bottom};
   }
@@ -75,16 +78,20 @@
     if (faceList.length === 0) {
       return {from: move.from, to: move.to};
     }
-    const allBox = findRoomBox(faceList);
+    // 0. The room round the kept face: all of it when the frame holds it, else narrowed step by step down to the bare face, so
+    //    a close portrait is drawn with less room instead of being refused.
+    const isHeld = (box) => box.right - box.left <= closeShown.x && box.bottom - box.top <= closeShown.y;
     const aimed = findAimedFace(faceList, move);
-    const aimedBox = findRoomBox([aimed]);
-    const isAllHeld = allBox.right - allBox.left <= closeShown.x && allBox.bottom - allBox.top <= closeShown.y;
+    const roomShare = ROOM_STEP_LIST.find((share) => isHeld(findRoomBox([aimed], share))) ?? 0;
+    const allBox = findRoomBox(faceList, roomShare);
+    const aimedBox = findRoomBox([aimed], roomShare);
+    const isAllHeld = isHeld(allBox);
     const keptBox = isAllHeld ? allBox : aimedBox;
-    if (keptBox.right - keptBox.left > closeShown.x || keptBox.bottom - keptBox.top > closeShown.y) {
+    if (!isHeld(keptBox)) {
       const isTooWide = keptBox.right - keptBox.left > closeShown.x;
       const side = isTooWide ? "width" : "height";
       const faceShare = isTooWide ? keptBox.right - keptBox.left : keptBox.bottom - keptBox.top;
-      throw new Error(`${toolName}: ${photoName}: the face its camera is aimed at, with room for hair and chin, is ${Math.round(100 * faceShare)}% `
+      throw new Error(`${toolName}: ${photoName}: the face its camera is aimed at, even with no room round it, is ${Math.round(100 * faceShare)}% `
                       + `of the photo's ${side} and the frame shows ${Math.round(100 * (isTooWide ? closeShown.x : closeShown.y))}% of it, so the face would be cut; choose a photo where `
                       + "the face is smaller, or show this one with a tool that draws a photo whole");
     }
@@ -94,7 +101,7 @@
     // 2. Across: the kept box whole, then each face left out of it either whole or wholly out, which splits the room into parts.
     let partList = [[keptBox.right - closeShown.x / 2, keptBox.left + closeShown.x / 2]];
     for (const face of isAllHeld ? [] : faceList.filter((one) => one !== aimed)) {
-      const box = findRoomBox([face]);
+      const box = findRoomBox([face], roomShare);
       const wholeFrom = box.right - closeShown.x / 2;
       const wholeTo = box.left + closeShown.x / 2;
       const outLeft = box.left - wideShown.x / 2;
