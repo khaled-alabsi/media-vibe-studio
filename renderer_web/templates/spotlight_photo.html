@@ -50,6 +50,7 @@
   const HAIR_ROOM_SHARE = 0.6;             // the room a wide view keeps above a face, as a share of the face's height
   const CHIN_ROOM_SHARE = 0.3;             // and below it
   const FACE_SIDE_ROOM_SHARE = 0.3;        // and at each side, as a share of its width
+  const MIDDLE_STEP_COUNT = 200;           // the places tried for a photo's resting middle, from one end to the other: half a percent apart
   const DIM_LEVEL = 0.55;                 // how dark the rest of the photo goes while the light is on a part
   const LIGHT_REACH = 1.7;                 // the light's radius, as a share of the larger side of the part's box on the screen
   const CARD_GAP_PX = 28;                  // between a part's box and its card
@@ -159,27 +160,46 @@
     const wideState = {x: 0.5, y: 0.5, zoom: 1, dim: 0, spot: null};
     // Where the camera's middle stands on a photo before any move: the photo's own middle, moved only as far as its faces need. A
     // tall portrait in a wide frame shows only a band of its height, and the middle band cut the head off a man photographed from the
-    // chest up. So the band is moved until every face is in it with room for the hair, and the first face wins when not all fit.
-    const findWideMiddle = (fromList, toList, shownShare) => {
-      const half = Math.min(0.5, shownShare / 2);
-      if (fromList.length === 0 || half >= 0.5) {
+    // chest up; a wide group photo in a tall frame shows only a band of its width, and a band that kept the leftmost face cut a girl's
+    // face in half at its right edge. So the band goes where no face crosses its edge (constitution rule 12: each face whole or wholly
+    // out), with the most faces whole in it, nearest the photo's middle. The band narrows as the camera pushes in, so both its widest
+    // and its narrowest form are kept clear.
+    const countCutFaces = (fromList, toList, left, right) => fromList.filter((from, index) => from < right && toList[index] > left
+      && (from < left || toList[index] > right)).length;
+    const findWideMiddle = (roomFromList, roomToList, narrowShare, wideShare) => {
+      const narrowHalf = Math.min(0.5, narrowShare / 2);
+      if (roomFromList.length === 0 || narrowHalf >= 0.5) {
         return 0.5;
       }
-      const furthest = Math.max(0, Math.min(...fromList)) + half;     // past this the first face is cut
-      const nearest = Math.min(1, Math.max(...toList)) - half;        // before this the last one is
-      const wanted = nearest > furthest ? furthest : clamp(0.5, nearest, furthest);
+      const fromList = roomFromList.map((from) => Math.max(0, from));   // a face's room ends at the photo's edge: no band shows past it
+      const toList = roomToList.map((to) => Math.min(1, to));
+      const wideHalf = Math.min(0.5, wideShare / 2);
+      let best = null;
+      for (let step = 0; step <= MIDDLE_STEP_COUNT; step += 1) {
+        const middle = narrowHalf + (1 - 2 * narrowHalf) * step / MIDDLE_STEP_COUNT;
+        const wideMiddle = clamp(middle, wideHalf, 1 - wideHalf);    // at the start the wider band stops at the photo's edge
+        const cutCount = countCutFaces(fromList, toList, middle - narrowHalf, middle + narrowHalf)
+          + countCutFaces(fromList, toList, wideMiddle - wideHalf, wideMiddle + wideHalf);
+        const wholeCount = fromList.filter((from, index) => from >= middle - narrowHalf && toList[index] <= middle + narrowHalf).length;
+        const offCentre = Math.abs(middle - 0.5);
+        const isBetter = best === null || cutCount < best.cutCount
+          || (cutCount === best.cutCount && (wholeCount > best.wholeCount || (wholeCount === best.wholeCount && offCentre < best.offCentre)));
+        if (isBetter) {
+          best = {middle, cutCount, wholeCount, offCentre};
+        }
+      }
 
-      return clamp(wanted, half, 1 - half);
+      return best.middle;
     };
     for (const segment of segmentList) {
       const largestScale = segment.baseScale * (1 + PUSH_IN_SHARE);
       segment.wide = {...wideState,
                       x: findWideMiddle(segment.faceList.map((face) => face.x - FACE_SIDE_ROOM_SHARE * face.w),
                                         segment.faceList.map((face) => face.x + face.w * (1 + FACE_SIDE_ROOM_SHARE)),
-                                        FRAME_W / (segment.photoW * largestScale)),
+                                        FRAME_W / (segment.photoW * largestScale), FRAME_W / (segment.photoW * segment.baseScale)),
                       y: findWideMiddle(segment.faceList.map((face) => face.y - HAIR_ROOM_SHARE * face.h),
                                         segment.faceList.map((face) => face.y + face.h * (1 + CHIN_ROOM_SHARE)),
-                                        FRAME_H / (segment.photoH * largestScale))};
+                                        FRAME_H / (segment.photoH * largestScale), FRAME_H / (segment.photoH * segment.baseScale))};
     }
     const isEvenLight = (data.light ?? "spot") === "none";
     // how close the camera goes to a part: not at all on a photo whose face already fills the frame, where only the light moves; and for

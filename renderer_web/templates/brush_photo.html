@@ -55,8 +55,12 @@
     const {width: FRAME_W, height: FRAME_H} = kit.frame();
     const data = timeline.data;
     const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
-    // the part of the frame every mark must stay inside, whole: clear of the frame's edges, the title above and the captions below
-    const markWindow = {left: FRAME_W * 0.022, top: FRAME_H * 0.135, right: FRAME_W * 0.978, bottom: FRAME_H * 0.83};
+    // the part of the frame every mark must stay inside, whole: clear of the frame's edges, the title above and the captions below; in a
+    // tall frame the sides are the 120 px a phone's player cuts off each side of a Short (constitution rule 8, kit.contentArea), where
+    // 2.2 percent of the width let a place Short's one circle run from 51 px to 1028 px
+    const {isTall} = kit.contentArea();
+    const sideInset = isTall ? kit.contentArea().left : FRAME_W * 0.022;
+    const markWindow = {left: sideInset, top: FRAME_H * 0.135, right: FRAME_W - sideInset, bottom: FRAME_H * 0.83};
     // the part of the frame text burned into the photo (the `keep` boxes) must stay whole inside: the same
     const keepWindow = {...markWindow};
 
@@ -235,7 +239,7 @@
         const isInWindow = (edges, limits) => !edges || (edges.left + left >= limits.left && edges.right + left <= limits.right
                                                          && edges.top + top >= limits.top && edges.bottom + top <= limits.bottom);
         const fits = isInWindow(markExtent, markWindow) && isInWindow(keepExtent, keepWindow);
-        const isInFrame = isInWindow(markExtent, {left: 0, top: 0, right: FRAME_W, bottom: FRAME_H});
+        const isInFrame = isInWindow(markExtent, {left: isTall ? sideInset : 0, top: 0, right: FRAME_W - (isTall ? sideInset : 0), bottom: FRAME_H});
 
         // the marks standing when each starts, so a word knows whether a ring still stands on its spot
         scheduleMarks(list);
@@ -280,8 +284,8 @@
           built = buildMarks(fillScale);
         }
         if (!built.isInFrame) {
-          throw new Error(`a mark on ${photoSpec.src} would be cut by the frame's edge, since the photo must cover the frame; `
-                          + "choose a spot farther from the photo's edge, or another photo");
+          throw new Error(`a mark on ${photoSpec.src} would be cut by the frame's edge${isTall ? " or by the 120 px a phone cuts off each side" : ""}, `
+                          + "since the photo must cover the frame; choose a smaller spot, one farther from the photo's edge, or another photo");
         }
       }
       const segment = {number, photoSpec, image: photoImage, photoW, photoH, spotList: segmentSpotList, keepList, start: startList[number], end: endList[number],

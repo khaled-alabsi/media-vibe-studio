@@ -186,6 +186,55 @@ def test_the_light_of_a_face_is_clear_from_its_hair_to_its_chin_defect():
                       json.dumps({"at": {k: v for k, v in moment.items() if k != "lit"}}))
 
 
+GROUP_PHOTO_SIZE = (5300, 3600)                               # a wide group photo, as large as the cart of evacuees in a place Short
+GROUP_FACE_SHARES = (0.10, 0.23, 0.43, 0.48, 0.60, 0.77)      # where its faces' left edges stood across the photo, read by the face finder
+GROUP_HEAD_SIZE = (530, 680)                                  # one head with its room, so each face is about 0.05 of the photo wide
+FACE_EDGE_TOLERANCE_PX = 1.0                                  # a face may touch the frame's edge by this much (rounding)
+
+
+@lru_cache(maxsize=None)
+def _write_group_photo() -> Path:
+    """Give me a folder that holds `group.jpg`: a wide photo with one sample head shown at each of `GROUP_FACE_SHARES`."""
+
+    portrait = Image.open(_photos() / FAR_PORTRAIT).convert("RGB")
+    face = photo_face_service.find_photo_faces(photo=_photos() / FAR_PORTRAIT)[0]
+    width, height = portrait.size
+    head_box = (round((face["x"] - 0.5 * face["w"]) * width), round((face["y"] - 0.5 * face["h"]) * height),
+                round((face["x"] + 1.5 * face["w"]) * width), round((face["y"] + 1.5 * face["h"]) * height))
+    head = portrait.crop(box=head_box).resize(size=GROUP_HEAD_SIZE)
+    group = Image.new(mode="RGB", size=GROUP_PHOTO_SIZE, color=(110, 100, 90))
+    face_offset_px = round(0.25 * GROUP_HEAD_SIZE[0])          # the face's left edge inside the head, which holds half a face of room each side
+    for share in GROUP_FACE_SHARES:
+        group.paste(im=head, box=(round(share * GROUP_PHOTO_SIZE[0]) - face_offset_px, 1100))
+    folder = Path(tempfile.mkdtemp())
+    group.save(folder / "group.jpg")
+
+    return folder
+
+
+def test_a_wide_group_photo_rests_with_each_face_whole_or_wholly_out_of_the_frame_defect():
+    # Defect: a place Short's wide photo of evacuees on a cart rested on a band that kept its leftmost face and cut a girl's face
+    # in half at the frame's right edge (constitution rule 12: a crop shows each face whole or leaves it wholly out).
+    # Fix: the photo's resting band is placed where no face crosses its edge, with as many faces whole in it as can be.
+    folder = _write_group_photo()
+    face_list = photo_face_service.find_photo_faces(photo=folder / "group.jpg")
+    harness.check("the face finder finds the six faces of the group photo", len(face_list) == len(GROUP_FACE_SHARES), str(face_list))
+    timeline = _compile(template="spotlight_photo", web_data={"src": "resource:group.jpg", "light": "none", "spots": []},
+                        event_dict={1: {"action": "light_up", "targets": []}}, resource_dir=folder)
+    state_list = _read_states(timeline=timeline, expression="return window.spotlightState;", time_list=[0.1, 4.5, 8.5])
+    for state in state_list:
+        rect, frame_width = state["photoRect"], state["frame"]["width"]
+        cut_list = []
+        for face in face_list:
+            left = rect["left"] + face["x"] * rect["width"]
+            right = left + face["w"] * rect["width"]
+            is_whole = left >= -FACE_EDGE_TOLERANCE_PX and right <= frame_width + FACE_EDGE_TOLERANCE_PX
+            is_out = right <= FACE_EDGE_TOLERANCE_PX or left >= frame_width - FACE_EDGE_TOLERANCE_PX
+            if not (is_whole or is_out):
+                cut_list.append({"from": round(left), "to": round(right)})
+        harness.check(f"at {state['time']} s no face is cut by the frame's edge", cut_list == [], json.dumps({"cut": cut_list, "frame": frame_width}))
+
+
 def test_a_drawing_with_no_face_still_pushes_in():
     folder = Path(tempfile.mkdtemp())
     Image.new(mode="RGB", size=(2400, 3000), color=(120, 90, 160)).save(folder / "wall.png")

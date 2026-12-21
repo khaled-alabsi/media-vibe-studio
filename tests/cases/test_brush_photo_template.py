@@ -30,7 +30,7 @@ PHOTO_SIZE = (1400, 2000)                                      # a tall photo th
 SPOT_LIST = [{"id": "face", "x": 0.4, "y": 0.12, "w": 0.12, "h": 0.22, "person": True, "note": "age 38"},
              {"id": "sign", "x": 0.3, "y": 0.66, "w": 0.28, "h": 0.09, "note": "1971"},
              {"id": "car", "x": 0.58, "y": 0.4, "w": 0.14, "h": 0.16}]
-KEEP_BOX = {"x": 0.2, "y": 0.7, "w": 0.6, "h": 0.06}        # a line of text burned into the photo, high and narrow enough that a covering photo can hold it inside the caption-free window
+KEEP_BOX = {"x": 0.25, "y": 0.7, "w": 0.5, "h": 0.06}       # a line of text burned into the photo, high and narrow enough that a covering photo can hold it inside the caption-free window and the phone's side bands
 GROW_SIDE = 0.15                                              # a head is a face's box grown 15% to each side, 12% up and 35% down
 GROW_UP = 0.12
 GROW_DOWN = 0.35
@@ -345,6 +345,31 @@ def test_a_ring_round_a_person_goes_round_the_whole_head_and_never_crosses_a_fac
         harness.check(f"{name}: the ring is whole, not cut by the frame's edge",
                       bounds["left"] > 0 and bounds["right"] < 1080 and bounds["top"] > 0 and bounds["bottom"] < FRAME_HEIGHT, str(bounds))
         harness.check(f"{name}: the ring is as thick as a finished ring is", face["near"] > 2500, str(face["near"]))
+
+
+PHONE_SIDE_PX = 120                                            # a phone's player cuts about this much off each side of a Short (constitution rule 8)
+
+
+def test_a_circle_in_a_tall_frame_stays_inside_the_sides_a_phone_cuts_off_defect():
+    # Defect: a place Short's one brush circle, round a wide stretch of land, ran from 51 px to 1028 px across the tall frame, so a
+    # phone's player cut off both its ends. Fix: in a tall frame every mark stays 120 px in from each side, as the other tools' words do,
+    # and a circle too wide for that, even with the photo as small as covering the frame allows, is refused by name.
+    event_list = [PAINT_EVENT, _mark("circle", "land")]
+    fitting_list = [{"id": "land", "x": 0.325, "y": 0.45, "w": 0.35, "h": 0.12}]
+    answer = _read_page(event_list=event_list, time_list=[5.9], spot_list=fitting_list)[0]
+    bounds = answer["bounds"]
+    harness.check("the finished circle is drawn", bounds["count"] > 2500, str(bounds))
+    harness.check("the circle stands 120 px in from each side of the tall frame",
+                  bounds["left"] >= PHONE_SIDE_PX - EDGE_PX and bounds["right"] <= 1080 - PHONE_SIDE_PX + EDGE_PX, str(bounds))
+    timeline, _ = _compile(event_list=event_list, spot_list=[{"id": "land", "x": 0.225, "y": 0.45, "w": 0.55, "h": 0.12}])
+    look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
+    look["NAME"] = page_probe.STYLE_NAME
+    look["HEADER"] = page_probe.theme.find_header_colour()
+    case = {"templatesDir": str(page_probe.PAGES), "timeline": page_probe.event_timing.place_event_starts(timeline=timeline),
+            "style": look, "seek": 5.9, "expression": "async () => 1"}
+    result = page_probe.probe_results([case])[0]
+    harness.check("a circle wider than the frame less the two phone bands is refused, naming why",
+                  "value" not in result and "120 px a phone cuts off" in str(result.get("error", "")), str(result)[:300])
 
 
 def test_the_photo_covers_the_whole_tall_frame_at_every_moment_and_never_stands_still_defect():
