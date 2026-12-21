@@ -37,6 +37,7 @@
   const PAPER_SHARE = 0.7;                 // the share of `remember`'s time the paper takes to rise; the words rise after it
   const WORD_SECONDS = 0.7;                // each line of words rises this long (the value of memorial_photo)
   const WORD_STAGGER = 0.35;               // and starts this long after the line before (the value of memorial_photo)
+  const WORD_RISE_SHARE = 0.25;          // a line rises from this share of its own height below its place: less than the gap to the next line
   const SECONDS = {remember: 3.2};         // how long `remember` takes when its event gives no length
   const MIN_SECONDS = {remember: 1.2};     // the shortest and
   const MAX_SECONDS = {remember: 5};       // the longest an event may ask for (the values of memorial_photo)
@@ -152,7 +153,10 @@
       const wordStart = remember ? remember.start + remember.duration * PAPER_SHARE : Infinity;
       lineList.forEach((element, number) => {
         const rise = smoothstep((time - wordStart - WORD_STAGGER * number) / WORD_SECONDS);
-        element.style.transform = element.classList.contains("rule") ? `scaleX(${rise})` : `translateY(${(1 - rise) * 110}%)`;
+        // A line rises a short way while a clip opens it from its top down, so a line still rising never lies over the
+        // next line's place: the scene check reads the boxes of words its mask hides, and refused "2016" over the place.
+        element.style.transform = element.classList.contains("rule") ? `scaleX(${rise})` : `translateY(${(1 - rise) * WORD_RISE_SHARE * 100}%)`;
+        element.style.clipPath = element.classList.contains("rule") ? "" : `inset(0 0 ${(1 - rise) * 100}% 0)`;
         element.style.opacity = element.classList.contains("rule") ? String(rise) : "";
       });
       const wordsBox = words.getBoundingClientRect();
