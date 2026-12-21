@@ -162,7 +162,8 @@
         "corner": "top-right",
         "size": "small"
       },
-      "titleIsDefault": true
+      "titleIsDefault": true,
+      "musicInPauses": "up"
     },
     {
       "id": "s02-where-dive",
