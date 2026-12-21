@@ -4,8 +4,9 @@ anyway", since a talking-face model keeps moving the lips over a quiet stretch.
 `find_silent_span_list` finds the voice's silent stretches (quieter than 30 dB under its peak for at least 0.6 s). The
 voice split from a song can hold sound where no words are sung (echo, an instrument leaking in): the owner saw her mouth
 move there, "it's bad when the character should not sings because there is no lyrics". So when the song's score is
-given, every stretch of 1.5 s or more where its singing voice rests is closed too (`song_score_service`); a score can
-run up to 2 s off the song, so each end of a rest is moved, at most 2.5 s, to where the voice really stops or starts,
+given, every stretch of 1.5 s or more where its singing voice rests is closed too (`song_score_service`). A score can
+run far off its song (14.6 s in one), so the whole score is first moved to where its melody lies on the sung one
+(`find_score_shift`); then each end of a rest is moved, at most 2.5 s, to where the voice really stops or starts,
 and a sung line that runs on into a rest moves its start to the line's end however far (`find_closed_span_list`). `close_mouths`
 lays over each stretch a listening clip of the same face (its mouth closed), played forward and then backward in
 a loop and blended in and out over 0.2 s, into a new singing clip. The clips are read and written frame by frame through
@@ -23,7 +24,8 @@ from models.video_generation_errors import VideoNotMadeError
 from services import media_probe_service
 from services import song_score_service
 
-__all__ = ["BLEND_SECONDS", "calculate_listening_share", "close_mouths", "find_closed_span_list", "find_silent_span_list"]
+__all__ = ["BLEND_SECONDS", "calculate_listening_share", "close_mouths", "find_closed_span_list",
+           "find_score_shift", "find_silent_span_list"]
 
 SILENCE_DB_UNDER_PEAK = 30                                    # quieter than this under the voice's loudest moment counts as silent: at 40, faint echoes 35 to 39 dB under it between sung lines (Burn It Down 72.95 and 139.4 s, Golden Hour 48.5 and 117.7 s) kept her mouth singing; at 34, echoes 31 to 33 dB under it (Golden Hour 57.5 to 58.7 s) still did; sung lines stay above 24 dB under it
 SILENT_SECONDS_MIN = 0.6                                      # a shorter gap is a breath inside a line: the mouth may move through it
@@ -35,12 +37,21 @@ BLEND_SECONDS = 0.2                                           # the listening fa
 JOIN_GAP_SECONDS = 2 * BLEND_SECONDS                          # two closed stretches nearer than this join: a gap that short only flickers her mouth open
 STEP_SECONDS = 0.05                                           # the voice's loudness is read every 50 ms
 ALIGN_STEP = 4                                                # her head's place in the two clips is compared on a quarter-size copy
-CHANNELS = 3                                                  # the frames go through FFmpeg as RGB
+MATCHED_FIT_SECONDS = 1.0                                     # the same for a score that was first moved onto the sung melody
+ECHO_DB_UNDER_PEAK = 20                                       # there, a sound this far under the peak after a line's last note is its echo: Burn It Down's line ended at 88.8 s and its echo, 22 to 27 dB under, kept her mouth open to 92.4 s
+SCORE_SHIFT_SECONDS_MAX = 20.0                               # a song can start its singing this far from where its score has it: Burn It Down sang 14.6 s before its score
+SCORE_MATCH_MIN = 0.3                                         # how well the shifted notes must lie on the sung ones (1 is every note): the right shift gave 0.55 to 0.61 in three songs
+SCORE_MATCH_LEAD = 1.5                                        # and how much better than every other shift: the right one was 2 to 5 times the next
+PITCH_STEP_SECONDS = 0.1                                      # the voice's pitch is read every 0.1 s
+PITCH_WINDOW_SECONDS = 0.186                                  # over this long, enough to tell two neighbouring notes apart
+SUNG_HERTZ_RANGE = (160.0, 1200.0)                            # a sung note and its first overtones
+CHANNELS = 3                                 # the frames go through FFmpeg as RGB
 CRF = "16"
 
 
-def _find_quiet_array(voice_path: Path) -> np.ndarray:
-    """Give me, for every 50 ms of the voice, whether it is 30 dB or more under the voice's loudest moment."""
+def _find_quiet_array(voice_path: Path,
+                      decibels_under_peak: float = SILENCE_DB_UNDER_PEAK) -> np.ndarray:
+    """Give me, for every 50 ms of the voice, whether it is `decibels_under_peak` or more under the voice's loudest moment."""
 
     voice_array, sample_rate = soundfile.read(voice_path, always_2d=True)
     mono_array = voice_array.mean(axis=1)
@@ -49,19 +60,102 @@ def _find_quiet_array(voice_path: Path) -> np.ndarray:
                      for start in range(0, len(mono_array) - step_samples, step_samples)]
     level_array = 20 * np.log10(np.array(loudness_list) + 1e-9)
 
-    return level_array < level_array.max() - SILENCE_DB_UNDER_PEAK
+    return level_array < level_array.max() - decibels_under_peak
+
+
+def _measure_pitch_array(voice_path: Path) -> np.ndarray:
+    """Give me, for every 0.1 s of the voice, how strongly each of the 12 pitch classes sounds (C first), each step's
+    strongest at 1, a step fainter than an eighth of the loudest one shrunk toward 0."""
+
+    voice_array, sample_rate = soundfile.read(voice_path, always_2d=True)
+    mono_array = voice_array.mean(axis=1)
+    window_samples = int(sample_rate * PITCH_WINDOW_SECONDS)
+    step_samples = int(sample_rate * PITCH_STEP_SECONDS)
+    frequency_array = np.fft.rfftfreq(window_samples, d=1.0 / sample_rate)
+    is_sung_array = (frequency_array > SUNG_HERTZ_RANGE[0]) & (frequency_array < SUNG_HERTZ_RANGE[1])
+    class_array = np.round(12 * np.log2(frequency_array[is_sung_array] / 440.0) + 9).astype(int) % 12      # A is class 9
+    window_array = np.hanning(window_samples)
+    padded_array = np.pad(mono_array, (window_samples // 2, window_samples))
+    pitch_array = np.zeros((len(mono_array) // step_samples, 12))
+    for step in range(len(pitch_array)):
+        start = step * step_samples
+        strength_array = np.abs(np.fft.rfft(padded_array[start:start + window_samples] * window_array))[is_sung_array]
+        pitch_array[step] = np.bincount(class_array, weights=strength_array, minlength=12)
+    strongest_array = pitch_array.max(axis=1, keepdims=True)
+    loud_array = np.minimum(1.0, 8.0 * strongest_array / (strongest_array.max() + 1e-9))
+
+    return pitch_array / (strongest_array + 1e-9) * loud_array
+
+
+def find_score_shift(voice_path: Path,
+                     score_path: Path) -> float | None:
+    """Give me how many seconds the score's notes must move (minus: earlier) to lie on the notes the voice really sings, or
+    None when no one shift fits clearly better than every other."""
+
+    note_list = song_score_service.find_vocal_note_list(score_path=score_path)
+    if not note_list:
+        return None
+    pitch_array = _measure_pitch_array(voice_path=voice_path)
+    pitch_array = pitch_array - pitch_array.mean(axis=0)                    # a pitch that sounds all song long says nothing
+    sum_array = np.vstack([np.zeros(12), np.cumsum(pitch_array, axis=0)])   # so a note's sum is one subtraction
+    step_count = len(pitch_array)
+    note_steps = sum(end - start for start, end, _ in note_list) / PITCH_STEP_SECONDS
+    reach_steps = int(round(SCORE_SHIFT_SECONDS_MAX / PITCH_STEP_SECONDS))
+    match_list = []
+    for shift in range(-reach_steps, reach_steps + 1):
+        total = 0.0
+        for start, end, pitch_class in note_list:
+            first = min(step_count, max(0, int(round(start / PITCH_STEP_SECONDS)) + shift))
+            last = min(step_count, max(0, int(round(end / PITCH_STEP_SECONDS)) + shift))
+            total += sum_array[last, pitch_class] - sum_array[first, pitch_class]
+        match_list.append(total / note_steps)
+    match_array = np.array(match_list)
+    best = int(match_array.argmax())
+    near_steps = int(round(1.0 / PITCH_STEP_SECONDS))
+    other_array = np.concatenate([match_array[:max(0, best - near_steps)], match_array[best + near_steps + 1:]])
+    if match_array[best] < SCORE_MATCH_MIN or match_array[best] < SCORE_MATCH_LEAD * other_array.max():
+        return None
+
+    return (best - reach_steps) * PITCH_STEP_SECONDS
+
+
+def _find_unsung_span_list(start: float,
+                           is_quiet_array: np.ndarray) -> list[tuple[float, float]]:
+    """Give me what lies between the sung lines from `start` to the voice's end; a line lasts 1 s or more, its breaths
+    shorter than 0.6 s included."""
+
+    breath_steps = int(round(SILENT_SECONDS_MIN / STEP_SECONDS))
+    line_steps = int(round(SUNG_LINE_SECONDS_MIN / STEP_SECONDS))
+    line_list: list[tuple[int, int]] = []
+    for step in range(int(round(start / STEP_SECONDS)), len(is_quiet_array)):
+        if is_quiet_array[step]:
+            continue
+        if line_list and step - line_list[-1][1] < breath_steps:
+            line_list[-1] = (line_list[-1][0], step + 1)
+        else:
+            line_list.append((step, step + 1))
+    span_list = []
+    last_end = start
+    for line_start, line_end in line_list:
+        if line_end - line_start >= line_steps:
+            span_list.append((last_end, line_start * STEP_SECONDS))
+            last_end = line_end * STEP_SECONDS
+    span_list.append((last_end, len(is_quiet_array) * STEP_SECONDS))
+
+    return span_list
 
 
 def _fit_rest_to_voice(start: float,
                        end: float,
-                       is_quiet_array: np.ndarray) -> tuple[float, float]:
-    """Give me a score's rest with each end moved, at most 2.5 s, to where the voice really stops or starts singing; an
-    end with no such place near it stays where the score put it."""
+                       is_quiet_array: np.ndarray,
+                       reach_seconds: float) -> tuple[float, float]:
+    """Give me a score's rest with each end moved, at most `reach_seconds`, to where the voice really stops or starts
+    singing; an end with no such place near it stays where the score put it."""
 
     step_count = len(is_quiet_array)
     start_step = min(int(round(start / STEP_SECONDS)), step_count)
     end_step = min(int(round(end / STEP_SECONDS)), step_count)
-    reach_steps = int(round(SCORE_FIT_SECONDS / STEP_SECONDS))
+    reach_steps = int(round(reach_seconds / STEP_SECONDS))
     sung_steps = int(round(SUNG_SECONDS_MIN / STEP_SECONDS))
     line_steps = int(round(SUNG_LINE_SECONDS_MIN / STEP_SECONDS))
 
@@ -149,9 +243,34 @@ def find_closed_span_list(voice_path: Path,
     if score_path is None:
         return span_list
     is_quiet_array = _find_quiet_array(voice_path=voice_path)
-    rest_span_list = song_score_service.find_vocal_rest_span_list(score_path=score_path)
-    fitted_list = [_fit_rest_to_voice(start=start, end=end, is_quiet_array=is_quiet_array)
+
+    # 1. the score's rests, moved as a whole to where the song really sings its notes; a song sung earlier than its score
+    #    starts with its own intro, so the first rest still begins at 0
+    found_shift = find_score_shift(voice_path=voice_path, score_path=score_path)
+    shift = 0.0 if found_shift is None else found_shift
+    reach_seconds = SCORE_FIT_SECONDS
+    if found_shift is not None:
+        # the score lies on the melody: its rests are right to within a second, and what fades on past a line's last
+        # note is its echo, not singing
+        reach_seconds = MATCHED_FIT_SECONDS
+        is_quiet_array = _find_quiet_array(voice_path=voice_path, decibels_under_peak=ECHO_DB_UNDER_PEAK)
+    song_seconds = len(is_quiet_array) * STEP_SECONDS
+    moved_list = [(0.0 if start == 0 else start + shift, end + shift)
+                  for start, end in song_score_service.find_vocal_rest_span_list(score_path=score_path)]
+    rest_span_list = [(max(0.0, start), min(song_seconds, end)) for start, end in moved_list
+                      if end > 0 and start < song_seconds]
+
+    # 2. a score moved earlier ends before the song does and knows nothing of what is sung after it: from its last note
+    #    on, the voice alone says where she sings
+    tail_span_list: list[tuple[float, float]] = []
+    note_list = song_score_service.find_vocal_note_list(score_path=score_path)
+    if shift < -SCORE_FIT_SECONDS and note_list:
+        last_note_end = note_list[-1][1] + shift
+        rest_span_list = [span for span in rest_span_list if span[0] < last_note_end - STEP_SECONDS]
+        tail_span_list = _find_unsung_span_list(start=last_note_end, is_quiet_array=is_quiet_array)
+    fitted_list = [_fit_rest_to_voice(start=start, end=end, is_quiet_array=is_quiet_array, reach_seconds=reach_seconds)
                    for start, end in rest_span_list if end - start >= SCORE_REST_SECONDS_MIN]
+    fitted_list += tail_span_list
     long_rest_list = [(start, end) for start, end in fitted_list if end - start >= SILENT_SECONDS_MIN]
 
     return _join_span_list(span_list=[*span_list, *long_rest_list])

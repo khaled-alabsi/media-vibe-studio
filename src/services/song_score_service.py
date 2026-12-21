@@ -4,7 +4,9 @@ where no words are sung, even when the voice split from the song still holds sou
 in), so the mouth tool closes her mouth there.
 
 `find_vocal_rest_span_list` walks the singing voice's notes and rests in order, gives each its length from the score's
-tempo (`Q:`), its note length (`L:`) and its metre (`M:`), and gives back the rests as `(start, end)` seconds."""
+tempo (`Q:`), its note length (`L:`) and its metre (`M:`), and gives back the rests as `(start, end)` seconds.
+`find_vocal_note_list` gives the notes she sings with their pitch, so the mouth tool can find how far the score runs
+off the song it was written for."""
 
 from __future__ import annotations
 
@@ -14,9 +16,12 @@ from pathlib import Path
 
 from models.music_clip_errors import MusicClipSpecError
 
-__all__ = ["find_vocal_rest_span_list"]
+__all__ = ["find_vocal_note_list", "find_vocal_rest_span_list"]
 
 VOCAL_WORD = "vocal"                                          # the singing voice is the one whose name holds this word
+PITCH_CLASS_DICT = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+SHARP_ORDER = "FCGDAEB"                                       # the order a key's sharps come in; its flats come in reverse
+SHARP_COUNT_DICT = {"C": 0, "G": 1, "D": 2, "A": 3, "E": 4, "B": 5, "F": -1}  # how many sharps each major key has
 TOKEN_PATTERN = re.compile(r'"[^"]*"'                         # a chord name over the notes: no time
                            r"|![^!]*!"                        # a decoration: no time
                            r"|(?P<bars>Z)(?P<bar_count>\d*)"  # a rest of whole bars
@@ -104,6 +109,63 @@ def _find_vocal_voice(header_dict: dict,
         raise MusicClipSpecError("the score has no voice to read")
 
     return named_voice_list[0]
+
+
+def _read_key_steps(key_text: str) -> dict[str, int]:
+    """Give me how many half steps the score's key (`K:`, "D#m") moves each note letter: 1 for a sharp, -1 for a flat."""
+
+    step_dict = dict.fromkeys(SHARP_ORDER, 0)
+    match = re.match(r"\s*([A-G])([#b]?)(m(?!aj)|min)?", key_text)
+    if match is None:
+        return step_dict
+    sharp_count = SHARP_COUNT_DICT[match.group(1)] + {"#": 7, "b": -7, "": 0}[match.group(2)]
+    if match.group(3):
+        sharp_count -= 3                                                            # a minor key has 3 sharps fewer
+    for index in range(abs(sharp_count)):
+        letter = SHARP_ORDER[index % 7] if sharp_count > 0 else SHARP_ORDER[-1 - index % 7]
+        step_dict[letter] += 1 if sharp_count > 0 else -1
+
+    return step_dict
+
+
+def find_vocal_note_list(score_path: Path) -> list[tuple[float, float, int]]:
+    """Give me every note the score's singing voice sings, as `(start, end, pitch class)`: seconds from the song's start,
+    and 0 for C up to 11 for B."""
+
+    header_dict, body_dict = _split_voices(score_text=score_path.read_text(encoding="utf-8"))
+    vocal_name = _find_vocal_voice(header_dict=header_dict, body_dict=body_dict)
+    note_length = _read_fraction(text=header_dict.get("L", ""), default=Fraction(1, 8))
+    bar_length = _read_fraction(text=header_dict.get("M", ""), default=Fraction(1))
+    beat_length, beats_a_minute = _read_tempo(text=header_dict.get("Q", "1/4=120"))
+    seconds_a_note = float(note_length / beat_length) * 60.0 / beats_a_minute
+    key_step_dict = _read_key_steps(key_text=header_dict.get("K", ""))
+    note_list = []
+    second = 0.0
+    for bar_text in " ".join(body_dict[vocal_name]).split("|"):
+        bar_step_dict: dict[str, int] = {}                                          # a sharp or flat holds to its bar's end
+        for match in TOKEN_PATTERN.finditer(bar_text):
+            pitch_class = None
+            if match.group("bars") is not None:
+                length = bar_length / note_length * int(match.group("bar_count") or 1)
+            elif match.group("rest") is not None:
+                length = _read_length(text=match.group("rest_length"))
+            elif match.group("note") is not None:
+                length = _read_length(text=match.group("note_length"))
+                sign_text, letter = re.match(r"([\^_=]*)([A-Ga-g])", match.group("note")).groups()
+                if sign_text:
+                    bar_step_dict[letter] = sign_text.count("^") - sign_text.count("_")
+                step = bar_step_dict.get(letter, key_step_dict[letter.upper()])
+                pitch_class = (PITCH_CLASS_DICT[letter.upper()] + step) % 12
+            elif match.group("chord_length") is not None:
+                length = _read_length(text=match.group("chord_length"))
+            else:
+                continue
+            end = second + float(length) * seconds_a_note
+            if pitch_class is not None:
+                note_list.append((second, end, pitch_class))
+            second = end
+
+    return note_list
 
 
 def find_vocal_rest_span_list(score_path: Path) -> list[tuple[float, float]]:

@@ -64,7 +64,8 @@ starts from them instead of from a hand-made page:
   Korea without its maker's written permission, so read it before you cast her. Make every song with its score (ACE
   Music's `--abc --score-output <song>.abc`), and by the song blueprint of its kind when one exists
   (`agent-context/blueprints/`, such as `techno-to-hard-rock.md`). `mouth` closes her mouth wherever the voice is silent, and with
-  `--score <song>.abc` also wherever the score's singing voice rests 1.5 s or more: the split voice can stay loud where
+  `--score <song>.abc` also wherever the score's singing voice rests 1.5 s or more, after it has moved the
+  score to where its melody lies on the sung one: the split voice can stay loud where
   no words are sung (the neon song's voice was loud with no words from 60 to 70 s, and her mouth moved). Before
   `mouth`, look at the listening clip's lips every half second and cut it to the part where they stay closed: Vidu's
   listening clip parts her lips for a second now and then, and `mouth` loops that clip over every silence. `mask --clip
@@ -156,6 +157,8 @@ starts from them instead of from a hand-made page:
   space included: wider than
   about a fifth of the frame is `major`, and so is a screen showing part of her face at the frame's edge.
 - List the score's rests of 1.5 s or more (and the intro, the instrumental parts and the solo), and look at her mouth
-  every half second in each: it is closed. A score can run up to about 2 s off the song: first measure how far the
-  heard voice's entries are from the score's, and move the rests by that. Never judge it from the voice's loudness
+  every half second in each: it is closed. A score can run far off the song (one ran 14.7 s behind): move its rests by
+  the shift the mouth tool finds from the melody (`find_score_shift` in `singer_mouth_service`), never by one you measure
+  from two entries: a check that did was 2.5 s wrong and called a sung word a rest. After the score's last note, the
+  heard voice says where she sings. Never judge it from the voice's loudness
   alone, which stays loud in parts with no words.

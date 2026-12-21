@@ -214,6 +214,59 @@ def test_a_lone_short_sound_at_a_rests_start_does_not_open_her_mouth_defect():
                   str(span_list))
 
 
+def _sing_note_list(note_list: list[tuple[float, float, float]],
+                    seconds: float) -> np.ndarray:
+    """Give me a voice of `seconds` that sings each `(start, end, hertz)` and is silent between."""
+
+    samples = np.zeros(int(RATE * seconds), dtype=np.float32)
+    for start, end, hertz in note_list:
+        first, last = int(start * RATE), int(end * RATE)
+        samples[first:last] = 0.5 * np.sin(2 * np.pi * hertz * np.arange(last - first) / RATE)
+
+    return samples
+
+
+def test_a_score_that_runs_far_off_its_song_is_moved_to_the_melody_defect():
+    # Defect: a song sang its melody 14.6 s before its score had it, and the tool moves a rest's end only 2.5 s: her mouth
+    # stood open over an echo with no words and shut over a held note, in three places of one video.
+    # Fix: the whole score is moved to where its melody lies on the sung one, before its rests are read.
+    hertz_dict = {"C": 261.63, "E": 329.63, "F": 349.23, "G": 392.0, "A": 440.0}
+    # the score: 12 s of rest, a melody of 8 s, 4 s of rest, the melody's 4 s end
+    score_text = "\n".join(["X:1", "M:4/4", "L:1/4", "Q:1/4=60", 'V: Vocal name="Vocal Melody"', "K:C", "V: Vocal",
+                            "z4|z4|z4|C2E2|G2A2|z4|F2C2|"])
+    score_path = Path(tempfile.mkdtemp()) / "song.abc"
+    score_path.write_text(score_text, encoding="utf-8")
+    # the song sings the same melody 8 s earlier, hums an echo inside its rest, and sings one long line the score lacks
+    sung_list = [(4.0, 6.0, "C"), (6.0, 8.0, "E"), (8.0, 10.0, "G"), (10.0, 12.0, "A"), (16.0, 18.0, "F"), (18.0, 20.0, "C")]
+    samples = _sing_note_list(note_list=[(start, end, hertz_dict[letter]) for start, end, letter in sung_list]
+                              + [(23.0, 27.0, 392.0)], seconds=30.0)
+    samples += 0.2 * _sing_note_list(note_list=[(13.0, 14.6, 233.08)], seconds=30.0)
+    voice_path = score_path.with_name("voice.wav")
+    soundfile.write(voice_path, samples, RATE)
+    shift = singer_mouth_service.find_score_shift(voice_path=voice_path, score_path=score_path)
+    harness.check("the score's melody lies 8 s before where it has it", shift is not None and abs(shift + 8.0) < 0.15, str(shift))
+    span_list = singer_mouth_service.find_closed_span_list(voice_path=voice_path, score_path=score_path)
+    wanted_list = [(0.0, 4.0), (12.0, 16.0), (20.0, 23.0), (27.0, 30.0)]
+    is_right = len(span_list) == len(wanted_list) and all(abs(start - wanted_start) < 0.15 and abs(end - wanted_end) < 0.15
+                                                          for (start, end), (wanted_start, wanted_end)
+                                                          in zip(span_list, wanted_list))
+    harness.check("her mouth is closed in the intro, over the echo and after the song, and open over the line the score lacks",
+                  is_right, str(span_list))
+
+
+def test_a_scores_notes_have_the_pitch_its_key_and_its_accidentals_give_them():
+    score_text = "\n".join(["X:1", "M:4/4", "L:1/4", "Q:1/4=60", 'V: Vocal name="Vocal Melody"', "K:D#m", "V: Vocal",
+                            "de=ee|ez3|"])
+    score_path = Path(tempfile.mkdtemp()) / "key.abc"
+    score_path.write_text(score_text, encoding="utf-8")
+    note_list = song_score_service.find_vocal_note_list(score_path=score_path)
+    # D sharp minor sharpens every letter but B: d is D sharp (3), e is E sharp (5); =e is E (4) up to the bar's end
+    harness.check("each note's pitch class, the natural sign holding to its bar's end",
+                  [pitch_class for _, _, pitch_class in note_list] == [3, 5, 4, 4, 5], str(note_list))
+    harness.check("each note's seconds", [(start, end) for start, end, _ in note_list]
+                  == [(0.0, 1.0), (1.0, 2.0), (2.0, 3.0), (3.0, 4.0), (4.0, 5.0)], str(note_list))
+
+
 def test_a_blend_between_two_faces_at_different_places_shows_one_face_defect():
     # Defect: her listening face sat higher in its clip than her singing face, and the 0.2 s blend between them showed
     # two heads at once, one over the other, for a frame or two of a music video.
