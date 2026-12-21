@@ -701,6 +701,19 @@ def _make_place_project(video_style: str) -> dict:
     return {**project, "concept": "who-is", "videoStyle": video_style, "music": "x", "scenes": scene_list}
 
 
+def test_a_quotation_video_with_a_clapperboard_is_refused_defect():
+    # Defect: a quotation video wrote the name on a film clapperboard inside a camera viewfinder; the owner: "Also replace
+    # this movie scene tag. Or remove it."
+    # Fix: the quotation style's workflow names `set_take` in `tools_left_out`, and the build refuses a scene made with it.
+    quotation_project = _make_place_project("quotation")
+    clapperboard_scene = {**quotation_project["scenes"][1], "template": "set_take"}
+    refusal_list = studio_project_service.list_concept_design_refusals(
+        {**quotation_project, "scenes": [quotation_project["scenes"][0], clapperboard_scene]})
+    harness.check("a quotation video with a clapperboard scene is refused, naming the scene and the tool",
+                  any("`set_take`" in refusal and clapperboard_scene["id"] in refusal for refusal in refusal_list),
+                  str(refusal_list))
+
+
 def test_a_place_video_with_a_brush_scene_is_refused_defect():
     # Defect: a long place video closed on a brush scene whose circle ringed a far shore and whose notes stood on sand
     # and open water; the owner: "What is this circle around what? Fuck this brush, it makes no sense. Don't use it again."

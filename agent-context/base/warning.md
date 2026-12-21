@@ -133,6 +133,9 @@ when it is relevant to your work. The constitution's opening says what this file
 - "X died, and six months later Y died" reads as one death causing the other, and no source said so. The owner had
   asked for cause and effect before and asked again: "Where is the cause and effect and relationship?" Join two events
   only when a source says how one led to the other, and never with a count of months between them.
+- A cause of death taken from an encyclopedia alone went out wrong, softened as "one report says", while the son's own
+  book named another. A line that needs "one report says" about a death is a stop sign: open the closest source (the
+  concept's "Timeline research") before the voice is made.
 - A count of people lost its picture, and the fix took the count out of the words: a video that showed one daughter
   for "two daughters" then named only one, and the owner sent it back again. Keep the count and every name, and change
   the picture, never the family.

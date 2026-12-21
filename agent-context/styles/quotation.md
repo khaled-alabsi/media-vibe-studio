@@ -61,7 +61,9 @@ Anti-patterns, never in any video of this style:
      magazine, 1991": "Where is the quotation in this video?", "I see some text about people magazine that i don't
      understand the relationship to it", and "Ah you showing it as subtitles. That is too stupid".
   2. **Who said it, and when** (about 10 seconds): the name, the year, the place, and to whom the words were said
-     (`set_take`, the clapperboard written with where and the name).
+     (`footage_mix`: a photo of the person from the time of the words fills the screen, and `texts` write the name and
+     where in a plain label, each at its word). Never a clapperboard or a camera viewfinder in any scene: the owner,
+     of `set_take` in this part, "Also replace this movie scene tag. Or remove it." The build refuses that tool here.
   3. **The story behind it** (about 50 seconds): what led to the words: the people, the trouble, the day. Told as a
      story with a thread, never as a list of facts.
   4. **What came of it** (about 30 seconds): what happened after the words, and what they changed for the person.
@@ -71,7 +73,7 @@ Anti-patterns, never in any video of this style:
      speak of. The owner, of a story about the person's mother in a video on his wife's words: "I don't understand the
      relationship."
   6. **Why the words were said** (about 8 seconds): one or two sentences that say this is why the person said the words,
-     over a photo not used before (`set_take` with one row that writes the reason, or another tool), never the quotation
+     over a photo not used before (`year_ruler`, running from the story's last year to the year of the words), never the quotation
      again, spoken or on a card. Then the question to the viewer in its own last scene, as the concept's
      ending says: a pause of about 1.5 seconds with no words over a new photo of the person, then the question alone.
 - Each scene says its year and place when the story moves in time.

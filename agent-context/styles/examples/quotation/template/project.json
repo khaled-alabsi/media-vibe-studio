@@ -90,11 +90,6 @@
       "credit": ""
     },
     {
-      "file": "template-s09-words-again-1.jpg",
-      "prompt": "template placeholder",
-      "credit": ""
-    },
-    {
       "file": "template-s10-question-1.jpg",
       "prompt": "template placeholder",
       "credit": ""
@@ -143,68 +138,62 @@
     },
     {
       "id": "s02-take",
-      "title": "Part 2: the take, on a clapperboard",
-      "template": "set_take",
-      "context": "Right after the words: what the person was doing then, written on a clapperboard over their photo.",
+      "title": "Part 2: who said the words, when and where",
+      "template": "footage_mix",
+      "context": "Right after the words: who said them, when and where, over a photo of the person from that time.",
       "data": {
-        "src": "resource:template-s02-take-1.jpg",
-        "face": {
-          "x": 0.3568,
-          "y": 0.1123,
-          "w": 0.3038,
-          "h": 0.3067
-        },
-        "rows": [
+        "footage": [
           {
-            "id": "row-1",
-            "label": "Film",
-            "text": "Title"
+            "id": "then",
+            "kind": "photo",
+            "src": "resource:template-s02-take-1.jpg",
+            "move": "push_in"
+          }
+        ],
+        "texts": [
+          {
+            "id": "name",
+            "text": "The name"
           },
           {
-            "id": "row-2",
-            "label": "Asked",
-            "text": "The question",
-            "big": true
+            "id": "said",
+            "text": "Where, and the year",
+            "place": "bottom"
           }
         ]
       },
       "animations": [
         {
-          "words": "What the person was doing when the words were said.",
+          "words": "The person said these words there, in that year.",
           "mood": "neutral",
           "events": [
             {
-              "action": "slate",
-              "targets": [],
+              "action": "show",
+              "targets": [
+                "then"
+              ],
               "at": 0.0
             },
             {
-              "action": "write",
+              "action": "text",
               "targets": [
-                "row-1"
+                "name"
               ],
-              "at": 0.5
+              "at": 0.1
+            },
+            {
+              "action": "text",
+              "targets": [
+                "said"
+              ],
+              "at": 0.6
             }
           ]
         },
         {
-          "words": "The question that led to the words, said as the board writes it.",
+          "words": "What the person was doing there, in one short sentence.",
           "mood": "neutral",
-          "events": [
-            {
-              "action": "write",
-              "targets": [
-                "row-2"
-              ],
-              "at": 0.62
-            },
-            {
-              "action": "clap",
-              "targets": [],
-              "at": 0.98
-            }
-          ],
-          "hold": 2.0
+          "events": []
         }
       ],
       "avatar": {
@@ -626,107 +615,37 @@
     },
     {
       "id": "s08-why",
-      "title": "Part 8: why, in the person's words",
-      "template": "set_take",
-      "context": "After the choices: when the person said why, written on a clapperboard, then the words.",
+      "title": "Part 8: why the person said the words",
+      "template": "footage_mix",
+      "context": "The story is told: the narrator says that this is why the person said the words of the opening.",
       "data": {
-        "src": "resource:template-s08-why-1.jpg",
-        "face": {
-          "x": 0.3268,
-          "y": 0.1204,
-          "w": 0.3531,
-          "h": 0.3616
-        },
-        "rows": [
+        "footage": [
           {
-            "id": "row-1",
-            "label": "Year",
-            "text": "YEAR"
-          },
-          {
-            "id": "row-2",
-            "label": "Told",
-            "text": "The source",
-            "big": true
+            "id": "why",
+            "kind": "photo",
+            "src": "resource:template-s08-why-1.jpg",
+            "move": "push_in"
           }
         ]
       },
       "animations": [
         {
-          "words": "When and to whom the person said why.",
+          "words": "This is why, in that year, the person said those words.",
           "mood": "neutral",
           "events": [
             {
-              "action": "slate",
-              "targets": [],
+              "action": "show",
+              "targets": [
+                "why"
+              ],
               "at": 0.0
-            },
-            {
-              "action": "write",
-              "targets": [
-                "row-1"
-              ],
-              "at": 0.15
-            },
-            {
-              "action": "write",
-              "targets": [
-                "row-2"
-              ],
-              "at": 0.7
             }
           ]
         },
         {
-          "words": "The person's words, word for word.",
-          "mood": "neutral",
-          "events": [
-            {
-              "action": "clap",
-              "targets": [],
-              "at": 0.9
-            }
-          ]
-        },
-        {
-          "words": "What the choice cost, in one short sentence.",
+          "words": "The reason the story gave, in one short sentence.",
           "mood": "neutral",
           "events": []
-        }
-      ],
-      "avatar": {
-        "shape": "none",
-        "corner": "top-right",
-        "size": "small"
-      },
-      "titleIsDefault": true
-    },
-    {
-      "id": "s09-words-again",
-      "title": "Part 9: the words again, now understood",
-      "template": "transcript_quote",
-      "context": "The story is told: one sentence on what the words mean now, then the words again over a new photo.",
-      "data": {
-        "src": "resource:template-s09-words-again-1.jpg",
-        "face": {
-          "x": 0.3389,
-          "y": 0.0947,
-          "w": 0.2714,
-          "h": 0.2243
-        },
-        "words": "THE QUOTE, WORD FOR WORD, AS THE VOICE SAYS IT"
-      },
-      "animations": [
-        {
-          "words": "One sentence on what the words mean now, then the words again, word for word.",
-          "mood": "neutral",
-          "events": [
-            {
-              "action": "mark",
-              "targets": [],
-              "at": 0.62
-            }
-          ]
         }
       ],
       "avatar": {

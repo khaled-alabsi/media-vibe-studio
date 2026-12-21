@@ -8,6 +8,6 @@
     "script": ["quote-note"]
   },
   "settings": {
-    "design": {"quote_shows_speaker_face": true}
+    "design": {"quote_shows_speaker_face": true, "tools_left_out": ["set_take"]}
   }
 }
