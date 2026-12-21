@@ -109,6 +109,9 @@ async function main() {
   // a page reads its data files (map shapes) from disk next to it, which Chromium refuses for file pages by default
   const browser = await chromium.launch({args: ["--allow-file-access-from-files"]});
   const page = await browser.newPage({viewport: {width, height}, deviceScaleFactor: 1});
+  // the caller's limit on the whole render is the only one: the browser's own 30 s refused a scene on a loaded Mac, where
+  // one screenshot took longer than that
+  page.setDefaultTimeout(0);
   page.on("pageerror", (error) => { throw error; });
   // what the page itself logs goes into the render log, where a layout question is answered from its own numbers
   page.on("console", (message) => console.log(`page: ${message.text()}`));
