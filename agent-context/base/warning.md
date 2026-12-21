@@ -380,3 +380,8 @@ when it is relevant to your work. The constitution's opening says what this file
   years: a volcano's sleep was planned first over a steaming 1985 crater, then over a 2018 photo from a plane whose
   rim still gave off a plume, and each cost a build. Before you plan such a sentence, look at the photo at full size
   for the very thing the sentence says is absent (steam, smoke, water, ruins), and choose one without it.
+- A `wide` step after a `focus` on a large spot (wider than about a third of the photo) does not read as a pull-back:
+  the focus moved the camera mostly sideways with almost no zoom, and the wide moves it back over the same ground, so
+  the viewer sees one glide left and one glide right on the same photo (the constitution's "on one picture the camera
+  travels one way"). The camera check of the build lets it through. Plan a pull-back only after a focus that truly
+  zooms in (a spot of a quarter of the photo or smaller), and otherwise let the photo hold on its focused part.
