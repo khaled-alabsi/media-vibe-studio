@@ -116,7 +116,8 @@ def test_english_number_words_and_digits_are_the_same_word():
     case_list = [("forty", "40"), ("Forty-five", "45"), ("three point five", "3.5"), ("one hundred and five", "105"),
                  ("two thousand twenty five", "2025"), ("nineteen eighty four", "1984"), ("twenty twenty", "2020"),
                  ("three million", "3 million"), ("thousand", "1000"), ("zero", "0"), ("1,000", "one thousand"),
-                 ("3.50", "3.5"), ("forty percent", "40%")]
+                 ("3.50", "3.5"), ("forty percent", "40%"),
+                 ("one thousand dollars a week", "$1,000 a week"), ("twelve million dollars", "$12 million")]
     for spoken, written in case_list:
         harness.check(f"{spoken!r} and {written!r} are one value",
                       _build_numbers(spoken, "en") == _build_numbers(written, "en"),

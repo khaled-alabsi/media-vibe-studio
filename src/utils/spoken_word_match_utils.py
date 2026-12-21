@@ -13,8 +13,9 @@ from utils import spoken_number_utils
 
 # a number written with its separators ("1,000", "3.5"), or a word of letters with its inner apostrophes ("doesn't")
 WORD_PATTERN = re.compile(r"\d+(?:[.,]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?|[^\W\d_]+(?:'[^\W\d_]+)*")
-# the word for a percent sign: said in another place in each language ("yuzde 40" in Turkish), so it is left out of both
-UNCOUNTED_WORD_SET = frozenset({"percent", "prozent", "yuzde"})
+# the word for a percent or a currency sign: said in another place than the sign stands ("yuzde 40" in Turkish, "twelve
+# million dollars" heard as "$12 million"), so it is left out of both
+UNCOUNTED_WORD_SET = frozenset({"percent", "prozent", "yuzde", "dollar", "dollars", "euro", "euros"})
 # the English ending of a number written as a place in a row ("28th", "1st"): taken off, so "28th" and "twenty-eighth" are 28
 ENGLISH_ORDINAL_ENDING_PATTERN = re.compile(r"(?<=\d)(?:st|nd|rd|th)\b")
 # the small words the speech-to-text server drops or adds around a date or a name ("on the twenty-eighth of October" is
@@ -83,7 +84,7 @@ def build_folded_text(text: str) -> str:
 
 def build_word_list(text: str,
                     language: str) -> list[str]:
-    """Give me the words of a line in the spelling the comparison reads: punctuation gone, the percent word left out, and
+    """Give me the words of a line in the spelling the comparison reads: punctuation gone, the percent and currency words left out, and
     every number as digits ("forty", "40" and, in German, "vierzig" are all "40"; in English "twenty-eighth" and "28th" are
     "28", and "twenty eleven" and "2011" are "2011")."""
 
