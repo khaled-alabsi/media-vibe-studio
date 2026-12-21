@@ -13,6 +13,8 @@ import shutil
 from pathlib import Path
 from typing import get_args
 
+from PIL import Image
+
 import config
 from models import output_contract
 from models import output_kind
@@ -88,6 +90,10 @@ PLACE_WORDS = {2: "second", 3: "third"}                        # how a refusal n
 DIVE_TEMPLATE = "place_dive"                                   # the fall from space onto a place
 DIVE_PAGE_NAME = "place_dive.html"                             # its page, which holds the numbers its near-city refusal uses
 DIVE_CITY_ACTION = "city"                                      # the fall's step that shows the nearest city a viewer knows
+RULER_TEMPLATE = "year_ruler"                                  # a life's events on a ruler of years
+RULER_PAGE_NAME = "year_ruler.html"                            # its page, which holds the numbers its focus refusal uses
+RULER_FOCUS_ACTION = "focus"                                   # the ruler's step that moves the camera in on a part of the photo
+RULER_FOCUS_BOXES = ("focus", "focus_next")                    # the boxes a frame's first and second focus go to
 CLOSING_QUESTION_SETTING = "closing_question_scene"           # a concept's design setting: its closing question has its own last scene after a pause
 LONGEST_VIDEO_SETTING = "longest_video_seconds"               # a style's design setting: the longest its video may last, which the build refuses past
 SHORTEST_VIDEO_SETTING = "shortest_video_seconds"             # a style's design setting: the least its video must last, which the build refuses under
@@ -1332,12 +1338,12 @@ def list_tall_template_refusals(project: dict) -> list[str]:
         for position, scene in enumerate(project["scenes"], start=1) if scene["template"] not in allowed]
 
 
-def _read_dive_page_number(page_text: str,
-                           name: str) -> float:
+def _read_page_number(page_text: str,
+                      name: str) -> float:
 
     match = re.search(rf"const {name} = ([0-9.]+);", page_text)
     if match is None:
-        raise ValueError(f"{DIVE_PAGE_NAME} holds no number `{name}`")
+        raise ValueError(f"the tool's page holds no number `{name}`")
 
     return float(match.group(1))
 
@@ -1352,11 +1358,11 @@ def _find_dive_city_refusal(scene: dict) -> str | None:
 
     # 1. The page's own numbers, read from it so the check and the fall never disagree.
     page_text = (config.WEB_TEMPLATES_DIR / DIVE_PAGE_NAME).read_text(encoding="utf-8")
-    earth_radius_km = _read_dive_page_number(page_text=page_text, name="EARTH_RADIUS_KM")
-    max_enlarge = _read_dive_page_number(page_text=page_text, name="MAX_ENLARGE")
-    earth_map_width_px = _read_dive_page_number(page_text=page_text, name="EARTH_MAP_WIDTH_PX")
-    city_span_px = _read_dive_page_number(page_text=page_text, name="CITY_SPAN_PX")
-    city_min_px = _read_dive_page_number(page_text=page_text, name="CITY_MIN_PX")
+    earth_radius_km = _read_page_number(page_text=page_text, name="EARTH_RADIUS_KM")
+    max_enlarge = _read_page_number(page_text=page_text, name="MAX_ENLARGE")
+    earth_map_width_px = _read_page_number(page_text=page_text, name="EARTH_MAP_WIDTH_PX")
+    city_span_px = _read_page_number(page_text=page_text, name="CITY_SPAN_PX")
+    city_min_px = _read_page_number(page_text=page_text, name="CITY_MIN_PX")
     earth_sharp_scale = max_enlarge * earth_map_width_px / (2 * math.pi)  # the closest the earth's photo stays sharp
 
     # 2. The angle between the place and the city, as d3.geoDistance gives it, and where the camera can bring the city.
@@ -1375,6 +1381,74 @@ def _find_dive_city_refusal(scene: dict) -> str | None:
     return (f"the city {city['name']} is {round(city_angle * earth_radius_km)} km from the place, too near to stand apart from "
             f"its marker on the earth ({round(city_px)} px, at least {round(city_min_px)}): name a city farther away, or "
             f"leave the city and its step out")
+
+
+def _find_ruler_focus_refusal(page_text: str,
+                              frame: dict,
+                              box_name: str,
+                              media_dir: Path,
+                              frame_size: tuple[int, int]) -> str | None:
+    """Give me the time ruler's refusal of one focus box its camera cannot come closer to, worked out as its page does."""
+
+    # 1. The page's own numbers, read from it so the check and the page never disagree.
+    band_share = _read_page_number(page_text=page_text, name="BAND_HEIGHT_SHARE")
+    focus_share = _read_page_number(page_text=page_text, name="FOCUS_HEIGHT_SHARE")
+    min_zoom = _read_page_number(page_text=page_text, name="FOCUS_MIN_ZOOM")
+    max_pixel_size = _read_page_number(page_text=page_text, name="MAX_PIXEL_SIZE")
+    push_in_share = _read_page_number(page_text=page_text, name="PUSH_IN_SHARE")
+
+    # 2. How close the box asks the camera to come, and how close the photo's size lets it.
+    file_name_list = _list_resource_files(frame["src"])
+    if not file_name_list or not (media_dir / file_name_list[0]).is_file():
+        return None  # no file of the project to measure; the build names a missing file itself
+    with Image.open(media_dir / file_name_list[0]) as image:
+        photo_width, photo_height = image.size
+    frame_width, frame_height = frame_size
+    area_height = frame_height - round(frame_height * band_share)
+    cover_scale = max(frame_width / photo_width, area_height / photo_height)
+    focus_height_px = focus_share * area_height
+    box_height = frame[box_name]["h"]
+    wanted_zoom = focus_height_px / (box_height * photo_height * cover_scale)
+    sharp_zoom = max_pixel_size / (cover_scale * (1 + push_in_share))
+    if sharp_zoom < min_zoom:
+        return (f"the photo of {frame['id']} ({photo_width} x {photo_height}) is too small for a focus: give the event a "
+                f"larger photo, or a second photo of the event with its own show")
+    if wanted_zoom >= min_zoom:
+        return None
+    tallest_box = math.floor(100 * focus_height_px / (min_zoom * photo_height * cover_scale)) / 100  # rounded down, so it works
+
+    return (f"the {box_name} box of {frame['id']} is {box_height} of the photo's height, too tall for the camera to come "
+            f"closer: give a box at most {tallest_box:.2f} of its height, around the part the words name")
+
+
+def list_ruler_focus_refusals(project: dict,
+                              media_dir: Path) -> list[str]:
+    """Give me one line for each focus of a time ruler its camera has no room for, before the voice; `media_dir` holds the
+    project's pictures."""
+
+    is_short = KINDS_TO_FORMAT[project["kind"]] == video_format.SHORTS
+    frame_size = TALL_FRAME if is_short else web_template_contract_service.WIDE_FRAME
+    page_text = (config.WEB_TEMPLATES_DIR / RULER_PAGE_NAME).read_text(encoding="utf-8")
+    refusal_list = []
+    for position, scene in enumerate(project["scenes"], start=1):
+        if scene["template"] != RULER_TEMPLATE:
+            continue
+        frame_dict = {frame["id"]: frame for frame in scene["data"]["frames"]}
+        focused_id_list = [event["targets"][0] for animation in scene["animations"] for event in animation.get("events") or []
+                           if event["action"] == RULER_FOCUS_ACTION and event.get("targets")]
+        for frame_id, frame in frame_dict.items():
+            # a frame's first focus goes to its first box, a second one to the next; the page names a box that is missing
+            used_box_list = RULER_FOCUS_BOXES[:focused_id_list.count(frame_id)]
+            for box_name in used_box_list:
+                refusal = _find_ruler_focus_refusal(page_text=page_text,
+                                                    frame=frame,
+                                                    box_name=box_name,
+                                                    media_dir=media_dir,
+                                                    frame_size=frame_size) if frame.get(box_name) else None
+                if refusal is not None:
+                    refusal_list.append(f"scene {position} ({scene['title']}): {refusal}")
+
+    return refusal_list
 
 
 def list_scene_data_refusals(project: dict) -> list[str]:
