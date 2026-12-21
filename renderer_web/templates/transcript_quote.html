@@ -5,51 +5,44 @@
 <title>transcript_quote</title>
 <link rel="stylesheet" href="../kit/page_kit.css">
 <style>
-  /* A person's own words, opened on their photo: the portrait fills the frame and pushes in slowly, a strip of paper in the photo's
-     own tone comes up under the chin with a large quotation mark, and a transcript's header types in on it: where and when the words
-     were said. The words themselves are the burned-in subtitles', never written here. */
+  /* A person's own words, opened on their photo: the portrait fills the frame and pushes in slowly, a card of paper in the photo's
+     own tone comes up under the chin with a large quotation mark, and the person's words are written on it large, each word
+     coming in as it is spoken. No subtitles are burned over this scene: the card is where the words stand. */
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #000; }
   #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
-  #strip { position: absolute; box-sizing: border-box; display: flex; align-items: center; gap: 28px; padding: 0 40px 0 34px;
-           border-radius: 6px; will-change: transform; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.35));
-           background: var(--paper, #f4efe6); }
-  #mark { font: 700 230px/0.8 Georgia, "Times New Roman", serif; color: var(--accent, #e11d2a); height: 120px; overflow: visible;
-          transform: translateY(46px); }
-  #source { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; font: 600 44px/1.15 "Inter", system-ui, sans-serif;
-            letter-spacing: 0.06em; text-transform: uppercase; color: #22252a; }
-  #source .line { display: block; white-space: nowrap; overflow: hidden; }
-  #source .line + .line { font-weight: 500; color: #4a4f57; }
+  #card { position: absolute; box-sizing: border-box; padding: 30px 36px 28px 36px;
+          border-radius: 6px; will-change: transform; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.35));
+          background: var(--paper, #f4efe6); }
+  /* the quotation mark stands on the card's top-left corner, so the words take the card's whole width */
+  #mark { position: absolute; left: 18px; top: -62px; font: 700 190px/0.8 Georgia, "Times New Roman", serif;
+          color: var(--accent, #e11d2a); pointer-events: none; }
+  #words { display: block; font: italic 600 64px/1.2 Georgia, "Times New Roman", serif; color: #1d2024; overflow-wrap: break-word; }
+  #words .word { transition: none; }
 </style>
 </head>
 <body>
 <div id="stage"><div id="room">
   <canvas id="photoCanvas"></canvas>
-  <div id="strip"><span id="mark">&ldquo;</span><span id="source"></span></div>
+  <div id="card"><span id="mark">&ldquo;</span><span id="words"></span></div>
 </div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script src="../kit/photo_camera_kit.js"></script>
 <script>
-  // data: {src, face: {x, y, w, h}, source}; the face's box is given in shares of the photo's width and height, hairline to chin.
-  // events: mark (none: the strip comes up with its quotation mark), source (none: the transcript's header types in on the strip).
+  // data: {src, face: {x, y, w, h}, words}; the face's box is given in shares of the photo's width and height, hairline to chin.
+  // events: mark (none: the card comes up with its quotation mark, and the words start to come in, one by one, as they are spoken).
   const PUSH_IN_SHARE = 0.05;              // the photo is this much larger at the scene's end than at its start, as in set_take
-  const SAFE = {left: 120, bottom: 420};   // a Short's safe frame, constitution rule 8: the strip stays above the subtitles
-  const STRIP_HEIGHT_PX = 190;             // the strip's height: the quotation mark and one line of the source; chosen on the tall preview
-  const CHIN_GAP_PX = 30;                  // the least room between the chin and the strip's top
-  const RISE_SECONDS = 0.5;                // the strip comes up in this long
-  const TYPE_SECONDS = 0.5;                // the source types in in this long
+  const SAFE = {left: 120, bottom: 420};   // a Short's safe frame, constitution rule 8
+  const CHIN_GAP_PX = 30;                  // the least room between the chin and the card's top; the quotation mark rises beside the chin
+  const RISE_SECONDS = 0.5;                // the card comes up in this long
+  const WORDS_DONE_BEFORE_END_S = 0.3;     // the last word is in this long before the last spoken line ends, so it is read whole
+  const WORD_FADE_SECONDS = 0.18;          // each word fades in in this long
   const PAPER_WHITE_SHARE = 0.78;          // the paper is the photo's tone under the chin mixed this much with white: never plain white
-  const SOURCE_PX = {most: 44, least: 34}; // the source's size; 34 px is the least a phone reads in a Short
-  const SOURCE_JOIN = " · ";               // the contract joins the source, the year and the place with this
-  const SECONDS = {mark: RISE_SECONDS, source: TYPE_SECONDS};
+  const WORDS_PX = {most: 76, least: 36};  // the words' size, as large as the room allows; 34 px is the least a phone reads in a Short
+  const SECONDS = {mark: RISE_SECONDS};
   const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
-  const smoothstep = (value) => {
-    const share = clamp(value, 0, 1);
-
-    return share * share * (3 - 2 * share);
-  };
-  // a move that passes its end a little and settles back, as a strip pushed up by hand
+  // a move that passes its end a little and settles back, as a card pushed up by hand
   const settleBack = (value) => {
     const share = clamp(value, 0, 1) - 1;
 
@@ -79,46 +72,42 @@
     const placeAt = (scale) => PhotoCameraKit.placePhoto({photoWidth: photoW, photoHeight: photoH, scale, middleX: face.x + face.w / 2, middleY: 0.5,
                                                          areaWidth: FRAME_W, areaHeight: FRAME_H});
 
-    // 2. The strip stands at the bottom of the safe frame; a photo whose chin comes too close to it is refused.
+    // 2. The card stands on the bottom of the safe frame, as tall as its words need; the words take the largest size at which
+    //    the card stays under the chin, and a quote too long for that room at the least size is refused by name.
     const restPlace = placeAt(baseScale);
     const chinY = restPlace.top + (face.y + face.h) * restPlace.height;
-    const stripBottom = FRAME_H - SAFE.bottom;
-    const stripTop = stripBottom - STRIP_HEIGHT_PX;
-    if (stripTop - chinY < CHIN_GAP_PX) {
-      throw new Error(`${data.src}: the chin stands at row ${Math.round(chinY)}, and the strip starts at row ${stripTop}; `
-                      + `choose a portrait with the head higher in the picture`);
-    }
-    const strip = document.getElementById("strip");
-    Object.assign(strip.style, {left: `${SAFE.left}px`, width: `${FRAME_W - 2 * SAFE.left}px`, top: `${stripTop}px`,
-                                height: `${STRIP_HEIGHT_PX}px`});
-    // The source is set in two lines: what the words were said in, then the year and the place, each line shrunk to fit the strip
-    // and never under the Short's smallest readable size; a source too long for that is refused by name.
-    const sourceText = document.getElementById("source");
-    const [sourceName, ...sourceRest] = data.source.split(SOURCE_JOIN);
-    for (const lineText of [sourceName, sourceRest.join(SOURCE_JOIN)].filter(Boolean)) {
-      const line = document.createElement("span");
-      line.className = "line";
-      line.textContent = lineText;
-      sourceText.appendChild(line);
-    }
+    const cardBottom = FRAME_H - SAFE.bottom;
+    const room = cardBottom - (chinY + CHIN_GAP_PX);
+    const card = document.getElementById("card");
+    Object.assign(card.style, {left: `${SAFE.left}px`, width: `${FRAME_W - 2 * SAFE.left}px`, bottom: `${SAFE.bottom}px`});
+    const wordsBlock = document.getElementById("words");
+    const wordList = String(data.words).trim().split(/\s+/).map((text) => {
+      const word = document.createElement("span");
+      word.className = "word";
+      word.textContent = text;
+      wordsBlock.appendChild(word);
+      wordsBlock.appendChild(document.createTextNode(" "));
+
+      return word;
+    });
     await document.fonts.ready;
-    for (const line of sourceText.children) {
-      let size = SOURCE_PX.most;
-      line.style.fontSize = `${size}px`;
-      while (line.scrollWidth > line.clientWidth && size > SOURCE_PX.least) {
-        size -= 1;
-        line.style.fontSize = `${size}px`;
-      }
-      if (line.scrollWidth > line.clientWidth) {
-        throw new Error(`the source line "${line.textContent}" does not fit the strip at ${SOURCE_PX.least} px; `
-                        + `write it shorter, as "Radio interview · 1999 · London"`);
-      }
+    let size = WORDS_PX.most;
+    wordsBlock.style.fontSize = `${size}px`;
+    while (card.offsetHeight > room && size > WORDS_PX.least) {
+      size -= 2;
+      wordsBlock.style.fontSize = `${size}px`;
     }
-    kit.registerText("source", sourceText);
+    if (card.offsetHeight > room) {
+      throw new Error(`${data.src}: the words "${String(data.words).slice(0, 40)}..." need a card ${card.offsetHeight} px tall at `
+                      + `${WORDS_PX.least} px, and only ${Math.round(room)} px stand between the chin and the safe frame's bottom; `
+                      + `cut the quotation to its strongest sentence, or choose a portrait with the head higher`);
+    }
+    const cardTop = cardBottom - card.offsetHeight;
+    kit.registerText("words", wordsBlock);
 
     // 3. The paper takes the tone of the photo where it stands, mixed with white.
     context.drawImage(image, restPlace.left, restPlace.top, restPlace.width, restPlace.height);
-    const sample = context.getImageData(SAFE.left, stripTop, FRAME_W - 2 * SAFE.left, STRIP_HEIGHT_PX).data;
+    const sample = context.getImageData(SAFE.left, cardTop, FRAME_W - 2 * SAFE.left, card.offsetHeight).data;
     const sum = [0, 0, 0];
     for (let index = 0; index < sample.length; index += 4) {
       sum[0] += sample[index];
@@ -127,17 +116,24 @@
     }
     const pixelCount = sample.length / 4;
     const paper = sum.map((channel) => Math.round(channel / pixelCount * (1 - PAPER_WHITE_SHARE) + 255 * PAPER_WHITE_SHARE));
-    strip.style.setProperty("--paper", `rgb(${paper.join(", ")})`);
+    card.style.setProperty("--paper", `rgb(${paper.join(", ")})`);
 
-    // 4. The events in the order of their words.
+    // 4. The card rises at `mark`, and the words come in one by one from then until just before the last spoken line ends, each
+    //    at its share of the letters, as the voice reads them.
     const eventList = timeline.events.filter((event) => event.action in SECONDS)
       .map((event) => ({event, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
     const rise = eventList.find((entry) => entry.event.action === "mark") || null;
-    // The source types in the moment the strip has risen, so the strip never stands empty under its quotation mark while
-    // the words are spoken; a `source` event only brings it in earlier, never later.
-    const sourceEvent = eventList.find((entry) => entry.event.action === "source") || null;
-    const typingStarts = [sourceEvent && sourceEvent.start, rise && rise.start + RISE_SECONDS].filter((start) => start !== null);
-    const typing = typingStarts.length ? {start: Math.min(...typingStarts)} : null;
+    const lastSpokenEnd = Math.max(...timeline.animations.map((one) => one.end));
+    const wordsStart = rise ? rise.start : 0;
+    const wordsEnd = Math.max(wordsStart + WORD_FADE_SECONDS, lastSpokenEnd - WORDS_DONE_BEFORE_END_S);
+    const letterTotal = wordList.reduce((total, word) => total + word.textContent.length, 0);
+    let lettersBefore = 0;
+    const wordStartList = wordList.map((word) => {
+      const start = wordsStart + (wordsEnd - wordsStart) * (lettersBefore / letterTotal);
+      lettersBefore += word.textContent.length;
+
+      return start;
+    });
 
     // 5. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
     const drawMoment = (time) => {
@@ -147,21 +143,27 @@
       context.drawImage(image, place.left, place.top, place.width, place.height);
       const riseShare = rise ? settleBack((time - rise.start) / RISE_SECONDS) : 0;
       const isRisen = Boolean(rise) && time >= rise.start;
-      strip.style.visibility = isRisen ? "visible" : "hidden";
-      strip.style.transform = `translateY(${(1 - riseShare) * (SAFE.bottom + STRIP_HEIGHT_PX)}px)`;
-      const typed = typing ? smoothstep((time - typing.start) / TYPE_SECONDS) : 0;
-      sourceText.style.clipPath = `inset(-20% ${(100 * (1 - typed)).toFixed(2)}% -20% 0)`;
-      window.transcriptQuoteState = {time, scaleNow: place.width / photoW, chinY, strip: {top: stripTop, bottom: stripBottom, risen: isRisen},
-                                     typed, paper, frame: {width: FRAME_W, height: FRAME_H}};
+      card.style.visibility = isRisen ? "visible" : "hidden";
+      card.style.transform = `translateY(${(1 - riseShare) * (SAFE.bottom + card.offsetHeight)}px)`;
+      let shownCount = 0;
+      wordList.forEach((word, index) => {
+        const share = isRisen ? clamp((time - wordStartList[index]) / WORD_FADE_SECONDS, 0, 1) : 0;
+        word.style.opacity = share.toFixed(3);
+        shownCount += share >= 1 ? 1 : 0;
+      });
+      window.transcriptQuoteState = {time, scaleNow: place.width / photoW, chinY, card: {top: cardTop, bottom: cardBottom, risen: isRisen},
+                                     wordsPx: size, shownCount, wordCount: wordList.length, paper, frame: {width: FRAME_W, height: FRAME_H}};
     };
     kit.onSeek(drawMoment);
     drawMoment(0);
-    console.log(`transcript_quote: ${photoW}x${photoH} at ${baseScale.toFixed(3)} screen px per photo px, chin at row ${Math.round(chinY)}, strip rows ${stripTop} to ${stripBottom}`);
+    console.log(`transcript_quote: ${photoW}x${photoH} at ${baseScale.toFixed(3)} screen px per photo px, chin at row ${Math.round(chinY)}, card rows ${cardTop} to ${cardBottom}, words at ${size} px`);
 
-    // 6. The layout report looks at the picture once each event's change is done.
+    // 6. The layout report looks at the picture once the card has risen, and once every word is in.
     for (const {event, start} of eventList) {
       kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + SECONDS[event.action] + 0.1));
     }
+    const lastAnimation = timeline.animations.reduce((last, one) => (one.end > last.end ? one : last));
+    kit.addLayoutMoment(lastAnimation.index, Math.min(sceneEnd - 0.1, wordsEnd + WORD_FADE_SECONDS));
   });
 </script>
 </body>

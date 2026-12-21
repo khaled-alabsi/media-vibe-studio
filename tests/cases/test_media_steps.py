@@ -1055,6 +1055,43 @@ def test_a_scene_after_one_that_ends_on_black_fades_in_from_black_not_from_a_lig
     harness.check("the video decodes cleanly", media_probe_service.decode_whole(root / "out.mp4") == "")
 
 
+def test_a_scene_whose_picture_writes_its_words_gets_no_burned_subtitles_while_the_others_keep_theirs_defect():
+    # Defect: a quotation Short showed its opening quote only as small subtitles, and the owner: "Ah you showing it as
+    # subtitles. That is too stupid". Fix: the quote card writes the words large, and the assembly burns no subtitles over
+    # a scene whose picture writes its own words, so they never stand twice; the subtitle file still holds them.
+    root = Path(tempfile.mkdtemp())
+    scenes = []
+    for index, text in enumerate(("It's too late for me.", "He said it in nineteen ninety-one."), start=1):
+        slug = f"s0{index}-a"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=gray:s=320x180:r=30:d=1.5",
+                        "-c:v", "libx264", "-pix_fmt", "yuv420p", str(root / f"{slug}.mp4")], check=True)
+        audio_dir = root / "03_audio" / slug
+        audio_dir.mkdir(parents=True)
+        soundfile.write(audio_dir / "scene.wav", np.zeros(int(24000 * 1.5), dtype=np.float32), 24000)
+        scenes.append({"slug": slug, "duration": 1.5, "sampleRate": 24000, "audio": f"03_audio/{slug}/scene.wav",
+                       "animations": [{"index": 1, "start": 0.0, "end": 1.2, "text": text}]})
+    clips = [{"slug": scene["slug"], "path": str(root / f"{scene['slug']}.mp4")} for scene in scenes]
+    burned_text_list = []
+    real_overlay = subtitle_image_service.build_subtitle_overlay
+
+    def recording_overlay(cues, *args, **kwargs):
+        burned_text_list.extend(cue["text"] for cue in cues)
+        return real_overlay(cues, *args, **kwargs)
+
+    subtitle_image_service.build_subtitle_overlay = recording_overlay
+    try:
+        video_assembly_service.assemble_video(clips, {"language": "en", "scenes": scenes}, root, root / "out.mp4",
+                                              AssemblySettings(is_burning_captions=True, word_writing_slugs=["s01-a"]))
+    finally:
+        subtitle_image_service.build_subtitle_overlay = real_overlay
+    harness.check("no subtitle is burned over the scene that writes its own words", "It's too late for me." not in burned_text_list,
+                  str(burned_text_list))
+    harness.check("the other scene keeps its burned subtitle", "He said it in nineteen ninety-one." in burned_text_list,
+                  str(burned_text_list))
+    srt_text = "".join(path.read_text(encoding="utf-8") for path in root.rglob("*.srt"))
+    harness.check("the subtitle file still holds the written scene's words", "It's too late for me." in srt_text, srt_text[:300])
+
+
 def test_an_mp4s_frames_are_read_from_its_container_and_only_a_file_that_stores_none_is_decoded_defect():
     # Defect: joining a 13-minute video spent 95 of its 139 s measuring its 12 scene clips, since each was decoded whole
     # only to count its frames, a number an MP4 already stores. Fix: the stored count is read; a file that stores none (a

@@ -51,10 +51,13 @@ Anti-patterns, never in any video of this style:
   half, room under the chin, calm, on a plain or blurred background, big enough to fill the tall frame. Of several, the
   one closest in time to the words wins.
 - The six parts, in this order:
-  1. **The words** (about 8 seconds): the quotation, over the portrait (`transcript_quote`, `mark` on the first word;
-     the source types in by itself as the strip rises, so the strip never stands empty under its quotation mark).
-     In the person's own voice when the quote note holds a free recording of it, else said by the narrator. The
-     subtitles show the words in quotation marks; nothing else on screen writes them.
+  1. **The words** (about 8 seconds): the quotation, over the portrait (`transcript_quote` with the words in its
+     `words`, `mark` on the first word): a card under the chin writes the words large, each word coming in as it is
+     spoken, and no subtitles are burned over the scene. In the person's own voice when the quote note holds a free
+     recording of it, else said by the narrator. The card holds the words only: where and when they were said comes in
+     part 2, at the sentence that says it. The owner, of a quote shown only as subtitles under a card that read "People
+     magazine, 1991": "Where is the quotation in this video?", "I see some text about people magazine that i don't
+     understand the relationship to it", and "Ah you showing it as subtitles. That is too stupid".
   2. **Who said it, and when** (about 10 seconds): the name, the year, the place, and to whom the words were said
      (`set_take`, the clapperboard written with where and the name).
   3. **The story behind it** (about 50 seconds): what led to the words: the people, the trouble, the day. Told as a
@@ -62,8 +65,8 @@ Anti-patterns, never in any video of this style:
   4. **What came of it** (about 30 seconds): what happened after the words, and what they changed for the person.
   5. **The person in depth** (about 60 seconds): two or three stories of the character the words open (a habit, a
      fear, a choice), each told whole, each with its year and place.
-  6. **Back to the words** (about 15 seconds): the words once more (`transcript_quote` again, both events at its
-     start, on a photo not used before), then the question to the viewer in its own last scene, as the concept's
+  6. **Back to the words** (about 15 seconds): the words once more (`transcript_quote` again, its card written with the
+     same words, `mark` at the end of the one sentence before them, on a photo not used before), then the question to the viewer in its own last scene, as the concept's
      ending says: a pause of about 1.5 seconds with no words over a new photo of the person, then the question alone.
 - Each scene says its year and place when the story moves in time.
 
@@ -149,3 +152,10 @@ about 25 words is cut to its strongest sentence.
 - The ending asks the viewer one question they can answer in a comment, about the words ("Would you have said it?").
 - Tell where the person came from as plain facts with their year and place (the concept's "Never humiliate the
   person").
+
+## Scene review
+
+- Refuse as `major` an opening or a closing whose quotation a viewer cannot read on the picture itself: look at the
+  stills of the words' scenes, and check that the card writes the person's words large, that each word comes in as it
+  is spoken, that no subtitle repeats them under the card, and that nothing on the card names a source, a year or a
+  place before the voice says it.

@@ -67,6 +67,9 @@ PHASE_ACTIONS = {output_kind.VIDEO: "assembling the video",   # what the phase's
                  output_kind.SILENT: "assembling the video without a voice",
                  output_kind.ANIMATION: "exporting the animation",
                  output_kind.IMAGE: "exporting the picture"}
+# the tools that write a scene's spoken words on the picture themselves, so no subtitles are burned over them; the owner,
+# of a quote left to the subtitles: "Ah you showing it as subtitles. That is too stupid"
+WORD_WRITING_TEMPLATES = frozenset({"transcript_quote"})
 
 
 def _end_phase(ctx: RunContext,
@@ -418,11 +421,13 @@ def _assemble_video(ctx: RunContext,
                                                                         side=opening_side,
                                                                         cache_dir=face_cache_dir)
             presenter_clips[slug] = str(opening_clip)
+    word_writing_slugs = [clip["slug"] for clip in clips if _read_template(clip) in WORD_WRITING_TEMPLATES]
     settings = AssemblySettings(is_burning_captions=is_burning_captions, video_format_name=video_format_name,
                                 presenter_clips=presenter_clips, presenter_opening_slugs=opening_slugs,
                                 presenter_listening_clip=presenter_listening_clip, character_clips=character_clips,
                                 avatar_looks={slug: look for slug, look in (run_input.get("studioAvatars") or {}).items()
-                                              if slug in presenter_clips})
+                                              if slug in presenter_clips},
+                                word_writing_slugs=word_writing_slugs)
     assembled = video_assembly_service.assemble_video(clips, timing, ctx.paths.output_root, output_file, settings)
 
     # which version of her this video holds: the next `--presenter-final` and the run's last line read it

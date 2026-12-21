@@ -1,11 +1,11 @@
 {
   "template": "transcript_quote",
-  "hint": "A person's own words, opened on their photo: a strip with a quotation mark and the source",
-  "use_for": "the opening of a video that starts on a person's own words, and its closing where the words come back: the photo fills the tall frame and pushes in slowly; at the quote's first word a strip of paper in the photo's own tone comes up under the chin with a large quotation mark in the accent colour (`mark`), and as it rises a transcript's header types in on it, the source, the year and the place (`source` brings it in earlier, at a lead-in that says where the quote was said). The quote's own words are never written on the strip: the burned-in subtitles show every spoken word, in quotation marks for the person's own voice, so the strip holds only where the words come from. Needs one tall photo of the person as one of the request's pictures (`resource:<file>`), with room under the chin, and the box of the face, which you read off the photo",
+  "hint": "A person's own words, opened on their photo: a card with a quotation mark and the words, large",
+  "use_for": "the opening of a video that starts on a person's own words, and its closing where the words come back: the photo fills the tall frame and pushes in slowly; at the quote's first word a card of paper in the photo's own tone comes up under the chin with a large quotation mark in the accent colour (`mark`), and the person's words are written on it large, each word coming in as the voice says it, all of them in before the scene's last line ends. No subtitles are burned over this scene, so the words stand once on the screen, on the card. Needs one tall photo of the person as one of the request's pictures (`resource:<file>`), with room under the chin, the box of the face, which you read off the photo, and the words as they are spoken",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["src", "face", "source"],
+    "required": ["src", "face", "words"],
     "properties": {
       "src": {
         "title": "The photo",
@@ -19,7 +19,7 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["x", "y", "w", "h"],
-        "description": "the box of the person's face in the photo, from hairline to chin and ear to ear; the strip comes up under its lower edge and never covers it",
+        "description": "the box of the person's face in the photo, from hairline to chin and ear to ear; the card comes up under its lower edge and never covers it",
         "properties": {
           "x": {"title": "Left edge", "type": "number", "minimum": 0, "maximum": 1, "description": "the box's left edge, as a share of the photo's width"},
           "y": {"title": "Top edge", "type": "number", "minimum": 0, "maximum": 1, "description": "the box's top edge, as a share of the photo's height"},
@@ -27,43 +27,39 @@
           "h": {"title": "Height", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's height, as a share of the photo's height"}
         }
       },
-      "source": {
-        "title": "Where the words were said",
+      "words": {
+        "title": "The person's words",
         "type": "string",
-        "maxLength": 48,
-        "hint": "BBC Radio 4 interview · 1999 · London",
-        "description": "the transcript's header that types in at `source`: where, when and where on earth the person said the words, joined by ' · '; never words the voice says"
+        "minLength": 2,
+        "maxLength": 160,
+        "hint": "It's too late for me. Don't let it happen to anyone else.",
+        "description": "the quotation as the voice says it in this scene, word for word, without the quotation marks: the card writes it large, word by word as it is spoken. Never a lead-in sentence the narrator says before the words"
       }
     }
   },
   "ids": {},
   "actions": {
     "mark": {
-      "hint": "The strip comes up with its quotation mark",
+      "hint": "The card comes up, and the words start to come in",
       "targets": "none",
-      "does": "a strip of paper in the photo's own tone comes up under the chin with a large quotation mark in the accent colour, and stays to the scene's end. Put it on the quote's first word"
-    },
-    "source": {
-      "hint": "The source types in on the strip",
-      "targets": "none",
-      "does": "the transcript's header types in on the strip after the quotation mark, in half a second. Without this event it types in by itself the moment the strip has risen, so the strip never stands empty; the event only brings it in earlier, such as on a lead-in sentence before `mark`"
+      "does": "a card of paper in the photo's own tone comes up under the chin with a large quotation mark in the accent colour, and the person's words come in on it one by one, as they are spoken, to the scene's last line; the card stays to the scene's end. Put it on the quote's first word"
     }
   },
   "design_notes": [
-    "Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed. Choose a photo with the head in its upper half, so the strip has room under the chin above the subtitles.",
-    "Never write the quote's words anywhere in the scene: the subtitles show them, and the same words twice on screen break the rule to name a thing once.",
-    "Give `mark` on the quote's first word and `source` on the sentence that says where the words were said; in the closing scene both may stand at its start.",
+    "Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed. Choose a photo with the head in its upper half, so the card has room under the chin.",
+    "Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it; a quotation that does not fit under the chin at the least size is refused by name: cut it to its strongest sentence, marked with \"...\".",
+    "Give `mark` on the quote's first word. In a closing scene that says one sentence before the words, `mark` stands on the words' own sentence.",
+    "Never write where or when the words were said on this card: the next scene says it, at the sentence that names it.",
     "Use it at most twice in a video: for the opening on the person's words and for the closing that brings them back."
   ],
   "example": {
     "data": {
       "src": "sample:example-photo.jpg",
       "face": {"x": 0.395, "y": 0.16, "w": 0.115, "h": 0.21},
-      "source": "Radio interview · 1999 · London"
+      "words": "I never wanted to be famous. I wanted to be great."
     },
     "events": [
-      {"animation": 1, "action": "mark", "targets": []},
-      {"animation": 2, "action": "source", "targets": []}
+      {"animation": 1, "action": "mark", "targets": []}
     ]
   }
 }

@@ -29,3 +29,6 @@ class AssemblySettings:
     # a studio project's avatars: each scene's slug and `{"shape": "circle", "place": (left, top, side)}`, the place
     # the owner chose for its round face; a scene with none uses the presenter's own round face and place
     avatar_looks: dict[str, dict] = field(default_factory=dict)
+    # the slugs of the scenes whose picture writes their spoken words itself (a quote card): no subtitles are burned
+    # over them, so the same words never stand twice on the screen; the subtitle file still holds them
+    word_writing_slugs: list[str] = field(default_factory=list)

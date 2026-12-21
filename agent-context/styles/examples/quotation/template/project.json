@@ -105,7 +105,7 @@
       "id": "s01-words",
       "title": "Part 1: the words, as a transcript",
       "template": "transcript_quote",
-      "context": "The video's first seconds: the person's own words, typed as a transcript over their photo, with the source.",
+      "context": "The video's first seconds: the person's own words, written large on a card over their photo as they are spoken.",
       "data": {
         "src": "resource:template-s01-words-1.jpg",
         "face": {
@@ -114,7 +114,7 @@
           "w": 0.306,
           "h": 0.3106
         },
-        "source": "SOURCE · YEAR · CITY"
+        "words": "THE QUOTE, WORD FOR WORD, AS THE VOICE SAYS IT"
       },
       "animations": [
         {
@@ -129,15 +129,9 @@
           ]
         },
         {
-          "words": "Who asked, where and when it was said, in one short sentence.",
+          "words": "The rest of the quote, word for word, when it takes a second sentence.",
           "mood": "neutral",
-          "events": [
-            {
-              "action": "source",
-              "targets": [],
-              "at": 0.35
-            }
-          ]
+          "events": []
         }
       ],
       "avatar": {
@@ -720,7 +714,7 @@
           "w": 0.2714,
           "h": 0.2243
         },
-        "source": "SOURCE · YEAR · CITY"
+        "words": "THE QUOTE, WORD FOR WORD, AS THE VOICE SAYS IT"
       },
       "animations": [
         {
@@ -731,11 +725,6 @@
               "action": "mark",
               "targets": [],
               "at": 0.62
-            },
-            {
-              "action": "source",
-              "targets": [],
-              "at": 0.63
             }
           ]
         }

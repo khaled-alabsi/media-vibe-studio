@@ -353,7 +353,7 @@ def assemble_video(scene_clips: list[dict],
     timing_by_slug = {scene["slug"]: scene for scene in timing["scenes"]}
     is_voiced = timing.get("voice") != output_kind.NO_VOICE
     rate = timing["scenes"][0]["sampleRate"] if is_voiced else 0
-    narration, cues, placed, offset = [], [], [], 0.0
+    narration, cues, burned_cue_list, placed, offset = [], [], [], [], 0.0
     for clip in scene_clips:
         facts = media_probe_service.probe_media(Path(clip["path"]))
         clip_seconds = facts["video"]["frames"] / facts["video"]["fps"]
@@ -368,7 +368,11 @@ def assemble_video(scene_clips: list[dict],
         scene_timing = timing_by_slug[clip["slug"]]
         if is_voiced:
             narration.append(_match_audio_length(output_root / scene_timing["audio"], clip_seconds, rate))
-        cues += srt_utils.build_cues(scene_timing["animations"], offset)
+        scene_cue_list = srt_utils.build_cues(scene_timing["animations"], offset)
+        cues += scene_cue_list
+        # a scene whose picture writes its spoken words itself gets no subtitles burned over it
+        if clip["slug"] not in settings.word_writing_slugs:
+            burned_cue_list += scene_cue_list
         placed.append({"slug": clip["slug"], "start": round(offset, 3), "seconds": round(clip_seconds, 3),
                        "isFallback": clip.get("isFallback", False)})
         offset += clip_seconds
@@ -512,7 +516,7 @@ def assemble_video(scene_clips: list[dict],
                                        clip_path=Path(character_clip["clip"]), place=tuple(character_clip["place"]),
                                        start=scene["start"], end=end)
         if is_burning_captions:
-            overlay = subtitle_image_service.build_subtitle_overlay(cues, offset, work_dir, video_format_name)
+            overlay = subtitle_image_service.build_subtitle_overlay(burned_cue_list, offset, work_dir, video_format_name)
             steps.append(f"[{last}][{len(input_files)}:v]overlay=0:0:format=auto[picture]")
             last = "picture"
             input_files.append(overlay)

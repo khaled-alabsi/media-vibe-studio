@@ -300,9 +300,10 @@
 
 ## `transcript_quote`
 
-- Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed. Choose a photo with the head in its upper half, so the strip has room under the chin above the subtitles.
-- Never write the quote's words anywhere in the scene: the subtitles show them, and the same words twice on screen break the rule to name a thing once.
-- Give `mark` on the quote's first word and `source` on the sentence that says where the words were said; in the closing scene both may stand at its start.
+- Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed. Choose a photo with the head in its upper half, so the card has room under the chin.
+- Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it; a quotation that does not fit under the chin at the least size is refused by name: cut it to its strongest sentence, marked with "...".
+- Give `mark` on the quote's first word. In a closing scene that says one sentence before the words, `mark` stands on the words' own sentence.
+- Never write where or when the words were said on this card: the next scene says it, at the sentence that names it.
 - Use it at most twice in a video: for the opening on the person's words and for the closing that brings them back.
 
 ## `transform_plane`
