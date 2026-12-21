@@ -426,6 +426,11 @@ Anti-patterns, never in any video of this style:
 - A `screen_recording` scene of this style sets `film_under_captions` to true, so the place's film fills the frame down
   to its bottom with the captions on it; without it the tool keeps a solid strip under the film for the captions, which
   reads as a black band under the clip (an Aral Sea draft).
+- A picture from space or a map that a source annotated (drawn outlines, red rings, arrows, words such as "Land
+  Bridge" or "laboratory") shows words and marks the voice never says (constitution rule 3), and a camera move carries
+  them to the frame's edge (rule 8). Before you plan it, look for drawn marks on it: cut a copy without them, or remove
+  them in a copy (fill each mark from the ground round it) and look at the copy at full size for a smear, or choose
+  another picture. An Aral Sea draft showed NASA's "Land Bridge" and "Kantubek (laboratory)" labels for 20 seconds.
 - A photo is shown whole and large. A wide photo goes to a tool that fills the tall frame by moving across it
   (`spotlight_photo`), never small between empty bands, and no tool pads a photo with a copy of itself
   (constitution rule 4).
