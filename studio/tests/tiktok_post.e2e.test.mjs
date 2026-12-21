@@ -19,10 +19,10 @@ const PAGE = `<!doctype html><meta charset="utf-8">
 <div id="hint" role="dialog" style="display:none">Automatische Inhaltsprüfungen aktivieren?
   <button onclick="hint.remove()">Abbrechen</button><button onclick="window.isSettingChanged=true">Einschalten</button></div>
 <div contenteditable="true" id="caption">film</div>
-<div onclick="cover.style.display='block'">Cover bearbeiten</div>
+<div><img id="box"><div onclick="cover.style.display='block'">Cover bearbeiten</div></div>
 <div id="cover" role="dialog" style="display:none"><span onclick="picture.click()">Cover hochladen</span>
   <input type="file" id="picture" style="display:none"><span id="shown"></span>
-  <button onclick="window.coverName=picture.files[0].name;cover.style.display='none'">Speichern</button></div>
+  <button onclick="window.coverName=picture.files[0].name;showCover();cover.style.display='none'">Speichern</button></div>
 <div onclick="more.style.display='block'">Mehr anzeigen</div>
 <div id="more" style="display:none"><div><span>KI-generierter Inhalt</span><input type="checkbox" role="switch" id="label"
   onclick="if(!window.isAsked){event.preventDefault();ask.style.display='block'}"></div></div>
@@ -32,6 +32,11 @@ const PAGE = `<!doctype html><meta charset="utf-8">
 <script>
 film.onchange=()=>{state.textContent='1%';setTimeout(()=>{state.textContent='Hochgeladen（1MB）';hint.style.display='block'},200)};
 picture.onchange=()=>{shown.innerHTML='<button>Uploaded cover image</button>'};
+// the first window.blackCount saves leave the film's own black first frame in the box, as TikTok Studio once did
+const showCover=async()=>{window.saveCount=(window.saveCount||0)+1;let shownPicture=picture.files[0];
+  if(window.saveCount<=(window.blackCount||0)){const black=new OffscreenCanvas(486,648);black.getContext('2d').fillRect(0,0,486,648);
+    shownPicture=await black.convertToBlob()}
+  box.src=URL.createObjectURL(shownPicture)};
 </script>`;
 
 let browser;
@@ -45,7 +50,11 @@ before(async () => {
   video = path.join(folder, "film.mp4");
   cover = path.join(folder, "face.png");
   writeFileSync(video, "film");
-  writeFileSync(cover, "face");
+  // a real picture, since the post compares the cover TikTok shows with it
+  const page = await browser.newPage({ viewport: { width: 270, height: 480 } });
+  await page.setContent("<body style='margin:0;height:480px;background:linear-gradient(to right,#fff,#446)'>");
+  await page.screenshot({ path: cover });
+  await page.close();
 });
 
 after(async () => {
@@ -73,6 +82,28 @@ test("the film goes up with its caption, tags and cover, and is sent once", asyn
   assert.equal(await page.evaluate(() => window.sent), undefined, "filling in posts nothing");
   await publish(page);
   assert.equal(await page.evaluate(() => window.sent), 1);
+});
+
+test("a cover TikTok shows black is put on again before the post defect", async () => {
+  // Defect: on one of three tries TikTok's page showed a black cover though ours was saved, and the post would have gone
+  // out with it. Now the shown cover is compared with ours, and put on again when it is another picture.
+  const page = await openPage(PAGE.replace("<script>", "<script>window.blackCount=1;"));
+  await fillUploadPage(page, { video, caption: CAPTION, cover, hasAiLabel: false });
+  assert.equal(await page.evaluate(() => window.saveCount), 2);
+  assert.equal(await page.evaluate(() => window.sent), undefined, "filling in posts nothing");
+});
+
+test("a cover that stays black is refused before the post", async () => {
+  const page = await openPage(PAGE.replace("<script>", "<script>window.blackCount=99;"));
+  await assert.rejects(fillUploadPage(page, { video, caption: CAPTION, cover, hasAiLabel: false }),
+                       (error) => error instanceof TikTokPostError && error.message.includes("cover"));
+  assert.equal(await page.evaluate(() => window.sent), undefined);
+});
+
+test("a cover TikTok shows right is saved only once", async () => {
+  const page = await openPage();
+  await fillUploadPage(page, { video, caption: CAPTION, cover, hasAiLabel: false });
+  assert.equal(await page.evaluate(() => window.saveCount), 1);
 });
 
 test("a post still in review is never named by an older post's link defect", async () => {

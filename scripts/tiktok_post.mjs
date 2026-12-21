@@ -27,7 +27,13 @@ const UPLOAD_WAIT_MS = 20 * 60 * 1000;                             // our choice
 const POST_WAIT_MS = 2 * 60 * 1000;                                // our choice: TikTok needed seconds
 const LETTER_PAUSE_MS = 60;                                        // our choice: a tag is typed at a person's pace
 const CAPTION_TRIES = 3;                                           // TikTok's editor once dropped a line that went in whole on the next try
-const MINUTE_STEP = 5;                                             // TikTok's list of minutes: 00, 05, 10, ...
+const COVER_TRIES = 3;                                             // our choice: one of three tries once showed a black cover
+const COVER_WAIT_MS = 4000;                                        // our choice: the right cover showed at once
+const COVER_PAUSE_MS = 500;                                        // our choice: the time between two looks at the cover
+const COVER_COLUMNS = 12;                                          // our choice: a small copy, 3 wide to 4 tall as TikTok's box
+const COVER_ROWS = 16;                                             // our choice, as above
+const COVER_DIFFERENCE_LIMIT = 10;                                 // our choice, of 255: TikTok's saved copy is packed smaller
+const MINUTE_STEP = 5;                                            // TikTok's list of minutes: 00, 05, 10, ...
 const MONTH_STEPS = 2;                                             // TikTok plans at most 30 days ahead, at most two months on
 
 // The words on TikTok's page. The browser asks for the page in German, so they are the same on every computer.
@@ -94,6 +100,46 @@ async function setCover(page, cover) {
   await dialog.waitFor({ state: "hidden" });
 }
 
+/** How far the cover TikTok shows is from the picture we gave: the mean difference in brightness (0 to 255) of a small
+ *  copy of both. TikTok shows the middle of a tall picture, so ours is cut the same way. */
+export async function calculateCoverDifference(page, cover) {
+  const image = page.getByText(WORDS.editCover, { exact: true }).first()
+    .locator("xpath=ancestor::*[.//img][1]").locator("img").first();
+  if ((await image.count()) === 0) return Infinity;
+
+  return image.evaluate(async (shown, { pictureText, columns, rows }) => {
+    // our own picture is always shown from the browser's memory; any other address holds a picture TikTok made
+    if (!shown.src.startsWith("blob:") || !shown.naturalWidth) return Infinity;
+    const wanted = await createImageBitmap(new Blob([Uint8Array.from(atob(pictureText), (letter) => letter.charCodeAt(0))]));
+    const aspect = shown.naturalWidth / shown.naturalHeight;
+    const readBrightnessList = (picture, width, height) => {
+      const cutWidth = Math.min(width, height * aspect);
+      const cutHeight = Math.min(height, width / aspect);
+      const context = new OffscreenCanvas(columns, rows).getContext("2d");
+      context.imageSmoothingQuality = "high";
+      context.drawImage(picture, (width - cutWidth) / 2, (height - cutHeight) / 2, cutWidth, cutHeight, 0, 0, columns, rows);
+      const { data } = context.getImageData(0, 0, columns, rows);
+      return Array.from({ length: columns * rows }, (_, index) => (data[index * 4] + data[index * 4 + 1] + data[index * 4 + 2]) / 3);
+    };
+    const wantedList = readBrightnessList(wanted, wanted.width, wanted.height);
+    const shownList = readBrightnessList(shown, shown.naturalWidth, shown.naturalHeight);
+    return shownList.reduce((sum, value, index) => sum + Math.abs(value - wantedList[index]), 0) / shownList.length;
+  }, { pictureText: readFileSync(cover).toString("base64"), columns: COVER_COLUMNS, rows: COVER_ROWS });
+}
+
+/** Look at the cover TikTok shows, and put ours on again when it is another picture. */
+async function ensureCover(page, cover) {
+  for (let attempt = 1; ; attempt += 1) {
+    const deadline = Date.now() + COVER_WAIT_MS;
+    do {
+      if ((await calculateCoverDifference(page, cover)) <= COVER_DIFFERENCE_LIMIT) return;
+      await page.waitForTimeout(COVER_PAUSE_MS);
+    } while (Date.now() < deadline);
+    if (attempt === COVER_TRIES) throw new TikTokPostError("TikTok shows another cover than the picture given");
+    await setCover(page, cover);
+  }
+}
+
 /** Switch on TikTok's label for AI-generated content. */
 async function switchOnAiLabel(page) {
   await page.getByText(WORDS.more, { exact: true }).click();
@@ -156,6 +202,7 @@ export async function fillUploadPage(page, { video, caption, cover, hasAiLabel, 
   if (cover) await setCover(page, cover);
   if (hasAiLabel) await switchOnAiLabel(page);
   if (publishTime) await setPublishTime(page, publishTime);
+  if (cover) await ensureCover(page, cover); // last, since TikTok can still change the cover after it was saved
 }
 
 /** Press the post button once, and wait for TikTok Studio's list. It gives no link: a new post has none in the list

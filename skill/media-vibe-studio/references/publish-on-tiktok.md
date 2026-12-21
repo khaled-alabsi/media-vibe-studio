@@ -86,7 +86,9 @@ node scripts/tiktok_post.mjs post film.mp4 caption.txt cover.png
 
 Use `try` in place of `post` to fill in the page without posting, and add `--ai-label` when the rule above asks for the
 label. TikTok shows a new video only to its owner until its review ends, which can take a few minutes. The command
-prints no link, since a video in review has none yet: find it in TikTok Studio's list by its caption.
+prints no link, since a video in review has none yet: find it in TikTok Studio's list by its caption. Before the post,
+the command compares the cover TikTok shows with yours, puts yours on again when they differ, and posts nothing when
+TikTok still shows another picture.
 
 The command opens a visible Chrome window that carries none of the marks of a browser driven by a program. Keep it that
 way: TikTok showed videos posted from a hidden, program-marked browser to nobody, each public with 0 views, while the
