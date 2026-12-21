@@ -6,6 +6,7 @@ on from those files as they do for any run."""
 
 from __future__ import annotations
 
+import math
 import os
 import re
 import shutil
@@ -84,6 +85,9 @@ WELCOME_TOOL = "agenda"                                        # the tool that d
 WELCOME_PLACE = 2                                              # the welcome's place among the scenes: right after the introduction
 WELCOME_PLACE_AFTER_FILM_STRIP = 3                             # its place in a style that opens on a film strip: the strip, the introduction, the welcome
 PLACE_WORDS = {2: "second", 3: "third"}                        # how a refusal names each of those places
+DIVE_TEMPLATE = "place_dive"                                   # the fall from space onto a place
+DIVE_PAGE_NAME = "place_dive.html"                             # its page, which holds the numbers its near-city refusal uses
+DIVE_CITY_ACTION = "city"                                      # the fall's step that shows the nearest city a viewer knows
 CLOSING_QUESTION_SETTING = "closing_question_scene"           # a concept's design setting: its closing question has its own last scene after a pause
 LONGEST_VIDEO_SETTING = "longest_video_seconds"               # a style's design setting: the longest its video may last, which the build refuses past
 SHORTEST_VIDEO_SETTING = "shortest_video_seconds"             # a style's design setting: the least its video must last, which the build refuses under
@@ -1328,6 +1332,51 @@ def list_tall_template_refusals(project: dict) -> list[str]:
         for position, scene in enumerate(project["scenes"], start=1) if scene["template"] not in allowed]
 
 
+def _read_dive_page_number(page_text: str,
+                           name: str) -> float:
+
+    match = re.search(rf"const {name} = ([0-9.]+);", page_text)
+    if match is None:
+        raise ValueError(f"{DIVE_PAGE_NAME} holds no number `{name}`")
+
+    return float(match.group(1))
+
+
+def _find_dive_city_refusal(scene: dict) -> str | None:
+    """Give me the fall's refusal of a city too near the place to stand apart from its marker, before the voice."""
+    has_city_step = any(event.get("action") == DIVE_CITY_ACTION
+                        for animation in scene.get("animations") or [] for event in animation.get("events") or [])
+    city = (scene.get("data") or {}).get("city")
+    if not has_city_step or not city:
+        return None
+
+    # 1. The page's own numbers, read from it so the check and the fall never disagree.
+    page_text = (config.WEB_TEMPLATES_DIR / DIVE_PAGE_NAME).read_text(encoding="utf-8")
+    earth_radius_km = _read_dive_page_number(page_text=page_text, name="EARTH_RADIUS_KM")
+    max_enlarge = _read_dive_page_number(page_text=page_text, name="MAX_ENLARGE")
+    earth_map_width_px = _read_dive_page_number(page_text=page_text, name="EARTH_MAP_WIDTH_PX")
+    city_span_px = _read_dive_page_number(page_text=page_text, name="CITY_SPAN_PX")
+    city_min_px = _read_dive_page_number(page_text=page_text, name="CITY_MIN_PX")
+    earth_sharp_scale = max_enlarge * earth_map_width_px / (2 * math.pi)  # the closest the earth's photo stays sharp
+
+    # 2. The angle between the place and the city, as d3.geoDistance gives it, and where the camera can bring the city.
+    data = scene["data"]
+    place_lat = math.radians(data["lat"])
+    city_lat = math.radians(city["lat"])
+    half_lat = (city_lat - place_lat) / 2
+    half_lon = math.radians(city["lon"] - data["lon"]) / 2
+    haversine = math.sin(half_lat) ** 2 + math.cos(place_lat) * math.cos(city_lat) * math.sin(half_lon) ** 2
+    city_angle = 2 * math.asin(math.sqrt(haversine))
+    city_scale = min(city_span_px / max(math.sin(city_angle), 1e-6), earth_sharp_scale)
+    city_px = city_scale * math.sin(city_angle)                           # the city's distance from the marker, in frame pixels
+    if city_px >= city_min_px:
+        return None
+
+    return (f"the city {city['name']} is {round(city_angle * earth_radius_km)} km from the place, too near to stand apart from "
+            f"its marker on the earth ({round(city_px)} px, at least {round(city_min_px)}): name a city farther away, or "
+            f"leave the city and its step out")
+
+
 def list_scene_data_refusals(project: dict) -> list[str]:
     """Give me one line for each scene whose data breaks its tool's shape (too many spots or photos), before the voice."""
 
@@ -1342,5 +1391,9 @@ def list_scene_data_refusals(project: dict) -> list[str]:
                                                                           scene_data=scene.get("data") or {},
                                                                           frame=frame)
         refusal_list += [f"scene {position} ({scene['title']}): {fault}" for fault in fault_list]
+        if scene["template"] == DIVE_TEMPLATE:
+            city_refusal = _find_dive_city_refusal(scene)
+            if city_refusal is not None:
+                refusal_list.append(f"scene {position} ({scene['title']}): {city_refusal}")
 
     return refusal_list

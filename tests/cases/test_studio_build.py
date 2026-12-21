@@ -1410,6 +1410,37 @@ def test_a_large_opening_face_keeps_clear_of_the_title_and_the_card_defect():
                   f"the brightest pixel in the title's box at 1.5 s is {brightest}")
 
 
+def test_a_dive_city_too_near_its_place_is_refused_before_the_voice_defect():
+    # The defect: three place Shorts named a city 61, 137 and 183 km from the place in their fall from space; the fall
+    # refused each only at the drawing, after the voice was made. The fix: the project check, which runs before the
+    # voice, works out the city's distance from the marker the way the fall does and refuses it there.
+    project, _ = _make_project(kind="short",
+                               avatar={"shape": "none"})
+    dive_scene = {"id": "scene-2", "title": "Where it is", "template": "place_dive",
+                  "data": {"name": "Plymouth", "country": "Montserrat", "lat": 16.7064, "lon": -62.2158,
+                           "city": {"name": "Saint John's", "lat": 17.1274, "lon": -61.8468},
+                           "pictures": [{"id": "w24", "src": "resource:dive-24km.jpg", "width_km": 24}]},
+                  "animations": [{"words": "Saint John's is about sixty kilometres away.", "mood": "neutral",
+                                  "events": [{"action": "city", "targets": [], "at": 0.05}]}],
+                  "avatar": {"shape": "none"}}
+    far_scene = {**dive_scene, "data": {**dive_scene["data"], "city": {"name": "San Juan", "lat": 18.4655, "lon": -66.1057}}}
+    no_step_scene = {**dive_scene, "animations": [{"words": "Montserrat lies in the Caribbean.", "mood": "neutral",
+                                                   "events": [{"action": "country", "targets": [], "at": 0.05}]}]}
+    near_project = {**project, "scenes": [*project["scenes"], dive_scene]}
+    far_project = {**project, "scenes": [*project["scenes"], far_scene]}
+    no_step_project = {**project, "scenes": [*project["scenes"], no_step_scene]}
+
+    near_list = studio_project_service.list_scene_data_refusals(near_project)
+    far_list = studio_project_service.list_scene_data_refusals(far_project)
+    no_step_list = studio_project_service.list_scene_data_refusals(no_step_project)
+
+    harness.check("a city 61 km from the place, shown by a city step, is refused before the voice, by name",
+                  len(near_list) == 1 and "Saint John's" in near_list[0] and "61 km" in near_list[0], str(near_list))
+    harness.check("a city about 400 km from the place is not refused", far_list == [], str(far_list))
+    harness.check("a near city that no step shows is not refused, as the fall does not refuse it",
+                  no_step_list == [], str(no_step_list))
+
+
 def test_a_scene_whose_data_breaks_its_tool_shape_is_refused_before_the_voice_defect():
     # The defect: two Shorts' scenes held 7 spots and 7 photos where the photo tool takes 6; each was refused only at the
     # drawing, after the voice was made. The fix: the project check, which runs before the voice, holds every scene's
