@@ -38,10 +38,10 @@ def _write_photo() -> Path:
     return folder
 
 
-def _compile() -> tuple[dict | None, ValidationReport]:
-    """Compile a `memorial_fade` scene of one animation, `remember` a third of the way in."""
+def _compile(data: dict = DATA) -> tuple[dict | None, ValidationReport]:
+    """Compile a `memorial_fade` scene of one animation over `data`, `remember` a third of the way in."""
 
-    spec = {"template": "memorial_fade", "header": "", "web_data": DATA,
+    spec = {"template": "memorial_fade", "header": "", "web_data": data,
             "animations": [{"animation": 1, "events": [{"action": "remember", "targets": [], "at": REMEMBER_AT}]}]}
     plan = ScenePlanRequest(template="memorial_fade", cast_dict={}, on_screen_dict={}, resource_dir=_write_photo())
     scene = {"slug": "s01-death", "duration": ANIMATION_SECONDS + 0.6, "animations": [{"index": 1, "start": 0.0, "end": ANIMATION_SECONDS}]}
@@ -70,3 +70,27 @@ def test_no_rising_line_of_words_lies_over_another_line_at_any_moment_defect():
             if upper["bottom"] > lower["top"] + 0.5:
                 overlap_list.append(f"{time} s: {upper['text']!r} over {lower['text']!r}")
     harness.check("no line's box lies over the next line's while the words rise", overlap_list == [], str(overlap_list[:5]))
+
+
+def test_a_long_name_stays_out_of_the_side_bands_a_phone_cuts_off_defect():
+    # Defect: the name was set at one fixed size, so "Christopher Reeve" in capitals ran from x 38 to 1042 of the
+    # 1080 px tall frame, and a Short's death scene was refused as standing in the band a phone cuts off. Fix: each line
+    # of words shrinks until it fits the page's content area, which keeps that band clear.
+    long_name_data = dict(DATA, name="Christopher Reeve", place="Pound Ridge, New York")
+    timeline, report = _compile(long_name_data)
+    harness.check("the scene compiles", report.ok and timeline is not None, str([finding.as_dict() for finding in report.findings]))
+    placed = page_probe.event_timing.place_event_starts(timeline=timeline)
+    page_probe.theme.apply_style(page_probe.STYLE_NAME)
+    look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
+    look["NAME"] = page_probe.STYLE_NAME
+    look["HEADER"] = page_probe.theme.find_header_colour()
+    layout = page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": ANIMATION_SECONDS - 0.5,
+                                "expression": "async () => D2V.measureLayout()"}])[0]
+    harness.check("the page draws", layout is not None, str(layout))
+    side_band = layout["frame"]["phoneSideBandPx"]
+    frame_width = layout["frame"]["width"]
+    text_list = {text["text"]: text["box"] for text in layout["texts"]}
+    harness.check("the long name is on screen", "Christopher Reeve" in text_list, str(text_list))
+    in_band_list = [f"{text!r} at x {box[0]} to {box[2]}" for text, box in text_list.items()
+                    if box[0] < side_band or box[2] > frame_width - side_band]
+    harness.check(f"no line of words stands in the {side_band} px side bands", in_band_list == [], str(in_band_list))

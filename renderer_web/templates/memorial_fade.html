@@ -37,6 +37,7 @@
   const PAPER_SHARE = 0.7;                 // the share of `remember`'s time the paper takes to rise; the words rise after it
   const WORD_SECONDS = 0.7;                // each line of words rises this long (the value of memorial_photo)
   const WORD_STAGGER = 0.35;               // and starts this long after the line before (the value of memorial_photo)
+  const FIT_SHARE = 0.97;                  // a line too wide for the content area shrinks to this share of it, so rounding never leaves it a pixel over
   const WORD_RISE_SHARE = 0.25;          // a line rises from this share of its own height below its place: less than the gap to the next line
   const SECONDS = {remember: 3.2};         // how long `remember` takes when its event gives no length
   const MIN_SECONDS = {remember: 1.2};     // the shortest and
@@ -122,6 +123,18 @@
       words.append(line);
       lineList.push(inner);
       kit.registerText(className, inner);
+    }
+    // a long name in capitals ("CHRISTOPHER REEVE" at 76 px is 1003 px wide) outgrows the tall frame: each line shrinks
+    // until its words fit the content area, which keeps clear the side band a phone cuts off (constitution rule 8)
+    const area = kit.contentArea();
+    for (const element of lineList.filter((one) => one.textContent)) {
+      const textRange = document.createRange();
+      textRange.selectNodeContents(element);
+      const textWidth = textRange.getBoundingClientRect().width;
+      if (textWidth > area.width) {
+        const fontPx = parseFloat(getComputedStyle(element).fontSize);
+        element.style.fontSize = `${Math.floor(fontPx * area.width / textWidth * FIT_SHARE)}px`;
+      }
     }
 
     const readDuration = (event) => clamp(kit.readEventSeconds(event, SECONDS[event.action]), MIN_SECONDS[event.action], MAX_SECONDS[event.action]);
