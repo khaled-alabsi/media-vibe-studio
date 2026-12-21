@@ -367,7 +367,9 @@ Anti-patterns, never in any video of this style:
     that is shorter than its words. A clip is an `.mp4`; the tool cuts it to the tall frame's film place itself. A
     place with no free clip puts its photos into the same `footage`, each with a `move`.
   - **Where it is**, one scene: `place_dive`, one fall from space: the earth turns to the country at the word that
-    names it (`country`), the nearest city a viewer knows comes in beside the place with a line to it at the word that
+    names it (`country`; the scene's `country` field writes the country's name under the marker at that step, so set it
+    only when this scene's words name the country there, and leave it out when the hook already said it: an Armero
+    draft wrote "Colombia" over a sentence that named only Cali), the nearest city a viewer knows comes in beside the place with a line to it at the word that
     names the city (`city`, the scene's `city` with its name, latitude and longitude; a city under about 220 km away in a
     straight line is refused, so name a bigger city farther off, and measure the distance from the two places'
     coordinates before the words are written: Armero's sources gave Bogotá as 169 km away, its coordinates put it 97 km
