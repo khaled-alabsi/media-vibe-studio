@@ -99,7 +99,9 @@
   const CITY_SPAN_PX = 420;
   const CITY_MIN_PX = 90;
   const CITY_IN_SECONDS = 0.6;              // the city's dot, name and line come in this long, from its step's start
-  const CITY_TAG_GAP_PX = 34;               // the city's name stands this far under its dot
+  const CITY_TAG_GAP_PX = 34;               // the city's name stands at least this far over or under its dot
+  const MARKER_RADIUS_PX = 46;              // the ring of the place's marker (.pd-marker .ring)
+  const CITY_NAME_CLEAR_PX = 12;            // and the city's name stays this far from that ring
   const MIN_MOVE_SECONDS = 1.0;
   const RISE_HOLD_SECONDS = 2.0;            // a rise ends on the whole earth held still this long (constitution rule 17)
   const RISE_EARTH_SECONDS = 0.3;           // on the fall's clock, the earth turns into the widest picture's zoom this soon
@@ -596,6 +598,14 @@
       element.style.transform = `translate(${left}px, ${anchor.y + gap + (1 - shown) * 24}px)`;
       element.style.opacity = String(shown);
     };
+    // the city's name stands on the side of its dot away from the place, and always clear of the place's marker: over the dot of
+    // a city north of the place, under the dot of one south of it
+    const findCityNameGap = (cityY, placeY) => {
+      const markerReach = MARKER_RADIUS_PX + CITY_NAME_CLEAR_PX;
+      return cityY < placeY
+        ? Math.min(-CITY_TAG_GAP_PX, placeY - markerReach - cityY) - cityTag.offsetHeight
+        : Math.max(CITY_TAG_GAP_PX, placeY + markerReach - cityY);
+    };
 
     const drawMoment = (time) => {
       const {scale, list} = layersAt(time);
@@ -644,7 +654,7 @@
         const angle = Math.atan2(cityPoint[1] - projected[1], cityPoint[0] - projected[0]) * 180 / Math.PI;
         Object.assign(route.style, {width: `${length * cityShown}px`, opacity: String(cityShown),
                                     transform: `translate(${projected[0]}px, ${projected[1]}px) rotate(${angle}deg)`});
-        placeLabel(cityTag, {x: cityPoint[0], y: cityPoint[1]}, CITY_TAG_GAP_PX, cityShown);
+        placeLabel(cityTag, {x: cityPoint[0], y: cityPoint[1]}, findCityNameGap(cityPoint[1], projected[1]), cityShown);
         cityState = {shown: cityShown, point: cityPoint, distancePx: length, tagBox: cityShown > 0 ? cityTag.getBoundingClientRect().toJSON() : null};
       }
       const nameShown = nameStep ? PlaceTagKit.drawTag(nameTag.element, time, nameStep.start, Infinity) : 0;

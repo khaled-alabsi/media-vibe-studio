@@ -432,6 +432,8 @@ def test_a_next_picture_with_too_little_ground_is_refused_by_name():
 
 
 YAOUNDE = {"name": "Yaoundé", "lat": 3.848, "lon": 11.502}   # Cameroon's capital, 315 km from Lake Nyos
+YOLA = {"name": "Yola", "lat": 9.203, "lon": 12.495}          # a Nigerian city about 390 km northeast of Lake Nyos
+NGAOUNDERE = {"name": "Ngaoundéré", "lat": 7.327, "lon": 13.584}  # a Cameroonian city about 375 km east of Lake Nyos
 WUM = {"name": "Wum", "lat": 6.383, "lon": 10.067}            # the town 30 km west of the lake
 
 
@@ -510,6 +512,38 @@ def test_where_a_place_is_shows_the_nearest_city_a_viewer_knows_and_the_way_to_i
     findings = page_probe.find_scene_check_findings(timeline=placed, style=look)
     harness.check("the build's scene check finds nothing on the dive with a city", findings == [],
                   str([finding.as_dict() for finding in findings])[:900])
+
+
+MARKER_OVERLAP_SCRIPT = """
+  const overlaps = [];
+  let shownCount = 0;
+  for (let time = 0.05; time < %(end)s; time += %(step)s) {
+    await window.D2V.seek(time);
+    const city = window.placeDiveState.city;
+    if (!city || city.shown < 0.99) {
+      continue;
+    }
+    shownCount += 1;
+    const ring = document.querySelector("#marker .ring").getBoundingClientRect();
+    if (city.tagBox.left < ring.right && city.tagBox.right > ring.left && city.tagBox.top < ring.bottom && city.tagBox.bottom > ring.top) {
+      overlaps.push([Math.round(time * 100) / 100, Math.round(city.tagBox.top), Math.round(ring.top), Math.round(ring.bottom)]);
+    }
+  }
+  return {shownCount, overlaps};
+"""
+
+
+def test_a_citys_name_never_covers_the_places_marker_defect():
+    # Defect: in the Villa Epecuén Short the name "Buenos Aires" lay over the town's own marker and the line between them, since
+    # the city lies north of the town. Fix: a city above the place has its name over its dot, and every name keeps clear of the marker.
+    for city in (YOLA, YAOUNDE, NGAOUNDERE):
+        placed, look, duration = _build_city_timeline(city=city)
+        script = MARKER_OVERLAP_SCRIPT % {"end": duration - 0.6, "step": SAMPLE_SECONDS}
+        (result,) = page_probe.probe_results([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": 0.0,
+                                               "expression": f"async () => {{{script}}}"}])
+        value = result.get("value", {"shownCount": 0, "overlaps": []})
+        harness.check(f"the name {city['name']} stands on screen", value["shownCount"] > 0, str(result.get("error"))[:400])
+        harness.check(f"the name {city['name']} never lies over the place's marker", value["overlaps"] == [], str(value["overlaps"][:3]))
 
 
 def test_a_city_too_near_the_place_to_stand_apart_is_refused_by_name():
