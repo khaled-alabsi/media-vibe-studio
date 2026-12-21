@@ -167,12 +167,17 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Write `must` beside an event the video tells whatever its score: what the subject is best known for, the biggest wins,
   the children, and a death in the close family with its cause.
 - Write one line per event, the highest score first: its id, its score, `must` where it holds, and one sentence that says
-  why a viewer would listen. Add no fact the note does not hold.
+  why a viewer would listen. In a note without ids, the first event is E1, the second E2, and you write each event's
+  heading beside its id. Add no fact the note does not hold.
+- Before you hand the list on, read each sentence beside its event in the note: what came first, who knew what, and what
+  led to what are as the note says them. ❌ "The wedding was not legal, so they married again at a restaurant", for a note
+  that puts the restaurant two weeks before the wedding.
 
 ## Story events and images
 
 These hold for the story step in every style of this concept.
 
+- Choose events by the ranking, and tell each one from its lines in the research note, never from the ranking's sentence.
 - Take the `must` events first, then the events with the highest scores, until the video's length is full. The events
   with the lowest scores are the ones left out. Then put the chosen events in the order the style tells them.
 - For each scene write the story in a few plain sentences: what happens, what it changes, and what it leaves open for the
@@ -448,8 +453,8 @@ These hold for the story step in every style of this concept.
 - Search everything about the person that is on the internet: their whole story, from birth to now. Facts come from
   known sources only: the person's Wikipedia and Britannica pages, their own site, large newspapers, their own
   interviews and books.
-- Sort every event in time order into one research note: one event per line with its year and place, then its facts,
-  each with its source link. What is only reported is said to be reported. Never an invented fact, quote, date or
+- Sort every event in time order into one research note: one event per line with its id (E1, E2 and so on), its year and
+  place, then its facts, each with its source link. The later steps name an event by this id. What is only reported is said to be reported. Never an invented fact, quote, date or
   number about a real person.
 - Search for the person's stories as much as for the facts of their career: personal aspects, personal scandals,
   personal motivation, personal stuff. Each goes into the research note as an event, with its source. **Why:** the
